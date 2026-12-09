@@ -389,8 +389,8 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.FindSpeed();
 		if (this.agent.fellInHole)
 		{
-			this.agent.NetworkfellInHole = false;
 			this.agent.SetOverHole(false);
+			this.agent.NetworkfellInHole = false;
 			this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
 		}
 		this.agent.cantShowHealthBar = 1f;

@@ -4758,8 +4758,8 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.NetworkknockedOut = false;
 			this.agent.gun.enabled = true;
 			this.agent.melee.enabled = true;
-			this.agent.NetworkfellInHole = false;
 			this.agent.SetOverHole(false);
+			this.agent.NetworkfellInHole = false;
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
@@ -4928,8 +4928,8 @@ public class ObjectMult : NetworkBehaviour
 			bool flag = false;
 			if (this.agent.fellInHole)
 			{
-				this.agent.NetworkfellInHole = false;
 				this.agent.SetOverHole(false);
+				this.agent.NetworkfellInHole = false;
 				this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
 				this.agent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
 				if (flag)

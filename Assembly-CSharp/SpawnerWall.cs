@@ -122,11 +122,11 @@ public class SpawnerWall : Spawner
 					int num12 = 0;
 					if (wallName == null)
 					{
-						goto IL_093C;
+						goto IL_09C1;
 					}
 					if (SpawnerWall.<>f__switch$map70 == null)
 					{
-						SpawnerWall.<>f__switch$map70 = new Dictionary<string, int>(7)
+						SpawnerWall.<>f__switch$map70 = new Dictionary<string, int>(8)
 						{
 							{
 								string.Empty,
@@ -137,13 +137,14 @@ public class SpawnerWall : Spawner
 							{ "Wood", 3 },
 							{ "Steel", 4 },
 							{ "Cave", 5 },
-							{ "Hedge", 6 }
+							{ "Hedge", 6 },
+							{ "Glass", 7 }
 						};
 					}
 					int num13;
 					if (!SpawnerWall.<>f__switch$map70.TryGetValue(wallName, out num13))
 					{
-						goto IL_093C;
+						goto IL_09C1;
 					}
 					switch (num13)
 					{
@@ -295,17 +296,23 @@ public class SpawnerWall : Spawner
 						this.tileInfo.tileArray[num9, num10].wallMaterial = "Wood";
 						break;
 					case 7:
-						goto IL_093C;
+						this.tilemapWalls.SetTile(num9, num10, 0, 260);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 260;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1365;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = "Steel";
+						break;
+					case 8:
+						goto IL_09C1;
 					default:
-						goto IL_093C;
+						goto IL_09C1;
 					}
-					IL_0952:
+					IL_09D7:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_093C:
+					IL_09C1:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_0952;
+					goto IL_09D7;
 				}
 				num++;
 				num2 = 0;

@@ -76,7 +76,10 @@ public class TrapDoor : ObjectReal
 		if (collidingObject.CompareTag("Agent"))
 		{
 			Agent agent = (Agent)collidingObject;
-			agent.SetOverHole(false);
+			if (!agent.fellInHole)
+			{
+				agent.SetOverHole(false);
+			}
 		}
 	}
 

@@ -1138,7 +1138,7 @@ public class PlayerControl : MonoBehaviour
 				}
 				ReInput.userDataStore.Load();
 			}
-			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			if (this.gc.coopMode || this.gc.fourPlayerMode || !this.gc.coopMode)
 			{
 				if (usingFix)
 				{

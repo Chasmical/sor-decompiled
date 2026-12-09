@@ -56,6 +56,8 @@ public class Chunk : MonoBehaviour
 
 	public Vector2 chunkLeash4Tr;
 
+	public Vector2 chunkPos;
+
 	private void Start()
 	{
 	}

@@ -363,7 +363,7 @@ public class SessionDataBig : MonoBehaviour
 			this.achievementUnlocks = new List<Unlock>();
 			this.traitUnlocks = new List<Unlock>();
 			this.highScores = new List<HighScore>();
-			if (this.joystickAssignments == null)
+			if (this.joystickAssignments == null || GameController.gameController.debugMode)
 			{
 				this.joystickAssignments = new List<int>();
 				if (this.player1Controller == "Keyboard")

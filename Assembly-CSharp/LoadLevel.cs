@@ -3973,17 +3973,22 @@ public class LoadLevel : MonoBehaviour
 								text2 = "Normal";
 								num15 = 0;
 							}
+							if (this.gc.levelTheme == 2 && num14 >= 1 && num14 <= 4)
+							{
+								num14 = 0;
+							}
 							GameObject gameObject = this.chunkList[0];
 							bool flag3 = false;
+							Vector3 vector = new Vector2(this.chunkSize * (float)num12 - this.halfTileSize + this.halfChunkSize + num25, -this.chunkSize * (float)num13 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize + num26);
 							int num27 = 0;
 							while (!flag3)
 							{
 								int num28 = global::UnityEngine.Random.Range(0, this.chunkList.Count);
-								if (num27 < 500 && this.chunkList[num28].GetComponent<Chunk>().shape == num14 && this.CanUseChunk(this.chunkList[num28].gameObject, true, num28, num14) && this.chunkList[num28].GetComponent<Chunk>().functionType == mapChunk.functionType)
+								if (num27 < 500 && this.chunkList[num28].GetComponent<Chunk>().shape == num14 && this.CanUseChunk(this.chunkList[num28].gameObject, true, num28, num14, vector) && this.chunkList[num28].GetComponent<Chunk>().functionType == mapChunk.functionType)
 								{
 									flag3 = true;
 								}
-								else if (num27 >= 500 && this.chunkList[num28].GetComponent<Chunk>().shape == num14 && this.CanUseChunk(this.chunkList[num28].gameObject, false, num28, num14) && this.chunkList[num28].GetComponent<Chunk>().functionType == mapChunk.functionType)
+								else if (num27 >= 500 && this.chunkList[num28].GetComponent<Chunk>().shape == num14 && this.CanUseChunk(this.chunkList[num28].gameObject, false, num28, num14, vector) && this.chunkList[num28].GetComponent<Chunk>().functionType == mapChunk.functionType)
 								{
 									flag3 = true;
 								}
@@ -4000,11 +4005,11 @@ public class LoadLevel : MonoBehaviour
 							}
 							Chunk component = gameObject.GetComponent<Chunk>();
 							GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, base.transform.position, base.transform.rotation);
-							Vector2 vector = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num12 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num13 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
-							Vector2 vector2 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num17 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num18 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
-							Vector2 vector3 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num19 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num20 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
-							Vector2 vector4 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num21 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num22 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
-							gameObject2.transform.position = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num12 - this.halfTileSize + this.halfChunkSize + num25, gameObject2.transform.position.y - this.chunkSize * (float)num13 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize + num26);
+							Vector2 vector2 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num12 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num13 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
+							Vector2 vector3 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num17 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num18 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
+							Vector2 vector4 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num19 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num20 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
+							Vector2 vector5 = new Vector2(gameObject2.transform.position.x + this.chunkSize * (float)num21 - this.halfTileSize + this.halfChunkSize, gameObject2.transform.position.y - this.chunkSize * (float)num22 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
+							gameObject2.transform.position = vector;
 							gameObject2.name = string.Concat(new object[]
 							{
 								gameObject2.name, ".", num12, ".", num13, " (", mapChunk.chunkID, ") ", mapChunk.special, " | ",
@@ -4039,6 +4044,7 @@ public class LoadLevel : MonoBehaviour
 							component2.sector = mapChunk.sector;
 							component2.chunkX = num12;
 							component2.chunkY = num13;
+							component2.chunkPos = gameObject2.transform.position;
 							if (num23 == 0)
 							{
 								component2.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, gameObject2.transform.position, base.transform.rotation);
@@ -4089,12 +4095,12 @@ public class LoadLevel : MonoBehaviour
 								{
 									if (!mapChunk.exitN)
 									{
-										GameObject gameObject3 = this.CreateSingleWall("WallHorizontal", gameObject2, vector);
+										GameObject gameObject3 = this.CreateSingleWall("WallHorizontal", gameObject2, vector2);
 										gameObject3.transform.position = new Vector2(gameObject3.transform.position.x, gameObject3.transform.position.y + 4.8f);
 									}
 									else if (!mapChunk.blockedN && !this.mapChunkArray[num12, num13 - 1].doorS)
 									{
-										GameObject gameObject4 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector);
+										GameObject gameObject4 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector2);
 										gameObject4.transform.position = new Vector2(gameObject4.transform.position.x, gameObject4.transform.position.y + 4.8f);
 										this.mapChunkArray[num12, num13].doorN = true;
 									}
@@ -4102,12 +4108,12 @@ public class LoadLevel : MonoBehaviour
 									{
 										if (!mapChunk2.exitN)
 										{
-											GameObject gameObject5 = this.CreateSingleWall("WallHorizontal", gameObject2, vector2);
+											GameObject gameObject5 = this.CreateSingleWall("WallHorizontal", gameObject2, vector3);
 											gameObject5.transform.position = new Vector2(gameObject5.transform.position.x, gameObject5.transform.position.y + 4.8f);
 										}
 										else if (!mapChunk2.blockedN && !this.mapChunkArray[num17, num18 - 1].doorS)
 										{
-											GameObject gameObject6 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector2);
+											GameObject gameObject6 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector3);
 											gameObject6.transform.position = new Vector2(gameObject6.transform.position.x, gameObject6.transform.position.y + 4.8f);
 											this.mapChunkArray[num17, num18].doorN = true;
 										}
@@ -4115,23 +4121,23 @@ public class LoadLevel : MonoBehaviour
 										{
 											if (!mapChunk3.exitN)
 											{
-												GameObject gameObject7 = this.CreateSingleWall("WallHorizontal", gameObject2, vector3);
+												GameObject gameObject7 = this.CreateSingleWall("WallHorizontal", gameObject2, vector4);
 												gameObject7.transform.position = new Vector2(gameObject7.transform.position.x, gameObject7.transform.position.y + 4.8f);
 											}
 											else if (!mapChunk3.blockedN && !this.mapChunkArray[num19, num20 - 1].doorS)
 											{
-												GameObject gameObject8 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector3);
+												GameObject gameObject8 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector4);
 												gameObject8.transform.position = new Vector2(gameObject8.transform.position.x, gameObject8.transform.position.y + 4.8f);
 												this.mapChunkArray[num19, num20].doorN = true;
 											}
 											if (!mapChunk4.exitN)
 											{
-												GameObject gameObject9 = this.CreateSingleWall("WallHorizontal", gameObject2, vector4);
+												GameObject gameObject9 = this.CreateSingleWall("WallHorizontal", gameObject2, vector5);
 												gameObject9.transform.position = new Vector2(gameObject9.transform.position.x, gameObject9.transform.position.y + 4.8f);
 											}
 											else if (!mapChunk4.blockedN && !this.mapChunkArray[num21, num22 - 1].doorS)
 											{
-												GameObject gameObject10 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector4);
+												GameObject gameObject10 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector5);
 												gameObject10.transform.position = new Vector2(gameObject10.transform.position.x, gameObject10.transform.position.y + 4.8f);
 												this.mapChunkArray[num21, num22].doorN = true;
 											}
@@ -4143,12 +4149,12 @@ public class LoadLevel : MonoBehaviour
 								{
 									if (!mapChunk.exitS)
 									{
-										GameObject gameObject11 = this.CreateSingleWall("WallHorizontal", gameObject2, vector);
+										GameObject gameObject11 = this.CreateSingleWall("WallHorizontal", gameObject2, vector2);
 										gameObject11.transform.position = new Vector2(gameObject11.transform.position.x, gameObject11.transform.position.y - 4.8f);
 									}
 									else if (!mapChunk.blockedS && !this.mapChunkArray[num12, num13 + 1].doorN)
 									{
-										GameObject gameObject12 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector);
+										GameObject gameObject12 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector2);
 										gameObject12.transform.position = new Vector2(gameObject12.transform.position.x, gameObject12.transform.position.y - 4.8f);
 										this.mapChunkArray[num12, num13].doorS = true;
 									}
@@ -4156,12 +4162,12 @@ public class LoadLevel : MonoBehaviour
 									{
 										if (!mapChunk2.exitS)
 										{
-											GameObject gameObject13 = this.CreateSingleWall("WallHorizontal", gameObject2, vector2);
+											GameObject gameObject13 = this.CreateSingleWall("WallHorizontal", gameObject2, vector3);
 											gameObject13.transform.position = new Vector2(gameObject13.transform.position.x, gameObject13.transform.position.y - 4.8f);
 										}
 										else if (!mapChunk2.blockedS && !this.mapChunkArray[num17, num18 + 1].doorN)
 										{
-											GameObject gameObject14 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector2);
+											GameObject gameObject14 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector3);
 											gameObject14.transform.position = new Vector2(gameObject14.transform.position.x, gameObject14.transform.position.y - 4.8f);
 											this.mapChunkArray[num17, num18].doorS = true;
 										}
@@ -4169,23 +4175,23 @@ public class LoadLevel : MonoBehaviour
 										{
 											if (!mapChunk3.exitS)
 											{
-												GameObject gameObject15 = this.CreateSingleWall("WallHorizontal", gameObject2, vector3);
+												GameObject gameObject15 = this.CreateSingleWall("WallHorizontal", gameObject2, vector4);
 												gameObject15.transform.position = new Vector2(gameObject15.transform.position.x, gameObject15.transform.position.y - 4.8f);
 											}
 											else if (!mapChunk3.blockedS && !this.mapChunkArray[num19, num20 + 1].doorN)
 											{
-												GameObject gameObject16 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector3);
+												GameObject gameObject16 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector4);
 												gameObject16.transform.position = new Vector2(gameObject16.transform.position.x, gameObject16.transform.position.y - 4.8f);
 												this.mapChunkArray[num19, num20].doorS = true;
 											}
 											if (!mapChunk4.exitS)
 											{
-												GameObject gameObject17 = this.CreateSingleWall("WallHorizontal", gameObject2, vector4);
+												GameObject gameObject17 = this.CreateSingleWall("WallHorizontal", gameObject2, vector5);
 												gameObject17.transform.position = new Vector2(gameObject17.transform.position.x, gameObject17.transform.position.y - 4.8f);
 											}
 											else if (!mapChunk4.blockedS && !this.mapChunkArray[num21, num22 + 1].doorN)
 											{
-												GameObject gameObject18 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector4);
+												GameObject gameObject18 = this.CreateSingleWall("WallHorizontalSplit", gameObject2, vector5);
 												gameObject18.transform.position = new Vector2(gameObject18.transform.position.x, gameObject18.transform.position.y - 4.8f);
 												this.mapChunkArray[num21, num22].doorS = true;
 											}
@@ -4197,12 +4203,12 @@ public class LoadLevel : MonoBehaviour
 								{
 									if (!mapChunk.exitE)
 									{
-										GameObject gameObject19 = this.CreateSingleWall("WallVertical", gameObject2, vector);
+										GameObject gameObject19 = this.CreateSingleWall("WallVertical", gameObject2, vector2);
 										gameObject19.transform.position = new Vector2(gameObject19.transform.position.x + 4.8f, gameObject19.transform.position.y);
 									}
 									else if (!mapChunk.blockedE && !this.mapChunkArray[num12 + 1, num13].doorW)
 									{
-										GameObject gameObject20 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector);
+										GameObject gameObject20 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector2);
 										gameObject20.transform.position = new Vector2(gameObject20.transform.position.x + 4.8f, gameObject20.transform.position.y);
 										this.mapChunkArray[num12, num13].doorE = true;
 									}
@@ -4210,12 +4216,12 @@ public class LoadLevel : MonoBehaviour
 									{
 										if (!mapChunk2.exitE)
 										{
-											GameObject gameObject21 = this.CreateSingleWall("WallVertical", gameObject2, vector2);
+											GameObject gameObject21 = this.CreateSingleWall("WallVertical", gameObject2, vector3);
 											gameObject21.transform.position = new Vector2(gameObject21.transform.position.x + 4.8f, gameObject21.transform.position.y);
 										}
 										else if (!mapChunk2.blockedE && !this.mapChunkArray[num17 + 1, num18].doorW)
 										{
-											GameObject gameObject22 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector2);
+											GameObject gameObject22 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector3);
 											gameObject22.transform.position = new Vector2(gameObject22.transform.position.x + 4.8f, gameObject22.transform.position.y);
 											this.mapChunkArray[num17, num18].doorE = true;
 										}
@@ -4223,23 +4229,23 @@ public class LoadLevel : MonoBehaviour
 										{
 											if (!mapChunk3.exitE)
 											{
-												GameObject gameObject23 = this.CreateSingleWall("WallVertical", gameObject2, vector3);
+												GameObject gameObject23 = this.CreateSingleWall("WallVertical", gameObject2, vector4);
 												gameObject23.transform.position = new Vector2(gameObject23.transform.position.x + 4.8f, gameObject23.transform.position.y);
 											}
 											else if (!mapChunk3.blockedE && !this.mapChunkArray[num19 + 1, num20].doorW)
 											{
-												GameObject gameObject24 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector3);
+												GameObject gameObject24 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector4);
 												gameObject24.transform.position = new Vector2(gameObject24.transform.position.x + 4.8f, gameObject24.transform.position.y);
 												this.mapChunkArray[num19, num20].doorE = true;
 											}
 											if (!mapChunk4.exitE)
 											{
-												GameObject gameObject25 = this.CreateSingleWall("WallVertical", gameObject2, vector4);
+												GameObject gameObject25 = this.CreateSingleWall("WallVertical", gameObject2, vector5);
 												gameObject25.transform.position = new Vector2(gameObject25.transform.position.x + 4.8f, gameObject25.transform.position.y);
 											}
 											else if (!mapChunk4.blockedE && !this.mapChunkArray[num21 + 1, num22].doorW)
 											{
-												GameObject gameObject26 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector4);
+												GameObject gameObject26 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector5);
 												gameObject26.transform.position = new Vector2(gameObject26.transform.position.x + 4.8f, gameObject26.transform.position.y);
 												this.mapChunkArray[num21, num22].doorE = true;
 											}
@@ -4251,12 +4257,12 @@ public class LoadLevel : MonoBehaviour
 								{
 									if (!mapChunk.exitW)
 									{
-										GameObject gameObject27 = this.CreateSingleWall("WallVertical", gameObject2, vector);
+										GameObject gameObject27 = this.CreateSingleWall("WallVertical", gameObject2, vector2);
 										gameObject27.transform.position = new Vector2(gameObject27.transform.position.x - 4.8f, gameObject27.transform.position.y);
 									}
 									else if (!mapChunk.blockedW && !this.mapChunkArray[num12 - 1, num13].doorE)
 									{
-										GameObject gameObject28 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector);
+										GameObject gameObject28 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector2);
 										gameObject28.transform.position = new Vector2(gameObject28.transform.position.x - 4.8f, gameObject28.transform.position.y);
 										this.mapChunkArray[num12, num13].doorW = true;
 									}
@@ -4264,12 +4270,12 @@ public class LoadLevel : MonoBehaviour
 									{
 										if (!mapChunk2.exitW)
 										{
-											GameObject gameObject29 = this.CreateSingleWall("WallVertical", gameObject2, vector2);
+											GameObject gameObject29 = this.CreateSingleWall("WallVertical", gameObject2, vector3);
 											gameObject29.transform.position = new Vector2(gameObject29.transform.position.x - 4.8f, gameObject29.transform.position.y);
 										}
 										else if (!mapChunk2.blockedW && !this.mapChunkArray[num17 - 1, num18].doorE)
 										{
-											GameObject gameObject30 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector2);
+											GameObject gameObject30 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector3);
 											gameObject30.transform.position = new Vector2(gameObject30.transform.position.x - 4.8f, gameObject30.transform.position.y);
 											this.mapChunkArray[num17, num18].doorW = true;
 										}
@@ -4277,23 +4283,23 @@ public class LoadLevel : MonoBehaviour
 										{
 											if (!mapChunk3.exitW)
 											{
-												GameObject gameObject31 = this.CreateSingleWall("WallVertical", gameObject2, vector3);
+												GameObject gameObject31 = this.CreateSingleWall("WallVertical", gameObject2, vector4);
 												gameObject31.transform.position = new Vector2(gameObject31.transform.position.x - 4.8f, gameObject31.transform.position.y);
 											}
 											else if (!mapChunk3.blockedW && !this.mapChunkArray[num19 - 1, num20].doorE)
 											{
-												GameObject gameObject32 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector3);
+												GameObject gameObject32 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector4);
 												gameObject32.transform.position = new Vector2(gameObject32.transform.position.x - 4.8f, gameObject32.transform.position.y);
 												this.mapChunkArray[num19, num20].doorW = true;
 											}
 											if (!mapChunk4.exitW)
 											{
-												GameObject gameObject33 = this.CreateSingleWall("WallVertical", gameObject2, vector4);
+												GameObject gameObject33 = this.CreateSingleWall("WallVertical", gameObject2, vector5);
 												gameObject33.transform.position = new Vector2(gameObject33.transform.position.x - 4.8f, gameObject33.transform.position.y);
 											}
 											else if (!mapChunk4.blockedW && !this.mapChunkArray[num21 - 1, num22].doorE)
 											{
-												GameObject gameObject34 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector4);
+												GameObject gameObject34 = this.CreateSingleWall("WallVerticalSplit", gameObject2, vector5);
 												gameObject34.transform.position = new Vector2(gameObject34.transform.position.x - 4.8f, gameObject34.transform.position.y);
 												this.mapChunkArray[num21, num22].doorW = true;
 											}
@@ -4551,7 +4557,7 @@ public class LoadLevel : MonoBehaviour
 		return gameObject;
 	}
 
-	public bool CanUseChunk(GameObject myChunkGo, bool checkSessionData, int randChunkNum, int chunkShape)
+	public bool CanUseChunk(GameObject myChunkGo, bool checkSessionData, int randChunkNum, int chunkShape, Vector3 myNewPos)
 	{
 		Chunk component = myChunkGo.GetComponent<Chunk>();
 		int num = 0;
@@ -4566,7 +4572,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				num++;
 			}
-			if (component.description != "Generic" && component == component2)
+			if (component.description != "Generic" && component.description != "Lake" && component == component2)
 			{
 				return false;
 			}
@@ -4617,7 +4623,46 @@ public class LoadLevel : MonoBehaviour
 			{
 				return component.description == "Island";
 			}
-			return chunkShape == 5 || (component.description == "Generic" || component.description == "Graveyard" || component.description == "Bathroom" || component.description == "Shack");
+			if (chunkShape == 1 || chunkShape == 2 || chunkShape == 3)
+			{
+				bool flag = false;
+				for (int i = 0; i < this.levelChunks.Count; i++)
+				{
+					if ((this.levelChunks[i].description == "Lake" || this.levelChunks[i].description == "Island") && Vector2.Distance(this.levelChunks[i].chunkPos, myNewPos) <= this.chunkSize * 2f)
+					{
+						flag = true;
+					}
+				}
+				if (!flag)
+				{
+					return component.description == "Lake";
+				}
+				return component.description != "Lake";
+			}
+			else
+			{
+				if (chunkShape == 5)
+				{
+					return true;
+				}
+				if (!(component.description == "Generic") && !(component.description == "Graveyard") && !(component.description == "Bathroom") && !(component.description == "Shack") && !(component.description == "Lake"))
+				{
+					return false;
+				}
+				if (component.description == "Lake")
+				{
+					bool flag2 = false;
+					for (int j = 0; j < this.levelChunks.Count; j++)
+					{
+						if ((this.levelChunks[j].description == "Lake" || this.levelChunks[j].description == "Island") && Vector2.Distance(this.levelChunks[j].chunkPos, myNewPos) <= this.chunkSize * 2f)
+						{
+							flag2 = true;
+						}
+					}
+					return !flag2;
+				}
+				return true;
+			}
 		}
 		return true;
 	}

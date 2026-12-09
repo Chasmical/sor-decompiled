@@ -4264,8 +4264,8 @@ public class Agent : PlayfieldObject
 		this.Networktripped = false;
 		this.jumped = false;
 		this.SetOverHole(false);
-		this.overWall = false;
 		this.NetworkfellInHole = false;
+		this.overWall = false;
 	}
 
 	private IEnumerator Teleport2(Vector3 pos)
