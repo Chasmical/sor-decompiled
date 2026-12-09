@@ -25,6 +25,8 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 
 	public CanvasGroup parentCanvasGroup;
 
+	public GameObject worldSpaceGUIP;
+
 	public float offsetX;
 
 	public int curPos;
@@ -71,6 +73,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		this.parentTr = this.tr.parent.transform;
 		this.parentCanvasGroup = this.parentTr.GetComponent<CanvasGroup>();
 		this.parentCanvasGroup.alpha = 0f;
+		this.worldSpaceGUIP = this.tr.parent.transform.parent.transform.parent.gameObject;
 		if (base.name == "WeaponSelectImage1")
 		{
 			this.weaponSelectNum = 0;
@@ -109,14 +112,6 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		}
 		this.curPos = this.weaponSelectNum - 3;
 		WeaponSelectImage.weaponSelectNumTotal++;
-		if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode || !this.gc.sessionDataBig.slowMotionMenus)
-		{
-			this.defaultTime = 0.8f;
-		}
-		else
-		{
-			this.defaultTime = 0.16000001f;
-		}
 	}
 
 	public int CompareTo(WeaponSelectImage myWSL)
@@ -139,6 +134,14 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 
 	public void SelectUp()
 	{
+		if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode || !this.gc.sessionDataBig.slowMotionMenus)
+		{
+			this.defaultTime = 0.8f;
+		}
+		else
+		{
+			this.defaultTime = 0.16000001f;
+		}
 		this.timeLeft = this.defaultTime;
 		this.SlowTime();
 		this.isActive = true;
@@ -155,6 +158,14 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 
 	public void SelectDown()
 	{
+		if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode || !this.gc.sessionDataBig.slowMotionMenus)
+		{
+			this.defaultTime = 0.8f;
+		}
+		else
+		{
+			this.defaultTime = 0.16000001f;
+		}
 		this.timeLeft = this.defaultTime;
 		this.SlowTime();
 		this.isActive = true;

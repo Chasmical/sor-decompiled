@@ -1043,7 +1043,7 @@ public class LevelTransition : MonoBehaviour
 			}
 			try
 			{
-				this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Head");
+				this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 			catch
 			{
@@ -1071,7 +1071,7 @@ public class LevelTransition : MonoBehaviour
 			}
 			try
 			{
-				this.gc.playerAgent2.inventory.buffDisplay.RemoveArmor("Head");
+				this.gc.playerAgent2.inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 			catch
 			{
@@ -1095,7 +1095,7 @@ public class LevelTransition : MonoBehaviour
 				}
 				try
 				{
-					this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Head");
+					this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("ArmorHead");
 				}
 				catch
 				{
@@ -1116,7 +1116,7 @@ public class LevelTransition : MonoBehaviour
 				}
 				try
 				{
-					this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Head");
+					this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("ArmorHead");
 				}
 				catch
 				{
@@ -1269,16 +1269,23 @@ public class LevelTransition : MonoBehaviour
 		{
 			this.gc.cameraScriptS4.ChangeLayers(false);
 		}
-		this.gc.proTip.loadAmount = 1f;
-		this.gc.proTip.IncreaseLoadAmount();
-		this.gc.CreateMainPlayerAgent();
-		base.StartCoroutine(this.gc.WaitForRealStart());
-		if (this.gc.multiplayerMode)
+		if (this.gc.menuGUI.titleScreen)
 		{
-			this.gc.networkManagerExtra.StartNewLevel();
-			if (this.gc.serverPlayer)
+			this.gc.ReturnToMainMenu();
+		}
+		else
+		{
+			this.gc.proTip.loadAmount = 1f;
+			this.gc.proTip.IncreaseLoadAmount();
+			this.gc.CreateMainPlayerAgent();
+			base.StartCoroutine(this.gc.WaitForRealStart());
+			if (this.gc.multiplayerMode)
 			{
-				this.gc.networkManagerExtra.AddPlayersNewLevel();
+				this.gc.networkManagerExtra.StartNewLevel();
+				if (this.gc.serverPlayer)
+				{
+					this.gc.networkManagerExtra.AddPlayersNewLevel();
+				}
 			}
 		}
 		this.gc.justCameFromHomeBase = false;

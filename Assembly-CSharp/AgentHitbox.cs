@@ -502,6 +502,7 @@ public class AgentHitbox : MonoBehaviour
 		this.eyes.gameObject.SetActive(true);
 		this.head.gameObject.SetActive(true);
 		this.headPiece.gameObject.SetActive(true);
+		this.shadow.GetComponent<MeshRenderer>().enabled = true;
 		this.curPlayerDir = string.Empty;
 		this.hairType = string.Empty;
 		this.facialHairType = "None";

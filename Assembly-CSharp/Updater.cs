@@ -660,7 +660,10 @@ public class Updater : MonoBehaviour
 		{
 			try
 			{
-				weaponSelectImageList[j].LateUpdateWeaponSelectImage();
+				if (weaponSelectImageList[j].worldSpaceGUIP.activeSelf)
+				{
+					weaponSelectImageList[j].LateUpdateWeaponSelectImage();
+				}
 			}
 			catch
 			{

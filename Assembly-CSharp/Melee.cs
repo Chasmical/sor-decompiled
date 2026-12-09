@@ -643,6 +643,7 @@ public class Melee : PlayfieldObject
 					}
 					else
 					{
+						this.agent.inventory.fist.hitSoundType = "Normal";
 						this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
 						this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
 						this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
@@ -679,7 +680,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
-					goto IL_1CA4;
+					goto IL_1CBE;
 				}
 				case "ChloroformHankie":
 					this.SetWeaponCooldown(1f);
@@ -697,7 +698,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Handcuffs":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -714,7 +715,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "StealingGlove":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -731,7 +732,7 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 					}
 					this.hitParticlesTr.localPosition = Vector3.zero;
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Axe":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -749,7 +750,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "BaseballBat":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -767,7 +768,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Blowtorch":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -779,7 +780,7 @@ public class Melee : PlayfieldObject
 					this.realArm1.enabled = false;
 					this.realArm2.enabled = false;
 					this.twoHandSwing = true;
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Chainsaw":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -793,7 +794,7 @@ public class Melee : PlayfieldObject
 					this.twoHandSwing = true;
 					this.gc.audioHandler.Play(this.agent, "ChainsawSwing");
 					this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Crowbar":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -811,7 +812,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Duster":
 					this.SetWeaponCooldown(0f);
 					this.meleeContainerAnim.speed = 2f;
@@ -826,7 +827,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "ButlerBotClean");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "FlamingSword":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -844,11 +845,11 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "FlamingHook":
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Jackhammer":
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Knife":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -865,9 +866,9 @@ public class Melee : PlayfieldObject
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
 					}
 					this.hitParticlesTr.localPosition = new Vector3(0.3f, 0f, 0f);
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "KnockerMelee":
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "PlasmaSword":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -885,7 +886,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "PoliceBaton":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -901,7 +902,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Shovel":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -919,7 +920,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Sledgehammer":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -937,7 +938,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Sword":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 4f;
@@ -955,7 +956,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				case "Wrench":
 					this.SetWeaponCooldown(1f);
 					this.meleeContainerAnim.speed = 5f;
@@ -971,7 +972,7 @@ public class Melee : PlayfieldObject
 					{
 						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 					}
-					goto IL_1CA4;
+					goto IL_1CBE;
 				}
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -988,7 +989,7 @@ public class Melee : PlayfieldObject
 					this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
-				IL_1CA4:;
+				IL_1CBE:;
 			}
 			catch
 			{

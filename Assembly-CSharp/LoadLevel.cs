@@ -10618,7 +10618,20 @@ public class LoadLevel : MonoBehaviour
 		{
 			Debug.Log("Instantiate NetworkManager (LoadLevel)");
 			this.gc.InstantiateNetworkManager();
-			this.gc.loadLevel.LoadScene("MainGame");
+			if (this.gc.noSceneChangeReturn)
+			{
+				this.gc.returningToMainMenu = true;
+				this.gc.multiplayerMode = false;
+				this.gc.coopMode = false;
+				this.gc.fourPlayerMode = false;
+				this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
+				this.gc.mainTimeScale = 0f;
+				this.gc.mainGUI.menuGUI.titleScreen = true;
+			}
+			else
+			{
+				this.gc.loadLevel.LoadScene("MainGame");
+			}
 		}
 		else
 		{
@@ -10629,12 +10642,38 @@ public class LoadLevel : MonoBehaviour
 				this.gc.sessionDataBig.progressedToLevel2 = false;
 				this.gc.networkManagerExtra.StopHostingExtra();
 				Debug.Log("StopHost");
-				this.gc.loadLevel.LoadScene("MainGame");
+				if (this.gc.noSceneChangeReturn)
+				{
+					this.gc.returningToMainMenu = true;
+					this.gc.multiplayerMode = false;
+					this.gc.coopMode = false;
+					this.gc.fourPlayerMode = false;
+					this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
+					this.gc.mainTimeScale = 0f;
+					this.gc.mainGUI.menuGUI.titleScreen = true;
+				}
+				else
+				{
+					this.gc.loadLevel.LoadScene("MainGame");
+				}
 			}
 			else
 			{
 				this.gc.networkManagerExtra.StopClientingExtra();
-				SceneManager.LoadScene("MainGame");
+				if (this.gc.noSceneChangeReturn)
+				{
+					this.gc.returningToMainMenu = true;
+					this.gc.multiplayerMode = false;
+					this.gc.coopMode = false;
+					this.gc.fourPlayerMode = false;
+					this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
+					this.gc.mainTimeScale = 0f;
+					this.gc.mainGUI.menuGUI.titleScreen = true;
+				}
+				else
+				{
+					SceneManager.LoadScene("MainGame");
+				}
 			}
 		}
 		yield break;

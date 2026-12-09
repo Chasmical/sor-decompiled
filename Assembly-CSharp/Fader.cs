@@ -97,10 +97,13 @@ public class Fader : MonoBehaviour
 			this.AddLetterboxSides();
 			this.gc.audioHandler.StopAllSounds();
 			base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
-			this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
-			this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
-			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
-			this.gc.mainTimeScale = 1f;
+			if (!this.gc.menuGUI.titleScreen)
+			{
+				this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
+				this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
+				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
+				this.gc.mainTimeScale = 1f;
+			}
 		}
 	}
 

@@ -7198,7 +7198,10 @@ public class ObjectMult : NetworkBehaviour
 		});
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatMessage");
 		this.gc.chatLog.AddChatlogText(text, flag);
-		this.agent.Say(myMessage);
+		if (!this.gc.ending.enabled)
+		{
+			this.agent.Say(myMessage);
+		}
 	}
 
 	public void ShowChatMessagePersonal(string myMessage)

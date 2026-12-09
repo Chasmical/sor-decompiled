@@ -203,7 +203,22 @@ public class InvDatabase : MonoBehaviour
 		{
 			try
 			{
-				this.weaponSelectionGO = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+				if (this.agent.isPlayer == 1)
+				{
+					this.weaponSelectionGO = this.gc.weaponSelectionGO;
+				}
+				else if (this.agent.isPlayer == 2)
+				{
+					this.weaponSelectionGO = this.gc.weaponSelectionGO2;
+				}
+				else if (this.agent.isPlayer == 3)
+				{
+					this.weaponSelectionGO = this.gc.weaponSelectionGO3;
+				}
+				else if (this.agent.isPlayer == 4)
+				{
+					this.weaponSelectionGO = this.gc.weaponSelectionGO4;
+				}
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
 					if (this.agent.isPlayer == 1)
@@ -235,6 +250,22 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
+					if (this.agent.isPlayer == 1)
+					{
+						this.weaponSelectionGO = this.gc.weaponSelectionGO;
+					}
+					else if (this.agent.isPlayer == 2)
+					{
+						this.weaponSelectionGO = this.gc.weaponSelectionGO2;
+					}
+					else if (this.agent.isPlayer == 3)
+					{
+						this.weaponSelectionGO = this.gc.weaponSelectionGO3;
+					}
+					else if (this.agent.isPlayer == 4)
+					{
+						this.weaponSelectionGO = this.gc.weaponSelectionGO4;
+					}
 					if (this.agent.isPlayer == 1)
 					{
 						this.weaponSelectionGO = this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
@@ -3274,7 +3305,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void DestroyItem(InvItem item)
 	{
-		this.DestroyItem(item, true);
+		this.DestroyItem(item, true, false);
 	}
 
 	public void DestroyItem(InvItem item, bool toolbarMove)

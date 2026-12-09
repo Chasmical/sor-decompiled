@@ -9,6 +9,8 @@ public class WorldSpaceGUI : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameObject go;
+
 	public Agent agent;
 
 	public GameObject statusEffectTextNest;
@@ -126,6 +128,7 @@ public class WorldSpaceGUI : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.go = base.gameObject;
 	}
 
 	public void RealAwake()
@@ -172,41 +175,65 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 			this.useOn = this.agent.mainGUI.transform.Find("2Player").transform.Find("UseOn").gameObject;
 		}
-		this.objectButtons = base.transform.Find("Scaler").transform.Find("ObjectButtons").gameObject;
-		this.objectNameDisplay = base.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		try
 		{
 			if (this.agent.isPlayer == 1)
 			{
-				this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
-				this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
-				this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
-				this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
+				this.objectButtons = this.gc.objectButtonsGO;
+				this.objectNameDisplay = this.gc.objectNameDisplayGO;
 			}
 			else if (this.agent.isPlayer == 2)
 			{
-				this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
-				this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
-				this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
-				this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
+				this.objectButtons = this.gc.objectButtonsGO2;
+				this.objectNameDisplay = this.gc.objectNameDisplayGO2;
 			}
-			if (this.gc.fourPlayerMode)
+			else if (this.agent.isPlayer == 3)
 			{
-				if (this.agent.isPlayer == 3)
+				this.objectButtons = this.gc.objectButtonsGO3;
+				this.objectNameDisplay = this.gc.objectNameDisplayGO3;
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.objectButtons = this.gc.objectButtonsGO4;
+				this.objectNameDisplay = this.gc.objectNameDisplayGO4;
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				if (this.agent.isPlayer == 1)
 				{
-					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
-					this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
-					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
-					this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
+					this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
+					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
+					this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
 				}
-				else if (this.agent.isPlayer == 4)
+				else if (this.agent.isPlayer == 2)
 				{
-					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
-					this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
-					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
-					this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
+					this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
+					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
+					this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					if (this.agent.isPlayer == 3)
+					{
+						this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
+						this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+						this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
+						this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+					}
+					else if (this.agent.isPlayer == 4)
+					{
+						this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
+						this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+						this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
+						this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+					}
 				}
 			}
+		}
+		catch
+		{
 		}
 		this.objectNameDisplayText = this.objectNameDisplay.transform.GetChild(0).GetComponentInChildren<Text>();
 		this.objectNameDisplayTextRect = this.objectNameDisplayText.GetComponent<RectTransform>();
@@ -328,8 +355,8 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.agent.mainGUI.transform.Find("2Player").Find("UseOn").gameObject.SetActive(false);
 			this.agent.mainGUI.transform.Find("2Player").Find("ObjectButtons").gameObject.SetActive(false);
 		}
-		this.startingInfo = GameObject.Find("StartingInfo");
-		this.startingInfo2 = GameObject.Find("StartingInfo2");
+		this.startingInfo = GameObject.Find("WorldSpaceGUIZoom").transform.Find("StartingInfo").gameObject;
+		this.startingInfo2 = GameObject.Find("WorldSpaceGUIZoom").transform.Find("StartingInfo2").gameObject;
 		this.tr = base.transform;
 		this.takeAllButton = this.chest.transform.GetChild(0).transform.Find("TakeAllButton").GetComponent<Button>();
 		if (this.agent.isPlayer == 1)

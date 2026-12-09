@@ -1892,7 +1892,7 @@ public class MenuGUI : MonoBehaviour
 				break;
 			case "EnterPassword":
 				GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
-				this.PressedSubmitPasswordButton();
+				this.PressedSubmitPasswordButtonA();
 				break;
 			}
 		}
@@ -4650,7 +4650,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					if (this.passwordEntry.activeSelf && Input.GetKeyDown(KeyCode.Return))
 					{
-						this.PressedSubmitPasswordButton();
+						this.PressedSubmitPasswordButtonA();
 					}
 					if (this.settingsTwitch.activeSelf && Input.GetKeyDown(KeyCode.Tab))
 					{
@@ -5795,7 +5795,7 @@ public class MenuGUI : MonoBehaviour
 		}
 	}
 
-	public void PressedSubmitPasswordButton()
+	public void PressedSubmitPasswordButtonA()
 	{
 		string text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
 		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
@@ -13522,7 +13522,7 @@ public class MenuGUI : MonoBehaviour
 			this.PressedNoThanksButton();
 			break;
 		case "SubmitPasswordButton":
-			this.PressedSubmitPasswordButton();
+			this.PressedSubmitPasswordButtonA();
 			break;
 		case "CancelConnectingButton":
 			this.PressedCancelConnectingButton();

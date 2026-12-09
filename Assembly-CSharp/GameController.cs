@@ -92,6 +92,8 @@ public class GameController : MonoBehaviour
 
 	public string testAddTrait;
 
+	public bool noSceneChangeReturn;
+
 	public int __________________;
 
 	public float musicVolume;
@@ -654,6 +656,30 @@ public class GameController : MonoBehaviour
 
 	public Chatlog chatLog;
 
+	public GameObject weaponSelectionGO;
+
+	public GameObject weaponSelectionGO2;
+
+	public GameObject weaponSelectionGO3;
+
+	public GameObject weaponSelectionGO4;
+
+	public GameObject objectButtonsGO;
+
+	public GameObject objectButtonsGO2;
+
+	public GameObject objectButtonsGO3;
+
+	public GameObject objectButtonsGO4;
+
+	public GameObject objectNameDisplayGO;
+
+	public GameObject objectNameDisplayGO2;
+
+	public GameObject objectNameDisplayGO3;
+
+	public GameObject objectNameDisplayGO4;
+
 	public bool serverPlayer;
 
 	public Agent hostPlayer;
@@ -765,6 +791,8 @@ public class GameController : MonoBehaviour
 	protected Callback<GameLobbyJoinRequested_t> gameLobbyJoinRequested;
 
 	protected Callback<LobbyDataUpdate_t> Callback_lobbyInfo;
+
+	public bool returningToMainMenu;
 
 	public bool waitingForSaveLoad;
 
@@ -1090,6 +1118,18 @@ public class GameController : MonoBehaviour
 		this.objectInfoNestP2 = this.worldSpaceGUIP2Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
 		this.objectInfoNestP3 = this.worldSpaceGUIP3Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
 		this.objectInfoNestP4 = this.worldSpaceGUIP4Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
+		this.weaponSelectionGO = this.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+		this.weaponSelectionGO2 = this.worldSpaceGUI2.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+		this.weaponSelectionGO3 = this.worldSpaceGUI3.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+		this.weaponSelectionGO4 = this.worldSpaceGUI4.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+		this.objectButtonsGO = this.worldSpaceGUI.transform.Find("Scaler").transform.Find("ObjectButtons").gameObject;
+		this.objectButtonsGO2 = this.worldSpaceGUI2.transform.Find("Scaler").transform.Find("ObjectButtons").gameObject;
+		this.objectButtonsGO3 = this.worldSpaceGUI3.transform.Find("Scaler").transform.Find("ObjectButtons").gameObject;
+		this.objectButtonsGO4 = this.worldSpaceGUI4.transform.Find("Scaler").transform.Find("ObjectButtons").gameObject;
+		this.objectNameDisplayGO = this.worldSpaceGUI.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
+		this.objectNameDisplayGO2 = this.worldSpaceGUI2.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
+		this.objectNameDisplayGO3 = this.worldSpaceGUI3.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
+		this.objectNameDisplayGO4 = this.worldSpaceGUI4.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
 		this.questMarkerNest = GameObject.Find("QuestMarkerNest");
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
 		this.operatingBarNest = GameObject.Find("OperatingBarNest");
@@ -1251,7 +1291,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_1247;
+								goto IL_147B;
 							}
 						}
 						try
@@ -1266,7 +1306,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_1247:;
+						IL_147B:;
 					}
 					catch
 					{
@@ -1285,6 +1325,100 @@ public class GameController : MonoBehaviour
 			this.doLoadUnlockDataDebug = true;
 		}
 		base.StartCoroutine(this.Awake2());
+	}
+
+	public void ReturnToMainMenu()
+	{
+		this.awakenedObjects = false;
+		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
+		{
+			if (GameObject.Find("NetworkManager") == null)
+			{
+				Debug.Log("Instantiate NetworkManager (GameController)");
+				this.InstantiateNetworkManager();
+			}
+			this.CreateMainPlayerAgent();
+			this.mainGUI.menuGUI = this.menuGUI;
+			this.mainGUI.invInterface = this.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
+			this.playerControl.RealAwake();
+			this.playerControl.RealStart();
+			base.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
+			base.StartCoroutine(this.NewStuff3());
+			this.saveGame.IsValid(false, false);
+			this.saveGame.IsValid(true, false);
+			this.saveGame.IsValid(true, true);
+		}
+		this.mainGUI.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+		try
+		{
+			this.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.mainGUI2.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.coopMinimapSpot.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.mainGUI3.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.mainGUI4.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+		}
+		catch
+		{
+		}
+		Debug.Log("GC Network Manager Setup");
+		if (NetworkManagerExtra.networkManagerExtra == null)
+		{
+			GameObject gameObject = GameObject.Find("NetworkManager");
+			if (gameObject != null)
+			{
+				this.networkManagerExtra = gameObject.GetComponent<NetworkManagerExtra>();
+			}
+		}
+		else
+		{
+			this.networkManagerExtra = NetworkManagerExtra.networkManagerExtra;
+		}
+		if (this.networkManagerExtra != null)
+		{
+			this.networkManagerExtra.StartNewLevel();
+		}
+		this.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 0f;
+		this.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = false;
+		base.StartCoroutine(this.WaitForRealStart());
+		this.RealStart();
 	}
 
 	private IEnumerator Awake2()
@@ -1615,6 +1749,18 @@ public class GameController : MonoBehaviour
 			yield return null;
 		}
 		this.menuGUI.OpenMainMenu();
+		yield break;
+	}
+
+	private IEnumerator NewStuff3()
+	{
+		yield return null;
+		while (this.menuGUI.offlineSaveValid == 0 || this.menuGUI.onlineHostSaveValid == 0 || this.menuGUI.onlineClientSaveValid == 0)
+		{
+			yield return null;
+		}
+		this.menuGUI.OpenMainMenu();
+		this.menuGUI.CloseYesNoScreen();
 		yield break;
 	}
 
@@ -2423,6 +2569,7 @@ public class GameController : MonoBehaviour
 		if (this.coopMode || this.fourPlayerMode)
 		{
 			this.worldSpaceGUI2.gameObject.SetActive(true);
+			this.worldSpaceGUIP2Tr.gameObject.SetActive(true);
 			this.playerAgent2.worldSpaceGUI = this.worldSpaceGUI2;
 			this.worldSpaceGUI2.agent = this.playerAgent2;
 			IEnumerator enumerator = this.worldSpaceGUI2.transform.GetEnumerator();
@@ -2446,9 +2593,15 @@ public class GameController : MonoBehaviour
 					disposable.Dispose();
 				}
 			}
+			if (this.coopMode)
+			{
+				this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
+				this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
+			}
 			if (this.fourPlayerMode)
 			{
 				this.worldSpaceGUI3.gameObject.SetActive(true);
+				this.worldSpaceGUIP3Tr.gameObject.SetActive(true);
 				this.playerAgent3.worldSpaceGUI = this.worldSpaceGUI3;
 				this.worldSpaceGUI3.agent = this.playerAgent3;
 				IEnumerator enumerator2 = this.worldSpaceGUI3.transform.GetEnumerator();
@@ -2473,6 +2626,7 @@ public class GameController : MonoBehaviour
 					}
 				}
 				this.worldSpaceGUI4.gameObject.SetActive(true);
+				this.worldSpaceGUIP4Tr.gameObject.SetActive(true);
 				this.playerAgent4.worldSpaceGUI = this.worldSpaceGUI4;
 				this.worldSpaceGUI4.agent = this.playerAgent4;
 				IEnumerator enumerator3 = this.worldSpaceGUI4.transform.GetEnumerator();
@@ -2502,9 +2656,12 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.worldSpaceGUI2.gameObject);
-				global::UnityEngine.Object.Destroy(this.worldSpaceGUI3.gameObject);
-				global::UnityEngine.Object.Destroy(this.worldSpaceGUI4.gameObject);
+				this.worldSpaceGUI2.gameObject.SetActive(false);
+				this.worldSpaceGUI3.gameObject.SetActive(false);
+				this.worldSpaceGUI4.gameObject.SetActive(false);
+				this.worldSpaceGUIP2Tr.gameObject.SetActive(false);
+				this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
+				this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -2514,7 +2671,12 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.worldSpaceGUI2.gameObject);
+				this.worldSpaceGUI2.gameObject.SetActive(false);
+				this.worldSpaceGUI3.gameObject.SetActive(false);
+				this.worldSpaceGUI4.gameObject.SetActive(false);
+				this.worldSpaceGUIP2Tr.gameObject.SetActive(false);
+				this.worldSpaceGUIP3Tr.gameObject.SetActive(false);
+				this.worldSpaceGUIP4Tr.gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -2600,9 +2762,9 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.nonClickableGUI2.gameObject);
-				global::UnityEngine.Object.Destroy(this.nonClickableGUI3.gameObject);
-				global::UnityEngine.Object.Destroy(this.nonClickableGUI4.gameObject);
+				this.nonClickableGUI2.gameObject.SetActive(false);
+				this.nonClickableGUI3.gameObject.SetActive(false);
+				this.nonClickableGUI4.gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -2612,7 +2774,7 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.nonClickableGUI2.gameObject);
+				this.nonClickableGUI2.gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -2634,7 +2796,14 @@ public class GameController : MonoBehaviour
 		if (this.coopMode || this.fourPlayerMode)
 		{
 			this.mainGUI.gameObject.SetActive(true);
-			this.mainGUI2 = GameObject.Find("MainGUI2").GetComponent<MainGUI>();
+			try
+			{
+				this.mainGUI2 = GameObject.Find("MainGUI2").GetComponent<MainGUI>();
+			}
+			catch
+			{
+			}
+			this.mainGUI2.gameObject.SetActive(true);
 			this.mainGUI2.agent = this.playerAgent2;
 			this.playerAgent2.mainGUI = this.mainGUI2;
 			IEnumerator enumerator7 = this.mainGUI2.transform.GetEnumerator();
@@ -2715,9 +2884,9 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.mainGUI2.gameObject);
-				global::UnityEngine.Object.Destroy(this.mainGUI3.gameObject);
-				global::UnityEngine.Object.Destroy(this.mainGUI4.gameObject);
+				this.mainGUI2.gameObject.SetActive(false);
+				this.mainGUI3.gameObject.SetActive(false);
+				this.mainGUI4.gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -2727,7 +2896,7 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.mainGUI2.gameObject);
+				this.mainGUI2.gameObject.SetActive(false);
 			}
 			catch
 			{

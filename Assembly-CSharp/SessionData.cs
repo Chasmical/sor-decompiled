@@ -675,11 +675,14 @@ public class SessionData : MonoBehaviour
 		this.customCharacterData[playerNum] = agent.customCharacterData;
 		if (isLevelEnd)
 		{
-			foreach (InvItem invItem2 in this.invItemList[playerNum])
+			List<InvItem> list = new List<InvItem>();
+			for (int num3 = 0; num3 < this.invItemList[playerNum].Count; num3++)
 			{
+				InvItem invItem2 = this.invItemList[playerNum][num3];
 				if (invItem2.destroyAtLevelEnd)
 				{
 					agent.inventory.DestroyItem(invItem2);
+					this.invItemList[playerNum][num3] = new InvItem();
 				}
 			}
 			gameController = null;
