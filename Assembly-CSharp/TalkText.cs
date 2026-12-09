@@ -1,0 +1,202 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class TalkText : MonoBehaviour
+{
+	private GameController gc;
+
+	public Text myText;
+
+	public PlayfieldObject playfieldObject;
+
+	public Transform tr;
+
+	public Transform tr2;
+
+	public GameObject go;
+
+	public float textTimer;
+
+	public bool setTalkTextTime;
+
+	public CanvasGroup canvasGroup;
+
+	public CanvasGroup textCanvasGroup;
+
+	public Canvas canvas;
+
+	public bool isActive;
+
+	public RectTransform rectTransform;
+
+	public RectTransform myTextRect;
+
+	public RectTransform panelEdgesRect;
+
+	public RectTransform backgroundRect;
+
+	public float curPosY;
+
+	public float curScale;
+
+	public bool importantText;
+
+	public Transform panelEdgesTr;
+
+	public GameObject backgroundGo;
+
+	public Transform backgroundTr;
+
+	public ContentSizeFitter contentSizeFitter;
+
+	private void OnEnable()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.tr2 = base.transform.GetChild(0).transform;
+		this.go = base.gameObject;
+		this.myText = base.GetComponentInChildren<Text>();
+		this.contentSizeFitter = base.GetComponentInChildren<ContentSizeFitter>();
+		this.rectTransform = base.GetComponent<RectTransform>();
+		this.myTextRect = this.myText.GetComponent<RectTransform>();
+		this.textTimer = 3f;
+		this.setTalkTextTime = false;
+		this.canvasGroup = base.GetComponent<CanvasGroup>();
+		this.canvas = base.GetComponent<Canvas>();
+		this.textCanvasGroup = this.tr2.FindChild("TalkTextReal").GetComponent<CanvasGroup>();
+		this.panelEdgesTr = this.tr2.FindChild("PanelEdges").transform;
+		this.backgroundTr = this.tr2.FindChild("Background").transform;
+		this.backgroundGo = this.backgroundTr.gameObject;
+		this.panelEdgesRect = this.panelEdgesTr.GetComponent<RectTransform>();
+		this.backgroundRect = this.backgroundTr.GetComponent<RectTransform>();
+		this.isActive = true;
+		this.canvasGroup.alpha = 0f;
+		this.textCanvasGroup.alpha = 0f;
+		this.rectTransform.localScale = new Vector3(0.0072f, 0.0072f, 0.0072f);
+		this.curPosY = -0.14f;
+		this.curScale = 0.72f;
+	}
+
+	private void OnDisable()
+	{
+	}
+
+	private void Start()
+	{
+		this.canvas.overrideSorting = true;
+		this.canvas.sortingOrder = 0;
+		if (this.gc.changeFont)
+		{
+			this.gc.SetFont(this.myText);
+		}
+	}
+
+	public void DestroyMe()
+	{
+		this.playfieldObject.talkText = null;
+		base.gameObject.Recycle();
+	}
+
+	private void LateUpdate()
+	{
+		if (this.playfieldObject == null)
+		{
+			return;
+		}
+		if (this.playfieldObject.tr == null)
+		{
+			return;
+		}
+		this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.9f + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f) + this.curPosY, -8f);
+		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
+		if (this.textTimer > 0f)
+		{
+			if (Time.timeScale > 0f)
+			{
+				this.textTimer -= Time.deltaTime * (1f / Time.timeScale);
+			}
+		}
+		else
+		{
+			this.isActive = false;
+		}
+		this.contentSizeFitter.enabled = true;
+		LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
+		float num = this.myTextRect.rect.width;
+		float num2 = 55f;
+		if (num > 1400f)
+		{
+			num = 1400f;
+			this.contentSizeFitter.enabled = false;
+			this.myTextRect.sizeDelta = new Vector2(1400f, 1080f);
+			LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
+			this.backgroundTr.localPosition = new Vector2(0f, 27f);
+			num2 = 99f;
+			if (!this.setTalkTextTime)
+			{
+				this.textTimer = 5f;
+				this.setTalkTextTime = true;
+			}
+		}
+		else
+		{
+			this.backgroundTr.localPosition = new Vector2(0f, 5f);
+			if (!this.setTalkTextTime)
+			{
+				this.textTimer = 3f;
+				this.setTalkTextTime = true;
+			}
+		}
+		this.panelEdgesRect.sizeDelta = new Vector2(num * 0.5f + 50f, num2);
+		this.backgroundRect.sizeDelta = new Vector2(num * 0.5f + 50f, num2);
+	}
+
+	public void UpdateStuff()
+	{
+		if (!this.isActive && Time.timeScale > 0f)
+		{
+			if (this.canvasGroup.alpha > 0f)
+			{
+				this.canvasGroup.alpha -= 0.15f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.textCanvasGroup.alpha -= 0.15f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.curScale -= 0.04f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.curPosY -= 0.02f * Time.deltaTime * 60f * (1f / Time.timeScale);
+			}
+			if (this.canvasGroup.alpha <= 0f)
+			{
+				this.canvasGroup.alpha = 0f;
+				this.textCanvasGroup.alpha = 0f;
+				this.curScale = this.curScale;
+				this.curPosY = -0.14f;
+				this.DestroyMe();
+			}
+		}
+		else if (Time.timeScale > 0f)
+		{
+			if (this.canvasGroup.alpha < 1f)
+			{
+				this.canvasGroup.alpha += 0.25f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.textCanvasGroup.alpha += 0.25f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.curScale += 0.04f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.curPosY += 0.02f * Time.deltaTime * 60f * (1f / Time.timeScale);
+			}
+			if (this.canvasGroup.alpha >= 1f)
+			{
+				this.canvasGroup.alpha = 1f;
+				this.textCanvasGroup.alpha = 1f;
+				this.curScale = 1f;
+				this.curPosY = 0f;
+			}
+		}
+	}
+
+	private void Update()
+	{
+		this.UpdateStuff();
+	}
+
+	public void FixedUpdate()
+	{
+	}
+}

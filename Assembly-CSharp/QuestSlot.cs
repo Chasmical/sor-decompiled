@@ -1,0 +1,1137 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using Vectrosity;
+
+public class QuestSlot : MonoBehaviour
+{
+	private GameController gc;
+
+	public GameObject go;
+
+	public InvInterface invInterface;
+
+	public Agent agent;
+
+	public Quest quest;
+
+	public Quests quests;
+
+	public Image questBackground;
+
+	public Image questColorIndicator;
+
+	public Transform questColorIndicatorTr;
+
+	public CanvasGroup canvasGroup;
+
+	public Image panelEdges;
+
+	public Text questTitle;
+
+	public Text questDescription;
+
+	public Text questInstruction1;
+
+	public Text questInstruction2;
+
+	public Text questInstruction3;
+
+	public Image questImage1;
+
+	public Image questImage2;
+
+	public Image questImage3;
+
+	public InvSlot fakeSlot;
+
+	public InvSlot questInstructionItem1;
+
+	public GameObject questInstructionItem1Go;
+
+	public InvSlot questInstructionItem2;
+
+	public GameObject questInstructionItem2Go;
+
+	public Text questStartingItems;
+
+	public InvSlot questStartingItem1;
+
+	public GameObject questStartingItem1Go;
+
+	public InvSlot questStartingItem2;
+
+	public GameObject questStartingItem2Go;
+
+	public Text questRewards;
+
+	public InvSlot questReward1;
+
+	public GameObject questReward1Go;
+
+	public InvSlot questReward2;
+
+	public GameObject questReward2Go;
+
+	public GameObject[] slotAgent;
+
+	public bool[] setSlotAgent;
+
+	public Text questStatus;
+
+	public Text buttonText;
+
+	public Button questActionButton;
+
+	public Image questActionButtonImage;
+
+	public GameObject questActionButtonGo;
+
+	public GameObject questActionButtonReplacementTextGo;
+
+	public Text questActionButtonReplacementText;
+
+	public Text instructionText;
+
+	public Text optionalText;
+
+	public List<ChooseQuestButton> chooseQuestButtonList = new List<ChooseQuestButton>();
+
+	public Quest myQuest;
+
+	public QuestSheet questSheet;
+
+	public List<VectorLine> questLines = new List<VectorLine>();
+
+	public Material lineMaterial;
+
+	public Texture lineTexture;
+
+	public string slotColor;
+
+	public Color32 blueBackground;
+
+	public Color32 purpleBackground;
+
+	public Color32 redBackground;
+
+	public Color32 yellowBackground;
+
+	public Color32 orangeBackground;
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+		this.go = base.gameObject;
+		this.quests = this.gc.GetComponent<Quests>();
+		this.questSheet = base.transform.parent.GetComponent<QuestSheet>();
+		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
+		this.agent = this.gc.playerAgent;
+		this.quest = null;
+		this.myQuest = null;
+		this.questBackground = base.transform.FindChild("QuestBackground").GetComponent<Image>();
+		this.questColorIndicator = base.transform.FindChild("QuestColorIndicator").GetComponent<Image>();
+		this.questColorIndicatorTr = this.questColorIndicator.transform;
+		this.canvasGroup = base.GetComponent<CanvasGroup>();
+		this.questTitle = base.transform.FindChild("QuestTitle").GetComponent<Text>();
+		this.questDescription = base.transform.FindChild("QuestDescription").GetComponent<Text>();
+		this.fakeSlot = base.transform.FindChild("FakeSlot").GetComponent<InvSlot>();
+		this.panelEdges = base.transform.FindChild("PanelEdges").GetComponent<Image>();
+		this.questInstruction1 = base.transform.FindChild("QuestInstruction1").GetComponent<Text>();
+		this.questInstruction2 = base.transform.FindChild("QuestInstruction2").GetComponent<Text>();
+		this.questInstruction3 = base.transform.FindChild("QuestInstruction3").GetComponent<Text>();
+		this.questImage1 = base.transform.FindChild("QuestImage1").GetComponent<Image>();
+		this.questImage2 = base.transform.FindChild("QuestImage2").GetComponent<Image>();
+		this.questImage3 = base.transform.FindChild("QuestImage3").GetComponent<Image>();
+		this.questInstructionItem1 = base.transform.FindChild("QuestInstructionItem1").GetComponent<InvSlot>();
+		this.gc.mainGUI.AllSlots.Add(this.questInstructionItem1);
+		this.questInstructionItem1Go = base.transform.FindChild("QuestInstructionItem1").gameObject;
+		this.questInstructionItem1.slotType = "QuestItem";
+		this.questInstructionItem2 = base.transform.FindChild("QuestInstructionItem2").GetComponent<InvSlot>();
+		this.gc.mainGUI.AllSlots.Add(this.questInstructionItem2);
+		this.questInstructionItem2Go = base.transform.FindChild("QuestInstructionItem2").gameObject;
+		this.questInstructionItem2.slotType = "QuestItem";
+		this.optionalText = base.transform.FindChild("OptionalText").GetComponent<Text>();
+		this.questStartingItems = base.transform.FindChild("QuestStartingItems").GetComponent<Text>();
+		this.questStartingItem1 = base.transform.FindChild("QuestStartingItem1").GetComponent<InvSlot>();
+		this.gc.mainGUI.AllSlots.Add(this.questStartingItem1);
+		this.questStartingItem1Go = base.transform.FindChild("QuestStartingItem1").gameObject;
+		this.questStartingItem1.slotType = "QuestItem";
+		this.questStartingItem2 = base.transform.FindChild("QuestStartingItem2").GetComponent<InvSlot>();
+		this.gc.mainGUI.AllSlots.Add(this.questStartingItem2);
+		this.questStartingItem2Go = base.transform.FindChild("QuestStartingItem2").gameObject;
+		this.questStartingItem2.slotType = "QuestItem";
+		this.questRewards = base.transform.FindChild("QuestRewards").GetComponent<Text>();
+		this.questReward1 = base.transform.FindChild("QuestReward1").GetComponent<InvSlot>();
+		this.gc.mainGUI.AllSlots.Add(this.questReward1);
+		this.questReward1Go = base.transform.FindChild("QuestReward1").gameObject;
+		this.questReward1.slotType = "QuestItem";
+		this.questReward2 = base.transform.FindChild("QuestReward2").GetComponent<InvSlot>();
+		this.gc.mainGUI.AllSlots.Add(this.questReward2);
+		this.questReward2Go = base.transform.FindChild("QuestReward2").gameObject;
+		this.questReward2.slotType = "QuestItem";
+		this.questStatus = base.transform.FindChild("QuestStatus").GetComponent<Text>();
+		this.buttonText = base.transform.FindChild("QuestActionButton").transform.GetChild(0).GetComponent<Text>();
+		this.questActionButton = base.transform.FindChild("QuestActionButton").GetComponent<Button>();
+		this.questActionButtonGo = base.transform.FindChild("QuestActionButton").gameObject;
+		this.questActionButtonImage = this.questActionButtonGo.transform.FindChild("ButtonImage").GetComponent<Image>();
+		this.questActionButtonReplacementTextGo = base.transform.FindChild("QuestActionButtonReplacementText").gameObject;
+		this.questActionButtonReplacementText = this.questActionButtonReplacementTextGo.GetComponent<Text>();
+		this.questActionButtonReplacementTextGo.SetActive(false);
+		BoxCollider2D boxCollider2D = this.questInstructionItem1.gameObject.AddComponent<BoxCollider2D>();
+		boxCollider2D.isTrigger = true;
+		boxCollider2D.size = new Vector2(80f, 80f);
+		this.questInstruction1.tag = "QuestInvSlot";
+		boxCollider2D = this.questInstructionItem2.gameObject.AddComponent<BoxCollider2D>();
+		boxCollider2D.isTrigger = true;
+		boxCollider2D.size = new Vector2(80f, 80f);
+		this.questInstruction2.tag = "QuestInvSlot";
+		boxCollider2D = this.questStartingItem1.gameObject.AddComponent<BoxCollider2D>();
+		boxCollider2D.isTrigger = true;
+		boxCollider2D.size = new Vector2(80f, 80f);
+		this.questStartingItem1.tag = "QuestInvSlot";
+		boxCollider2D = this.questStartingItem2.gameObject.AddComponent<BoxCollider2D>();
+		boxCollider2D.isTrigger = true;
+		boxCollider2D.size = new Vector2(80f, 80f);
+		this.questStartingItem2.tag = "QuestInvSlot";
+		boxCollider2D = this.questReward1.gameObject.AddComponent<BoxCollider2D>();
+		boxCollider2D.isTrigger = true;
+		boxCollider2D.size = new Vector2(80f, 80f);
+		this.questReward1.tag = "QuestInvSlot";
+		boxCollider2D = this.questReward2.gameObject.AddComponent<BoxCollider2D>();
+		boxCollider2D.isTrigger = true;
+		boxCollider2D.size = new Vector2(80f, 80f);
+		this.questReward2.tag = "QuestInvSlot";
+		this.blueBackground = new Color32(0, 36, 36, 180);
+		this.purpleBackground = new Color32(36, 0, 36, 180);
+		this.redBackground = new Color32(36, 0, 0, 180);
+		this.yellowBackground = new Color32(36, 36, 0, 180);
+		this.orangeBackground = new Color32(36, 36, 0, 180);
+		this.slotAgent = new GameObject[2];
+		this.setSlotAgent = new bool[2];
+		this.questRewards.text = this.gc.nameDB.GetName("Rewards", "Interface");
+		if (base.name == "QuestSlot4")
+		{
+			this.optionalText.text = this.gc.nameDB.GetName("Optional", "Interface");
+		}
+		else
+		{
+			this.optionalText.gameObject.SetActive(false);
+		}
+		this.slotAgent[0] = global::UnityEngine.Object.Instantiate<GameObject>(this.invInterface.slotAgent);
+		this.slotAgent[0].transform.position = this.questImage1.transform.position;
+		this.slotAgent[0].transform.SetParent(this.questImage1.transform);
+		this.slotAgent[0].transform.localScale = new Vector3(1f, 1f, 1f);
+		this.slotAgent[0].gameObject.SetActive(true);
+		this.slotAgent[1] = global::UnityEngine.Object.Instantiate<GameObject>(this.invInterface.slotAgent);
+		this.slotAgent[1].transform.position = this.questImage2.transform.position;
+		this.slotAgent[1].transform.SetParent(this.questImage2.transform);
+		this.slotAgent[1].transform.localScale = new Vector3(1f, 1f, 1f);
+		this.slotAgent[1].gameObject.SetActive(true);
+		this.HideSlotAgent();
+	}
+
+	public void UpdateQuest()
+	{
+		if (this.questSheet.otherAgent != null && this.myQuest != null)
+		{
+			this.canvasGroup.alpha = 0.25f;
+		}
+		else
+		{
+			this.canvasGroup.alpha = 1f;
+		}
+		if (this.quest != null && this.quest == this.questSheet.questSlot[3].quest)
+		{
+			this.canvasGroup.alpha = 1f;
+		}
+		bool flag;
+		if (this.questSheet.otherAgent != null && this.myQuest == null)
+		{
+			if (this.questSheet.otherAgent.questGiverQuest != null)
+			{
+				this.quest = this.questSheet.otherAgent.questGiverQuest;
+			}
+			else if (this.questSheet.otherAgent.questEnderQuest != null)
+			{
+				this.quest = this.questSheet.otherAgent.questEnderQuest;
+			}
+			flag = true;
+		}
+		else if (this.myQuest != null)
+		{
+			this.quest = this.myQuest;
+			flag = true;
+		}
+		else
+		{
+			flag = false;
+		}
+		if (this.quest != null)
+		{
+			if (this.quest.questStatus == "Done" || this.quest.questStatus == "Failed")
+			{
+				this.canvasGroup.alpha = 0.25f;
+			}
+			else
+			{
+				this.canvasGroup.alpha = 1f;
+			}
+		}
+		if (this.questColorIndicator.sprite == null && this.gc.loadComplete && this.quest != null)
+		{
+			if (this.quest == this.questSheet.questSlot[0].quest)
+			{
+				this.questColorIndicator.sprite = Resources.Load<Sprite>("Arrow");
+				this.slotColor = "Red";
+				this.panelEdges.color = Color.red;
+				this.questBackground.color = this.redBackground;
+			}
+			else if (this.quest == this.questSheet.questSlot[1].quest)
+			{
+				this.questColorIndicator.sprite = Resources.Load<Sprite>("ArrowBlue");
+				this.slotColor = "Blue";
+				this.panelEdges.color = Color.cyan;
+				this.questBackground.color = this.blueBackground;
+			}
+			else if (this.quest == this.questSheet.questSlot[2].quest)
+			{
+				this.questColorIndicator.sprite = Resources.Load<Sprite>("ArrowMagenta");
+				this.slotColor = "Magenta";
+				this.panelEdges.color = Color.magenta;
+				this.questBackground.color = this.purpleBackground;
+			}
+			else if (this.quest == this.questSheet.questSlot[3].quest)
+			{
+				this.questColorIndicator.sprite = Resources.Load<Sprite>("ArrowYellow");
+				this.questColorIndicator.transform.localPosition = new Vector3(-this.questColorIndicator.transform.localPosition.x, this.questColorIndicator.transform.localPosition.y, this.questColorIndicator.transform.localPosition.z);
+				this.slotColor = "Yellow";
+				this.panelEdges.color = Color.yellow;
+				this.questBackground.color = this.yellowBackground;
+			}
+		}
+		if (flag)
+		{
+			this.questBackground.enabled = true;
+			this.panelEdges.enabled = true;
+			this.questColorIndicator.enabled = true;
+			this.questTitle.text = "DESCRIPTION:\n";
+			if (this.quest == this.questSheet.questSlot[3].quest)
+			{
+				this.optionalText.text = this.gc.nameDB.GetName("Optional", "Interface");
+			}
+			string questType = this.quest.questType;
+			switch (questType)
+			{
+			case "Kill":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Kill", "Interface") + ":";
+				this.questInstructionItem1.item = null;
+				this.SetupSlotAgent(0);
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "KillAll":
+				this.questInstruction1.text = this.gc.nameDB.GetName("KillAll", "Interface");
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(false);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "Retrieve":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
+				this.questInstructionItem1.item = this.quest.targetItem;
+				this.questImage2.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem2.slotObjectType = "Object";
+				this.questInstructionItem2.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = true;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "Deliver":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Deliver", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("To", "Interface") + ":";
+				this.questInstructionItem1.item = this.quest.targetItem;
+				this.SetupSlotAgent(1);
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "KillAndRetrieve":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
+				this.questInstructionItem1.item = this.quest.targetItem;
+				this.questInstructionItem1.slotObjectType = "Item";
+				this.questInstructionItem1.slotObject = null;
+				this.SetupSlotAgent(1);
+				this.questInstructionItem2.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "RetrieveDontKill":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("DontKill", "Interface");
+				this.questInstructionItem1.item = this.quest.targetItem;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "Destroy":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
+				this.questImage1.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem1.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = true;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "DestroyAll":
+				this.questInstruction1.text = this.gc.nameDB.GetName("DestroyAll", "Interface") + ":";
+				this.questImage1.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem1.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = true;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "DestroyAndRetrieve":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
+				this.questImage1.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem1.item = null;
+				this.questInstructionItem2.item = this.quest.targetItem;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = true;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "UseObject":
+				this.questInstruction1.text = this.gc.nameDB.GetName("UseObject", "Interface") + ":";
+				this.questImage1.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem1.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = true;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "UseAll":
+				this.questInstruction1.text = this.gc.nameDB.GetName("UseAll", "Interface") + ":";
+				this.questImage1.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem1.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = true;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "FreeSlave":
+				this.questInstruction1.text = this.gc.nameDB.GetName("FreeSlave", "Interface") + ":";
+				this.questInstructionItem1.item = null;
+				this.SetupSlotAgent(0);
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "Rescue":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Rescue", "Interface") + ":";
+				this.questInstructionItem1.item = null;
+				this.SetupSlotAgent(0);
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "Escort":
+				this.questInstruction1.text = this.gc.nameDB.GetName("Escort", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("To", "Interface") + ":";
+				this.questInstructionItem1.item = null;
+				this.questInstructionItem2.item = null;
+				this.SetupSlotAgent(0);
+				this.SetupSlotAgent(1);
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "RoughUp":
+				this.questInstruction1.text = this.gc.nameDB.GetName("RoughUp", "Interface") + ":";
+				this.questInstructionItem1.item = null;
+				this.SetupSlotAgent(0);
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "GiveStatusEffect":
+				this.questInstruction1.text = this.gc.nameDB.GetName("GiveStatusEffect", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("With", "Interface") + ": \n\n\n" + this.gc.nameDB.GetName(this.quest.questTargetName1 + "_B", "StatusEffect");
+				this.questInstructionItem1.item = null;
+				this.SetupSlotAgent(0);
+				this.questInstructionItem2.item = this.quest.startingItem1;
+				this.questInstructionItem2.slotObjectType = "Item";
+				this.questInstructionItem2.slotObject = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "PlantItem":
+				this.questInstruction1.text = this.gc.nameDB.GetName("PlantItem", "Interface") + ":";
+				this.questInstruction2.text = this.gc.nameDB.GetName("In", "Interface") + ":";
+				this.questInstructionItem1.item = this.quest.startingItem1;
+				this.questInstructionItem1.slotObjectType = "Item";
+				this.questInstructionItem1.slotObject = null;
+				this.questImage2.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
+				this.questInstructionItem2.slotObjectType = "Object";
+				this.questInstructionItem2.item = null;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = true;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = true;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(true);
+				break;
+			case "PrisonBreak":
+				this.questInstruction1.text = this.gc.nameDB.GetName("PrisonBreak", "Interface");
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(false);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			case "FindBombs":
+				this.questInstruction1.text = this.gc.nameDB.GetName("FindBombs", "Interface") + ":";
+				this.questInstructionItem1.item = this.quest.targetItem;
+				this.questInstruction1.enabled = true;
+				this.questInstruction2.enabled = false;
+				this.questInstruction3.enabled = false;
+				this.questImage1.enabled = false;
+				this.questImage2.enabled = false;
+				this.questImage3.enabled = false;
+				this.questInstructionItem1Go.SetActive(true);
+				this.questInstructionItem2Go.SetActive(false);
+				break;
+			}
+			if (this.questImage1.sprite != null)
+			{
+				this.questImage1.SetNativeSize();
+			}
+			if (this.questImage2.sprite != null)
+			{
+				this.questImage2.SetNativeSize();
+			}
+			this.questReward1.item = this.quest.reward1;
+			if (this.questReward1 != null)
+			{
+				this.questRewards.enabled = true;
+				this.questReward1Go.SetActive(true);
+			}
+			else
+			{
+				this.questRewards.enabled = false;
+				this.questReward1Go.SetActive(false);
+			}
+			this.questReward2.item = this.quest.reward2;
+			if (this.questReward2 != null)
+			{
+				this.questReward2Go.SetActive(true);
+			}
+			else
+			{
+				this.questReward2Go.SetActive(false);
+			}
+			this.questStatus.enabled = true;
+			this.questActionButton.enabled = true;
+			this.questActionButtonGo.SetActive(true);
+			this.questActionButtonReplacementTextGo.SetActive(false);
+			if (this.questSheet.openedByPlayer != null)
+			{
+				if (this.questSheet.openedByPlayer.controllerType == "Keyboard")
+				{
+					this.questActionButtonImage.gameObject.SetActive(false);
+				}
+				else
+				{
+					string empty = string.Empty;
+					if (this.questSheet.openedByPlayer.isPlayer != 2)
+					{
+						if (this.questSheet.openedByPlayer.isPlayer != 3)
+						{
+							if (this.questSheet.openedByPlayer.isPlayer == 4)
+							{
+							}
+						}
+					}
+					this.questActionButtonImage.gameObject.SetActive(true);
+					this.questActionButtonImage.sprite = this.gc.playerControl.buttonA;
+				}
+			}
+			foreach (ChooseQuestButton chooseQuestButton in this.chooseQuestButtonList)
+			{
+				if (this.questSheet.otherAgent != null)
+				{
+					chooseQuestButton.go.SetActive(false);
+				}
+				else
+				{
+					chooseQuestButton.go.SetActive(true);
+				}
+			}
+			if (this.quest.questStatus == "NotAccepted")
+			{
+				this.questStatus.text = this.gc.nameDB.GetName("QuestNotAccepted", "Interface");
+				this.buttonText.text = this.gc.nameDB.GetName("QuestButtonAccept", "Interface");
+			}
+			else if (this.quest.questStatus == "Accepted")
+			{
+				if (!this.quest.discovered)
+				{
+					this.questStatus.text = this.gc.nameDB.GetName("QuestUndiscovered", "Interface");
+				}
+				else
+				{
+					this.questStatus.text = this.gc.nameDB.GetName("QuestAccepted", "Interface");
+				}
+				this.questActionButtonGo.SetActive(false);
+			}
+			else if (this.quest.questStatus == "Done")
+			{
+				this.questStatus.text = "<color=lime>" + this.gc.nameDB.GetName("QuestDone", "Interface") + "</color>";
+				this.questActionButtonGo.SetActive(false);
+			}
+			else if (this.quest.questStatus == "Completed")
+			{
+				this.questStatus.text = "<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+				if (this.questSheet.otherAgent != null)
+				{
+					if ((this.quest.questType == "Retrieve" || this.quest.questType == "DestroyAndRetrieve" || this.quest.questType == "KillAndRetrieve" || this.quest.questType == "RetrieveDontKill") && !this.questSheet.openedByPlayer.inventory.HasItem(this.quest.targetItem.invItemName))
+					{
+						this.questActionButtonGo.SetActive(false);
+						this.questActionButtonReplacementTextGo.SetActive(true);
+						this.questActionButtonReplacementText.text = "<color=red>" + this.gc.nameDB.GetName("QuestDontHaveItem", "Interface") + "</color>";
+					}
+					else
+					{
+						this.buttonText.text = this.gc.nameDB.GetName("QuestButtonComplete", "Interface");
+					}
+				}
+				else
+				{
+					this.questActionButtonGo.SetActive(false);
+				}
+			}
+			else if (this.quest.questStatus == "Failed")
+			{
+				this.questStatus.text = "<color=red>" + this.gc.nameDB.GetName("QuestFailed", "Interface") + "</color>";
+				this.buttonText.text = this.gc.nameDB.GetName("QuestButtonCancel", "Interface");
+				this.questActionButtonGo.SetActive(false);
+			}
+			if (this.questSheet.openedByPlayer != null && this.questSheet.openedByPlayer.controllerType == "Keyboard")
+			{
+				Text text = this.buttonText;
+				text.text += " <color=yellow>(E)</color>";
+			}
+		}
+		else
+		{
+			this.questTitle.text = this.gc.nameDB.GetName("NoQuests", "Interface");
+			this.optionalText.text = string.Empty;
+			this.questBackground.enabled = false;
+			this.panelEdges.enabled = false;
+			this.questColorIndicator.enabled = false;
+			this.questInstruction1.enabled = false;
+			this.questInstruction2.enabled = false;
+			this.questInstruction3.enabled = false;
+			this.questImage1.enabled = false;
+			this.questImage2.enabled = false;
+			this.questImage3.enabled = false;
+			this.questInstructionItem1Go.SetActive(false);
+			this.questInstructionItem2Go.SetActive(false);
+			this.questStartingItems.enabled = false;
+			this.questStartingItem1Go.SetActive(false);
+			this.questStartingItem2Go.SetActive(false);
+			this.questRewards.enabled = false;
+			this.questReward1Go.SetActive(false);
+			this.questReward2Go.SetActive(false);
+			this.questStatus.enabled = false;
+			this.questActionButtonGo.SetActive(false);
+			this.HideSlotAgent();
+		}
+	}
+
+	public void SetupSlotAgent(int n)
+	{
+		if (!this.setSlotAgent[n])
+		{
+			Agent agent = null;
+			if (n == 0)
+			{
+				this.questInstructionItem1.slotAgent = (Agent)this.quest.questTarget1;
+				this.questInstructionItem1.slotObjectType = "Agent";
+				agent = (Agent)this.quest.questTarget1;
+			}
+			else if (n == 1)
+			{
+				if (this.quest.questType == "Deliver")
+				{
+					agent = this.quest.questEnder;
+					this.questInstructionItem2.slotAgent = this.quest.questEnder;
+					this.questInstructionItem2.slotObjectType = "Agent";
+				}
+				if (this.quest.questType == "Escort")
+				{
+					this.questInstructionItem2.slotAgent = this.quest.questEnder;
+					this.questInstructionItem2.slotObjectType = "Agent";
+					agent = this.quest.questEnder;
+				}
+				if (this.quest.questType == "GiveStatusEffect")
+				{
+					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+					this.questInstructionItem2.slotObjectType = "Agent";
+					agent = (Agent)this.quest.questTarget1;
+				}
+				if (this.quest.questType == "KillAndRetrieve")
+				{
+					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget1;
+					this.questInstructionItem2.slotObjectType = "Agent";
+					agent = (Agent)this.quest.questTarget1;
+				}
+				else
+				{
+					this.questInstructionItem2.slotAgent = (Agent)this.quest.questTarget2;
+					this.questInstructionItem2.slotObjectType = "Agent";
+					agent = (Agent)this.quest.questTarget2;
+				}
+			}
+			bool flag = true;
+			if (!flag)
+			{
+				agent.SetupAgentStats(string.Empty);
+				this.slotAgent[n].gameObject.SetActive(true);
+				this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentName + "S");
+				Color32 color = agent.agentHitboxScript.chooseSkinColor(agent.agentName);
+				if (agent.shirtless)
+				{
+					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = color;
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = Color.white;
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").GetComponent<Image>().color = color;
+				string text = agent.agentHitboxScript.chooseHairType(agent.agentName);
+				Color32 color2 = agent.agentHitboxScript.chooseHairColor(agent.agentName, true);
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S");
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().color = color2;
+				Vector2 vector = new Vector2((float)Resources.Load<Texture>(text + "S").width, (float)Resources.Load<Texture>(text + "S").height);
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<RectTransform>().sizeDelta = vector;
+				string text2 = agent.agentHitboxScript.chooseFacialHairType(agent.agentName);
+				if (text2 == string.Empty || text2 == "None")
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(false);
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(true);
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().color = agent.agentHitboxScript.facialHairColor;
+				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm1").GetComponent<Image>().color = color;
+				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm2").GetComponent<Image>().color = color;
+				if (agent.pantsless)
+				{
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = color;
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = color;
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
+				bool flag2 = false;
+				foreach (RandomElement randomElement in agent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+				{
+					if (randomElement.rName == agent.agentHitboxScript.hairType)
+					{
+						flag2 = true;
+						break;
+					}
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").gameObject.SetActive(true);
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(false);
+				if (agent.inventory.equippedArmorHead == null && agent.inventory.defaultArmorHead != null)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(true);
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.defaultArmorHead.invItemName + "S");
+					if (agent.inventory.defaultArmorHead.behindHair)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+					}
+					else
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+					}
+					if (flag2 && agent.inventory.defaultArmorHead.cantShowHair)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
+					}
+				}
+			}
+			if (flag)
+			{
+				this.slotAgent[n].gameObject.SetActive(true);
+				try
+				{
+					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentName + "S");
+				}
+				catch
+				{
+					this.slotAgent[n].gameObject.SetActive(false);
+					return;
+				}
+				this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = agent.agentHitboxScript.bodyColor;
+				if (agent.shirtless)
+				{
+					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = Color.white;
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S");
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().color = agent.agentHitboxScript.hairColor;
+				Vector2 vector2 = new Vector2((float)Resources.Load<Texture>(agent.agentHitboxScript.hairType + "S").width, (float)Resources.Load<Texture>(agent.agentHitboxScript.hairType + "S").height);
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
+				if (agent.agentHitboxScript.facialHairType == string.Empty || agent.agentHitboxScript.facialHairType == "None")
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(false);
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(true);
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.facialHairType + "S");
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().color = agent.agentHitboxScript.facialHairColor;
+				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm1").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm2").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				if (agent.pantsless)
+				{
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
+				bool flag3 = false;
+				foreach (RandomElement randomElement2 in agent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+				{
+					if (randomElement2.rName == agent.agentHitboxScript.hairType)
+					{
+						flag3 = true;
+						break;
+					}
+				}
+				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").gameObject.SetActive(true);
+				if (agent.inventory.equippedArmorHead == null && agent.inventory.defaultArmorHead == null)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(false);
+				}
+				else if (agent.inventory.equippedArmorHead == null && agent.inventory.defaultArmorHead != null)
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(true);
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.defaultArmorHead.invItemName + "S");
+					if (agent.inventory.defaultArmorHead.behindHair)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+					}
+					else
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+					}
+					if (flag3 && agent.inventory.defaultArmorHead.cantShowHair)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
+					}
+				}
+				else
+				{
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(true);
+					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.equippedArmorHead.invItemName + "S");
+					if (agent.inventory.equippedArmorHead.behindHair)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+					}
+					else
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
+						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+					}
+					if (flag3 && agent.inventory.equippedArmorHead.cantShowHair)
+					{
+						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
+					}
+				}
+			}
+			this.setSlotAgent[n] = true;
+		}
+	}
+
+	public void HideSlotAgent()
+	{
+		this.setSlotAgent[0] = false;
+		this.slotAgent[0].gameObject.SetActive(false);
+		this.questInstructionItem1.slotAgent = null;
+		this.questInstructionItem1.slotObject = null;
+		this.questInstructionItem1.slotObjectType = string.Empty;
+		this.setSlotAgent[1] = false;
+		this.slotAgent[1].gameObject.SetActive(false);
+		this.questInstructionItem2.slotAgent = null;
+		this.questInstructionItem1.slotObject = null;
+		this.questInstructionItem2.slotObjectType = string.Empty;
+		InvItem invItem = new InvItem();
+		this.questInstructionItem1.item = invItem;
+		this.questInstructionItem2.item = invItem;
+	}
+
+	public void MousedOver(string type)
+	{
+		this.invInterface.ShowCursorText("Test");
+		Vector3 vector = new Vector3(300f, 300f, 0f);
+		if (type != null)
+		{
+			if (!(type == "StartingItem1"))
+			{
+				if (!(type == "StartingItem2"))
+				{
+					if (!(type == "Reward1"))
+					{
+						if (type == "Reward2")
+						{
+							this.invInterface.ShowTooltip(vector, this.questReward2);
+							this.invInterface.ShowCursorText(this.quest.reward2.invItemName);
+						}
+					}
+					else
+					{
+						this.invInterface.ShowTooltip(vector, this.questReward1);
+						this.invInterface.ShowCursorText(this.quest.reward1.invItemName);
+					}
+				}
+				else
+				{
+					this.invInterface.ShowTooltip(vector, this.questStartingItem2);
+					this.invInterface.ShowCursorText(this.quest.startingItem2.invItemName);
+				}
+			}
+			else
+			{
+				this.invInterface.ShowTooltip(vector, this.questStartingItem1);
+				this.invInterface.ShowCursorText(this.quest.startingItem1.invItemName);
+			}
+		}
+	}
+
+	public void MousedOff()
+	{
+		this.invInterface.HideCursorText();
+	}
+
+	public void PushedButton()
+	{
+		if (this.quest == null)
+		{
+			return;
+		}
+		string text = this.quest.questStatus;
+		if (text != null)
+		{
+			if (!(text == "NotAccepted"))
+			{
+				if (!(text == "Accepted"))
+				{
+					if (!(text == "Completed"))
+					{
+						if (text == "Failed")
+						{
+							this.quests.RemoveQuest(this.quest.player, this.quest);
+							this.HideSlotAgent();
+						}
+					}
+					else if (!this.gc.serverPlayer)
+					{
+						this.questSheet.lastOpenedByPlayer.objectMult.CompleteQuest();
+						this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
+					}
+					else
+					{
+						this.quests.CompleteQuest(this.quest.player, this.quest);
+					}
+				}
+			}
+			else
+			{
+				this.quests.AddQuest(this.questSheet.lastOpenedByPlayer, this.quest);
+				this.questSheet.lastOpenedByPlayer.objectMult.AcceptQuest();
+				if (this.questSheet.lastOpenedByPlayer != null)
+				{
+					this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
+				}
+			}
+		}
+		if (this.questSheet.lastOpenedByPlayer.controllerType != "Keyboard" || (this.questSheet.lastOpenedByPlayer.controllerType == "Keyboard" && this.gc.playerControl.keyCheck("Interact", this.questSheet.lastOpenedByPlayer)))
+		{
+			this.questSheet.lastOpenedByPlayer.mainGUI.invInterface.justClosedInterface = true;
+		}
+	}
+
+	private void Update()
+	{
+	}
+}

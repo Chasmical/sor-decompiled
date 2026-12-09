@@ -1,0 +1,593 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using Rewired;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Cinematics : MonoBehaviour
+{
+	private GameController gc;
+
+	public int cinematicPart;
+
+	public Transform cameraFocus;
+
+	public string currentCinematic;
+
+	public Agent cinematicPlayer;
+
+	public bool canSkip;
+
+	public string upText;
+
+	public string downText;
+
+	public string leftText;
+
+	public string rightText;
+
+	public string interactText;
+
+	public string inventoryText;
+
+	public string questSheetText;
+
+	public string characterSheetText;
+
+	public string attackText;
+
+	public string specialAbilityText;
+
+	public string cycleWeapon1Text;
+
+	public string cycleWeapon2Text;
+
+	public string useHealthText;
+
+	public string extraInfoText;
+
+	public string quickTeleportText;
+
+	public bool wentInBathroom;
+
+	public bool playedResistanceLeaderIntro;
+
+	public bool didDoctorAfterTutorial;
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+		this.cinematicPlayer = this.gc.playerAgent;
+	}
+
+	public void StartCinematic()
+	{
+		this.gc.cinematic = true;
+		GameObject gameObject = this.gc.mainGUI.skipCutscene.gameObject;
+		gameObject.SetActive(true);
+		Text component = gameObject.transform.FindChild("InstructionText1").GetComponent<Text>();
+		Image component2 = gameObject.transform.FindChild("InstructionTextImage1").GetComponent<Image>();
+		gameObject.SetActive(true);
+		if (this.cinematicPlayer.controllerType == "Keyboard")
+		{
+			ControllerMap firstMapInCategory = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Keyboard, 0, "Keyboard");
+			List<string> list = new List<string>();
+			foreach (ActionElementMap actionElementMap in firstMapInCategory.AllMaps)
+			{
+				list.Add(actionElementMap.elementIdentifierName);
+			}
+			if (this.canSkip)
+			{
+				gameObject.gameObject.SetActive(true);
+			}
+			else
+			{
+				gameObject.gameObject.SetActive(false);
+			}
+			component.text = this.gc.menuGUI.FixText(list[11]) + " - " + this.gc.nameDB.GetName("SkipCutscene", "Interface");
+			Vector3 localPosition = component.rectTransform.localPosition;
+			component.rectTransform.localPosition = new Vector3(-40f, localPosition.y, localPosition.z);
+			component2.gameObject.SetActive(false);
+			this.upText = this.gc.menuGUI.FixText(list[3]);
+			this.downText = this.gc.menuGUI.FixText(list[2]);
+			this.leftText = this.gc.menuGUI.FixText(list[0]);
+			this.rightText = this.gc.menuGUI.FixText(list[1]);
+			this.interactText = this.gc.menuGUI.FixText(list[5]);
+			this.inventoryText = this.gc.menuGUI.FixText(list[6]);
+			this.questSheetText = this.gc.menuGUI.FixText(list[7]);
+			this.characterSheetText = this.gc.menuGUI.FixText(list[8]);
+			this.useHealthText = this.gc.menuGUI.FixText(list[4]);
+			this.extraInfoText = this.gc.menuGUI.FixText(list[10]);
+			this.quickTeleportText = this.gc.menuGUI.FixText(list[9]);
+		}
+		else
+		{
+			ControllerMap controllerMap;
+			if (this.gc.cinematics.cinematicPlayer.isPlayer == 1)
+			{
+				controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 0, "Gamepad");
+			}
+			else if ((this.gc.debugMode && this.gc.playerAgent.controllerTypeSpecific == "Keyboard") || this.gc.sessionDataBig.player1Controller == "Keyboard")
+			{
+				controllerMap = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 0, "Gamepad");
+			}
+			else
+			{
+				controllerMap = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 1, "Gamepad");
+			}
+			List<string> list2 = new List<string>();
+			try
+			{
+				if (controllerMap != null)
+				{
+					foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
+					{
+						list2.Add(actionElementMap2.elementIdentifierName);
+					}
+					component2.sprite = this.gc.menuGUI.GetButtonSprite(list2[8]);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Failed to load buttons");
+			}
+			if (this.canSkip)
+			{
+				gameObject.gameObject.SetActive(true);
+			}
+			else
+			{
+				gameObject.gameObject.SetActive(false);
+			}
+			component.text = this.gc.nameDB.GetName("SkipCutscene", "Interface");
+			Vector3 localPosition2 = component.rectTransform.localPosition;
+			component.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
+			component2.gameObject.SetActive(true);
+			this.interactText = this.gc.menuGUI.FixText(list2[6]);
+			this.inventoryText = this.gc.menuGUI.FixText(list2[8]);
+			this.questSheetText = this.gc.menuGUI.FixText(list2[9]);
+			this.characterSheetText = this.gc.menuGUI.FixText(list2[10]);
+			this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
+			this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
+			this.cycleWeapon1Text = this.gc.menuGUI.FixText(list2[4]);
+			this.cycleWeapon2Text = this.gc.menuGUI.FixText(list2[5]);
+			this.useHealthText = this.gc.menuGUI.FixText(list2[7]);
+			this.extraInfoText = this.gc.menuGUI.FixText(list2[6]);
+			this.quickTeleportText = this.gc.menuGUI.FixText(list2[9]);
+		}
+		this.gc.playerControl.cantPressGameplayButtonsP[0] = 1;
+		this.gc.playerControl.cantPressGameplayButtonsP[1] = 1;
+		this.gc.playerControl.cantPressGameplayButtonsP[2] = 1;
+		this.gc.playerControl.cantPressGameplayButtonsP[3] = 1;
+	}
+
+	public void HideInterface()
+	{
+		this.gc.nonClickableGUI.gameObject.SetActive(false);
+		this.gc.mainGUI.toolbar.SetActive(false);
+		this.gc.worldSpaceGUI.HideObjectButtons();
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.gc.nonClickableGUI2.gameObject.SetActive(false);
+			this.gc.mainGUI2.toolbar.SetActive(false);
+			this.gc.worldSpaceGUI2.HideObjectButtons();
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.nonClickableGUI3.gameObject.SetActive(false);
+				this.gc.mainGUI3.toolbar.SetActive(false);
+				this.gc.worldSpaceGUI3.HideObjectButtons();
+				this.gc.nonClickableGUI4.gameObject.SetActive(false);
+				this.gc.mainGUI4.toolbar.SetActive(false);
+				this.gc.worldSpaceGUI4.HideObjectButtons();
+			}
+		}
+	}
+
+	public void EndCinematic()
+	{
+		this.gc.cinematic = false;
+		this.gc.mainGUI.skipCutscene.SetActive(false);
+		this.gc.mainGUI.skipCutscene.gameObject.SetActive(false);
+		if (this.gc.levelType != "HomeBase")
+		{
+			this.gc.nonClickableGUI.gameObject.SetActive(true);
+			this.gc.mainGUI.toolbar.SetActive(true);
+			if (this.gc.playerAgent.controllerType == "Gamepad")
+			{
+				this.gc.mainGUI.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
+				this.gc.mainGUI.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.nonClickableGUI2.gameObject.SetActive(true);
+				this.gc.mainGUI2.toolbar.SetActive(true);
+				this.gc.mainGUI2.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
+				this.gc.mainGUI2.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.nonClickableGUI3.gameObject.SetActive(true);
+					this.gc.mainGUI3.toolbar.SetActive(true);
+					this.gc.mainGUI3.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
+					this.gc.mainGUI3.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.nonClickableGUI4.gameObject.SetActive(true);
+						this.gc.mainGUI4.toolbar.SetActive(true);
+						this.gc.mainGUI4.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
+						this.gc.mainGUI4.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+					}
+				}
+			}
+		}
+		this.gc.playerControl.cantPressGameplayButtonsP[0] = 0;
+		this.gc.playerControl.cantPressGameplayButtonsP[1] = 0;
+		this.gc.playerControl.cantPressGameplayButtonsP[2] = 0;
+		this.gc.playerControl.cantPressGameplayButtonsP[3] = 0;
+	}
+
+	public void TestCinematic()
+	{
+		this.canSkip = true;
+		this.StartCinematic();
+		this.currentCinematic = "TestCinematic";
+		Agent agent = null;
+		Agent agent2 = null;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent3 = this.gc.agentList[i];
+			if (agent3.agentName == "Doctor")
+			{
+				agent = agent3;
+			}
+			if (agent3.agentName == "Scientist")
+			{
+				agent2 = agent3;
+			}
+		}
+		base.StartCoroutine(this.TestCinematic1(agent, agent2));
+	}
+
+	public IEnumerator TestCinematic1(Agent myDoctor, Agent myScientist)
+	{
+		this.cameraFocus = myDoctor.tr;
+		yield return new WaitForSeconds(3f);
+		this.gc.mainGUI.ShowDialogueBox();
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myDoctor, this.gc.nameDB.GetName("Slavemaster_WontJoinA", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.cameraFocus = myScientist.tr;
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myScientist, this.gc.nameDB.GetName("Slavemaster_WontJoinB", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.gc.mainGUI.HideDialogueBox();
+		this.cameraFocus = myDoctor.tr;
+		myDoctor.finalDestPosition = new Vector2(15.85f, 5.03f);
+		myDoctor.finalDestObject = null;
+		myDoctor.pathing = 1;
+		yield return new WaitForSeconds(0.1f);
+		while (myDoctor.walking)
+		{
+			yield return null;
+		}
+		myDoctor.Say("Hello");
+		yield return new WaitForSeconds(3f);
+		myDoctor.Networktripped = true;
+		myDoctor.Say("Good Morning!");
+		yield return new WaitForSeconds(3f);
+		myDoctor.movement.RotateToObject(this.gc.playerAgent.gameObject);
+		yield return new WaitForSeconds(2f);
+		myDoctor.melee.Attack(this.gc.playerAgent);
+		this.cameraFocus = this.gc.playerAgent.tr;
+		yield return new WaitForSeconds(2f);
+		this.gc.cinematics.EndCinematic();
+		yield break;
+	}
+
+	public void AboutMeSoldier()
+	{
+		Agent agent = null;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent2 = this.gc.agentList[i];
+			if (agent2.agentName == "Soldier")
+			{
+				agent = agent2;
+			}
+		}
+		this.cinematicPlayer = agent.interactingAgent;
+		this.canSkip = false;
+		this.StartCinematic();
+		this.currentCinematic = "AboutMeSoldier";
+		base.StartCoroutine(this.AboutMeSoldier2(agent));
+		this.HideInterface();
+	}
+
+	public IEnumerator AboutMeSoldier2(Agent mySoldier)
+	{
+		this.cameraFocus = mySoldier.tr;
+		this.gc.mainGUI.ShowDialogueBox();
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(mySoldier, this.gc.nameDB.GetName("Slavemaster_WontJoinA", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(mySoldier, this.gc.nameDB.GetName("Slavemaster_WontJoinB", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.gc.mainGUI.HideDialogueBox();
+		this.gc.cinematics.EndCinematic();
+		mySoldier.StopInteraction();
+		yield break;
+	}
+
+	public void ResistanceLeaderIntro()
+	{
+		Agent agent = null;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent2 = this.gc.agentList[i];
+			if (agent2.agentName == "ResistanceLeader" && agent2.extraVar == 1)
+			{
+				agent = agent2;
+			}
+		}
+		this.cinematicPlayer = this.gc.playerAgent;
+		this.canSkip = false;
+		this.StartCinematic();
+		this.currentCinematic = "ResistanceLeaderIntro";
+		base.StartCoroutine(this.ResistanceLeaderIntro2(agent));
+		this.HideInterface();
+	}
+
+	public IEnumerator ResistanceLeaderIntro2(Agent myLeader)
+	{
+		this.gc.playerAgent.finalDestPosition = new Vector2(44.2f, 33.28f);
+		this.gc.playerAgent.finalDestObject = null;
+		this.gc.playerAgent.pathing = 1;
+		base.StartCoroutine(this.PlayerWalkDuringResistanceLeaderIntro(myLeader));
+		this.cameraFocus = myLeader.tr;
+		this.gc.mainGUI.ShowDialogueBox();
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro1", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro2", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro3", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro4", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro5", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro6", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro7", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro8", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro9", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro10", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro11", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro12", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro13", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro14", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro15", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro16", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro17", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		if (this.wentInBathroom)
+		{
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("Tut_ExitTutorial_5", "Dialogue")));
+			while (!this.gc.dialogueBox.finished)
+			{
+				yield return null;
+			}
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("Tut_ExitTutorial_6", "Dialogue")));
+			while (!this.gc.dialogueBox.finished)
+			{
+				yield return null;
+			}
+		}
+		this.playedResistanceLeaderIntro = true;
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			string objectName = objectReal.objectName;
+			if (objectName != null)
+			{
+				if (objectName == "Elevator")
+				{
+					if (!this.gc.multiplayerMode && objectReal.extraVar == 2)
+					{
+						this.gc.quests.CreateQuestMarker(objectReal, null, "HomeBaseMarker", "TutorialMarker");
+					}
+				}
+			}
+		}
+		this.gc.mainGUI.HideDialogueBox();
+		this.gc.cinematics.EndCinematic();
+		myLeader.StopInteraction();
+		yield break;
+	}
+
+	private IEnumerator PlayerWalkDuringResistanceLeaderIntro(Agent myLeader)
+	{
+		yield return new WaitForSeconds(0.3f);
+		while (this.gc.playerAgent.walking)
+		{
+			yield return null;
+		}
+		this.gc.playerAgent.movement.RotateToObject(myLeader.gameObject);
+		yield break;
+	}
+
+	public void DoctorAfterTutorial(Agent myAgent)
+	{
+		this.didDoctorAfterTutorial = true;
+		this.cinematicPlayer = myAgent.interactingAgent;
+		this.canSkip = false;
+		this.StartCinematic();
+		this.currentCinematic = "DoctorAfterTutorial";
+		base.StartCoroutine(this.DoctorAfterTutorial2(myAgent));
+		this.HideInterface();
+	}
+
+	public IEnumerator DoctorAfterTutorial2(Agent myAgent)
+	{
+		this.cameraFocus = myAgent.tr;
+		this.gc.mainGUI.ShowDialogueBox();
+		base.StartCoroutine(this.gc.dialogueBox.ShowText(myAgent, this.gc.nameDB.GetName("HB_Doctor_Intro1", "Dialogue")));
+		while (!this.gc.dialogueBox.finished)
+		{
+			yield return null;
+		}
+		this.gc.mainGUI.HideDialogueBox();
+		this.gc.cinematics.EndCinematic();
+		myAgent.StopInteraction();
+		yield break;
+	}
+
+	public void SkipCinematic()
+	{
+		base.StopAllCoroutines();
+		string text = this.currentCinematic;
+		if (text != null)
+		{
+			if (text == "TestCinematic")
+			{
+				Agent agent = null;
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent2 = this.gc.agentList[i];
+					if (agent2.agentName == "Doctor")
+					{
+						agent = agent2;
+					}
+					if (agent2.agentName == "Scientist")
+					{
+					}
+					agent2.movement.PathStop();
+					if (agent2.talkText != null)
+					{
+						agent2.talkText.DestroyMe();
+					}
+				}
+				agent.tr.position = new Vector3(15.85f, 5.03f, agent.tr.position.z);
+				agent.movement.RotateToObject(this.gc.playerAgent.gameObject);
+				agent.Networktripped = false;
+			}
+		}
+		this.gc.mainGUI.HideDialogueBox();
+		this.gc.cameraScript.containerRigidbody.transform.position = new Vector3(this.gc.playerAgent.transform.position.x, this.gc.playerAgent.transform.position.y, this.gc.cameraScript.containerRigidbody.transform.position.z);
+		this.EndCinematic();
+	}
+
+	public void CinematicFade()
+	{
+		this.gc.mainGUI.fader.GetComponent<Animator>().speed = 2f;
+		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeCutscene");
+	}
+
+	private void Update()
+	{
+		if (this.gc.cinematic && !this.gc.menuGUI.onMenu && this.canSkip)
+		{
+			if (this.cinematicPlayer == this.gc.playerAgent)
+			{
+				if (this.gc.playerAgent.controllerType == "Keyboard")
+				{
+					if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryK") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryJ"))
+					{
+						this.CinematicFade();
+					}
+				}
+				else if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryK") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InventoryJ"))
+				{
+					this.CinematicFade();
+				}
+			}
+			else if (this.cinematicPlayer == this.gc.playerAgent2)
+			{
+				if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("InventoryJ"))
+				{
+					this.CinematicFade();
+				}
+			}
+			else if (this.cinematicPlayer == this.gc.playerAgent3)
+			{
+				if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("InventoryJ"))
+				{
+					this.CinematicFade();
+				}
+			}
+			else if (this.cinematicPlayer == this.gc.playerAgent4 && this.gc.playerControl.rewiredPlayer[3].GetButtonDown("InventoryJ"))
+			{
+				this.CinematicFade();
+			}
+		}
+	}
+}

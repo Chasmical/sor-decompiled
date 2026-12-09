@@ -1,0 +1,333 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Gas : PlayfieldObject
+{
+	public Agent agent;
+
+	public int gasID;
+
+	public int damage;
+
+	public List<GameObject> objectList = new List<GameObject>();
+
+	public TileInfo tileInfo;
+
+	private float timeLeft;
+
+	public List<string> contents = new List<string>();
+
+	public GameObject particles;
+
+	public InvItem syringe;
+
+	public bool canCheck;
+
+	public float timeUntilCheck;
+
+	[SyncVar]
+	public bool destroying;
+
+	public bool clientDestroyed;
+
+	[SyncVar]
+	public Vector3 gasParticlesPosition;
+
+	[SyncVar]
+	public string gasEffect;
+
+	[SyncVar]
+	public bool particlesFading;
+
+	private void OnEnable()
+	{
+		this.timeLeft = 10f;
+		this.agent = null;
+		this.gasID = 0;
+		this.damage = 0;
+		this.objectList.Clear();
+		this.contents.Clear();
+		this.syringe = null;
+		this.canCheck = false;
+		this.timeUntilCheck = 0.3f;
+		this.Networkdestroying = false;
+		this.clientDestroyed = false;
+		this.NetworkparticlesFading = false;
+		this.NetworkgasEffect = string.Empty;
+		if (!this.gc.serverPlayer)
+		{
+			this.SetParticles();
+		}
+	}
+
+	private void OnDisable()
+	{
+	}
+
+	private void Start()
+	{
+		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		base.NetworkobjectName = "Gas";
+		if (this.gc.multiplayerMode)
+		{
+			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+			if (!this.gc.serverPlayer)
+			{
+				this.contents.Add(this.gasEffect);
+			}
+		}
+	}
+
+	public void SetParticles()
+	{
+		GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("Gas", this.gasParticlesPosition, 0f);
+		gameObject.transform.parent = this.tr;
+		gameObject.transform.localPosition = Vector3.zero;
+		this.particles = gameObject;
+		this.particles.GetComponent<ParticleSystem>().Play();
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		this.EnterRange(other.gameObject);
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (this.canCheck)
+		{
+			this.EnterRange(other.gameObject);
+		}
+	}
+
+	public void EnterRange(GameObject myObject)
+	{
+		if (myObject.CompareTag("Agent"))
+		{
+			Agent component = myObject.GetComponent<Agent>();
+			if (this.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
+			{
+				return;
+			}
+			if (!this.gc.serverPlayer && !component.localPlayer)
+			{
+				return;
+			}
+			if (!component.statusEffects.hasTrait("ResistGas") && !component.dead && !component.ghost && !component.objectAgent && !component.hologram)
+			{
+				foreach (string text in this.contents)
+				{
+					bool flag = false;
+					foreach (StatusEffect statusEffect in component.statusEffects.StatusEffectList)
+					{
+						if (statusEffect.statusEffectName == text)
+						{
+							flag = true;
+						}
+					}
+					if (!flag && component.movement.HasLOSPosition360(this.tr.position))
+					{
+						component.statusEffects.AddStatusEffectSpecial(text, null, this.agent);
+						if (this.syringe != null)
+						{
+							this.agent.statusEffects.IdentifySyringe(this.syringe.contents[0]);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private void Update()
+	{
+		if (this.gc.serverPlayer)
+		{
+			if (this.timeLeft > 0f)
+			{
+				this.timeLeft -= Time.deltaTime;
+				if (this.timeLeft <= 0f && this.particles != null)
+				{
+					this.particles.GetComponent<ParticleSystem>().Stop();
+					base.StartCoroutine(this.ParticlesFaded());
+				}
+			}
+		}
+		else if (!this.clientDestroyed && this.particlesFading)
+		{
+			this.clientDestroyed = true;
+			this.timeLeft = 0f;
+			this.particles.GetComponent<ParticleSystem>().Stop();
+			base.StartCoroutine(this.ParticlesFaded());
+		}
+	}
+
+	private IEnumerator ParticlesFaded()
+	{
+		this.NetworkparticlesFading = true;
+		yield return new WaitForSeconds(1f);
+		if (this.timeLeft <= 0f)
+		{
+			this.Networkdestroying = true;
+			this.DestroyMe();
+		}
+		yield break;
+	}
+
+	protected override void LateUpdate()
+	{
+		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+		this.tr.position = vector;
+		this.canCheck = false;
+		this.timeUntilCheck -= Time.deltaTime;
+		if (this.timeUntilCheck <= 0f)
+		{
+			this.timeUntilCheck = 0.3f;
+			this.canCheck = true;
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public bool Networkdestroying
+	{
+		get
+		{
+			return this.destroying;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.destroying, 2048U);
+		}
+	}
+
+	public Vector3 NetworkgasParticlesPosition
+	{
+		get
+		{
+			return this.gasParticlesPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.gasParticlesPosition, 4096U);
+		}
+	}
+
+	public string NetworkgasEffect
+	{
+		get
+		{
+			return this.gasEffect;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.gasEffect, 8192U);
+		}
+	}
+
+	public bool NetworkparticlesFading
+	{
+		get
+		{
+			return this.particlesFading;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.particlesFading, 16384U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.destroying);
+			writer.Write(this.gasParticlesPosition);
+			writer.Write(this.gasEffect);
+			writer.Write(this.particlesFading);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.destroying);
+		}
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.gasParticlesPosition);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.gasEffect);
+		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.particlesFading);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.destroying = reader.ReadBoolean();
+			this.gasParticlesPosition = reader.ReadVector3();
+			this.gasEffect = reader.ReadString();
+			this.particlesFading = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 2048) != 0)
+		{
+			this.destroying = reader.ReadBoolean();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.gasParticlesPosition = reader.ReadVector3();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.gasEffect = reader.ReadString();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.particlesFading = reader.ReadBoolean();
+		}
+	}
+}

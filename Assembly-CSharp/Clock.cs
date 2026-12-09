@@ -1,0 +1,270 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Clock : MonoBehaviour
+{
+	private GameController gc;
+
+	public Text clockText;
+
+	public float timeLeft;
+
+	public string prevMinutes;
+
+	public string prevSeconds;
+
+	public bool flashing;
+
+	public bool reachedZero;
+
+	public bool countingDown;
+
+	public CanvasGroup canvasGroup;
+
+	public Agent serverAgent;
+
+	private Transform tr;
+
+	private bool clockFlashing;
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+		this.clockText = base.transform.GetChild(0).GetComponent<Text>();
+		this.canvasGroup = base.GetComponent<CanvasGroup>();
+		this.tr = base.transform;
+		base.StartCoroutine(this.FindServerAgent());
+	}
+
+	private IEnumerator FindServerAgent()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].playerColor == 1)
+				{
+					this.serverAgent = this.gc.playerAgentList[i];
+					break;
+				}
+			}
+		}
+		yield break;
+	}
+
+	public void StartClock()
+	{
+		if (this.gc.levelFeeling == "HarmAtIntervals")
+		{
+			this.timeLeft = 15.999f;
+			this.countingDown = false;
+			this.clockText.text = string.Empty;
+		}
+		else if (this.gc.levelFeeling == "FindBombs")
+		{
+			this.timeLeft = 149.999f;
+			this.countingDown = false;
+			this.clockText.text = string.Empty;
+		}
+		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal")
+		{
+			this.timeLeft = 240f;
+			this.countingDown = true;
+		}
+		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal")
+		{
+			this.timeLeft = 150f;
+			this.countingDown = true;
+		}
+		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal")
+		{
+			this.timeLeft = 90f;
+			this.countingDown = true;
+		}
+		else
+		{
+			base.gameObject.SetActive(false);
+		}
+	}
+
+	public void StopClock()
+	{
+		this.gc.playerAgent.objectMult.StopClock();
+		this.countingDown = false;
+		base.gameObject.SetActive(false);
+	}
+
+	public IEnumerator clockFlash()
+	{
+		this.clockFlashing = true;
+		this.clockText.color = Color.white;
+		yield return null;
+		yield return null;
+		if (int.Parse(this.prevSeconds) < 32)
+		{
+			this.clockText.color = Color.red;
+		}
+		this.clockFlashing = false;
+		yield break;
+	}
+
+	public void AddMoreTime(int numSeconds, bool showStatusText, Agent myAgent)
+	{
+		if (this.timeLeft > 0f)
+		{
+			this.timeLeft += (float)numSeconds;
+			this.clockFlashing = false;
+			this.clockText.color = Color.white;
+			this.ChangeClockTime();
+			if (showStatusText)
+			{
+				base.StartCoroutine(this.AddMoreTimeStatusText(numSeconds));
+			}
+		}
+	}
+
+	private IEnumerator AddMoreTimeStatusText(int numSeconds)
+	{
+		yield return new WaitForSeconds(0.3f);
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this.gc.playerAgentList[i], "SkillPointsUp", this.gc.nameDB.GetName("Time", "Interface") + " +" + numSeconds);
+		}
+		yield break;
+	}
+
+	public void ChangeClockTime()
+	{
+		string text = Mathf.Floor(this.timeLeft / 60f).ToString("0");
+		string text2 = Mathf.Floor(this.timeLeft % 60f).ToString("00");
+		if (this.prevMinutes == "0" && int.Parse(this.prevSeconds) < 32 && this.prevSeconds != text2)
+		{
+			base.StartCoroutine(this.clockFlash());
+		}
+		else if (int.Parse(text2) >= 31 || int.Parse(text) > 0)
+		{
+			this.clockText.color = Color.white;
+		}
+		if (int.Parse(text2) <= 30 && int.Parse(text) <= 0)
+		{
+			this.clockText.rectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+		}
+		else
+		{
+			this.clockText.rectTransform.localScale = new Vector3(0.5f, 0.5f, 1f);
+		}
+		this.prevMinutes = text;
+		this.prevSeconds = text2;
+		if (this.clockText.text != string.Empty)
+		{
+			this.clockText.text = text + ":" + text2;
+		}
+		else
+		{
+			this.clockText.text = text + ":" + Mathf.Floor(this.timeLeft % 60f);
+			if (!this.clockFlashing)
+			{
+				base.StartCoroutine(this.clockFlash());
+			}
+		}
+	}
+
+	private void Update()
+	{
+		if (this.countingDown)
+		{
+			if (!this.gc.serverPlayer)
+			{
+				if (!(this.serverAgent != null))
+				{
+					this.clockText.text = string.Empty;
+					return;
+				}
+				this.timeLeft = (float)this.serverAgent.objectMultExtra.clockTime;
+			}
+			string text = Mathf.Floor(this.timeLeft / 60f).ToString("0");
+			string text2 = Mathf.Floor(this.timeLeft % 60f).ToString("00");
+			this.ChangeClockTime();
+			if (this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMultExtra.NetworkclockTime = (int)this.timeLeft;
+			}
+			bool flag = true;
+			if (this.gc.levelFeeling != "FindBombs" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.serverPlayer)
+			{
+				int num = 0;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].stopTime)
+					{
+						num++;
+					}
+				}
+				if (num == this.gc.playerAgentList.Count)
+				{
+					flag = false;
+				}
+			}
+			if (flag && !this.reachedZero && this.gc.serverPlayer)
+			{
+				this.timeLeft -= Time.deltaTime;
+			}
+			if (text == "0" && text2 == "00" && !this.reachedZero && this.gc.serverPlayer)
+			{
+				if (this.gc.levelFeeling == "HarmAtIntervals")
+				{
+					this.gc.levelFeelingsScript.HarmAtInterval();
+					this.timeLeft = 15.999f;
+					this.clockText.text = text + ":" + 15;
+					this.gc.playerAgent.objectMultExtra.NetworkclockTime = (int)this.timeLeft;
+				}
+				else if (this.gc.levelFeeling == "FindBombs")
+				{
+					this.timeLeft = 0f;
+					this.reachedZero = true;
+					this.gc.levelFeelingsScript.FindBombsExplode();
+				}
+				else if (this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime"))
+				{
+					this.timeLeft = 0f;
+					this.reachedZero = true;
+					this.gc.playerAgent.Suicide();
+					this.gc.playerAgent.deathMethod = "OutOfTime";
+					this.gc.playerAgent.deathKiller = "Self";
+					if (this.gc.coopMode || this.gc.fourPlayerMode)
+					{
+						for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+						{
+							this.gc.playerAgentList[j].deathMethod = "OutOfTime";
+							this.gc.playerAgentList[j].deathKiller = "Self";
+						}
+					}
+				}
+			}
+			if (this.gc.coopMode && Time.timeScale > 0f)
+			{
+				if (this.gc.mainGUI.openedMinimap)
+				{
+					if (this.gc.splitScreen)
+					{
+						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 220f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					}
+					else
+					{
+						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(228f, 464f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					}
+				}
+				else
+				{
+					this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 464f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,214 @@
+﻿using System;
+using System.Collections;
+using Light2D;
+using UnityEngine;
+
+public class LightTemp : MonoBehaviour
+{
+	public GameController gc;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public Agent playerAgent;
+
+	public Agent playerAgent2;
+
+	public Agent playerAgent3;
+
+	public Agent playerAgent4;
+
+	public Light myLight;
+
+	public Light mySpriteLight;
+
+	public int lightRange;
+
+	public LightSprite fancyLight;
+
+	public Renderer fancyLightRenderer;
+
+	public bool wallsBlock;
+
+	public string lightType;
+
+	public Animator animator;
+
+	public static Material wallCollisionMaterial;
+
+	public static Material noWallCollisionMaterial;
+
+	public static bool setMaterials;
+
+	public Sprite pointLight6;
+
+	public Material light60Points;
+
+	public Material light60PointsDupe;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.go = base.gameObject;
+		this.tr = base.transform;
+		this.playerAgent = this.gc.playerAgent;
+		this.playerAgent2 = this.gc.playerAgent2;
+		this.playerAgent3 = this.gc.playerAgent3;
+		this.playerAgent4 = this.gc.playerAgent4;
+		this.myLight = base.GetComponent<Light>();
+		this.animator = base.GetComponent<Animator>();
+		try
+		{
+			this.fancyLight = this.tr.GetComponentInChildren<LightSprite>();
+			this.fancyLightRenderer = this.fancyLight.GetComponent<Renderer>();
+		}
+		catch
+		{
+		}
+	}
+
+	private void OnEnable()
+	{
+	}
+
+	private void OnDisable()
+	{
+	}
+
+	public void RecycleMe()
+	{
+		try
+		{
+			base.gameObject.Recycle();
+		}
+		catch
+		{
+		}
+	}
+
+	public void SetupLight()
+	{
+		this.wallsBlock = false;
+		this.fancyLight.transform.localPosition = Vector3.zero;
+		string text = this.lightType;
+		switch (text)
+		{
+		case "Lamp":
+			if (this.fancyLight != null)
+			{
+				this.wallsBlock = true;
+			}
+			this.animator.Play("Lamp");
+			break;
+		case "BulletNormal":
+			this.animator.Play("Bullet");
+			break;
+		case "BulletShotgun":
+			this.animator.Play("ShotgunBullet");
+			break;
+		case "BulletRocket":
+			this.animator.Play("Bullet");
+			break;
+		case "BulletFire":
+			this.animator.Play("FlamethrowerLight");
+			break;
+		case "BulletGhostBlaster":
+			this.animator.Play("GhostBlasterLight");
+			break;
+		case "Explosion":
+			if (this.fancyLight != null)
+			{
+				this.wallsBlock = true;
+			}
+			this.animator.Play("Explosion");
+			break;
+		case "GunFlash":
+			if (this.fancyLight != null)
+			{
+				this.wallsBlock = true;
+			}
+			this.animator.Play("GunFlash");
+			break;
+		case "Fire":
+			this.animator.Play("FireStart");
+			break;
+		}
+		if (!this.wallsBlock && this.fancyLight != null)
+		{
+			base.StartCoroutine(this.SetNoWallCollisions());
+		}
+		else
+		{
+			base.StartCoroutine(this.SetWallCollisions());
+		}
+		this.tr.localScale = Vector3.one;
+		if (this.fancyLight != null)
+		{
+			base.StartCoroutine(this.LateLight());
+		}
+	}
+
+	public void StartFireAnim()
+	{
+		this.animator.Play("Fire");
+	}
+
+	private IEnumerator LateLight()
+	{
+		this.fancyLight.Material = this.light60PointsDupe;
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		yield return new WaitForEndOfFrame();
+		this.fancyLight.Material = this.light60Points;
+		yield break;
+	}
+
+	public void LightFade()
+	{
+		this.tr.SetParent(this.gc.lightsNest.transform);
+		this.animator.Stop();
+		base.StartCoroutine(this.LightFade2());
+	}
+
+	private IEnumerator LightFade2()
+	{
+		while (this.fancyLight.Color.a > 0f)
+		{
+			yield return new WaitForFixedUpdate();
+			this.fancyLight.Color = new Color(this.fancyLight.Color.r, this.fancyLight.Color.g, this.fancyLight.Color.b, this.fancyLight.Color.a - 0.05f);
+		}
+		this.RecycleMe();
+		yield break;
+	}
+
+	public IEnumerator SetNoWallCollisions()
+	{
+		yield return null;
+		this.SetupMaterials();
+		this.fancyLightRenderer.sharedMaterial = LightTemp.noWallCollisionMaterial;
+		yield break;
+	}
+
+	public IEnumerator SetWallCollisions()
+	{
+		yield return null;
+		this.SetupMaterials();
+		this.fancyLightRenderer.sharedMaterial = LightTemp.wallCollisionMaterial;
+		yield break;
+	}
+
+	public void SetupMaterials()
+	{
+		if (!LightTemp.setMaterials)
+		{
+			LightTemp.wallCollisionMaterial = this.fancyLight.GetComponent<Renderer>().material;
+			LightTemp.wallCollisionMaterial.SetFloat("_ObstacleMul", 500f);
+			LightTemp.noWallCollisionMaterial = global::UnityEngine.Object.Instantiate<Material>(LightTemp.wallCollisionMaterial);
+			LightTemp.noWallCollisionMaterial.SetFloat("_ObstacleMul", 0f);
+			LightTemp.setMaterials = true;
+		}
+	}
+}

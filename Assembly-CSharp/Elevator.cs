@@ -1,0 +1,211 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Elevator : ObjectReal
+{
+	[SyncVar]
+	public int elevatorLocation;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.colliderSize = "Wide";
+		base.NetworkdamageAccumulates = false;
+		base.NetworkdamageThreshold = 100;
+		this.cantBeDestroyed = true;
+		base.NetworkfireProof = true;
+		this.customShadow = true;
+		this.importantToClient = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			if (this.startingChunkReal.shape == 10)
+			{
+				this.NetworkelevatorLocation = 0;
+			}
+			else if (this.startingChunkReal.shape == 11)
+			{
+				this.NetworkelevatorLocation = 1;
+			}
+		}
+		if (this.elevatorLocation == 0)
+		{
+			this.gc.elevatorDown = this;
+		}
+		else
+		{
+			this.gc.elevatorUp = this;
+		}
+		if (this.extraVar == 1)
+		{
+			this.objectRealRealName = this.gc.nameDB.GetName("ElevatorLevelSkip", "Object");
+		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		if (this.gc.levelType == "Tutorial")
+		{
+			if (this.extraVar == 1)
+			{
+				this.gc.exitPoint.TryToExit(this.interactingAgent);
+				base.StopInteraction();
+			}
+			else
+			{
+				this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+				base.StopInteraction();
+			}
+		}
+		else if (this.gc.sessionDataBig.curLevel == 0)
+		{
+			if (this.extraVar == 1)
+			{
+				base.ShowScrollingMenu("Floors");
+				base.StopInteraction();
+			}
+			else if (this.extraVar == 2)
+			{
+				if ((this.gc.justFinishedTutorial && !this.gc.cinematics.playedResistanceLeaderIntro) || this.gc.multiplayerMode)
+				{
+					this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+					base.StopInteraction();
+				}
+				else
+				{
+					base.ShowObjectButtons();
+				}
+			}
+			else
+			{
+				this.gc.mainGUI.ShowCharacterSelect();
+				base.StopInteraction();
+				if (this.gc.multiplayerMode)
+				{
+					if (this.gc.serverPlayer)
+					{
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("WantsToGo", string.Empty, string.Empty);
+						this.gc.playerAgent.objectMult.CallRpcForceShowCharacterSelect();
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.CallCmdForceShowCharacterSelect();
+					}
+				}
+			}
+		}
+		else if (this.elevatorLocation == 1)
+		{
+			this.gc.exitPoint.TryToExit(this.interactingAgent);
+			base.StopInteraction();
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+			base.StopInteraction();
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		this.buttons.Add("StartTutorial");
+	}
+
+	public override void PressedButton(string buttonText)
+	{
+		base.PressedButton(buttonText);
+		if (buttonText != null)
+		{
+			if (buttonText == "Read Email")
+			{
+				Debug.Log("Reading email");
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "StartTutorial")
+			{
+				this.gc.sessionDataBig.coopMode = false;
+				this.gc.sessionDataBig.fourPlayerMode = false;
+				this.gc.sessionDataBig.threePlayer = false;
+				this.gc.sessionDataBig.newCharacter = "Hobo";
+				this.gc.loadLevel.RestartGame(101);
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			base.Networkfunctional = false;
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int NetworkelevatorLocation
+	{
+		get
+		{
+			return this.elevatorLocation;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.elevatorLocation, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.elevatorLocation);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.elevatorLocation);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.elevatorLocation = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.elevatorLocation = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

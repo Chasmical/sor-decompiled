@@ -1,0 +1,206 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Danger : MonoBehaviour
+{
+	public PlayfieldObject playfieldObject;
+
+	public string dangerType;
+
+	public string dangerSize;
+
+	public bool noFlee;
+
+	public bool avoidInCombat;
+
+	public int dangerHate;
+
+	public int prison;
+
+	public int startingChunk;
+
+	public float timer = -1f;
+
+	public List<GameObject> objectList = new List<GameObject>();
+
+	public GameController gc;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public ObjectReal objectReal;
+
+	public Agent agent;
+
+	public Item item;
+
+	public List<Agent> dangerTargets = new List<Agent>();
+
+	public List<Collider2D> colliderList = new List<Collider2D>();
+
+	private void OnEnable()
+	{
+		this.gc.dangerList.Add(this);
+		this.dangerType = string.Empty;
+		this.noFlee = false;
+		this.avoidInCombat = true;
+		this.dangerHate = 0;
+		this.prison = 0;
+		this.startingChunk = 0;
+		this.timer = -1f;
+		this.objectList.Clear();
+		this.playfieldObject = null;
+		this.objectReal = null;
+		this.agent = null;
+		this.item = null;
+		this.dangerTargets.Clear();
+		this.colliderList.Clear();
+	}
+
+	private void OnDisable()
+	{
+		this.DestroyMe(true);
+	}
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.go = base.gameObject;
+	}
+
+	private void Start()
+	{
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		this.EnterRange(other);
+	}
+
+	public void EnterRange(Collider2D myCollider)
+	{
+		if (myCollider.CompareTag("AgentSprite"))
+		{
+			Agent component = myCollider.transform.parent.GetComponent<Agent>();
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+			{
+				return;
+			}
+			if (!component.dangers.Contains(this))
+			{
+				component.dangers.Add(this);
+				this.colliderList.Add(myCollider);
+				DangerRel dangerRel = new DangerRel();
+				dangerRel.myDanger = this;
+				component.dangerRels.Add(dangerRel);
+				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !component.dangersAvoid.Contains(this))
+				{
+					component.dangersAvoid.Add(this);
+				}
+				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !this.objectList.Contains(myCollider.gameObject))
+				{
+					this.objectList.Add(myCollider.gameObject);
+				}
+				if (this.dangerType == "FireSpewer")
+				{
+					component.tempRun = true;
+				}
+			}
+		}
+		else if (myCollider.CompareTag("ObjectReal"))
+		{
+			GameObject gameObject = myCollider.gameObject;
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+			{
+				return;
+			}
+			if (this.playfieldObject.rb != null && !this.objectList.Contains(gameObject) && this.playfieldObject.rb.velocity.magnitude <= 10f)
+			{
+				this.objectList.Add(gameObject);
+				this.colliderList.Add(myCollider);
+				if (this.agent != null && this.dangerType == "Major")
+				{
+					this.gc.OwnCheck(this.agent, gameObject, "Normal", 0);
+				}
+			}
+		}
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+	}
+
+	private void OnTriggerExit2D(Collider2D other)
+	{
+		if (other.CompareTag("AgentSprite"))
+		{
+			Agent component = other.transform.parent.GetComponent<Agent>();
+			if (component.dangers.Contains(this))
+			{
+				component.dangers.Remove(this);
+			}
+			if (component.dangersAvoid.Contains(this))
+			{
+				component.dangersAvoid.Remove(this);
+			}
+			this.colliderList.Remove(other);
+			if (this.dangerType == "FireSpewer")
+			{
+				component.tempDontMove = false;
+				component.tempRun = false;
+			}
+		}
+		else if (other.CompareTag("ObjectReal"))
+		{
+			this.colliderList.Remove(other);
+		}
+	}
+
+	public void DestroyMe(bool noRecycle)
+	{
+		this.gc.dangerList.Remove(this);
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.dangers.Contains(this))
+			{
+				agent.dangers.Remove(this);
+			}
+			if (agent.dangersAvoid.Contains(this))
+			{
+				agent.dangersAvoid.Remove(this);
+			}
+			foreach (DangerRel dangerRel in agent.dangerRels)
+			{
+				if (dangerRel.myDanger == this)
+				{
+					agent.dangerRels.Remove(dangerRel);
+					break;
+				}
+			}
+		}
+		if (this.playfieldObject != null && this.playfieldObject.danger == this)
+		{
+			this.playfieldObject.danger = null;
+		}
+		if (!noRecycle)
+		{
+			this.go.Recycle();
+		}
+	}
+
+	private void Update()
+	{
+		if (this.timer > 0f)
+		{
+			this.timer -= Time.deltaTime;
+			if (this.timer <= 0f)
+			{
+				this.DestroyMe(false);
+			}
+		}
+	}
+}

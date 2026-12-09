@@ -1,0 +1,288 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Hole : PlayfieldObject
+{
+	public TileInfo tileInfo;
+
+	public PlayfieldObject playfieldObject;
+
+	public int agentsInHole;
+
+	public BoxCollider2D noWalkZone;
+
+	protected override void Awake()
+	{
+		base.Awake();
+	}
+
+	private void Start()
+	{
+		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		base.NetworkobjectName = "Hole";
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		this.EnterRange(other.gameObject);
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		this.EnterRange(other.gameObject);
+	}
+
+	private void OnTriggerExit2D(Collider2D other)
+	{
+		this.ExitRange(other.gameObject);
+	}
+
+	public void EnterRange(GameObject myObject)
+	{
+		if (this.gc.loadComplete)
+		{
+			if (myObject.CompareTag("Agent"))
+			{
+				Agent component = myObject.GetComponent<Agent>();
+				if (this.gc.multiplayerMode)
+				{
+					if (this.gc.serverPlayer && component.isPlayer != 0 && !component.localPlayer)
+					{
+						return;
+					}
+					if (!this.gc.serverPlayer && !component.localPlayer)
+					{
+						return;
+					}
+				}
+				component.overHole = true;
+				if (component.rb.velocity.magnitude < 8f && !component.ghost && !component.fellInHole)
+				{
+					if (component.isPlayer > 0 && component.localPlayer)
+					{
+						component.mainGUI.HideEverything();
+					}
+					if (!component.dead && (component.isPlayer == 0 || component.outOfControl))
+					{
+						component.pathing = 0;
+						component.movement.PathStop();
+						component.brain.active = false;
+						if (component.brain.Goals.Count > 0)
+						{
+							component.brain.RemoveAllSubgoals(component.brain.Goals[0]);
+						}
+						component.brain.Goals.Clear();
+						component.inCombat = false;
+						component.inFleeCombat = false;
+					}
+					component.statusEffects.RemoveStatusEffect("Frozen");
+					component.statusEffects.RemoveStatusEffect("Dizzy");
+					component.statusEffects.RemoveStatusEffect("DizzyB");
+					this.agentsInHole++;
+					this.gc.audioHandler.Play(component, "FallInHole");
+					component.Say(string.Empty);
+					component.NetworkfellInHole = true;
+					component.Networktripped = false;
+					if (component.isPlayer > 0 && component.localPlayer)
+					{
+						this.gc.playerControl.cantPressGameplayButtonsP[component.isPlayer - 1] = 0;
+						component.mainGUI.invInterface.HideTarget();
+					}
+					component.agentHitboxScript.wholeBodyMode = 0;
+					component.GetComponent<CircleCollider2D>().enabled = false;
+					component.statusEffects.Disappear();
+					component.GetComponent<Rigidbody2D>().isKinematic = false;
+					component.mainGUI.invInterface.PutDraggedItemBack();
+					this.gc.spawnerMain.SpawnStateIndicator(component, "NoAnim");
+					if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && component.isPlayer > 0 && component.playerIdentifier != null)
+					{
+						component.playerIdentifier.SetActive(false);
+					}
+					component.justDied = true;
+					component.justDied2 = true;
+					component.statusEffects.StartCoroutine(component.statusEffects.JustDiedChange());
+					component.gun.gunContainerTr.transform.FindChild("GunContainer2").transform.localPosition = Vector3.zero;
+					component.gun.HideGun();
+					component.statusEffects.ExitBox(false);
+					component.statusEffects.RemoveInvisibleLimited();
+					component.melee.meleeHitbox.SetDisabled();
+					component.bulletsCanPass = true;
+					component.meleeCanPass = true;
+					component.fakeDead = true;
+					component.agentSprite.gameObject.SetActive(true);
+					if (component.fire != null)
+					{
+						component.fire.DestroyMe();
+					}
+					component.objectMult.FellInHole();
+					this.gc.audioHandler.Fade(component, "FlamethrowerFire");
+					this.gc.audioHandler.Fade(component, "FlamethrowerLoop");
+					this.gc.audioHandler.Fade(component, "GhostGibberFire");
+					this.gc.audioHandler.Fade(component, "GhostGibberLoop");
+					this.gc.audioHandler.Fade(component, "LeafBlowerFire");
+					this.gc.audioHandler.Fade(component, "LeafBlowerLoop");
+					Vector2 vector = new Vector2(0f, 0f);
+					if (component.tr.position.y > this.tr.position.y + (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					{
+						vector -= Vector2.up;
+						component.rb.AddForce(vector.normalized * 250f * component.agentSpriteTransform.localScale.x);
+					}
+					else if (component.tr.position.y < this.tr.position.y - (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					{
+						vector += Vector2.up;
+						component.rb.AddForce(vector.normalized * 20f * component.agentSpriteTransform.localScale.x);
+					}
+					else if (component.tr.position.x > this.tr.position.x + (base.GetComponent<BoxCollider2D>().size.x / 2f - 0.16f))
+					{
+						vector -= Vector2.right;
+						component.rb.AddForce(vector.normalized * 50f * component.agentSpriteTransform.localScale.x);
+					}
+					else if (component.tr.position.x < this.tr.position.x - (base.GetComponent<BoxCollider2D>().size.x / 2f - 0.16f))
+					{
+						vector += Vector2.right;
+						component.rb.AddForce(vector.normalized * 50f * component.agentSpriteTransform.localScale.x);
+					}
+					base.StartCoroutine(this.AgentFell(component));
+				}
+			}
+			else if (myObject.CompareTag("Item"))
+			{
+				Item component2 = myObject.GetComponent<Item>();
+				if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+				{
+					return;
+				}
+				component2.overHole = true;
+				if (component2.itemObject != null && component2.rb.velocity.magnitude <= 8f && !component2.fellInHole)
+				{
+					component2.FallInHole(this);
+				}
+				if (component2.rb.velocity.magnitude <= 4f && !component2.fellInHole)
+				{
+					component2.FallInHole(this);
+				}
+			}
+		}
+	}
+
+	public void ExitRange(GameObject myObject)
+	{
+		if (myObject.CompareTag("Agent"))
+		{
+			Agent component = myObject.GetComponent<Agent>();
+			component.overHole = false;
+			TileData tileData = this.gc.tileInfo.GetTileData(component.tr.position);
+			if (!tileData.prisonOpened)
+			{
+				component.prisoner = tileData.prison;
+			}
+			else
+			{
+				component.prisoner = 0;
+			}
+		}
+		else if (myObject.CompareTag("Item"))
+		{
+			Item component2 = myObject.GetComponent<Item>();
+			component2.overHole = false;
+		}
+	}
+
+	public IEnumerator AgentFell(Agent myAgent)
+	{
+		yield return new WaitForSeconds(1.5f);
+		this.agentsInHole--;
+		if (myAgent.isPlayer > 0)
+		{
+			myAgent.deathMethod = "FellInHole";
+			myAgent.deathKiller = "Self";
+			myAgent.statusEffects.ChangeHealth(-30f);
+			myAgent.fakeDead = false;
+			if (myAgent.ghost)
+			{
+				myAgent.overHole = false;
+				myAgent.NetworkfellInHole = false;
+			}
+			if (myAgent.health > 0f)
+			{
+				myAgent.bulletsCanPass = false;
+				myAgent.meleeCanPass = false;
+				myAgent.GetComponent<Rigidbody2D>().isKinematic = false;
+				myAgent.EnableColliderIfPossible();
+				myAgent.spr.GetComponent<BoxCollider2D>().enabled = true;
+				myAgent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+				myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+				myAgent.Networkdisappeared = false;
+				myAgent.agentSprite.gameObject.SetActive(true);
+				myAgent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
+				myAgent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && myAgent.isPlayer > 0 && myAgent.playerIdentifier != null)
+				{
+					myAgent.playerIdentifier.SetActive(true);
+				}
+				if (myAgent.lightReal != null)
+				{
+					myAgent.lightReal.gameObject.SetActive(true);
+				}
+				myAgent.gun.enabled = true;
+				myAgent.melee.enabled = true;
+				myAgent.Networkdead = false;
+				myAgent.bodyVanished = false;
+				myAgent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
+				myAgent.overHole = false;
+				myAgent.NetworkfellInHole = false;
+				myAgent.tr.position = myAgent.mostRecentLandPos2;
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", myAgent.tr.position, 0f);
+				this.gc.audioHandler.Play(myAgent, "Spawn");
+			}
+		}
+		else
+		{
+			myAgent.deathMethod = "FellInHole";
+			myAgent.deathKiller = "Self";
+			myAgent.justHitByAgent2 = myAgent.lastHitByAgent;
+			myAgent.statusEffects.ChangeHealth(-200f);
+			myAgent.fakeDead = false;
+			for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
+			{
+				InvItem invItem = myAgent.inventory.InvItemList[i];
+				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+				{
+					float num = 1000000f;
+					Agent agent = this.gc.playerAgent;
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						if (Vector2.Distance(this.gc.playerAgentList[j].tr.position, this.tr.position) < num && !this.gc.playerAgentList[j].dead && !this.gc.playerAgentList[j].ghost)
+						{
+							agent = this.gc.playerAgentList[j];
+							num = Vector2.Distance(agent.tr.position, this.tr.position);
+						}
+					}
+					Item item = this.gc.spawnerMain.SpawnItem(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), invItem);
+					item.SetCantPickUp(false);
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", item.tr.position, 0f);
+					this.gc.audioHandler.Play(item, "Spawn");
+				}
+			}
+		}
+		yield break;
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+	}
+}

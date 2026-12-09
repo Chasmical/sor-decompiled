@@ -1,0 +1,503 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class SpawnerAgent : Spawner
+{
+	public string defaultGoal;
+
+	public int protectsProperty;
+
+	public int patrolNum;
+
+	public string direction;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.spawnerType = "Agent";
+		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase")
+		{
+			this.spawned = true;
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+	}
+
+	public override void spawn(string agentName)
+	{
+		Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+		if (chunk == null)
+		{
+			chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+		}
+		if (agentName == "Gangbanger" || agentName == "GangbangerB")
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (((agentName == "Gangbanger" && agent.agentName == "GangbangerB") || (agentName == "GangbangerB" && agent.agentName == "Gangbanger")) && agent.startingChunk == this.startingChunk)
+				{
+					if (this.gc.percentChance(66))
+					{
+						if (agentName == "Gangbanger")
+						{
+							agentName = "GangbangerB";
+						}
+						else
+						{
+							agentName = "Gangbanger";
+						}
+					}
+					break;
+				}
+			}
+		}
+		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, 0f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		Agent component = gameObject.GetComponent<Agent>();
+		gameObject.name = string.Concat(new object[] { agentName, " (", component.UID, ")" });
+		component.NetworkagentName = agentName;
+		component.NetworkobjectName = agentName;
+		component.mult_NotPlayer = false;
+		if (this.ownedByID != 0 && this.ownerID == 0)
+		{
+			component.ownerID = this.ownedByID;
+		}
+		else
+		{
+			component.ownerID = this.ownerID;
+		}
+		component.defaultGoal = this.defaultGoal;
+		component.patrolNum = this.patrolNum;
+		component.NetworkstartingChunk = this.startingChunk;
+		component.curChunk = this.startingChunk;
+		component.startingChunkReal = chunk;
+		component.NetworkstartingChunkRealDescription = chunk.description;
+		component.NetworkstartingSector = chunk.sector;
+		component.chunkFunctionType = chunk.functionType;
+		component.NetworkstartingPosition = base.transform.position;
+		component.scenarioChoice = this.scenarioChoice;
+		component.extraVar = this.extraVar;
+		component.objectMult.NetworkmodProtectsProperty = this.protectsProperty;
+		component.important = this.important;
+		component.SetTraversable("Normal");
+		if (this.gc.scaledDown)
+		{
+			component.tr.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		int num = 0;
+		string text = string.Empty;
+		if (this.direction == string.Empty)
+		{
+			this.skipRotations = true;
+			int num2;
+			int num3;
+			this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num2, out num3);
+			if (num2 > 157 || num3 > 157)
+			{
+				Debug.LogError(component + " out of bounds in " + component.startingChunkReal);
+				this.spawned = true;
+				global::UnityEngine.Object.Destroy(base.gameObject);
+				component.DestroyMe();
+				return;
+			}
+			if (this.tileInfo.tileArray[num2, num3 + 1].wallMaterial == string.Empty && this.tileInfo.tileArray[num2, num3 + 2].wallMaterial == string.Empty)
+			{
+				this.direction += "N";
+			}
+			if (this.tileInfo.tileArray[num2, num3 - 1].wallMaterial == string.Empty && this.tileInfo.tileArray[num2, num3 - 2].wallMaterial == string.Empty)
+			{
+				this.direction += "S";
+			}
+			if (this.tileInfo.tileArray[num2 + 1, num3].wallMaterial == string.Empty && this.tileInfo.tileArray[num2 + 2, num3].wallMaterial == string.Empty)
+			{
+				this.direction += "E";
+			}
+			if (this.tileInfo.tileArray[num2 - 1, num3].wallMaterial == string.Empty && this.tileInfo.tileArray[num2 - 2, num3].wallMaterial == string.Empty)
+			{
+				this.direction += "W";
+			}
+			if (this.direction == string.Empty)
+			{
+				if (this.tileInfo.tileArray[num2, num3 + 1].wallMaterial == string.Empty)
+				{
+					this.direction += "N";
+				}
+				if (this.tileInfo.tileArray[num2, num3 - 1].wallMaterial == string.Empty)
+				{
+					this.direction += "S";
+				}
+				if (this.tileInfo.tileArray[num2 + 1, num3].wallMaterial == string.Empty)
+				{
+					this.direction += "E";
+				}
+				if (this.tileInfo.tileArray[num2 - 1, num3].wallMaterial == string.Empty)
+				{
+					this.direction += "W";
+				}
+			}
+		}
+		string text2 = this.direction;
+		switch (text2)
+		{
+		case "N":
+			text = "N";
+			goto IL_0B3A;
+		case "S":
+			text = "S";
+			goto IL_0B3A;
+		case "E":
+			text = "E";
+			goto IL_0B3A;
+		case "W":
+			text = "W";
+			goto IL_0B3A;
+		case "NSE":
+			switch (global::UnityEngine.Random.Range(0, 3))
+			{
+			case 0:
+				text = "N";
+				break;
+			case 1:
+				text = "S";
+				break;
+			case 2:
+				text = "E";
+				break;
+			default:
+				text = "N";
+				break;
+			}
+			goto IL_0B3A;
+		case "NSW":
+			switch (global::UnityEngine.Random.Range(0, 3))
+			{
+			case 0:
+				text = "N";
+				break;
+			case 1:
+				text = "S";
+				break;
+			case 2:
+				text = "W";
+				break;
+			default:
+				text = "N";
+				break;
+			}
+			goto IL_0B3A;
+		case "NEW":
+			switch (global::UnityEngine.Random.Range(0, 3))
+			{
+			case 0:
+				text = "N";
+				break;
+			case 1:
+				text = "E";
+				break;
+			case 2:
+				text = "W";
+				break;
+			default:
+				text = "N";
+				break;
+			}
+			goto IL_0B3A;
+		case "SEW":
+			switch (global::UnityEngine.Random.Range(0, 3))
+			{
+			case 0:
+				text = "S";
+				break;
+			case 1:
+				text = "E";
+				break;
+			case 2:
+				text = "W";
+				break;
+			default:
+				text = "S";
+				break;
+			}
+			goto IL_0B3A;
+		case "NE":
+		{
+			int num5 = global::UnityEngine.Random.Range(0, 2);
+			if (num5 != 0)
+			{
+				if (num5 != 1)
+				{
+					text = "N";
+				}
+				else
+				{
+					text = "E";
+				}
+			}
+			else
+			{
+				text = "N";
+			}
+			goto IL_0B3A;
+		}
+		case "NW":
+		{
+			int num5 = global::UnityEngine.Random.Range(0, 2);
+			if (num5 != 0)
+			{
+				if (num5 != 1)
+				{
+					text = "N";
+				}
+				else
+				{
+					text = "W";
+				}
+			}
+			else
+			{
+				text = "N";
+			}
+			goto IL_0B3A;
+		}
+		case "SE":
+		{
+			int num5 = global::UnityEngine.Random.Range(0, 2);
+			if (num5 != 0)
+			{
+				if (num5 != 1)
+				{
+					text = "S";
+				}
+				else
+				{
+					text = "E";
+				}
+			}
+			else
+			{
+				text = "S";
+			}
+			goto IL_0B3A;
+		}
+		case "SW":
+		{
+			int num5 = global::UnityEngine.Random.Range(0, 2);
+			if (num5 != 0)
+			{
+				if (num5 != 1)
+				{
+					text = "S";
+				}
+				else
+				{
+					text = "W";
+				}
+			}
+			else
+			{
+				text = "S";
+			}
+			goto IL_0B3A;
+		}
+		case "NS":
+		{
+			int num5 = global::UnityEngine.Random.Range(0, 2);
+			if (num5 != 0)
+			{
+				if (num5 != 1)
+				{
+					text = "N";
+				}
+				else
+				{
+					text = "S";
+				}
+			}
+			else
+			{
+				text = "N";
+			}
+			goto IL_0B3A;
+		}
+		case "EW":
+		{
+			int num5 = global::UnityEngine.Random.Range(0, 2);
+			if (num5 != 0)
+			{
+				if (num5 != 1)
+				{
+					text = "E";
+				}
+				else
+				{
+					text = "W";
+				}
+			}
+			else
+			{
+				text = "E";
+			}
+			goto IL_0B3A;
+		}
+		}
+		switch (global::UnityEngine.Random.Range(0, 4))
+		{
+		case 0:
+			text = "N";
+			break;
+		case 1:
+			text = "S";
+			break;
+		case 2:
+			text = "E";
+			break;
+		case 3:
+			text = "W";
+			break;
+		default:
+			text = "N";
+			break;
+		}
+		IL_0B3A:
+		if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
+		{
+			if (!(text == "N"))
+			{
+				if (!(text == "S"))
+				{
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							text = "E";
+						}
+					}
+					else
+					{
+						text = "W";
+					}
+				}
+				else
+				{
+					text = "S";
+				}
+			}
+			else
+			{
+				text = "N";
+			}
+		}
+		if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text != null)
+		{
+			if (!(text == "N"))
+			{
+				if (!(text == "S"))
+				{
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							text = "W";
+						}
+					}
+					else
+					{
+						text = "E";
+					}
+				}
+				else
+				{
+					text = "N";
+				}
+			}
+			else
+			{
+				text = "S";
+			}
+		}
+		if (chunk.chunkRotate == 1 && !this.skipRotations && text != null)
+		{
+			if (!(text == "N"))
+			{
+				if (!(text == "S"))
+				{
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							text = "S";
+						}
+					}
+					else
+					{
+						text = "N";
+					}
+				}
+				else
+				{
+					text = "E";
+				}
+			}
+			else
+			{
+				text = "W";
+			}
+		}
+		if (text != null)
+		{
+			if (!(text == "N"))
+			{
+				if (!(text == "S"))
+				{
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							num = 180;
+						}
+					}
+					else
+					{
+						num = 0;
+					}
+				}
+				else
+				{
+					num = 270;
+				}
+			}
+			else
+			{
+				num = 90;
+			}
+		}
+		component.transform.GetComponent<Movement>().RotateToAngleTransform((float)num);
+		component.startingAngle = num;
+		if (this.gc.multiplayerMode)
+		{
+			if (!component.objectMultExtra.didSetRelPlayer2)
+			{
+				component.objectMultExtra.SetRelPlayer(2, 4);
+			}
+			if (!component.objectMultExtra.didSetRelPlayer3)
+			{
+				component.objectMultExtra.SetRelPlayer(3, 4);
+			}
+			if (!component.objectMultExtra.didSetRelPlayer4)
+			{
+				component.objectMultExtra.SetRelPlayer(4, 4);
+			}
+			if (this.gc.levelType != "HomeBase")
+			{
+				NetworkServer.Spawn(gameObject);
+			}
+		}
+		this.spawned = true;
+		global::UnityEngine.Object.Destroy(base.gameObject);
+	}
+
+	private void Update()
+	{
+	}
+}

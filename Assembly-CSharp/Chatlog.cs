@@ -1,0 +1,152 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+[NetworkSettings(channel = 0, sendInterval = 0.1f)]
+public class Chatlog : NetworkBehaviour
+{
+	public GameController gc;
+
+	public GameObject go;
+
+	public GameObject scrollView;
+
+	public Text chatlogText;
+
+	public GameObject scrollBarGo;
+
+	public Scrollbar scrollBar;
+
+	public GameObject inputFieldGo;
+
+	public InputField inputField;
+
+	public bool inputFieldWasFocused;
+
+	public float timeUntilHide;
+
+	public float standardTimeUntilHide;
+
+	public bool chatting;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.go = base.gameObject;
+		this.scrollView = base.transform.FindChild("ChatlogScrollView").gameObject;
+		this.chatlogText = base.transform.FindChild("ChatlogScrollView").transform.FindChild("ChatlogContent").transform.FindChild("ChatlogText").GetComponent<Text>();
+		this.scrollBarGo = base.transform.FindChild("ChatlogScrollbar").gameObject;
+		this.scrollBar = base.transform.FindChild("ChatlogScrollbar").GetComponent<Scrollbar>();
+		this.inputFieldGo = base.transform.FindChild("ChatlogInput").gameObject;
+		this.inputField = base.transform.FindChild("ChatlogInput").GetComponent<InputField>();
+		this.standardTimeUntilHide = 12f;
+		this.timeUntilHide = this.standardTimeUntilHide;
+	}
+
+	public void SelectInput()
+	{
+		this.inputField.Select();
+		this.scrollView.SetActive(true);
+		this.scrollBar.gameObject.SetActive(true);
+		base.StartCoroutine(this.ScrollToBottom());
+		this.gc.playerAgent.gun.dontAttackOneFrame = true;
+	}
+
+	public void PlayerEntersInput()
+	{
+		if (this.inputField.text != string.Empty)
+		{
+			this.gc.playerAgent.objectMult.SendChatMessage(this.inputField.text);
+			this.inputField.text = string.Empty;
+		}
+		EventSystem.current.SetSelectedGameObject(null);
+	}
+
+	public void AddChatlogText(string newText, bool scrollToBottom)
+	{
+		this.chatlogText.text = this.chatlogText.text + "\n" + newText;
+		this.scrollView.SetActive(true);
+		this.scrollBar.gameObject.SetActive(true);
+		if (scrollToBottom)
+		{
+			base.StartCoroutine(this.ScrollToBottom());
+		}
+		this.timeUntilHide = this.standardTimeUntilHide;
+	}
+
+	private IEnumerator ScrollToBottom()
+	{
+		this.scrollBar.value = 0f;
+		for (int i = 0; i < 10; i++)
+		{
+			yield return null;
+			this.scrollBar.value = 0f;
+		}
+		yield break;
+	}
+
+	private void Update()
+	{
+		if (EventSystem.current.currentSelectedGameObject == this.inputFieldGo)
+		{
+			this.chatting = true;
+		}
+		else
+		{
+			this.chatting = false;
+		}
+		if (this.inputField.isFocused)
+		{
+			if (!this.inputFieldWasFocused)
+			{
+				this.SelectInput();
+			}
+			this.inputFieldWasFocused = true;
+			this.gc.playerControl.cantPressGameplayButtonsP[0] = 1;
+			this.timeUntilHide = this.standardTimeUntilHide;
+		}
+		else
+		{
+			if (this.inputFieldWasFocused)
+			{
+				this.inputFieldWasFocused = false;
+				this.gc.playerControl.cantPressGameplayButtonsP[0] = 0;
+			}
+			if (this.scrollBar.value > 0f && this.scrollBarGo.activeSelf)
+			{
+				this.timeUntilHide = this.standardTimeUntilHide;
+			}
+			if (this.inputField.text != string.Empty && this.inputField.text != null)
+			{
+				this.timeUntilHide = this.standardTimeUntilHide;
+			}
+			if (this.timeUntilHide > 0f)
+			{
+				this.timeUntilHide -= Time.deltaTime;
+				if (this.timeUntilHide <= 0f)
+				{
+					this.scrollView.SetActive(false);
+					this.scrollBar.gameObject.SetActive(false);
+					this.inputField.gameObject.SetActive(false);
+				}
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag;
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+	}
+}

@@ -1,0 +1,6155 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using Rewired;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class StatusEffects : MonoBehaviour
+{
+	private GameController gc;
+
+	private Agent agent;
+
+	private HealthBar healthBar;
+
+	private HealthBar healthBar2;
+
+	public StatusEffectDisplay myStatusEffectDisplay;
+
+	public StatusEffectDisplay myTraitDisplay;
+
+	public List<StatusEffect> StatusEffectList = new List<StatusEffect>();
+
+	public List<Trait> TraitList = new List<Trait>();
+
+	public bool justRevived;
+
+	public float timeSinceLastDamaged;
+
+	public bool justExitedBox;
+
+	public bool justTempExitedBox;
+
+	public bool makingJoke;
+
+	public List<Agent> jokeAgents = new List<Agent>();
+
+	private List<Agent> haters = new List<Agent>();
+
+	private List<Agent> annoyeders = new List<Agent>();
+
+	private List<Trait> tempTraitList = new List<Trait>();
+
+	public float storedTransformHealth;
+
+	public PlayfieldObject specialAttackAimObject;
+
+	private bool startedSpecialAbilityInterfaceCheck;
+
+	private bool startedRechargeSpecialAbility;
+
+	private bool rechargesSpecialAbility;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.agent = base.GetComponent<Agent>();
+	}
+
+	private void Start()
+	{
+		if (this.agent == this.gc.playerAgent)
+		{
+			this.healthBar = this.gc.nonClickableGUI.GetComponentInChildren<HealthBar>();
+			this.myStatusEffectDisplay = this.gc.nonClickableGUI.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+			this.myTraitDisplay = this.gc.nonClickableGUI.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+		}
+		else if (this.agent == this.gc.playerAgent2)
+		{
+			this.healthBar = this.gc.nonClickableGUI2.GetComponentInChildren<HealthBar>();
+			this.myStatusEffectDisplay = this.gc.nonClickableGUI2.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+			this.myTraitDisplay = this.gc.nonClickableGUI2.transform.FindChild("TraitDisplay").GetComponentInChildren<StatusEffectDisplay>();
+		}
+		else if (this.agent == this.gc.playerAgent3)
+		{
+			this.healthBar = this.gc.nonClickableGUI3.GetComponentInChildren<HealthBar>();
+			this.myStatusEffectDisplay = this.gc.nonClickableGUI3.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+			this.myTraitDisplay = this.gc.nonClickableGUI3.transform.FindChild("TraitDisplay").GetComponentInChildren<StatusEffectDisplay>();
+		}
+		else if (this.agent == this.gc.playerAgent4)
+		{
+			this.healthBar = this.gc.nonClickableGUI4.GetComponentInChildren<HealthBar>();
+			this.myStatusEffectDisplay = this.gc.nonClickableGUI4.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+			this.myTraitDisplay = this.gc.nonClickableGUI4.transform.FindChild("TraitDisplay").GetComponentInChildren<StatusEffectDisplay>();
+		}
+		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.agent.playerColor])
+		{
+			this.gc.sessionData.RetrieveStatusEffects(this.agent.playerColor, this.agent);
+		}
+		else if (this.agent.isPlayer > 0 && this.gc.sessionData.gotData && this.agent.localPlayer && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1]))
+		{
+			this.gc.sessionData.RetrieveStatusEffects(this.agent.isPlayer, null);
+		}
+		else if (this.agent.npcFromPreviousLevel > 0)
+		{
+			this.gc.sessionData.RetrieveStatusEffects(this.agent.npcFromPreviousLevel, this.agent);
+		}
+	}
+
+	public void ChangeHealth(float healthNum)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.ChangeHealth(healthNum, null, networkInstanceId, -999f, string.Empty, 0);
+	}
+
+	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.ChangeHealth(healthNum, damagerObject, networkInstanceId, -999f, damagerObject.objectName, 0);
+	}
+
+	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject, NetworkInstanceId cameFromClient, float clientFinalHealthNum, string damagerObjectName, byte extraVar)
+	{
+		if (this.agent.teleporting)
+		{
+			return;
+		}
+		float num = healthNum;
+		bool flag = false;
+		if (healthNum < 0f)
+		{
+			float num2 = 0f;
+			if (this.hasTrait("Invincible"))
+			{
+				if (this.gc.debugMode)
+				{
+					num2 = healthNum;
+				}
+				healthNum = 0f;
+			}
+			if (damagerObject != null)
+			{
+				this.ExitBox(true);
+				this.RemoveInvisibleLimited();
+			}
+			if (this.agent.isPlayer > 0)
+			{
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, Mathf.Clamp(-healthNum / 100f + 0.05f, 0f, 0.25f), Mathf.Clamp(-healthNum / 132f + 0.05f, 0f, 0.2f));
+			}
+			if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2 != this.agent)
+			{
+				Relationship relationship = this.agent.relationships.RelDic[this.agent.justHitByAgent2.UID];
+				Relationship relationship2 = this.agent.justHitByAgent2.relationships.RelDic[this.agent.UID];
+				if (relationship != null && relationship2 != null)
+				{
+					if (!this.agent.justHitByAgent2.objectAgent && this.agent.deathMethod != "Bite")
+					{
+						bool flag2 = false;
+						bool flag3 = true;
+						if (damagerObject != null)
+						{
+							if (damagerObject.playfieldObjectType == "Explosion")
+							{
+								Explosion explosion = (Explosion)damagerObject;
+								if (explosion.explosionType != "Normal")
+								{
+									flag3 = false;
+								}
+							}
+							else if (damagerObject.playfieldObjectType == "Fire")
+							{
+								flag3 = false;
+							}
+						}
+						if (flag3 && healthNum < 0f)
+						{
+							if (this.agent.isPlayer > 0 && this.agent.justHitByAgent2.isPlayer > 0 && !this.gc.pvp)
+							{
+								healthNum = 0f;
+								flag = true;
+							}
+							else
+							{
+								if ((relationship.relType == "Aligned" || relationship.relType == "LightAligned") && !this.agent.dead && healthNum != -200f)
+								{
+									healthNum = (float)Mathf.Clamp((int)(healthNum / 3f), -1000, -1);
+									flag2 = true;
+								}
+								if ((relationship2.relType == "Aligned" || relationship2.relType == "LightAligned") && this.agent.justHitByAgent2.isPlayer == 0 && !this.agent.dead && healthNum != -200f && !flag2)
+								{
+									healthNum = (float)Mathf.Clamp((int)(healthNum / 3f), -1000, -1);
+								}
+							}
+						}
+					}
+					if (this.gc.serverPlayer && ((healthNum < 0f && relationship.relType == "Aligned") || relationship.relType == "Submissive"))
+					{
+						relationship.damageDone += -(int)healthNum;
+						if (!this.agent.justHitByAgent2.objectAgent)
+						{
+							if (this.agent.justHitByAgent2.mostRecentGoal == "Battle")
+							{
+								relationship.hitNumberOfTimesInCombat++;
+							}
+							else
+							{
+								relationship.hitNumberOfTimes++;
+							}
+						}
+						if (relationship.damageDone >= 10 && (relationship.hitNumberOfTimes > 4 || relationship.hitNumberOfTimesInCombat > 12) && this.agent.isPlayer == 0 && (this.agent.isPlayer != 0 || this.agent.justHitByAgent2.isPlayer != 0))
+						{
+							this.agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
+							this.agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
+							if (this.agent.justHitByAgent2.isPlayer > 0)
+							{
+								this.agent.justHitByAgent2.relationships.SetRel(this.agent, "Hateful");
+							}
+							for (int i = 0; i < this.gc.agentList.Count; i++)
+							{
+								Agent agent = this.gc.agentList[i];
+								if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance)
+								{
+									string rel = agent.relationships.GetRel(this.agent);
+									if (rel == "Aligned" && agent.movement.HasLOSObject360(this.agent))
+									{
+										agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
+										agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
+										if (this.agent.justHitByAgent2.isPlayer > 0)
+										{
+											this.agent.justHitByAgent2.relationships.SetRel(agent, "Hateful");
+										}
+									}
+									if (rel == "LightAligned")
+									{
+										string rel2 = agent.relationships.GetRel(this.agent.justHitByAgent2);
+										if (rel2 != "Aligned" && rel2 != "LightAligned" && agent.movement.HasLOSObject360(this.agent))
+										{
+											agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
+											agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
+											if (this.agent.justHitByAgent2.isPlayer > 0)
+											{
+												this.agent.justHitByAgent2.relationships.SetRel(agent, "Hateful");
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			if ((this.agent.deathMethod != "Poison" && this.agent.deathMethod != "Nicotine" && this.agent.deathMethod != "Acid" && this.agent.deathMethod != "Cyanide") || this.agent.health + healthNum <= 0f)
+			{
+				if (this.agent.isPlayer == 0 && this.agent.interactingAgent != null)
+				{
+					this.agent.StopInteraction();
+				}
+				if (this.hasStatusEffect("Dizzy"))
+				{
+					this.RemoveStatusEffect("Dizzy");
+				}
+			}
+			if (healthNum != -200f && !flag)
+			{
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					float num3 = healthNum;
+					if (num2 != 0f)
+					{
+						num3 = num2;
+					}
+					if (this.agent.critted && !this.agent.dead)
+					{
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "PlayerHealthDownCrit", Mathf.Abs(num3).ToString(), cameFromClient);
+					}
+					else if (!this.agent.dead)
+					{
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "PlayerHealthDown", Mathf.Abs(num3).ToString(), cameFromClient);
+					}
+				}
+				else
+				{
+					float num4 = healthNum;
+					if (clientFinalHealthNum != -999f)
+					{
+						num4 = clientFinalHealthNum;
+					}
+					if (this.agent.critted && !this.agent.dead)
+					{
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "NPCHealthDownCrit", Mathf.Abs(num4).ToString(), cameFromClient);
+					}
+					else if (!this.agent.dead)
+					{
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "NPCHealthDown", Mathf.Abs(num4).ToString(), cameFromClient);
+					}
+				}
+			}
+			this.agent.critted = false;
+			if (this.agent.health + healthNum > 0f || this.agent.dead)
+			{
+				bool flag4 = false;
+				if (damagerObject != null && damagerObject.bulletType == "GhostBlaster")
+				{
+					this.agent.objectSprite.Flash("GhostBlaster");
+					flag4 = true;
+				}
+				if (!flag4)
+				{
+					this.agent.objectSprite.Flash();
+					if (this.gc.multiplayerMode && damagerObject != null && damagerObjectName != "Bullet" && damagerObjectName != "Melee" && damagerObjectName != "Explosion")
+					{
+						this.agent.objectMult.AgentFlash();
+					}
+				}
+			}
+			if (this.gc.levelType == "Tutorial" && this.agent.isPlayer > 0)
+			{
+				this.gc.tutorial.LoseHealth();
+			}
+			if (this.agent.isPlayer > 0)
+			{
+				this.timeSinceLastDamaged = 0f;
+			}
+		}
+		else if (healthNum > 0f)
+		{
+			if (healthNum == this.agent.healthMax && !this.agent.finishedLevel)
+			{
+				if (this.agent.skillPoints.justGainedLevel)
+				{
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUpSlower", this.gc.nameDB.GetName("FullHealth", "StatusEffect"), cameFromClient);
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUp", this.gc.nameDB.GetName("FullHealth", "StatusEffect"), cameFromClient);
+				}
+			}
+			else if (!this.agent.finishedLevel)
+			{
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUp", healthNum.ToString(), cameFromClient);
+			}
+		}
+		if (clientFinalHealthNum != -999f)
+		{
+			this.agent.health += clientFinalHealthNum;
+		}
+		else
+		{
+			this.agent.health += healthNum;
+		}
+		bool flag5 = false;
+		if (cameFromClient != NetworkInstanceId.Invalid && healthNum < 0f && this.agent.isPlayer == 0)
+		{
+			Agent component = NetworkServer.FindLocalObject(cameFromClient).GetComponent<Agent>();
+			this.agent.relationships.AddRelHate(component, Mathf.Clamp((int)Mathf.Abs(healthNum), 5, 200));
+			if (extraVar == 1)
+			{
+				flag5 = true;
+			}
+		}
+		if (!flag || healthNum != 0f)
+		{
+			this.agent.objectMult.ChangeHealth(num, damagerObject, cameFromClient, healthNum);
+		}
+		this.agent.brain.active = true;
+		if (this.hasTrait("FastWhenHealthLow"))
+		{
+			this.agent.FindSpeed();
+		}
+		if (this.agent.health > this.agent.healthMax && !this.hasTrait("Supercharge"))
+		{
+			this.agent.health = this.agent.healthMax;
+		}
+		if (this.agent.health <= this.agent.healthMax && this.hasTrait("Supercharge"))
+		{
+			this.RemoveTrait("Supercharge");
+		}
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.healthBar.StartChange();
+		}
+		if ((this.agent.isPlayer == 0 || !this.agent.localPlayer) && this.agent.agentHealthBar != null)
+		{
+			this.agent.agentHealthBar.ChangeHealth();
+		}
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer && !this.agent.dead && healthNum != -200f && healthNum < 0f)
+		{
+			this.gc.stats.AddToStat(this.agent, "DamageTaken", -(int)healthNum);
+		}
+		if (this.agent.health <= 15f && this.agent.health > 0f && healthNum < 0f && !this.agent.possessing && this.agent.localPlayer && this.agent.inventory.HasItem("QuickEscapeTeleporter") && this.agent.deathMethod != "Poison" && this.agent.deathMethod != "Nicotine" && this.agent.deathMethod != "Acid" && this.agent.deathMethod != "Cyanide" && this.agent.deathMethod != "Revival" && this.agent.deathMethod != "Withdrawal")
+		{
+			InvItem invItem = this.agent.inventory.FindItem("QuickEscapeTeleporter");
+			invItem.UseItem();
+		}
+		bool flag6 = true;
+		bool flag7 = false;
+		if (this.gc.multiplayerMode)
+		{
+			if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+			{
+				flag6 = false;
+			}
+			if (!this.gc.serverPlayer && this.agent.isPlayer == 0)
+			{
+				flag6 = true;
+				flag7 = true;
+			}
+		}
+		bool flag8 = false;
+		if (flag6)
+		{
+			if (this.agent.dead && this.agent.fakeDead)
+			{
+				flag8 = false;
+			}
+			else if (this.agent.dead)
+			{
+				flag8 = true;
+			}
+			if (this.agent.ghost && this.agent.isPlayer > 0 && this.agent.health > -40f)
+			{
+				flag8 = true;
+			}
+		}
+		if (this.agent.health <= 0f && !flag8 && flag6)
+		{
+			if ((this.hasStatusEffect("Resurrection") || this.hasStatusEffect("ExtraLife") || this.agent.possessing) && !this.gc.mainGUI.menuGUI.endedGame && !flag7 && !this.agent.suicided)
+			{
+				this.agent.resurrect = true;
+			}
+			if (this.agent.transforming && this.agent.isPlayer > 0 && !flag7)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.RemoveStatusEffect("WerewolfEffect");
+					this.agent.objectMult.SpecialAbility("WerewolfTransformBackDead", null);
+				}
+				else
+				{
+					this.agent.objectMult.SpecialAbility("WerewolfTransformBackStartDead", null);
+				}
+			}
+			if (!(damagerObject != null))
+			{
+				if (!this.agent.dead && !this.agent.knockedOut && this.agent.deathMethod == string.Empty && this.agent.deathKiller == string.Empty)
+				{
+					this.agent.deathMethod = string.Empty;
+					this.agent.deathKiller = string.Empty;
+				}
+			}
+			this.agent.movement.StopChargingForward();
+			if (this.agent.isPlayer > 0)
+			{
+				this.RechargeSpecialAbilityImmediate();
+			}
+			if (this.agent.knockedOut)
+			{
+				if (!this.gc.audioHandler.soundsPlaying.Contains("ChloroformAgent") && !this.agent.arrested)
+				{
+					this.gc.audioHandler.Play(this.agent, "AgentKnockOut");
+				}
+				if (!this.agent.arrested && !flag7)
+				{
+					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyStars");
+				}
+				this.agent.health = 0f;
+				if (this.agent.sleeping)
+				{
+					this.agent.sleepKnockedOut = true;
+				}
+				if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.agent.isPlayer > 0)
+				{
+					bool flag9 = false;
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						Agent agent2 = this.gc.playerAgentList[j];
+						if (agent2 != this.agent && (!agent2.dead || agent2.resurrect) && !agent2.ghost && !agent2.fakeDead && !flag9)
+						{
+							base.StartCoroutine(this.agent.DisplayPlayerIndicator(3f));
+							flag9 = true;
+						}
+					}
+				}
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "AgentDie");
+				if (this.agent.isPlayer != 0)
+				{
+					this.gc.audioHandler.Play(this.agent, "PlayerDeath");
+				}
+			}
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.gc.tutorial.KillAgent(this.agent);
+			}
+			if (cameFromClient == NetworkInstanceId.Invalid && damagerObject != null && damagerObject.CompareTag("Bullet") && !damagerObject.nonLethal && this.agent.tickEndDamage == 0)
+			{
+				this.agent.rb.velocity = Vector2.zero;
+				this.agent.rb.angularVelocity = 0f;
+				this.agent.movement.KnockBackBullet(damagerObject.go, Mathf.Abs(healthNum) * 30f, false, damagerObject);
+			}
+			this.ExitBox(true);
+			this.RemoveInvisibleLimited();
+			if ((!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode) || this.agent.isPlayer == 0 || this.agent.resurrect)
+			{
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.killedOnClient = true;
+				}
+				this.SetupDeath(damagerObject, flag7);
+				this.agent.pathing = 0;
+				this.agent.movement.PathStop();
+				this.agent.brain.active = false;
+				if (this.agent.brain.Goals.Count > 0)
+				{
+					this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+				}
+				this.agent.brain.Goals.Clear();
+				this.agent.inCombat = false;
+				this.agent.inFleeCombat = false;
+				if (this.agent.isPlayer > 0)
+				{
+					this.agent.interactionHelper.gameObject.SetActive(false);
+				}
+				if (!this.agent.knockedOut)
+				{
+					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+					this.agent.relationships.SetAllRel2("Dead");
+					this.agent.job = string.Empty;
+					this.agent.jobBig = string.Empty;
+					this.agent.following = null;
+					this.agent.employer = null;
+					this.agent.SetTraversable(string.Empty);
+				}
+				if (this.agent.lightReal != null)
+				{
+					this.agent.lightReal.tr.localPosition = new Vector3(0f, -0.2f, 0f);
+				}
+				bool flag10 = true;
+				if (this.agent.justHitByAgent2 || this.agent.killedByAgentIndirect)
+				{
+					if (this.agent.justHitByAgent2)
+					{
+						this.agent.killedByAgent = this.agent.justHitByAgent2;
+					}
+					else if (this.agent.killedByAgentIndirect)
+					{
+						this.agent.killedByAgent = this.agent.killedByAgentIndirect;
+					}
+					Agent agent3 = null;
+					if (this.agent.killedByAgent.isPlayer > 0)
+					{
+						agent3 = this.agent.killedByAgent;
+					}
+					else if (this.agent.killedByAgent.employer != null && this.agent.killedByAgent.employer.isPlayer > 0)
+					{
+						agent3 = this.agent.killedByAgent.employer;
+					}
+					flag10 = this.IsInnocent(agent3);
+				}
+				if (!flag7)
+				{
+					if (this.agent.killedByAgentIndirect != null && this.agent.killedByAgentIndirect != this.agent)
+					{
+						this.agent.killedByAgent = this.agent.killedByAgentIndirect;
+						if (this.agent.isPlayer == 0 && this.agent.killedByAgent.isPlayer != 0)
+						{
+							this.gc.stats.AddToStat(this.agent, "IndirectlyKilled", 1);
+							if (flag10)
+							{
+								this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
+							}
+							if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.killedByAgent.isPlayer != 0 && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
+							{
+								this.agent.startingChunkReal.finalQuest.killedOnQuest[this.agent.killedByAgent.isPlayer] = true;
+							}
+						}
+						if (this.agent.isPlayer == 0 && !this.agent.resurrect && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
+						{
+							if (flag10)
+							{
+								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillInnocent");
+							}
+							else
+							{
+								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKill");
+							}
+						}
+					}
+					else if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2 != this.agent)
+					{
+						this.agent.killedByAgent = this.agent.justHitByAgent2;
+						if (this.agent.isPlayer == 0 && this.agent.killedByAgent.isPlayer != 0)
+						{
+							if (!this.agent.arrested)
+							{
+								if (this.agent.knockedOut)
+								{
+									this.gc.stats.AddToStat(this.agent.killedByAgent, "KnockedOut", 1);
+								}
+								else
+								{
+									this.gc.stats.AddToStat(this.agent.killedByAgent, "Killed", 1);
+									if (flag10)
+									{
+										this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
+									}
+									if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.killedByAgent.isPlayer != 0 && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
+									{
+										this.agent.startingChunkReal.finalQuest.killedOnQuest[this.agent.killedByAgent.isPlayer] = true;
+									}
+								}
+							}
+						}
+						if (this.agent.isPlayer == 0 && !this.agent.resurrect && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
+						{
+							if (this.agent.knockedOut)
+							{
+								if (this.agent.deathMethod == "Arrested")
+								{
+									if (flag10)
+									{
+										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPointsInnocent");
+									}
+									else
+									{
+										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPoints");
+									}
+								}
+								else if (flag10)
+								{
+									this.agent.killedByAgent.skillPoints.AddPoints("KnockOutPointsInnocent");
+								}
+								else
+								{
+									this.agent.killedByAgent.skillPoints.AddPoints("KnockOutPoints");
+								}
+							}
+							else
+							{
+								if (this.agent.deathMethod == "Bite")
+								{
+								}
+								if (flag10)
+								{
+									this.agent.killedByAgent.skillPoints.AddPoints("KillPointsInnocent");
+								}
+								else
+								{
+									this.agent.killedByAgent.skillPoints.AddPoints("KillPoints");
+								}
+							}
+						}
+					}
+					if (this.agent.killForQuest != null && this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.isPlayer > 0)
+					{
+						this.agent.killForQuest.playerTally[this.agent.justHitByAgent2.isPlayer - 1]++;
+					}
+					if (this.agent.justHitByAgent2 != null && this.agent.isPlayer == 0 && !this.agent.justHitByAgent2.resurrect)
+					{
+						if (this.agent.justHitByAgent2.employer != null)
+						{
+							this.agent.justHitByAgent2.killsForEmployer++;
+							this.gc.stats.AddToStat(this.agent.justHitByAgent2.employer, "IndirectlyKilled", 1);
+							if (flag10)
+							{
+								this.agent.justHitByAgent2.employer.skillPoints.AddPoints("IndirectlyKillInnocent");
+							}
+							else
+							{
+								this.agent.justHitByAgent2.employer.skillPoints.AddPoints("IndirectlyKill");
+							}
+							if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
+							{
+								this.agent.startingChunkReal.finalQuest.killedOnQuest[this.agent.justHitByAgent2.employer.isPlayer] = true;
+							}
+						}
+						this.ActivateKillProfiter();
+					}
+					if (!this.agent.knockedOut)
+					{
+						this.RealKillRepercussions();
+					}
+					if (this.gc.serverPlayer)
+					{
+						if (this.agent.agentName == "Gangbanger" && this.agent.killedByAgent != null)
+						{
+							if (this.agent.killedByAgent.isPlayer != 0)
+							{
+								this.gc.sessionData.gangbangersKilled++;
+								if (this.gc.sessionData.gangbangersKilled >= this.gc.unlocks.gangbangerUnlockAmount)
+								{
+									this.gc.unlocks.DoUnlock("GangbangerB", "Agent");
+								}
+								if (this.gc.multiplayerMode)
+								{
+									this.gc.playerAgent.objectMult.CallRpcUnlockProgressAll("GangbangerB", "Agent");
+								}
+							}
+						}
+						else if (this.agent.agentName == "Ghost")
+						{
+							this.gc.unlocks.DoUnlock("Werewolf", "Agent");
+							if (this.gc.multiplayerMode)
+							{
+								this.gc.playerAgent.objectMult.CallRpcUnlockAll("Werewolf", "Agent");
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				Debug.Log("SETUPDEATH " + this.agent);
+				this.SetupDeath(damagerObject, flag7);
+				if (!this.agent.knockedOut)
+				{
+					if (this.gc.arcadeMode)
+					{
+						base.StartCoroutine(this.WaitForArcadeContinue());
+					}
+					else
+					{
+						base.StartCoroutine(this.WaitForGhostRespawn());
+					}
+				}
+			}
+		}
+		else if (((this.agent.knockedOut && this.agent.health <= -10f) || (this.agent.fellInHole && this.agent.health <= 0f) || this.agent.burnt) && flag6)
+		{
+			this.agent.NetworkknockedOut = false;
+			this.agent.sleepKnockedOut = false;
+			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+			this.agent.relationships.SetAllRel2("Dead");
+			this.agent.job = string.Empty;
+			this.agent.jobBig = string.Empty;
+			this.agent.following = null;
+			this.agent.employer = null;
+			this.agent.SetTraversable(string.Empty);
+			this.agent.agentHitboxScript.eyesWBGO.SetActive(true);
+			if (this.agent.lastHitByAgent != null && !this.agent.resurrect && !flag7)
+			{
+				this.ActivateKillProfiter();
+			}
+			if (this.agent.isPlayer > 0)
+			{
+				this.SetupDeath(damagerObject, flag7);
+				if (this.gc.coopMode || this.gc.multiplayerMode || (this.gc.fourPlayerMode && !this.gc.arcadeMode))
+				{
+					if (this.agent.fellInHole)
+					{
+						this.RespawnAsGhost();
+					}
+					else
+					{
+						base.StartCoroutine(this.WaitForGhostRespawn());
+					}
+				}
+				else if (this.gc.arcadeMode)
+				{
+					Debug.Log("SETUPDEATH 2" + this.agent);
+					base.StartCoroutine(this.WaitForArcadeContinue());
+				}
+			}
+			else
+			{
+				this.agent.Say(string.Empty, true);
+			}
+			this.agent.agentHitboxScript.wholeBodyMode = 0;
+			this.agent.agentHitboxScript.SetWBSprites();
+			this.RealKillRepercussions();
+		}
+		if (flag6)
+		{
+			if (this.agent.frozen && !this.agent.dead && this.agent.deathMethod != "Poison" && this.agent.deathMethod != "Nicotine" && this.agent.deathMethod != "Acid" && this.agent.deathMethod != "Cyanide")
+			{
+				this.RemoveStatusEffect("Frozen");
+			}
+			if (this.agent.frozen && this.agent.resurrect)
+			{
+				this.RemoveStatusEffect("Frozen");
+				this.agent.frozen = false;
+			}
+			if (!this.gc.bloodEnabled && this.agent.lastHitByAgent != null && !flag7 && this.agent.lastHitByAgent.statusEffects.hasTrait("Bloodlust"))
+			{
+				if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer)
+				{
+					this.agent.lastHitByAgent.objectMult.SpecialAbility("Bloodlust2", null);
+				}
+				else
+				{
+					this.agent.lastHitByAgent.statusEffects.ActivateBloodlust(8);
+				}
+			}
+			if (this.agent.ghost && this.agent.dead)
+			{
+				if (this.gc.multiplayerMode)
+				{
+					this.agent.objectMult.Gib(2);
+				}
+				this.GhostGib();
+			}
+			else if (this.agent.frozen && this.agent.dead && !this.agent.knockedOut && !this.agent.fellInHole && !this.agent.disappeared && this.gc.bloodEnabled)
+			{
+				if (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7)))
+				{
+					if (this.gc.multiplayerMode)
+					{
+						this.agent.objectMult.Gib(1);
+					}
+					this.IceGib();
+					if (this.agent.lastHitByAgent != null && !flag7 && this.agent.lastHitByAgent.statusEffects.hasTrait("Bloodlust"))
+					{
+						if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer)
+						{
+							this.agent.lastHitByAgent.objectMult.SpecialAbility("Bloodlust", null);
+						}
+						else
+						{
+							this.agent.lastHitByAgent.statusEffects.ActivateBloodlust(10);
+						}
+					}
+				}
+			}
+			else if ((this.agent.health <= -20f || healthNum <= -20f || this.agent.bloodyMessed) && this.gc.bloodEnabled && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.disappeared && !flag5)
+			{
+				bool flag11 = true;
+				if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.melee.successfullyBackstabbed)
+				{
+					flag11 = false;
+				}
+				if (flag11 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7))))
+				{
+					if (this.gc.multiplayerMode)
+					{
+						this.agent.objectMult.Gib(0);
+					}
+					this.NormalGib();
+					if (this.agent.lastHitByAgent != null && !flag7 && this.agent.lastHitByAgent.statusEffects.hasTrait("Bloodlust"))
+					{
+						if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer)
+						{
+							this.agent.lastHitByAgent.objectMult.SpecialAbility("Bloodlust", null);
+						}
+						else
+						{
+							this.agent.lastHitByAgent.statusEffects.ActivateBloodlust(10);
+						}
+					}
+				}
+			}
+			if (this.agent.frozen && this.agent.dead)
+			{
+				this.agent.frozen = false;
+			}
+		}
+		this.agent.bloodyMessed = false;
+		this.agent.justHitByAgent2 = null;
+	}
+
+	public void RealKillRepercussions()
+	{
+		this.gc.tutorial.tutorialPeopleKilled++;
+	}
+
+	public bool IsInnocent(Agent playerGettingPoints)
+	{
+		bool flag = true;
+		if (this.agent.objectMult.mustBeInnocent)
+		{
+			return true;
+		}
+		if (this.agent.objectMult.rioter)
+		{
+			return false;
+		}
+		if (this.agent.enforcer)
+		{
+			return true;
+		}
+		if (this.agent.isPlayer == 0 && playerGettingPoints != null)
+		{
+			Relationship relationship = this.agent.relationships.RelDic[playerGettingPoints.UID];
+			if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship.initialRelType == "Hateful")
+			{
+				flag = false;
+			}
+			else if (this.agent.objectMult.mustBeGuilty)
+			{
+				flag = false;
+			}
+		}
+		return flag;
+	}
+
+	public void Vanish()
+	{
+		if (!this.agent.invisible)
+		{
+			this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+			this.gc.audioHandler.Play(this.agent, "Spawn");
+		}
+		this.Disappear();
+	}
+
+	public IEnumerator DisappearOnClient()
+	{
+		yield return null;
+		this.Disappear();
+		yield break;
+	}
+
+	public void Disappear()
+	{
+		this.Disappear(false);
+	}
+
+	public void Disappear(bool noDead)
+	{
+		this.agent.GetComponent<Rigidbody2D>().isKinematic = true;
+		this.agent.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
+		this.agent.spr.GetComponent<BoxCollider2D>().enabled = false;
+		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
+		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = false;
+		this.agent.Networkdisappeared = true;
+		this.agent.agentSprite.gameObject.SetActive(false);
+		this.agent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
+		this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(false);
+		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+		{
+			this.agent.playerIdentifier.gameObject.SetActive(false);
+		}
+		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+		{
+			this.agent.playerIdentifier.SetActive(false);
+		}
+		if (this.agent.lightReal != null)
+		{
+			this.agent.lightReal.gameObject.SetActive(false);
+		}
+		if (this.agent.isPlayer > 0)
+		{
+			this.agent.interactionHelper.ExitRangeAll();
+		}
+		if (this.agent.fire != null)
+		{
+			this.agent.fire.DestroyMe();
+		}
+		if (!noDead)
+		{
+			this.agent.Networkdead = true;
+		}
+	}
+
+	public void Reappear()
+	{
+		base.GetComponent<Rigidbody2D>().isKinematic = false;
+		this.agent.EnableColliderIfPossible();
+		this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.Networkdisappeared = false;
+		this.agent.agentSprite.gameObject.SetActive(true);
+		this.agent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
+		this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+		{
+			this.agent.playerIdentifier.gameObject.SetActive(true);
+		}
+		if (this.agent.lightReal != null)
+		{
+			this.agent.lightReal.gameObject.SetActive(true);
+		}
+		this.agent.Networkdead = false;
+		base.StartCoroutine(this.UpdateAnim());
+	}
+
+	private IEnumerator UpdateAnim()
+	{
+		yield return new WaitForEndOfFrame();
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+		yield break;
+	}
+
+	public void SetupDeath(PlayfieldObject damagerObject, bool killedOnClient)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.agent.objectMult.SetupDeath(this.agent.knockedOut, this.agent.arrested, this.agent.resurrect);
+		}
+		this.agent.Say(string.Empty, true);
+		this.agent.Networkdead = true;
+		this.agent.justDied = true;
+		this.agent.justDied2 = true;
+		base.StartCoroutine(this.JustDiedChange());
+		this.gc.audioHandler.StopSoundsOnDeath(this.agent);
+		base.StartCoroutine(this.EndJustHitByAgent());
+		this.agent.bulletsCanPass = true;
+		this.agent.gun.gunContainerTr.transform.FindChild("GunContainer2").transform.localPosition = Vector3.zero;
+		this.agent.gun.HideGun();
+		if (this.agent.gun.thrownItemTarget != null)
+		{
+			this.agent.gun.thrownItemTarget.SetActive(false);
+		}
+		if (!this.agent.resurrect)
+		{
+			if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode || this.agent.isPlayer == 0)
+			{
+				this.agent.inventory.UnequipArmor();
+				this.agent.inventory.UnequipArmorHead();
+			}
+			this.agent.inventory.UnequipWeapon(false);
+		}
+		this.agent.melee.meleeHitbox.SetDisabled();
+		this.agent.agentItemColliderTr.gameObject.SetActive(false);
+		this.agent.Networktripped = false;
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+		}
+		this.RemoveAllStatusEffects();
+		if (!this.agent.resurrect)
+		{
+			this.StopInteractionsDead();
+		}
+		if (this.agent.isPlayer > 0)
+		{
+			this.agent.interactionHelper.ExitRangeAll();
+		}
+		if (this.agent.slippedOnBananaPeel && this.gc.serverPlayer && this.agent.lastHitByAgent != null && this.agent.dead)
+		{
+			if (this.agent.lastHitByAgent.localPlayer)
+			{
+				this.gc.unlocks.DoUnlock("Comedian", "Agent");
+			}
+			else if (!this.agent.lastHitByAgent.localPlayer && this.agent.lastHitByAgent.isPlayer != 0)
+			{
+				this.agent.lastHitByAgent.objectMult.CallRpcUnlock("Comedian", "Agent");
+			}
+		}
+		if (this.agent.hoistingObject != null && !this.agent.fellInHole)
+		{
+			this.agent.hoistingObject.tr.position = this.agent.tr.position;
+			this.agent.hoistingObject.DestroyMe();
+			this.agent.inventory.equippedWeapon = this.agent.inventory.fist;
+			this.agent.hoistingObject = null;
+			this.agent.isHoisting = false;
+		}
+		int num = 0;
+		if (this.agent.isPlayer == 0 && !this.agent.fellInHole && !this.agent.resurrect && this.gc.serverPlayer && !killedOnClient)
+		{
+			if (this.gc.levelType == "Tutorial")
+			{
+				if (this.gc.tutorial.tutorialPart == "PurchaseItem" && this.agent.agentName == "Shopkeeper")
+				{
+					foreach (InvItem invItem in this.agent.inventory.InvItemList)
+					{
+						if (invItem.invItemName == "HackingTool")
+						{
+							Item item = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem);
+							item.SetCantPickUp(false);
+							item.source = this.agent;
+							this.agent.inventory.InvItemList[num] = new InvItem();
+						}
+						num++;
+					}
+				}
+				if (this.agent.agentName == "Bouncer")
+				{
+					foreach (InvItem invItem2 in this.agent.inventory.InvItemList)
+					{
+						if (invItem2.invItemName == "Key")
+						{
+							Item item2 = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem2);
+							item2.SetCantPickUp(false);
+							item2.source = this.agent;
+							this.agent.inventory.InvItemList[num] = new InvItem();
+						}
+						num++;
+					}
+				}
+			}
+			else
+			{
+				foreach (InvItem invItem3 in this.agent.inventory.InvItemList)
+				{
+					if (invItem3.invItemName != null && invItem3.doSpill)
+					{
+						Item item3 = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem3);
+						item3.SetCantPickUp(false);
+						item3.source = this.agent;
+						this.agent.inventory.InvItemList[num] = new InvItem();
+					}
+					num++;
+				}
+			}
+		}
+		else if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && !this.gc.mainGUI.menuGUI.endedGame && !this.agent.resurrect && !this.agent.knockedOut && !this.agent.suicided)
+		{
+			List<InvItem> list = new List<InvItem>();
+			for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+			{
+				if (this.gc.serverPlayer)
+				{
+					Vector2 vector = this.agent.tr.position;
+					if (this.agent.fellInHole)
+					{
+						vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
+					}
+					InvItem invItem4 = this.agent.inventory.InvItemList[i];
+					if (invItem4.invItemName != string.Empty && invItem4.invItemName != null && !invItem4.cantDrop)
+					{
+						Item item4 = this.gc.spawnerMain.SpillItem(vector, invItem4);
+						item4.SetCantPickUp(false);
+						item4.source = this.agent;
+					}
+				}
+				else
+				{
+					list.Add(this.agent.inventory.InvItemList[i]);
+				}
+			}
+			if (this.agent.mainGUI.invInterface.draggedInvItem != null)
+			{
+				if (this.gc.serverPlayer)
+				{
+					Vector2 vector2 = this.agent.tr.position;
+					if (this.agent.fellInHole)
+					{
+						vector2 = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
+					}
+					Item item5 = this.gc.spawnerMain.SpillItem(vector2, this.agent.mainGUI.invInterface.draggedInvItem);
+					item5.SetCantPickUp(false);
+					item5.source = this.agent;
+				}
+				else
+				{
+					list.Add(this.agent.mainGUI.invInterface.draggedInvItem);
+				}
+			}
+			this.agent.inventory.money = this.agent.inventory.moneyEmpty;
+			if (!this.gc.serverPlayer && list.Count > 0)
+			{
+				this.agent.objectMult.SpillMultipleItems(list);
+			}
+		}
+		if (this.agent.isPlayer > 0 && !this.agent.resurrect)
+		{
+			this.agent.mainGUI.HideEverything();
+			this.agent.mainGUI.invInterface.HideTarget();
+			this.agent.worldSpaceGUI.HideEverything();
+			this.agent.mainGUI.invInterface.HideDraggedItem();
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
+				this.agent.stopTime = true;
+			}
+			else if (this.gc.coopMode)
+			{
+				if ((this.gc.playerAgent.dead || this.gc.playerAgent.ghost) && (this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost) && !this.gc.playerAgent.resurrect && !this.gc.playerAgent2.resurrect && !this.gc.playerAgent.teleporting && !this.gc.playerAgent2.teleporting)
+				{
+					if (((!this.gc.playerAgent.fakeDead && !this.gc.playerAgent2.fakeDead) || (this.gc.playerAgent.suicided || this.gc.playerAgent2.suicided || (!this.gc.playerAgent.finishedLevelImmediate && !this.gc.playerAgent2.finishedLevelImmediate)) || (this.gc.playerAgent.health <= 0f && this.gc.playerAgent2.health <= 0f)) && !this.gc.playerAgent.finishedLevelImmediate && !this.gc.playerAgent2.finishedLevelImmediate && this.gc.playerAgent.health <= 0f && this.gc.playerAgent2.health <= 0f)
+					{
+						if (this.gc.playerAgent.ghost && !this.gc.playerAgent.suicided)
+						{
+							this.gc.playerAgent.statusEffects.GhostGib();
+							this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgent.tr.position, null);
+						}
+						if (this.gc.coopMode && this.gc.playerAgent2.ghost && !this.gc.playerAgent2.suicided)
+						{
+							this.gc.playerAgent2.statusEffects.GhostGib();
+							this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgent2.tr.position, null);
+						}
+						base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
+						this.gc.playerAgent.stopTime = true;
+						this.gc.playerAgent2.stopTime = true;
+						this.gc.playerAgent.fakeDead = false;
+						this.gc.playerAgent2.fakeDead = false;
+					}
+					else if (this.gc.playerAgent.finishedLevelImmediate || this.gc.playerAgent2.finishedLevelImmediate)
+					{
+						this.agent.finishedLevel = true;
+						this.agent.finishedLevelImmediate = true;
+						this.agent.stopTime = true;
+						base.StartCoroutine(this.EndLevelDeadWait());
+						base.StartCoroutine(this.gc.playerAgent.mainGUI.ShowStatsScreenDelayed());
+						base.StartCoroutine(this.gc.playerAgent2.mainGUI.ShowStatsScreenDelayed());
+					}
+				}
+			}
+			else if (this.gc.fourPlayerMode && !this.gc.arcadeMode && (this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.inactivePlayer) && (this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.inactivePlayer) && (this.gc.playerAgent3.dead || this.gc.playerAgent3.ghost || this.gc.playerAgent3.inactivePlayer) && (this.gc.playerAgent4.dead || this.gc.playerAgent4.ghost || this.gc.playerAgent4.inactivePlayer) && !this.gc.playerAgent.resurrect && !this.gc.playerAgent2.resurrect && !this.gc.playerAgent3.resurrect && !this.gc.playerAgent4.resurrect && !this.gc.playerAgent.teleporting && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent3.teleporting && !this.gc.playerAgent4.teleporting)
+			{
+				if (((!this.gc.playerAgent.fakeDead && !this.gc.playerAgent2.fakeDead && !this.gc.playerAgent3.fakeDead && !this.gc.playerAgent4.fakeDead) || (this.gc.playerAgent.suicided || this.gc.playerAgent2.suicided || this.gc.playerAgent3.suicided || this.gc.playerAgent4.suicided || (!this.gc.playerAgent.finishedLevelImmediate && !this.gc.playerAgent2.finishedLevelImmediate && !this.gc.playerAgent3.finishedLevelImmediate && !this.gc.playerAgent4.finishedLevelImmediate)) || (this.gc.playerAgent.health <= 0f && this.gc.playerAgent2.health <= 0f && this.gc.playerAgent3.health <= 0f && this.gc.playerAgent4.health <= 0f)) && !this.gc.playerAgent.finishedLevelImmediate && !this.gc.playerAgent2.finishedLevelImmediate && !this.gc.playerAgent3.finishedLevelImmediate && !this.gc.playerAgent4.finishedLevelImmediate && (this.gc.playerAgent.health <= 0f || !this.gc.playerAgent.agentActive) && (this.gc.playerAgent2.health <= 0f || !this.gc.playerAgent2.agentActive) && (this.gc.playerAgent3.health <= 0f || !this.gc.playerAgent3.agentActive) && (this.gc.playerAgent4.health <= 0f || !this.gc.playerAgent4.agentActive))
+				{
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						if (this.gc.playerAgentList[j].ghost && !this.gc.playerAgentList[j].suicided)
+						{
+							this.gc.playerAgentList[j].statusEffects.GhostGib();
+							this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgentList[j].tr.position, null);
+						}
+					}
+					base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
+					this.gc.playerAgent.stopTime = true;
+					this.gc.playerAgent2.stopTime = true;
+					this.gc.playerAgent3.stopTime = true;
+					this.gc.playerAgent4.stopTime = true;
+					this.gc.playerAgent.fakeDead = false;
+					this.gc.playerAgent2.fakeDead = false;
+					this.gc.playerAgent3.fakeDead = false;
+					this.gc.playerAgent4.fakeDead = false;
+				}
+				else if (this.gc.playerAgent.finishedLevelImmediate || this.gc.playerAgent2.finishedLevelImmediate || this.gc.playerAgent3.finishedLevelImmediate || this.gc.playerAgent4.finishedLevelImmediate)
+				{
+					this.agent.finishedLevel = true;
+					this.agent.finishedLevelImmediate = true;
+					this.agent.stopTime = true;
+					base.StartCoroutine(this.EndLevelDeadWait());
+					base.StartCoroutine(this.gc.playerAgent.mainGUI.ShowStatsScreenDelayed());
+					base.StartCoroutine(this.gc.playerAgent2.mainGUI.ShowStatsScreenDelayed());
+					base.StartCoroutine(this.gc.playerAgent3.mainGUI.ShowStatsScreenDelayed());
+					base.StartCoroutine(this.gc.playerAgent4.mainGUI.ShowStatsScreenDelayed());
+				}
+			}
+			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && !this.agent.resurrect && !this.agent.knockedOut)
+			{
+				this.agent.inventory.ClearInventory(false);
+			}
+		}
+		if (this.agent.resurrect && !killedOnClient)
+		{
+			base.StartCoroutine(this.ResurrectSequence());
+		}
+		if (this.gc.serverPlayer)
+		{
+			int num2 = 0;
+			for (int k = 0; k < this.gc.agentList.Count; k++)
+			{
+				Agent agent = this.gc.agentList[k];
+				if (agent.slaveOwners.Contains(this.agent) && !agent.dead)
+				{
+					if (agent.slaveOwners.Count > 1)
+					{
+						agent.slaveOwners.Remove(this.agent);
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+					}
+					else
+					{
+						agent.agentInteractions.FreeSlave(agent);
+						foreach (InvItem invItem5 in agent.inventory.InvItemList)
+						{
+							if (invItem5.invItemName == "SlaveHelmet")
+							{
+								agent.inventory.DestroyItem(invItem5);
+							}
+						}
+						num2++;
+					}
+				}
+			}
+			if (num2 > 0 && this.agent.lastHitByAgent != null)
+			{
+				this.agent.lastHitByAgent.skillPoints.AddPoints("FreedSlave", num2);
+			}
+		}
+		if ((this.agent.deathMethod == "Fire" || this.agent.deathMethod == "Flamethrower" || this.agent.deathMethod == "FireSpewer") && !killedOnClient && !this.agent.burnt && !this.agent.disappeared && (this.agent.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !this.agent.resurrect)
+		{
+			this.gc.spawnerMain.SpawnFire(this.agent, this.agent.go);
+		}
+		if (this.gc.multiplayerMode && this.agent.localPlayer && !this.agent.resurrect && !this.agent.suicided)
+		{
+			string text = this.gc.nameDB.GetName("DeathMethod_" + this.agent.deathMethod, "Interface");
+			string text2 = string.Empty;
+			if (text.Contains("E_"))
+			{
+				text = this.gc.nameDB.GetName(this.agent.deathMethodItem, "Item");
+			}
+			if (text.Contains("E_"))
+			{
+				text = this.gc.nameDB.GetName(this.agent.deathMethodObject, "Object");
+			}
+			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == string.Empty)
+			{
+				text2 = string.Empty;
+			}
+			else
+			{
+				text2 = this.gc.nameDB.GetName(this.agent.deathKiller, "Agent");
+			}
+			bool flag = false;
+			if (this.agent.lastHitByAgent != null && this.agent.lastHitByAgent.isPlayer != 0)
+			{
+				if (this.agent.lastHitByAgent != this.agent)
+				{
+					if (this.agent.knockedOut)
+					{
+						this.agent.objectMult.SendChatAnnouncement("KnockedOutPlayer", this.agent.lastHitByAgent.playerUniqueID, text);
+					}
+					else
+					{
+						this.agent.objectMult.SendChatAnnouncement("DiedPlayer", this.agent.lastHitByAgent.playerUniqueID, text);
+					}
+					flag = true;
+				}
+				else
+				{
+					if (this.agent.knockedOut)
+					{
+						this.agent.objectMult.SendChatAnnouncement("KnockedOutSelf", text, string.Empty);
+					}
+					else
+					{
+						this.agent.objectMult.SendChatAnnouncement("DiedSelf", text, string.Empty);
+					}
+					flag = true;
+				}
+			}
+			if (text2 != string.Empty && !flag)
+			{
+				if (this.agent.knockedOut)
+				{
+					this.agent.objectMult.SendChatAnnouncement("KnockedOutAgent", text2, text);
+				}
+				else
+				{
+					this.agent.objectMult.SendChatAnnouncement("DiedAgent", text2, text);
+				}
+				flag = true;
+			}
+			if (text2 == string.Empty && !flag)
+			{
+				if (this.agent.knockedOut)
+				{
+					this.agent.objectMult.SendChatAnnouncement("KnockedOutOther", text, string.Empty);
+				}
+				else
+				{
+					this.agent.objectMult.SendChatAnnouncement("DiedOther", text, string.Empty);
+				}
+			}
+		}
+		this.agent.slippedOnBananaPeel = false;
+	}
+
+	public void StopInteractionsDead()
+	{
+		Debug.Log("StopInteractionsDead");
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].employer == this.agent)
+			{
+				Debug.Log("Employed: " + this.gc.agentList[i]);
+				this.agent.agentInteractions.LetGo(this.gc.agentList[i], this.agent);
+				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.gc.agentList[i].rescueForQuest != null)
+				{
+					Debug.Log("Rescue: " + this.gc.agentList[i]);
+					Agent agent = null;
+					bool flag = false;
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						Agent agent2 = this.gc.playerAgentList[j];
+						if (agent2 != this.agent && (!agent2.dead || agent2.resurrect) && !agent2.ghost && !agent2.fakeDead && !flag)
+						{
+							flag = true;
+							agent = agent2;
+						}
+					}
+					if (agent != null && (!agent.ghost || agent.health <= -40f) && (!agent.dead || agent.fakeDead))
+					{
+						this.gc.agentList[i].relationships.JoinParty(agent);
+						this.gc.agentList[i].job = "Follow";
+						this.gc.agentList[i].employer = agent;
+						this.gc.agentList[i].SetTraversable(string.Empty);
+						this.gc.agentList[i].following = agent;
+					}
+				}
+			}
+		}
+	}
+
+	public void NormalGib()
+	{
+		if (!this.agent.disappeared)
+		{
+			this.Disappear();
+			if (!this.agent.overHole)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "Giblet";
+				invItem.SetupDetails(false);
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("Giblet2");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("Giblet3");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("Giblet4");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("Giblet5");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				this.gc.spawnerMain.SpawnFloorDecal(this.agent.tr.position, "BloodExplosion");
+			}
+			this.gc.spawnerMain.SpawnParticleEffect("BloodExplosion", this.agent.tr.position, 0f);
+			this.gc.audioHandler.Play(this.agent, "AgentGib");
+			if (this.agent.isPlayer != 0)
+			{
+				this.gc.audioHandler.Play(this.agent, "PlayerDeath");
+			}
+		}
+	}
+
+	public void IceGib()
+	{
+		if (!this.agent.disappeared)
+		{
+			this.Disappear();
+			if (!this.agent.overHole)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "Giblet";
+				invItem.SetupDetails(false);
+				invItem.LoadItemSprite("GibletIce1");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletIce2");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletIce1");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletIce2");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletIce1");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+			}
+			this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyedSmoke", this.agent.tr.position, 0f);
+			this.gc.audioHandler.Play(this.agent, "IceBreak");
+			if (this.agent.isPlayer != 0)
+			{
+				this.gc.audioHandler.Play(this.agent, "PlayerDeath");
+			}
+		}
+	}
+
+	public void GhostGib()
+	{
+		if (!this.agent.disappeared)
+		{
+			this.Disappear();
+			if (this.gc.bloodEnabled && !this.gc.tileInfo.IsOverlappingObject(this.agent.tr.position, "Hole", "Any"))
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "Giblet";
+				invItem.SetupDetails(false);
+				invItem.LoadItemSprite("GibletGhost1");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletGhost2");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletGhost3");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletGhost4");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				invItem.LoadItemSprite("GibletGhost5");
+				this.gc.spawnerMain.SpawnWreckage(this.agent.tr.position, invItem, this.agent, null, false);
+				this.gc.spawnerMain.SpawnFloorDecal(this.agent.tr.position, "BloodExplosionGhost");
+			}
+			this.gc.spawnerMain.SpawnParticleEffect("BloodExplosionGhost", this.agent.tr.position, 0f);
+			this.gc.audioHandler.Play(this.agent, "AgentGib");
+			if (this.agent.isPlayer != 0)
+			{
+				this.gc.audioHandler.Play(this.agent, "PlayerDeath");
+			}
+			this.gc.ScreenShake(0.25f, 250f, Vector2.zero, this.agent);
+		}
+	}
+
+	public IEnumerator EndJustHitByAgent()
+	{
+		yield return new WaitForSeconds(0.1f);
+		this.agent.justHitByAgent = null;
+		yield break;
+	}
+
+	public IEnumerator JustDiedChange()
+	{
+		yield return null;
+		this.agent.justDied = false;
+		yield return new WaitForSeconds(0.1f);
+		this.agent.justDied2 = false;
+		yield break;
+	}
+
+	public IEnumerator WaitForGhostRespawn()
+	{
+		yield return new WaitForSeconds(2f);
+		this.RespawnAsGhost();
+		yield break;
+	}
+
+	public IEnumerator WaitForArcadeContinue()
+	{
+		if (this.agent.suicided)
+		{
+			yield return new WaitForSeconds(0.5f);
+		}
+		else
+		{
+			yield return new WaitForSeconds(2f);
+		}
+		this.agent.mainGUI.arcadeGUIScript.EndGame();
+		yield break;
+	}
+
+	public IEnumerator EndLevelDeadWait()
+	{
+		yield return null;
+		this.agent.fakeDead = false;
+		yield break;
+	}
+
+	public void RespawnAsGhost()
+	{
+		this.RespawnAsGhost(false);
+	}
+
+	public void RespawnAsGhost(bool mustRespawn)
+	{
+		this.RespawnAsGhost(mustRespawn, false);
+	}
+
+	public void RespawnAsGhost(bool mustRespawn, bool startingLevel)
+	{
+		if (this.agent.ghost && this.agent.isPlayer > 0)
+		{
+			this.agent.ghost = false;
+			this.gc.ghostPlayer = null;
+		}
+		bool flag = false;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if (this.gc.playerAgentList[i] != this.agent && (!this.gc.playerAgentList[i].dead || this.gc.playerAgentList[i].fakeDead) && !this.gc.playerAgentList[i].finishedLevelImmediate)
+			{
+				flag = true;
+			}
+		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"RESPAWN? ",
+			this.agent,
+			" - ",
+			this.gc.ghostPlayer,
+			" - ",
+			flag
+		}));
+		if (mustRespawn)
+		{
+			flag = true;
+		}
+		if (this.agent.suicided)
+		{
+			flag = false;
+		}
+		bool flag2 = false;
+		if (this.gc.coopMode)
+		{
+			if (this.gc.ghostPlayer == null)
+			{
+				flag2 = true;
+			}
+		}
+		else if (this.gc.fourPlayerMode || this.gc.multiplayerMode)
+		{
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (this.gc.playerAgentList[j] != this.agent && !this.gc.playerAgentList[j].ghost)
+				{
+					flag2 = true;
+				}
+			}
+		}
+		if (startingLevel && this.gc.serverPlayer)
+		{
+			flag = true;
+			flag2 = true;
+		}
+		if (flag2 && flag && !this.gc.mainGUI.questNotification.gameIsOver)
+		{
+			if (this.gc.multiplayerMode)
+			{
+				this.agent.objectMult.RespawnAsGhost();
+			}
+			Debug.Log("Respawn 2");
+			this.agent.Networkdead = false;
+			this.agent.bodyVanished = false;
+			this.agent.bulletsCanPass = true;
+			this.agent.meleeCanPass = true;
+			this.agent.NetworkknockedOut = false;
+			this.agent.gun.enabled = true;
+			this.agent.melee.enabled = true;
+			this.agent.NetworkfellInHole = false;
+			this.agent.overHole = false;
+			this.agent.agentHitboxScript.dontHitItems = true;
+			this.agent.burnt = false;
+			this.AddStatusEffect("Ghost", false);
+			this.agent.ghost = true;
+			this.agent.health = 0f;
+			this.agent.FindSpeed();
+			this.agent.objectSprite.SetRenderer("Off");
+			if (this.gc.coopMode)
+			{
+				if (this.agent.isPlayer == 1)
+				{
+					this.gc.cameraScript.playerAgent = this.gc.playerAgent2;
+				}
+				else if (this.agent.isPlayer == 2)
+				{
+					this.gc.cameraScript.playerAgent = this.gc.playerAgent;
+				}
+			}
+			else if (this.gc.fourPlayerMode)
+			{
+				Agent agent = this.agent.mainGUI.arcadeGUIScript.CanGiveCamera();
+				if (agent != null)
+				{
+					this.gc.cameraScript.playerAgent = agent;
+				}
+			}
+			if (this.gc.coopMode)
+			{
+				this.gc.ghostPlayer = this.agent;
+			}
+			if (this.gc.multiplayerMode && this.agent.agentCamera != null)
+			{
+				this.agent.agentCamera.fastLerpTime = 1f;
+			}
+			if (this.agent.fire != null)
+			{
+				this.agent.fire.DestroyMe();
+			}
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+			}
+			this.agent.go.layer = 17;
+			this.agent.agentItemColliderTr.gameObject.SetActive(false);
+			this.agent.GetComponent<Rigidbody2D>().isKinematic = false;
+			this.agent.EnableColliderIfPossible();
+			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.Networkdisappeared = false;
+			this.agent.agentSprite.gameObject.SetActive(true);
+			this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+			{
+				this.agent.playerIdentifier.SetActive(true);
+			}
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(true);
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.audioHandler.Play(this.agent, "Spawn");
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+			}
+			else
+			{
+				this.agent.TeleportToOtherPlayer();
+			}
+			this.agent.agentHitboxScript.UpdateAnim();
+		}
+	}
+
+	public void ReturnFromGhost(int myHealth)
+	{
+		if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
+		{
+			this.agent.bulletsCanPass = false;
+			this.agent.meleeCanPass = false;
+			this.agent.ghost = false;
+			this.gc.audioHandler.Play(this.agent, "AgentRevive");
+			this.agent.objectSprite.SetRenderer("Off");
+			this.gc.ghostPlayer = null;
+			this.agent.go.layer = 20;
+			this.agent.agentItemColliderTr.gameObject.SetActive(true);
+			this.RemoveStatusEffect("Ghost", false);
+			this.agent.agentCamera.RevertTarget(this.agent);
+			this.agent.health = 0f;
+			this.ChangeHealth((float)myHealth);
+			base.StartCoroutine(this.ReturnFromGhost2());
+		}
+	}
+
+	public IEnumerator ReturnFromGhost2()
+	{
+		this.agent.statusEffects.justRevived = true;
+		yield return null;
+		this.agent.statusEffects.justRevived = false;
+		yield break;
+	}
+
+	public IEnumerator ResurrectSequence()
+	{
+		yield return new WaitForSeconds(2f);
+		if (this.gc.mainGUI.questNotification.gameIsOver)
+		{
+			this.agent.resurrect = false;
+		}
+		else
+		{
+			this.Resurrect(false);
+		}
+		yield break;
+	}
+
+	public void Resurrect(bool wasKnockedOut)
+	{
+		Debug.Log("Resurrect " + wasKnockedOut);
+		this.agent.Networkdead = false;
+		this.agent.bodyVanished = false;
+		this.agent.resurrect = false;
+		this.agent.knockedOutTime = 0f;
+		this.agent.deadTime = 0f;
+		this.agent.gun.enabled = true;
+		this.agent.melee.enabled = true;
+		this.agent.bulletsCanPass = false;
+		this.agent.meleeCanPass = false;
+		bool flag = false;
+		this.agent.FindSpeed();
+		if (this.agent.possessing)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.agent.statusEffects.DepossessStart(this.agent.inventory.FindItem("Depossessor"), true);
+				this.agent.objectMult.SpecialAbility("DepossessDead", null);
+			}
+			else
+			{
+				this.agent.objectMult.SpecialAbility("DepossessStartDead", null);
+			}
+			flag = true;
+		}
+		if (this.agent.fellInHole)
+		{
+			this.agent.NetworkfellInHole = false;
+			this.agent.overHole = false;
+			this.agent.tr.position = this.agent.mostRecentLandPos2;
+			this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
+			this.agent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
+			if (flag)
+			{
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+			}
+		}
+		this.gc.audioHandler.Play(this.agent, "AgentRevive");
+		this.agent.cantShowHealthBar = 1f;
+		if (!flag)
+		{
+			if (this.hasStatusEffect("Resurrection"))
+			{
+				this.agent.health = (float)((int)(this.agent.healthMax / 3f));
+			}
+			else if (this.hasStatusEffect("ExtraLife"))
+			{
+				this.agent.health = this.agent.healthMax;
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.healthBar.StartChange();
+			}
+			if ((this.agent.isPlayer == 0 || !this.agent.localPlayer) && this.agent.agentHealthBar != null)
+			{
+				this.agent.agentHealthBar.ChangeHealth();
+			}
+		}
+		this.agent.objectSprite.SetRenderer("Off");
+		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+		if (this.agent.lightReal != null)
+		{
+			this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+		}
+		this.agent.EnableColliderIfPossible();
+		this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.Networkdisappeared = false;
+		this.agent.agentSprite.gameObject.SetActive(true);
+		this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+		if (this.agent.lightReal != null)
+		{
+			this.agent.lightReal.gameObject.SetActive(true);
+		}
+		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+		{
+			this.agent.playerIdentifier.SetActive(true);
+		}
+		this.agent.mostRecentGoal = string.Empty;
+		this.agent.NetworkmostRecentGoalByte = 0;
+		Goal goal = new Goal();
+		goal.goalName = "InitialGoal";
+		this.agent.brain.Goals.Add(goal);
+		this.agent.cantShowHealthBar = 1f;
+		if (this.agent.agentHealthBar != null)
+		{
+			this.agent.agentHealthBar.ChangeHealth();
+		}
+		if (this.agent.isPlayer > 0)
+		{
+			this.agent.interactionHelper.gameObject.SetActive(true);
+		}
+		this.agent.justHitByAgent = null;
+		if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")
+		{
+			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+		}
+		if (!this.agent.knockedOut && !flag)
+		{
+			if (this.hasStatusEffect("Resurrection"))
+			{
+				this.RemoveStatusEffect("Resurrection");
+			}
+			else if (this.hasStatusEffect("ExtraLife"))
+			{
+				this.RemoveStatusEffect("ExtraLife");
+			}
+		}
+		this.agent.NetworkknockedOut = false;
+		if (flag)
+		{
+			if (this.agent.health > 15f)
+			{
+				this.ChangeHealth(-15f);
+			}
+			else
+			{
+				this.ChangeHealth(-this.agent.health + 1f);
+			}
+		}
+		this.gc.tileInfo.DirtyWalls();
+		if (wasKnockedOut)
+		{
+			this.agent.health = 0f;
+			this.ChangeHealth(this.agent.healthBeforeKnockout);
+		}
+		if (this.gc.multiplayerMode)
+		{
+			this.agent.objectMult.Resurrect();
+		}
+		this.agent.agentHitboxScript.wholeBodyMode = 1;
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+	}
+
+	public void ActivateKillProfiter()
+	{
+		if (!this.agent.knockedOut && this.agent.isPlayer == 0 && this.agent.lastHitByAgent != null)
+		{
+			if (this.agent.lastHitByAgent.inventory.HasItem("KillProfiter"))
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "Money";
+				invItem.invItemCount = 5;
+				invItem.SetupDetails(false);
+				this.agent.lastHitByAgent.inventory.AddItem(invItem);
+			}
+			if (this.agent.lastHitByAgent.inventory.HasItem("KillProfiterAmmo"))
+			{
+				if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer && this.gc.multiplayerMode)
+				{
+					this.agent.lastHitByAgent.objectMult.CallRpcItemFunction("KillProfiterAmmo");
+				}
+				this.agent.lastHitByAgent.statusEffects.ActivateKillProfiterAmmo();
+			}
+			if (this.agent.lastHitByAgent.inventory.HasItem("KillProfiterHealth"))
+			{
+				if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer && this.gc.multiplayerMode)
+				{
+					this.agent.lastHitByAgent.objectMult.CallRpcItemFunction("KillProfiterHealth");
+				}
+				else
+				{
+					this.agent.lastHitByAgent.statusEffects.ActivateKillProfiterHealth();
+				}
+			}
+		}
+	}
+
+	public void ActivateKillProfiterAmmo()
+	{
+		foreach (InvItem invItem in this.agent.agentInvDatabase.InvItemList)
+		{
+			if (invItem.itemType == "WeaponProjectile")
+			{
+				int num = (int)((float)invItem.maxAmmo * 0.1f);
+				invItem.invItemCount += num;
+				if (invItem.invItemCount > invItem.maxAmmo)
+				{
+					invItem.invItemCount = invItem.maxAmmo;
+				}
+			}
+		}
+	}
+
+	public void ActivateKillProfiterHealth()
+	{
+		this.agent.statusEffects.ChangeHealth(5f);
+	}
+
+	public void ActivateBloodlust(int healthNum)
+	{
+		this.agent.statusEffects.ChangeHealth((float)healthNum);
+	}
+
+	public void CreateBuffText(string buffText)
+	{
+		this.CreateBuffText(buffText, NetworkInstanceId.Invalid);
+	}
+
+	public void CreateBuffText(string buffText, NetworkInstanceId cameFromClient)
+	{
+		if (!this.agent.finishedLevelImmediate)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", this.gc.nameDB.GetName(buffText, "StatusEffect"), cameFromClient);
+		}
+	}
+
+	public void CreateDebuffText(string debuffText)
+	{
+		this.CreateDebuffText(debuffText, NetworkInstanceId.Invalid);
+	}
+
+	public void CreateDebuffText(string debuffText, NetworkInstanceId cameFromClient)
+	{
+		if (!this.agent.finishedLevelImmediate)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "Debuff", this.gc.nameDB.GetName(debuffText, "StatusEffect"), cameFromClient);
+		}
+	}
+
+	public string GiveRandomStatusEffect(Agent otherAgent, Agent causingAgent)
+	{
+		string text = this.GiveRandomStatusEffect();
+		if (this.agent != otherAgent && otherAgent != null)
+		{
+			this.agent.relationships.AddRelHate(otherAgent, this.GetStatusEffectHate(text));
+		}
+		this.AddStatusEffect(text, true, causingAgent);
+		return text;
+	}
+
+	public string GiveRandomStatusEffect()
+	{
+		string text = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Fast", "Strength", "Weak", "Paralyzed", "Accurate", "RenerateHealth", "DecreaseAllStats", "Confused" });
+		this.AddStatusEffect(text);
+		return text;
+	}
+
+	public string GiveRandomBadStatusEffect()
+	{
+		string text = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Paralyzed", "Acid", "Weak", "DecreaseAllStats", "Confused" });
+		this.AddStatusEffectSpecial(text, null, null);
+		return text;
+	}
+
+	public int GetStatusEffectTime(string statusEffectName)
+	{
+		int num2;
+		switch (statusEffectName)
+		{
+		case "AboveTheLaw":
+			num2 = 9999;
+			goto IL_04C0;
+		case "Accurate":
+			num2 = 30;
+			goto IL_04C0;
+		case "Acid":
+			num2 = 2;
+			goto IL_04C0;
+		case "AlwaysCrit":
+			num2 = 30;
+			goto IL_04C0;
+		case "BadVision":
+			num2 = 30;
+			goto IL_04C0;
+		case "Confused":
+			num2 = 30;
+			goto IL_04C0;
+		case "Cyanide":
+			num2 = 2;
+			goto IL_04C0;
+		case "DecreaseAllStats":
+			num2 = 30;
+			goto IL_04C0;
+		case "Dizzy":
+			num2 = 7;
+			goto IL_04C0;
+		case "DizzyB":
+			num2 = 5;
+			goto IL_04C0;
+		case "Drunk":
+			num2 = 30;
+			goto IL_04C0;
+		case "ElectroTouch":
+			num2 = 30;
+			goto IL_04C0;
+		case "Enraged":
+			num2 = 30;
+			goto IL_04C0;
+		case "ExtraLife":
+			num2 = 9999;
+			goto IL_04C0;
+		case "Fast":
+			num2 = 30;
+			goto IL_04C0;
+		case "Frozen":
+			num2 = 10;
+			goto IL_04C0;
+		case "Giant":
+			num2 = 30;
+			goto IL_04C0;
+		case "HearingBlocked":
+			num2 = 30;
+			goto IL_04C0;
+		case "InDebt":
+			num2 = 9999;
+			goto IL_04C0;
+		case "InDebt2":
+			num2 = 9999;
+			goto IL_04C0;
+		case "InDebt3":
+			num2 = 9999;
+			goto IL_04C0;
+		case "Invincible":
+			num2 = 15;
+			goto IL_04C0;
+		case "Invisible":
+			num2 = 20;
+			goto IL_04C0;
+		case "InvisibleLimited":
+			num2 = 10;
+			goto IL_04C0;
+		case "InvisiblePermanent":
+			num2 = 9999;
+			goto IL_04C0;
+		case "KillerThrower":
+			num2 = 30;
+			goto IL_04C0;
+		case "Loud":
+			num2 = 30;
+			goto IL_04C0;
+		case "NiceSmelling":
+			num2 = 9999;
+			goto IL_04C0;
+		case "Nicotine":
+			num2 = 2;
+			goto IL_04C0;
+		case "NumbToPain":
+			num2 = 30;
+			goto IL_04C0;
+		case "OnFire":
+			num2 = 30;
+			goto IL_04C0;
+		case "Paralyzed":
+			num2 = 15;
+			goto IL_04C0;
+		case "Poisoned":
+			num2 = 15;
+			goto IL_04C0;
+		case "RegenerateHealth":
+			num2 = 15;
+			goto IL_04C0;
+		case "Resurrection":
+			num2 = 9999;
+			goto IL_04C0;
+		case "Shrunk":
+			num2 = 30;
+			goto IL_04C0;
+		case "Slow":
+			num2 = 30;
+			goto IL_04C0;
+		case "Strength":
+			num2 = 30;
+			goto IL_04C0;
+		case "Tranquilized":
+			if (this.hasStatusEffect("Tranquilized"))
+			{
+				this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
+			}
+			num2 = 9999;
+			goto IL_04C0;
+		case "Weak":
+			num2 = 20;
+			goto IL_04C0;
+		case "Withdrawal":
+			num2 = 9999;
+			goto IL_04C0;
+		case "FeelingGood":
+			num2 = 40;
+			goto IL_04C0;
+		case "WerewolfEffect":
+			num2 = 15;
+			goto IL_04C0;
+		}
+		num2 = 9999;
+		IL_04C0:
+		if (this.hasTrait("StatusEffectsLonger") && num2 != 9999)
+		{
+			num2 = (int)((float)num2 * 1.5f);
+		}
+		if (this.hasTrait("StatusEffectsShorter") && num2 != 9999)
+		{
+			num2 = (int)((float)num2 * 0.5f);
+		}
+		if (num2 == 0)
+		{
+			num2 = 9999;
+		}
+		return num2;
+	}
+
+	public void AddictCheck()
+	{
+		if (this.hasTrait("Addict"))
+		{
+			if (this.hasStatusEffect("FeelingGood"))
+			{
+				this.AddStatusEffect("FeelingGood", false);
+			}
+			else if (this.hasStatusEffect("Withdrawal"))
+			{
+				this.RemoveStatusEffect("Withdrawal", false);
+			}
+		}
+	}
+
+	public void AddStatusEffect(string statusEffectName, Agent otherAgent)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, otherAgent, otherAgent, networkInstanceId);
+	}
+
+	public void AddStatusEffect(string statusEffectName, Agent otherAgent, Agent causingAgent)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, causingAgent, networkInstanceId);
+		if (this.agent != otherAgent && otherAgent != null)
+		{
+			this.agent.relationships.AddRelHate(otherAgent, this.GetStatusEffectHate(statusEffectName));
+		}
+	}
+
+	public void AddStatusEffect(string statusEffectName)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, null, networkInstanceId);
+	}
+
+	public void AddStatusEffect(string statusEffectName, bool showText)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, showText, null, networkInstanceId);
+	}
+
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, showText, causingAgent, networkInstanceId);
+	}
+
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient)
+	{
+		if (this.agent.preventStatusEffects)
+		{
+			this.CreateBuffText("NoEffect", cameFromClient);
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.gc.tutorial.TranquilizedResistanceLeader(this.agent);
+			}
+		}
+		else if (!this.agent.dead)
+		{
+			this.agent.objectMult.AddStatusEffect(statusEffectName, showText, causingAgent, cameFromClient);
+			int num = 0;
+			bool flag = true;
+			bool flag2 = false;
+			bool flag3 = false;
+			switch (statusEffectName)
+			{
+			case "AboveTheLaw":
+				flag = false;
+				break;
+			case "Accurate":
+				this.AddictCheck();
+				break;
+			case "Acid":
+				this.AddictCheck();
+				break;
+			case "AlwaysCrit":
+				this.AddictCheck();
+				break;
+			case "BadVision":
+				flag = false;
+				this.AddictCheck();
+				break;
+			case "Confused":
+				this.AddictCheck();
+				break;
+			case "Cyanide":
+				this.AddictCheck();
+				break;
+			case "DecreaseAllStats":
+				this.AddictCheck();
+				break;
+			case "Dizzy":
+				this.AddictCheck();
+				break;
+			case "DizzyB":
+				this.AddictCheck();
+				break;
+			case "Drunk":
+				this.AddictCheck();
+				break;
+			case "ElectroTouch":
+				this.AddictCheck();
+				break;
+			case "Enraged":
+				this.AddictCheck();
+				break;
+			case "Fast":
+				this.AddictCheck();
+				break;
+			case "Giant":
+				this.AddictCheck();
+				flag = false;
+				break;
+			case "HearingBlocked":
+				this.AddictCheck();
+				break;
+			case "InDebt":
+				flag3 = true;
+				break;
+			case "InDebt2":
+				flag3 = true;
+				break;
+			case "InDebt3":
+				flag3 = true;
+				break;
+			case "Invincible":
+				this.AddictCheck();
+				break;
+			case "Invisible":
+				this.AddictCheck();
+				flag = false;
+				break;
+			case "InvisibleLimited":
+				flag = false;
+				break;
+			case "KillerThrower":
+				this.AddictCheck();
+				break;
+			case "Loud":
+				this.AddictCheck();
+				break;
+			case "NiceSmelling":
+				flag = false;
+				break;
+			case "Nicotine":
+				this.AddictCheck();
+				break;
+			case "NumbToPain":
+				this.AddictCheck();
+				break;
+			case "Paralyzed":
+				this.AddictCheck();
+				break;
+			case "Poisoned":
+				this.AddictCheck();
+				break;
+			case "RegenerateHealth":
+				this.AddictCheck();
+				break;
+			case "Resurrection":
+				this.AddictCheck();
+				break;
+			case "Shrunk":
+				this.AddictCheck();
+				flag = false;
+				break;
+			case "Slow":
+				this.AddictCheck();
+				break;
+			case "Strength":
+				this.AddictCheck();
+				break;
+			case "Tranquilized":
+				this.AddictCheck();
+				if (this.hasStatusEffect("Tranquilized"))
+				{
+					this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
+				}
+				flag = false;
+				break;
+			case "Weak":
+				this.AddictCheck();
+				break;
+			case "Withdrawal":
+				if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
+				{
+					flag = false;
+				}
+				break;
+			case "FeelingGood":
+				if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
+				{
+					flag = false;
+				}
+				break;
+			case "WerewolfEffect":
+				flag = false;
+				break;
+			}
+			num = this.GetStatusEffectTime(statusEffectName);
+			if (num == 9999)
+			{
+				flag2 = true;
+				num = 1;
+			}
+			if (showText)
+			{
+				this.CreateBuffText(statusEffectName, cameFromClient);
+			}
+			bool flag4 = false;
+			if (this.StatusEffectList != null)
+			{
+				foreach (StatusEffect statusEffect in this.StatusEffectList)
+				{
+					if (statusEffect.statusEffectName == statusEffectName)
+					{
+						flag4 = true;
+						statusEffect.curTime = num;
+					}
+				}
+			}
+			if (!flag4)
+			{
+				StatusEffect statusEffect2 = new StatusEffect();
+				statusEffect2.statusEffectName = statusEffectName;
+				statusEffect2.curTime = num;
+				statusEffect2.startTime = num;
+				statusEffect2.infiniteTime = flag2;
+				statusEffect2.keepBetweenLevels = flag;
+				statusEffect2.dontRemoveOnDeath = flag3;
+				statusEffect2.causingAgent = causingAgent;
+				this.StatusEffectList.Add(statusEffect2);
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.myStatusEffectDisplay.AddDisplayPiece(statusEffect2, null);
+				}
+				base.StartCoroutine(this.UpdateStatusEffect(statusEffect2));
+				this.AddTrait(statusEffectName);
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.myStatusEffectDisplay.RefreshStatusEffectText();
+			}
+		}
+	}
+
+	public IEnumerator UpdateStatusEffect(StatusEffect myStatusEffect)
+	{
+		float countSpeed = 1f;
+		bool showTextOnRemoval = true;
+		bool firstTick = true;
+		bool canContinue = true;
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer) || (!this.gc.serverPlayer && !this.agent.localPlayer)))
+		{
+			canContinue = false;
+		}
+		if (canContinue && this.StatusEffectList != null)
+		{
+			while ((myStatusEffect.curTime > 0 && this.hasStatusEffect(myStatusEffect.statusEffectName) && (!this.agent.disappeared || this.agent.objectMultExtra.notReadyToEnterLevel || this.agent.fellInHole || this.agent.teleporting)) || this.agent.fellInHole || this.agent.teleporting)
+			{
+				if (!this.agent.fellInHole && !this.agent.teleporting && this.gc.loadComplete)
+				{
+					if (!myStatusEffect.infiniteTime)
+					{
+						myStatusEffect.prevTime = myStatusEffect.curTime;
+						myStatusEffect.curTime--;
+					}
+					string statusEffectName = myStatusEffect.statusEffectName;
+					switch (statusEffectName)
+					{
+					case "OnFire":
+						this.agent.lastHitByAgent = myStatusEffect.causingAgent;
+						this.agent.justHitByAgent2 = myStatusEffect.causingAgent;
+						this.agent.deathMethod = "Fire";
+						if (myStatusEffect.causingAgent != null)
+						{
+							this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
+						}
+						this.ChangeHealth(-5f);
+						break;
+					case "Poisoned":
+						this.agent.lastHitByAgent = myStatusEffect.causingAgent;
+						this.agent.justHitByAgent2 = myStatusEffect.causingAgent;
+						this.agent.deathMethod = "Poison";
+						if (myStatusEffect.causingAgent != null)
+						{
+							this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
+						}
+						this.ChangeHealth(-2f);
+						break;
+					case "RegenerateHealth":
+						this.ChangeHealth(2f);
+						break;
+					case "Tranquilized":
+						if (this.agent.tranqTime != 0 && this.agent.tranqTime != 10)
+						{
+							this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", string.Empty + (10 - this.agent.tranqTime));
+						}
+						this.agent.tranqTime++;
+						break;
+					case "Withdrawal":
+						countSpeed = 2f;
+						if (this.agent.health > 5f && !firstTick)
+						{
+							this.agent.deathMethod = "Withdrawal";
+							this.ChangeHealth(-1f);
+						}
+						break;
+					case "FeelingGood":
+						showTextOnRemoval = false;
+						break;
+					}
+					IL_045B:
+					if (this.agent.tranqTime != 11 || this.agent.statusEffects.hasStatusEffect("Invincible"))
+					{
+						goto IL_0626;
+					}
+					this.agent.NetworkknockedOut = true;
+					this.gc.tileInfo.DirtyWalls();
+					this.agent.lastHitByAgent = this.agent.tranqer;
+					this.agent.justHitByAgent2 = this.agent.tranqer;
+					this.agent.healthBeforeKnockout = this.agent.health;
+					this.agent.deathMethod = "Tranquilized";
+					if (this.agent.tranqer != null)
+					{
+						this.agent.deathKiller = this.agent.tranqer.agentName;
+					}
+					this.ChangeHealth(-200f);
+					this.agent.tranqTime = 0;
+					string rel = this.agent.relationships.GetRel(this.agent.tranqer);
+					if (rel != "Aligned" && rel != "Submissive")
+					{
+						this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
+						this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
+						goto IL_0626;
+					}
+					goto IL_0626;
+					goto IL_045B;
+				}
+				IL_0626:
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
+				{
+					this.myStatusEffectDisplay.RefreshStatusEffectText();
+				}
+				firstTick = false;
+				yield return new WaitForSeconds(countSpeed);
+			}
+			if (!myStatusEffect.infiniteTime && (!this.agent.disappeared || this.agent.fellInHole || this.agent.teleporting))
+			{
+				this.RemoveStatusEffect(myStatusEffect.statusEffectName, showTextOnRemoval);
+			}
+		}
+		yield break;
+	}
+
+	public IEnumerator UpdateTrait(Trait myTrait)
+	{
+		float countSpeed = 1f;
+		bool canContinue = true;
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer) || (!this.gc.serverPlayer && !this.agent.localPlayer)))
+		{
+			canContinue = false;
+		}
+		if (canContinue && this.TraitList != null)
+		{
+			while (this.TraitList.Contains(myTrait))
+			{
+				if (this.gc.loadComplete && !this.gc.mainGUI.questNotification.gameIsOver && !this.agent.disappearedArcade)
+				{
+					string traitName = myTrait.traitName;
+					if (traitName != null)
+					{
+						if (!(traitName == "RegenerateHealthWhenLow"))
+						{
+							if (traitName == "Addict")
+							{
+								if (!this.hasStatusEffect("Withdrawal") && !this.hasStatusEffect("FeelingGood") && !this.agent.dead && !this.agent.ghost)
+								{
+									this.AddStatusEffect("FeelingGood", false);
+								}
+							}
+						}
+						else if (this.agent.health < 20f && !this.agent.dead && !this.agent.ghost && this.timeSinceLastDamaged > 4f)
+						{
+							this.ChangeHealth(1f);
+						}
+					}
+				}
+				yield return new WaitForSeconds(countSpeed);
+			}
+		}
+		yield break;
+	}
+
+	public void RemoveStatusEffect(string statusEffectName)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.RemoveStatusEffect(statusEffectName, true, networkInstanceId);
+	}
+
+	public void RemoveStatusEffect(string statusEffectName, bool showText)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.RemoveStatusEffect(statusEffectName, showText, networkInstanceId);
+	}
+
+	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
+	{
+		this.agent.objectMult.RemoveStatusEffect(statusEffectName, showText, cameFromClient);
+		if (this.StatusEffectList != null)
+		{
+			foreach (StatusEffect statusEffect in this.StatusEffectList)
+			{
+				if (statusEffect.statusEffectName == statusEffectName)
+				{
+					this.StatusEffectList.Remove(statusEffect);
+					this.RemoveTrait(statusEffectName);
+					if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.myStatusEffectDisplay.RemoveDisplayPiece(statusEffect, null);
+						this.myStatusEffectDisplay.RefreshStatusEffectText();
+					}
+					if ((!this.agent.dead || statusEffectName == "Resurrection") && showText)
+					{
+						this.CreateDebuffText(statusEffectName, cameFromClient);
+						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+						{
+							this.gc.audioHandler.Play(this.agent, "LoseStatusEffect");
+						}
+					}
+					break;
+				}
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.myStatusEffectDisplay.RefreshStatusEffectText();
+			}
+		}
+	}
+
+	public void TookAntidote()
+	{
+		bool flag;
+		do
+		{
+			flag = false;
+			foreach (StatusEffect statusEffect in this.StatusEffectList)
+			{
+				if (statusEffect.statusEffectName == "Accurate" || statusEffect.statusEffectName == "Confused" || statusEffect.statusEffectName == "Dizzy" || statusEffect.statusEffectName == "DizzyB" || statusEffect.statusEffectName == "Drunk" || statusEffect.statusEffectName == "Fast" || statusEffect.statusEffectName == "NumbToPain" || statusEffect.statusEffectName == "Paralyzed" || statusEffect.statusEffectName == "Poisoned" || statusEffect.statusEffectName == "Slow" || statusEffect.statusEffectName == "Strength" || statusEffect.statusEffectName == "Tranquilized" || statusEffect.statusEffectName == "Weak")
+				{
+					this.RemoveStatusEffect(statusEffect.statusEffectName);
+					flag = true;
+					break;
+				}
+			}
+		}
+		while (flag);
+	}
+
+	public void RemoveAllStatusEffects()
+	{
+		if (this.StatusEffectList != null)
+		{
+			bool flag;
+			do
+			{
+				flag = false;
+				foreach (StatusEffect statusEffect in this.StatusEffectList)
+				{
+					if ((!(statusEffect.statusEffectName == "Resurrection") && !(statusEffect.statusEffectName == "ExtraLife") && !statusEffect.dontRemoveOnDeath) || !this.agent.dead)
+					{
+						this.RemoveStatusEffect(statusEffect.statusEffectName);
+						flag = true;
+						break;
+					}
+				}
+			}
+			while (flag);
+		}
+	}
+
+	public void RemoveAllStatusEffectsNotBetweenLevels()
+	{
+		if (this.StatusEffectList != null)
+		{
+			bool flag;
+			do
+			{
+				flag = false;
+				foreach (StatusEffect statusEffect in this.StatusEffectList)
+				{
+					if (!statusEffect.keepBetweenLevels)
+					{
+						this.RemoveStatusEffect(statusEffect.statusEffectName);
+						flag = true;
+						break;
+					}
+				}
+			}
+			while (flag);
+		}
+	}
+
+	public void RemoveAllTraits()
+	{
+		if (this.TraitList != null)
+		{
+			bool flag;
+			do
+			{
+				flag = false;
+				using (List<Trait>.Enumerator enumerator = this.TraitList.GetEnumerator())
+				{
+					if (enumerator.MoveNext())
+					{
+						Trait trait = enumerator.Current;
+						this.RemoveTrait(trait.traitName);
+						flag = true;
+					}
+				}
+			}
+			while (flag);
+		}
+	}
+
+	public int GetStatusEffectHate(string statusEffectName)
+	{
+		if (statusEffectName != null)
+		{
+			if (StatusEffects.<>f__switch$map73 == null)
+			{
+				StatusEffects.<>f__switch$map73 = new Dictionary<string, int>(22)
+				{
+					{ "Accurate", 0 },
+					{ "Fast", 1 },
+					{ "Invincible", 2 },
+					{ "Invisible", 3 },
+					{ "NiceSmelling", 4 },
+					{ "NumbToPain", 5 },
+					{ "RegenerateHealth", 6 },
+					{ "Strength", 7 },
+					{ "Acid", 8 },
+					{ "Confused", 9 },
+					{ "Cyanide", 10 },
+					{ "DecreaseAllStats", 11 },
+					{ "Dizzy", 12 },
+					{ "DizzyB", 13 },
+					{ "Drunk", 14 },
+					{ "Loud", 15 },
+					{ "OnFire", 16 },
+					{ "Paralyzed", 17 },
+					{ "Poisoned", 18 },
+					{ "Slow", 19 },
+					{ "Weak", 20 },
+					{ "WerewolfEffect", 21 }
+				};
+			}
+			int num;
+			if (StatusEffects.<>f__switch$map73.TryGetValue(statusEffectName, out num))
+			{
+				switch (num)
+				{
+				case 0:
+					this.agent.dontHate = true;
+					break;
+				case 1:
+					this.agent.dontHate = true;
+					break;
+				case 2:
+					this.agent.dontHate = true;
+					break;
+				case 3:
+					this.agent.dontHate = true;
+					break;
+				case 4:
+					this.agent.dontHate = true;
+					break;
+				case 5:
+					this.agent.dontHate = true;
+					break;
+				case 6:
+					this.agent.dontHate = true;
+					break;
+				case 7:
+					this.agent.dontHate = true;
+					break;
+				case 8:
+					return 5;
+				case 9:
+					return 5;
+				case 10:
+					return 5;
+				case 11:
+					return 5;
+				case 12:
+					return 5;
+				case 13:
+					return 5;
+				case 14:
+					return 5;
+				case 15:
+					return 5;
+				case 16:
+					return 5;
+				case 17:
+					return 5;
+				case 18:
+					return 5;
+				case 19:
+					return 5;
+				case 20:
+					return 5;
+				case 21:
+					return 5;
+				case 22:
+					return 0;
+				default:
+					return 0;
+				}
+				return 0;
+			}
+		}
+		return 0;
+	}
+
+	public void AddTrait(string traitName)
+	{
+		this.AddTrait(traitName, false);
+	}
+
+	public void AddTrait(string traitName, bool isStarting)
+	{
+		bool flag = true;
+		if (this.TraitList == null)
+		{
+			flag = false;
+		}
+		else
+		{
+			foreach (Trait trait in this.TraitList)
+			{
+				if (trait.traitName == traitName)
+				{
+					flag = false;
+				}
+			}
+		}
+		if (flag)
+		{
+			Trait trait2 = new Trait();
+			trait2.traitName = traitName;
+			this.TraitList.Add(trait2);
+			if (this.gc.loadComplete && !isStarting && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer))
+			{
+				trait2.addedInGame = true;
+			}
+			else if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.localPlayer)
+			{
+				trait2.justAddedForNewCharacterEveryLevel = true;
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer && !this.hasStatusEffect(traitName) && (this.gc.sessionDataBig.curLevelEndless != 1 || this.gc.loadComplete) && trait2.addedInGame)
+			{
+				this.myTraitDisplay.AddDisplayPiece(null, trait2);
+				this.myTraitDisplay.RefreshStatusEffectText();
+				if (!isStarting)
+				{
+					this.agent.objectMult.AddTrait(traitName);
+				}
+			}
+			switch (traitName)
+			{
+			case "AboveTheLaw":
+				this.agent.aboveTheLaw = true;
+				break;
+			case "AlwaysCrit":
+				this.agent.critChance += 100;
+				break;
+			case "Attractive":
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent != this.agent && agent.relationships.GetRel(this.agent) == "Neutral")
+					{
+						if (agent.gender == this.agent.gender)
+						{
+							agent.relationships.SetRel(this.agent, "Annoyed");
+						}
+						else
+						{
+							agent.relationships.SetRel(this.agent, "Friendly");
+						}
+					}
+				}
+				break;
+			}
+			case "BadHearing":
+				this.agent.hearingRange = 3f;
+				break;
+			case "BadVision":
+				this.agent.LOSRange = 1.68f;
+				break;
+			case "Confused":
+				this.agent.confused = true;
+				break;
+			case "Dizzy":
+				this.agent.dizzy = true;
+				this.agent.movement.dizzyCountdown = 60f;
+				this.CantDoAnything();
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyStarsHigh");
+				break;
+			case "DizzyB":
+				this.agent.dizzy = true;
+				this.agent.movement.dizzyCountdown = 60f;
+				this.CantDoAnything();
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyBStarsHigh");
+				break;
+			case "Enraged":
+			{
+				this.agent.enraged = true;
+				if (this.agent.isPlayer > 0)
+				{
+					this.agent.outOfControl = true;
+					if (this.agent.localPlayer)
+					{
+						this.agent.mainGUI.HideEverything();
+						this.agent.worldSpaceGUI.HideEverything();
+						this.agent.mainGUI.invInterface.HideTarget();
+						this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 1;
+					}
+				}
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					Agent agent2 = this.gc.agentList[j];
+					if (agent2 != this.agent)
+					{
+						Relationship relationship = this.agent.relationships.RelDic[agent2.UID];
+						relationship.relBeforeRage = relationship.relType;
+						relationship.relHateBeforeRage = relationship.relHate;
+						this.agent.relationships.SetRel(agent2, "Hateful");
+						this.agent.relationships.SetRelHate(agent2, 5);
+						string rel = agent2.relationships.GetRel(this.agent);
+						agent2.relationships.RelDic[this.agent.UID].relBeforeRageOtherAgent = rel;
+						if ((rel == "Aligned" || rel == "Submissive") && agent2.isPlayer == 0)
+						{
+							agent2.relationships.SetRel(this.agent, "Friendly");
+						}
+					}
+				}
+				break;
+			}
+			case "Fast":
+				this.agent.FindSpeed();
+				break;
+			case "Frozen":
+				this.agent.frozen = true;
+				this.agent.objectSprite.frozen = true;
+				this.CantDoAnything();
+				this.agent.Say(string.Empty);
+				break;
+			case "Giant":
+				this.RemoveStatusEffect("Shrunk");
+				base.StartCoroutine(this.BecomeGiant());
+				break;
+			case "IncreasedCritChance":
+				this.agent.critChance += 2;
+				break;
+			case "IncreaseAllStats":
+				this.agent.SetStrength(this.agent.strengthStatMod + 1);
+				this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+				this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+				this.agent.SetSpeed(this.agent.speedStatMod + 1);
+				break;
+			case "DecreaseAllStats":
+				this.agent.SetStrength(this.agent.strengthStatMod - 1);
+				this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
+				this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
+				this.agent.SetSpeed(this.agent.speedStatMod - 1);
+				break;
+			case "IncreaseStrength":
+				this.agent.SetStrength(this.agent.strengthStatMod + 1);
+				break;
+			case "IncreaseEndurance":
+				this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+				break;
+			case "IncreaseAccuracy":
+				this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+				break;
+			case "IncreaseSpeed":
+				this.agent.SetSpeed(this.agent.speedStatMod + 1);
+				break;
+			case "DecreaseStrength":
+				this.agent.SetStrength(this.agent.strengthStatMod - 1);
+				break;
+			case "DecreaseEndurance":
+				this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
+				break;
+			case "DecreaseAccuracy":
+				this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
+				break;
+			case "DecreaseSpeed":
+				this.agent.SetSpeed(this.agent.speedStatMod - 1);
+				break;
+			case "Diminutive":
+				this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
+				break;
+			case "GenericAgentsAligned":
+			{
+				for (int k = 0; k < this.gc.agentList.Count; k++)
+				{
+					Agent agent3 = this.gc.agentList[k];
+					if (agent3 != this.agent && agent3.agentName == "Hobo" && agent3.isPlayer == 0)
+					{
+						agent3.relationships.SetRel(this.agent, "LightAligned");
+					}
+				}
+				break;
+			}
+			case "Invisible":
+				this.gc.audioHandler.Play(this.agent, "GoInvisible");
+				this.RemoveStatusEffect("InvisibleLimited");
+				this.agent.objectSprite.SetRenderer("Off");
+				this.ExitBox(false);
+				this.RemoveInvisibleLimited();
+				this.agent.invisible = true;
+				if (this.agent.isPlayer == 0)
+				{
+					if (this.agent.lightReal != null)
+					{
+						this.agent.lightReal.gameObject.SetActive(false);
+					}
+					this.agent.agentHitboxScript.shadowGO.SetActive(false);
+					if (this.agent.questObjectMarker != null)
+					{
+						this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
+						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+					}
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
+						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+						{
+							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+						}
+					}
+				}
+				else
+				{
+					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14-Invis"));
+				}
+				this.agent.objectSprite.RefreshRenderer();
+				break;
+			case "InvisibleLimited":
+				this.gc.audioHandler.Play(this.agent, "GoInvisible");
+				this.RemoveStatusEffect("Invisible");
+				this.agent.objectSprite.SetRenderer("Off");
+				this.ExitBox(false);
+				this.RemoveInvisibleLimited();
+				this.agent.invisible = true;
+				if (this.agent.isPlayer == 0)
+				{
+					if (this.agent.lightReal != null)
+					{
+						this.agent.lightReal.gameObject.SetActive(false);
+					}
+					this.agent.agentHitboxScript.shadowGO.SetActive(false);
+					if (this.agent.questObjectMarker != null)
+					{
+						this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
+						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+					}
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
+						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+						{
+							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+						}
+					}
+				}
+				else
+				{
+					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14-Invis"));
+				}
+				this.agent.objectSprite.RefreshRenderer();
+				break;
+			case "InvisiblePermanent":
+				if (this.gc.loadComplete)
+				{
+					this.gc.audioHandler.Play(this.agent, "GoInvisible");
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+				}
+				this.RemoveStatusEffect("Invisible", false);
+				this.agent.objectSprite.SetRenderer("Off");
+				this.agent.invisible = true;
+				if (this.agent.lightReal != null)
+				{
+					this.agent.lightReal.gameObject.SetActive(false);
+				}
+				this.agent.agentHitboxScript.shadowGO.SetActive(false);
+				if (this.agent.questObjectMarker != null)
+				{
+					this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
+					this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+				}
+				if (this.agent.nonQuestObjectMarker != null)
+				{
+					this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
+					if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+					{
+						this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+					}
+				}
+				this.agent.objectSprite.RefreshRenderer();
+				break;
+			case "KnockbackLess":
+				this.RemoveTrait("KnockbackMore");
+				break;
+			case "KnockbackMore":
+				this.RemoveTrait("KnockbackLess");
+				break;
+			case "Likeable":
+			{
+				for (int l = 0; l < this.gc.agentList.Count; l++)
+				{
+					Agent agent4 = this.gc.agentList[l];
+					if (agent4 != this.agent && agent4.relationships.GetRel(this.agent) == "Neutral" && (agent4.objectMult.modProtectsProperty != 1 || agent4.dontLeavePost))
+					{
+						agent4.relationships.SetRel(this.agent, "Friendly");
+					}
+				}
+				break;
+			}
+			case "Unlikeable":
+			{
+				for (int m = 0; m < this.gc.agentList.Count; m++)
+				{
+					Agent agent5 = this.gc.agentList[m];
+					if (agent5 != this.agent && agent5.relationships.GetRel(this.agent) == "Neutral")
+					{
+						agent5.relationships.SetStrikes(this.agent, 1);
+					}
+				}
+				break;
+			}
+			case "MoreFollowers":
+				this.RemoveTrait("NoFollowers");
+				break;
+			case "NoFollowers":
+				this.RemoveTrait("MoreFollowers");
+				break;
+			case "NiceSmelling":
+			{
+				for (int n = 0; n < this.gc.agentList.Count; n++)
+				{
+					Agent agent6 = this.gc.agentList[n];
+					if (agent6 != this.agent && agent6.relationships.GetRel(this.agent) == "Neutral" && (agent6.objectMult.modProtectsProperty != 1 || agent6.dontLeavePost))
+					{
+						agent6.relationships.SetRel(this.agent, "Friendly");
+					}
+				}
+				break;
+			}
+			case "Paralyzed":
+				this.agent.FindSpeed();
+				break;
+			case "RegenerateHealthWhenLow":
+				if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
+				{
+					base.StartCoroutine(this.UpdateTrait(trait2));
+				}
+				trait2.requiresUpdates = true;
+				break;
+			case "Shrunk":
+				this.RemoveStatusEffect("Giant");
+				base.StartCoroutine(this.BecomeShrunk());
+				break;
+			case "Slow":
+				this.agent.FindSpeed();
+				break;
+			case "SuperchargeHealth":
+				this.ChangeHealth(this.agent.healthMax - this.agent.health + this.agent.healthMax);
+				break;
+			case "Suspicious":
+			{
+				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
+				{
+					Agent agent7 = this.gc.agentList[num2];
+					if ((agent7.agentName == "Shopkeeper" || agent7.agentName == "Bartender" || agent7.agentName == "OfficeDrone") && agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && agent7.ownerID > 0)
+					{
+						agent7.relationships.SetStrikes(this.agent, 1);
+					}
+				}
+				break;
+			}
+			case "ScareEnemiesEasier":
+				this.agent.scary = true;
+				break;
+			case "HardToSeeFromDistance":
+				this.agent.hardToSeeFromDistance = 1.7f;
+				break;
+			case "Addict":
+				if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
+				{
+					base.StartCoroutine(this.UpdateTrait(trait2));
+				}
+				trait2.requiresUpdates = true;
+				break;
+			}
+		}
+	}
+
+	public void RemoveTrait(string traitName)
+	{
+		bool flag = true;
+		if (this.TraitList == null)
+		{
+			flag = false;
+		}
+		else
+		{
+			foreach (Trait trait in this.TraitList)
+			{
+				if (trait.traitName == traitName)
+				{
+					flag = true;
+					this.TraitList.Remove(trait);
+					if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.myTraitDisplay.RemoveDisplayPiece(null, trait);
+						this.myTraitDisplay.RefreshStatusEffectText();
+						this.agent.objectMult.RemoveTrait(traitName);
+					}
+					break;
+				}
+			}
+		}
+		if (flag)
+		{
+			switch (traitName)
+			{
+			case "AboveTheLaw":
+				this.agent.aboveTheLaw = false;
+				break;
+			case "AlwaysCrit":
+				this.agent.critChance -= 100;
+				break;
+			case "BadHearing":
+				this.agent.hearingRange = 100f;
+				break;
+			case "BadVision":
+				this.agent.LOSRange = 13.44f;
+				break;
+			case "Confused":
+				this.agent.confused = false;
+				break;
+			case "Dizzy":
+				this.agent.dizzy = false;
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+				}
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, string.Empty);
+				this.gc.tileInfo.DirtyWalls();
+				this.agent.runBackToPosition = true;
+				if (this.agent.formerPossessor != null)
+				{
+					if (this.agent.movement.HasLOSObject360(this.agent.formerPossessor))
+					{
+						this.agent.justHitByAgent = this.agent.formerPossessor;
+						this.agent.attackCooldown = 2f;
+					}
+					this.agent.formerPossessor = null;
+				}
+				break;
+			case "DizzyB":
+				this.agent.dizzy = false;
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+				}
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, string.Empty);
+				this.gc.tileInfo.DirtyWalls();
+				this.agent.runBackToPosition = true;
+				if (this.agent.formerPossessor != null)
+				{
+					if (this.agent.movement.HasLOSObject360(this.agent.formerPossessor))
+					{
+						this.agent.justHitByAgent = this.agent.formerPossessor;
+						this.agent.attackCooldown = 2f;
+					}
+					this.agent.formerPossessor = null;
+				}
+				break;
+			case "Enraged":
+			{
+				this.agent.enraged = false;
+				if (this.agent.isPlayer > 0)
+				{
+					this.agent.outOfControl = false;
+					if (this.agent.localPlayer)
+					{
+						this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+					}
+					this.agent.pathing = 0;
+					this.agent.movement.PathStop();
+					this.agent.brain.active = false;
+					if (this.agent.brain.Goals.Count > 0)
+					{
+						this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+					}
+					this.agent.brain.Goals.Clear();
+					this.agent.mostRecentGoal = string.Empty;
+					this.agent.NetworkmostRecentGoalByte = 0;
+					Goal goal = new Goal();
+					goal.goalName = "InitialGoal";
+					this.agent.brain.Goals.Add(goal);
+					this.agent.inCombat = false;
+					this.agent.inFleeCombat = false;
+				}
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent != this.agent)
+					{
+						Relationship relationship = this.agent.relationships.RelDic[agent.UID];
+						Relationship relationship2 = agent.relationships.RelDic[this.agent.UID];
+						if (relationship2.canBeSetBack)
+						{
+							this.agent.relationships.SetRel(agent, relationship.relBeforeRage);
+							this.agent.relationships.SetRelHate(agent, (int)relationship.relHateBeforeRage);
+							agent.relationships.SetRel(this.agent, relationship2.relBeforeRageOtherAgent);
+						}
+					}
+				}
+				break;
+			}
+			case "Fast":
+				this.agent.FindSpeed();
+				break;
+			case "Frozen":
+				if (!this.agent.dead)
+				{
+					this.agent.frozen = false;
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+				}
+				this.agent.objectSprite.frozen = false;
+				this.agent.objectSprite.SetRenderer("Off");
+				this.gc.tileInfo.DirtyWalls();
+				break;
+			case "Giant":
+				base.StartCoroutine(this.BecomeNormal());
+				break;
+			case "IncreasedCritChance":
+				this.agent.critChance -= 2;
+				break;
+			case "IncreaseAllStats":
+				this.agent.SetStrength(this.agent.strengthStatMod - 1);
+				this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
+				this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
+				this.agent.SetSpeed(this.agent.speedStatMod - 1);
+				break;
+			case "DecreaseAllStats":
+				this.agent.SetStrength(this.agent.strengthStatMod + 1);
+				this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+				this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+				this.agent.SetSpeed(this.agent.speedStatMod + 1);
+				break;
+			case "IncreaseStrength":
+				this.agent.SetStrength(this.agent.strengthStatMod - 1);
+				break;
+			case "IncreaseEndurance":
+				this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
+				break;
+			case "IncreaseAccuracy":
+				this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
+				break;
+			case "IncreaseSpeed":
+				this.agent.SetSpeed(this.agent.speedStatMod - 1);
+				break;
+			case "DecreaseStrength":
+				this.agent.SetStrength(this.agent.strengthStatMod + 1);
+				break;
+			case "DecreaseEndurance":
+				this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+				break;
+			case "DecreaseAccuracy":
+				this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+				break;
+			case "DecreaseSpeed":
+				this.agent.SetSpeed(this.agent.speedStatMod + 1);
+				break;
+			case "Diminutive":
+				this.agent.agentSpriteTransform.localScale = Vector3.one;
+				break;
+			case "Invisible":
+				this.agent.objectSprite.SetRenderer("Off");
+				foreach (Danger danger in this.gc.dangerList)
+				{
+					if (danger.playfieldObject == this.agent && danger.dangerSize == "Spooked")
+					{
+						danger.timer = 0.01f;
+					}
+				}
+				this.agent.invisible = false;
+				if (this.agent.isPlayer == 0)
+				{
+					if (this.agent.lightReal != null)
+					{
+						this.agent.lightReal.gameObject.SetActive(true);
+					}
+					this.agent.agentHitboxScript.shadowGO.SetActive(true);
+					if (this.agent.questObjectMarker != null)
+					{
+						this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
+						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+					}
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(true);
+						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+						{
+							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+						}
+					}
+				}
+				else
+				{
+					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14"));
+				}
+				this.agent.objectSprite.RefreshRenderer();
+				this.gc.tileInfo.DirtyWalls();
+				break;
+			case "InvisibleLimited":
+				this.agent.objectSprite.SetRenderer("Off");
+				foreach (Danger danger2 in this.gc.dangerList)
+				{
+					if (danger2.playfieldObject == this.agent && danger2.dangerSize == "Spooked")
+					{
+						danger2.timer = 0.01f;
+					}
+				}
+				this.agent.invisible = false;
+				if (this.agent.isPlayer == 0)
+				{
+					if (this.agent.lightReal != null)
+					{
+						this.agent.lightReal.gameObject.SetActive(true);
+					}
+					this.agent.agentHitboxScript.shadowGO.SetActive(true);
+					if (this.agent.questObjectMarker != null)
+					{
+						this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
+						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+					}
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(true);
+						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+						{
+							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+						}
+					}
+				}
+				else
+				{
+					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14"));
+				}
+				this.agent.objectSprite.RefreshRenderer();
+				this.gc.tileInfo.DirtyWalls();
+				break;
+			case "InvisiblePermanent":
+				this.gc.audioHandler.Play(this.agent, "GoInvisible");
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+				this.agent.objectSprite.SetRenderer("Off");
+				foreach (Danger danger3 in this.gc.dangerList)
+				{
+					if (danger3.playfieldObject == this.agent && danger3.dangerSize == "Spooked")
+					{
+						danger3.timer = 0.01f;
+					}
+				}
+				this.agent.invisible = false;
+				if (this.agent.lightReal != null)
+				{
+					this.agent.lightReal.gameObject.SetActive(true);
+				}
+				this.agent.agentHitboxScript.shadowGO.SetActive(true);
+				if (this.agent.questObjectMarker != null)
+				{
+					this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
+					this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+				}
+				if (this.agent.nonQuestObjectMarker != null)
+				{
+					this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(true);
+					if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+					{
+						this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(true);
+					}
+				}
+				this.agent.objectSprite.RefreshRenderer();
+				this.gc.tileInfo.DirtyWalls();
+				break;
+			case "Paralyzed":
+				this.agent.FindSpeed();
+				break;
+			case "Shrunk":
+				base.StartCoroutine(this.BecomeNormal());
+				this.agent.hasFled = false;
+				break;
+			case "Slow":
+				this.agent.FindSpeed();
+				break;
+			case "ScareEnemiesEasier":
+				this.agent.scary = false;
+				break;
+			case "HardToSeeFromDistance":
+				this.agent.hardToSeeFromDistance = 1f;
+				break;
+			case "Withdrawal":
+				this.AddStatusEffect("FeelingGood");
+				break;
+			case "FeelingGood":
+				this.AddStatusEffect("Withdrawal");
+				break;
+			case "WerewolfEffect":
+				if (this.agent.health == 0f)
+				{
+					if (this.gc.serverPlayer)
+					{
+						if (this.agent.isPlayer == 0 || this.agent.localPlayer)
+						{
+							this.WerewolfTransformBackStart(true);
+							this.agent.objectMult.SpecialAbility("WerewolfTransformBackDead", null);
+						}
+					}
+					else
+					{
+						this.agent.objectMult.SpecialAbility("WerewolfTransformBackStartDead", null);
+					}
+				}
+				else if (this.gc.serverPlayer)
+				{
+					if (this.agent.isPlayer == 0 || this.agent.localPlayer)
+					{
+						this.WerewolfTransformBackStart(false);
+						this.agent.objectMult.SpecialAbility("WerewolfTransformBack", null);
+					}
+				}
+				else
+				{
+					this.agent.objectMult.SpecialAbility("WerewolfTransformBackStart", null);
+				}
+				break;
+			}
+		}
+	}
+
+	public bool hasTrait(string traitName)
+	{
+		if (this.TraitList != null)
+		{
+			for (int i = 0; i < this.TraitList.Count; i++)
+			{
+				if (this.TraitList[i].traitName == traitName)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public bool hasStatusEffect(string statusEffectName)
+	{
+		if (this.StatusEffectList != null)
+		{
+			for (int i = 0; i < this.StatusEffectList.Count; i++)
+			{
+				if (this.StatusEffectList[i].statusEffectName == statusEffectName)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public void IdentifySyringe(string syringeContents)
+	{
+		if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+		{
+			this.agent.objectMult.CallRpcIdentifySyringe(syringeContents);
+		}
+		else if (this.agent.isPlayer != 0)
+		{
+			this.gc.syringesIdentified.Add(syringeContents);
+		}
+	}
+
+	public IEnumerator AddStatusEffectDelayed(string myStatusEffect, Agent myAgent)
+	{
+		yield return new WaitForSeconds(5f);
+		if (!this.agent.dead)
+		{
+			this.AddStatusEffectSpecial(myStatusEffect, myAgent, myAgent);
+			myAgent.statusEffects.IdentifySyringe(myStatusEffect);
+		}
+		yield break;
+	}
+
+	public void AddStatusEffectSpecial(string effect, Agent damagerAgent, Agent causingAgent)
+	{
+		if (!this.agent.dead)
+		{
+			if (effect == "Acid" && !this.hasStatusEffect("Acid"))
+			{
+				this.agent.statusEffects.AddStatusEffect("Acid");
+				this.agent.lastHitByAgent = causingAgent;
+				this.agent.justHitByAgent2 = causingAgent;
+				this.agent.deathMethod = "Acid";
+				if (causingAgent != null)
+				{
+					this.agent.deathKiller = causingAgent.agentName;
+				}
+				this.agent.statusEffects.ChangeHealth(-20f);
+				if (damagerAgent != this.agent && damagerAgent != null)
+				{
+					this.agent.relationships.AddRelHate(damagerAgent, 5);
+				}
+			}
+			else if (effect == "Cyanide" && !this.hasStatusEffect("Cyanide"))
+			{
+				this.agent.statusEffects.AddStatusEffect("Cyanide");
+				this.agent.lastHitByAgent = causingAgent;
+				this.agent.justHitByAgent2 = causingAgent;
+				this.agent.deathMethod = "Cyanide";
+				if (causingAgent != null)
+				{
+					this.agent.deathKiller = causingAgent.agentName;
+				}
+				this.agent.statusEffects.ChangeHealth(-200f);
+				if (damagerAgent != this.agent && damagerAgent != null)
+				{
+					this.agent.relationships.AddRelHate(damagerAgent, 5);
+				}
+			}
+			else if (effect == "Nicotine" && !this.hasStatusEffect("Nicotine"))
+			{
+				this.agent.statusEffects.AddStatusEffect("Nicotine");
+				this.agent.lastHitByAgent = causingAgent;
+				this.agent.justHitByAgent2 = causingAgent;
+				this.agent.deathMethod = "Nicotine";
+				if (causingAgent != null)
+				{
+					this.agent.deathKiller = causingAgent.agentName;
+				}
+				this.agent.statusEffects.ChangeHealth(-5f);
+				if (damagerAgent != this.agent && damagerAgent != null)
+				{
+					this.agent.relationships.AddRelHate(damagerAgent, 5);
+				}
+			}
+			else if (effect == "Antidote")
+			{
+				this.agent.statusEffects.TookAntidote();
+			}
+			else if (effect == "Mystery")
+			{
+				this.agent.statusEffects.GiveRandomStatusEffect(damagerAgent, causingAgent);
+			}
+			else
+			{
+				this.agent.statusEffects.AddStatusEffect(effect, damagerAgent, causingAgent);
+			}
+		}
+	}
+
+	public IEnumerator BecomeGiant()
+	{
+		if (this.agent.hoistingObject != null)
+		{
+			this.agent.hoistingObject.tr.position = this.agent.tr.position;
+			this.agent.hoistingObject.DestroyMe();
+			this.agent.hoistingObject = null;
+			this.agent.isHoisting = false;
+			this.agent.inventory.EquipWeapon(this.agent.inventory.lastEquippedWeapon, false);
+			this.agent.inventory.SubtractFromItemCount(this.agent.inventory.equippedWeapon, 1);
+		}
+		this.agent.shrunk = false;
+		this.agent.wallDestroyDetector.EnableIfPossible();
+		this.gc.audioHandler.Play(this.agent, "AgentGiant");
+		float growthMax = 3f;
+		Transform spriteTr = this.agent.agentSpriteTransform;
+		foreach (tk2dSprite tk2dSprite in this.agent.objectSprite.agentHitbox.agentSpriteList)
+		{
+			tk2dSprite.gameObject.layer = 5;
+		}
+		this.agent.melee.arm1Sprite.gameObject.layer = 5;
+		this.agent.melee.arm2Sprite.gameObject.layer = 5;
+		this.agent.melee.meleeSprite.gameObject.layer = 5;
+		this.agent.gun.arm1Sprite.gameObject.layer = 5;
+		this.agent.gun.arm2Sprite.gameObject.layer = 5;
+		this.agent.gun.gunSprite.gameObject.layer = 5;
+		this.agent.melee.meleeHitbox.gameObject.layer = 23;
+		Vector3 originalSize = spriteTr.localScale;
+		Vector3 newSize = new Vector3(growthMax, growthMax, 1f);
+		float elapsedTime = 0f;
+		float totalTime = 0.3f;
+		do
+		{
+			spriteTr.localScale = Vector3.Lerp(originalSize, newSize, elapsedTime / totalTime);
+			if (Time.timeScale != 0f)
+			{
+				elapsedTime += Time.deltaTime;
+			}
+			this.agent.agentCollider.radius = 0.24f + Mathf.Abs(1f - spriteTr.localScale.x) * 0.12f;
+			yield return null;
+		}
+		while (elapsedTime < totalTime && this.hasStatusEffect("Giant"));
+		if (this.hasStatusEffect("Giant"))
+		{
+			spriteTr.localScale = new Vector3(growthMax, growthMax, spriteTr.localScale.z);
+			this.agent.agentCollider.radius = 0.48f;
+			this.agent.wallDestroyDetector.circleCollider.radius = 0.64f;
+		}
+		yield break;
+	}
+
+	public IEnumerator BecomeShrunk()
+	{
+		if (this.agent.hoistingObject != null)
+		{
+			this.agent.hoistingObject.tr.position = this.agent.tr.position;
+			this.agent.hoistingObject.DestroyMe();
+			this.agent.hoistingObject = null;
+			this.agent.isHoisting = false;
+			this.agent.inventory.EquipWeapon(this.agent.inventory.lastEquippedWeapon, false);
+			this.agent.inventory.SubtractFromItemCount(this.agent.inventory.equippedWeapon, 1);
+		}
+		this.gc.audioHandler.Play(this.agent, "AgentShrink");
+		this.agent.shrunk = true;
+		float growthMax = 0.333333f;
+		Transform spriteTr = this.agent.agentSpriteTransform;
+		Vector3 originalSize = spriteTr.localScale;
+		Vector3 newSize = new Vector3(growthMax, growthMax, 1f);
+		float elapsedTime = 0f;
+		float totalTime = 0.3f;
+		do
+		{
+			spriteTr.localScale = Vector3.Lerp(originalSize, newSize, elapsedTime / totalTime);
+			if (Time.timeScale != 0f)
+			{
+				elapsedTime += Time.deltaTime;
+			}
+			yield return null;
+		}
+		while (elapsedTime < totalTime && this.hasStatusEffect("Shrunk"));
+		if (this.hasStatusEffect("Shrunk"))
+		{
+			spriteTr.localScale = new Vector3(growthMax, growthMax, spriteTr.localScale.z);
+		}
+		yield break;
+	}
+
+	public IEnumerator BecomeNormal()
+	{
+		this.agent.shrunk = false;
+		float growthMax = 1f;
+		Transform spriteTr = this.agent.agentSpriteTransform;
+		Vector3 originalSize = spriteTr.localScale;
+		Vector3 newSize = Vector3.one;
+		float elapsedTime = 0f;
+		float totalTime = 0.3f;
+		float radiusSize = 0.24f;
+		float circleColliderRadiusSize = 0.96f;
+		if (this.hasTrait("Diminutive"))
+		{
+			growthMax = 0.666666f;
+			newSize = new Vector3(0.666666f, 0.666666f, 1f);
+		}
+		if (spriteTr.localScale.x > 1f)
+		{
+			do
+			{
+				spriteTr.localScale = Vector3.Lerp(originalSize, newSize, elapsedTime / totalTime);
+				if (Time.timeScale != 0f)
+				{
+					elapsedTime += Time.deltaTime;
+				}
+				if (spriteTr.localScale.x > 1f)
+				{
+					this.agent.agentCollider.radius = radiusSize + Mathf.Abs(1f - spriteTr.localScale.x) * 0.12f;
+				}
+				else
+				{
+					this.agent.agentCollider.radius = radiusSize - Mathf.Abs(1f - spriteTr.localScale.x) * 0.12f;
+				}
+				yield return null;
+			}
+			while (elapsedTime < totalTime && !this.hasStatusEffect("Giant"));
+			if (!this.hasStatusEffect("Giant"))
+			{
+				spriteTr.localScale = new Vector3(growthMax, growthMax, spriteTr.localScale.z);
+				this.agent.agentCollider.radius = radiusSize;
+				this.agent.wallDestroyDetector.circleCollider.radius = circleColliderRadiusSize;
+				if (this.agent.chargingForward)
+				{
+					this.agent.wallDestroyDetector.circleCollider.radius = 0.24f;
+				}
+			}
+			foreach (tk2dSprite tk2dSprite in this.agent.objectSprite.agentHitbox.agentSpriteList)
+			{
+				tk2dSprite.gameObject.layer = 25;
+			}
+			this.agent.melee.arm1Sprite.gameObject.layer = 25;
+			this.agent.melee.arm2Sprite.gameObject.layer = 25;
+			this.agent.melee.meleeSprite.gameObject.layer = 25;
+			this.agent.gun.arm1Sprite.gameObject.layer = 25;
+			this.agent.gun.arm2Sprite.gameObject.layer = 25;
+			this.agent.gun.gunSprite.gameObject.layer = 25;
+			this.agent.melee.meleeHitbox.gameObject.layer = 23;
+		}
+		else
+		{
+			do
+			{
+				spriteTr.localScale = Vector3.Lerp(originalSize, newSize, elapsedTime / totalTime);
+				if (Time.timeScale != 0f)
+				{
+					elapsedTime += Time.deltaTime;
+				}
+				if (spriteTr.localScale.x > 1f)
+				{
+					this.agent.agentCollider.radius = radiusSize + Mathf.Abs(1f - spriteTr.localScale.x) * 0.12f;
+				}
+				else
+				{
+					this.agent.agentCollider.radius = radiusSize - Mathf.Abs(1f - spriteTr.localScale.x) * 0.12f;
+				}
+				yield return null;
+			}
+			while (elapsedTime < totalTime && !this.hasStatusEffect("Shrunk"));
+			if (!this.hasStatusEffect("Shrunk"))
+			{
+				spriteTr.localScale = new Vector3(growthMax, growthMax, spriteTr.localScale.z);
+				this.agent.agentCollider.radius = radiusSize;
+				this.agent.wallDestroyDetector.circleCollider.radius = circleColliderRadiusSize;
+				if (this.agent.chargingForward)
+				{
+					this.agent.wallDestroyDetector.circleCollider.radius = 0.24f;
+				}
+			}
+		}
+		yield break;
+	}
+
+	public void EnterBox()
+	{
+		if (!this.agent.underBox)
+		{
+			this.agent.objectMult.EnterBox();
+			this.agent.underBox = true;
+			this.agent.agentHitboxScript.attachmentImage.gameObject.SetActive(true);
+			this.agent.agentHitboxScript.attachmentImage.SetSprite(this.agent.agentHitboxScript.attachmentImage.GetSpriteIdByName("CardboardBox"));
+			this.agent.agentHitboxScript.attachmentImage.transform.localPosition = new Vector3(0f, -0.08f, 0f);
+			if (this.hasTrait("Diminutive"))
+			{
+				this.agent.agentHitboxScript.attachmentImage.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
+			}
+			else
+			{
+				this.agent.agentHitboxScript.attachmentImage.transform.localScale = Vector3.one;
+			}
+			this.agent.gun.HideGun();
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent != this.agent)
+				{
+					Relationship relationship = agent.relationships.RelDic[this.agent.UID];
+					if (relationship.HasLOS(string.Empty) && (relationship.relType == "Hateful" || (relationship.relType == "Annoyed" && agent.mostRecentGoal == "Follow")))
+					{
+						relationship.sawUnderBox = true;
+					}
+				}
+			}
+		}
+	}
+
+	public void ExitBox(bool destroyBox)
+	{
+		if (this.agent.underBox || this.justTempExitedBox)
+		{
+			this.agent.objectMult.ExitBox();
+			this.agent.underBox = false;
+			this.agent.agentHitboxScript.attachmentImage.gameObject.SetActive(false);
+			if (destroyBox)
+			{
+				this.agent.inventory.SubtractFromItemCount(this.agent.inventory.FindItem("CardboardBox"), 1);
+			}
+			base.StartCoroutine(this.ExitBox2());
+		}
+	}
+
+	public void RemoveInvisibleLimited()
+	{
+		if (this.agent.invisible)
+		{
+			this.RemoveStatusEffect("InvisibleLimited");
+		}
+	}
+
+	private IEnumerator ExitBox2()
+	{
+		this.justExitedBox = true;
+		yield return new WaitForSeconds(0.1f);
+		this.justExitedBox = false;
+		yield break;
+	}
+
+	public void TempExitBox()
+	{
+		if (this.agent.underBox)
+		{
+			base.StartCoroutine(this.TempExitBox2());
+		}
+	}
+
+	private IEnumerator TempExitBox2()
+	{
+		this.agent.underBox = false;
+		this.justTempExitedBox = true;
+		yield return new WaitForSeconds(0.1f);
+		if (!this.justExitedBox)
+		{
+			this.agent.underBox = true;
+		}
+		this.justTempExitedBox = false;
+		yield break;
+	}
+
+	public void CantDoAnything()
+	{
+		this.agent.movement.StopChargingForward();
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.agent.mainGUI.HideEverything();
+			this.agent.worldSpaceGUI.HideEverything();
+			this.agent.mainGUI.invInterface.HideTarget();
+			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 1;
+		}
+		if (!this.agent.dead && (this.agent.isPlayer == 0 || this.agent.outOfControl))
+		{
+			this.agent.pathing = 0;
+			this.agent.movement.PathStop();
+			this.agent.brain.active = false;
+			if (this.agent.brain.Goals.Count > 0)
+			{
+				this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+			}
+			this.agent.brain.Goals.Clear();
+			this.agent.inCombat = false;
+			this.agent.inFleeCombat = false;
+		}
+		this.agent.mainGUI.invInterface.PutDraggedItemBack();
+		this.agent.gun.HideGun();
+	}
+
+	public void StartInvisibleLimited()
+	{
+		bool flag = true;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent != this.agent && !agent.dead)
+			{
+				Relationship relationship = agent.relationships.RelDic[this.agent.UID];
+				if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "LightAligned" && agent.employer != this.agent)
+				{
+					flag = false;
+					if (this.agent.localPlayer)
+					{
+						this.CantGoInvisible();
+					}
+					else
+					{
+						this.agent.objectMult.SpecialAbility("CantGoInvisible", null);
+					}
+					break;
+				}
+			}
+		}
+		if (flag)
+		{
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				if (this.gc.objectRealList[j].objectName == "SecurityCam")
+				{
+					SecurityCam securityCam = (SecurityCam)this.gc.objectRealList[j];
+					if (securityCam.agentsInView.Contains(this.agent))
+					{
+						flag = false;
+						if (this.agent.localPlayer)
+						{
+							this.CantGoInvisible();
+						}
+						else
+						{
+							this.agent.objectMult.SpecialAbility("CantGoInvisible", null);
+						}
+						break;
+					}
+				}
+			}
+		}
+		if (flag)
+		{
+			if (this.agent.localPlayer)
+			{
+				this.CanGoInvisible();
+			}
+			else
+			{
+				this.agent.objectMult.SpecialAbility("CanGoInvisible", null);
+			}
+		}
+	}
+
+	public void CantGoInvisible()
+	{
+		if (this.agent.localPlayer)
+		{
+			this.gc.audioHandler.Play(this.agent, "CantDo");
+			this.agent.SayDialogue("CantGoInvisible");
+		}
+	}
+
+	public void CanGoInvisible()
+	{
+		if (this.agent.localPlayer)
+		{
+			this.AddStatusEffect("InvisibleLimited");
+			this.agent.inventory.equippedSpecialAbility.invItemCount = 15;
+			this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+		}
+	}
+
+	public void StartArrest(Agent chosenAgent)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.agent.objectMult.SpecialAbility("StartArrest", chosenAgent);
+		}
+		chosenAgent.interactingAgent = this.agent;
+		chosenAgent.NetworksomeoneInteracting = true;
+		this.agent.interactionHelper.interactionObject = chosenAgent.go;
+		if (this.agent.localPlayer)
+		{
+			this.agent.worldSpaceGUI.ShowObjectNameDisplay();
+			this.agent.worldSpaceGUI.objectNameDisplayText.text = chosenAgent.agentRealName;
+			this.agent.StartCoroutine(chosenAgent.Operating(this.agent, null, 2f, true, "Arresting"));
+		}
+		if (this.gc.multiplayerMode)
+		{
+			this.agent.interactionHelper.boxCollider2D.size = new Vector2(1.7f, 1.7f);
+		}
+		chosenAgent.relationships.SetRelHate(this.agent, 15);
+		this.agent.arrestingAgent = chosenAgent;
+		chosenAgent.gettingArrestedByAgent = this.agent;
+		this.agent.pathing = 0;
+		this.agent.movement.PathStop();
+		chosenAgent.pathing = 0;
+		chosenAgent.movement.PathStop();
+		chosenAgent.playerDir = "X";
+		chosenAgent.Networksleeping = false;
+		chosenAgent.cantSleep = true;
+		chosenAgent.agentHitboxScript.UpdateAnim();
+	}
+
+	public IEnumerator Arrest()
+	{
+		int myTime = 0;
+		do
+		{
+			if (myTime == 0 && this.agent.arrestingAgent != null)
+			{
+				this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, this.agent.arrestingAgent, "Normal", this.agent.arrestingAgent);
+				myTime = 5;
+			}
+			myTime--;
+			if (this.agent.arrestingAgent != null)
+			{
+				yield return new WaitForSeconds(0.1f);
+			}
+		}
+		while (this.agent.arrestingAgent != null);
+		yield break;
+	}
+
+	public void StartBiting(Agent chosenAgent)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.agent.objectMult.SpecialAbility("StartBiting", chosenAgent);
+		}
+		this.agent.bitingAgent = chosenAgent;
+		chosenAgent.objectMult.gettingBitByAgent = this.agent;
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+		this.agent.pathing = 0;
+		this.agent.movement.PathStop();
+		if (!this.agent.localPlayer)
+		{
+			this.gc.audioHandler.Play(this.agent, "Bite");
+		}
+	}
+
+	public void StopBiting(Agent chosenAgent)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.agent.objectMult.SpecialAbility("StopBiting", chosenAgent);
+		}
+		if (this.agent.bitingAgent != null)
+		{
+			this.agent.bitingAgent.objectMult.gettingBitByAgent = null;
+			this.agent.bitingAgent = null;
+		}
+		if (this.agent.health >= this.agent.healthMax)
+		{
+			this.agent.SayDialogue("FullOfBlood");
+		}
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+	}
+
+	public IEnumerator Bite(Agent chosenAgent)
+	{
+		this.agent.bitingAgent = chosenAgent;
+		chosenAgent.relationships.SetRelHate(this.agent, 15);
+		chosenAgent.objectMult.gettingBitByAgent = this.agent;
+		Agent myBitingAgent = this.agent.bitingAgent;
+		Vector3 agentPosition = Vector3.zero;
+		Vector3 myBitingAgentPosition = Vector3.zero;
+		myBitingAgent.playerDir = "X";
+		myBitingAgent.agentHitboxScript.UpdateAnim();
+		myBitingAgent.pathing = 0;
+		myBitingAgent.movement.PathStop();
+		if (myBitingAgent.isPlayer > 0)
+		{
+			if (myBitingAgent.localPlayer)
+			{
+				myBitingAgent.mainGUI.HideEverything();
+				myBitingAgent.worldSpaceGUI.HideEverything();
+				myBitingAgent.mainGUI.invInterface.HideTarget();
+				this.gc.playerControl.cantPressGameplayButtonsP[myBitingAgent.isPlayer - 1] = 1;
+			}
+			else
+			{
+				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(true);
+			}
+		}
+		int myTime = 0;
+		bool foundPositions = false;
+		float maxDist = 0.64f;
+		do
+		{
+			if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			{
+				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+				{
+					this.agent.objectMult.CallRpcChangeHealthFromServer(2);
+				}
+				else
+				{
+					this.ChangeHealth(2f);
+				}
+				this.gc.audioHandler.Play(this.agent, "BloodSuck");
+				myBitingAgent.lastHitByAgent = this.agent;
+				myBitingAgent.justHitByAgent2 = this.agent;
+				myBitingAgent.deathMethod = "Bite";
+				myBitingAgent.deathKiller = this.agent.agentName;
+				if (this.gc.serverPlayer && myBitingAgent.isPlayer != 0 && !myBitingAgent.localPlayer)
+				{
+					myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-4);
+				}
+				else
+				{
+					myBitingAgent.statusEffects.ChangeHealth(-4f);
+				}
+				myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);
+				if (this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, myBitingAgent, "Normal", myBitingAgent);
+				}
+				this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 7.4f);
+				myTime = 3;
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent)
+					{
+						string rel = agent.relationships.GetRel(this.agent);
+						if ((rel == "Neutral" || rel == "Friendly") && agent.relationships.RelDic[this.agent.UID].hasLOS)
+						{
+							agent.relationships.SetStrikes(this.agent, 2);
+						}
+					}
+				}
+			}
+			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
+			{
+				yield return new WaitForSeconds(0.1f);
+			}
+			if (!foundPositions)
+			{
+				agentPosition = this.agent.tr.position;
+				myBitingAgentPosition = myBitingAgent.tr.position;
+				foundPositions = true;
+			}
+			myTime--;
+		}
+		while (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && this.agent.health < this.agent.healthMax && Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist);
+		if (myBitingAgent.isPlayer > 0)
+		{
+			if (myBitingAgent.localPlayer)
+			{
+				this.gc.playerControl.cantPressGameplayButtonsP[myBitingAgent.isPlayer - 1] = 0;
+			}
+			else
+			{
+				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(false);
+			}
+		}
+		if (!myBitingAgent.dead)
+		{
+			myBitingAgent.justHitByAgent = this.agent;
+		}
+		if (!myBitingAgent.dead)
+		{
+			myBitingAgent.statusEffects.AddStatusEffect("Dizzy");
+		}
+		this.StopBiting(myBitingAgent);
+		myBitingAgent.playerDir = "X";
+		myBitingAgent.agentHitboxScript.UpdateAnim();
+		yield break;
+	}
+
+	public IEnumerator Joke()
+	{
+		this.gc.audioHandler.Play(this.agent, "AgentJoke");
+		int myJokeNum = this.gc.Choose<int>(1, 2, new int[] { 3, 4, 5 });
+		this.agent.SayDialogue(true, "Joke_" + myJokeNum);
+		this.makingJoke = true;
+		this.jokeAgents.Clear();
+		if (this.gc.serverPlayer)
+		{
+			Noise noise = this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, this.agent, "Joke", this.agent);
+			noise.distraction = true;
+		}
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.canWarn)
+			{
+				this.jokeAgents.Add(agent);
+				agent.listeningToAgentsJoke = this.agent;
+				agent.Say(string.Empty);
+			}
+		}
+		yield return new WaitForSeconds(2.5f);
+		this.agent.Say(string.Empty, true);
+		bool jokeLanded = false;
+		bool someoneLaughed = false;
+		bool someoneGotAnnoyed = false;
+		bool someoneFollowing = false;
+		if (this.gc.percentChance(50))
+		{
+			jokeLanded = true;
+		}
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			Agent agent2 = this.gc.agentList[j];
+			if ((this.jokeAgents.Contains(agent2) && (agent2.mostRecentGoal == "NoiseReact" || agent2.canWarn || agent2.listeningToAgentsJoke == this.agent)) || agent2.employer == this.agent)
+			{
+				bool flag = true;
+				if (agent2.statusEffects.hasTrait("CantSpeakEnglish") && agent2.CanUnderstandEachOther(this.agent, true))
+				{
+					agent2.SayDialogue("QuestionMarks");
+					flag = false;
+				}
+				if (flag)
+				{
+					Relationship relationship = agent2.relationships.RelDic[this.agent.UID];
+					if (relationship.toldJoke == 0)
+					{
+						if (jokeLanded || relationship.relType == "Aligned" || relationship.relType == "LightAligned" || relationship.relType == "Submissive" || agent2.employer == this.agent)
+						{
+							relationship.toldJoke = 1;
+							int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+							agent2.SayDialogue("Laugh_" + num);
+							someoneLaughed = true;
+							if (!someoneFollowing && this.agent.prisoner == agent2.prisoner && !agent2.ghost && agent2.questGiverQuest == null && agent2.questEnderQuest == null && agent2.rescueForQuest == null && agent2.employer == null && agent2.slaveOwners.Count == 0 && !agent2.inhuman && (relationship.relType == "Neutral" || relationship.relType == "Friendly") && this.gc.percentChance(80) && this.agent.CanHaveMoreFollowers(false))
+							{
+								agent2.relationships.StartCoroutine(agent2.relationships.joinPartyDelay(this.agent));
+								someoneFollowing = true;
+							}
+							if (relationship.relType == "Annoyed")
+							{
+								agent2.relationships.SetRel(this.agent, "LightAligned");
+								agent2.relationships.SetStrikes(this.agent, 0);
+							}
+							else if (relationship.relType == "Neutral")
+							{
+								agent2.relationships.SetRel(this.agent, "LightAligned");
+							}
+							else if (relationship.relType == "Friendly")
+							{
+								agent2.relationships.SetRel(this.agent, "LightAligned");
+							}
+						}
+						else
+						{
+							relationship.toldJoke = 2;
+							int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+							if (agent2.ownerID == 0)
+							{
+								agent2.SayDialogue("JokeFail_" + num2, true);
+							}
+							else
+							{
+								agent2.SayDialogue("JokeFailOwner_" + num2, true);
+							}
+							someoneGotAnnoyed = true;
+							if (relationship.relType == "Annoyed")
+							{
+								agent2.relationships.SetRelHate(this.agent, 5);
+							}
+							else if (relationship.relType == "Neutral")
+							{
+								if (this.gc.percentChance(20))
+								{
+									agent2.relationships.SetRelHate(this.agent, 5);
+								}
+								else
+								{
+									agent2.relationships.SetStrikes(this.agent, 2);
+								}
+							}
+							else if (relationship.relType == "Friendly")
+							{
+								agent2.relationships.SetStrikes(this.agent, 2);
+							}
+						}
+					}
+					else if (relationship.toldJoke == 1 || relationship.relType == "Aligned" || relationship.relType == "LightAligned" || relationship.relType == "Submissive" || agent2.employer == this.agent)
+					{
+						int num3 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+						agent2.SayDialogue("Laugh_" + num3);
+						someoneLaughed = true;
+					}
+					else
+					{
+						int num4 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+						if (agent2.ownerID == 0)
+						{
+							agent2.SayDialogue("JokeFail_" + num4, true);
+						}
+						else
+						{
+							agent2.SayDialogue("JokeFailOwner_" + num4, true);
+						}
+						someoneGotAnnoyed = true;
+					}
+				}
+			}
+			if (this.jokeAgents.Contains(agent2))
+			{
+				agent2.listeningToAgentsJoke = null;
+			}
+		}
+		if (someoneLaughed)
+		{
+			this.gc.audioHandler.Play(this.agent, "AgentLaugh");
+		}
+		else if (someoneGotAnnoyed)
+		{
+			this.gc.audioHandler.Play(this.agent, "AgentAnnoyed");
+		}
+		this.makingJoke = false;
+		yield break;
+	}
+
+	public void Toss(ObjectReal chosenObject)
+	{
+		if (this.gc.serverPlayer && this.gc.multiplayerMode)
+		{
+			this.agent.objectMult.SpecialAbility("Toss", chosenObject);
+		}
+		this.agent.hoistingObject = chosenObject;
+		this.agent.isHoisting = true;
+		chosenObject.objectBeingThrown = true;
+		this.gc.audioHandler.Play(this.agent, "Hoist");
+		InvItem invItem = new InvItem();
+		invItem.invItemName = "TossItem";
+		invItem.invItemCount = 1;
+		invItem.SetupDetails(false);
+		invItem.itemIcon = Resources.Load<Sprite>(chosenObject.objectName);
+		invItem.spriteName = chosenObject.objectName;
+		this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+		this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.objectSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
+		this.agent.inventory.EquipWeapon(invItem, false);
+		chosenObject.notInOriginalLocation = true;
+		chosenObject.tossedBy = this.agent;
+		this.gc.OwnCheck(this.agent, chosenObject.go, "Normal", 1);
+		if (chosenObject.myParticleSystem != null)
+		{
+			Vector3 vector = chosenObject.myParticleSystem.transform.position - chosenObject.tr.position;
+			chosenObject.myParticleSystem.transform.SetParent(this.agent.agentHitboxScript.heldItem2TR);
+			chosenObject.myParticleSystem.transform.localPosition = vector;
+			chosenObject.myParticleSystem.transform.localEulerAngles = Vector3.zero;
+			invItem.particleSystem = chosenObject.myParticleSystem;
+			base.StartCoroutine(this.ReEnableTossItemParticles(invItem));
+		}
+		chosenObject.RemoveMeLight();
+		this.agent.interactionHelper.TriggerList.Clear();
+	}
+
+	private IEnumerator ReEnableTossItemParticles(InvItem tossItem)
+	{
+		yield return null;
+		tossItem.particleSystem.emission.enabled = true;
+		yield break;
+	}
+
+	public void CantPossess()
+	{
+		this.agent.SayDialogue("TooImportantToPossess");
+		this.gc.audioHandler.Play(this.agent, "CantDo");
+	}
+
+	public void PossessStart(Agent chosenAgent)
+	{
+		if (!this.agent.localPlayer && (chosenAgent.killForQuest != null || chosenAgent.rescueForQuest != null || chosenAgent.questGiverQuest != null || chosenAgent.questEnderQuest != null))
+		{
+			this.agent.objectMult.SpecialAbility("CantPossess", chosenAgent);
+			return;
+		}
+		this.haters.Clear();
+		this.annoyeders.Clear();
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			if (!this.agent.statusEffects.hasStatusEffect(this.agent.statusEffects.TraitList[i].traitName))
+			{
+				this.tempTraitList.Add(this.agent.statusEffects.TraitList[i]);
+			}
+		}
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			Agent agent = this.gc.agentList[j];
+			if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance)
+			{
+				string rel = agent.relationships.GetRel(chosenAgent);
+				string rel2 = agent.relationships.GetRel(this.agent);
+				if (rel2 == "Hateful" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.haters.Add(agent);
+				}
+				if (rel2 == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.annoyeders.Add(agent);
+				}
+				if (rel == "Aligned" && agent != this.agent)
+				{
+					string rel3 = agent.relationships.GetRel(this.agent);
+					Debug.Log(string.Concat(new object[] { "ALIGNED: ", chosenAgent, " - ", agent }));
+					if (rel3 != "Aligned")
+					{
+						Debug.Log(string.Concat(new object[]
+						{
+							"ALIGNED2: ",
+							this.agent,
+							" - ",
+							chosenAgent,
+							" - ",
+							agent,
+							" - ",
+							agent.relationships.RelDic[this.agent.UID].hasLOS
+						}));
+						if (agent.relationships.RelDic[this.agent.UID].hasLOS)
+						{
+							this.haters.Add(agent);
+						}
+					}
+				}
+				if (rel == "LightAligned" && agent != this.agent)
+				{
+					string rel4 = agent.relationships.GetRel(this.agent);
+					if (rel4 != "Aligned" && rel4 != "LightAligned" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+					{
+						this.haters.Add(agent);
+					}
+				}
+			}
+			if (agent.slaveOwners.Contains(chosenAgent))
+			{
+				agent.slaveOwners.Remove(chosenAgent);
+				agent.slaveOwners.Add(this.agent);
+				base.StartCoroutine(agent.relationships.joinPartyDelay(this.agent));
+				this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+			}
+		}
+		bool flag = false;
+		for (int k = 0; k < chosenAgent.slaveOwners.Count; k++)
+		{
+			this.agent.slaveOwners.Add(chosenAgent.slaveOwners[k]);
+		}
+		if (flag)
+		{
+			this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
+		}
+		Debug.Log("HATERS: " + this.haters.Count);
+		if (this.gc.serverPlayer)
+		{
+			this.Possess(chosenAgent);
+		}
+		this.agent.objectMult.SpecialAbility("Possess", chosenAgent, chosenAgent.agentName);
+	}
+
+	public void Possess(Agent chosenAgent)
+	{
+		Debug.Log("POSSESS");
+		bool flag = false;
+		if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+		{
+			flag = true;
+		}
+		this.ExitBox(false);
+		this.RemoveInvisibleLimited();
+		this.RemoveTrait("Diminutive");
+		this.RemoveTrait("Naked");
+		this.agent.shirtless = false;
+		this.agent.pantsless = false;
+		this.agent.agentHitboxScript.eyesColor = Color.white;
+		if (this.agent.localPlayer)
+		{
+			this.agent.specialAbilityIndicator.Revert();
+		}
+		if (chosenAgent.interactingAgent != null)
+		{
+			chosenAgent.StopInteraction();
+		}
+		if (chosenAgent.inventory.equippedArmor != null)
+		{
+			chosenAgent.inventory.equippedArmor.equipped = false;
+		}
+		if (chosenAgent.inventory.equippedArmorHead != null)
+		{
+			chosenAgent.inventory.equippedArmorHead.equipped = false;
+		}
+		if (chosenAgent.inventory.equippedWeapon.invItemName != "Fist")
+		{
+		}
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+		this.gc.spawnerMain.SpawnParticleEffect("Hack2", chosenAgent.tr.position, 0f);
+		this.agent.tr.position = chosenAgent.tr.position;
+		this.agent.tr.eulerAngles = chosenAgent.tr.eulerAngles;
+		this.gc.audioHandler.Play(this.agent, "Possess");
+		if (this.agent.localPlayer)
+		{
+			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
+		}
+		this.agent.inventory.equippedSpecialAbility = null;
+		this.agent.specialAbility = string.Empty;
+		this.agent.possessing = true;
+		if (!this.gc.multiplayerMode)
+		{
+			if (this.agent.isPlayer == 1)
+			{
+				this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent1.relationships.CopyRelationships(this.agent);
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent2.relationships.CopyRelationships(this.agent);
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent3.relationships.CopyRelationships(this.agent);
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent4.relationships.CopyRelationships(this.agent);
+			}
+		}
+		else if (this.agent.playerColor == 1)
+		{
+			this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent1.relationships.CopyRelationships(this.agent);
+		}
+		else if (this.agent.playerColor == 2)
+		{
+			this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent2.relationships.CopyRelationships(this.agent);
+		}
+		else if (this.agent.playerColor == 3)
+		{
+			this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent3.relationships.CopyRelationships(this.agent);
+		}
+		else if (this.agent.playerColor == 4)
+		{
+			this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent4.relationships.CopyRelationships(this.agent);
+		}
+		bool flag2 = false;
+		if (this.agent.invisible)
+		{
+			flag2 = true;
+		}
+		if (this.hasStatusEffect("Giant"))
+		{
+			this.RemoveStatusEffect("Giant");
+		}
+		if (this.hasStatusEffect("Shrunk"))
+		{
+			this.RemoveStatusEffect("Shrunk");
+		}
+		this.gc.spawnerMain.TransformAgent(this.agent, chosenAgent.agentName, "Possessing");
+		if (flag2)
+		{
+			this.agent.invisible = true;
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.agent.relationships.CopyRelationships(chosenAgent);
+		}
+		this.agent.relationships.CopyImportantStats(chosenAgent);
+		InvItem invItem = new InvItem();
+		if (this.gc.serverPlayer)
+		{
+			this.agent.inventory.CopyAllFromOtherAgent(chosenAgent);
+		}
+		if (flag)
+		{
+		}
+		chosenAgent.possessingAndDestroying = true;
+		chosenAgent.DestroyMe();
+		if (flag)
+		{
+			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			this.agent.SetEndurance(this.agent.enduranceStatMod);
+		}
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.haters.Count; i++)
+			{
+				this.haters[i].relationships.SetRel(this.agent, "Hateful");
+				this.haters[i].relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(this.haters[i], "Hateful");
+				this.agent.relationships.AddRelHate(this.haters[i], 5);
+			}
+			for (int j = 0; j < this.annoyeders.Count; j++)
+			{
+				this.annoyeders[j].relationships.SetRel(this.agent, "Annoyed");
+				this.annoyeders[j].relationships.SetStrikes(this.agent, 2);
+			}
+			if (this.agent.enforcer)
+			{
+			}
+		}
+		if (this.agent.slaveOwners.Count > 0)
+		{
+			InvItem invItem2 = this.agent.inventory.FindItem("SlaveHelmet");
+			if (invItem2 != null)
+			{
+				invItem2.equipped = false;
+				this.agent.inventory.EquipArmorHead(invItem2, false);
+			}
+		}
+		else if (!this.gc.serverPlayer && chosenAgent.slaveOwners.Count > 0)
+		{
+			InvItem invItem3 = this.agent.inventory.FindItem("SlaveHelmet");
+			if (invItem3 != null)
+			{
+				this.agent.inventory.equippedArmorHead = invItem3;
+			}
+		}
+	}
+
+	public void DepossessStart(InvItem item, bool isDead)
+	{
+		this.haters.Clear();
+		this.annoyeders.Clear();
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent)
+			{
+				string rel = agent.relationships.GetRel(this.agent);
+				if (rel == "Hateful" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.haters.Add(agent);
+				}
+				if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.annoyeders.Add(agent);
+				}
+			}
+			if (agent.slaveOwners.Contains(this.agent) && !agent.gotSlaveLegit)
+			{
+				agent.relationships.LeaveParty(this.agent);
+				agent.job = string.Empty;
+				agent.jobBig = string.Empty;
+				agent.following = null;
+				agent.employer = null;
+				agent.SetTraversable(string.Empty);
+				agent.killsForEmployer = 0;
+			}
+		}
+		Debug.Log("HATERS: " + this.haters.Count);
+		if (this.gc.serverPlayer)
+		{
+			this.Depossess(item, isDead);
+		}
+	}
+
+	public void Depossess(InvItem item, bool isDead)
+	{
+		Debug.Log("DEPOSSESS");
+		if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+		{
+		}
+		this.agent.shirtless = true;
+		this.agent.pantsless = true;
+		this.agent.usesNewHead = false;
+		this.agent.enforcer = false;
+		this.agent.agentHitboxScript.eyesColor = Color.red;
+		if (this.agent.localPlayer)
+		{
+			this.agent.specialAbilityIndicator.Revert();
+		}
+		InvItem invItem = null;
+		if (this.agent.slaveOwners.Count > 0)
+		{
+			invItem = this.agent.inventory.FindItem("SlaveHelmet");
+		}
+		Agent agent = null;
+		if (this.gc.serverPlayer && !this.agent.fellInHole)
+		{
+			agent = this.gc.spawnerMain.SpawnAgent(this.agent.tr.position, this.agent, this.agent.agentName);
+			agent.relationships.CopyImportantStats(this.agent);
+			agent.formerPossessor = this.agent;
+		}
+		if (!this.agent.fellInHole)
+		{
+			this.agent.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.96f, true, false);
+			this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+		}
+		if (agent != null)
+		{
+			this.gc.spawnerMain.SpawnParticleEffect("Hack2", agent.tr.position, 0f);
+		}
+		this.gc.audioHandler.Play(this.agent, "Depossess");
+		if (this.agent.localPlayer)
+		{
+			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
+		}
+		this.agent.inventory.equippedSpecialAbility = null;
+		this.agent.specialAbility = string.Empty;
+		this.agent.possessing = false;
+		this.agent.wasPossessing = true;
+		bool flag = false;
+		if (this.agent.invisible)
+		{
+			flag = true;
+		}
+		if (this.hasStatusEffect("Giant"))
+		{
+			this.RemoveStatusEffect("Giant");
+		}
+		if (this.hasStatusEffect("Shrunk"))
+		{
+			this.RemoveStatusEffect("Shrunk");
+		}
+		this.gc.spawnerMain.TransformAgent(this.agent, "ShapeShifter", "Possessing");
+		if (flag)
+		{
+			this.agent.invisible = true;
+		}
+		this.agent.wasPossessing = false;
+		if (agent != null)
+		{
+			agent.relationships.CopyRelationships(this.agent);
+		}
+		if (!this.gc.multiplayerMode)
+		{
+			this.agent.relationships.RestoreBackupRelationships(agent);
+			if (this.agent.isPlayer == 1)
+			{
+				this.gc.backupAgent1.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				this.gc.backupAgent2.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.gc.backupAgent3.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.gc.backupAgent4.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+			}
+		}
+		else
+		{
+			if (agent != null)
+			{
+				this.agent.relationships.RestoreBackupRelationships(agent);
+			}
+			if (this.agent.playerColor == 1)
+			{
+				this.gc.backupAgent1.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+			}
+			else if (this.agent.playerColor == 2)
+			{
+				this.gc.backupAgent2.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+			}
+			else if (this.agent.playerColor == 3)
+			{
+				this.gc.backupAgent3.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+			}
+			else if (this.agent.playerColor == 4)
+			{
+				this.gc.backupAgent4.NetworkagentName = "ShapeShifter";
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+			}
+		}
+		if (this.agent.localPlayer)
+		{
+			this.agent.mainGUI.HideInventory();
+		}
+		if (isDead && agent != null)
+		{
+			agent.health = 0f;
+			if (this.agent.agentHitboxScript.wholeBodyAnim.transform.localScale.x == -1f)
+			{
+				agent.tr.eulerAngles = new Vector3(0f, 0f, 180f);
+			}
+			else
+			{
+				agent.tr.eulerAngles = new Vector3(0f, 0f, 0f);
+			}
+			agent.statusEffects.SetupDeath(null, false);
+			agent.agentHitboxScript.UpdateAnim();
+			if (agent.lightReal != null)
+			{
+				agent.lightReal.tr.localPosition = new Vector3(0f, -0.2f, 0f);
+			}
+		}
+		if (agent != null)
+		{
+			agent.statusEffects.AddStatusEffect("Dizzy");
+		}
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.haters.Count; i++)
+			{
+				this.haters[i].relationships.SetRel(this.agent, "Hateful");
+				this.haters[i].relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(this.haters[i], "Hateful");
+				this.agent.relationships.AddRelHate(this.haters[i], 5);
+			}
+			for (int j = 0; j < this.annoyeders.Count; j++)
+			{
+				this.annoyeders[j].relationships.SetRel(this.agent, "Annoyed");
+				this.annoyeders[j].relationships.SetStrikes(this.agent, 2);
+			}
+		}
+		this.RemoveAllTraits();
+		this.AddTrait("Diminutive", true);
+		this.AddTrait("Naked", true);
+		for (int k = 0; k < this.tempTraitList.Count; k++)
+		{
+			this.AddTrait(this.tempTraitList[k].traitName);
+		}
+		if (agent != null)
+		{
+			for (int l = 0; l < this.gc.agentList.Count; l++)
+			{
+				Agent agent2 = this.gc.agentList[l];
+				if (agent.enforcer)
+				{
+				}
+				if (agent2.slaveOwners.Contains(this.agent) && !agent2.gotSlaveLegit)
+				{
+					agent2.slaveOwners.Remove(this.agent);
+					agent2.slaveOwners.Add(agent);
+					this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent2);
+				}
+			}
+		}
+		if (this.gc.serverPlayer)
+		{
+			if (invItem != null)
+			{
+				base.StartCoroutine(this.ExchangeSlaveHelmet(agent, invItem));
+			}
+			bool flag2 = false;
+			for (int m = 0; m < this.agent.slaveOwners.Count; m++)
+			{
+				agent.slaveOwners.Add(this.agent.slaveOwners[m]);
+			}
+			if (flag2)
+			{
+				this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+			}
+			if (this.agent.slaveOwners.Count > 0)
+			{
+				this.agent.slaveOwners.Clear();
+				this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
+			}
+		}
+		else if (!this.gc.serverPlayer && this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+		{
+			this.agent.inventory.equippedArmorHead = null;
+		}
+		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && agent != null)
+		{
+			for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+			{
+				this.gc.playerAgentList[n].relationships.RelDic[agent.UID].relType = "Hateful";
+				this.gc.playerAgentList[n].relationships.AddRelHate(agent, 5);
+				agent.relationships.RelDic[this.gc.playerAgentList[n].UID].relType = "Hateful";
+				agent.relationships.AddRelHate(this.gc.playerAgentList[n], 5);
+			}
+		}
+	}
+
+	public void PossessClientLight(string agentType)
+	{
+		this.RemoveTrait("Diminutive");
+		this.RemoveTrait("Naked");
+		this.agent.shirtless = false;
+		this.agent.pantsless = false;
+		this.agent.possessing = true;
+		this.agent.agentHitboxScript.eyesColor = Color.white;
+		this.gc.spawnerMain.TransformAgent(this.agent, agentType, "Possessing");
+		this.agent.agentHitboxScript.SetupBodyStrings();
+	}
+
+	public void WerewolfTransformStart()
+	{
+		this.haters.Clear();
+		this.annoyeders.Clear();
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance)
+			{
+				string rel = agent.relationships.GetRel(this.agent);
+				if (rel == "Hateful")
+				{
+					if (agent.relationships.RelDic[this.agent.UID].hasLOS)
+					{
+						this.haters.Add(agent);
+					}
+				}
+				else if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.annoyeders.Add(agent);
+				}
+			}
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.WerewolfTransform();
+		}
+		this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+	}
+
+	public void WerewolfTransform()
+	{
+		Debug.Log("WEREWOLF TRANSFORM");
+		bool flag = false;
+		if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+		{
+			flag = true;
+		}
+		this.ExitBox(false);
+		this.RemoveTrait("KnockbackMore");
+		this.storedTransformHealth = this.agent.health;
+		float z = this.agent.tr.eulerAngles.z;
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+		this.gc.audioHandler.Play(this.agent, "Possess");
+		if (this.agent.localPlayer)
+		{
+			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
+		}
+		this.agent.inventory.equippedSpecialAbility = null;
+		this.agent.specialAbility = string.Empty;
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			if (!this.agent.statusEffects.hasStatusEffect(this.agent.statusEffects.TraitList[i].traitName))
+			{
+				this.tempTraitList.Add(this.agent.statusEffects.TraitList[i]);
+			}
+		}
+		this.agent.transforming = true;
+		if (!this.gc.multiplayerMode)
+		{
+			if (this.agent.isPlayer == 1)
+			{
+				this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent1.relationships.CopyRelationships(this.agent);
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent2.relationships.CopyRelationships(this.agent);
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent3.relationships.CopyRelationships(this.agent);
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
+				this.gc.backupAgent4.relationships.CopyRelationships(this.agent);
+			}
+		}
+		else if (this.agent.playerColor == 1)
+		{
+			this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent1.relationships.CopyRelationships(this.agent);
+		}
+		else if (this.agent.playerColor == 2)
+		{
+			this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent2.relationships.CopyRelationships(this.agent);
+		}
+		else if (this.agent.playerColor == 3)
+		{
+			this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent3.relationships.CopyRelationships(this.agent);
+		}
+		else if (this.agent.playerColor == 4)
+		{
+			this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
+			this.gc.backupAgent4.relationships.CopyRelationships(this.agent);
+		}
+		bool flag2 = false;
+		if (this.agent.invisible)
+		{
+			flag2 = true;
+		}
+		this.gc.spawnerMain.TransformAgent(this.agent, "WerewolfB", "Transforming");
+		this.agent.agentHitboxScript.hasSetup = false;
+		this.agent.agentHitboxScript.StartSetup2();
+		this.agent.agentHitboxScript.prevDir = string.Empty;
+		this.agent.agentHitboxScript.SetupFeatures();
+		if (flag2)
+		{
+			this.agent.invisible = true;
+		}
+		if (flag)
+		{
+			this.agent.mainGUI.invInterface.justPressedAttackOnInterface = true;
+			this.agent.SetEndurance(this.agent.enduranceStatMod);
+		}
+		if (this.gc.serverPlayer)
+		{
+			for (int j = 0; j < this.haters.Count; j++)
+			{
+				this.haters[j].relationships.SetRel(this.agent, "Hateful");
+				this.haters[j].relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(this.haters[j], "Hateful");
+				this.agent.relationships.AddRelHate(this.haters[j], 5);
+			}
+			for (int k = 0; k < this.annoyeders.Count; k++)
+			{
+				this.annoyeders[k].relationships.SetRel(this.agent, "Annoyed");
+				this.annoyeders[k].relationships.SetStrikes(this.agent, 2);
+			}
+		}
+		if (flag)
+		{
+			this.AddStatusEffect("WerewolfEffect");
+		}
+		if (flag)
+		{
+			if (this.agent.inventory.equippedWeapon.invItemName != "Fist")
+			{
+				this.agent.inventory.ChooseWeapon();
+			}
+			this.agent.health = this.storedTransformHealth;
+		}
+		this.agent.cantShowHealthBar = 1f;
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.agent.healthBar.StartChange();
+		}
+		else if (this.agent.isPlayer > 0 && !this.agent.localPlayer && this.agent.agentHealthBar != null)
+		{
+			this.agent.agentHealthBar.ChangeHealth();
+		}
+		this.agent.inventory.fist.hitSoundType = "WerewolfSlash";
+		if (flag)
+		{
+			this.gc.loadLevel.SetNewLightingRenderer(1f, 0f, 0f, 1f, 0.1f);
+			this.gc.loadLevel.SetNewLightingAmbient(66, 0, 0, byte.MaxValue);
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
+		}
+		base.StartCoroutine(this.WerewolfTransform2(z));
+	}
+
+	private IEnumerator WerewolfTransform2(float myAngle)
+	{
+		yield return null;
+		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
+		this.agent.playerDir = this.agent.movement.FindAngle8Dir(myAngle);
+		this.agent.agentHitboxScript.UpdateAnim();
+		yield return null;
+		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
+		this.agent.playerDir = this.agent.movement.FindAngle8Dir(myAngle);
+		this.agent.agentHitboxScript.UpdateAnim();
+		yield break;
+	}
+
+	public void WerewolfTransformBackStart(bool isDead)
+	{
+		this.haters.Clear();
+		this.annoyeders.Clear();
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent)
+			{
+				string rel = agent.relationships.GetRel(this.agent);
+				if (rel == "Hateful" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.haters.Add(agent);
+				}
+				if (rel == "Annoyed" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+				{
+					this.annoyeders.Add(agent);
+				}
+			}
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.WerewolfTransformBack(isDead);
+		}
+	}
+
+	public void WerewolfTransformBack(bool isDead)
+	{
+		Debug.Log("WEREWOLF TRANSFORM BACK");
+		bool flag = false;
+		if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+		{
+			flag = true;
+		}
+		if (flag)
+		{
+			this.ExitBox(false);
+			this.storedTransformHealth = this.agent.health;
+		}
+		if (this.agent.localPlayer)
+		{
+			this.gc.playerControl.player[this.agent.isPlayer - 1].statusEffects.ReleasedSpecialAbility();
+		}
+		float z = this.agent.tr.eulerAngles.z;
+		this.agent.usesNewHead = false;
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+		this.gc.audioHandler.Play(this.agent, "Depossess");
+		if (this.agent.localPlayer)
+		{
+			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
+		}
+		this.agent.inventory.equippedSpecialAbility = null;
+		this.agent.specialAbility = string.Empty;
+		bool flag2 = false;
+		if (this.agent.invisible)
+		{
+			flag2 = true;
+		}
+		this.gc.spawnerMain.TransformAgent(this.agent, "Werewolf", "Possessing");
+		if (flag2)
+		{
+			this.agent.invisible = true;
+		}
+		if (!this.gc.multiplayerMode)
+		{
+			this.agent.relationships.RestoreBackupRelationships(this.agent);
+			if (this.agent.isPlayer == 1)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+			}
+		}
+		else
+		{
+			this.agent.relationships.RestoreBackupRelationships(this.agent);
+			if (this.agent.playerColor == 1)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+			}
+			else if (this.agent.playerColor == 2)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+			}
+			else if (this.agent.playerColor == 3)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+			}
+			else if (this.agent.playerColor == 4)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+			}
+		}
+		this.agent.agentHitboxScript.SetupBodyStrings();
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.haters.Count; i++)
+			{
+				this.haters[i].relationships.SetRel(this.agent, "Hateful");
+				this.haters[i].relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(this.haters[i], "Hateful");
+				this.agent.relationships.AddRelHate(this.haters[i], 5);
+			}
+			for (int j = 0; j < this.annoyeders.Count; j++)
+			{
+				this.annoyeders[j].relationships.SetRel(this.agent, "Annoyed");
+				this.annoyeders[j].relationships.SetStrikes(this.agent, 2);
+			}
+		}
+		this.RemoveAllTraits();
+		this.AddTrait("NoFollowers", true);
+		this.AddTrait("BadTrader", true);
+		this.AddTrait("KnockbackMore", true);
+		for (int k = 0; k < this.tempTraitList.Count; k++)
+		{
+			this.AddTrait(this.tempTraitList[k].traitName);
+		}
+		this.agent.transforming = false;
+		if (!isDead)
+		{
+			if (flag)
+			{
+				this.agent.health = this.storedTransformHealth;
+			}
+			this.agent.cantShowHealthBar = 1f;
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.agent.healthBar.StartChange();
+			}
+			else if (this.agent.isPlayer > 0 && !this.agent.localPlayer && this.agent.agentHealthBar != null)
+			{
+				this.agent.agentHealthBar.ChangeHealth();
+			}
+			base.StartCoroutine(this.WerewolfTransformBack2(z));
+		}
+		else if (flag)
+		{
+			this.agent.health = 0f;
+		}
+		this.agent.inventory.fist.hitSoundType = "Normal";
+		bool flag3 = true;
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			for (int l = 0; l < this.gc.agentList.Count; l++)
+			{
+				if (this.gc.agentList[l].agentName == "WerewolfB")
+				{
+					flag3 = false;
+					break;
+				}
+			}
+		}
+		if (flag && flag3)
+		{
+			this.gc.loadLevel.SetNewLightingRenderer(-1f, -1f, -1f, -1f, 0.1f);
+			this.gc.loadLevel.SetNewLightingAmbient(99, 99, 99, 99);
+		}
+		if (this.gc.serverPlayer && this.agent.danger != null)
+		{
+			this.agent.danger.DestroyMe(false);
+		}
+	}
+
+	public IEnumerator WerewolfTransformBack2(float myAngle)
+	{
+		Debug.Log("DIZZYA");
+		yield return null;
+		if (!this.agent.finishedLevel && !this.agent.dead && this.agent.localPlayer)
+		{
+			Debug.Log("DIZZYB");
+			this.AddStatusEffect("DizzyB");
+			this.agent.inventory.equippedSpecialAbility.invItemCount = 20;
+			if (this.agent.inventory.buffDisplay != null)
+			{
+				this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+			}
+		}
+		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+		yield break;
+	}
+
+	public IEnumerator ExchangeSlaveHelmet(Agent depossessedAgent, InvItem mySlaveHelmet)
+	{
+		yield return null;
+		this.agent.wasPossessing = true;
+		this.agent.inventory.UnequipArmorHead(false);
+		this.agent.wasPossessing = false;
+		depossessedAgent.inventory.AddItem(mySlaveHelmet);
+		this.agent.inventory.DestroyItem(mySlaveHelmet);
+		yield break;
+	}
+
+	public void GiveSpecialAbility(string abilityName)
+	{
+		if (this.gc.levelType == "HomeBase" && !this.agent.isDummy)
+		{
+			return;
+		}
+		InvItem invItem = new InvItem();
+		invItem.invItemName = abilityName;
+		invItem.SetupDetails(false);
+		invItem.invItemCount = invItem.initCount;
+		invItem.agent = this.agent;
+		invItem.invInterface = this.agent.mainGUI.invInterface;
+		this.agent.inventory.equippedSpecialAbility = invItem;
+		this.agent.specialAbility = abilityName;
+		if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("BackupAgent"))
+		{
+			switch (abilityName)
+			{
+			case "Bite":
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "ChloroformHankie":
+				this.RechargeSpecialAbility(abilityName);
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "Handcuffs":
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "InvisibleLimitedItem":
+				this.RechargeSpecialAbility(abilityName);
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "Joke":
+				this.RechargeSpecialAbility(abilityName);
+				break;
+			case "Possess":
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "Toss":
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "WerewolfTransform":
+				this.RechargeSpecialAbility(abilityName);
+				break;
+			}
+		}
+	}
+
+	public Agent CanSpecialAttack(bool doAttack)
+	{
+		string specialAbility = this.agent.specialAbility;
+		if (specialAbility != null)
+		{
+			if (!(specialAbility == "ChloroformHankie"))
+			{
+				if (specialAbility == "StealingGlove")
+				{
+					this.specialAttackAimObject = this.agent;
+					return this.agent;
+				}
+			}
+			else
+			{
+				bool flag = false;
+				if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+				{
+					for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
+					{
+						if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
+						{
+							Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.GetComponent<Agent>();
+							if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && this.agent.movement.HasLOSObject(component, "360", false, true))
+							{
+								component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+								if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
+								{
+									component.agentHelperTr.localPosition = Vector3.zero;
+									if (doAttack)
+									{
+										this.specialAttackAimObject = component;
+										this.agent.inventory.equippedSpecialAbility.invItemCount = 10;
+										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+									}
+									return component;
+								}
+								component.agentHelperTr.localPosition = Vector3.zero;
+							}
+						}
+					}
+				}
+				if (!flag && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.showingInterface && doAttack)
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+				}
+			}
+		}
+		return null;
+	}
+
+	public PlayfieldObject FindSpecialAbilityObject()
+	{
+		Agent agent = null;
+		float num = 10000f;
+		ObjectReal objectReal = null;
+		float num2 = 10000f;
+		string specialAbility = this.agent.specialAbility;
+		if (specialAbility != null)
+		{
+			if (specialAbility == "Bite")
+			{
+				for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
+				{
+					if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
+					{
+						Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.GetComponent<Agent>();
+						if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (!(component.mostRecentGoal == "Battle") || !(component.opponent == this.agent)) && this.agent.movement.HasLOSObject(component, "360", false, true))
+						{
+							component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+							if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
+							{
+								component.agentHelperTr.localPosition = Vector3.zero;
+								string rel = component.relationships.GetRel(this.agent);
+								float num3 = Vector2.Distance(this.agent.tr.position, component.tr.position);
+								if ((component.go == this.agent.interactionHelper.highlightedObject && rel == "Hateful") || rel == "Annoyed")
+								{
+									agent = component;
+									break;
+								}
+								if (num3 < num)
+								{
+									agent = component;
+									num = num3;
+								}
+							}
+							component.agentHelperTr.localPosition = Vector3.zero;
+						}
+					}
+				}
+				return agent;
+			}
+			if (specialAbility == "Handcuffs")
+			{
+				for (int j = 0; j < this.agent.interactionHelper.TriggerList.Count; j++)
+				{
+					if (this.agent.interactionHelper.TriggerList[j].CompareTag("AgentSprite"))
+					{
+						Agent component2 = this.agent.interactionHelper.TriggerList[j].transform.parent.GetComponent<Agent>();
+						if (!component2.dead && !component2.ghost && !this.agent.ghost && !component2.hologram && (!(component2.mostRecentGoal == "Battle") || !(component2.opponent == this.agent)) && component2.isPlayer == 0 && !component2.enforcer && !component2.inhuman && this.agent.movement.HasLOSObject(component2, "360", false, true))
+						{
+							string rel2 = component2.relationships.GetRel(this.agent);
+							float num4 = Vector2.Distance(this.agent.tr.position, component2.tr.position);
+							if ((component2.go == this.agent.interactionHelper.highlightedObject && rel2 == "Hateful") || rel2 == "Annoyed")
+							{
+								agent = component2;
+								break;
+							}
+							if (num4 < num)
+							{
+								agent = component2;
+								num = num4;
+							}
+						}
+					}
+				}
+				return agent;
+			}
+			if (specialAbility == "Possess")
+			{
+				for (int k = 0; k < this.agent.interactionHelper.TriggerList.Count; k++)
+				{
+					if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
+					{
+						Agent component3 = this.agent.interactionHelper.TriggerList[k].transform.parent.GetComponent<Agent>();
+						if (!component3.dead && !component3.ghost && !this.agent.ghost && !component3.hologram && !component3.inhuman && (!component3.movement.HasLOSObjectBehind(this.agent) || component3.sleeping) && component3.isPlayer == 0 && component3.bitingAgent == null && component3.killForQuest == null && component3.rescueForQuest == null && component3.questGiverQuest == null && component3.questEnderQuest == null && (!(component3.mostRecentGoal == "Battle") || !(component3.opponent == this.agent)) && this.agent.movement.HasLOSObject360IncludingObjects(component3))
+						{
+							component3.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+							if (!this.gc.tileInfo.IsOverlapping(component3.agentHelperTr.position, "Wall") || component3.sleeping)
+							{
+								component3.agentHelperTr.localPosition = Vector3.zero;
+								string rel3 = component3.relationships.GetRel(this.agent);
+								float num5 = Vector2.Distance(this.agent.tr.position, component3.tr.position);
+								if ((component3.go == this.agent.interactionHelper.highlightedObject && rel3 == "Hateful") || rel3 == "Annoyed")
+								{
+									agent = component3;
+									break;
+								}
+								if (num5 < num)
+								{
+									agent = component3;
+									num = num5;
+								}
+							}
+							component3.agentHelperTr.localPosition = Vector3.zero;
+						}
+					}
+				}
+				return agent;
+			}
+			if (specialAbility == "Toss")
+			{
+				for (int l = 0; l < this.agent.interactionHelper.TriggerList.Count; l++)
+				{
+					if (this.agent.interactionHelper.TriggerList[l].CompareTag("ObjectRealSprite"))
+					{
+						ObjectReal component4 = this.agent.interactionHelper.TriggerList[l].transform.parent.GetComponent<ObjectReal>();
+						if (component4.pickUppable && component4.fire == null && !component4.destroying && !component4.tempNoInteractions && this.agent.agentSpriteTransform.localScale.x == 1f)
+						{
+							float num6 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
+							if (num6 < num2 && this.agent.movement.HasLOSObjectInteract(component4.objectSprite.go))
+							{
+								objectReal = component4;
+								num2 = num6;
+							}
+						}
+					}
+				}
+				return objectReal;
+			}
+		}
+		return null;
+	}
+
+	public bool CanShowSpecialAbilityIndicator()
+	{
+		return !this.agent.mainGUI.showingInterface && !this.agent.dead && !this.agent.isOperating && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && !this.gc.playerControl.cantPressButtons;
+	}
+
+	public void SpecialAbilityInterfaceCheck()
+	{
+		if (!this.startedSpecialAbilityInterfaceCheck && this.agent.isPlayer > 0)
+		{
+			base.StartCoroutine(this.SpecialAbilityInterfaceCheck2());
+		}
+	}
+
+	private IEnumerator SpecialAbilityInterfaceCheck2()
+	{
+		this.startedSpecialAbilityInterfaceCheck = true;
+		if (this.startedSpecialAbilityInterfaceCheck)
+		{
+			do
+			{
+				if (this.gc.loadComplete && this.agent.specialAbilityIndicator != null && !this.agent.disappearedArcade && this.agent.inventory.buffDisplay.specialAbilitySlot != null)
+				{
+					string specialAbility = this.agent.specialAbility;
+					switch (specialAbility)
+					{
+					case "Bite":
+					{
+						bool flag = false;
+						if (this.agent.health < this.agent.healthMax)
+						{
+							if (this.agent.bitingAgent == null && this.CanShowSpecialAbilityIndicator())
+							{
+								Agent agent = (Agent)this.FindSpecialAbilityObject();
+								if (agent != null)
+								{
+									this.agent.specialAbilityIndicator.ShowIndicator(agent, "Bite");
+									flag = true;
+								}
+							}
+						}
+						if (!flag)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "ChloroformHankie":
+					{
+						bool flag2 = false;
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
+						{
+							Agent agent2 = this.CanSpecialAttack(false);
+							if (agent2 != null)
+							{
+								this.agent.specialAbilityIndicator.ShowIndicator(agent2, "Chloroform");
+								flag2 = true;
+							}
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+						}
+						if (!flag2)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "Handcuffs":
+					{
+						bool flag3 = false;
+						if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
+						{
+							Agent agent3 = (Agent)this.FindSpecialAbilityObject();
+							if (agent3 != null)
+							{
+								if (agent3.statusEffects.IsInnocent(this.agent))
+								{
+									this.agent.specialAbilityIndicator.ShowIndicator(agent3, "Handcuffs", "Innocent");
+								}
+								else
+								{
+									this.agent.specialAbilityIndicator.ShowIndicator(agent3, "Handcuffs", "Guilty");
+								}
+								flag3 = true;
+							}
+						}
+						if (!flag3)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "InvisibleLimitedItem":
+						if (this.agent.invisible)
+						{
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+						}
+						else if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+						{
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+						}
+						else if (this.CanShowSpecialAbilityIndicator())
+						{
+							bool flag4 = true;
+							for (int i = 0; i < this.gc.agentList.Count; i++)
+							{
+								Agent agent4 = this.gc.agentList[i];
+								if (agent4 != this.agent && !agent4.dead)
+								{
+									Relationship relationship = agent4.relationships.RelDic[this.agent.UID];
+									if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "LightAligned" && agent4.employer != this.agent)
+									{
+										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+										flag4 = false;
+										break;
+									}
+								}
+							}
+							if (flag4)
+							{
+								for (int j = 0; j < this.gc.objectRealList.Count; j++)
+								{
+									if (this.gc.objectRealList[j].objectName == "SecurityCam")
+									{
+										SecurityCam securityCam = (SecurityCam)this.gc.objectRealList[j];
+										if (securityCam.agentsInView.Contains(this.agent) && !securityCam.destroyed && securityCam.functional)
+										{
+											this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+											flag4 = false;
+											break;
+										}
+									}
+								}
+							}
+							if (flag4)
+							{
+								this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+							}
+						}
+						break;
+					case "Possess":
+					{
+						bool flag5 = false;
+						if (!this.agent.possessing && this.CanShowSpecialAbilityIndicator())
+						{
+							Agent agent5 = (Agent)this.FindSpecialAbilityObject();
+							if (agent5 != null)
+							{
+								flag5 = true;
+								this.agent.specialAbilityIndicator.ShowIndicator(agent5, "Possess");
+							}
+						}
+						if (!flag5)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "StealingGlove":
+					{
+						bool flag6 = false;
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
+						{
+							Agent agent6 = this.CanSpecialAttack(false);
+							if (agent6 != null)
+							{
+								this.agent.specialAbilityIndicator.ShowIndicator(agent6, "Steal");
+								flag6 = true;
+							}
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+						}
+						if (!flag6)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "Toss":
+					{
+						bool flag7 = false;
+						if (this.agent.hoistingObject == null && this.CanShowSpecialAbilityIndicator())
+						{
+							ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
+							if (objectReal != null)
+							{
+								flag7 = true;
+								this.agent.specialAbilityIndicator.ShowIndicator(objectReal, "Toss");
+							}
+						}
+						if (!flag7)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					}
+				}
+				yield return new WaitForSeconds(0.1f);
+			}
+			while (this.startedSpecialAbilityInterfaceCheck);
+		}
+		yield break;
+	}
+
+	public void PressedSpecialAbility()
+	{
+		if (!this.agent.ghost)
+		{
+			string specialAbility = this.agent.specialAbility;
+			switch (specialAbility)
+			{
+			case "Bite":
+				if (this.agent.bitingAgent == null)
+				{
+					Agent agent = (Agent)this.FindSpecialAbilityObject();
+					if (agent != null)
+					{
+						if (this.agent.health >= this.agent.healthMax)
+						{
+							this.agent.SayDialogue("FullOfBlood");
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+						else if (agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
+						{
+							this.ExitBox(false);
+							this.RemoveInvisibleLimited();
+							this.agent.movement.RotateToObject(agent);
+							this.agent.bitingAgent = agent;
+							this.gc.audioHandler.Play(this.agent, "Bite");
+							this.StartBiting(agent);
+							if (this.gc.serverPlayer)
+							{
+								base.StartCoroutine(this.Bite(agent));
+							}
+							else
+							{
+								this.agent.objectMult.SpecialAbility("Bite", agent);
+							}
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				break;
+			case "Charge":
+				this.agent.objectMult.chargingSpecialCharge = true;
+				this.gc.audioHandler.Play(this.agent, "ChargePrepare");
+				break;
+			case "Handcuffs":
+				if (this.agent.arrestingAgent == null)
+				{
+					Agent agent2 = (Agent)this.FindSpecialAbilityObject();
+					if (agent2 != null)
+					{
+						if (agent2.gettingArrestedByAgent == null && agent2.objectMult.gettingBitByAgent == null)
+						{
+							this.ExitBox(false);
+							this.StartArrest(agent2);
+							if (this.gc.serverPlayer)
+							{
+								base.StartCoroutine(this.Arrest());
+							}
+							else
+							{
+								this.agent.objectMult.SpecialAbility("Arrest", agent2);
+							}
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				break;
+			case "InvisibleLimitedItem":
+				if (this.agent.invisible)
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+				}
+				else if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+				}
+				else
+				{
+					if (!this.gc.serverPlayer)
+					{
+						this.agent.objectMult.SpecialAbility("InvisibleLimited", null);
+						return;
+					}
+					this.StartInvisibleLimited();
+				}
+				break;
+			case "Joke":
+				if (!this.makingJoke)
+				{
+					if (this.gc.serverPlayer)
+					{
+						base.StartCoroutine(this.Joke());
+					}
+					else
+					{
+						this.agent.objectMult.SpecialAbility("Joke", null);
+					}
+				}
+				break;
+			case "Laptop":
+				if (this.agent.mainGUI.targetItem != null && this.agent.controllerType != "Keyboard")
+				{
+					if (this.agent.mainGUI.targetItem.invItemName == "Laptop")
+					{
+						this.agent.mainGUI.invInterface.HideTarget();
+						this.gc.audioHandler.Play(this.agent, "BeginCombine");
+					}
+					else
+					{
+						this.agent.inventory.equippedSpecialAbility.UseItem();
+					}
+				}
+				else
+				{
+					this.agent.inventory.equippedSpecialAbility.UseItem();
+				}
+				break;
+			case "Lunge":
+				this.agent.objectMult.chargingSpecialLunge = true;
+				this.gc.audioHandler.Play(this.agent, "LungePrepare");
+				break;
+			case "Possess":
+				if (this.agent.isPlayer > 0)
+				{
+					Agent agent3 = (Agent)this.FindSpecialAbilityObject();
+					if (agent3 != null)
+					{
+						if (agent3.killForQuest != null || agent3.rescueForQuest != null || agent3.questGiverQuest != null || agent3.questEnderQuest != null)
+						{
+							this.agent.SayDialogue("TooImportantToPossess");
+						}
+						else if (this.agent.possessing)
+						{
+							this.agent.SayDialogue("PossessionCeption");
+						}
+						else if (this.gc.serverPlayer)
+						{
+							this.PossessStart(agent3);
+							this.agent.objectMult.SpecialAbility("Possess", agent3, agent3.agentName);
+						}
+						else
+						{
+							this.agent.objectMult.SpecialAbility("PossessStart", agent3);
+						}
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				break;
+			case "Toss":
+				if (this.agent.hoistingObject == null)
+				{
+					ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
+					if (objectReal != null)
+					{
+						this.ExitBox(false);
+						this.agent.movement.RotateToObject(objectReal);
+						if (this.gc.serverPlayer)
+						{
+							this.Toss(objectReal);
+						}
+						else
+						{
+							this.agent.objectMult.SpecialAbility("Toss", objectReal);
+						}
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				else
+				{
+					this.agent.gun.CheckAttack(false);
+				}
+				break;
+			case "TutorialAbility":
+				this.gc.audioHandler.Play(this.agent, "AgentAnnoyed");
+				this.agent.SayDialogue("TutorialAbility");
+				this.gc.tutorial.UsedSpecialAbility();
+				break;
+			case "WerewolfTransform":
+				if (!this.agent.transforming && this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+				{
+					if (this.gc.serverPlayer)
+					{
+						this.WerewolfTransformStart();
+						this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+					}
+					else
+					{
+						this.agent.objectMult.SpecialAbility("WerewolfTransformStart", null);
+					}
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+				}
+				break;
+			case "WerewolfLunge":
+				this.agent.objectMult.chargingSpecialLunge = true;
+				this.gc.audioHandler.Play(this.agent, "LungePrepare");
+				break;
+			}
+		}
+	}
+
+	public void HeldSpecialAbility()
+	{
+		if (!this.agent.ghost)
+		{
+			string specialAbility = this.agent.specialAbility;
+			if (specialAbility != null)
+			{
+				if (!(specialAbility == "Charge"))
+				{
+					if (!(specialAbility == "Lunge"))
+					{
+						if (specialAbility == "WerewolfLunge")
+						{
+							if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.3f)
+							{
+								this.agent.melee.specialLunge = true;
+								this.agent.objectMult.chargingSpecialLunge = false;
+								this.agent.melee.CheckAttack(false);
+								this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+								this.gc.audioHandler.Play(this.agent, "LungeSwing");
+							}
+						}
+					}
+					else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.7f)
+					{
+						this.agent.melee.specialLunge = true;
+						this.agent.objectMult.chargingSpecialLunge = false;
+						this.agent.melee.CheckAttack(false);
+						this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+						this.gc.audioHandler.Play(this.agent, "LungeSwing");
+					}
+				}
+				else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.7f)
+				{
+					this.gc.audioHandler.Play(this.agent, "ChargeLaunch");
+					this.agent.wallDestroyDetector.EnableIfPossible();
+					this.agent.movement.StartChargingForward();
+					this.agent.objectMult.chargingSpecialCharge = false;
+					this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+				}
+				else if (this.agent.controllerType == "Keyboard")
+				{
+					this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+				}
+			}
+		}
+	}
+
+	public void ReleasedSpecialAbility()
+	{
+		if (!this.agent.ghost)
+		{
+			string specialAbility = this.agent.specialAbility;
+			if (specialAbility != null)
+			{
+				if (!(specialAbility == "Charge"))
+				{
+					if (!(specialAbility == "Lunge"))
+					{
+						if (specialAbility == "WerewolfLunge")
+						{
+							this.agent.objectMult.chargingSpecialLunge = false;
+							if (!this.agent.melee.specialLunge)
+							{
+								this.gc.audioHandler.FadeOnClients(this.agent, "LungePrepare");
+								if (this.agent.controllerType == "Keyboard")
+								{
+									this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+								}
+							}
+						}
+					}
+					else
+					{
+						this.agent.objectMult.chargingSpecialLunge = false;
+						if (!this.agent.melee.specialLunge)
+						{
+							this.gc.audioHandler.FadeOnClients(this.agent, "LungePrepare");
+							if (this.agent.controllerType == "Keyboard")
+							{
+								this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+							}
+						}
+					}
+				}
+				else
+				{
+					this.agent.objectMult.chargingSpecialCharge = false;
+					if (!this.agent.chargingForward)
+					{
+						this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+						if (this.agent.controllerType == "Keyboard")
+						{
+							this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public void RechargeSpecialAbilityImmediate()
+	{
+		if (this.rechargesSpecialAbility && this.agent.inventory.equippedSpecialAbility != null)
+		{
+			this.agent.inventory.equippedSpecialAbility.invItemCount = 0;
+		}
+	}
+
+	public void RechargeSpecialAbility(string abilityName)
+	{
+		if (!this.startedRechargeSpecialAbility)
+		{
+			base.StartCoroutine(this.RechargeSpecialAbility2(abilityName));
+		}
+	}
+
+	private IEnumerator RechargeSpecialAbility2(string abilityName)
+	{
+		bool doStop = false;
+		this.startedRechargeSpecialAbility = true;
+		this.rechargesSpecialAbility = true;
+		do
+		{
+			bool waited = false;
+			if (this.agent.inventory.equippedSpecialAbility != null)
+			{
+				string invItemName = this.agent.inventory.equippedSpecialAbility.invItemName;
+				if (invItemName != null)
+				{
+					if (invItemName == "ChloroformHankie")
+					{
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+						{
+							waited = true;
+							yield return new WaitForSeconds(1f);
+							if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+							{
+								this.agent.inventory.equippedSpecialAbility.invItemCount--;
+								if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+								{
+									this.CreateBuffText("Recharged", this.agent.objectNetID);
+									this.gc.audioHandler.Play(this.agent, "Recharge");
+								}
+							}
+						}
+						goto IL_0519;
+					}
+					if (invItemName == "InvisibleLimitedItem")
+					{
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+						{
+							waited = true;
+							yield return new WaitForSeconds(1f);
+							if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+							{
+								this.agent.inventory.equippedSpecialAbility.invItemCount--;
+								if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+								{
+									this.CreateBuffText("Recharged", this.agent.objectNetID);
+									this.gc.audioHandler.Play(this.agent, "Recharge");
+								}
+							}
+						}
+						goto IL_0519;
+					}
+					if (invItemName == "StealingGlove")
+					{
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+						{
+							waited = true;
+							yield return new WaitForSeconds(1f);
+							if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+							{
+								this.agent.inventory.equippedSpecialAbility.invItemCount--;
+								if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+								{
+									this.CreateBuffText("Recharged", this.agent.objectNetID);
+									this.gc.audioHandler.Play(this.agent, "Recharge");
+								}
+							}
+						}
+						goto IL_0519;
+					}
+					if (invItemName == "WerewolfTransform")
+					{
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+						{
+							waited = true;
+							yield return new WaitForSeconds(1f);
+							if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+							{
+								this.agent.inventory.equippedSpecialAbility.invItemCount--;
+								if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+								{
+									this.CreateBuffText("Recharged", this.agent.objectNetID);
+									this.gc.audioHandler.Play(this.agent, "Recharge");
+									this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+								}
+							}
+						}
+						goto IL_0519;
+					}
+				}
+				yield return new WaitForSeconds(0.1f);
+			}
+			IL_0519:
+			if (!waited)
+			{
+				yield return null;
+			}
+		}
+		while (!doStop);
+		yield break;
+	}
+
+	private void Update()
+	{
+		this.agent.killedByAgentIndirect = null;
+		if (this.agent.attackCooldown > 0f)
+		{
+			this.agent.attackCooldown -= Time.deltaTime;
+		}
+		if (this.agent.dead && this.agent.deadTime < 8f)
+		{
+			this.agent.deadTime += Time.deltaTime;
+		}
+		if (!this.agent.knockedOut || this.agent.knockedOutTime < 10f)
+		{
+		}
+		if (this.agent.bitingAgent && this.agent.localPlayer)
+		{
+			Player player = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1];
+			if (player.GetButtonDown(this.gc.playerControl.attackStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.cancelStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.inventoryStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.questsStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.statsStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.selectLeftStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.selectRightStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.selectUpStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.selectDownStr[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.item1Str[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.item2Str[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.item3Str[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.item4Str[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.item5Str[this.agent.isPlayer - 1]) || player.GetButtonDown(this.gc.playerControl.useHealthStr[this.agent.isPlayer - 1]) || player.GetButtonDown("TeleportToObjective"))
+			{
+				this.agent.bitingAgent.objectMult.gettingBitByAgent = null;
+				this.agent.bitingAgent = null;
+			}
+		}
+		if (this.agent.isPlayer > 0)
+		{
+			this.timeSinceLastDamaged += Time.deltaTime;
+		}
+	}
+}

@@ -1,0 +1,138 @@
+﻿using System;
+using System.Collections.Generic;
+
+[Serializable]
+public class Unlock : IComparable<Unlock>
+{
+	public static int homeBaseCount;
+
+	public static int agentCount;
+
+	public static int bigQuestCount;
+
+	public static int challengeCount;
+
+	public static int floorCount;
+
+	public static int traitCount;
+
+	public static int itemCount;
+
+	public static int loadoutCount;
+
+	public static int achievementCount;
+
+	public string unlockName;
+
+	public string unlockNameType;
+
+	public string unlockDescriptionType;
+
+	public string unlockType;
+
+	public bool unlocked;
+
+	public bool nowAvailable;
+
+	public int progressCount;
+
+	public List<string> progressList = new List<string>();
+
+	public List<string> agents = new List<string>();
+
+	public List<string> prerequisites = new List<string>();
+
+	public List<string> cancellations = new List<string>();
+
+	public int cost;
+
+	public int cost2;
+
+	public Unlock(string myName, string myType, bool isUnlocked)
+	{
+		this.CreateUnlock(myName, myType, isUnlocked, 0, 0);
+	}
+
+	public Unlock(string myName, string myType, bool isUnlocked, int myCost)
+	{
+		this.CreateUnlock(myName, myType, isUnlocked, myCost, 0);
+	}
+
+	public Unlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2)
+	{
+		this.CreateUnlock(myName, myType, isUnlocked, myCost, myCost2);
+	}
+
+	public void CreateUnlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2)
+	{
+		this.unlockName = myName;
+		this.unlockType = myType;
+		this.unlocked = isUnlocked;
+		this.cost = myCost;
+		this.cost2 = myCost2;
+		switch (myType)
+		{
+		case "Item":
+			this.unlockNameType = "Item";
+			this.unlockDescriptionType = "Description";
+			break;
+		case "Challenge":
+			this.unlockNameType = "Unlock";
+			this.unlockDescriptionType = "Unlock";
+			break;
+		case "Agent":
+			this.unlockNameType = "Agent";
+			this.unlockDescriptionType = "Description";
+			break;
+		case "BigQuest":
+			this.unlockNameType = "Interface";
+			this.unlockDescriptionType = "Description";
+			break;
+		case "Loadout":
+			this.unlockNameType = "Item";
+			this.unlockDescriptionType = "Description";
+			break;
+		case "Trait":
+			this.unlockNameType = "StatusEffect";
+			this.unlockDescriptionType = "Description";
+			break;
+		case "Floor":
+			this.unlockNameType = "Interface";
+			this.unlockDescriptionType = "Unlock";
+			break;
+		}
+	}
+
+	public int CompareTo(Unlock otherUnlock)
+	{
+		GameController gameController = GameController.gameController;
+		if (gameController.mainGUI.scrollingMenuScript.loadingLoadouts)
+		{
+			if (this.cost2 > otherUnlock.cost2)
+			{
+				return 1;
+			}
+			if (this.cost2 == otherUnlock.cost2)
+			{
+				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));
+			}
+			return -1;
+		}
+		else
+		{
+			if (this.unlocked || this.cost == 0)
+			{
+				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));
+			}
+			if (this.cost > otherUnlock.cost)
+			{
+				return 1;
+			}
+			if (this.cost == otherUnlock.cost)
+			{
+				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));
+			}
+			return -1;
+		}
+	}
+}

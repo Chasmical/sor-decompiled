@@ -1,0 +1,831 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StatsScreen : MonoBehaviour
+{
+	private GameController gc;
+
+	private Transform tr;
+
+	public Agent agent;
+
+	public Text top;
+
+	public Text killed;
+
+	public Text knockedOut;
+
+	public Text indirectlyKilled;
+
+	public Text innocentsKilled;
+
+	public Text angered;
+
+	public Text damageTaken;
+
+	public Text timeTaken;
+
+	public Text destruction;
+
+	public Text stoleItems;
+
+	public Text floorNum;
+
+	public Text totalDeaths;
+
+	public Text deathMethod;
+
+	public Text deathKiller;
+
+	public Text instructionText;
+
+	public bool dontChangeStats;
+
+	public bool gavePoints;
+
+	public bool gaveHighScore;
+
+	public bool firstTimeNormal;
+
+	public bool firstTimeDeath;
+
+	public float timeToNextStep;
+
+	public bool dontGiveBonuses;
+
+	public Image backgroundImage;
+
+	public Image panelEdges;
+
+	public Scrollbar myScrollbar;
+
+	private RectTransform ContentRef;
+
+	private RectTransform TransRef;
+
+	private GameObject instructionTextFourPlayer;
+
+	private Text instructionText1FourPlayer;
+
+	private Image instructionTextImage1FourPlayer;
+
+	public int previousKilled;
+
+	public int previousKnockedOut;
+
+	public int previousIndirectlyKilled;
+
+	public int previousInnocentsKilled;
+
+	public int previousAngered;
+
+	public int previousDamageTaken;
+
+	public float previousTimeTaken;
+
+	public int previousDestruction;
+
+	public int previousStoleItems;
+
+	public int previousTotalDeaths;
+
+	public bool wasShowingStats;
+
+	private float MinScroll = 177f;
+
+	private float MaxScroll;
+
+	private float ScrollSpeed;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.top = this.tr.FindChild("StatTop").GetComponent<Text>();
+		this.killed = this.tr.FindChild("StatKilled").GetComponent<Text>();
+		this.knockedOut = this.tr.FindChild("StatKnockedOut").GetComponent<Text>();
+		this.innocentsKilled = this.tr.FindChild("StatInnocentsKilled").GetComponent<Text>();
+		this.angered = this.tr.FindChild("StatAngered").GetComponent<Text>();
+		this.damageTaken = this.tr.FindChild("StatDamageTaken").GetComponent<Text>();
+		this.timeTaken = this.tr.FindChild("StatTimeTaken").GetComponent<Text>();
+		this.destruction = this.tr.FindChild("StatDestruction").GetComponent<Text>();
+		this.stoleItems = this.tr.FindChild("StatStoleItems").GetComponent<Text>();
+		this.floorNum = this.tr.FindChild("StatFloorNum").GetComponent<Text>();
+		this.totalDeaths = this.tr.FindChild("StatTotalDeaths").GetComponent<Text>();
+		this.deathMethod = this.tr.FindChild("StatDeathMethod").GetComponent<Text>();
+		this.deathKiller = this.tr.FindChild("StatDeathKiller").GetComponent<Text>();
+		this.instructionText = this.tr.FindChild("InstructionText").GetComponent<Text>();
+		this.backgroundImage = this.tr.FindChild("Image").GetComponent<Image>();
+		this.panelEdges = this.tr.FindChild("PanelEdges").GetComponent<Image>();
+		this.myScrollbar = base.transform.FindChild("ScrollbarStatsScreen").GetComponent<Scrollbar>();
+		this.firstTimeNormal = true;
+		this.firstTimeDeath = true;
+	}
+
+	private void Start()
+	{
+		if (this.gc.fourPlayerMode)
+		{
+			Transform transform = this.tr.FindChild("ScrollViewStatsScreen").transform.FindChild("Content").transform;
+			this.ContentRef = transform.GetComponent<RectTransform>();
+			this.TransRef = this.myScrollbar.GetComponent<RectTransform>();
+			this.ScrollSpeed = 100f;
+			this.top = transform.transform.FindChild("StatTop").GetComponent<Text>();
+			this.killed = transform.transform.FindChild("StatKilled").GetComponent<Text>();
+			this.knockedOut = transform.transform.FindChild("StatKnockedOut").GetComponent<Text>();
+			this.innocentsKilled = transform.transform.FindChild("StatInnocentsKilled").GetComponent<Text>();
+			this.angered = transform.transform.FindChild("StatAngered").GetComponent<Text>();
+			this.damageTaken = transform.transform.FindChild("StatDamageTaken").GetComponent<Text>();
+			this.timeTaken = transform.transform.FindChild("StatTimeTaken").GetComponent<Text>();
+			this.destruction = transform.transform.FindChild("StatDestruction").GetComponent<Text>();
+			this.stoleItems = transform.transform.FindChild("StatStoleItems").GetComponent<Text>();
+			this.floorNum = transform.transform.FindChild("StatFloorNum").GetComponent<Text>();
+			this.totalDeaths = transform.transform.FindChild("StatTotalDeaths").GetComponent<Text>();
+			this.deathMethod = transform.transform.FindChild("StatDeathMethod").GetComponent<Text>();
+			this.deathKiller = transform.transform.FindChild("StatDeathKiller").GetComponent<Text>();
+			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
+			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
+			this.backgroundImage.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
+			this.panelEdges.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
+			this.instructionText.rectTransform.localPosition = new Vector2(this.instructionText.rectTransform.localPosition.x, -80f);
+		}
+		if (this.gc.changeFont)
+		{
+			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text in componentsInChildren)
+			{
+				this.gc.SetFont(text);
+			}
+		}
+	}
+
+	public void ShowStats()
+	{
+		int isPlayer = this.agent.isPlayer;
+		if (this.gc.fourPlayerMode)
+		{
+			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+			{
+				if (base.transform.parent.name == "MainGUI")
+				{
+					base.transform.localPosition = new Vector2(base.transform.localPosition.x, 120f);
+				}
+				else
+				{
+					base.transform.localPosition = new Vector2(base.transform.localPosition.x, 60f);
+				}
+			}
+			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+			{
+				if (base.transform.parent.name == "MainGUI")
+				{
+					base.transform.localPosition = new Vector2(base.transform.localPosition.x, -404f);
+				}
+				else
+				{
+					base.transform.localPosition = new Vector2(base.transform.localPosition.x, 60f);
+				}
+			}
+			if (this.gc.finishedLevel)
+			{
+				if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
+				{
+					this.tr.localPosition = new Vector2(-720f, this.tr.localPosition.y);
+				}
+				else
+				{
+					this.tr.localPosition = new Vector2(694f, this.tr.localPosition.y);
+				}
+			}
+			if (!this.wasShowingStats)
+			{
+				this.myScrollbar.value = 1f;
+				if (this.agent.controllerTypeSpecific != "Keyboard")
+				{
+					this.instructionTextFourPlayer = base.transform.FindChild("InstructionTextFourPlayer").gameObject;
+					this.instructionText1FourPlayer = base.transform.FindChild("InstructionTextFourPlayer").transform.FindChild("InstructionText1").GetComponent<Text>();
+					this.instructionTextImage1FourPlayer = base.transform.FindChild("InstructionTextFourPlayer").transform.FindChild("InstructionTextImage1").GetComponent<Image>();
+					this.instructionTextFourPlayer.SetActive(true);
+					this.instructionText1FourPlayer.gameObject.SetActive(true);
+					this.instructionTextImage1FourPlayer.gameObject.SetActive(true);
+					this.instructionText1FourPlayer.text = this.gc.nameDB.GetName("CharacterSheetInstr", "Interface");
+					if (base.transform.parent.name == "MainGUI")
+					{
+						this.instructionTextImage1FourPlayer.sprite = this.gc.playerControl.buttonAnalogL;
+					}
+					else
+					{
+						this.instructionTextImage1FourPlayer.sprite = this.gc.playerControl.buttonDPad;
+					}
+				}
+			}
+		}
+		else if (this.myScrollbar != null)
+		{
+			global::UnityEngine.Object.Destroy(this.myScrollbar.gameObject);
+			this.myScrollbar = null;
+		}
+		string text = Mathf.Floor(this.gc.stats.timeTaken[isPlayer] / 60f).ToString("00");
+		string text2 = Mathf.Floor(this.gc.stats.timeTaken[isPlayer] % 60f).ToString("00");
+		string text3 = Mathf.Floor((this.gc.stats.timeTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].timeTaken) / 60f).ToString("00");
+		string text4 = Mathf.Floor((this.gc.stats.timeTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].timeTaken) % 60f).ToString("00");
+		if (this.gc.mainGUI.questNotification.deathSequenceBegan)
+		{
+			this.top.text = "<color=yellow>- " + this.gc.nameDB.GetName("StatsTop2", "Interface") + " - </color>";
+			if (this.previousKilled != this.gc.stats.killed[isPlayer] || this.firstTimeDeath)
+			{
+				this.killed.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsKilled", "Interface"),
+					": </color>",
+					this.gc.stats.killed[isPlayer] + this.gc.sessionData.endStats[isPlayer].killed
+				});
+			}
+			if (this.previousKnockedOut != this.gc.stats.knockedOut[isPlayer] || this.firstTimeDeath)
+			{
+				this.knockedOut.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsKnockedOut", "Interface"),
+					": </color>",
+					this.gc.stats.knockedOut[isPlayer] + this.gc.sessionData.endStats[isPlayer].knockedOut
+				});
+			}
+			if (this.previousAngered != this.gc.stats.angered[isPlayer] || this.firstTimeDeath)
+			{
+				this.angered.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsAngered", "Interface"),
+					": </color>",
+					this.gc.stats.angered[isPlayer] + this.gc.sessionData.endStats[isPlayer].angered
+				});
+			}
+			if (this.previousInnocentsKilled != this.gc.stats.innocentsKilled[isPlayer] || this.firstTimeDeath)
+			{
+				this.innocentsKilled.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsInnocentsKilled", "Interface"),
+					": </color>",
+					this.gc.stats.innocentsKilled[isPlayer] + this.gc.sessionData.endStats[isPlayer].innocentsKilled
+				});
+			}
+			if (this.previousDamageTaken != this.gc.stats.damageTaken[isPlayer] || this.firstTimeDeath)
+			{
+				this.damageTaken.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsDamageTaken", "Interface"),
+					": </color>",
+					this.gc.stats.damageTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].damageTaken
+				});
+			}
+			if (this.previousTimeTaken != this.gc.stats.timeTaken[isPlayer] || this.firstTimeDeath)
+			{
+				this.timeTaken.text = string.Concat(new string[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsTimeTaken", "Interface"),
+					": </color>",
+					text3,
+					":",
+					text4
+				});
+			}
+			if (this.previousDestruction != this.gc.stats.destruction[isPlayer] || this.firstTimeDeath)
+			{
+				this.destruction.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsDestruction", "Interface"),
+					": </color>",
+					this.gc.stats.destruction[isPlayer] + this.gc.sessionData.endStats[isPlayer].destruction
+				});
+			}
+			if (this.previousStoleItems != this.gc.stats.stoleItems[isPlayer] || this.firstTimeDeath)
+			{
+				this.stoleItems.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsStoleItems", "Interface"),
+					": </color>",
+					this.gc.stats.stoleItems[isPlayer] + this.gc.sessionData.endStats[isPlayer].stoleItems
+				});
+			}
+			this.floorNum.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsFloor", "Interface") + ": </color>" + this.gc.floorName;
+			if (this.previousTotalDeaths != this.gc.sessionDataBig.totalDeaths || this.firstTimeDeath)
+			{
+				this.totalDeaths.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsTotalDeaths", "Interface"),
+					": </color>",
+					this.gc.sessionDataBig.totalDeaths
+				});
+			}
+			this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName("DeathMethod_" + this.agent.deathMethod, "Interface");
+			if (this.deathMethod.text.Contains("E_"))
+			{
+				this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathMethodItem, "Item");
+			}
+			if (this.deathMethod.text.Contains("E_"))
+			{
+				this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathMethodObject, "Object");
+			}
+			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == string.Empty)
+			{
+				this.deathKiller.text = string.Empty;
+			}
+			else
+			{
+				this.deathKiller.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathKiller", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathKiller, "Agent");
+			}
+			this.instructionText.text = string.Empty;
+			if (!this.gaveHighScore)
+			{
+				this.gaveHighScore = true;
+				bool flag = false;
+				if (flag)
+				{
+					HighScore highScore = new HighScore();
+					highScore.agentName = this.agent.agentName;
+					highScore.finalFloor = this.gc.sessionDataBig.curLevel;
+					highScore.finalFloorText = this.gc.floorName;
+					highScore.skillLevel = this.gc.sessionData.skillLevel[this.agent.isPlayer];
+					highScore.skillPoints = this.gc.sessionData.skillPoints[this.agent.isPlayer];
+					highScore.timeTaken = this.gc.stats.timeTaken[isPlayer];
+					highScore.timeTakenText = text3 + ":" + text4;
+					highScore.deathMethod = this.agent.deathMethod;
+					highScore.deathKiller = this.agent.deathKiller;
+					this.gc.sessionDataBig.highScores.Add(highScore);
+					this.gc.unlocks.SaveUnlockData();
+				}
+				Debug.Log(string.Concat(new object[]
+				{
+					"Player ",
+					this.agent.isPlayer,
+					" - deathMethod: ",
+					this.agent.deathMethod,
+					" - deathKiller: ",
+					this.agent.deathKiller
+				}));
+				this.gc.analyticsFunctions.SendData("EndGame");
+			}
+			this.firstTimeDeath = false;
+		}
+		else
+		{
+			this.top.text = string.Concat(new string[]
+			{
+				"<color=yellow>",
+				this.gc.nameDB.GetName("StatsTop", "Interface"),
+				" | ",
+				this.gc.nameDB.GetName("StatsTopB", "Interface"),
+				"</color>"
+			});
+			if (this.previousKilled != this.gc.stats.killed[isPlayer] || this.firstTimeNormal)
+			{
+				this.killed.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsKilled", "Interface"),
+					": </color>",
+					this.gc.stats.killed[isPlayer],
+					" | ",
+					this.gc.stats.killed[isPlayer] + this.gc.sessionData.endStats[isPlayer].killed
+				});
+			}
+			if (this.previousKnockedOut != this.gc.stats.knockedOut[isPlayer] || this.firstTimeNormal)
+			{
+				this.knockedOut.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsKnockedOut", "Interface"),
+					": </color>",
+					this.gc.stats.knockedOut[isPlayer],
+					" | ",
+					this.gc.stats.knockedOut[isPlayer] + this.gc.sessionData.endStats[isPlayer].knockedOut
+				});
+			}
+			if (this.previousAngered != this.gc.stats.angered[isPlayer] || this.firstTimeNormal)
+			{
+				this.angered.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsAngered", "Interface"),
+					": </color>",
+					this.gc.stats.angered[isPlayer],
+					" | ",
+					this.gc.stats.angered[isPlayer] + this.gc.sessionData.endStats[isPlayer].angered
+				});
+			}
+			if (this.previousInnocentsKilled != this.gc.stats.innocentsKilled[isPlayer] || this.firstTimeNormal)
+			{
+				this.innocentsKilled.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsInnocentsKilled", "Interface"),
+					": </color>",
+					this.gc.stats.innocentsKilled[isPlayer],
+					" | ",
+					this.gc.stats.innocentsKilled[isPlayer] + this.gc.sessionData.endStats[isPlayer].innocentsKilled
+				});
+			}
+			if (this.previousDamageTaken != this.gc.stats.damageTaken[isPlayer] || this.firstTimeNormal)
+			{
+				this.damageTaken.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsDamageTaken", "Interface"),
+					": </color>",
+					this.gc.stats.damageTaken[isPlayer],
+					" | ",
+					this.gc.stats.damageTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].damageTaken
+				});
+			}
+			if (this.previousTimeTaken != this.gc.stats.timeTaken[isPlayer] || this.firstTimeNormal)
+			{
+				this.timeTaken.text = string.Concat(new string[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsTimeTaken", "Interface"),
+					": </color>",
+					text,
+					":",
+					text2,
+					" | ",
+					text3,
+					":",
+					text4
+				});
+			}
+			if (this.previousDestruction != this.gc.stats.destruction[isPlayer] || this.firstTimeNormal)
+			{
+				this.destruction.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsDestruction", "Interface"),
+					": </color>",
+					this.gc.stats.destruction[isPlayer],
+					" | ",
+					this.gc.stats.destruction[isPlayer] + this.gc.sessionData.endStats[isPlayer].destruction
+				});
+			}
+			if (this.previousStoleItems != this.gc.stats.stoleItems[isPlayer] || this.firstTimeNormal)
+			{
+				this.stoleItems.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsStoleItems", "Interface"),
+					": </color>",
+					this.gc.stats.stoleItems[isPlayer],
+					" | ",
+					this.gc.stats.stoleItems[isPlayer] + this.gc.sessionData.endStats[isPlayer].stoleItems
+				});
+			}
+			this.floorNum.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsFloor", "Interface") + ": </color>" + this.gc.floorName;
+			if (this.previousTotalDeaths != this.gc.sessionDataBig.totalDeaths || this.firstTimeNormal)
+			{
+				this.totalDeaths.text = string.Concat(new object[]
+				{
+					"<color=cyan>",
+					this.gc.nameDB.GetName("StatsTotalDeaths", "Interface"),
+					": </color>",
+					this.gc.sessionDataBig.totalDeaths
+				});
+			}
+			this.deathMethod.text = string.Empty;
+			this.deathKiller.text = string.Empty;
+			if (this.gc.finishedLevel)
+			{
+				if (this.agent.controllerType == "Keyboard")
+				{
+					this.instructionText.text = string.Concat(new string[]
+					{
+						"<color=yellow>",
+						this.gc.nameDB.GetName("StatsInstr1", "Interface"),
+						" E ",
+						this.gc.nameDB.GetName("StatsInstr2", "Interface"),
+						"</color>"
+					});
+				}
+				else
+				{
+					this.instructionText.text = string.Concat(new string[]
+					{
+						"<color=yellow>",
+						this.gc.nameDB.GetName("StatsInstr1", "Interface"),
+						" A ",
+						this.gc.nameDB.GetName("StatsInstr2", "Interface"),
+						"</color>"
+					});
+				}
+			}
+			if (this.gc.finishedLevel && !this.gavePoints)
+			{
+				this.gavePoints = true;
+				this.timeToNextStep = 0f;
+				if (this.agent.health != 0f && !this.dontGiveBonuses && !this.gc.arcadeMode)
+				{
+					bool flag2 = false;
+					bool flag3 = false;
+					bool flag4 = false;
+					if (!this.gc.stats.gunsUsed[isPlayer])
+					{
+						this.agent.skillPoints.AddPoints("NoGuns");
+					}
+					if (!this.gc.stats.meleeUsed[isPlayer] && !this.gc.stats.gunsUsed[isPlayer])
+					{
+						this.agent.skillPoints.AddPoints("OnlyFists");
+						flag4 = true;
+					}
+					if (this.gc.stats.destruction[isPlayer] >= 30)
+					{
+						this.agent.skillPoints.AddPoints("Destruction");
+					}
+					if (this.gc.stats.destruction[isPlayer] == 0)
+					{
+						this.agent.skillPoints.AddPoints("NoDestruction");
+					}
+					if (this.gc.stats.stoleItems[isPlayer] >= 15)
+					{
+						this.agent.skillPoints.AddPoints("StoleLots");
+					}
+					if (this.gc.stats.angered[isPlayer] == 0)
+					{
+						this.agent.skillPoints.AddPoints("NoAngerLevel");
+						flag2 = true;
+					}
+					if (this.gc.stats.killed[isPlayer] == 0 && this.gc.stats.indirectlyKilled[isPlayer] == 0)
+					{
+						this.agent.skillPoints.AddPoints("NoKillLevel");
+						flag3 = true;
+					}
+					if (this.gc.stats.killed[isPlayer] >= 20)
+					{
+						this.agent.skillPoints.AddPoints("Massacre");
+					}
+					if (this.gc.stats.knockedOut[isPlayer] >= 20)
+					{
+						this.agent.skillPoints.AddPoints("ManySleeping");
+					}
+					if (this.gc.stats.damageTaken[isPlayer] == 0)
+					{
+						this.agent.skillPoints.AddPoints("NoDamageTaken");
+					}
+					if (this.gc.stats.timeTaken[isPlayer] < 120f)
+					{
+						this.agent.skillPoints.AddPoints("TimeBonus");
+					}
+					this.gc.unlocks.SetAchievement("CompleteAnyLevel");
+					if (this.gc.sessionDataBig.curLevelEndless == 3)
+					{
+						this.gc.unlocks.SetAchievement("CompleteLevel1");
+					}
+					if (this.gc.sessionDataBig.curLevelEndless == 6)
+					{
+						this.gc.unlocks.SetAchievement("CompleteLevel2");
+					}
+					this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
+					if (flag3 && flag2)
+					{
+						this.gc.unlocks.DoUnlock("Assassin", "Agent");
+					}
+					if (this.gc.stats.destruction[isPlayer] >= 75)
+					{
+						this.gc.unlocks.DoUnlock("Athlete", "Agent");
+					}
+					this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
+					if (this.gc.sessionDataBig.curLevelEndless == 3)
+					{
+						this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
+					}
+					if (this.gc.sessionDataBig.curLevelEndless == 6 && this.gc.challenges.Contains("TimeLimit"))
+					{
+						this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
+					}
+					if (flag4)
+					{
+						if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3)
+						{
+							this.gc.sessionData.usedOnlyFists[this.agent.isPlayer]++;
+							if (this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] == 3)
+							{
+								this.gc.unlocks.DoUnlock("Wrestler", "Agent");
+							}
+						}
+						if (this.gc.sessionDataBig.curLevelEndless == 3)
+						{
+							this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] = 0;
+						}
+					}
+					foreach (Agent agent in this.gc.playerAgentList)
+					{
+						bool flag5 = true;
+						if (agent.localPlayer)
+						{
+							for (int i = 0; i < this.gc.agentList.Count; i++)
+							{
+								Agent agent2 = this.gc.agentList[i];
+								if (agent2.isPlayer == 0 && !agent2.dead && this.agent.employer == null && !this.agent.objectAgent && agent2.relationships.GetRel(agent) != "Hateful")
+								{
+									flag5 = false;
+									break;
+								}
+							}
+						}
+						if (flag5)
+						{
+							this.gc.unlocks.DoUnlock("EveryoneHatesYou", "Challenge");
+							break;
+						}
+					}
+				}
+			}
+			this.firstTimeNormal = false;
+		}
+		this.previousKilled = this.gc.stats.killed[isPlayer];
+		this.previousKnockedOut = this.gc.stats.knockedOut[isPlayer];
+		this.previousIndirectlyKilled = this.gc.stats.indirectlyKilled[isPlayer];
+		this.previousInnocentsKilled = this.gc.stats.innocentsKilled[isPlayer];
+		this.previousAngered = this.gc.stats.angered[isPlayer];
+		this.previousDamageTaken = this.gc.stats.damageTaken[isPlayer];
+		this.previousTimeTaken = this.gc.stats.timeTaken[isPlayer];
+		this.previousDestruction = this.gc.stats.destruction[isPlayer];
+		this.previousStoleItems = this.gc.stats.stoleItems[isPlayer];
+		this.previousTotalDeaths = this.gc.sessionDataBig.totalDeaths;
+	}
+
+	public void Continue()
+	{
+		if (this.timeToNextStep >= 0.5f && this.instructionText.gameObject.activeSelf && this.gc.finishedLevel)
+		{
+			this.instructionText.gameObject.SetActive(false);
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+			{
+				this.dontChangeStats = true;
+				this.NextStep();
+			}
+			else if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				bool flag = true;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].mainGUI.statsScreenScript.instructionText.gameObject.activeSelf)
+					{
+						flag = false;
+					}
+				}
+				if (flag)
+				{
+					this.dontChangeStats = true;
+					this.NextStep();
+				}
+			}
+		}
+	}
+
+	public void NextStep()
+	{
+		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+		{
+			if (this.gc.playerAgent.skillPoints.levelsGained > 0)
+			{
+				this.gc.mainGUI.HideStatsScreen();
+				this.gc.mainGUI.ShowScrollingMenu("Traits", null, this.gc.playerAgent);
+			}
+			else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings"))
+			{
+				this.gc.mainGUI.HideStatsScreen();
+				this.gc.mainGUI.ShowScrollingMenu("LevelFeelings", null, this.gc.playerAgent);
+			}
+			else if (this.gc.serverPlayer)
+			{
+				if (this.gc.multiplayerMode)
+				{
+					this.agent.objectMult.CallRpcSendChatAnnouncement("ReadyForNextLevel", string.Empty, string.Empty, 0);
+				}
+				this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.WaitForEveryoneToFinishLevel());
+			}
+			else if (!this.gc.serverPlayer)
+			{
+				this.agent.objectMult.CallCmdSendChatAnnouncement("ReadyForNextLevel", string.Empty, string.Empty, 0);
+				this.gc.playerAgent.objectMult.CallCmdFinishLevelRealMult();
+			}
+		}
+		else if (this.gc.coopMode)
+		{
+			this.gc.StartCoroutine(this.gc.mainGUI.statsScreenScript.FourPlayerExitCoroutine());
+			this.gc.mainGUI.HideStatsScreen();
+			this.gc.playerAgent2.mainGUI.HideStatsScreen();
+			if (this.gc.playerAgent.skillPoints.levelsGained > 0)
+			{
+				this.gc.playerAgent.mainGUI.HideStatsScreen();
+				this.gc.playerAgent.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+			}
+			if (this.gc.playerAgent2.skillPoints.levelsGained > 0)
+			{
+				this.gc.playerAgent2.mainGUI.HideStatsScreen();
+				this.gc.playerAgent2.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+			}
+		}
+		else if (this.gc.fourPlayerMode)
+		{
+			this.gc.StartCoroutine(this.gc.mainGUI.statsScreenScript.FourPlayerExitCoroutine());
+			this.gc.mainGUI.HideStatsScreen();
+			this.gc.playerAgent2.mainGUI.HideStatsScreen();
+			this.gc.playerAgent3.mainGUI.HideStatsScreen();
+			if (!this.gc.sessionDataBig.threePlayer)
+			{
+				this.gc.playerAgent4.mainGUI.HideStatsScreen();
+			}
+			if (this.gc.playerAgent.skillPoints.levelsGained > 0)
+			{
+				this.gc.playerAgent.mainGUI.HideStatsScreen();
+				this.gc.playerAgent.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+			}
+			if (this.gc.playerAgent2.skillPoints.levelsGained > 0)
+			{
+				this.gc.playerAgent2.mainGUI.HideStatsScreen();
+				this.gc.playerAgent2.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+			}
+			if (this.gc.playerAgent3.skillPoints.levelsGained > 0)
+			{
+				this.gc.playerAgent3.mainGUI.HideStatsScreen();
+				this.gc.playerAgent3.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+			}
+			if (!this.gc.sessionDataBig.threePlayer && this.gc.playerAgent4.skillPoints.levelsGained > 0)
+			{
+				this.gc.playerAgent4.mainGUI.HideStatsScreen();
+				this.gc.playerAgent4.mainGUI.ShowScrollingMenuPersonal("Traits", null);
+			}
+		}
+	}
+
+	public IEnumerator FourPlayerExitCoroutine()
+	{
+		int totalLevelsGained = 0;
+		bool onScrollingMenu = false;
+		do
+		{
+			totalLevelsGained = 0;
+			onScrollingMenu = false;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				totalLevelsGained += this.gc.playerAgentList[i].skillPoints.levelsGained;
+				if (this.gc.playerAgentList[i].mainGUI.openedScrollingMenuPersonal)
+				{
+					onScrollingMenu = true;
+				}
+			}
+			yield return null;
+		}
+		while (totalLevelsGained > 0 || onScrollingMenu);
+		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings"))
+		{
+			yield return new WaitForSeconds(0.5f);
+			this.gc.mainGUI.HideStatsScreen();
+			this.gc.mainGUI.ShowScrollingMenu("LevelFeelings", null, this.gc.playerAgent);
+		}
+		else
+		{
+			this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.WaitForEveryoneToFinishLevel());
+		}
+		yield break;
+	}
+
+	public void DoScroll(float scrollDelta)
+	{
+		this.MaxScroll = this.ContentRef.rect.height - this.TransRef.rect.height;
+		if (this.myScrollbar.value > 0f || scrollDelta >= 0f)
+		{
+			this.ContentRef.anchoredPosition += new Vector2(0f, -scrollDelta * this.ScrollSpeed);
+			if (this.ContentRef.anchoredPosition.y < this.MinScroll)
+			{
+				this.ContentRef.anchoredPosition = new Vector2(this.ContentRef.anchoredPosition.x, this.MinScroll);
+			}
+			else if (this.ContentRef.anchoredPosition.y > this.MaxScroll)
+			{
+				this.ContentRef.anchoredPosition = new Vector2(this.ContentRef.anchoredPosition.x, this.MaxScroll);
+			}
+		}
+	}
+
+	private void Update()
+	{
+		if (!this.dontChangeStats && this.gc.gameEventsStarted)
+		{
+			this.ShowStats();
+			this.wasShowingStats = true;
+		}
+		else
+		{
+			this.wasShowingStats = false;
+		}
+		this.timeToNextStep += Time.deltaTime;
+	}
+}

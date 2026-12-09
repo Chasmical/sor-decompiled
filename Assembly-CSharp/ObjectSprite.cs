@@ -1,0 +1,1719 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+
+public class ObjectSprite : MonoBehaviour
+{
+	public GameController gc;
+
+	public MainGUI mainGUI;
+
+	public InvInterface invInterface;
+
+	public WorldSpaceGUI worldSpaceGUI;
+
+	public PlayfieldObject playFieldObject;
+
+	public ObjectReal objectReal;
+
+	public Agent agent;
+
+	public AgentHitbox agentHitbox;
+
+	public BoxCollider2D objectHitbox;
+
+	public CircleCollider2D itemHitbox;
+
+	public Item item;
+
+	public tk2dSprite spr;
+
+	public tk2dSprite sprH;
+
+	public GameObject sprGo;
+
+	public GameObject sprGoH;
+
+	public Transform sprTr;
+
+	public Transform sprTrH;
+
+	public Renderer objectRenderer;
+
+	public Renderer objectRendererH;
+
+	public Material objectOff;
+
+	public Material objectLightUp;
+
+	public Material itemOff;
+
+	public Material itemLightUp;
+
+	public Transform tr;
+
+	public Rigidbody2D rb;
+
+	public GameObject go;
+
+	public bool player1Highlight;
+
+	public bool player2Highlight;
+
+	public bool player3Highlight;
+
+	public bool player4Highlight;
+
+	public string[] curHighlight;
+
+	public string[] curShader;
+
+	public string[] bigHighlight;
+
+	public float flashTime = -1f;
+
+	public bool flashingRepeatedly;
+
+	public bool flashRepeatedlyOn;
+
+	public int flashRepeatedlySequence;
+
+	public string flashType;
+
+	public bool burnt;
+
+	public bool frozen;
+
+	public bool dangerous;
+
+	public bool dangerousOn;
+
+	public float dangerousTime;
+
+	public bool flashedOrDangerousThisFrame;
+
+	public bool[] useWithItem;
+
+	public bool[] useWithItemB;
+
+	public bool[] useWithItemBrightening;
+
+	public float[] useWithItemBrightness;
+
+	public bool[] useWithItem2;
+
+	public bool[] targetOver;
+
+	public MeshRenderer meshRenderer;
+
+	public Color32 ghostColor;
+
+	public Color32 hologramColor;
+
+	public Color32 highlightColor;
+
+	public Color32 redHighlightColor;
+
+	public Color32 greenHighlightColor;
+
+	public string playerText;
+
+	public string player1Text;
+
+	public string player2Text;
+
+	public string player3Text;
+
+	public string player4Text;
+
+	private string cursorObjectRealRealName = string.Empty;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.mainGUI = GameController.gameController.mainGUI;
+		this.worldSpaceGUI = GameController.gameController.worldSpaceGUI;
+		this.go = base.gameObject;
+		this.tr = base.transform;
+		this.rb = base.GetComponent<Rigidbody2D>();
+		this.meshRenderer = base.GetComponent<MeshRenderer>();
+		this.playFieldObject = this.tr.parent.GetComponent<PlayfieldObject>();
+		this.curHighlight = new string[4];
+		this.curHighlight[0] = "Off";
+		this.curHighlight[1] = "Off";
+		this.curHighlight[2] = "Off";
+		this.curHighlight[3] = "Off";
+		this.curShader = new string[4];
+		this.curShader[0] = "Off";
+		this.curShader[1] = "Off";
+		this.curShader[2] = "Off";
+		this.curShader[3] = "Off";
+		this.bigHighlight = new string[4];
+		this.bigHighlight[0] = "BigHighlightOff";
+		this.bigHighlight[1] = "BigHighlightOff";
+		this.bigHighlight[2] = "BigHighlightOff";
+		this.bigHighlight[3] = "BigHighlightOff";
+		this.useWithItem = new bool[4];
+		this.useWithItemB = new bool[4];
+		this.useWithItemBrightening = new bool[4];
+		this.useWithItemBrightness = new float[4];
+		this.useWithItem2 = new bool[4];
+		this.targetOver = new bool[4];
+		this.ghostColor = new Color32(188, 252, byte.MaxValue, byte.MaxValue);
+		this.hologramColor = new Color32(0, 218, 30, byte.MaxValue);
+		this.highlightColor = new Color32(byte.MaxValue, 226, 0, 128);
+		this.redHighlightColor = new Color32(199, 75, 75, byte.MaxValue);
+		this.greenHighlightColor = new Color32(0, byte.MaxValue, 0, 128);
+		if (base.CompareTag("ItemImage"))
+		{
+			this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+			this.objectRenderer = this.spr.GetComponent<Renderer>();
+			this.sprGo = this.spr.gameObject;
+			this.sprTr = this.spr.transform;
+			if (this.tr.FindChild("Highlight"))
+			{
+				this.sprH = this.tr.FindChild("Highlight").GetComponent<tk2dSprite>();
+				this.objectRendererH = this.sprH.GetComponent<Renderer>();
+				this.sprGoH = this.sprH.gameObject;
+				this.sprTrH = this.sprH.transform;
+			}
+		}
+		else if (base.CompareTag("ObjectRealSprite"))
+		{
+			this.spr = base.GetComponent<tk2dSprite>();
+			if (this.spr == null)
+			{
+				this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+			}
+			this.objectRenderer = this.spr.GetComponent<Renderer>();
+			this.sprGo = this.spr.gameObject;
+			this.sprTr = this.spr.transform;
+			if (this.tr.FindChild("Highlight"))
+			{
+				this.sprH = this.tr.FindChild("Highlight").GetComponent<tk2dSprite>();
+			}
+			else if (this.tr.parent.transform.FindChild("Highlight"))
+			{
+				this.sprH = this.tr.parent.transform.FindChild("Highlight").GetComponent<tk2dSprite>();
+			}
+			else
+			{
+				this.sprH = this.spr;
+			}
+			this.objectRendererH = this.sprH.GetComponent<Renderer>();
+			this.sprGoH = this.sprH.gameObject;
+			this.sprTrH = this.sprH.transform;
+		}
+		else
+		{
+			this.spr = base.GetComponent<tk2dSprite>();
+			if (this.spr != null)
+			{
+				this.objectRenderer = this.spr.GetComponent<Renderer>();
+			}
+		}
+		if (base.CompareTag("ObjectRealSprite"))
+		{
+			this.objectReal = this.tr.parent.GetComponent<ObjectReal>();
+			this.objectHitbox = base.GetComponent<BoxCollider2D>();
+		}
+		else if (base.CompareTag("AgentSprite"))
+		{
+			this.agent = this.tr.parent.GetComponent<Agent>();
+			this.agentHitbox = base.GetComponent<AgentHitbox>();
+		}
+		else if (base.CompareTag("ItemImage"))
+		{
+			this.item = this.tr.parent.GetComponent<Item>();
+			this.itemHitbox = base.GetComponent<CircleCollider2D>();
+		}
+		this.playerText = this.gc.nameDB.GetName("PlayerMarker", "Interface");
+		this.player1Text = this.gc.nameDB.GetName("PlayerMarker1", "Interface");
+		this.player2Text = this.gc.nameDB.GetName("PlayerMarker2", "Interface");
+		this.player3Text = this.gc.nameDB.GetName("PlayerMarker3", "Interface");
+		this.player4Text = this.gc.nameDB.GetName("PlayerMarker4", "Interface");
+	}
+
+	private void Start()
+	{
+		try
+		{
+			this.invInterface = this.mainGUI.invInterface;
+		}
+		catch
+		{
+		}
+		base.StartCoroutine(this.SetThingsDelay());
+		base.StartCoroutine(this.SetMaterials());
+	}
+
+	private IEnumerator SetMaterials()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
+		if (base.CompareTag("ItemImage"))
+		{
+			if (!this.gc.spawnerMain.setItemMaterials)
+			{
+				this.gc.spawnerMain.itemOff = this.gc.spawnerMain.itemsMaterial;
+				this.gc.spawnerMain.itemOff.shader = this.playFieldObject.defaultShader;
+				this.gc.spawnerMain.itemLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.itemOff);
+				this.gc.spawnerMain.itemLightUp.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.setItemMaterials = true;
+			}
+		}
+		else if (base.CompareTag("ObjectRealSprite"))
+		{
+			if (!this.gc.spawnerMain.setObjectRealMaterials)
+			{
+				this.gc.spawnerMain.objectOff = this.gc.spawnerMain.objectRealsMaterial;
+				this.gc.spawnerMain.objectOff.shader = this.playFieldObject.defaultShader;
+				this.gc.spawnerMain.objectLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.objectOff);
+				this.gc.spawnerMain.objectLightUp.shader = this.gc.lightUpShader;
+				this.gc.spawnerMain.setObjectRealMaterials = true;
+			}
+			if (this.objectReal.notRealObject)
+			{
+				this.sprGoH = null;
+			}
+		}
+		this.itemOff = this.gc.spawnerMain.itemOff;
+		this.itemLightUp = this.gc.spawnerMain.itemLightUp;
+		this.objectOff = this.gc.spawnerMain.objectOff;
+		this.objectLightUp = this.gc.spawnerMain.objectLightUp;
+		yield break;
+	}
+
+	private IEnumerator SetThingsDelay()
+	{
+		yield return null;
+		if (this.gc.playerControl.keyboardPlayer != null)
+		{
+			this.mainGUI = this.gc.playerControl.keyboardPlayer.mainGUI;
+			this.invInterface = this.mainGUI.invInterface;
+			this.worldSpaceGUI = this.gc.playerControl.keyboardPlayer.worldSpaceGUI;
+		}
+		else if (this.mainGUI == null)
+		{
+			this.mainGUI = this.gc.mainGUI;
+			this.invInterface = this.mainGUI.invInterface;
+			this.worldSpaceGUI = this.gc.worldSpaceGUI;
+		}
+		else
+		{
+			this.invInterface = this.mainGUI.invInterface;
+		}
+		yield break;
+	}
+
+	public void CursorHighlight(MainGUI myMainGUI, bool highlightOn)
+	{
+		if (highlightOn)
+		{
+			if (myMainGUI.showingTarget)
+			{
+				if (myMainGUI.targetObject != null)
+				{
+					if (myMainGUI.targetObject.TargetObject(this.playFieldObject, string.Empty))
+					{
+						myMainGUI.invInterface.cursorHighlight = true;
+					}
+				}
+				else if (myMainGUI.targetItem != null && myMainGUI.targetItem.TargetObject(this.playFieldObject, string.Empty))
+				{
+					myMainGUI.invInterface.cursorHighlight = true;
+				}
+			}
+		}
+		else if (!myMainGUI.invInterface.cursorHighlightTargetAnywhere)
+		{
+			myMainGUI.invInterface.cursorHighlight = false;
+		}
+	}
+
+	private void OnMouseEnter()
+	{
+	}
+
+	public void MouseOrTargetOver(Agent myAgent)
+	{
+		if (this.gc.loadComplete)
+		{
+			MainGUI mainGUI = this.mainGUI;
+			InvInterface invInterface = this.invInterface;
+			if (myAgent != null)
+			{
+				mainGUI = myAgent.mainGUI;
+				invInterface = myAgent.mainGUI.invInterface;
+				if (myAgent.isPlayer == 1)
+				{
+					this.player1Highlight = true;
+				}
+				else if (myAgent.isPlayer == 2)
+				{
+					this.player2Highlight = true;
+				}
+				else if (myAgent.isPlayer == 3)
+				{
+					this.player3Highlight = true;
+				}
+				else if (myAgent.isPlayer == 4)
+				{
+					this.player4Highlight = true;
+				}
+			}
+			if (invInterface == null)
+			{
+				return;
+			}
+			if (invInterface.cursorTextString == null)
+			{
+				return;
+			}
+			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic)
+			{
+				this.CursorHighlight(mainGUI, true);
+				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI)
+				{
+					if (base.CompareTag("ObjectRealSprite"))
+					{
+						this.SetHighlight("Normal", myAgent);
+						if (this.objectReal.objectRealRealName2 == null)
+						{
+							invInterface.ShowCursorText(this.objectReal.objectRealRealName, string.Empty, this.objectReal);
+							this.cursorObjectRealRealName = this.objectReal.objectRealRealName;
+						}
+						else
+						{
+							invInterface.ShowCursorText(this.objectReal.objectRealRealName2, string.Empty, this.objectReal);
+							this.cursorObjectRealRealName = this.objectReal.objectRealRealName2;
+						}
+					}
+					else if (base.CompareTag("ItemImage") && this.item.invItem.itemType != "NonItem")
+					{
+						this.SetHighlight("Normal", myAgent);
+						invInterface.ShowCursorText(this.item.invItem.invItemRealName + invInterface.AddSyringeText(this.item.invItem, true), string.Empty, this.item);
+					}
+				}
+				else if (base.CompareTag("ObjectRealSprite") && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
+				{
+					this.SetHighlight("Off", myAgent);
+					invInterface.HideCursorText();
+				}
+				else if (base.CompareTag("ItemImage") && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
+				{
+					this.SetHighlight("Off", myAgent);
+					invInterface.HideCursorText();
+				}
+			}
+		}
+	}
+
+	public void OnMouseOver()
+	{
+		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu)
+		{
+			this.MouseOrTargetOver(this.gc.playerAgent);
+		}
+	}
+
+	public void MouseOrTargetExit(Agent myAgent)
+	{
+		if (this.gc.loadComplete)
+		{
+			MainGUI mainGUI = this.mainGUI;
+			InvInterface invInterface = this.invInterface;
+			if (myAgent != null)
+			{
+				mainGUI = myAgent.mainGUI;
+				invInterface = myAgent.mainGUI.invInterface;
+				if (myAgent.isPlayer == 1)
+				{
+					this.player1Highlight = false;
+				}
+				else if (myAgent.isPlayer == 2)
+				{
+					this.player2Highlight = false;
+				}
+				else if (myAgent.isPlayer == 3)
+				{
+					this.player3Highlight = false;
+				}
+				else if (myAgent.isPlayer == 4)
+				{
+					this.player4Highlight = false;
+				}
+			}
+			this.CursorHighlight(mainGUI, false);
+			if (base.CompareTag("ObjectRealSprite") && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
+			{
+				this.SetHighlight("Off", myAgent);
+				invInterface.HideCursorText();
+				if (this.curShader[myAgent.isPlayer - 1] == "Normal")
+				{
+					this.curShader[myAgent.isPlayer - 1] = "Off";
+				}
+			}
+			else if (base.CompareTag("ItemImage") && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
+			{
+				this.SetHighlight("Off", myAgent);
+				invInterface.HideCursorText();
+				if (this.curShader[myAgent.isPlayer - 1] == "Normal")
+				{
+					this.curShader[myAgent.isPlayer - 1] = "Off";
+				}
+			}
+		}
+	}
+
+	public void OnMouseExit()
+	{
+		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu)
+		{
+			this.MouseOrTargetExit(this.gc.playerAgent);
+		}
+	}
+
+	public void MouseOverAgent()
+	{
+		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu)
+		{
+			this.MouseOverAgent(this.gc.playerAgent);
+		}
+	}
+
+	public void MouseOverAgent(Agent myAgent)
+	{
+		if (this.gc.loadComplete)
+		{
+			MainGUI mainGUI = this.mainGUI;
+			InvInterface invInterface = this.invInterface;
+			if (myAgent != null)
+			{
+				mainGUI = myAgent.mainGUI;
+				invInterface = myAgent.mainGUI.invInterface;
+				if (myAgent.isPlayer == 1)
+				{
+					this.player1Highlight = true;
+				}
+				else if (myAgent.isPlayer == 2)
+				{
+					this.player2Highlight = true;
+				}
+				else if (myAgent.isPlayer == 3)
+				{
+					this.player3Highlight = true;
+				}
+				else if (myAgent.isPlayer == 4)
+				{
+					this.player4Highlight = true;
+				}
+			}
+			else
+			{
+				myAgent = this.gc.playerControl.keyboardPlayer;
+			}
+			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && myAgent != null)
+			{
+				this.CursorHighlight(mainGUI, true);
+				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI && (!this.agent.invisible || this.agent.isPlayer != 0))
+				{
+					if (this.agent.isPlayer != 0)
+					{
+						if (!this.gc.multiplayerMode)
+						{
+							if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+							{
+								invInterface.ShowCursorText(this.playerText, "\n(" + this.agent.agentRealName + ")", this.agent);
+							}
+							else if (this.agent.isPlayer == 1)
+							{
+								invInterface.ShowCursorText(this.player1Text, "\n(" + this.agent.agentRealName + ")", this.agent);
+							}
+							else if (this.agent.isPlayer == 2)
+							{
+								invInterface.ShowCursorText(this.player2Text, "\n(" + this.agent.agentRealName + ")", this.agent);
+							}
+							else if (this.agent.isPlayer == 3)
+							{
+								invInterface.ShowCursorText(this.player3Text, "\n(" + this.agent.agentRealName + ")", this.agent);
+							}
+							else if (this.agent.isPlayer == 4)
+							{
+								invInterface.ShowCursorText(this.player4Text, "\n(" + this.agent.agentRealName + ")", this.agent);
+							}
+						}
+						else
+						{
+							invInterface.ShowCursorText(this.agent.playerUniqueID, "\n(" + this.agent.agentRealName + ")", this.agent);
+						}
+					}
+					else if (!this.agent.dead)
+					{
+						invInterface.ShowCursorText(this.agent.agentRealName, "\n(" + this.agent.relationships.GetRel(myAgent) + ")", this.agent);
+					}
+					else
+					{
+						invInterface.ShowCursorText(this.agent.agentRealName, string.Empty, this.agent);
+					}
+					this.SetHighlight("Normal", myAgent);
+				}
+				else if (invInterface.cursorTextString.text.Contains(this.agent.agentRealName))
+				{
+					invInterface.HideCursorText();
+				}
+			}
+		}
+	}
+
+	public void MouseExitAgent()
+	{
+		if (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu)
+		{
+			this.MouseExitAgent(this.gc.playerAgent);
+		}
+	}
+
+	public void MouseExitAgent(Agent myAgent)
+	{
+		if (this.gc.loadComplete)
+		{
+			MainGUI mainGUI = this.mainGUI;
+			InvInterface invInterface = this.invInterface;
+			if (myAgent != null)
+			{
+				mainGUI = myAgent.mainGUI;
+				invInterface = myAgent.mainGUI.invInterface;
+				if (myAgent.isPlayer == 1)
+				{
+					this.player1Highlight = false;
+				}
+				else if (myAgent.isPlayer == 2)
+				{
+					this.player2Highlight = false;
+				}
+				else if (myAgent.isPlayer == 3)
+				{
+					this.player3Highlight = false;
+				}
+				else if (myAgent.isPlayer == 4)
+				{
+					this.player4Highlight = false;
+				}
+			}
+			this.CursorHighlight(mainGUI, false);
+			this.SetHighlight("Off", myAgent);
+			if (invInterface != null && invInterface.cursorTextString != null)
+			{
+				if (this.agent.isPlayer != 0)
+				{
+					if (invInterface.cursorTextString2.text.Contains(this.agent.agentRealName))
+					{
+						invInterface.HideCursorText();
+					}
+				}
+				else if (invInterface.cursorTextString.text.Contains(this.agent.agentRealName))
+				{
+					invInterface.HideCursorText();
+				}
+			}
+			if (this.curShader[myAgent.isPlayer - 1] == "Normal")
+			{
+				this.curShader[myAgent.isPlayer - 1] = "Off";
+			}
+		}
+	}
+
+	public void SetHighlight(string newhighlight)
+	{
+		this.SetHighlight(newhighlight, this.gc.playerAgent);
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.SetHighlight(newhighlight, this.gc.playerAgent2);
+			if (this.gc.fourPlayerMode)
+			{
+				this.SetHighlight(newhighlight, this.gc.playerAgent3);
+				this.SetHighlight(newhighlight, this.gc.playerAgent4);
+			}
+		}
+	}
+
+	public void SetHighlight(string newhighlight, Agent myAgent)
+	{
+		if (newhighlight == "Off")
+		{
+			if (myAgent != null)
+			{
+				if (myAgent.isPlayer == 1)
+				{
+					this.player1Highlight = false;
+				}
+				else if (myAgent.isPlayer == 2)
+				{
+					this.player2Highlight = false;
+				}
+				else if (myAgent.isPlayer == 3)
+				{
+					this.player3Highlight = false;
+				}
+				else if (myAgent.isPlayer == 4)
+				{
+					this.player4Highlight = false;
+				}
+			}
+			else
+			{
+				this.player1Highlight = false;
+				this.player2Highlight = false;
+				this.player3Highlight = false;
+				this.player4Highlight = false;
+			}
+		}
+		else if (!this.playFieldObject.noHighlighting && myAgent != null)
+		{
+			if (myAgent.isPlayer == 1)
+			{
+				this.player1Highlight = true;
+			}
+			else if (myAgent.isPlayer == 2)
+			{
+				this.player2Highlight = true;
+			}
+			else if (myAgent.isPlayer == 3)
+			{
+				this.player3Highlight = true;
+			}
+			else if (myAgent.isPlayer == 4)
+			{
+				this.player4Highlight = true;
+			}
+		}
+		if (!this.playFieldObject.noHighlighting)
+		{
+			if (base.CompareTag("ItemImage") && !this.item.canHitOwner)
+			{
+				newhighlight = "Off";
+			}
+			if (this.flashTime > 0f)
+			{
+				newhighlight = "Off";
+			}
+			if (myAgent != null && myAgent.isPlayer - 1 >= 0 && myAgent.localPlayer)
+			{
+				if (newhighlight == "Target" || newhighlight == "BigHighlightOff")
+				{
+					this.bigHighlight[myAgent.isPlayer - 1] = newhighlight;
+				}
+				if (newhighlight == "Normal")
+				{
+					this.SetRenderer("Normal", myAgent.isPlayer - 1);
+					this.curHighlight[myAgent.isPlayer - 1] = "Normal";
+				}
+				else if (newhighlight == "Off" && this.curHighlight[myAgent.isPlayer - 1] != "Off")
+				{
+					if (this.bigHighlight[myAgent.isPlayer - 1] == "BigHighlightOff")
+					{
+						this.SetRenderer("Off", myAgent.isPlayer - 1);
+						this.curHighlight[myAgent.isPlayer - 1] = "Off";
+					}
+					else
+					{
+						this.curHighlight[myAgent.isPlayer - 1] = "Off";
+						newhighlight = this.bigHighlight[myAgent.isPlayer - 1];
+					}
+				}
+				if (newhighlight == "Target")
+				{
+					this.useWithItem2[myAgent.isPlayer - 1] = true;
+				}
+				if (newhighlight == "Target" && this.curHighlight[myAgent.isPlayer - 1] == "Off")
+				{
+					this.SetRenderer("UseWithItem2", myAgent.isPlayer - 1);
+					this.curHighlight[myAgent.isPlayer - 1] = "Off";
+				}
+				else if (newhighlight == "BigHighlightOff" && this.curHighlight[myAgent.isPlayer - 1] == "Off")
+				{
+					this.SetRenderer("Off", myAgent.isPlayer - 1);
+					this.curHighlight[myAgent.isPlayer - 1] = "Off";
+				}
+			}
+		}
+	}
+
+	public void SetAgentHighlight(int i, int agentNum)
+	{
+		this.agentHitbox.agentSpriteGoListH[i].SetActive(true);
+		this.agentHitbox.agentSpriteListH[i].SetSprite(this.agentHitbox.agentSpriteList[i].spriteId);
+		this.agentHitbox.agentSpriteRendererListH[i].sharedMaterial = this.agentHitbox.lightUpMaterials[i];
+		this.agentHitbox.agentSpriteTrListH[i].localRotation = this.agentHitbox.agentSpriteTrList[i].localRotation;
+		this.agentHitbox.agentSpriteTrListH[i].localScale = this.agentHitbox.agentSpriteTrList[i].localScale;
+		if (i == 6 || i == 7 || i == 10 || i == 11 || i >= 18)
+		{
+			this.agentHitbox.agentSpriteTrListH[i].localPosition = new Vector3(this.agentHitbox.agentSpriteTrList[i].localPosition.x, this.agentHitbox.agentSpriteTrList[i].localPosition.y, this.agentHitbox.agentSpriteTrList[i].localPosition.z - 1.1E-06f);
+		}
+		else if (i == 8 || i == 9)
+		{
+			this.agentHitbox.agentSpriteTrListH[i].localPosition = new Vector3(this.agentHitbox.agentSpriteTrList[i].localPosition.x, this.agentHitbox.agentSpriteTrList[i].localPosition.y, this.agentHitbox.agentSpriteTrList[i].localPosition.z - 1E-06f);
+		}
+		else
+		{
+			this.agentHitbox.agentSpriteTrListH[i].localPosition = new Vector3(this.agentHitbox.agentSpriteTrList[i].localPosition.x, this.agentHitbox.agentSpriteTrList[i].localPosition.y, this.agentHitbox.agentSpriteTrList[i].localPosition.z - 4E-06f);
+		}
+		if (this.agentHitbox.agentSpriteRendererList[i].enabled)
+		{
+			this.agentHitbox.agentSpriteRendererListH[i].enabled = true;
+		}
+		else
+		{
+			this.agentHitbox.agentSpriteRendererListH[i].enabled = false;
+		}
+		if (this.agentHitbox.agentSpriteGoList[i].activeSelf)
+		{
+			this.agentHitbox.agentSpriteGoListH[i].SetActive(true);
+		}
+		else
+		{
+			this.agentHitbox.agentSpriteGoListH[i].SetActive(false);
+		}
+		if (this.agent.agentSpriteTransform.localScale.x > 1f)
+		{
+			if (this.player1Highlight && !this.player2Highlight)
+			{
+				this.agentHitbox.agentSpriteGoListH[i].layer = 5;
+			}
+			else if (!this.player1Highlight && this.player2Highlight)
+			{
+				this.agentHitbox.agentSpriteGoListH[i].layer = 5;
+			}
+			else if (this.player1Highlight && this.player2Highlight)
+			{
+				this.agentHitbox.agentSpriteGoListH[i].layer = 0;
+			}
+			else if (!this.player1Highlight && !this.player2Highlight)
+			{
+				this.agentHitbox.agentSpriteGoListH[i].layer = 0;
+			}
+		}
+		else if (this.player1Highlight && !this.player2Highlight)
+		{
+			this.agentHitbox.agentSpriteGoListH[i].layer = 4;
+		}
+		else if (!this.player1Highlight && this.player2Highlight)
+		{
+			this.agentHitbox.agentSpriteGoListH[i].layer = 10;
+		}
+		else if (this.player1Highlight && this.player2Highlight)
+		{
+			this.agentHitbox.agentSpriteGoListH[i].layer = 0;
+		}
+		else if (!this.player1Highlight && !this.player2Highlight)
+		{
+			this.agentHitbox.agentSpriteGoListH[i].layer = 0;
+		}
+	}
+
+	public void SetObjectHighlight(int agentNum)
+	{
+		if (this.sprGoH != null)
+		{
+			this.sprGoH.SetActive(true);
+		}
+		this.sprH.SetSprite(this.spr.spriteId);
+		if (base.CompareTag("ItemImage"))
+		{
+			this.objectRendererH.sharedMaterial = this.itemLightUp;
+		}
+		else
+		{
+			this.objectRendererH.sharedMaterial = this.objectLightUp;
+		}
+		this.sprTrH.localPosition = new Vector3(this.sprTr.localPosition.x, this.sprTr.localPosition.y, this.sprTr.localPosition.z - 1E-05f);
+		this.sprTrH.localRotation = this.sprTr.localRotation;
+		this.sprTrH.localScale = this.sprTr.localScale;
+		if (this.objectRenderer.enabled)
+		{
+			this.objectRendererH.enabled = true;
+		}
+		else
+		{
+			this.objectRendererH.enabled = false;
+		}
+		if (this.sprGoH != null)
+		{
+			if (this.sprGo.activeSelf)
+			{
+				this.sprGoH.SetActive(true);
+			}
+			else
+			{
+				this.sprGoH.SetActive(false);
+			}
+			if (this.player1Highlight && !this.player2Highlight)
+			{
+				this.sprGoH.layer = 4;
+			}
+			else if (!this.player1Highlight && this.player2Highlight)
+			{
+				this.sprGoH.layer = 10;
+			}
+			else if (this.player1Highlight && this.player2Highlight)
+			{
+				this.sprGoH.layer = 0;
+			}
+			else if (!this.player1Highlight && !this.player2Highlight)
+			{
+				this.sprGoH.layer = 0;
+			}
+		}
+	}
+
+	public void SetAgentOff(int agentNum)
+	{
+		bool flag = false;
+		if (this.agent.hologram)
+		{
+			flag = true;
+		}
+		for (int i = 0; i < this.agentHitbox.agentSpriteList.Count; i++)
+		{
+			tk2dSprite tk2dSprite = this.agentHitbox.agentSpriteList[i];
+			Renderer renderer = this.agentHitbox.agentSpriteRendererList[i];
+			if (this.agent.ghost)
+			{
+				tk2dSprite.color = this.ghostColor;
+			}
+			else if (flag)
+			{
+				tk2dSprite.color = this.hologramColor;
+			}
+			else
+			{
+				string name = tk2dSprite.name;
+				switch (name)
+				{
+				case "Head":
+					if (this.agent.usesNewHead)
+					{
+						tk2dSprite.color = AgentHitbox.skinClear;
+					}
+					else
+					{
+						tk2dSprite.color = this.agentHitbox.skinColor;
+					}
+					goto IL_0323;
+				case "Arm1":
+					tk2dSprite.color = this.agentHitbox.skinColor;
+					goto IL_0323;
+				case "Arm2":
+					tk2dSprite.color = this.agentHitbox.skinColor;
+					goto IL_0323;
+				case "Hair":
+					tk2dSprite.color = this.agentHitbox.hairColor;
+					goto IL_0323;
+				case "FacialHair":
+					tk2dSprite.color = this.agentHitbox.facialHairColor;
+					goto IL_0323;
+				case "Body":
+					if (this.agent.shirtless)
+					{
+						tk2dSprite.color = this.agentHitbox.skinColor;
+					}
+					else
+					{
+						tk2dSprite.color = this.agentHitbox.bodyColor;
+					}
+					goto IL_0323;
+				case "Leg1":
+					if (this.agent.pantsless)
+					{
+						tk2dSprite.color = this.agentHitbox.skinColor;
+					}
+					else
+					{
+						tk2dSprite.color = this.agentHitbox.legsColor;
+					}
+					goto IL_0323;
+				case "Leg2":
+					if (this.agent.pantsless)
+					{
+						tk2dSprite.color = this.agentHitbox.skinColor;
+					}
+					else
+					{
+						tk2dSprite.color = this.agentHitbox.legsColor;
+					}
+					goto IL_0323;
+				case "Eyes":
+					tk2dSprite.color = this.agentHitbox.eyesColor;
+					goto IL_0323;
+				}
+				tk2dSprite.color = this.playFieldObject.gc.normalColor;
+			}
+			IL_0323:
+			renderer.sharedMaterial = this.agentHitbox.offMaterials[i];
+			this.curShader[agentNum] = "Off";
+			if (this.agent.invisible || this.agent.ghost || this.agent.hologram)
+			{
+				float num2 = 0.5f;
+				if (this.agent.ghost || this.agent.hologram)
+				{
+					num2 = 0.8f;
+				}
+				if (this.agent.invisible && this.agent.isPlayer == 0)
+				{
+					num2 = 0f;
+				}
+				tk2dSprite.color = new Color(tk2dSprite.color.r, tk2dSprite.color.g, tk2dSprite.color.b, num2);
+			}
+			this.agentHitbox.agentSpriteGoListH[i].SetActive(false);
+		}
+		if (this.agent.ghost)
+		{
+			this.agent.melee.arm1Sprite.color = this.ghostColor;
+			this.agent.melee.arm2Sprite.color = this.ghostColor;
+			this.agent.melee.meleeSprite.color = this.ghostColor;
+			this.agent.gun.arm1Sprite.color = this.ghostColor;
+			this.agent.gun.arm2Sprite.color = this.ghostColor;
+			this.agent.gun.gunSprite.color = this.ghostColor;
+		}
+		else if (this.agent.hologram)
+		{
+			this.agent.melee.arm1Sprite.color = this.hologramColor;
+			this.agent.melee.arm2Sprite.color = this.hologramColor;
+			this.agent.melee.meleeSprite.color = this.hologramColor;
+			this.agent.gun.arm1Sprite.color = this.hologramColor;
+			this.agent.gun.arm2Sprite.color = this.hologramColor;
+			this.agent.gun.gunSprite.color = this.hologramColor;
+		}
+		else
+		{
+			this.agent.melee.arm1Sprite.color = this.agentHitbox.skinColor;
+			this.agent.melee.arm2Sprite.color = this.agentHitbox.skinColor;
+			this.agent.melee.meleeSprite.color = Color.white;
+			this.agent.gun.arm1Sprite.color = this.agentHitbox.skinColor;
+			this.agent.gun.arm2Sprite.color = this.agentHitbox.skinColor;
+			this.agent.gun.gunSprite.color = Color.white;
+		}
+		this.agent.melee.arm1SpriteRenderer.sharedMaterial = this.agent.melee.arm1Off;
+		this.agent.melee.arm2SpriteRenderer.sharedMaterial = this.agent.melee.arm2Off;
+		this.agent.melee.meleeSpriteRenderer.sharedMaterial = this.agent.melee.meleeOff;
+		this.agent.gun.arm1SpriteRenderer.sharedMaterial = this.agent.gun.arm1Off;
+		this.agent.gun.arm2SpriteRenderer.sharedMaterial = this.agent.gun.arm2Off;
+		this.agent.gun.gunSpriteRenderer.sharedMaterial = this.agent.gun.gunOff;
+		if (this.agent.invisible || this.agent.ghost || this.agent.hologram)
+		{
+			float num3 = 0.5f;
+			if (this.agent.ghost || this.agent.hologram)
+			{
+				num3 = 0.3f;
+			}
+			if (this.agent.invisible && this.agent.isPlayer == 0)
+			{
+				num3 = 0f;
+			}
+			this.agent.melee.arm1Sprite.color = new Color(this.agent.melee.arm1Sprite.color.r, this.agent.melee.arm1Sprite.color.g, this.agent.melee.arm1Sprite.color.b, num3);
+			this.agent.melee.arm2Sprite.color = new Color(this.agent.melee.arm2Sprite.color.r, this.agent.melee.arm2Sprite.color.g, this.agent.melee.arm2Sprite.color.b, num3);
+			this.agent.melee.meleeSprite.color = new Color(this.agent.melee.meleeSprite.color.r, this.agent.melee.meleeSprite.color.g, this.agent.melee.meleeSprite.color.b, num3);
+			this.agent.gun.arm1Sprite.color = new Color(this.agent.gun.arm1Sprite.color.r, this.agent.gun.arm1Sprite.color.g, this.agent.gun.arm1Sprite.color.b, num3);
+			this.agent.gun.arm2Sprite.color = new Color(this.agent.gun.arm2Sprite.color.r, this.agent.gun.arm2Sprite.color.g, this.agent.gun.arm2Sprite.color.b, num3);
+			this.agent.gun.gunSprite.color = new Color(this.agent.gun.gunSprite.color.r, this.agent.gun.gunSprite.color.g, this.agent.gun.gunSprite.color.b, num3);
+		}
+	}
+
+	public void SetRenderer(string renderType)
+	{
+		this.SetRenderer(renderType, 0);
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.SetRenderer(renderType, 1);
+			if (this.gc.fourPlayerMode)
+			{
+				this.SetRenderer(renderType, 2);
+				this.SetRenderer(renderType, 3);
+			}
+		}
+	}
+
+	public void SetRenderer(string renderType, int agentNum)
+	{
+		if (renderType == "Flash")
+		{
+			if (base.CompareTag("AgentSprite"))
+			{
+				for (int i = 0; i < this.agentHitbox.agentSpriteList.Count; i++)
+				{
+					if (this.flashType == "GhostBlaster")
+					{
+						this.SetAgentHighlight(i, agentNum);
+						this.agentHitbox.agentSpriteListH[i].color = this.redHighlightColor;
+					}
+					else
+					{
+						this.SetAgentHighlight(i, agentNum);
+						this.agentHitbox.agentSpriteListH[i].color = this.playFieldObject.gc.flashColor;
+					}
+				}
+				this.curShader[agentNum] = "Flash";
+			}
+			else
+			{
+				if (this.flashType == "GhostBlaster")
+				{
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = this.redHighlightColor;
+				}
+				else
+				{
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = this.playFieldObject.gc.flashColor;
+				}
+				this.curShader[agentNum] = "Normal";
+				this.player1Highlight = true;
+				this.player2Highlight = true;
+				this.player3Highlight = true;
+				this.player4Highlight = true;
+			}
+		}
+		if (this.flashTime <= 0f)
+		{
+			switch (renderType)
+			{
+			case "Off":
+				if (base.CompareTag("AgentSprite"))
+				{
+					this.SetAgentOff(agentNum);
+				}
+				else if (base.CompareTag("ItemImage"))
+				{
+					this.curShader[agentNum] = "Off";
+					this.sprGoH.SetActive(false);
+				}
+				else
+				{
+					this.curShader[agentNum] = "Off";
+					if (this.sprGoH != null)
+					{
+						this.sprGoH.SetActive(false);
+					}
+				}
+				break;
+			case "Normal":
+				if (agentNum == 0)
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = false;
+					this.player3Highlight = false;
+					this.player4Highlight = false;
+				}
+				else if (agentNum == 1)
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = true;
+					this.player3Highlight = false;
+					this.player4Highlight = false;
+				}
+				else if (agentNum == 2)
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = false;
+					this.player3Highlight = true;
+					this.player4Highlight = false;
+				}
+				else if (agentNum == 3)
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = false;
+					this.player3Highlight = false;
+					this.player4Highlight = true;
+				}
+				if (base.CompareTag("AgentSprite"))
+				{
+					for (int j = 0; j < this.agentHitbox.agentSpriteList.Count; j++)
+					{
+						this.SetAgentHighlight(j, agentNum);
+						this.agentHitbox.agentSpriteListH[j].color = this.highlightColor;
+					}
+					this.curShader[agentNum] = "Normal";
+				}
+				else
+				{
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = this.highlightColor;
+					this.curShader[agentNum] = "Normal";
+				}
+				break;
+			case "Burnt":
+				if (base.CompareTag("AgentSprite"))
+				{
+					for (int k = 0; k < this.agentHitbox.agentSpriteList.Count; k++)
+					{
+						if (k == 3 || k == 15)
+						{
+							this.agentHitbox.agentSpriteList[k].color = this.playFieldObject.gc.normalColor;
+						}
+						else
+						{
+							this.agentHitbox.agentSpriteList[k].color = this.playFieldObject.gc.burntColor;
+						}
+						this.curShader[agentNum] = "Burnt";
+					}
+				}
+				else
+				{
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = this.playFieldObject.gc.burntColor;
+					this.curShader[agentNum] = "Burnt";
+				}
+				break;
+			case "Frozen":
+				if (base.CompareTag("AgentSprite"))
+				{
+					for (int l = 0; l < this.agentHitbox.agentSpriteList.Count; l++)
+					{
+						this.agentHitbox.agentSpriteList[l].color = this.playFieldObject.gc.frozenColor;
+						this.curShader[agentNum] = "Frozen";
+					}
+				}
+				else
+				{
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = this.playFieldObject.gc.frozenColor;
+					this.curShader[agentNum] = "Frozen";
+				}
+				break;
+			case "FlashRepeatedly":
+				if (!this.flashedOrDangerousThisFrame)
+				{
+					if (base.CompareTag("AgentSprite"))
+					{
+						for (int m = 0; m < this.agentHitbox.agentSpriteList.Count; m++)
+						{
+							this.SetAgentHighlight(m, agentNum);
+							this.agentHitbox.agentSpriteListH[m].color = this.redHighlightColor;
+						}
+						this.curShader[agentNum] = "FlashRepeatedly";
+						this.flashRepeatedlySequence++;
+						if (this.flashRepeatedlySequence == 4)
+						{
+							this.flashRepeatedlySequence = 0;
+						}
+						this.flashingRepeatedly = false;
+					}
+					else
+					{
+						if (this.flashRepeatedlyOn && this.flashRepeatedlySequence == 0)
+						{
+							this.flashRepeatedlyOn = false;
+							if (this.sprGoH != null)
+							{
+								this.sprGoH.SetActive(false);
+							}
+						}
+						else if (this.flashRepeatedlySequence == 2)
+						{
+							this.flashRepeatedlyOn = true;
+							this.SetObjectHighlight(agentNum);
+							this.sprH.color = Color.red;
+						}
+						this.curShader[agentNum] = "FlashRepeatedly";
+						this.flashRepeatedlySequence++;
+						if (this.flashRepeatedlySequence == 4)
+						{
+							this.flashRepeatedlySequence = 0;
+						}
+					}
+				}
+				this.flashedOrDangerousThisFrame = true;
+				break;
+			case "Dangerous":
+				if (!this.flashedOrDangerousThisFrame)
+				{
+					if (base.CompareTag("AgentSprite"))
+					{
+						for (int n = 0; n < this.agentHitbox.agentSpriteList.Count; n++)
+						{
+							this.SetAgentHighlight(n, agentNum);
+							this.agentHitbox.agentSpriteListH[n].color = this.playFieldObject.gc.flashColor;
+							this.curShader[agentNum] = "Dangerous";
+						}
+					}
+					else
+					{
+						if (this.dangerousOn)
+						{
+							this.dangerousTime += Time.deltaTime;
+							if (this.dangerousTime >= 0.5f)
+							{
+								this.dangerousOn = false;
+								this.dangerousTime = 0f;
+							}
+							if (this.sprGoH != null)
+							{
+								this.sprGoH.SetActive(false);
+							}
+						}
+						else
+						{
+							this.dangerousTime += Time.deltaTime;
+							if (this.dangerousTime >= 0.5f)
+							{
+								this.dangerousOn = true;
+								this.dangerousTime = 0f;
+							}
+							this.SetObjectHighlight(agentNum);
+							this.sprH.color = Color.red;
+						}
+						this.curShader[agentNum] = "Dangerous";
+					}
+				}
+				this.flashedOrDangerousThisFrame = true;
+				break;
+			case "UseWithItem":
+				if (base.CompareTag("ObjectRealSprite"))
+				{
+					this.curShader[agentNum] = "UseWithItem";
+					if (this.useWithItemBrightness[agentNum] <= 0f && !this.useWithItemBrightening[agentNum])
+					{
+						this.useWithItemBrightening[agentNum] = true;
+					}
+					else if (this.useWithItemBrightness[agentNum] > 0.25f && this.useWithItemBrightening[agentNum])
+					{
+						this.useWithItemBrightening[agentNum] = false;
+					}
+					if (this.useWithItemBrightening[agentNum] && Time.timeScale != 0f)
+					{
+						this.useWithItemBrightness[agentNum] = this.useWithItemBrightness[agentNum] + Time.deltaTime * (1f / Time.timeScale) / 2f;
+					}
+					else if (Time.timeScale != 0f)
+					{
+						this.useWithItemBrightness[agentNum] = this.useWithItemBrightness[agentNum] - Time.deltaTime * (1f / Time.timeScale) / 2f;
+					}
+					if (this.useWithItemBrightness[agentNum] < 0f)
+					{
+						this.useWithItemBrightness[agentNum] = 0f;
+					}
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = new Color32(this.greenHighlightColor.r, this.greenHighlightColor.g, this.greenHighlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+				}
+				break;
+			case "UseWithItemB":
+				if (base.CompareTag("ObjectRealSprite") || base.CompareTag("ItemImage"))
+				{
+					this.curShader[agentNum] = "UseWithItemB";
+					if (this.useWithItemBrightness[agentNum] <= 0f && !this.useWithItemBrightening[agentNum])
+					{
+						this.useWithItemBrightening[agentNum] = true;
+					}
+					else if (this.useWithItemBrightness[agentNum] > 0.25f && this.useWithItemBrightening[agentNum])
+					{
+						this.useWithItemBrightening[agentNum] = false;
+					}
+					if (this.useWithItemBrightening[agentNum] && Time.timeScale != 0f)
+					{
+						this.useWithItemBrightness[agentNum] = this.useWithItemBrightness[agentNum] + Time.deltaTime * (1f / Time.timeScale) / 2f;
+					}
+					else if (Time.timeScale != 0f)
+					{
+						this.useWithItemBrightness[agentNum] = this.useWithItemBrightness[agentNum] - Time.deltaTime * (1f / Time.timeScale) / 2f;
+					}
+					if (this.useWithItemBrightness[agentNum] < 0f)
+					{
+						this.useWithItemBrightness[agentNum] = 0f;
+					}
+					this.SetObjectHighlight(agentNum);
+					this.sprH.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+				}
+				break;
+			case "UseWithItem2":
+				if (this.curShader[0] != "Normal" && this.curShader[1] != "Normal" && this.curShader[2] != "Normal" && this.curShader[3] != "Normal")
+				{
+					if (this.useWithItemBrightness[agentNum] <= 0f && !this.useWithItemBrightening[agentNum])
+					{
+						this.useWithItemBrightening[agentNum] = true;
+					}
+					else if (this.useWithItemBrightness[agentNum] > 0.25f && this.useWithItemBrightening[agentNum])
+					{
+						this.useWithItemBrightening[agentNum] = false;
+					}
+					if (this.useWithItemBrightening[agentNum] && Time.timeScale != 0f)
+					{
+						this.useWithItemBrightness[agentNum] = this.useWithItemBrightness[agentNum] + Time.deltaTime * (1f / Time.timeScale);
+					}
+					else if (Time.timeScale != 0f)
+					{
+						this.useWithItemBrightness[agentNum] = this.useWithItemBrightness[agentNum] - Time.deltaTime * (1f / Time.timeScale);
+					}
+					if (this.useWithItemBrightness[agentNum] < 0f)
+					{
+						this.useWithItemBrightness[agentNum] = 0f;
+					}
+					if (base.CompareTag("AgentSprite"))
+					{
+						if (this.agent.brain.active)
+						{
+							for (int num2 = 0; num2 < this.agentHitbox.agentSpriteList.Count; num2++)
+							{
+								this.SetAgentHighlight(num2, agentNum);
+								tk2dSprite tk2dSprite = this.agentHitbox.agentSpriteListH[num2];
+								this.curShader[agentNum] = "UseWithItem2";
+								tk2dSprite.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+							}
+						}
+					}
+					else if (base.CompareTag("ObjectRealSprite"))
+					{
+						this.SetObjectHighlight(agentNum);
+						this.sprH.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+						this.curShader[agentNum] = "UseWithItem2";
+					}
+				}
+				break;
+			}
+		}
+	}
+
+	public void RefreshRenderer()
+	{
+		this.RefreshRenderer(0);
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.curShader[0] != "Normal")
+		{
+			this.RefreshRenderer(1);
+			if (this.gc.fourPlayerMode)
+			{
+				this.RefreshRenderer(2);
+				this.RefreshRenderer(3);
+			}
+		}
+	}
+
+	public void RefreshRenderer(int agentNum)
+	{
+		bool flag = true;
+		if (base.CompareTag("ObjectRealSprite") && !this.gc.loadComplete)
+		{
+			flag = false;
+		}
+		if (flag)
+		{
+			if (this.curShader[agentNum] == "Off")
+			{
+				this.SetRenderer("Off", agentNum);
+			}
+			else if (this.curShader[agentNum] == "Normal")
+			{
+				this.SetRenderer("Normal", agentNum);
+				this.curHighlight[agentNum] = "Normal";
+			}
+			else if (this.curShader[agentNum] == "Flash")
+			{
+				this.SetRenderer("Flash", agentNum);
+			}
+			else if (this.curShader[agentNum] == "FlashRepeatedly")
+			{
+				this.SetRenderer("FlashRepeatedly", agentNum);
+			}
+			else if (this.curShader[agentNum] == "Dangerous")
+			{
+				this.SetRenderer("Dangerous", agentNum);
+			}
+			else if (this.curShader[agentNum] == "UseWithItem2")
+			{
+				this.SetRenderer("UseWithItem2", agentNum);
+			}
+			else if (this.curShader[agentNum] == "UseWithItemB")
+			{
+				this.SetRenderer("UseWithItemB", agentNum);
+			}
+			else if (this.curShader[agentNum] == "UseWithItem")
+			{
+				this.SetRenderer("UseWithItem", agentNum);
+			}
+			else if (this.curShader[agentNum] == "Burnt")
+			{
+				this.SetRenderer("Burnt", agentNum);
+			}
+			else if (this.curShader[agentNum] == "Frozen")
+			{
+				this.SetRenderer("Frozen", agentNum);
+			}
+		}
+	}
+
+	public void Flash()
+	{
+		this.Flash(string.Empty);
+	}
+
+	public void Flash(string type)
+	{
+		bool flag = true;
+		if (this.agent != null && this.agent.justDied)
+		{
+			flag = false;
+		}
+		if (flag)
+		{
+			this.flashType = type;
+			this.SetRenderer("Flash");
+			if (base.CompareTag("AgentSprite"))
+			{
+				this.flashTime = 0.075f;
+			}
+			else
+			{
+				this.flashTime = 0.05f;
+			}
+		}
+	}
+
+	public virtual void OnMouseDown()
+	{
+		if (this.gc.playerControl.keyboardPlayer != null)
+		{
+			MainGUI mainGUI = this.gc.playerControl.keyboardPlayer.mainGUI;
+			if (mainGUI.showingTarget)
+			{
+				if (mainGUI.targetObject != null)
+				{
+					if (!mainGUI.targetObject.TargetObject(this.playFieldObject, "Combine"))
+					{
+						this.gc.audioHandler.Play(this.gc.playerControl.keyboardPlayer, "CantDo");
+					}
+					this.gc.playerControl.keyboardPlayer.mainGUI.preventClicks = true;
+				}
+				else if (mainGUI.targetItem != null)
+				{
+					if (!mainGUI.targetItem.TargetObject(this.playFieldObject, "Combine"))
+					{
+						this.gc.audioHandler.Play(this.gc.playerControl.keyboardPlayer, "CantDo");
+					}
+					this.gc.playerControl.keyboardPlayer.mainGUI.preventClicks = true;
+				}
+			}
+		}
+	}
+
+	public void MouseDownAgent()
+	{
+		this.OnMouseDown();
+	}
+
+	private void LateUpdate()
+	{
+		if ((this.player1Highlight || this.player2Highlight || this.player3Highlight || this.player4Highlight) && Time.timeScale != 0f && !this.gc.multiplayerMode)
+		{
+			if (this.gc.menuGUI.onMenu)
+			{
+				this.MouseOrTargetExit(this.gc.playerAgent);
+			}
+			else if (this.gc.mainGUI.openedQuestSheet)
+			{
+				this.MouseOrTargetExit(this.gc.playerAgent);
+			}
+		}
+		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+		{
+			if (this.flashTime >= 0f && Time.timeScale > 0f)
+			{
+				this.flashTime -= Time.deltaTime * (1f / Time.timeScale);
+				if (this.flashTime < 0f)
+				{
+					this.SetRenderer("Off");
+				}
+				else
+				{
+					this.SetRenderer("Flash");
+				}
+			}
+			else if (this.flashingRepeatedly)
+			{
+				this.SetRenderer("FlashRepeatedly");
+			}
+			else if (this.dangerous)
+			{
+				this.SetRenderer("Dangerous");
+			}
+			else if (this.useWithItem2[0] && this.curShader[0] != "Normal")
+			{
+				this.SetRenderer("UseWithItem2", 0);
+			}
+			else if (this.useWithItemB[0] && this.curShader[0] != "Normal")
+			{
+				this.SetRenderer("UseWithItemB", 0);
+			}
+			else if (this.useWithItem[0] && this.curShader[0] != "Normal")
+			{
+				this.SetRenderer("UseWithItem", 0);
+			}
+			else if (this.curShader[0] == "Normal")
+			{
+				this.RefreshRenderer(0);
+			}
+			else if (this.burnt && this.curShader[0] != "Burnt")
+			{
+				this.SetRenderer("Burnt");
+			}
+			else if (this.frozen && this.curShader[0] != "Frozen")
+			{
+				this.SetRenderer("Frozen");
+			}
+		}
+		else if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			bool flag = false;
+			if (this.flashTime >= 0f && Time.timeScale > 0f)
+			{
+				this.flashTime -= Time.deltaTime * (1f / Time.timeScale);
+				if (this.flashTime < 0f)
+				{
+					this.SetRenderer("Off");
+				}
+			}
+			else if (this.flashingRepeatedly)
+			{
+				this.SetRenderer("FlashRepeatedly");
+				flag = true;
+			}
+			else if (this.dangerous)
+			{
+				this.SetRenderer("Dangerous");
+				flag = true;
+			}
+			else if (!this.gc.fourPlayerMode)
+			{
+				if (this.useWithItem2[0] && !this.useWithItem2[1] && this.curShader[0] != "Normal" && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = false;
+					this.SetRenderer("UseWithItem2", 0);
+					flag = true;
+				}
+				else if (!this.useWithItem2[0] && this.useWithItem2[1] && this.curShader[0] != "Normal" && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = true;
+					this.SetRenderer("UseWithItem2", 1);
+					flag = true;
+				}
+				else if (this.useWithItem2[0] && this.useWithItem2[1] && this.curShader[0] != "Normal" && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = true;
+					this.SetRenderer("UseWithItem2", 0);
+					this.SetRenderer("UseWithItem2", 1);
+					flag = true;
+				}
+				else if (this.useWithItemB[0] && this.curShader[0] != "Normal" && !this.useWithItemB[1] && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = false;
+					this.SetRenderer("UseWithItemB", 0);
+					flag = true;
+				}
+				else if (this.useWithItemB[1] && this.curShader[1] != "Normal" && !this.useWithItemB[0] && this.curShader[0] != "Normal")
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = true;
+					this.SetRenderer("UseWithItemB", 1);
+					flag = true;
+				}
+				else if (this.useWithItemB[0] && this.curShader[0] != "Normal" && this.useWithItemB[1] && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = true;
+					this.SetRenderer("UseWithItemB", 0);
+					this.SetRenderer("UseWithItemB", 1);
+					flag = true;
+				}
+				else if (this.useWithItem[0] && this.curShader[0] != "Normal" && !this.useWithItem[1] && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = false;
+					this.SetRenderer("UseWithItem", 0);
+					flag = true;
+				}
+				else if (this.useWithItem[1] && this.curShader[1] != "Normal" && !this.useWithItem[0] && this.curShader[0] != "Normal")
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = true;
+					this.SetRenderer("UseWithItem", 1);
+					flag = true;
+				}
+				else if (this.useWithItem[0] && this.curShader[0] != "Normal" && this.useWithItem[1] && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = true;
+					this.SetRenderer("UseWithItem", 0);
+					this.SetRenderer("UseWithItem", 1);
+					flag = true;
+				}
+				else if (this.curShader[0] == "Normal" && this.curShader[1] != "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = false;
+					this.RefreshRenderer(0);
+					flag = true;
+				}
+				else if (this.curShader[0] != "Normal" && this.curShader[1] == "Normal")
+				{
+					this.player1Highlight = false;
+					this.player2Highlight = true;
+					this.RefreshRenderer(1);
+					flag = true;
+				}
+				else if (this.curShader[0] == "Normal" && this.curShader[1] == "Normal")
+				{
+					this.player1Highlight = true;
+					this.player2Highlight = true;
+					this.RefreshRenderer(0);
+					this.RefreshRenderer(1);
+					flag = true;
+				}
+			}
+			else
+			{
+				if (this.curShader[0] == "Normal")
+				{
+					this.player1Highlight = true;
+					this.RefreshRenderer(0);
+					flag = true;
+				}
+				if (this.curShader[1] == "Normal")
+				{
+					this.player2Highlight = true;
+					this.RefreshRenderer(1);
+					flag = true;
+				}
+				if (this.curShader[2] == "Normal")
+				{
+					this.player3Highlight = true;
+					this.RefreshRenderer(2);
+					flag = true;
+				}
+				if (this.curShader[3] == "Normal")
+				{
+					this.player4Highlight = true;
+					this.RefreshRenderer(3);
+					flag = true;
+				}
+			}
+			if (!flag)
+			{
+				if (this.burnt && this.curShader[0] != "Burnt")
+				{
+					this.SetRenderer("Burnt");
+				}
+				else if (this.frozen && this.curShader[0] != "Frozen")
+				{
+					this.SetRenderer("Frozen");
+				}
+			}
+		}
+		this.flashedOrDangerousThisFrame = false;
+	}
+}

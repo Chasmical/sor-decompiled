@@ -1,0 +1,430 @@
+﻿using System;
+using System.Collections.Generic;
+using Steamworks;
+using UnityEngine;
+
+public class SessionDataBig : MonoBehaviour
+{
+	public static SessionDataBig sessionDataBig;
+
+	public bool loaded;
+
+	public bool gotData;
+
+	public bool setupFirstTime;
+
+	public int checkedNewBuild;
+
+	public string checkedNewBuildBeta;
+
+	public string latestDevlog;
+
+	public bool startedGame;
+
+	public bool passedAttract;
+
+	public bool coopMode;
+
+	public bool fourPlayerMode;
+
+	public bool threePlayer;
+
+	public bool musicOn;
+
+	public int curLevel;
+
+	public int curLevelEndless;
+
+	public string newCharacter;
+
+	public string newCharacter2;
+
+	public string newCharacter3;
+
+	public string newCharacter4;
+
+	public string[] hairType;
+
+	public string[] hairColor;
+
+	public string[] facialHairColor;
+
+	public string[] facialHairType;
+
+	public string[] skinColor;
+
+	public Color32[] hairColor32;
+
+	public Color32[] facialHairColor32;
+
+	public Color32[] skinColor32;
+
+	public string[,] CSskinColor;
+
+	public string[,] CShairColor;
+
+	public string[,] CSfacialHairColor;
+
+	public Color32[,] CSskinColor32;
+
+	public Color32[,] CShairColor32;
+
+	public Color32[,] CSfacialHairColor32;
+
+	public string[,] CShairType;
+
+	public string[,] CSfacialHairType;
+
+	public bool[] CSarmorBehindHair;
+
+	public bool[] CScantShowHair;
+
+	public string player1Controller;
+
+	public string player2Controller;
+
+	public string lightingType;
+
+	public int musicVolume;
+
+	public int SFXVolume;
+
+	public string gameLanguage;
+
+	public bool screenShakeDisabled;
+
+	public bool freezeFramesDisabled;
+
+	public bool damageNumbersDisabled;
+
+	public bool objectGlowDisabled;
+
+	public bool autoSortInventory;
+
+	public string autoAim;
+
+	public bool pvp;
+
+	public bool slowMotionMenus;
+
+	public bool slowMotionCinematic;
+
+	public bool autoEquipWeapons;
+
+	public bool bloodEnabled;
+
+	public string splitScreenMode;
+
+	public string splitScreenModeFourPlayer;
+
+	public bool vSyncEnabled;
+
+	public int monitorNum;
+
+	public float cameraSpeedKeyboard;
+
+	public float cameraSpeedG1;
+
+	public float cameraSpeedG2;
+
+	public float cameraSpeedG3;
+
+	public float cameraSpeedG4;
+
+	public int vibrationG1;
+
+	public int vibrationG2;
+
+	public int vibrationG3;
+
+	public int vibrationG4;
+
+	public string buttonImagesG1;
+
+	public string buttonImagesG2;
+
+	public string buttonImagesG3;
+
+	public string buttonImagesG4;
+
+	public bool swapMouseButtons;
+
+	public int resNum;
+
+	public bool fullScreen;
+
+	public string minimapSetting;
+
+	public bool twitchOn;
+
+	public string twitchName;
+
+	public string twitchChannel;
+
+	public string twitchOAuth;
+
+	public int twitchVoteDuration;
+
+	public bool twitchTraits;
+
+	public bool twitchLevelFeelings;
+
+	public bool twitchRewards;
+
+	public bool fanTranslationsOn;
+
+	public string proTipText;
+
+	public string generatingFloorText;
+
+	public string proTipEscText;
+
+	public bool multiplayerMode;
+
+	public string multPlayerName;
+
+	public string multGameType;
+
+	public bool dailyRun;
+
+	public string dailyRunSeed;
+
+	public string dailyRunDate;
+
+	public string userSetSeed;
+
+	public ControllerScheme player1Keyboard;
+
+	public ControllerScheme player1Gamepad;
+
+	public ControllerScheme player2Gamepad;
+
+	public ControllerScheme player3Gamepad;
+
+	public ControllerScheme player4Gamepad;
+
+	public List<string> proTips;
+
+	public List<string> earlyProTips;
+
+	public bool finishedEarlyProTips;
+
+	public List<string> musicTracks;
+
+	public Dictionary<string, AudioClip> musicTrackDic = new Dictionary<string, AudioClip>();
+
+	public int demoMusicTrack;
+
+	public bool loadedDialogue;
+
+	public List<DialogueType> dialogueTypes;
+
+	public List<string> challenges = new List<string>();
+
+	public List<string> loadouts1;
+
+	public List<string> loadouts2;
+
+	public List<string> loadouts3;
+
+	public List<string> loadouts4;
+
+	public List<string> newRewardQueue;
+
+	public List<string> newTraitQueue;
+
+	public List<Unlock> unlocks;
+
+	public List<Unlock> homeBaseUnlocks;
+
+	public List<Unlock> agentUnlocks;
+
+	public List<Unlock> bigQuestUnlocks;
+
+	public List<Unlock> challengeUnlocks;
+
+	public List<Unlock> floorUnlocks;
+
+	public List<Unlock> itemUnlocks;
+
+	public List<Unlock> loadoutUnlocks;
+
+	public List<Unlock> achievementUnlocks;
+
+	public List<Unlock> traitUnlocks;
+
+	public List<HighScore> highScores;
+
+	public int totalDeaths;
+
+	public int totalWins;
+
+	public int nuggets;
+
+	public string lastDailyRun;
+
+	public bool finishedTutorial;
+
+	public bool viewedReadThis;
+
+	public bool justFinishedTutorial;
+
+	public bool tutorialSeeDoctor;
+
+	public string nextLevelType;
+
+	public bool mustSelectCharacter;
+
+	public bool startedFirstGame;
+
+	public string quitToMainMenuReason;
+
+	public bool progressedToLevel2;
+
+	public bool cheatMode;
+
+	public int fourPlayerStarted;
+
+	public bool restoringGame;
+
+	public bool comingFromElevator;
+
+	public bool newLanguageNextLevel;
+
+	public CSteamID inviteLobby;
+
+	public bool didInitialInvite;
+
+	public bool extraLifeMode;
+
+	public List<GameObject> chunkList;
+
+	private void Awake()
+	{
+		if (SessionDataBig.sessionDataBig != this && SessionDataBig.sessionDataBig != null)
+		{
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+	}
+
+	public void RealAwake()
+	{
+		this.loaded = true;
+		if (SessionDataBig.sessionDataBig == null)
+		{
+			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			SessionDataBig.sessionDataBig = this;
+			this.hairType = new string[10];
+			this.hairColor = new string[10];
+			this.facialHairColor = new string[10];
+			this.facialHairType = new string[10];
+			this.skinColor = new string[10];
+			this.hairColor32 = new Color32[10];
+			this.facialHairColor32 = new Color32[10];
+			this.skinColor32 = new Color32[10];
+			this.CShairType = new string[4, 50];
+			this.CShairColor = new string[4, 50];
+			this.CSfacialHairColor = new string[4, 50];
+			this.CSfacialHairType = new string[4, 50];
+			this.CSskinColor = new string[4, 50];
+			this.CShairColor32 = new Color32[4, 50];
+			this.CSfacialHairColor32 = new Color32[4, 50];
+			this.CSskinColor32 = new Color32[4, 50];
+			this.CSarmorBehindHair = new bool[50];
+			this.CScantShowHair = new bool[50];
+			this.proTips = new List<string>();
+			this.earlyProTips = new List<string>();
+			this.musicTracks = new List<string>();
+			this.dialogueTypes = new List<DialogueType>();
+			this.loadouts1 = new List<string>();
+			this.loadouts2 = new List<string>();
+			this.loadouts3 = new List<string>();
+			this.loadouts4 = new List<string>();
+			this.unlocks = new List<Unlock>();
+			this.homeBaseUnlocks = new List<Unlock>();
+			this.agentUnlocks = new List<Unlock>();
+			this.bigQuestUnlocks = new List<Unlock>();
+			this.challengeUnlocks = new List<Unlock>();
+			this.floorUnlocks = new List<Unlock>();
+			this.itemUnlocks = new List<Unlock>();
+			this.loadoutUnlocks = new List<Unlock>();
+			this.achievementUnlocks = new List<Unlock>();
+			this.traitUnlocks = new List<Unlock>();
+			this.highScores = new List<HighScore>();
+			this.chunkList = new List<GameObject>();
+			if (GameController.gameController.debugMode)
+			{
+				this.minimapSetting = "AlwaysOn";
+				this.pvp = true;
+				this.autoEquipWeapons = true;
+				this.slowMotionMenus = true;
+				this.slowMotionCinematic = true;
+			}
+			else
+			{
+				this.musicOn = true;
+			}
+		}
+	}
+
+	public void ResetCharSelect()
+	{
+		this.CShairType = new string[4, 50];
+		this.CShairColor = new string[4, 50];
+		this.CSfacialHairColor = new string[4, 50];
+		this.CSfacialHairType = new string[4, 50];
+		this.CSskinColor = new string[4, 50];
+		this.CShairColor32 = new Color32[4, 50];
+		this.CSfacialHairColor32 = new Color32[4, 50];
+		this.CSskinColor32 = new Color32[4, 50];
+		this.CSarmorBehindHair = new bool[50];
+		this.CScantShowHair = new bool[50];
+	}
+
+	private void Start()
+	{
+	}
+
+	public void Store()
+	{
+		this.gotData = true;
+	}
+
+	public void RetrieveStuff()
+	{
+	}
+
+	public void RetrieveInitialStats(int playerNum)
+	{
+		Agent agent = null;
+		if (playerNum == 1)
+		{
+			agent = GameController.gameController.playerAgent;
+		}
+		else if (playerNum == 2)
+		{
+			agent = GameController.gameController.playerAgent2;
+		}
+		else if (GameController.gameController.fourPlayerMode)
+		{
+			if (playerNum == 3)
+			{
+				agent = GameController.gameController.playerAgent3;
+			}
+			else if (playerNum == 4)
+			{
+				agent = GameController.gameController.playerAgent4;
+			}
+		}
+		agent.agentHitboxScript.skinColorName = this.skinColor[playerNum];
+		agent.agentHitboxScript.hairColorName = this.hairColor[playerNum];
+		agent.agentHitboxScript.facialHairColorName = this.hairColor[playerNum];
+		agent.agentHitboxScript.skinColor = this.skinColor32[playerNum];
+		agent.agentHitboxScript.hairColor = this.hairColor32[playerNum];
+		agent.agentHitboxScript.facialHairColor = this.facialHairColor32[playerNum];
+		agent.agentHitboxScript.hairType = this.hairType[playerNum];
+		agent.agentHitboxScript.facialHairType = this.facialHairType[playerNum];
+		agent.agentHitboxScript.hasSetup = true;
+		agent.inventory.ChooseWeapon();
+	}
+}

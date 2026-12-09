@@ -1,0 +1,586 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using Google2u;
+using UnityEngine;
+
+public class NameDB : MonoBehaviour
+{
+	public GameController gc;
+
+	public string language;
+
+	public static bool gotFanTranslations;
+
+	public static Dictionary<string, string> fanAgent = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanItem = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanObject = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanStatusEffect = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanInterface = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanDialogue = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanDescription = new Dictionary<string, string>();
+
+	public static Dictionary<string, string> fanUnlock = new Dictionary<string, string>();
+
+	private static string SPLIT_RE = ",(?=(?:[^\"]*\"[^\"]*\")*(?![^\"]*\"))";
+
+	private static string LINE_SPLIT_RE = "\\r\\n|\\n\\r|\\n|\\r";
+
+	private static char[] TRIM_CHARS = new char[] { '"' };
+
+	private void Awake()
+	{
+	}
+
+	public void RealAwake()
+	{
+		this.gc = GameController.gameController;
+		if (this.gc.sessionDataBig.gameLanguage != string.Empty && this.gc.sessionDataBig.gameLanguage != null)
+		{
+			this.language = this.gc.sessionDataBig.gameLanguage;
+		}
+		else
+		{
+			this.language = "english";
+		}
+		if ((this.gc.sessionDataBig.fanTranslationsOn || this.gc.translationFiles) && !NameDB.gotFanTranslations)
+		{
+			this.GetTranslations();
+		}
+	}
+
+	private void Start()
+	{
+	}
+
+	public void GetTranslations()
+	{
+		base.StartCoroutine(this.GetCSV("SOR Names - AgentNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - ItemNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - ObjectNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - StatusEffectNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - InterfaceNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - DialogueNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - DescriptionNameDB"));
+		base.StartCoroutine(this.GetCSV("SOR Names - UnlockNameDB"));
+		NameDB.gotFanTranslations = true;
+	}
+
+	private IEnumerator GetCSV(string csvFileName)
+	{
+		string myText = string.Empty;
+		WWW www = new WWW(string.Concat(new string[]
+		{
+			"file://",
+			Application.dataPath,
+			"/Localization/",
+			csvFileName,
+			".csv"
+		}));
+		yield return www;
+		if (www.error == null)
+		{
+			myText = www.text;
+		}
+		else
+		{
+			Debug.Log("Couldn't find file " + csvFileName + ".csv");
+		}
+		Dictionary<string, string> myDic = null;
+		switch (csvFileName)
+		{
+		case "SOR Names - AgentNameDB":
+			myDic = NameDB.fanAgent;
+			break;
+		case "SOR Names - ItemNameDB":
+			myDic = NameDB.fanItem;
+			break;
+		case "SOR Names - ObjectNameDB":
+			myDic = NameDB.fanObject;
+			break;
+		case "SOR Names - StatusEffectNameDB":
+			myDic = NameDB.fanStatusEffect;
+			break;
+		case "SOR Names - InterfaceNameDB":
+			myDic = NameDB.fanInterface;
+			break;
+		case "SOR Names - DialogueNameDB":
+			myDic = NameDB.fanDialogue;
+			break;
+		case "SOR Names - DescriptionNameDB":
+			myDic = NameDB.fanDescription;
+			break;
+		case "SOR Names - UnlockNameDB":
+			myDic = NameDB.fanUnlock;
+			break;
+		}
+		if (myDic != null)
+		{
+			myDic.Clear();
+			string[] array = Regex.Split(myText, NameDB.LINE_SPLIT_RE);
+			for (int i = 1; i < array.Length; i++)
+			{
+				string[] array2 = Regex.Split(array[i], NameDB.SPLIT_RE);
+				if (array2.Length != 0 && !(array2[0] == string.Empty))
+				{
+					if (array2[2] == string.Empty)
+					{
+						string text = Regex.Replace(array2[1], "^\"|\"$", string.Empty);
+						text = text.Replace("\"\"", "\"");
+						myDic.Add(array2[0], text);
+					}
+					else
+					{
+						string text2 = Regex.Replace(array2[2], "^\"|\"$", string.Empty);
+						text2 = text2.Replace("\"\"", "\"");
+						myDic.Add(array2[0], text2);
+					}
+				}
+			}
+		}
+		yield break;
+	}
+
+	public AgentNameDBRow GetRowAgent(string in_RowString)
+	{
+		return this.gc.AgentNames.Rows[(int)Enum.Parse(typeof(AgentNameDB.rowIds), in_RowString)];
+	}
+
+	public ItemNameDBRow GetRowItem(string in_RowString)
+	{
+		return this.gc.ItemNames.Rows[(int)Enum.Parse(typeof(ItemNameDB.rowIds), in_RowString)];
+	}
+
+	public ObjectNameDBRow GetRowObject(string in_RowString)
+	{
+		return this.gc.ObjectNames.Rows[(int)Enum.Parse(typeof(ObjectNameDB.rowIds), in_RowString)];
+	}
+
+	public StatusEffectNameDBRow GetRowStatusEffect(string in_RowString)
+	{
+		return this.gc.StatusEffectNames.Rows[(int)Enum.Parse(typeof(StatusEffectNameDB.rowIds), in_RowString)];
+	}
+
+	public InterfaceNameDBRow GetRowInterface(string in_RowString)
+	{
+		return this.gc.InterfaceNames.Rows[(int)Enum.Parse(typeof(InterfaceNameDB.rowIds), in_RowString)];
+	}
+
+	public DialogueNameDBRow GetRowDialogue(string in_RowString)
+	{
+		return this.gc.DialogueNames.Rows[(int)Enum.Parse(typeof(DialogueNameDB.rowIds), in_RowString)];
+	}
+
+	public DescriptionNameDBRow GetRowDescription(string in_RowString)
+	{
+		return this.gc.DescriptionNames.Rows[(int)Enum.Parse(typeof(DescriptionNameDB.rowIds), in_RowString)];
+	}
+
+	public UnlockNameDBRow GetRowUnlock(string in_RowString)
+	{
+		return this.gc.UnlockNames.Rows[(int)Enum.Parse(typeof(UnlockNameDB.rowIds), in_RowString)];
+	}
+
+	public string GetName(string myName, string type)
+	{
+		if (type != null)
+		{
+			if (NameDB.<>f__switch$map44 == null)
+			{
+				NameDB.<>f__switch$map44 = new Dictionary<string, int>(8)
+				{
+					{ "Agent", 0 },
+					{ "Item", 1 },
+					{ "Object", 2 },
+					{ "StatusEffect", 3 },
+					{ "Interface", 4 },
+					{ "Dialogue", 5 },
+					{ "Description", 6 },
+					{ "Unlock", 7 }
+				};
+			}
+			int num;
+			if (NameDB.<>f__switch$map44.TryGetValue(type, out num))
+			{
+				switch (num)
+				{
+				case 0:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanAgent[myName];
+						}
+						string text = string.Empty;
+						string text2 = this.language;
+						switch (text2)
+						{
+						case "english":
+							return this.GetRowAgent(myName)._English;
+						case "schinese":
+							text = this.GetRowAgent(myName)._Chinese;
+							break;
+						case "german":
+							text = this.GetRowAgent(myName)._German;
+							break;
+						case "spanish":
+							text = this.GetRowAgent(myName)._Spanish;
+							break;
+						case "portuguese":
+							text = this.GetRowAgent(myName)._Portuguese;
+							break;
+						case "russian":
+							text = this.GetRowAgent(myName)._Russian;
+							break;
+						case "french":
+							text = this.GetRowAgent(myName)._French;
+							break;
+						case "koreana":
+							text = this.GetRowAgent(myName)._Korean;
+							break;
+						}
+						if (text == string.Empty)
+						{
+							text = this.GetRowAgent(myName)._English;
+						}
+						return text;
+					}
+					catch
+					{
+					}
+					goto IL_0ED1;
+				case 1:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanItem[myName];
+						}
+						string text3 = string.Empty;
+						string text4 = this.language;
+						switch (text4)
+						{
+						case "english":
+							return this.GetRowItem(myName)._English;
+						case "schinese":
+							text3 = this.GetRowItem(myName)._Chinese;
+							break;
+						case "german":
+							text3 = this.GetRowItem(myName)._German;
+							break;
+						case "spanish":
+							text3 = this.GetRowItem(myName)._Spanish;
+							break;
+						case "portuguese":
+							text3 = this.GetRowItem(myName)._Portuguese;
+							break;
+						case "russian":
+							text3 = this.GetRowItem(myName)._Russian;
+							break;
+						case "french":
+							text3 = this.GetRowItem(myName)._French;
+							break;
+						case "koreana":
+							text3 = this.GetRowItem(myName)._Korean;
+							break;
+						}
+						if (text3 == string.Empty)
+						{
+							text3 = this.GetRowItem(myName)._English;
+						}
+						return text3;
+					}
+					catch
+					{
+					}
+					goto IL_0ED1;
+				case 2:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanObject[myName];
+						}
+						string text5 = string.Empty;
+						string text6 = this.language;
+						switch (text6)
+						{
+						case "english":
+							return this.GetRowObject(myName)._English;
+						case "schinese":
+							text5 = this.GetRowObject(myName)._Chinese;
+							break;
+						case "german":
+							text5 = this.GetRowObject(myName)._German;
+							break;
+						case "spanish":
+							text5 = this.GetRowObject(myName)._Spanish;
+							break;
+						case "portuguese":
+							text5 = this.GetRowObject(myName)._Portuguese;
+							break;
+						case "russian":
+							text5 = this.GetRowObject(myName)._Russian;
+							break;
+						case "french":
+							text5 = this.GetRowObject(myName)._French;
+							break;
+						case "koreana":
+							text5 = this.GetRowObject(myName)._Korean;
+							break;
+						}
+						if (text5 == string.Empty)
+						{
+							text5 = this.GetRowObject(myName)._English;
+						}
+						return text5;
+					}
+					catch
+					{
+					}
+					goto IL_0ED1;
+				case 3:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanStatusEffect[myName];
+						}
+						string text7 = string.Empty;
+						string text8 = this.language;
+						switch (text8)
+						{
+						case "english":
+							return this.GetRowStatusEffect(myName)._English;
+						case "schinese":
+							text7 = this.GetRowStatusEffect(myName)._Chinese;
+							break;
+						case "german":
+							text7 = this.GetRowStatusEffect(myName)._German;
+							break;
+						case "spanish":
+							text7 = this.GetRowStatusEffect(myName)._Spanish;
+							break;
+						case "portuguese":
+							text7 = this.GetRowStatusEffect(myName)._Portuguese;
+							break;
+						case "russian":
+							text7 = this.GetRowStatusEffect(myName)._Russian;
+							break;
+						case "french":
+							text7 = this.GetRowStatusEffect(myName)._French;
+							break;
+						case "koreana":
+							text7 = this.GetRowStatusEffect(myName)._Korean;
+							break;
+						}
+						if (text7 == string.Empty)
+						{
+							text7 = this.GetRowStatusEffect(myName)._English;
+						}
+						return text7;
+					}
+					catch
+					{
+					}
+					goto IL_0ED1;
+				case 4:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanInterface[myName];
+						}
+						string text9 = string.Empty;
+						string text10 = this.language;
+						switch (text10)
+						{
+						case "english":
+							return this.GetRowInterface(myName)._English;
+						case "schinese":
+							text9 = this.GetRowInterface(myName)._Chinese;
+							break;
+						case "german":
+							text9 = this.GetRowInterface(myName)._German;
+							break;
+						case "spanish":
+							text9 = this.GetRowInterface(myName)._Spanish;
+							break;
+						case "portuguese":
+							text9 = this.GetRowInterface(myName)._Portuguese;
+							break;
+						case "russian":
+							text9 = this.GetRowInterface(myName)._Russian;
+							break;
+						case "french":
+							text9 = this.GetRowInterface(myName)._French;
+							break;
+						case "koreana":
+							text9 = this.GetRowInterface(myName)._Korean;
+							break;
+						}
+						if (text9 == string.Empty)
+						{
+							text9 = this.GetRowInterface(myName)._English;
+						}
+						return text9;
+					}
+					catch
+					{
+					}
+					goto IL_0ED1;
+				case 5:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanDialogue[myName];
+						}
+						string text11 = string.Empty;
+						string text12 = this.language;
+						switch (text12)
+						{
+						case "english":
+							return this.GetRowDialogue(myName)._English;
+						case "schinese":
+							text11 = this.GetRowDialogue(myName)._Chinese;
+							break;
+						case "german":
+							text11 = this.GetRowDialogue(myName)._German;
+							break;
+						case "spanish":
+							text11 = this.GetRowDialogue(myName)._Spanish;
+							break;
+						case "portuguese":
+							text11 = this.GetRowDialogue(myName)._Portuguese;
+							break;
+						case "russian":
+							text11 = this.GetRowDialogue(myName)._Russian;
+							break;
+						case "french":
+							text11 = this.GetRowDialogue(myName)._French;
+							break;
+						case "koreana":
+							text11 = this.GetRowDialogue(myName)._Korean;
+							break;
+						}
+						if (text11 == string.Empty)
+						{
+							text11 = this.GetRowDialogue(myName)._English;
+						}
+						return text11;
+					}
+					catch
+					{
+						return "E_NoDialog";
+					}
+					break;
+				case 6:
+					break;
+				case 7:
+					try
+					{
+						if (this.gc.sessionDataBig.fanTranslationsOn)
+						{
+							return NameDB.fanUnlock[myName];
+						}
+						string text13 = string.Empty;
+						string text14 = this.language;
+						switch (text14)
+						{
+						case "english":
+							return this.GetRowUnlock(myName)._English;
+						case "schinese":
+							text13 = this.GetRowUnlock(myName)._Chinese;
+							break;
+						case "german":
+							text13 = this.GetRowUnlock(myName)._German;
+							break;
+						case "spanish":
+							text13 = this.GetRowUnlock(myName)._Spanish;
+							break;
+						case "portuguese":
+							text13 = this.GetRowUnlock(myName)._Portuguese;
+							break;
+						case "russian":
+							text13 = this.GetRowUnlock(myName)._Russian;
+							break;
+						case "french":
+							text13 = this.GetRowUnlock(myName)._French;
+							break;
+						case "koreana":
+							text13 = this.GetRowUnlock(myName)._Korean;
+							break;
+						}
+						if (text13 == string.Empty)
+						{
+							text13 = this.GetRowUnlock(myName)._English;
+						}
+						return text13;
+					}
+					catch
+					{
+					}
+					goto IL_0ED1;
+				case 8:
+					goto IL_0ECC;
+				default:
+					goto IL_0ECC;
+				}
+				try
+				{
+					if (this.gc.sessionDataBig.fanTranslationsOn)
+					{
+						return NameDB.fanDescription[myName];
+					}
+					string text15 = string.Empty;
+					string text16 = this.language;
+					switch (text16)
+					{
+					case "english":
+						return this.GetRowDescription(myName)._English;
+					case "schinese":
+						text15 = this.GetRowDescription(myName)._Chinese;
+						break;
+					case "german":
+						text15 = this.GetRowDescription(myName)._German;
+						break;
+					case "spanish":
+						text15 = this.GetRowDescription(myName)._Spanish;
+						break;
+					case "portuguese":
+						text15 = this.GetRowDescription(myName)._Portuguese;
+						break;
+					case "russian":
+						text15 = this.GetRowDescription(myName)._Russian;
+						break;
+					case "french":
+						text15 = this.GetRowDescription(myName)._French;
+						break;
+					case "koreana":
+						text15 = this.GetRowDescription(myName)._Korean;
+						break;
+					}
+					if (text15 == string.Empty)
+					{
+						text15 = this.GetRowDescription(myName)._English;
+					}
+					return text15;
+				}
+				catch
+				{
+				}
+			}
+		}
+		IL_0ECC:
+		IL_0ED1:
+		return "E_" + myName;
+	}
+}

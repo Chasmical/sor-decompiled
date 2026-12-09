@@ -1,0 +1,608 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
+using UnityEngine;
+
+public class SaveGame : MonoBehaviour
+{
+	private GameController gc;
+
+	public bool isValidMultiplayerCheck;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+	}
+
+	public InvItem GetItem(InvItemLight myItem)
+	{
+		InvItem invItem = new InvItem();
+		invItem.itemNetID = myItem.itemNetID;
+		invItem.invItemID = myItem.invItemID;
+		invItem.invItemName = myItem.invItemName;
+		invItem.invItemRealName = myItem.invItemRealName;
+		invItem.invItemDescription = myItem.invItemDescription;
+		invItem.spriteName = myItem.spriteName;
+		invItem.invItemCount = myItem.invItemCount;
+		invItem.equipped = myItem.equipped;
+		invItem.hierarchy = myItem.hierarchy;
+		invItem.itemValue = myItem.itemValue;
+		invItem.slotNum = myItem.slotNum;
+		invItem.autoSortToolbarSlot = myItem.autoSortToolbarSlot;
+		invItem.initCount = myItem.initCount;
+		invItem.rewardCount = myItem.rewardCount;
+		invItem.maxAmmo = myItem.maxAmmo;
+		invItem.lowCountThreshold = myItem.lowCountThreshold;
+		invItem.stackable = myItem.stackable;
+		invItem.stackableContents = myItem.stackableContents;
+		invItem.specialDamage = myItem.specialDamage;
+		invItem.incendiaryDamage = myItem.incendiaryDamage;
+		invItem.throwDistance = myItem.throwDistance;
+		invItem.throwDamage = myItem.throwDamage;
+		invItem.touchDamage = myItem.touchDamage;
+		invItem.otherDamage = myItem.otherDamage;
+		invItem.meleeDamage = myItem.meleeDamage;
+		invItem.nonLethal = myItem.nonLethal;
+		invItem.rapidFire = myItem.rapidFire;
+		invItem.itemType = myItem.itemType;
+		invItem.specificChunk = myItem.specificChunk;
+		invItem.specificSector = myItem.specificSector;
+		invItem.healthChange = myItem.healthChange;
+		invItem.statusEffect = myItem.statusEffect;
+		invItem.goesInToolbar = myItem.goesInToolbar;
+		invItem.cantBeCloned = myItem.cantBeCloned;
+		invItem.dontAutomaticallySelect = myItem.dontAutomaticallySelect;
+		invItem.isWeapon = myItem.isWeapon;
+		invItem.isArmor = myItem.isArmor;
+		invItem.isArmorHead = myItem.isArmorHead;
+		invItem.questItem = myItem.questItem;
+		invItem.permanentHeadPiece = myItem.permanentHeadPiece;
+		invItem.behindHair = myItem.behindHair;
+		invItem.cantShowHair = myItem.cantShowHair;
+		invItem.destroyAtLevelEnd = myItem.destroyAtLevelEnd;
+		invItem.specialMeleeTexture = myItem.specialMeleeTexture;
+		invItem.doSpill = myItem.doSpill;
+		invItem.canHaveStartingOwner = myItem.canHaveStartingOwner;
+		invItem.stealable = myItem.stealable;
+		invItem.treasureVal = myItem.treasureVal;
+		invItem.used = myItem.used;
+		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
+		invItem.hitSoundType = myItem.hitSoundType;
+		invItem.armorDepletionType = myItem.armorDepletionType;
+		invItem.startingChunk = myItem.startingChunk;
+		invItem.ownerID = myItem.ownerID;
+		invItem.canFix = myItem.canFix;
+		invItem.tiedToItemCode = myItem.tiedToItemCode;
+		invItem.Categories = myItem.Categories;
+		invItem.contents = myItem.contents;
+		invItem.chunks = myItem.chunks;
+		invItem.sectors = myItem.sectors;
+		invItem.speedMod = myItem.speedMod;
+		invItem.strengthMod = myItem.strengthMod;
+		invItem.accuracyMod = myItem.accuracyMod;
+		invItem.enduranceMod = myItem.enduranceMod;
+		invItem.shadowOffset = myItem.shadowOffset;
+		invItem.chanceToWear = myItem.chanceToWear;
+		invItem.colliderSize = myItem.colliderSize;
+		invItem.LoadItemSprite(invItem.spriteName);
+		return invItem;
+	}
+
+	public InvItemLight GetItemLight(InvItem myItem)
+	{
+		return new InvItemLight
+		{
+			invItemID = myItem.itemNetID,
+			invItemID = myItem.invItemID,
+			invItemName = myItem.invItemName,
+			invItemRealName = myItem.invItemRealName,
+			invItemDescription = myItem.invItemDescription,
+			spriteName = myItem.spriteName,
+			invItemCount = myItem.invItemCount,
+			equipped = myItem.equipped,
+			hierarchy = myItem.hierarchy,
+			itemValue = myItem.itemValue,
+			slotNum = myItem.slotNum,
+			autoSortToolbarSlot = myItem.autoSortToolbarSlot,
+			initCount = myItem.initCount,
+			rewardCount = myItem.rewardCount,
+			maxAmmo = myItem.maxAmmo,
+			lowCountThreshold = myItem.lowCountThreshold,
+			stackable = myItem.stackable,
+			stackableContents = myItem.stackableContents,
+			specialDamage = myItem.specialDamage,
+			incendiaryDamage = myItem.incendiaryDamage,
+			throwDistance = myItem.throwDistance,
+			throwDamage = myItem.throwDamage,
+			touchDamage = myItem.touchDamage,
+			otherDamage = myItem.otherDamage,
+			meleeDamage = myItem.meleeDamage,
+			nonLethal = myItem.nonLethal,
+			rapidFire = myItem.rapidFire,
+			itemType = myItem.itemType,
+			specificChunk = myItem.specificChunk,
+			specificSector = myItem.specificSector,
+			healthChange = myItem.healthChange,
+			statusEffect = myItem.statusEffect,
+			goesInToolbar = myItem.goesInToolbar,
+			cantBeCloned = myItem.cantBeCloned,
+			dontAutomaticallySelect = myItem.dontAutomaticallySelect,
+			isWeapon = myItem.isWeapon,
+			isArmor = myItem.isArmor,
+			isArmorHead = myItem.isArmorHead,
+			questItem = myItem.questItem,
+			permanentHeadPiece = myItem.permanentHeadPiece,
+			behindHair = myItem.behindHair,
+			cantShowHair = myItem.cantShowHair,
+			destroyAtLevelEnd = myItem.destroyAtLevelEnd,
+			specialMeleeTexture = myItem.specialMeleeTexture,
+			doSpill = myItem.doSpill,
+			canHaveStartingOwner = myItem.canHaveStartingOwner,
+			stealable = myItem.stealable,
+			treasureVal = myItem.treasureVal,
+			used = myItem.used,
+			addedToMoneyCount = myItem.addedToMoneyCount,
+			hitSoundType = myItem.hitSoundType,
+			armorDepletionType = myItem.armorDepletionType,
+			startingChunk = myItem.startingChunk,
+			ownerID = myItem.ownerID,
+			canFix = myItem.canFix,
+			tiedToItemCode = myItem.tiedToItemCode,
+			Categories = myItem.Categories,
+			contents = myItem.contents,
+			chunks = myItem.chunks,
+			sectors = myItem.sectors,
+			speedMod = myItem.speedMod,
+			strengthMod = myItem.strengthMod,
+			accuracyMod = myItem.accuracyMod,
+			enduranceMod = myItem.enduranceMod,
+			shadowOffset = myItem.shadowOffset,
+			chanceToWear = myItem.chanceToWear,
+			colliderSize = myItem.colliderSize
+		};
+	}
+
+	public Color32Light GetColor32Light(Color32 myColor)
+	{
+		return new Color32Light
+		{
+			r = myColor.r,
+			g = myColor.g,
+			b = myColor.b,
+			a = myColor.a
+		};
+	}
+
+	public Color32 GetColor32(Color32Light myColor)
+	{
+		return new Color32
+		{
+			r = myColor.r,
+			g = myColor.g,
+			b = myColor.b,
+			a = myColor.a
+		};
+	}
+
+	public StatusEffectLight GetStatusEffectLight(StatusEffect myStatusEffect)
+	{
+		return new StatusEffectLight
+		{
+			statusEffectName = myStatusEffect.statusEffectName,
+			curTime = myStatusEffect.curTime,
+			prevTime = myStatusEffect.prevTime,
+			onDisplay = myStatusEffect.onDisplay,
+			startTime = myStatusEffect.startTime,
+			infiniteTime = myStatusEffect.infiniteTime,
+			keepBetweenLevels = myStatusEffect.keepBetweenLevels,
+			dontRemoveOnDeath = myStatusEffect.dontRemoveOnDeath
+		};
+	}
+
+	public StatusEffect GetStatusEffect(StatusEffectLight myStatusEffect)
+	{
+		return new StatusEffect
+		{
+			statusEffectName = myStatusEffect.statusEffectName,
+			curTime = myStatusEffect.curTime,
+			prevTime = myStatusEffect.prevTime,
+			onDisplay = myStatusEffect.onDisplay,
+			startTime = myStatusEffect.startTime,
+			infiniteTime = myStatusEffect.infiniteTime,
+			keepBetweenLevels = myStatusEffect.keepBetweenLevels,
+			dontRemoveOnDeath = myStatusEffect.dontRemoveOnDeath
+		};
+	}
+
+	public void Invalidate()
+	{
+		if (this.gc.serverPlayer)
+		{
+			try
+			{
+				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				{
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
+				}
+				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				{
+					Debug.LogError("Could not create directory");
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+					binaryFormatter.Serialize(fileStream, new SaveGameData
+					{
+						invalidate = true
+					});
+					fileStream.Close();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Couldn't save game data!");
+			}
+		}
+	}
+
+	public bool IsValid()
+	{
+		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+			SaveGameData saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+			if (saveGameData.multiplayerMode)
+			{
+				this.isValidMultiplayerCheck = true;
+			}
+			else
+			{
+				this.isValidMultiplayerCheck = false;
+			}
+			fileStream.Close();
+			if (!saveGameData.invalidate)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void Save()
+	{
+		if (this.gc.debugMode || this.gc.freeVersion || this.gc.demoMode)
+		{
+			return;
+		}
+		if (this.gc.serverPlayer)
+		{
+			try
+			{
+				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				{
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
+				}
+				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				{
+					Debug.LogError("Could not create directory");
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+					SaveGameData saveGameData = new SaveGameData();
+					saveGameData.randomSeedLetter = this.gc.sessionData.randomSeedLetter;
+					saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
+					saveGameData.filled = this.gc.sessionData.filled;
+					saveGameData.agentName = this.gc.sessionData.agentName;
+					saveGameData.gender = this.gc.sessionData.gender;
+					saveGameData.firstName = this.gc.sessionData.firstName;
+					saveGameData.lastName = this.gc.sessionData.lastName;
+					saveGameData.health = this.gc.sessionData.health;
+					saveGameData.healthMax = this.gc.sessionData.healthMax;
+					saveGameData.ghost = this.gc.sessionData.ghost;
+					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
+					saveGameData.inhuman = this.gc.sessionData.inhuman;
+					saveGameData.enforcer = this.gc.sessionData.enforcer;
+					saveGameData.shirtless = this.gc.sessionData.shirtless;
+					saveGameData.pantsless = this.gc.sessionData.pantsless;
+					saveGameData.scary = this.gc.sessionData.scary;
+					saveGameData.confused = this.gc.sessionData.confused;
+					saveGameData.hardToSeeFromDistance = this.gc.sessionData.hardToSeeFromDistance;
+					saveGameData.timeSinceLastTookDrugs = this.gc.sessionData.timeSinceLastTookDrugs;
+					saveGameData.enduranceStatDefault = this.gc.sessionData.enduranceStatDefault;
+					saveGameData.enduranceStatMod = this.gc.sessionData.enduranceStatMod;
+					saveGameData.speedMax = this.gc.sessionData.speedMax;
+					saveGameData.speedStatDefault = this.gc.sessionData.speedStatDefault;
+					saveGameData.speedStatMod = this.gc.sessionData.speedStatMod;
+					saveGameData.strength = this.gc.sessionData.strength;
+					saveGameData.strengthMax = this.gc.sessionData.strengthMax;
+					saveGameData.strengthStatDefault = this.gc.sessionData.strengthStatDefault;
+					saveGameData.strengthStatMod = this.gc.sessionData.strengthStatMod;
+					saveGameData.accuracyStatDefault = this.gc.sessionData.accuracyStatDefault;
+					saveGameData.accuracyStatMod = this.gc.sessionData.accuracyStatMod;
+					saveGameData.critChance = this.gc.sessionData.critChance;
+					saveGameData.employerNum = this.gc.sessionData.employerNum;
+					saveGameData.debtAmount = this.gc.sessionData.debtAmount;
+					saveGameData.modMeleeSkill = this.gc.sessionData.modMeleeSkill;
+					saveGameData.modGunSkill = this.gc.sessionData.modGunSkill;
+					saveGameData.modToughness = this.gc.sessionData.modToughness;
+					saveGameData.modVigilant = this.gc.sessionData.modVigilant;
+					saveGameData.statusEffectList = new List<StatusEffectLight>[30];
+					for (int i = 0; i < this.gc.sessionData.statusEffectList.Length; i++)
+					{
+						saveGameData.statusEffectList[i] = new List<StatusEffectLight>();
+						if (this.gc.sessionData.statusEffectList[i] != null)
+						{
+							for (int j = 0; j < this.gc.sessionData.statusEffectList[i].Count; j++)
+							{
+								StatusEffectLight statusEffectLight = this.GetStatusEffectLight(this.gc.sessionData.statusEffectList[i][j]);
+								saveGameData.statusEffectList[i].Add(statusEffectLight);
+							}
+						}
+					}
+					saveGameData.invItemList = new List<InvItemLight>[30];
+					for (int k = 0; k < this.gc.sessionData.invItemList.Length; k++)
+					{
+						saveGameData.invItemList[k] = new List<InvItemLight>();
+						if (this.gc.sessionData.invItemList[k] != null)
+						{
+							for (int l = 0; l < this.gc.sessionData.invItemList[k].Count; l++)
+							{
+								InvItemLight itemLight = this.GetItemLight(this.gc.sessionData.invItemList[k][l]);
+								saveGameData.invItemList[k].Add(itemLight);
+							}
+						}
+					}
+					saveGameData.traitList = this.gc.sessionData.traitList;
+					saveGameData.equippedWeapon = new InvItemLight[30];
+					saveGameData.equippedSpecialAbility = new InvItemLight[30];
+					saveGameData.equippedArmor = new InvItemLight[30];
+					saveGameData.equippedArmorHead = new InvItemLight[30];
+					saveGameData.defaultArmorHead = new InvItemLight[30];
+					for (int m = 0; m < saveGameData.equippedWeapon.Length; m++)
+					{
+						if (this.gc.sessionData.equippedWeapon[m] != null)
+						{
+							saveGameData.equippedWeapon[m] = this.GetItemLight(this.gc.sessionData.equippedWeapon[m]);
+						}
+						if (this.gc.sessionData.equippedSpecialAbility[m] != null)
+						{
+							saveGameData.equippedSpecialAbility[m] = this.GetItemLight(this.gc.sessionData.equippedSpecialAbility[m]);
+						}
+						if (this.gc.sessionData.equippedArmor[m] != null)
+						{
+							saveGameData.equippedArmor[m] = this.GetItemLight(this.gc.sessionData.equippedArmor[m]);
+						}
+						if (this.gc.sessionData.equippedArmorHead[m] != null)
+						{
+							saveGameData.equippedArmorHead[m] = this.GetItemLight(this.gc.sessionData.equippedArmorHead[m]);
+						}
+						if (this.gc.sessionData.defaultArmorHead[m] != null)
+						{
+							saveGameData.defaultArmorHead[m] = this.GetItemLight(this.gc.sessionData.defaultArmorHead[m]);
+						}
+					}
+					saveGameData.skillPoints = this.gc.sessionData.skillPoints;
+					saveGameData.skillLevel = this.gc.sessionData.skillLevel;
+					saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
+					saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
+					saveGameData.gangbangersKilled = this.gc.sessionData.gangbangersKilled;
+					saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
+					saveGameData.skinColor = new Color32Light[30];
+					saveGameData.hairColor = new Color32Light[30];
+					saveGameData.facialHairColor = new Color32Light[30];
+					saveGameData.bodyColor = new Color32Light[30];
+					saveGameData.legsColor = new Color32Light[30];
+					saveGameData.eyesColor = new Color32Light[30];
+					for (int n = 0; n < saveGameData.skinColor.Length; n++)
+					{
+						saveGameData.skinColor[n] = this.GetColor32Light(this.gc.sessionData.skinColor[n]);
+						saveGameData.hairColor[n] = this.GetColor32Light(this.gc.sessionData.hairColor[n]);
+						saveGameData.facialHairColor[n] = this.GetColor32Light(this.gc.sessionData.facialHairColor[n]);
+						saveGameData.bodyColor[n] = this.GetColor32Light(this.gc.sessionData.bodyColor[n]);
+						saveGameData.legsColor[n] = this.GetColor32Light(this.gc.sessionData.legsColor[n]);
+						saveGameData.eyesColor[n] = this.GetColor32Light(this.gc.sessionData.eyesColor[n]);
+					}
+					saveGameData.skinColorName = this.gc.sessionData.skinColorName;
+					saveGameData.hairColorName = this.gc.sessionData.hairColorName;
+					saveGameData.facialHairColorName = this.gc.sessionData.facialHairColorName;
+					saveGameData.hairType = this.gc.sessionData.hairType;
+					saveGameData.facialHairType = this.gc.sessionData.facialHairType;
+					saveGameData.headPieceType = this.gc.sessionData.headPieceType;
+					saveGameData.canHaveFacialHair = this.gc.sessionData.canHaveFacialHair;
+					saveGameData.cantShowHairUnderHeadPiece = this.gc.sessionData.cantShowHairUnderHeadPiece;
+					saveGameData.endStats = this.gc.sessionData.endStats;
+					saveGameData.syringesIdentified = this.gc.sessionData.syringesIdentified;
+					saveGameData.syringeReferences = this.gc.sessionData.syringeReferences;
+					saveGameData.syringeColorsAvailable = this.gc.sessionData.syringeColorsAvailable;
+					saveGameData.questItemsGiven = this.gc.sessionData.questItemsGiven;
+					saveGameData.usedChunks = this.gc.sessionData.usedChunks;
+					saveGameData.challenges = this.gc.sessionDataBig.challenges;
+					saveGameData.coopMode = this.gc.sessionDataBig.coopMode;
+					saveGameData.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
+					saveGameData.threePlayer = this.gc.sessionDataBig.threePlayer;
+					saveGameData.multiplayerMode = this.gc.sessionDataBig.multiplayerMode;
+					saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
+					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+					binaryFormatter.Serialize(fileStream, saveGameData);
+					fileStream.Close();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Couldn't load game data!");
+			}
+		}
+	}
+
+	public void Load()
+	{
+		this.gc = GameController.gameController;
+		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+			SaveGameData saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+			fileStream.Close();
+			this.gc.sessionData.randomSeedLetter = saveGameData.randomSeedLetter;
+			this.gc.sessionData.randomSeedNum = saveGameData.randomSeedNum;
+			this.gc.sessionData.filled = saveGameData.filled;
+			this.gc.sessionData.agentName = saveGameData.agentName;
+			this.gc.sessionData.gender = saveGameData.gender;
+			this.gc.sessionData.firstName = saveGameData.firstName;
+			this.gc.sessionData.lastName = saveGameData.lastName;
+			this.gc.sessionData.health = saveGameData.health;
+			this.gc.sessionData.healthMax = saveGameData.healthMax;
+			this.gc.sessionData.health = saveGameData.health;
+			this.gc.sessionData.ghost = saveGameData.ghost;
+			this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;
+			this.gc.sessionData.inhuman = saveGameData.inhuman;
+			this.gc.sessionData.enforcer = saveGameData.enforcer;
+			this.gc.sessionData.shirtless = saveGameData.shirtless;
+			this.gc.sessionData.pantsless = saveGameData.pantsless;
+			this.gc.sessionData.scary = saveGameData.scary;
+			this.gc.sessionData.confused = saveGameData.confused;
+			this.gc.sessionData.hardToSeeFromDistance = saveGameData.hardToSeeFromDistance;
+			this.gc.sessionData.timeSinceLastTookDrugs = saveGameData.timeSinceLastTookDrugs;
+			this.gc.sessionData.enduranceStatDefault = saveGameData.enduranceStatDefault;
+			this.gc.sessionData.enduranceStatMod = saveGameData.enduranceStatMod;
+			this.gc.sessionData.speedMax = saveGameData.speedMax;
+			this.gc.sessionData.speedStatDefault = saveGameData.speedStatDefault;
+			this.gc.sessionData.speedStatMod = saveGameData.speedStatMod;
+			this.gc.sessionData.strength = saveGameData.strength;
+			this.gc.sessionData.strengthMax = saveGameData.strengthMax;
+			this.gc.sessionData.strengthStatDefault = saveGameData.strengthStatDefault;
+			this.gc.sessionData.strengthStatMod = saveGameData.strengthStatMod;
+			this.gc.sessionData.accuracyStatDefault = saveGameData.accuracyStatDefault;
+			this.gc.sessionData.accuracyStatMod = saveGameData.accuracyStatMod;
+			this.gc.sessionData.critChance = saveGameData.critChance;
+			this.gc.sessionData.employerNum = saveGameData.employerNum;
+			this.gc.sessionData.debtAmount = saveGameData.debtAmount;
+			this.gc.sessionData.modMeleeSkill = saveGameData.modMeleeSkill;
+			this.gc.sessionData.modGunSkill = saveGameData.modGunSkill;
+			this.gc.sessionData.modToughness = saveGameData.modToughness;
+			this.gc.sessionData.modVigilant = saveGameData.modVigilant;
+			for (int i = 0; i < saveGameData.statusEffectList.Length; i++)
+			{
+				this.gc.sessionData.statusEffectList[i] = new List<StatusEffect>();
+				if (saveGameData.statusEffectList[i] != null)
+				{
+					for (int j = 0; j < saveGameData.statusEffectList[i].Count; j++)
+					{
+						StatusEffect statusEffect = this.GetStatusEffect(saveGameData.statusEffectList[i][j]);
+						this.gc.sessionData.statusEffectList[i].Add(statusEffect);
+					}
+				}
+			}
+			for (int k = 0; k < saveGameData.invItemList.Length; k++)
+			{
+				this.gc.sessionData.invItemList[k] = new List<InvItem>();
+				if (saveGameData.invItemList[k] != null)
+				{
+					for (int l = 0; l < saveGameData.invItemList[k].Count; l++)
+					{
+						InvItem item = this.GetItem(saveGameData.invItemList[k][l]);
+						this.gc.sessionData.invItemList[k].Add(item);
+					}
+				}
+			}
+			this.gc.sessionData.traitList = saveGameData.traitList;
+			this.gc.sessionData.equippedWeapon = new InvItem[30];
+			this.gc.sessionData.equippedSpecialAbility = new InvItem[30];
+			this.gc.sessionData.equippedArmor = new InvItem[30];
+			this.gc.sessionData.equippedArmorHead = new InvItem[30];
+			this.gc.sessionData.defaultArmorHead = new InvItem[30];
+			for (int m = 0; m < this.gc.sessionData.equippedWeapon.Length; m++)
+			{
+				if (saveGameData.equippedWeapon[m] != null)
+				{
+					this.gc.sessionData.equippedWeapon[m] = this.GetItem(saveGameData.equippedWeapon[m]);
+				}
+				if (saveGameData.equippedSpecialAbility[m] != null)
+				{
+					this.gc.sessionData.equippedSpecialAbility[m] = this.GetItem(saveGameData.equippedSpecialAbility[m]);
+				}
+				if (saveGameData.equippedArmor[m] != null)
+				{
+					this.gc.sessionData.equippedArmor[m] = this.GetItem(saveGameData.equippedArmor[m]);
+				}
+				if (saveGameData.equippedArmorHead[m] != null)
+				{
+					this.gc.sessionData.equippedArmorHead[m] = this.GetItem(saveGameData.equippedArmorHead[m]);
+				}
+				if (saveGameData.defaultArmorHead[m] != null)
+				{
+					this.gc.sessionData.defaultArmorHead[m] = this.GetItem(saveGameData.defaultArmorHead[m]);
+				}
+			}
+			this.gc.sessionData.skillPoints = saveGameData.skillPoints;
+			this.gc.sessionData.skillLevel = saveGameData.skillLevel;
+			this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
+			this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
+			this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
+			this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
+			this.gc.sessionData.skinColor = new Color32[30];
+			this.gc.sessionData.hairColor = new Color32[30];
+			this.gc.sessionData.facialHairColor = new Color32[30];
+			this.gc.sessionData.bodyColor = new Color32[30];
+			this.gc.sessionData.legsColor = new Color32[30];
+			this.gc.sessionData.eyesColor = new Color32[30];
+			for (int n = 0; n < this.gc.sessionData.skinColor.Length; n++)
+			{
+				if (saveGameData.skinColor[n] != null)
+				{
+					this.gc.sessionData.skinColor[n] = this.GetColor32(saveGameData.skinColor[n]);
+				}
+				if (saveGameData.hairColor[n] != null)
+				{
+					this.gc.sessionData.hairColor[n] = this.GetColor32(saveGameData.hairColor[n]);
+				}
+				if (saveGameData.facialHairColor[n] != null)
+				{
+					this.gc.sessionData.facialHairColor[n] = this.GetColor32(saveGameData.facialHairColor[n]);
+				}
+				if (saveGameData.bodyColor[n] != null)
+				{
+					this.gc.sessionData.bodyColor[n] = this.GetColor32(saveGameData.bodyColor[n]);
+				}
+				if (saveGameData.legsColor[n] != null)
+				{
+					this.gc.sessionData.legsColor[n] = this.GetColor32(saveGameData.legsColor[n]);
+				}
+				if (saveGameData.eyesColor[n] != null)
+				{
+					this.gc.sessionData.eyesColor[n] = this.GetColor32(saveGameData.eyesColor[n]);
+				}
+			}
+			this.gc.sessionData.skinColorName = saveGameData.skinColorName;
+			this.gc.sessionData.hairColorName = saveGameData.hairColorName;
+			this.gc.sessionData.facialHairColorName = saveGameData.facialHairColorName;
+			this.gc.sessionData.hairType = saveGameData.hairType;
+			this.gc.sessionData.facialHairType = saveGameData.facialHairType;
+			this.gc.sessionData.headPieceType = saveGameData.headPieceType;
+			this.gc.sessionData.canHaveFacialHair = saveGameData.canHaveFacialHair;
+			this.gc.sessionData.cantShowHairUnderHeadPiece = saveGameData.cantShowHairUnderHeadPiece;
+			this.gc.sessionData.endStats = saveGameData.endStats;
+			this.gc.sessionData.syringesIdentified = saveGameData.syringesIdentified;
+			this.gc.sessionData.syringeReferences = saveGameData.syringeReferences;
+			this.gc.sessionData.syringeColorsAvailable = saveGameData.syringeColorsAvailable;
+			this.gc.sessionData.questItemsGiven = saveGameData.questItemsGiven;
+			this.gc.sessionData.usedChunks = saveGameData.usedChunks;
+			this.gc.sessionDataBig.challenges = saveGameData.challenges;
+			this.gc.sessionDataBig.coopMode = saveGameData.coopMode;
+			this.gc.sessionDataBig.fourPlayerMode = saveGameData.fourPlayerMode;
+			this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;
+			this.gc.sessionDataBig.multiplayerMode = saveGameData.multiplayerMode;
+			this.gc.sessionDataBig.curLevel = saveGameData.curLevel;
+			this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
+		}
+	}
+
+	private void Update()
+	{
+	}
+}

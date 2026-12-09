@@ -1,0 +1,1564 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Movement : MonoBehaviour
+{
+	private GameController gc;
+
+	private Vector2 target;
+
+	private Vector3 target2;
+
+	private Vector2 prevPosition;
+
+	public PhysicsMaterial2D normalPhysics;
+
+	public PhysicsMaterial2D bouncyPhysics;
+
+	private GameObject objectTarget;
+
+	private PlayfieldObject playfieldObject;
+
+	private Agent agent;
+
+	private PathfindingAI pathfindingAI;
+
+	private Rigidbody2D rb;
+
+	private Transform tr;
+
+	private CircleCollider2D myCircleCollider;
+
+	public LayerMask myLayerMask;
+
+	public LayerMask myLayerMaskItemsCanPass;
+
+	public LayerMask myLayerMaskEfficient;
+
+	public LayerMask myLayerMaskShotLine;
+
+	public LayerMask myLayerMaskAimTarget;
+
+	public LayerMask myLayerMaskAllObjects;
+
+	public LayerMask myLayerMaskAllObjectsAndDoors;
+
+	private string tagWall = "Wall";
+
+	private string tagObjectReal = "ObjectReal";
+
+	private string tagAgentSprite = "AgentSprite";
+
+	private string tagDangerDetector = "DangerDetector";
+
+	private RaycastHit2D[] hitsAlloc;
+
+	private Collider2D myCollider;
+
+	public static List<int> recentlySpilledAngles = new List<int>();
+
+	private Coroutine knockBackAfterCoroutine;
+
+	public float dizzyCountdown;
+
+	public float EWDizzyDir;
+
+	public float NSDizzyDir;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.rb = base.GetComponent<Rigidbody2D>();
+		this.tr = base.transform;
+		this.myCircleCollider = base.GetComponent<CircleCollider2D>();
+		this.hitsAlloc = new RaycastHit2D[100];
+		this.playfieldObject = base.GetComponent<PlayfieldObject>();
+		this.agent = base.GetComponent<Agent>();
+	}
+
+	private void Start()
+	{
+	}
+
+	public void MoveNormal(int speed, tk2dCamera myCamera)
+	{
+		this.RotateToObject(this.objectTarget);
+		this.MoveForwardAtSpeed(30);
+	}
+
+	public void SetPositionTransform(int x, int y)
+	{
+		Vector2 vector = new Vector2((float)x, (float)y);
+		this.tr.position = vector;
+	}
+
+	public void SetPositionRigidBody(int x, int y)
+	{
+		Vector2 vector = new Vector2((float)x, (float)y);
+		this.rb.MovePosition(vector);
+	}
+
+	public void SetPositionToObject(GameObject otherObject)
+	{
+		this.tr.position = new Vector3(otherObject.transform.position.x, otherObject.transform.position.y, base.transform.position.z);
+	}
+
+	public void SetPositionToMouse(tk2dCamera myCamera)
+	{
+		this.tr.position = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -1f);
+		this.tr.position = vector;
+	}
+
+	public float GetDistance(GameObject object1, GameObject object2)
+	{
+		return Vector2.Distance(object1.transform.position, object2.transform.position);
+	}
+
+	public float GetDistanceMouse(GameObject object1, tk2dCamera myCamera)
+	{
+		return Vector2.Distance(object1.transform.position, myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition));
+	}
+
+	public void MoveForwardRBExact(float distance)
+	{
+		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.up).normalized * distance;
+		this.rb.MovePosition(this.rb.position + vector);
+	}
+
+	public void MoveForwardRBExactOffset(float distance)
+	{
+		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized * distance;
+		this.rb.MovePosition(this.rb.position + vector);
+	}
+
+	public void MoveForwardTransform(float distance)
+	{
+		this.tr.Translate(Vector2.up * distance, Space.Self);
+	}
+
+	public void MoveForwardAtSpeed(int speed)
+	{
+		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.up).normalized * (float)speed;
+		this.rb.MovePosition(this.rb.position + vector * Time.deltaTime);
+	}
+
+	public void RotateToObject(GameObject otherObject)
+	{
+		this.RotateToObject(otherObject.transform);
+	}
+
+	public void RotateToObject(PlayfieldObject otherObject)
+	{
+		this.RotateToObject(otherObject.tr);
+	}
+
+	public void RotateToObject(Transform otherObjectTr)
+	{
+		Vector3 vector = otherObjectTr.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+	}
+
+	public void RotateToObjectOffset(GameObject otherObject)
+	{
+		Vector3 vector = otherObject.transform.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
+	}
+
+	public void RotateAwayObjectOffset(GameObject otherObject)
+	{
+		Vector3 vector = otherObject.transform.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 270f);
+	}
+
+	public void RotateToPosition(Vector3 pos)
+	{
+		Vector3 vector = pos - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+	}
+
+	public void RotateToPositionOffset(Vector3 pos)
+	{
+		Vector3 vector = pos - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
+	}
+
+	public void RotateToMouse(tk2dCamera myCamera)
+	{
+		Vector3 vector = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
+	}
+
+	public void RotateToMouseOffset(tk2dCamera myCamera)
+	{
+		Vector3 vector = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+	}
+
+	public void RotateToAngle(float angle)
+	{
+		this.rb.MoveRotation(angle);
+	}
+
+	public void RotateToAngleTransform(float angle)
+	{
+		this.tr.rotation = Quaternion.Euler(0f, 0f, angle);
+	}
+
+	public void AutoAim(Agent myAgent, PlayfieldObject target, Bullet bullet)
+	{
+		Vector2 zero;
+		if (target.CompareTag("Agent"))
+		{
+			float x = target.rb.velocity.x;
+			float y = target.rb.velocity.y;
+			float num = (float)bullet.speed;
+			float num2 = x * x;
+			if (float.IsNaN(num2))
+			{
+				num2 = 0f;
+			}
+			float num3 = y * y;
+			if (float.IsNaN(num3))
+			{
+				num3 = 0f;
+			}
+			float num4 = num * num;
+			if (float.IsNaN(num4))
+			{
+				num4 = 0f;
+			}
+			float num5 = num2 + num3 - num4;
+			float num6 = 2f * (x * (target.tr.position.x - myAgent.tr.position.x) + y * (target.tr.position.y - myAgent.tr.position.y));
+			float num7 = (target.tr.position.x - myAgent.tr.position.x) * (target.tr.position.x - myAgent.tr.position.x);
+			if (float.IsNaN(num7))
+			{
+				num7 = 0f;
+			}
+			float num8 = (target.tr.position.y - myAgent.tr.position.y) * (target.tr.position.y - myAgent.tr.position.y);
+			if (float.IsNaN(num8))
+			{
+				num8 = 0f;
+			}
+			float num9 = num7 + num8;
+			float num10 = num6 * num6;
+			if (float.IsNaN(num10))
+			{
+				num10 = 0f;
+			}
+			float num11 = num10 - 4f * num5 * num9;
+			if (num11 >= 0f)
+			{
+				float num12 = Mathf.Sqrt(num11);
+				if (float.IsNaN(num12))
+				{
+					num12 = 0f;
+				}
+				float num13 = (-num6 + num12) / (2f * num5);
+				float num14 = (-num6 - num12) / (2f * num5);
+				float num15 = 0f;
+				if (num13 < num14 && num13 > 0f)
+				{
+					num15 = num13;
+				}
+				else if (num14 < num13 && num14 > 0f)
+				{
+					num15 = num14;
+				}
+				else if (num13 > 0f)
+				{
+					num15 = num13;
+				}
+				else if (num14 > 0f)
+				{
+					num15 = num14;
+				}
+				float num16 = num15 * x + target.tr.position.x;
+				float num17 = num15 * y + target.tr.position.y;
+				zero = new Vector2(num16, num17);
+				Vector3 vector = new Vector3(zero.x, zero.y, this.tr.position.z) - this.tr.position;
+				vector.Normalize();
+				if (myAgent.movement.HasLOSPosition(zero, "Normal", myAgent, target) || (!this.gc.serverPlayer && !myAgent.localPlayer))
+				{
+					float num18 = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+					this.tr.rotation = Quaternion.Euler(0f, 0f, num18 - 90f);
+				}
+			}
+		}
+		else
+		{
+			zero = new Vector2(target.tr.position.x, target.tr.position.y);
+			Vector3 vector2 = new Vector3(zero.x, zero.y, this.tr.position.z) - this.tr.position;
+			vector2.Normalize();
+			if (myAgent.movement.HasLOSPosition(zero, "Normal", myAgent, target))
+			{
+				float num19 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
+				this.tr.rotation = Quaternion.Euler(0f, 0f, num19 - 90f);
+			}
+		}
+		zero = Vector2.zero;
+	}
+
+	public PlayfieldObject FindAimTarget()
+	{
+		List<PlayfieldObject> list = new List<PlayfieldObject>();
+		float num = 45f;
+		float num2 = 0f;
+		Vector3 vector = Vector3.zero;
+		bool flag = false;
+		if (this.agent.agentInvDatabase.equippedWeapon.itemType != "WeaponProjectile")
+		{
+			flag = true;
+			num2 = 4f;
+			if (this.agent.melee.specialLunge)
+			{
+				num += 45f;
+				num2 += 2f;
+			}
+		}
+		if (!flag)
+		{
+			num2 = 13.44f;
+		}
+		if (this.agent.controllerType == "Keyboard")
+		{
+			vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
+			vector.Normalize();
+		}
+		else if (this.agent.target.AttackTowardTarget())
+		{
+			vector = this.agent.target.tr.position - this.tr.position;
+			vector.Normalize();
+		}
+		else
+		{
+			this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+			vector = this.agent.agentHelperTr.position - this.tr.position;
+			vector.Normalize();
+			this.agent.agentHelperTr.localPosition = Vector3.zero;
+		}
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			string rel = agent.relationships.GetRel(this.agent);
+			if (agent != this.agent && agent.brain.active && !agent.dead && (rel == "Hateful" || rel == "Annoyed" || rel == "Neutral"))
+			{
+				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
+				if (num3 < num2)
+				{
+					GameObject gameObject = agent.go;
+					if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && this.playfieldObject.playfieldObjectAgent.isPlayer != 0 && !this.playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !this.playfieldObject.playfieldObjectAgent.localPlayer)))
+					{
+						gameObject = gameObject.transform.GetChild(0).gameObject;
+					}
+					Vector2 vector2 = agent.tr.position - this.tr.position;
+					float num4 = Vector2.Angle(vector2, vector);
+					float num5 = Mathf.Clamp(1f / num3 * 60f, 0f, 40f);
+					if (num4 < (num + num5) * 0.5f)
+					{
+						int num6 = Physics2D.RaycastNonAlloc(this.tr.position, vector2.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+						float num7 = 1000000f;
+						for (int j = 0; j < num6; j++)
+						{
+							RaycastHit2D raycastHit2D = this.hitsAlloc[j];
+							this.myCollider = raycastHit2D.collider;
+							if (this.myCollider.CompareTag(this.tagWall))
+							{
+								if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
+								{
+									num7 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+								}
+							}
+							else if (this.myCollider.CompareTag(this.tagObjectReal))
+							{
+								ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
+								if ((component.objectName == "Door" || component.blocksView || (component.damageThreshold >= 15 && !component.bulletsCanPass)) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
+								{
+									num7 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+								}
+							}
+							else if (this.myCollider.CompareTag(this.tagAgentSprite))
+							{
+								Agent agent2 = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
+								if (agent2.relationships.GetRel(this.agent) != "Hateful" && this.agent != agent2 && agent2 != agent && !agent2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
+								{
+									num7 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+								}
+							}
+						}
+						for (int k = 0; k < num6; k++)
+						{
+							RaycastHit2D raycastHit2D2 = this.hitsAlloc[k];
+							if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || !(rel != "Hateful")))
+							{
+								list.Add(agent);
+								agent.aimAtAngle = num4;
+								agent.aimAtDistance = num3;
+							}
+						}
+					}
+				}
+			}
+		}
+		for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[l];
+			if ((objectReal.destroyForQuest != null || objectReal.objectAgent != null) && this.agent != null && objectReal != null)
+			{
+				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
+				if (num8 < 13.44f)
+				{
+					GameObject go = objectReal.go;
+					Vector2 vector3 = objectReal.transform.position - this.tr.position;
+					float num9 = Vector2.Angle(vector3, vector);
+					float num10 = Mathf.Clamp(1f / num8 * 60f, 0f, 40f);
+					if (num9 < (num + num10) * 0.5f)
+					{
+						int num11 = Physics2D.RaycastNonAlloc(this.tr.position, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+						float num12 = 1000000f;
+						for (int m = 0; m < num11; m++)
+						{
+							RaycastHit2D raycastHit2D3 = this.hitsAlloc[m];
+							this.myCollider = raycastHit2D3.collider;
+							if (this.myCollider.CompareTag(this.tagWall))
+							{
+								if (Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								{
+									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+								}
+							}
+							else if (this.myCollider.CompareTag(this.tagObjectReal))
+							{
+								ObjectReal component2 = raycastHit2D3.collider.GetComponent<ObjectReal>();
+								if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && component2 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								{
+									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+								}
+							}
+							else if (this.myCollider.CompareTag(this.tagAgentSprite))
+							{
+								Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
+								if (agent3.relationships.GetRel(this.agent) != "Hateful" && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								{
+									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+								}
+							}
+						}
+						for (int n = 0; n < num11; n++)
+						{
+							RaycastHit2D raycastHit2D4 = this.hitsAlloc[n];
+							if (raycastHit2D4.collider.gameObject == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
+							{
+								list.Add(objectReal);
+								objectReal.aimAtAngle = num9;
+								objectReal.aimAtDistance = num8;
+							}
+						}
+					}
+				}
+			}
+		}
+		if (list.Count > 0)
+		{
+			string text = "Neutral";
+			float num13 = 10000f;
+			float num14 = 10000f;
+			float num15 = 10000f;
+			bool flag2 = false;
+			PlayfieldObject playfieldObject = null;
+			foreach (PlayfieldObject playfieldObject2 in list)
+			{
+				if (playfieldObject2.CompareTag("Agent"))
+				{
+					Agent agent4 = (Agent)playfieldObject2;
+					string text2 = agent4.relationships.GetRel(this.agent);
+					if (text2 == "Hateful")
+					{
+						text = "Hateful";
+					}
+					else if (agent4.killForQuest != null)
+					{
+						text = "Hateful";
+						text2 = "Hateful";
+					}
+					else if (text2 == "Annoyed" && text == "Neutral")
+					{
+						text = "Annoyed";
+					}
+					if (text2 == "Hateful")
+					{
+						if (playfieldObject2.aimAtAngle < num14)
+						{
+							num14 = agent4.aimAtAngle;
+							playfieldObject = agent4;
+							flag2 = false;
+						}
+					}
+					else if (text2 != "Hateful" && text != "Hateful" && !flag2 && playfieldObject2.aimAtAngle < num15)
+					{
+						num15 = agent4.aimAtAngle;
+						playfieldObject = agent4;
+						flag2 = false;
+					}
+				}
+				else if (playfieldObject2.CompareTag("ObjectReal") && text != "Hateful" && playfieldObject2.aimAtAngle < num13)
+				{
+					num13 = playfieldObject2.aimAtAngle;
+					playfieldObject = playfieldObject2;
+					flag2 = true;
+				}
+			}
+			return playfieldObject;
+		}
+		return null;
+	}
+
+	public void Throw(float strength)
+	{
+		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.up).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f, 5f, 50f), ForceMode2D.Impulse);
+	}
+
+	public void Spill(float strength, GameObject towardObject, GameObject awayObject)
+	{
+		Quaternion rotation = this.tr.rotation;
+		int num;
+		do
+		{
+			num = global::UnityEngine.Random.Range(0, 360);
+		}
+		while (Movement.recentlySpilledAngles.Contains(num));
+		Movement.recentlySpilledAngles.Add(num);
+		if (Movement.recentlySpilledAngles.Count > 5)
+		{
+			Movement.recentlySpilledAngles.RemoveAt(0);
+		}
+		if (towardObject == null && awayObject == null)
+		{
+			this.RotateToAngleTransform((float)num);
+		}
+		else if (towardObject != null)
+		{
+			this.RotateToObjectOffset(towardObject);
+			this.MoveForwardTransform(0.16f);
+		}
+		else if (awayObject != null)
+		{
+			if (awayObject.name.Contains("Melee"))
+			{
+				this.tr.rotation = awayObject.GetComponent<Melee>().meleeContainerTr.rotation;
+				this.tr.eulerAngles = new Vector3(this.tr.eulerAngles.x, this.tr.eulerAngles.y, this.tr.eulerAngles.z - 90f);
+			}
+			else if (awayObject.name.Contains("Bullet") && awayObject != null)
+			{
+				this.tr.rotation = awayObject.transform.rotation;
+			}
+			else if (awayObject.CompareTag("Item"))
+			{
+				this.tr.rotation = awayObject.transform.rotation;
+			}
+			else
+			{
+				this.RotateToAngleTransform((float)num);
+			}
+			this.RotateToAngleTransform(global::UnityEngine.Random.Range(this.tr.eulerAngles.z - 90f, this.tr.eulerAngles.z + 90f));
+			this.MoveForwardTransform(0.16f);
+			strength = (float)global::UnityEngine.Random.Range(50, 120);
+		}
+		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.up).normalized;
+		this.rb.AddForce(vector * strength * 5f * 0.01f, ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+	}
+
+	public float FindKnockBackStrength(float strength)
+	{
+		if (this.agent == null)
+		{
+			return strength;
+		}
+		bool flag = false;
+		if (this.agent.dead && !this.agent.justDied)
+		{
+			flag = true;
+		}
+		if (this.agent.statusEffects.hasTrait("KnockbackMore") && !flag)
+		{
+			return strength * 1.5f;
+		}
+		if (this.agent.statusEffects.hasTrait("KnockbackLess") && !flag)
+		{
+			return strength / 1.5f;
+		}
+		return strength;
+	}
+
+	public void SetRecentlyKnockedBack(PlayfieldObject knockerObject)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (knockerObject != null)
+				{
+					if (knockerObject.playfieldObjectType == "Agent")
+					{
+						Agent agent = (Agent)knockerObject;
+						if (agent != null && agent.isPlayer != 0 && !agent.localPlayer)
+						{
+							this.playfieldObject.recentlyKnockedBack = 2f;
+						}
+					}
+					else if (knockerObject.playfieldObjectType == "Bullet")
+					{
+						this.playfieldObject.recentlyKnockedBack = 2f;
+					}
+					else if (knockerObject.playfieldObjectType == "Explosion")
+					{
+						this.playfieldObject.recentlyKnockedBack = 2f;
+					}
+				}
+				else
+				{
+					this.playfieldObject.recentlyKnockedBack = 2f;
+				}
+			}
+			else
+			{
+				this.playfieldObject.recentlyKnockedBack = 2f;
+			}
+		}
+	}
+
+	public void KnockBack(GameObject otherObject, float strength, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.RotateToObject(otherObject);
+		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+		this.BouncyPhysics(strength);
+	}
+
+	public void KnockBackCharge(GameObject otherObject, float strength, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.RotateToObject(otherObject);
+		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+	}
+
+	public void KnockBackRocket(Vector3 rot, float strength, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.tr.rotation = Quaternion.Euler(rot.x, rot.y, rot.z - 90f);
+		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+		this.BouncyPhysics(strength);
+	}
+
+	public void KnockBackItem(GameObject otherObject, float strength, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Movement component = otherObject.GetComponent<Movement>();
+		Vector2 vector = new Vector2(-(component.prevPosition.x - this.tr.position.x) * strength, -(component.prevPosition.y - this.tr.position.y) * strength);
+		this.rb.AddForce(vector, ForceMode2D.Impulse);
+		this.BouncyPhysics(strength);
+	}
+
+	public void KnockBackBump(PlayfieldObject otherObject, float strength, PlayfieldObject knockerObject)
+	{
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.RotateToObject(otherObject);
+		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.rb.AddForce(vector * strength * 5f * 0.01f, ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+	}
+
+	public void KnockBackBullet(GameObject otherObject, float strength, bool offset, PlayfieldObject knockerObject)
+	{
+		Quaternion rotation = otherObject.transform.rotation;
+		this.KnockBackBullet(rotation, strength, offset, knockerObject);
+	}
+
+	public void KnockBackBullet(Quaternion rot, float strength, bool offset, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.tr.rotation = rot;
+		float num;
+		if (!offset)
+		{
+			num = this.tr.eulerAngles.z;
+		}
+		else
+		{
+			num = this.tr.eulerAngles.z - 90f;
+		}
+		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+		this.BouncyPhysics(strength);
+	}
+
+	public void KnockBackSpecificAngleFromPoint(GameObject otherObject, float strength, float specificAngle, PlayfieldObject knockerObject)
+	{
+		Quaternion rotation = otherObject.transform.rotation;
+		this.KnockBackSpecificAngleFromPoint(rotation, strength, specificAngle, knockerObject);
+	}
+
+	public void KnockBackSpecificAngleFromPoint(Quaternion rot, float strength, float specificAngle, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.tr.rotation = rot;
+		float num = this.tr.eulerAngles.z + specificAngle;
+		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+		this.BouncyPhysics(strength);
+	}
+
+	public void KnockForward(Quaternion rot, float strength, bool offset)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		Quaternion rotation = this.tr.rotation;
+		this.tr.rotation = rot;
+		float num;
+		if (!offset)
+		{
+			num = this.tr.eulerAngles.z;
+		}
+		else
+		{
+			num = this.tr.eulerAngles.z - 90f;
+		}
+		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+	}
+
+	public void BouncyPhysics(float strength)
+	{
+		if (base.CompareTag("Agent"))
+		{
+			this.agent.bouncy = true;
+			this.myCircleCollider.sharedMaterial = this.bouncyPhysics;
+			this.myCircleCollider.enabled = false;
+			if (!this.agent.disappeared)
+			{
+				this.myCircleCollider.enabled = true;
+			}
+			this.rb.mass = 1.25f;
+			this.rb.drag = 3.75f;
+			if (this.knockBackAfterCoroutine != null)
+			{
+				base.StopCoroutine(this.knockBackAfterCoroutine);
+			}
+			this.knockBackAfterCoroutine = base.StartCoroutine(this.KnockBackAfter(strength));
+		}
+	}
+
+	private IEnumerator KnockBackAfter(float strength)
+	{
+		yield return new WaitForSeconds(Mathf.Clamp(strength / 300f, 0.2f, 0.5f));
+		this.agent.bouncy = false;
+		this.myCircleCollider.sharedMaterial = this.normalPhysics;
+		this.rb.mass = 0.5f;
+		this.rb.drag = 10f;
+		this.knockBackAfterCoroutine = null;
+		if ((this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0) || (!this.gc.serverPlayer && !this.agent.localPlayer))
+		{
+			yield return new WaitForSeconds(0.3f);
+			this.myCircleCollider.enabled = false;
+		}
+		else
+		{
+			this.myCircleCollider.enabled = false;
+			if (!this.agent.disappeared)
+			{
+				this.myCircleCollider.enabled = true;
+			}
+		}
+		yield break;
+	}
+
+	public bool HasLOSPosition(Vector3 otherPos, string LOSType)
+	{
+		return this.HasLOSPosition(otherPos, LOSType, null, null);
+	}
+
+	public bool HasLOSPosition(Vector3 otherPos, string LOSType, Agent originalAgent, PlayfieldObject aimAtObject)
+	{
+		float num = this.agent.LOSCone;
+		if (LOSType == "Normal")
+		{
+			num = this.agent.LOSCone;
+		}
+		else if (LOSType == "360")
+		{
+			num = 360f;
+		}
+		Vector2 vector = otherPos - this.tr.position;
+		float num2 = Vector2.Angle(vector, this.tr.right);
+		if (num2 < num * 0.5f || originalAgent != null)
+		{
+			int num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+			float num4 = 1000000f;
+			for (int i = 0; i < num3; i++)
+			{
+				RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+				this.myCollider = raycastHit2D.collider;
+				if (this.myCollider.CompareTag(this.tagWall))
+				{
+					if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
+					{
+						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+					}
+				}
+				else if (this.myCollider.CompareTag(this.tagObjectReal))
+				{
+					ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
+					if ((component.objectName == "Door" || component.blocksView) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
+					{
+						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+					}
+				}
+				if (aimAtObject != null && this.myCollider.CompareTag(this.tagAgentSprite))
+				{
+					Agent agent = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
+					if (agent.relationships.GetRel(this.agent) != "Hateful" && originalAgent != agent && agent != aimAtObject && !agent.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
+					{
+						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+					}
+				}
+			}
+			if (Vector2.Distance(this.tr.position, otherPos) < num4)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public bool HasLOSObject(PlayfieldObject playfieldObject, string LOSType)
+	{
+		return this.HasLOSObject(playfieldObject, LOSType, false, false);
+	}
+
+	public bool HasLOSObject(PlayfieldObject playfieldObject, string LOSType, bool includeItemsCanPass)
+	{
+		return this.HasLOSObject(playfieldObject, LOSType, includeItemsCanPass, false);
+	}
+
+	public bool HasLOSObject(PlayfieldObject playfieldObject, string LOSType, bool includeItemsCanPass, bool includeSolidWindows)
+	{
+		GameObject gameObject = playfieldObject.gameObject;
+		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
+		{
+			gameObject = gameObject.transform.GetChild(0).gameObject;
+		}
+		float num = this.agent.LOSCone;
+		if (LOSType == "360")
+		{
+			num = 360f;
+		}
+		else if (LOSType == "Normal")
+		{
+			num = this.agent.LOSCone;
+		}
+		else if (LOSType == "Behind")
+		{
+			num = 225f;
+		}
+		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		float num2 = Vector2.Angle(vector, this.tr.right);
+		if (num2 < num * 0.5f)
+		{
+			int num3;
+			if (!includeItemsCanPass)
+			{
+				num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+			}
+			else
+			{
+				num3 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskItemsCanPass);
+			}
+			float num4 = 1000000f;
+			for (int i = 0; i < num3; i++)
+			{
+				RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+				this.myCollider = raycastHit2D.collider;
+				if (this.myCollider.CompareTag(this.tagWall))
+				{
+					if (Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num4)
+					{
+						num4 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
+					}
+				}
+				else if (this.myCollider.CompareTag(this.tagObjectReal))
+				{
+					ObjectReal component = this.myCollider.GetComponent<ObjectReal>();
+					if (((component.objectName == "Door" && component.objectAgent == null) || (component.blocksView && component.objectAgent == null) || includeItemsCanPass) && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num4)
+					{
+						num4 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
+					}
+					if (includeSolidWindows && component.objectName == "Window")
+					{
+						Window window = (Window)component;
+						if (!window.broken && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num4)
+						{
+							num4 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
+						}
+					}
+				}
+			}
+			for (int j = 0; j < num3; j++)
+			{
+				RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
+				if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num4)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public bool HasLOSObjectInteract(GameObject otherGameObject)
+	{
+		Vector2 vector = otherGameObject.transform.position - this.tr.position;
+		if (this.gc.multiplayerMode && otherGameObject.CompareTag("Agent") && ((this.gc.serverPlayer && this.playfieldObject.playfieldObjectAgent.isPlayer != 0 && !this.playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !this.playfieldObject.playfieldObjectAgent.localPlayer)))
+		{
+			otherGameObject = otherGameObject.transform.GetChild(0).gameObject;
+		}
+		float num = Vector2.Angle(vector, this.tr.right);
+		int num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjects);
+		float num3 = 1000000f;
+		for (int i = 0; i < num2; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			this.myCollider = raycastHit2D.collider;
+			if (this.myCollider.CompareTag(this.tagWall))
+			{
+				ObjectReal component = this.myCollider.GetComponent<ObjectReal>();
+				if (component == null && Vector2.Distance(this.tr.position, this.myCollider.transform.position) < num3)
+				{
+					num3 = Vector2.Distance(this.tr.position, this.myCollider.transform.position);
+				}
+			}
+		}
+		for (int j = 0; j < num2; j++)
+		{
+			RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
+			if (raycastHit2D2.collider.gameObject == otherGameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num3)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public bool HasLOSObject360(PlayfieldObject playfieldObject)
+	{
+		return !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+	}
+
+	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject)
+	{
+		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		float num = Vector2.Angle(vector, this.tr.right);
+		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+	}
+
+	public bool HasLOSObject360IncludingObjects(PlayfieldObject playfieldObject)
+	{
+		return !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskAllObjectsAndDoors);
+	}
+
+	public bool HasLOSObjectBehind(PlayfieldObject playfieldObject)
+	{
+		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		float num = Vector2.Angle(vector, this.tr.right);
+		return num < 112.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+	}
+
+	public bool HasLOSCombat(PlayfieldObject playfieldObject)
+	{
+		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		float num = Vector2.Angle(vector, this.tr.right);
+		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskItemsCanPass);
+	}
+
+	public bool HasLOSPosition360(Vector3 otherPos)
+	{
+		return !Physics2D.Linecast(this.tr.position, otherPos, this.myLayerMaskEfficient);
+	}
+
+	public bool HasLOSPosition360IncludingObjects(Vector3 otherPos)
+	{
+		return !Physics2D.Linecast(this.tr.position, otherPos, this.myLayerMaskAllObjectsAndDoors);
+	}
+
+	public bool HasLOSPositionNormal(Vector3 otherPos)
+	{
+		Vector2 vector = otherPos - this.tr.position;
+		float num = Vector2.Angle(vector, this.tr.right);
+		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherPos, this.myLayerMaskEfficient);
+	}
+
+	public bool HasShotLine(PlayfieldObject playfieldObject)
+	{
+		GameObject gameObject = playfieldObject.gameObject;
+		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
+		{
+			gameObject = gameObject.transform.GetChild(0).gameObject;
+		}
+		Vector2 vector = playfieldObject.transform.position - this.tr.position;
+		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+		float num2 = 1000000f;
+		for (int i = 0; i < num; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			this.myCollider = raycastHit2D.collider;
+			if (this.myCollider.CompareTag(this.tagWall))
+			{
+				if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+				}
+			}
+			else if (this.myCollider.CompareTag(this.tagObjectReal))
+			{
+				ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
+				if ((((component.objectName == "Door" || component.blocksView) && component.objectAgent == null) || (component.damageThreshold >= 15 && component.objectAgent == null && !component.bulletsCanPass)) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+				}
+			}
+			else if (this.myCollider.CompareTag(this.tagDangerDetector))
+			{
+				Agent component2 = raycastHit2D.collider.transform.parent.GetComponent<Agent>();
+				if (this.agent.relationships.GetRel(component2) != "Hateful" && this.agent != component2 && !component2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+				}
+			}
+		}
+		for (int j = 0; j < num; j++)
+		{
+			RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
+			if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num2)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public bool InVisionBounds(PlayfieldObject playfieldObject)
+	{
+		if (this.tr != null)
+		{
+			Vector2 vector = this.tr.position;
+			Vector2 vector2 = playfieldObject.tr.position;
+			return vector.x - 12f < vector2.x && vector.x + 12f > vector2.x && vector.y - 7.5f < vector2.y && vector.y + 7.5f > vector2.y;
+		}
+		return false;
+	}
+
+	public void PathStop()
+	{
+		this.agent.finalDestPosition = Vector3.zero;
+		this.agent.finalDestObject = null;
+		this.agent.blockedByDoor = null;
+	}
+
+	public void StartChargingForward()
+	{
+		this.agent.chargingForward = true;
+		this.agent.wallDestroyDetector.transform.localPosition = new Vector3(0.24f, 0f, 0f);
+		this.agent.wallDestroyDetector.circleCollider.radius = 0.24f;
+		if (this.agent.agentSpriteTransform.localScale.x == 3f)
+		{
+			this.agent.wallDestroyDetector.circleCollider.radius = 0.64f;
+		}
+		if (this.agent.controllerType == "Keyboard")
+		{
+			this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+		}
+		else if (this.agent.target.AttackTowardTarget())
+		{
+			this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z + 90f);
+		}
+		else
+		{
+			int num = 0;
+			string playerDir = this.agent.playerDir;
+			switch (playerDir)
+			{
+			case "N":
+				num = 90;
+				break;
+			case "NE":
+				num = 45;
+				break;
+			case "E":
+				num = 0;
+				break;
+			case "SE":
+				num = 315;
+				break;
+			case "S":
+				num = 270;
+				break;
+			case "SW":
+				num = 225;
+				break;
+			case "W":
+				num = 180;
+				break;
+			case "NW":
+				num = 135;
+				break;
+			}
+			this.agent.tr.rotation = Quaternion.Euler(0f, 0f, (float)num);
+		}
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 1;
+		}
+	}
+
+	public void StopChargingForward()
+	{
+		if (this.agent.chargingForward)
+		{
+			this.agent.chargingForward = false;
+			this.agent.wallDestroyDetector.transform.localPosition = new Vector3(0f, 0f, 0f);
+			this.agent.wallDestroyDetector.circleCollider.radius = 0.96f;
+			if (this.agent.agentSpriteTransform.localScale.x == 3f)
+			{
+				this.agent.wallDestroyDetector.circleCollider.radius = 0.64f;
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+			}
+			this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+		}
+	}
+
+	public void DizzyMovement()
+	{
+		Vector2 vector = new Vector2(0f, 0f);
+		this.dizzyCountdown -= 1f;
+		if (this.dizzyCountdown <= 0f)
+		{
+			this.dizzyCountdown = (float)global::UnityEngine.Random.Range(30, 90);
+			this.EWDizzyDir = this.gc.Choose<float>(0f, 1f, new float[] { -1f });
+			this.NSDizzyDir = this.gc.Choose<float>(0f, 1f, new float[] { -1f });
+		}
+		vector = new Vector2(this.EWDizzyDir, this.NSDizzyDir);
+		if (!this.agent.walking)
+		{
+			this.agent.walking = true;
+		}
+		this.rb.AddForce(vector.normalized * this.agent.GetCurSpeed());
+		float num = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+		Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+		this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
+	}
+
+	public void PlayerMovement()
+	{
+		Vector2 vector = new Vector2(0f, 0f);
+		if (this.agent.walking)
+		{
+			this.agent.walking = false;
+		}
+		if (this.agent.chargingForward)
+		{
+			float num = this.tr.eulerAngles.z - 90f;
+			Vector2 vector2 = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+			this.rb.AddForce(vector2 * 54f);
+		}
+		if (this.agent.controllerType != "Keyboard")
+		{
+			if (!this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal)
+			{
+				float axis = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetAxis("MoveXJ");
+				float axis2 = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetAxis("MoveYJ");
+				if (!this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0)
+				{
+					vector = new Vector2(axis, axis2);
+				}
+				else
+				{
+					vector = Vector2.zero;
+				}
+				if (vector != Vector2.zero && !this.agent.walking)
+				{
+					this.agent.walking = true;
+				}
+				if (vector != Vector2.zero)
+				{
+					float num2 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+					if (num2 >= 75f && num2 <= 105f)
+					{
+						vector = new Vector2(0f, 1f);
+					}
+					else if (num2 >= -105f && num2 <= -75f)
+					{
+						vector = new Vector2(0f, -1f);
+					}
+					else if (num2 >= -15f && num2 <= 15f)
+					{
+						vector = new Vector2(1f, 0f);
+					}
+					else if (num2 >= 165f || num2 <= -165f)
+					{
+						vector = new Vector2(-1f, 0f);
+					}
+				}
+			}
+		}
+		else if (this.agent.controllerType == "Keyboard" && !this.agent.worldSpaceGUI.openedObjectButtons && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0)
+		{
+			int num3 = 0;
+			int num4 = 0;
+			if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MoveLeftK"))
+			{
+				vector -= Vector2.right;
+				num3++;
+			}
+			if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MoveRightK"))
+			{
+				vector += Vector2.right;
+				num3++;
+			}
+			if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MoveUpK"))
+			{
+				vector += Vector2.up;
+				num4++;
+			}
+			if (this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MoveDownK"))
+			{
+				vector -= Vector2.up;
+				num4++;
+			}
+			if ((num3 == 1 || num4 == 1) && !this.agent.walking)
+			{
+				this.agent.walking = true;
+			}
+		}
+		if (this.agent.confused)
+		{
+			vector = new Vector2(-vector.x, -vector.y);
+		}
+		if (this.agent.melee.canMove)
+		{
+			this.rb.AddForce(vector.normalized * this.agent.GetCurSpeed());
+		}
+		if (this.agent.walking)
+		{
+			this.StopChargingForward();
+			float num5 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num5);
+			if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
+			{
+				this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
+			}
+		}
+	}
+
+	public string FindAngle8Dir(float myAngle)
+	{
+		string text = string.Empty;
+		if (myAngle < 22.5f || myAngle >= 337.5f)
+		{
+			text = "E";
+		}
+		else if (myAngle >= 22.5f && myAngle < 67.5f)
+		{
+			text = "NE";
+		}
+		else if (myAngle >= 67.5f && myAngle < 112.5f)
+		{
+			text = "N";
+		}
+		else if (myAngle >= 112.5f && myAngle < 157.5f)
+		{
+			text = "NW";
+		}
+		else if (myAngle >= 157.5f && myAngle < 202.5f)
+		{
+			text = "W";
+		}
+		else if (myAngle >= 202.5f && myAngle < 247.5f)
+		{
+			text = "SW";
+		}
+		else if (myAngle >= 247.5f && myAngle < 292.5f)
+		{
+			text = "S";
+		}
+		else if (myAngle >= 292.5f && myAngle < 337.5f)
+		{
+			text = "SE";
+		}
+		return text;
+	}
+
+	public string FindAngleFromByte(byte myAngle)
+	{
+		string text = string.Empty;
+		switch (myAngle)
+		{
+		case 1:
+			text = "N";
+			break;
+		case 2:
+			text = "NE";
+			break;
+		case 3:
+			text = "E";
+			break;
+		case 4:
+			text = "SE";
+			break;
+		case 5:
+			text = "S";
+			break;
+		case 6:
+			text = "SW";
+			break;
+		case 7:
+			text = "W";
+			break;
+		case 8:
+			text = "NW";
+			break;
+		}
+		return text;
+	}
+
+	public float FindRotationFromByte(byte myAngle)
+	{
+		float num = 0f;
+		switch (myAngle)
+		{
+		case 1:
+			num = 90f;
+			break;
+		case 2:
+			num = 45f;
+			break;
+		case 3:
+			num = 0f;
+			break;
+		case 4:
+			num = 315f;
+			break;
+		case 5:
+			num = 270f;
+			break;
+		case 6:
+			num = 225f;
+			break;
+		case 7:
+			num = 180f;
+			break;
+		case 8:
+			num = 135f;
+			break;
+		}
+		return num;
+	}
+
+	public byte FindByteFromPlayerDir(string playerDir)
+	{
+		byte b = 0;
+		switch (playerDir)
+		{
+		case "N":
+			b = 1;
+			break;
+		case "NE":
+			b = 2;
+			break;
+		case "E":
+			b = 3;
+			break;
+		case "SE":
+			b = 4;
+			break;
+		case "S":
+			b = 5;
+			break;
+		case "SW":
+			b = 6;
+			break;
+		case "W":
+			b = 7;
+			break;
+		case "NW":
+			b = 8;
+			break;
+		}
+		return b;
+	}
+
+	public float FindAngleFromDirReverse(string myDir)
+	{
+		float num = 0f;
+		switch (myDir)
+		{
+		case "N":
+			num = 90f;
+			break;
+		case "NE":
+			num = 45f;
+			break;
+		case "E":
+			num = 0f;
+			break;
+		case "SE":
+			num = 315f;
+			break;
+		case "S":
+			num = 270f;
+			break;
+		case "SW":
+			num = 225f;
+			break;
+		case "W":
+			num = 180f;
+			break;
+		case "NW":
+			num = 135f;
+			break;
+		}
+		return num;
+	}
+
+	public float RotateToAngle8Dir(float myAngle)
+	{
+		float num = 0f;
+		if (myAngle < 22.5f || myAngle >= 337.5f)
+		{
+			num = 0f;
+		}
+		else if (myAngle >= 22.5f && myAngle < 67.5f)
+		{
+			num = 45f;
+		}
+		else if (myAngle >= 67.5f && myAngle < 112.5f)
+		{
+			num = 90f;
+		}
+		else if (myAngle >= 112.5f && myAngle < 157.5f)
+		{
+			num = 135f;
+		}
+		else if (myAngle >= 157.5f && myAngle < 202.5f)
+		{
+			num = 180f;
+		}
+		else if (myAngle >= 202.5f && myAngle < 247.5f)
+		{
+			num = 225f;
+		}
+		else if (myAngle >= 247.5f && myAngle < 292.5f)
+		{
+			num = 270f;
+		}
+		else if (myAngle >= 292.5f && myAngle < 337.5f)
+		{
+			num = 315f;
+		}
+		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		return num;
+	}
+
+	private void FixedUpdate()
+	{
+		if (this.agent != null)
+		{
+			if (this.agent.dizzy && !this.agent.dead && !this.agent.frozen && this.gc.serverPlayer)
+			{
+				this.DizzyMovement();
+			}
+			else if (this.agent.isPlayer > 0 && !this.agent.dead && this.agent.localPlayer)
+			{
+				this.PlayerMovement();
+			}
+		}
+	}
+
+	private void LateUpdate()
+	{
+		this.prevPosition = this.tr.position;
+	}
+}

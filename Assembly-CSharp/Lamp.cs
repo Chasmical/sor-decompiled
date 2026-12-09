@@ -1,0 +1,63 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Lamp : ObjectReal
+{
+	protected override void Awake()
+	{
+		base.Awake();
+		base.NetworknoLight = true;
+		base.Networkinteractable = false;
+		this.chestMoneyTier = 1;
+		base.NetworkdamageThreshold = 30;
+		this.canSpill = false;
+		this.colliderSize = "Long";
+		this.pickUppable = true;
+		this.customShadow = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.gc.lightingType == "Full")
+		{
+			LightTemp lightTemp = this.gc.spawnerMain.SpawnLightTemp(base.transform.position, this, "Lamp");
+			lightTemp.transform.position = new Vector3(lightTemp.transform.position.x, lightTemp.transform.position.y + 0.24f, lightTemp.transform.position.z);
+		}
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
+		{
+			this.canSpill = true;
+		}
+		base.DestroyMe(damagerObject);
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+	}
+}

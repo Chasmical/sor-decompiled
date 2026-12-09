@@ -1,0 +1,98 @@
+﻿using System;
+using UnityEngine;
+
+[Serializable]
+public class GoalDoJob : Goal
+{
+	public Agent workingForAgent;
+
+	public string curJob;
+
+	public Vector3 assignedPos;
+
+	public Agent assignedAgent;
+
+	public GoalDoJob()
+	{
+		this.goalName = "DoJob";
+	}
+
+	public override void Activate()
+	{
+		base.Activate();
+		if (this.curJob == "Follow")
+		{
+			this.agent.SetTraversable("Normal");
+			GoalFollow goalFollow = new GoalFollow();
+			if (this.workingForAgent != null)
+			{
+				goalFollow.followingAgent = this.workingForAgent;
+			}
+			else
+			{
+				goalFollow.followingAgent = this.agent.following;
+			}
+			this.brain.AddSubgoal(this, goalFollow);
+		}
+		else if (this.curJob == "Ruckus")
+		{
+			GoalRuckus goalRuckus = new GoalRuckus();
+			this.brain.AddSubgoal(this, goalRuckus);
+		}
+		else if (this.curJob == "GoHere")
+		{
+			GoalPathTo goalPathTo = new GoalPathTo();
+			goalPathTo.pathToPosition = this.assignedPos;
+			this.brain.AddSubgoal(this, goalPathTo);
+			GoalPause goalPause = new GoalPause();
+			goalPause.pauseTime = 9999999f;
+			this.brain.AddSubgoal(this, goalPause);
+		}
+		else if (this.curJob == "Attack")
+		{
+			this.agent.relationships.SetRelHate(this.agent.assignedAgent, 5);
+			this.agent.SetTraversable("NoDoors");
+			if (this.agent.assignedAgent.objectAgent)
+			{
+				GoalPathToObject goalPathToObject = new GoalPathToObject();
+				goalPathToObject.pathToObject = this.agent.assignedAgent.assignedObjectReal;
+				this.brain.AddSubgoal(this, goalPathToObject);
+			}
+			else
+			{
+				GoalPathToAgent goalPathToAgent = new GoalPathToAgent();
+				goalPathToAgent.pathToAgent = this.agent.assignedAgent;
+				this.brain.AddSubgoal(this, goalPathToAgent);
+			}
+		}
+	}
+
+	public override void Process()
+	{
+		base.Process();
+		this.brain.ProcessSubgoals(this);
+		this.brain.ReactivateIfFailed(this);
+		if (this.agent.pathing == 2)
+		{
+			this.brain.RemoveAllSubgoals(this);
+		}
+	}
+
+	public override void Terminate()
+	{
+		base.Terminate();
+		this.brain.RemoveAllSubgoals(this);
+		if (this.agent.following != null && this.agent.job == string.Empty)
+		{
+			this.agent.job = "Follow";
+		}
+		else
+		{
+			this.agent.job = string.Empty;
+		}
+		if (this.curJob == "Attack" && this.agent.curTraversable != "Normal")
+		{
+			this.agent.SetTraversable("Normal");
+		}
+	}
+}

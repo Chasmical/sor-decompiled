@@ -1,0 +1,1202 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using NATTraversal;
+using Steamworks;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.Networking.Match;
+using UnityEngine.Networking.Types;
+
+public class NetworkManagerExtra : global::NATTraversal.NetworkManager
+{
+	public static NetworkManagerExtra networkManagerExtra;
+
+	private GameController gc;
+
+	public int playerNum;
+
+	public int currentNum;
+
+	public bool usingSteam;
+
+	protected Callback<LobbyCreated_t> Callback_lobbyCreated;
+
+	protected Callback<LobbyMatchList_t> Callback_lobbyList;
+
+	protected Callback<LobbyEnter_t> Callback_lobbyEnter;
+
+	protected Callback<LobbyDataUpdate_t> Callback_lobbyInfo;
+
+	private ulong current_lobbyID;
+
+	private List<CSteamID> lobbyIDS;
+
+	public bool checkedFacilitator;
+
+	public bool canAddPlayer;
+
+	public bool isServerTest;
+
+	public float timeInLevel;
+
+	public bool awoken;
+
+	public List<NetworkConnection> networkConnectionList = new List<NetworkConnection>();
+
+	public List<Agent> agentList = new List<Agent>();
+
+	public List<bool> colorsAvailable = new List<bool>();
+
+	public List<string> nextCharacter = new List<string>();
+
+	public bool waitingForClientsToExitLevel;
+
+	public List<string> disconnectingIDs = new List<string>();
+
+	public List<string> dontDisconnectIDs = new List<string>();
+
+	private List<MatchInfoSnapshot> matchList = new List<MatchInfoSnapshot>();
+
+	public bool matchCreated;
+
+	public MatchInfo currentCreatedMatchInfo;
+
+	public bool usingNATTraversal;
+
+	public string savedMatchName;
+
+	public string savedHostPlayerName;
+
+	public string savedMatchPassword;
+
+	public int savedMatchSize;
+
+	public CSteamID myLobby;
+
+	private List<CSteamID> matchesSteam = new List<CSteamID>();
+
+	public override void OnServerConnect(NetworkConnection conn)
+	{
+		base.OnServerConnect(conn);
+		Debug.Log("*** SERVER CONNECTED ***");
+		NetworkServer.RegisterHandler(global::MsgType.OtherTestMessage, new NetworkMessageDelegate(this.OnTestMessage));
+	}
+
+	public override void OnClientConnect(NetworkConnection conn)
+	{
+		base.OnClientConnect(conn);
+		Debug.Log("CLIENTCONNECT");
+		this.checkedFacilitator = true;
+		this.RegisterHandlerClient(global::MsgType.OtherTestMessage, new NetworkMessageDelegate(this.OnTestMessage));
+		NetworkManagerExtra.networkManagerExtra.StartCoroutine(NetworkManagerExtra.networkManagerExtra.CheckIfClientConnected());
+	}
+
+	public void RealAwake()
+	{
+		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
+		this.currentCreatedMatchInfo = null;
+		this.usingSteam = true;
+		this.useUnityMatchmaking = false;
+		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode)
+		{
+			this.usingSteam = false;
+			this.useUnityMatchmaking = true;
+		}
+		if (this.usingSteam && SteamManager.Initialized)
+		{
+			Debug.Log("Steam Initialized");
+		}
+		this.lobbyIDS = new List<CSteamID>();
+		this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
+		this.Callback_lobbyList = Callback<LobbyMatchList_t>.Create(new Callback<LobbyMatchList_t>.DispatchDelegate(this.OnGetLobbiesList));
+		this.Callback_lobbyEnter = Callback<LobbyEnter_t>.Create(new Callback<LobbyEnter_t>.DispatchDelegate(this.OnLobbyEntered));
+		this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		this.usingNATTraversal = true;
+		if (!this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
+		{
+			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
+		}
+		Debug.Log("NetworkManager: Awake (First)");
+		if (!this.gc.debugMode)
+		{
+			base.GetComponent<NetworkManagerHUD>().showGUI = false;
+		}
+		if (!this.gc.multiplayerMode && (this.gc.sessionData.gotData || this.gc.debugMode || this.gc.sessionDataBig.startedGame))
+		{
+			Debug.Log("NetworkManager Destroy");
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+		if (NetworkManagerExtra.networkManagerExtra == null)
+		{
+			Debug.Log("NetworkManagerExtra Awake (Second)");
+			NetworkManagerExtra.networkManagerExtra = this;
+			this.gc.networkManagerExtra = this;
+			this.colorsAvailable.Clear();
+			for (int i = 0; i < 4; i++)
+			{
+				this.colorsAvailable.Add(true);
+				this.networkConnectionList.Add(null);
+				this.nextCharacter.Add(string.Empty);
+			}
+			this.nextCharacter[0] = string.Empty;
+		}
+		else if (NetworkManagerExtra.networkManagerExtra != this)
+		{
+			Debug.Log("NetworkManager Destroy");
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+		this.awoken = true;
+	}
+
+	public IEnumerator CheckIfClientConnected()
+	{
+		bool previousConnected = false;
+		float myTimer = 0f;
+		for (;;)
+		{
+			if (!this.gc.serverPlayer)
+			{
+				if (this.client.isConnected && !previousConnected)
+				{
+					Debug.Log("(Check) Client Connected");
+					previousConnected = true;
+					myTimer = 0f;
+				}
+				else if (!this.client.isConnected)
+				{
+					if (myTimer > 10f)
+					{
+						Debug.Log("(Check) Client Left");
+						this.MyClientDisconnect();
+					}
+					else if (previousConnected)
+					{
+						Debug.LogError("(Check) Client Disconnected");
+						previousConnected = false;
+						myTimer += Time.deltaTime;
+						if (Time.deltaTime == 0f)
+						{
+							myTimer += 0.01666f;
+						}
+					}
+					else if (myTimer > 0f)
+					{
+						myTimer += Time.deltaTime;
+						if (Time.deltaTime == 0f)
+						{
+							myTimer += 0.01666f;
+						}
+					}
+				}
+			}
+			yield return null;
+		}
+		yield break;
+	}
+
+	public void StartNewLevel()
+	{
+		Debug.Log("NetworkManager: StartNewLevel");
+		this.gc = GameController.gameController;
+		this.playerNum = 0;
+		this.currentNum = 0;
+		this.waitingForClientsToExitLevel = false;
+		this.agentList.Clear();
+	}
+
+	public override void OnServerAddPlayer(NetworkConnection conn, short playerControllerId)
+	{
+		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer: ", conn, " - ", playerControllerId }));
+		this.gc = GameController.gameController;
+		if (this.playerNum == 0 && this.gc.menuGUI.startingGame)
+		{
+			base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId));
+		}
+		else
+		{
+			this.OnServerAddPlayer3(conn, playerControllerId);
+		}
+	}
+
+	private IEnumerator OnServerAddPlayer2(NetworkConnection conn, short playerControllerId)
+	{
+		while (!this.canAddPlayer)
+		{
+			yield return null;
+		}
+		this.canAddPlayer = false;
+		this.OnServerAddPlayer3(conn, playerControllerId);
+		yield break;
+	}
+
+	public void OnServerAddPlayer3(NetworkConnection conn, short playerControllerId)
+	{
+		Debug.Log("ADDED PLAYER");
+		Debug.Log(string.Concat(new object[] { this.playerNum, " - ", playerControllerId, " - ", conn }));
+		bool flag = false;
+		for (int i = 0; i < this.networkConnectionList.Count; i++)
+		{
+			if (conn == this.networkConnectionList[i])
+			{
+				this.playerNum = i;
+				if (i != 0)
+				{
+					this.playerNum = i + 2;
+				}
+				Debug.Log("PLAYER NUM CHOSEN: " + this.playerNum);
+				flag = true;
+				break;
+			}
+		}
+		this.gc.serverPlayer = true;
+		this.isServerTest = true;
+		if (this.playerNum == 0)
+		{
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.playerPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+			this.gc.CreateMultPlayerAgent(gameObject, 1);
+			Agent component = gameObject.GetComponent<Agent>();
+			this.playerNum += 3;
+			component.NetworkplayerColor = 1;
+			this.colorsAvailable[0] = false;
+			Debug.Log("IsPlayer (Host): " + component.isPlayer);
+			component.NetworkagentName = this.nextCharacter[0];
+			component.GetComponent<ObjectMult>().NetworkhostPlayer = true;
+			this.currentNum++;
+			this.networkConnectionList[0] = conn;
+			this.agentList.Add(component);
+			NetworkServer.AddPlayerForConnection(conn, gameObject, playerControllerId);
+			if (this.usingSteam)
+			{
+				SteamMatchmaking.SetLobbyData(this.myLobby, "levelName", this.gc.floorNameNum);
+				if (this.gc.challenges.Count > 0)
+				{
+					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator1", this.gc.challenges[0]);
+				}
+				else
+				{
+					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator1", string.Empty);
+				}
+				if (this.gc.challenges.Count > 1)
+				{
+					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator2", this.gc.challenges[1]);
+				}
+				else
+				{
+					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator2", string.Empty);
+				}
+				if (this.gc.challenges.Count > 2)
+				{
+					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator3", this.gc.challenges[2]);
+				}
+				else
+				{
+					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator3", string.Empty);
+				}
+			}
+		}
+		else if (this.gc.multiplayerMode)
+		{
+			base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, flag, this.playerNum));
+		}
+	}
+
+	private IEnumerator WaitUntilLoadComplete(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum)
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		if (conn != null)
+		{
+			Vector3 vector = new Vector3(7f, 1f, 0f);
+			if (this.gc.staticChunk == string.Empty)
+			{
+				if (this.gc.levelType == "HomeBase")
+				{
+					if (myPlayerNum == 3)
+					{
+						vector = new Vector3(52.52f, 51.52f, 0f);
+					}
+					else if (myPlayerNum == 4)
+					{
+						vector = new Vector3(51.52f, 52.52f, 0f);
+					}
+					else if (myPlayerNum >= 5)
+					{
+						vector = new Vector3(52.52f, 52.52f, 0f);
+					}
+				}
+				else
+				{
+					foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+					{
+						ObjectReal value = keyValuePair.Value;
+						if (value.objectName == "StartingPoint")
+						{
+							vector = new Vector3(value.tr.position.x + 0.8f * (float)(myPlayerNum - 2), value.tr.position.y + 1.28f, 0f);
+						}
+					}
+				}
+			}
+			string text = string.Empty;
+			if (foundPreviousConnection && this.nextCharacter[myPlayerNum - 2] != string.Empty && this.nextCharacter[myPlayerNum - 2] != null)
+			{
+				text = this.nextCharacter[myPlayerNum - 2];
+			}
+			else
+			{
+				text = string.Empty;
+				if (this.currentNum == 2)
+				{
+					text = string.Empty;
+				}
+				else if (this.currentNum == 3)
+				{
+					text = string.Empty;
+				}
+			}
+			if (this.currentNum < 4)
+			{
+				this.currentNum++;
+			}
+			int num = 0;
+			if (foundPreviousConnection)
+			{
+				num = myPlayerNum - 1;
+			}
+			else
+			{
+				bool flag = false;
+				for (int i = 0; i < this.colorsAvailable.Count; i++)
+				{
+					if (this.colorsAvailable[i])
+					{
+						num = i + 1;
+						this.colorsAvailable[i] = false;
+						this.networkConnectionList[i] = conn;
+						flag = true;
+						break;
+					}
+				}
+				if (!flag)
+				{
+					List<int> list = new List<int>();
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						list.Add(this.gc.playerAgentList[j].playerColor);
+					}
+					int num2 = 0;
+					if (!list.Contains(2))
+					{
+						num2 = 2;
+					}
+					else if (!list.Contains(3))
+					{
+						num2 = 3;
+					}
+					else if (!list.Contains(4))
+					{
+						num2 = 4;
+					}
+					if (num2 != 0)
+					{
+						num = num2;
+						this.colorsAvailable[num2 - 1] = false;
+						this.networkConnectionList[num2 - 1] = conn;
+					}
+				}
+			}
+			Agent agent = this.gc.spawnerMain.SpawnAgent(vector, text, num);
+			this.gc.AddMultPlayerDetails(agent.gameObject, agent.playerColor + 1);
+			Debug.Log("IsPlayer (Client): " + agent.isPlayer);
+			this.agentList.Add(agent);
+			Relationships component = agent.GetComponent<Relationships>();
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			{
+				Agent agent2 = this.gc.agentList[k];
+				if (agent != agent2)
+				{
+					component.SetupRelationshipOriginal(agent2);
+					agent2.relationships.SetupRelationshipOriginal(agent);
+				}
+			}
+			agent.GetComponent<ObjectMultExtra>().NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
+			agent.GetComponent<ObjectMultExtra>().NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
+			agent.GetComponent<ObjectMultExtra>().NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
+			agent.GetComponent<ObjectMultExtra>().NetworkcurLevel = this.gc.sessionDataBig.curLevel;
+			agent.GetComponent<ObjectMultExtra>().NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+			agent.GetComponent<ObjectMultExtra>().NetworklevelFeeling = this.gc.levelFeeling;
+			agent.GetComponent<ObjectMultExtra>().NetworklevelType = this.gc.levelType;
+			agent.GetComponent<ObjectMultExtra>().NetworkserverVersion = this.gc.version;
+			agent.GetComponent<ObjectMultExtra>().Networkpvp = this.gc.sessionDataBig.pvp;
+			agent.GetComponent<ObjectMultExtra>().NetworknotReadyToEnterLevel = true;
+			if (this.FindNumPlayers() > 4)
+			{
+				agent.GetComponent<ObjectMultExtra>().NetworkserverInitiallyFull = true;
+			}
+			agent.invisible = true;
+			agent.statusEffects.Disappear(true);
+			NetworkServer.AddPlayerForConnection(conn, agent.gameObject, playerControllerId);
+			Debug.Log(string.Concat(new object[]
+			{
+				"HOSTID: ",
+				conn.hostId,
+				" - ",
+				NetworkServer.connections.Count,
+				" - ",
+				this.networkConnectionList.Count
+			}));
+			List<NetworkConnection> list2 = new List<NetworkConnection>();
+			for (int l = 0; l < NetworkServer.connections.Count; l++)
+			{
+				if (!this.networkConnectionList.Contains(NetworkServer.connections[l]))
+				{
+					list2.Add(NetworkServer.connections[l]);
+					Debug.Log("Adding ClearConnection: " + NetworkServer.connections[l].hostId);
+				}
+			}
+			for (int m = 0; m < list2.Count; m++)
+			{
+				Debug.Log("Disconnect: " + list2[m].hostId);
+				list2[m].Disconnect();
+			}
+			Debug.Log("RetrieveLoadLevelStuff");
+			agent.objectMult.RetrieveLoadLevelStuff(conn);
+			if (this.usingSteam)
+			{
+				SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
+			}
+		}
+		yield break;
+	}
+
+	public void WaitForClientsToExitLevel()
+	{
+		base.StartCoroutine(this.WaitForClientsToExitLevel2());
+	}
+
+	private IEnumerator WaitForClientsToExitLevel2()
+	{
+		bool everyoneExited = false;
+		float myTimer = 0f;
+		do
+		{
+			everyoneExited = true;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (!this.gc.playerAgentList[i].multExitedLevel)
+				{
+					everyoneExited = false;
+				}
+				myTimer += Time.deltaTime;
+			}
+			yield return null;
+		}
+		while (!everyoneExited && myTimer < 10f);
+		this.waitingForClientsToExitLevel = false;
+		this.ServerChangeScene("MainGame");
+		yield break;
+	}
+
+	public override void OnServerSceneChanged(string sceneName)
+	{
+		Debug.Log("SERVER SCENE CHANGED");
+		this.timeInLevel = 0f;
+		base.OnServerSceneChanged(sceneName);
+		this.gc.serverPlayer = true;
+	}
+
+	public override void OnClientNotReady(NetworkConnection conn)
+	{
+		Debug.Log("CLIENT NOT READY");
+		base.OnClientNotReady(conn);
+	}
+
+	public override void OnClientSceneChanged(NetworkConnection conn)
+	{
+		Debug.Log("CLIENT SCENE CHANGED");
+		NetworkManagerExtra.networkManagerExtra.StartCoroutine(NetworkManagerExtra.networkManagerExtra.CheckIfClientConnected());
+		if (this.gc.sessionDataBig.multGameType == "Internet")
+		{
+			base.OnClientSceneChanged(conn);
+		}
+		else
+		{
+			ClientScene.Ready(conn);
+			bool flag = ClientScene.localPlayers.Count == 0;
+			bool flag2 = false;
+			foreach (PlayerController playerController in ClientScene.localPlayers)
+			{
+				if (playerController.gameObject != null)
+				{
+					flag2 = true;
+					break;
+				}
+			}
+			if (!flag2)
+			{
+				flag = true;
+			}
+			if (flag)
+			{
+				ClientScene.AddPlayer(0);
+			}
+		}
+		this.timeInLevel = 0f;
+	}
+
+	public override void OnServerDisconnect(NetworkConnection conn)
+	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"Start Disconnect: ",
+			conn,
+			" - ",
+			conn.ToString().Contains("channel count: 0")
+		}));
+		base.StartCoroutine(this.DisconnectWait(conn));
+	}
+
+	private IEnumerator DisconnectWait(NetworkConnection conn)
+	{
+		Agent disconnectingAgent = null;
+		bool dontDisconnect = false;
+		string myPlayerUniqueID = string.Empty;
+		for (int i = 0; i < this.networkConnectionList.Count; i++)
+		{
+			if (conn == this.networkConnectionList[i])
+			{
+				try
+				{
+					foreach (Agent agent in this.agentList)
+					{
+						if (agent == this.gc.playerAgent)
+						{
+							dontDisconnect = true;
+						}
+						else if (agent.playerColor == i + 1 && agent != this.gc.playerAgent)
+						{
+							disconnectingAgent = agent;
+							this.gc.playerAgent.objectMult.CallRpcDisconnectNotify(disconnectingAgent.playerUniqueID);
+							myPlayerUniqueID = disconnectingAgent.playerUniqueID;
+							if (!this.disconnectingIDs.Contains(myPlayerUniqueID))
+							{
+								this.disconnectingIDs.Add(myPlayerUniqueID);
+							}
+							Debug.Log("Disconnecting Agent: " + disconnectingAgent);
+						}
+					}
+				}
+				catch
+				{
+				}
+			}
+		}
+		float waitTime = 0f;
+		bool didSecondCheck = false;
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		while (waitTime < 8f)
+		{
+			yield return new WaitForFixedUpdate();
+			if (this.dontDisconnectIDs.Contains(myPlayerUniqueID))
+			{
+				waitTime = 8f;
+			}
+			else if (waitTime > 4f && !didSecondCheck)
+			{
+				didSecondCheck = true;
+				for (int j = 0; j < this.networkConnectionList.Count; j++)
+				{
+					if (conn == this.networkConnectionList[j])
+					{
+						try
+						{
+							foreach (Agent agent2 in this.agentList)
+							{
+								if (agent2 == this.gc.playerAgent)
+								{
+									dontDisconnect = true;
+								}
+								else if (agent2.playerColor == j + 1 && agent2 != this.gc.playerAgent)
+								{
+									disconnectingAgent = agent2;
+									this.gc.playerAgent.objectMult.CallRpcDisconnectNotify2(disconnectingAgent.playerUniqueID);
+									myPlayerUniqueID = disconnectingAgent.playerUniqueID;
+									if (!this.disconnectingIDs.Contains(myPlayerUniqueID))
+									{
+										this.disconnectingIDs.Add(myPlayerUniqueID);
+									}
+									Debug.Log("Disconnecting Agent (2): " + disconnectingAgent);
+								}
+							}
+						}
+						catch
+						{
+						}
+					}
+				}
+			}
+			waitTime += Time.deltaTime;
+		}
+		bool doReconnectMethod = false;
+		if (doReconnectMethod)
+		{
+			this.gc.playerAgent.objectMult.CallRpcSuccessfulReconnect(myPlayerUniqueID, 1);
+		}
+		else if (this.dontDisconnectIDs.Contains(myPlayerUniqueID))
+		{
+			Debug.Log("Reconnect: " + myPlayerUniqueID);
+			if (disconnectingAgent != null)
+			{
+				this.gc.playerAgent.objectMult.CallRpcSuccessfulReconnect(myPlayerUniqueID, 2);
+			}
+			yield return null;
+		}
+		else
+		{
+			if (!dontDisconnect)
+			{
+				base.OnServerDisconnect(conn);
+			}
+			this.gc = GameController.gameController;
+			bool flag = false;
+			for (int k = 0; k < this.networkConnectionList.Count; k++)
+			{
+				if (conn == this.networkConnectionList[k])
+				{
+					flag = true;
+					this.DisconnectReal(k);
+					break;
+				}
+			}
+			if (!flag)
+			{
+				Debug.Log("Connection was null");
+				for (int l = 0; l < this.networkConnectionList.Count; l++)
+				{
+					if (this.networkConnectionList[l] == null && !this.colorsAvailable[l])
+					{
+						this.DisconnectReal(l);
+						break;
+					}
+				}
+			}
+		}
+		this.dontDisconnectIDs.Remove(myPlayerUniqueID);
+		this.disconnectingIDs.Remove(myPlayerUniqueID);
+		if (this.usingSteam)
+		{
+			SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
+		}
+		yield break;
+	}
+
+	public void DisconnectReal(int i)
+	{
+		try
+		{
+			Agent agent = this.agentList[i];
+			if (agent == this.gc.playerAgent)
+			{
+				Debug.Log("Host Disconnect Attempt?");
+				List<int> list = new List<int>();
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					list.Add(this.gc.playerAgentList[i].playerColor);
+				}
+				if (!list.Contains(2))
+				{
+					this.colorsAvailable[1] = true;
+					this.networkConnectionList[1] = null;
+					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(2);
+				}
+				if (!list.Contains(3))
+				{
+					this.colorsAvailable[2] = true;
+					this.networkConnectionList[2] = null;
+					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(3);
+				}
+				if (!list.Contains(4))
+				{
+					this.colorsAvailable[3] = true;
+					this.networkConnectionList[3] = null;
+					this.gc.playerAgent.objectMult.CallRpcClearPlayerData(4);
+				}
+			}
+			else
+			{
+				Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
+				this.networkConnectionList[i] = null;
+				this.agentList.Remove(agent);
+				this.gc.playerAgent.objectMult.CallRpcClearPlayerData(agent.playerColor);
+				this.colorsAvailable[agent.playerColor - 1] = true;
+				global::UnityEngine.Object.Destroy(agent.gameObject);
+			}
+		}
+		catch
+		{
+			this.networkConnectionList[i] = null;
+			this.gc.playerAgent.objectMult.CallRpcClearPlayerData(i + 1);
+			this.colorsAvailable[i] = true;
+			Debug.Log(i + 1 + " - Disconnected on Catch");
+		}
+	}
+
+	public override void OnClientDisconnect(NetworkConnection conn)
+	{
+		Debug.Log("---------------------------OnClientDisconnect");
+		base.OnClientDisconnect(conn);
+		this.MyClientDisconnect();
+	}
+
+	public void MyClientDisconnect()
+	{
+		this.gc = GameController.gameController;
+		if (this.gc.debugMode)
+		{
+			Debug.LogError("DISCONNECTED FROM SERVER");
+		}
+		else
+		{
+			Debug.Log("DISCONNECTED FROM SERVER");
+			if (!this.gc.menuGUI.titleScreen)
+			{
+				this.gc.loadLevel.QuitToMainMenu("Disconnected");
+			}
+		}
+	}
+
+	public int FindNumPlayers()
+	{
+		int num = 0;
+		for (int i = 0; i < NetworkServer.connections.Count; i++)
+		{
+			if (NetworkServer.connections[i] != null)
+			{
+				num++;
+			}
+		}
+		return num;
+	}
+
+	public void StopHostingExtra()
+	{
+		this.DestroyMatch();
+		if (this.usingNATTraversal)
+		{
+			NetworkServer.SetAllClientsNotReady();
+		}
+		this.StopHost();
+		if (this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
+		{
+			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
+		}
+		this.DestroyNetworkManager(true);
+	}
+
+	public void StopClientingExtra()
+	{
+		this.StopClient();
+		if (this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
+		{
+			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
+		}
+		if (this.usingSteam)
+		{
+			SteamMatchmaking.LeaveLobby(this.myLobby);
+			this.myLobby = CSteamID.Nil;
+		}
+		this.DestroyNetworkManager(false);
+	}
+
+	public void DestroyNetworkManager(bool managerIsHost)
+	{
+		if (this.usingSteam)
+		{
+			if (managerIsHost)
+			{
+				SteamMatchmaking.LeaveLobby(this.myLobby);
+				this.myLobby = CSteamID.Nil;
+			}
+			this.Callback_lobbyCreated.Unregister();
+			this.Callback_lobbyList.Unregister();
+			this.Callback_lobbyEnter.Unregister();
+			this.Callback_lobbyInfo.Unregister();
+		}
+		base.dontDestroyOnLoad = false;
+		NetworkManagerExtra.networkManagerExtra = null;
+		global::UnityEngine.Object.Destroy(base.gameObject);
+	}
+
+	public new void StopHost()
+	{
+		this.OnStopHost();
+		this.StopServer();
+		this.StopClient();
+	}
+
+	public new void StopServer()
+	{
+		if (!NetworkServer.active)
+		{
+			return;
+		}
+		this.OnStopServer();
+		if (LogFilter.logDebug)
+		{
+			Debug.Log("NetworkManager StopServer");
+		}
+		this.isNetworkActive = false;
+		NetworkServer.Shutdown();
+		base.StopMatchMaker();
+	}
+
+	public new void StopClient()
+	{
+		this.OnStopClient();
+		if (LogFilter.logDebug)
+		{
+			Debug.Log("NetworkManager StopClient");
+		}
+		this.isNetworkActive = false;
+		if (this.client != null)
+		{
+			this.client.Disconnect();
+			this.client.Shutdown();
+			this.client = null;
+		}
+		base.StopMatchMaker();
+		ClientScene.DestroyAllClientObjects();
+	}
+
+	private void OnTestMessage(NetworkMessage netMsg)
+	{
+		Debug.Log("Received test message");
+	}
+
+	public override void OnServerReady(NetworkConnection conn)
+	{
+		base.OnServerReady(conn);
+	}
+
+	public override void OnDoneConnectingToFacilitator(ulong guid)
+	{
+		if (guid == 0UL)
+		{
+			Debug.Log("Failed to connect to Facilitator");
+		}
+		else
+		{
+			Debug.Log("Facilitator connected");
+		}
+	}
+
+	public void SetupNewNatHelper()
+	{
+	}
+
+	public void CreateMatch(string matchName, int matchSize, string matchPassword)
+	{
+		if (this.usingNATTraversal)
+		{
+			this.SetupNewNatHelper();
+			this.gc.mainTimeScale = this.gc.selectedTimeScale;
+			this.gc.multiplayerMode = true;
+			this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+		}
+		else
+		{
+			if (this.matchMaker == null && !this.gc.debugMode)
+			{
+				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
+			}
+			this.matchMaker.CreateMatch(matchName, (uint)matchSize, true, matchPassword, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+		}
+	}
+
+	public void CreateMatchSteam(string matchName, string hostPlayerName, int matchSize, string matchPassword)
+	{
+		this.savedMatchName = matchName;
+		this.savedHostPlayerName = hostPlayerName;
+		this.savedMatchPassword = matchPassword;
+		this.savedMatchSize = matchSize;
+		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+	}
+
+	public void JoinMatch(MatchInfoSnapshot match, string myPassword)
+	{
+		if (this.usingNATTraversal)
+		{
+			this.SetupNewNatHelper();
+			this.gc.mainTimeScale = this.gc.selectedTimeScale;
+			this.gc.multiplayerMode = true;
+			this.StartClientAll(match, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
+		}
+		else
+		{
+			if (this.matchMaker == null && !this.gc.debugMode)
+			{
+				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
+			}
+			this.matchMaker.JoinMatch(match.networkId, myPassword, string.Empty, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined));
+		}
+	}
+
+	public void JoinMatchSteam(CSteamID matchSteam, string myPassword)
+	{
+		ulong num = ulong.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "matchID"));
+		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
+		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
+		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "publicIP");
+		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "internalIP");
+		this.StartClientAll(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
+	}
+
+	public void ListMatches()
+	{
+		if (this.usingSteam)
+		{
+			if (SteamManager.Initialized)
+			{
+				Debug.Log("REQUEST");
+				SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
+			}
+			else
+			{
+				this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NotLoggedIntoSteam", "Interface");
+			}
+		}
+		else if (base.GetComponent<NetworkMatch>() != null)
+		{
+			base.GetComponent<NetworkMatch>().ListMatches(0, 100, string.Empty, false, 0, 0, new NetworkMatch.DataResponseDelegate<List<MatchInfoSnapshot>>(this.OnMatchList));
+		}
+		else
+		{
+			base.StartCoroutine(this.ListMatchesAfterTicks());
+		}
+	}
+
+	private IEnumerator ListMatchesAfterTicks()
+	{
+		Debug.Log("List Matches Late");
+		while (base.GetComponent<NetworkMatch>() == null)
+		{
+			yield return null;
+		}
+		base.GetComponent<NetworkMatch>().ListMatches(0, 100, string.Empty, false, 0, 0, new NetworkMatch.DataResponseDelegate<List<MatchInfoSnapshot>>(this.OnMatchList));
+		yield break;
+	}
+
+	public void DestroyMatch()
+	{
+		Debug.Log("DestroyMatch");
+		if (this.currentCreatedMatchInfo != null)
+		{
+			Debug.Log("DestroyMatch2");
+			base.GetComponent<NetworkMatch>().DestroyMatch(this.currentCreatedMatchInfo.networkId, 0, new NetworkMatch.BasicResponseDelegate(this.OnDestroyMatch));
+			this.matchCreated = false;
+			this.currentCreatedMatchInfo = null;
+		}
+	}
+
+	public new void OnMatchCreate(bool success, string extendedInfo, MatchInfo myMatchInfo)
+	{
+		if (this.usingNATTraversal)
+		{
+			base.OnMatchCreate(success, extendedInfo, myMatchInfo);
+		}
+		if (success)
+		{
+			Debug.Log("Create match succeeded");
+			this.matchCreated = true;
+			if (!this.usingNATTraversal)
+			{
+				NetworkServer.Listen(myMatchInfo, 9000);
+				Utility.SetAccessTokenForNetwork(myMatchInfo.networkId, myMatchInfo.accessToken);
+			}
+			this.currentCreatedMatchInfo = myMatchInfo;
+			if (this.usingSteam)
+			{
+				SteamAPICall_t steamAPICall_t = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePublic, this.savedMatchSize);
+			}
+			this.gc.menuGUI.checkForHostStartedCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForHostStarted());
+			if (!this.usingNATTraversal)
+			{
+				this.StartHost(myMatchInfo);
+			}
+		}
+		else
+		{
+			Debug.LogError("Create match failed: " + extendedInfo);
+			this.gc.menuGUI.CreateMatchFailed(extendedInfo);
+		}
+	}
+
+	private void OnLobbyCreated(LobbyCreated_t result)
+	{
+		if (result.m_eResult == EResult.k_EResultOK)
+		{
+			Debug.Log("Lobby created -- SUCCESS!");
+		}
+		else
+		{
+			Debug.Log("Lobby created -- failure ...");
+		}
+		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
+		string personaName = SteamFriends.GetPersonaName();
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "name", this.savedMatchName);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "hostName", this.savedHostPlayerName);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "version", this.gc.version);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "curPlayers", "1");
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "maxPlayers", this.savedMatchSize.ToString());
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "password", this.savedMatchPassword);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "levelName", this.gc.floorNameNum);
+		if (this.gc.challenges.Count > 0)
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator1", this.gc.challenges[0]);
+		}
+		else
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator1", string.Empty);
+		}
+		if (this.gc.challenges.Count > 1)
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator2", this.gc.challenges[1]);
+		}
+		else
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator2", string.Empty);
+		}
+		if (this.gc.challenges.Count > 2)
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator3", this.gc.challenges[2]);
+		}
+		else
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator3", string.Empty);
+		}
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "matchID", this.currentCreatedMatchInfo.networkId.ToString());
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "guid", this.natHelper.guid.ToString());
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "publicIP", this.externalIP);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "internalIP", this.hostInternalIP);
+	}
+
+	public new void OnMatchList(bool success, string extendedInfo, List<MatchInfoSnapshot> matches)
+	{
+		base.OnMatchList(success, extendedInfo, matches);
+		if (success)
+		{
+			this.gc.menuGUI.ListMatches(matches);
+		}
+		else if (!success)
+		{
+			Debug.LogError("List match failed: " + extendedInfo);
+			this.gc.menuGUI.ListMatchesFailed(extendedInfo);
+		}
+	}
+
+	private void OnGetLobbiesList(LobbyMatchList_t result)
+	{
+		this.matchesSteam.Clear();
+		this.lobbyIDS.Clear();
+		Debug.Log("Listing Matches (Steam)...");
+		Debug.Log("Found " + result.m_nLobbiesMatching + " lobbies!");
+		if (result.m_nLobbiesMatching == 0U)
+		{
+			this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+		}
+		else
+		{
+			this.gc.menuGUI.gameBrowserMessage.text = string.Empty;
+			int num = 0;
+			while ((long)num < (long)((ulong)result.m_nLobbiesMatching))
+			{
+				CSteamID lobbyByIndex = SteamMatchmaking.GetLobbyByIndex(num);
+				this.lobbyIDS.Add(lobbyByIndex);
+				SteamMatchmaking.RequestLobbyData(lobbyByIndex);
+				num++;
+			}
+		}
+	}
+
+	private void OnGetLobbyInfo(LobbyDataUpdate_t result)
+	{
+		for (int i = 0; i < this.lobbyIDS.Count; i++)
+		{
+			if (this.lobbyIDS[i].m_SteamID == result.m_ulSteamIDLobby && !this.matchesSteam.Contains(this.lobbyIDS[i]) && SteamMatchmaking.GetLobbyData(this.lobbyIDS[i], "version") != string.Empty)
+			{
+				this.matchesSteam.Add(this.lobbyIDS[i]);
+				this.gc.menuGUI.ListIndividualMatchSteam(this.lobbyIDS[i], this.matchesSteam.Count - 1);
+			}
+		}
+	}
+
+	public new void OnMatchJoined(bool success, string extendedInfo, MatchInfo myMatchInfo)
+	{
+		if (this.usingNATTraversal)
+		{
+			base.OnMatchJoined(success, extendedInfo, myMatchInfo);
+		}
+		if (success)
+		{
+			Debug.Log("Join match succeeded");
+			if (this.matchCreated)
+			{
+				Debug.LogWarning("Match already set up, aborting...");
+				return;
+			}
+			if (!this.usingNATTraversal)
+			{
+				Utility.SetAccessTokenForNetwork(myMatchInfo.networkId, myMatchInfo.accessToken);
+				NetworkClient networkClient = new NetworkClient();
+				networkClient.RegisterHandler(32, new NetworkMessageDelegate(this.OnConnected));
+				this.gc.menuGUI.checkForInternetConnectCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForInternetConnect());
+				base.StartClient(myMatchInfo);
+			}
+		}
+		else
+		{
+			Debug.LogError("Join match failed " + extendedInfo);
+			this.gc.menuGUI.JoinMatchFailed(extendedInfo);
+		}
+	}
+
+	private void OnLobbyEntered(LobbyEnter_t result)
+	{
+		this.current_lobbyID = result.m_ulSteamIDLobby;
+		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
+		if (result.m_EChatRoomEnterResponse == 1U)
+		{
+			Debug.Log("Lobby joined!");
+		}
+		else
+		{
+			Debug.Log("Failed to join lobby.");
+		}
+	}
+
+	public new void OnDestroyMatch(bool success, string extendedInfo)
+	{
+		if (this.usingNATTraversal)
+		{
+			base.OnDestroyMatch(success, extendedInfo);
+		}
+		if (success)
+		{
+			Debug.Log("Destroy match succeeded");
+		}
+		else
+		{
+			Debug.LogError("Destroy match failed " + extendedInfo);
+		}
+	}
+
+	public void OnConnected(NetworkMessage msg)
+	{
+		Debug.Log("Connected!");
+	}
+}

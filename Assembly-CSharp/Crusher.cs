@@ -1,0 +1,738 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Crusher : ObjectReal
+{
+	private string movementDirection;
+
+	public Agent causerAgent;
+
+	public bool crushing;
+
+	public int state;
+
+	private float stateTime;
+
+	[SyncVar]
+	public Vector3 originalPosition;
+
+	[SyncVar]
+	public Vector3 finalPosition;
+
+	public Vector3 dangerHelperPosition;
+
+	public Transform crusherCoil;
+
+	private List<PlayfieldObject> myCollisionObjects = new List<PlayfieldObject>();
+
+	public Collider2D movingObjectItemCollider;
+
+	private float crushSpeed;
+
+	public GameObject myBlocker;
+
+	[SyncVar]
+	public Vector3 blockerPos;
+
+	public int stepCount;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.shiftTowardWalls = true;
+		this.faceAwayFromWalls = true;
+		this.fourDirection = true;
+		base.Networkinteractable = false;
+		base.Networkhackable = true;
+		this.noInterest = true;
+		this.attachedToWall = true;
+		this.noWreckage = true;
+		base.NetworkfireProof = true;
+		base.NetworknoLight = true;
+		base.NetworkhazardDamage = 40;
+		base.NetworkdamageThreshold = 100;
+		base.NetworkdamageAccumulates = false;
+		this.collidersDontDisappear = true;
+		this.movingObjectItemCollider = this.tr.FindChild("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
+		base.NetworkcantMakeFollowersAttack = true;
+		this.state = 0;
+		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
+		this.crusherCoil = this.tr.FindChild("CrusherCoil").transform;
+		this.crusherCoil.parent = this.gc.objectRealsNest.transform;
+		this.dangerHelper.transform.parent = this.crusherCoil;
+		this.crushSpeed = 12f;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.FindBlockerAfterStart());
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.NetworkoriginalPosition = this.tr.position;
+			this.FindFinalPosition();
+		}
+		this.dangerHelper.tr.position = new Vector3((this.originalPosition.x + this.finalPosition.x) / 2f, (this.originalPosition.y + this.finalPosition.y) / 2f, this.dangerHelper.tr.position.z);
+		if (this.direction == "N" || this.direction == "S")
+		{
+			this.crusherCoil.GetComponent<BoxCollider2D>().size = new Vector2(1.28f, 0.64f);
+			this.crusherCoil.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(1.28f, 0.64f);
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectHitbox.size = new Vector2(1.28f, 0.64f);
+			this.objectHitbox.offset = new Vector2(0f, 0f);
+			this.dangerHelper.tr.localScale = new Vector3(1f, (float)(this.stepCount - 2), 1f);
+		}
+		else
+		{
+			this.crusherCoil.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 1.28f);
+			this.crusherCoil.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.64f, 1.28f);
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectHitbox.size = new Vector2(0.64f, 1.28f);
+			this.objectHitbox.offset = new Vector2(0f, 0f);
+			this.dangerHelper.tr.localScale = new Vector3((float)(this.stepCount - 2), 1f, 1f);
+			this.crusherCoil.transform.localEulerAngles = new Vector3(0f, 0f, 90f);
+			if (this.direction == "E")
+			{
+				base.ChangeSprite("CrusherE");
+			}
+			else
+			{
+				base.ChangeSprite("CrusherW");
+			}
+		}
+		this.dangerHelperPosition = this.dangerHelper.tr.position;
+		this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z - 0.001f);
+		this.objectCollider.enabled = false;
+		this.movingObjectItemCollider.enabled = false;
+		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
+		this.objectSprite.go.SetActive(false);
+		this.crusherCoil.gameObject.SetActive(false);
+	}
+
+	private IEnumerator FindBlockerAfterStart()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.myBlocker = this.gc.tileInfo.IsOverlapping(this.blockerPos, "Wall");
+		yield break;
+	}
+
+	private void UpdateDanger()
+	{
+		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "Crush")
+			{
+				this.Crush(causerAgent);
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public void FindFinalPosition()
+	{
+		bool flag = false;
+		while (!flag && this.stepCount < 100)
+		{
+			this.stepCount++;
+			Vector2 zero = Vector2.zero;
+			if (this.direction == "E")
+			{
+				zero = new Vector2(this.tr.position.x + (float)this.stepCount * 0.64f + 0.12f, this.tr.position.y);
+			}
+			else if (this.direction == "W")
+			{
+				zero = new Vector2(this.tr.position.x - (float)this.stepCount * 0.64f - 0.12f, this.tr.position.y);
+			}
+			else if (this.direction == "N")
+			{
+				zero = new Vector2(this.tr.position.x, this.tr.position.y + (float)this.stepCount * 0.64f + 0.08f);
+			}
+			else if (this.direction == "S")
+			{
+				zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f);
+			}
+			this.myBlocker = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			if (this.myBlocker != null)
+			{
+				this.NetworkblockerPos = zero;
+				flag = true;
+				if (this.direction == "E")
+				{
+					this.NetworkfinalPosition = new Vector3(this.tr.position.x + (float)(this.stepCount - 1) * 0.64f + 0.12f, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				}
+				else if (this.direction == "W")
+				{
+					this.NetworkfinalPosition = new Vector3(this.tr.position.x - (float)(this.stepCount - 1) * 0.64f - 0.12f, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				}
+				else if (this.direction == "N")
+				{
+					this.NetworkfinalPosition = new Vector3(this.tr.position.x, this.tr.position.y + (float)(this.stepCount - 1) * 0.64f + 0.08f, -2f + (this.tr.position.y - (float)(this.stepCount - 1) * 0.64f - 0.08f) * 100f / 100000f);
+				}
+				else if (this.direction == "S")
+				{
+					this.NetworkfinalPosition = new Vector3(this.tr.position.x, this.tr.position.y - (float)(this.stepCount - 1) * 0.64f - 0.08f, -2f + (this.tr.position.y - (float)(this.stepCount - 1) * 0.64f - 0.08f) * 100f / 100000f);
+				}
+			}
+		}
+	}
+
+	public override void Trap(Agent myAgent)
+	{
+		base.Trap(myAgent);
+		if (myAgent != null)
+		{
+			myAgent.objectMult.ObjectAction(this.objectNetID, "Crush");
+		}
+		else
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "Crush");
+		}
+		this.Crush(myAgent);
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+	}
+
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		this.Crush(this.interactingAgent);
+		base.StopInteraction();
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		this.buttons.Add("Crush");
+	}
+
+	public override void PressedButton(string buttonText)
+	{
+		base.PressedButton(buttonText);
+		if (buttonText != null)
+		{
+			if (buttonText == "Crush")
+			{
+				this.Crush(this.interactingAgent);
+				base.StopInteraction();
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollide(collidingObject, isTrigger);
+		this.MyCollision(collidingObject, isTrigger);
+	}
+
+	public override void ObjectCollideStay(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollide(collidingObject, isTrigger);
+		this.MyCollision(collidingObject, isTrigger);
+	}
+
+	public override void ObjectCollideWall(GameObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollideWall(collidingObject, isTrigger);
+		this.MyCollision(null, isTrigger);
+	}
+
+	public void MyCollision(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		if (!this.myCollisionObjects.Contains(collidingObject))
+		{
+			if (!(collidingObject == null))
+			{
+				if (collidingObject.CompareTag("ObjectReal"))
+				{
+					ObjectReal objectReal = (ObjectReal)collidingObject;
+					if (!objectReal.notRealObject && objectReal.movingObject)
+					{
+						if (objectReal.OnFloor)
+						{
+							objectReal.ObjectCollide(this, isTrigger);
+						}
+						else
+						{
+							objectReal.DestroyMeGeneric(this, null);
+						}
+					}
+				}
+				else if (collidingObject.CompareTag("Item"))
+				{
+					Item item = (Item)collidingObject;
+					item.Damage(this);
+					item.movement.KnockBack(base.gameObject, 200f, this);
+					this.gc.audioHandler.Play(item, "ItemHitItem");
+				}
+				else if (collidingObject.CompareTag("Agent"))
+				{
+					if (this.state == 2 && this.stateTime < 0.1f && this.myBlocker != null)
+					{
+						Agent agent = (Agent)collidingObject;
+						if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+						{
+							return;
+						}
+						if (!this.gc.serverPlayer && !agent.localPlayer)
+						{
+							return;
+						}
+						if (!agent.objectAgent)
+						{
+							this.gc.audioHandler.Play(this, "PushTrapHit");
+							agent.Damage(this);
+							this.myCollisionObjects.Add(collidingObject);
+						}
+					}
+					else if (this.state == 1)
+					{
+						Agent agent2 = (Agent)collidingObject;
+						if (this.direction == "N" && agent2.tr.position.x > this.tr.position.x - 0.32f && agent2.tr.position.x < this.tr.position.x + 0.32f)
+						{
+							agent2.tr.position = new Vector3(agent2.tr.position.x, this.tr.position.y + 0.16f, agent2.tr.position.z);
+						}
+						else if (this.direction == "E" && agent2.tr.position.y > this.tr.position.y - 0.32f && agent2.tr.position.y < this.tr.position.y + 0.32f)
+						{
+							agent2.tr.position = new Vector3(this.tr.position.x + 0.16f, agent2.tr.position.y, agent2.tr.position.z);
+						}
+						else if (this.direction == "W" && agent2.tr.position.y > this.tr.position.y - 0.32f && agent2.tr.position.y < this.tr.position.y + 0.32f)
+						{
+							agent2.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, agent2.tr.position.z);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public void Crush(Agent myAgent)
+	{
+		if (!this.crushing && !this.destroyed)
+		{
+			this.objectCollider.enabled = true;
+			this.movingObjectItemCollider.enabled = true;
+			this.crusherCoil.GetComponent<BoxCollider2D>().enabled = true;
+			this.objectSprite.go.SetActive(true);
+			this.crusherCoil.gameObject.SetActive(true);
+			this.causerAgent = myAgent;
+			base.Networkinteractable = false;
+			base.Networkhackable = false;
+			this.movingObject = true;
+			this.go.isStatic = false;
+			this.go.layer = 23;
+			this.noBrokenSprite = true;
+			this.crushing = true;
+			this.state = 1;
+			this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "Major", "Varied");
+			this.gc.audioHandler.Play(this, "PushTrap");
+			this.UpdateDanger();
+		}
+	}
+
+	public void StopCrushing()
+	{
+		this.objectCollider.enabled = false;
+		this.movingObjectItemCollider.enabled = false;
+		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
+		base.Networkhackable = true;
+		this.movingObject = false;
+		this.go.isStatic = true;
+		this.go.layer = 21;
+		this.noBrokenSprite = true;
+		this.crushing = false;
+		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
+		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
+		this.dangerHelper.danger.DestroyMe(false);
+		this.myCollisionObjects.Clear();
+		this.objectSprite.go.SetActive(false);
+		this.crusherCoil.gameObject.SetActive(false);
+		this.gc.audioHandler.Fade(this, "PushTrapRetract");
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			foreach (PlayfieldObject playfieldObject in this.myCollisionObjects)
+			{
+				if (playfieldObject.playfieldObjectType == "Agent")
+				{
+					Agent agent = (Agent)playfieldObject;
+				}
+			}
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	private void Update()
+	{
+		if (this.state != 0)
+		{
+			if (this.state == 1)
+			{
+				Vector2 vector = new Vector2(0f, 0f);
+				string direction = this.direction;
+				if (direction != null)
+				{
+					if (!(direction == "N"))
+					{
+						if (!(direction == "S"))
+						{
+							if (!(direction == "E"))
+							{
+								if (direction == "W")
+								{
+									vector -= Vector2.right;
+								}
+							}
+							else
+							{
+								vector += Vector2.right;
+							}
+						}
+						else
+						{
+							vector -= Vector2.up;
+						}
+					}
+					else
+					{
+						vector += Vector2.up;
+					}
+				}
+				this.tr.Translate(vector * Time.deltaTime * this.crushSpeed);
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				this.dangerHelper.tr.position = this.dangerHelperPosition;
+				string direction2 = this.direction;
+				if (direction2 != null)
+				{
+					if (!(direction2 == "N"))
+					{
+						if (!(direction2 == "S"))
+						{
+							if (!(direction2 == "E"))
+							{
+								if (direction2 == "W")
+								{
+									if (this.tr.position.x <= this.finalPosition.x)
+									{
+										this.tr.position = this.finalPosition;
+										this.state = 2;
+										this.gc.audioHandler.Stop(this, "PushTrap");
+										this.gc.audioHandler.Play(this, "PushTrapHitWall");
+									}
+								}
+							}
+							else if (this.tr.position.x >= this.finalPosition.x)
+							{
+								this.tr.position = this.finalPosition;
+								this.state = 2;
+								this.gc.audioHandler.Stop(this, "PushTrap");
+								this.gc.audioHandler.Play(this, "PushTrapHitWall");
+							}
+						}
+						else if (this.tr.position.y <= this.finalPosition.y)
+						{
+							this.tr.position = this.finalPosition;
+							this.state = 2;
+							this.gc.audioHandler.Stop(this, "PushTrap");
+							this.gc.audioHandler.Play(this, "PushTrapHitWall");
+						}
+					}
+					else if (this.tr.position.y >= this.finalPosition.y)
+					{
+						this.tr.position = this.finalPosition;
+						this.state = 2;
+						this.gc.audioHandler.Stop(this, "PushTrap");
+						this.gc.audioHandler.Play(this, "PushTrapHitWall");
+					}
+				}
+				if (this.direction == "N")
+				{
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f, (this.originalPosition.y + this.tr.position.y) / 2f - 0.16f, this.tr.position.z - 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.y - this.originalPosition.y) / 0.64f + 0.64f, 1f);
+				}
+				else if (this.direction == "E")
+				{
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f - 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f + 0.96f, 1f);
+				}
+				else if (this.direction == "W")
+				{
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f + 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f - 0.96f, 1f);
+				}
+				if (this.direction == "N" || this.direction == "S")
+				{
+					if (this.crusherCoil.localScale.y < 1f)
+					{
+						this.crusherCoil.localScale = new Vector3(1f, 1f, 1f);
+					}
+				}
+				else if (this.crusherCoil.localScale.x < 1f)
+				{
+					this.crusherCoil.localScale = new Vector3(1f, 1f, 1f);
+				}
+			}
+			else if (this.state == 2)
+			{
+				this.stateTime += Time.deltaTime;
+				if (this.stateTime > 2f)
+				{
+					this.state = 3;
+					this.stateTime = 0f;
+					this.gc.audioHandler.Play(this, "PushTrapRetract");
+					foreach (PlayfieldObject playfieldObject in this.myCollisionObjects)
+					{
+						if (playfieldObject.playfieldObjectType == "Agent")
+						{
+							Agent agent = (Agent)playfieldObject;
+						}
+					}
+				}
+			}
+			else if (this.state == 3)
+			{
+				Vector2 vector2 = new Vector2(0f, 0f);
+				string direction3 = this.direction;
+				if (direction3 != null)
+				{
+					if (!(direction3 == "N"))
+					{
+						if (!(direction3 == "S"))
+						{
+							if (!(direction3 == "E"))
+							{
+								if (direction3 == "W")
+								{
+									vector2 += Vector2.right;
+								}
+							}
+							else
+							{
+								vector2 -= Vector2.right;
+							}
+						}
+						else
+						{
+							vector2 += Vector2.up;
+						}
+					}
+					else
+					{
+						vector2 -= Vector2.up;
+					}
+				}
+				this.tr.Translate(vector2 * Time.deltaTime * this.crushSpeed);
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				this.dangerHelper.tr.position = this.dangerHelperPosition;
+				string direction4 = this.direction;
+				if (direction4 != null)
+				{
+					if (!(direction4 == "N"))
+					{
+						if (!(direction4 == "S"))
+						{
+							if (!(direction4 == "E"))
+							{
+								if (direction4 == "W")
+								{
+									if (this.tr.position.x >= this.originalPosition.x)
+									{
+										this.tr.position = this.originalPosition;
+										this.state = 0;
+									}
+								}
+							}
+							else if (this.tr.position.x <= this.originalPosition.x)
+							{
+								this.tr.position = this.originalPosition;
+								this.state = 0;
+							}
+						}
+						else if (this.tr.position.y >= this.originalPosition.y)
+						{
+							this.tr.position = this.originalPosition;
+							this.state = 0;
+						}
+					}
+					else if (this.tr.position.y <= this.originalPosition.y)
+					{
+						this.tr.position = this.originalPosition;
+						this.state = 0;
+					}
+				}
+				if (this.direction == "N")
+				{
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f, (this.originalPosition.y + this.tr.position.y) / 2f - 0.16f, this.tr.position.z - 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.y - this.originalPosition.y) / 0.64f + 0.64f, 1f);
+				}
+				else if (this.direction == "E")
+				{
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f - 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f + 0.96f, 1f);
+				}
+				else if (this.direction == "W")
+				{
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f + 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f - 0.96f, 1f);
+				}
+				if (this.direction == "N" || this.direction == "S")
+				{
+					if (this.crusherCoil.localScale.y < 1f)
+					{
+						this.crusherCoil.localScale = new Vector3(1f, 1f, 1f);
+					}
+				}
+				else if (this.crusherCoil.localScale.x < 1f)
+				{
+					this.crusherCoil.localScale = new Vector3(1f, 1f, 1f);
+				}
+				if (this.state == 0)
+				{
+					this.StopCrushing();
+				}
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public Vector3 NetworkoriginalPosition
+	{
+		get
+		{
+			return this.originalPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.originalPosition, 1048576U);
+		}
+	}
+
+	public Vector3 NetworkfinalPosition
+	{
+		get
+		{
+			return this.finalPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.finalPosition, 2097152U);
+		}
+	}
+
+	public Vector3 NetworkblockerPos
+	{
+		get
+		{
+			return this.blockerPos;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.blockerPos, 4194304U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.originalPosition);
+			writer.Write(this.finalPosition);
+			writer.Write(this.blockerPos);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.originalPosition);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.finalPosition);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.blockerPos);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.originalPosition = reader.ReadVector3();
+			this.finalPosition = reader.ReadVector3();
+			this.blockerPos = reader.ReadVector3();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.originalPosition = reader.ReadVector3();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.finalPosition = reader.ReadVector3();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.blockerPos = reader.ReadVector3();
+		}
+	}
+}

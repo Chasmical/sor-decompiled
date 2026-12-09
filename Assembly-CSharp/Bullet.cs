@@ -1,0 +1,996 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Bullet : PlayfieldObject
+{
+	public Agent agent;
+
+	public ObjectReal objectReal;
+
+	public int bulletID;
+
+	public int bulletNetID;
+
+	public int belongsToUID;
+
+	public int damage;
+
+	public int damageMod;
+
+	public int speed;
+
+	public float timeSinceLaunch;
+
+	public float timeToDamage;
+
+	public float timeToSendAimPoint;
+
+	public string cameFromWeapon;
+
+	public InvItem gun;
+
+	public float myParticleScale;
+
+	public bool doingFakeHit;
+
+	public bool fakeDestroyed;
+
+	public bool playedBulletHitEffect;
+
+	public bool mustExplode;
+
+	public bool explosionFromNonLocalPlayer;
+
+	private bool exploding;
+
+	private string substance;
+
+	public GameObject particles;
+
+	public bool fireParticlesStopped;
+
+	public string statusEffect;
+
+	public Vector3 particleStoppingPoint;
+
+	public Transform dirHelper;
+
+	public Movement movement;
+
+	public TileInfo tileInfo;
+
+	public BulletHitbox bulletHitboxScript;
+
+	private BoxCollider2D bulletHitbox;
+
+	private tk2dSprite bulletSprite;
+
+	private RaycastHit2D[] hitsAlloc;
+
+	public LayerMask myLayerMask;
+
+	public float stoppingPointDistance;
+
+	public PlayfieldObject stoppingPointObject;
+
+	public bool bulletFireStopped;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.movement = base.GetComponent<Movement>();
+		this.hitsAlloc = new RaycastHit2D[20];
+		this.dirHelper = this.tr.FindChild("DirHelper").transform;
+		base.NetworkobjectName = "Bullet";
+		this.playfieldObjectType = "Bullet";
+		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		base.transform.SetParent(this.gc.bulletsNest.transform);
+		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.bulletHitboxScript = this.bulletSprite.GetComponent<BulletHitbox>();
+		if (this.gc.scaledDown)
+		{
+			base.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+	}
+
+	private void OnEnable()
+	{
+		this.bulletID = this.gc.bulletCount++;
+		this.gc.bulletDic.Add(this.bulletID, this);
+		this.gc.bulletList.Add(this);
+		this.agent = null;
+		this.bulletNetID = -1;
+		this.belongsToUID = 0;
+		this.damage = 0;
+		this.damageMod = 0;
+		this.speed = 0;
+		this.bulletType = string.Empty;
+		this.exploding = false;
+		this.timeSinceLaunch = 0f;
+		this.bulletFireStopped = false;
+		this.cameFromWeapon = string.Empty;
+		this.gun = null;
+		this.timeToDamage = 100f;
+		this.timeToSendAimPoint = 100f;
+		this.fireParticlesStopped = false;
+		this.statusEffect = string.Empty;
+		this.particleStoppingPoint = Vector3.zero;
+		this.myParticleScale = 1f;
+		this.doingFakeHit = false;
+		this.fakeDestroyed = false;
+		this.playedBulletHitEffect = false;
+		this.mustExplode = false;
+		this.explosionFromNonLocalPlayer = false;
+	}
+
+	private void OnDisable()
+	{
+	}
+
+	private void Start()
+	{
+	}
+
+	public Vector2 FindStoppingPoint()
+	{
+		Vector2 vector = Vector2.zero;
+		if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+		{
+			if (this.agent.outOfControl && this.agent.isPlayer != 0)
+			{
+				vector = this.agent.opponent.tr.position - this.agent.tr.position;
+			}
+			else if (this.agent.isPlayer != 0)
+			{
+				vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
+			}
+			else if (this.gc.serverPlayer)
+			{
+				vector = this.agent.opponent.tr.position - this.agent.tr.position;
+			}
+			else
+			{
+				vector = this.agent.melee.attackObject.tr.position - this.agent.tr.position;
+			}
+		}
+		else if (this.agent.controllerType == "Keyboard")
+		{
+			vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+		}
+		else if (this.agent.target.AttackTowardTarget())
+		{
+			vector = this.agent.target.tr.position - this.agent.tr.position;
+		}
+		else
+		{
+			this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+			this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+			vector = this.dirHelper.position - this.agent.tr.position;
+		}
+		int num = Physics2D.RaycastNonAlloc(this.agent.tr.position, vector.normalized, this.hitsAlloc, 13.44f, this.myLayerMask);
+		float num2 = 13.44f;
+		Vector2 vector2 = Vector2.zero;
+		this.stoppingPointObject = null;
+		Window window = null;
+		for (int i = 0; i < num; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			bool flag = true;
+			if (this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0)
+			{
+				flag = false;
+			}
+			if (raycastHit2D.collider.CompareTag("Wall"))
+			{
+				if (Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = raycastHit2D.distance;
+					vector2 = raycastHit2D.collider.transform.position;
+					this.stoppingPointObject = null;
+				}
+			}
+			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
+			{
+				bool flag2 = true;
+				ObjectReal component = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
+				if (!this.gc.serverPlayer && !this.agent.localPlayer)
+				{
+					flag = false;
+				}
+				if (component.bulletsCanPass)
+				{
+					flag2 = false;
+					if (component.objectName == "Window")
+					{
+						if (this.bulletType == "GhostBlaster")
+						{
+							flag2 = true;
+						}
+						else
+						{
+							Window window2 = (Window)component;
+							if (!window2.hitWindowOnce)
+							{
+								window = window2;
+								flag2 = true;
+							}
+						}
+					}
+				}
+				if (flag2 && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = raycastHit2D.distance;
+					vector2 = raycastHit2D.collider.transform.position;
+					this.stoppingPointObject = component;
+				}
+			}
+			else if (raycastHit2D.collider.CompareTag("AgentSprite") && raycastHit2D.collider.gameObject != this.agent.agentSprite.gameObject)
+			{
+				Agent component2 = raycastHit2D.collider.transform.parent.GetComponent<Agent>();
+				if (this.gc.multiplayerMode)
+				{
+					if (this.gc.serverPlayer && this.agent.localPlayer && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
+					{
+						flag = false;
+					}
+					if (this.gc.serverPlayer && this.agent.isPlayer == 0 && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
+					{
+						flag = false;
+					}
+					if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && !component2.localPlayer && component2 != this.agent)
+					{
+						flag = false;
+					}
+					if (!this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer && !component2.localPlayer && component2 != this.agent)
+					{
+						flag = false;
+					}
+					if (!this.gc.serverPlayer && this.agent.localPlayer && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
+					{
+						flag = false;
+					}
+					if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer && component2.isPlayer != 0 && !component2.localPlayer && component2 != this.agent)
+					{
+						flag = false;
+					}
+				}
+				if ((!component2.bulletsCanPass || component2.ghost) && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = raycastHit2D.distance;
+					vector2 = raycastHit2D.collider.transform.position;
+					this.stoppingPointObject = raycastHit2D.collider.transform.parent.GetComponent<PlayfieldObject>();
+				}
+			}
+			if (!flag)
+			{
+				this.stoppingPointObject = null;
+			}
+		}
+		if (window == this.stoppingPointObject && window != null)
+		{
+			window.NetworkhitWindowOnce = true;
+			this.RayHit(window);
+		}
+		this.stoppingPointDistance = num2;
+		return vector2;
+	}
+
+	public Vector2 FindParticleStoppingPoint()
+	{
+		Vector2 vector = Vector2.zero;
+		if (!(this.agent == null))
+		{
+			if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+			{
+				if (this.agent.outOfControl && this.agent.isPlayer != 0)
+				{
+					vector = this.agent.opponent.tr.position - this.agent.tr.position;
+				}
+				else if (this.agent.isPlayer != 0)
+				{
+					vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
+				}
+				else if (this.gc.serverPlayer)
+				{
+					vector = this.agent.opponent.tr.position - this.agent.tr.position;
+				}
+				else
+				{
+					vector = this.agent.gun.holdAttackAimPoint - this.agent.tr.position;
+				}
+			}
+			else if (this.agent.controllerType == "Keyboard")
+			{
+				vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.agent.tr.position;
+			}
+			else
+			{
+				if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
+				{
+					if (this.agent.target.AttackTowardTarget())
+					{
+						vector = this.agent.target.tr.position - this.agent.tr.position;
+					}
+					else
+					{
+						this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+						this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+						vector = this.dirHelper.position - this.agent.tr.position;
+					}
+				}
+				else if ((this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer) || this.gc.serverPlayer || !this.agent.localPlayer)
+				{
+				}
+				if (this.agent.objectAgent)
+				{
+					string direction = this.agent.assignedObjectReal.direction;
+					if (direction != null)
+					{
+						if (!(direction == "N"))
+						{
+							if (!(direction == "S"))
+							{
+								if (!(direction == "E"))
+								{
+									if (direction == "W")
+									{
+										this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+									}
+								}
+								else
+								{
+									this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+								}
+							}
+							else
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
+							}
+						}
+						else
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+						}
+					}
+					this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+					vector = this.dirHelper.position - this.tr.position;
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+				}
+			}
+		}
+		int num = 0;
+		if (this.agent != null)
+		{
+			num = Physics2D.RaycastNonAlloc(this.agent.tr.position, vector.normalized, this.hitsAlloc, 13.44f, this.myLayerMask);
+		}
+		float num2 = 13.44f;
+		Vector2 vector2 = Vector2.zero;
+		this.stoppingPointObject = null;
+		Window window = null;
+		for (int i = 0; i < num; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			if (raycastHit2D.collider.CompareTag("Wall"))
+			{
+				if (Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = raycastHit2D.distance;
+					vector2 = raycastHit2D.collider.transform.position;
+					this.stoppingPointObject = null;
+				}
+			}
+			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
+			{
+				bool flag = true;
+				ObjectReal component = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
+				if (this.objectReal == component)
+				{
+					flag = false;
+				}
+				if (component.bulletsCanPass)
+				{
+					flag = false;
+					if (component.objectName == "Window")
+					{
+						if (this.bulletType == "LeafBlower")
+						{
+							flag = true;
+						}
+						else
+						{
+							Window window2 = (Window)component;
+							if (!window2.hitWindowOnce)
+							{
+								window = window2;
+								flag = true;
+							}
+						}
+					}
+				}
+				if (flag && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				{
+					num2 = raycastHit2D.distance;
+					vector2 = raycastHit2D.collider.transform.position;
+					this.stoppingPointObject = component;
+				}
+			}
+		}
+		if (window == this.stoppingPointObject && window != null)
+		{
+			window.NetworkhitWindowOnce = true;
+			this.RayHit(window);
+		}
+		this.stoppingPointDistance = num2;
+		return vector2;
+	}
+
+	public void SetupBullet()
+	{
+		tk2dSprite component = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		string bulletType = this.bulletType;
+		switch (bulletType)
+		{
+		case "Normal":
+			component.SetSprite(component.GetSpriteIdByName("Bullet"));
+			this.damage = 5;
+			this.speed = 17;
+			break;
+		case "Shotgun":
+			component.SetSprite(component.GetSpriteIdByName("Bullet"));
+			this.damage = 5;
+			this.speed = 17;
+			break;
+		case "Fire":
+			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.damage = 2;
+			this.speed = 10;
+			this.particleStoppingPoint = this.FindParticleStoppingPoint();
+			break;
+		case "GhostBlaster":
+			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.damage = 2;
+			this.speed = 0;
+			break;
+		case "Rocket":
+			component.SetSprite(component.GetSpriteIdByName(this.bulletType));
+			this.damage = 0;
+			this.speed = 10;
+			break;
+		case "Tranquilizer":
+			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
+			this.damage = 0;
+			this.speed = 17;
+			break;
+		case "Dart":
+			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
+			this.damage = 0;
+			this.speed = 17;
+			break;
+		case "Shrink":
+			component.SetSprite(component.GetSpriteIdByName("ShrinkerBullet"));
+			this.damage = 0;
+			this.speed = 10;
+			break;
+		case "FreezeRay":
+			component.SetSprite(component.GetSpriteIdByName("ShrinkerBullet"));
+			this.damage = 0;
+			this.speed = 10;
+			break;
+		case "WaterPistol":
+			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
+			this.damage = 0;
+			this.speed = 17;
+			break;
+		case "LeafBlower":
+			component.SetSprite(component.GetSpriteIdByName("Clear"));
+			this.damage = 0;
+			this.speed = 17;
+			break;
+		}
+	}
+
+	private void travelForward()
+	{
+		string bulletType = this.bulletType;
+		switch (bulletType)
+		{
+		case "Normal":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "Shotgun":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "Fire":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			if (!this.fireParticlesStopped)
+			{
+				this.dirHelper.localPosition = new Vector3(0f, 0.64f, 0f);
+				bool flag = false;
+				if (Vector2.Distance(this.tr.position, this.particleStoppingPoint) < 1.28f)
+				{
+					flag = true;
+				}
+				if (flag)
+				{
+					this.particles.GetComponent<ParticleSystem>().Stop();
+					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
+					this.fireParticlesStopped = true;
+					base.StartCoroutine(this.StopBulletInTime(0.075f));
+				}
+			}
+			break;
+		case "Rocket":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "Tranquilizer":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "Dart":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "Shrink":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "FreezeRay":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "WaterPistol":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "LeafBlower":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			if (!this.fireParticlesStopped)
+			{
+				this.dirHelper.localPosition = new Vector3(0f, 0.64f, 0f);
+				bool flag2 = false;
+				if (Vector2.Distance(this.tr.position, this.particleStoppingPoint) < 1.28f)
+				{
+					flag2 = true;
+				}
+				if (flag2)
+				{
+					this.particles.GetComponent<ParticleSystem>().Stop();
+					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+					this.particles.transform.localScale = new Vector3(this.myParticleScale, this.myParticleScale, this.myParticleScale);
+					this.fireParticlesStopped = true;
+					base.StartCoroutine(this.StopBulletInTime(0.075f));
+				}
+			}
+			break;
+		}
+	}
+
+	private IEnumerator StopBulletInTime(float stopInTime)
+	{
+		yield return new WaitForSeconds(stopInTime);
+		this.DestroyMe();
+		yield break;
+	}
+
+	public void BulletHitEffect(GameObject hitObject)
+	{
+		if (!this.fakeDestroyed && (hitObject.CompareTag("ObjectRealSprite") || hitObject.CompareTag("Wall")))
+		{
+			ObjectReal objectReal = null;
+			if (hitObject.CompareTag("ObjectRealSprite"))
+			{
+				objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+			}
+			GameObject gameObject = null;
+			if (!(this.bulletType == "Fire"))
+			{
+				if (!(this.bulletType == "LeafBlower"))
+				{
+					if (this.bulletType == "Normal" || this.bulletType == "Shotgun")
+					{
+						if (hitObject.CompareTag("ObjectRealSprite"))
+						{
+							if (objectReal.destroying || objectReal.justDamaged || this.doingFakeHit)
+							{
+								gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+								this.playedBulletHitEffect = true;
+							}
+							if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
+							{
+								this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(objectReal, "BulletHitObject");
+							}
+						}
+						else
+						{
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.tr.position, this.tr.eulerAngles.z);
+							this.playedBulletHitEffect = true;
+							this.gc.audioHandler.Play(this, "BulletHitWall");
+						}
+					}
+					else if (this.bulletType == "Tranquilizer")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
+						this.gc.audioHandler.Play(this, "BulletHitWall");
+					}
+					else if (this.bulletType == "Dart")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
+						this.gc.audioHandler.Play(this, "BulletHitWall");
+					}
+					else if (this.bulletType == "Shrink")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitShrinkRay", this.tr.position, this.tr.eulerAngles.z);
+						this.gc.audioHandler.Play(this, "BulletHitWall");
+					}
+					else if (this.bulletType == "FreezeRay")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitFreezeRay", this.tr.position, this.tr.eulerAngles.z);
+						this.gc.audioHandler.Play(this, "BulletHitWall");
+					}
+					else if (this.bulletType == "WaterPistol")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
+						this.gc.audioHandler.Play(this, "BulletHitWall");
+					}
+					else if (this.bulletType == "Fire")
+					{
+						if (hitObject.CompareTag("ObjectRealSprite"))
+						{
+							this.gc.audioHandler.Play(objectReal, "FireHitShort");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this, "FireHitShort");
+						}
+					}
+				}
+			}
+			if (gameObject != null && this.agent != null)
+			{
+				float x = this.agent.spr.transform.localScale.x;
+				if (x != 1f)
+				{
+					gameObject.transform.localScale = new Vector3(x, x, x);
+				}
+				else if (this.agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+			}
+		}
+	}
+
+	public override void DestroyMe()
+	{
+		if (this.bulletType == "Rocket" && !this.exploding)
+		{
+			bool flag = true;
+			if (this.agent != null && !this.mustExplode)
+			{
+				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+				{
+					flag = false;
+				}
+				else if (!this.gc.serverPlayer && !this.agent.localPlayer)
+				{
+					flag = false;
+				}
+			}
+			if (flag)
+			{
+				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, this.mustExplode);
+				explosion.tr.eulerAngles = this.tr.eulerAngles;
+				explosion.explosionHelperTr.transform.Translate(Vector3.up * -0.32f, Space.Self);
+				explosion.agent = this.agent;
+				if (this.explosionFromNonLocalPlayer)
+				{
+					this.gc.playerAgent.objectMult.SpawnExplosion(explosion);
+				}
+			}
+		}
+		else if (this.bulletType == "Normal" || this.bulletType == "Shotgun")
+		{
+		}
+		if (this.particles != null && !this.fakeDestroyed && (this.bulletType == "Fire" || this.bulletType == "LeafBlower") && !this.bulletFireStopped)
+		{
+			this.bulletFireStopped = true;
+			this.particles.GetComponent<ParticleSystem>().Stop();
+			float num = this.myParticleScale;
+			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+			this.particles.transform.localScale = new Vector3(num, num, num);
+		}
+		this.tr.localScale = Vector3.one;
+		base.DestroyMe();
+	}
+
+	public void FakeDestroyMe()
+	{
+		if (this.particles != null && (this.bulletType == "Fire" || this.bulletType == "LeafBlower") && !this.bulletFireStopped)
+		{
+			this.bulletFireStopped = true;
+			this.particles.GetComponent<ParticleSystem>().Stop();
+			float num = this.myParticleScale;
+			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+			this.particles.transform.localScale = new Vector3(num, num, num);
+		}
+		this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+		try
+		{
+			this.tr.FindChild("LightTemp(Clone)").gameObject.Recycle();
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.tr.FindChild("LightTemp2(Clone)").gameObject.Recycle();
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.tr.GetComponentInChildren<ParticleEffect>().gameObject.Recycle();
+		}
+		catch
+		{
+		}
+		base.StartCoroutine(this.FakeDestroyMe2());
+	}
+
+	private IEnumerator FakeDestroyMe2()
+	{
+		yield return new WaitForSeconds(3f);
+		this.tr.localScale = Vector3.one;
+		base.DestroyMe();
+		yield break;
+	}
+
+	public IEnumerator DestroyMeLate()
+	{
+		yield return new WaitForSeconds(1f);
+		tk2dSprite bulletImage = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		bulletImage.gameObject.SetActive(false);
+		base.DestroyMe();
+		yield break;
+	}
+
+	private void FixedUpdate()
+	{
+		this.travelForward();
+		bool flag = true;
+		if (this.agent != null && Vector2.Distance(this.agent.tr.position, this.tr.position) > 13f)
+		{
+			flag = false;
+		}
+		if (!this.gc.splitScreen)
+		{
+			if (Vector2.Distance(this.gc.cameraContainer.transform.position, this.tr.position) > 13f && !flag)
+			{
+				base.DestroyMe();
+			}
+		}
+		else if (Vector2.Distance(this.gc.cameraContainerS1.transform.position, this.tr.position) > 13f && Vector2.Distance(this.gc.cameraContainerS2.transform.position, this.tr.position) > 13f && !flag)
+		{
+			base.DestroyMe();
+		}
+	}
+
+	public void RayHit(PlayfieldObject myObject)
+	{
+		if (myObject.playfieldObjectType == "ObjectReal")
+		{
+			if (this.bulletType != "GhostBlaster")
+			{
+				ObjectReal objectReal = (ObjectReal)myObject;
+				objectReal.Damage(this);
+				this.gc.OwnCheck(this.agent, objectReal.go, "Normal", 1);
+			}
+		}
+		else if (myObject.playfieldObjectType == "Agent")
+		{
+			Agent agent = (Agent)myObject;
+			if (agent.ghost)
+			{
+				agent.Damage(this);
+			}
+			else
+			{
+				agent.movement.KnockBackBullet(this.go, 15f, false, this);
+				agent.relationships.AddRelHate(this.agent, 5);
+				agent.justHitByAgent = this.agent;
+				agent.justHitByAgent2 = this.agent;
+				agent.lastHitByAgent = this.agent;
+			}
+		}
+	}
+
+	protected override void LateUpdate()
+	{
+		if (Time.timeScale != 0f)
+		{
+			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + (this.tr.position.y - 1.28f) * 100f / 100000f);
+			this.bulletSprite.transform.position = vector;
+			this.timeSinceLaunch += Time.deltaTime;
+			if (this.bulletType == "Fire" || this.bulletType == "LeafBlower")
+			{
+				if (this.timeSinceLaunch >= 0.35f && !this.bulletFireStopped)
+				{
+					this.bulletFireStopped = true;
+					if (this.particles != null)
+					{
+						this.particles.GetComponent<ParticleSystem>().Stop();
+						float num = this.myParticleScale;
+						this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+						this.particles.transform.localScale = new Vector3(num, num, num);
+					}
+				}
+				else if (this.timeSinceLaunch >= 0.4f)
+				{
+					this.DestroyMe();
+				}
+			}
+			else if (this.bulletType == "GhostBlaster")
+			{
+				this.tr.position = this.agent.tr.position;
+				this.agent.gun.visibleTime = 4f;
+				if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+				{
+					if (this.agent.isPlayer != 0 && this.agent.outOfControl)
+					{
+						this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+					}
+					else if (this.agent.isPlayer != 0)
+					{
+						Vector3 vector2 = this.agent.gun.holdAttackAimPoint - this.tr.position;
+						vector2.Normalize();
+						float num2 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
+						Quaternion quaternion = Quaternion.Euler(0f, 0f, num2 - 90f);
+						this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
+					}
+					else if (this.gc.serverPlayer)
+					{
+						this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+					}
+					else
+					{
+						this.movement.RotateToPositionOffset(this.agent.melee.attackObject.tr.position);
+					}
+				}
+				else if (this.agent.controllerType == "Keyboard")
+				{
+					this.movement.RotateToMouse(this.agent.agentCamera.actualCamera);
+				}
+				else if (this.agent.target.AttackTowardTarget())
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
+				}
+				else
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+				}
+				Vector2 vector3 = this.FindStoppingPoint();
+				if (vector3 != Vector2.zero)
+				{
+					this.movement.MoveForwardTransform(this.stoppingPointDistance / 2f);
+					this.tr.localScale = new Vector3(this.tr.localScale.x, this.stoppingPointDistance / 2f, this.tr.localScale.z);
+					this.particles.GetComponent<ParticleSystem>().emissionRate = this.stoppingPointDistance * 150f;
+					this.particles.GetComponent<ParticleSystem>().shape.length = this.stoppingPointDistance - 0.32f;
+				}
+				else
+				{
+					if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+					{
+						if (this.agent.isPlayer != 0 && this.agent.outOfControl)
+						{
+							this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+						}
+						else if (this.agent.isPlayer != 0)
+						{
+							Vector3 vector4 = this.agent.gun.holdAttackAimPoint - this.tr.position;
+							vector4.Normalize();
+							float num3 = Mathf.Atan2(vector4.y, vector4.x) * 57.29578f;
+							Quaternion quaternion2 = Quaternion.Euler(0f, 0f, num3 - 90f);
+							this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion2, Time.deltaTime * 15f);
+						}
+						else if (this.gc.serverPlayer)
+						{
+							this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+						}
+						else
+						{
+							this.movement.RotateToPositionOffset(this.agent.melee.attackObject.tr.position);
+						}
+					}
+					else if (this.agent.controllerType == "Keyboard")
+					{
+						this.movement.RotateToMouse(this.agent.agentCamera.actualCamera);
+					}
+					else if (this.agent.target.AttackTowardTarget())
+					{
+						this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
+					}
+					else
+					{
+						this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+					}
+					this.movement.MoveForwardTransform(6.72f);
+					this.tr.localScale = new Vector3(this.tr.localScale.x, 6.72f, this.tr.localScale.z);
+					this.particles.GetComponent<ParticleSystem>().emissionRate = 2015.9999f;
+					this.particles.GetComponent<ParticleSystem>().shape.length = 13.12f;
+				}
+				this.particles.transform.position = this.agent.tr.position;
+				this.particles.transform.Translate(Vector3.forward * 0.32f, Space.Self);
+				bool flag = false;
+				this.timeToDamage += Time.deltaTime;
+				if (this.timeToDamage >= 0.05f)
+				{
+					flag = true;
+					this.timeToDamage = 0f;
+				}
+				if (this.gc.multiplayerMode)
+				{
+					this.timeToSendAimPoint += Time.deltaTime;
+					if (this.timeToSendAimPoint >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
+					{
+						Vector3 vector5 = Vector3.zero;
+						if (this.agent.controllerType == "Keyboard")
+						{
+							vector5 = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+						}
+						else if (this.agent.target.AttackTowardTarget())
+						{
+							vector5 = this.agent.target.tr.position;
+						}
+						else
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+							this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+							vector5 = this.dirHelper.position;
+						}
+						this.agent.objectMult.SendHoldAttackAimPoint(vector5);
+						this.timeToSendAimPoint = 0f;
+					}
+				}
+				if (this.stoppingPointObject != null && flag)
+				{
+					this.RayHit(this.stoppingPointObject);
+				}
+				if (this.timeSinceLaunch >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
+				{
+					this.bulletFireStopped = true;
+					this.agent.objectMult.StopHoldAttack();
+					this.DestroyMe();
+				}
+				if (this.agent.gun.stopHoldAttack)
+				{
+					this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
+					this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
+					this.agent.gun.stopHoldAttack = false;
+					this.bulletFireStopped = true;
+					this.timeSinceLaunch = 0f;
+					this.timeToSendAimPoint = 0f;
+					this.DestroyMe();
+				}
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+	}
+}

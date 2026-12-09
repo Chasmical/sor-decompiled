@@ -1,0 +1,37 @@
+﻿using System;
+
+[Serializable]
+public class GoalSleepReal : Goal
+{
+	public GoalSleepReal()
+	{
+		this.goalName = "SleepReal";
+	}
+
+	public override void Activate()
+	{
+		base.Activate();
+		this.agent.LOSRange = 0f;
+		this.agent.LOSCone = 0f;
+		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Sleep");
+	}
+
+	public override void Process()
+	{
+		base.Process();
+		if (this.agent.pathing == 0 && (float)this.agent.startingAngle != this.agent.tr.eulerAngles.z)
+		{
+			this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
+			this.agent.agentActive = false;
+		}
+		this.agent.Networksleeping = true;
+	}
+
+	public override void Terminate()
+	{
+		base.Terminate();
+		this.agent.LOSRange = 13.44f;
+		this.agent.LOSCone = 96f;
+		this.agent.Networksleeping = false;
+	}
+}

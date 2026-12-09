@@ -1,0 +1,299 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
+{
+	private GameController gc;
+
+	private Agent agent;
+
+	private Text charText;
+
+	private StatusEffects statusEffects;
+
+	public StatsScreen statsScreen;
+
+	public GameObject statsScreenGO;
+
+	public Scrollbar scrollBar;
+
+	public RectTransform rectTransform;
+
+	private Image backgroundImage;
+
+	private Image panelEdges;
+
+	private RectTransform TransRef;
+
+	private ScrollRect ScrollRef;
+
+	private RectTransform ContentRef;
+
+	private float ScrollSpeed;
+
+	private GameObject instructionText;
+
+	private Text instructionText1;
+
+	private Image instructionTextImage1;
+
+	private float MinScroll = 395f;
+
+	private float MaxScroll;
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+	}
+
+	public void RealStart()
+	{
+		this.gc = GameController.gameController;
+		this.charText = base.gameObject.transform.FindChild("ScrollView").transform.FindChild("Text").GetComponent<Text>();
+		this.rectTransform = base.gameObject.transform.FindChild("ScrollView").GetComponent<RectTransform>();
+		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
+		this.statusEffects = this.agent.GetComponent<StatusEffects>();
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.statsScreenGO, base.transform.position, base.transform.rotation);
+		gameObject.transform.SetParent(base.gameObject.transform);
+		this.statsScreen = gameObject.GetComponent<StatsScreen>();
+		this.statsScreen.agent = this.agent;
+		this.statsScreen.transform.localScale = Vector3.one;
+		this.statsScreen.transform.localPosition = new Vector3(407f, 0f, 0f);
+		this.scrollBar = base.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.backgroundImage = base.transform.FindChild("Image").GetComponent<Image>();
+		this.panelEdges = base.transform.FindChild("PanelEdges").GetComponent<Image>();
+		this.TransRef = this.scrollBar.GetComponent<RectTransform>();
+		this.ContentRef = this.charText.GetComponent<RectTransform>();
+		this.instructionText = base.transform.FindChild("InstructionText").gameObject;
+		this.instructionText1 = base.transform.FindChild("InstructionText").transform.FindChild("InstructionText1").GetComponent<Text>();
+		this.instructionTextImage1 = base.transform.FindChild("InstructionText").transform.FindChild("InstructionTextImage1").GetComponent<Image>();
+		if (this.agent.controllerTypeSpecific != "Keyboard")
+		{
+			this.instructionText.SetActive(true);
+			this.instructionText1.gameObject.SetActive(true);
+			this.instructionTextImage1.gameObject.SetActive(true);
+			this.instructionText1.text = this.gc.nameDB.GetName("CharacterSheetInstr", "Interface");
+			this.instructionTextImage1.sprite = this.gc.playerControl.buttonAnalogL;
+		}
+		else
+		{
+			this.instructionText.SetActive(false);
+			this.instructionText1.gameObject.SetActive(false);
+			this.instructionTextImage1.gameObject.SetActive(false);
+		}
+		this.ScrollSpeed = 100f;
+		if (this.gc.fourPlayerMode)
+		{
+			if (this.gc.arcadeMode)
+			{
+				this.statsScreen.gameObject.SetActive(false);
+			}
+			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(405f, 432f);
+			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(405f, 432f);
+			this.rectTransform.sizeDelta = new Vector2(365f, 370f);
+			this.rectTransform.localPosition = new Vector2(0f, 255f);
+			this.rectTransform.FindChild("Text").GetComponent<RectTransform>().localPosition = new Vector2(0f, 185f);
+			this.MinScroll = 185f;
+			this.TransRef.localPosition = new Vector2(this.TransRef.localPosition.x, 244f);
+			this.TransRef.sizeDelta = new Vector2(this.TransRef.sizeDelta.x, 430f);
+			RectTransform component = this.TransRef.FindChild("Background").GetComponent<RectTransform>();
+			RectTransform component2 = this.TransRef.FindChild("PanelEdges").GetComponent<RectTransform>();
+			component.localPosition = Vector2.zero;
+			component.sizeDelta = new Vector2(40f, 430f);
+			component2.localPosition = Vector2.zero;
+			component2.sizeDelta = new Vector2(40f, 430f);
+			this.backgroundImage.rectTransform.localPosition = new Vector2(20f, 246f);
+			this.panelEdges.rectTransform.localPosition = new Vector2(20f, 246f);
+			this.instructionText.transform.localPosition = new Vector2(681.5f, -72f);
+		}
+	}
+
+	public void UpdateStats()
+	{
+		if (!this.gc.gameEventsStarted)
+		{
+			return;
+		}
+		int num = this.gc.sessionData.skillLevel[this.agent.isPlayer];
+		int num2 = this.gc.sessionData.skillPoints[this.agent.isPlayer];
+		int num3 = this.agent.skillPoints.findLevelThreshold(num);
+		this.charText.text = string.Empty;
+		Text text = this.charText;
+		string text2 = text.text;
+		text.text = string.Concat(new object[]
+		{
+			text2,
+			"<color=yellow>- ",
+			this.gc.nameDB.GetName("Stats", "Interface"),
+			" - </color>\n",
+			this.gc.nameDB.GetName("Level", "Interface"),
+			" ",
+			num,
+			"\n",
+			this.gc.nameDB.GetName("SkillPoints", "Interface"),
+			": ",
+			num2,
+			"/",
+			num3,
+			"\n\n",
+			this.gc.nameDB.GetName("Endurance", "Interface"),
+			": ",
+			this.agent.enduranceStatMod + 1,
+			"/4\n",
+			this.gc.nameDB.GetName("Strength", "Interface"),
+			": ",
+			this.agent.strengthStatMod + 1,
+			"/4\n",
+			this.gc.nameDB.GetName("Accuracy", "Interface"),
+			": ",
+			this.agent.accuracyStatMod + 1,
+			"/4\n",
+			this.gc.nameDB.GetName("Speed", "Interface"),
+			": ",
+			this.agent.speedStatMod + 1,
+			"/4\n"
+		});
+		if (this.statusEffects.TraitList.Count != 0 || this.agent.inventory.equippedSpecialAbility != null)
+		{
+			if (this.statusEffects.StatusEffectList.Count != 0)
+			{
+				Text text3 = this.charText;
+				text3.text = text3.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StatusEffects", "Interface") + " - </color>\n";
+				foreach (StatusEffect statusEffect in this.statusEffects.StatusEffectList)
+				{
+					Text text4 = this.charText;
+					text2 = text4.text;
+					text4.text = string.Concat(new string[]
+					{
+						text2,
+						"<color=cyan>",
+						this.gc.nameDB.GetName(statusEffect.statusEffectName, "StatusEffect"),
+						"</color>\n<color=white>",
+						this.gc.nameDB.GetName(statusEffect.statusEffectName, "Description"),
+						"</color>\n"
+					});
+				}
+			}
+			if (this.agent.inventory.equippedSpecialAbility != null)
+			{
+				Text text5 = this.charText;
+				text5.text = text5.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
+				Text text6 = this.charText;
+				text2 = text6.text;
+				text6.text = string.Concat(new string[]
+				{
+					text2,
+					"<color=cyan>",
+					this.gc.nameDB.GetName(this.agent.inventory.equippedSpecialAbility.invItemName, "Item"),
+					"</color>\n<color=white>",
+					this.gc.nameDB.GetName(this.agent.inventory.equippedSpecialAbility.invItemName, "Description"),
+					"</color>\n"
+				});
+			}
+			bool flag = false;
+			foreach (Trait trait in this.statusEffects.TraitList)
+			{
+				if (trait.addedInGame && !this.statusEffects.hasStatusEffect(trait.traitName))
+				{
+					flag = true;
+					break;
+				}
+			}
+			if (flag)
+			{
+				Text text7 = this.charText;
+				text7.text = text7.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("ExtraTraits", "Interface") + " - </color>\n";
+				foreach (Trait trait2 in this.statusEffects.TraitList)
+				{
+					bool flag2 = false;
+					if (!trait2.addedInGame)
+					{
+						flag2 = true;
+					}
+					if (this.statusEffects.hasStatusEffect(trait2.traitName))
+					{
+						flag2 = true;
+					}
+					if (!flag2)
+					{
+						Text text8 = this.charText;
+						text2 = text8.text;
+						text8.text = string.Concat(new string[]
+						{
+							text2,
+							"<color=cyan>",
+							this.gc.nameDB.GetName(trait2.traitName, "StatusEffect"),
+							"</color>\n<color=white>",
+							this.gc.nameDB.GetName(trait2.traitName, "Description"),
+							"</color>\n"
+						});
+					}
+				}
+			}
+			if (!this.agent.possessing && !this.agent.transforming)
+			{
+				Text text9 = this.charText;
+				text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingTraits", "Interface") + " - </color>\n";
+				foreach (Trait trait3 in this.statusEffects.TraitList)
+				{
+					bool flag3 = false;
+					if (trait3.addedInGame)
+					{
+						flag3 = true;
+						flag = true;
+					}
+					if (this.statusEffects.hasStatusEffect(trait3.traitName))
+					{
+						flag3 = true;
+					}
+					if (!flag3)
+					{
+						Text text10 = this.charText;
+						text2 = text10.text;
+						text10.text = string.Concat(new string[]
+						{
+							text2,
+							"<color=cyan>",
+							this.gc.nameDB.GetName(trait3.traitName, "StatusEffect"),
+							"</color>\n<color=white>",
+							this.gc.nameDB.GetName(trait3.traitName, "Description"),
+							"</color>\n"
+						});
+					}
+				}
+			}
+		}
+	}
+
+	public void OnScroll(PointerEventData eventData)
+	{
+		this.DoScroll(eventData.scrollDelta.y);
+	}
+
+	public void DoScroll(float scrollDelta)
+	{
+		this.MaxScroll = this.ContentRef.rect.height - this.TransRef.rect.height;
+		if (this.scrollBar.value > 0f || scrollDelta >= 0f)
+		{
+			this.ContentRef.anchoredPosition += new Vector2(0f, -scrollDelta * this.ScrollSpeed);
+			if (this.ContentRef.anchoredPosition.y < this.MinScroll)
+			{
+				this.ContentRef.anchoredPosition = new Vector2(0f, this.MinScroll);
+			}
+			else if (this.ContentRef.anchoredPosition.y > this.MaxScroll)
+			{
+				this.ContentRef.anchoredPosition = new Vector2(0f, this.MaxScroll);
+			}
+		}
+	}
+
+	private void Update()
+	{
+		if (Time.frameCount % 30 == 0)
+		{
+			this.UpdateStats();
+		}
+	}
+}

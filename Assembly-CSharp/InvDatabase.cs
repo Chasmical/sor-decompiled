@@ -1,0 +1,3787 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+[Serializable]
+public class InvDatabase : MonoBehaviour
+{
+	private GameController gc;
+
+	public Agent agent;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public ObjectReal objectReal;
+
+	public GameObject itemPrefab;
+
+	public RandomSelection rnd;
+
+	public BuffDisplay buffDisplay;
+
+	public List<InvItem> InvItemList = new List<InvItem>();
+
+	public List<InvItem> sortedItemList = new List<InvItem>();
+
+	public List<InvItem> newUsableItemList = new List<InvItem>();
+
+	public List<InvItem> weaponList = new List<InvItem>();
+
+	public List<WeaponSelectImage> weaponSelectImageList = new List<WeaponSelectImage>();
+
+	public bool invItemListCreated;
+
+	public bool usableItemListCreated;
+
+	public int playerInvSlots = 20;
+
+	public int toolbarSlots;
+
+	public int npcInvSlots = 5;
+
+	public int chestInvSlots = 3;
+
+	public InvItem equippedWeapon;
+
+	public InvItem equippedSpecialAbility;
+
+	public InvItem equippedArmor;
+
+	public InvItem equippedArmorHead;
+
+	public InvItem defaultArmorHead;
+
+	public string startingHeadPiece;
+
+	public bool addingStartingHeadPiece;
+
+	public bool addingStartingArmor;
+
+	public InvItem money;
+
+	public InvItem moneyEmpty;
+
+	public InvItem fist;
+
+	public InvInterface invInterface;
+
+	public InvItem lastEquippedWeapon;
+
+	public string lastEquippedWeaponType;
+
+	public bool justPlayedPickup;
+
+	public bool createdInventory;
+
+	public Text weaponSelectText;
+
+	public bool cycledWeapon;
+
+	public bool dontPlayPickupSound;
+
+	public bool dontPlayPickupSound2;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.go = base.gameObject;
+		this.rnd = this.gc.rnd;
+		if (base.CompareTag("Agent"))
+		{
+			this.agent = base.GetComponent<Agent>();
+		}
+		else if (base.CompareTag("ObjectReal"))
+		{
+			this.objectReal = base.GetComponent<ObjectReal>();
+		}
+		this.equippedWeapon = null;
+		this.equippedSpecialAbility = null;
+		this.equippedArmor = null;
+		this.equippedArmorHead = null;
+		this.defaultArmorHead = null;
+		this.startingHeadPiece = string.Empty;
+		this.fist = new InvItem();
+		this.fist.invItemName = "Fist";
+		this.fist.SetupDetails(false);
+		this.fist.invItemCount = 1;
+		this.equippedWeapon = this.fist;
+		this.lastEquippedWeapon = this.fist;
+		this.lastEquippedWeaponType = this.fist.itemType;
+		if (this.agent != null)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.NetworkequippedWeapon = "Fist";
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.NetworkequippedArmor = string.Empty;
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.NetworkequippedArmorHead = string.Empty;
+			}
+		}
+		this.weaponList.Add(this.fist);
+		this.moneyEmpty = new InvItem();
+		this.money.invItemName = "Money";
+		this.money.SetupDetails(false);
+		this.money.invItemCount = 0;
+	}
+
+	private void Start()
+	{
+		if (base.CompareTag("Agent") && this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			GameObject gameObject = this.agent.worldSpaceGUI.transform.FindChild("Scaler").transform.FindChild("WeaponSelection").gameObject;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				if (this.agent.isPlayer == 1)
+				{
+					gameObject.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform);
+					gameObject.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
+				}
+				else if (this.agent.isPlayer == 2)
+				{
+					gameObject.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform);
+					gameObject.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					if (this.agent.isPlayer == 3)
+					{
+						gameObject.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform);
+						gameObject.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+					}
+					else if (this.agent.isPlayer == 4)
+					{
+						gameObject.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform);
+						gameObject.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+					}
+				}
+			}
+			IEnumerator enumerator = gameObject.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.name != "WeaponSelectBox")
+					{
+						this.weaponSelectImageList.Add(transform.GetComponent<WeaponSelectImage>());
+						transform.GetComponent<WeaponSelectImage>().agent = this.agent;
+					}
+					else
+					{
+						this.weaponSelectText = transform.transform.FindChild("Text").GetComponent<Text>();
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+		}
+		if (base.CompareTag("SpecialInvDatabase"))
+		{
+			this.agent = this.tr.parent.GetComponent<Agent>();
+		}
+		if (!this.createdInventory)
+		{
+			this.CreateInventory();
+		}
+		if (!this.gc.multiplayerMode)
+		{
+			this.AddAgentTestItems();
+		}
+		if (!base.CompareTag("ObjectReal") || this.objectReal.objectName == "TrashCan")
+		{
+		}
+		if (base.CompareTag("SpecialInvDatabase"))
+		{
+			this.FillSpecialInv();
+		}
+		if (this.agent != null && !base.CompareTag("SpecialInvDatabase"))
+		{
+			if (this.gc.multiplayerMode && this.agent.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.agent.playerColor])
+			{
+				this.gc.sessionData.RetrieveInventory(this.agent.playerColor, this.agent);
+			}
+			else if (this.agent.isPlayer > 0 && this.gc.sessionData.gotData && this.agent.localPlayer && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1]))
+			{
+				this.gc.sessionData.RetrieveInventory(this.agent.isPlayer, null);
+			}
+			else if (this.agent.npcFromPreviousLevel > 0)
+			{
+				this.gc.sessionData.RetrieveInventory(this.agent.npcFromPreviousLevel, this.agent);
+			}
+			this.SetBuffDisplayRef();
+		}
+	}
+
+	public void SetBuffDisplayRef()
+	{
+		if (this.agent == this.gc.playerAgent)
+		{
+			this.buffDisplay = this.gc.nonClickableGUI.GetComponentInChildren<BuffDisplay>();
+		}
+		else if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.agent == this.gc.playerAgent2)
+		{
+			this.buffDisplay = this.gc.nonClickableGUI2.GetComponentInChildren<BuffDisplay>();
+		}
+		else if (this.gc.fourPlayerMode && this.agent == this.gc.playerAgent3)
+		{
+			this.buffDisplay = this.gc.nonClickableGUI3.GetComponentInChildren<BuffDisplay>();
+		}
+		else if (this.gc.fourPlayerMode && this.agent == this.gc.playerAgent4)
+		{
+			this.buffDisplay = this.gc.nonClickableGUI4.GetComponentInChildren<BuffDisplay>();
+		}
+	}
+
+	public void AddAgentTestItems()
+	{
+		if (base.CompareTag("Agent") && this.gc.debugMode)
+		{
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.AddItem("MachineGun", 100);
+				this.AddItem("Shotgun", 100);
+				this.AddItem("BaseballBat", 100);
+				this.AddItem("RocketLauncher", 100);
+				this.AddItem("ResurrectionShampoo", 100);
+				this.AddItem("Money", 150);
+				this.AddItem("GrenadeDizzy", 10);
+				this.AddItem("ShrinkRay", 10);
+				this.AddItem("GhostBlaster", 1000);
+				this.AddItem("Flamethrower", 1000);
+				this.AddItem("WaterPistol", 10);
+				this.AddItem("Sledgehammer", 1000);
+				this.AddItem("FriendPhone", 1000);
+				this.AddItem("BananaPeel", 100);
+			}
+			if (this.agent.isPlayer == 0)
+			{
+			}
+		}
+	}
+
+	public void CreateInventory()
+	{
+		this.createdInventory = true;
+		if (base.CompareTag("Agent"))
+		{
+			if (this.agent.isPlayer > 0 || this.agent.name == "DummyAgent")
+			{
+				for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
+				{
+					this.InvItemList.Add(new InvItem());
+				}
+			}
+			else
+			{
+				for (int j = 0; j < this.npcInvSlots; j++)
+				{
+					this.InvItemList.Add(new InvItem());
+				}
+			}
+			for (int k = 0; k < this.playerInvSlots + this.toolbarSlots; k++)
+			{
+				this.sortedItemList.Add(new InvItem());
+			}
+		}
+		else if (base.CompareTag("ObjectReal"))
+		{
+			for (int l = 0; l < this.chestInvSlots; l++)
+			{
+				this.InvItemList.Add(new InvItem());
+			}
+		}
+		else if (base.CompareTag("SpecialInvDatabase"))
+		{
+			for (int m = 0; m < this.npcInvSlots; m++)
+			{
+				this.InvItemList.Add(new InvItem());
+			}
+		}
+	}
+
+	public void ClearInventory(bool reallyEverything)
+	{
+		if (base.CompareTag("Agent"))
+		{
+			if (this.agent.isPlayer > 0 || this.agent.name == "DummyAgent")
+			{
+				for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
+				{
+					if (!this.InvItemList[i].cantDrop || reallyEverything)
+					{
+						this.InvItemList[i] = new InvItem();
+						this.UpdateWeaponList();
+					}
+				}
+			}
+			else
+			{
+				for (int j = 0; j < this.npcInvSlots; j++)
+				{
+					this.InvItemList[j] = new InvItem();
+				}
+			}
+		}
+		else if (base.CompareTag("ObjectReal"))
+		{
+			for (int k = 0; k < this.chestInvSlots; k++)
+			{
+				this.InvItemList[k] = new InvItem();
+			}
+		}
+		else if (base.CompareTag("SpecialInvDatabase"))
+		{
+			for (int l = 0; l < this.npcInvSlots; l++)
+			{
+				this.InvItemList[l] = new InvItem();
+			}
+		}
+	}
+
+	public void FillAgent()
+	{
+		if (this.gc.levelType == "HomeBase")
+		{
+			return;
+		}
+		int num = 0;
+		if (this.agent.ownerID > 0 && this.agent.prisoner == 0)
+		{
+			bool flag = false;
+			bool flag2 = false;
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			{
+				ObjectReal value = keyValuePair.Value;
+				if ((this.gc.levelShape == 0 && value.owner == this.agent.ownerID && value.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && value.startingSector == this.agent.startingSector))
+				{
+					if (this.gc.levelShape == 0 && value.objectName == "Door" && value.prisonObject > 0)
+					{
+						Door door = (Door)value;
+						if (!door.hasDetonator)
+						{
+							if (flag)
+							{
+								door.distributedKey = this.agent;
+							}
+							else if (door.distributedKey == null && door.locked)
+							{
+								bool flag3 = true;
+								if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
+								{
+									for (int i = 0; i < this.gc.agentList.Count; i++)
+									{
+										Agent agent = this.gc.agentList[i];
+										if (agent != this.agent && agent.ownerID == this.agent.ownerID && agent.startingChunk == this.agent.startingChunk && agent.agentName != "Guard" && agent.agentName != "Bouncer" && agent.prisoner == 0 && !agent.objectAgent && (agent.prisoner == 0 || agent.prisoner != door.prisonObject))
+										{
+											flag3 = false;
+										}
+									}
+								}
+								if (flag3)
+								{
+									InvItem invItem = this.AddItem("Key", 1);
+									invItem.specificChunk = door.startingChunk;
+									invItem.specificSector = door.startingSector;
+									invItem.chunks.Add(door.startingChunk);
+									invItem.sectors.Add(door.startingChunk);
+									invItem.contents.Add(door.startingChunkRealDescription);
+									door.distributedKey = this.agent;
+									num++;
+									flag = true;
+									this.agent.objectMult.NetworkhasKey = true;
+								}
+							}
+						}
+					}
+					else if (this.gc.levelShape == 2 && value.objectName == "Door" && value.prisonObject == 0)
+					{
+						Door door2 = (Door)value;
+						if (flag)
+						{
+							door2.distributedKey = this.agent;
+						}
+						else if (door2.distributedKey == null && door2.locked)
+						{
+							bool flag4 = false;
+							if (this.agent.chunkFunctionType == "Key")
+							{
+								flag4 = true;
+							}
+							if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
+							{
+								for (int j = 0; j < this.gc.agentList.Count; j++)
+								{
+									Agent agent2 = this.gc.agentList[j];
+									if (agent2 != this.agent && agent2.ownerID == this.agent.ownerID && agent2.startingSector == this.agent.startingSector && agent2.chunkFunctionType == "Key" && agent2.agentName != "Guard" && agent2.agentName != "Bouncer" && !agent2.objectAgent && (agent2.prisoner == 0 || agent2.prisoner != door2.prisonObject))
+									{
+										flag4 = false;
+									}
+								}
+							}
+							if (flag4)
+							{
+								InvItem invItem2 = this.AddItem("Key", 1);
+								invItem2.specificChunk = door2.startingChunk;
+								invItem2.specificSector = door2.startingSector;
+								invItem2.chunks.Add(door2.startingChunk);
+								invItem2.sectors.Add(door2.startingChunk);
+								invItem2.contents.Add(door2.startingChunkRealDescription);
+								door2.distributedKey = this.agent;
+								num++;
+								flag = true;
+								this.agent.objectMult.NetworkhasKey = true;
+							}
+						}
+					}
+					else if (value.objectName == "Safe")
+					{
+						Safe safe = (Safe)value;
+						if (flag2)
+						{
+							safe.distributedKey = this.agent;
+						}
+						else if (safe.distributedKey == null)
+						{
+							bool flag5 = true;
+							if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
+							{
+								for (int k = 0; k < this.gc.agentList.Count; k++)
+								{
+									Agent agent3 = this.gc.agentList[k];
+									if (agent3 != this.agent && agent3.ownerID == this.agent.ownerID && agent3.startingChunk == this.agent.startingChunk && agent3.agentName != "Guard" && agent3.agentName != "Bouncer" && !agent3.objectAgent && (agent3.prisoner == 0 || agent3.prisoner != safe.prisonObject))
+									{
+										flag5 = false;
+									}
+								}
+							}
+							if (flag5)
+							{
+								InvItem invItem3 = this.AddItem("SafeCombination", 1);
+								invItem3.specificChunk = safe.startingChunk;
+								invItem3.specificSector = safe.startingSector;
+								invItem3.chunks.Add(safe.startingChunk);
+								invItem3.sectors.Add(safe.startingChunk);
+								invItem3.contents.Add(safe.startingChunkRealDescription);
+								safe.distributedKey = this.agent;
+								num++;
+								flag2 = true;
+								this.agent.objectMult.NetworkhasSafeCombination = true;
+							}
+						}
+					}
+				}
+			}
+			if (flag2 || flag)
+			{
+				this.agent.wontFlee = true;
+			}
+		}
+		int num2 = 1;
+		int num3;
+		if (this.agent.lowerItemChance)
+		{
+			num3 = int.Parse(this.rnd.RandomSelect("AgentSecondItemChanceLower", "Others"));
+		}
+		else
+		{
+			num3 = int.Parse(this.rnd.RandomSelect("AgentSecondItemChance", "Others"));
+			num2 = int.Parse(this.rnd.RandomSelect("AgentThirdItemChance", "Others"));
+		}
+		this.AddRandWeapon();
+		num++;
+		if ((num3 == 0 && num < 3) || this.agent.agentName == "Ghost")
+		{
+			this.AddRandItem("1");
+			num++;
+			if (num2 == 0 && num < 3)
+			{
+				this.AddRandItem("2");
+				num++;
+			}
+		}
+		int num4 = this.FindMoneyAmt(false);
+		if (num4 != 0 && num < 3)
+		{
+			this.AddItem("Money", num4);
+		}
+		if (this.startingHeadPiece != string.Empty)
+		{
+			this.AddStartingHeadPiece(this.startingHeadPiece);
+		}
+	}
+
+	public void FillChest()
+	{
+		this.FillChest(false);
+	}
+
+	public void FillChest(bool afterQuestAssigned)
+	{
+		ObjectReal component = base.GetComponent<ObjectReal>();
+		int num = int.Parse(this.rnd.RandomSelect("ObjectSecondItemChance", "Others"));
+		int num2 = int.Parse(this.rnd.RandomSelect("ObjectThirdItemChance", "Others"));
+		bool flag = false;
+		InvItem invItem = null;
+		InvItem invItem2 = null;
+		InvItem invItem3 = null;
+		if (this.gc.levelType == "Tutorial")
+		{
+			if (component.objectName == "ChestBasic")
+			{
+				InvItem invItem4 = new InvItem();
+				invItem4.invItemName = "Lockpick";
+				invItem4.invItemCount = 1;
+				invItem4.SetupDetails(false);
+				this.AddItem(invItem4);
+			}
+		}
+		else
+		{
+			bool flag2 = false;
+			if (component.startingChunkReal != null && component.chestType == "Treasure" && (component.startingChunkRealDescription == "Bank" || component.startingChunkRealDescription == "Casino"))
+			{
+				flag2 = true;
+			}
+			if (!afterQuestAssigned && !flag2)
+			{
+				invItem = this.AddRandItem("1");
+				if (component.owner > 0 && invItem != null)
+				{
+					invItem.stealable = true;
+				}
+				if (num == 0 && invItem != null)
+				{
+					invItem2 = this.AddRandItem("2");
+					if (component.owner > 0 && invItem2 != null)
+					{
+						invItem2.stealable = true;
+					}
+					if (num2 == 0 && invItem2 != null)
+					{
+						invItem3 = this.AddRandItem("3");
+						if (component.owner > 0 && invItem3 != null)
+						{
+							invItem3.stealable = true;
+						}
+						flag = true;
+					}
+				}
+			}
+			int num3 = global::UnityEngine.Random.Range(2, 999999);
+			if (component.chestType == "Treasure")
+			{
+				if (invItem != null)
+				{
+					invItem.treasureVal = num3;
+				}
+				if (invItem2 != null)
+				{
+					invItem2.treasureVal = num3;
+				}
+				if (invItem3 != null)
+				{
+					invItem3.treasureVal = num3;
+				}
+			}
+			if (invItem != null)
+			{
+				invItem.startingChunk = component.startingChunk;
+				invItem.ownerID = component.owner;
+			}
+			if (invItem2 != null)
+			{
+				invItem2.startingChunk = component.startingChunk;
+				invItem2.ownerID = component.owner;
+			}
+			if (invItem3 != null)
+			{
+				invItem3.startingChunk = component.startingChunk;
+				invItem3.ownerID = component.owner;
+			}
+			if (invItem == null && invItem2 == null && invItem3 == null && !flag)
+			{
+				int num4 = this.FindMoneyAmt(afterQuestAssigned);
+				if (num4 != 0)
+				{
+					InvItem invItem5 = this.AddItem("Money", num4);
+					invItem5.startingChunk = component.startingChunk;
+					invItem5.ownerID = component.owner;
+					if (component.owner > 0)
+					{
+						invItem5.stealable = true;
+					}
+					if (component.chestType == "Treasure")
+					{
+						invItem5.treasureVal = num3;
+					}
+				}
+			}
+		}
+	}
+
+	public void FillSpecialInv()
+	{
+		if (this.gc.levelType == "Tutorial")
+		{
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "HackingTool";
+			invItem.invItemCount = 1;
+			invItem.SetupDetails(false);
+			this.AddItem(invItem);
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = "Banana";
+			invItem2.invItemCount = 1;
+			invItem2.SetupDetails(false);
+			this.AddItem(invItem2);
+		}
+		else
+		{
+			this.DontPlayPickupSounds(true);
+			this.AddRandItem(string.Empty);
+			this.DontPlayPickupSounds(true);
+			this.AddRandItem(string.Empty);
+			this.DontPlayPickupSounds(true);
+			this.AddRandItem(string.Empty);
+			this.DontPlayPickupSounds(true);
+			this.AddRandItem(string.Empty);
+			this.DontPlayPickupSounds(true);
+			this.AddRandItem(string.Empty);
+		}
+	}
+
+	public InvItem AddRandItem(string itemNum)
+	{
+		string text = string.Empty;
+		string text2 = string.Empty;
+		if (base.CompareTag("Agent"))
+		{
+			text = this.agent.agentName + itemNum;
+		}
+		else if (base.CompareTag("ObjectReal"))
+		{
+			text = this.objectReal.objectName + itemNum;
+		}
+		else if (base.CompareTag("SpecialInvDatabase"))
+		{
+			text = this.agent.agentName + "SpecialInv";
+		}
+		int num = 0;
+		bool flag = false;
+		do
+		{
+			try
+			{
+				text2 = this.rnd.RandomSelect(text, "Items");
+				flag = true;
+			}
+			catch
+			{
+				text2 = "Empty";
+			}
+			foreach (InvItem invItem in this.InvItemList)
+			{
+				if (invItem.invItemName == text2)
+				{
+					flag = false;
+				}
+			}
+			num++;
+		}
+		while (!flag && num < 100);
+		if (num == 100)
+		{
+			text2 = "Empty";
+		}
+		text2 = this.SwapWeaponTypes(text2);
+		if (text2 != "Empty")
+		{
+			InvItem invItem2 = this.AddItem(text2, 1);
+			int num2;
+			if (invItem2.itemType == "WeaponMelee" && base.CompareTag("Agent"))
+			{
+				num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+			}
+			else
+			{
+				num2 = invItem2.initCount;
+			}
+			invItem2.invItemCount = num2;
+			return invItem2;
+		}
+		return null;
+	}
+
+	public InvItem AddRandWeapon()
+	{
+		if (this.gc.levelType == "Tutorial")
+		{
+			return null;
+		}
+		int num;
+		if (this.agent.ownerID > 0 || this.agent.killForQuest != null)
+		{
+			num = this.gc.FindScenarioDifficulty(this.agent);
+		}
+		else
+		{
+			num = global::UnityEngine.Random.Range(1, this.gc.FindScenarioDifficulty(this.agent));
+		}
+		string text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+		text = this.SwapWeaponTypes(text);
+		if (this.gc.challenges.Contains("RocketLaunchers"))
+		{
+			text = "RocketLauncher";
+		}
+		if (text != "Empty")
+		{
+			InvItem invItem = this.AddItem(text, 1);
+			int num2;
+			if (invItem.itemType == "WeaponMelee" && base.CompareTag("Agent"))
+			{
+				num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+			}
+			else if (invItem.itemType == "WeaponProjectile" && base.CompareTag("Agent"))
+			{
+				float num3 = (float)int.Parse(this.rnd.RandomSelect("AgentProjectileBullets", "Others"));
+				float num4 = num3 / 10f;
+				num2 = (int)((float)invItem.initCountAI * num4);
+			}
+			else
+			{
+				num2 = invItem.initCount;
+			}
+			invItem.invItemCount = num2;
+			return invItem;
+		}
+		return null;
+	}
+
+	public int FindMoneyAmt(bool afterQuestAssigned)
+	{
+		string text = string.Empty;
+		if (base.CompareTag("Agent"))
+		{
+			text = this.agent.moneyTier.ToString();
+		}
+		else if (base.CompareTag("ObjectReal"))
+		{
+			text = this.objectReal.chestMoneyTier.ToString();
+		}
+		string text2 = string.Empty;
+		try
+		{
+			text2 = this.rnd.RandomSelect("MoneyTier" + text, "Items");
+		}
+		catch
+		{
+			text2 = "MoneyAmt0";
+		}
+		if (this.agent != null && this.agent.lowerItemChance && this.gc.percentChance(50))
+		{
+			text2 = "MoneyAmt0";
+		}
+		int num = 0;
+		if (text2 != null)
+		{
+			if (!(text2 == "MoneyAmt0"))
+			{
+				if (!(text2 == "MoneyAmt1"))
+				{
+					if (!(text2 == "MoneyAmt2"))
+					{
+						if (!(text2 == "MoneyAmt3"))
+						{
+							if (!(text2 == "MoneyAmt4"))
+							{
+								if (text2 == "MoneyAmt5")
+								{
+									num = global::UnityEngine.Random.Range(26, 36);
+								}
+							}
+							else
+							{
+								num = global::UnityEngine.Random.Range(16, 26);
+							}
+						}
+						else
+						{
+							num = global::UnityEngine.Random.Range(11, 16);
+						}
+					}
+					else
+					{
+						num = global::UnityEngine.Random.Range(6, 11);
+					}
+				}
+				else
+				{
+					num = global::UnityEngine.Random.Range(1, 6);
+				}
+			}
+			else
+			{
+				num = 0;
+			}
+		}
+		if (afterQuestAssigned)
+		{
+			num = (int)((float)num * 0.66666f);
+		}
+		return num;
+	}
+
+	public void PickUpItem()
+	{
+	}
+
+	public string SwapWeaponTypes(string originalItem)
+	{
+		if (!this.gc.challenges.Contains("NoGuns") || !this.gc.challenges.Contains("NoMelee"))
+		{
+			if (this.gc.challenges.Contains("NoGuns"))
+			{
+				if (originalItem != null)
+				{
+					if (originalItem == "MachineGun")
+					{
+						return "Sword";
+					}
+					if (originalItem == "Pistol")
+					{
+						return "BaseballBat";
+					}
+					if (originalItem == "RocketLauncher")
+					{
+						return "Sledgehammer";
+					}
+					if (originalItem == "Shotgun")
+					{
+						return "Sword";
+					}
+					if (originalItem == "TranquilizerGun")
+					{
+						return "Knife";
+					}
+				}
+			}
+			else if (this.gc.challenges.Contains("NoMelee") && originalItem != null)
+			{
+				if (InvDatabase.<>f__switch$map24 == null)
+				{
+					InvDatabase.<>f__switch$map24 = new Dictionary<string, int>(14)
+					{
+						{ "Axe", 0 },
+						{ "BaseballBat", 1 },
+						{ "Chainsaw", 2 },
+						{ "ChloroformHankie", 3 },
+						{ "Crowbar", 4 },
+						{ "PlasmaSword", 5 },
+						{ "FlamingSword", 6 },
+						{ "Handcuffs", 7 },
+						{ "Knife", 8 },
+						{ "PoliceBaton", 9 },
+						{ "Shovel", 10 },
+						{ "Sledgehammer", 11 },
+						{ "Sword", 12 },
+						{ "Wrench", 13 }
+					};
+				}
+				int num;
+				if (InvDatabase.<>f__switch$map24.TryGetValue(originalItem, out num))
+				{
+					switch (num)
+					{
+					case 0:
+						return "Shotgun";
+					case 1:
+						return "Pistol";
+					case 2:
+						return "MachineGun";
+					case 3:
+						return "Pistol";
+					case 4:
+						return "Pistol";
+					case 5:
+						return "Shotgun";
+					case 6:
+						return "Shotgun";
+					case 7:
+						return "Pistol";
+					case 8:
+						return "Pistol";
+					case 9:
+						return "Pistol";
+					case 10:
+						return "Pistol";
+					case 11:
+						return "MachineGun";
+					case 12:
+						return "Shotgun";
+					case 13:
+						return "Pistol";
+					}
+				}
+			}
+			return originalItem;
+		}
+		InvItem invItem = new InvItem();
+		invItem.invItemName = originalItem;
+		invItem.SetupDetails(false);
+		if (invItem.itemType == "WeaponProjectile" || (invItem.itemType == "WeaponMelee" && invItem.invItemName != "StealingGlove"))
+		{
+			return string.Empty;
+		}
+		return originalItem;
+	}
+
+	public bool stoleFromInnocent(int ownerID, int startingChunk)
+	{
+		bool flag = false;
+		if (this.agent.statusEffects.hasTrait("TheLaw"))
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				if (ownerID == this.gc.agentList[i].ownerID && ownerID != 0 && startingChunk == this.gc.agentList[i].startingChunk && startingChunk != 0)
+				{
+					flag = true;
+					if (this.gc.agentList[i].statusEffects.IsInnocent(this.agent))
+					{
+						return true;
+					}
+				}
+			}
+			return !flag;
+		}
+		return false;
+	}
+
+	public void AddItemPlayerStart(string itemName, int itemCount)
+	{
+		if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+		{
+			return;
+		}
+		if (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.dummyAgent)
+		{
+			return;
+		}
+		if (((this.agent.isPlayer >= 1 && this.gc.levelType == "Normal") || this.agent.name == "DummyAgent") && !base.name.Contains("BackupAgent") && !this.agent.possessing && !this.agent.transforming)
+		{
+			itemName = this.SwapWeaponTypes(itemName);
+			InvItem invItem = this.AddItem(itemName, itemCount);
+			if (this.gc.challenges.Contains("NewCharacterEveryLevel") && invItem.cantDrop && this.agent.localPlayer)
+			{
+				invItem.justAddedForNewCharacterEveryLevel = true;
+			}
+			if (itemCount == 0)
+			{
+				invItem.invItemCount = invItem.initCount;
+			}
+			if (invItem.goesInToolbar && this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				for (int i = 0; i < this.playerInvSlots; i++)
+				{
+					if (this.InvItemList[i] == invItem)
+					{
+						this.MoveItemToToolbar(i);
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	public void AddStartingHeadPiece(string itemName)
+	{
+		if (base.GetComponent<Agent>().name == "DummyAgent")
+		{
+			this.AddStartingHeadPiece2(itemName);
+		}
+		if (!this.addingStartingHeadPiece && !this.agent.possessing && !this.agent.transforming)
+		{
+			this.addingStartingHeadPiece = true;
+			base.StartCoroutine(this.AddStartingHeadPieceWait(itemName));
+		}
+	}
+
+	private IEnumerator AddStartingHeadPieceWait(string itemName)
+	{
+		while (this.InvItemList.Count == 0)
+		{
+			yield return null;
+		}
+		if (this.agent.localPlayer && this.buffDisplay == null)
+		{
+			this.SetBuffDisplayRef();
+		}
+		this.AddStartingHeadPiece2(itemName);
+		yield break;
+	}
+
+	public void AddStartingHeadPiece2(string itemName)
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.SetupDetails(false);
+		if (this.gc.challenges.Contains("NewCharacterEveryLevel") && (this.agent.isPlayer != 0 || this.agent.playerColor != 0) && this.gc.sessionData.gotData && !invItem.permanentHeadPiece)
+		{
+			return;
+		}
+		if (this.gc.percentChance(invItem.chanceToWear))
+		{
+			if (invItem.permanentHeadPiece)
+			{
+				this.defaultArmorHead = invItem;
+			}
+			else if (!this.gc.loadComplete || base.GetComponent<Agent>().name == "DummyAgent" || (this.gc.fourPlayerMode && this.agent.justSpawnedFourPlayer))
+			{
+				invItem = this.AddItem(itemName, 1);
+				invItem.invItemCount = invItem.initCount;
+			}
+			if (!this.gc.loadComplete)
+			{
+				this.EquipArmorHead(invItem);
+			}
+		}
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+		base.StartCoroutine(this.NotAddingHeadPiece());
+	}
+
+	private IEnumerator NotAddingHeadPiece()
+	{
+		if (!this.gc.loadComplete)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			yield return new WaitForSeconds(5f);
+		}
+		this.addingStartingHeadPiece = false;
+		yield break;
+	}
+
+	public void AddStartingArmor(string itemName)
+	{
+		if (this.gc.challenges.Contains("NewCharacterEveryLevel") && (this.agent.isPlayer != 0 || this.agent.playerColor != 0) && this.gc.sessionData.gotData)
+		{
+			return;
+		}
+		if (base.GetComponent<Agent>().name == "DummyAgent")
+		{
+			this.AddStartingArmor2(itemName);
+		}
+		if (!this.addingStartingArmor && !this.agent.possessing && !this.agent.transforming)
+		{
+			this.addingStartingArmor = true;
+			base.StartCoroutine(this.AddStartingArmorWait(itemName));
+		}
+	}
+
+	private IEnumerator AddStartingArmorWait(string itemName)
+	{
+		while (this.InvItemList.Count == 0)
+		{
+			yield return null;
+		}
+		if (this.agent.localPlayer && this.buffDisplay == null)
+		{
+			this.SetBuffDisplayRef();
+		}
+		this.AddStartingArmor2(itemName);
+		yield break;
+	}
+
+	public void AddStartingArmor2(string itemName)
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.SetupDetails(false);
+		if (this.gc.percentChance(invItem.chanceToWear))
+		{
+			if (!this.gc.loadComplete || base.GetComponent<Agent>().name == "DummyAgent" || (this.gc.fourPlayerMode && this.agent.justSpawnedFourPlayer))
+			{
+				invItem = this.AddItem(itemName, 1);
+				invItem.invItemCount = invItem.initCount;
+			}
+			if (!this.gc.loadComplete)
+			{
+				this.EquipArmor(invItem);
+			}
+		}
+		base.StartCoroutine(this.NotAddingArmor());
+	}
+
+	private IEnumerator NotAddingArmor()
+	{
+		if (!this.gc.loadComplete)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			yield return new WaitForSeconds(5f);
+		}
+		this.addingStartingArmor = false;
+		yield break;
+	}
+
+	public bool MoveItemToToolbar(int slotNum)
+	{
+		for (int i = this.playerInvSlots; i < this.playerInvSlots + this.toolbarSlots; i++)
+		{
+			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+			{
+				this.InvItemList[i] = this.InvItemList[slotNum];
+				this.InvItemList[i].agent = this.agent;
+				this.InvItemList[i].database = this;
+				if (InvSlot.autoSort && this.invInterface != null)
+				{
+					for (int j = this.playerInvSlots; j < this.playerInvSlots + this.toolbarSlots; j++)
+					{
+						if (this.sortedItemList[j].invItemName == null || this.sortedItemList[j].invItemName == string.Empty)
+						{
+							this.sortedItemList[j] = this.InvItemList[slotNum];
+							this.sortedItemList[j].agent = this.agent;
+							this.sortedItemList[j].database = this;
+							this.sortedItemList[j].autoSortToolbarSlot = j - 20;
+							break;
+						}
+					}
+				}
+				base.StartCoroutine(this.EquipItemAnim(this.InvItemList[i]));
+				this.DestroyItem(slotNum, false);
+				this.MoneyCheck();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void MoveItemToToolbarSlot(int slotNum, int toolbarSlotNum)
+	{
+		InvItem invItem = null;
+		if (InvSlot.autoSort && this.invInterface != null)
+		{
+			if (!this.sortedItemList[slotNum].questItem && this.sortedItemList[slotNum].itemType != "Combine" && !this.sortedItemList[slotNum].Categories.Contains("NonUsableTool") && !this.sortedItemList[slotNum].Categories.Contains("Passive"))
+			{
+				if (this.sortedItemList[slotNum].invItemName != string.Empty && this.sortedItemList[slotNum].invItemName != null && !this.justPlayedPickup && !this.dontPlayPickupSound)
+				{
+					this.gc.audioHandler.Play(this.agent, "SelectItem");
+					base.StartCoroutine(this.JustPlayedPickupTimer());
+				}
+				if (this.sortedItemList[toolbarSlotNum].invItemName != null && this.sortedItemList[toolbarSlotNum].invItemName != string.Empty && this.sortedItemList[slotNum].invItemName != null && this.sortedItemList[slotNum].invItemName != string.Empty)
+				{
+					invItem = this.sortedItemList[toolbarSlotNum];
+				}
+				this.sortedItemList[toolbarSlotNum] = this.sortedItemList[slotNum];
+				if (invItem != null)
+				{
+					invItem.autoSortToolbarSlot = -1;
+				}
+				this.sortedItemList[toolbarSlotNum].autoSortToolbarSlot = toolbarSlotNum - 20;
+			}
+		}
+		else if (!this.InvItemList[slotNum].questItem && this.InvItemList[slotNum].itemType != "Combine" && !this.InvItemList[slotNum].Categories.Contains("NonUsableTool") && !this.InvItemList[slotNum].Categories.Contains("Passive"))
+		{
+			if (this.InvItemList[slotNum].invItemName != string.Empty && this.sortedItemList[slotNum].invItemName != null && !this.justPlayedPickup)
+			{
+				this.gc.audioHandler.Play(this.agent, "SelectItem");
+				base.StartCoroutine(this.JustPlayedPickupTimer());
+			}
+			if (this.InvItemList[toolbarSlotNum].invItemName != null && this.InvItemList[toolbarSlotNum].invItemName != string.Empty && this.InvItemList[slotNum].invItemName != null && this.InvItemList[slotNum].invItemName != string.Empty)
+			{
+				invItem = this.InvItemList[toolbarSlotNum];
+			}
+			this.InvItemList[toolbarSlotNum] = this.InvItemList[slotNum];
+			if (InvSlot.autoSort && this.invInterface != null)
+			{
+				if (invItem != null)
+				{
+					invItem.autoSortToolbarSlot = -1;
+				}
+				this.InvItemList[toolbarSlotNum].autoSortToolbarSlot = toolbarSlotNum - 20;
+			}
+			this.DestroyItem(slotNum, false);
+		}
+		if (invItem != null && !InvSlot.autoSort)
+		{
+			if (slotNum >= this.playerInvSlots)
+			{
+				this.InvItemList[slotNum] = invItem;
+				this.InvItemList[slotNum].agent = this.agent;
+				this.InvItemList[slotNum].database = this;
+				this.MoneyCheck();
+			}
+			else
+			{
+				for (int i = 0; i < this.playerInvSlots; i++)
+				{
+					if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+					{
+						this.InvItemList[i] = invItem;
+						this.InvItemList[i].agent = this.agent;
+						this.InvItemList[i].database = this;
+						this.MoneyCheck();
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	public bool MoveItemFromToolbar(int slotNum)
+	{
+		bool flag = false;
+		if (InvSlot.autoSort && this.invInterface != null)
+		{
+			for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
+			{
+				if (this.sortedItemList[i].invItemName == null || this.sortedItemList[i].invItemName == string.Empty)
+				{
+					this.sortedItemList[i] = this.sortedItemList[slotNum];
+					this.sortedItemList[i].agent = this.agent;
+					this.sortedItemList[i].database = this;
+					flag = true;
+					if (i >= 20)
+					{
+						this.sortedItemList[i].autoSortToolbarSlot = i - 20;
+					}
+					else
+					{
+						this.sortedItemList[i].autoSortToolbarSlot = -1;
+					}
+					break;
+				}
+			}
+		}
+		else
+		{
+			for (int j = 0; j < this.playerInvSlots + this.toolbarSlots; j++)
+			{
+				if (this.InvItemList[j].invItemName == null || this.InvItemList[j].invItemName == string.Empty)
+				{
+					this.InvItemList[j] = this.InvItemList[slotNum];
+					this.InvItemList[j].agent = this.agent;
+					this.InvItemList[j].database = this;
+					this.InvItemList[j].autoSortToolbarSlot = -1;
+					this.DestroyItem(slotNum, false);
+					this.MoneyCheck();
+					flag = true;
+					break;
+				}
+			}
+		}
+		return flag;
+	}
+
+	public void CopyAllFromOtherAgent(Agent otherAgent)
+	{
+		foreach (InvItem invItem in otherAgent.inventory.InvItemList)
+		{
+			if (invItem != null && invItem.invItemName != string.Empty && invItem.invItemName != null)
+			{
+				if (!this.agent.inventory.hasEmptySlotForItem(invItem))
+				{
+					otherAgent.inventory.DropItem(invItem);
+				}
+				else
+				{
+					this.DontPlayPickupSounds(true);
+					invItem.equipped = false;
+					this.AddItem(invItem);
+					this.DontPlayPickupSounds(false);
+				}
+			}
+		}
+	}
+
+	public bool TakeAll()
+	{
+		bool flag = false;
+		bool flag2 = false;
+		int num = 0;
+		foreach (InvSlot invSlot in this.agent.mainGUI.invInterface.Slots)
+		{
+			if (invSlot.slotType == "Chest" && invSlot.item != null)
+			{
+				if (!invSlot.MoveFromChestToInventory())
+				{
+					flag2 = true;
+					break;
+				}
+				if (this.agent.interactionHelper.interactionObject != null)
+				{
+					this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), invSlot.item.invItemName);
+				}
+				else if (this.agent.interactionHelper.previousInteractionObject != null)
+				{
+					try
+					{
+						this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.previousInteractionObject.transform.parent.GetComponent<ObjectReal>(), invSlot.item.invItemName);
+					}
+					catch
+					{
+					}
+				}
+				if (!invSlot.item.CanSteal(this.agent))
+				{
+					invSlot.item.stealable = false;
+					invSlot.item.treasureVal = 1;
+				}
+				else if (invSlot.item.canHaveStartingOwner)
+				{
+					flag = true;
+					if (invSlot.item.treasureVal > 1)
+					{
+						invSlot.item.treasureVal = 1;
+					}
+					if (invSlot.item.stealable)
+					{
+						invSlot.item.stealable = false;
+						this.gc.stats.AddToStat(this.agent, "StoleItems", 1);
+						if (!invSlot.item.questItem)
+						{
+							num++;
+						}
+					}
+				}
+			}
+		}
+		if (this.agent.interactionHelper.interactionObjectReal != null)
+		{
+			if (this.agent.interactionHelper.interactionObjectReal.chestType == "Steal")
+			{
+				if (this.stoleFromInnocent(this.agent.interactionHelper.interactionObjectReal.owner, this.agent.interactionHelper.interactionObjectReal.startingChunk))
+				{
+					if (num == 1)
+					{
+						this.agent.skillPoints.AddPoints("StealPointsNegative", 1);
+					}
+					else if (num == 2)
+					{
+						this.agent.skillPoints.AddPoints("StealPointsNegative", 2);
+					}
+					else if (num == 3)
+					{
+						this.agent.skillPoints.AddPoints("StealPointsNegative", 3);
+					}
+				}
+				else if (num == 1)
+				{
+					this.agent.skillPoints.AddPoints("StealPoints", 1);
+				}
+				else if (num == 2)
+				{
+					this.agent.skillPoints.AddPoints("StealPoints", 2);
+				}
+				else if (num == 3)
+				{
+					this.agent.skillPoints.AddPoints("StealPoints", 3);
+				}
+			}
+			else if (this.agent.interactionHelper.interactionObjectReal.chestType == "Treasure" && !this.agent.interactionHelper.interactionObjectReal.tookTreasure && num > 0)
+			{
+				this.agent.skillPoints.AddPoints("FindTreasure", 0);
+				this.agent.interactionHelper.interactionObjectReal.tookTreasure = true;
+			}
+		}
+		if (flag && num > 0 && !this.invInterface.chestDatabase.gameObject.GetComponent<ObjectReal>().allowedToSteal && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+		{
+			this.gc.OwnCheck(this.agent, this.invInterface.chestDatabase.gameObject, "Normal", 0);
+		}
+		return !flag2;
+	}
+
+	public bool AddItemAtEmptySlot(InvItem item, bool showAnim, bool puttingBack)
+	{
+		return this.AddItemAtEmptySlot(item, showAnim, puttingBack, 0, item.itemNetID);
+	}
+
+	public bool AddItemAtEmptySlot(InvItem item, bool showAnim, bool puttingBack, int fromClientOrServer, int itemNetID)
+	{
+		bool flag = false;
+		bool flag2 = false;
+		if (item.stackable || item.stackableContents)
+		{
+			for (int i = 0; i < this.InvItemList.Count; i++)
+			{
+				if (this.InvItemList[i].invItemName == item.invItemName)
+				{
+					bool flag3 = false;
+					int num = 0;
+					if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
+					{
+						num = this.InvItemList[i].invItemCount;
+					}
+					if (item.stackable)
+					{
+						this.InvItemList[i].invItemCount += item.invItemCount;
+						for (int j = 0; j < item.chunks.Count; j++)
+						{
+							this.InvItemList[i].chunks.Add(item.chunks[j]);
+						}
+						for (int k = 0; k < item.sectors.Count; k++)
+						{
+							this.InvItemList[i].sectors.Add(item.sectors[k]);
+						}
+						if (item.invItemName == "Key" || item.invItemName == "KeyCard" || item.invItemName == "SafeCombination")
+						{
+							foreach (string text in item.contents)
+							{
+								if (!this.InvItemList[i].contents.Contains(text))
+								{
+									this.InvItemList[i].contents.Add(text);
+								}
+							}
+						}
+						this.InvItemList[i].autoSortToolbarSlot = item.autoSortToolbarSlot;
+						if (this.agent != null)
+						{
+							this.InvItemList[i].invInterface = this.agent.mainGUI.invInterface;
+						}
+						flag3 = true;
+					}
+					else if (item.stackableContents && item.contents[0] == this.InvItemList[i].contents[0])
+					{
+						this.InvItemList[i].invItemCount += item.invItemCount;
+						for (int l = 0; l < item.chunks.Count; l++)
+						{
+							this.InvItemList[i].chunks.Add(item.chunks[l]);
+						}
+						for (int m = 0; m < item.sectors.Count; m++)
+						{
+							this.InvItemList[i].sectors.Add(item.sectors[m]);
+						}
+						this.InvItemList[i].autoSortToolbarSlot = item.autoSortToolbarSlot;
+						if (this.agent != null)
+						{
+							this.InvItemList[i].invInterface = this.agent.mainGUI.invInterface;
+						}
+						flag3 = true;
+					}
+					if (this.InvItemList[i].itemType == "WeaponProjectile" || this.InvItemList[i].itemType == "WeaponMelee")
+					{
+						if (num > 0)
+						{
+							this.InvItemList[i].invItemCount = num;
+						}
+						else if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
+						{
+							this.InvItemList[i].invItemCount = this.InvItemList[i].maxAmmo;
+						}
+						foreach (string text2 in item.contents)
+						{
+							if (!this.InvItemList[i].contents.Contains(text2))
+							{
+								this.InvItemList[i].contents.Add(text2);
+							}
+						}
+					}
+					if (flag3)
+					{
+						flag = true;
+						flag2 = true;
+						if (showAnim)
+						{
+							base.StartCoroutine(this.EquipItemAnim(this.InvItemList[i]));
+						}
+						break;
+					}
+				}
+			}
+		}
+		if (!flag && !flag2)
+		{
+			for (int n = 0; n < this.InvItemList.Count; n++)
+			{
+				if (this.InvItemList[n].invItemName == null || this.InvItemList[n].invItemName == string.Empty)
+				{
+					this.InvItemList[n] = item;
+					this.InvItemList[n].agent = this.agent;
+					if (this.agent != null)
+					{
+						this.InvItemList[n].invInterface = this.agent.mainGUI.invInterface;
+					}
+					this.InvItemList[n].database = this;
+					if (InvSlot.autoSort && this.invInterface != null)
+					{
+						for (int num2 = 0; num2 < this.InvItemList.Count; num2++)
+						{
+							if (this.sortedItemList[num2].invItemName == null || this.sortedItemList[num2].invItemName == string.Empty)
+							{
+								this.sortedItemList[num2] = item;
+								this.sortedItemList[num2].agent = this.agent;
+								this.sortedItemList[num2].database = this;
+								break;
+							}
+						}
+					}
+					flag2 = true;
+					base.StartCoroutine(this.EquipItemAnim(item));
+					this.UpdateWeaponList();
+					if (this.gc.loadComplete && !puttingBack)
+					{
+						base.StartCoroutine(this.ChooseAfterPickup(this.InvItemList[n]));
+					}
+					this.MoneyCheck();
+					break;
+				}
+			}
+		}
+		if (flag2 && item.invItemName == "Money")
+		{
+			this.AddToMoneyCount(item);
+		}
+		bool flag4 = false;
+		if (this.agent != null && this.agent.isDummy)
+		{
+			flag4 = true;
+		}
+		if (flag2 && this.gc.loadComplete && !this.justPlayedPickup && !flag4 && !this.dontPlayPickupSound2)
+		{
+			if (this.agent != null)
+			{
+				this.gc.audioHandler.Play(this.agent, "SelectItem");
+			}
+			else if (this.objectReal != null)
+			{
+				this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+			}
+			base.StartCoroutine(this.JustPlayedPickupTimer());
+		}
+		this.dontPlayPickupSound2 = false;
+		item.itemNetID = itemNetID;
+		if (flag2 && this.agent != null && this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && this.gc.loadComplete)
+			{
+				this.agent.objectMult.AddItem(item, fromClientOrServer);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer && this.gc.loadComplete && fromClientOrServer == 0)
+			{
+				this.agent.objectMult.AddItem(item, fromClientOrServer);
+			}
+		}
+		return flag2;
+	}
+
+	private IEnumerator JustPlayedPickupTimer()
+	{
+		this.justPlayedPickup = true;
+		yield return new WaitForSeconds(0.05f);
+		this.justPlayedPickup = false;
+		yield break;
+	}
+
+	public bool hasEmptySlotForItem(InvItem item)
+	{
+		bool flag = false;
+		bool flag2 = false;
+		if (this.InvItemList != null)
+		{
+			if (item.stackable)
+			{
+				for (int i = 0; i < this.InvItemList.Count; i++)
+				{
+					if (this.InvItemList[i].invItemName == item.invItemName)
+					{
+						flag = true;
+						flag2 = true;
+						break;
+					}
+				}
+			}
+			if (!flag)
+			{
+				for (int j = 0; j < this.InvItemList.Count; j++)
+				{
+					if (this.InvItemList[j].invItemName == null || this.InvItemList[j].invItemName == string.Empty)
+					{
+						flag2 = true;
+						break;
+					}
+				}
+			}
+			if (flag2 && item.invItemName == "Money")
+			{
+				this.AddToMoneyCount(item);
+			}
+		}
+		return flag2;
+	}
+
+	public bool hasEmptySlot()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public bool hasEmptySlots(int numSlots)
+	{
+		int num = 0;
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].invItemName == null || this.InvItemList[i].invItemName == string.Empty)
+			{
+				num++;
+			}
+		}
+		return num >= numSlots;
+	}
+
+	public bool isEmpty()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].invItemName != null && this.InvItemList[i].invItemName != string.Empty)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public Item DropItem(int slotNum)
+	{
+		return this.DropItem(slotNum, false);
+	}
+
+	public Item DropItem(int slotNum, bool actionsAfterDrop)
+	{
+		return this.DropItem(this.InvItemList[slotNum]);
+	}
+
+	public Item DropItem(InvItem item)
+	{
+		return this.DropItem(item, false);
+	}
+
+	public Item DropItem(InvItem item, bool actionsAfterDrop)
+	{
+		Debug.Log("DropItem: " + item.invItemName);
+		if (item.equipped && item.isWeapon)
+		{
+			this.UnequipWeapon();
+		}
+		if (item.equipped && item.isArmor)
+		{
+			this.UnequipArmor();
+		}
+		if (item.equipped && item.isArmorHead)
+		{
+			this.UnequipArmorHead();
+		}
+		Item item2 = null;
+		if (this.gc.serverPlayer)
+		{
+			Vector3 vector = new Vector3(this.tr.position.x + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			item2 = this.gc.spawnerMain.SpawnItem(vector, item, actionsAfterDrop);
+			item2.owner = base.GetComponent<Agent>();
+			if (!actionsAfterDrop)
+			{
+				item2.SetCantPickUp(false);
+			}
+		}
+		else
+		{
+			this.agent.objectMult.DropItem(item, 0, actionsAfterDrop);
+		}
+		item.autoSortToolbarSlot = -1;
+		this.DestroyItem(item, false, true);
+		this.MoneyCheck();
+		if (this.gc.serverPlayer && item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
+		{
+			item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.gc.audioHandler.Play(this.agent, "DropItem");
+		}
+		return item2;
+	}
+
+	public Item DropItemAmount(InvItem item, int amount)
+	{
+		return this.DropItemAmount(item, amount, false);
+	}
+
+	public Item DropItemAmount(InvItem item, int amount, bool actionsAfterDrop)
+	{
+		Item item2 = null;
+		if (this.gc.serverPlayer)
+		{
+			Vector3 vector = new Vector3(this.tr.position.x + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			item2 = this.gc.spawnerMain.SpawnItem(vector, item, actionsAfterDrop);
+			item2.owner = base.GetComponent<Agent>();
+			if (!actionsAfterDrop)
+			{
+				item2.SetCantPickUp(false);
+			}
+			InvItem invItem = new InvItem();
+			invItem.invItemName = item.invItemName;
+			invItem.invItemCount = 1;
+			invItem.contents = item.contents;
+			invItem.itemType = item.itemType;
+			invItem.isWeapon = item.isWeapon;
+			invItem.autoSortToolbarSlot = -1;
+			invItem.SetupDetails(true);
+			item2.invItem = invItem;
+		}
+		else
+		{
+			this.agent.objectMult.DropItem(item, amount, actionsAfterDrop);
+		}
+		this.SubtractFromItemCount(item, amount);
+		if (this.gc.serverPlayer && item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
+		{
+			item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.gc.audioHandler.Play(this.agent, "DropItem");
+		}
+		return item2;
+	}
+
+	public Item DropNewItem(InvItem item)
+	{
+		Item item2 = null;
+		if (this.gc.serverPlayer)
+		{
+			Vector3 vector = new Vector3(this.tr.position.x + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			item2 = this.gc.spawnerMain.SpawnItem(vector, item);
+			item2.owner = base.GetComponent<Agent>();
+			item2.SetCantPickUp(false);
+		}
+		else
+		{
+			this.agent.objectMult.DropItem(item, 0, false);
+		}
+		item.autoSortToolbarSlot = -1;
+		if (this.gc.serverPlayer && item2.owner != null && item2.owner.isPlayer > 0 && item2.owner.localPlayer)
+		{
+			item2.owner.mainGUI.invInterface.justPressedAttackOnInterface = true;
+		}
+		return item2;
+	}
+
+	public void DropItemAtStart(Item myItem)
+	{
+		base.StartCoroutine(this.DropItemAtStart2(myItem));
+	}
+
+	private IEnumerator DropItemAtStart2(Item myItem)
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		myItem.tr.position = this.agent.tr.position;
+		yield break;
+	}
+
+	public void GiveItem(InvItem myItem, Agent otherAgent)
+	{
+		InvItem invItem = null;
+		if (myItem.equipped && myItem.isWeapon)
+		{
+			this.UnequipWeapon();
+		}
+		if (myItem.equipped && myItem.isArmor)
+		{
+			this.UnequipArmor();
+		}
+		if (myItem.equipped && myItem.isArmorHead)
+		{
+			this.UnequipArmorHead();
+		}
+		if (myItem.invItemName == "Cocktail" && otherAgent.employer != this.agent)
+		{
+			myItem.addStatusEffectFromContents(otherAgent, this.agent);
+			this.agent.statusEffects.IdentifySyringe(myItem.contents[0]);
+			this.gc.audioHandler.Play(otherAgent, "UseDrink");
+			this.SubtractFromItemCount(myItem, 1);
+			this.agent.mainGUI.HideInventory();
+		}
+		else if (myItem.itemType != "WeaponProjectile" && myItem.itemType != "WeaponMelee" && !myItem.isArmor && !myItem.isArmorHead && (myItem.stackable || myItem.stackableContents))
+		{
+			invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, false, false, 0, myItem.itemNetID, false, string.Empty, false, 0, false, 0, 0, -1, false);
+			invItem.autoSortToolbarSlot = -1;
+			this.SubtractFromItemCount(myItem, 1);
+		}
+		else
+		{
+			invItem = otherAgent.inventory.AddItem(myItem);
+			this.DestroyItem(myItem);
+		}
+		this.MoneyCheck();
+		if (otherAgent.employer == this.agent)
+		{
+			bool flag = true;
+			if (myItem.isWeapon && myItem.invItemName != otherAgent.inventory.equippedWeapon.invItemName)
+			{
+				otherAgent.inventory.ChooseWeapon();
+			}
+			else if (myItem.isArmor && myItem.invItemName != otherAgent.inventory.equippedArmor.invItemName)
+			{
+				otherAgent.inventory.ChooseArmor();
+			}
+			else if (myItem.isArmorHead && myItem.invItemName != otherAgent.inventory.equippedArmorHead.invItemName)
+			{
+				otherAgent.inventory.ChooseArmorHead();
+			}
+			else if (myItem.itemType == "Food" || myItem.itemType == "Consumable")
+			{
+				invItem.UseItem();
+			}
+			else
+			{
+				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+				{
+					if ((this.gc.soundHelperList[i].clipName == "EquipWeapon" || this.gc.soundHelperList[i].clipName == "EquipArmor") && this.gc.soundHelperList[i].clipTicks == 0)
+					{
+						flag = false;
+					}
+				}
+				if (flag && !this.justPlayedPickup)
+				{
+					this.gc.audioHandler.Play(this.agent, "SelectItem");
+					base.StartCoroutine(this.JustPlayedPickupTimer());
+				}
+			}
+			if (flag)
+			{
+				this.gc.audioHandler.Play(this.agent, "SelectItem");
+			}
+		}
+	}
+
+	public void SubtractFromItemCount(int slotNum, int amount)
+	{
+		this.SubtractFromItemCount(slotNum, amount, true);
+	}
+
+	public void SubtractFromItemCount(int slotNum, int amount, bool toolbarMove)
+	{
+		this.InvItemList[slotNum].invItemCount = this.InvItemList[slotNum].invItemCount - amount;
+		if (this.InvItemList[slotNum].invItemCount < 1)
+		{
+			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isWeapon)
+			{
+				this.UnequipWeapon();
+				this.WaterPistolOut(this.InvItemList[slotNum]);
+			}
+			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmor)
+			{
+				this.UnequipArmor();
+			}
+			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmorHead)
+			{
+				this.UnequipArmorHead();
+			}
+			this.DestroyItem(slotNum, toolbarMove);
+			this.MoneyCheck();
+		}
+	}
+
+	public void SubtractFromItemCount(InvItem invItem, int amount)
+	{
+		this.SubtractFromItemCount(invItem, amount, true);
+	}
+
+	public void SubtractFromItemCount(InvItem invItem, int amount, bool toolbarMove)
+	{
+		invItem.invItemCount -= amount;
+		if (invItem.equipped && invItem.invItemName == "WaterPistol")
+		{
+			this.UnequipWeapon();
+			this.WaterPistolOut(invItem);
+		}
+		if (invItem.invItemCount < 1)
+		{
+			if (invItem.equipped && invItem.isWeapon)
+			{
+				this.UnequipWeapon();
+			}
+			if (invItem.equipped && invItem.isArmor)
+			{
+				this.UnequipArmor();
+			}
+			if (invItem.equipped && invItem.isArmorHead)
+			{
+				this.UnequipArmorHead();
+			}
+			this.DestroyItem(invItem, toolbarMove);
+			this.MoneyCheck();
+		}
+	}
+
+	public void WaterPistolOut(InvItem myItem)
+	{
+		if (myItem.invItemName == "WaterPistol")
+		{
+			myItem.contents.Clear();
+			myItem.itemType = "Combine";
+			myItem.isWeapon = false;
+		}
+	}
+
+	public InvItem StealItem()
+	{
+		InvItem invItem = null;
+		List<InvItem> list = new List<InvItem>();
+		string text = null;
+		bool flag = false;
+		bool flag2 = false;
+		foreach (InvItem invItem2 in this.InvItemList)
+		{
+			if (!invItem2.isWeapon)
+			{
+				if (!invItem2.isArmor && !invItem2.isArmorHead)
+				{
+					if (invItem2.questItem)
+					{
+						text = invItem2.invItemName;
+					}
+					else if (invItem2.invItemName == "SafeCombination")
+					{
+						flag = true;
+					}
+					else if (invItem2.invItemName == "Key")
+					{
+						flag2 = true;
+					}
+					else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
+					{
+						list.Add(invItem2);
+					}
+				}
+			}
+		}
+		if (text != null)
+		{
+			invItem = this.FindItem(text);
+		}
+		else if (flag)
+		{
+			invItem = this.FindItem("SafeCombination");
+		}
+		else if (flag2)
+		{
+			invItem = this.FindItem("Key");
+		}
+		else if (list.Count > 0)
+		{
+			string invItemName = list[global::UnityEngine.Random.Range(0, list.Count)].invItemName;
+			invItem = this.FindItem(invItemName);
+		}
+		return invItem;
+	}
+
+	public void DepleteArmor(string armorType, int amount)
+	{
+		InvItem invItem = null;
+		if (armorType == "Normal")
+		{
+			invItem = this.equippedArmor;
+		}
+		else if (armorType == "Head")
+		{
+			invItem = this.equippedArmorHead;
+		}
+		invItem.invItemCount -= amount;
+		if (invItem.invItemCount <= 0)
+		{
+			invItem.invItemCount = 0;
+			if (armorType == "Normal")
+			{
+				if (invItem.canFix)
+				{
+					this.UnequipArmor();
+				}
+				else
+				{
+					this.DestroyItem(invItem);
+				}
+			}
+			else if (armorType == "Head")
+			{
+				if (invItem.canFix)
+				{
+					this.UnequipArmorHead();
+				}
+				else
+				{
+					this.DestroyItem(invItem);
+				}
+			}
+			this.gc.audioHandler.Play(this.agent, "ArmorBreak");
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfArmor", invItem.invItemRealName);
+			if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+			{
+				this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfArmor", invItem.invItemRealName, this.agent.objectNetID);
+			}
+			if (armorType == "Normal")
+			{
+				this.ChooseArmor();
+			}
+			else if (armorType == "Head")
+			{
+				this.ChooseArmorHead();
+			}
+		}
+	}
+
+	public void DepleteMelee(int amount)
+	{
+		InvItem invItem = this.equippedWeapon;
+		if (invItem.invItemName != "Fist" && invItem.invItemName != "ChloroformHankie" && invItem.invItemName != "StealingGlove" && invItem.invItemName != "Handcuffs" && !this.agent.melee.depletedDuringThisAttack && invItem.itemType == "WeaponMelee" && invItem.invItemCount != 0)
+		{
+			float num = (float)amount;
+			if (this.agent.statusEffects.hasTrait("MeleeLastLonger"))
+			{
+				num *= 0.6f;
+			}
+			amount = (int)num;
+			invItem.invItemCount -= amount;
+			this.agent.melee.depletedDuringThisAttack = true;
+			if (invItem.invItemCount <= 0)
+			{
+				invItem.invItemCount = 0;
+				this.gc.audioHandler.Play(this.agent, "MeleeWeaponBreak");
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
+				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+				{
+					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
+				}
+				this.DestroyItem(invItem);
+				if (invItem.canFix)
+				{
+					this.ChooseWeapon();
+				}
+				else
+				{
+					this.ChooseWeapon();
+					this.DestroyItem(invItem);
+				}
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.gc.tutorial.OutOfMelee();
+				}
+			}
+		}
+	}
+
+	public IEnumerator ChooseWeaponAfterMeleeAttack()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (this.agent.melee.attackAnimPlaying);
+		InvItem myMelee = this.equippedWeapon;
+		if (myMelee.canFix)
+		{
+			this.ChooseWeapon();
+		}
+		else
+		{
+			this.ChooseWeapon();
+			this.DestroyItem(myMelee);
+		}
+		yield break;
+	}
+
+	public void ThrowItem(InvItem item, bool gamepadChanges)
+	{
+		if (item.equipped && item.isWeapon)
+		{
+			this.UnequipWeapon();
+		}
+		if (item.equipped && item.isArmor)
+		{
+			this.UnequipArmor();
+		}
+		if (item.equipped && item.isArmorHead)
+		{
+			this.UnequipArmorHead();
+		}
+		this.agent.agentHitboxScript.prevDir = "X";
+		Item item2;
+		if (gamepadChanges)
+		{
+			InvItem invItem = new InvItem();
+			invItem.invItemName = item.invItemName;
+			invItem.invItemCount = 1;
+			invItem.contents = item.contents;
+			invItem.itemType = item.itemType;
+			invItem.isWeapon = item.isWeapon;
+			invItem.autoSortToolbarSlot = -1;
+			invItem.SetupDetails(true);
+			this.SubtractFromItemCount(this.agent.mainGUI.invInterface.thrownItem, 1);
+			item2 = this.gc.spawnerMain.SpawnItem(this.tr.position, invItem);
+		}
+		else
+		{
+			item2 = this.gc.spawnerMain.SpawnItem(this.tr.position, item);
+		}
+		this.MoneyCheck();
+		item2.owner = base.GetComponent<Agent>();
+		item2.thrower = item2.owner;
+		item2.beingThrown = true;
+		item2.throwerReal = item2.owner;
+		item2.canHitOwner = false;
+		item2.go.layer = 19;
+		item2.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+		Movement component = item2.GetComponent<Movement>();
+		if (this.agent.isPlayer > 0)
+		{
+			if (this.agent.controllerType == "Keyboard")
+			{
+				component.RotateToMouse(this.agent.agentCamera.actualCamera);
+			}
+			else
+			{
+				component.RotateToObjectOffset(this.agent.target.gameObject);
+			}
+		}
+		else
+		{
+			component.RotateToObject(this.agent.opponent.go);
+		}
+		float num;
+		if (this.agent.controllerType == "Keyboard")
+		{
+			num = component.GetDistanceMouse(this.go, this.agent.agentCamera.actualCamera);
+		}
+		else
+		{
+			num = Vector2.Distance(this.tr.position, this.agent.targetImage.transform.position);
+		}
+		Physics2D.IgnoreCollision(item2.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), true);
+		Physics2D.IgnoreCollision(item2.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.tr.FindChild("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
+		component.Throw(num);
+		this.agent.melee.Throw();
+		if (this.agent.isPlayer > 0)
+		{
+			this.agent.interactionHelper.justThrewItem = true;
+		}
+		if (item.itemType == "WeaponThrown")
+		{
+			item2.ThrowAsWeapon();
+		}
+	}
+
+	public Item ThrowWeapon(bool gamepadChanges, bool specialAbility, float clientDist, string thrownItemName)
+	{
+		bool flag = false;
+		InvItem invItem;
+		if (specialAbility)
+		{
+			invItem = this.equippedSpecialAbility;
+		}
+		else
+		{
+			invItem = this.equippedWeapon;
+		}
+		if (gamepadChanges)
+		{
+			new InvItem
+			{
+				invItemName = invItem.invItemName,
+				invItemCount = 1,
+				contents = invItem.contents,
+				itemType = invItem.itemType,
+				isWeapon = invItem.isWeapon,
+				autoSortToolbarSlot = -1
+			}.SetupDetails(true);
+		}
+		Item item = null;
+		int num = 0;
+		if (this.gc.serverPlayer)
+		{
+			if (thrownItemName != string.Empty)
+			{
+				InvItem invItem2 = new InvItem();
+				invItem2.invItemName = thrownItemName;
+				invItem2.invItemCount = 1;
+				invItem2.SetupDetails(true);
+				item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem2, this.agent.hoistingObject, base.GetComponent<Agent>());
+				num = invItem2.throwDistance;
+			}
+			else
+			{
+				item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem, this.agent.hoistingObject, base.GetComponent<Agent>());
+				num = invItem.throwDistance;
+			}
+			item.thrower = item.owner;
+			item.beingThrown = true;
+			item.throwerReal = item.owner;
+			item.canHitOwner = false;
+			item.go.layer = 19;
+			item.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+		}
+		bool flag2 = false;
+		bool flag3 = false;
+		bool flag4 = false;
+		if (invItem.invItemCount <= 1)
+		{
+			if (invItem.invItemName != "TossItem")
+			{
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
+				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+				{
+					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);
+				}
+				flag2 = true;
+				this.SubtractFromItemCount(invItem, 1);
+				flag = true;
+			}
+			else
+			{
+				flag4 = true;
+				flag3 = true;
+				if (this.gc.serverPlayer)
+				{
+					item.itemObject = this.agent.hoistingObject;
+					item.mouseable = false;
+				}
+				this.agent.hoistingObject = null;
+				this.agent.isHoisting = false;
+				this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+				this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.itemSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
+				if (invItem.particleSystem != null && this.gc.serverPlayer)
+				{
+					Vector3 localPosition = invItem.particleSystem.transform.localPosition;
+					invItem.particleSystem.transform.SetParent(item.transform);
+					invItem.particleSystem.transform.localPosition = localPosition;
+					invItem.particleSystem.transform.localEulerAngles = Vector3.zero;
+				}
+			}
+		}
+		else if (invItem.invItemName != "TossItem")
+		{
+			this.SubtractFromItemCount(invItem, 1);
+			flag = true;
+		}
+		if (flag2)
+		{
+			this.ChooseWeapon();
+		}
+		if (this.gc.serverPlayer)
+		{
+			Movement component = item.GetComponent<Movement>();
+			float num2;
+			if (this.agent.isPlayer > 0 && !this.agent.localPlayer)
+			{
+				component.RotateToPositionOffset(this.agent.melee.attackPosition);
+				num2 = clientDist;
+			}
+			else
+			{
+				if (this.agent.isPlayer > 0)
+				{
+					if (this.agent.controllerType == "Keyboard")
+					{
+						component.RotateToMouse(this.agent.agentCamera.actualCamera);
+					}
+					else if (this.agent.target.AttackTowardTarget())
+					{
+						item.transform.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
+					}
+					else
+					{
+						item.transform.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+					}
+				}
+				else
+				{
+					component.RotateToObjectOffset(this.agent.opponent.go);
+				}
+				if (this.agent.controllerType == "Keyboard")
+				{
+					num2 = component.GetDistanceMouse(this.go, this.agent.agentCamera.actualCamera);
+				}
+				else if (this.agent.isPlayer > 0)
+				{
+					if (this.agent.target.AttackTowardTarget())
+					{
+						num2 = Vector2.Distance(this.tr.position, this.agent.targetImage.transform.position);
+					}
+					else
+					{
+						num2 = (float)num;
+					}
+				}
+				else if (this.agent.opponent != null)
+				{
+					num2 = Vector2.Distance(this.agent.tr.position, this.agent.opponent.tr.position) + 2f;
+				}
+				else
+				{
+					num2 = (float)num;
+				}
+			}
+			if (num2 > (float)num)
+			{
+				num2 = (float)num;
+			}
+			if (flag4)
+			{
+				num2 += 3f;
+			}
+			Physics2D.IgnoreCollision(item.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), true);
+			Physics2D.IgnoreCollision(item.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.tr.FindChild("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
+			component.Throw(num2);
+		}
+		this.agent.melee.Throw(flag, invItem);
+		if (flag3)
+		{
+			this.lastEquippedWeapon.equipped = false;
+			this.EquipWeapon(this.lastEquippedWeapon, false);
+		}
+		return item;
+	}
+
+	public void DestroyItem(int slotNum)
+	{
+		this.DestroyItem(slotNum, true);
+	}
+
+	public void DestroyItem(int slotNum, bool toolbarMove)
+	{
+		InvItem invItem = this.InvItemList[slotNum];
+		if (invItem.equipped && invItem.isWeapon)
+		{
+			this.UnequipWeapon();
+		}
+		if (invItem.equipped && invItem.isArmor)
+		{
+			this.UnequipArmor();
+		}
+		if (invItem.equipped && invItem.isArmorHead)
+		{
+			this.UnequipArmorHead();
+		}
+		if (invItem.invItemName == "Key")
+		{
+			this.agent.objectMult.NetworkhasKey = false;
+		}
+		if (invItem.invItemName == "SafeCombination")
+		{
+			this.agent.objectMult.NetworkhasSafeCombination = false;
+		}
+		this.InvItemList[slotNum] = new InvItem();
+		this.UpdateWeaponList();
+		if (toolbarMove && slotNum >= this.playerInvSlots && slotNum < this.playerInvSlots + this.toolbarSlots)
+		{
+			for (int i = 0; i < this.playerInvSlots; i++)
+			{
+				if (this.InvItemList[i].goesInToolbar)
+				{
+					this.MoveItemToToolbar(i);
+					break;
+				}
+			}
+		}
+		this.MoneyCheck();
+	}
+
+	public void DestroyItem(InvItem item)
+	{
+		this.DestroyItem(item, true);
+	}
+
+	public void DestroyItem(InvItem item, bool toolbarMove)
+	{
+		this.DestroyItem(item, toolbarMove, false);
+	}
+
+	public void DestroyItem(InvItem item, bool toolbarMove, bool droppingItem)
+	{
+		if (item == null)
+		{
+			return;
+		}
+		if (item.equipped && item.isWeapon)
+		{
+			this.UnequipWeapon();
+		}
+		if (item.equipped && item.isArmor)
+		{
+			this.UnequipArmor();
+		}
+		if (item.equipped && item.isArmorHead)
+		{
+			this.UnequipArmorHead();
+		}
+		if (item.invItemName == "Key" && this.agent != null)
+		{
+			this.agent.objectMult.NetworkhasKey = false;
+		}
+		if (item.invItemName == "SafeCombination" && this.agent != null)
+		{
+			this.agent.objectMult.NetworkhasSafeCombination = false;
+		}
+		if (item.questItem && this.agent != null)
+		{
+			this.agent.objectMult.NetworkhasQuestItem = false;
+		}
+		int num = 0;
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i] == item)
+			{
+				this.InvItemList[i] = new InvItem();
+				this.UpdateWeaponList();
+				num = i;
+				break;
+			}
+		}
+		List<InvItem> list;
+		if (this.agent != null)
+		{
+			if (InvSlot.autoSort && this.agent.isPlayer > 0)
+			{
+				list = this.sortedItemList;
+			}
+			else
+			{
+				list = this.InvItemList;
+			}
+		}
+		else
+		{
+			list = this.InvItemList;
+		}
+		if (toolbarMove && num >= this.playerInvSlots && num < this.playerInvSlots + this.toolbarSlots)
+		{
+			for (int j = 0; j < this.playerInvSlots; j++)
+			{
+				if (list[j].goesInToolbar)
+				{
+					this.MoveItemToToolbar(j);
+					break;
+				}
+			}
+		}
+		this.MoneyCheck();
+		if (this.gc.multiplayer && !droppingItem && base.CompareTag("Agent"))
+		{
+			this.agent.objectMult.DestroyInvItem(item);
+		}
+	}
+
+	public void DestroyAllItems()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			this.InvItemList[i] = new InvItem();
+			this.UpdateWeaponList();
+		}
+	}
+
+	public void ReplaceItem(InvItem item, int slotNum)
+	{
+		this.InvItemList[slotNum] = item;
+		this.InvItemList[slotNum].agent = this.agent;
+		this.InvItemList[slotNum].database = this;
+	}
+
+	public void ChangeItemCount(InvItem item, int countChange)
+	{
+		item.invItemCount += countChange;
+		if (item.invItemCount <= 0)
+		{
+			this.DestroyItem(item);
+		}
+	}
+
+	public void EquipWeapon(InvItem item)
+	{
+		this.EquipWeapon(item, true);
+	}
+
+	public void EquipWeapon(InvItem item, bool sfx)
+	{
+		if (item == null)
+		{
+			item = this.fist;
+		}
+		if ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!(item.invItemName != "Fist") || !(item.itemType != "WeaponThrown") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")))
+		{
+			if (!item.equipped && item.invItemCount > 0)
+			{
+				this.UnequipWeapon(sfx, true);
+				item.equipped = true;
+				base.StartCoroutine(this.EnsureEquippedWeapon());
+				this.equippedWeapon = item;
+				if (this.gc.serverPlayer)
+				{
+					this.agent.objectMult.NetworkequippedWeapon = item.invItemName;
+				}
+				bool flag = true;
+				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+				{
+					if (this.gc.soundHelperList[i].clipName == "AmmoOut" && this.gc.soundHelperList[i].clipTicks == 0)
+					{
+						flag = false;
+					}
+				}
+				if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+				{
+					this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+				}
+				if (this.equippedWeapon != this.fist)
+				{
+					this.fist.equipped = false;
+				}
+				base.StartCoroutine(this.EquipItemAnim(item));
+				if (item.invItemName != "TossItem")
+				{
+					this.lastEquippedWeapon = item;
+					this.lastEquippedWeaponType = item.itemType;
+				}
+				if (this.gc.multiplayerMode)
+				{
+					this.agent.objectMult.EquipItem(item);
+				}
+			}
+		}
+		else if (this.agent.agentName == "Gorilla")
+		{
+			this.agent.SayDialogue("CantUseGuns");
+		}
+		else if (this.agent.agentName == "Doctor" || this.agent.agentName == "WerewolfB")
+		{
+			this.agent.SayDialogue("CantUseWeapons");
+		}
+	}
+
+	public void EquipArmor(InvItem item)
+	{
+		this.EquipArmor(item, true);
+	}
+
+	public void EquipArmor(InvItem item, bool sfx)
+	{
+		if (item == null)
+		{
+			return;
+		}
+		if (!item.equipped && item.invItemCount > 0)
+		{
+			if (this.equippedArmor != null)
+			{
+				this.UnequipArmor(sfx, true);
+			}
+			item.equipped = true;
+			this.equippedArmor = item;
+			if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.NetworkequippedArmor = item.invItemName;
+			}
+			base.StartCoroutine(this.EnsureEquippedArmor());
+			bool flag = true;
+			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+			{
+				if (this.gc.soundHelperList[i].clipName == "ArmorBreak" && this.gc.soundHelperList[i].clipTicks == 0)
+				{
+					flag = false;
+				}
+			}
+			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+			{
+				this.gc.audioHandler.Play(this.agent, "EquipArmor");
+			}
+			item.itemFunctions.EquipArmor(item, this.agent);
+			this.agent.agentHitboxScript.prevDir = string.Empty;
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.buffDisplay.AddArmor("Armor");
+			}
+			base.StartCoroutine(this.EquipItemAnim(item));
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.agent.objectMult.EquipItem(item);
+			}
+		}
+	}
+
+	public void EquipArmorHead(InvItem item)
+	{
+		this.EquipArmorHead(item, true);
+	}
+
+	public void EquipArmorHead(InvItem item, bool sfx)
+	{
+		if (item == null)
+		{
+			return;
+		}
+		if (!item.equipped && item.invItemCount > 0)
+		{
+			if (this.equippedArmorHead != null)
+			{
+				this.UnequipArmorHead(sfx, true);
+			}
+			item.equipped = true;
+			this.equippedArmorHead = item;
+			if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.NetworkequippedArmorHead = item.invItemName;
+			}
+			base.StartCoroutine(this.EnsureEquippedArmorHead());
+			bool flag = true;
+			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+			{
+				if (this.gc.soundHelperList[i].clipName == "ArmorBreak" && this.gc.soundHelperList[i].clipTicks == 0)
+				{
+					flag = false;
+				}
+			}
+			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+			{
+				this.gc.audioHandler.Play(this.agent, "EquipArmor");
+			}
+			item.itemFunctions.EquipArmor(item, this.agent);
+			this.agent.agentHitboxScript.prevDir = string.Empty;
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.buffDisplay.AddArmor("ArmorHead");
+			}
+			base.StartCoroutine(this.EquipItemAnim(item));
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.agent.objectMult.EquipItem(item);
+			}
+		}
+	}
+
+	private IEnumerator EnsureEquippedWeapon()
+	{
+		yield return null;
+		if (this.equippedWeapon != null)
+		{
+			this.equippedWeapon.equipped = true;
+		}
+		yield break;
+	}
+
+	private IEnumerator EnsureEquippedArmor()
+	{
+		yield return null;
+		if (this.equippedArmor != null)
+		{
+			this.equippedArmor.equipped = true;
+		}
+		yield break;
+	}
+
+	private IEnumerator EnsureEquippedArmorHead()
+	{
+		yield return null;
+		if (this.equippedArmorHead != null)
+		{
+			this.equippedArmorHead.equipped = true;
+		}
+		yield break;
+	}
+
+	public void UnequipWeapon()
+	{
+		this.UnequipWeapon(true, false);
+	}
+
+	public void UnequipWeapon(bool sfx)
+	{
+		this.UnequipWeapon(sfx, false);
+	}
+
+	public void UnequipWeapon(bool sfx, bool dontUnequipMulti)
+	{
+		if (this.agent != null)
+		{
+			bool flag = true;
+			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+			{
+				if (this.gc.soundHelperList[i].clipName == "AmmoOut" && this.gc.soundHelperList[i].clipTicks == 0)
+				{
+					flag = false;
+				}
+			}
+			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+			{
+				this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+			}
+			foreach (InvItem invItem in this.InvItemList)
+			{
+				if (invItem.equipped && invItem.isWeapon)
+				{
+					if (invItem.agent == this.agent)
+					{
+						invItem.equipped = false;
+						if (this.gc.multiplayerMode && !dontUnequipMulti)
+						{
+							this.agent.objectMult.UnequipItem(invItem);
+						}
+					}
+					this.equippedWeapon = this.fist;
+					if (this.gc.serverPlayer)
+					{
+						this.agent.objectMult.NetworkequippedWeapon = "Fist";
+					}
+					if (!this.gc.serverPlayer && this.agent.localPlayer)
+					{
+						this.agent.objectMult.EquipItem(this.fist);
+					}
+				}
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.invInterface.draggedItem.activeSelf && this.invInterface.draggedInvItem.equipped && this.invInterface.draggedInvItem.isWeapon)
+			{
+				this.invInterface.draggedInvItem.equipped = false;
+				this.equippedWeapon = this.fist;
+				if (this.gc.serverPlayer)
+				{
+					this.agent.objectMult.NetworkequippedWeapon = "Fist";
+				}
+				if (this.gc.multiplayerMode && !dontUnequipMulti)
+				{
+					this.agent.objectMult.UnequipItem(this.invInterface.draggedInvItem);
+				}
+			}
+		}
+	}
+
+	public void UnequipArmor()
+	{
+		this.UnequipArmor(true, false);
+	}
+
+	public void UnequipArmor(bool sfx)
+	{
+		this.UnequipArmor(sfx, false);
+	}
+
+	public void UnequipArmor(bool sfx, bool dontUnequipMulti)
+	{
+		if (this.agent != null)
+		{
+			InvItem invItem = null;
+			foreach (InvItem invItem2 in this.InvItemList)
+			{
+				if (invItem2.equipped && invItem2.isArmor)
+				{
+					invItem = invItem2;
+					break;
+				}
+			}
+			if (invItem == null)
+			{
+				invItem = this.equippedArmor;
+			}
+			if (invItem != null)
+			{
+				if (invItem.agent == this.agent)
+				{
+					invItem.equipped = false;
+				}
+				this.equippedArmor = null;
+				if (this.gc.serverPlayer)
+				{
+					this.agent.objectMult.NetworkequippedArmor = string.Empty;
+				}
+				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
+				this.agent.agentHitboxScript.prevDir = string.Empty;
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.buffDisplay.RemoveArmor("Armor");
+				}
+				bool flag = true;
+				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+				{
+					if (this.gc.soundHelperList[i].clipName == "ArmorBreak" && this.gc.soundHelperList[i].clipTicks == 0)
+					{
+						flag = false;
+					}
+				}
+				if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+				{
+					this.gc.audioHandler.Play(this.agent, "EquipArmor");
+				}
+				if (this.gc.multiplayerMode && !dontUnequipMulti && !this.gc.serverPlayer && this.agent.localPlayer)
+				{
+					this.agent.objectMult.UnequipItem(invItem);
+				}
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.invInterface.draggedItem.activeSelf && this.invInterface.draggedInvItem.equipped && this.invInterface.draggedInvItem.isArmor)
+			{
+				if (this.gc.multiplayerMode && !dontUnequipMulti)
+				{
+					this.agent.objectMult.UnequipItem(this.invInterface.draggedInvItem);
+				}
+				this.invInterface.draggedInvItem.equipped = false;
+				this.equippedArmor = null;
+				if (this.gc.serverPlayer)
+				{
+					this.agent.objectMult.NetworkequippedArmor = string.Empty;
+				}
+				bool flag2 = true;
+				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
+				{
+					if (this.gc.soundHelperList[j].clipName == "ArmorBreak" && this.gc.soundHelperList[j].clipTicks == 0)
+					{
+						flag2 = false;
+					}
+				}
+				if (flag2 && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+				{
+					this.gc.audioHandler.Play(this.agent, "EquipArmor");
+				}
+				this.invInterface.draggedInvItem.itemFunctions.UnequipArmor(this.invInterface.draggedInvItem, this.agent);
+				if (this.agent.isPlayer > 0)
+				{
+					this.buffDisplay.RemoveArmor("Armor");
+				}
+			}
+		}
+	}
+
+	public void UnequipArmorHead()
+	{
+		this.UnequipArmorHead(true, false);
+	}
+
+	public void UnequipArmorHead(bool sfx)
+	{
+		this.UnequipArmorHead(sfx, false);
+	}
+
+	public void UnequipArmorHead(bool sfx, bool dontUnequipMulti)
+	{
+		if (this.agent != null)
+		{
+			InvItem invItem = null;
+			foreach (InvItem invItem2 in this.InvItemList)
+			{
+				if (invItem2.equipped && invItem2.isArmorHead)
+				{
+					invItem = invItem2;
+					break;
+				}
+			}
+			if (invItem == null)
+			{
+				invItem = this.equippedArmorHead;
+			}
+			if (invItem != null)
+			{
+				if (invItem.agent == this.agent)
+				{
+					invItem.equipped = false;
+				}
+				this.equippedArmorHead = null;
+				if (this.gc.serverPlayer)
+				{
+					this.agent.objectMult.NetworkequippedArmorHead = string.Empty;
+				}
+				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
+				this.agent.agentHitboxScript.prevDir = string.Empty;
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.buffDisplay.RemoveArmor("ArmorHead");
+				}
+				bool flag = true;
+				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+				{
+					if (this.gc.soundHelperList[i].clipName == "ArmorBreak" && this.gc.soundHelperList[i].clipTicks == 0)
+					{
+						flag = false;
+					}
+				}
+				if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+				{
+					this.gc.audioHandler.Play(this.agent, "EquipArmor");
+				}
+				if (this.gc.multiplayerMode && !dontUnequipMulti && !this.gc.serverPlayer && this.agent.localPlayer)
+				{
+					this.agent.objectMult.UnequipItem(invItem);
+				}
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.invInterface.draggedItem.activeSelf && this.invInterface.draggedInvItem.equipped && this.invInterface.draggedInvItem.isArmorHead)
+			{
+				if (this.gc.multiplayerMode && !dontUnequipMulti)
+				{
+					this.agent.objectMult.UnequipItem(this.invInterface.draggedInvItem);
+				}
+				this.invInterface.draggedInvItem.equipped = false;
+				this.equippedArmorHead = null;
+				if (this.gc.serverPlayer)
+				{
+					this.agent.objectMult.NetworkequippedArmorHead = string.Empty;
+				}
+				bool flag2 = true;
+				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
+				{
+					if (this.gc.soundHelperList[j].clipName == "ArmorBreak" && this.gc.soundHelperList[j].clipTicks == 0)
+					{
+						flag2 = false;
+					}
+				}
+				if (flag2 && this.gc.loadComplete && sfx)
+				{
+					this.gc.audioHandler.Play(this.agent, "EquipArmor");
+				}
+				this.invInterface.draggedInvItem.itemFunctions.UnequipArmor(this.invInterface.draggedInvItem, this.agent);
+				if (this.agent.isPlayer > 0)
+				{
+					this.buffDisplay.RemoveArmor("ArmorHead");
+				}
+			}
+		}
+	}
+
+	public IEnumerator EquipItemAnim(InvItem item)
+	{
+		if (this.gc.loadComplete)
+		{
+			yield return null;
+			if (item.slotNum != -1)
+			{
+				InvSlot invSlot = this.agent.mainGUI.invInterface.Slots[item.slotNum];
+				if (!(invSlot.slotType == "Player") || this.agent.mainGUI.openedInventory)
+				{
+					this.agent.gc.spawnerMain.SpawnUIAnim("EquipItem", invSlot.tr.position, invSlot.itemImage.sprite, this.agent.mainGUI);
+				}
+				if (item.slotNum >= 20 && this.agent.controllerType != "Keyboard" && !this.agent.mainGUI.openedInventory && (!this.gc.fourPlayerMode || !this.gc.mainGUI.fourPlayerNoToolbar))
+				{
+					InvSlot invSlot2 = this.agent.mainGUI.invInterface.Slots[item.slotNum + 5];
+					this.agent.gc.spawnerMain.SpawnUIAnim("EquipItem", invSlot2.tr.position, invSlot2.itemImage.sprite, this.agent.mainGUI);
+				}
+			}
+		}
+		else
+		{
+			yield return null;
+		}
+		yield break;
+	}
+
+	public void UpdateWeaponSelectImages()
+	{
+		if (this.gc.loadComplete)
+		{
+			foreach (WeaponSelectImage weaponSelectImage in this.weaponSelectImageList)
+			{
+				if (weaponSelectImage.curPos == 0)
+				{
+					int num = 0;
+					foreach (InvItem invItem in this.weaponList)
+					{
+						if (invItem == this.equippedWeapon)
+						{
+							break;
+						}
+						num++;
+					}
+					int num2 = 4;
+					int num3 = num;
+					this.weaponSelectImageList.Sort();
+					for (int i = 0; i < 5; i++)
+					{
+						if (num2 > 8)
+						{
+							num2 = 0;
+						}
+						if (num >= this.weaponList.Count)
+						{
+							num = 0;
+						}
+						this.weaponSelectImageList[num2].item = this.weaponList[num];
+						this.weaponSelectImageList[num2].SwitchImage();
+						num2++;
+						num++;
+					}
+					num2 = 3;
+					num = num3 - 1;
+					for (int j = 8; j > 4; j--)
+					{
+						if (num2 < 0)
+						{
+							num2 = 8;
+						}
+						if (num < 0)
+						{
+							num = this.weaponList.Count - 1;
+						}
+						this.weaponSelectImageList[num2].item = this.weaponList[num];
+						this.weaponSelectImageList[num2].SwitchImage();
+						num2--;
+						num--;
+					}
+					break;
+				}
+			}
+		}
+	}
+
+	public void cycleWeapon(string type)
+	{
+		if (!this.agent.isHoisting)
+		{
+			if (this.agent.melee.attackAnimPlaying)
+			{
+				base.StartCoroutine(this.CycleWeaponAfterAttack(type));
+			}
+			else
+			{
+				if (!this.cycledWeapon)
+				{
+					this.cycledWeapon = true;
+					this.cycleWeapon("Down");
+					this.cycleWeapon("Up");
+				}
+				if (!this.agent.dead && !this.agent.ghost)
+				{
+					this.UpdateWeaponList();
+					this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+					int num = 0;
+					foreach (InvItem invItem in this.weaponList)
+					{
+						if (invItem.invItemName == this.equippedWeapon.invItemName)
+						{
+							break;
+						}
+						num++;
+					}
+					if (type == "Up")
+					{
+						foreach (WeaponSelectImage weaponSelectImage in this.weaponSelectImageList)
+						{
+							weaponSelectImage.SelectUp();
+						}
+						if (num == 0)
+						{
+							this.EquipWeapon(this.weaponList[this.weaponList.Count - 1]);
+						}
+						else
+						{
+							this.EquipWeapon(this.weaponList[num - 1]);
+						}
+						this.UpdateWeaponSelectImages();
+					}
+					if (type == "Down")
+					{
+						foreach (WeaponSelectImage weaponSelectImage2 in this.weaponSelectImageList)
+						{
+							weaponSelectImage2.SelectDown();
+						}
+						if (num == this.weaponList.Count - 1)
+						{
+							this.EquipWeapon(this.weaponList[0]);
+						}
+						else
+						{
+							try
+							{
+								this.EquipWeapon(this.weaponList[num + 1]);
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[]
+								{
+									"weaponIndex: ",
+									num,
+									" weaponList.Count: ",
+									this.weaponList.Count
+								}));
+								Debug.LogError("Current weapon: " + this.weaponList[num]);
+							}
+						}
+						this.UpdateWeaponSelectImages();
+					}
+					this.weaponSelectText.text = this.equippedWeapon.invItemRealName;
+					bool flag = false;
+					if (flag)
+					{
+						int num2 = 0;
+						if (this.equippedWeapon == this.fist)
+						{
+							if (type == "Up")
+							{
+								num2 = this.playerInvSlots + this.toolbarSlots;
+							}
+							else if (type == "Down")
+							{
+								num2 = this.playerInvSlots - 1;
+							}
+						}
+						else
+						{
+							for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
+							{
+								if (this.InvItemList[i] == this.equippedWeapon)
+								{
+									if (type == "Up")
+									{
+										num2 = i;
+									}
+									else if (type == "Down")
+									{
+										num2 = i;
+										if (i < this.playerInvSlots)
+										{
+											num2 = this.playerInvSlots;
+										}
+									}
+								}
+							}
+						}
+						bool flag2 = false;
+						if (type == "Up")
+						{
+							int j = num2;
+							while (j >= this.playerInvSlots)
+							{
+								j--;
+								if (this.InvItemList[j].isWeapon && this.InvItemList[j].invItemCount > 0)
+								{
+									this.EquipWeapon(this.InvItemList[j]);
+									flag2 = true;
+									break;
+								}
+							}
+						}
+						else if (type == "Down")
+						{
+							int k = num2;
+							while (k < this.playerInvSlots + this.toolbarSlots - 1)
+							{
+								k++;
+								if (this.InvItemList[k].isWeapon && this.InvItemList[k].invItemCount > 0)
+								{
+									this.EquipWeapon(this.InvItemList[k]);
+									flag2 = true;
+									break;
+								}
+							}
+						}
+						if (!flag2)
+						{
+							this.UnequipWeapon();
+						}
+					}
+					if (this.gc.levelType == "Tutorial")
+					{
+						this.gc.tutorial.CycleWeapon();
+					}
+				}
+			}
+		}
+	}
+
+	public IEnumerator CycleWeaponAfterAttack(string type)
+	{
+		do
+		{
+			yield return null;
+		}
+		while (this.agent.melee.attackAnimPlaying);
+		yield return null;
+		this.cycleWeapon(type);
+		yield break;
+	}
+
+	public IEnumerator ChooseAfterPickup(InvItem newItem)
+	{
+		if (this.agent != null && this.gc.sessionDataBig.autoEquipWeapons)
+		{
+			if (newItem.goesInToolbar && ((this.agent.isPlayer > 0 && this.agent.localPlayer) || this.agent.name == "DummyAgent"))
+			{
+				for (int i = 0; i < this.playerInvSlots; i++)
+				{
+					if (this.InvItemList[i] == newItem)
+					{
+						this.MoveItemToToolbar(i);
+						break;
+					}
+				}
+			}
+			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+			{
+				this.EquipWeapon(newItem);
+			}
+			else if (newItem.isArmor && this.equippedArmor == null && this.gc.loadComplete && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			{
+				this.EquipArmor(newItem);
+			}
+			else if (newItem.isArmorHead && this.equippedArmorHead == null && this.gc.loadComplete && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			{
+				this.EquipArmorHead(newItem);
+			}
+		}
+		yield return null;
+		yield break;
+	}
+
+	public void ChooseWeapon()
+	{
+		this.ChooseWeapon(false);
+	}
+
+	public void ChooseWeapon(bool noGuns)
+	{
+		if (this.agent.isPlayer > 0)
+		{
+			this.UpdateWeaponList();
+		}
+		InvItem invItem = null;
+		InvItem invItem2 = null;
+		float num = 0f;
+		float num2 = 0f;
+		bool flag = false;
+		if (this.agent.statusEffects.hasTrait("CantUseGuns"))
+		{
+			noGuns = true;
+		}
+		if (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+		{
+			noGuns = true;
+			flag = true;
+		}
+		if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+		{
+			noGuns = true;
+			flag = true;
+		}
+		foreach (InvItem invItem3 in this.InvItemList)
+		{
+			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy > num && !noGuns && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)))
+			{
+				invItem = invItem3;
+				num = invItem3.hierarchy;
+			}
+			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy > num2 && !flag && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			{
+				invItem2 = invItem3;
+				num2 = invItem3.hierarchy;
+			}
+		}
+		if (invItem != null && (this.agent.isPlayer <= 0 || !(this.equippedWeapon.itemType == "WeaponMelee") || this.equippedWeapon == this.fist))
+		{
+			this.EquipWeapon(invItem);
+		}
+		else if (invItem2 != null)
+		{
+			this.EquipWeapon(invItem2);
+		}
+		else
+		{
+			this.EquipWeapon(this.fist);
+		}
+	}
+
+	public void ChooseArmor()
+	{
+		InvItem invItem = null;
+		float num = 0f;
+		foreach (InvItem invItem2 in this.InvItemList)
+		{
+			if (invItem2.isArmor && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			{
+				invItem = invItem2;
+				num = invItem2.hierarchy;
+			}
+		}
+		if (invItem != null)
+		{
+			this.EquipArmor(invItem);
+		}
+	}
+
+	public void ChooseArmorHead()
+	{
+		InvItem invItem = null;
+		float num = 0f;
+		foreach (InvItem invItem2 in this.InvItemList)
+		{
+			if (invItem2.isArmorHead && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			{
+				invItem = invItem2;
+				num = invItem2.hierarchy;
+			}
+		}
+		if (invItem != null)
+		{
+			this.EquipArmorHead(invItem);
+		}
+	}
+
+	public void ChooseHealthItem()
+	{
+		if (!this.agent.statusEffects.hasTrait("BloodRestoresHealth") && !this.agent.statusEffects.hasTrait("CantInteract"))
+		{
+			List<InvItem> list = new List<InvItem>();
+			foreach (InvItem invItem in this.InvItemList)
+			{
+				if (invItem.itemType == "Food" || invItem.Categories.Contains("Health"))
+				{
+					list.Add(invItem);
+				}
+			}
+			InvItem invItem2 = null;
+			int num = 0;
+			foreach (InvItem invItem3 in list)
+			{
+				int num2 = invItem3.itemFunctions.DetermineHealthChange(invItem3, this.agent);
+				if (this.agent.health <= this.agent.healthMax - (float)num2 && invItem3.healthChange > num)
+				{
+					invItem2 = invItem3;
+					num = num2;
+				}
+			}
+			if (invItem2 != null)
+			{
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemRealName);
+				invItem2.UseItem();
+			}
+		}
+	}
+
+	public void PlayerFullResponse(Agent myAgent)
+	{
+		if (myAgent.localPlayer)
+		{
+			myAgent.SayDialogue("InventoryFull");
+			this.gc.audioHandler.Play(myAgent, "CantDo");
+		}
+	}
+
+	public void MoneyCheck()
+	{
+		bool flag = false;
+		foreach (InvItem invItem in this.InvItemList)
+		{
+			if (invItem.invItemName == "Money")
+			{
+				this.money = invItem;
+				flag = true;
+			}
+		}
+		if (!flag)
+		{
+			this.money = this.moneyEmpty;
+		}
+	}
+
+	public void AddToMoneyCount(InvItem item)
+	{
+		if (this.agent != null && !item.addedToMoneyCount && this.gc.loadComplete)
+		{
+			bool flag = false;
+			if (this.agent.isPlayer > 0)
+			{
+				if (item.agent == null)
+				{
+					flag = true;
+				}
+				else if (item.agent.isPlayer == 0)
+				{
+					flag = true;
+				}
+			}
+			if (flag && this.agent.localPlayer)
+			{
+				this.gc.sessionData.endStats[this.agent.isPlayer].moneyFound += item.invItemCount;
+				item.addedToMoneyCount = true;
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				InvItem invItem = this.FindItem("Money");
+				if (invItem != null && invItem.invItemCount >= 500)
+				{
+					this.gc.unlocks.DoUnlock("Businessman", "Agent");
+				}
+			}
+		}
+	}
+
+	public bool HasItem(string itemName)
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].invItemName == itemName)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public InvItem FindItem(string itemName)
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].invItemName == itemName)
+			{
+				return this.InvItemList[i];
+			}
+		}
+		return null;
+	}
+
+	public void UpdateWeaponList()
+	{
+		bool flag = false;
+		if (this.agent != null)
+		{
+			bool flag2 = false;
+			bool flag3 = false;
+			if (this.agent.statusEffects.hasTrait("CantUseGuns"))
+			{
+				flag = true;
+			}
+			if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
+			{
+				flag = true;
+				flag2 = true;
+			}
+			if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+			{
+				flag3 = true;
+			}
+			if (this.agent.isPlayer > 0)
+			{
+				this.weaponList.Clear();
+				this.weaponList.Add(this.fist);
+				foreach (InvItem invItem in this.InvItemList)
+				{
+					if (invItem.isWeapon && invItem.invItemCount > 0 && (!flag || !(invItem.itemType == "WeaponProjectile")) && (!flag2 || !(invItem.itemType == "WeaponMelee")) && !flag3)
+					{
+						this.weaponList.Add(invItem);
+					}
+				}
+				this.weaponList.Sort();
+				this.UpdateWeaponSelectImages();
+			}
+		}
+	}
+
+	public void AddItemOrDrop(string itemName, int itemCount)
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.invItemCount = itemCount;
+		invItem.contents.Clear();
+		invItem.SetupDetails(false);
+		if (this.hasEmptySlotForItem(invItem))
+		{
+			this.AddItem(invItem);
+		}
+		else
+		{
+			this.DropNewItem(invItem);
+		}
+	}
+
+	public void AddItemOrDrop(InvItem item)
+	{
+		this.AddItemOrDrop(item, 0);
+	}
+
+	public void AddItemOrDrop(InvItem item, int fromClientOrServer)
+	{
+		if (this.hasEmptySlotForItem(item))
+		{
+			this.AddItem(item, fromClientOrServer);
+		}
+		else
+		{
+			this.DropNewItem(item);
+		}
+	}
+
+	public InvItem AddItem(InvItem item)
+	{
+		return this.AddItem(item, 0);
+	}
+
+	public InvItem AddItem(InvItem item, int fromClientOrServer)
+	{
+		return this.AddItem(item.invItemName, item.invItemCount, item.contents, item.chunks, item.sectors, -1, true, false, fromClientOrServer, item.itemNetID, item.equipped, item.itemType, item.isWeapon, item.tiedToItemCode, item.identifiedContents, item.specificChunk, item.specificSector, item.autoSortToolbarSlot, true);
+	}
+
+	public InvItem AddItem(InvItem item, int slotNum, bool puttingBack)
+	{
+		return this.AddItem(item.invItemName, item.invItemCount, item.contents, item.chunks, item.sectors, slotNum, true, puttingBack, 0, item.itemNetID, item.equipped, item.itemType, item.isWeapon, item.tiedToItemCode, item.identifiedContents, item.specificChunk, item.specificSector, item.autoSortToolbarSlot, true);
+	}
+
+	public InvItem AddItem(string itemName, int itemCount)
+	{
+		int num = 0;
+		if (this.gc.serverPlayer)
+		{
+			num = InvItem.totalInvItems++;
+		}
+		else if (!this.gc.serverPlayer)
+		{
+			num = global::UnityEngine.Random.Range(10000, 100000);
+		}
+		return this.AddItem(itemName, itemCount, null, null, null, -1, false, false, 0, num, false, string.Empty, false, 0, false, 0, 0, -1, false);
+	}
+
+	public void DontPlayPickupSounds(bool yesNo)
+	{
+		this.dontPlayPickupSound = yesNo;
+		this.dontPlayPickupSound2 = yesNo;
+	}
+
+	public InvItem AddItem(string itemName, int itemCount, List<string> contents, List<int> chunks, List<int> sectors, int slotNumber, bool notNew, bool puttingBack, int fromClientOrServer, int itemNetID, bool equipped, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, int autoSortToolbarSlot, bool itemAlreadyExists)
+	{
+		if (itemName == "Nugget")
+		{
+			this.gc.unlocks.AddNuggets(itemCount);
+			return null;
+		}
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.invItemCount = itemCount;
+		if (contents != null)
+		{
+			invItem.contents = contents;
+		}
+		if (base.CompareTag("Agent"))
+		{
+			invItem.agent = this.agent;
+		}
+		else if (base.CompareTag("ObjectReal"))
+		{
+			invItem.objectReal = this.objectReal;
+		}
+		if (this.agent != null)
+		{
+			invItem.invInterface = this.agent.mainGUI.invInterface;
+		}
+		else if (this.objectReal != null)
+		{
+			invItem.invInterface = this.objectReal.mainGUI.invInterface;
+		}
+		invItem.ItemSetup(notNew);
+		bool flag = false;
+		if (invItem.stackable || invItem.stackableContents)
+		{
+			for (int i = 0; i < this.InvItemList.Count; i++)
+			{
+				if (this.InvItemList[i].invItemName == itemName)
+				{
+					bool flag2 = false;
+					int num = 0;
+					if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
+					{
+						num = this.InvItemList[i].invItemCount;
+					}
+					if (invItem.stackable)
+					{
+						this.InvItemList[i].invItemCount += invItem.invItemCount;
+						if (chunks != null)
+						{
+							for (int j = 0; j < chunks.Count; j++)
+							{
+								this.InvItemList[i].chunks.Add(chunks[j]);
+							}
+						}
+						if (sectors != null)
+						{
+							for (int k = 0; k < sectors.Count; k++)
+							{
+								this.InvItemList[i].sectors.Add(sectors[k]);
+							}
+						}
+						if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+						{
+							foreach (string text in invItem.contents)
+							{
+								if (!this.InvItemList[i].contents.Contains(text))
+								{
+									this.InvItemList[i].contents.Add(text);
+								}
+							}
+						}
+						flag2 = true;
+					}
+					else if (invItem.stackableContents && invItem.contents[0] == this.InvItemList[i].contents[0])
+					{
+						this.InvItemList[i].invItemCount += invItem.invItemCount;
+						if (chunks != null)
+						{
+							for (int l = 0; l < chunks.Count; l++)
+							{
+								this.InvItemList[i].chunks.Add(chunks[l]);
+							}
+						}
+						if (sectors != null)
+						{
+							for (int m = 0; m < sectors.Count; m++)
+							{
+								this.InvItemList[i].sectors.Add(sectors[m]);
+							}
+						}
+						flag2 = true;
+					}
+					if (this.InvItemList[i].itemType == "WeaponProjectile" || this.InvItemList[i].itemType == "WeaponMelee")
+					{
+						if (num > 0)
+						{
+							this.InvItemList[i].invItemCount = num;
+						}
+						else
+						{
+							if (this.InvItemList[i].invItemCount > this.InvItemList[i].maxAmmo)
+							{
+								this.InvItemList[i].invItemCount = this.InvItemList[i].maxAmmo;
+							}
+							foreach (string text2 in invItem.contents)
+							{
+								if (!this.InvItemList[i].contents.Contains(text2))
+								{
+									this.InvItemList[i].contents.Add(text2);
+								}
+							}
+						}
+					}
+					if (flag2)
+					{
+						flag = true;
+						if (this.agent.isPlayer > 0 && InvSlot.autoSort && !this.agent.worldSpaceGUI.openedUseOn)
+						{
+							base.StartCoroutine(this.EquipItemAnim(this.InvItemList[i]));
+						}
+						if (slotNumber != i && slotNumber != -1)
+						{
+							this.InvItemList[slotNumber] = this.InvItemList[i];
+							this.DestroyItem(i, false);
+						}
+						break;
+					}
+				}
+			}
+		}
+		invItem.itemNetID = itemNetID;
+		if (itemAlreadyExists)
+		{
+			invItem.equipped = equipped;
+			invItem.itemType = itemType;
+			invItem.isWeapon = isWeapon;
+			invItem.tiedToItemCode = tiedToItemCode;
+			invItem.identifiedContents = identifiedContents;
+			invItem.specificChunk = specificChunk;
+			invItem.specificSector = specificSector;
+			if (chunks != null)
+			{
+				for (int n = 0; n < chunks.Count; n++)
+				{
+					invItem.chunks.Add(chunks[n]);
+				}
+			}
+			if (sectors != null)
+			{
+				for (int num2 = 0; num2 < sectors.Count; num2++)
+				{
+					invItem.sectors.Add(sectors[num2]);
+				}
+			}
+			if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+			{
+				foreach (string text3 in invItem.contents)
+				{
+					if (!invItem.contents.Contains(text3))
+					{
+						invItem.contents.Add(text3);
+					}
+				}
+			}
+			invItem.autoSortToolbarSlot = invItem.autoSortToolbarSlot;
+		}
+		bool flag3 = false;
+		if ((!invItem.stackable && !invItem.stackableContents) || !flag)
+		{
+			if (slotNumber == -1)
+			{
+				this.AddItemAtEmptySlot(invItem, true, puttingBack, fromClientOrServer, itemNetID);
+				flag3 = true;
+			}
+			else
+			{
+				this.InvItemList[slotNumber] = invItem;
+			}
+		}
+		this.UpdateWeaponList();
+		this.MoneyCheck();
+		if (itemName == "Money" && this.agent != null)
+		{
+			invItem.agent = null;
+			this.AddToMoneyCount(invItem);
+			invItem.agent = this.agent;
+		}
+		if (this.gc.loadComplete && !puttingBack)
+		{
+			base.StartCoroutine(this.ChooseAfterPickup(invItem));
+		}
+		if (this.gc.loadComplete && !this.justPlayedPickup && !this.agent.isDummy && !this.dontPlayPickupSound)
+		{
+			if (this.agent != null)
+			{
+				this.gc.audioHandler.Play(this.agent, "SelectItem");
+			}
+			else if (this.objectReal != null)
+			{
+				this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+			}
+			base.StartCoroutine(this.JustPlayedPickupTimer());
+		}
+		this.dontPlayPickupSound = false;
+		if (this.agent != null && !flag3 && this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && this.gc.loadComplete)
+			{
+				this.agent.objectMult.AddItem(invItem, fromClientOrServer);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer && this.gc.loadComplete && fromClientOrServer == 0)
+			{
+				this.agent.objectMult.AddItem(invItem, fromClientOrServer);
+			}
+		}
+		return invItem;
+	}
+}

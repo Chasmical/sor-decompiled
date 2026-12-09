@@ -1,0 +1,1133 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class SessionData : MonoBehaviour
+{
+	public static SessionData sessionData;
+
+	public bool gotData;
+
+	public string randomSeedLetter;
+
+	public int randomSeedNum;
+
+	public bool[] filled;
+
+	public string[] agentName;
+
+	public string[] gender;
+
+	public string[] firstName;
+
+	public string[] lastName;
+
+	public float[] health;
+
+	public float[] healthMax;
+
+	public bool[] ghost;
+
+	public bool[] shapeShifter;
+
+	public bool[] inhuman;
+
+	public bool[] enforcer;
+
+	public bool[] shirtless;
+
+	public bool[] pantsless;
+
+	public bool[] scary;
+
+	public bool[] confused;
+
+	public float[] hardToSeeFromDistance;
+
+	public float[] timeSinceLastTookDrugs;
+
+	public int[] enduranceStatDefault;
+
+	public int[] enduranceStatMod;
+
+	public int[] speedMax;
+
+	public int[] speedStatDefault;
+
+	public int[] speedStatMod;
+
+	public int[] strength;
+
+	public int[] strengthMax;
+
+	public int[] strengthStatDefault;
+
+	public int[] strengthStatMod;
+
+	public int[] accuracyStatDefault;
+
+	public int[] accuracyStatMod;
+
+	public int[] critChance;
+
+	public int[] employerNum;
+
+	public int[] debtAmount;
+
+	public int[] modMeleeSkill;
+
+	public int[] modGunSkill;
+
+	public int[] modToughness;
+
+	public int[] modVigilant;
+
+	public List<StatusEffect>[] statusEffectList;
+
+	public List<Trait>[] traitList;
+
+	public List<InvItem>[] invItemList;
+
+	public InvItem[] equippedWeapon;
+
+	public InvItem[] equippedSpecialAbility;
+
+	public InvItem[] equippedArmor;
+
+	public InvItem[] equippedArmorHead;
+
+	public InvItem[] defaultArmorHead;
+
+	public int[] skillPoints;
+
+	public int[] skillLevel;
+
+	public int[] drankAlcoholicBeverages;
+
+	public int[] usedOnlyFists;
+
+	public int gangbangersKilled;
+
+	public int gravestonesDestroyed;
+
+	public Color32[] skinColor;
+
+	public string[] skinColorName;
+
+	public Color32[] hairColor;
+
+	public string[] hairColorName;
+
+	public Color32[] facialHairColor;
+
+	public string[] facialHairColorName;
+
+	public Color32[] bodyColor;
+
+	public Color32[] legsColor;
+
+	public Color32[] eyesColor;
+
+	public string[] hairType;
+
+	public string[] facialHairType;
+
+	public string[] headPieceType;
+
+	public bool[] canHaveFacialHair;
+
+	public bool[] cantShowHairUnderHeadPiece;
+
+	public EndStats[] endStats;
+
+	public bool[] fourPlayerActive;
+
+	public List<string> syringesIdentified;
+
+	public List<SyringeReference> syringeReferences;
+
+	public List<string> syringeColorsAvailable;
+
+	public List<string> questItemsGiven;
+
+	public List<int> usedChunks;
+
+	public Dictionary<string, RandomList> randomListTable;
+
+	public string nextLevelFeeling;
+
+	private void Awake()
+	{
+		if (SessionData.sessionData != this && SessionData.sessionData != null)
+		{
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (SessionData.sessionData == null)
+		{
+			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			SessionData.sessionData = this;
+			this.filled = new bool[30];
+			this.agentName = new string[30];
+			this.gender = new string[30];
+			this.firstName = new string[30];
+			this.lastName = new string[30];
+			this.health = new float[30];
+			this.healthMax = new float[30];
+			this.ghost = new bool[30];
+			this.shapeShifter = new bool[30];
+			this.inhuman = new bool[30];
+			this.enforcer = new bool[30];
+			this.shirtless = new bool[30];
+			this.pantsless = new bool[30];
+			this.scary = new bool[30];
+			this.confused = new bool[30];
+			this.timeSinceLastTookDrugs = new float[30];
+			this.hardToSeeFromDistance = new float[30];
+			this.enduranceStatDefault = new int[30];
+			this.enduranceStatMod = new int[30];
+			this.speedMax = new int[30];
+			this.speedStatDefault = new int[30];
+			this.speedStatMod = new int[30];
+			this.strength = new int[30];
+			this.strengthMax = new int[30];
+			this.strengthStatDefault = new int[30];
+			this.strengthStatMod = new int[30];
+			this.accuracyStatDefault = new int[30];
+			this.accuracyStatMod = new int[30];
+			this.critChance = new int[30];
+			this.employerNum = new int[30];
+			this.debtAmount = new int[30];
+			this.modMeleeSkill = new int[30];
+			this.modGunSkill = new int[30];
+			this.modToughness = new int[30];
+			this.modVigilant = new int[30];
+			this.statusEffectList = new List<StatusEffect>[30];
+			this.traitList = new List<Trait>[30];
+			this.invItemList = new List<InvItem>[30];
+			this.equippedWeapon = new InvItem[30];
+			this.equippedSpecialAbility = new InvItem[30];
+			this.equippedArmor = new InvItem[30];
+			this.equippedArmorHead = new InvItem[30];
+			this.defaultArmorHead = new InvItem[30];
+			this.skillLevel = new int[30];
+			for (int i = 0; i < 30; i++)
+			{
+				this.skillLevel[i] = 1;
+			}
+			this.skillPoints = new int[30];
+			this.drankAlcoholicBeverages = new int[30];
+			this.usedOnlyFists = new int[30];
+			this.skinColor = new Color32[30];
+			this.skinColorName = new string[30];
+			this.hairColor = new Color32[30];
+			this.hairColorName = new string[30];
+			this.facialHairColor = new Color32[30];
+			this.facialHairColorName = new string[30];
+			this.bodyColor = new Color32[30];
+			this.legsColor = new Color32[30];
+			this.eyesColor = new Color32[30];
+			this.hairType = new string[30];
+			this.facialHairType = new string[30];
+			this.headPieceType = new string[30];
+			this.canHaveFacialHair = new bool[30];
+			this.cantShowHairUnderHeadPiece = new bool[30];
+			this.endStats = new EndStats[30];
+			for (int j = 1; j < 30; j++)
+			{
+				this.endStats[j] = new EndStats();
+			}
+			this.fourPlayerActive = new bool[4];
+			this.usedChunks = new List<int>();
+			this.randomListTable = new Dictionary<string, RandomList>();
+		}
+	}
+
+	private void Start()
+	{
+	}
+
+	public void Store(int playerNum, Agent npcAgent)
+	{
+		GameController gameController = GameController.gameController;
+		Agent agent = null;
+		if (gameController.multiplayerMode && playerNum > 0)
+		{
+			for (int i = 0; i < gameController.playerAgentList.Count; i++)
+			{
+				if (gameController.playerAgentList[i].playerColor == playerNum)
+				{
+					agent = gameController.playerAgentList[i];
+					break;
+				}
+			}
+		}
+		else
+		{
+			for (int j = 0; j < gameController.playerAgentList.Count; j++)
+			{
+				if (gameController.playerAgentList[j].isPlayer == playerNum)
+				{
+					agent = gameController.playerAgentList[j];
+					break;
+				}
+			}
+		}
+		if (agent == null)
+		{
+			agent = npcAgent;
+		}
+		if (this.endStats[playerNum] == null)
+		{
+			Debug.LogError("Couldn't store data for player " + playerNum);
+			this.gotData = true;
+			return;
+		}
+		if (playerNum <= 5)
+		{
+			this.gotData = true;
+			this.randomSeedLetter = gameController.loadLevel.randomSeedLetter;
+			this.randomSeedNum = gameController.loadLevel.randomSeedNum;
+			this.endStats[playerNum].killed += gameController.stats.killed[playerNum];
+			this.endStats[playerNum].knockedOut += gameController.stats.knockedOut[playerNum];
+			this.endStats[playerNum].indirectlyKilled += gameController.stats.indirectlyKilled[playerNum];
+			this.endStats[playerNum].innocentsKilled += gameController.stats.innocentsKilled[playerNum];
+			this.endStats[playerNum].angered += gameController.stats.angered[playerNum];
+			this.endStats[playerNum].damageTaken += gameController.stats.damageTaken[playerNum];
+			this.endStats[playerNum].timeTaken += gameController.stats.timeTaken[playerNum];
+			this.endStats[playerNum].destruction += gameController.stats.destruction[playerNum];
+			this.endStats[playerNum].stoleItems += gameController.stats.stoleItems[playerNum];
+			this.endStats[playerNum].treasuresFound += gameController.stats.treasuresFound[playerNum];
+			this.endStats[playerNum].moneyFound += gameController.stats.moneyFound[playerNum];
+			this.endStats[playerNum].moneySpent += gameController.stats.moneySpent[playerNum];
+			this.endStats[playerNum].itemsUsed += gameController.stats.itemsUsed[playerNum];
+			if (gameController.stats.gunsUsed[playerNum])
+			{
+				this.endStats[playerNum].gunsUsed = true;
+			}
+			if (gameController.stats.meleeUsed[playerNum])
+			{
+				this.endStats[playerNum].meleeUsed = true;
+			}
+			this.syringesIdentified = gameController.syringesIdentified;
+			this.syringeReferences = gameController.syringeReferences;
+			this.syringeColorsAvailable = gameController.syringeColorsAvailable;
+			this.questItemsGiven = gameController.quests.questItemsGiven;
+			this.randomListTable = gameController.rnd.randomListTable;
+			int num = 6;
+			if (playerNum == 2)
+			{
+				num = 11;
+			}
+			if (playerNum == 3)
+			{
+				num = 16;
+			}
+			if (playerNum == 4)
+			{
+				num = 21;
+			}
+			int num2 = 0;
+			for (int k = 0; k < gameController.agentList.Count; k++)
+			{
+				Agent agent2 = gameController.agentList[k];
+				bool flag = false;
+				if (agent2.dead && !agent2.fakeDead)
+				{
+					flag = true;
+				}
+				if (agent2 != agent && agent2.employer == agent && !flag && agent2.canGoBetweenLevels)
+				{
+					gameController.sessionData.Store(num, agent2);
+					num2++;
+					num++;
+					if (num2 == 8)
+					{
+						break;
+					}
+				}
+			}
+		}
+		this.filled[playerNum] = true;
+		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (agent.isPlayer != 0 || agent.playerColor != 0) && gameController.multiplayerMode)
+		{
+			if (agent.playerColor == 1)
+			{
+				this.agentName[playerNum] = gameController.playerAgent.objectMult.setNewChar1;
+			}
+			else if (agent.playerColor == 2)
+			{
+				this.agentName[playerNum] = gameController.playerAgent.objectMult.setNewChar2;
+			}
+			else if (agent.playerColor == 3)
+			{
+				this.agentName[playerNum] = gameController.playerAgent.objectMult.setNewChar3;
+			}
+			else if (agent.playerColor == 4)
+			{
+				this.agentName[playerNum] = gameController.playerAgent.objectMult.setNewChar4;
+			}
+			if (gameController.serverPlayer)
+			{
+				if (agent.playerColor == 1)
+				{
+					gameController.networkManagerExtra.nextCharacter[0] = gameController.playerAgent.objectMult.setNewChar1;
+				}
+				else if (agent.playerColor == 2)
+				{
+					gameController.networkManagerExtra.nextCharacter[1] = gameController.playerAgent.objectMult.setNewChar2;
+				}
+				else if (agent.playerColor == 3)
+				{
+					gameController.networkManagerExtra.nextCharacter[2] = gameController.playerAgent.objectMult.setNewChar3;
+				}
+				else if (agent.playerColor == 4)
+				{
+					gameController.networkManagerExtra.nextCharacter[3] = gameController.playerAgent.objectMult.setNewChar4;
+				}
+			}
+		}
+		else
+		{
+			this.agentName[playerNum] = agent.agentName;
+		}
+		this.gender[playerNum] = agent.gender;
+		this.firstName[playerNum] = agent.firstName;
+		this.lastName[playerNum] = agent.lastName;
+		this.ghost[playerNum] = agent.ghost;
+		this.shapeShifter[playerNum] = agent.shapeShifter;
+		this.inhuman[playerNum] = agent.inhuman;
+		this.enforcer[playerNum] = agent.enforcer;
+		this.shirtless[playerNum] = agent.shirtless;
+		this.pantsless[playerNum] = agent.pantsless;
+		this.scary[playerNum] = agent.scary;
+		this.confused[playerNum] = agent.confused;
+		this.hardToSeeFromDistance[playerNum] = agent.hardToSeeFromDistance;
+		this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
+		if ((agent.dead && (agent.isPlayer > 0 || agent.playerColor != 0)) || agent.ghost)
+		{
+			this.ghost[playerNum] = true;
+			agent.health = 0f;
+		}
+		this.health[playerNum] = agent.health;
+		this.healthMax[playerNum] = agent.healthMax;
+		this.enduranceStatDefault[playerNum] = agent.enduranceStatDefault;
+		this.enduranceStatMod[playerNum] = agent.enduranceStatMod;
+		this.speedMax[playerNum] = agent.speedMax;
+		this.speedStatDefault[playerNum] = agent.speedStatDefault;
+		this.speedStatMod[playerNum] = agent.speedStatMod;
+		this.strength[playerNum] = agent.strength;
+		this.strengthMax[playerNum] = agent.strengthMax;
+		this.strengthStatDefault[playerNum] = agent.strengthStatDefault;
+		this.strengthStatMod[playerNum] = agent.strengthStatMod;
+		this.accuracyStatDefault[playerNum] = agent.accuracyStatDefault;
+		this.accuracyStatMod[playerNum] = agent.accuracyStatMod;
+		this.modMeleeSkill[playerNum] = agent.modMeleeSkill;
+		this.modGunSkill[playerNum] = agent.modGunSkill;
+		this.modToughness[playerNum] = agent.modToughness;
+		this.modVigilant[playerNum] = agent.modVigilant;
+		if (agent.employer != null)
+		{
+			this.employerNum[playerNum] = agent.employer.isPlayer;
+		}
+		this.statusEffectList[playerNum] = agent.statusEffects.StatusEffectList;
+		this.traitList[playerNum] = agent.statusEffects.TraitList;
+		foreach (InvItem invItem in agent.inventory.InvItemList)
+		{
+			invItem.agent = null;
+			invItem.database = null;
+			invItem.invInterface = null;
+			invItem.objectReal = null;
+		}
+		if (this.defaultArmorHead[playerNum] != null)
+		{
+			this.defaultArmorHead[playerNum].agent = null;
+			this.defaultArmorHead[playerNum].database = null;
+			this.defaultArmorHead[playerNum].invInterface = null;
+			this.defaultArmorHead[playerNum].objectReal = null;
+		}
+		this.invItemList[playerNum] = agent.inventory.InvItemList;
+		this.equippedWeapon[playerNum] = agent.inventory.equippedWeapon;
+		this.equippedSpecialAbility[playerNum] = agent.inventory.equippedSpecialAbility;
+		this.equippedArmor[playerNum] = agent.inventory.equippedArmor;
+		this.equippedArmorHead[playerNum] = agent.inventory.equippedArmorHead;
+		this.defaultArmorHead[playerNum] = agent.inventory.defaultArmorHead;
+		this.skinColor[playerNum] = agent.agentHitboxScript.skinColor;
+		this.skinColorName[playerNum] = agent.agentHitboxScript.skinColorName;
+		this.hairColor[playerNum] = agent.agentHitboxScript.hairColor;
+		this.hairColorName[playerNum] = agent.agentHitboxScript.hairColorName;
+		this.facialHairColor[playerNum] = agent.agentHitboxScript.facialHairColor;
+		this.facialHairColorName[playerNum] = agent.agentHitboxScript.facialHairColorName;
+		this.bodyColor[playerNum] = agent.agentHitboxScript.bodyColor;
+		this.legsColor[playerNum] = agent.agentHitboxScript.legsColor;
+		this.eyesColor[playerNum] = agent.agentHitboxScript.eyesColor;
+		this.hairType[playerNum] = agent.agentHitboxScript.hairType;
+		this.facialHairType[playerNum] = agent.agentHitboxScript.facialHairType;
+		this.headPieceType[playerNum] = agent.agentHitboxScript.headPieceType;
+		this.canHaveFacialHair[playerNum] = agent.agentHitboxScript.canHaveFacialHair;
+		this.cantShowHairUnderHeadPiece[playerNum] = agent.agentHitboxScript.cantShowHairUnderHeadPiece;
+		foreach (InvItem invItem2 in this.invItemList[playerNum])
+		{
+			if (invItem2.destroyAtLevelEnd)
+			{
+				agent.inventory.DestroyItem(invItem2);
+			}
+		}
+	}
+
+	public void RetrieveSeeds()
+	{
+		GameController gameController = GameController.gameController;
+		gameController.loadLevel.randomSeedLetter = this.randomSeedLetter;
+		gameController.loadLevel.randomSeedNum = this.randomSeedNum;
+	}
+
+	public void RetrieveStats(int playerNum, Agent npcAgent)
+	{
+		base.StartCoroutine(this.RetrieveStats2(playerNum, npcAgent));
+	}
+
+	public IEnumerator RetrieveStats2(int playerNum, Agent npcAgent)
+	{
+		GameController gc = GameController.gameController;
+		Agent myAgent = null;
+		do
+		{
+			if (gc.multiplayerMode && playerNum > 0)
+			{
+				for (int i = 0; i < gc.playerAgentList.Count; i++)
+				{
+					if (gc.playerAgentList[i].playerColor == playerNum)
+					{
+						myAgent = gc.playerAgentList[i];
+						break;
+					}
+				}
+			}
+			else
+			{
+				for (int j = 0; j < gc.playerAgentList.Count; j++)
+				{
+					if (gc.playerAgentList[j].isPlayer == playerNum)
+					{
+						myAgent = gc.playerAgentList[j];
+						break;
+					}
+				}
+			}
+			if (myAgent == null)
+			{
+				myAgent = npcAgent;
+			}
+			if (myAgent == null)
+			{
+				yield return null;
+			}
+		}
+		while (myAgent == null);
+		this.RetrieveStats3(myAgent, playerNum, npcAgent);
+		yield break;
+	}
+
+	public void RetrieveStats3(Agent myAgent, int playerNum, Agent npcAgent)
+	{
+		GameController gameController = GameController.gameController;
+		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (myAgent.isPlayer != 0 || myAgent.playerColor != 0))
+		{
+			if (gameController.multiplayerMode)
+			{
+				myAgent.NetworkagentName = this.agentName[playerNum];
+			}
+			myAgent.agentHitboxScript.SetupBodyStrings();
+		}
+		else
+		{
+			myAgent.NetworkagentName = this.agentName[playerNum];
+		}
+		myAgent.gender = this.gender[playerNum];
+		myAgent.firstName = this.firstName[playerNum];
+		myAgent.lastName = this.lastName[playerNum];
+		myAgent.health = this.health[playerNum];
+		if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
+		{
+			myAgent.healthMax = this.healthMax[playerNum];
+			myAgent.enduranceStatDefault = this.enduranceStatDefault[playerNum];
+			myAgent.enduranceStatMod = this.enduranceStatMod[playerNum];
+			myAgent.speedMax = this.speedMax[playerNum];
+			myAgent.speedStatDefault = this.speedStatDefault[playerNum];
+			myAgent.speedStatMod = this.speedStatMod[playerNum];
+			myAgent.strength = this.strength[playerNum];
+			myAgent.strengthMax = this.strengthMax[playerNum];
+			myAgent.strengthStatDefault = this.strengthStatDefault[playerNum];
+			myAgent.strengthStatMod = this.strengthStatMod[playerNum];
+			myAgent.accuracyStatDefault = this.accuracyStatDefault[playerNum];
+			myAgent.accuracyStatMod = this.accuracyStatMod[playerNum];
+			myAgent.modMeleeSkill = this.modMeleeSkill[playerNum];
+			myAgent.modGunSkill = this.modGunSkill[playerNum];
+			myAgent.modToughness = this.modToughness[playerNum];
+			myAgent.modVigilant = this.modVigilant[playerNum];
+		}
+		else if (myAgent.health > myAgent.healthMax)
+		{
+			myAgent.health = myAgent.healthMax;
+		}
+		if (this.employerNum[playerNum] == 1)
+		{
+			myAgent.employer = gameController.playerAgent;
+		}
+		else if (this.employerNum[playerNum] == 2)
+		{
+			myAgent.employer = gameController.playerAgent2;
+		}
+		else if (this.employerNum[playerNum] == 3)
+		{
+			myAgent.employer = gameController.playerAgent3;
+		}
+		else if (this.employerNum[playerNum] == 4)
+		{
+			myAgent.employer = gameController.playerAgent4;
+		}
+		if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
+		{
+			myAgent.agentHitboxScript.skinColor = this.skinColor[playerNum];
+			myAgent.agentHitboxScript.skinColorName = this.skinColorName[playerNum];
+			myAgent.agentHitboxScript.hairColor = this.hairColor[playerNum];
+			myAgent.agentHitboxScript.hairColorName = this.hairColorName[playerNum];
+			myAgent.agentHitboxScript.facialHairColor = this.facialHairColor[playerNum];
+			myAgent.agentHitboxScript.facialHairColorName = this.facialHairColorName[playerNum];
+			myAgent.agentHitboxScript.bodyColor = this.bodyColor[playerNum];
+			myAgent.agentHitboxScript.legsColor = this.legsColor[playerNum];
+			myAgent.agentHitboxScript.eyesColor = this.eyesColor[playerNum];
+			myAgent.agentHitboxScript.hairType = this.hairType[playerNum];
+			myAgent.agentHitboxScript.facialHairType = this.facialHairType[playerNum];
+			myAgent.agentHitboxScript.headPieceType = this.headPieceType[playerNum];
+			myAgent.agentHitboxScript.canHaveFacialHair = this.canHaveFacialHair[playerNum];
+			myAgent.agentHitboxScript.cantShowHairUnderHeadPiece = this.cantShowHairUnderHeadPiece[playerNum];
+		}
+		myAgent.agentHitboxScript.hasSetup = true;
+		gameController.syringesIdentified = this.syringesIdentified;
+		gameController.syringeReferences = this.syringeReferences;
+		gameController.syringeColorsAvailable = this.syringeColorsAvailable;
+		gameController.quests.questItemsGiven = this.questItemsGiven;
+	}
+
+	public void RetrieveInventory(int playerNum, Agent npcAgent)
+	{
+		base.StartCoroutine(this.RetrieveInventory2(playerNum, npcAgent));
+	}
+
+	private IEnumerator RetrieveInventory2(int playerNum, Agent npcAgent)
+	{
+		yield return null;
+		GameController gc = GameController.gameController;
+		Agent myAgent = null;
+		while (GameController.gameController.playerAgent == null)
+		{
+			yield return null;
+		}
+		do
+		{
+			if (gc.multiplayerMode && playerNum > 0)
+			{
+				for (int i = 0; i < gc.playerAgentList.Count; i++)
+				{
+					if (gc.playerAgentList[i].playerColor == playerNum)
+					{
+						myAgent = gc.playerAgentList[i];
+						break;
+					}
+				}
+			}
+			else
+			{
+				for (int j = 0; j < gc.playerAgentList.Count; j++)
+				{
+					if (gc.playerAgentList[j].isPlayer == playerNum)
+					{
+						myAgent = gc.playerAgentList[j];
+						break;
+					}
+				}
+			}
+			if (myAgent == null)
+			{
+				myAgent = npcAgent;
+			}
+			if (myAgent == null)
+			{
+				yield return null;
+			}
+		}
+		while (myAgent == null);
+		this.RetrieveInventory3(myAgent, playerNum, npcAgent);
+		yield break;
+	}
+
+	public void RetrieveInventory3(Agent myAgent, int playerNum, Agent npcAgent)
+	{
+		GameController gameController = GameController.gameController;
+		List<InvItem> list = new List<InvItem>();
+		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			foreach (InvItem invItem in myAgent.inventory.InvItemList)
+			{
+				if (invItem.justAddedForNewCharacterEveryLevel)
+				{
+					list.Add(invItem);
+				}
+			}
+		}
+		myAgent.inventory.InvItemList.Clear();
+		myAgent.inventory.InvItemList = this.invItemList[playerNum];
+		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			bool flag = false;
+			do
+			{
+				flag = false;
+				foreach (InvItem invItem2 in myAgent.inventory.InvItemList)
+				{
+					if (invItem2.characterExclusive)
+					{
+						myAgent.inventory.DestroyItem(invItem2);
+						flag = true;
+						break;
+					}
+				}
+			}
+			while (flag);
+			foreach (InvItem invItem3 in list)
+			{
+				if (!myAgent.inventory.hasEmptySlot())
+				{
+					foreach (InvItem invItem4 in myAgent.inventory.InvItemList)
+					{
+						if (!invItem4.cantDrop)
+						{
+							Item item = myAgent.inventory.DropItem(invItem4);
+							myAgent.inventory.DropItemAtStart(item);
+							break;
+						}
+					}
+				}
+				myAgent.inventory.AddItem(invItem3);
+				invItem3.justAddedForNewCharacterEveryLevel = false;
+			}
+		}
+		if (this.invItemList[playerNum] == null)
+		{
+			Debug.LogError("Couldn't retrieve inventory for player " + playerNum);
+			return;
+		}
+		foreach (InvItem invItem5 in this.invItemList[playerNum])
+		{
+			invItem5.agent = myAgent;
+			invItem5.database = myAgent.inventory;
+			invItem5.invInterface = myAgent.mainGUI.invInterface;
+			if (invItem5.invItemName == "Money")
+			{
+				myAgent.inventory.money = invItem5;
+			}
+		}
+		this.invItemList[playerNum] = null;
+		if (this.equippedWeapon[playerNum] != null && this.equippedWeapon[playerNum].invItemName != null)
+		{
+			this.equippedWeapon[playerNum].equipped = false;
+			myAgent.inventory.EquipWeapon(this.equippedWeapon[playerNum], false);
+		}
+		if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.equippedSpecialAbility[playerNum] != null && this.equippedSpecialAbility[playerNum].invItemName != null)
+		{
+			this.equippedSpecialAbility[playerNum].equipped = false;
+			myAgent.statusEffects.GiveSpecialAbility(this.equippedSpecialAbility[playerNum].invItemName);
+			if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+			{
+				myAgent.inventory.buffDisplay.AddSpecialAbility();
+			}
+		}
+		if (this.equippedArmor[playerNum] != null && this.equippedArmor[playerNum].invItemName != null)
+		{
+			this.equippedArmor[playerNum].equipped = false;
+			myAgent.inventory.EquipArmor(this.equippedArmor[playerNum], false);
+		}
+		if (this.equippedArmorHead[playerNum] != null && this.equippedArmorHead[playerNum].invItemName != null)
+		{
+			this.equippedArmorHead[playerNum].equipped = false;
+			if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0) || !this.equippedArmorHead[playerNum].permanentHeadPiece)
+			{
+				myAgent.inventory.EquipArmorHead(this.equippedArmorHead[playerNum], false);
+			}
+		}
+		if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.defaultArmorHead[playerNum] != null && this.defaultArmorHead[playerNum].invItemName != null)
+		{
+			myAgent.inventory.defaultArmorHead = this.defaultArmorHead[playerNum];
+			myAgent.agentHitboxScript.prevDir = "XX";
+		}
+		gameController = null;
+	}
+
+	public void RetrieveStatusEffects(int playerNum, Agent npcAgent)
+	{
+		base.StartCoroutine(this.RetrieveStatusEffects2(playerNum, npcAgent));
+	}
+
+	public IEnumerator RetrieveStatusEffects2(int playerNum, Agent npcAgent)
+	{
+		GameController gc = GameController.gameController;
+		Agent myAgent = null;
+		do
+		{
+			if (gc.multiplayerMode && playerNum > 0)
+			{
+				for (int i = 0; i < gc.playerAgentList.Count; i++)
+				{
+					if (gc.playerAgentList[i].playerColor == playerNum)
+					{
+						myAgent = gc.playerAgentList[i];
+						break;
+					}
+				}
+			}
+			else
+			{
+				for (int j = 0; j < gc.playerAgentList.Count; j++)
+				{
+					if (gc.playerAgentList[j].isPlayer == playerNum)
+					{
+						myAgent = gc.playerAgentList[j];
+						break;
+					}
+				}
+			}
+			if (myAgent == null)
+			{
+				myAgent = npcAgent;
+			}
+			if (myAgent == null)
+			{
+				yield return null;
+			}
+		}
+		while (myAgent == null);
+		this.RetrieveStatusEffects3(myAgent, playerNum, npcAgent);
+		yield break;
+	}
+
+	public void RetrieveStatusEffects3(Agent myAgent, int playerNum, Agent npcAgent)
+	{
+		List<Trait> list = new List<Trait>();
+		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			foreach (Trait trait in myAgent.statusEffects.TraitList)
+			{
+				if (trait.justAddedForNewCharacterEveryLevel)
+				{
+					list.Add(trait);
+				}
+			}
+		}
+		myAgent.statusEffects.StatusEffectList = this.statusEffectList[playerNum];
+		myAgent.statusEffects.TraitList = this.traitList[playerNum];
+		if (this.statusEffectList[playerNum] == null)
+		{
+			Debug.LogError("Couldn't retrieve status effects for player " + playerNum);
+			return;
+		}
+		bool flag;
+		do
+		{
+			flag = false;
+			foreach (StatusEffect statusEffect in this.statusEffectList[playerNum])
+			{
+				if (!statusEffect.keepBetweenLevels || statusEffect.curTime == 0)
+				{
+					this.statusEffectList[playerNum].Remove(statusEffect);
+					if (!myAgent.localPlayer)
+					{
+						myAgent.statusEffects.StatusEffectList.Remove(statusEffect);
+					}
+					flag = true;
+					foreach (Trait trait2 in this.traitList[playerNum])
+					{
+						if (trait2.traitName == statusEffect.statusEffectName)
+						{
+							this.traitList[playerNum].Remove(trait2);
+							if (!myAgent.localPlayer)
+							{
+								myAgent.statusEffects.TraitList.Remove(trait2);
+							}
+							break;
+						}
+					}
+					break;
+				}
+			}
+			foreach (Trait trait3 in this.traitList[playerNum])
+			{
+				if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel") && (myAgent.isPlayer != 0 || myAgent.playerColor != 0) && !trait3.addedInGame)
+				{
+					this.traitList[playerNum].Remove(trait3);
+					if (!myAgent.localPlayer)
+					{
+						myAgent.statusEffects.TraitList.Remove(trait3);
+					}
+					flag = true;
+					break;
+				}
+			}
+		}
+		while (flag);
+		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			foreach (Trait trait4 in list)
+			{
+				this.traitList[playerNum].Add(trait4);
+				trait4.justAddedForNewCharacterEveryLevel = false;
+			}
+		}
+		foreach (Trait trait5 in this.traitList[playerNum])
+		{
+			if (trait5.requiresUpdates)
+			{
+				myAgent.statusEffects.StartCoroutine(myAgent.statusEffects.UpdateTrait(trait5));
+			}
+		}
+		foreach (StatusEffect statusEffect2 in this.statusEffectList[playerNum])
+		{
+			myAgent.StartCoroutine(myAgent.statusEffects.UpdateStatusEffect(statusEffect2));
+		}
+		base.StartCoroutine(this.RetrieveStatusEffects4(playerNum, npcAgent));
+		this.statusEffectList[playerNum] = null;
+		this.traitList[playerNum] = null;
+	}
+
+	private IEnumerator RetrieveStatusEffects4(int playerNum, Agent npcAgent)
+	{
+		yield return null;
+		GameController gc = GameController.gameController;
+		Agent myAgent = null;
+		while (gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		if (gc.multiplayerMode && playerNum > 0)
+		{
+			for (int i = 0; i < gc.playerAgentList.Count; i++)
+			{
+				if (gc.playerAgentList[i].playerColor == playerNum)
+				{
+					myAgent = gc.playerAgentList[i];
+					break;
+				}
+			}
+		}
+		else
+		{
+			for (int j = 0; j < gc.playerAgentList.Count; j++)
+			{
+				if (gc.playerAgentList[j].isPlayer == playerNum)
+				{
+					myAgent = gc.playerAgentList[j];
+					break;
+				}
+			}
+		}
+		if (myAgent == null)
+		{
+			myAgent = npcAgent;
+		}
+		myAgent.ghost = this.ghost[playerNum];
+		if (!gc.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
+		{
+			myAgent.shapeShifter = this.shapeShifter[playerNum];
+			myAgent.inhuman = this.inhuman[playerNum];
+			myAgent.enforcer = this.enforcer[playerNum];
+			myAgent.shirtless = this.shirtless[playerNum];
+			myAgent.pantsless = this.pantsless[playerNum];
+			myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
+		}
+		myAgent.confused = this.confused[playerNum];
+		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
+		myAgent.scary = this.scary[playerNum];
+		if (myAgent.ghost)
+		{
+			base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
+		}
+		if (myAgent.statusEffects.hasTrait("Diminutive"))
+		{
+			myAgent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, myAgent.agentSpriteTransform.localScale.z);
+		}
+		if (myAgent.isPlayer > 0 || myAgent.playerColor != 0)
+		{
+			if (myAgent.localPlayer)
+			{
+				foreach (Trait trait in myAgent.statusEffects.TraitList)
+				{
+					if (!myAgent.statusEffects.hasStatusEffect(trait.traitName) && trait.addedInGame && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(trait.traitName))
+					{
+						myAgent.statusEffects.myTraitDisplay.AddDisplayPiece(null, trait);
+					}
+				}
+				foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)
+				{
+					if (statusEffect.statusEffectName != "Ghost" && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(statusEffect.statusEffectName))
+					{
+						myAgent.statusEffects.myStatusEffectDisplay.AddDisplayPiece(statusEffect, null);
+					}
+				}
+				myAgent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
+				myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+			}
+			if (myAgent.statusEffects.hasStatusEffect("InDebt"))
+			{
+				myAgent.statusEffects.RemoveStatusEffect("InDebt");
+				myAgent.statusEffects.AddStatusEffect("InDebt2");
+			}
+			else if (myAgent.statusEffects.hasStatusEffect("InDebt2"))
+			{
+				myAgent.statusEffects.RemoveStatusEffect("InDebt2");
+				myAgent.statusEffects.AddStatusEffect("InDebt3");
+			}
+		}
+		myAgent.retrievedAllData = true;
+		yield break;
+	}
+
+	private IEnumerator RespawnAsGhostWhenPossible(Agent myAgent)
+	{
+		while (!myAgent.gc.loadComplete)
+		{
+			yield return null;
+		}
+		myAgent.statusEffects.RespawnAsGhost(true, true);
+		yield break;
+	}
+
+	public void FinalRetrieve()
+	{
+	}
+
+	public void ClearData()
+	{
+		Debug.Log("CLEAR DATA");
+		for (int i = 0; i < 30; i++)
+		{
+			if (this.endStats[i] != null)
+			{
+				this.ClearDataIndividual(i);
+			}
+		}
+		for (int j = 0; j < 4; j++)
+		{
+			this.fourPlayerActive[j] = false;
+		}
+		this.syringesIdentified.Clear();
+		this.syringeReferences.Clear();
+		this.syringeColorsAvailable.Clear();
+		this.questItemsGiven.Clear();
+	}
+
+	public void ClearDataIndividual(int i)
+	{
+		this.endStats[i].killed = 0;
+		this.endStats[i].knockedOut = 0;
+		this.endStats[i].indirectlyKilled = 0;
+		this.endStats[i].innocentsKilled = 0;
+		this.endStats[i].angered = 0;
+		this.endStats[i].damageTaken = 0;
+		this.endStats[i].timeTaken = 0f;
+		this.endStats[i].destruction = 0;
+		this.endStats[i].stoleItems = 0;
+		this.endStats[i].treasuresFound = 0;
+		this.endStats[i].moneyFound = 0;
+		this.endStats[i].moneySpent = 0;
+		this.endStats[i].itemsUsed = 0;
+		this.endStats[i].gunsUsed = false;
+		this.endStats[i].meleeUsed = false;
+		this.skillLevel[i] = 1;
+		this.skillPoints[i] = 0;
+		this.drankAlcoholicBeverages[i] = 0;
+		this.usedOnlyFists[i] = 0;
+		this.gangbangersKilled = 0;
+		this.gravestonesDestroyed = 0;
+		this.critChance[i] = 0;
+		this.debtAmount[i] = 0;
+		this.ClearNormalData(i);
+	}
+
+	public void ClearNPCData()
+	{
+		for (int i = 6; i < 30; i++)
+		{
+			if (this.filled[i])
+			{
+				this.filled[i] = false;
+				this.agentName[i] = string.Empty;
+				this.gender[i] = string.Empty;
+				this.firstName[i] = string.Empty;
+				this.lastName[i] = string.Empty;
+				this.ClearNormalData(i);
+				this.endStats[i] = null;
+			}
+		}
+	}
+
+	public void ClearNormalData(int i)
+	{
+		this.filled[i] = false;
+		this.health[i] = 0f;
+		this.healthMax[i] = 0f;
+		this.ghost[i] = false;
+		this.shapeShifter[i] = false;
+		this.inhuman[i] = false;
+		this.enforcer[i] = false;
+		this.shirtless[i] = false;
+		this.pantsless[i] = false;
+		this.scary[i] = false;
+		this.confused[i] = false;
+		this.hardToSeeFromDistance[i] = 1f;
+		this.timeSinceLastTookDrugs[i] = 0f;
+		this.enduranceStatDefault[i] = 0;
+		this.enduranceStatMod[i] = 0;
+		this.speedMax[i] = 0;
+		this.speedStatDefault[i] = 0;
+		this.speedStatMod[i] = 0;
+		this.strength[i] = 0;
+		this.strengthMax[i] = 0;
+		this.strengthStatDefault[i] = 0;
+		this.strengthStatMod[i] = 0;
+		this.accuracyStatDefault[i] = 0;
+		this.accuracyStatMod[i] = 0;
+		this.critChance[i] = 0;
+		this.employerNum[i] = 0;
+		this.debtAmount[i] = 0;
+		this.modMeleeSkill[i] = 0;
+		this.modGunSkill[i] = 0;
+		this.modToughness[i] = 0;
+		this.modVigilant[i] = 0;
+		if (this.statusEffectList[i] != null)
+		{
+			this.statusEffectList[i].Clear();
+		}
+		if (this.traitList[i] != null)
+		{
+			this.traitList[i].Clear();
+		}
+		if (this.invItemList[i] != null)
+		{
+			this.invItemList[i].Clear();
+		}
+		this.equippedWeapon[i] = null;
+		this.equippedSpecialAbility[i] = null;
+		this.equippedArmor[i] = null;
+		this.equippedArmorHead[i] = null;
+		this.defaultArmorHead[i] = null;
+		this.bodyColor[i] = Color.white;
+		this.legsColor[i] = Color.white;
+		this.eyesColor[i] = Color.white;
+		this.cantShowHairUnderHeadPiece[i] = false;
+	}
+}

@@ -1,0 +1,476 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+
+public class SkillPoints : MonoBehaviour
+{
+	private GameController gc;
+
+	private Agent agent;
+
+	public int levelsGained;
+
+	public bool justGainedLevel;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.agent = base.GetComponent<Agent>();
+	}
+
+	public void AddPoints(string pointsType)
+	{
+		this.AddPoints(pointsType, 1);
+	}
+
+	public void AddPoints(string pointsType, int extraNum)
+	{
+		if (this.agent.isPlayer > 0 && !this.gc.mainGUI.questNotification.gameIsOver)
+		{
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer && !this.agent.localPlayer)
+				{
+					this.agent.objectMult.CallRpcAddSkillPoints(pointsType, extraNum);
+					return;
+				}
+				if (!this.gc.serverPlayer && !this.agent.localPlayer)
+				{
+					return;
+				}
+				if (!this.gc.serverPlayer && this.gc.mainGUI.doingInitialCharacterSelect)
+				{
+					return;
+				}
+			}
+			base.StartCoroutine(this.AddPointsLate(pointsType, extraNum));
+		}
+	}
+
+	public IEnumerator AddPointsLate(string pointsType, int extraNum)
+	{
+		yield return base.StartCoroutine(CoroutineUtil.WaitForRealSeconds(0.3f));
+		if (Time.timeScale == 0f && !this.gc.multiplayerMode)
+		{
+			while (Time.timeScale == 0f)
+			{
+				yield return null;
+			}
+			yield return new WaitForSeconds(0.2f);
+		}
+		int myPoints = 0;
+		switch (pointsType)
+		{
+		case "KillPoints":
+			myPoints = 50;
+			break;
+		case "KillPointsInnocent":
+			if (this.agent.statusEffects.hasTrait("TheLaw"))
+			{
+				myPoints = -40;
+			}
+			else
+			{
+				myPoints = 20;
+			}
+			break;
+		case "KnockOutPoints":
+			myPoints = 100;
+			break;
+		case "KnockOutPointsInnocent":
+			if (this.agent.statusEffects.hasTrait("TheLaw"))
+			{
+				myPoints = -40;
+			}
+			else
+			{
+				myPoints = 20;
+			}
+			break;
+		case "ArrestedPoints":
+			myPoints = 100;
+			break;
+		case "ArrestedPointsInnocent":
+			if (this.agent.statusEffects.hasTrait("TheLaw"))
+			{
+				myPoints = -80;
+			}
+			else
+			{
+				myPoints = 20;
+			}
+			break;
+		case "IndirectlyKill":
+			myPoints = 30;
+			break;
+		case "IndirectlyKillInnocent":
+			if (this.agent.statusEffects.hasTrait("TheLaw"))
+			{
+				myPoints = -30;
+			}
+			else
+			{
+				myPoints = 15;
+			}
+			break;
+		case "FindTreasure":
+			myPoints = 200;
+			this.gc.stats.AddToStat(this.agent, "TreasuresFound", 1);
+			break;
+		case "FreedSlave":
+			myPoints = 50 * extraNum;
+			if (extraNum > 1)
+			{
+				pointsType = "FreedSlaves";
+			}
+			break;
+		case "FreedPrisoner":
+			myPoints = 20 * extraNum;
+			if (extraNum > 1)
+			{
+				pointsType = "FreedPrisoners";
+			}
+			break;
+		case "StealPoints":
+			if (extraNum == 1)
+			{
+				myPoints = 10;
+			}
+			else if (extraNum == 2)
+			{
+				myPoints = 20;
+			}
+			else if (extraNum == 3)
+			{
+				myPoints = 30;
+			}
+			break;
+		case "StealPointsNegative":
+			if (extraNum == 1)
+			{
+				myPoints = -10;
+			}
+			else if (extraNum == 2)
+			{
+				myPoints = -20;
+			}
+			else if (extraNum == 3)
+			{
+				myPoints = -30;
+			}
+			break;
+		case "PickpocketPoints":
+			myPoints = 10;
+			break;
+		case "LockpickPoints":
+			myPoints = 20;
+			break;
+		case "UnlockSafePoints":
+			myPoints = 20;
+			break;
+		case "DisarmDetonatorPoints":
+			myPoints = 20;
+			break;
+		case "HackPoints":
+			myPoints = 20;
+			break;
+		case "RemoveWindowPoints":
+			myPoints = 20;
+			break;
+		case "PoisonAirPoints":
+			myPoints = 20;
+			break;
+		case "TamperGeneratorPoints":
+			myPoints = 20;
+			break;
+		case "RemoveSlaveHelmetPoints":
+			myPoints = 20;
+			break;
+		case "NotAlertedBonus":
+			myPoints = 100;
+			break;
+		case "NoKillBonus":
+			myPoints = 100;
+			break;
+		case "CompleteMission":
+			if (extraNum == 1)
+			{
+				myPoints = 300;
+			}
+			else if (extraNum == 2)
+			{
+				myPoints = 300;
+			}
+			else if (extraNum == 3)
+			{
+				myPoints = 300;
+			}
+			else if (extraNum == 4)
+			{
+				myPoints = 300;
+			}
+			else if (extraNum == 5)
+			{
+				myPoints = 300;
+			}
+			break;
+		case "CompleteMissionReduced":
+			if (extraNum == 1)
+			{
+				myPoints = 150;
+			}
+			else if (extraNum == 2)
+			{
+				myPoints = 150;
+			}
+			else if (extraNum == 3)
+			{
+				myPoints = 150;
+			}
+			else if (extraNum == 4)
+			{
+				myPoints = 150;
+			}
+			else if (extraNum == 5)
+			{
+				myPoints = 150;
+			}
+			break;
+		case "TwoPlayerWinner1":
+			myPoints = 200;
+			break;
+		case "TwoPlayerWinner2":
+			myPoints = 200;
+			break;
+		case "Destruction":
+			myPoints = 200;
+			break;
+		case "NoDestruction":
+			myPoints = 200;
+			break;
+		case "StoleLots":
+			myPoints = 200;
+			break;
+		case "OnlyFists":
+			myPoints = 200;
+			break;
+		case "NoGuns":
+			myPoints = 200;
+			break;
+		case "NoAngerLevel":
+			myPoints = 100;
+			break;
+		case "NoKillLevel":
+			myPoints = 100;
+			break;
+		case "Massacre":
+			myPoints = 100;
+			break;
+		case "ManySleeping":
+			myPoints = 100;
+			break;
+		case "TimeBonus":
+			myPoints = 100;
+			break;
+		case "NoDamageTaken":
+			myPoints = 100;
+			break;
+		case "KilledRobot":
+			myPoints = 1000;
+			break;
+		}
+		if (this.agent.statusEffects.hasTrait("MoreSkillPoints"))
+		{
+			myPoints = (int)((float)myPoints * 1.3f);
+		}
+		if (this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
+		{
+			myPoints = (int)((float)myPoints * 1.5f);
+		}
+		this.gc.sessionData.skillPoints[this.agent.isPlayer] += myPoints;
+		Color32 myColor;
+		if (myPoints < 0)
+		{
+			myColor = new Color32(byte.MaxValue, 0, 0, byte.MaxValue);
+			if (this.gc.sessionData.skillPoints[this.agent.isPlayer] < this.findLevelThreshold(this.gc.sessionData.skillLevel[this.agent.isPlayer] - 1))
+			{
+				this.gc.sessionData.skillPoints[this.agent.isPlayer] = this.findLevelThreshold(this.gc.sessionData.skillLevel[this.agent.isPlayer] - 1);
+			}
+		}
+		else
+		{
+			myColor = new Color32(byte.MaxValue, 216, 0, byte.MaxValue);
+		}
+		if (this.gc.sessionData.skillPoints[this.agent.isPlayer] >= this.findLevelThreshold(this.gc.sessionData.skillLevel[this.agent.isPlayer]))
+		{
+			this.gc.audioHandler.Play(this.agent, "LevelUp");
+			this.gc.sessionData.skillLevel[this.agent.isPlayer]++;
+			this.levelsGained++;
+			this.justGainedLevel = true;
+			base.StartCoroutine(this.CancelJustGainedLevel());
+			if (this.gc.unlocks.CanDoUnlocks())
+			{
+				if (this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
+				{
+					this.gc.unlocks.AddNuggets(2);
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickupSlower", "+2 " + this.gc.nameDB.GetName("Nuggets", "Item"));
+				}
+				else
+				{
+					this.gc.unlocks.AddNuggets(3);
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "ItemPickupSlower", "+3 " + this.gc.nameDB.GetName("Nuggets", "Item"));
+				}
+			}
+			this.agent.objectMult.SendChatAnnouncement("LevelUp", this.gc.sessionData.skillLevel[this.agent.isPlayer].ToString(), string.Empty);
+			if (this.agent.localPlayer)
+			{
+				this.agent.skillBar.dTr.localScale = new Vector3(0f, this.agent.skillBar.dTr.localScale.y, this.agent.skillBar.dTr.localScale.z);
+			}
+			if (!this.agent.finishedLevel)
+			{
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "LevelUp", this.gc.nameDB.GetName("LevelUp", "Interface"));
+			}
+			if (this.agent.statusEffects.hasTrait("IncreaseStatEvery2Levels") && (this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12) && (this.agent.strengthStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.speedStatMod != 3))
+			{
+				string text;
+				bool flag;
+				do
+				{
+					text = this.gc.Choose<string>("Strength", "Endurance", new string[] { "Accuracy", "Speed" });
+					flag = true;
+					if (text == "Strength" && this.agent.strengthStatMod == 3)
+					{
+						flag = false;
+					}
+					else if (text == "Endurance" && this.agent.enduranceStatMod == 3)
+					{
+						flag = false;
+					}
+					else if (text == "Accuracy" && this.agent.accuracyStatMod == 3)
+					{
+						flag = false;
+					}
+					else if (text == "Speed" && this.agent.speedStatMod == 3)
+					{
+						flag = false;
+					}
+				}
+				while (!flag);
+				if (text != null)
+				{
+					if (!(text == "Strength"))
+					{
+						if (!(text == "Endurance"))
+						{
+							if (!(text == "Accuracy"))
+							{
+								if (text == "Speed")
+								{
+									this.agent.SetSpeed(this.agent.speedStatMod + 1);
+									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Speed", "Interface") + " +1");
+								}
+							}
+							else
+							{
+								this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Accuracy", "Interface") + " +1");
+							}
+						}
+						else
+						{
+							this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+							this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Endurance", "Interface") + " +1");
+						}
+					}
+					else
+					{
+						this.agent.SetStrength(this.agent.strengthStatMod + 1);
+						this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", this.gc.nameDB.GetName("Strength", "Interface") + " +1");
+					}
+				}
+			}
+			if (this.agent.health > 0f)
+			{
+				this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
+			}
+			if (this.agent.localPlayer)
+			{
+				if (this.gc.fourPlayerMode)
+				{
+					this.SpawnSkillPointsStatusText(pointsType, myPoints);
+				}
+				else
+				{
+					this.agent.skillBar.StartChange(true);
+					this.agent.skillBar.StartAnim(myPoints, pointsType, myColor);
+				}
+			}
+		}
+		else if (this.agent.localPlayer)
+		{
+			if (this.gc.fourPlayerMode)
+			{
+				this.SpawnSkillPointsStatusText(pointsType, myPoints);
+			}
+			else
+			{
+				this.agent.skillBar.StartChange(false);
+				this.agent.skillBar.StartAnim(myPoints, pointsType, myColor);
+			}
+		}
+		if (this.agent.localPlayer)
+		{
+			this.agent.skillBar.UpdateSkillText();
+		}
+		yield break;
+	}
+
+	private IEnumerator CancelJustGainedLevel()
+	{
+		yield return new WaitForSeconds(0.1f);
+		this.justGainedLevel = false;
+		yield break;
+	}
+
+	public void SpawnSkillPointsStatusText(string pointsType, int myPoints)
+	{
+		string text = this.gc.nameDB.GetName(pointsType, "Interface");
+		if (myPoints >= 0)
+		{
+			text = text + " +" + myPoints;
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsUp", text);
+			Debug.Log(text);
+		}
+		else
+		{
+			text = text + " " + myPoints;
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsDown", text);
+		}
+	}
+
+	public int findLevelThreshold(int skillLevel)
+	{
+		return 1000 * (skillLevel * (skillLevel + 1) / 2);
+	}
+
+	public void RemoveTreasureVal(int treasureVal)
+	{
+		for (int i = 0; i < this.gc.itemList.Count; i++)
+		{
+			if (this.gc.itemList[i].invItem.treasureVal == treasureVal)
+			{
+				this.gc.itemList[i].invItem.treasureVal = 1;
+			}
+		}
+		for (int j = 0; j < this.gc.chestList.Count; j++)
+		{
+			for (int k = 0; k < this.gc.chestList[j].objectInvDatabase.InvItemList.Count; k++)
+			{
+				if (this.gc.chestList[j].objectInvDatabase.InvItemList[k].treasureVal == treasureVal)
+				{
+					this.gc.chestList[j].objectInvDatabase.InvItemList[k].treasureVal = 1;
+				}
+			}
+		}
+	}
+}

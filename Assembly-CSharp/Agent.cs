@@ -1,0 +1,6233 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+public class Agent : PlayfieldObject
+{
+	protected static int agentCount;
+
+	public static int gangCount;
+
+	public AgentInteractions agentInteractions;
+
+	public StatusEffects statusEffects;
+
+	public Relationships relationships;
+
+	public InvDatabase inventory;
+
+	public Movement movement;
+
+	public SkillPoints skillPoints;
+
+	public InteractionHelper interactionHelper;
+
+	public BoxCollider2D agentItemCollider;
+
+	public Collider2D myCollider2D;
+
+	public Transform agentItemColliderTr;
+
+	public Brain brain;
+
+	public BrainUpdate brainUpdate;
+
+	public Combat combat;
+
+	public GoalDetails goalDetails;
+
+	public PathfindingAI pathfindingAI;
+
+	public Gun gun;
+
+	public Melee melee;
+
+	public Target target;
+
+	public TargetImage targetImage;
+
+	public TargetImage targetImageThrow;
+
+	public Rigidbody2D rigidBody2D;
+
+	public AgentHealthBar agentHealthBar;
+
+	public GameObject playerIdentifier;
+
+	[SyncVar]
+	public string playerUniqueID;
+
+	[SyncVar]
+	public int playerUniqueNum;
+
+	[SyncVar]
+	public byte syncAngle;
+
+	public float rotationThreshold;
+
+	public Quaternion previousRotation;
+
+	public bool previousWalking;
+
+	public float lerpRateRot;
+
+	[SyncVar]
+	public byte influenceAngle;
+
+	public byte previousInfluenceAngle;
+
+	public float health = 100f;
+
+	public bool walking;
+
+	[SyncVar]
+	public bool multWalking;
+
+	[SyncVar]
+	public string agentName;
+
+	[SyncVar]
+	public bool dead;
+
+	[SyncVar]
+	public bool knockedOut;
+
+	[SyncVar]
+	public bool sleeping;
+
+	[SyncVar]
+	public bool tripped;
+
+	[SyncVar]
+	public bool dancing;
+
+	[SyncVar]
+	public bool arrested;
+
+	[SyncVar]
+	public bool fellInHole;
+
+	public bool ghost;
+
+	public bool frozen;
+
+	[SyncVar]
+	public bool disappeared;
+
+	public string mostRecentGoal;
+
+	[SyncVar]
+	public byte mostRecentGoalByte;
+
+	public byte previousMostRecentGoalByte;
+
+	public string job;
+
+	public int prisoner;
+
+	public bool dismissed;
+
+	[SyncVar]
+	public int playerColor;
+
+	[SyncVar]
+	public NetworkInstanceId assignedObjectRealID;
+
+	public bool preventsMindControl;
+
+	public bool preventStatusEffects;
+
+	[SyncVar]
+	public bool isOperating;
+
+	[SyncVar]
+	public int currentHealth;
+
+	public bool multExitedLevel;
+
+	public string multNextCharacter;
+
+	public int clientPing;
+
+	public NetworkVisibilityPlayer networkVisibilityPlayer;
+
+	public NetworkVisibility2 networkVisibility2;
+
+	public int agentID;
+
+	public string agentRealName;
+
+	public bool agentActive;
+
+	public int isPlayer;
+
+	public bool localPlayer;
+
+	public int npcFromPreviousLevel;
+
+	public string controllerType;
+
+	public string controllerTypeSpecific;
+
+	public CameraScript agentCamera;
+
+	public SpecialAbilityIndicator specialAbilityIndicator;
+
+	public string playerDir;
+
+	public string previousPlayerDir;
+
+	public string firstName;
+
+	public string lastName;
+
+	public string gender;
+
+	public float healthMax;
+
+	public int enduranceStatMod;
+
+	public int speedMax;
+
+	public int speedStatMod;
+
+	public int strength = 20;
+
+	public int strengthMax = 20;
+
+	public int strengthStatMod;
+
+	public int accuracyStatMod;
+
+	public int critChance = 2;
+
+	public string specialAbility;
+
+	public float LOSRange;
+
+	public float LOSCone;
+
+	public float hearingRange;
+
+	public int modMeleeSkill;
+
+	public int modGunSkill;
+
+	public int modLeashes = 99;
+
+	public int modVigilant;
+
+	public int modToughness;
+
+	public int tiredness;
+
+	public int moneyTier = 1;
+
+	public string weapon;
+
+	public string weaponType;
+
+	public string armor;
+
+	public int finalDestX;
+
+	public int finalDestY;
+
+	public Vector3 finalDestPosition;
+
+	public Vector3 previousFinalDestPosition;
+
+	public PlayfieldObject finalDestObject;
+
+	public ObjectReal blockedByDoor;
+
+	public float blockedByDoorTime;
+
+	public Vector3 assignedPos;
+
+	public Agent assignedAgent;
+
+	public Interest interest;
+
+	public PatrolPointInterest patrolPointInterest;
+
+	public int curPatrolPoint = -1;
+
+	public int totalPatrolPoints;
+
+	public int weaponUID;
+
+	public int armorUID;
+
+	public int weaponInvSlot;
+
+	public bool invisible;
+
+	public bool enraged;
+
+	public bool outOfControl;
+
+	public bool suicided;
+
+	public bool justDied;
+
+	public bool justDied2;
+
+	public bool sleepKnockedOut;
+
+	public bool resurrect;
+
+	public bool dontHate;
+
+	public bool haterated;
+
+	public bool fakeDead;
+
+	public bool bodyVanished;
+
+	public bool finishedLevel;
+
+	public bool finishedLevelImmediate;
+
+	public bool finishedLevelRealMult;
+
+	public bool stopTime;
+
+	public bool overHole;
+
+	public bool shrunk;
+
+	public bool underBox;
+
+	public bool wantsToExit;
+
+	public bool reachedExit;
+
+	public bool wasInteractingFar;
+
+	public bool wasInteractingCounter;
+
+	public bool doorFollow;
+
+	public bool answeringDoor;
+
+	public bool canGoBetweenLevels;
+
+	public bool cinematic;
+
+	public bool alwaysRun;
+
+	public bool lowerItemChance;
+
+	public bool addedEndLevelTrait;
+
+	public bool teleporting;
+
+	public bool aboveTheLaw;
+
+	public bool objectAgent;
+
+	public bool tempDontMove;
+
+	public bool tempDontMoveIncludingPlayer;
+
+	public bool tempRun;
+
+	public bool reversePatrol;
+
+	public bool confused;
+
+	public bool dizzy;
+
+	public bool shapeShifter;
+
+	public bool possessing;
+
+	public bool transforming;
+
+	public bool wasPossessing;
+
+	public bool possessingAndDestroying;
+
+	public bool inhuman;
+
+	public bool enforcer;
+
+	public bool shirtless;
+
+	public bool pantsless;
+
+	public bool settingNewHealth;
+
+	public bool scary;
+
+	public bool usesNewHead;
+
+	public bool retrievedAllData;
+
+	public bool finalCheckBeforSceneChangeMult;
+
+	public bool inactivePlayer;
+
+	public bool disappearedArcade;
+
+	public bool aboutToCombust;
+
+	public bool glowDirty;
+
+	public bool currentlySettingUpStats;
+
+	public bool readyForObjects;
+
+	public bool isHoisting;
+
+	public bool slippedOnBananaPeel;
+
+	public float timeSinceSpawn;
+
+	public int countdownToInvisible;
+
+	public float timeSinceLastTookDrugs;
+
+	public InvItem interactingUsingItem;
+
+	public Agent bitingAgent;
+
+	public Agent arrestingAgent;
+
+	public Agent gettingArrestedByAgent;
+
+	public Agent formerPossessor;
+
+	public Agent listeningToAgentsJoke;
+
+	public ObjectReal hoistingObject;
+
+	public Vector2 lastTeleportedLocation;
+
+	public Quest lastTeleportedQuest;
+
+	public string curTraversable;
+
+	public float deadTime;
+
+	public float knockedOutTime;
+
+	public float healthBeforeKnockout;
+
+	public int tranqTime;
+
+	public Agent tranqer;
+
+	public float hologramTime;
+
+	public bool hologram;
+
+	public bool usingVoucher;
+
+	public float pause;
+
+	public int investigation;
+
+	public Agent investigationTarget;
+
+	public int investigateX;
+
+	public int investigateY;
+
+	public Vector3 investigatePosition;
+
+	public bool investigatingCrime;
+
+	public float crimeInvestigationTime;
+
+	public int ownerID;
+
+	public int patrolNum;
+
+	public Agent following;
+
+	public Agent previousFollowing;
+
+	public Agent employer;
+
+	public Agent previousEmployer;
+
+	public float attackCooldown;
+
+	public float weaponCooldown;
+
+	public string jobBig;
+
+	public Agent canWarn;
+
+	public Agent justWarned;
+
+	public float canWarnBestDist;
+
+	public float curNoiseVol;
+
+	public int windowClaim;
+
+	public int prisonEscape;
+
+	public List<Agent> slaveOwners = new List<Agent>();
+
+	public Agent formerSlaveOwner;
+
+	public bool gaveFreeSlave;
+
+	public bool gotSlaveLegit;
+
+	public int gang;
+
+	public int gangStalking;
+
+	public bool inCombat;
+
+	public bool inFleeCombat;
+
+	public bool wontFlee;
+
+	public bool mustFlee;
+
+	public bool dontLeavePost;
+
+	public Agent opponent;
+
+	public Agent previousOpponent;
+
+	public bool bloodyMessed;
+
+	public Vector3 wanderFarDest;
+
+	public bool critted;
+
+	public Vector3 hitByRocket = Vector3.zero;
+
+	public Agent justHitByAgent;
+
+	public Agent justHitByAgent2;
+
+	public Agent lastHitByAgent;
+
+	public Agent killedByAgent;
+
+	public Agent killedByAgentIndirect;
+
+	public bool killedOnClient;
+
+	public int killsForEmployer;
+
+	public bool cantSleep;
+
+	public bool battlingBeforeTrip;
+
+	public bool justGotUp;
+
+	public bool hasWindow;
+
+	public bool runBackToPosition;
+
+	public bool goBackToPosition;
+
+	public bool hasFled;
+
+	public bool normalEndurance;
+
+	public bool halfEndurance;
+
+	public bool halfEndurancePlus;
+
+	public bool chargingForward;
+
+	public bool bouncy;
+
+	public bool setupStats;
+
+	public bool justSpawned;
+
+	public bool justSpawnedFourPlayer;
+
+	public float justKnocked;
+
+	public Vector3 mostRecentLandPos;
+
+	public Vector3 mostRecentLandPos2;
+
+	public bool isDummy;
+
+	public bool previousActiveState;
+
+	public Vector3 previousPosition;
+
+	public Vector3 previousPositionTick;
+
+	public float previousAngle;
+
+	public float previousPreviousAngle;
+
+	public string deathMethod;
+
+	public string deathMethodItem;
+
+	public string deathMethodObject;
+
+	public string deathKiller;
+
+	public ObjectReal assignedObjectReal;
+
+	public Vector3 knockBackFrom;
+
+	public List<Agent> freedAgents = new List<Agent>();
+
+	public int lastDamageVal;
+
+	public float cantShowHealthBar;
+
+	public int pathing;
+
+	public bool turning;
+
+	public string agentFamily;
+
+	public List<Desire> Desires = new List<Desire>();
+
+	public List<Job> Jobs = new List<Job>();
+
+	public List<Interest> interests = new List<Interest>();
+
+	public List<PatrolPointInterest> patrolPointInterests = new List<PatrolPointInterest>();
+
+	public List<DangerRel> dangerRels = new List<DangerRel>();
+
+	public List<Danger> dangers = new List<Danger>();
+
+	public List<Danger> dangersAvoid = new List<Danger>();
+
+	public List<string> categories = new List<string>();
+
+	public List<int> nearbyChunks = new List<int>();
+
+	public int startingAngle;
+
+	public string defaultGoal;
+
+	public Noise mostRecentNoise;
+
+	public int AISpeedOffset;
+
+	public int hue;
+
+	public int enduranceStatDefault;
+
+	public int strengthStatDefault;
+
+	public int speedStatDefault;
+
+	public int accuracyStatDefault;
+
+	public List<Quest> myQuests = new List<Quest>();
+
+	public Quest curQuest;
+
+	public Quest questGiverQuest;
+
+	public Quest questEnderQuest;
+
+	public Quest killForQuest;
+
+	public Quest rescueForQuest;
+
+	private List<string> myDialogueList = new List<string>();
+
+	private List<string> myDialogueType = new List<string>();
+
+	public string annoyedGetOut;
+
+	public string strike1;
+
+	public string strike2;
+
+	public string strike2Owner;
+
+	public int mult_PeerID;
+
+	public int mult_ID;
+
+	public int mult_MadePlayer;
+
+	public int mult_LookAtX;
+
+	public int mult_LookAtY;
+
+	public int mult_Inputs;
+
+	public int mult_FirstShot;
+
+	public int mult_NoAI;
+
+	public bool mult_NotPlayer;
+
+	public bool mult_IsPlayer;
+
+	public int mult_BulletAngle;
+
+	public int mult_GhostID;
+
+	public int mult_Moving;
+
+	public BoxCollider2D agentHitbox;
+
+	public CircleCollider2D agentCollider;
+
+	public WallDestroyDetector wallDestroyDetector;
+
+	public AgentHitbox agentHitboxScript;
+
+	public tk2dSprite agentSprite;
+
+	public Transform agentSpriteTransform;
+
+	public AgentMouseBox agentMouseBox;
+
+	public Transform agentHelperTr;
+
+	public Seeker pathSeeker;
+
+	public Seeker noiseSeeker;
+
+	public NoiseSeeker noiseSeekerScript;
+
+	public HealthBar healthBar;
+
+	public SkillBar skillBar;
+
+	public OperatingBar operatingBar;
+
+	public PlayerIndicator playerIndicator;
+
+	public WholeBody wholeBody;
+
+	public CircleCollider2D dangerDetector;
+
+	public CircleCollider2D wallDestroyDetectorCollider;
+
+	private int teleportQuestNum;
+
+	private int teleportFailTries;
+
+	private bool teleportToOptionalQuest;
+
+	public bool suiciding;
+
+	public bool checkUseWithItemsAgain;
+
+	public List<InvItem> prevItemList = new List<InvItem>();
+
+	public List<InvItem> prevItemList2 = new List<InvItem>();
+
+	public List<InvItem> prevItemList3 = new List<InvItem>();
+
+	public List<InvItem> prevItemList4 = new List<InvItem>();
+
+	private static int kCmdCmdTellServerMyIdentity = -904340797;
+
+	public void ResetAllVars()
+	{
+		this.NetworkplayerUniqueID = string.Empty;
+		this.NetworkplayerUniqueNum = 0;
+		this.NetworksyncAngle = 0;
+		this.previousRotation = Quaternion.identity;
+		this.previousWalking = false;
+		this.NetworkinfluenceAngle = 0;
+		this.previousInfluenceAngle = 0;
+		this.health = 100f;
+		this.walking = false;
+		this.NetworkmultWalking = false;
+		this.NetworkagentName = string.Empty;
+		this.Networkdead = false;
+		this.NetworkknockedOut = false;
+		this.Networksleeping = false;
+		this.Networktripped = false;
+		this.slippedOnBananaPeel = false;
+		this.Networkdancing = false;
+		this.Networkarrested = false;
+		this.NetworkfellInHole = false;
+		this.ghost = false;
+		this.frozen = false;
+		this.Networkdisappeared = false;
+		this.mostRecentGoal = string.Empty;
+		this.NetworkmostRecentGoalByte = 0;
+		this.previousMostRecentGoalByte = 0;
+		this.job = string.Empty;
+		this.prisoner = 0;
+		this.dismissed = false;
+		this.NetworkplayerColor = 0;
+		this.NetworkassignedObjectRealID = NetworkInstanceId.Invalid;
+		this.preventsMindControl = false;
+		this.preventStatusEffects = false;
+		this.NetworkisOperating = false;
+		this.multExitedLevel = false;
+		this.multNextCharacter = string.Empty;
+		this.clientPing = 0;
+		this.agentRealName = string.Empty;
+		this.agentActive = false;
+		this.npcFromPreviousLevel = 0;
+		this.playerDir = string.Empty;
+		this.previousPlayerDir = string.Empty;
+		this.firstName = string.Empty;
+		this.lastName = string.Empty;
+		this.gender = string.Empty;
+		this.healthMax = 0f;
+		this.enduranceStatMod = 0;
+		this.speedMax = 0;
+		this.speedStatMod = 0;
+		this.strength = 20;
+		this.strengthMax = 20;
+		this.strengthStatMod = 0;
+		this.accuracyStatMod = 0;
+		this.critChance = 2;
+		this.specialAbility = string.Empty;
+		this.LOSRange = 13.44f;
+		this.LOSCone = 96f;
+		this.hearingRange = 100f;
+		this.modMeleeSkill = 0;
+		this.modGunSkill = 0;
+		this.modLeashes = 99;
+		this.modVigilant = 0;
+		this.modToughness = 0;
+		this.tiredness = 0;
+		this.moneyTier = 1;
+		this.weapon = string.Empty;
+		this.weaponType = string.Empty;
+		this.armor = string.Empty;
+		this.finalDestX = 0;
+		this.finalDestY = 0;
+		this.finalDestPosition = Vector3.zero;
+		this.previousFinalDestPosition = Vector3.zero;
+		this.finalDestObject = null;
+		this.blockedByDoor = null;
+		this.blockedByDoorTime = 0f;
+		this.assignedPos = Vector3.zero;
+		this.assignedAgent = null;
+		this.interest = null;
+		this.patrolPointInterest = null;
+		this.curPatrolPoint = -1;
+		this.totalPatrolPoints = 0;
+		this.weaponUID = 0;
+		this.armorUID = 0;
+		this.weaponInvSlot = 0;
+		this.invisible = false;
+		this.enraged = false;
+		this.outOfControl = false;
+		this.suicided = false;
+		this.justDied = false;
+		this.justDied2 = false;
+		this.sleepKnockedOut = false;
+		this.resurrect = false;
+		this.dontHate = false;
+		this.haterated = false;
+		this.fakeDead = false;
+		this.bodyVanished = false;
+		this.finishedLevel = false;
+		this.finishedLevelImmediate = false;
+		this.finishedLevelRealMult = false;
+		this.stopTime = false;
+		this.overHole = false;
+		this.shrunk = false;
+		this.underBox = false;
+		this.wantsToExit = false;
+		this.reachedExit = false;
+		this.wasInteractingFar = false;
+		this.wasInteractingCounter = false;
+		this.doorFollow = false;
+		this.answeringDoor = false;
+		this.canGoBetweenLevels = false;
+		this.cinematic = false;
+		this.alwaysRun = false;
+		this.lowerItemChance = false;
+		this.addedEndLevelTrait = false;
+		this.teleporting = false;
+		this.aboveTheLaw = false;
+		this.objectAgent = false;
+		this.tempDontMove = false;
+		this.tempDontMoveIncludingPlayer = false;
+		this.tempRun = false;
+		this.reversePatrol = false;
+		this.confused = false;
+		this.dizzy = false;
+		this.shapeShifter = false;
+		this.possessing = false;
+		this.transforming = false;
+		this.wasPossessing = false;
+		this.possessingAndDestroying = false;
+		this.inhuman = false;
+		this.enforcer = false;
+		this.shirtless = false;
+		this.pantsless = false;
+		this.settingNewHealth = false;
+		this.scary = false;
+		this.usesNewHead = false;
+		this.retrievedAllData = false;
+		this.finalCheckBeforSceneChangeMult = false;
+		this.inactivePlayer = false;
+		this.disappearedArcade = false;
+		this.aboutToCombust = false;
+		this.glowDirty = false;
+		this.currentlySettingUpStats = false;
+		this.countdownToInvisible = 0;
+		this.timeSinceLastTookDrugs = 0f;
+		this.interactingUsingItem = null;
+		this.bitingAgent = null;
+		this.arrestingAgent = null;
+		this.gettingArrestedByAgent = null;
+		this.formerPossessor = null;
+		this.listeningToAgentsJoke = null;
+		this.hoistingObject = null;
+		this.isHoisting = false;
+		this.lastTeleportedLocation = Vector2.zero;
+		this.lastTeleportedQuest = null;
+		this.curTraversable = string.Empty;
+		this.deadTime = 0f;
+		this.knockedOutTime = 0f;
+		this.healthBeforeKnockout = 0f;
+		this.tranqTime = 0;
+		this.tranqer = null;
+		this.hologramTime = 0f;
+		this.hologram = false;
+		this.usingVoucher = false;
+		this.pause = 0f;
+		this.investigation = 0;
+		this.investigationTarget = null;
+		this.investigateX = 0;
+		this.investigateY = 0;
+		this.investigatePosition = Vector3.zero;
+		this.investigatingCrime = false;
+		this.crimeInvestigationTime = 0f;
+		this.ownerID = 0;
+		this.patrolNum = 0;
+		this.following = null;
+		this.previousFollowing = null;
+		this.employer = null;
+		this.previousEmployer = null;
+		this.attackCooldown = 0f;
+		this.weaponCooldown = 0f;
+		this.jobBig = string.Empty;
+		this.canWarn = null;
+		this.justWarned = null;
+		this.canWarnBestDist = 0f;
+		this.curNoiseVol = 0f;
+		this.windowClaim = 0;
+		this.prisonEscape = 0;
+		this.slaveOwners.Clear();
+		this.formerSlaveOwner = null;
+		this.gaveFreeSlave = false;
+		this.gotSlaveLegit = false;
+		this.gang = 0;
+		this.gangStalking = 0;
+		this.inCombat = false;
+		this.inFleeCombat = false;
+		this.wontFlee = false;
+		this.mustFlee = false;
+		this.dontLeavePost = false;
+		this.opponent = null;
+		this.previousOpponent = null;
+		this.bloodyMessed = false;
+		this.wanderFarDest = Vector3.zero;
+		this.critted = false;
+		this.hitByRocket = Vector3.zero;
+		this.justHitByAgent = null;
+		this.justHitByAgent2 = null;
+		this.lastHitByAgent = null;
+		this.killedByAgent = null;
+		this.killedByAgentIndirect = null;
+		this.killsForEmployer = 0;
+		this.cantSleep = false;
+		this.battlingBeforeTrip = false;
+		this.justGotUp = false;
+		this.hasWindow = false;
+		this.runBackToPosition = false;
+		this.goBackToPosition = false;
+		this.hasFled = false;
+		this.normalEndurance = false;
+		this.halfEndurance = false;
+		this.halfEndurancePlus = false;
+		this.chargingForward = false;
+		this.bouncy = false;
+		this.setupStats = false;
+		this.justSpawned = false;
+		this.justSpawnedFourPlayer = false;
+		this.justKnocked = 0f;
+		this.mostRecentLandPos = Vector3.zero;
+		this.mostRecentLandPos2 = Vector3.zero;
+		this.isDummy = false;
+		this.previousActiveState = false;
+		this.previousPosition = Vector3.zero;
+		this.previousAngle = 0f;
+		this.previousPreviousAngle = 0f;
+		this.deathMethod = string.Empty;
+		this.deathMethodItem = string.Empty;
+		this.deathMethodObject = string.Empty;
+		this.deathKiller = string.Empty;
+		this.assignedObjectReal = null;
+		this.knockBackFrom = Vector3.zero;
+		this.freedAgents.Clear();
+		this.lastDamageVal = 0;
+		this.cantShowHealthBar = 0f;
+		this.pathing = 0;
+		this.turning = false;
+		this.agentFamily = string.Empty;
+		this.Desires.Clear();
+		this.Jobs.Clear();
+		this.interests.Clear();
+		this.patrolPointInterests.Clear();
+		this.dangerRels.Clear();
+		this.dangers.Clear();
+		this.dangersAvoid.Clear();
+		this.categories.Clear();
+		this.nearbyChunks.Clear();
+		this.startingAngle = 0;
+		this.defaultGoal = string.Empty;
+		this.mostRecentNoise = null;
+		this.AISpeedOffset = 0;
+		this.hue = 0;
+		this.enduranceStatDefault = 0;
+		this.strengthStatDefault = 0;
+		this.speedStatDefault = 0;
+		this.accuracyStatDefault = 0;
+		this.myDialogueList.Clear();
+		this.myDialogueType.Clear();
+		this.annoyedGetOut = string.Empty;
+		this.strike1 = string.Empty;
+		this.strike2 = string.Empty;
+		this.strike2Owner = string.Empty;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.agentID = this.gc.agentCount++;
+		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
+		{
+			this.gc.agentDic.Add(this.agentID, this);
+			this.gc.agentList.Add(this);
+			this.gc.agentDicWithBackups.Add(this.agentID, this);
+			this.gc.agentListWithBackups.Add(this);
+		}
+		else if (base.name != "DummyAgent")
+		{
+			this.gc.agentDicWithBackups.Add(this.agentID, this);
+			this.gc.agentListWithBackups.Add(this);
+		}
+		else
+		{
+			this.gc.dummyAgent = this;
+			this.isDummy = true;
+		}
+		this.relationships = base.GetComponent<Relationships>();
+		this.LOSRange = 13.44f;
+		this.LOSCone = 96f;
+		this.hearingRange = 100f;
+		this.statusEffects = base.GetComponent<StatusEffects>();
+		this.relationships = base.GetComponent<Relationships>();
+		this.inventory = base.GetComponent<InvDatabase>();
+		this.agentInvDatabase = base.GetComponent<InvDatabase>();
+		this.movement = base.GetComponent<Movement>();
+		this.skillPoints = base.GetComponent<SkillPoints>();
+		this.agentHitboxScript = this.tr.GetChild(0).GetComponent<AgentHitbox>();
+		this.agentHitbox = this.tr.GetChild(0).GetComponent<BoxCollider2D>();
+		this.dangerDetector = this.tr.FindChild("DangerDetector").GetComponent<CircleCollider2D>();
+		this.wallDestroyDetectorCollider = this.tr.FindChild("WallDestroyDetector").GetComponent<CircleCollider2D>();
+		this.agentCollider = base.GetComponent<CircleCollider2D>();
+		this.wallDestroyDetector = base.GetComponentInChildren<WallDestroyDetector>();
+		this.agentSprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		this.agentSpriteTransform = this.agentSprite.transform;
+		this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
+		this.agentHelperTr = this.tr.FindChild("AgentHelper").transform;
+		this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
+		this.agentItemCollider = this.tr.GetChild(2).GetComponent<BoxCollider2D>();
+		this.agentItemColliderTr = this.tr.GetChild(2).transform;
+		this.myCollider2D = base.GetComponent<Collider2D>();
+		this.agentInteractions = new AgentInteractions();
+		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
+		this.playfieldObjectType = "Agent";
+		this.playfieldObjectAgent = this;
+		this.brain = base.GetComponent<Brain>();
+		this.brainUpdate = base.GetComponent<BrainUpdate>();
+		this.combat = base.GetComponent<Combat>();
+		this.goalDetails = base.GetComponent<GoalDetails>();
+		this.pathfindingAI = base.GetComponent<PathfindingAI>();
+		this.gun = base.GetComponentInChildren<Gun>();
+		this.melee = base.GetComponentInChildren<Melee>();
+		this.rigidBody2D = base.GetComponent<Rigidbody2D>();
+		this.pathSeeker = base.GetComponent<Seeker>();
+		this.noiseSeeker = this.tr.FindChild("NoiseSeeker").GetComponent<Seeker>();
+		this.noiseSeekerScript = this.noiseSeeker.GetComponent<NoiseSeeker>();
+		this.wholeBody = this.agentHitbox.transform.FindChild("WholeBody").GetComponent<WholeBody>();
+		this.wholeBody.gc = this.gc;
+		this.wholeBody.agent = this;
+		this.rotationThreshold = 1f;
+		this.lerpRateRot = 15f;
+	}
+
+	public override void OnStartLocalPlayer()
+	{
+		Debug.Log("OnStartLocalPlayer");
+		this.GetNetIdentity();
+		this.SetIdentity();
+		if (!base.isServer)
+		{
+			this.gc.CreateMultPlayerAgent(base.gameObject, 1);
+		}
+	}
+
+	[Client]
+	private void GetNetIdentity()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogWarning("[Client] function 'System.Void Agent::GetNetIdentity()' called on server");
+			return;
+		}
+		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+		this.NetworkplayerUniqueID = this.MakeUniqueIdentity();
+		this.NetworkplayerUniqueNum = int.Parse(this.objectNetID.ToString());
+		this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum);
+	}
+
+	private void SetIdentity()
+	{
+		if (!base.isLocalPlayer)
+		{
+			base.name = this.playerUniqueID;
+		}
+		else
+		{
+			base.name = "Playerr";
+		}
+	}
+
+	private string MakeUniqueIdentity()
+	{
+		if (this.gc.sessionDataBig.multPlayerName != string.Empty && this.gc.sessionDataBig.multPlayerName != null)
+		{
+			return this.gc.sessionDataBig.multPlayerName;
+		}
+		return "Playerr" + this.objectNetID.ToString();
+	}
+
+	[Command]
+	private void CmdTellServerMyIdentity(string myName, int myNum)
+	{
+		this.NetworkplayerUniqueID = myName;
+		this.NetworkplayerUniqueNum = myNum;
+	}
+
+	private void Start()
+	{
+		this.StartReal();
+	}
+
+	public void StartReal()
+	{
+		this.currentlySettingUpStats = true;
+		if (this.gc.multiplayerMode)
+		{
+			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+			if (this.objectMult.hostPlayer)
+			{
+				this.gc.hostPlayer = this;
+			}
+			if (this.gc.serverPlayer && this.gc.multiplayerMode && this.localPlayer)
+			{
+				this.objectMult.StartCoroutine(this.objectMult.WaitForEveryoneToFinishLevel());
+				this.objectMult.WaitForEveryoneToDie();
+			}
+			if (this.localPlayer || this.playerColor == 0)
+			{
+			}
+			if (!this.gc.serverPlayer)
+			{
+				if (this.playerColor != 0 && !this.gc.playerAgentList.Contains(this))
+				{
+					this.gc.playerAgentList.Add(this);
+				}
+				if (this.playerUniqueID.Contains("Playerr") && this.isPlayer == 0)
+				{
+					this.isPlayer = this.playerColor + 2;
+					base.name = this.playerUniqueID;
+					if (!base.GetComponent<NetworkVisibilityPlayer>())
+					{
+					}
+				}
+				if (base.name != "DummyAgent")
+				{
+					this.relationships.SetupRelationshipList();
+					this.relationships.SetupRelationshipList2();
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent = this.gc.agentList[i];
+						if (this != agent)
+						{
+							this.relationships.SetupRelationshipOriginal(agent);
+							agent.relationships.SetupRelationshipOriginal(this);
+						}
+					}
+				}
+				if (this.objectMultExtra.notReadyToEnterLevel)
+				{
+					this.invisible = true;
+					this.statusEffects.Disappear(true);
+				}
+			}
+			if (this.disappeared && this.dead)
+			{
+				base.StartCoroutine(this.statusEffects.DisappearOnClient());
+			}
+		}
+		if (this.gc.multiplayerMode && this.isPlayer == 0)
+		{
+			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+			base.GetComponent<NetworkIdentity>().localPlayerAuthority = false;
+		}
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || (!this.gc.serverPlayer && !this.localPlayer)))
+		{
+			this.agentCollider.enabled = false;
+		}
+		if (this.gc.multiplayerMode && (base.name == "Agent(Clone)" || base.name == string.Empty))
+		{
+			this.SetIdentity();
+			this.gc.AddMultPlayerDetails(base.gameObject, this.gc.playerAgentList.Count + 2);
+		}
+		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
+		{
+			this.LoadDialogue();
+			this.gc.sessionDataBig.loadedDialogue = true;
+		}
+		this.tr.parent = this.gc.agentsNest.transform;
+		this.description = this.gc.nameDB.GetName(this.agentName, "Description");
+		this.playerIdentifier = this.spr.transform.FindChild("PlayerIdentifier").gameObject;
+		tk2dSprite component = this.playerIdentifier.GetComponent<tk2dSprite>();
+		if (this.isPlayer > 0)
+		{
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				if (this.isPlayer == 1)
+				{
+					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
+				}
+				else if (this.isPlayer == 2)
+				{
+					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier2"));
+				}
+				else if (this.isPlayer == 3)
+				{
+					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier3"));
+				}
+				else if (this.isPlayer == 4)
+				{
+					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
+				}
+				else if (this.isPlayer == 5)
+				{
+					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
+				}
+			}
+			else if (this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.WaitToSetPlayerIdentifier());
+			}
+			else
+			{
+				component.gameObject.SetActive(false);
+			}
+		}
+		else
+		{
+			component.gameObject.SetActive(false);
+		}
+		if (this.isPlayer > 0)
+		{
+			base.StartCoroutine(this.GetJustHitByAgentWhenPossible());
+		}
+		this.interest = null;
+		this.patrolPointInterest = null;
+		this.danger = null;
+		this.employer = null;
+		this.curQuest = null;
+		this.questGiverQuest = null;
+		this.questEnderQuest = null;
+		this.killForQuest = null;
+		this.rescueForQuest = null;
+		if (this.agentName == "ObjectAgent" || this.agentName == "Hologram")
+		{
+			base.GetComponent<Rigidbody2D>().isKinematic = true;
+			this.spr.GetComponent<BoxCollider2D>().enabled = false;
+			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
+			this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = false;
+			this.bulletsCanPass = true;
+			this.meleeCanPass = true;
+		}
+		if (!this.setupStats)
+		{
+			this.SetupAgentStats(string.Empty);
+		}
+		if (this.isPlayer == 0 || !this.localPlayer)
+		{
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentHealthBarPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			AgentHealthBar component2 = gameObject.GetComponent<AgentHealthBar>();
+			gameObject.transform.SetParent(this.gc.agentHealthBarNest.transform);
+			component2.agent = this;
+			component2.playfieldObject = this;
+			this.agentHealthBar = component2;
+		}
+		else
+		{
+			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.operatingBarPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			OperatingBar component3 = gameObject2.GetComponent<OperatingBar>();
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+			{
+				gameObject2.transform.SetParent(this.gc.operatingBarNest.transform);
+			}
+			else if (this.isPlayer == 1)
+			{
+				gameObject2.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+				gameObject2.layer = 1;
+			}
+			else if (this.isPlayer == 2)
+			{
+				gameObject2.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+				gameObject2.layer = 2;
+			}
+			else if (this.gc.fourPlayerMode)
+			{
+				if (this.isPlayer == 3)
+				{
+					gameObject2.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+					gameObject2.layer = 2;
+				}
+				else if (this.isPlayer == 4)
+				{
+					gameObject2.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+					gameObject2.layer = 2;
+				}
+			}
+			component3.agent = this;
+			component3.playfieldObject = this;
+			this.operatingBar = component3;
+			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.playerIndicatorPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			PlayerIndicator component4 = gameObject3.GetComponent<PlayerIndicator>();
+			gameObject3.transform.SetParent(this.gc.playerIndicatorNest.transform);
+			component4.agent = this;
+			component4.playfieldObject = this;
+			this.playerIndicator = component4;
+			if (this.gc.multiplayerMode)
+			{
+				if (this.playerColor == 1)
+				{
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.cyan;
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowBlue");
+				}
+				else if (this.playerColor == 2)
+				{
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.green;
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowGreen");
+				}
+				else if (this.playerColor == 3)
+				{
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.magenta;
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowMagenta");
+				}
+				else if (this.playerColor == 4)
+				{
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.yellow;
+					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowYellow");
+				}
+			}
+			else if (this.isPlayer == 2)
+			{
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.green;
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player2", "Interface");
+				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowGreen");
+			}
+			else if (this.isPlayer == 3)
+			{
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.magenta;
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player3", "Interface");
+				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowMagenta");
+			}
+			else if (this.isPlayer == 4)
+			{
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.yellow;
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player4", "Interface");
+				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowYellow");
+			}
+			else
+			{
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.cyan;
+				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player1", "Interface");
+				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowBlue");
+			}
+		}
+		if (this.gc.multiplayerMode)
+		{
+			if (base.isLocalPlayer)
+			{
+				this.objectMult.InvokeRepeating("ProvideRotationToServer", 0.01f, 0.1f);
+				if (!this.gc.serverPlayer)
+				{
+					this.objectMult.InvokeRepeating("ProvideWalkingToServer", 0.01f, 0.1f);
+				}
+				Debug.Log(string.Concat(new object[] { "UNIQUEID: ", this.playerUniqueID, " - ", this.playerColor }));
+				this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueID, string.Empty);
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.objectMult.InvokeRepeating("ProvideRotationToServer", 0.01f, 0.1f);
+			}
+		}
+		this.gc.spawnerMain.SetLighting(this);
+		if (this.gc.multiplayerMode && !this.brainUpdate.startedBrain && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || !this.gc.serverPlayer))
+		{
+			this.brain.active = true;
+			base.StartCoroutine(this.brainUpdate.StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+		}
+		if (!this.transforming && !this.possessing && !this.wasPossessing && !this.gc.serverPlayer && !this.localPlayer && this.agentHealthBar != null && this.playerColor == 0 && !this.isDummy && !base.name.Contains("Backup"))
+		{
+			this.cantShowHealthBar = 1f;
+			this.health = (float)this.currentHealth;
+			this.agentHealthBar.ChangeHealth();
+			base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
+		}
+		this.currentlySettingUpStats = false;
+	}
+
+	private IEnumerator GetJustHitByAgentWhenPossible()
+	{
+		while (GameObject.Find("DummyAgent") == null)
+		{
+			yield return null;
+		}
+		this.justHitByAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+		yield break;
+	}
+
+	private IEnumerator TestStatusEffect()
+	{
+		yield return new WaitForSeconds(0.1f);
+		yield break;
+	}
+
+	private IEnumerator WaitToGetNewClientInfo()
+	{
+		while (this.playerUniqueNum == 0 && (this.playerUniqueID == string.Empty || this.playerUniqueID == null))
+		{
+			yield return null;
+		}
+		if (!this.gc.playerAgentList.Contains(this))
+		{
+			this.gc.playerAgentList.Add(this);
+		}
+		this.isPlayer = this.playerColor + 2;
+		base.name = this.playerUniqueID;
+		if (!base.GetComponent<NetworkVisibilityPlayer>())
+		{
+		}
+		this.SetPlayerIdentifier();
+		yield break;
+	}
+
+	private IEnumerator WaitToSetPlayerIdentifier()
+	{
+		while (this.playerUniqueNum == 0 && (this.playerUniqueID == string.Empty || this.playerUniqueID == null))
+		{
+			yield return null;
+		}
+		this.SetPlayerIdentifier();
+		yield break;
+	}
+
+	public void SetPlayerIdentifier()
+	{
+		Debug.Log(string.Concat(new object[] { "SetPlayerIdentifier ", this, " - ", this.playerColor }));
+		tk2dSprite component = this.spr.transform.FindChild("PlayerIdentifier").GetComponent<tk2dSprite>();
+		component.gameObject.SetActive(true);
+		switch (this.playerColor)
+		{
+		case 1:
+			component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
+			break;
+		case 2:
+			component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier2"));
+			break;
+		case 3:
+			component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier3"));
+			break;
+		case 4:
+			component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
+			break;
+		}
+		this.gc.minimap.SetPlayerMarkerActive(this, this.playerColor);
+		this.gc.minimapBig.SetPlayerMarkerActive(this, this.playerColor);
+		base.StartCoroutine(this.WaitToRetrieveTraits());
+		base.InvokeRepeating("GetPing", -0.1f, 1f);
+	}
+
+	public void GetPing()
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < NetworkServer.connections.Count; i++)
+			{
+				NetworkConnection networkConnection = NetworkServer.connections[i];
+				if (networkConnection != null)
+				{
+					byte b;
+					this.clientPing = NetworkTransport.GetCurrentRtt(NetworkServer.serverHostId, networkConnection.connectionId, out b);
+				}
+			}
+		}
+		else
+		{
+			this.clientPing = this.gc.networkManagerExtra.client.GetRTT();
+		}
+	}
+
+	private IEnumerator WaitToRetrieveTraits()
+	{
+		while (this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		if (!this.gc.serverPlayer && !this.localPlayer)
+		{
+			this.gc.playerAgent.objectMult.CallCmdRetrieveTraits(this.objectNetID);
+		}
+		yield break;
+	}
+
+	public void SetupAgentStats(string transformationType)
+	{
+		if (!this.agentHitboxScript.didSetup && !this.invisible)
+		{
+			this.agentHitboxScript.Start2();
+		}
+		if (!this.inventory.createdInventory)
+		{
+			this.inventory.CreateInventory();
+		}
+		this.setupStats = true;
+		this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+		if (this.isPlayer > 0 && this.gc.debugMode && !this.possessing)
+		{
+			base.StartCoroutine(this.TestStatusEffect());
+		}
+		if (transformationType == "Possessing")
+		{
+		}
+		if (!this.transforming && !this.possessing && !this.wasPossessing)
+		{
+			this.cantShowHealthBar = 1f;
+		}
+		this.agentHitboxScript.eyesColor = Color.white;
+		bool flag = false;
+		if (((this.isPlayer > 0 && this.localPlayer) || (this.gc.serverPlayer && this.npcFromPreviousLevel > 0) || this.gc.sessionData.filled[this.playerColor]) && this.gc.sessionData.gotData && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.isPlayer - 1]) && !this.transforming && !this.possessing && !this.wasPossessing)
+		{
+			flag = true;
+			if ((this.isPlayer > 0 || this.playerColor != 0) && this.gc.challenges.Contains("NewCharacterEveryLevel"))
+			{
+				if (!this.gc.multiplayerMode)
+				{
+					List<string> list = new List<string>();
+					foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+					{
+						if (unlock.unlockType == "Agent" && unlock.unlocked)
+						{
+							list.Add(unlock.unlockName);
+						}
+					}
+					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
+				}
+				flag = false;
+			}
+		}
+		if (!flag)
+		{
+			if (this.gc.challenges.Contains("Sandbox") && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
+			{
+				this.inventory.AddItemPlayerStart("ItemTeleporter", 0);
+			}
+			if (this.gc.challenges.Contains("RocketLaunchers") && this.isPlayer != 0 && !this.inventory.HasItem("RocketLauncher") && !this.gc.sessionData.gotData)
+			{
+				this.inventory.AddItemPlayerStart("RocketLauncher", 0);
+			}
+		}
+		if (!flag)
+		{
+			if (this.agentName == "Actor")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("Likeable");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Ruckus", 5);
+				this.AddDesire("Food");
+				this.AddDesire("Drugs");
+				this.AddDesire("Sex");
+			}
+			else if (this.agentName == "Alien")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(2);
+				this.SetAccuracy(3);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddDesire("Money");
+			}
+			else if (this.agentName == "Artist")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("Likeable");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Ruckus", 5);
+				this.AddDesire("Food");
+				this.AddDesire("Drugs");
+				this.AddDesire("Sex");
+				this.inventory.AddItemPlayerStart("CigaretteLighter", 0);
+				this.inventory.AddItemPlayerStart("Cigarettes", 0);
+			}
+			else if (this.agentName == "Assassin")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(2);
+				this.SetSpeed(3);
+				this.statusEffects.GiveSpecialAbility("InvisibleLimitedItem");
+				this.statusEffects.AddTrait("Backstabber");
+				this.statusEffects.AddTrait("SleepKiller");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.inventory.AddItemPlayerStart("Sword", 0);
+				this.inventory.AddItemPlayerStart("Shuriken", 10);
+				this.inventory.AddItemPlayerStart("HearingBlocker", 0);
+				this.inventory.AddItemPlayerStart("QuickEscapeTeleporter", 0);
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+			}
+			else if (this.agentName == "Athlete")
+			{
+				this.SetStrength(3);
+				this.SetEndurance(3);
+				this.SetAccuracy(0);
+				this.SetSpeed(2);
+				this.statusEffects.GiveSpecialAbility("Charge");
+				this.statusEffects.AddTrait("NoTechSkill");
+				this.statusEffects.AddTrait("BadTrader");
+				this.statusEffects.AddTrait("Loud");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddDesire("Food");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("BaseballBat", 0);
+				this.inventory.AddItemPlayerStart("Steroids", 0);
+				this.agentHitboxScript.legsColor = new Color32(135, 135, 135, byte.MaxValue);
+			}
+			else if (this.agentName == "Bartender")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(2);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("ServeDrinks");
+				this.statusEffects.AddTrait("Likeable");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.statusEffects.AddTrait("IdentifyScience");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 2;
+				this.AddDesire("Alcohol");
+				this.AddDesire("Sex");
+				this.inventory.AddItemPlayerStart("DrinkMixer", 0);
+				this.inventory.AddItemPlayerStart("Whiskey", 0);
+				this.inventory.AddItemPlayerStart("Beer", 0);
+				this.inventory.AddItemPlayerStart("Hypnotizer2", 3);
+				this.inventory.AddItemPlayerStart("Haterator", 3);
+				base.SetupSpecialInvDatabase();
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+			}
+			else if (this.agentName == "Bouncer")
+			{
+				this.SetStrength(2);
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.SetEndurance(5);
+				}
+				else
+				{
+					this.SetEndurance(3);
+				}
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("KnockbackLess");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.dontLeavePost = true;
+				this.AddJob("Bribe", 5);
+				this.AddDesire("Weapons");
+				this.inventory.AddItemPlayerStart("BaseballBat", 0);
+				if (this.defaultGoal == string.Empty)
+				{
+					this.defaultGoal = "Guard";
+				}
+				this.agentHitboxScript.legsColor = new Color32(68, 0, 68, byte.MaxValue);
+			}
+			else if (this.agentName == "Businessman")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				if (this.gc.levelType != "HomeBase")
+				{
+					this.statusEffects.AddTrait("Addict");
+				}
+				this.statusEffects.AddTrait("IdentifyScience");
+				this.statusEffects.AddTrait("StatusEffectsLonger");
+				this.statusEffects.AddTrait("CanBorrowMoney");
+				this.statusEffects.AddTrait("GoodTrader");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddDesire("Sex");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Money", 500);
+				this.inventory.AddItemPlayerStart("Cocaine", 0);
+			}
+			else if (this.agentName == "Cannibal")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(0);
+				this.SetSpeed(3);
+				this.statusEffects.AddTrait("StrongLunge");
+				this.statusEffects.AddTrait("Dumb");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 2;
+				this.modVigilant = 1;
+			}
+			else if (this.agentName == "Caveman")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(2);
+				this.SetAccuracy(0);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("StrongLunge");
+				this.statusEffects.AddTrait("Dumb");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 2;
+				this.modVigilant = 0;
+				this.AddDesire("Food");
+			}
+			else if (this.agentName == "Celebrity")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("Likeable");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Ruckus", 5);
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.AddDesire("Sex");
+			}
+			else if (this.agentName == "Comedian")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(0);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.GiveSpecialAbility("Joke");
+				this.statusEffects.AddTrait("KnockbackMore");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.inventory.AddItemPlayerStart("Cocaine", 0);
+				this.inventory.AddItemPlayerStart("BaconCheeseburger", 0);
+				this.inventory.AddItemPlayerStart("Whiskey", 0);
+				this.inventory.AddItemPlayerStart("Cigarettes", 0);
+				this.agentHitboxScript.legsColor = new Color32(27, 76, 133, byte.MaxValue);
+			}
+			else if (this.agentName == "Cop")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				if (this.isPlayer != 0 || this.isDummy)
+				{
+					this.statusEffects.GiveSpecialAbility("Handcuffs");
+				}
+				this.enforcer = true;
+				this.statusEffects.AddTrait("TheLaw");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.modLeashes = 1;
+				this.AddJob("IgnoreCrimes", 5);
+				this.AddDesire("Weapons");
+				this.AddDesire("Supplies");
+				this.inventory.AddItemPlayerStart("PoliceBaton", 0);
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.startingHeadPiece = "CopHat";
+				if (this.defaultGoal == string.Empty && this.ownerID == 0)
+				{
+					this.defaultGoal = "Wander";
+				}
+				this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+			}
+			else if (this.agentName == "Cop2")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(3);
+				this.SetSpeed(3);
+				this.enforcer = true;
+				this.statusEffects.AddTrait("TheLaw");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 1;
+				this.AddJob("IgnoreCrimes", 5);
+				this.AddDesire("Weapons");
+				this.AddDesire("Supplies");
+				this.inventory.AddItemPlayerStart("PoliceBaton", 0);
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+			}
+			else if (this.agentName == "Doctor")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.GiveSpecialAbility("ChloroformHankie");
+				this.statusEffects.AddTrait("CantUseWeapons");
+				this.statusEffects.AddTrait("MedicalProfessional");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Heal", 5);
+				this.AddDesire("Supplies");
+				this.AddDesire("Technology");
+				this.inventory.AddItemPlayerStart("FirstAidKit", 0);
+				this.inventory.AddItemPlayerStart("HearingBlocker", 3);
+				this.inventory.startingHeadPiece = "DoctorHeadLamp";
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+			}
+			else if (this.agentName == "DrugDealer")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(3);
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.statusEffects.AddTrait("IdentifyScience");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Cocaine", 0);
+				this.inventory.AddItemPlayerStart("Steroids", 0);
+				this.inventory.AddItemPlayerStart("Syringe", 0);
+				this.inventory.AddItemPlayerStart("Syringe", 0);
+				this.inventory.AddItemPlayerStart("Syringe", 0);
+				base.SetupSpecialInvDatabase();
+				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
+			}
+			else if (this.agentName == "Farmer")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddDesire("Food");
+			}
+			else if (this.agentName == "Firefighter")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(2);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("Likeable");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddDesire("Supplies");
+				this.inventory.AddItemPlayerStart("FireExtinguisher", 0);
+				this.inventory.AddItemPlayerStart("FireproofSuit", 0);
+			}
+			else if (this.agentName == "Gangbanger")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("HatesRivalGang");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Weapons");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Knife", 0);
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.AddItemPlayerStart("FriendPhone", 2);
+				this.inventory.AddItemPlayerStart("Boombox", 0);
+				this.inventory.startingHeadPiece = "HatBlue";
+				this.agentHitboxScript.legsColor = new Color32(23, 57, 103, byte.MaxValue);
+			}
+			else if (this.agentName == "GangbangerB")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("HatesRivalGang");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Weapons");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Knife", 0);
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.AddItemPlayerStart("FriendPhone", 2);
+				this.inventory.AddItemPlayerStart("Boombox", 0);
+				this.inventory.startingHeadPiece = "HatRed";
+				this.agentHitboxScript.legsColor = new Color32(103, 23, 23, byte.MaxValue);
+			}
+			else if (this.agentName == "Ghost")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(3);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddDesire("Weird");
+				this.defaultGoal = "Wander";
+				this.ghost = true;
+				this.agentItemColliderTr.gameObject.SetActive(false);
+			}
+			else if (this.agentName == "Gorilla")
+			{
+				this.SetStrength(3);
+				this.SetEndurance(3);
+				this.SetAccuracy(0);
+				this.SetSpeed(3);
+				this.statusEffects.GiveSpecialAbility("Lunge");
+				this.statusEffects.AddTrait("CantSpeakEnglish");
+				this.statusEffects.AddTrait("Unlikeable");
+				this.statusEffects.AddTrait("CantUseGuns");
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("HatesScientist");
+				this.statusEffects.AddTrait("BananaLover");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 2;
+				this.modVigilant = 0;
+				this.canGoBetweenLevels = true;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Money");
+				this.inventory.AddItemPlayerStart("Banana", 2);
+				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
+				this.usesNewHead = true;
+			}
+			else if (this.agentName == "Guard")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 2;
+				this.AddJob("Bribe", 5);
+				this.AddDesire("Weapons");
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.startingHeadPiece = "Sunglasses";
+				if (this.defaultGoal == string.Empty)
+				{
+					this.defaultGoal = "Guard";
+				}
+				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+			}
+			else if (this.agentName == "Hacker")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.GiveSpecialAbility("Laptop");
+				this.statusEffects.AddTrait("TechExpert");
+				this.statusEffects.AddTrait("KnockbackMore");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Hack", 5);
+				this.inventory.AddItemPlayerStart("TimeBomb", 3);
+				this.inventory.AddItemPlayerStart("HologramItem", 3);
+				this.inventory.startingHeadPiece = "HackerGlasses";
+				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
+			}
+			else if (this.agentName == "Hobo")
+			{
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.SetStrength(0);
+					this.SetEndurance(0);
+					this.SetAccuracy(0);
+					this.SetSpeed(0);
+					this.modMeleeSkill = 0;
+					this.modGunSkill = 0;
+					this.modToughness = 0;
+					this.modVigilant = 0;
+					this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+				}
+				else
+				{
+					this.SetStrength(0);
+					this.SetEndurance(1);
+					this.SetAccuracy(1);
+					this.SetSpeed(1);
+					this.statusEffects.AddTrait("MoreSkillPoints2");
+					this.statusEffects.AddTrait("MoreTraitChoices");
+					this.statusEffects.AddTrait("IncreaseStatEvery2Levels");
+					this.modMeleeSkill = 0;
+					this.modGunSkill = 0;
+					this.modToughness = 0;
+					this.modVigilant = 0;
+					this.AddJob("Ruckus", 5);
+					this.AddDesire("Food");
+					this.AddDesire("Drugs");
+					this.AddDesire("Alcohol");
+					this.inventory.AddItemPlayerStart("Whiskey", 0);
+					this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+				}
+			}
+			else if (this.agentName == "Hologram")
+			{
+				this.hologram = true;
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+			}
+			else if (this.agentName == "Janitor")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 1;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Supplies");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("LeafBlower", 0);
+			}
+			else if (this.agentName == "Judge")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("IgnoreCrimes", 5);
+			}
+			else if (this.agentName == "Lawyer")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(3);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("GoodTrader");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("IgnoreCrimes", 5);
+			}
+			else if (this.agentName == "Magician")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(2);
+				this.SetSpeed(3);
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 2;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Weird");
+			}
+			else if (this.agentName == "Mortician")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(3);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Weird");
+				this.inventory.AddItemPlayerStart("Shovel", 0);
+			}
+			else if (this.agentName == "Musician")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Ruckus", 5);
+				this.AddDesire("Food");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+			}
+			else if (this.agentName == "ObjectAgent")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.objectAgent = true;
+			}
+			else if (this.agentName == "OfficeDrone")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.AddItemPlayerStart("Beer", 0);
+				this.inventory.AddItemPlayerStart("HamSandwich", 0);
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+			}
+			else if (this.agentName == "Pastor")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+			}
+			else if (this.agentName == "Pimp")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(2);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("FastLunge");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddJob("Purchase", 5);
+				this.AddDesire("Sex");
+				this.AddDesire("Weapons");
+				this.AddDesire("Drugs");
+				this.inventory.AddItemPlayerStart("Knife", 0);
+				this.inventory.AddItemPlayerStart("Codpiece", 0);
+			}
+			else if (this.agentName == "Politician")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddDesire("Sex");
+				this.AddDesire("Drugs");
+				this.inventory.AddItemPlayerStart("Cocaine", 0);
+			}
+			else if (this.agentName == "Prostitute")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("GoodTrader");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Proposition", 5);
+				this.AddDesire("Sex");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Condom", 0);
+				this.inventory.AddItemPlayerStart("Cocaine", 0);
+			}
+			else if (this.agentName == "Reporter")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(2);
+				this.SetSpeed(3);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 1;
+			}
+			else if (this.agentName == "ResistanceLeader")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.dontLeavePost = true;
+				this.agentHitboxScript.legsColor = new Color32(68, 0, 68, byte.MaxValue);
+			}
+			else if (this.agentName == "Robot")
+			{
+				this.SetStrength(3);
+				this.SetEndurance(90);
+				this.SetAccuracy(90);
+				this.SetSpeed(90);
+				this.statusEffects.AddTrait("KnockbackLess");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 3;
+				this.modVigilant = 0;
+				this.preventsMindControl = true;
+				this.preventStatusEffects = true;
+				if (this.defaultGoal == string.Empty)
+				{
+					this.defaultGoal = "RobotFollow";
+				}
+				this.AddDesire("Supplies");
+				this.AddDesire("Technology");
+				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
+				this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f));
+				gameObject.transform.parent = this.tr;
+				this.inhuman = true;
+				this.usesNewHead = true;
+				if (this.isPlayer == 0)
+				{
+					this.importantToClient = true;
+				}
+			}
+			else if (this.agentName == "Scientist")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("TechExpert");
+				this.statusEffects.AddTrait("IdentifyScience");
+				this.statusEffects.AddTrait("HatesGorilla");
+				this.statusEffects.AddTrait("KnockbackMore");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddDesire("Technology");
+				this.AddDesire("Supplies");
+				this.inventory.AddItemPlayerStart("TranquilizerGun", 0);
+				this.inventory.AddItemPlayerStart("ShrinkRay", 0);
+				this.inventory.AddItemPlayerStart("FreezeRay", 0);
+				this.inventory.AddItemPlayerStart("GhostBlaster", 0);
+				this.inventory.AddItemPlayerStart("Giantizer", 2);
+				this.inventory.AddItemPlayerStart("RagePoison", 3);
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+			}
+			else if (this.agentName == "ShapeShifter")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(3);
+				this.statusEffects.GiveSpecialAbility("Possess");
+				this.statusEffects.AddTrait("Naked", true);
+				this.statusEffects.AddTrait("Diminutive", true);
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.shirtless = true;
+				this.pantsless = true;
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.agentHitboxScript.eyesColor = Color.red;
+				if (!this.shapeShifter || this.isDummy)
+				{
+					this.inventory.AddItemPlayerStart("Depossessor", 0);
+					this.shapeShifter = true;
+				}
+			}
+			else if (this.agentName == "Shopkeeper")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(3);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("ArtOfTheDeal");
+				this.statusEffects.AddTrait("GoodTrader");
+				if (this.gc.levelType != "Tutorial")
+				{
+					this.modMeleeSkill = 1;
+					this.modGunSkill = 1;
+					this.modToughness = 1;
+					this.modVigilant = 1;
+				}
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Supplies");
+				this.AddDesire("Technology");
+				this.AddDesire("Weapons");
+				this.inventory.AddItemPlayerStart("PortableSellOMatic", 0);
+				this.inventory.AddItemPlayerStart("Shotgun", 0);
+				this.inventory.AddItemPlayerStart("KillProfiter", 0);
+				this.inventory.AddItemPlayerStart("MiniFridge", 0);
+				this.inventory.AddItemPlayerStart("FreeItemVoucher", 0);
+				base.SetupSpecialInvDatabase();
+				if (this.defaultGoal == string.Empty)
+				{
+					this.defaultGoal = this.gc.Choose<string>("Guard", "CuriousObject", new string[0]);
+				}
+				this.agentHitboxScript.legsColor = new Color32(66, 58, 24, byte.MaxValue);
+			}
+			else if (this.agentName == "Slave")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(0);
+				this.SetAccuracy(1);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.canGoBetweenLevels = true;
+				this.AddDesire("Food");
+				this.inventory.startingHeadPiece = "SlaveHelmet";
+				if (this.defaultGoal == string.Empty)
+				{
+					this.defaultGoal = "Guard";
+				}
+				this.agentHitboxScript.legsColor = new Color32(20, 68, 64, byte.MaxValue);
+			}
+			else if (this.agentName == "Slavemaster")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(0);
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 1;
+				this.modVigilant = 1;
+				this.AddJob("Purchase", 5);
+				this.AddDesire("Weapons");
+				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+			}
+			else if (this.agentName == "Soldier")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(2);
+				this.SetAccuracy(3);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 2;
+				this.modVigilant = 1;
+				this.statusEffects.AddTrait("RegenerateHealthWhenLow");
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Weapons");
+				this.AddDesire("Supplies");
+				this.inventory.startingHeadPiece = "SoldierHelmet";
+				this.inventory.AddItemPlayerStart("MachineGun", 0);
+				this.inventory.AddItemPlayerStart("Grenade", 5);
+				this.inventory.AddItemPlayerStart("DoorDetonator", 3);
+				this.inventory.AddItemPlayerStart("LandMine", 3);
+				this.inventory.AddItemPlayerStart("KillProfiterAmmo", 1);
+				this.agentHitboxScript.legsColor = new Color32(42, 66, 38, byte.MaxValue);
+			}
+			else if (this.agentName == "Thief")
+			{
+				this.SetStrength(1);
+				this.SetEndurance(0);
+				this.SetAccuracy(1);
+				this.SetSpeed(3);
+				this.statusEffects.GiveSpecialAbility("StealingGlove");
+				this.statusEffects.AddTrait("HardToShoot");
+				this.statusEffects.AddTrait("Suspicious");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddJob("Lockpick", 5);
+				this.AddDesire("Supplies");
+				this.inventory.AddItemPlayerStart("Crowbar", 0);
+				this.inventory.AddItemPlayerStart("Lockpick", 3);
+				this.inventory.AddItemPlayerStart("SafeBuster", 3);
+				this.inventory.AddItemPlayerStart("CardboardBox", 3);
+				this.inventory.AddItemPlayerStart("WallBypasser", 5);
+				this.inventory.AddItemPlayerStart("WindowCutter", 3);
+				this.inventory.startingHeadPiece = "ThiefHat";
+				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+			}
+			else if (this.agentName == "Vampire")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(3);
+				this.statusEffects.GiveSpecialAbility("Bite");
+				this.statusEffects.AddTrait("BloodRestoresHealth");
+				this.statusEffects.AddTrait("InvisibleToCameras");
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.AddDesire("Weird");
+				this.AddDesire("Sex");
+				this.inventory.AddItemPlayerStart("Cologne", 1);
+				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+			}
+			else if (this.agentName == "Werewolf")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.statusEffects.GiveSpecialAbility("WerewolfTransform");
+				this.statusEffects.AddTrait("NoFollowers");
+				this.statusEffects.AddTrait("BadTrader");
+				this.statusEffects.AddTrait("KnockbackMore");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.canGoBetweenLevels = true;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Money");
+				this.inventory.AddItemPlayerStart("HamSandwich", 1);
+				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
+				this.usesNewHead = false;
+			}
+			else if (this.agentName == "WerewolfB")
+			{
+				this.SetStrength(5);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(7);
+				this.statusEffects.GiveSpecialAbility("WerewolfLunge");
+				this.statusEffects.AddTrait("Bloodlust");
+				this.statusEffects.AddTrait("LongLunge");
+				this.statusEffects.AddTrait("CantInteract");
+				this.statusEffects.AddTrait("CantSpeakEnglish");
+				this.statusEffects.AddTrait("Unlikeable");
+				this.statusEffects.AddTrait("CantUseWeapons2");
+				this.statusEffects.AddTrait("KnockbackLess");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 2;
+				this.modVigilant = 0;
+				this.canGoBetweenLevels = true;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Money");
+				this.agentHitboxScript.legsColor = new Color32(108, 108, 108, byte.MaxValue);
+				this.usesNewHead = true;
+			}
+			else if (this.agentName == "Worker")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(0);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 1;
+				this.modGunSkill = 1;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Supplies");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Wrench", 0);
+				this.inventory.AddItemPlayerStart("Saw", 0);
+				this.inventory.startingHeadPiece = "HardHat";
+				this.agentHitboxScript.legsColor = new Color32(26, 62, 120, byte.MaxValue);
+			}
+			else if (this.agentName == "Wrestler")
+			{
+				this.SetStrength(3);
+				this.SetEndurance(3);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.statusEffects.GiveSpecialAbility("Toss");
+				this.statusEffects.AddTrait("NoTechSkill");
+				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("Loud");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 0;
+				this.modToughness = 2;
+				this.modVigilant = 0;
+				this.inventory.AddStartingArmor("CodPiece");
+				this.inventory.AddItemPlayerStart("Steroids", 0);
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				this.shirtless = true;
+			}
+			else if (this.agentName == "Zombie")
+			{
+				this.SetStrength(3);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+				this.statusEffects.AddTrait("Zombify");
+				this.statusEffects.AddTrait("ZombieArmy");
+				this.statusEffects.AddTrait("EveryoneHatesZombie");
+				this.statusEffects.AddTrait("CantSpeakEnglish");
+				this.statusEffects.AddTrait("CantUseGuns");
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 0;
+				this.modToughness = 3;
+				this.modVigilant = 1;
+				this.AddJob("Recruit", 5);
+				this.AddDesire("Weapons");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+			}
+			else
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+			}
+		}
+		this.health = this.healthMax;
+		if (this.isPlayer > 0 && this.localPlayer && this.inventory.equippedSpecialAbility != null)
+		{
+			if (this == this.gc.playerAgent)
+			{
+				this.inventory.buffDisplay = this.gc.nonClickableGUI.GetComponentInChildren<BuffDisplay>();
+			}
+			else if (this.gc.coopMode && this == this.gc.playerAgent2)
+			{
+				this.inventory.buffDisplay = this.gc.nonClickableGUI2.GetComponentInChildren<BuffDisplay>();
+			}
+			else if (this.gc.fourPlayerMode && this == this.gc.playerAgent3)
+			{
+				this.inventory.buffDisplay = this.gc.nonClickableGUI3.GetComponentInChildren<BuffDisplay>();
+			}
+			else if (this.gc.fourPlayerMode && this == this.gc.playerAgent4)
+			{
+				this.inventory.buffDisplay = this.gc.nonClickableGUI4.GetComponentInChildren<BuffDisplay>();
+			}
+			this.inventory.buffDisplay.AddSpecialAbility();
+		}
+		if (this.inventory.startingHeadPiece != string.Empty && (this.inventory.equippedArmorHead == null || base.name == "DummyAgent"))
+		{
+			this.inventory.AddStartingHeadPiece(this.inventory.startingHeadPiece);
+		}
+		if (transformationType == string.Empty && !this.wasPossessing)
+		{
+			if (this.gc.multiplayerMode && this.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.playerColor])
+			{
+				this.gc.sessionData.RetrieveStats(this.playerColor, null);
+			}
+			else if (this.isPlayer > 0 && this.gc.sessionData.gotData && this.localPlayer && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.isPlayer - 1]))
+			{
+				this.gc.sessionData.RetrieveStats(this.isPlayer, null);
+			}
+			else if (this.npcFromPreviousLevel > 0)
+			{
+				this.gc.sessionData.RetrieveStats(this.npcFromPreviousLevel, this);
+			}
+			else if (this.isPlayer == 1 && this.gc.sessionDataBig.hairType[1] != null && this.gc.sessionDataBig.hairType[1] != string.Empty)
+			{
+				this.gc.sessionDataBig.RetrieveInitialStats(this.isPlayer);
+			}
+			else if (this.isPlayer == 2 && this.gc.sessionDataBig.hairType[2] != null && this.gc.sessionDataBig.hairType[2] != string.Empty)
+			{
+				this.gc.sessionDataBig.RetrieveInitialStats(this.isPlayer);
+			}
+			else if (this.gc.fourPlayerMode)
+			{
+				if (this.isPlayer == 3 && this.gc.sessionDataBig.hairType[3] != null && this.gc.sessionDataBig.hairType[3] != string.Empty)
+				{
+					this.gc.sessionDataBig.RetrieveInitialStats(this.isPlayer);
+				}
+				else if (this.isPlayer == 4 && this.gc.sessionDataBig.hairType[4] != null && this.gc.sessionDataBig.hairType[4] != string.Empty)
+				{
+					this.gc.sessionDataBig.RetrieveInitialStats(this.isPlayer);
+				}
+			}
+			if (this.gc.sessionDataBig.curLevelEndless == 1)
+			{
+				if (this.isPlayer == 1)
+				{
+					for (int i = 0; i < this.gc.sessionDataBig.loadouts1.Count; i++)
+					{
+						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], 0);
+					}
+					this.gc.sessionDataBig.loadouts1.Clear();
+				}
+				if (this.isPlayer == 2)
+				{
+					for (int j = 0; j < this.gc.sessionDataBig.loadouts2.Count; j++)
+					{
+						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], 0);
+					}
+					this.gc.sessionDataBig.loadouts2.Clear();
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					if (this.isPlayer == 3)
+					{
+						for (int k = 0; k < this.gc.sessionDataBig.loadouts3.Count; k++)
+						{
+							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], 0);
+						}
+						this.gc.sessionDataBig.loadouts3.Clear();
+					}
+					if (this.isPlayer == 4)
+					{
+						for (int l = 0; l < this.gc.sessionDataBig.loadouts4.Count; l++)
+						{
+							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], 0);
+						}
+						this.gc.sessionDataBig.loadouts4.Clear();
+					}
+				}
+			}
+		}
+		if (this.gc.multiplayerMode && this.playerColor != 0 && !this.possessing && !this.wasPossessing && !this.transforming && !this.gc.sessionData.gotData)
+		{
+			this.inventory.AddAgentTestItems();
+			this.objectMult.AddItemsPlayerStart();
+		}
+		if (this.defaultGoal == "Patrol")
+		{
+			bool flag2 = true;
+			for (int m = 0; m < this.gc.agentList.Count; m++)
+			{
+				if (this.gc.agentList[m].startingChunk == this.startingChunk && this.gc.agentList[m].patrolNum > 0 && this.gc.agentList[m].patrolNum == this.patrolNum && this.gc.agentList[m].defaultGoal == "Patrol" && this.gc.agentList[m] != this)
+				{
+					flag2 = false;
+				}
+			}
+			if (this.gc.percentChance(50) && flag2)
+			{
+				this.reversePatrol = true;
+			}
+		}
+		if (this.objectMult.modProtectsProperty > 0 && this.modToughness == 0)
+		{
+			this.modToughness = 1;
+		}
+		if (this.ownerID > 0 && this.modVigilant == 0 && this.agentName != "Bouncer")
+		{
+			this.modVigilant = 2;
+		}
+		if ((this.ownerID > 0 || this.defaultGoal == "Guard") && this.npcFromPreviousLevel == 0)
+		{
+			this.modLeashes = 1;
+		}
+		if (this.defaultGoal == string.Empty)
+		{
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			{
+				ObjectReal value = keyValuePair.Value;
+				if (value.objectName == "Bed" && this.gc.levelType != "HomeBase" && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f)
+				{
+					string text = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
+					if (text == "Sleep")
+					{
+						this.defaultGoal = "Sleep";
+						base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
+						this.tr.position = this.startingPosition;
+						Bed bed = (Bed)value;
+						bed.sleeperAgent = this;
+					}
+					break;
+				}
+			}
+		}
+		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
+		{
+			if (this.defaultGoal == string.Empty && this.ownerID > 0)
+			{
+				this.defaultGoal = this.gc.Choose<string>("Guard", "CuriousObject", new string[0]);
+				if (this.startingChunkReal != null && this.startingChunkRealDescription == "Hideout")
+				{
+					this.defaultGoal = this.gc.Choose<string>("Guard", "CuriousObject", new string[0]);
+				}
+			}
+			else if (this.defaultGoal == string.Empty && this.ownerID == 0 && this.gc.tileInfo.IsIndoors(this.tr.position))
+			{
+				this.defaultGoal = this.gc.Choose<string>("Idle", "CuriousObject", new string[0]);
+			}
+			else if (this.defaultGoal == string.Empty && this.ownerID == 0 && this.gc.levelShape == 0)
+			{
+				this.defaultGoal = "WanderFar";
+			}
+			else if (this.defaultGoal == string.Empty)
+			{
+				this.defaultGoal = "Idle";
+			}
+			this.annoyedGetOut = this.gc.nameDB.GetName(this.agentName + "_AnnoyedGetOut", "Dialogue");
+			this.strike1 = this.gc.nameDB.GetName(this.agentName + "_Strike1", "Dialogue");
+			this.strike2 = this.gc.nameDB.GetName(this.agentName + "_Strike2", "Dialogue");
+			this.strike2Owner = this.gc.nameDB.GetName(this.agentName + "_Strike2Owner", "Dialogue");
+		}
+		this.objectSprite.RefreshRenderer();
+		if (this.isPlayer == 0 && this.playerColor == 0)
+		{
+			base.SpawnNewMapMarker();
+		}
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			this.healthBar.UpdateHealthText();
+		}
+	}
+
+	public void AddDesire(string desireName)
+	{
+		Desire desire = new Desire();
+		desire.desireName = desireName;
+	}
+
+	public void AddJob(string jobName, int jobValue)
+	{
+		Job job = new Job();
+		job.jobName = jobName;
+		job.jobValue = jobValue;
+	}
+
+	public void SetStrength(int strengthNum)
+	{
+		this.strengthStatMod = strengthNum;
+	}
+
+	public void SetEndurance(int enduranceNum)
+	{
+		this.enduranceStatMod = enduranceNum;
+		if (enduranceNum == 90)
+		{
+			this.healthMax = 3000f;
+		}
+		else
+		{
+			this.healthMax = (float)(80 + this.enduranceStatMod * 20);
+		}
+		if ((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus) || this.possessing)
+		{
+			this.healthMax = Mathf.Round(this.healthMax / 3f);
+			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
+			{
+				this.healthMax = Mathf.Round(this.healthMax / 3f);
+			}
+		}
+		else if (this.halfEndurance)
+		{
+			this.healthMax = Mathf.Round(this.healthMax / 2f);
+			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
+			{
+				this.healthMax = Mathf.Round(this.healthMax / 2f);
+			}
+		}
+		else if (this.halfEndurancePlus)
+		{
+			this.healthMax = Mathf.Round(this.healthMax / 1.5f);
+			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
+			{
+				this.healthMax = Mathf.Round(this.healthMax / 2f);
+			}
+		}
+		if (this.gc.challenges.Contains("LowHealth"))
+		{
+			this.healthMax = Mathf.Round(this.healthMax / 4f);
+		}
+		if (this.health > this.healthMax)
+		{
+			this.health = this.healthMax;
+		}
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			this.healthBar.UpdateHealthText();
+			if (this.gc.loadComplete)
+			{
+				this.healthBar.StartChange();
+			}
+		}
+		this.objectMult.ChangeHealthMax();
+	}
+
+	public void ChangedHealth(float newVal)
+	{
+		if (!this.localPlayer)
+		{
+			this.health = newVal;
+			if (this.agentHealthBar != null)
+			{
+				this.agentHealthBar.ChangeHealth();
+			}
+		}
+	}
+
+	public void SetAccuracy(int accuracyNum)
+	{
+		this.accuracyStatMod = accuracyNum;
+	}
+
+	public void SetSpeed(int speedNum)
+	{
+		this.speedStatMod = speedNum;
+		this.FindSpeed();
+	}
+
+	public IEnumerator SetHealthDelay(float newAmount)
+	{
+		yield return new WaitForSeconds(0.3f);
+		this.health = newAmount;
+		if (this.agentHealthBar != null)
+		{
+			this.agentHealthBar.ChangeHealth();
+		}
+		this.settingNewHealth = false;
+		yield break;
+	}
+
+	public int FindSpeed()
+	{
+		float num;
+		if (this.speedStatMod == 90)
+		{
+			num = 500f;
+		}
+		else
+		{
+			num = (float)(1750 + this.speedStatMod * 250);
+		}
+		if (this.gc.scaledDown)
+		{
+			num *= 0.666f;
+		}
+		if (this.statusEffects.hasStatusEffect("Fast"))
+		{
+			num *= 1.5f;
+		}
+		if (this.statusEffects.hasStatusEffect("Slow"))
+		{
+			num /= 1.5f;
+		}
+		if (this.statusEffects.hasTrait("FastWhenHealthLow") && (!this.ghost || this.health > 0f))
+		{
+			int num2 = (int)(this.healthMax / 4f);
+			if (this.health <= (float)num2)
+			{
+				float num3 = this.health / (float)num2;
+				num3 = (1f - num3) * num * 1.5f;
+				num += num3;
+			}
+		}
+		if (this.statusEffects.hasStatusEffect("Paralyzed"))
+		{
+			num = 0f;
+		}
+		this.speedMax = (int)num;
+		return this.speedMax;
+	}
+
+	public float GetCurSpeed()
+	{
+		float num = (float)this.speedMax * 0.01f;
+		if (this.isPlayer <= 0 || !this.isOperating || !this.interactionHelper.interactingFar)
+		{
+		}
+		if (this.tripped)
+		{
+			num = 0f;
+		}
+		else if (this.tempDontMove && this.isPlayer == 0)
+		{
+			num = 0f;
+		}
+		else if (this.tempDontMoveIncludingPlayer)
+		{
+			num = 0f;
+		}
+		else if (this.dizzy)
+		{
+			num *= 0.1f;
+		}
+		else if (this.bitingAgent != null || this.arrestingAgent != null)
+		{
+			num = 4f;
+		}
+		else if (this.objectMult.chargingSpecialLunge)
+		{
+			num /= 2f;
+		}
+		else if (this.objectMult.chargingSpecialLunge)
+		{
+			num = 0f;
+		}
+		return num;
+	}
+
+	public float FindOperatingTime(PlayfieldObject operatingOnObject, float timeToUnlock)
+	{
+		if (this.interactionHelper.interactingFar)
+		{
+			timeToUnlock = 5f;
+			if (this.interactingUsingItem != null && this.interactingUsingItem.invItemName == "HackingTool")
+			{
+				timeToUnlock = 2f;
+			}
+		}
+		if (this.statusEffects.hasTrait("OperateQuickly"))
+		{
+			timeToUnlock *= 0.4f;
+		}
+		return timeToUnlock;
+	}
+
+	public void SetImageAngle()
+	{
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer > 0) || (!this.gc.serverPlayer && !this.localPlayer && (this.isPlayer != 0 || !this.gun.meshRenderer.enabled || !(this.mostRecentGoal == "Flee")))))
+		{
+			if (this.melee.attackAnimPlaying)
+			{
+				this.playerDir = this.movement.FindAngle8Dir(this.melee.meleeContainerTr.eulerAngles.z);
+			}
+			else if (this.combat.clientBattle && this.opponent != null && this.combat.canSee)
+			{
+				this.movement.RotateToObject(this.opponent.go);
+				this.playerDir = this.movement.FindAngle8Dir(this.tr.eulerAngles.z);
+				this.agentSpriteTransform.rotation = Quaternion.identity;
+				this.agentItemColliderTr.rotation = Quaternion.identity;
+				this.agentMouseBox.tr.rotation = Quaternion.identity;
+			}
+			else if (this.influenceAngle == 0)
+			{
+				this.playerDir = this.movement.FindAngle8Dir(this.tr.eulerAngles.z);
+			}
+			else
+			{
+				this.playerDir = this.movement.FindAngleFromByte(this.influenceAngle);
+			}
+			return;
+		}
+		float num = 0f;
+		bool flag = false;
+		bool flag2 = false;
+		this.NetworkinfluenceAngle = 0;
+		int num2 = 0;
+		if (this.gun.meshRenderer.enabled && this.isPlayer > 0)
+		{
+			num2 = 1;
+		}
+		if (this.isPlayer == 0 && !this.dead && this.gun.meshRenderer.enabled && this.mostRecentGoal == "Flee")
+		{
+			num2 = 1;
+		}
+		if (this.melee.attackAnimPlaying)
+		{
+			num2 = 2;
+		}
+		else if (this.objectMult.chargingSpecialLunge || this.objectMult.chargingSpecialCharge)
+		{
+			num2 = 3;
+		}
+		if (num2 == 0)
+		{
+			num = this.tr.eulerAngles.z;
+		}
+		else if (num2 == 1)
+		{
+			num = this.gun.gunContainerTr.eulerAngles.z;
+			flag2 = true;
+		}
+		else if (num2 == 2)
+		{
+			num = this.melee.meleeContainerTr.eulerAngles.z;
+			flag2 = true;
+		}
+		else if (num2 == 3)
+		{
+			PlayfieldObject playfieldObject = this.movement.FindAimTarget();
+			if (this.isPlayer > 0 && this.localPlayer)
+			{
+				if (this.controllerType == "Keyboard")
+				{
+					this.melee.meleeContainerMovement.RotateToMouseOffset(this.agentCamera.actualCamera);
+				}
+				else if (this.target.AttackTowardTarget())
+				{
+					if (playfieldObject != null)
+					{
+						this.melee.meleeContainerMovement.RotateToObject(playfieldObject.gameObject);
+					}
+					else
+					{
+						this.melee.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.target.transform.eulerAngles.z + 90f);
+					}
+				}
+				else if (playfieldObject != null)
+				{
+					this.melee.meleeContainerMovement.RotateToObject(playfieldObject.gameObject);
+				}
+				else
+				{
+					this.melee.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.gun.FindWeaponAngleGamepad());
+				}
+				num = this.melee.meleeContainerTr.eulerAngles.z;
+				flag2 = true;
+			}
+		}
+		if (this.isPlayer > 0)
+		{
+			if (this.interactionHelper.interactionObject != null && !this.interactionHelper.interactingFar)
+			{
+				this.melee.meleeContainerMovement.RotateToObject(this.interactionHelper.interactionObject);
+				num = this.melee.tr.eulerAngles.z;
+				flag2 = true;
+			}
+			if (this.bitingAgent != null)
+			{
+				this.melee.meleeContainerMovement.RotateToObject(this.bitingAgent.go);
+				num = this.melee.tr.eulerAngles.z;
+				flag2 = true;
+			}
+		}
+		if (this.gettingArrestedByAgent != null)
+		{
+			this.melee.meleeContainerMovement.RotateToObject(this.gettingArrestedByAgent.go);
+			this.melee.tr.eulerAngles = new Vector3(this.melee.tr.eulerAngles.x, this.melee.tr.eulerAngles.y, this.melee.tr.eulerAngles.z + 180f);
+			num = this.melee.tr.eulerAngles.z;
+			flag2 = true;
+			this.tr.eulerAngles = new Vector3(this.tr.eulerAngles.x, this.tr.eulerAngles.y, num);
+		}
+		if (!flag)
+		{
+			this.playerDir = this.movement.FindAngle8Dir(num);
+			if (this.gc.multiplayerMode && flag2)
+			{
+				string text = this.playerDir;
+				switch (text)
+				{
+				case "N":
+					this.NetworkinfluenceAngle = 1;
+					break;
+				case "NE":
+					this.NetworkinfluenceAngle = 2;
+					break;
+				case "E":
+					this.NetworkinfluenceAngle = 3;
+					break;
+				case "SE":
+					this.NetworkinfluenceAngle = 4;
+					break;
+				case "S":
+					this.NetworkinfluenceAngle = 5;
+					break;
+				case "SW":
+					this.NetworkinfluenceAngle = 6;
+					break;
+				case "W":
+					this.NetworkinfluenceAngle = 7;
+					break;
+				case "NW":
+					this.NetworkinfluenceAngle = 8;
+					break;
+				}
+			}
+		}
+	}
+
+	public override void Interact(Agent otherAgent)
+	{
+		base.Interact(otherAgent);
+		if (this.relationships.GetRel(this.interactingAgent) == "Annoyed" && this.relationships.GetStrikes(this.interactingAgent) > 1f)
+		{
+			TileData tileData = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
+			if (tileData.owner != this.ownerID || this.ownerID == 0)
+			{
+				this.SayDialogue("AnnoyedWontTalk");
+			}
+			base.StopInteraction();
+		}
+		else
+		{
+			otherAgent.statusEffects.TempExitBox();
+			otherAgent.statusEffects.RemoveInvisibleLimited();
+			base.ShowObjectButtons();
+			base.StartCoroutine(this.TemporarilyStop());
+			Debug.Log(this + " A_INTERACT");
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		this.agentInteractions.DetermineButtons(this, this.interactingAgent, this.buttons, this.buttonsExtra, this.buttonPrices);
+	}
+
+	public override void PressedButton(string buttonText)
+	{
+		this.PressedButton(buttonText, 0);
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		this.agentInteractions.PressedButton(this, this.interactingAgent, buttonText, buttonPrice);
+	}
+
+	public IEnumerator TemporarilyStop()
+	{
+		float originalDrag = this.rb.drag;
+		this.rb.drag = 100f;
+		yield return null;
+		this.rb.drag = originalDrag;
+		yield break;
+	}
+
+	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
+	{
+		return this.agentInteractions.UseItemOnObject(this, this.interactingAgent, item, slotNum, combineType, useOnType);
+	}
+
+	public int FindNumFollowing(Agent myAgent)
+	{
+		int num = 0;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.following == myAgent)
+			{
+				num++;
+			}
+		}
+		return num;
+	}
+
+	public bool CanCommandAttack(Agent curAgent, Agent otherAgent)
+	{
+		string rel = curAgent.relationships.GetRel(otherAgent);
+		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "LightAligned" || rel == "Submissive");
+	}
+
+	public int FindNumFollowingCanAttack(Agent myAgent)
+	{
+		int num = 0;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (this.CanCommandAttack(agent, myAgent))
+			{
+				num++;
+			}
+		}
+		return num;
+	}
+
+	public bool CanCommandStandGuard(Agent curAgent, Agent otherAgent)
+	{
+		string rel = curAgent.relationships.GetRel(otherAgent);
+		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "LightAligned" || rel == "Submissive");
+	}
+
+	public int FindNumFollowingCanStandGuard(Agent myAgent)
+	{
+		int num = 0;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (this.CanCommandStandGuard(agent, myAgent))
+			{
+				num++;
+			}
+		}
+		return num;
+	}
+
+	public int CalculateDebt()
+	{
+		int num = this.gc.sessionData.debtAmount[this.isPlayer - 1];
+		if (this.statusEffects.hasStatusEffect("InDebt"))
+		{
+			num = (int)((float)num * 1.25f);
+		}
+		else if (this.statusEffects.hasStatusEffect("InDebt2"))
+		{
+			num = (int)((float)num * 1.5f);
+		}
+		else if (this.statusEffects.hasStatusEffect("InDebt3"))
+		{
+			num = (int)((float)num * 1.75f);
+		}
+		return num;
+	}
+
+	public override void Damage(PlayfieldObject damagerObject)
+	{
+		this.Damage(damagerObject, false);
+	}
+
+	public override void Damage(PlayfieldObject damagerObject, bool fromClient)
+	{
+		base.Damage(damagerObject, fromClient);
+		int num = base.FindDamage(damagerObject, false, fromClient);
+		this.lastDamageVal = num;
+		if (num != 9999 && this.gc.levelType != "HomeBase" && !fromClient)
+		{
+			this.statusEffects.ChangeHealth((float)(-(float)num), damagerObject);
+		}
+	}
+
+	public void LoadDialogue()
+	{
+		for (int i = 0; i < 52; i++)
+		{
+			DialogueType dialogueType = new DialogueType();
+			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
+			switch (i)
+			{
+			case 0:
+				dialogueType.className = "Actor";
+				break;
+			case 1:
+				dialogueType.className = "Alien";
+				break;
+			case 2:
+				dialogueType.className = "Artist";
+				break;
+			case 3:
+				dialogueType.className = "Athlete";
+				break;
+			case 4:
+				dialogueType.className = "Bartender";
+				break;
+			case 5:
+				dialogueType.className = "Bouncer";
+				break;
+			case 6:
+				dialogueType.className = "Businessman";
+				break;
+			case 7:
+				dialogueType.className = "Cannibal";
+				break;
+			case 8:
+				dialogueType.className = "Caveman";
+				break;
+			case 9:
+				dialogueType.className = "Celebrity";
+				break;
+			case 10:
+				dialogueType.className = "Cop";
+				break;
+			case 11:
+				dialogueType.className = "Cop2";
+				break;
+			case 12:
+				dialogueType.className = "Doctor";
+				break;
+			case 13:
+				dialogueType.className = "DrugDealer";
+				break;
+			case 14:
+				dialogueType.className = "Farmer";
+				break;
+			case 15:
+				dialogueType.className = "Firefighter";
+				break;
+			case 16:
+				dialogueType.className = "Gangbanger";
+				break;
+			case 17:
+				dialogueType.className = "GangbangerB";
+				break;
+			case 18:
+				dialogueType.className = "Ghost";
+				break;
+			case 19:
+				dialogueType.className = "Gorilla";
+				break;
+			case 20:
+				dialogueType.className = "Guard";
+				break;
+			case 21:
+				dialogueType.className = "Hacker";
+				break;
+			case 22:
+				dialogueType.className = "Hobo";
+				break;
+			case 23:
+				dialogueType.className = "Janitor";
+				break;
+			case 24:
+				dialogueType.className = "Judge";
+				break;
+			case 25:
+				dialogueType.className = "Lawyer";
+				break;
+			case 26:
+				dialogueType.className = "Magician";
+				break;
+			case 27:
+				dialogueType.className = "Mortician";
+				break;
+			case 28:
+				dialogueType.className = "Musician";
+				break;
+			case 29:
+				dialogueType.className = "OfficeDrone";
+				break;
+			case 30:
+				dialogueType.className = "Pastor";
+				break;
+			case 31:
+				dialogueType.className = "Pimp";
+				break;
+			case 32:
+				dialogueType.className = "Politician";
+				break;
+			case 33:
+				dialogueType.className = "Prostitute";
+				break;
+			case 34:
+				dialogueType.className = "Reporter";
+				break;
+			case 35:
+				dialogueType.className = "Robot";
+				break;
+			case 36:
+				dialogueType.className = "Scientist";
+				break;
+			case 37:
+				dialogueType.className = "Shopkeeper";
+				break;
+			case 38:
+				dialogueType.className = "Slave";
+				break;
+			case 39:
+				dialogueType.className = "Slavemaster";
+				break;
+			case 40:
+				dialogueType.className = "Soldier";
+				break;
+			case 41:
+				dialogueType.className = "Thief";
+				break;
+			case 42:
+				dialogueType.className = "Vampire";
+				break;
+			case 43:
+				dialogueType.className = "Worker";
+				break;
+			case 44:
+				dialogueType.className = "Zombie";
+				break;
+			case 45:
+				dialogueType.className = "Wrestler";
+				break;
+			case 46:
+				dialogueType.className = "ShapeShifter";
+				break;
+			case 47:
+				dialogueType.className = "Assassin";
+				break;
+			case 48:
+				dialogueType.className = "Comedian";
+				break;
+			case 49:
+				dialogueType.className = "Werewolf";
+				break;
+			case 50:
+				dialogueType.className = "WerewolfB";
+				break;
+			case 51:
+				dialogueType.className = "ResistanceLeader";
+				break;
+			}
+			this.RefreshDialogue(dialogueType, "StartBattle");
+			this.RefreshDialogue(dialogueType, "FleeBattle");
+			this.RefreshDialogue(dialogueType, "FleeDanger");
+			this.RefreshDialogue(dialogueType, "Interact");
+			this.RefreshDialogue(dialogueType, "InteractB");
+			this.RefreshDialogue(dialogueType, "InteractC");
+			this.RefreshDialogue(dialogueType, "InteractHB");
+			this.RefreshDialogue(dialogueType, "NoiseReact");
+			this.RefreshDialogue(dialogueType, "Idle");
+		}
+	}
+
+	public void RefreshDialogue(DialogueType myDialogueClass, string dialogueTypeName)
+	{
+		List<string> list = new List<string>();
+		switch (dialogueTypeName)
+		{
+		case "StartBattle":
+			list = myDialogueClass.dialogueStartBattle;
+			break;
+		case "FleeBattle":
+			list = myDialogueClass.dialogueFleeBattle;
+			break;
+		case "FleeDanger":
+			list = myDialogueClass.dialogueFleeDanger;
+			break;
+		case "Interact":
+			list = myDialogueClass.dialogueInteract;
+			break;
+		case "InteractB":
+			list = myDialogueClass.dialogueInteractB;
+			break;
+		case "InteractC":
+			list = myDialogueClass.dialogueInteractC;
+			break;
+		case "InteractHB":
+			list = myDialogueClass.dialogueInteractHB;
+			break;
+		case "NoiseReact":
+			list = myDialogueClass.dialogueNoiseReact;
+			break;
+		case "Idle":
+			list = myDialogueClass.dialogueIdle;
+			break;
+		}
+		for (int i = 1; i < 10; i++)
+		{
+			string name = this.gc.nameDB.GetName(string.Concat(new object[] { myDialogueClass.className, "_", dialogueTypeName, "_", i }), "Dialogue");
+			if (name != "E_NoDialog")
+			{
+				list.Add(name);
+			}
+		}
+		for (int j = 0; j < list.Count; j++)
+		{
+			string text = list[j];
+			int num2 = global::UnityEngine.Random.Range(j, list.Count);
+			list[j] = list[num2];
+			list[num2] = text;
+		}
+	}
+
+	public string SayDialogue(string type)
+	{
+		return this.SayDialogue(false, type, false);
+	}
+
+	public string SayDialogue(bool playerSayToAll, string type)
+	{
+		return this.SayDialogue(playerSayToAll, type, false);
+	}
+
+	public string SayDialogue(string type, bool importantText)
+	{
+		return this.SayDialogue(false, type, importantText);
+	}
+
+	public string SayDialogue(bool playerSayToAll, string type, bool importantText)
+	{
+		DialogueType dialogueType = null;
+		for (int i = 0; i < this.gc.sessionDataBig.dialogueTypes.Count; i++)
+		{
+			DialogueType dialogueType2 = this.gc.sessionDataBig.dialogueTypes[i];
+			if (dialogueType2.className == this.agentName)
+			{
+				dialogueType = dialogueType2;
+				break;
+			}
+		}
+		string text = string.Empty;
+		List<string> list = new List<string>();
+		bool flag = false;
+		bool flag2 = true;
+		string text2 = string.Empty;
+		switch (type)
+		{
+		case "StartBattle":
+			if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
+			{
+				list = dialogueType.dialogueStartBattle;
+			}
+			else
+			{
+				flag2 = false;
+			}
+			flag = true;
+			break;
+		case "FleeBattle":
+			if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
+			{
+				list = dialogueType.dialogueFleeBattle;
+			}
+			else
+			{
+				flag2 = false;
+			}
+			flag = true;
+			break;
+		case "FleeDanger":
+			if (this.gc.percentChance(20))
+			{
+				list = dialogueType.dialogueFleeDanger;
+			}
+			else
+			{
+				flag2 = false;
+			}
+			flag = true;
+			break;
+		case "Interact":
+			list = dialogueType.dialogueInteract;
+			flag = true;
+			break;
+		case "InteractB":
+			list = dialogueType.dialogueInteractB;
+			flag = true;
+			break;
+		case "InteractC":
+			list = dialogueType.dialogueInteractC;
+			flag = true;
+			break;
+		case "InteractHB":
+			list = dialogueType.dialogueInteractHB;
+			flag = true;
+			break;
+		case "NoiseReact":
+			if (this.gc.percentChance(20))
+			{
+				list = dialogueType.dialogueNoiseReact;
+			}
+			else
+			{
+				flag2 = false;
+			}
+			flag = true;
+			break;
+		case "Idle":
+			list = dialogueType.dialogueIdle;
+			flag = true;
+			break;
+		}
+		bool flag3 = true;
+		if (this.isPlayer == 0 && this.statusEffects.hasTrait("CantSpeakEnglish"))
+		{
+			flag3 = false;
+			if (this.CanUnderstandEachOther(this.gc.playerAgent, true))
+			{
+				flag3 = true;
+			}
+			if (!flag3 && (this.gc.coopMode || this.gc.fourPlayerMode))
+			{
+				if (this.CanUnderstandEachOther(this.gc.playerAgent2, true))
+				{
+					flag3 = true;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					if (this.CanUnderstandEachOther(this.gc.playerAgent3, true))
+					{
+						flag3 = true;
+					}
+					else if (this.CanUnderstandEachOther(this.gc.playerAgent4, true))
+					{
+						flag3 = true;
+					}
+				}
+			}
+		}
+		if (!flag3)
+		{
+			text = this.gc.nameDB.GetName(this.agentName + "_NonEnglish", "Dialogue");
+			text2 = text;
+			this.Say(text, importantText);
+		}
+		else if (list.Count > 0 && flag2)
+		{
+			int num2 = global::UnityEngine.Random.Range(0, list.Count - 1);
+			text = list[num2];
+			list.Remove(text);
+			if (list.Count == 0)
+			{
+				this.RefreshDialogue(dialogueType, type);
+			}
+			text2 = text;
+			this.Say(text, importantText);
+		}
+		else if (!flag)
+		{
+			text = this.gc.nameDB.GetName(this.agentName + "_" + type, "Dialogue");
+			if (text != "E_NoDialog")
+			{
+				text2 = text;
+				this.Say(text, importantText);
+			}
+			else
+			{
+				text = this.gc.nameDB.GetName("NA_" + type, "Dialogue");
+				if (text != "E_NoDialog")
+				{
+					text2 = text;
+					this.Say(text, importantText);
+				}
+				else
+				{
+					text2 = "E_" + type;
+					this.Say("E_" + type, importantText);
+				}
+			}
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.isPlayer == 0 || playerSayToAll))
+		{
+			this.objectMult.CallRpcSay(text, importantText);
+		}
+		return text2;
+	}
+
+	public bool SomeoneSaying(string myMessage)
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.talkText != null && agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && this.ownerID != 0)
+			{
+				if (myMessage == "AnnoyedGetOut")
+				{
+					if (agent.talkText.myText.text != agent.annoyedGetOut)
+					{
+						return true;
+					}
+				}
+				else if (myMessage == "Strike1")
+				{
+					if (agent.talkText.myText.text != agent.strike1)
+					{
+						return true;
+					}
+				}
+				else if (myMessage == "Strike2")
+				{
+					if (agent.talkText.myText.text != agent.strike2)
+					{
+						return true;
+					}
+				}
+				else if (myMessage == "Strike2Owner" && agent.talkText.myText.text != agent.strike2Owner)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public void Say(string myMessage)
+	{
+		this.Say(myMessage, false);
+	}
+
+	public void Say(string myMessage, bool importantText)
+	{
+		if (!this.dead || myMessage == string.Empty)
+		{
+			this.gc.spawnerMain.SpawnTalkText(this, myMessage, importantText);
+			if (this.gc.multiplayerMode && myMessage == string.Empty && this.gc.serverPlayer && this.isPlayer == 0 && importantText)
+			{
+				this.objectMult.CallRpcSay(string.Empty, importantText);
+			}
+		}
+	}
+
+	public bool CanUnderstandEachOther(Agent otherAgent, bool nonEnglishSpeakingCheck)
+	{
+		bool flag = false;
+		if (nonEnglishSpeakingCheck && this.statusEffects.hasTrait("CantSpeakEnglish"))
+		{
+			flag = true;
+		}
+		else if (!nonEnglishSpeakingCheck && (this.statusEffects.hasTrait("CantSpeakEnglish") || otherAgent.statusEffects.hasTrait("CantSpeakEnglish")))
+		{
+			flag = true;
+		}
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+	}
+
+	public bool CanHaveMoreFollowers(bool sayCantJoin)
+	{
+		bool flag = false;
+		int num = this.FindNumFollowing(this);
+		if (this.statusEffects.hasTrait("MoreFollowers") && num < 3)
+		{
+			flag = true;
+		}
+		else if (num < 1)
+		{
+			flag = true;
+		}
+		if (sayCantJoin && !flag)
+		{
+			this.SayDialogue("TooManyFollowers");
+		}
+		return flag;
+	}
+
+	public IEnumerator DisplayPlayerIndicator(float displayTime)
+	{
+		if (!this.finishedLevel && this.isPlayer > 0)
+		{
+			this.playerIndicator.GetComponent<CanvasGroup>().alpha = 1f;
+			this.playerIndicator.lerpAmount = this.playerIndicator.standardLerp;
+			if (this.gc.multiplayerMode)
+			{
+				if (this.ghost || this.knockedOut)
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("PlayerMultRevive", "Interface");
+				}
+			}
+			else if (this.gc.coopMode)
+			{
+				if (this.isPlayer == 1)
+				{
+					if (this.ghost || this.knockedOut)
+					{
+						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player2Revive", "Interface");
+					}
+					else
+					{
+						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1", "Interface");
+					}
+				}
+				else if (this.ghost || this.knockedOut)
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1Revive", "Interface");
+				}
+				else
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player2", "Interface");
+				}
+			}
+			else if (this.gc.fourPlayerMode)
+			{
+				this.playerIndicator.myText.text = this.gc.nameDB.GetName("PlayerMultRevive", "Interface");
+				if (this.isPlayer == 1)
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1", "Interface");
+				}
+				if (this.isPlayer == 2)
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player2", "Interface");
+				}
+				if (this.isPlayer == 3)
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player3", "Interface");
+				}
+				if (this.isPlayer == 4)
+				{
+					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player4", "Interface");
+				}
+			}
+			yield return new WaitForSeconds(displayTime);
+			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || !this.teleporting)
+			{
+				this.playerIndicator.GetComponent<CanvasGroup>().alpha = 0f;
+			}
+		}
+		yield break;
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (Agent.<>f__switch$mapF == null)
+			{
+				Agent.<>f__switch$mapF = new Dictionary<string, int>(33)
+				{
+					{ "AlignWithMe", 0 },
+					{ "AlignWithMeAndFriends", 1 },
+					{ "FollowMe", 2 },
+					{ "BorrowMoney", 3 },
+					{ "PayBackDebt", 4 },
+					{ "GiveMeQuestItem", 5 },
+					{ "GiveMeKeyAndSafeCombination", 6 },
+					{ "GiveMeKey", 7 },
+					{ "GiveMeSafeCombination", 8 },
+					{ "BuyKeyAndSafeCombination", 9 },
+					{ "BuyKey", 10 },
+					{ "BuySafeCombination", 11 },
+					{ "SuccessfulBribe", 12 },
+					{ "BribeQuestMoney", 13 },
+					{ "BribeCops", 14 },
+					{ "Threaten", 15 },
+					{ "AssistMe", 16 },
+					{ "HireAsProtection", 17 },
+					{ "HireUnofficially", 18 },
+					{ "PurchaseSlave", 19 },
+					{ "YoureFree", 20 },
+					{ "YouCanGo", 21 },
+					{ "OfferDrink", 22 },
+					{ "BribeQuestItem", 23 },
+					{ "UseHypnotizer", 24 },
+					{ "UseHypnotizer2", 25 },
+					{ "UseHaterator", 26 },
+					{ "UseAmmoStealer", 27 },
+					{ "UseAmmoStealer2", 28 },
+					{ "ArrestAgent", 29 },
+					{ "CancelArrest", 30 },
+					{ "FinishedOperatingSlave", 31 },
+					{ "TieSlaveHelmetToRemote", 32 }
+				};
+			}
+			int num;
+			if (Agent.<>f__switch$mapF.TryGetValue(myAction, out num))
+			{
+				switch (num)
+				{
+				case 0:
+					this.agentInteractions.AlignWithMe(this, causerAgent);
+					break;
+				case 1:
+					this.agentInteractions.AlignWithMeAndFriends(this, causerAgent);
+					break;
+				case 2:
+					this.agentInteractions.FollowMe(this, causerAgent);
+					break;
+				case 3:
+					this.agentInteractions.BorrowMoney(this, causerAgent);
+					break;
+				case 4:
+					this.agentInteractions.PayBackDebt(this, causerAgent);
+					break;
+				case 5:
+					this.agentInteractions.GiveMeQuestItem(this, causerAgent);
+					break;
+				case 6:
+					this.agentInteractions.GiveMeKeyAndSafeCombination(this, causerAgent);
+					break;
+				case 7:
+					this.agentInteractions.GiveMeKey(this, causerAgent);
+					break;
+				case 8:
+					this.agentInteractions.GiveMeSafeCombination(this, causerAgent);
+					break;
+				case 9:
+					this.agentInteractions.BuyKeyAndSafeCombination(this, causerAgent);
+					break;
+				case 10:
+					this.agentInteractions.BuyKey(this, causerAgent);
+					break;
+				case 11:
+					this.agentInteractions.BuySafeCombination(this, causerAgent);
+					break;
+				case 12:
+					this.agentInteractions.SuccessfulBribe(this, causerAgent);
+					break;
+				case 13:
+					this.agentInteractions.BribeQuestMoney(this, causerAgent);
+					break;
+				case 14:
+					this.agentInteractions.BribeCops(this, causerAgent);
+					break;
+				case 15:
+					this.agentInteractions.Threaten(this, causerAgent);
+					break;
+				case 16:
+					this.agentInteractions.AssistMe(this, causerAgent);
+					break;
+				case 17:
+					this.agentInteractions.HireAsProtection(this, causerAgent);
+					break;
+				case 18:
+					this.agentInteractions.HireUnofficially(this, causerAgent);
+					break;
+				case 19:
+					this.agentInteractions.PurchaseSlave(this, causerAgent);
+					break;
+				case 20:
+					this.agentInteractions.YoureFree(this, causerAgent);
+					break;
+				case 21:
+					this.agentInteractions.YouCanGo(this, causerAgent);
+					break;
+				case 22:
+					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
+					break;
+				case 23:
+					this.agentInteractions.BribeQuestItem(this, causerAgent);
+					break;
+				case 24:
+					this.agentInteractions.UseHypnotizer(this, causerAgent);
+					break;
+				case 25:
+					this.agentInteractions.UseHypnotizer2(this, causerAgent);
+					break;
+				case 26:
+					this.agentInteractions.UseHaterator(this, causerAgent);
+					break;
+				case 27:
+					this.agentInteractions.UseAmmoStealer(this, causerAgent);
+					break;
+				case 28:
+					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
+					break;
+				case 29:
+					this.agentInteractions.ArrestAgent(this);
+					break;
+				case 30:
+					this.agentInteractions.CancelArrest(this);
+					break;
+				case 31:
+					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					break;
+				case 32:
+					this.agentInteractions.TieSlaveHelmetToRemote(this, causerAgent, extraFloat);
+					break;
+				}
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public void SpawnParticleEffect(string effectType, Vector3 particlePosition)
+	{
+		this.SpawnParticleEffect(effectType, particlePosition, 0f, true);
+	}
+
+	public void SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle)
+	{
+		this.SpawnParticleEffect(effectType, particlePosition, myAngle, true);
+	}
+
+	public void SpawnParticleEffect(string effectType, Vector3 particlePosition, bool doParent)
+	{
+		this.SpawnParticleEffect(effectType, particlePosition, 0f, doParent);
+	}
+
+	public void SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle, bool doParent)
+	{
+		if (doParent)
+		{
+			this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle, this.tr);
+		}
+		else
+		{
+			this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle);
+		}
+		if (this.gc.multiplayerMode)
+		{
+			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, myAngle, doParent);
+		}
+	}
+
+	public void Teleport(Vector3 pos)
+	{
+		this.Teleport(pos, false, false);
+	}
+
+	public void Teleport(Vector3 pos, bool bringOthers, bool immediate)
+	{
+		if (!this.teleporting)
+		{
+			if (immediate)
+			{
+				this.gc.audioHandler.Play(this, "Spawn");
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
+				this.tr.position = pos;
+				this.rb.velocity = Vector2.zero;
+				this.gc.audioHandler.Play(this, "Spawn");
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
+				this.gc.tileInfo.DirtyWalls();
+				this.mainGUI.invInterface.HideTarget();
+				if (this.controllerType == "Keyboard")
+				{
+					this.mainGUI.invInterface.PutDraggedItemBack();
+				}
+				else
+				{
+					this.mainGUI.invInterface.HideThrownItem();
+				}
+			}
+			else
+			{
+				if (this.isPlayer > 0 && this.localPlayer)
+				{
+					this.mainGUI.HideEverything();
+				}
+				if (this.gc.multiplayerMode)
+				{
+					if ((this.isPlayer <= 0 && this.gc.serverPlayer) || this.localPlayer)
+					{
+						this.objectMult.Teleport(pos, bringOthers);
+						base.StartCoroutine(this.Teleport2(pos));
+					}
+				}
+				else
+				{
+					base.StartCoroutine(this.Teleport2(pos));
+				}
+			}
+			if (bringOthers && this.gc.serverPlayer)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (Vector2.Distance(this.tr.position, agent.tr.position) < 6f && !agent.dead && agent != this)
+					{
+						bool flag = false;
+						if (agent.employer == this)
+						{
+							flag = true;
+						}
+						if (flag)
+						{
+							agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(pos, null, 0.32f, 1.28f, true, true), false, false);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public void TeleportEffects(Vector3 pos)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.objectMult.TeleportEffects(pos);
+		}
+		Debug.Log("TeleportEffects");
+		this.Say(string.Empty);
+		this.gc.audioHandler.Play(this, "Spawn");
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
+		this.rb.velocity = Vector2.zero;
+		this.gc.tileInfo.DirtyWalls();
+		this.pathing = 0;
+		this.movement.PathStop();
+		if (this.isPlayer > 0)
+		{
+			if (this.localPlayer)
+			{
+				this.mainGUI.invInterface.HideTarget();
+				if (this.controllerType == "Keyboard")
+				{
+					this.mainGUI.invInterface.PutDraggedItemBack();
+				}
+				else
+				{
+					this.mainGUI.invInterface.HideThrownItem();
+				}
+			}
+		}
+		else if (this.gc.serverPlayer)
+		{
+			this.brain.active = false;
+			if (this.brain.Goals.Count > 0)
+			{
+				this.brain.RemoveAllSubgoals(this.brain.Goals[0]);
+			}
+			this.brain.Goals.Clear();
+			this.inCombat = false;
+			this.inFleeCombat = false;
+		}
+		this.agentHitboxScript.wholeBodyMode = 0;
+		base.GetComponent<CircleCollider2D>().enabled = false;
+		this.statusEffects.Disappear();
+		base.GetComponent<Rigidbody2D>().isKinematic = false;
+		this.mainGUI.invInterface.PutDraggedItemBack();
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent != this)
+			{
+				Relationship relationship = agent.relationships.RelDic[this.UID];
+				relationship.hasLOS = false;
+				relationship.hasLOS360 = false;
+			}
+		}
+		this.justDied = true;
+		this.justDied2 = true;
+		this.statusEffects.StartCoroutine(this.statusEffects.JustDiedChange());
+		this.gun.gunContainerTr.transform.FindChild("GunContainer2").transform.localPosition = Vector3.zero;
+		this.gun.HideGun();
+		this.statusEffects.ExitBox(false);
+		this.statusEffects.RemoveInvisibleLimited();
+		this.melee.meleeHitbox.SetDisabled();
+		this.bulletsCanPass = true;
+		this.meleeCanPass = true;
+		this.fakeDead = true;
+		this.agentSprite.gameObject.SetActive(true);
+		this.teleporting = true;
+	}
+
+	public void TeleportReturnEffects(Vector3 pos)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.objectMult.TeleportReturnEffects(pos);
+		}
+		Debug.Log("TeleportReturnEffects");
+		this.gc.audioHandler.Play(this, "Spawn");
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
+		this.gc.tileInfo.DirtyWalls();
+		this.bulletsCanPass = false;
+		this.meleeCanPass = false;
+		this.statusEffects.Reappear();
+		this.gun.enabled = true;
+		this.melee.enabled = true;
+		this.bodyVanished = false;
+		this.agentHitboxScript.wholeBodyMode = 1;
+		this.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
+		this.fakeDead = false;
+		this.teleporting = false;
+		this.Networktripped = false;
+		this.overHole = false;
+		this.NetworkfellInHole = false;
+	}
+
+	private IEnumerator Teleport2(Vector3 pos)
+	{
+		Debug.Log("Teleport");
+		this.TeleportEffects(this.tr.position);
+		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.isPlayer > 0)
+		{
+			yield return null;
+			yield return null;
+			yield return new WaitForSeconds(0.5f * Time.timeScale);
+		}
+		else
+		{
+			yield return new WaitForSeconds(0.5f);
+		}
+		this.tr.position = pos;
+		if (this.gc.loadComplete && (this.gc.coopMode || this.gc.fourPlayerMode))
+		{
+			base.StartCoroutine(this.DisplayPlayerIndicator(3f));
+		}
+		if ((this.gc.coopMode || this.gc.multiplayerMode) && this.isPlayer > 0)
+		{
+			yield return null;
+			yield return null;
+			yield return new WaitForSeconds(0.7f * Time.timeScale);
+		}
+		else
+		{
+			yield return new WaitForSeconds(0.7f);
+		}
+		this.TeleportReturnEffects(pos);
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 0;
+		}
+		if (this.localPlayer)
+		{
+			if (this.isPlayer == 1 && !this.teleporting)
+			{
+				yield return new WaitForSeconds(2f);
+				this.gc.mainGUI.HideMinimap(true);
+			}
+			else if (this.isPlayer == 2 && !this.teleporting && (this.gc.playerAgent.dead || this.gc.playerAgent.ghost) && !this.gc.playerAgent.teleporting)
+			{
+				yield return new WaitForSeconds(2f);
+				this.gc.mainGUI.HideMinimap(true);
+			}
+		}
+		yield break;
+	}
+
+	public void TeleportToOtherPlayer()
+	{
+		this.TeleportToOtherPlayer(null);
+	}
+
+	public void TeleportToOtherPlayer(Agent specificOtherAgent)
+	{
+		Agent agent = null;
+		if (this.gc.coopMode)
+		{
+			if (this.isPlayer == 1)
+			{
+				agent = this.gc.playerAgent2;
+			}
+			else if (this.isPlayer == 2)
+			{
+				agent = this.gc.playerAgent;
+			}
+		}
+		else if (this.gc.fourPlayerMode)
+		{
+			agent = specificOtherAgent;
+		}
+		else if (this.gc.multiplayerMode)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent2 = this.gc.playerAgentList[i];
+				if (agent2 != this && !agent2.dead && !agent2.ghost)
+				{
+					agent = agent2;
+					break;
+				}
+			}
+			if (agent == null)
+			{
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					Agent agent3 = this.gc.playerAgentList[j];
+					if (agent3 != this)
+					{
+						agent = agent3;
+						break;
+					}
+				}
+			}
+		}
+		if (this.playerIndicator != null && agent != null)
+		{
+			this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, -9f);
+			this.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), false, true);
+			if (this.gc.loadComplete)
+			{
+				base.StartCoroutine(this.DisplayPlayerIndicator(3f));
+			}
+		}
+	}
+
+	public string CanTeleport(bool sayDialogue)
+	{
+		string text = "Yes";
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].rescueForQuest != null && this.gc.agentList[i].employer == this)
+			{
+				if (this.gc.agentList[i].rescueForQuest.questStatus != "Failed" && this.gc.agentList[i].rescueForQuest.questStatus != "Done")
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportRescuing");
+					}
+					text = "CantTeleportRescuing";
+				}
+			}
+			else if (!this.gc.serverPlayer && this.gc.agentList[i].objectMult.rescuingForQuest && this.gc.agentList[i].employer == this)
+			{
+				if (sayDialogue)
+				{
+					this.SayDialogue("CantTeleportRescuing");
+				}
+				text = "CantTeleportRescuing";
+			}
+		}
+		if (!(text != "Yes"))
+		{
+			if (!this.ghost)
+			{
+				if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count <= 0))
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportDangerousLevel");
+					}
+					text = "CantTeleportDangerousLevel";
+				}
+				else if (this.tr == null)
+				{
+					text = "No";
+					sayDialogue = false;
+				}
+				else if (this.gc.tileInfo.IsIndoors(this.tr.position))
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportIndoors");
+					}
+					text = "CantTeleportIndoors";
+				}
+				else
+				{
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						if (this.gc.agentList[j].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[j].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[j].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[j].mostRecentGoal == "Battle" || this.gc.agentList[j].mostRecentGoal == "Flee" || this.gc.agentList[j].mostRecentGoal == "FleeDanger" || this.gc.agentList[j].mostRecentGoal == "Follow" || this.gc.agentList[j].mostRecentGoal == "DoJob" || this.gc.agentList[j].mostRecentGoal == "NoiseReact" || this.gc.agentList[j].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[j].mostRecentGoal == "Investigate" || this.gc.agentList[j].mostRecentGoal == "Trip" || this.gc.agentList[j].mostRecentGoal == "RobotFollow"))
+						{
+							if (sayDialogue)
+							{
+								this.SayDialogue("CantTeleportHatefulClose");
+							}
+							text = "CantTeleportHatefulClose";
+							break;
+						}
+					}
+				}
+			}
+		}
+		if (text != "Yes" && sayDialogue)
+		{
+			this.gc.audioHandler.Play(this, "CantDo");
+		}
+		return text;
+	}
+
+	public string CanTeleportToObject(PlayfieldObject myObject, bool sayDialogue)
+	{
+		string text = "Yes";
+		if (myObject == null)
+		{
+			return text;
+		}
+		if (myObject == this)
+		{
+			if (sayDialogue)
+			{
+				this.SayDialogue("CantTeleportToSelf");
+			}
+			text = "CantTeleportToSelf";
+		}
+		else if (Vector2.Distance(myObject.tr.position, this.tr.position) < 7f)
+		{
+			if (sayDialogue)
+			{
+				this.SayDialogue("CantTeleportTooCloseObject");
+			}
+			text = "CantTeleportTooCloseObject";
+		}
+		if (myObject.playfieldObjectType == "Agent" && myObject.playfieldObjectAgent.ghost)
+		{
+			text = "CantTeleportGhost";
+		}
+		if (text != "Yes" && sayDialogue)
+		{
+			this.gc.audioHandler.Play(this, "CantDo");
+		}
+		return text;
+	}
+
+	public Vector2 FindTeleportLocation(Vector3 myLocation)
+	{
+		Vector2 vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 3f, true, true);
+		if (vector.x == myLocation.x && vector.y == myLocation.y)
+		{
+			vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 3f, 7f, true, true);
+			if (vector.x == myLocation.x && vector.y == myLocation.y)
+			{
+				vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 7f, 11f, true, true);
+				if (vector.x == myLocation.x && vector.y == myLocation.y)
+				{
+					vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 11f, 15f, true, true);
+				}
+			}
+		}
+		return vector;
+	}
+
+	public void TeleportToObject(PlayfieldObject myObject)
+	{
+		if (this.CanTeleport(true) == "Yes")
+		{
+			bool flag = true;
+			if (this.gc.splitScreenMode == "Full" && this.gc.coopMode)
+			{
+				Agent agent = this.gc.playerAgent2;
+				if (this.isPlayer == 2)
+				{
+					agent = this.gc.playerAgent;
+				}
+				if (agent.CanTeleport(true) != "Yes")
+				{
+					flag = false;
+				}
+			}
+			if (flag && this.CanTeleportToObject(myObject, true) == "Yes")
+			{
+				Vector2 vector = this.FindTeleportLocation(myObject.tr.position);
+				if (this.gc.levelType == "Tutorial" && myObject.objectName == "Generator")
+				{
+					vector = new Vector2(47.3f, 66.2f);
+				}
+				this.Teleport(vector, true, false);
+				if (this.gc.coopMode)
+				{
+					this.TeleportMultiple(vector);
+				}
+			}
+		}
+	}
+
+	public void TeleportToObjective()
+	{
+		if (this.CanTeleport(true) == "Yes")
+		{
+			bool flag = false;
+			Quest quest = null;
+			Vector2 vector = Vector2.zero;
+			Vector2 vector2 = Vector2.zero;
+			if (this.gc.multiplayerMode && this.ghost)
+			{
+				Agent agent = null;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					Agent agent2 = this.gc.playerAgentList[i];
+					if (agent2 != this && !agent2.dead && !agent2.ghost && Vector2.Distance(this.tr.position, agent2.tr.position) > 13.44f)
+					{
+						agent = agent2;
+						break;
+					}
+				}
+				if (agent == null)
+				{
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						Agent agent3 = this.gc.playerAgentList[j];
+						if (agent3 != this && Vector2.Distance(this.tr.position, agent3.tr.position) > 13.44f)
+						{
+							agent = agent3;
+							break;
+						}
+					}
+				}
+				if (agent == null)
+				{
+					this.gc.audioHandler.Play(this, "CantDo");
+					this.SayDialogue("CantTeleportTooCloseObject");
+					return;
+				}
+				if (agent.teleporting)
+				{
+					vector2 = agent.lastTeleportedLocation;
+				}
+				else
+				{
+					vector2 = agent.tr.position;
+				}
+				if (Vector2.Distance(this.tr.position, vector2) > 13.44f)
+				{
+					this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false), true, false);
+					this.teleportFailTries = 0;
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this, "CantDo");
+					this.SayDialogue("CantTeleportTooCloseObject");
+				}
+				return;
+			}
+			else
+			{
+				if (this.gc.coopMode)
+				{
+					Agent agent4;
+					if (this.isPlayer == 1)
+					{
+						agent4 = this.gc.playerAgent2;
+					}
+					else
+					{
+						agent4 = this.gc.playerAgent;
+					}
+					if (this.ghost)
+					{
+						if (agent4.teleporting)
+						{
+							vector2 = agent4.lastTeleportedLocation;
+						}
+						else
+						{
+							vector2 = agent4.tr.position;
+						}
+						if (Vector2.Distance(this.tr.position, vector2) > 2f)
+						{
+							this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false), true, true);
+							this.teleportFailTries = 0;
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this, "CantDo");
+							this.SayDialogue("CantTeleportTooCloseObject");
+						}
+						return;
+					}
+					if ((!agent4.dead && !agent4.ghost) || agent4.teleporting)
+					{
+						if (agent4.teleporting)
+						{
+							if (agent4.lastTeleportedLocation != Vector2.zero)
+							{
+								vector2 = agent4.lastTeleportedLocation;
+							}
+							else
+							{
+								vector2 = agent4.tr.position;
+							}
+						}
+						else
+						{
+							vector2 = agent4.tr.position;
+						}
+						if ((this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreen && this.gc.splitScreenMode == "Split" && Vector2.Distance(this.tr.position, vector2) > 13.44f))
+						{
+							this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, agent4, 0.32f, 1.28f, true, false), true, false);
+							this.teleportFailTries = 0;
+							return;
+						}
+						if (this.gc.splitScreenMode == "Full" && agent4.CanTeleport(true) != "Yes")
+						{
+							return;
+						}
+					}
+					vector2 = Vector2.zero;
+				}
+				bool flag2 = false;
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, -9f);
+				}
+				for (int k = 0; k < this.gc.quests.mainQuestList.Count; k++)
+				{
+					Quest quest2 = this.gc.quests.mainQuestList[k];
+					if (quest2.questGiver == null)
+					{
+						flag2 = true;
+					}
+				}
+				if (quest == null)
+				{
+					for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
+					{
+						Quest quest3 = this.gc.quests.mainQuestList[this.teleportQuestNum];
+						if (quest3.discovered && quest3.questStatus != "Done")
+						{
+							quest = quest3;
+							this.teleportQuestNum++;
+							if (this.teleportQuestNum == this.gc.quests.mainQuestList.Count)
+							{
+								this.teleportQuestNum = 0;
+							}
+							break;
+						}
+						this.teleportQuestNum++;
+						if (this.teleportQuestNum == this.gc.quests.mainQuestList.Count)
+						{
+							this.teleportQuestNum = 0;
+						}
+					}
+				}
+				if (quest != null && quest.chosenChunk != null)
+				{
+					float num;
+					if (quest.chosenChunk.shape == 6)
+					{
+						num = 11f;
+					}
+					else
+					{
+						num = 7f;
+					}
+					if (!flag2)
+					{
+						if (!this.teleportToOptionalQuest)
+						{
+							quest = null;
+							this.teleportToOptionalQuest = true;
+						}
+						else
+						{
+							this.teleportToOptionalQuest = false;
+						}
+					}
+					if (quest != null)
+					{
+						if (quest.questGiver != null)
+						{
+							if (quest.questStatus == "NotAccepted" || quest.questStatus == "Completed")
+							{
+								if (Vector2.Distance(quest.questGiver.tr.position, this.tr.position) < num + 3f)
+								{
+									if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
+									{
+										this.teleportFailTries++;
+										this.TeleportToObjective();
+										return;
+									}
+									this.teleportFailTries = 0;
+									this.gc.audioHandler.Play(this, "CantDo");
+									this.SayDialogue("CantTeleportTooCloseObject");
+									return;
+								}
+								else
+								{
+									if (vector2 != Vector2.zero)
+									{
+										vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+									}
+									else
+									{
+										this.lastTeleportedQuest = quest;
+										this.lastTeleportedLocation = this.FindTeleportLocation(quest.questGiver.tr.position);
+										vector = this.lastTeleportedLocation;
+									}
+									this.Teleport(vector, true, false);
+									flag = true;
+								}
+							}
+							else if (Vector2.Distance(quest.chosenChunk.transform.position, this.tr.position) < num + 3f)
+							{
+								if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
+								{
+									this.teleportFailTries++;
+									this.TeleportToObjective();
+									return;
+								}
+								this.teleportFailTries = 0;
+								this.gc.audioHandler.Play(this, "CantDo");
+								this.SayDialogue("CantTeleportTooCloseObject");
+								return;
+							}
+							else
+							{
+								if (vector2 != Vector2.zero)
+								{
+									vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+								}
+								else
+								{
+									this.lastTeleportedQuest = quest;
+									this.lastTeleportedLocation = this.FindTeleportLocation(quest.chosenChunk.transform.position);
+									vector = this.lastTeleportedLocation;
+								}
+								this.Teleport(vector, true, false);
+								flag = true;
+							}
+						}
+						else if (Vector2.Distance(quest.chosenChunk.transform.position, this.tr.position) < num + 3f)
+						{
+							if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
+							{
+								this.teleportFailTries++;
+								this.TeleportToObjective();
+								return;
+							}
+							this.teleportFailTries = 0;
+							this.gc.audioHandler.Play(this, "CantDo");
+							this.SayDialogue("CantTeleportTooCloseObject");
+							return;
+						}
+						else
+						{
+							if (vector2 != Vector2.zero)
+							{
+								vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+							}
+							else
+							{
+								this.lastTeleportedQuest = quest;
+								this.lastTeleportedLocation = this.FindTeleportLocation(quest.chosenChunk.transform.position);
+								vector = this.lastTeleportedLocation;
+							}
+							this.Teleport(vector, true, false);
+							flag = true;
+						}
+					}
+				}
+				if (quest == null && !flag2)
+				{
+					float num = 3f;
+					if (Vector2.Distance(this.gc.exitPoint.tr.position, this.tr.position) < num + 3f)
+					{
+						if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
+						{
+							this.teleportFailTries++;
+							this.TeleportToObjective();
+							return;
+						}
+						this.teleportFailTries = 0;
+						this.gc.audioHandler.Play(this, "CantDo");
+						this.SayDialogue("CantTeleportTooCloseObject");
+						return;
+					}
+					else
+					{
+						if (vector2 != Vector2.zero)
+						{
+							vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+						}
+						else
+						{
+							this.lastTeleportedQuest = quest;
+							this.lastTeleportedLocation = this.FindTeleportLocation(this.gc.exitPoint.tr.position);
+							vector = this.lastTeleportedLocation;
+						}
+						this.Teleport(vector, true, false);
+						flag = true;
+					}
+				}
+				this.teleportFailTries = 0;
+				if (this.gc.levelType == "Tutorial")
+				{
+					if (this.gc.tutorial.tutorialPart == "QuickTeleport" || this.gc.tutorial.tutorialPart == "CompleteMission")
+					{
+						for (int m = 0; m < this.gc.objectRealList.Count; m++)
+						{
+							if (this.gc.objectRealList[m].objectName == "Generator" && Vector2.Distance(this.tr.position, this.gc.objectRealList[m].tr.position) > 8f)
+							{
+								quest = this.gc.quests.unchangingQuestList[0];
+								this.Teleport(new Vector2(47.3f, 66.2f));
+								return;
+							}
+						}
+					}
+					this.gc.audioHandler.Play(this, "CantDo");
+					return;
+				}
+				if (flag && this.gc.coopMode && vector != Vector2.zero)
+				{
+					this.TeleportMultiple(vector);
+				}
+				if (!flag)
+				{
+					this.gc.audioHandler.Play(this, "CantDo");
+					this.SayDialogue("CantTeleportNoDiscoveries");
+				}
+			}
+		}
+	}
+
+	public void TeleportMultiple(Vector2 myLocation)
+	{
+		if (this.isPlayer == 1 && this.gc.splitScreenMode == "Full")
+		{
+			this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+		}
+		else if (this.isPlayer == 2 && this.gc.splitScreenMode == "Full")
+		{
+			this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+		}
+		else if (this.isPlayer == 1 && this.gc.playerAgent2.ghost)
+		{
+			this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+		}
+		else if (this.isPlayer == 2 && this.gc.playerAgent.ghost)
+		{
+			this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+		}
+	}
+
+	public void SetTeleportQuest(Quest myQuest)
+	{
+		for (int i = 0; i < this.gc.quests.mainQuestList.Count; i++)
+		{
+			if (myQuest == this.gc.quests.mainQuestList[i])
+			{
+				this.teleportQuestNum = i;
+				if (myQuest.questGiver != null)
+				{
+					this.teleportToOptionalQuest = true;
+				}
+			}
+		}
+	}
+
+	public void ResetTeleportQuest()
+	{
+		this.teleportQuestNum = 0;
+	}
+
+	public IEnumerator JustTeleportedToOtherPlayer()
+	{
+		yield return new WaitForSeconds(0.1f);
+		base.StartCoroutine(this.DisplayPlayerIndicator(3f));
+		yield break;
+	}
+
+	public IEnumerator JustSpawned()
+	{
+		this.justSpawned = true;
+		yield return new WaitForSeconds(0.2f);
+		this.justSpawned = false;
+		yield break;
+	}
+
+	public IEnumerator JustSpawnedFourPlayer()
+	{
+		this.justSpawnedFourPlayer = true;
+		yield return new WaitForSeconds(0.2f);
+		this.justSpawnedFourPlayer = false;
+		yield break;
+	}
+
+	public IEnumerator ChangeJobBig(string newJob)
+	{
+		yield return new WaitForSeconds(0.3f);
+		this.jobBig = newJob;
+		yield break;
+	}
+
+	public void Trip(Item causerObject)
+	{
+		this.statusEffects.ExitBox(false);
+		this.agentHitboxScript.wholeBodyMode = 2;
+		this.movement.StopChargingForward();
+		this.Networktripped = true;
+		this.wholeBody.damagerItem = causerObject;
+		if (this.isPlayer > 0)
+		{
+			if (this.localPlayer)
+			{
+				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] = 1;
+			}
+		}
+		else if (this.mostRecentGoal == "Battle")
+		{
+			this.battlingBeforeTrip = true;
+		}
+	}
+
+	public void Suicide()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i] != this.gc.playerAgent)
+					{
+						this.gc.playerAgentList[i].objectMult.CallRpcSuicide(this.gc.menuGUI.demoOver);
+						this.gc.playerAgentList[i].finishedLevel = false;
+						this.gc.playerAgentList[i].finishedLevelImmediate = false;
+						this.gc.playerAgentList[i].fakeDead = false;
+						this.gc.playerAgentList[i].suicided = true;
+					}
+				}
+				this.SuicideMult();
+			}
+		}
+		else
+		{
+			if (!this.gc.playerAgent.dead && !this.gc.playerAgent.suicided)
+			{
+				this.gc.playerAgent.finishedLevel = false;
+				this.gc.playerAgent.finishedLevelImmediate = false;
+				this.gc.playerAgent.fakeDead = false;
+				this.gc.finishedLevel = false;
+				this.gc.playerAgent.suicided = true;
+				this.gc.playerAgent.statusEffects.RemoveStatusEffect("Invincible", false);
+				if (!this.gc.playerAgent.ghost)
+				{
+					if (this.gc.levelFeelingsScript.giantBombsExploded)
+					{
+						this.gc.playerAgent.deathMethod = "GiantBomb";
+						this.gc.playerAgent.deathKiller = "Self";
+					}
+					else
+					{
+						this.gc.playerAgent.deathMethod = "Suicide";
+						this.gc.playerAgent.deathKiller = "Self";
+					}
+				}
+				this.gc.playerAgent.statusEffects.ChangeHealth(-200f);
+				this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgent.tr.position, null);
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 3f, null, null, this);
+			}
+			else if (!this.gc.playerAgent.suiciding)
+			{
+				this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.SuicideWhenPossible());
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					Agent agent = this.gc.playerAgentList[j];
+					if (!agent.dead && !agent.suicided)
+					{
+						agent.finishedLevel = false;
+						agent.finishedLevelImmediate = false;
+						agent.fakeDead = false;
+						this.gc.finishedLevel = false;
+						agent.suicided = true;
+						if (agent.isPlayer > 1)
+						{
+							agent.statusEffects.RemoveStatusEffect("Invincible", false);
+							if (!agent.ghost)
+							{
+								if (this.gc.levelFeelingsScript.giantBombsExploded)
+								{
+									agent.deathMethod = "GiantBomb";
+									agent.deathKiller = "Self";
+								}
+								else
+								{
+									agent.deathMethod = "Suicide";
+									agent.deathKiller = "Self";
+								}
+							}
+							agent.statusEffects.ChangeHealth(-200f);
+							this.gc.ScreenShake(0.5f, 40f, agent.tr.position, null);
+							this.gc.spawnerMain.SpawnNoise(agent.tr.position, 3f, null, null, agent);
+						}
+					}
+					else if (!agent.suiciding && agent.isPlayer > 1)
+					{
+						agent.StartCoroutine(agent.SuicideWhenPossible());
+					}
+				}
+			}
+		}
+	}
+
+	public void SuicideMult()
+	{
+		if (!this.gc.playerAgent.suicided)
+		{
+			this.gc.playerAgent.finishedLevel = false;
+			this.gc.playerAgent.finishedLevelImmediate = false;
+			this.gc.playerAgent.fakeDead = false;
+			this.gc.finishedLevel = false;
+			this.gc.playerAgent.suicided = true;
+			this.gc.playerAgent.statusEffects.RemoveStatusEffect("Invincible", false);
+			this.gc.playerAgent.possessing = false;
+			this.gc.playerAgent.resurrect = false;
+			if (!this.gc.playerAgent.ghost)
+			{
+				if (this.gc.levelFeelingsScript.giantBombsExploded)
+				{
+					this.gc.playerAgent.deathMethod = "GiantBomb";
+					this.gc.playerAgent.deathKiller = "Self";
+				}
+				else
+				{
+					this.gc.playerAgent.deathMethod = "Suicide";
+					this.gc.playerAgent.deathKiller = "Self";
+				}
+			}
+			this.gc.playerAgent.statusEffects.ChangeHealth(-200f);
+			this.gc.ScreenShake(0.5f, 40f, this.gc.playerAgent.tr.position, null);
+			this.gc.spawnerMain.SpawnNoise(this.tr.position, 3f, null, null, this);
+			if (this.gc.serverPlayer)
+			{
+				this.objectMult.AllDead(true);
+			}
+			base.StartCoroutine(this.QuestNotificationFailSafe());
+		}
+		else if (!this.gc.playerAgent.suiciding)
+		{
+			this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.SuicideWhenPossible());
+		}
+	}
+
+	private IEnumerator QuestNotificationFailSafe()
+	{
+		yield return new WaitForSeconds(3f);
+		if (!this.mainGUI.questNotification.gameIsOver)
+		{
+			base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
+		}
+		yield break;
+	}
+
+	private IEnumerator SuicideWhenPossible()
+	{
+		this.suiciding = true;
+		while (this.dead || this.ghost)
+		{
+			yield return null;
+		}
+		if (!this.gc.mainGUI.questNotification.gameIsOver)
+		{
+			this.Suicide();
+		}
+		yield break;
+	}
+
+	public void SetLightBrightness()
+	{
+		if (this.brain.active && !this.isDummy && this.gc.lightingType != "Off" && this.lightReal != null)
+		{
+			Color32 color = this.lightReal.fancyLight.Color;
+			int num = 96;
+			this.lightReal.fancyLight.Color = new Color32(color.r, color.g, color.b, 96);
+			for (int i = 0; i < this.gc.lightRealsAmbientList.Count; i++)
+			{
+				LightReal lightReal = this.gc.lightRealsAmbientList[i];
+				if (lightReal != this.lightReal && lightReal != null)
+				{
+					float num2 = Vector2.Distance(this.tr.position, lightReal.tr.position);
+					if (num2 < 12f)
+					{
+						color = this.lightReal.fancyLight.Color;
+						float num3;
+						if (lightReal.tr.localScale.x == 6f)
+						{
+							num3 = Mathf.Clamp(num2 / 2.5f * 100f, 0f, 96f);
+						}
+						else
+						{
+							num3 = Mathf.Clamp(num2 / 5f * 100f, 0f, 96f);
+						}
+						num3 = Mathf.Clamp((float)num - Mathf.Abs(num3 - 96f), 0f, 96f);
+						num = (int)num3;
+						this.lightReal.fancyLight.Color = new Color32(color.r, color.g, color.b, (byte)num);
+					}
+				}
+			}
+			int num4 = 0;
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				if (this.gc.agentList[j].brain.active && !this.gc.agentList[j].invisible && !this.gc.agentList[j].objectAgent)
+				{
+					LightReal lightReal2 = this.gc.agentList[j].lightReal;
+					if (lightReal2 != this.lightReal && lightReal2 != null)
+					{
+						float num5 = Vector2.Distance(this.tr.position, lightReal2.tr.position);
+						if (num5 < 2.56f)
+						{
+							num4++;
+							color = this.lightReal.fancyLight.Color;
+							float num6 = Mathf.Clamp(num5 / 2f * 100f, 0f, (float)num);
+							num6 = Mathf.Clamp((float)num - Mathf.Abs(num6 - (float)num), (float)(num - num4 * 6), (float)num);
+							num = (int)num6;
+							this.lightReal.fancyLight.Color = new Color32(color.r, color.g, color.b, (byte)num);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public override void FinishedOperating()
+	{
+		this.agentInteractions.FinishedOperating(this);
+	}
+
+	public void SetTraversable(string type)
+	{
+		int num = 1;
+		int num2 = 2;
+		int num3 = 4;
+		int num4 = 8;
+		int num5 = 16;
+		int num6 = 32;
+		int num7 = 64;
+		int num8 = 128;
+		int num9 = 256;
+		int num10 = 0;
+		if (type == string.Empty && (this.curTraversable == string.Empty || this.curTraversable == null))
+		{
+			type = "Normal";
+		}
+		else if (type == string.Empty)
+		{
+			type = this.curTraversable;
+		}
+		this.curTraversable = type;
+		switch (type)
+		{
+		case "Normal":
+			if (this.ownerID == 0 && this.employer == null)
+			{
+				num10 = num | num2 | num3;
+			}
+			else if (this.employer != null)
+			{
+				num10 = num | num2 | num3 | num9 | num8;
+			}
+			else
+			{
+				num10 = num | num2 | num3 | num9 | num5;
+			}
+			break;
+		case "IgnoreFireSpewer":
+			if (this.ownerID == 0 && this.employer == null)
+			{
+				num10 = num | num2 | num3 | num9 | num8;
+			}
+			else
+			{
+				num10 = num | num2 | num3 | num9 | num5 | num8;
+			}
+			break;
+		case "AttackFlee":
+			num10 = num | num2 | num3 | num9 | num5 | num7 | num8;
+			break;
+		case "NoLasers":
+			if (this.ownerID == 0 && this.employer == null)
+			{
+				num10 = num | num2 | num3 | num9 | num4 | num7 | num8;
+			}
+			else
+			{
+				num10 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8;
+			}
+			break;
+		case "NoDoors":
+			num10 = num | num2 | num3 | num9 | num5 | num8;
+			break;
+		case "TraverseAll":
+			num10 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6;
+			break;
+		case "AvoidFireSpewer":
+			if (this.ownerID == 0 && this.employer == null)
+			{
+				num10 = num | num2 | num3 | num9 | num4 | num7;
+			}
+			else
+			{
+				num10 = num | num2 | num3 | num9 | num5 | num4 | num7;
+			}
+			break;
+		}
+		TagMask tagMask = new TagMask();
+		tagMask.tagsChange = num10;
+		this.pathSeeker.traversableTags = tagMask;
+	}
+
+	public void EnableColliderIfPossible()
+	{
+		if ((this.gc.serverPlayer && (this.localPlayer || this.isPlayer == 0)) || (!this.gc.serverPlayer && this.localPlayer))
+		{
+			this.agentCollider.enabled = true;
+		}
+	}
+
+	private void Update()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.isPlayer > 0)
+			{
+				if (this.playerUniqueNum != 0 && base.name == "PlayerrX")
+				{
+					base.name = "Playerr" + this.playerUniqueNum;
+				}
+			}
+			else if (!this.gc.serverPlayer)
+			{
+				if (this.playerColor != 0 && base.name == "PlayerrX")
+				{
+					if (!this.gc.playerAgentList.Contains(this))
+					{
+						this.gc.playerAgentList.Add(this);
+					}
+					this.isPlayer = 99;
+					base.StartCoroutine(this.WaitToGetNewClientInfo());
+				}
+				else if (base.name == "PlayerrX")
+				{
+					base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
+				}
+			}
+			if (this.gc.serverPlayer && this.multWalking != this.walking)
+			{
+				this.NetworkmultWalking = this.walking;
+			}
+			if (!this.gc.serverPlayer && !this.localPlayer && (this.playerColor != 0 || !this.gc.clientControlling))
+			{
+				this.walking = this.multWalking;
+			}
+		}
+		this.timeSinceSpawn += Time.deltaTime;
+		if (this.pause >= 0f)
+		{
+			this.pause -= Time.deltaTime;
+		}
+		if (this.recentlyKnockedBack > 0f)
+		{
+			this.recentlyKnockedBack -= Time.deltaTime;
+		}
+		if (this.cantShowHealthBar > 0f)
+		{
+			this.cantShowHealthBar -= Time.deltaTime;
+		}
+		if (this.investigatingCrime)
+		{
+			this.crimeInvestigationTime += Time.deltaTime;
+		}
+		if (this.justKnocked > 0f)
+		{
+			this.justKnocked -= Time.deltaTime;
+		}
+		if (this.hologram && this.gc.serverPlayer)
+		{
+			this.hologramTime -= Time.deltaTime;
+			if (this.hologramTime <= 0f && !this.dead)
+			{
+				this.Networkdead = true;
+				this.statusEffects.Disappear();
+				if (this.gc.multiplayerMode)
+				{
+					this.objectMult.Disappear();
+				}
+				this.SpawnParticleEffect("Spawn", this.tr.position);
+				this.gc.audioHandler.Play(this, "Spawn");
+			}
+		}
+		if (this.ghost)
+		{
+			if (this.tr.position.x < 0f)
+			{
+				this.tr.position = new Vector3(0f, this.tr.position.y, this.tr.position.z);
+			}
+			else if (this.tr.position.x > this.gc.loadLevel.levelSizePixels)
+			{
+				this.tr.position = new Vector3(this.gc.loadLevel.levelSizePixels, this.tr.position.y, this.tr.position.z);
+			}
+			if (this.tr.position.y < 0f)
+			{
+				this.tr.position = new Vector3(this.tr.position.x, 0f, this.tr.position.z);
+			}
+			else if (this.tr.position.y > this.gc.loadLevel.levelSizePixels)
+			{
+				this.tr.position = new Vector3(this.tr.position.x, this.gc.loadLevel.levelSizePixels, this.tr.position.z);
+			}
+		}
+		if (this.isPlayer > 0 && this.gc.coopMode && this.ghost)
+		{
+			Agent agent = null;
+			if (this.isPlayer == 1)
+			{
+				agent = this.gc.playerAgent2;
+			}
+			else if (this.isPlayer == 2)
+			{
+				agent = this.gc.playerAgent;
+			}
+			if (Vector2.Distance(this.tr.position, agent.tr.position) > 13.44f && !this.finishedLevel && !agent.finishedLevel)
+			{
+				this.TeleportToOtherPlayer();
+			}
+		}
+		if (this.isPlayer == 1 && !this.gc.objectGlowDisabled)
+		{
+			if (this.prevItemList.Count == 0)
+			{
+				for (int i = 0; i < this.inventory.InvItemList.Count; i++)
+				{
+					this.prevItemList.Add(this.inventory.InvItemList[i]);
+				}
+				this.checkUseWithItemsAgain = true;
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					for (int j = 0; j < this.gc.playerAgent2.inventory.InvItemList.Count; j++)
+					{
+						this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[j]);
+					}
+					this.checkUseWithItemsAgain = true;
+					if (this.gc.fourPlayerMode)
+					{
+						for (int k = 0; k < this.gc.playerAgent3.inventory.InvItemList.Count; k++)
+						{
+							this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[k]);
+						}
+						this.checkUseWithItemsAgain = true;
+						for (int l = 0; l < this.gc.playerAgent4.inventory.InvItemList.Count; l++)
+						{
+							this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[l]);
+						}
+						this.checkUseWithItemsAgain = true;
+					}
+				}
+			}
+			for (int m = 0; m < this.inventory.InvItemList.Count; m++)
+			{
+				if (this.inventory.InvItemList[m].invItemName != this.prevItemList[m].invItemName)
+				{
+					this.checkUseWithItemsAgain = true;
+				}
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				for (int n = 0; n < this.inventory.InvItemList.Count; n++)
+				{
+					if (this.gc.playerAgent2.inventory.InvItemList[n].invItemName != this.prevItemList2[n].invItemName)
+					{
+						this.checkUseWithItemsAgain = true;
+					}
+					if (this.gc.fourPlayerMode)
+					{
+						if (this.gc.playerAgent3.inventory.InvItemList[n].invItemName != this.prevItemList3[n].invItemName)
+						{
+							this.checkUseWithItemsAgain = true;
+						}
+						if (this.gc.playerAgent4.inventory.InvItemList[n].invItemName != this.prevItemList4[n].invItemName)
+						{
+							this.checkUseWithItemsAgain = true;
+						}
+					}
+				}
+			}
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.glowDirty)
+			{
+				this.checkUseWithItemsAgain = true;
+			}
+			if (this.checkUseWithItemsAgain)
+			{
+				for (int num = 0; num < this.gc.objectRealList.Count; num++)
+				{
+					if (this.gc.objectRealList[num].objectSprite != null && !this.gc.objectRealList[num].destroyed)
+					{
+						this.gc.objectRealList[num].objectSprite.useWithItem[0] = false;
+						this.gc.objectRealList[num].objectSprite.useWithItemB[0] = false;
+						this.gc.objectRealList[num].objectSprite.useWithItem[1] = false;
+						this.gc.objectRealList[num].objectSprite.useWithItemB[1] = false;
+						bool flag = false;
+						bool flag2 = false;
+						if (this.gc.objectRealList[num].interactingAgent == null)
+						{
+							for (int num2 = 0; num2 < this.inventory.InvItemList.Count; num2++)
+							{
+								if (this.gc.objectRealList[num].playerHasUsableItem(this.inventory.InvItemList[num2]) && this.gc.objectRealList[num].fire == null)
+								{
+									this.gc.objectRealList[num].objectSprite.useWithItem[0] = true;
+									flag = true;
+									if (!(this.gc.objectRealList[num].objectName == "Door") && !(this.gc.objectRealList[num].objectName == "Safe"))
+									{
+										break;
+									}
+									if (this.inventory.InvItemList[num2].invItemName == "Key" || this.inventory.InvItemList[num2].invItemName == "SafeCombination" || this.inventory.InvItemList[num2].invItemName == "KeyCard")
+									{
+										this.gc.objectRealList[num].objectSprite.useWithItemB[0] = true;
+										flag2 = true;
+										break;
+									}
+								}
+							}
+						}
+						if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.objectRealList[num].interactingAgent == null)
+						{
+							for (int num3 = 0; num3 < this.gc.playerAgentList.Count; num3++)
+							{
+								Agent agent2 = this.gc.playerAgentList[num3];
+								if (agent2.isPlayer != 1)
+								{
+									for (int num4 = 0; num4 < agent2.inventory.InvItemList.Count; num4++)
+									{
+										if (this.gc.objectRealList[num].playerHasUsableItem(agent2.inventory.InvItemList[num4]) && this.gc.objectRealList[num].fire == null)
+										{
+											this.gc.objectRealList[num].objectSprite.useWithItem[1] = true;
+											flag = true;
+											if (!(this.gc.objectRealList[num].objectName == "Door") && !(this.gc.objectRealList[num].objectName == "Safe"))
+											{
+												break;
+											}
+											if (this.inventory.InvItemList[num4].invItemName == "Key" || this.inventory.InvItemList[num4].invItemName == "SafeCombination" || this.inventory.InvItemList[num4].invItemName == "KeyCard")
+											{
+												this.gc.objectRealList[num].objectSprite.useWithItemB[1] = true;
+												flag2 = true;
+												break;
+											}
+										}
+									}
+								}
+							}
+						}
+						if ((this.gc.objectRealList[num].objectSprite.curShader[0] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[0] == "UseWithItemB") && !flag && !flag2)
+						{
+							this.gc.objectRealList[num].objectSprite.curShader[0] = "Off";
+						}
+						if (this.gc.coopMode || this.gc.fourPlayerMode)
+						{
+							if ((this.gc.objectRealList[num].objectSprite.curShader[1] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[1] == "UseWithItemB") && !flag && !flag2)
+							{
+								this.gc.objectRealList[num].objectSprite.curShader[1] = "Off";
+							}
+							if (this.gc.fourPlayerMode)
+							{
+								if ((this.gc.objectRealList[num].objectSprite.curShader[2] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[2] == "UseWithItemB") && !flag && !flag2)
+								{
+									this.gc.objectRealList[num].objectSprite.curShader[2] = "Off";
+								}
+								if ((this.gc.objectRealList[num].objectSprite.curShader[3] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[3] == "UseWithItemB") && !flag && !flag2)
+								{
+									this.gc.objectRealList[num].objectSprite.curShader[3] = "Off";
+								}
+							}
+						}
+						this.gc.objectRealList[num].objectSprite.RefreshRenderer();
+					}
+				}
+			}
+			this.checkUseWithItemsAgain = false;
+			this.glowDirty = false;
+			this.prevItemList.Clear();
+			for (int num5 = 0; num5 < this.inventory.InvItemList.Count; num5++)
+			{
+				this.prevItemList.Add(this.inventory.InvItemList[num5]);
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.prevItemList2.Clear();
+				for (int num6 = 0; num6 < this.gc.playerAgent2.inventory.InvItemList.Count; num6++)
+				{
+					this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[num6]);
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					this.prevItemList3.Clear();
+					for (int num7 = 0; num7 < this.gc.playerAgent3.inventory.InvItemList.Count; num7++)
+					{
+						this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[num7]);
+					}
+					this.prevItemList4.Clear();
+					for (int num8 = 0; num8 < this.gc.playerAgent4.inventory.InvItemList.Count; num8++)
+					{
+						this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[num8]);
+					}
+				}
+			}
+		}
+		if (this.gc.lightingType == "Full" && !this.objectAgent)
+		{
+			this.SetLightBrightness();
+		}
+		if (this.objectAgent)
+		{
+			if (this.gc.serverPlayer && this.assignedObjectReal != null && this.assignedObjectReal.movingObject)
+			{
+				this.tr.position = this.assignedObjectReal.tr.position;
+			}
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.assignedObjectReal.NetworkobjectAgentID = this.objectNetID;
+					this.NetworkassignedObjectRealID = this.assignedObjectReal.objectNetID;
+				}
+				else
+				{
+					GameObject gameObject = ClientScene.FindLocalObject(this.assignedObjectRealID);
+					if (gameObject != null)
+					{
+						this.assignedObjectReal = gameObject.GetComponent<ObjectReal>();
+						this.assignedObjectReal.objectAgent = this;
+					}
+				}
+			}
+		}
+		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || (!this.gc.serverPlayer && !this.localPlayer && (!this.gc.clientControlling || this.isPlayer != 0))))
+		{
+			Quaternion quaternion = Quaternion.Euler(new Vector3(0f, 0f, this.movement.FindRotationFromByte(this.syncAngle)));
+			this.tr.rotation = quaternion;
+			return;
+		}
+	}
+
+	public void FixedUpdate()
+	{
+		if ((this.rigidBody2D.velocity.magnitude > 17f || this.chargingForward) && !this.melee.specialLunge)
+		{
+			if (!this.wallDestroyDetector.wallsStop)
+			{
+				this.go.layer = 10;
+				this.wallDestroyDetectorCollider.enabled = true;
+				this.wallDestroyDetector.mySmallerDetectorCollider.enabled = true;
+				if ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0 && this.recentlyKnockedBack > 0f) || (!this.gc.serverPlayer && !this.localPlayer && this.recentlyKnockedBack > 0f))
+				{
+					this.agentCollider.enabled = true;
+				}
+			}
+			else
+			{
+				this.go.layer = 20;
+				this.wallDestroyDetector.DisableIfPossible();
+				base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
+			}
+		}
+		else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10)
+		{
+			this.wallDestroyDetector.wallsStop = false;
+			this.go.layer = 20;
+			this.wallDestroyDetector.DisableIfPossible();
+			base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
+		}
+		if (this.justHitByAgent == null && this.gc.dummyAgent != null)
+		{
+			this.justHitByAgent = this.gc.dummyAgent;
+		}
+	}
+
+	protected override void LateUpdate()
+	{
+		base.LateUpdate();
+		this.previousPositionTick = this.tr.position;
+		if (!this.objectAgent)
+		{
+			this.agentSpriteTransform.rotation = Quaternion.identity;
+			this.agentItemColliderTr.rotation = Quaternion.identity;
+			this.agentMouseBox.tr.rotation = Quaternion.identity;
+			if (this.isPlayer > 0)
+			{
+				this.interactionHelper.tr.rotation = Quaternion.identity;
+			}
+			try
+			{
+				float num = 0f;
+				float num2 = 0f;
+				if (this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust)
+				{
+					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+				}
+				Vector3 vector = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.tr.position.y - 0.08f) * 100f / 100000f);
+				this.agentSpriteTransform.position = vector;
+				if (this.agentSpriteTransform.localScale.x > 1f)
+				{
+					this.agentMouseBox.tr.position = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
+					this.agentMouseBox.tr.localScale = this.agentSpriteTransform.localScale;
+				}
+				else
+				{
+					this.agentMouseBox.tr.position = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2, this.agentMouseBox.tr.position.z);
+					this.agentMouseBox.tr.localScale = Vector3.one;
+				}
+			}
+			catch
+			{
+			}
+			if (this.gc.loadComplete)
+			{
+				this.SetImageAngle();
+			}
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.isPlayer == 0)
+		{
+			if (this.opponent != this.previousOpponent)
+			{
+				this.previousOpponent = this.opponent;
+				if (this.opponent == null)
+				{
+					this.objectMult.NetworkopponentID = NetworkInstanceId.Invalid;
+				}
+				else
+				{
+					this.objectMult.NetworkopponentID = this.opponent.objectNetID;
+				}
+			}
+			if (this.employer != this.previousEmployer)
+			{
+				this.previousEmployer = this.employer;
+				if (this.employer == null)
+				{
+					this.objectMult.NetworkemployerID = NetworkInstanceId.Invalid;
+				}
+				else
+				{
+					this.objectMult.NetworkemployerID = this.employer.objectNetID;
+				}
+			}
+			if (this.following != this.previousFollowing)
+			{
+				this.previousFollowing = this.following;
+				if (this.following == null)
+				{
+					this.objectMult.NetworkfollowingID = NetworkInstanceId.Invalid;
+				}
+				else
+				{
+					this.objectMult.NetworkfollowingID = this.following.objectNetID;
+				}
+			}
+		}
+	}
+
+	static Agent()
+	{
+		NetworkBehaviour.RegisterCommandDelegate(typeof(Agent), Agent.kCmdCmdTellServerMyIdentity, new NetworkBehaviour.CmdDelegate(Agent.InvokeCmdCmdTellServerMyIdentity));
+		NetworkCRC.RegisterBehaviour("Agent", 0);
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public string NetworkplayerUniqueID
+	{
+		get
+		{
+			return this.playerUniqueID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.playerUniqueID, 2048U);
+		}
+	}
+
+	public int NetworkplayerUniqueNum
+	{
+		get
+		{
+			return this.playerUniqueNum;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.playerUniqueNum, 4096U);
+		}
+	}
+
+	public byte NetworksyncAngle
+	{
+		get
+		{
+			return this.syncAngle;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<byte>(value, ref this.syncAngle, 8192U);
+		}
+	}
+
+	public byte NetworkinfluenceAngle
+	{
+		get
+		{
+			return this.influenceAngle;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<byte>(value, ref this.influenceAngle, 16384U);
+		}
+	}
+
+	public bool NetworkmultWalking
+	{
+		get
+		{
+			return this.multWalking;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.multWalking, 32768U);
+		}
+	}
+
+	public string NetworkagentName
+	{
+		get
+		{
+			return this.agentName;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.agentName, 65536U);
+		}
+	}
+
+	public bool Networkdead
+	{
+		get
+		{
+			return this.dead;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.dead, 131072U);
+		}
+	}
+
+	public bool NetworkknockedOut
+	{
+		get
+		{
+			return this.knockedOut;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.knockedOut, 262144U);
+		}
+	}
+
+	public bool Networksleeping
+	{
+		get
+		{
+			return this.sleeping;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.sleeping, 524288U);
+		}
+	}
+
+	public bool Networktripped
+	{
+		get
+		{
+			return this.tripped;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.tripped, 1048576U);
+		}
+	}
+
+	public bool Networkdancing
+	{
+		get
+		{
+			return this.dancing;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.dancing, 2097152U);
+		}
+	}
+
+	public bool Networkarrested
+	{
+		get
+		{
+			return this.arrested;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.arrested, 4194304U);
+		}
+	}
+
+	public bool NetworkfellInHole
+	{
+		get
+		{
+			return this.fellInHole;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.fellInHole, 8388608U);
+		}
+	}
+
+	public bool Networkdisappeared
+	{
+		get
+		{
+			return this.disappeared;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.disappeared, 16777216U);
+		}
+	}
+
+	public byte NetworkmostRecentGoalByte
+	{
+		get
+		{
+			return this.mostRecentGoalByte;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<byte>(value, ref this.mostRecentGoalByte, 33554432U);
+		}
+	}
+
+	public int NetworkplayerColor
+	{
+		get
+		{
+			return this.playerColor;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.playerColor, 67108864U);
+		}
+	}
+
+	public NetworkInstanceId NetworkassignedObjectRealID
+	{
+		get
+		{
+			return this.assignedObjectRealID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.assignedObjectRealID, 134217728U);
+		}
+	}
+
+	public bool NetworkisOperating
+	{
+		get
+		{
+			return this.isOperating;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.isOperating, 268435456U);
+		}
+	}
+
+	public int NetworkcurrentHealth
+	{
+		get
+		{
+			return this.currentHealth;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.currentHealth, 536870912U);
+		}
+	}
+
+	protected static void InvokeCmdCmdTellServerMyIdentity(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTellServerMyIdentity called on client.");
+			return;
+		}
+		((Agent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32());
+	}
+
+	public void CallCmdTellServerMyIdentity(string myName, int myNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTellServerMyIdentity called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTellServerMyIdentity(myName, myNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)Agent.kCmdCmdTellServerMyIdentity);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myName);
+		networkWriter.WritePackedUInt32((uint)myNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.playerUniqueID);
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
+			writer.WritePackedUInt32((uint)this.syncAngle);
+			writer.WritePackedUInt32((uint)this.influenceAngle);
+			writer.Write(this.multWalking);
+			writer.Write(this.agentName);
+			writer.Write(this.dead);
+			writer.Write(this.knockedOut);
+			writer.Write(this.sleeping);
+			writer.Write(this.tripped);
+			writer.Write(this.dancing);
+			writer.Write(this.arrested);
+			writer.Write(this.fellInHole);
+			writer.Write(this.disappeared);
+			writer.WritePackedUInt32((uint)this.mostRecentGoalByte);
+			writer.WritePackedUInt32((uint)this.playerColor);
+			writer.Write(this.assignedObjectRealID);
+			writer.Write(this.isOperating);
+			writer.WritePackedUInt32((uint)this.currentHealth);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.playerUniqueID);
+		}
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.syncAngle);
+		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.influenceAngle);
+		}
+		if ((base.syncVarDirtyBits & 32768U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.multWalking);
+		}
+		if ((base.syncVarDirtyBits & 65536U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.agentName);
+		}
+		if ((base.syncVarDirtyBits & 131072U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.dead);
+		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.knockedOut);
+		}
+		if ((base.syncVarDirtyBits & 524288U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.sleeping);
+		}
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.tripped);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.dancing);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.arrested);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.fellInHole);
+		}
+		if ((base.syncVarDirtyBits & 16777216U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.disappeared);
+		}
+		if ((base.syncVarDirtyBits & 33554432U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.mostRecentGoalByte);
+		}
+		if ((base.syncVarDirtyBits & 67108864U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.playerColor);
+		}
+		if ((base.syncVarDirtyBits & 134217728U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.assignedObjectRealID);
+		}
+		if ((base.syncVarDirtyBits & 268435456U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.isOperating);
+		}
+		if ((base.syncVarDirtyBits & 536870912U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.currentHealth);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.playerUniqueID = reader.ReadString();
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
+			this.syncAngle = (byte)reader.ReadPackedUInt32();
+			this.influenceAngle = (byte)reader.ReadPackedUInt32();
+			this.multWalking = reader.ReadBoolean();
+			this.agentName = reader.ReadString();
+			this.dead = reader.ReadBoolean();
+			this.knockedOut = reader.ReadBoolean();
+			this.sleeping = reader.ReadBoolean();
+			this.tripped = reader.ReadBoolean();
+			this.dancing = reader.ReadBoolean();
+			this.arrested = reader.ReadBoolean();
+			this.fellInHole = reader.ReadBoolean();
+			this.disappeared = reader.ReadBoolean();
+			this.mostRecentGoalByte = (byte)reader.ReadPackedUInt32();
+			this.playerColor = (int)reader.ReadPackedUInt32();
+			this.assignedObjectRealID = reader.ReadNetworkId();
+			this.isOperating = reader.ReadBoolean();
+			this.currentHealth = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 2048) != 0)
+		{
+			this.playerUniqueID = reader.ReadString();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.syncAngle = (byte)reader.ReadPackedUInt32();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.influenceAngle = (byte)reader.ReadPackedUInt32();
+		}
+		if ((num & 32768) != 0)
+		{
+			this.multWalking = reader.ReadBoolean();
+		}
+		if ((num & 65536) != 0)
+		{
+			this.agentName = reader.ReadString();
+		}
+		if ((num & 131072) != 0)
+		{
+			this.dead = reader.ReadBoolean();
+		}
+		if ((num & 262144) != 0)
+		{
+			this.knockedOut = reader.ReadBoolean();
+		}
+		if ((num & 524288) != 0)
+		{
+			this.sleeping = reader.ReadBoolean();
+		}
+		if ((num & 1048576) != 0)
+		{
+			this.tripped = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.dancing = reader.ReadBoolean();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.arrested = reader.ReadBoolean();
+		}
+		if ((num & 8388608) != 0)
+		{
+			this.fellInHole = reader.ReadBoolean();
+		}
+		if ((num & 16777216) != 0)
+		{
+			this.disappeared = reader.ReadBoolean();
+		}
+		if ((num & 33554432) != 0)
+		{
+			this.mostRecentGoalByte = (byte)reader.ReadPackedUInt32();
+		}
+		if ((num & 67108864) != 0)
+		{
+			this.playerColor = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 134217728) != 0)
+		{
+			this.assignedObjectRealID = reader.ReadNetworkId();
+		}
+		if ((num & 268435456) != 0)
+		{
+			this.isOperating = reader.ReadBoolean();
+		}
+		if ((num & 536870912) != 0)
+		{
+			this.currentHealth = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

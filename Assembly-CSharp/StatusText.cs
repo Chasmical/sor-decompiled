@@ -1,0 +1,89 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StatusText : MonoBehaviour
+{
+	public GameController gc;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public Text myText;
+
+	public PlayfieldObject playfieldObject;
+
+	public int textOffset;
+
+	public Animator animator;
+
+	public Canvas canvas;
+
+	private void OnEnable()
+	{
+		this.gc = GameController.gameController;
+		this.myText = base.GetComponentInChildren<Text>();
+		this.tr = base.transform;
+		this.go = base.gameObject;
+		this.animator = base.GetComponent<Animator>();
+		this.canvas = base.GetComponent<Canvas>();
+	}
+
+	private void OnDisable()
+	{
+		this.tr.localScale = new Vector3(1f, 1f, 1f);
+	}
+
+	private void Start()
+	{
+		this.canvas.overrideSorting = true;
+		this.canvas.sortingOrder = 5;
+		if (this.gc.changeFont)
+		{
+			this.gc.SetFont(this.myText);
+		}
+	}
+
+	public void DestroyMe()
+	{
+		this.gc.statusTextList.Remove(this);
+		if (base.gameObject)
+		{
+			base.gameObject.Recycle();
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.playfieldObject == null)
+		{
+			return;
+		}
+		if (this.playfieldObject.tr == null)
+		{
+			return;
+		}
+		Vector3 vector = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.12f + 0.52f * (float)this.textOffset + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), this.playfieldObject.tr.position.z);
+		if (this.gc.finishedLevel && (this.gc.coopMode || this.gc.fourPlayerMode) && this.playfieldObject.playfieldObjectAgent != null && this.playfieldObject.playfieldObjectAgent.isPlayer != 0)
+		{
+			if (this.playfieldObject.playfieldObjectAgent.isPlayer == 1)
+			{
+				vector = new Vector3(vector.x - 3f, vector.y, vector.z);
+			}
+			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 2)
+			{
+				vector = new Vector3(vector.x + 3f, vector.y, vector.z);
+			}
+			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 3)
+			{
+				vector = new Vector3(vector.x - 3f, vector.y - 6f, vector.z);
+			}
+			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 4)
+			{
+				vector = new Vector3(vector.x + 3f, vector.y - 6f, vector.z);
+			}
+		}
+		this.tr.position = vector;
+	}
+}

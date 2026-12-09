@@ -1,0 +1,1165 @@
+﻿using System;
+using System.Collections;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+[NetworkSettings(channel = 3, sendInterval = 0.1f)]
+public class QuestMarker : NetworkBehaviour
+{
+	public GameController gc;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public Quest quest;
+
+	[SyncVar]
+	public int questNum = -1;
+
+	public bool playerSeen;
+
+	[SyncVar]
+	public bool giver;
+
+	[SyncVar]
+	public bool ender;
+
+	[SyncVar]
+	public bool target;
+
+	[SyncVar]
+	public bool nonQuestObject;
+
+	[SyncVar]
+	public bool nonQuestAgent;
+
+	[SyncVar]
+	public string homeBaseMarkerType;
+
+	public QuestMarkerSmall questMarkerSmall;
+
+	public QuestMarkerSmall questMarkerSmall2;
+
+	public QuestMarkerText questMarkerText;
+
+	public tk2dSprite mySprite;
+
+	public Image smallImage;
+
+	public Image smallImage2;
+
+	public PlayfieldObject myObject;
+
+	[SyncVar]
+	public NetworkInstanceId myObjectID;
+
+	public NetworkInstanceId myObjectIDSaved;
+
+	[SyncVar]
+	private NetworkInstanceId questMarkerSmallID;
+
+	[SyncVar]
+	private NetworkInstanceId questMarkerSmall2ID;
+
+	[SyncVar]
+	private NetworkInstanceId questMarkerTextID;
+
+	public NetworkInstanceId objectNetID;
+
+	public bool reallyStarted;
+
+	[SyncVar]
+	public bool controlledByServer;
+
+	public Vector3 objectPos;
+
+	public int missionMarker;
+
+	public int missionComplete;
+
+	public int targetSprite;
+
+	public int targetSpriteYellow;
+
+	public int targetSpriteBlue;
+
+	public int targetSpriteMagenta;
+
+	public Sprite missionMarkerSmall;
+
+	public Sprite missionCompleteSmall;
+
+	public Sprite targetSmall;
+
+	public Sprite targetSmallYellow;
+
+	public Sprite targetSmallBlue;
+
+	public Sprite targetSmallMagenta;
+
+	public Sprite nonQuestSprite;
+
+	public Sprite nonQuestAgentSprite;
+
+	public Color vis;
+
+	public Color invis;
+
+	public Color transparent;
+
+	public Color transparentMore;
+
+	public Color orangeish;
+
+	public float visDistance;
+
+	public bool rescuePart2;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.go = base.gameObject;
+		this.mySprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		this.gc.questMarkerList.Add(this);
+	}
+
+	private void Start()
+	{
+		base.StartCoroutine(this.WaitToStart());
+	}
+
+	private IEnumerator WaitToStart()
+	{
+		while (this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		if (!this.gc.serverPlayer && this.controlledByServer)
+		{
+			base.StartCoroutine(this.ClientWaitToStart());
+		}
+		else if (!this.reallyStarted)
+		{
+			while (this.tr.parent == null)
+			{
+				yield return null;
+			}
+			this.StartReal();
+		}
+		yield break;
+	}
+
+	private IEnumerator ClientWaitToStart()
+	{
+		bool foundMyObject = false;
+		bool foundQuestMarkerSmall = false;
+		bool foundQuestMarkerSmall2 = false;
+		bool foundQuestMarkerText = false;
+		if (this.myObjectID == NetworkInstanceId.Invalid)
+		{
+			foundMyObject = true;
+		}
+		if (this.questMarkerSmallID == NetworkInstanceId.Invalid)
+		{
+			foundQuestMarkerSmall = true;
+		}
+		if (this.questMarkerSmall2ID == NetworkInstanceId.Invalid)
+		{
+			foundQuestMarkerSmall2 = true;
+		}
+		if (this.questMarkerTextID == NetworkInstanceId.Invalid)
+		{
+			foundQuestMarkerText = true;
+		}
+		GameObject myGo = null;
+		do
+		{
+			if (!foundMyObject)
+			{
+				myGo = ClientScene.FindLocalObject(this.myObjectID);
+				if (myGo != null)
+				{
+					this.myObject = myGo.GetComponent<PlayfieldObject>();
+					foundMyObject = true;
+					this.tr.SetParent(this.myObject.transform);
+				}
+			}
+			if (!foundQuestMarkerSmall)
+			{
+				myGo = ClientScene.FindLocalObject(this.questMarkerSmallID);
+				if (myGo != null)
+				{
+					this.questMarkerSmall = myGo.GetComponent<QuestMarkerSmall>();
+					foundQuestMarkerSmall = true;
+					this.smallImage = this.questMarkerSmall.GetComponent<Image>();
+				}
+			}
+			if (!foundQuestMarkerSmall2)
+			{
+				myGo = ClientScene.FindLocalObject(this.questMarkerSmall2ID);
+				if (myGo != null)
+				{
+					this.questMarkerSmall2 = myGo.GetComponent<QuestMarkerSmall>();
+					foundQuestMarkerSmall2 = true;
+					this.smallImage2 = this.questMarkerSmall2.GetComponent<Image>();
+				}
+			}
+			if (!foundQuestMarkerText)
+			{
+				myGo = ClientScene.FindLocalObject(this.questMarkerTextID);
+				if (myGo != null)
+				{
+					this.questMarkerText = myGo.GetComponent<QuestMarkerText>();
+					foundQuestMarkerText = true;
+				}
+			}
+			yield return new WaitForSeconds(0.1f);
+		}
+		while (!foundMyObject || !foundQuestMarkerSmall || !foundQuestMarkerSmall2 || !foundQuestMarkerText);
+		while (this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		while (!this.gc.playerAgent.objectMult.gotAllQuests)
+		{
+			yield return null;
+		}
+		if (this.questNum != -1)
+		{
+			this.quest = this.gc.quests.unchangingQuestList[this.questNum];
+		}
+		Debug.Log("Created QuestMarker: " + this);
+		this.StartReal();
+		yield break;
+	}
+
+	public void StartReal()
+	{
+		this.reallyStarted = true;
+		this.myObject = this.tr.parent.GetComponent<PlayfieldObject>();
+		Vector3 vector = new Vector3(this.tr.parent.transform.position.x, this.tr.parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+		this.tr.position = vector;
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+				if (this.quest != null)
+				{
+					for (int i = 0; i < this.gc.quests.mainQuestList.Count; i++)
+					{
+						if (this.gc.quests.mainQuestList[i] == this.quest)
+						{
+							this.NetworkquestNum = i;
+						}
+					}
+				}
+				if (this.myObject != null)
+				{
+					this.NetworkmyObjectID = this.myObject.GetComponent<NetworkIdentity>().netId;
+				}
+				else
+				{
+					this.NetworkmyObjectID = NetworkInstanceId.Invalid;
+				}
+				if (this.questMarkerSmall != null)
+				{
+					this.NetworkquestMarkerSmallID = this.questMarkerSmall.GetComponent<NetworkIdentity>().netId;
+				}
+				else
+				{
+					this.NetworkquestMarkerSmallID = NetworkInstanceId.Invalid;
+				}
+				if (this.questMarkerSmall2 != null)
+				{
+					this.NetworkquestMarkerSmall2ID = this.questMarkerSmall2.GetComponent<NetworkIdentity>().netId;
+				}
+				else
+				{
+					this.NetworkquestMarkerSmall2ID = NetworkInstanceId.Invalid;
+				}
+				if (this.questMarkerText != null)
+				{
+					this.NetworkquestMarkerTextID = this.questMarkerText.GetComponent<NetworkIdentity>().netId;
+				}
+				else
+				{
+					this.NetworkquestMarkerTextID = NetworkInstanceId.Invalid;
+				}
+			}
+			else if (!this.gc.serverPlayer && this.myObject != null)
+			{
+				this.myObjectIDSaved = this.myObject.GetComponent<NetworkIdentity>().netId;
+			}
+		}
+		this.missionMarker = this.mySprite.GetSpriteIdByName("MissionMarker");
+		this.missionComplete = this.mySprite.GetSpriteIdByName("MissionCompleteMarker");
+		this.targetSprite = this.mySprite.GetSpriteIdByName("Arrow");
+		this.targetSpriteYellow = this.mySprite.GetSpriteIdByName("ArrowYellow");
+		this.targetSpriteBlue = this.mySprite.GetSpriteIdByName("ArrowBlue");
+		this.targetSpriteMagenta = this.mySprite.GetSpriteIdByName("ArrowMagenta");
+		this.missionMarkerSmall = Resources.Load<Sprite>("MissionMarker");
+		this.missionCompleteSmall = Resources.Load<Sprite>("MissionCompleteMarker");
+		this.targetSmall = Resources.Load<Sprite>("Arrow");
+		this.targetSmallYellow = Resources.Load<Sprite>("ArrowYellow");
+		this.targetSmallBlue = Resources.Load<Sprite>("ArrowBlue");
+		this.targetSmallMagenta = Resources.Load<Sprite>("ArrowMagenta");
+		this.nonQuestSprite = Resources.Load<Sprite>(this.tr.parent.GetComponent<PlayfieldObject>().objectName);
+		this.nonQuestAgentSprite = null;
+		this.vis = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.invis = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
+		this.transparent = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 128);
+		this.transparentMore = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 96);
+		this.orangeish = new Color32(byte.MaxValue, 207, 0, byte.MaxValue);
+		if (this.nonQuestObject || this.nonQuestAgent)
+		{
+			this.mySprite.color = this.invis;
+			this.smallImage.color = this.invis;
+			this.smallImage2.color = this.invis;
+			if (this.questMarkerText != null)
+			{
+				this.questMarkerText.canvasGroup.alpha = 0f;
+			}
+		}
+		if (this.homeBaseMarkerType != string.Empty && this.homeBaseMarkerType != null)
+		{
+			this.mySprite.SetSprite(this.targetSpriteYellow);
+			this.mySprite.color = this.vis;
+			this.smallImage.sprite = this.targetSmallYellow;
+			this.smallImage2.sprite = this.targetSmallYellow;
+			this.questMarkerText.myText.color = this.orangeish;
+		}
+		if (this.gc.levelType == "Tutorial")
+		{
+			this.visDistance = 11f;
+		}
+		else
+		{
+			this.visDistance = 13.44f;
+		}
+		base.StartCoroutine(this.CheckIfMapFilled());
+	}
+
+	private IEnumerator CheckIfMapFilled()
+	{
+		while (this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		if (this.gc.playerAgent.statusEffects.hasTrait("MapFilled"))
+		{
+			this.playerSeen = true;
+		}
+		else if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].statusEffects.hasTrait("MapFilled"))
+				{
+					this.playerSeen = true;
+				}
+			}
+		}
+		this.CheckIfSeen();
+		yield break;
+	}
+
+	public void CheckIfSeen()
+	{
+		base.StartCoroutine(this.CheckIfSeen2());
+	}
+
+	private IEnumerator CheckIfSeen2()
+	{
+		bool firstCheck = false;
+		while (!this.playerSeen || !firstCheck)
+		{
+			firstCheck = true;
+			yield return new WaitForSeconds(0.1f);
+			if (!(this.gc.playerAgent == null))
+			{
+				if (Vector2.Distance(this.gc.playerAgent.transform.position, base.transform.position) < this.visDistance || this.playerSeen)
+				{
+					this.playerSeen = true;
+					if (this.quest != null)
+					{
+						if (this.quest.questGiver != null)
+						{
+							if (this.giver)
+							{
+								this.quest.discovered = true;
+							}
+						}
+						else
+						{
+							this.quest.discovered = true;
+						}
+					}
+				}
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+					{
+						if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < this.visDistance || this.playerSeen)
+						{
+							this.playerSeen = true;
+							if (this.quest != null)
+							{
+								this.quest.discovered = true;
+							}
+						}
+					}
+				}
+				if (this.playerSeen && this.nonQuestObject)
+				{
+					this.smallImage2.sprite = this.nonQuestSprite;
+					this.smallImage2.color = this.vis;
+					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
+				}
+				else if (this.nonQuestAgent)
+				{
+					if (this.myObject.objectName == "Robot")
+					{
+						this.playerSeen = true;
+						this.nonQuestAgentSprite = Resources.Load<Sprite>("RobotHead");
+						this.smallImage.sprite = this.nonQuestAgentSprite;
+						this.smallImage2.sprite = this.nonQuestAgentSprite;
+						this.smallImage.color = this.vis;
+						this.smallImage2.color = this.vis;
+						this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+					}
+					else if (this.myObject.objectName == "Shopkeeper" && this.playerSeen)
+					{
+						this.nonQuestAgentSprite = Resources.Load<Sprite>("MoneySign");
+						this.smallImage2.sprite = this.nonQuestAgentSprite;
+						this.smallImage2.color = this.vis;
+						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+					}
+					else if (this.myObject.objectName == "Bartender" && this.playerSeen)
+					{
+						this.nonQuestAgentSprite = Resources.Load<Sprite>("Cocktail");
+						this.smallImage2.sprite = this.nonQuestAgentSprite;
+						this.smallImage2.color = this.vis;
+						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+					}
+					else if (this.myObject.objectName == "DrugDealer" && this.playerSeen)
+					{
+						this.nonQuestAgentSprite = Resources.Load<Sprite>("SyringePink");
+						this.smallImage2.sprite = this.nonQuestAgentSprite;
+						this.smallImage2.color = this.vis;
+						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+					}
+				}
+			}
+		}
+		yield break;
+	}
+
+	public void QuestUpdate()
+	{
+		if (this.giver)
+		{
+		}
+		if (this.quest.questStatus == "NotAccepted" && this.giver && this.playerSeen)
+		{
+			this.mySprite.SetSprite(this.missionMarker);
+			this.mySprite.color = this.vis;
+			this.smallImage.sprite = this.missionMarkerSmall;
+			this.smallImage.color = this.vis;
+			this.smallImage2.sprite = this.missionMarkerSmall;
+			this.smallImage2.color = this.vis;
+		}
+		else if (this.quest.questStatus == "NotAccepted" && this.target && this.quest.questGiver != null && this.gc.quests.questSheet.otherAgent != null)
+		{
+			this.mySprite.SetSprite(this.targetSpriteYellow);
+			this.mySprite.color = this.vis;
+			this.smallImage.sprite = this.targetSmallYellow;
+			this.smallImage.color = this.vis;
+			this.smallImage2.sprite = this.targetSmallYellow;
+			this.smallImage2.color = this.vis;
+		}
+		else if (this.quest.questStatus == "Completed" && this.ender)
+		{
+			this.mySprite.SetSprite(this.missionComplete);
+			this.mySprite.color = this.vis;
+			this.smallImage.sprite = this.missionCompleteSmall;
+			this.smallImage.color = this.vis;
+			this.smallImage2.sprite = this.missionCompleteSmall;
+			this.smallImage2.color = this.vis;
+		}
+		else if (this.quest.questStatus == "Accepted" && this.quest.questType == "Deliver" && this.ender)
+		{
+			this.mySprite.SetSprite(this.missionComplete);
+			this.mySprite.color = this.vis;
+			this.smallImage.sprite = this.missionCompleteSmall;
+			this.smallImage.color = this.vis;
+			this.smallImage2.sprite = this.missionCompleteSmall;
+			this.smallImage2.color = this.vis;
+		}
+		else if (this.quest.questStatus == "Accepted" && this.quest.questType == "Escort" && this.ender)
+		{
+			this.mySprite.SetSprite(this.missionComplete);
+			this.mySprite.color = this.vis;
+			this.smallImage.sprite = this.missionCompleteSmall;
+			this.smallImage.color = this.vis;
+			this.smallImage2.sprite = this.missionCompleteSmall;
+			this.smallImage2.color = this.vis;
+		}
+		else if (this.quest.questStatus == "Accepted" && this.quest.questType == "Rescue" && this.quest.tookRetrieveTarget && this.ender)
+		{
+			if (Vector2.Distance(this.quest.questTarget1.transform.position, this.quest.questEnder.transform.position) < this.gc.loadLevel.halfChunkSize)
+			{
+				this.mySprite.SetSprite(this.missionComplete);
+				this.mySprite.color = this.vis;
+				this.smallImage.sprite = this.missionCompleteSmall;
+				this.smallImage.color = this.vis;
+				this.smallImage2.sprite = this.missionCompleteSmall;
+				this.smallImage2.color = this.vis;
+			}
+			else
+			{
+				this.mySprite.SetSprite(this.missionComplete);
+				this.mySprite.color = this.transparent;
+				this.smallImage.sprite = this.missionCompleteSmall;
+				this.smallImage.color = this.transparent;
+				this.smallImage2.sprite = this.missionCompleteSmall;
+				this.smallImage2.color = this.transparent;
+			}
+		}
+		else if (this.quest.questStatus == "Accepted" && this.target)
+		{
+			if (this.gc.quests.questSheet.questSlot.Length > 0)
+			{
+				if (this.quest == this.gc.quests.questSheet.questSlot[0].myQuest)
+				{
+					this.mySprite.SetSprite(this.targetSprite);
+					this.smallImage.sprite = this.targetSmall;
+					this.smallImage2.sprite = this.targetSmall;
+				}
+				else if (this.quest == this.gc.quests.questSheet.questSlot[1].myQuest)
+				{
+					this.mySprite.SetSprite(this.targetSpriteBlue);
+					this.smallImage.sprite = this.targetSmallBlue;
+					this.smallImage2.sprite = this.targetSmallBlue;
+					this.questMarkerText.myText.color = Color.cyan;
+				}
+				else if (this.quest == this.gc.quests.questSheet.questSlot[2].myQuest)
+				{
+					this.mySprite.SetSprite(this.targetSpriteMagenta);
+					this.smallImage.sprite = this.targetSmallMagenta;
+					this.smallImage2.sprite = this.targetSmallMagenta;
+					this.questMarkerText.myText.color = Color.magenta;
+				}
+				else
+				{
+					this.mySprite.SetSprite(this.targetSpriteYellow);
+					this.smallImage.sprite = this.targetSmallYellow;
+					this.smallImage2.sprite = this.targetSmallYellow;
+					this.questMarkerText.myText.color = Color.yellow;
+				}
+				if (this.quest.discovered || (!this.gc.serverPlayer && this.playerSeen))
+				{
+					this.mySprite.color = this.vis;
+					this.smallImage.color = this.vis;
+					this.smallImage2.color = this.vis;
+				}
+				else
+				{
+					this.mySprite.color = this.transparentMore;
+					this.smallImage.color = this.transparentMore;
+					this.smallImage2.color = this.transparentMore;
+				}
+				if (this.questMarkerText != null)
+				{
+					this.questMarkerText.canvasGroup.alpha = 1f;
+				}
+			}
+		}
+		else if (this.quest.questStatus == "Accepted")
+		{
+			this.mySprite.SetSprite(this.missionMarker);
+			this.mySprite.color = this.transparent;
+			this.smallImage.sprite = this.missionMarkerSmall;
+			this.smallImage.color = this.transparent;
+			this.smallImage2.sprite = this.missionMarkerSmall;
+			this.smallImage2.color = this.transparent;
+		}
+		else if (this.quest.questStatus == "Failed")
+		{
+			if (this.myObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)this.myObject;
+				if (!agent.dead)
+				{
+					this.myObject.SpawnNewMapMarker();
+				}
+			}
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+		else if (this.quest.questStatus == "Completed" && this.target)
+		{
+			if (this.myObject.playfieldObjectType == "Agent")
+			{
+				Agent agent2 = (Agent)this.myObject;
+				if (!agent2.dead)
+				{
+					this.myObject.SpawnNewMapMarker();
+				}
+			}
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+		else if (this.quest.questStatus == "Done")
+		{
+			if (this.myObject.playfieldObjectType == "Agent")
+			{
+				Agent agent3 = (Agent)this.myObject;
+				if (!agent3.dead)
+				{
+					this.myObject.SpawnNewMapMarker();
+				}
+			}
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+		else
+		{
+			this.mySprite.color = this.invis;
+			this.smallImage.color = this.invis;
+			this.smallImage2.color = this.invis;
+			if (this.questMarkerText != null)
+			{
+				this.questMarkerText.canvasGroup.alpha = 0f;
+			}
+		}
+		if (this.quest.player != null && this.quest.player.interactionHelper.interactionObject == null)
+		{
+			if (this.quest.player.mainGUI.questSheetScript.myQuest != this.quest || !(this.mySprite.color == this.vis))
+			{
+				if (!(this.quest.questStatus == "NotAccepted") || !(this.mySprite.color == this.vis))
+				{
+					if (this.mySprite.color == this.vis)
+					{
+						this.mySprite.color = this.vis;
+						this.smallImage.color = this.vis;
+						this.smallImage2.color = this.vis;
+						if (this.questMarkerText != null)
+						{
+							this.questMarkerText.canvasGroup.alpha = 1f;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public void NonQuestUpdate()
+	{
+	}
+
+	private void OnDestroy()
+	{
+		if (this.mySprite != null)
+		{
+			global::UnityEngine.Object.Destroy(this.mySprite.gameObject);
+		}
+		if (this.questMarkerSmall != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+		}
+		if (this.questMarkerSmall2 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+		}
+		if (this.questMarkerText != null)
+		{
+			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+		}
+		this.gc.questMarkerList.Remove(this);
+	}
+
+	private void OnDisable()
+	{
+		if (this.gc.serverPlayer)
+		{
+			if (this.questMarkerSmall != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+			}
+			if (this.questMarkerSmall2 != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+			}
+			if (this.questMarkerText != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+			}
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.reallyStarted && this.tr.parent != null)
+		{
+			this.tr.rotation = Quaternion.identity;
+			Vector3 position = this.tr.position;
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.myObject == null && !this.controlledByServer)
+			{
+				position = this.objectPos;
+				for (int i = 0; i < this.gc.objectRealList.Count; i++)
+				{
+					if (this.gc.objectRealList[i].objectNetID == this.myObjectID && this.gc.multiplayerMode)
+					{
+						this.myObject = this.gc.objectRealList[i];
+					}
+				}
+			}
+			else if (this.tr.parent != this.gc.questMarkerNest)
+			{
+				position = new Vector3(this.tr.parent.transform.position.x, this.tr.parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+				this.objectPos = this.myObject.tr.position;
+			}
+			this.tr.position = position;
+			if (!this.nonQuestObject && !this.nonQuestAgent && this.homeBaseMarkerType == string.Empty)
+			{
+				this.QuestUpdate();
+			}
+			else if (this.nonQuestAgent)
+			{
+				Agent agent = (Agent)this.myObject;
+				if (agent.dead)
+				{
+					if (this.gc.multiplayerMode && this.gc.serverPlayer && agent.nonQuestObjectMarker != null && !agent.nonQuestObjectMarker.controlledByServer)
+					{
+						this.gc.playerAgent.objectMult.CallRpcDestroyQuestMarker(this.myObjectID);
+					}
+					global::UnityEngine.Object.Destroy(base.gameObject);
+				}
+			}
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.myObject != null && !this.controlledByServer)
+			{
+				if (this.myObject.playfieldObjectType == "Agent")
+				{
+					Agent agent2 = (Agent)this.myObject;
+					if (agent2.dead && !agent2.resurrect)
+					{
+						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
+						global::UnityEngine.Object.Destroy(base.gameObject);
+					}
+					else if (this.quest != null)
+					{
+						if (this.quest.questType == "PrisonBreak" && agent2.prisoner == 0)
+						{
+							global::UnityEngine.Object.Destroy(base.gameObject);
+						}
+						else if (this.quest.questType == "Rescue" && agent2.prisoner == 0 && !this.rescuePart2)
+						{
+							this.rescuePart2 = true;
+							if (this.quest.questGiver == null)
+							{
+								agent2.questObjectMarker.questMarkerText.SetText("RescueMarker2");
+								this.gc.quests.CreateQuestMarker(this.gc.elevatorDown, this.quest, "QuestTarget");
+							}
+							else if (agent2.questObjectMarker.questMarkerText != null)
+							{
+								agent2.questObjectMarker.questMarkerText.SetText("RescueMarker3");
+							}
+						}
+					}
+				}
+				else if (this.myObject.playfieldObjectType == "ObjectReal")
+				{
+					ObjectReal objectReal = (ObjectReal)this.myObject;
+					if (objectReal.destroyed || objectReal.usedObject)
+					{
+						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
+						global::UnityEngine.Object.Destroy(base.gameObject);
+					}
+				}
+				else if (this.myObject.playfieldObjectType == "Item")
+				{
+					Item item = (Item)this.myObject;
+					if (item == null)
+					{
+						global::UnityEngine.Object.Destroy(base.gameObject);
+					}
+				}
+				if (this.quest != null && this.quest.questStatus == "Done")
+				{
+					global::UnityEngine.Object.Destroy(base.gameObject);
+				}
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int NetworkquestNum
+	{
+		get
+		{
+			return this.questNum;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.questNum, 1U);
+		}
+	}
+
+	public bool Networkgiver
+	{
+		get
+		{
+			return this.giver;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.giver, 2U);
+		}
+	}
+
+	public bool Networkender
+	{
+		get
+		{
+			return this.ender;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.ender, 4U);
+		}
+	}
+
+	public bool Networktarget
+	{
+		get
+		{
+			return this.target;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.target, 8U);
+		}
+	}
+
+	public bool NetworknonQuestObject
+	{
+		get
+		{
+			return this.nonQuestObject;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.nonQuestObject, 16U);
+		}
+	}
+
+	public bool NetworknonQuestAgent
+	{
+		get
+		{
+			return this.nonQuestAgent;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.nonQuestAgent, 32U);
+		}
+	}
+
+	public string NetworkhomeBaseMarkerType
+	{
+		get
+		{
+			return this.homeBaseMarkerType;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.homeBaseMarkerType, 64U);
+		}
+	}
+
+	public NetworkInstanceId NetworkmyObjectID
+	{
+		get
+		{
+			return this.myObjectID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.myObjectID, 128U);
+		}
+	}
+
+	public NetworkInstanceId NetworkquestMarkerSmallID
+	{
+		get
+		{
+			return this.questMarkerSmallID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerSmallID, 256U);
+		}
+	}
+
+	public NetworkInstanceId NetworkquestMarkerSmall2ID
+	{
+		get
+		{
+			return this.questMarkerSmall2ID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerSmall2ID, 512U);
+		}
+	}
+
+	public NetworkInstanceId NetworkquestMarkerTextID
+	{
+		get
+		{
+			return this.questMarkerTextID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerTextID, 1024U);
+		}
+	}
+
+	public bool NetworkcontrolledByServer
+	{
+		get
+		{
+			return this.controlledByServer;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.controlledByServer, 2048U);
+		}
+	}
+
+	public override int GetNetworkChannel()
+	{
+		return 3;
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.questNum);
+			writer.Write(this.giver);
+			writer.Write(this.ender);
+			writer.Write(this.target);
+			writer.Write(this.nonQuestObject);
+			writer.Write(this.nonQuestAgent);
+			writer.Write(this.homeBaseMarkerType);
+			writer.Write(this.myObjectID);
+			writer.Write(this.questMarkerSmallID);
+			writer.Write(this.questMarkerSmall2ID);
+			writer.Write(this.questMarkerTextID);
+			writer.Write(this.controlledByServer);
+			return true;
+		}
+		bool flag = false;
+		if ((base.syncVarDirtyBits & 1U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)this.questNum);
+		}
+		if ((base.syncVarDirtyBits & 2U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.giver);
+		}
+		if ((base.syncVarDirtyBits & 4U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.ender);
+		}
+		if ((base.syncVarDirtyBits & 8U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.target);
+		}
+		if ((base.syncVarDirtyBits & 16U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.nonQuestObject);
+		}
+		if ((base.syncVarDirtyBits & 32U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.nonQuestAgent);
+		}
+		if ((base.syncVarDirtyBits & 64U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.homeBaseMarkerType);
+		}
+		if ((base.syncVarDirtyBits & 128U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.myObjectID);
+		}
+		if ((base.syncVarDirtyBits & 256U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questMarkerSmallID);
+		}
+		if ((base.syncVarDirtyBits & 512U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questMarkerSmall2ID);
+		}
+		if ((base.syncVarDirtyBits & 1024U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questMarkerTextID);
+		}
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.controlledByServer);
+		}
+		if (!flag)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		if (initialState)
+		{
+			this.questNum = (int)reader.ReadPackedUInt32();
+			this.giver = reader.ReadBoolean();
+			this.ender = reader.ReadBoolean();
+			this.target = reader.ReadBoolean();
+			this.nonQuestObject = reader.ReadBoolean();
+			this.nonQuestAgent = reader.ReadBoolean();
+			this.homeBaseMarkerType = reader.ReadString();
+			this.myObjectID = reader.ReadNetworkId();
+			this.questMarkerSmallID = reader.ReadNetworkId();
+			this.questMarkerSmall2ID = reader.ReadNetworkId();
+			this.questMarkerTextID = reader.ReadNetworkId();
+			this.controlledByServer = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			this.questNum = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 2) != 0)
+		{
+			this.giver = reader.ReadBoolean();
+		}
+		if ((num & 4) != 0)
+		{
+			this.ender = reader.ReadBoolean();
+		}
+		if ((num & 8) != 0)
+		{
+			this.target = reader.ReadBoolean();
+		}
+		if ((num & 16) != 0)
+		{
+			this.nonQuestObject = reader.ReadBoolean();
+		}
+		if ((num & 32) != 0)
+		{
+			this.nonQuestAgent = reader.ReadBoolean();
+		}
+		if ((num & 64) != 0)
+		{
+			this.homeBaseMarkerType = reader.ReadString();
+		}
+		if ((num & 128) != 0)
+		{
+			this.myObjectID = reader.ReadNetworkId();
+		}
+		if ((num & 256) != 0)
+		{
+			this.questMarkerSmallID = reader.ReadNetworkId();
+		}
+		if ((num & 512) != 0)
+		{
+			this.questMarkerSmall2ID = reader.ReadNetworkId();
+		}
+		if ((num & 1024) != 0)
+		{
+			this.questMarkerTextID = reader.ReadNetworkId();
+		}
+		if ((num & 2048) != 0)
+		{
+			this.controlledByServer = reader.ReadBoolean();
+		}
+	}
+}

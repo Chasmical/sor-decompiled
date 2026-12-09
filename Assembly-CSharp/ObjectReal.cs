@@ -1,0 +1,1999 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Light2D;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class ObjectReal : PlayfieldObject
+{
+	public int objectRealID;
+
+	public int chestID;
+
+	[SyncVar]
+	public string direction;
+
+	[SyncVar]
+	public Vector2 startingBoxColliderSize;
+
+	[SyncVar]
+	public Vector2 startingBoxColliderOffset;
+
+	[SyncVar]
+	public Vector2 startingSpriteBoxColliderSize;
+
+	[SyncVar]
+	public Vector2 startingSpriteBoxColliderOffset;
+
+	[SyncVar]
+	public Vector3 startingObjectSpritePosition;
+
+	[SyncVar]
+	public bool destroyed;
+
+	[SyncVar]
+	public bool cantMakeFollowersAttack;
+
+	[SyncVar]
+	public int damageThreshold;
+
+	[SyncVar]
+	public float damageTotal;
+
+	[SyncVar]
+	public NetworkInstanceId objectAgentID;
+
+	[SyncVar]
+	public bool damageAccumulates = true;
+
+	[SyncVar]
+	public bool fireProof;
+
+	[SyncVar]
+	public string startingObjectSprite;
+
+	[SyncVar]
+	public NetworkInstanceId trapSwitch;
+
+	[SyncVar]
+	public int prisonObject;
+
+	[SyncVar]
+	public bool noLight;
+
+	[SyncVar]
+	public int owner;
+
+	[SyncVar]
+	public bool usedObject;
+
+	[SyncVar]
+	public bool questChest;
+
+	public bool removeClientVersion;
+
+	public bool dontDestroyImmediateOnClient;
+
+	public bool damageImmediateOnClient;
+
+	public bool movingObject;
+
+	public bool objectBeingThrown;
+
+	public bool electronic;
+
+	public bool canSpill = true;
+
+	public bool usable;
+
+	public bool plantable;
+
+	public bool destroyableForQuest;
+
+	public bool OnFloor;
+
+	public bool noInterest;
+
+	public bool noWreckage;
+
+	public bool noShadow;
+
+	public bool faceAwayFromWalls;
+
+	public bool faceAwayFromWallsFlipEW;
+
+	public bool shiftTowardWalls;
+
+	public bool shiftTowardWallsExclusive;
+
+	public bool fourDirection;
+
+	public float shiftAmountN = 99f;
+
+	public float shiftAmountS = 99f;
+
+	public float shiftAmountEW = 99f;
+
+	public bool destroyIfBetweenWalls;
+
+	public bool needsHitBox;
+
+	public bool animates;
+
+	public int maxCount = 999999;
+
+	public bool startedFlashing;
+
+	public string chestType;
+
+	public bool lookedInChest;
+
+	public bool noBrokenSprite;
+
+	public bool noDestroySound;
+
+	public bool allowedToSteal;
+
+	public bool attachedToWall;
+
+	public bool pickUppable;
+
+	public bool notInOriginalLocation;
+
+	public Agent tossedBy;
+
+	public bool customShadow;
+
+	public bool tookTreasure;
+
+	public bool spawnedShadow;
+
+	public int fireDamage;
+
+	public bool destroying;
+
+	public bool justDamaged;
+
+	public bool collidersDontDisappear;
+
+	public Agent usedQuestObject;
+
+	public Quest destroyForQuest;
+
+	public Quest useForQuest;
+
+	public bool noStrikesIfDestroyed;
+
+	public bool cantBeDestroyed;
+
+	public bool strikeOnHit;
+
+	public int chestMoneyTier;
+
+	public int noiseHitVol = 1;
+
+	public Explosion damagerExplosion;
+
+	public ParticleEffect attachedParticleEffect;
+
+	public Agent lastHitByAgent;
+
+	public Animator animator;
+
+	public tk2dSpriteAnimator tk2dAnimator;
+
+	public tk2dSprite objectShadow;
+
+	public tk2dSprite objectShadowCustom;
+
+	public Agent objectAgent;
+
+	public PlayfieldObject dangerHelper;
+
+	public PlayfieldObject pathingHelper;
+
+	public bool activeObject;
+
+	public ParticleSystem myParticleSystem;
+
+	public bool hackingToolUsed;
+
+	public tk2dSprite attachmentImage;
+
+	public LightSprite lightSprite;
+
+	public string objectType;
+
+	public string colliderSize;
+
+	public string objectRealRealName;
+
+	public string objectRealRealName2;
+
+	public int mult_ID;
+
+	public BoxCollider2D objectCollider;
+
+	public BoxCollider2D objectHitbox;
+
+	public MeshRenderer objectMeshRenderer;
+
+	private List<Agent> AgentCollisions = new List<Agent>();
+
+	public List<ObjectReal> potentialTraps = new List<ObjectReal>();
+
+	public List<string> potentialTrapTypes = new List<string>();
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.objectRealID = this.gc.objectRealCount++;
+		this.gc.objectRealDic.Add(this.objectRealID, this);
+		this.gc.objectRealList.Add(this);
+		this.gc.objectRealListWithDestroyed.Add(this);
+		this.objectCollider = base.GetComponent<BoxCollider2D>();
+		try
+		{
+			this.objectHitbox = base.transform.GetChild(0).GetComponent<BoxCollider2D>();
+		}
+		catch
+		{
+		}
+		if (this.objectHitbox != null)
+		{
+			try
+			{
+				this.objectMeshRenderer = this.objectHitbox.GetComponent<MeshRenderer>();
+			}
+			catch
+			{
+			}
+		}
+		this.objectMultObject = base.GetComponent<ObjectMultObject>();
+		this.playfieldObjectReal = this;
+	}
+
+	protected virtual void Start()
+	{
+		if (this.gc.multiplayerMode && base.GetComponent<NetworkIdentity>() != null)
+		{
+			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+		}
+		this.playfieldObjectType = "ObjectReal";
+		this.mainGUI = this.gc.mainGUI;
+		this.worldSpaceGUI = this.gc.worldSpaceGUI;
+		this.animator = base.GetComponent<Animator>();
+		if (this.objectSprite != null)
+		{
+			this.tk2dAnimator = this.objectSprite.GetComponent<tk2dSpriteAnimator>();
+		}
+		if (base.transform.parent == null)
+		{
+			base.transform.SetParent(this.gc.objectRealsNest.transform);
+		}
+		this.objectInvDatabase = base.GetComponent<InvDatabase>();
+		if (this.objectInvDatabase != null)
+		{
+			this.chestID = this.gc.chestCount++;
+			this.gc.chestDic.Add(this.chestID, this);
+			this.gc.chestList.Add(this);
+		}
+		this.objectRealRealName = this.gc.nameDB.GetName(this.objectName, "Object");
+		this.objectRealRealName2 = null;
+		this.description = this.gc.nameDB.GetName(this.objectName, "Description");
+		this.destroyForQuest = null;
+		this.useForQuest = null;
+		if (!this.removeClientVersion)
+		{
+			this.gc.spawnerMain.SetLighting(this);
+		}
+		if (this.spr != null && !this.destroyed)
+		{
+			base.StartCoroutine(this.RefreshShaderAtStart());
+		}
+		if (this.spr != null && !this.OnFloor && !this.destroyed)
+		{
+			base.StartCoroutine(this.SpawnShadow());
+		}
+		if (!this.gc.serverPlayer)
+		{
+			if (this.objectCollider != null)
+			{
+				if (this.startingBoxColliderSize != Vector2.zero)
+				{
+					this.objectCollider.size = this.startingBoxColliderSize;
+				}
+				this.objectCollider.offset = this.startingBoxColliderOffset;
+			}
+			if (this.objectHitbox != null)
+			{
+				if (this.startingSpriteBoxColliderSize != Vector2.zero)
+				{
+					this.objectHitbox.size = this.startingSpriteBoxColliderSize;
+				}
+				this.objectHitbox.offset = this.startingSpriteBoxColliderOffset;
+			}
+			if (this.objectSprite != null)
+			{
+				this.objectSprite.tr.localPosition = this.startingObjectSpritePosition;
+			}
+			if (this.destroyed)
+			{
+				base.StartCoroutine(this.DestroyObjectExtrasLate());
+			}
+			if (this.startingObjectSprite != string.Empty && this.startingObjectSprite != null && !this.destroyed)
+			{
+				this.SetObjectSprite(this.startingObjectSprite);
+			}
+			if (this.objectAgentID != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject = ClientScene.FindLocalObject(this.objectAgentID);
+				if (gameObject != null)
+				{
+					this.objectAgent = gameObject.GetComponent<Agent>();
+					this.objectAgent.assignedObjectReal = this;
+				}
+			}
+		}
+	}
+
+	public IEnumerator DestroyObjectExtrasLate()
+	{
+		yield return null;
+		base.DestroyObjectExtras();
+		yield break;
+	}
+
+	private void OnCollisionEnter2D(Collision2D other)
+	{
+		this.CollisionEnter(other.collider, false);
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		if (this.danger == null)
+		{
+			this.CollisionEnter(other, true);
+		}
+	}
+
+	public void CollisionEnter(Collider2D collider2D, bool isTrigger)
+	{
+		if (collider2D.CompareTag("Agent"))
+		{
+			Agent component = collider2D.GetComponent<Agent>();
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer && component.isPlayer != 0 && !component.localPlayer)
+				{
+					return;
+				}
+				if (!this.gc.serverPlayer && !component.localPlayer)
+				{
+					return;
+				}
+			}
+			if (!this.AgentCollisions.Contains(component) && (!this.OnFloor || !component.statusEffects.hasTrait("DontTriggerFloorHazards")))
+			{
+				this.ObjectCollide(component, isTrigger);
+				this.AgentCollisions.Add(component);
+				base.StartCoroutine(this.AgentCollisionTimer(component));
+			}
+		}
+		else if (collider2D.CompareTag("ItemImage"))
+		{
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+			{
+				return;
+			}
+			Item component2 = collider2D.transform.parent.GetComponent<Item>();
+			this.ObjectCollide(component2, isTrigger);
+		}
+		else if (this.movingObject)
+		{
+			if (collider2D.CompareTag("Wall"))
+			{
+				this.ObjectCollideWall(collider2D.gameObject, isTrigger);
+			}
+			else if (collider2D.CompareTag("ObjectRealSprite"))
+			{
+				ObjectReal component3 = collider2D.transform.parent.GetComponent<ObjectReal>();
+				if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+				{
+					return;
+				}
+				if (component3 != this)
+				{
+					this.ObjectCollide(component3, isTrigger);
+				}
+			}
+		}
+	}
+
+	private IEnumerator AgentCollisionTimer(Agent myAgent)
+	{
+		yield return new WaitForSeconds(0.05f);
+		this.AgentCollisions.Remove(myAgent);
+		yield break;
+	}
+
+	private void OnCollisionStay2D(Collision2D other)
+	{
+		this.CollisionStay(other.collider, false);
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (this.danger == null)
+		{
+			this.CollisionStay(other, true);
+		}
+	}
+
+	private void CollisionStay(Collider2D collider2D, bool isTrigger)
+	{
+		if (collider2D.CompareTag("Agent"))
+		{
+			Agent component = collider2D.GetComponent<Agent>();
+			if (!this.OnFloor || !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
+			{
+				this.ObjectCollideStay(component, isTrigger);
+			}
+		}
+	}
+
+	private void OnCollisionExit2D(Collision2D other)
+	{
+		this.CollisionExit(other.collider, false);
+	}
+
+	private void OnTriggerExit2D(Collider2D other)
+	{
+		if (this.danger == null)
+		{
+			this.CollisionExit(other, true);
+		}
+	}
+
+	private void CollisionExit(Collider2D collider2D, bool isTrigger)
+	{
+		if (collider2D.CompareTag("Agent"))
+		{
+			Agent component = collider2D.GetComponent<Agent>();
+			if (!this.OnFloor || !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
+			{
+				this.ObjectExit(component, isTrigger);
+			}
+		}
+	}
+
+	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
+	{
+		return false;
+	}
+
+	public virtual void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
+	{
+	}
+
+	public virtual void ObjectCollideStay(PlayfieldObject collidingObject, bool isTrigger)
+	{
+	}
+
+	public virtual void ObjectExit(PlayfieldObject collidingObject, bool isTrigger)
+	{
+	}
+
+	public virtual void ObjectCollideWall(GameObject collidingObject, bool isTrigger)
+	{
+	}
+
+	public virtual void Trap(Agent myAgent)
+	{
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (myAction != null)
+		{
+			if (!(myAction == "MakeNonFunctional"))
+			{
+				if (!(myAction == "MakeFunctional"))
+				{
+					if (!(myAction == "LaptopHack"))
+					{
+						if (myAction == "HackingToolHack")
+						{
+							this.HackingToolHack(causerAgent);
+							this.noMoreObjectActions = true;
+						}
+					}
+					else
+					{
+						this.LaptopHack(causerAgent);
+						this.noMoreObjectActions = true;
+					}
+				}
+				else
+				{
+					this.MakeFunctional();
+					this.noMoreObjectActions = true;
+				}
+			}
+			else
+			{
+				this.MakeNonFunctional(null);
+				this.noMoreObjectActions = true;
+			}
+		}
+	}
+
+	public void LaptopHack(Agent agent)
+	{
+		if (agent.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.HackOwnCheck());
+			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
+			this.gc.audioHandler.Play(this, "Hack");
+			this.SpawnParticleEffect("Hack", this.tr.position);
+			this.gc.OwnCheck(agent, this.go, "Normal", 0);
+		}
+		else
+		{
+			agent.objectMult.ObjectAction(this.objectNetID, "LaptopHack");
+		}
+	}
+
+	public void HackingToolHack(Agent agent)
+	{
+		if (agent.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.HackOwnCheck());
+		}
+		else
+		{
+			agent.objectMult.ObjectAction(this.objectNetID, "HackingToolHack");
+		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		this.playerInvDatabase = agent.GetComponent<InvDatabase>();
+	}
+
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		this.playerInvDatabase = agent.GetComponent<InvDatabase>();
+	}
+
+	public override void Damage(PlayfieldObject damagerObject)
+	{
+		this.Damage(damagerObject, false);
+	}
+
+	public override void Damage(PlayfieldObject damagerObject, bool fromClient)
+	{
+		base.Damage(damagerObject, fromClient);
+		int num = base.FindDamage(damagerObject, false, fromClient);
+		if (num != 9999)
+		{
+			if (!this.damageAccumulates && !fromClient)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.DamagedObject(damagerObject, (float)num);
+				}
+				if (!this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.localPlayer)
+				{
+					this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+					if (this.damageImmediateOnClient)
+					{
+						this.DamagedObject(damagerObject, this.damageTotal);
+					}
+					if (num >= this.damageThreshold && !this.dontDestroyImmediateOnClient && !this.cantBeDestroyed)
+					{
+						this.DestroyMe();
+					}
+				}
+			}
+			else
+			{
+				if (num > 0)
+				{
+					if (damagerObject.bulletType == "GhostBlaster")
+					{
+						this.objectSprite.Flash("GhostBlaster");
+					}
+					else if (this.damageAccumulates)
+					{
+						this.objectSprite.Flash();
+					}
+				}
+				if (!fromClient)
+				{
+					if (this.gc.serverPlayer)
+					{
+						this.NetworkdamageTotal = this.damageTotal + (float)num;
+						this.DamagedObject(damagerObject, this.damageTotal);
+					}
+					if (!this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.localPlayer)
+					{
+						this.damageThisTick += num;
+						this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+						if (this.damageImmediateOnClient)
+						{
+							this.DamagedObject(damagerObject, this.damageTotal);
+						}
+						if ((float)num + this.damageTotal >= (float)this.damageThreshold && !this.dontDestroyImmediateOnClient)
+						{
+							this.DestroyMe(damagerObject);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	public IEnumerator JustDamaged()
+	{
+		this.justDamaged = true;
+		yield return null;
+		this.justDamaged = false;
+		yield break;
+	}
+
+	public virtual void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+	}
+
+	public override void DestroyMe()
+	{
+		if (!this.destroying)
+		{
+			this.DestroyMe(null);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		if (!this.destroying)
+		{
+			base.StartCoroutine(this.DestroyMe2(damagerObject));
+		}
+	}
+
+	public void DestroyMeGeneric(PlayfieldObject damagerObject, Agent causerAgent)
+	{
+		this.Damage(damagerObject);
+		if (this.gc.serverPlayer)
+		{
+			this.gc.spawnerMain.SpawnNoise(base.FindDamageNoisePos(this.tr.position), (float)this.noiseHitVol, null, "Normal", causerAgent);
+		}
+		if (causerAgent != null)
+		{
+			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			this.gc.ScreenShake(0.2f, 80f, Vector2.zero, causerAgent);
+		}
+	}
+
+	public IEnumerator DestroyMe2(PlayfieldObject damagerObject)
+	{
+		this.destroying = true;
+		this.objectSprite.Flash();
+		this.go.layer = 1;
+		if (this.objectName == "Door")
+		{
+			Door door = (Door)this;
+			if ((door.wasLocked || door.doorType == "DoorNoEntry") && door.outsideDoor)
+			{
+				this.graphUpdateScene.setTag = 8;
+			}
+			else
+			{
+				this.graphUpdateScene.setTag = 0;
+			}
+		}
+		else if (this.objectName == "Window")
+		{
+			this.graphUpdateScene.modifyTag = true;
+			this.graphUpdateScene.setTag = 8;
+		}
+		else
+		{
+			this.graphUpdateScene.setTag = 0;
+		}
+		this.graphUpdateScene.Apply();
+		if (this.destroyForQuest != null && this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0)
+		{
+			this.destroyForQuest.playerTally[this.lastHitByAgent.isPlayer - 1]++;
+		}
+		if (!this.noDestroySound)
+		{
+			this.gc.audioHandler.Play(this, "ObjectDestroy");
+		}
+		yield return new WaitForSeconds(0.05f);
+		if (this.objectInvDatabase != null && this.canSpill && this.gc.serverPlayer)
+		{
+			foreach (InvItem invItem in this.objectInvDatabase.InvItemList)
+			{
+				if (invItem.invItemName != null && invItem.doSpill)
+				{
+					Item item = this.gc.spawnerMain.SpillItem(base.transform.position, invItem);
+					item.SetCantPickUp(false);
+					item.containerExplosion = this.damagerExplosion;
+					item.NetworkstartingChunk = this.startingChunk;
+					item.NetworkstartingSector = this.startingSector;
+					if (invItem.canHaveStartingOwner)
+					{
+						item.startingOwner = this.owner;
+					}
+					item.source = this;
+				}
+			}
+		}
+		if (!this.noWreckage && !this.notRealObject)
+		{
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = "Wreckage";
+			invItem2.SetupDetails(false);
+			invItem2.LoadItemSprite(this.objectName + "Wreckage1");
+			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
+			invItem2.LoadItemSprite(this.objectName + "Wreckage2");
+			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
+			invItem2.LoadItemSprite(this.objectName + "Wreckage3");
+			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
+			invItem2.LoadItemSprite(this.objectName + "Wreckage4");
+			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
+			invItem2.LoadItemSprite(this.objectName + "Wreckage5");
+			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
+			this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyedSmoke", this.tr.position, 0f);
+		}
+		if (!this.notRealObject && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0 && this.lastHitByAgent.localPlayer)
+		{
+			this.gc.stats.AddToStat(this.lastHitByAgent, "Destruction", 1);
+		}
+		if (this.attachedParticleEffect != null)
+		{
+			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+			component.emission.enabled = false;
+		}
+		try
+		{
+			base.StopInteraction();
+		}
+		catch
+		{
+		}
+		this.DestroyMe3();
+		base.DestroyMe();
+		yield break;
+	}
+
+	public virtual void DestroyMe3()
+	{
+	}
+
+	public void SwitchLinkOperate(string type, string state, Agent myAgent)
+	{
+		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		{
+			ObjectReal value = keyValuePair.Value;
+			base.StartCoroutine(this.SwitchLinkOperate2(type, state, myAgent, value));
+		}
+	}
+
+	private IEnumerator SwitchLinkOperate2(string type, string state, Agent myAgent, ObjectReal otherObject)
+	{
+		yield return null;
+		if (otherObject.startingChunk == this.startingChunk || (otherObject.startingSector == this.startingSector && this.startingSector != 0))
+		{
+			if (otherObject.objectName == "Door" && (type == "Doors" || type == null))
+			{
+				Door door = (Door)otherObject;
+				if (door.wasLocked)
+				{
+					if (state == null)
+					{
+						door.ToggleLock();
+					}
+					else if (state == "On")
+					{
+						door.Lock();
+						door.CloseDoor(myAgent, true);
+					}
+					else if (state == "Off")
+					{
+						if (door.placedDetonatorInitial)
+						{
+							door.Disarm();
+						}
+						else
+						{
+							door.Unlock();
+						}
+						door.OpenDoor(myAgent, true);
+					}
+				}
+			}
+			if (otherObject.objectName == "SwitchFloor" && (type == "SwitchFloors" || type == null))
+			{
+				SwitchFloor switchFloor = (SwitchFloor)otherObject;
+				switchFloor.SwitchOn(myAgent);
+			}
+			if (otherObject.objectName == "GasVent" && (type == "GasVents" || type == null))
+			{
+				GasVent gasVent = (GasVent)otherObject;
+				gasVent.Operate(myAgent);
+			}
+			if (otherObject.objectName == "TrapDoor" && (type == "TrapDoors" || type == null))
+			{
+				TrapDoor trapDoor = (TrapDoor)otherObject;
+				myAgent.objectMult.ObjectAction(trapDoor.objectNetID, "OpenTrapDoor");
+				trapDoor.OpenTrapDoor(false, false, true);
+			}
+			if (otherObject.objectName == "Crusher" && (type == "Crushers" || type == null))
+			{
+				Crusher crusher = (Crusher)otherObject;
+				myAgent.objectMult.ObjectAction(crusher.objectNetID, "Crush");
+				crusher.Crush(this.interactingAgent);
+			}
+			if (otherObject.objectName == "LaserEmitter" && (type == "LaserEmitters" || type == null))
+			{
+				LaserEmitter laserEmitter = (LaserEmitter)otherObject;
+				if (state == null)
+				{
+					laserEmitter.ToggleLaser();
+				}
+				else if (state == "On")
+				{
+					laserEmitter.LaserOn();
+				}
+				else if (state == "Off")
+				{
+					laserEmitter.LaserOff();
+				}
+			}
+			if (otherObject.objectName == "FireSpewer" && (type == "FireSpewers" || type == null))
+			{
+				FireSpewer fireSpewer = (FireSpewer)otherObject;
+				if (state == null)
+				{
+					fireSpewer.ToggleFunctional();
+				}
+				else if (state == "On")
+				{
+					fireSpewer.MakeFunctional();
+				}
+				else if (state == "Off")
+				{
+					fireSpewer.MakeNonFunctional(null);
+				}
+			}
+			if (otherObject.objectName == "SecurityCam" && (type == "SecurityCams" || type == null))
+			{
+				SecurityCam securityCam = (SecurityCam)otherObject;
+				if (state == null)
+				{
+					securityCam.ToggleFunctional();
+				}
+				else if (state == "On")
+				{
+					securityCam.MakeFunctional();
+				}
+				else if (state == "Off")
+				{
+					securityCam.MakeNonFunctional(null);
+				}
+			}
+			if (otherObject.objectName == "Turret" && (type == "Turrets" || type == null))
+			{
+				Turret turret = (Turret)otherObject;
+				if (state == null)
+				{
+					turret.ToggleFunctional();
+				}
+				else if (state == "On")
+				{
+					turret.MakeFunctional();
+				}
+				else if (state == "Off")
+				{
+					turret.MakeNonFunctional(null);
+				}
+			}
+			if (otherObject.objectName == "Safe" && (type == "Safes" || type == null))
+			{
+				Safe safe = (Safe)otherObject;
+				safe.UnlockSafe();
+			}
+		}
+		yield break;
+	}
+
+	public virtual void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "MakeNonFunctional");
+		}
+	}
+
+	public virtual void MakeFunctional()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "MakeFunctional");
+		}
+	}
+
+	public void PlayAnim(string animType, Agent causerAgent)
+	{
+		this.animator.Play(animType, -1, 0f);
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && causerAgent == null)
+			{
+				causerAgent = this.gc.playerAgent;
+			}
+			if (!this.gc.serverPlayer && !causerAgent.localPlayer)
+			{
+				return;
+			}
+			causerAgent.objectMult.PlayObjectAnim(this, animType);
+		}
+	}
+
+	public void SetObjectSprite(string newSprite)
+	{
+		if (!this.destroyed && !this.destroying)
+		{
+			this.spr.SetSprite(newSprite);
+			this.NetworkstartingObjectSprite = newSprite;
+			this.objectSprite.RefreshRenderer();
+			if (this.gc.loadCompleteEarly)
+			{
+				this.RefreshShader();
+			}
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				this.objectMultObject.SetObjectSprite(newSprite);
+			}
+		}
+	}
+
+	private IEnumerator RefreshShaderAtStart()
+	{
+		yield return null;
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		yield return null;
+		this.RefreshShader();
+		yield break;
+	}
+
+	public void RefreshShader()
+	{
+		if (!this.gc.loadComplete)
+		{
+			return;
+		}
+		this.objectSprite.meshRenderer.material = this.gc.spawnerMain.objectRealsMaterial;
+		if (this.gc.lightingType == "Full")
+		{
+			this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+			this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.litShader;
+			this.objectSprite.meshRenderer.material.shader = this.gc.litShader;
+		}
+		else
+		{
+			this.objectSprite.objectRenderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+			this.objectSprite.objectRenderer.sharedMaterial.shader = this.gc.normalShader;
+			this.objectSprite.meshRenderer.material.shader = this.gc.normalShader;
+		}
+	}
+
+	public void ChangeSprite(string newSprite)
+	{
+		this.spr.SetSprite(newSprite);
+		this.objectSprite.RefreshRenderer();
+		this.RefreshShader();
+	}
+
+	public void SpawnParticleEffect(string effectType, Vector3 particlePosition)
+	{
+		this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, 0f).GetComponent<ParticleEffect>();
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, 0f, false);
+		}
+	}
+
+	public void PlayObjectSpriteEffect(string effectType)
+	{
+		if (effectType != null)
+		{
+			if (effectType == "FlashingRepeatedly")
+			{
+				this.startedFlashing = true;
+				this.objectSprite.flashingRepeatedly = true;
+			}
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.objectMultObject.PlayObjectSpriteEffect(effectType);
+		}
+	}
+
+	public void AddAttachmentImage(string spriteName, Vector3 pos)
+	{
+		this.attachmentImage = this.tr.FindChild("AttachmentImage").GetComponent<tk2dSprite>();
+		this.attachmentImage.gameObject.SetActive(true);
+		this.attachmentImage.SetSprite(this.attachmentImage.GetSpriteIdByName(spriteName));
+		this.attachmentImage.transform.localPosition = pos;
+		if (this.gc.serverPlayer)
+		{
+			this.objectMultObject.AddAttachmentImage(spriteName, pos);
+		}
+	}
+
+	public void RemoveAttachmentImage()
+	{
+		this.attachmentImage.gameObject.SetActive(false);
+		if (this.gc.serverPlayer)
+		{
+			this.objectMultObject.RemoveAttachmentImage();
+		}
+	}
+
+	public void ChangeObjectRealName(string realName1)
+	{
+		this.ChangeObjectRealName(realName1, string.Empty);
+	}
+
+	public void ChangeObjectRealName(string realName1, string realName2)
+	{
+		if (realName2 == string.Empty)
+		{
+			this.objectRealRealName = realName1;
+			this.objectRealRealName2 = realName1;
+		}
+		else
+		{
+			this.objectRealRealName = realName1 + " " + realName2;
+			this.objectRealRealName2 = realName1 + "\n" + realName2;
+		}
+	}
+
+	public IEnumerator FindTraps()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		{
+			ObjectReal value = keyValuePair.Value;
+			if (this.startingChunk == keyValuePair.Value.startingChunk || (this.startingSector == keyValuePair.Value.startingSector && this.startingSector != 0))
+			{
+				if (value.objectName == "DartTrap" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("DartTrap");
+					this.potentialTraps.Add(value);
+				}
+				else if (value.objectName == "Crusher" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("Crusher");
+					this.potentialTraps.Add(value);
+				}
+				else if (value.objectName == "TrapDoor" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("TrapDoor");
+					this.potentialTraps.Add(value);
+				}
+				else if (value.objectName == "Turret" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("Turret");
+					this.potentialTraps.Add(value);
+				}
+				else if (value.objectName == "FireSpewer" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("FireSpewer");
+					this.potentialTraps.Add(value);
+				}
+				else if (value.objectName == "FlameGrate" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("FlameGrate");
+					this.potentialTraps.Add(value);
+				}
+				else if (value.objectName == "GasVent" && this.extraVar == value.extraVar)
+				{
+					this.potentialTrapTypes.Add("GasVent");
+					this.potentialTraps.Add(value);
+				}
+			}
+		}
+		if (this.objectName == "LaserEmitter")
+		{
+			LaserEmitter laserEmitter = (LaserEmitter)this;
+			laserEmitter.SetupAfterLoadComplete();
+		}
+		yield break;
+	}
+
+	public void TrapOperate(Agent myAgent)
+	{
+		if (this.potentialTraps.Count > 0)
+		{
+			string text = this.potentialTrapTypes[global::UnityEngine.Random.Range(0, this.potentialTraps.Count)];
+			for (int i = 0; i < this.potentialTraps.Count; i++)
+			{
+				if (this.potentialTraps[i].objectName == text && !this.potentialTraps[i].destroyed && !this.potentialTraps[i].destroying)
+				{
+					this.potentialTraps[i].Trap(myAgent);
+				}
+			}
+		}
+	}
+
+	public bool isBroken()
+	{
+		if (this.functional)
+		{
+			return false;
+		}
+		this.interactingAgent.SayDialogue("ObjectBroken");
+		base.StopInteraction();
+		return true;
+	}
+
+	public IEnumerator SpawnShadow()
+	{
+		yield return null;
+		if (!this.gc.serverPlayer)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+			yield return null;
+		}
+		if (!this.destroyed && !this.destroying)
+		{
+			if (!this.noShadow)
+			{
+				this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+				this.objectShadow.transform.parent = this.spr.transform;
+				this.objectShadow.transform.localPosition = new Vector3(0.04f, 0.04f, 0f);
+				this.objectShadow.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name));
+				if (this.tr.localScale.x < 0f)
+				{
+					this.objectShadow.transform.localScale = new Vector3(1f, 1f, 1f);
+				}
+				Material material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				material.shader = this.gc.litShader;
+				this.objectShadow.GetComponent<Renderer>().sharedMaterial = material;
+			}
+			if (this.customShadow)
+			{
+				this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+				this.objectShadowCustom.transform.parent = this.spr.transform;
+				this.objectShadowCustom.transform.localPosition = new Vector3(0f, -0.08f, 0f);
+				this.objectShadowCustom.color = new Color32(0, 0, 0, 96);
+				if (this.objectName == "Door")
+				{
+					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("DoorShadow"));
+				}
+				else if (this.animates)
+				{
+					string empty = string.Empty;
+					if (this.direction != "S" && this.fourDirection)
+					{
+						empty = this.direction;
+					}
+					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName(this.objectName + empty + "Shadow"));
+				}
+				else
+				{
+					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name + "Shadow"));
+				}
+				if (this.tr.localScale.x < 0f)
+				{
+					this.objectShadowCustom.transform.localScale = new Vector3(1f, 1f, 1f);
+				}
+				Material material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+				material2.shader = this.gc.litShader;
+				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
+			}
+		}
+		this.spawnedShadow = true;
+		yield break;
+	}
+
+	public void RemoveAgentInterests()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			foreach (Interest interest in agent.interests)
+			{
+				if (interest.playfieldObject == this)
+				{
+					agent.interests.Remove(interest);
+					break;
+				}
+			}
+		}
+	}
+
+	public void FillChestAfterQuestAssigned()
+	{
+		foreach (Quest quest in this.gc.quests.mainQuestList)
+		{
+			if ((quest.chunkTarget == this.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == this.startingChunk || quest.chunkQuestEnder == this.startingChunk)
+			{
+				this.objectInvDatabase.ClearInventory(false);
+				this.objectInvDatabase.FillChest(true);
+			}
+		}
+	}
+
+	public void RemoveMe()
+	{
+		this.RemoveAgentInterests();
+		this.gc.playfieldObjectDic.Remove(this.UID);
+		this.gc.objectRealDic.Remove(this.objectRealID);
+		this.gc.objectRealList.Remove(this);
+		this.graphUpdateScene.Apply();
+		global::UnityEngine.Object.Destroy(base.gameObject);
+	}
+
+	public void RemoveMeLight()
+	{
+		this.RemoveAgentInterests();
+		this.gc.playfieldObjectDic.Remove(this.UID);
+		this.gc.objectRealDic.Remove(this.objectRealID);
+		this.gc.objectRealList.Remove(this);
+		this.graphUpdateScene.Apply();
+		base.DestroyObjectExtras();
+		this.spr.SetSprite("Clear");
+	}
+
+	protected IEnumerator RemoveAtStartOfLevel()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (!this.gc.loadComplete);
+		this.RemoveMe();
+		yield break;
+	}
+
+	protected IEnumerator RemoveIfChunkHasQuest()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (!this.gc.loadComplete);
+		foreach (Quest quest in this.gc.quests.mainQuestList)
+		{
+			if ((quest.chunkTarget == this.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == this.startingChunk || quest.chunkQuestEnder == this.startingChunk)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.startingChunk == this.startingChunk && agent.inventory.HasItem("SafeCombination"))
+					{
+						InvItem invItem = agent.inventory.FindItem("SafeCombination");
+						agent.inventory.DestroyItem(invItem);
+					}
+				}
+				this.RemoveMe();
+			}
+		}
+		yield break;
+	}
+
+	protected IEnumerator RemoveUseObjectIfNoQuest()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (!this.gc.loadComplete);
+		if (this.useForQuest == null && this.gc.serverPlayer)
+		{
+			this.RemoveMe();
+		}
+		yield break;
+	}
+
+	protected IEnumerator RemoveIfNextToObject()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (!this.gc.loadComplete);
+		bool doRemove = false;
+		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)))
+		{
+			doRemove = true;
+		}
+		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, 0f)))
+		{
+			doRemove = true;
+		}
+		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y + 0.88f, 0f)))
+		{
+			doRemove = true;
+		}
+		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y - 0.88f, 0f)))
+		{
+			doRemove = true;
+		}
+		if (doRemove)
+		{
+			this.RemoveMe();
+		}
+		yield break;
+	}
+
+	public IEnumerator SpawnObjectAgentAtStart()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+		}
+		yield break;
+	}
+
+	public Agent SpawnObjectAgent()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+		}
+		return this.objectAgent;
+	}
+
+	public void RemoveObjectAgent()
+	{
+		if (this.objectAgent != null)
+		{
+			this.objectAgent.Networkdead = true;
+			this.objectAgent.statusEffects.Disappear();
+			this.objectAgent = null;
+		}
+	}
+
+	public void UseObjectForQuest(Agent myAgent)
+	{
+		this.usedQuestObject = myAgent;
+		this.NetworkusedObject = true;
+		if (this.usedQuestObject.isPlayer > 0)
+		{
+			this.useForQuest.playerTally[this.usedQuestObject.isPlayer - 1]++;
+		}
+	}
+
+	public IEnumerator HackOwnCheck()
+	{
+		do
+		{
+			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+			yield return new WaitForSeconds(0.4f);
+		}
+		while (this.interactingAgent != null);
+		yield break;
+	}
+
+	public void TreasureBonus(Agent myAgent)
+	{
+	}
+
+	public void SetLightBrightness()
+	{
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public string Networkdirection
+	{
+		get
+		{
+			return this.direction;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.direction, 2048U);
+		}
+	}
+
+	public Vector2 NetworkstartingBoxColliderSize
+	{
+		get
+		{
+			return this.startingBoxColliderSize;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingBoxColliderSize, 4096U);
+		}
+	}
+
+	public Vector2 NetworkstartingBoxColliderOffset
+	{
+		get
+		{
+			return this.startingBoxColliderOffset;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingBoxColliderOffset, 8192U);
+		}
+	}
+
+	public Vector2 NetworkstartingSpriteBoxColliderSize
+	{
+		get
+		{
+			return this.startingSpriteBoxColliderSize;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingSpriteBoxColliderSize, 16384U);
+		}
+	}
+
+	public Vector2 NetworkstartingSpriteBoxColliderOffset
+	{
+		get
+		{
+			return this.startingSpriteBoxColliderOffset;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingSpriteBoxColliderOffset, 32768U);
+		}
+	}
+
+	public Vector3 NetworkstartingObjectSpritePosition
+	{
+		get
+		{
+			return this.startingObjectSpritePosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.startingObjectSpritePosition, 65536U);
+		}
+	}
+
+	public bool Networkdestroyed
+	{
+		get
+		{
+			return this.destroyed;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.destroyed, 131072U);
+		}
+	}
+
+	public bool NetworkcantMakeFollowersAttack
+	{
+		get
+		{
+			return this.cantMakeFollowersAttack;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.cantMakeFollowersAttack, 262144U);
+		}
+	}
+
+	public int NetworkdamageThreshold
+	{
+		get
+		{
+			return this.damageThreshold;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.damageThreshold, 524288U);
+		}
+	}
+
+	public float NetworkdamageTotal
+	{
+		get
+		{
+			return this.damageTotal;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<float>(value, ref this.damageTotal, 1048576U);
+		}
+	}
+
+	public NetworkInstanceId NetworkobjectAgentID
+	{
+		get
+		{
+			return this.objectAgentID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.objectAgentID, 2097152U);
+		}
+	}
+
+	public bool NetworkdamageAccumulates
+	{
+		get
+		{
+			return this.damageAccumulates;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.damageAccumulates, 4194304U);
+		}
+	}
+
+	public bool NetworkfireProof
+	{
+		get
+		{
+			return this.fireProof;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.fireProof, 8388608U);
+		}
+	}
+
+	public string NetworkstartingObjectSprite
+	{
+		get
+		{
+			return this.startingObjectSprite;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.startingObjectSprite, 16777216U);
+		}
+	}
+
+	public NetworkInstanceId NetworktrapSwitch
+	{
+		get
+		{
+			return this.trapSwitch;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.trapSwitch, 33554432U);
+		}
+	}
+
+	public int NetworkprisonObject
+	{
+		get
+		{
+			return this.prisonObject;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.prisonObject, 67108864U);
+		}
+	}
+
+	public bool NetworknoLight
+	{
+		get
+		{
+			return this.noLight;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.noLight, 134217728U);
+		}
+	}
+
+	public int Networkowner
+	{
+		get
+		{
+			return this.owner;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.owner, 268435456U);
+		}
+	}
+
+	public bool NetworkusedObject
+	{
+		get
+		{
+			return this.usedObject;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.usedObject, 536870912U);
+		}
+	}
+
+	public bool NetworkquestChest
+	{
+		get
+		{
+			return this.questChest;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.questChest, 1073741824U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.direction);
+			writer.Write(this.startingBoxColliderSize);
+			writer.Write(this.startingBoxColliderOffset);
+			writer.Write(this.startingSpriteBoxColliderSize);
+			writer.Write(this.startingSpriteBoxColliderOffset);
+			writer.Write(this.startingObjectSpritePosition);
+			writer.Write(this.destroyed);
+			writer.Write(this.cantMakeFollowersAttack);
+			writer.WritePackedUInt32((uint)this.damageThreshold);
+			writer.Write(this.damageTotal);
+			writer.Write(this.objectAgentID);
+			writer.Write(this.damageAccumulates);
+			writer.Write(this.fireProof);
+			writer.Write(this.startingObjectSprite);
+			writer.Write(this.trapSwitch);
+			writer.WritePackedUInt32((uint)this.prisonObject);
+			writer.Write(this.noLight);
+			writer.WritePackedUInt32((uint)this.owner);
+			writer.Write(this.usedObject);
+			writer.Write(this.questChest);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.direction);
+		}
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingBoxColliderSize);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingBoxColliderOffset);
+		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingSpriteBoxColliderSize);
+		}
+		if ((base.syncVarDirtyBits & 32768U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingSpriteBoxColliderOffset);
+		}
+		if ((base.syncVarDirtyBits & 65536U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingObjectSpritePosition);
+		}
+		if ((base.syncVarDirtyBits & 131072U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.destroyed);
+		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.cantMakeFollowersAttack);
+		}
+		if ((base.syncVarDirtyBits & 524288U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.damageThreshold);
+		}
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.damageTotal);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.objectAgentID);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.damageAccumulates);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.fireProof);
+		}
+		if ((base.syncVarDirtyBits & 16777216U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingObjectSprite);
+		}
+		if ((base.syncVarDirtyBits & 33554432U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.trapSwitch);
+		}
+		if ((base.syncVarDirtyBits & 67108864U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.prisonObject);
+		}
+		if ((base.syncVarDirtyBits & 134217728U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.noLight);
+		}
+		if ((base.syncVarDirtyBits & 268435456U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.owner);
+		}
+		if ((base.syncVarDirtyBits & 536870912U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.usedObject);
+		}
+		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.questChest);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.direction = reader.ReadString();
+			this.startingBoxColliderSize = reader.ReadVector2();
+			this.startingBoxColliderOffset = reader.ReadVector2();
+			this.startingSpriteBoxColliderSize = reader.ReadVector2();
+			this.startingSpriteBoxColliderOffset = reader.ReadVector2();
+			this.startingObjectSpritePosition = reader.ReadVector3();
+			this.destroyed = reader.ReadBoolean();
+			this.cantMakeFollowersAttack = reader.ReadBoolean();
+			this.damageThreshold = (int)reader.ReadPackedUInt32();
+			this.damageTotal = reader.ReadSingle();
+			this.objectAgentID = reader.ReadNetworkId();
+			this.damageAccumulates = reader.ReadBoolean();
+			this.fireProof = reader.ReadBoolean();
+			this.startingObjectSprite = reader.ReadString();
+			this.trapSwitch = reader.ReadNetworkId();
+			this.prisonObject = (int)reader.ReadPackedUInt32();
+			this.noLight = reader.ReadBoolean();
+			this.owner = (int)reader.ReadPackedUInt32();
+			this.usedObject = reader.ReadBoolean();
+			this.questChest = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 2048) != 0)
+		{
+			this.direction = reader.ReadString();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.startingBoxColliderSize = reader.ReadVector2();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.startingBoxColliderOffset = reader.ReadVector2();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.startingSpriteBoxColliderSize = reader.ReadVector2();
+		}
+		if ((num & 32768) != 0)
+		{
+			this.startingSpriteBoxColliderOffset = reader.ReadVector2();
+		}
+		if ((num & 65536) != 0)
+		{
+			this.startingObjectSpritePosition = reader.ReadVector3();
+		}
+		if ((num & 131072) != 0)
+		{
+			this.destroyed = reader.ReadBoolean();
+		}
+		if ((num & 262144) != 0)
+		{
+			this.cantMakeFollowersAttack = reader.ReadBoolean();
+		}
+		if ((num & 524288) != 0)
+		{
+			this.damageThreshold = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 1048576) != 0)
+		{
+			this.damageTotal = reader.ReadSingle();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.objectAgentID = reader.ReadNetworkId();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.damageAccumulates = reader.ReadBoolean();
+		}
+		if ((num & 8388608) != 0)
+		{
+			this.fireProof = reader.ReadBoolean();
+		}
+		if ((num & 16777216) != 0)
+		{
+			this.startingObjectSprite = reader.ReadString();
+		}
+		if ((num & 33554432) != 0)
+		{
+			this.trapSwitch = reader.ReadNetworkId();
+		}
+		if ((num & 67108864) != 0)
+		{
+			this.prisonObject = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 134217728) != 0)
+		{
+			this.noLight = reader.ReadBoolean();
+		}
+		if ((num & 268435456) != 0)
+		{
+			this.owner = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 536870912) != 0)
+		{
+			this.usedObject = reader.ReadBoolean();
+		}
+		if ((num & 1073741824) != 0)
+		{
+			this.questChest = reader.ReadBoolean();
+		}
+	}
+}

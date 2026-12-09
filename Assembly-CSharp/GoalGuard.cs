@@ -1,0 +1,46 @@
+﻿using System;
+using UnityEngine;
+
+[Serializable]
+public class GoalGuard : Goal
+{
+	public GoalGuard()
+	{
+		this.goalName = "Guard";
+	}
+
+	public override void Activate()
+	{
+		base.Activate();
+		this.baseGoal = true;
+		if (Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) > 0.2f)
+		{
+			GoalPathTo goalPathTo = new GoalPathTo();
+			goalPathTo.pathToPosition = this.agent.startingPosition;
+			this.brain.AddSubgoal(this, goalPathTo);
+			GoalIdle goalIdle = new GoalIdle();
+			this.brain.AddSubgoal(this, goalIdle);
+		}
+	}
+
+	public override void Process()
+	{
+		base.Process();
+		this.brain.ProcessSubgoals(this);
+		this.brain.ReactivateIfFailed(this);
+		if (this.agent.pathing == 0)
+		{
+			this.agent.agentActive = false;
+			if ((float)this.agent.startingAngle != this.agent.tr.eulerAngles.z)
+			{
+				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
+			}
+		}
+	}
+
+	public override void Terminate()
+	{
+		base.Terminate();
+		this.brain.RemoveAllSubgoals(this);
+	}
+}

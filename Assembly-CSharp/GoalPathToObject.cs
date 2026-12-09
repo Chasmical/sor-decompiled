@@ -1,0 +1,47 @@
+﻿using System;
+using UnityEngine;
+
+[Serializable]
+public class GoalPathToObject : Goal
+{
+	public PlayfieldObject pathToObject;
+
+	public GoalPathToObject()
+	{
+		this.goalName = "PathToObject";
+	}
+
+	public override void Activate()
+	{
+		base.Activate();
+		this.agent.finalDestPosition = this.pathToObject.tr.position;
+		this.agent.finalDestObject = this.pathToObject;
+		this.agent.pathing = 1;
+	}
+
+	public override void Process()
+	{
+		base.Process();
+		this.agent.finalDestPosition = this.pathToObject.tr.position;
+		this.agent.finalDestObject = this.pathToObject;
+		if (this.agent.pathing != 2)
+		{
+			this.agent.pathing = 1;
+		}
+		if (Vector2.Distance(this.agent.tr.position, this.pathToObject.tr.position) <= 0.96f)
+		{
+			this.goalState = "Completed";
+		}
+		else if (this.agent.pathing == 2)
+		{
+			this.goalState = "Failed";
+		}
+	}
+
+	public override void Terminate()
+	{
+		base.Terminate();
+		this.agent.pathing = 0;
+		this.agent.movement.PathStop();
+	}
+}

@@ -1,0 +1,153 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using UnityEngine.Networking;
+
+public class Sign : ObjectReal
+{
+	[SyncVar]
+	public int signLocation;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		base.NetworkdamageThreshold = 15;
+		if (this.gc.sessionDataBig.curLevelEndless > 2)
+		{
+			this.dontSpawn = true;
+		}
+		this.pickUppable = true;
+		this.customShadow = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			if (this.startingChunkReal.shape == 10)
+			{
+				this.NetworksignLocation = 0;
+			}
+			else if (this.startingChunkReal.shape == 11)
+			{
+				this.NetworksignLocation = 1;
+			}
+			if (this.gc.sessionDataBig.curLevelEndless == 2 && this.startingChunkReal.shape == 11)
+			{
+				base.StartCoroutine(base.RemoveAtStartOfLevel());
+			}
+		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		string text = string.Empty;
+		if (this.signLocation == 0)
+		{
+			if (this.gc.sessionDataBig.curLevelEndless == 1)
+			{
+				if (!this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					text = this.gc.nameDB.GetName("Sign_StartGame", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("Sign_StartGame2", "Dialogue");
+				}
+				else
+				{
+					text = this.gc.nameDB.GetName("Sign_StartGame", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("Sign_StartGame3", "Dialogue");
+				}
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 2)
+			{
+				text = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("Sign_CopRules", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules2", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules3", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules4", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules5", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules6", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules7", "Dialogue"),
+					"\n",
+					this.gc.nameDB.GetName("Sign_CopRules9", "Dialogue")
+				});
+			}
+		}
+		else if (this.signLocation == 1)
+		{
+			text = this.gc.nameDB.GetName("Sign_FirstElevator", "Dialogue");
+		}
+		base.ShowBigImage(text, string.Empty, null);
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int NetworksignLocation
+	{
+		get
+		{
+			return this.signLocation;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.signLocation, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.signLocation);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.signLocation);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.signLocation = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.signLocation = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

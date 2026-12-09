@@ -1,0 +1,57 @@
+﻿using System;
+using UnityEngine;
+
+[Serializable]
+public class GoalWalkToExit : Goal
+{
+	public PlayfieldObject myObject;
+
+	public Vector3 myFinalDestPosition;
+
+	public GoalWalkToExit()
+	{
+		this.goalName = "WalkToExit";
+	}
+
+	public override void Activate()
+	{
+		base.Activate();
+		this.myFinalDestPosition = new Vector3(this.myObject.tr.position.x, this.myObject.tr.position.y - 0.32f, this.myObject.tr.position.z);
+		this.agent.finalDestPosition = this.myFinalDestPosition;
+		this.agent.finalDestObject = this.myObject;
+		this.agent.pathing = 1;
+	}
+
+	public override void Process()
+	{
+		base.Process();
+		this.agent.finalDestPosition = this.myFinalDestPosition;
+		this.agent.finalDestObject = this.myObject;
+		if (this.agent.pathing != 2)
+		{
+			this.agent.pathing = 1;
+		}
+		if (Vector2.Distance(this.agent.tr.position, this.myFinalDestPosition) <= 0.48f)
+		{
+			this.goalState = "Completed";
+			this.agent.reachedExit = true;
+			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
+			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
+			this.agent.GetComponent<CircleCollider2D>().enabled = false;
+			this.agent.statusEffects.Disappear();
+			this.agent.objectMult.Disappear();
+			this.agent.fakeDead = true;
+		}
+		else if (this.agent.pathing == 2)
+		{
+			this.goalState = "Failed";
+		}
+	}
+
+	public override void Terminate()
+	{
+		base.Terminate();
+		this.agent.pathing = 0;
+		this.agent.movement.PathStop();
+	}
+}

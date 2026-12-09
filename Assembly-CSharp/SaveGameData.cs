@@ -1,0 +1,164 @@
+﻿using System;
+using System.Collections.Generic;
+
+[Serializable]
+internal class SaveGameData
+{
+	public bool invalidate;
+
+	public string randomSeedLetter;
+
+	public int randomSeedNum;
+
+	public bool[] filled;
+
+	public string[] agentName;
+
+	public string[] gender;
+
+	public string[] firstName;
+
+	public string[] lastName;
+
+	public float[] health;
+
+	public float[] healthMax;
+
+	public bool[] ghost;
+
+	public bool[] shapeShifter;
+
+	public bool[] inhuman;
+
+	public bool[] enforcer;
+
+	public bool[] shirtless;
+
+	public bool[] pantsless;
+
+	public bool[] scary;
+
+	public bool[] confused;
+
+	public float[] hardToSeeFromDistance;
+
+	public float[] timeSinceLastTookDrugs;
+
+	public int[] enduranceStatDefault;
+
+	public int[] enduranceStatMod;
+
+	public int[] speedMax;
+
+	public int[] speedStatDefault;
+
+	public int[] speedStatMod;
+
+	public int[] strength;
+
+	public int[] strengthMax;
+
+	public int[] strengthStatDefault;
+
+	public int[] strengthStatMod;
+
+	public int[] accuracyStatDefault;
+
+	public int[] accuracyStatMod;
+
+	public int[] critChance;
+
+	public int[] employerNum;
+
+	public int[] debtAmount;
+
+	public int[] modMeleeSkill;
+
+	public int[] modGunSkill;
+
+	public int[] modToughness;
+
+	public int[] modVigilant;
+
+	public List<StatusEffectLight>[] statusEffectList;
+
+	public List<Trait>[] traitList;
+
+	public List<InvItemLight>[] invItemList;
+
+	public InvItemLight[] equippedWeapon;
+
+	public InvItemLight[] equippedSpecialAbility;
+
+	public InvItemLight[] equippedArmor;
+
+	public InvItemLight[] equippedArmorHead;
+
+	public InvItemLight[] defaultArmorHead;
+
+	public int[] skillPoints;
+
+	public int[] skillLevel;
+
+	public int[] drankAlcoholicBeverages;
+
+	public int[] usedOnlyFists;
+
+	public int gangbangersKilled;
+
+	public int gravestonesDestroyed;
+
+	public Color32Light[] skinColor;
+
+	public string[] skinColorName;
+
+	public Color32Light[] hairColor;
+
+	public string[] hairColorName;
+
+	public Color32Light[] facialHairColor;
+
+	public string[] facialHairColorName;
+
+	public Color32Light[] bodyColor;
+
+	public Color32Light[] legsColor;
+
+	public Color32Light[] eyesColor;
+
+	public string[] hairType;
+
+	public string[] facialHairType;
+
+	public string[] headPieceType;
+
+	public bool[] canHaveFacialHair;
+
+	public bool[] cantShowHairUnderHeadPiece;
+
+	public EndStats[] endStats;
+
+	public List<string> syringesIdentified;
+
+	public List<SyringeReference> syringeReferences;
+
+	public List<string> syringeColorsAvailable;
+
+	public List<string> questItemsGiven;
+
+	public List<int> usedChunks;
+
+	public List<string> challenges;
+
+	public bool coopMode;
+
+	public bool fourPlayerMode;
+
+	public bool threePlayer;
+
+	public bool multiplayerMode;
+
+	public int curLevel;
+
+	public int curLevelEndless;
+}

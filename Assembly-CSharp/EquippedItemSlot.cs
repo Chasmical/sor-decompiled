@@ -1,0 +1,193 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class EquippedItemSlot : MonoBehaviour
+{
+	private GameController gc;
+
+	public InvItem item;
+
+	private Agent agent;
+
+	public InvDatabase database;
+
+	public InvInterface invInterface;
+
+	private Image itemImage;
+
+	private Text countText;
+
+	private Image extraSlotImage;
+
+	private int previousCount;
+
+	public string slotType;
+
+	public bool flashing;
+
+	private bool realStarted;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.itemImage = base.gameObject.transform.GetChild(0).GetComponent<Image>();
+		this.countText = base.gameObject.transform.GetChild(1).GetComponent<Text>();
+		this.extraSlotImage = base.gameObject.transform.GetChild(2).GetComponent<Image>();
+	}
+
+	private void Start()
+	{
+		base.StartCoroutine(this.YieldUntilMultStart());
+	}
+
+	private IEnumerator YieldUntilMultStart()
+	{
+		while (!this.gc.gameEventsStarted)
+		{
+			yield return null;
+		}
+		this.RealStart();
+		yield break;
+	}
+
+	public void RealStart()
+	{
+		this.realStarted = true;
+		this.slotType = base.name;
+		this.agent = base.transform.parent.transform.parent.GetComponentInParent<NonClickableGUI>().agent;
+		this.database = this.agent.GetComponent<InvDatabase>();
+		this.invInterface = this.agent.mainGUI.invInterface;
+		if (this.agent.controllerType != "Keyboard" && this.gc.demoMode)
+		{
+			if (this.slotType == "SpecialAbilitySlot")
+			{
+				this.extraSlotImage.gameObject.SetActive(true);
+				this.extraSlotImage.sprite = Resources.Load<Sprite>("ButtonLT");
+			}
+			else if (this.slotType == "WeaponSlot")
+			{
+				this.extraSlotImage.gameObject.SetActive(true);
+				this.extraSlotImage.sprite = Resources.Load<Sprite>("ButtonRT");
+			}
+		}
+	}
+
+	public IEnumerator itemCountFlash()
+	{
+		this.countText.color = Color.white;
+		this.flashing = true;
+		yield return null;
+		yield return null;
+		this.countText.color = Color.red;
+		this.flashing = false;
+		yield break;
+	}
+
+	public void MakeNotUsable()
+	{
+		this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 128);
+	}
+
+	public void MakeUsable()
+	{
+		this.itemImage.color = Color.white;
+	}
+
+	private void LateUpdate()
+	{
+		if (!this.gc.gameEventsStarted || !this.realStarted || this.database == null)
+		{
+			return;
+		}
+		if (this.database.equippedWeapon != null)
+		{
+			string text = this.slotType;
+			if (text != null)
+			{
+				if (!(text == "WeaponSlot"))
+				{
+					if (!(text == "ArmorSlot"))
+					{
+						if (!(text == "ArmorHeadSlot"))
+						{
+							if (text == "SpecialAbilitySlot")
+							{
+								this.item = this.database.equippedSpecialAbility;
+							}
+						}
+						else
+						{
+							this.item = this.database.equippedArmorHead;
+						}
+					}
+					else
+					{
+						this.item = this.database.equippedArmor;
+					}
+				}
+				else
+				{
+					this.item = this.database.equippedWeapon;
+				}
+			}
+			if (this.item == null)
+			{
+				return;
+			}
+			this.itemImage.enabled = true;
+			this.itemImage.sprite = this.item.itemIcon;
+			if ((this.slotType == "WeaponSlot" && (this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponThrown" || this.item.itemType == "WeaponMelee") && this.item.invItemName != "Fist") || (this.slotType == "ArmorSlot" && this.item.isArmor) || (this.slotType == "ArmorHeadSlot" && this.item.isArmorHead) || (this.slotType == "SpecialAbilitySlot" && this.item.stackable))
+			{
+				if (this.item.invItemCount != this.previousCount || !this.countText.enabled)
+				{
+					this.countText.text = this.item.invItemCount.ToString();
+				}
+				if (this.item.invItemName == "TossItem")
+				{
+					this.countText.text = string.Empty;
+				}
+				this.countText.enabled = true;
+				if (this.item.lowCountThreshold >= this.item.invItemCount)
+				{
+					if (this.slotType == "SpecialAbilitySlot" && this.item.invItemCount == 0)
+					{
+						this.countText.rectTransform.localScale = new Vector3(0f, 0f, 0f);
+					}
+					else
+					{
+						if (!this.flashing)
+						{
+							this.countText.color = Color.red;
+						}
+						this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
+						if (this.item.invItemCount < this.previousCount && this.slotType != "SpecialAbilitySlot")
+						{
+							base.StartCoroutine(this.itemCountFlash());
+						}
+					}
+				}
+				else
+				{
+					if (!this.flashing)
+					{
+						this.countText.color = Color.white;
+					}
+					this.countText.rectTransform.localScale = new Vector3(0.15f, 0.15f, 1f);
+				}
+			}
+			else
+			{
+				this.countText.enabled = false;
+			}
+			this.previousCount = this.item.invItemCount;
+		}
+		else
+		{
+			this.item = null;
+			this.itemImage.enabled = false;
+			this.countText.enabled = false;
+		}
+	}
+}

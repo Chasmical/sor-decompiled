@@ -1,0 +1,77 @@
+﻿using System;
+using UnityEngine;
+
+[Serializable]
+public class GoalFleeDanger : Goal
+{
+	public Danger danger;
+
+	public string dangerType;
+
+	public Vector3 dangerPos;
+
+	public GoalFleeDanger()
+	{
+		this.goalName = "FleeDanger";
+	}
+
+	public override void Activate()
+	{
+		base.Activate();
+		GoalPathTo goalPathTo = new GoalPathTo();
+		if (this.dangerType == "Gas")
+		{
+			this.agent.SetTraversable("NoLasers");
+		}
+		else if (this.dangerType == "Prison")
+		{
+			this.agent.SetTraversable("IgnoreFireSpewer");
+		}
+		if (this.dangerType != "Prison" && this.dangerType != "Gas" && this.dangerType != "Fire")
+		{
+			goalPathTo.pathToPosition = this.gc.tileInfo.FindFleeDangerLocation(this.agent, this.danger, false);
+		}
+		else
+		{
+			goalPathTo.pathToPosition = this.gc.tileInfo.FindFleeDangerLocation(this.agent, this.danger, true);
+		}
+		this.brain.AddSubgoal(this, goalPathTo);
+		GoalRotate180 goalRotate = new GoalRotate180();
+		this.brain.AddSubgoal(this, goalRotate);
+		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Flee");
+		bool flag = false;
+		if (this.danger.agent != null && this.agent.agentName == "Slave" && this.danger.agent.agentName == "Slavemaster")
+		{
+			flag = true;
+		}
+		if (this.danger.dangerType == "Prison")
+		{
+			flag = true;
+		}
+		else if (this.danger.dangerType == "Targeted" && this.agent.ownerID == 0 && this.agent.startingChunk == this.danger.startingChunk && this.gc.levelShape == 0 && (this.agent.defaultGoal == "Idle" || this.agent.defaultGoal == "CuriousObject" || this.agent.defaultGoal == "Guard"))
+		{
+			this.agent.defaultGoal = "WanderFar";
+		}
+		if (!flag)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+		}
+	}
+
+	public override void Process()
+	{
+		base.Process();
+		this.brain.ProcessSubgoals(this);
+		this.brain.ReactivateIfFailed(this);
+	}
+
+	public override void Terminate()
+	{
+		base.Terminate();
+		this.brain.RemoveAllSubgoals(this);
+		if (this.dangerType == "Gas" || this.dangerType == "Prison")
+		{
+			this.agent.SetTraversable("Normal");
+		}
+	}
+}

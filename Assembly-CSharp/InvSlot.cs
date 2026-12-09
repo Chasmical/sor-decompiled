@@ -1,0 +1,1997 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IDragHandler, IEventSystemHandler
+{
+	private GameController gc;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public InvItem item;
+
+	public Agent slotAgent;
+
+	public ObjectReal slotObject;
+
+	public InvDatabase database;
+
+	public Agent agent;
+
+	public ObjectReal objectReal;
+
+	public InvInterface invInterface;
+
+	public Transform invInterfaceTr;
+
+	public MainGUI mainGUI;
+
+	public int slotNumber;
+
+	public int totalSlotNumber;
+
+	public int realTotalSlotNumber;
+
+	public string slotType;
+
+	public string formerSlotType;
+
+	public string slotObjectType;
+
+	public Text itemNameText;
+
+	public Image myImage;
+
+	public Image itemImage;
+
+	public Selectable mySelectable;
+
+	public Text toolbarNumText;
+
+	public Image toolbarArrowImage;
+
+	public GameObject toolbarNumTextGo;
+
+	public GameObject toolbarArrowImageGo;
+
+	public string formerToolbarNumText;
+
+	private Text itemText;
+
+	private Image draggedImage;
+
+	public static bool autoSort;
+
+	public List<InvItem> curItemList = new List<InvItem>();
+
+	public Agent previousUseItemAgent;
+
+	public string characterSelectType;
+
+	public InvItem previousItem;
+
+	public int previousItemCount;
+
+	public int previousPrice;
+
+	public bool overSlot;
+
+	public bool slotReady;
+
+	public bool leftClickAsRight;
+
+	public byte standardAlpha;
+
+	public byte brightAlpha;
+
+	public byte fadedItemAlpha;
+
+	public Color32 whiteVisible;
+
+	public Color32 whiteTransparent;
+
+	public Color32 yellowVisible;
+
+	public Color32 yellowTransparent;
+
+	public Sprite invBoxNormal;
+
+	public Sprite invBoxEquipped;
+
+	public Sprite invBoxCanUse;
+
+	public Texture2D cursorTexture;
+
+	private bool realStarted;
+
+	private List<InvItem> toolbarItems = new List<InvItem>();
+
+	private List<InvItem> useItems = new List<InvItem>();
+
+	private List<InvItem> nonUseItems = new List<InvItem>();
+
+	private List<InvItem> combineableItems = new List<InvItem>();
+
+	private List<InvItem> nonUseTools = new List<InvItem>();
+
+	private List<InvItem> passiveItems = new List<InvItem>();
+
+	private List<InvItem> consumables = new List<InvItem>();
+
+	private List<InvItem> firstAidItems = new List<InvItem>();
+
+	private List<InvItem> foodItems = new List<InvItem>();
+
+	private List<InvItem> projectileWeapons = new List<InvItem>();
+
+	private List<InvItem> meleeWeapons = new List<InvItem>();
+
+	private List<InvItem> thrownWeapons = new List<InvItem>();
+
+	private List<InvItem> armorItems = new List<InvItem>();
+
+	private List<InvItem> armorHeadItems = new List<InvItem>();
+
+	private List<InvItem> questItems = new List<InvItem>();
+
+	private List<InvItem> junkItems = new List<InvItem>();
+
+	private InvItem blankItem = new InvItem();
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.go = base.gameObject;
+		this.standardAlpha = 192;
+		this.brightAlpha = 224;
+		this.fadedItemAlpha = 40;
+		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
+		this.myImage = base.GetComponent<Image>();
+		this.mySelectable = base.GetComponent<Selectable>();
+		this.toolbarNumText = base.transform.FindChild("ToolbarSlotNum").GetComponent<Text>();
+		this.toolbarNumTextGo = this.toolbarNumText.gameObject;
+		if (base.transform.FindChild("ToolbarArrowImage"))
+		{
+			this.toolbarArrowImage = base.transform.FindChild("ToolbarArrowImage").GetComponent<Image>();
+			this.toolbarArrowImageGo = this.toolbarArrowImage.gameObject;
+		}
+		this.itemImage = base.gameObject.transform.FindChild("InvItemIcon").GetComponent<Image>();
+		this.itemText = base.gameObject.transform.FindChild("InvItemCount").GetComponent<Text>();
+		try
+		{
+			this.itemNameText = base.gameObject.transform.FindChild("ItemName").GetComponent<Text>();
+		}
+		catch
+		{
+		}
+		this.whiteVisible = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.whiteTransparent = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+		this.yellowVisible = new Color32(byte.MaxValue, 237, 0, byte.MaxValue);
+		this.yellowTransparent = new Color32(byte.MaxValue, 237, 0, this.fadedItemAlpha);
+	}
+
+	private void Start()
+	{
+		base.StartCoroutine(this.YieldUntilMultStart());
+	}
+
+	private IEnumerator YieldUntilMultStart()
+	{
+		while (!this.gc.gameEventsStarted)
+		{
+			yield return null;
+		}
+		this.RealStart();
+		yield break;
+	}
+
+	public void RealStart()
+	{
+		this.realStarted = true;
+		try
+		{
+			this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
+			this.database = this.agent.GetComponent<InvDatabase>();
+			this.mainGUI = this.agent.mainGUI;
+			this.invInterface = this.agent.mainGUI.invInterface;
+		}
+		catch
+		{
+			this.agent = base.transform.GetComponentInParent<WorldSpaceGUI>().agent;
+			this.database = this.agent.GetComponent<InvDatabase>();
+			this.mainGUI = this.agent.mainGUI;
+			this.invInterface = this.agent.mainGUI.invInterface;
+		}
+		this.invInterfaceTr = this.invInterface.transform;
+		this.slotReady = true;
+		this.SetupCurItemList();
+		if (this.mainGUI.agent.isPlayer == 1)
+		{
+			this.invBoxNormal = Resources.Load<Sprite>("InvBox2New");
+			this.invBoxEquipped = Resources.Load<Sprite>("InvBoxEquipped");
+			this.invBoxCanUse = Resources.Load<Sprite>("InvBoxCanUse");
+		}
+		else
+		{
+			this.invBoxNormal = Resources.Load<Sprite>("InvBox2NewP2");
+			this.invBoxEquipped = Resources.Load<Sprite>("InvBoxEquippedP2");
+			this.invBoxCanUse = Resources.Load<Sprite>("InvBoxCanUseP2");
+		}
+		if (this.gc.changeFont)
+		{
+			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text in componentsInChildren)
+			{
+				this.gc.SetFont(text);
+			}
+		}
+		base.StartCoroutine(this.SetThingsDelay());
+	}
+
+	private IEnumerator SetThingsDelay()
+	{
+		yield return null;
+		try
+		{
+			if (this.agent.controllerType != "Keyboard")
+			{
+				Navigation navigation = this.mySelectable.navigation;
+				navigation.mode = Navigation.Mode.None;
+				this.mySelectable.navigation = navigation;
+			}
+			else
+			{
+				Navigation navigation2 = this.mySelectable.navigation;
+				navigation2.mode = Navigation.Mode.None;
+				this.mySelectable.navigation = navigation2;
+			}
+		}
+		catch
+		{
+		}
+		if (this.agent.controllerType != "Keyboard")
+		{
+			this.mySelectable.transition = Selectable.Transition.None;
+		}
+		yield break;
+	}
+
+	public void SetupCurItemList()
+	{
+		if (this.gc.autoSortInventory)
+		{
+			InvSlot.autoSort = true;
+		}
+		else
+		{
+			InvSlot.autoSort = false;
+		}
+		if (this.slotType == "Player" || this.slotType == "Toolbar")
+		{
+			if (InvSlot.autoSort)
+			{
+				this.curItemList = this.database.sortedItemList;
+			}
+			else
+			{
+				this.curItemList = this.database.InvItemList;
+			}
+		}
+		else if (this.slotType == "Usable")
+		{
+			this.curItemList = this.database.newUsableItemList;
+		}
+		else
+		{
+			this.curItemList = this.database.InvItemList;
+		}
+	}
+
+	public void OnPointerDown(PointerEventData data)
+	{
+		if (data.button == PointerEventData.InputButton.Left)
+		{
+			this.ClickInvBox(data, false);
+		}
+	}
+
+	public void ClickInvBox(PointerEventData data)
+	{
+		this.ClickInvBox(data, false);
+	}
+
+	public void ClickInvBox(PointerEventData data, bool rightClicked)
+	{
+		if (this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && !this.agent.isHoisting && ((this.gc.playerControl.mouseButtonDown(0) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot) || this.mainGUI.agent.controllerType != "Keyboard" || rightClicked) && (!this.mainGUI.showingTarget || this.mainGUI.targetItem != null))
+		{
+			InvDatabase invDatabase = null;
+			InvItem invItem = null;
+			if (this.slotType == "Player" || this.slotType == "Toolbar" || this.slotType == "UseOn")
+			{
+				invDatabase = this.database;
+				invItem = this.curItemList[this.slotNumber];
+			}
+			else if (this.slotType == "Chest" || this.slotType == "NPCChest")
+			{
+				invDatabase = this.invInterface.chestDatabase;
+				invItem = this.invInterface.chestDatabase.InvItemList[this.slotNumber];
+			}
+			if (this.slotType == "Player" || this.slotType == "Toolbar")
+			{
+				if (!invItem.cantDrop)
+				{
+					if (this.invInterface.draggedInvItem != null)
+					{
+						if (invItem.invItemName == null)
+						{
+							if (this.agent.controllerType == "Keyboard")
+							{
+								if (this.slotType == "Chest" || this.slotType == "NPCChest")
+								{
+									if ((this.invInterface.draggedInvItem.isWeapon && this.invInterface.draggedInvItem.equipped) || (invItem.isWeapon && invItem.equipped))
+									{
+										this.database.UnequipWeapon();
+									}
+									if ((this.invInterface.draggedInvItem.isArmor && this.invInterface.draggedInvItem.equipped) || (invItem.isArmor && invItem.equipped))
+									{
+										this.database.UnequipArmor();
+									}
+									if ((this.invInterface.draggedInvItem.isArmorHead && this.invInterface.draggedInvItem.equipped) || (invItem.isArmorHead && invItem.equipped))
+									{
+										this.database.UnequipArmorHead();
+									}
+								}
+								if (this.slotNumber >= 20)
+								{
+									this.invInterface.draggedInvItem.autoSortToolbarSlot = this.slotNumber - 20;
+								}
+								else
+								{
+									this.invInterface.draggedInvItem.autoSortToolbarSlot = -1;
+								}
+								this.invInterface.draggedInvItem.agent = this.agent;
+								this.invInterface.draggedInvItem.database = this.agent.inventory;
+								if (this.invInterface.draggedInvItem.invItemName == "Money" && invDatabase.money == invDatabase.moneyEmpty)
+								{
+									invDatabase.money = this.invInterface.draggedInvItem;
+								}
+								if (InvSlot.autoSort)
+								{
+									invDatabase.AddItemAtEmptySlot(this.invInterface.draggedInvItem, true, true);
+								}
+								else
+								{
+									invDatabase.AddItem(this.invInterface.draggedInvItem, this.slotNumber, true);
+								}
+								this.invInterface.justPressedAttackOnInterface = true;
+								this.invInterface.HideDraggedItem();
+								this.invInterface.HideTooltip();
+								this.invInterface.HideCursorText();
+							}
+						}
+						else if (this.slotType != "Toolbar")
+						{
+							if (InvSlot.autoSort)
+							{
+								int i;
+								for (i = 0; i < this.database.InvItemList.Count; i++)
+								{
+									if (invItem == this.database.InvItemList[i])
+									{
+										break;
+									}
+								}
+								if (this.invInterface.draggedInvItem.CombineItems(invItem, i, "Combine", this.agent) && this.agent.controllerType != "Keyboard")
+								{
+									this.invInterface.HideTooltip();
+									this.invInterface.HideCursorText();
+								}
+								else
+								{
+									this.gc.audioHandler.Play(this.agent, "CantDo");
+								}
+							}
+							else if (this.agent.controllerType != "Keyboard")
+							{
+								if (this.invInterface.draggedInvItem.CombineItems(invItem, this.slotNumber, "Combine", this.agent))
+								{
+									this.invInterface.HideTooltip();
+									this.invInterface.HideCursorText();
+								}
+								else
+								{
+									this.gc.audioHandler.Play(this.agent, "CantDo");
+								}
+							}
+						}
+						else if (invItem.invItemName != null)
+						{
+							if (!invDatabase.MoveItemFromToolbar(this.slotNumber))
+							{
+								invDatabase.PlayerFullResponse(this.agent);
+							}
+							else
+							{
+								invItem.autoSortToolbarSlot = -1;
+								if (this.slotNumber >= 20)
+								{
+									this.invInterface.draggedInvItem.autoSortToolbarSlot = this.slotNumber - 20;
+								}
+								this.invInterface.draggedInvItem.agent = this.agent;
+								this.invInterface.draggedInvItem.database = this.agent.inventory;
+								if (this.invInterface.draggedInvItem.invItemName == "Money" && invDatabase.money == invDatabase.moneyEmpty)
+								{
+									invDatabase.money = this.invInterface.draggedInvItem;
+								}
+								if (InvSlot.autoSort)
+								{
+									invDatabase.AddItemAtEmptySlot(this.invInterface.draggedInvItem, true, true);
+								}
+								else
+								{
+									invDatabase.AddItem(this.invInterface.draggedInvItem, this.slotNumber, true);
+								}
+								this.invInterface.justPressedAttackOnInterface = true;
+								this.invInterface.HideDraggedItem();
+								this.invInterface.HideTooltip();
+								this.invInterface.HideCursorText();
+							}
+						}
+						if (this.mainGUI.CanSpeedUp())
+						{
+							this.gc.mainTimeScale = this.gc.selectedTimeScale;
+						}
+					}
+					else if (invItem.invItemName != null)
+					{
+						if (this.mainGUI.targetItem != null)
+						{
+							if (this.mainGUI.targetItem.CombineItems(invItem, this.slotNumber, "Combine", this.agent))
+							{
+								this.invInterface.HideTooltip();
+								this.invInterface.HideCursorText();
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this.agent, "CantDo");
+							}
+						}
+						else if (Input.GetKey("left shift"))
+						{
+							if (this.slotType != "Chest" && this.slotType != "NPCChest" && this.slotType != "UseOn")
+							{
+								if (InvSlot.autoSort)
+								{
+									invDatabase.DropItem(this.database.sortedItemList[this.slotNumber]);
+								}
+								else
+								{
+									invDatabase.DropItem(this.slotNumber);
+								}
+								this.invInterface.HideTooltip();
+							}
+						}
+						else if (!this.mainGUI.agent.dead && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
+						{
+							this.invInterface.ShowDraggedItem(invItem);
+							this.invInterface.HideTooltip();
+							this.invInterface.HideCursorText();
+							if (InvSlot.autoSort)
+							{
+								invDatabase.DestroyItem(this.database.sortedItemList[this.slotNumber], false);
+							}
+							else
+							{
+								invDatabase.DestroyItem(this.slotNumber, false);
+							}
+						}
+						else if (!this.mainGUI.agent.dead)
+						{
+							InvItem invItem2 = new InvItem();
+							invItem2.invItemName = invItem.invItemName;
+							if (invItem.invItemCount == 1)
+							{
+								invItem2.chunks = invItem.chunks;
+							}
+							invItem2.invItemCount = 1;
+							invItem2.contents = invItem.contents;
+							invItem2.SetupDetails(true);
+							this.invInterface.ShowDraggedItem(invItem2);
+							this.invInterface.HideTooltip();
+							this.invInterface.HideCursorText();
+							if (InvSlot.autoSort)
+							{
+								invDatabase.SubtractFromItemCount(this.database.sortedItemList[this.slotNumber], 1, false);
+							}
+							else
+							{
+								invDatabase.SubtractFromItemCount(this.slotNumber, 1, false);
+							}
+						}
+					}
+					else if (this.invInterface.draggedInvItem != null)
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+			}
+			else if (this.slotType == "UseOn" && this.invInterface.draggedInvItem == null)
+			{
+				this.UseOnSlot();
+			}
+			else if (this.slotType == "Chest" && this.invInterface.draggedInvItem == null)
+			{
+				this.leftClickAsRight = true;
+				this.rightClickSlot();
+				this.leftClickAsRight = false;
+			}
+			else if (this.slotType == "NPCChest" && this.invInterface.draggedInvItem == null)
+			{
+				this.BuyItem();
+			}
+			else if (this.slotType == "CharacterSelect" && Cursor.visible)
+			{
+				if (this.agent.mainGUI.characterSelectScript.selectedInvSlot[0] == this)
+				{
+					this.agent.mainGUI.characterSelectScript.AcceptChoice();
+				}
+				else
+				{
+					this.agent.mainGUI.characterSelectScript.SetupSlotAgent(48, this.characterSelectType, this.agent);
+					if (this.characterSelectType != string.Empty && this.characterSelectType != null)
+					{
+						this.agent.mainGUI.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					}
+					if (this.agent.mainGUI.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
+					{
+						this.agent.mainGUI.characterSelectScript.UnAcceptChoice(this.agent.isPlayer - 1);
+					}
+					else if (this.characterSelectType != string.Empty && this.characterSelectType != null)
+					{
+						this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+					}
+				}
+			}
+		}
+	}
+
+	public void OnPointerEnter(PointerEventData data)
+	{
+		if (this.gc.loadComplete && this.agent.controllerType == "Keyboard")
+		{
+			if (this.invInterface.onPlayer2QuestSheet())
+			{
+				return;
+			}
+			this.EnteredSlot();
+		}
+	}
+
+	public void EnteredSlot()
+	{
+		if (this.slotType == "Player" || this.slotType == "UseOn")
+		{
+			if (!this.mainGUI.interfaceAnimPlaying && this.item != null)
+			{
+				this.invInterface.ShowTooltip(this.invInterface.Slots[this.slotNumber].GetComponent<RectTransform>().localPosition, this);
+			}
+		}
+		else if (this.slotType == "Toolbar")
+		{
+			if (this.item != null)
+			{
+				this.invInterface.ShowTooltip(this.invInterface.Slots[this.slotNumber].GetComponent<RectTransform>().localPosition, this);
+			}
+		}
+		else if (this.slotType == "Chest" || this.slotType == "NPCChest")
+		{
+			if (this.item != null)
+			{
+				this.invInterface.ShowTooltip(this.invInterface.Slots[this.slotNumber].GetComponent<RectTransform>().localPosition, this);
+			}
+		}
+		else if (this.slotType == "QuestItem")
+		{
+			if (!this.mainGUI.interfaceAnimPlaying)
+			{
+				bool flag = false;
+				if (this.item != null && this.item.invItemName != string.Empty)
+				{
+					this.invInterface.ShowTooltip(this.invInterface.Slots[this.slotNumber].GetComponent<RectTransform>().localPosition, this);
+					flag = true;
+				}
+				if (!flag)
+				{
+					if (this.slotAgent != null)
+					{
+						this.invInterface.ShowCursorText(this.slotAgent.agentRealName);
+					}
+					else if (this.slotObject != null)
+					{
+						this.invInterface.ShowCursorText(this.slotObject.objectRealRealName);
+					}
+				}
+			}
+		}
+		else if (this.slotType == "CharacterSelect" && !this.mainGUI.interfaceAnimPlaying && this.characterSelectType != string.Empty && this.characterSelectType != null)
+		{
+			if (!this.gc.unlocks.IsUnlocked(this.characterSelectType, "Agent"))
+			{
+				this.invInterface.ShowCursorText(this.gc.nameDB.GetName(this.characterSelectType, "Agent"), "ClickForRequirements");
+			}
+			else
+			{
+				this.invInterface.ShowCursorText(this.gc.nameDB.GetName(this.characterSelectType, "Agent"));
+			}
+		}
+		if ((this.slotType == "Player" || this.slotType == "UseOn" || this.slotType == "Toolbar") && this.mainGUI.targetItem != null && this.item != null)
+		{
+			if (this.mainGUI.targetItem.CombineItems(this.item, this.slotNumber, string.Empty, this.agent))
+			{
+				this.invInterface.cursorHighlight = true;
+			}
+			else
+			{
+				this.invInterface.cursorHighlight = false;
+			}
+		}
+		if (this.item == null)
+		{
+			this.invInterface.HideTooltip();
+		}
+		foreach (InvSlot invSlot in this.invInterface.Slots)
+		{
+			invSlot.overSlot = false;
+		}
+		this.overSlot = true;
+	}
+
+	public void OnPointerExit(PointerEventData data)
+	{
+		if (this.invInterface.onPlayer2QuestSheet())
+		{
+			return;
+		}
+		this.ExitSlot();
+	}
+
+	public void ExitSlot()
+	{
+		if (this.mainGUI == null)
+		{
+			return;
+		}
+		if (this.slotType == "Player" || this.slotType == "Toolbar" || this.slotType == "UseOn" || this.slotType == "QuestItem")
+		{
+			if (this.item != null || this.slotAgent != null || this.slotObject != null)
+			{
+				this.invInterface.HideTooltip();
+				this.invInterface.HideCursorText();
+			}
+			if (this.mainGUI.targetItem != null)
+			{
+				this.invInterface.cursorHighlight = false;
+			}
+		}
+		else if (this.slotType == "Chest" || this.slotType == "NPCChest")
+		{
+			if (this.item != null)
+			{
+				this.invInterface.HideTooltip();
+				this.invInterface.HideCursorText();
+			}
+		}
+		else if (this.slotType == "CharacterSelect")
+		{
+			this.invInterface.HideCursorText();
+		}
+		this.overSlot = false;
+	}
+
+	public void OnDrag(PointerEventData data)
+	{
+	}
+
+	public void SetColor()
+	{
+		InvDatabase invDatabase = null;
+		if (this.slotType == "Player" || this.slotType == "Toolbar" || this.slotType == "UseOn")
+		{
+			invDatabase = this.database;
+		}
+		else if (this.slotType == "Chest" || this.slotType == "NPCChest")
+		{
+			invDatabase = this.invInterface.chestDatabase;
+		}
+		if (this.agent.outOfControl)
+		{
+			this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+			this.myImage.sprite = this.invBoxNormal;
+			this.itemText.color = this.whiteTransparent;
+		}
+		else if (this.invInterface.draggedInvItem != null && (this.slotType == "Player" || this.slotType == "Toolbar" || this.slotType == "Chest" || this.slotType == "NPCChest"))
+		{
+			if (this.curItemList[this.slotNumber].invItemName != null)
+			{
+				if (this.slotType == "Toolbar" && this.mainGUI.openedInventory)
+				{
+					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+					this.myImage.sprite = this.invBoxNormal;
+					this.itemText.color = this.whiteVisible;
+				}
+				else if (this.invInterface.draggedInvItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest" && this.agent.controllerType != "Keyboard")
+				{
+					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+					this.myImage.sprite = this.invBoxCanUse;
+					this.itemText.color = this.whiteVisible;
+					if (this.slotType == "Player" && this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
+					{
+						this.toolbarNumTextGo.SetActive(true);
+						int num = this.agent.determineMoneyCostSelling(this.item, this.item.itemValue, "PortableSellOMatic");
+						this.toolbarNumText.text = "$" + num;
+						this.toolbarArrowImageGo.SetActive(false);
+					}
+				}
+				else
+				{
+					this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+					this.myImage.sprite = this.invBoxNormal;
+					this.itemText.color = this.whiteTransparent;
+					if (this.slotType == "Player" && this.agent.controllerType != "Keyboard")
+					{
+						this.toolbarNumTextGo.SetActive(false);
+						if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
+						{
+							this.toolbarArrowImageGo.SetActive(false);
+						}
+					}
+				}
+			}
+			else if (this.curItemList[this.slotNumber].invItemName == null)
+			{
+				this.toolbarNumTextGo.SetActive(false);
+				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.sprite = this.invBoxNormal;
+			}
+			else if (this.slotType == "Player" && this.agent.controllerType != "Keyboard")
+			{
+				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.toolbarNumTextGo.SetActive(false);
+				if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
+				{
+					this.toolbarArrowImageGo.SetActive(false);
+				}
+			}
+			else if (this.slotType == "NPCChest")
+			{
+				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+			}
+			else
+			{
+				if (this.overSlot)
+				{
+					Graphic graphic = this.myImage;
+					Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = color;
+					graphic.color = color;
+				}
+				else
+				{
+					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				}
+				this.myImage.sprite = this.invBoxNormal;
+				this.itemText.color = this.whiteVisible;
+			}
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+		}
+		else if (this.mainGUI.targetItem != null && (this.slotType == "Player" || this.slotType == "Toolbar" || this.slotType == "Chest" || this.slotType == "NPCChest"))
+		{
+			if (this.curItemList[this.slotNumber].invItemName != null && this.mainGUI.targetItem.itemType == "Combine")
+			{
+				if (this.mainGUI.targetItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest")
+				{
+					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+					this.myImage.sprite = this.invBoxCanUse;
+					this.itemText.color = this.whiteVisible;
+					if (this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
+					{
+						this.toolbarNumTextGo.SetActive(true);
+						int num2 = this.agent.determineMoneyCostSelling(this.item, this.item.itemValue, "PortableSellOMatic");
+						this.toolbarNumText.text = "$" + num2;
+					}
+				}
+				else if (!(this.slotType == "Toolbar") || this.mainGUI.openedInventory)
+				{
+					this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+					this.myImage.sprite = this.invBoxNormal;
+					this.itemText.color = this.whiteTransparent;
+					if (this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
+					{
+						this.toolbarNumTextGo.SetActive(false);
+					}
+				}
+			}
+			else if (this.curItemList[this.slotNumber].invItemName == null && this.mainGUI.targetItem.itemType == "Combine")
+			{
+				this.toolbarNumTextGo.SetActive(false);
+				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.sprite = this.invBoxNormal;
+			}
+			else if (this.slotType == "NPCChest")
+			{
+				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+			}
+			else
+			{
+				if (this.overSlot)
+				{
+					Graphic graphic2 = this.myImage;
+					Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = color;
+					graphic2.color = color;
+				}
+				else
+				{
+					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				}
+				this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+				this.myImage.sprite = this.invBoxNormal;
+				this.itemText.color = this.whiteVisible;
+				if (this.slotType == "Toolbar" && this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
+				{
+					this.toolbarNumTextGo.SetActive(false);
+				}
+			}
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+		}
+		else if (this.slotType == "UseOn" && this.database.newUsableItemList[this.slotNumber].invItemName != null)
+		{
+			try
+			{
+				if (this.objectReal.UseItemOnObject(this.item, this.slotNumber, string.Empty, this.invInterface.useOnType))
+				{
+					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.sprite = this.invBoxCanUse;
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+					this.itemText.color = this.whiteVisible;
+				}
+				else
+				{
+					this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+					this.myImage.sprite = this.invBoxNormal;
+					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+					this.itemText.color = this.whiteTransparent;
+					this.toolbarNumTextGo.SetActive(false);
+				}
+			}
+			catch
+			{
+				if (this.agent.interactionHelper.interactionAgent != null)
+				{
+					if (this.agent.interactionHelper.interactionAgent.UseItemOnObject(this.item, this.slotNumber, string.Empty, this.invInterface.useOnType))
+					{
+						this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+						this.myImage.sprite = this.invBoxCanUse;
+						this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+						this.itemText.color = this.whiteVisible;
+					}
+					else
+					{
+						this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+						this.myImage.sprite = this.invBoxNormal;
+						this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+						this.itemText.color = this.whiteTransparent;
+					}
+				}
+			}
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+		}
+		else if (this.slotType == "NPCChest")
+		{
+			if (this.overSlot)
+			{
+				Graphic graphic3 = this.myImage;
+				Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = color;
+				graphic3.color = color;
+			}
+			else
+			{
+				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+			}
+			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+			if (this.item != null && (this.item.questItem || this.item.invItemName == "Money" || this.item.itemValue == 0))
+			{
+				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+				this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
+			}
+			this.myImage.sprite = this.invBoxNormal;
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+		}
+		else if (this.slotType == "QuestItem")
+		{
+			this.myImage.color = new Color32(192, 192, 192, 128);
+			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+			else if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable)
+				{
+					this.gc.playerAgent2.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable)
+					{
+						this.gc.playerAgent3.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+					}
+					else if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable)
+					{
+						this.gc.playerAgent4.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+					}
+				}
+			}
+		}
+		else if (this.slotType == "CharacterSelect")
+		{
+			this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable)
+				{
+					this.gc.playerAgent2.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+					if (this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMain.activeSelf)
+					{
+						this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2");
+					}
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable)
+					{
+						this.gc.playerAgent3.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+						if (this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMain.activeSelf)
+						{
+							this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3");
+						}
+					}
+					if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable)
+					{
+						this.gc.playerAgent4.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+						if (this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMain.activeSelf)
+						{
+							this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4");
+						}
+					}
+				}
+			}
+			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable)
+			{
+				this.gc.playerAgent.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+				if (this.gc.playerAgent.mainGUI.invInterface.selectionBoxMain.activeSelf)
+				{
+					this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1");
+				}
+			}
+		}
+		else
+		{
+			if (this.overSlot)
+			{
+				Graphic graphic4 = this.myImage;
+				Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = color;
+				graphic4.color = color;
+			}
+			else
+			{
+				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+			}
+			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+			this.myImage.sprite = this.invBoxNormal;
+			this.itemText.color = this.whiteVisible;
+			if (this.slotType == "Player")
+			{
+				this.toolbarNumTextGo.SetActive(false);
+				if (this.agent.controllerType != "Keyboard" && this.slotNumber > 19 && this.slotNumber < 24 && (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar))
+				{
+					this.toolbarArrowImageGo.SetActive(true);
+				}
+			}
+			else if (this.slotType == "Toolbar" && this.agent.controllerType == "Keyboard")
+			{
+				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
+				{
+					this.toolbarNumTextGo.SetActive(true);
+					this.toolbarNumText.text = string.Empty + (this.slotNumber - 19);
+				}
+				else
+				{
+					this.toolbarNumTextGo.SetActive(false);
+				}
+			}
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+		}
+		if (invDatabase != null && (this.slotType == "Player" || this.slotType == "Toolbar") && this.curItemList[this.slotNumber].equipped)
+		{
+			this.myImage.color = new Color32(byte.MaxValue, 0, 0, byte.MaxValue);
+			if (this.invInterface.draggedInvItem == null)
+			{
+				this.myImage.sprite = this.invBoxEquipped;
+			}
+			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
+			{
+				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
+			}
+		}
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMain.activeSelf)
+			{
+				this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2");
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMain.activeSelf)
+				{
+					this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3");
+				}
+				if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMain.activeSelf)
+				{
+					this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4");
+				}
+			}
+			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent.mainGUI.invInterface.selectionBoxMain.activeSelf)
+			{
+				this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1");
+			}
+		}
+	}
+
+	public void UseSlot()
+	{
+		if (this.item.isWeapon)
+		{
+			if (!this.item.equipped)
+			{
+				this.database.EquipWeapon(this.item);
+				if (this.slotNumber < this.database.playerInvSlots && (!(this.item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || !(this.item.itemType != "WeaponThrown")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons2") || !this.item.isWeapon) && this.curItemList[this.slotNumber].invItemName == null)
+				{
+					this.invInterface.HideTooltip();
+				}
+			}
+			else
+			{
+				this.database.UnequipWeapon();
+			}
+		}
+		else if (this.item.isArmor)
+		{
+			if (!this.item.equipped)
+			{
+				this.database.EquipArmor(this.item);
+			}
+			else
+			{
+				this.database.UnequipArmor();
+			}
+		}
+		else if (this.item.isArmorHead)
+		{
+			if (!this.item.equipped)
+			{
+				this.database.EquipArmorHead(this.item);
+			}
+			else
+			{
+				this.database.UnequipArmorHead();
+			}
+		}
+		else if (this.item.itemType == "Consumable" || this.item.Categories.Contains("Usable") || this.item.itemType == "Food")
+		{
+			this.item.UseItem();
+			if (this.curItemList[this.slotNumber].invItemName == null)
+			{
+				this.invInterface.HideTooltip();
+			}
+		}
+		else if (this.item.itemType == "Combine")
+		{
+			this.gc.audioHandler.Play(this.agent, "BeginCombine");
+			if (this.mainGUI.agent.controllerType == "Keyboard")
+			{
+				this.invInterface.ShowTarget(this.item);
+			}
+			else
+			{
+				this.invInterface.CombineItem(this.item, this.slotNumber);
+			}
+		}
+		if (this.invInterface.tooltip.gameObject.activeSelf)
+		{
+			base.StartCoroutine(this.invInterface.SwitchTooltip(this));
+		}
+	}
+
+	public void UseOnSlot()
+	{
+		if (this.item != null)
+		{
+			try
+			{
+				if (this.objectReal.UseItemOnObject(this.item, this.slotNumber, "Combine", this.invInterface.useOnType))
+				{
+					this.invInterface.HideTooltip();
+					this.invInterface.HideCursorText();
+					this.agent.mainGUI.preventClicks = true;
+				}
+			}
+			catch
+			{
+				if (this.agent.interactionHelper.interactionAgent.UseItemOnObject(this.item, this.slotNumber, "Combine", this.invInterface.useOnType))
+				{
+					this.invInterface.HideTooltip();
+					this.invInterface.HideCursorText();
+					this.agent.mainGUI.preventClicks = true;
+				}
+			}
+		}
+	}
+
+	public bool rightClickSlot()
+	{
+		if (this.gc.playerControl.mouseButtonDown(1) && this.gc.playerControl.cantRightClick && this.agent.isPlayer == 1 && Time.timeScale > 0f)
+		{
+			return false;
+		}
+		if (this.agent != null && this.agent.isHoisting)
+		{
+			return false;
+		}
+		if (this.slotReady)
+		{
+			if ((this.gc.playerControl.mouseButtonDown(1) || this.leftClickAsRight) && this.mainGUI.agent.controllerType == "Keyboard" && this.mainGUI.openedItemButtons && this.invInterface.itemButtonSlot == this.slotNumber && (this.slotType == "Player" || this.slotType == "Toolbar") && !this.invInterface.preventRightClicks)
+			{
+				return true;
+			}
+			if ((this.slotType == "Player" || this.slotType == "Toolbar" || (this.agent.controllerType != "Keyboard" && this.slotType == "UseOn")) && !this.invInterface.preventRightClicks)
+			{
+				if ((this.gc.playerControl.mouseButtonDown(1) || this.leftClickAsRight) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot && this.invInterface.draggedInvItem == null && this.curItemList[this.slotNumber].invItemName != null)
+				{
+					this.UseSlot();
+					return true;
+				}
+				if (this.gc.playerControl.keyCheck("Interact", this.mainGUI.agent) && this.mainGUI.agent.controllerType == "Gamepad" && this.gc.mainGUI.interfaceAnimsPlaying == 0 && this.overSlot && !this.invInterface.transparentInventory && this.mySelectable == this.mainGUI.curSelected && !this.mainGUI.invInterface.justPressedInteract)
+				{
+					if (this.mainGUI.invInterface.draggedInvItem != null)
+					{
+						this.ClickInvBox(null);
+					}
+					else if (this.slotType == "UseOn")
+					{
+						if (this.database.newUsableItemList[this.slotNumber].invItemName != null)
+						{
+							this.UseOnSlot();
+						}
+					}
+					else if (this.curItemList[this.slotNumber].invItemName != null)
+					{
+						this.UseSlot();
+					}
+				}
+				else if (this.mainGUI.openedInventory && this.gc.playerControl.keyCheck("Attack", this.mainGUI.agent) && this.mainGUI.agent.controllerType == "Gamepad" && this.overSlot && !this.invInterface.transparentInventory && this.mySelectable == this.mainGUI.curSelected && !this.mainGUI.invInterface.justPressedInteract)
+				{
+					if (this.mainGUI.invInterface.draggedInvItem == null)
+					{
+						if (this.slotType == "UseOn")
+						{
+							if (this.database.newUsableItemList[this.slotNumber].invItemName != null)
+							{
+							}
+						}
+						else if (this.curItemList[this.slotNumber].invItemName != null && !this.curItemList[this.slotNumber].cantDrop)
+						{
+							this.database.DropItem(this.item);
+						}
+					}
+				}
+			}
+			else if ((this.slotType == "Chest" || this.slotType == "NPCChest") && !this.invInterface.preventRightClicks)
+			{
+				if (((this.gc.playerControl.mouseButtonDown(1) || this.leftClickAsRight) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot && this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null) || (((this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 1 && this.mainGUI.agent.controllerType == "Gamepad") || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 2 && this.mainGUI.agent.controllerType == "Gamepad") || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 3) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 4)) && this.overSlot && this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null))
+				{
+					if (this.slotType == "Chest")
+					{
+						bool flag = this.MoveFromChestToInventory();
+						if (this.item != null && flag)
+						{
+							this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
+							if (this.item.canHaveStartingOwner)
+							{
+								ObjectReal component = this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>();
+								if (!component.allowedToSteal && !this.agent.statusEffects.hasTrait("NoStealPenalty") && this.item.stealable)
+								{
+									this.gc.OwnCheck(this.agent, this.invInterface.chestDatabase.gameObject, "Normal", 0);
+								}
+								if (!this.item.CanSteal(this.agent))
+								{
+									this.item.stealable = false;
+									this.item.treasureVal = 0;
+								}
+								else if (this.item.treasureVal > 1)
+								{
+									if (!this.item.questItem)
+									{
+										this.agent.skillPoints.AddPoints("FindTreasure", this.item.treasureVal);
+										this.agent.skillPoints.RemoveTreasureVal(this.item.treasureVal);
+									}
+									this.item.treasureVal = 1;
+									this.item.stealable = false;
+									component.tookTreasure = true;
+									this.gc.stats.AddToStat(this.agent, "StoleItems", 1);
+								}
+								else if (this.item.stealable && this.item.treasureVal == 0)
+								{
+									this.item.stealable = false;
+									if (!this.item.questItem)
+									{
+										if (this.agent.inventory.stoleFromInnocent(component.owner, this.agent.interactionHelper.interactionObjectReal.startingChunk))
+										{
+											this.agent.skillPoints.AddPoints("StealPointsNegative", 1);
+										}
+										else
+										{
+											this.agent.skillPoints.AddPoints("StealPoints", 1);
+										}
+									}
+									this.gc.stats.AddToStat(this.agent, "StoleItems", 1);
+								}
+							}
+						}
+						return flag;
+					}
+					if (this.slotType == "NPCChest")
+					{
+						return this.BuyItem();
+					}
+				}
+			}
+			else if (!(this.slotType == "CharacterSelect") || this.invInterface.preventRightClicks || ((this.gc.playerControl.mouseButtonDown(1) || this.leftClickAsRight) && this.mainGUI.agent.controllerType == "Keyboard" && this.overSlot) || ((!this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] || this.mainGUI.agent.isPlayer != 1 || !(this.mainGUI.agent.controllerType == "Gamepad")) && (!this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] || this.mainGUI.agent.isPlayer != 2 || !(this.mainGUI.agent.controllerType == "Gamepad")) && (!this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] || this.mainGUI.agent.isPlayer != 3) && (!this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] || this.mainGUI.agent.isPlayer != 4)) || this.overSlot)
+			{
+			}
+		}
+		return false;
+	}
+
+	public bool MoveFromChestToInventory()
+	{
+		if (!this.database.AddItemAtEmptySlot(this.invInterface.chestDatabase.InvItemList[this.slotNumber], true, false))
+		{
+			if (this.item != null)
+			{
+				this.invInterface.chestDatabase.PlayerFullResponse(this.agent);
+				return false;
+			}
+		}
+		else if (this.item != null)
+		{
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+			{
+				this.gc.spawnerMain.SpawnUIAnim("UseItem", this.gc.cameraScript.actualCamera.ScreenCamera.WorldToScreenPoint(this.tr.position), this.itemImage.sprite, this.mainGUI);
+			}
+			else
+			{
+				this.gc.spawnerMain.SpawnUIAnim("UseItem", this.tr.position, this.itemImage.sprite, this.mainGUI);
+			}
+			this.invInterface.chestDatabase.DestroyItem(this.slotNumber, false);
+			this.invInterface.HideTooltip();
+			this.invInterface.HideCursorText();
+		}
+		return true;
+	}
+
+	public bool BuyItem()
+	{
+		if (this.item != null && !this.item.questItem && this.item.invItemName != "Money" && this.item.itemValue != 0)
+		{
+			if (!this.agent.inventory.hasEmptySlotForItem(this.item))
+			{
+				this.agent.inventory.PlayerFullResponse(this.agent);
+			}
+			else if (this.agent.interactionHelper.interactionAgent != null)
+			{
+				if (this.agent.interactionHelper.interactionAgent.moneySuccess(this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, "AgentItemSale")))
+				{
+					this.agent.interactionHelper.interactionAgent.SayDialogue("Bought");
+					bool flag = this.MoveFromChestToInventory();
+					if (this.agent.usingVoucher)
+					{
+						InvItem invItem = this.agent.inventory.FindItem("FreeItemVoucher");
+						this.agent.inventory.SubtractFromItemCount(invItem, 1);
+						if (!this.agent.inventory.HasItem("FreeItemVoucher"))
+						{
+							this.agent.usingVoucher = false;
+						}
+					}
+					bool flag2 = false;
+					if (this.item.database == this.agent.specialInvDatabase)
+					{
+						flag2 = true;
+					}
+					if (flag)
+					{
+						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag2);
+					}
+					return flag;
+				}
+			}
+			else if (this.agent.interactionHelper.interactionObjectReal != null)
+			{
+				if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty)))
+				{
+					bool flag3 = this.MoveFromChestToInventory();
+					if (flag3)
+					{
+						this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
+					}
+					return flag3;
+				}
+			}
+		}
+		return false;
+	}
+
+	public void ResetSortedItems()
+	{
+		if (this.database != null)
+		{
+			this.database.invItemListCreated = false;
+			this.database.usableItemListCreated = false;
+		}
+	}
+
+	public void SortItems()
+	{
+		this.database.sortedItemList.Clear();
+		this.toolbarItems.Clear();
+		this.useItems.Clear();
+		this.nonUseItems.Clear();
+		this.combineableItems.Clear();
+		this.nonUseTools.Clear();
+		this.passiveItems.Clear();
+		this.consumables.Clear();
+		this.firstAidItems.Clear();
+		this.foodItems.Clear();
+		this.projectileWeapons.Clear();
+		this.meleeWeapons.Clear();
+		this.thrownWeapons.Clear();
+		this.armorItems.Clear();
+		this.armorHeadItems.Clear();
+		this.questItems.Clear();
+		this.junkItems.Clear();
+		for (int i = 0; i < this.database.InvItemList.Count; i++)
+		{
+			InvItem invItem = this.database.InvItemList[i];
+			if (invItem.invItemName != null && invItem.invItemName != string.Empty && invItem.autoSortToolbarSlot != -1)
+			{
+				this.toolbarItems.Add(invItem);
+			}
+		}
+		for (int j = 0; j < this.database.InvItemList.Count; j++)
+		{
+			InvItem invItem2 = this.database.InvItemList[j];
+			if (invItem2.invItemName != null && invItem2.invItemName != string.Empty && !this.toolbarItems.Contains(invItem2))
+			{
+				if (invItem2.goesInToolbar)
+				{
+					if (this.toolbarItems.Count < 5)
+					{
+						this.toolbarItems.Add(invItem2);
+					}
+					else
+					{
+						this.useItems.Add(invItem2);
+					}
+				}
+				else
+				{
+					this.nonUseItems.Add(invItem2);
+					if (invItem2.itemType == "WeaponProjectile" || invItem2.weaponToBeLoaded)
+					{
+						this.projectileWeapons.Add(invItem2);
+					}
+					else if (invItem2.itemType == "Combine")
+					{
+						this.combineableItems.Add(invItem2);
+					}
+					else if (invItem2.Categories.Contains("NonUsableTool"))
+					{
+						this.nonUseTools.Add(invItem2);
+					}
+					else if (invItem2.Categories.Contains("Passive"))
+					{
+						this.passiveItems.Add(invItem2);
+					}
+					else if (invItem2.itemType == "Consumable")
+					{
+						this.consumables.Add(invItem2);
+					}
+					else if (invItem2.Categories.Contains("Health"))
+					{
+						this.firstAidItems.Add(invItem2);
+					}
+					else if (invItem2.itemType == "Food")
+					{
+						this.foodItems.Add(invItem2);
+					}
+					else if (invItem2.itemType == "WeaponMelee")
+					{
+						this.meleeWeapons.Add(invItem2);
+					}
+					else if (invItem2.itemType == "WeaponThrown")
+					{
+						this.thrownWeapons.Add(invItem2);
+					}
+					else if (invItem2.isArmor)
+					{
+						this.armorItems.Add(invItem2);
+					}
+					else if (invItem2.isArmorHead)
+					{
+						this.armorHeadItems.Add(invItem2);
+					}
+					else if (invItem2.questItem)
+					{
+						this.questItems.Add(invItem2);
+					}
+					else if (invItem2.Categories.Contains("Junk"))
+					{
+						this.junkItems.Add(invItem2);
+					}
+				}
+			}
+		}
+		for (int k = 0; k < this.database.playerInvSlots + this.database.toolbarSlots; k++)
+		{
+			this.database.sortedItemList.Add(this.blankItem);
+		}
+		int num = 20;
+		for (int l = 0; l < 5; l++)
+		{
+			bool flag = false;
+			foreach (InvItem invItem3 in this.toolbarItems)
+			{
+				if (invItem3.autoSortToolbarSlot == l)
+				{
+					flag = true;
+					this.database.sortedItemList[num] = invItem3;
+					break;
+				}
+			}
+			if (!flag)
+			{
+				foreach (InvItem invItem4 in this.toolbarItems)
+				{
+					if (invItem4.autoSortToolbarSlot == -1)
+					{
+						invItem4.autoSortToolbarSlot = l;
+						this.database.sortedItemList[num] = invItem4;
+						break;
+					}
+				}
+			}
+			num++;
+		}
+		num = 0;
+		for (int m = 0; m < this.useItems.Count; m++)
+		{
+			InvItem invItem5 = this.useItems[m];
+			this.database.sortedItemList[num] = invItem5;
+			num++;
+			bool flag2 = false;
+			while (num != 25 && !flag2)
+			{
+				if (this.database.sortedItemList[num].invItemName != null && this.database.sortedItemList[num].invItemName != string.Empty)
+				{
+					num++;
+				}
+				else
+				{
+					flag2 = true;
+				}
+			}
+			if (num == 25)
+			{
+				num = 0;
+			}
+		}
+		for (int n = 0; n < 13; n++)
+		{
+			List<InvItem> list = null;
+			switch (n)
+			{
+			case 0:
+				list = this.combineableItems;
+				break;
+			case 1:
+				list = this.nonUseTools;
+				break;
+			case 2:
+				list = this.passiveItems;
+				break;
+			case 3:
+				list = this.consumables;
+				break;
+			case 4:
+				list = this.firstAidItems;
+				break;
+			case 5:
+				list = this.foodItems;
+				break;
+			case 6:
+				list = this.projectileWeapons;
+				break;
+			case 7:
+				list = this.meleeWeapons;
+				break;
+			case 8:
+				list = this.thrownWeapons;
+				break;
+			case 9:
+				list = this.armorItems;
+				break;
+			case 10:
+				list = this.armorHeadItems;
+				break;
+			case 11:
+				list = this.questItems;
+				break;
+			case 12:
+				list = this.junkItems;
+				break;
+			}
+			for (int num2 = 0; num2 < list.Count; num2++)
+			{
+				InvItem invItem6 = list[num2];
+				this.database.sortedItemList[num] = invItem6;
+				num++;
+				bool flag3 = false;
+				while (num != 25 && !flag3)
+				{
+					if (this.database.sortedItemList[num].invItemName != null && this.database.sortedItemList[num].invItemName != string.Empty)
+					{
+						num++;
+					}
+					else
+					{
+						flag3 = true;
+					}
+				}
+				if (num == 25)
+				{
+					num = 0;
+				}
+			}
+			this.database.invItemListCreated = true;
+		}
+	}
+
+	public void unSortItems()
+	{
+		for (int i = 0; i < this.database.InvItemList.Count; i++)
+		{
+			this.invInterface.Slots[i].item = this.database.InvItemList[i];
+		}
+	}
+
+	public void beforeSortItemsFirst()
+	{
+		for (int i = 0; i < this.database.InvItemList.Count; i++)
+		{
+			this.database.InvItemList[i].autoSortToolbarSlot = -1;
+		}
+	}
+
+	public void UpdateInvSlot()
+	{
+		if (this.slotType == "Player" || this.slotType == "Toolbar")
+		{
+			if (this.curItemList.Count == 0)
+			{
+				this.SetupCurItemList();
+			}
+			if (InvSlot.autoSort && !this.database.invItemListCreated && this.database.InvItemList != null)
+			{
+				this.SortItems();
+			}
+			if (this.curItemList[this.slotNumber].invItemName != null)
+			{
+				this.item = this.curItemList[this.slotNumber];
+				this.item.slotNum = this.slotNumber;
+				if (this.slotNumber >= 20 && this.previousItem.invItemName == string.Empty)
+				{
+					this.item.autoSortToolbarSlot = this.slotNumber - 20;
+				}
+				this.itemImage.enabled = true;
+				this.itemImage.sprite = this.curItemList[this.slotNumber].itemIcon;
+				this.itemText.enabled = true;
+				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
+				{
+					if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					{
+						this.itemText.text = this.item.invItemCount.ToString();
+					}
+					else
+					{
+						this.itemText.text = string.Empty;
+					}
+				}
+				this.previousItem = this.item;
+				this.previousItemCount = this.item.invItemCount;
+			}
+			else
+			{
+				this.item = null;
+				this.itemImage.enabled = false;
+				this.itemText.enabled = false;
+			}
+		}
+		else if (this.slotType == "Chest")
+		{
+			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null)
+			{
+				this.item = this.invInterface.chestDatabase.InvItemList[this.slotNumber];
+				this.itemImage.enabled = true;
+				this.itemImage.sprite = this.invInterface.chestDatabase.InvItemList[this.slotNumber].itemIcon;
+				this.itemText.enabled = true;
+				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
+				{
+					if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					{
+						this.itemText.text = this.item.invItemCount.ToString();
+					}
+					else
+					{
+						this.itemText.text = string.Empty;
+					}
+				}
+				this.previousItem = this.item;
+				this.previousItemCount = this.item.invItemCount;
+			}
+			else
+			{
+				this.item = null;
+				this.itemImage.enabled = false;
+				this.itemText.enabled = false;
+			}
+		}
+		else if (this.slotType == "NPCChest")
+		{
+			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null)
+			{
+				if (this.agent.usingVoucher && !this.agent.inventory.HasItem("FreeItemVoucher"))
+				{
+					this.agent.usingVoucher = false;
+				}
+				this.item = this.invInterface.chestDatabase.InvItemList[this.slotNumber];
+				this.itemImage.enabled = true;
+				this.itemImage.sprite = this.invInterface.chestDatabase.InvItemList[this.slotNumber].itemIcon;
+				this.itemText.enabled = true;
+				this.itemText.color = this.whiteVisible;
+				this.toolbarNumText.enabled = true;
+				if (this.item.questItem || this.item.invItemName == "Money" || this.item.itemValue == 0)
+				{
+					this.toolbarNumText.enabled = false;
+					this.itemText.color = this.whiteTransparent;
+				}
+				if (this.agent.interactionHelper.interactionAgent != null && this.agent.worldSpaceGUI.openedNPCChest)
+				{
+					int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, "AgentItemSale");
+					if (num != this.previousPrice)
+					{
+						this.toolbarNumText.text = "$" + num;
+					}
+					if (num == 0)
+					{
+						this.toolbarNumText.text = "$" + num;
+					}
+					this.previousPrice = num;
+				}
+				else if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.worldSpaceGUI.openedNPCChest)
+				{
+					int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty);
+					if (num2 != this.previousPrice)
+					{
+						this.toolbarNumText.text = "$" + num2;
+					}
+					if (num2 == 0)
+					{
+						this.toolbarNumText.text = "$" + num2;
+					}
+					this.previousPrice = num2;
+				}
+				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
+				{
+					if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					{
+						this.itemText.text = this.item.invItemCount.ToString();
+					}
+					else
+					{
+						this.itemText.text = string.Empty;
+					}
+				}
+				this.previousItem = this.item;
+				this.previousItemCount = this.item.invItemCount;
+			}
+			else
+			{
+				this.item = null;
+				this.itemImage.enabled = false;
+				this.itemText.enabled = false;
+				this.toolbarNumText.enabled = false;
+			}
+		}
+		else if (!(this.slotType == "CharacterSelect"))
+		{
+			if (this.slotType == "UseOn")
+			{
+				if (!this.database.usableItemListCreated)
+				{
+					this.database.newUsableItemList.Clear();
+					List<InvItem> list = new List<InvItem>();
+					List<InvItem> list2 = new List<InvItem>();
+					foreach (InvItem invItem in this.database.InvItemList)
+					{
+						if (invItem.invItemName != null)
+						{
+							try
+							{
+								if (this.objectReal.UseItemOnObject(invItem, this.slotNumber, string.Empty, this.invInterface.useOnType))
+								{
+									list.Add(invItem);
+								}
+								else
+								{
+									list2.Add(invItem);
+								}
+							}
+							catch
+							{
+								Agent interactionAgent;
+								if (this.agent.interactionHelper.interactionAgent != null)
+								{
+									interactionAgent = this.agent.interactionHelper.interactionAgent;
+									this.previousUseItemAgent = interactionAgent;
+								}
+								else
+								{
+									interactionAgent = this.previousUseItemAgent;
+								}
+								if (interactionAgent != null)
+								{
+									if (interactionAgent.UseItemOnObject(invItem, this.slotNumber, string.Empty, this.invInterface.useOnType))
+									{
+										list.Add(invItem);
+									}
+									else
+									{
+										list2.Add(invItem);
+									}
+								}
+							}
+						}
+					}
+					for (int i = 0; i < this.agent.inventory.playerInvSlots + this.agent.inventory.toolbarSlots; i++)
+					{
+						this.database.newUsableItemList.Add(new InvItem());
+					}
+					int num3 = 20;
+					if (this.agent.controllerType == "Keyboard")
+					{
+						num3 = 0;
+					}
+					foreach (InvItem invItem2 in list)
+					{
+						this.database.newUsableItemList[num3] = invItem2;
+						num3++;
+						if (num3 == 25)
+						{
+							num3 = 0;
+						}
+					}
+					foreach (InvItem invItem3 in list2)
+					{
+						this.database.newUsableItemList[num3] = invItem3;
+						num3++;
+						if (num3 == 25)
+						{
+							num3 = 0;
+						}
+					}
+					this.database.usableItemListCreated = true;
+				}
+				if (this.database.newUsableItemList[this.slotNumber].invItemName != null)
+				{
+					this.item = this.database.newUsableItemList[this.slotNumber];
+					this.itemImage.enabled = true;
+					this.itemImage.sprite = this.item.itemIcon;
+					this.itemText.enabled = true;
+					this.toolbarNumTextGo.SetActive(true);
+					if (this.agent.interactionHelper.interactionObjectReal != null)
+					{
+						if (this.agent.interactionHelper.interactionObjectReal.objectName == "CloneMachine")
+						{
+							int num4 = (int)((float)this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty) * 1.5f);
+							if (this.previousPrice != num4)
+							{
+								this.toolbarNumText.text = "$" + num4;
+							}
+							this.previousPrice = num4;
+						}
+						else if (this.agent.interactionHelper.interactionObjectReal.objectName == "AmmoDispenser")
+						{
+							AmmoDispenser ammoDispenser = (AmmoDispenser)this.agent.interactionHelper.interactionObjectReal;
+							float num5 = (float)this.item.invItemCount / (float)this.item.maxAmmo * (float)this.item.itemValue;
+							float num6 = 1f;
+							if (ammoDispenser.hacked == 1)
+							{
+								num6 = 0.75f;
+							}
+							int num7 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)(((float)this.item.itemValue - num5) * num6 * 0.75f), string.Empty), 0, 9999);
+							if (this.previousPrice != num7)
+							{
+								this.toolbarNumText.text = "$" + num7;
+							}
+							this.previousPrice = num7;
+						}
+						else if (this.agent.interactionHelper.interactionObjectReal.objectName == "Transmogrifier")
+						{
+							this.toolbarNumText.text = "$20";
+							this.previousPrice = 20;
+						}
+						else if (this.agent.interactionHelper.interactionObjectReal.objectName == "PawnShopMachine")
+						{
+							int num8 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue) / 2;
+							PawnShopMachine pawnShopMachine = (PawnShopMachine)this.agent.interactionHelper.interactionObjectReal;
+							if (pawnShopMachine.hacked == 1)
+							{
+								num8 = (int)((float)num8 * 1.5f);
+							}
+							if (this.previousPrice != num8)
+							{
+								this.toolbarNumText.text = "$" + num8;
+							}
+							this.previousPrice = num8;
+						}
+						else
+						{
+							this.toolbarNumTextGo.SetActive(false);
+						}
+					}
+					else
+					{
+						this.toolbarNumTextGo.SetActive(false);
+					}
+					if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
+					{
+						if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+						{
+							this.itemText.text = this.item.invItemCount.ToString();
+						}
+						else
+						{
+							this.itemText.text = string.Empty;
+						}
+					}
+					this.previousItem = this.item;
+					this.previousItemCount = this.item.invItemCount;
+				}
+				else
+				{
+					this.item = null;
+					this.itemImage.enabled = false;
+					this.itemText.enabled = false;
+					this.toolbarNumTextGo.SetActive(false);
+				}
+			}
+			else if (this.slotType == "QuestItem")
+			{
+				if (this.item != null)
+				{
+					this.itemImage.enabled = true;
+					if (this.gc.playerAgent.mainGUI.openedQuestSheet)
+					{
+						this.itemImage.sprite = this.item.itemIcon;
+					}
+					else if (this.gc.coopMode || this.gc.fourPlayerMode)
+					{
+						if (this.gc.playerAgent2.mainGUI.openedQuestSheet)
+						{
+							this.itemImage.sprite = this.item.itemIcon;
+						}
+						else if (this.gc.fourPlayerMode)
+						{
+							if (this.gc.playerAgent3.mainGUI.openedQuestSheet)
+							{
+								this.itemImage.sprite = this.item.itemIcon;
+							}
+							else if (this.gc.playerAgent4.mainGUI.openedQuestSheet)
+							{
+								this.itemImage.sprite = this.item.itemIcon;
+							}
+						}
+					}
+					this.itemText.enabled = true;
+					if ((this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead) && this.item.invItemCount > 1)
+					{
+						this.itemText.text = this.item.invItemCount.ToString();
+					}
+					else
+					{
+						this.itemText.text = string.Empty;
+					}
+					this.previousItem = this.item;
+					this.previousItemCount = this.item.invItemCount;
+				}
+				else
+				{
+					this.itemImage.enabled = false;
+					this.itemText.enabled = false;
+				}
+			}
+		}
+		if (this.mySelectable == this.mainGUI.curSelected && this.agent.controllerType == "Gamepad")
+		{
+			this.overSlot = true;
+		}
+		else if (this.agent.controllerType == "Gamepad")
+		{
+			this.overSlot = false;
+		}
+		if (this.invInterfaceTr.localScale != Vector3.one && this.slotType == "Player")
+		{
+			this.overSlot = false;
+		}
+		this.SetColor();
+	}
+
+	private void LateUpdate()
+	{
+		if (this.gc.gameEventsStarted && this.realStarted)
+		{
+			this.UpdateInvSlot();
+		}
+	}
+}

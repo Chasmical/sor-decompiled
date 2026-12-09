@@ -1,0 +1,10198 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using Rewired;
+using Rewired.UI.ControlMapper;
+using Steamworks;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.Networking.Match;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public class MenuGUI : MonoBehaviour
+{
+	private GameController gc;
+
+	public bool onMenu;
+
+	public bool titleScreen;
+
+	public GameObject startNewGame;
+
+	public GameObject readThis;
+
+	public GameObject feedbackInfo;
+
+	public GameObject characterSelect;
+
+	public GameObject blackScreen;
+
+	public GameObject gameStartMenu;
+
+	public GameObject gameStartMenuContent;
+
+	public GameObject dailyRunScreen;
+
+	public GameObject dailyRunScreenContent;
+
+	public GameObject multiplayerMenu;
+
+	public GameObject multiplayerMenuContent;
+
+	public GameObject multiplayerHost;
+
+	public GameObject multiplayerHostContent;
+
+	public GameObject multiplayerJoin;
+
+	public GameObject multiplayerJoinContent;
+
+	public GameObject multiplayerLAN;
+
+	public GameObject multiplayerLANContent;
+
+	public GameObject multiplayerSettings;
+
+	public GameObject multiplayerSettingsContent;
+
+	public GameObject settings;
+
+	public GameObject settingsContent;
+
+	public GameObject settingsGraphics;
+
+	public GameObject settingsGraphicsContent;
+
+	public GameObject settingsAudio;
+
+	public GameObject settingsAudioContent;
+
+	public GameObject settingsGameplay;
+
+	public GameObject settingsGameplayContent;
+
+	public GameObject settingsLanguages;
+
+	public GameObject settingsLanguagesContent;
+
+	public GameObject settingsTwitch;
+
+	public GameObject settingsTwitchContent;
+
+	public GameObject yesNoScreen;
+
+	public GameObject notification;
+
+	public GameObject multBetaNotification;
+
+	public GameObject passwordEntry;
+
+	public GameObject connecting;
+
+	public GameObject twitchSignIn;
+
+	public GameObject firstControllerSelect;
+
+	public GameObject firstGraphicsSelect;
+
+	public GameObject firstLanguageSelect;
+
+	public GameObject controlSetup;
+
+	public GameObject controlSetupContent;
+
+	public GameObject controlSetupOld;
+
+	public GameObject screenBlocker;
+
+	public ControlMapper controlMapper;
+
+	public ControlMapper controlMapper2;
+
+	public Transform controlMapperCanvas;
+
+	public Transform controlMapper2Canvas;
+
+	public GameObject feedbackFormGo;
+
+	public FeedbackForm feedbackForm;
+
+	public MailingList mailingList;
+
+	public GameObject websiteCTA;
+
+	public GameObject websiteCTABeta;
+
+	public GameObject steamButton;
+
+	public GameObject soundtrackButton;
+
+	public GameObject creditsTitle;
+
+	public GameObject creditsTitle2;
+
+	public GameObject creditsTitle3;
+
+	public GameObject creditsTitle4;
+
+	public GameObject creditsTitle5;
+
+	public GameObject copyrightText;
+
+	public GameObject devlogCTA;
+
+	public GameObject tinyBuildLogo;
+
+	public GameObject resumeGame;
+
+	public GameObject followButtons;
+
+	public Text instructionText;
+
+	public Scrollbar curScrollBar;
+
+	public float curNumChoices;
+
+	public GameObject gameBrowser;
+
+	public GameObject gameBrowserContent;
+
+	public Text gameBrowserMessage;
+
+	public GameObject gameListingPrefab;
+
+	public GameObject nuggetSlot;
+
+	public Text mutatorList;
+
+	public Transform mainInstructionText;
+
+	public Text mainInstructionText1;
+
+	public Text mainInstructionText2;
+
+	public Text mainInstructionText3;
+
+	public Image mainInstructionTextImage1;
+
+	public Image mainInstructionTextImage2;
+
+	public Image mainInstructionTextImage3;
+
+	public Text controllerSelectText1;
+
+	public Text controllerSelectText2;
+
+	public Text characterSelectText1;
+
+	public Text characterSelectText2;
+
+	public Text lightingSelectText;
+
+	public string player1Controller = "Keyboard";
+
+	private string player2Controller = "None";
+
+	private string lightingType = "Full";
+
+	private bool coopMode;
+
+	private bool fourPlayerMode;
+
+	private string newCharacter;
+
+	private string newCharacter2;
+
+	public bool endedGame;
+
+	public bool demoOver;
+
+	public bool firstStartup;
+
+	public string yesNoType;
+
+	public string notificationType;
+
+	public bool controlMapperWasJustOpen;
+
+	public bool controlMapperJustClosed;
+
+	public bool controlMapperWasJustOpen2;
+
+	public bool controlMapperJustClosed2;
+
+	public bool controlMapperWindowWasJustOpen;
+
+	public bool controlMapper2WindowWasJustOpen;
+
+	public bool genericJustClosed;
+
+	public float previousTimeScale;
+
+	public bool startingGame;
+
+	public bool canResumeSavedGame;
+
+	public bool canResumeSavedMultGame;
+
+	protected Callback<GamepadTextInputDismissed_t> gamepadTextInputDismissed;
+
+	private bool devCheat;
+
+	private bool forNow;
+
+	public bool accessingVirtualKeyboard;
+
+	public string virtualKeyboardType;
+
+	private string dailyRunSeed;
+
+	private string dailyRunCharacter;
+
+	private string dailyRunMutator;
+
+	private string dailyRunMutator2;
+
+	private string dailyRunMutator3;
+
+	private int dailyRunMutatorCount;
+
+	private string dailyRunDate;
+
+	private Coroutine dailyRunClockCoroutine;
+
+	public List<GameObject> matchesGo = new List<GameObject>();
+
+	public List<MenuButtonHelper> matchHelpers = new List<MenuButtonHelper>();
+
+	private int matchListingYOffset = -30;
+
+	private bool translatedControlMapper;
+
+	private bool translatedControlMapper2;
+
+	private string charSelectType;
+
+	public Selectable previousCurSelected;
+
+	private bool dontRevertResolution;
+
+	private Coroutine resolutionRevertCountdownCoroutine;
+
+	private bool resumingMultGame;
+
+	private MatchInfoSnapshot myCurrentMatch;
+
+	private string myCurrentPassword;
+
+	private CSteamID myCurrentMatchSteam;
+
+	private int tryAnotherRegion;
+
+	private string currentConnectingType;
+
+	public Coroutine checkForHostStartedCoroutine;
+
+	public Coroutine checkForLANConnectCoroutine;
+
+	public Coroutine checkForInternetConnectCoroutine;
+
+	private string matchRegion = "ClosestRegion";
+
+	public string multFilter = "None";
+
+	public int playerLimitSetting = 4;
+
+	public string levelSettingHost = "NewGame";
+
+	public string levelSettingLAN = "NewGame";
+
+	private int resolutionWidth;
+
+	private int resolutionHeight;
+
+	private Resolution[] resolutions;
+
+	private Resolution myResolution;
+
+	private int resNum;
+
+	public List<string> resolutionList = new List<string>();
+
+	public bool fullScreen;
+
+	public int musicVol = 100;
+
+	public int SFXVol = 100;
+
+	public bool stoppedModifyingTwitchField;
+
+	public bool changingKey;
+
+	private int playerNum = 1;
+
+	private bool justChangedControllerType;
+
+	private bool okWithNoSplitScreen;
+
+	public Selectable curSelected;
+
+	public Selectable prevSelected;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		if (this.titleScreen && this.gc.demoMode)
+		{
+			base.StartCoroutine(this.StartDemoInitial());
+		}
+		this.forNow = false;
+		this.startNewGame = base.transform.FindChild("StartNewGame").gameObject;
+		this.readThis = base.transform.FindChild("ReadThis").gameObject;
+		this.feedbackInfo = base.transform.FindChild("FeedbackInfo").gameObject;
+		this.settings = base.transform.FindChild("Settings").gameObject;
+		this.settingsContent = this.settings.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		if (!this.gc.demoMode)
+		{
+			this.gameStartMenu = base.transform.FindChild("GameStartMenu").gameObject;
+			this.gameStartMenuContent = this.gameStartMenu.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.dailyRunScreen = base.transform.FindChild("DailyRunScreen").gameObject;
+			this.dailyRunScreenContent = this.dailyRunScreen.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.multiplayerMenu = base.transform.FindChild("MultiplayerMenu").gameObject;
+			this.multiplayerMenuContent = this.multiplayerMenu.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.multiplayerHost = base.transform.FindChild("MultiplayerHost").gameObject;
+			this.multiplayerHostContent = this.multiplayerHost.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.multiplayerJoin = base.transform.FindChild("MultiplayerJoin").gameObject;
+			this.multiplayerJoinContent = this.multiplayerJoin.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.multiplayerLAN = base.transform.FindChild("MultiplayerLAN").gameObject;
+			this.multiplayerLANContent = this.multiplayerLAN.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.multiplayerSettings = base.transform.FindChild("MultiplayerSettings").gameObject;
+			this.multiplayerSettingsContent = this.multiplayerSettings.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.gameBrowser = this.multiplayerJoinContent.transform.FindChild("GameBrowser").gameObject;
+			this.gameBrowserContent = this.gameBrowser.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+			this.gameBrowserMessage = this.gameBrowser.transform.FindChild("GameBrowserMessage").GetComponent<Text>();
+			this.multBetaNotification = base.transform.FindChild("MultBetaNotification").gameObject;
+			this.passwordEntry = base.transform.FindChild("PasswordEntry").gameObject;
+			this.connecting = base.transform.FindChild("Connecting").gameObject;
+			this.firstLanguageSelect = base.transform.FindChild("FirstLanguageSelect").gameObject;
+			this.mailingList = base.transform.FindChild("MailingList").transform.FindChild("MailChimpBlob").GetComponent<MailingList>();
+			this.twitchSignIn = base.transform.FindChild("TwitchSignIn").gameObject;
+			this.firstGraphicsSelect = base.transform.FindChild("FirstGraphicsSelect").gameObject;
+			this.nuggetSlot = base.transform.FindChild("NuggetSlot").gameObject;
+			this.mutatorList = base.transform.FindChild("MutatorList").GetComponent<Text>();
+		}
+		this.settingsGraphics = base.transform.FindChild("SettingsGraphics").gameObject;
+		this.settingsGraphicsContent = this.settingsGraphics.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.settingsAudio = base.transform.FindChild("SettingsAudio").gameObject;
+		this.settingsAudioContent = this.settingsAudio.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.settingsGameplay = base.transform.FindChild("SettingsGameplay").gameObject;
+		this.settingsGameplayContent = this.settingsGameplay.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.settingsLanguages = base.transform.FindChild("SettingsLanguages").gameObject;
+		this.settingsLanguagesContent = this.settingsLanguages.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.settingsTwitch = base.transform.FindChild("SettingsTwitch").gameObject;
+		this.settingsTwitchContent = this.settingsTwitch.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.yesNoScreen = base.transform.FindChild("YesNoScreen").gameObject;
+		this.notification = base.transform.FindChild("Notification").gameObject;
+		this.firstControllerSelect = base.transform.FindChild("FirstControllerSelect").gameObject;
+		this.controlSetup = base.transform.FindChild("ControlSetup").gameObject;
+		this.controlSetupContent = this.controlSetup.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.controlSetupOld = base.transform.FindChild("ControlSetup-Old").gameObject;
+		this.screenBlocker = this.controlSetupOld.transform.FindChild("ScreenBlocker").gameObject;
+		this.characterSelect = base.transform.FindChild("CharacterSelect").gameObject;
+		this.blackScreen = base.transform.FindChild("BlackScreen").gameObject;
+		this.feedbackFormGo = base.transform.FindChild("Feedback").gameObject;
+		this.feedbackForm = base.transform.FindChild("Feedback").GetComponent<FeedbackForm>();
+		if (!this.gc.demoMode)
+		{
+			this.mailingList.transform.parent.gameObject.SetActive(false);
+			this.websiteCTA = base.transform.FindChild("Website CTA").gameObject;
+			this.websiteCTABeta = base.transform.FindChild("Website CTA Beta").gameObject;
+			this.devlogCTA = base.transform.FindChild("Devlog CTA").gameObject;
+			this.steamButton = base.transform.FindChild("SteamButton").gameObject;
+			this.soundtrackButton = base.transform.FindChild("GetSoundtrack").gameObject;
+			this.creditsTitle = base.transform.FindChild("CreditsTitle").gameObject;
+			this.creditsTitle2 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle2").gameObject;
+			this.creditsTitle3 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle3").gameObject;
+			this.creditsTitle4 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle4").gameObject;
+			this.creditsTitle5 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle5").gameObject;
+			this.copyrightText = base.transform.FindChild("CopyrightText").gameObject;
+			this.tinyBuildLogo = base.transform.FindChild("tinyBuildLogo").gameObject;
+			this.followButtons = base.transform.FindChild("FollowButtons").gameObject;
+			if (this.gc.freeVersion)
+			{
+				this.followButtons.transform.localPosition = new Vector2(this.followButtons.transform.localPosition.x, -32f);
+			}
+			else
+			{
+				this.followButtons.transform.localPosition = new Vector2(this.followButtons.transform.localPosition.x, -99f);
+			}
+		}
+		if (!this.gc.freeVersion && !this.gc.demoMode)
+		{
+			this.websiteCTA.SetActive(false);
+			this.websiteCTABeta.SetActive(false);
+			this.steamButton.SetActive(false);
+			this.creditsTitle.SetActive(false);
+			this.creditsTitle2.SetActive(true);
+			this.creditsTitle3.SetActive(true);
+			this.creditsTitle4.SetActive(true);
+			this.creditsTitle5.SetActive(true);
+			this.devlogCTA.transform.localPosition = new Vector2(this.devlogCTA.transform.localPosition.x, -157f);
+			this.soundtrackButton.SetActive(false);
+			this.soundtrackButton.transform.localPosition = new Vector2(657f, -200f);
+			this.copyrightText.transform.localPosition = new Vector2(928f, this.copyrightText.transform.localPosition.y);
+			this.tinyBuildLogo.transform.localPosition = new Vector2(634f, -362f);
+			this.devlogCTA.transform.localPosition = new Vector2(-1312f, -157f);
+			if (!this.titleScreen)
+			{
+				this.nuggetSlot.SetActive(true);
+				this.mutatorList.gameObject.SetActive(true);
+			}
+		}
+		else if (!this.gc.demoMode)
+		{
+			this.soundtrackButton.transform.localPosition = new Vector2(this.soundtrackButton.transform.localPosition.x, -500f);
+			this.creditsTitle2.SetActive(false);
+			this.creditsTitle3.SetActive(false);
+			this.creditsTitle4.SetActive(false);
+			this.creditsTitle5.SetActive(false);
+			if (!this.gc.betaBranch)
+			{
+				this.websiteCTABeta.SetActive(false);
+			}
+		}
+		this.resumeGame = base.transform.FindChild("ResumeGame").gameObject;
+		this.mainInstructionText = base.transform.FindChild("InstructionText").transform;
+		this.mainInstructionText1 = this.mainInstructionText.FindChild("InstructionText1").GetComponent<Text>();
+		this.mainInstructionText2 = this.mainInstructionText.FindChild("InstructionText2").GetComponent<Text>();
+		this.mainInstructionText3 = this.mainInstructionText.FindChild("InstructionText3").GetComponent<Text>();
+		this.mainInstructionTextImage1 = this.mainInstructionText.FindChild("InstructionTextImage1").GetComponent<Image>();
+		this.mainInstructionTextImage2 = this.mainInstructionText.FindChild("InstructionTextImage2").GetComponent<Image>();
+		this.mainInstructionTextImage3 = this.mainInstructionText.FindChild("InstructionTextImage3").GetComponent<Image>();
+		if (this.gc.sessionDataBig.player1Controller != string.Empty)
+		{
+			this.player1Controller = this.gc.sessionDataBig.player1Controller;
+		}
+		if (this.gc.sessionDataBig.player2Controller != string.Empty)
+		{
+			this.player2Controller = this.gc.sessionDataBig.player2Controller;
+		}
+		if (this.gc.sessionDataBig.lightingType != string.Empty)
+		{
+			this.lightingType = this.gc.sessionDataBig.lightingType;
+		}
+		if (!this.gc.debugMode)
+		{
+			this.musicVol = this.gc.sessionDataBig.musicVolume;
+			this.SFXVol = this.gc.sessionDataBig.SFXVolume;
+		}
+		this.controlMapper = GameObject.Find("ControlMapper").GetComponent<ControlMapper>();
+		this.controlMapper2 = GameObject.Find("ControlMapper2").GetComponent<ControlMapper>();
+		this.controlMapperCanvas = this.controlMapper.transform.FindChild("Canvas").transform;
+		this.controlMapper2Canvas = this.controlMapper2.transform.FindChild("Canvas").transform;
+		this.SetupMenuText();
+		this.newCharacter = "Hobo";
+		this.newCharacter2 = "Soldier";
+	}
+
+	public void SetupMenuText()
+	{
+		if (!this.gc.demoMode)
+		{
+			this.gameStartMenu.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("GameStartMenu", "Interface") + " -";
+			this.dailyRunScreen.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("DailyRun", "Interface") + " -";
+			this.multiplayerMenu.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerMenu", "Interface") + " -";
+			this.multiplayerHost.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerHost", "Interface") + " -";
+			this.multiplayerJoin.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerJoin", "Interface") + " -";
+			this.multiplayerLAN.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerLAN", "Interface") + " -";
+			this.multiplayerSettings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
+			this.firstControllerSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
+			this.firstLanguageSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
+			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+			this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			this.soundtrackButton.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
+		}
+		this.settings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
+		this.settingsGraphics.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
+		this.settingsAudio.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Audio", "Interface") + " -";
+		this.settingsGameplay.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
+		this.settingsLanguages.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
+		this.settingsTwitch.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
+	}
+
+	private void Start()
+	{
+		if (!this.gc.demoMode && this.gc.freeVersion && this.gc.sessionDataBig.checkedNewBuildBeta == string.Empty)
+		{
+			base.StartCoroutine(this.GetNewBuildBeta());
+		}
+		else if (this.gc.sessionDataBig.checkedNewBuildBeta == "xx")
+		{
+			this.DisplayNoNewBuildBeta();
+		}
+		else if (this.gc.sessionDataBig.checkedNewBuildBeta != string.Empty)
+		{
+			this.DisplayNewBuildBeta();
+		}
+		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == string.Empty)
+		{
+			base.StartCoroutine(this.GetLatestDevlog());
+		}
+		else if (this.gc.sessionDataBig.latestDevlog != string.Empty)
+		{
+			this.DisplayLatestDevlog();
+		}
+		if (this.gc.freeVersion)
+		{
+			this.DisplayNoNewBuild();
+		}
+		this.gamepadTextInputDismissed = Callback<GamepadTextInputDismissed_t>.Create(new Callback<GamepadTextInputDismissed_t>.DispatchDelegate(this.OnGamepadTextInputDismissed));
+	}
+
+	private IEnumerator StartDemoInitial()
+	{
+		yield return null;
+		this.PressedStartGame(1);
+		yield break;
+	}
+
+	private IEnumerator GetNewBuild()
+	{
+		Text ctaText = this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>();
+		ctaText.text = "Checking for new versions...";
+		WWW www = new WWW("http://streetsofrogue.com/currentBuild.html");
+		WWW wwwBeta = new WWW("http://streetsofrogue.com/currentBuildBeta.html");
+		yield return www;
+		if (!string.IsNullOrEmpty(www.error))
+		{
+			Debug.Log(www.error);
+			ctaText.text = "Error retrieving version info";
+		}
+		else if (!this.gc.betaBranch && www.text == this.gc.version)
+		{
+			this.DisplayNoNewBuild();
+			this.gc.sessionDataBig.checkedNewBuild = 1;
+		}
+		else if (this.gc.betaBranch && this.gc.version.Contains(www.text))
+		{
+			this.DisplayNoNewBuild();
+			this.gc.sessionDataBig.checkedNewBuild = 1;
+		}
+		else
+		{
+			this.DisplayNewBuild();
+			this.gc.sessionDataBig.checkedNewBuild = 2;
+		}
+		yield break;
+	}
+
+	private IEnumerator GetNewBuildBeta()
+	{
+		Text ctaText = this.websiteCTABeta.transform.FindChild("CTAtext").GetComponent<Text>();
+		ctaText.text = "Checking for new dev builds...";
+		WWW www = new WWW("http://streetsofrogue.com/currentBuildBeta.html");
+		yield return www;
+		if (!string.IsNullOrEmpty(www.error))
+		{
+			Debug.Log(www.error);
+			ctaText.text = "Error retrieving dev build info";
+		}
+		else if (this.gc.betaBranch && www.text == this.gc.version)
+		{
+			this.DisplayNoNewBuildBeta();
+			this.gc.sessionDataBig.checkedNewBuildBeta = "xx";
+		}
+		else
+		{
+			this.gc.sessionDataBig.checkedNewBuildBeta = www.text;
+			this.DisplayNewBuildBeta();
+		}
+		yield break;
+	}
+
+	public void DisplayNoNewBuild()
+	{
+		if (this.gc.freeVersion)
+		{
+			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = string.Empty;
+		}
+		else if (!this.gc.betaBranch)
+		{
+			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "Your version is up-to-date";
+		}
+		else
+		{
+			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "No new stable versions available";
+		}
+	}
+
+	public void DisplayNewBuild()
+	{
+		if (!this.gc.betaBranch)
+		{
+			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "New version available!";
+		}
+		else
+		{
+			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "New stable version available!";
+		}
+		this.websiteCTA.transform.FindChild("DownloadButton").gameObject.SetActive(true);
+		this.devlogCTA.transform.FindChild("LatestDevlogButton").gameObject.SetActive(false);
+	}
+
+	public void DisplayNoNewBuildBeta()
+	{
+		this.websiteCTABeta.transform.FindChild("CTAtext").GetComponent<Text>().text = "No new dev builds available";
+	}
+
+	public void DisplayNewBuildBeta()
+	{
+		this.websiteCTABeta.transform.FindChild("CTAtext").GetComponent<Text>().text = "Current Dev Build:\n" + this.gc.sessionDataBig.checkedNewBuildBeta;
+		this.websiteCTABeta.transform.FindChild("DownloadBetaButton").gameObject.SetActive(true);
+	}
+
+	private IEnumerator GetLatestDevlog()
+	{
+		WWW www = new WWW("http://streetsofrogue.com/currentDevlog.html");
+		yield return www;
+		if (!string.IsNullOrEmpty(www.error))
+		{
+			Debug.Log(www.error);
+		}
+		else
+		{
+			this.gc.sessionDataBig.latestDevlog = www.text;
+			this.DisplayLatestDevlog();
+		}
+		yield break;
+	}
+
+	public void DisplayLatestDevlog()
+	{
+		if (this.gc.sessionDataBig.checkedNewBuild != 2)
+		{
+			this.devlogCTA.transform.FindChild("LatestDevlogButton").gameObject.SetActive(true);
+			this.devlogCTA.transform.FindChild("LatestDevlogButton").transform.FindChild("Text").GetComponent<Text>().text = "Devlog Updated " + this.gc.sessionDataBig.latestDevlog;
+			this.devlogCTA.transform.FindChild("LatestDevlogButton").transform.SetParent(this.followButtons.transform);
+		}
+	}
+
+	public void SetInstructionText()
+	{
+		this.mainInstructionTextImage1.sprite = this.gc.playerControl.buttonA;
+		this.mainInstructionTextImage2.sprite = this.gc.playerControl.buttonB;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.mainInstructionText1.text = this.gc.nameDB.GetName("MainMenuInstr1", "Interface");
+			this.mainInstructionText2.text = this.gc.nameDB.GetName("MainMenuInstr2", "Interface");
+			this.mainInstructionText3.text = string.Empty;
+			this.mainInstructionTextImage1.gameObject.SetActive(false);
+			this.mainInstructionTextImage2.gameObject.SetActive(false);
+			this.mainInstructionTextImage3.gameObject.SetActive(false);
+			this.mainInstructionText.gameObject.SetActive(false);
+		}
+		else
+		{
+			this.mainInstructionText.gameObject.SetActive(true);
+			this.mainInstructionText1.text = this.gc.nameDB.GetName("MainMenuInstr3", "Interface");
+			this.mainInstructionText2.text = this.gc.nameDB.GetName("MainMenuInstr4", "Interface");
+			this.mainInstructionText3.text = this.gc.nameDB.GetName("MainMenuInstr5", "Interface");
+			Vector3 localPosition = this.mainInstructionText1.rectTransform.localPosition;
+			Vector3 localPosition2 = this.mainInstructionText2.rectTransform.localPosition;
+			Vector3 localPosition3 = this.mainInstructionText3.rectTransform.localPosition;
+			this.mainInstructionText1.rectTransform.localPosition = new Vector3(-100f, localPosition.y, localPosition.z);
+			this.mainInstructionText2.rectTransform.localPosition = new Vector3(-100f, localPosition2.y, localPosition2.z);
+			this.mainInstructionText3.rectTransform.localPosition = new Vector3(-100f, localPosition3.y, localPosition3.z);
+			this.mainInstructionTextImage1.gameObject.SetActive(true);
+			this.mainInstructionTextImage2.gameObject.SetActive(true);
+			this.mainInstructionText3.enabled = false;
+			this.mainInstructionTextImage3.enabled = false;
+		}
+	}
+
+	public void OpenMainMenu()
+	{
+		base.gameObject.SetActive(true);
+		if (this.gc.demoMode && this.titleScreen)
+		{
+			base.GetComponent<CanvasGroup>().alpha = 0f;
+		}
+		if (this.gc.mainGUI.invInterface != null && !this.titleScreen)
+		{
+			this.gc.mainGUI.invInterface.HideCursorText();
+			this.gc.mainGUI.invInterface.HideTooltip();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI2.invInterface.HideCursorText();
+				this.gc.mainGUI2.invInterface.HideTooltip();
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.mainGUI3.invInterface.HideCursorText();
+					this.gc.mainGUI3.invInterface.HideTooltip();
+					this.gc.mainGUI4.invInterface.HideCursorText();
+					this.gc.mainGUI4.invInterface.HideTooltip();
+				}
+			}
+		}
+		this.onMenu = true;
+		if (this.gc.mainGUI.openedCharacterSelect)
+		{
+			this.gc.mainGUI.HideCharacterSelect();
+		}
+		this.gc.nonClickableGUI.GetComponent<CanvasGroup>().alpha = 0f;
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.nonClickableGUI2 != null)
+		{
+			this.gc.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 0f;
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 0f;
+				if (!this.gc.sessionDataBig.threePlayer)
+				{
+					this.gc.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 0f;
+				}
+			}
+		}
+		if (this.gc.versionText.gameObject.activeSelf)
+		{
+			this.gc.versionText.gameObject.SetActive(false);
+			this.gc.versionText.gameObject.SetActive(true);
+		}
+		else if (this.gc.versionText2.gameObject.activeSelf)
+		{
+			this.gc.versionText2.gameObject.SetActive(false);
+			this.gc.versionText2.gameObject.SetActive(true);
+		}
+		this.gc.dailyRunText.gameObject.SetActive(false);
+		base.StartCoroutine(this.PauseCoroutine());
+		this.previousTimeScale = this.gc.mainTimeScale;
+		if (this.gc.mainTimeScale == 0f)
+		{
+			this.previousTimeScale = 1f;
+		}
+		if (!this.gc.multiplayerMode && (this.gc.sessionDataBig.startedGame || this.gc.debugMode))
+		{
+			this.gc.mainTimeScale = 0f;
+		}
+		else
+		{
+			try
+			{
+				this.gc.playerControl.cantPressGameplayButtonsP[0] = 1;
+				this.gc.playerControl.cantPressGameplayButtonsP[1] = 1;
+				this.gc.playerControl.cantPressGameplayButtonsP[2] = 1;
+				this.gc.playerControl.cantPressGameplayButtonsP[3] = 1;
+				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(true));
+			}
+			catch
+			{
+			}
+		}
+		if (this.gc.demoMode && this.resumeGame != null)
+		{
+			this.resumeGame.SetActive(false);
+		}
+		else if (this.titleScreen)
+		{
+			if ((!this.gc.saveGame.IsValid() || this.gc.freeVersion) && !this.gc.demoMode)
+			{
+				this.resumeGame.GetComponent<Button>().interactable = false;
+				Color color = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
+				this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 0.5f);
+			}
+			else if (this.gc.saveGame.isValidMultiplayerCheck)
+			{
+				this.canResumeSavedMultGame = true;
+				this.resumeGame.GetComponent<Button>().interactable = false;
+				Color color2 = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
+				this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color2.r, color2.g, color2.b, 0.5f);
+			}
+			else
+			{
+				this.canResumeSavedGame = true;
+			}
+		}
+		else
+		{
+			this.resumeGame.SetActive(true);
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
+			{
+				this.startNewGame.GetComponent<Button>().interactable = false;
+				Color color3 = this.startNewGame.transform.FindChild("Text").GetComponent<Text>().color;
+				this.startNewGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 0.5f);
+			}
+		}
+		if (!this.gc.multiplayerMode)
+		{
+			this.gc.audioHandler.PauseAllSounds();
+		}
+		if (this.gc.mainGUI.questNotification != null)
+		{
+			this.gc.mainGUI.questNotification.GetComponent<CanvasGroup>().alpha = 0f;
+		}
+		if (this.gc.playerAgent.mainGUI.statsScreen != null)
+		{
+			this.gc.playerAgent.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+					this.gc.playerAgent4.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 0f;
+				}
+			}
+		}
+		Cursor.visible = true;
+		if ((!this.firstStartup && this.gc.sessionDataBig.finishedTutorial) || this.gc.demoMode || this.gc.sessionDataBig.startedGame || this.gc.debugMode)
+		{
+			if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+			{
+				this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+			}
+			else
+			{
+				this.curSelected = base.transform.FindChild("ResumeGame").GetComponent<Selectable>();
+			}
+		}
+		this.startNewGame.GetComponent<MenuButtonHelper>().SetupText();
+		this.SetInstructionText();
+		this.gc.proTip.SetProTipEscText();
+		string text = string.Empty;
+		try
+		{
+			text = Input.GetJoystickNames()[0];
+		}
+		catch
+		{
+		}
+		if ((this.firstStartup || !this.gc.sessionDataBig.finishedTutorial) && !this.gc.demoMode && !this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
+		{
+			if (text != string.Empty)
+			{
+				this.OpenFirstControllerSelect();
+			}
+			else
+			{
+				if (this.gc.sessionDataBig.player1Controller == "Gamepad")
+				{
+					this.IncreaseControllerType();
+				}
+				this.OpenFirstGraphicsSelect();
+			}
+		}
+		else if (!this.gc.sessionDataBig.viewedReadThis && this.gc.sessionDataBig.quitToMainMenuReason != "InvitedToMatch" && this.titleScreen && !this.gc.demoMode)
+		{
+			this.OpenReadThis();
+			this.gc.sessionDataBig.viewedReadThis = true;
+			this.gc.playerAgent.gc.unlocks.SaveUnlockData();
+		}
+		if (this.nuggetSlot != null)
+		{
+			if (this.titleScreen || this.gc.freeVersion || this.gc.demoMode)
+			{
+				this.nuggetSlot.SetActive(false);
+				this.mutatorList.gameObject.SetActive(false);
+			}
+			else
+			{
+				this.nuggetSlot.GetComponent<NuggetSlot>().UpdateNuggetText();
+			}
+		}
+		if (this.gc.sessionDataBig.quitToMainMenuReason != string.Empty && this.gc.sessionDataBig.quitToMainMenuReason != null)
+		{
+			if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelect")
+			{
+				this.OpenGameStartMenu();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelectMultHost")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerHost();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelectMultJoin")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerJoin();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelectMultLAN")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerLAN();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "DidDailyRun")
+			{
+				this.OpenGameStartMenu();
+				this.OpenDailyRunScreen();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ChangedLanguage")
+			{
+				this.OpenSettings();
+				this.OpenSettingsLanguages();
+				this.gc.saveLoad.SaveSettings();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "Disconnected")
+			{
+				if (this.gc.sessionDataBig.multGameType == "Internet")
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerJoin();
+				}
+				else
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerLAN();
+				}
+				this.notificationType = "Disconnected";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ServerQuit")
+			{
+				if (this.gc.sessionDataBig.multGameType == "Internet")
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerJoin();
+				}
+				else
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerLAN();
+				}
+				this.notificationType = "ServerQuit";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "Kicked")
+			{
+				if (this.gc.sessionDataBig.multGameType == "Internet")
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerJoin();
+				}
+				else
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerLAN();
+				}
+				this.notificationType = "Kicked";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "WrongVersion")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerLAN();
+				this.notificationType = "DifferentVersions";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ServerFull")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerLAN();
+				this.notificationType = "ServerFull";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "InvitedToMatch")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerJoin();
+				CSteamID inviteLobby = this.gc.sessionDataBig.inviteLobby;
+				string lobbyData = SteamMatchmaking.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password");
+				string lobbyData2 = SteamMatchmaking.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "version");
+				this.gc.sessionDataBig.inviteLobby = CSteamID.Nil;
+				this.PressedJoinMatchSteam(inviteLobby, lobbyData, lobbyData2);
+			}
+			this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+		}
+	}
+
+	public void CloseMainMenu()
+	{
+		if (!this.gc.demoMode || !this.gc.mainGUI.questNotification.deathSequenceBegan)
+		{
+			this.gc.mainTimeScale = this.previousTimeScale;
+			base.gameObject.SetActive(false);
+			if (this.gc.mainGUI.questNotification != null)
+			{
+				this.gc.mainGUI.questNotification.GetComponent<CanvasGroup>().alpha = 1f;
+			}
+			if (this.gc.mainGUI.statsScreen != null)
+			{
+				this.gc.playerAgent.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 1f;
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent2.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 1f;
+					if (this.gc.fourPlayerMode)
+					{
+						this.gc.playerAgent3.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 1f;
+						this.gc.playerAgent4.mainGUI.statsScreen.GetComponent<CanvasGroup>().alpha = 1f;
+					}
+				}
+			}
+			this.gc.dailyRunText.gameObject.SetActive(true);
+			this.gc.nonClickableGUI.GetComponent<CanvasGroup>().alpha = 1f;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 1f;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 1f;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 1f;
+					}
+				}
+			}
+			if (this.gc.mainGUI.invInterface != null)
+			{
+				this.gc.playerAgent.mainGUI.invInterface.justClosedMainMenu = true;
+			}
+			base.transform.FindChild("ResumeGame").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.FindChild("StartNewGame").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.FindChild("Quit").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.FindChild("ReadThisButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.FindChild("GiveFeedback").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			if (this.gc.playerAgent != null && ((this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode) || this.gc.hideCursor))
+			{
+				Cursor.visible = false;
+			}
+			if (this.gc.coopMode && !this.gc.debugMode && this.gc.sessionDataBig.startedGame)
+			{
+				this.SetSplitScreen();
+			}
+			if (!this.gc.multiplayerMode)
+			{
+				this.gc.audioHandler.UnPauseAllSounds();
+			}
+			else
+			{
+				this.gc.playerControl.cantPressGameplayButtonsP[0] = 0;
+				this.gc.playerControl.cantPressGameplayButtonsP[1] = 0;
+				this.gc.playerControl.cantPressGameplayButtonsP[2] = 0;
+				this.gc.playerControl.cantPressGameplayButtonsP[3] = 0;
+				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(false));
+			}
+		}
+	}
+
+	public void AccessVirtualKeyboard()
+	{
+		if (SteamManager.Initialized)
+		{
+			string text = string.Empty;
+			uint num = 32U;
+			string text2 = this.virtualKeyboardType;
+			switch (text2)
+			{
+			case "HostNameButton":
+				text = GameObject.Find("HostNameField").GetComponent<InputField>().text;
+				num = 12U;
+				break;
+			case "HostPlayerNameButton":
+				text = GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text;
+				break;
+			case "HostPasswordButton":
+				text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
+				break;
+			case "ClientPlayerNameButton":
+				text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+				break;
+			case "LANPlayerNameButton":
+				text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
+				break;
+			case "LANHostPortButton":
+				text = GameObject.Find("LANHostPortField").GetComponent<InputField>().text;
+				break;
+			case "LANClientAddressButton":
+				text = GameObject.Find("LANClientAddressField").GetComponent<InputField>().text;
+				break;
+			case "LANClientPortButton":
+				text = GameObject.Find("LANClientPortField").GetComponent<InputField>().text;
+				break;
+			case "TwitchNameButton":
+				text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
+				break;
+			case "TwitchChannelButton":
+				text = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
+				break;
+			case "TwitchOAuthButton":
+				text = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
+				break;
+			case "EnterPassword":
+				text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+				break;
+			}
+			bool flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
+			if (flag)
+			{
+				this.accessingVirtualKeyboard = true;
+			}
+		}
+	}
+
+	private void OnGamepadTextInputDismissed(GamepadTextInputDismissed_t pCallback)
+	{
+		Debug.Log(string.Concat(new object[] { "[", 714, " - GamepadTextInputDismissed] - ", pCallback.m_bSubmitted, " -- ", pCallback.m_unSubmittedText }));
+		if (pCallback.m_bSubmitted)
+		{
+			uint enteredGamepadTextLength = SteamUtils.GetEnteredGamepadTextLength();
+			string text;
+			bool enteredGamepadTextInput = SteamUtils.GetEnteredGamepadTextInput(out text, 32U);
+			string text2 = this.virtualKeyboardType;
+			switch (text2)
+			{
+			case "HostNameButton":
+				GameObject.Find("HostNameField").GetComponent<InputField>().text = text;
+				break;
+			case "HostPlayerNameButton":
+				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = text;
+				break;
+			case "HostPasswordButton":
+				GameObject.Find("HostPasswordField").GetComponent<InputField>().text = text;
+				break;
+			case "ClientPlayerNameButton":
+				GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text = text;
+				break;
+			case "LANPlayerNameButton":
+				GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = text;
+				break;
+			case "LANHostPortButton":
+				GameObject.Find("LANHostPortField").GetComponent<InputField>().text = text;
+				break;
+			case "LANClientAddressButton":
+				GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = text;
+				break;
+			case "LANClientPortButton":
+				GameObject.Find("LANClientPortField").GetComponent<InputField>().text = text;
+				break;
+			case "TwitchNameButton":
+				GameObject.Find("TwitchNameField").GetComponent<InputField>().text = text;
+				break;
+			case "TwitchChannelButton":
+				GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = text;
+				break;
+			case "TwitchOAuthButton":
+				GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = text;
+				break;
+			case "EnterPassword":
+				GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = text;
+				this.PressedSubmitPasswordButton();
+				break;
+			}
+		}
+		else
+		{
+			string text3 = this.virtualKeyboardType;
+			if (text3 != null)
+			{
+				if (text3 == "EnterPassword")
+				{
+					this.ClosePasswordEntry();
+				}
+			}
+		}
+		base.StartCoroutine(this.StopAccessingVirtualKeyboard());
+	}
+
+	private IEnumerator StopAccessingVirtualKeyboard()
+	{
+		yield return null;
+		this.accessingVirtualKeyboard = false;
+		yield break;
+	}
+
+	private void SetSplitScreen()
+	{
+		if (this.gc.splitScreen)
+		{
+			this.gc.cameraScript.gameObject.SetActive(true);
+		}
+		if (this.gc.cameraScript.originalCamera.aspect < 1.7f || this.gc.cameraScript.originalCamera.aspect > 1.8f)
+		{
+			this.gc.splitScreenMode = "Full";
+		}
+		else
+		{
+			this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+		}
+		if (this.gc.splitScreen)
+		{
+			this.gc.cameraScript.gameObject.SetActive(false);
+		}
+	}
+
+	public void OpenReadThis()
+	{
+		if (this.gc.demoMode)
+		{
+			this.gc.sessionDataBig.player1Controller = "Gamepad";
+			this.gc.sessionDataBig.player2Controller = "Gamepad";
+			this.PressedStartGame(2);
+		}
+		else
+		{
+			this.readThis.SetActive(true);
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.readThis.transform.FindChild("ReadThisCloseButton").GetComponent<Selectable>();
+			if (this.gc.freeVersion)
+			{
+				this.readThis.transform.FindChild("FreeText").gameObject.SetActive(true);
+			}
+			else
+			{
+				this.readThis.transform.FindChild("SteamText").gameObject.SetActive(true);
+			}
+		}
+	}
+
+	public void CloseReadThis()
+	{
+		this.readThis.SetActive(false);
+		this.yesNoScreen.gameObject.SetActive(false);
+		IEnumerator enumerator = this.characterSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = base.transform.FindChild("ReadThisButton").GetComponent<Selectable>();
+	}
+
+	public void OpenFeedbackInfo()
+	{
+		this.feedbackInfo.SetActive(true);
+	}
+
+	public void CloseFeedbackInfo()
+	{
+		this.feedbackInfo.SetActive(false);
+	}
+
+	public void OpenGameStartMenu()
+	{
+		if (this.gc.demoMode)
+		{
+			return;
+		}
+		this.gameStartMenu.SetActive(true);
+		this.instructionText = this.gameStartMenu.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.gameStartMenuContent.transform.FindChild("QuickStartButton").GetComponent<Selectable>();
+	}
+
+	public void CloseGameStartMenu()
+	{
+		if (this.gameStartMenu != null)
+		{
+			this.gameStartMenu.SetActive(false);
+			IEnumerator enumerator = this.gameStartMenuContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.GetComponent<MenuButtonHelper>())
+					{
+						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+		}
+		this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+	}
+
+	public void OpenDailyRunScreen()
+	{
+		this.dailyRunScreen.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.dailyRunScreenContent.transform.FindChild("StartDailyRunButton").GetComponent<Selectable>();
+		this.instructionText = this.dailyRunScreen.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.dailyRunDate = DateTime.UtcNow.ToUniversalTime().ToString("MM/dd/yyyy");
+		this.dailyRunSeed = this.dailyRunDate;
+		global::UnityEngine.Random.InitState(this.dailyRunSeed.GetHashCode());
+		List<string> slotAgentTypes = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>().slotAgentTypes;
+		this.dailyRunCharacter = slotAgentTypes[global::UnityEngine.Random.Range(0, slotAgentTypes.Count - 1)];
+		List<Unlock> challengeUnlocks = this.gc.sessionDataBig.challengeUnlocks;
+		this.dailyRunMutatorCount = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2, 3 });
+		this.dailyRunMutator = string.Empty;
+		this.dailyRunMutator2 = string.Empty;
+		this.dailyRunMutator3 = string.Empty;
+		Unlock unlock = null;
+		Unlock unlock2 = null;
+		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 4)];
+		this.dailyRunMutator = unlock3.unlockName;
+		if (this.dailyRunMutatorCount > 1)
+		{
+			do
+			{
+				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 4)];
+				this.dailyRunMutator2 = unlock.unlockName;
+			}
+			while (this.dailyRunMutator2 == this.dailyRunMutator || unlock.cancellations.Contains(this.dailyRunMutator));
+		}
+		if (this.dailyRunMutatorCount > 2)
+		{
+			do
+			{
+				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 4)];
+				this.dailyRunMutator3 = unlock2.unlockName;
+			}
+			while (this.dailyRunMutator3 == this.dailyRunMutator || unlock2.cancellations.Contains(this.dailyRunMutator) || this.dailyRunMutator3 == this.dailyRunMutator2 || unlock2.cancellations.Contains(this.dailyRunMutator2));
+		}
+		this.dailyRunClockCoroutine = base.StartCoroutine(this.DailyRunClock());
+		Text component = this.dailyRunScreenContent.transform.FindChild("DailyRunInfoText").GetComponent<Text>();
+		Text component2 = this.dailyRunScreenContent.transform.FindChild("DailyRunMutatorDetailsText").GetComponent<Text>();
+		component.text = string.Concat(new string[]
+		{
+			this.gc.nameDB.GetName("Date", "Interface"),
+			": <color=yellow>",
+			this.dailyRunDate,
+			"</color>\n",
+			this.gc.nameDB.GetName("Class", "Interface"),
+			": <color=yellow>",
+			this.gc.nameDB.GetName(this.dailyRunCharacter, "Agent"),
+			"</color>"
+		});
+		component2.text = "<color=yellow>" + this.gc.nameDB.GetName(this.dailyRunMutator, "Unlock") + "</color>: " + this.gc.nameDB.GetName("D_" + this.dailyRunMutator, "Unlock");
+		if (unlock != null)
+		{
+			Text text = component2;
+			string text2 = text.text;
+			text.text = string.Concat(new string[]
+			{
+				text2,
+				"\n<color=yellow>",
+				this.gc.nameDB.GetName(this.dailyRunMutator2, "Unlock"),
+				"</color>: ",
+				this.gc.nameDB.GetName("D_" + this.dailyRunMutator2, "Unlock")
+			});
+		}
+		if (unlock2 != null)
+		{
+			Text text3 = component2;
+			string text2 = text3.text;
+			text3.text = string.Concat(new string[]
+			{
+				text2,
+				"\n<color=yellow>",
+				this.gc.nameDB.GetName(this.dailyRunMutator3, "Unlock"),
+				"</color>: ",
+				this.gc.nameDB.GetName("D_" + this.dailyRunMutator3, "Unlock")
+			});
+		}
+	}
+
+	private IEnumerator DailyRunClock()
+	{
+		string myText = this.gc.nameDB.GetName("NextDailyRun", "Interface") + ": <color=yellow>";
+		Text dailyRunClockText = this.dailyRunScreenContent.transform.FindChild("DailyRunClockText").GetComponent<Text>();
+		do
+		{
+			string hoursLeft = (23 - DateTime.UtcNow.ToUniversalTime().Hour).ToString("00");
+			string minutesLeft = (59 - DateTime.UtcNow.ToUniversalTime().Minute).ToString("00");
+			string secondsLeft = (59 - DateTime.UtcNow.ToUniversalTime().Second).ToString("00");
+			dailyRunClockText.text = string.Concat(new string[] { myText, hoursLeft, ":", minutesLeft, ":", secondsLeft, "</color>" });
+			if (this.dailyRunDate != DateTime.UtcNow.ToUniversalTime().ToString("MM/dd/yyyy"))
+			{
+				this.RestartDailyRun();
+			}
+			yield return null;
+		}
+		while (this.dailyRunSeed != string.Empty);
+		yield break;
+	}
+
+	public void RestartDailyRun()
+	{
+		Debug.Log("RestartDailyRun");
+		this.CloseDailyRunScreen();
+		this.OpenDailyRunScreen();
+	}
+
+	public void CloseDailyRunScreen()
+	{
+		this.dailyRunScreen.SetActive(false);
+		IEnumerator enumerator = this.dailyRunScreenContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		if (this.gameStartMenuContent != null)
+		{
+			this.curSelected = this.gameStartMenuContent.transform.FindChild("DailyRunButton").GetComponent<Selectable>();
+		}
+		base.StopCoroutine(this.dailyRunClockCoroutine);
+	}
+
+	public void OpenMultiplayerMenu()
+	{
+		this.multiplayerMenu.SetActive(true);
+		this.instructionText = this.multiplayerMenu.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerHostButton").GetComponent<Selectable>();
+	}
+
+	public void CloseMultiplayerMenu()
+	{
+		if (this.multiplayerMenu != null)
+		{
+			this.multiplayerMenu.SetActive(false);
+			IEnumerator enumerator = this.multiplayerMenuContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.GetComponent<MenuButtonHelper>())
+					{
+						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+		}
+		if (this.gameStartMenuContent != null)
+		{
+			this.curSelected = this.gameStartMenuContent.transform.FindChild("MultiplayerMenuButton").GetComponent<Selectable>();
+		}
+	}
+
+	public void OpenMultiplayerHost()
+	{
+		this.multiplayerHost.SetActive(true);
+		this.instructionText = this.multiplayerHost.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		GameObject.Find("HostNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNamePlaceholder", "Interface");
+		GameObject.Find("HostPlayerNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPlayerNamePlaceholder", "Interface");
+		GameObject.Find("HostPasswordField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPasswordPlaceholder", "Interface");
+		if (GameObject.Find("HostNameField").GetComponent<InputField>().text == string.Empty)
+		{
+			GameObject.Find("HostNameField").GetComponent<InputField>().text = "Game " + global::UnityEngine.Random.Range(0, 1000);
+		}
+		this.SetPlayerLimitText();
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.multiplayerHostContent.transform.FindChild("HostNameButton").GetComponent<Selectable>();
+		if (!this.canResumeSavedMultGame)
+		{
+			this.levelSettingHost = "NewGame";
+		}
+		else
+		{
+			this.levelSettingHost = "ResumeGame";
+		}
+		this.SetLevelTextHost();
+		if (this.gc.freeVersion)
+		{
+		}
+		if (GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
+		{
+			if (SteamManager.Initialized)
+			{
+				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+			}
+			else
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NotLoggedIntoSteam";
+				this.OpenNotification();
+			}
+			GameObject.Find("HostPlayerNameField").GetComponent<InputField>().interactable = false;
+		}
+	}
+
+	public void CloseMultiplayerHost()
+	{
+		this.multiplayerHost.SetActive(false);
+		IEnumerator enumerator = this.multiplayerHostContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerHostButton").GetComponent<Selectable>();
+	}
+
+	public void OpenMultiplayerJoin()
+	{
+		this.multiplayerJoin.SetActive(true);
+		this.instructionText = this.multiplayerJoin.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		if (this.gc.freeVersion || this.forNow)
+		{
+			this.SetRegionText();
+			this.multiplayerJoinContent.transform.FindChild("FilterButton").gameObject.SetActive(false);
+		}
+		else
+		{
+			this.SetFilterText();
+			this.multiplayerJoinContent.transform.FindChild("RegionButton").gameObject.SetActive(false);
+		}
+		GameObject.Find("ClientPlayerNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("ClientPlayerNamePlaceholder", "Interface");
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").GetComponent<Selectable>();
+		Transform transform = this.gameBrowser.transform.FindChild("GameBrowserHeadings").transform;
+		transform.FindChild("PasswordProtectedHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("PasswordProtectedHeading", "Interface");
+		transform.FindChild("NumPlayersHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("NumPlayersHeading", "Interface");
+		transform.FindChild("GameNameHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
+		transform.FindChild("HostNameHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
+		transform.FindChild("LevelNameHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("LevelNameHeading", "Interface");
+		transform.FindChild("MutatorsHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
+		transform.FindChild("VersionNumHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
+		this.RefreshMatches();
+		if (GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
+		{
+			if (SteamManager.Initialized)
+			{
+				GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+			}
+			else
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NotLoggedIntoSteam";
+				this.OpenNotification();
+			}
+			GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
+		}
+	}
+
+	public void RefreshMatches()
+	{
+		if (!this.gc.networkManagerExtra.usingSteam)
+		{
+			string text = string.Empty;
+			string text2 = this.matchRegion;
+			if (text2 != null)
+			{
+				if (!(text2 == "ClosestRegion"))
+				{
+					if (!(text2 == "US"))
+					{
+						if (!(text2 == "EU"))
+						{
+							if (text2 == "AP")
+							{
+								text = "ap1-mm.unet.unity3d.com";
+							}
+						}
+						else
+						{
+							text = "eu1-mm.unet.unity3d.com";
+						}
+					}
+					else
+					{
+						text = "us1-mm.unet.unity3d.com";
+					}
+				}
+				else
+				{
+					text = "mm.unet.unity3d.com";
+				}
+			}
+			Debug.Log("REGION: " + this.matchRegion + " - " + text);
+			this.gc.networkManagerExtra.SetMatchHost(text, this.gc.networkManagerExtra.matchPort, true);
+		}
+		this.gameBrowserMessage.text = this.gc.nameDB.GetName("SearchingForGames", "Interface");
+		for (int i = 0; i < this.matchesGo.Count; i++)
+		{
+			global::UnityEngine.Object.Destroy(this.matchesGo[i]);
+		}
+		this.matchesGo.Clear();
+		this.matchHelpers.Clear();
+		if (!false)
+		{
+			this.gc.networkManagerExtra.ListMatches();
+		}
+		else
+		{
+			RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+			for (int j = 0; j < 40; j++)
+			{
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f));
+				gameObject.transform.SetParent(this.gameBrowserContent.transform);
+				gameObject.GetComponent<RectTransform>().localScale = Vector3.one;
+				gameObject.GetComponent<RectTransform>().anchorMax = new Vector2(0.5f, 1f);
+				gameObject.GetComponent<RectTransform>().anchorMin = new Vector2(0.5f, 1f);
+				gameObject.GetComponent<RectTransform>().localPosition = new Vector2(-20f, (float)(j * -60 + this.matchListingYOffset));
+				gameObject.name = "GameListing" + j;
+				this.matchesGo.Add(gameObject);
+				this.matchHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
+				component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60));
+			}
+			base.StartCoroutine(this.SetGameListingScrolling());
+		}
+	}
+
+	public void ListMatches(List<MatchInfoSnapshot> matches)
+	{
+		Debug.Log("Listing Matches...");
+		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+		if (matches.Count == 0 || matches == null)
+		{
+			this.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+		}
+		else
+		{
+			this.gameBrowserMessage.text = string.Empty;
+			for (int i = 0; i < matches.Count; i++)
+			{
+				this.ListIndividualMatchUnet(matches[i], i);
+			}
+			try
+			{
+				base.StartCoroutine(this.SetGameListingScrolling());
+			}
+			catch
+			{
+				Debug.LogError("Error doing list scrolling");
+			}
+		}
+	}
+
+	public void ListMatchesSteam(List<CSteamID> matchesSteam)
+	{
+		Debug.Log("Listing Matches (Steam)...");
+		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+		if (matchesSteam.Count == 0 || matchesSteam == null)
+		{
+			this.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+		}
+		else
+		{
+			this.gameBrowserMessage.text = string.Empty;
+			for (int i = 0; i < matchesSteam.Count; i++)
+			{
+			}
+			try
+			{
+				base.StartCoroutine(this.SetGameListingScrolling());
+			}
+			catch
+			{
+				Debug.LogError("Error doing list scrolling");
+			}
+		}
+	}
+
+	public void ListIndividualMatchUnet(MatchInfoSnapshot myMatch, int i)
+	{
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f));
+		gameObject.GetComponent<MenuButtonHelper>().myMatch = myMatch;
+		string text = string.Empty;
+		string text2 = string.Empty;
+		string text3 = string.Empty;
+		string text4 = myMatch.currentSize.ToString();
+		string text5 = myMatch.maxSize.ToString();
+		string text6 = string.Empty;
+		string text7 = string.Empty;
+		string text8 = string.Empty;
+		try
+		{
+			string[] array = myMatch.name.Split(new char[] { '^' });
+			text = array[0];
+			text2 = array[1];
+			text6 = "-";
+			text7 = "-";
+			text8 = array[2];
+			if (myMatch.isPrivate)
+			{
+				text3 = array[3];
+			}
+		}
+		catch
+		{
+			Debug.Log("NOPE");
+		}
+		this.ListIndividualMatch(gameObject, i, text, text2, text3, text4, text5, text6, text7, text8);
+	}
+
+	public void ListIndividualMatchSteam(CSteamID myMatch, int i)
+	{
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f));
+		gameObject.GetComponent<MenuButtonHelper>().myMatchSteam = myMatch;
+		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "name");
+		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "hostName");
+		string lobbyData3 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "password");
+		string lobbyData4 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "curPlayers");
+		string lobbyData5 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "maxPlayers");
+		string text = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "levelName");
+		if (text == "0")
+		{
+			text = this.gc.nameDB.GetName("Home", "Interface");
+		}
+		string text2 = "-";
+		if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1") != string.Empty)
+		{
+			text2 = this.gc.nameDB.GetName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1"), "Unlock");
+			if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2") != string.Empty)
+			{
+				text2 = text2 + ", " + this.gc.nameDB.GetName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2"), "Unlock");
+				if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator3") != string.Empty)
+				{
+					text2 += "...";
+				}
+			}
+		}
+		string lobbyData6 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "version");
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, text, text2, lobbyData6);
+		try
+		{
+			base.StartCoroutine(this.SetGameListingScrolling());
+		}
+		catch
+		{
+			Debug.LogError("Error doing list scrolling");
+		}
+	}
+
+	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum)
+	{
+		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
+		gameListingInstance.transform.SetParent(this.gameBrowserContent.transform);
+		RectTransform component2 = gameListingInstance.GetComponent<RectTransform>();
+		component2.localScale = Vector3.one;
+		component2.anchorMax = new Vector2(0.5f, 1f);
+		component2.anchorMin = new Vector2(0.5f, 1f);
+		component2.localPosition = new Vector2(-20f, (float)(i * -60 + this.matchListingYOffset));
+		gameListingInstance.name = "GameListing" + i;
+		this.matchesGo.Add(gameListingInstance);
+		this.matchHelpers.Add(gameListingInstance.GetComponent<MenuButtonHelper>());
+		component.sizeDelta = new Vector2(component.rect.width, (float)((i + 1) * 60));
+		Text component3 = gameListingInstance.transform.FindChild("PasswordProtected").GetComponent<Text>();
+		Text component4 = gameListingInstance.transform.FindChild("NumPlayers").GetComponent<Text>();
+		Text component5 = gameListingInstance.transform.FindChild("GameName").GetComponent<Text>();
+		Text component6 = gameListingInstance.transform.FindChild("HostName").GetComponent<Text>();
+		Text component7 = gameListingInstance.transform.FindChild("LevelName").GetComponent<Text>();
+		Text component8 = gameListingInstance.transform.FindChild("MutatorName").GetComponent<Text>();
+		Text component9 = gameListingInstance.transform.FindChild("VersionNum").GetComponent<Text>();
+		if (myPassword != string.Empty)
+		{
+			component3.text = this.gc.nameDB.GetName("YesButton", "Interface");
+		}
+		else
+		{
+			component3.text = this.gc.nameDB.GetName("NoButton", "Interface");
+		}
+		component4.text = myCurrentSize + "/" + myMaxSize;
+		component5.text = myGameName;
+		component6.text = myHostName;
+		component7.text = myLevelName;
+		component8.text = myMutators;
+		component9.text = myVersionNum;
+		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPassword = myPassword;
+		if (this.gc.networkManagerExtra.usingSteam)
+		{
+			this.FilterMatches();
+		}
+	}
+
+	public void ListMatchesFailed(string failReason)
+	{
+		this.gameBrowserMessage.text = this.gc.nameDB.GetName("ListMatchesFailed", "Interface");
+	}
+
+	private IEnumerator SetGameListingScrolling()
+	{
+		yield return null;
+		this.curScrollBar = this.gameBrowser.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		yield break;
+	}
+
+	public void CloseMultiplayerJoin()
+	{
+		if (this.multiplayerJoin != null)
+		{
+			this.multiplayerJoin.SetActive(false);
+			IEnumerator enumerator = this.multiplayerJoinContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.GetComponent<MenuButtonHelper>())
+					{
+						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+		}
+		if (this.multiplayerMenuContent != null)
+		{
+			this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerJoinButton").GetComponent<Selectable>();
+		}
+	}
+
+	public void OpenMultiplayerLAN()
+	{
+		this.multiplayerLAN.SetActive(true);
+		this.instructionText = this.multiplayerLAN.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		GameObject.Find("LANHostText").GetComponent<Text>().text = this.gc.nameDB.GetName("LANHostText", "Interface");
+		GameObject.Find("LANJoinText").GetComponent<Text>().text = this.gc.nameDB.GetName("LANJoinText", "Interface");
+		GameObject.Find("LANHostPortField").GetComponent<InputField>().text = "7777";
+		GameObject.Find("LANClientPortField").GetComponent<InputField>().text = "7777";
+		GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = "192.168.0.2";
+		this.SetPlayerLimitText();
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.multiplayerLANContent.transform.FindChild("LANPlayerNameButton").GetComponent<Selectable>();
+		if (!this.canResumeSavedMultGame)
+		{
+			this.levelSettingLAN = "NewGame";
+		}
+		else
+		{
+			this.levelSettingLAN = "ResumeGame";
+		}
+		this.SetLevelTextLAN();
+		if (this.gc.freeVersion)
+		{
+		}
+	}
+
+	public void CloseMultiplayerLAN()
+	{
+		this.multiplayerLAN.SetActive(false);
+		IEnumerator enumerator = this.multiplayerLANContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerLANButton").GetComponent<Selectable>();
+	}
+
+	public void OpenMultiplayerSettings()
+	{
+		this.multiplayerSettings.SetActive(true);
+		this.instructionText = this.multiplayerSettings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.multiplayerSettingsContent.transform.FindChild("GameplayButton").GetComponent<Selectable>();
+	}
+
+	public void CloseMultiplayerSettings()
+	{
+		this.multiplayerSettings.SetActive(false);
+		IEnumerator enumerator = this.multiplayerSettingsContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerSettingsButton").GetComponent<Selectable>();
+	}
+
+	public void OpenSettings()
+	{
+		if (this.gc.demoMode)
+		{
+			this.gc.sessionDataBig.player1Controller = "Gamepad";
+			this.gc.sessionDataBig.player2Controller = "Gamepad";
+			this.PressedStartGame(2);
+		}
+		else
+		{
+			this.settings.SetActive(true);
+			this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+			this.instructionText.text = string.Empty;
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.settingsContent.transform.FindChild("GameplayButton").GetComponent<Selectable>();
+		}
+	}
+
+	public void CloseSettings()
+	{
+		this.settings.SetActive(false);
+		IEnumerator enumerator = this.settingsContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = base.transform.FindChild("SettingsButton").GetComponent<Selectable>();
+	}
+
+	public void OpenSettingsGraphics()
+	{
+		this.settingsGraphics.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.settingsGraphicsContent.transform.FindChild("ResolutionButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsGraphics.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curNumChoices = 7f;
+		this.curScrollBar = this.settingsGraphics.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.SetLightingTypeText();
+		this.SetVSyncText();
+		this.SetMonitorNumText();
+		this.fullScreen = this.gc.sessionDataBig.fullScreen;
+		this.SetFullScreenText();
+		this.resolutions = Screen.resolutions;
+		int num = 0;
+		foreach (Resolution resolution in this.resolutions)
+		{
+			if (resolution.width == Screen.width && resolution.height == Screen.height)
+			{
+				this.resNum = num;
+				this.gc.sessionDataBig.resNum = this.resNum;
+			}
+			num++;
+		}
+		this.SetResolutionText();
+	}
+
+	public void CloseSettingsGraphics()
+	{
+		if (!this.gc.debugMode)
+		{
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+			if (this.resNum != this.gc.sessionDataBig.resNum || this.fullScreen != this.gc.sessionDataBig.fullScreen)
+			{
+				Screen.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
+			}
+		}
+		this.settingsGraphics.SetActive(false);
+		IEnumerator enumerator = this.settingsGraphicsContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.settingsContent.transform.FindChild("GraphicsButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+	}
+
+	public void ResetDefaultsGraphics()
+	{
+		this.gc.sessionDataBig.fullScreen = true;
+		this.SetFullScreenText();
+		this.lightingType = "Full";
+		this.SetLightingTypeText();
+		QualitySettings.vSyncCount = 1;
+		this.gc.sessionDataBig.vSyncEnabled = true;
+		this.SetVSyncText();
+	}
+
+	public void OpenSettingsAudio()
+	{
+		this.settingsAudio.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.settingsAudioContent.transform.FindChild("MusicVolumeButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsAudio.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curNumChoices = 4f;
+		this.curScrollBar = this.settingsAudio.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.SetMusicVolText();
+		this.SetSFXVolText();
+	}
+
+	public void CloseSettingsAudio()
+	{
+		if (!this.gc.debugMode)
+		{
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+		}
+		this.settingsAudio.SetActive(false);
+		IEnumerator enumerator = this.settingsAudioContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.settingsContent.transform.FindChild("AudioButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsAudio.transform.FindChild("InstructionText").GetComponent<Text>();
+	}
+
+	public void ResetDefaultsAudio()
+	{
+		this.musicVol = 60;
+		this.gc.sessionDataBig.musicVolume = this.musicVol;
+		this.gc.musicVolume = (float)this.musicVol;
+		this.gc.audioHandler.SetMusicVol();
+		this.SetMusicVolText();
+		this.SFXVol = 70;
+		this.gc.sessionDataBig.SFXVolume = this.SFXVol;
+		this.gc.SFXVolume = (float)this.SFXVol;
+		this.SetSFXVolText();
+	}
+
+	public void OpenSettingsGameplay()
+	{
+		this.settingsGameplay.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.settingsGameplayContent.transform.FindChild("ScreenShakeButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsGameplay.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curNumChoices = 14f;
+		this.curScrollBar = this.settingsGameplay.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.SetScreenShakeText();
+		this.SetBloodTypeText();
+		this.Set2PlayerCameraText();
+		this.SetFreezeFrameText();
+		this.SetDamageNumbersText();
+		this.SetObjectGlowText();
+		this.SetMinimapText();
+		this.SetAutoSortInventoryText();
+		this.SetAutoEquipWeaponsText();
+		this.SetPvpText();
+		this.SetSlowMotionMenusText();
+		this.SetSlowMotionCinematicText();
+	}
+
+	public void CloseSettingsGameplay()
+	{
+		if (!this.gc.debugMode)
+		{
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+		}
+		this.settingsGameplay.SetActive(false);
+		IEnumerator enumerator = this.settingsGameplayContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.settingsContent.transform.FindChild("GameplayButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+	}
+
+	public void ResetDefaultsGameplay()
+	{
+		this.gc.screenShakeDisabled = false;
+		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
+		this.SetScreenShakeText();
+		this.gc.bloodEnabled = true;
+		this.gc.sessionDataBig.bloodEnabled = this.gc.bloodEnabled;
+		this.SetBloodTypeText();
+		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
+		this.Set2PlayerCameraText();
+		this.gc.freezeFramesDisabled = false;
+		this.gc.sessionDataBig.freezeFramesDisabled = this.gc.freezeFramesDisabled;
+		this.SetFreezeFrameText();
+		this.gc.damageNumbersDisabled = false;
+		this.gc.sessionDataBig.damageNumbersDisabled = this.gc.damageNumbersDisabled;
+		this.SetDamageNumbersText();
+		this.gc.objectGlowDisabled = false;
+		this.gc.sessionDataBig.objectGlowDisabled = this.gc.objectGlowDisabled;
+		this.SetObjectGlowText();
+		this.gc.sessionDataBig.minimapSetting = "AlwaysOn";
+		this.SetMinimapText();
+		if (!this.gc.sessionDataBig.startedGame || !(this.gc.levelType != "HomeBase"))
+		{
+			this.gc.autoSortInventory = true;
+			this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
+			this.SetAutoSortInventoryText();
+		}
+		this.gc.sessionDataBig.autoEquipWeapons = true;
+		this.SetAutoEquipWeaponsText();
+		this.gc.sessionDataBig.pvp = true;
+		this.SetPvpText();
+		this.gc.sessionDataBig.slowMotionMenus = true;
+		this.SetSlowMotionMenusText();
+		this.gc.sessionDataBig.slowMotionCinematic = true;
+		this.SetSlowMotionCinematicText();
+	}
+
+	public void OpenSettingsLanguages()
+	{
+		this.settingsLanguages.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.settingsLanguagesContent.transform.FindChild("EnglishButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsLanguages.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		this.curNumChoices = 10f;
+		this.curScrollBar = this.settingsLanguages.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.settingsLanguagesContent.transform.FindChild("FanTranslationsOnButton").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface") + ")";
+		this.SetFanTranslationsOnText();
+	}
+
+	public void CloseSettingsLanguages()
+	{
+		if (!this.gc.debugMode)
+		{
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+		}
+		this.settingsLanguages.SetActive(false);
+		IEnumerator enumerator = this.settingsLanguagesContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.settingsContent.transform.FindChild("LanguagesButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.gc.proTip.SetProTipEscText();
+	}
+
+	public void OpenSettingsTwitch()
+	{
+		this.settingsTwitch.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.settingsTwitchContent.transform.FindChild("TwitchOnButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsTwitch.transform.FindChild("InstructionText").GetComponent<Text>();
+		GameObject.Find("TwitchNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
+		GameObject.Find("TwitchChannelField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
+		GameObject.Find("TwitchOAuthField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchOAuth", "Interface");
+		if (this.gc.sessionDataBig.twitchName != string.Empty)
+		{
+			GameObject.Find("TwitchNameField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchName;
+		}
+		if (this.gc.sessionDataBig.twitchChannel != string.Empty)
+		{
+			GameObject.Find("TwitchChannelField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchChannel;
+		}
+		if (this.gc.sessionDataBig.twitchOAuth != string.Empty)
+		{
+			GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchOAuth;
+		}
+		this.instructionText.text = string.Empty;
+		this.curNumChoices = 10f;
+		this.curScrollBar = this.settingsTwitch.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.SetTwitchOnText();
+		this.SetTwitchVoteDurationText();
+		this.SetTwitchTraitsText();
+		this.SetTwitchLevelFeelingsText();
+		this.SetTwitchRewardsText();
+	}
+
+	public void CloseSettingsTwitch()
+	{
+		string text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
+		string text2 = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
+		string text3 = GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text;
+		this.gc.sessionDataBig.twitchName = text;
+		this.gc.sessionDataBig.twitchChannel = text2;
+		this.gc.sessionDataBig.twitchOAuth = text3;
+		if (this.gc.sessionDataBig.twitchOn && text != string.Empty && text2 != string.Empty && text3 != string.Empty)
+		{
+			this.gc.twitchFunctions.SignIn(text, text2, text3);
+		}
+		if (!this.gc.debugMode)
+		{
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+		}
+		this.settingsTwitch.SetActive(false);
+		IEnumerator enumerator = this.settingsTwitchContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.settingsContent.transform.FindChild("TwitchButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+	}
+
+	public void ResetDefaultsTwitch()
+	{
+		this.gc.sessionDataBig.twitchOn = false;
+		this.SetTwitchOnText();
+		this.gc.sessionDataBig.twitchName = string.Empty;
+		this.gc.sessionDataBig.twitchChannel = string.Empty;
+		this.gc.sessionDataBig.twitchOAuth = string.Empty;
+		this.gc.sessionDataBig.twitchVoteDuration = 30;
+		this.SetTwitchVoteDurationText();
+		this.gc.sessionDataBig.twitchTraits = true;
+		this.SetTwitchTraitsText();
+		this.gc.sessionDataBig.twitchLevelFeelings = true;
+		this.SetTwitchLevelFeelingsText();
+		this.gc.sessionDataBig.twitchRewards = true;
+		this.SetTwitchRewardsText();
+	}
+
+	public void OpenControlSetup()
+	{
+		this.controlSetup.SetActive(true);
+		this.SetControllerTypeText();
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+		this.controlSetupContent.transform.FindChild("ControllerTypeButton").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("P2MustUseGamepad", "Interface") + ")";
+		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curNumChoices = 18f;
+		this.curScrollBar = this.controlSetup.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.instructionText.text = string.Empty;
+		this.SetCameraSpeedKeyboardText();
+		this.SetCameraSpeedG1Text();
+		this.SetCameraSpeedG2Text();
+		this.SetCameraSpeedG3Text();
+		this.SetCameraSpeedG4Text();
+		this.SetVibrationG1Text();
+		this.SetVibrationG2Text();
+		this.SetVibrationG3Text();
+		this.SetVibrationG4Text();
+		this.SetButtonImagesG1Text();
+		this.SetButtonImagesG2Text();
+		this.SetButtonImagesG3Text();
+		this.SetButtonImagesG4Text();
+	}
+
+	public void OpenControlSetupOld()
+	{
+		this.controlSetup.SetActive(true);
+		this.SetPlayerNumText();
+		this.SetControllerTypeText();
+		this.SetControlText();
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.controlSetup.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+	}
+
+	public void OpenControlSetup2()
+	{
+		this.controlMapper.Open();
+		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(true);
+		if (!this.translatedControlMapper)
+		{
+			this.translatedControlMapper = true;
+			Text[] componentsInChildren = this.controlMapper.GetComponentsInChildren<Text>(true);
+			foreach (Text text in componentsInChildren)
+			{
+				if (text.name.Contains("InputGridLabel"))
+				{
+					text.text = this.gc.nameDB.GetName(text.text, "Interface");
+				}
+			}
+		}
+	}
+
+	public void OpenControlSetup3()
+	{
+		this.controlMapper2.Open();
+		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(true);
+		if (!this.translatedControlMapper2)
+		{
+			this.translatedControlMapper2 = true;
+			Text[] componentsInChildren = this.controlMapper2.GetComponentsInChildren<Text>(true);
+			foreach (Text text in componentsInChildren)
+			{
+				if (text.name.Contains("InputGridLabel"))
+				{
+					text.text = this.gc.nameDB.GetName(text.text, "Interface");
+				}
+			}
+		}
+		if (this.player1Controller == "Keyboard")
+		{
+			this.controlMapper2.transform.FindChild("Canvas").transform.FindChild("MainPageGroup").transform.FindChild("MainContent").transform.FindChild("MainContentInner").transform.FindChild("PlayersGroup").transform.FindChild("ButtonLayoutGroup").transform.FindChild("Player1Button").GetComponent<CustomButton>().onClick.Invoke();
+		}
+		else
+		{
+			this.controlMapper2.transform.FindChild("Canvas").transform.FindChild("MainPageGroup").transform.FindChild("MainContent").transform.FindChild("MainContentInner").transform.FindChild("PlayersGroup").transform.FindChild("ButtonLayoutGroup").transform.FindChild("Player0Button").GetComponent<CustomButton>().onClick.Invoke();
+		}
+	}
+
+	public void CloseControlSetup()
+	{
+		this.gc.saveLoad.SaveSettings();
+		this.gc.saveLoad.SaveTechSettings();
+		this.controlSetup.SetActive(false);
+		IEnumerator enumerator = this.controlSetupContent.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.settingsContent.transform.FindChild("ControlSetupButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.gc.proTip.SetProTipEscText();
+	}
+
+	public void ResetDefaultsControlSetup()
+	{
+		this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
+		this.SetCameraSpeedKeyboardText();
+		this.gc.sessionDataBig.cameraSpeedG1 = 0.025f;
+		this.SetCameraSpeedG1Text();
+		this.gc.sessionDataBig.cameraSpeedG2 = 0.025f;
+		this.SetCameraSpeedG2Text();
+		this.gc.sessionDataBig.cameraSpeedG3 = 0.025f;
+		this.SetCameraSpeedG3Text();
+		this.gc.sessionDataBig.cameraSpeedG4 = 0.025f;
+		this.SetCameraSpeedG4Text();
+		this.gc.sessionDataBig.vibrationG1 = 100;
+		this.SetVibrationG1Text();
+		this.gc.sessionDataBig.vibrationG2 = 100;
+		this.SetVibrationG2Text();
+		this.gc.sessionDataBig.vibrationG3 = 100;
+		this.SetVibrationG3Text();
+		this.gc.sessionDataBig.vibrationG4 = 100;
+		this.SetVibrationG4Text();
+		this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
+		this.SetButtonImagesG1Text();
+		this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
+		this.SetButtonImagesG2Text();
+		this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
+		this.SetButtonImagesG3Text();
+		this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
+		this.SetButtonImagesG4Text();
+	}
+
+	public void CloseControlSetupOld()
+	{
+	}
+
+	public void CloseControlSetup2()
+	{
+		this.controlMapper.Close(true);
+		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+		this.curSelected = this.controlSetupContent.transform.FindChild("ControlSetup2Button").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+	}
+
+	public void CloseControlSetup3()
+	{
+		this.controlMapper2.Close(true);
+		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+		this.curSelected = this.controlSetupContent.transform.FindChild("ControlSetup3Button").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+	}
+
+	public void OpenCharSelect(string menuType)
+	{
+		this.characterSelect.SetActive(true);
+		this.charSelectType = menuType;
+		this.previousCurSelected = this.curSelected;
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.controllerSelectText1 = this.characterSelect.transform.FindChild("ControllerSelect1").GetComponentInChildren<Text>();
+		this.controllerSelectText2 = this.characterSelect.transform.FindChild("ControllerSelect2").GetComponentInChildren<Text>();
+		this.characterSelectText1 = this.characterSelect.transform.FindChild("CharacterSelectText1").GetComponent<Text>();
+		this.characterSelectText2 = this.characterSelect.transform.FindChild("CharacterSelectText2").GetComponent<Text>();
+		this.characterSelectText1.text = this.newCharacter;
+		if (this.player2Controller != "None")
+		{
+			this.characterSelectText2.text = this.newCharacter2;
+		}
+		else
+		{
+			this.characterSelectText2.text = this.gc.nameDB.GetName("None", "Interface");
+		}
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.characterSelect.transform.FindChild("StartButton").GetComponent<Selectable>();
+		if (this.gc.freeVersion)
+		{
+			GameObject gameObject = this.characterSelect.transform.FindChild("StartButton3").gameObject;
+			GameObject gameObject2 = this.characterSelect.transform.FindChild("StartButton4").gameObject;
+			gameObject.GetComponent<Selectable>().interactable = false;
+			gameObject2.GetComponent<Selectable>().interactable = false;
+			gameObject.transform.FindChild("Text").GetComponent<Text>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 90);
+			gameObject2.transform.FindChild("Text").GetComponent<Text>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 90);
+			GameObject gameObject3 = this.characterSelect.transform.FindChild("SteamOnlyText3").gameObject;
+			GameObject gameObject4 = this.characterSelect.transform.FindChild("SteamOnlyText4").gameObject;
+			gameObject3.SetActive(true);
+			gameObject4.SetActive(true);
+			gameObject3.GetComponent<Text>().text = this.gc.nameDB.GetName("Steam", "Interface");
+			gameObject4.GetComponent<Text>().text = this.gc.nameDB.GetName("Steam", "Interface");
+		}
+	}
+
+	public void PressedCloseCharSelect()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseCharSelect();
+	}
+
+	public void CloseCharSelect()
+	{
+		this.characterSelect.SetActive(false);
+		this.yesNoScreen.gameObject.SetActive(false);
+		IEnumerator enumerator = this.characterSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.previousCurSelected;
+	}
+
+	public void OpenFeedbackForm()
+	{
+		if (this.gc.freeVersion && !this.gc.betaBranch)
+		{
+			this.feedbackForm.gameObject.SetActive(true);
+			base.transform.FindChild("FeedbackFree").gameObject.SetActive(true);
+		}
+		else
+		{
+			this.feedbackForm.gameObject.SetActive(true);
+		}
+		this.feedbackForm.JustOpened();
+	}
+
+	public void CloseFeedbackForm()
+	{
+		if (this.gc.freeVersion && !this.gc.betaBranch)
+		{
+			this.feedbackForm.gameObject.SetActive(false);
+			base.transform.FindChild("FeedbackFree").gameObject.SetActive(false);
+		}
+		else
+		{
+			this.feedbackForm.gameObject.SetActive(false);
+		}
+	}
+
+	public void OpenYesNoScreen()
+	{
+		this.yesNoScreen.gameObject.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.yesNoScreen.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.yesNoType, "Interface");
+		this.curSelected = this.yesNoScreen.transform.FindChild("NoButton").GetComponent<Selectable>();
+	}
+
+	public void CloseYesNoScreen()
+	{
+		this.yesNoScreen.gameObject.SetActive(false);
+		IEnumerator enumerator = this.yesNoScreen.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		if (this.yesNoType == "EndGame")
+		{
+			this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "QuitGame")
+		{
+			this.curSelected = base.transform.FindChild("Quit").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "QuitToMainMenu")
+		{
+			this.curSelected = base.transform.FindChild("SettingsButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "RestartDemo")
+		{
+			this.curSelected = base.transform.FindChild("ReadThisButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "PlayerLeave")
+		{
+			this.curSelected = base.transform.FindChild("SettingsButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "ControllerTypeWarning")
+		{
+			this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "ResetControlsWarning")
+		{
+			this.curSelected = this.controlSetupContent.transform.FindChild("ResetControlsButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "ChangeControlsWarning")
+		{
+			this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "ResolutionRevert")
+		{
+			base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
+			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty;
+			if (!this.dontRevertResolution)
+			{
+				Screen.SetResolution(1024, 768, false);
+			}
+			this.dontRevertResolution = false;
+			this.curSelected = this.firstGraphicsSelect.transform.FindChild("DoneButtonGraphics").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "CantDoSplitScreen")
+		{
+			this.CloseCharSelect();
+			if (this.charSelectType == "HomeBase")
+			{
+				this.curSelected = this.gameStartMenuContent.transform.FindChild("HomeBaseButton").GetComponent<Selectable>();
+			}
+			else
+			{
+				this.curSelected = this.gameStartMenuContent.transform.FindChild("QuickStartButton").GetComponent<Selectable>();
+			}
+		}
+		this.yesNoType = string.Empty;
+	}
+
+	public void OpenNotification()
+	{
+		if (this.notificationType != "JoinMatchFailed")
+		{
+			this.previousCurSelected = this.curSelected;
+		}
+		this.notification.gameObject.SetActive(true);
+		if (this.curSelected != null)
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		}
+		if (this.notificationType == "TakesEffectNextLevel")
+		{
+			this.notification.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface");
+		}
+		else
+		{
+			this.notification.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.notificationType, "Interface");
+		}
+		this.curSelected = this.notification.transform.FindChild("OKButton").GetComponent<Selectable>();
+	}
+
+	public void CloseNotification()
+	{
+		this.notification.gameObject.SetActive(false);
+		IEnumerator enumerator = this.notification.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		if (this.notificationType == "CantChangeControls")
+		{
+			this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+		}
+		else if (this.notificationType == "CantChangeControlsSpecific")
+		{
+			this.curSelected = this.controlSetupContent.transform.FindChild("PlayerNumButton").GetComponent<Selectable>();
+		}
+		else if (this.notificationType == "CantChangeControlsBroken")
+		{
+			this.curSelected = this.controlSetupContent.transform.FindChild("PlayerNumButton").GetComponent<Selectable>();
+		}
+		else if (this.notificationType == "CantChangeAutoSort")
+		{
+			this.curSelected = this.settingsGameplayContent.transform.FindChild("AutoSortInventoryButton").GetComponent<Selectable>();
+		}
+		else if (this.notificationType == "JoinMatchFailed")
+		{
+			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
+		}
+		else if (this.notificationType == "NotLoggedIntoSteam")
+		{
+			if (this.multiplayerHost.activeSelf)
+			{
+				this.PressedCloseMultiplayerHost();
+			}
+			else if (this.multiplayerJoin.activeSelf)
+			{
+				this.PressedCloseMultiplayerJoin();
+			}
+		}
+		else
+		{
+			this.curSelected = this.previousCurSelected;
+		}
+		this.notificationType = string.Empty;
+	}
+
+	public void OpenPasswordEntry()
+	{
+		this.previousCurSelected = this.curSelected;
+		this.passwordEntry.gameObject.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.passwordEntry.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("EnterPassword", "Interface");
+		this.curSelected = this.passwordEntry.transform.FindChild("SubmitPasswordButton").GetComponent<Selectable>();
+		this.passwordEntry.transform.FindChild("PasswordEntryField").GetComponent<InputField>().Select();
+		this.virtualKeyboardType = "EnterPassword";
+		this.AccessVirtualKeyboard();
+	}
+
+	public void ClosePasswordEntry()
+	{
+		this.passwordEntry.gameObject.SetActive(false);
+		IEnumerator enumerator = this.notification.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.previousCurSelected;
+	}
+
+	public void OpenMultBetaNotification()
+	{
+		this.previousCurSelected = this.curSelected;
+		this.multBetaNotification.gameObject.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.multBetaNotification.transform.FindChild("NoThanksButton").GetComponent<Selectable>();
+	}
+
+	public void CloseMultBetaNotification()
+	{
+		this.multBetaNotification.gameObject.SetActive(false);
+		IEnumerator enumerator = this.notification.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.curSelected = this.previousCurSelected;
+	}
+
+	public void OpenConnecting()
+	{
+		this.previousCurSelected = this.curSelected;
+		this.connecting.gameObject.SetActive(true);
+		if (this.curSelected != null)
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		}
+		this.connecting.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Connecting", "Interface");
+		this.curSelected = this.connecting.transform.FindChild("CancelConnectingButton").GetComponent<Selectable>();
+	}
+
+	public void CloseConnecting()
+	{
+		if (this.connecting != null)
+		{
+			this.connecting.gameObject.SetActive(false);
+			IEnumerator enumerator = this.connecting.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.GetComponent<MenuButtonHelper>())
+					{
+						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+		}
+		this.curSelected = this.previousCurSelected;
+	}
+
+	public void OpenTwitchSignIn()
+	{
+		this.twitchSignIn.gameObject.SetActive(true);
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.twitchSignIn.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchSignIn", "Interface");
+		GameObject.Find("TwitchNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
+		GameObject.Find("TwitchChannelField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
+	}
+
+	public void CloseTwitchSignIn()
+	{
+		this.twitchSignIn.gameObject.SetActive(false);
+		IEnumerator enumerator = this.notification.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.OpenReadThis();
+	}
+
+	public void OpenFirstControllerSelect()
+	{
+		Screen.SetResolution(1024, 768, false);
+		this.firstControllerSelect.gameObject.SetActive(true);
+		this.firstControllerSelect.transform.FindChild("KeyboardButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
+		this.firstControllerSelect.transform.FindChild("GamepadButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
+		this.gc.ChangeFont();
+	}
+
+	public void CloseFirstControllerSelect()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.firstControllerSelect.gameObject.SetActive(false);
+		IEnumerator enumerator = this.firstControllerSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.gc.proTip.SetProTipEscText();
+		this.OpenFirstGraphicsSelect();
+	}
+
+	public void OpenFirstGraphicsSelect()
+	{
+		this.firstGraphicsSelect.gameObject.SetActive(true);
+		if (this.curSelected != null)
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		}
+		this.curSelected = this.firstGraphicsSelect.transform.FindChild("ResolutionButton").GetComponent<Selectable>();
+		this.SetMonitorNumText();
+		this.fullScreen = this.gc.sessionDataBig.fullScreen;
+		this.SetFullScreenText();
+		this.resolutions = Screen.resolutions;
+		int num = 0;
+		foreach (Resolution resolution in this.resolutions)
+		{
+			if (resolution.width == Screen.width && resolution.height == Screen.height)
+			{
+				this.resNum = num;
+				this.gc.sessionDataBig.resNum = this.resNum;
+			}
+			num++;
+		}
+		this.resNum = Screen.resolutions.Length - 1;
+		this.gc.sessionDataBig.resNum = this.resNum;
+		this.gc.sessionDataBig.fullScreen = true;
+		this.SetResolutionText();
+	}
+
+	public void CloseFirstGraphicsSelect()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		Screen.SetResolution(this.resolutions[this.resNum].width, this.resolutions[this.resNum].height, this.gc.sessionDataBig.fullScreen);
+		this.yesNoType = "ResolutionRevert";
+		this.OpenYesNoScreen();
+		this.resolutionRevertCountdownCoroutine = base.StartCoroutine(this.ResolutionRevertCountdown());
+	}
+
+	private IEnumerator ResolutionRevertCountdown()
+	{
+		int countdownNumber = 10;
+		while (countdownNumber > 0)
+		{
+			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty + countdownNumber;
+			countdownNumber--;
+			yield return new WaitForSeconds(1f);
+		}
+		this.PressedNoButton();
+		yield break;
+	}
+
+	private IEnumerator CloseFirstGraphicsSelect2()
+	{
+		this.gc.saveLoad.SaveSettings();
+		this.gc.saveLoad.SaveTechSettings(true);
+		if (!this.gc.sessionDataBig.finishedTutorial)
+		{
+			this.blackScreen.SetActive(true);
+		}
+		yield return null;
+		this.firstGraphicsSelect.gameObject.SetActive(false);
+		IEnumerator enumerator = this.firstGraphicsSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		if (this.gc.freeVersion)
+		{
+			this.OpenReadThis();
+		}
+		else if (!this.gc.sessionDataBig.finishedTutorial)
+		{
+			this.charSelectType = "Tutorial";
+			this.PressedStartGame(1);
+		}
+		else
+		{
+			this.genericJustClosed = true;
+			base.StartCoroutine(this.GenericJustClosed());
+			this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+		}
+		yield break;
+	}
+
+	private IEnumerator GenericJustClosed()
+	{
+		yield return null;
+		this.genericJustClosed = false;
+		yield break;
+	}
+
+	public void OpenFirstLanguageSelect()
+	{
+		this.firstLanguageSelect.gameObject.SetActive(true);
+		this.firstLanguageSelect.transform.FindChild("EnglishButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("English", "Interface");
+		this.firstLanguageSelect.transform.FindChild("TranslationFilesButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("TranslationFiles", "Interface");
+	}
+
+	public void CloseFirstLanguageSelect()
+	{
+		base.StartCoroutine(this.CloseFirstLanguageSelect2());
+	}
+
+	private IEnumerator CloseFirstLanguageSelect2()
+	{
+		yield return null;
+		this.firstLanguageSelect.gameObject.SetActive(false);
+		IEnumerator enumerator = this.firstLanguageSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.OpenFirstControllerSelect();
+		yield break;
+	}
+
+	private IEnumerator PauseCoroutine()
+	{
+		bool justOpenedMenu = true;
+		while (this.onMenu)
+		{
+			if (!justOpenedMenu)
+			{
+				if (this.controlMapper.isOpen || this.controlMapper2.isOpen)
+				{
+					this.controlMapperWasJustOpen2 = true;
+				}
+				else
+				{
+					if (this.controlMapperWasJustOpen2)
+					{
+						this.controlMapperJustClosed2 = true;
+						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
+						this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+					}
+					this.controlMapperWasJustOpen2 = false;
+				}
+				if (this.notification.activeSelf && Input.GetKeyDown(KeyCode.Return))
+				{
+					this.PressedOKButton();
+				}
+				if (!this.gc.demoMode)
+				{
+					if (this.passwordEntry.activeSelf && Input.GetKeyDown(KeyCode.Return))
+					{
+						this.PressedSubmitPasswordButton();
+					}
+					if (this.settingsTwitch.activeSelf && Input.GetKeyDown(KeyCode.Tab))
+					{
+						if (GameObject.Find("TwitchNameField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("TwitchChannelField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("TwitchChannelField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("TwitchOAuthField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("TwitchOAuthField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("TwitchOAuthField").GetComponent<InputField>().DeactivateInputField();
+						}
+					}
+					if (this.multiplayerHost.activeSelf && Input.GetKeyDown(KeyCode.Tab))
+					{
+						if (GameObject.Find("HostNameField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("HostPlayerNameField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("HostPlayerNameField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("HostPasswordField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("HostPasswordField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("HostPasswordField").GetComponent<InputField>().DeactivateInputField();
+						}
+					}
+					if (this.multiplayerJoin.activeSelf && Input.GetKeyDown(KeyCode.Tab) && GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().isFocused)
+					{
+						GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().DeactivateInputField();
+					}
+					if (this.multiplayerLAN.activeSelf && Input.GetKeyDown(KeyCode.Tab))
+					{
+						if (GameObject.Find("LANPlayerNameField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("LANHostPortField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("LANHostPortField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("LANClientAddressField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("LANClientAddressField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("LANClientPortField").GetComponent<InputField>().ActivateInputField();
+						}
+						else if (GameObject.Find("LANClientPortField").GetComponent<InputField>().isFocused)
+						{
+							GameObject.Find("LANClientPortField").GetComponent<InputField>().DeactivateInputField();
+						}
+					}
+				}
+				if (this.firstControllerSelect.activeSelf)
+				{
+					if (Input.GetKeyDown("joystick 1 button 0"))
+					{
+						this.PressedFirstControllerSelectGamepad();
+					}
+					else if (Input.GetKeyDown("joystick 2 button 0"))
+					{
+						this.PressedFirstControllerSelectGamepad();
+					}
+					else if (Input.GetKeyDown("joystick 3 button 0"))
+					{
+						this.PressedFirstControllerSelectGamepad();
+					}
+					else if (Input.GetKeyDown("joystick 4 button 0"))
+					{
+						this.PressedFirstControllerSelectGamepad();
+					}
+				}
+				else if (((Input.GetButtonDown("Menu") && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UICancel") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UICancel") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UICancel") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UICancel")) && this.gc.playerAgent.controllerType == "Gamepad" && !this.controlMapperWindowWasJustOpen && !this.controlMapper2WindowWasJustOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ")) && this.gc.playerAgent.controllerType == "Keyboard" && !this.settings.activeSelf)) && !this.stoppedModifyingTwitchField && !this.accessingVirtualKeyboard)
+				{
+					if (Time.timeScale == 0f || this.gc.multiplayerMode || !this.gc.sessionDataBig.startedGame)
+					{
+						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
+						if (this.yesNoScreen.activeSelf)
+						{
+							this.CloseYesNoScreen();
+						}
+						else if (this.gc.demoMode)
+						{
+							this.CloseMainMenu();
+						}
+						else if (this.notification.activeSelf)
+						{
+							this.CloseNotification();
+						}
+						else if (this.passwordEntry.activeSelf)
+						{
+							this.ClosePasswordEntry();
+						}
+						else if (this.multBetaNotification.activeSelf)
+						{
+							this.CloseMultBetaNotification();
+						}
+						else if (this.connecting.activeSelf)
+						{
+							this.CloseConnecting();
+						}
+						else if (this.readThis.activeSelf)
+						{
+							this.CloseReadThis();
+						}
+						else if (this.feedbackInfo.activeSelf)
+						{
+							this.CloseFeedbackInfo();
+						}
+						else if (this.screenBlocker.activeSelf)
+						{
+							this.screenBlocker.SetActive(false);
+						}
+						else if (this.controlMapper.isOpen)
+						{
+							this.CloseControlSetup2();
+						}
+						else if (this.controlMapper2.isOpen)
+						{
+							this.CloseControlSetup3();
+						}
+						else if (this.controlSetup.activeSelf && !this.changingKey)
+						{
+							this.CloseControlSetup();
+						}
+						else if (this.settingsGraphics.activeSelf)
+						{
+							this.CloseSettingsGraphics();
+						}
+						else if (this.settingsAudio.activeSelf)
+						{
+							this.CloseSettingsAudio();
+						}
+						else if (this.settingsGameplay.activeSelf)
+						{
+							this.CloseSettingsGameplay();
+						}
+						else if (this.settingsLanguages.activeSelf)
+						{
+							this.CloseSettingsLanguages();
+						}
+						else if (this.settingsTwitch.activeSelf)
+						{
+							this.CloseSettingsTwitch();
+						}
+						else if (this.settings.activeSelf)
+						{
+							this.CloseSettings();
+						}
+						else if (this.multiplayerHost.activeSelf)
+						{
+							this.CloseMultiplayerHost();
+						}
+						else if (this.multiplayerJoin.activeSelf)
+						{
+							this.CloseMultiplayerJoin();
+						}
+						else if (this.multiplayerLAN.activeSelf)
+						{
+							this.CloseMultiplayerLAN();
+						}
+						else if (this.multiplayerSettings.activeSelf)
+						{
+							this.CloseMultiplayerSettings();
+						}
+						else if (this.multiplayerMenu.activeSelf)
+						{
+							this.CloseMultiplayerMenu();
+						}
+						else if (this.dailyRunScreen.activeSelf)
+						{
+							this.CloseDailyRunScreen();
+						}
+						else if (this.characterSelect.gameObject.activeSelf)
+						{
+							this.CloseCharSelect();
+						}
+						else if (this.gameStartMenu.activeSelf)
+						{
+							this.CloseGameStartMenu();
+						}
+						else if (this.feedbackForm.gameObject.activeSelf)
+						{
+							if (!this.feedbackForm.isRunning)
+							{
+								this.CloseFeedbackForm();
+							}
+						}
+						else if (!this.titleScreen)
+						{
+							this.CloseMainMenu();
+						}
+					}
+					else if (!this.gc.multiplayerMode && this.gc.sessionDataBig.startedGame)
+					{
+						this.gc.mainTimeScale = 0f;
+					}
+				}
+				this.gc.mainGUI.CheckMouseOver();
+				this.controlMapperJustClosed2 = false;
+			}
+			justOpenedMenu = false;
+			this.stoppedModifyingTwitchField = false;
+			yield return null;
+		}
+		yield break;
+	}
+
+	public void PressedReadThis()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.titleScreen)
+		{
+			this.OpenReadThis();
+		}
+		else if (this.gc.demoMode)
+		{
+			this.gc.sessionDataBig.player1Controller = "Gamepad";
+			this.PressedRestartDemo();
+		}
+		else
+		{
+			this.OpenSettings();
+		}
+	}
+
+	public void PressedFeedbackInfo()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenFeedbackInfo();
+	}
+
+	public void PressedGameStartMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenGameStartMenu();
+	}
+
+	public void PressedQuickStart()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenCharSelect("QuickStart");
+	}
+
+	public void PressedHomeBase()
+	{
+		if (!this.gc.freeVersion)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+			this.OpenCharSelect("HomeBase");
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+		}
+	}
+
+	public void PressedDailyRunScreen()
+	{
+		if (!this.gc.freeVersion)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+			this.OpenDailyRunScreen();
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+		}
+	}
+
+	public void PressedMultiplayerMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.gc.betaBranch || !this.gc.freeVersion)
+		{
+			this.OpenMultiplayerMenu();
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+		}
+	}
+
+	public void PressedMultiplayerHost()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenMultiplayerHost();
+	}
+
+	public void PressedMultiplayerJoin()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenMultiplayerJoin();
+	}
+
+	public void PressedMultiplayerLAN()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenMultiplayerLAN();
+	}
+
+	public void PressedMultiplayerSettings()
+	{
+	}
+
+	public void PressedSettings()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.titleScreen)
+		{
+			this.OpenSettings();
+		}
+		else if (this.gc.demoMode)
+		{
+			this.PressedPlayerLeave();
+		}
+		else
+		{
+			this.yesNoType = "QuitToMainMenu";
+			this.OpenYesNoScreen();
+		}
+	}
+
+	public void PressedSettingsGraphics()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenSettingsGraphics();
+	}
+
+	public void PressedSettingsAudio()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenSettingsAudio();
+	}
+
+	public void PressedSettingsGameplay()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenSettingsGameplay();
+	}
+
+	public void PressedSettingsLanguages()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenSettingsLanguages();
+	}
+
+	public void PressedSettingsTwitch()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenSettingsTwitch();
+	}
+
+	public void PressedControlSetup()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenControlSetup();
+	}
+
+	public void PressedControlSetup2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenControlSetup2();
+	}
+
+	public void PressedControlSetup3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenControlSetup3();
+	}
+
+	public void PressedReturnToGame()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.titleScreen && this.canResumeSavedGame)
+		{
+			this.RestoreGame();
+		}
+		else
+		{
+			this.CloseMainMenu();
+		}
+	}
+
+	public void PressedFirstControllerSelectKeyboard()
+	{
+		if (this.gc.sessionDataBig.player1Controller == "Gamepad")
+		{
+			this.IncreaseControllerType();
+		}
+		this.genericJustClosed = true;
+		base.StartCoroutine(this.GenericJustClosed());
+		this.CloseFirstControllerSelect();
+	}
+
+	public void PressedFirstControllerSelectGamepad()
+	{
+		if (this.gc.sessionDataBig.player1Controller != "Gamepad")
+		{
+			this.IncreaseControllerType();
+		}
+		this.CloseControlSetup();
+		this.CloseFirstControllerSelect();
+	}
+
+	public void PressedFirstLanguageSelectEnglish()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseFirstLanguageSelect();
+	}
+
+	public void PressedFirstLanguageSelectTranslationFiles()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.IncreaseFanTranslationsOn();
+		this.CloseFirstLanguageSelect();
+	}
+
+	public void PressedRestartGame()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.titleScreen)
+		{
+			this.PressedGameStartMenu();
+		}
+		else if (this.gc.demoMode)
+		{
+			this.PressedReturnToGame();
+		}
+		else if (this.gc.levelType == "HomeBase")
+		{
+			this.CloseMainMenu();
+		}
+		else if (this.gc.levelType == "Tutorial")
+		{
+			if (!this.gc.sessionDataBig.finishedTutorial)
+			{
+				this.gc.sessionDataBig.finishedTutorial = true;
+				this.gc.unlocks.SaveUnlockData();
+			}
+			this.CloseMainMenu();
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				Cursor.visible = true;
+			}
+			this.gc.loadLevel.RestartGame(0);
+		}
+		else if (this.gc.cinematic)
+		{
+			this.CloseMainMenu();
+			this.gc.cinematics.CinematicFade();
+		}
+		else if (!this.endedGame && !this.gc.mainGUI.openedCharacterSelect)
+		{
+			this.yesNoType = "EndGame";
+			this.OpenYesNoScreen();
+		}
+	}
+
+	public void PressedRestartDemo()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.yesNoType = "RestartDemo";
+		this.OpenYesNoScreen();
+	}
+
+	public void PressedPlayerLeave()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.yesNoType = "PlayerLeave";
+		this.OpenYesNoScreen();
+	}
+
+	public void PressedQuitGame()
+	{
+		if (this.gc.demoMode)
+		{
+			this.gc.sessionDataBig.player1Controller = "Keyboard";
+			this.gc.sessionDataBig.player2Controller = "Gamepad";
+			this.PressedStartGame(2);
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+			this.yesNoType = "QuitGame";
+			this.OpenYesNoScreen();
+		}
+	}
+
+	public void PressedStartDailyRun()
+	{
+		this.gc.sessionDataBig.dailyRun = true;
+		this.gc.sessionDataBig.dailyRunSeed = this.dailyRunSeed;
+		this.gc.sessionDataBig.dailyRunDate = this.dailyRunDate;
+		this.gc.sessionDataBig.newCharacter = this.dailyRunCharacter;
+		this.gc.challenges.Add(this.dailyRunMutator);
+		if (this.dailyRunMutator2 != string.Empty && this.dailyRunMutator2 != null)
+		{
+			this.gc.challenges.Add(this.dailyRunMutator2);
+		}
+		if (this.dailyRunMutator3 != string.Empty && this.dailyRunMutator3 != null)
+		{
+			this.gc.challenges.Add(this.dailyRunMutator3);
+		}
+		this.gc.sessionDataBig.challenges = this.gc.challenges;
+		this.gc.SetDailyRunText();
+		this.PressedStartGame(1);
+	}
+
+	public void PressedDailyRunLeaderboards()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+	}
+
+	public void PressedResumeHostMatch()
+	{
+		this.resumingMultGame = true;
+		this.PressedStartHostMatch();
+	}
+
+	public void ResumeMultGameSetup()
+	{
+		this.gc.sessionDataBig.restoringGame = true;
+		this.gc.saveGame.Load();
+		this.gc.sessionDataBig.nextLevelType = "Normal";
+		this.gc.sessionData.gotData = true;
+		this.gc.loadLevel.IncreaseLevel();
+	}
+
+	public void PressedStartHostMatch()
+	{
+		if (this.levelSettingHost == "ResumeGame")
+		{
+			this.resumingMultGame = true;
+		}
+		string text = GameObject.Find("HostNameField").GetComponent<InputField>().text;
+		string text2 = GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text;
+		string text3 = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
+		if (text3 == null)
+		{
+			text3 = string.Empty;
+		}
+		if (!this.gc.networkManagerExtra.usingSteam)
+		{
+			if (text2.Length > 20)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "PlayerNameTooLong";
+				this.OpenNotification();
+				this.resumingMultGame = false;
+				return;
+			}
+			if (text2.Length == 0)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "PlayerNameBlank";
+				this.OpenNotification();
+				this.resumingMultGame = false;
+				return;
+			}
+			if (text.Contains("^") || text2.Contains("^") || text.Contains("|") || text2.Contains("|") || text.Contains(":") || text2.Contains(":"))
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NamesCantContainChar";
+				this.OpenNotification();
+				this.resumingMultGame = false;
+				return;
+			}
+			if ((text2.ToLower().Contains("madguy") || text2.ToLower().Contains("dabrowski")) && !this.devCheat)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NiceTry";
+				this.OpenNotification();
+				this.resumingMultGame = false;
+				return;
+			}
+		}
+		if (text.Length > 20)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "GameNameTooLong";
+			this.OpenNotification();
+			this.resumingMultGame = false;
+			return;
+		}
+		if (text.Length == 0)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "GameNameBlank";
+			this.OpenNotification();
+			this.resumingMultGame = false;
+			return;
+		}
+		if (this.resumingMultGame)
+		{
+			this.ResumeMultGameSetup();
+		}
+		if (this.gc.networkManagerExtra.usingSteam)
+		{
+			text2 = SteamFriends.GetPersonaName();
+		}
+		this.gc.sessionDataBig.multPlayerName = text2;
+		this.gc.sessionDataBig.multGameType = "Internet";
+		if (!this.gc.networkManagerExtra.usingSteam)
+		{
+			string text4 = text;
+			text = string.Concat(new string[]
+			{
+				text4,
+				"^",
+				text2,
+				"^",
+				this.gc.version,
+				"^",
+				text3,
+				"^"
+			});
+		}
+		this.currentConnectingType = "Host";
+		this.startingGame = true;
+		this.gc.multiplayerMode = true;
+		if (this.gc.networkManagerExtra.usingNATTraversal)
+		{
+			this.OpenConnecting();
+		}
+		else
+		{
+			this.OpenConnecting();
+		}
+		if (this.gc.networkManagerExtra.usingSteam)
+		{
+			this.gc.networkManagerExtra.CreateMatchSteam(text, text2, this.playerLimitSetting, text3);
+		}
+		else
+		{
+			this.gc.networkManagerExtra.CreateMatch(text, this.playerLimitSetting, text3);
+		}
+	}
+
+	public void PressedResumeLANHostButton()
+	{
+		this.resumingMultGame = true;
+		this.PressedStartLANHostButton();
+	}
+
+	public void PressedStartLANHostButton()
+	{
+		if (this.levelSettingLAN == "ResumeGame")
+		{
+			this.resumingMultGame = true;
+		}
+		string text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
+		string text2 = GameObject.Find("LANHostPortField").GetComponent<InputField>().text;
+		if (text.Length > 20)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "PlayerNameTooLong";
+			this.OpenNotification();
+			this.resumingMultGame = false;
+			return;
+		}
+		if (text.Length == 0)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "PlayerNameBlank";
+			this.OpenNotification();
+			this.resumingMultGame = false;
+			return;
+		}
+		if (text2.Length == 0)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "PortBlank";
+			this.OpenNotification();
+			this.resumingMultGame = false;
+			return;
+		}
+		if (this.resumingMultGame)
+		{
+			this.ResumeMultGameSetup();
+		}
+		this.gc.sessionDataBig.multPlayerName = text;
+		this.gc.sessionDataBig.multGameType = "LAN";
+		this.gc.networkManagerExtra.networkPort = int.Parse(text2);
+		this.BeginLANHostMatch();
+		this.gc.networkManagerExtra.StartHost();
+	}
+
+	public IEnumerator CheckForHostStarted()
+	{
+		Debug.Log("WAITING FOR SERVER ACTIVE");
+		while (!NetworkServer.active)
+		{
+			yield return null;
+		}
+		this.gc.mainTimeScale = this.gc.selectedTimeScale;
+		Debug.Log("WAITING FOR FACILITOR");
+		if (this.gc.networkManagerExtra.usingNATTraversal)
+		{
+			while (!this.gc.networkManagerExtra.checkedFacilitator)
+			{
+				yield return null;
+			}
+			Debug.Log("STOP WAITING FOR FACILITATOR");
+			this.gc.networkManagerExtra.checkedFacilitator = false;
+		}
+		this.BeginHostMatch();
+		yield break;
+	}
+
+	public void BeginHostMatch()
+	{
+		this.CloseConnecting();
+		this.CloseMultiplayerHost();
+		this.CloseMultiplayerMenu();
+		this.CloseGameStartMenu();
+		this.CloseMainMenu();
+		this.BeginHostMatch2();
+	}
+
+	public void BeginLANHostMatch()
+	{
+		this.CloseMultiplayerLAN();
+		this.CloseMultiplayerMenu();
+		this.CloseGameStartMenu();
+		this.CloseMainMenu();
+		this.BeginHostMatch2();
+	}
+
+	public void BeginHostMatch2()
+	{
+		this.onMenu = false;
+		this.titleScreen = false;
+		this.gc.multiplayerMode = true;
+		this.gc.sessionDataBig.multiplayerMode = true;
+		this.gc.proTip.gameObject.SetActive(true);
+		this.gc.proTip.myText.text = this.gc.nameDB.GetName("StartingGame", "Interface");
+		this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
+		this.gc.proTip.loadTotal = 8f;
+		this.gc.proTip.loadAmount = 1f;
+		this.gc.proTip.IncreaseLoadAmount();
+		this.gc.proTip.SetupEscText();
+		this.resumeGame.GetComponent<Button>().interactable = true;
+		Color color = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
+		this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
+		this.resumeGame.SetActive(true);
+		this.gc.sessionData.ClearData();
+		this.gc.sessionData.ClearNPCData();
+		this.gc.sessionData.gotData = false;
+		this.gc.sessionData.usedChunks.Clear();
+		if (!this.gc.sessionDataBig.restoringGame)
+		{
+			this.gc.sessionDataBig.curLevel = 1;
+			this.gc.sessionDataBig.curLevelEndless = 1;
+			this.gc.saveGame.Invalidate();
+		}
+		this.gc.sessionDataBig.startedGame = true;
+		this.gc.SetControllersAndLighting();
+		if ((this.levelSettingHost == "HomeBase" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "HomeBase" && this.gc.sessionDataBig.multGameType == "LAN"))
+		{
+			this.gc.levelType = "HomeBase";
+			this.gc.sessionDataBig.curLevel = 0;
+		}
+		else if ((this.levelSettingHost == "Floor2" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor2" && this.gc.sessionDataBig.multGameType == "LAN"))
+		{
+			this.gc.sessionDataBig.curLevel = 4;
+			this.gc.sessionDataBig.curLevelEndless = 4;
+			this.gc.sessionDataBig.comingFromElevator = true;
+		}
+		else if ((this.levelSettingHost == "Floor3" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor3" && this.gc.sessionDataBig.multGameType == "LAN"))
+		{
+			this.gc.sessionDataBig.curLevel = 7;
+			this.gc.sessionDataBig.curLevelEndless = 7;
+			this.gc.sessionDataBig.comingFromElevator = true;
+		}
+		else if ((this.levelSettingHost == "Floor4" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor4" && this.gc.sessionDataBig.multGameType == "LAN"))
+		{
+			this.gc.sessionDataBig.curLevel = 10;
+			this.gc.sessionDataBig.curLevelEndless = 10;
+			this.gc.sessionDataBig.comingFromElevator = true;
+		}
+		else if ((this.levelSettingHost == "Floor5" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor5" && this.gc.sessionDataBig.multGameType == "LAN"))
+		{
+			this.gc.sessionDataBig.curLevel = 13;
+			this.gc.sessionDataBig.curLevelEndless = 13;
+			this.gc.sessionDataBig.comingFromElevator = true;
+		}
+		this.gc.sessionDataBig.coopMode = this.coopMode;
+		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+		this.gc.sessionDataBig.newCharacter = string.Empty;
+		this.gc.sessionDataBig.newCharacter2 = string.Empty;
+		for (int i = 0; i < this.gc.networkManagerExtra.nextCharacter.Count; i++)
+		{
+			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
+		}
+		for (int j = 0; j < this.gc.networkManagerExtra.colorsAvailable.Count; j++)
+		{
+			this.gc.networkManagerExtra.colorsAvailable[j] = true;
+		}
+		Debug.Log("STARTING MATCH ");
+		this.gc.sessionDataBig.twitchOn = false;
+		this.gc.networkManagerExtra.gameObject.SetActive(true);
+		this.gc.sessionDataBig.startedFirstGame = true;
+		base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
+		base.transform.FindChild("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
+		if (!this.gc.freeVersion && !this.gc.demoMode)
+		{
+			this.nuggetSlot.SetActive(true);
+			this.mutatorList.gameObject.SetActive(true);
+		}
+		this.gc.SetVersionText();
+		this.gc.StartCoroutine(this.BeginHostMatch3());
+	}
+
+	private IEnumerator BeginHostMatch3()
+	{
+		yield return null;
+		this.gc.networkManagerExtra.canAddPlayer = true;
+		yield break;
+	}
+
+	public void CreateMatchFailed(string failReason)
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+		this.CloseConnecting();
+		this.notificationType = "CreateMatchFailed";
+		this.OpenNotification();
+	}
+
+	public void PressedJoinMatchUnet(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion)
+	{
+		string text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		this.myCurrentMatch = myMatch;
+		if (!myMatch.isPrivate)
+		{
+			myMatchPassword = string.Empty;
+		}
+		this.previousCurSelected = this.curSelected;
+		this.PressedJoinMatch(myMatchPassword, myMatchVersion);
+	}
+
+	public void PressedJoinMatchSteam(CSteamID myMatch, string myMatchPassword, string myMatchVersion)
+	{
+		string text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		this.myCurrentMatchSteam = myMatch;
+		this.previousCurSelected = this.curSelected;
+		this.PressedJoinMatch(myMatchPassword, myMatchVersion);
+	}
+
+	public void PressedJoinMatch(string myMatchPassword, string myMatchVersion)
+	{
+		string text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		this.myCurrentPassword = myMatchPassword;
+		if (!this.gc.networkManagerExtra.usingSteam)
+		{
+			if (text.Length > 20)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "PlayerNameTooLong";
+				this.OpenNotification();
+				return;
+			}
+			if (text.Length == 0)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "PlayerNameBlank";
+				this.OpenNotification();
+				return;
+			}
+			if (text.Contains("^") || text.Contains("|") || text.Contains(":"))
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NamesCantContainChar";
+				this.OpenNotification();
+				return;
+			}
+			if ((text.ToLower().Contains("madguy") || text.ToLower().Contains("dabrowski")) && !this.devCheat)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+				this.notificationType = "NiceTry";
+				this.OpenNotification();
+				return;
+			}
+		}
+		if (this.gc.version != myMatchVersion)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "DifferentVersions";
+			this.OpenNotification();
+			return;
+		}
+		if (this.gc.networkManagerExtra.usingSteam)
+		{
+			text = SteamFriends.GetPersonaName();
+		}
+		this.gc.sessionDataBig.multPlayerName = text;
+		this.gc.sessionDataBig.multGameType = "Internet";
+		if (myMatchPassword != string.Empty && this.gc.sessionDataBig.quitToMainMenuReason != "InvitedToMatch")
+		{
+			this.OpenPasswordEntry();
+		}
+		else
+		{
+			this.PressedJoinMatch2(string.Empty);
+		}
+	}
+
+	public void PressedSubmitPasswordButton()
+	{
+		string text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+		if (text == this.myCurrentPassword)
+		{
+			this.PressedJoinMatch2(text);
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.ClosePasswordEntry();
+			this.notificationType = "PasswordIncorrect";
+			this.OpenNotification();
+		}
+	}
+
+	public void PressedStartLANClientButton()
+	{
+		string text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
+		string text2 = GameObject.Find("LANClientPortField").GetComponent<InputField>().text;
+		string text3 = GameObject.Find("LANClientAddressField").GetComponent<InputField>().text;
+		if (text.Length > 20)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "PlayerNameTooLong";
+			this.OpenNotification();
+			return;
+		}
+		if (text.Length == 0)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "PlayerNameBlank";
+			this.OpenNotification();
+			return;
+		}
+		if (text2.Length == 0)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "PortBlank";
+			this.OpenNotification();
+			return;
+		}
+		if (text3.Length == 0)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "IPAddressBlank";
+			this.OpenNotification();
+			return;
+		}
+		this.gc.sessionDataBig.multPlayerName = text;
+		this.gc.sessionDataBig.multGameType = "LAN";
+		this.gc.networkManagerExtra.networkAddress = text3;
+		this.gc.networkManagerExtra.networkPort = int.Parse(text2);
+		this.currentConnectingType = "Client";
+		this.OpenConnecting();
+		this.checkForLANConnectCoroutine = base.StartCoroutine(this.CheckForLANConnect());
+		this.gc.networkManagerExtra.StartClient();
+	}
+
+	public IEnumerator CheckForLANConnect()
+	{
+		while (!this.gc.networkManagerExtra.IsClientConnected())
+		{
+			yield return null;
+		}
+		this.BeginLANJoinMatch();
+		yield break;
+	}
+
+	public IEnumerator CheckForInternetConnect()
+	{
+		Debug.Log("WAITING FOR CLIENT CONNECT");
+		while (!this.gc.networkManagerExtra.IsClientConnected())
+		{
+			yield return null;
+		}
+		this.gc.mainTimeScale = this.gc.selectedTimeScale;
+		if (this.gc.networkManagerExtra.usingNATTraversal)
+		{
+			Debug.Log("WAITING FOR FACILITOR");
+			while (!this.gc.networkManagerExtra.checkedFacilitator)
+			{
+				yield return null;
+			}
+			Debug.Log("STOP WAITING FOR FACILITATOR");
+			this.gc.networkManagerExtra.checkedFacilitator = false;
+		}
+		this.BeginJoinMatch();
+		yield break;
+	}
+
+	public void PressedJoinMatch2(string myPassword)
+	{
+		this.ClosePasswordEntry();
+		this.currentConnectingType = "Client";
+		if (this.gc.networkManagerExtra.usingNATTraversal)
+		{
+			this.OpenConnecting();
+			base.StartCoroutine(this.CheckForInternetConnect());
+		}
+		else
+		{
+			this.OpenConnecting();
+		}
+		if (this.gc.networkManagerExtra.usingSteam)
+		{
+			this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, myPassword);
+		}
+		else
+		{
+			this.gc.networkManagerExtra.JoinMatch(this.myCurrentMatch, myPassword);
+		}
+	}
+
+	public void BeginJoinMatch()
+	{
+		this.CloseConnecting();
+		this.CloseMultiplayerJoin();
+		this.CloseMultiplayerMenu();
+		this.CloseGameStartMenu();
+		this.CloseMainMenu();
+		this.BeginJoinMatch2();
+	}
+
+	public void BeginLANJoinMatch()
+	{
+		this.CloseConnecting();
+		this.CloseMultiplayerLAN();
+		this.CloseMultiplayerMenu();
+		this.CloseGameStartMenu();
+		this.CloseMainMenu();
+		this.BeginJoinMatch2();
+	}
+
+	public void BeginJoinMatch2()
+	{
+		this.onMenu = false;
+		this.titleScreen = false;
+		this.gc.multiplayerMode = true;
+		this.gc.sessionDataBig.multiplayerMode = true;
+		this.gc.proTip.gameObject.SetActive(true);
+		this.gc.proTip.myText.text = this.gc.nameDB.GetName("WaitingForHost", "Interface");
+		this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
+		this.gc.proTip.loadTotal = 8f;
+		this.gc.proTip.loadAmount = 1f;
+		this.gc.proTip.IncreaseLoadAmount();
+		this.gc.proTip.SetupEscText();
+		this.resumeGame.GetComponent<Button>().interactable = true;
+		Color color = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
+		this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
+		this.resumeGame.SetActive(true);
+		this.gc.sessionData.ClearData();
+		this.gc.sessionData.ClearNPCData();
+		this.gc.sessionData.gotData = false;
+		this.gc.sessionData.usedChunks.Clear();
+		this.gc.sessionDataBig.curLevel = 1;
+		this.gc.sessionDataBig.curLevelEndless = 1;
+		this.gc.sessionDataBig.startedGame = true;
+		this.gc.SetControllersAndLighting();
+		this.gc.sessionDataBig.coopMode = this.coopMode;
+		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+		this.gc.sessionDataBig.newCharacter = string.Empty;
+		this.gc.sessionDataBig.newCharacter2 = string.Empty;
+		for (int i = 0; i < this.gc.networkManagerExtra.nextCharacter.Count; i++)
+		{
+			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
+		}
+		for (int j = 0; j < this.gc.networkManagerExtra.colorsAvailable.Count; j++)
+		{
+			this.gc.networkManagerExtra.colorsAvailable[j] = true;
+		}
+		if (this.myCurrentMatch == null)
+		{
+			Debug.Log("JOINING MATCH");
+		}
+		else
+		{
+			Debug.Log("JOINING MATCH " + this.myCurrentMatch.name);
+		}
+		this.gc.sessionDataBig.twitchOn = false;
+		this.gc.networkManagerExtra.gameObject.SetActive(true);
+		this.gc.sessionDataBig.startedFirstGame = true;
+		this.gc.serverPlayer = false;
+		base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
+		base.transform.FindChild("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
+		if (!this.gc.freeVersion && !this.gc.demoMode)
+		{
+			this.nuggetSlot.SetActive(true);
+			this.mutatorList.gameObject.SetActive(true);
+		}
+		this.gc.SetVersionText();
+	}
+
+	public void JoinMatchFailed(string failReason)
+	{
+		Debug.Log("JoinMatchFailed " + failReason);
+		if (this.tryAnotherRegion < 3 && this.gc.networkManagerExtra.usingSteam)
+		{
+			this.tryAnotherRegion++;
+			string text = string.Empty;
+			if (this.tryAnotherRegion == 1)
+			{
+				text = "us1-mm.unet.unity3d.com";
+			}
+			else if (this.tryAnotherRegion == 2)
+			{
+				text = "eu1-mm.unet.unity3d.com";
+			}
+			else if (this.tryAnotherRegion == 3)
+			{
+				text = "ap1-mm.unet.unity3d.com";
+			}
+			Debug.Log("Retrying connect on " + text);
+			this.gc.networkManagerExtra.SetMatchHost(text, this.gc.networkManagerExtra.matchPort, true);
+			this.gc.networkManagerExtra.JoinMatchSteam(this.myCurrentMatchSteam, this.myCurrentPassword);
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.CloseConnecting();
+			this.notificationType = "JoinMatchFailed";
+			if (failReason.Contains("match is already full"))
+			{
+				this.notificationType = "ServerFull";
+			}
+			this.OpenNotification();
+			this.tryAnotherRegion = 0;
+		}
+	}
+
+	public void PressedCancelConnectingButton()
+	{
+		this.CloseConnecting();
+		if (this.currentConnectingType == "Host")
+		{
+			this.gc.networkManagerExtra.StopHost();
+			if (this.checkForHostStartedCoroutine != null)
+			{
+				base.StopCoroutine(this.checkForHostStartedCoroutine);
+			}
+			this.gc.multiplayerMode = false;
+			this.startingGame = false;
+			this.gc.networkManagerExtra.natHelper.StopAllCoroutines();
+			this.gc.networkManagerExtra.natHelper.StopListeningForPunchthrough();
+			this.gc.networkManagerExtra.natHelper.stopPortForwarding();
+			this.gc.networkManagerExtra.natHelper.StopPunchingThrough();
+			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultHost");
+		}
+		else if (this.currentConnectingType == "Client")
+		{
+			this.gc.networkManagerExtra.StopClient();
+			if (this.checkForLANConnectCoroutine != null)
+			{
+				base.StopCoroutine(this.checkForLANConnectCoroutine);
+			}
+			if (this.checkForInternetConnectCoroutine != null)
+			{
+				base.StopCoroutine(this.checkForInternetConnectCoroutine);
+			}
+			this.gc.networkManagerExtra.natHelper.StopAllCoroutines();
+			this.gc.networkManagerExtra.natHelper.StopListeningForPunchthrough();
+			this.gc.networkManagerExtra.natHelper.stopPortForwarding();
+			this.gc.networkManagerExtra.natHelper.StopPunchingThrough();
+			if (this.gc.sessionDataBig.multGameType == "LAN")
+			{
+				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultLAN");
+			}
+			else
+			{
+				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
+			}
+		}
+	}
+
+	public void PressedRefreshMatches()
+	{
+		this.RefreshMatches();
+	}
+
+	public void SetRegionText()
+	{
+		Text component = this.multiplayerJoinContent.transform.FindChild("RegionButton").transform.FindChild("Text2").GetComponent<Text>();
+		string text = this.matchRegion;
+		if (text != null)
+		{
+			if (!(text == "ClosestRegion"))
+			{
+				if (!(text == "US"))
+				{
+					if (!(text == "EU"))
+					{
+						if (text == "AP")
+						{
+							component.text = "AP";
+						}
+					}
+					else
+					{
+						component.text = "EU";
+					}
+				}
+				else
+				{
+					component.text = "US";
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("ClosestRegion", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncreaseRegion()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.matchRegion == "ClosestRegion")
+		{
+			this.matchRegion = "US";
+		}
+		else if (this.matchRegion == "US")
+		{
+			this.matchRegion = "EU";
+		}
+		else if (this.matchRegion == "EU")
+		{
+			this.matchRegion = "AP";
+		}
+		else if (this.matchRegion == "AP")
+		{
+			this.matchRegion = "ClosestRegion";
+		}
+		this.SetRegionText();
+	}
+
+	public void PressedDecreaseRegion()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.matchRegion == "ClosestRegion")
+		{
+			this.matchRegion = "AP";
+		}
+		else if (this.matchRegion == "AP")
+		{
+			this.matchRegion = "EU";
+		}
+		else if (this.matchRegion == "EU")
+		{
+			this.matchRegion = "US";
+		}
+		else if (this.matchRegion == "US")
+		{
+			this.matchRegion = "ClosestRegion";
+		}
+		this.SetRegionText();
+	}
+
+	public void SetFilterText()
+	{
+		Text component = this.multiplayerJoinContent.transform.FindChild("FilterButton").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.multFilter == "None")
+		{
+			component.text = this.gc.nameDB.GetName(this.multFilter, "Interface");
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName(this.multFilter + "Heading", "Interface");
+		}
+		this.FilterMatches();
+	}
+
+	public void FilterMatches()
+	{
+		if (this.multFilter != "None")
+		{
+			this.matchHelpers.Sort();
+			if (this.multFilter == "NumPlayers" || this.multFilter == "LevelName")
+			{
+				this.matchHelpers.Reverse();
+			}
+			int num = 0;
+			foreach (MenuButtonHelper menuButtonHelper in this.matchHelpers)
+			{
+				menuButtonHelper.transform.localPosition = new Vector2(-20f, (float)(num * -60 + this.matchListingYOffset));
+				num++;
+			}
+		}
+	}
+
+	public void PressedIncreaseFilter()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.multFilter == "None")
+		{
+			this.multFilter = "HostName";
+		}
+		else if (this.multFilter == "HostName")
+		{
+			this.multFilter = "LevelName";
+		}
+		else if (this.multFilter == "LevelName")
+		{
+			this.multFilter = "NumPlayers";
+		}
+		else if (this.multFilter == "NumPlayers")
+		{
+			this.multFilter = "None";
+		}
+		this.SetFilterText();
+	}
+
+	public void PressedDecreaseFilter()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.multFilter == "None")
+		{
+			this.multFilter = "NumPlayers";
+		}
+		else if (this.multFilter == "HostName")
+		{
+			this.multFilter = "None";
+		}
+		else if (this.multFilter == "LevelName")
+		{
+			this.multFilter = "HostName";
+		}
+		else if (this.multFilter == "NumPlayers")
+		{
+			this.multFilter = "LevelName";
+		}
+		this.SetFilterText();
+	}
+
+	public void PressedMusicSetting()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.musicOn)
+		{
+			this.gc.musicOn = false;
+			this.gc.sessionDataBig.musicOn = false;
+			this.gc.musicPlayer.Stop();
+			base.transform.FindChild("MusicSetting").GetComponentInChildren<Text>().text = "Music: Off";
+		}
+		else
+		{
+			this.gc.musicOn = true;
+			this.gc.sessionDataBig.musicOn = true;
+			this.gc.audioHandler.MusicPlay();
+			base.transform.FindChild("MusicSetting").GetComponentInChildren<Text>().text = "Music: On";
+		}
+	}
+
+	public void SetPlayerLimitText()
+	{
+		Text component = this.multiplayerHostContent.transform.FindChild("PlayerLimitButton").transform.FindChild("Text2").GetComponent<Text>();
+		component.text = string.Empty + this.playerLimitSetting;
+	}
+
+	public void PressedIncreasePlayerLimit()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.playerLimitSetting < 4)
+		{
+			this.playerLimitSetting++;
+		}
+		this.SetPlayerLimitText();
+	}
+
+	public void PressedDecreasePlayerLimit()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.playerLimitSetting > 2)
+		{
+			this.playerLimitSetting--;
+		}
+		this.SetPlayerLimitText();
+	}
+
+	public void SetLevelTextGeneral(Text myText, string mySetting)
+	{
+		if (mySetting == "NewGame")
+		{
+			myText.text = "1-1";
+		}
+		else if (mySetting == "Floor2")
+		{
+			myText.text = "2-1";
+		}
+		else if (mySetting == "Floor3")
+		{
+			myText.text = "3-1";
+		}
+		else if (mySetting == "Floor4")
+		{
+			myText.text = "4-1";
+		}
+		else if (mySetting == "Floor5")
+		{
+			myText.text = "5-1";
+		}
+		else
+		{
+			myText.text = this.gc.nameDB.GetName(mySetting, "Interface");
+		}
+	}
+
+	public void SetLevelTextHost()
+	{
+		Text component = this.multiplayerHostContent.transform.FindChild("LevelHostButton").transform.FindChild("Text2").GetComponent<Text>();
+		this.SetLevelTextGeneral(component, this.levelSettingHost);
+	}
+
+	public void PressedIncreaseLevelHost()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (!this.gc.freeVersion)
+		{
+			if (this.levelSettingHost == "NewGame")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor2", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor2";
+				}
+				else
+				{
+					this.levelSettingHost = "HomeBase";
+				}
+			}
+			else if (this.levelSettingHost == "Floor2")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor3", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor3";
+				}
+				else
+				{
+					this.levelSettingHost = "HomeBase";
+				}
+			}
+			else if (this.levelSettingHost == "Floor3")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor4", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor4";
+				}
+				else
+				{
+					this.levelSettingHost = "HomeBase";
+				}
+			}
+			else if (this.levelSettingHost == "Floor4")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor5", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor5";
+				}
+				else
+				{
+					this.levelSettingHost = "HomeBase";
+				}
+			}
+			else if (this.levelSettingHost == "Floor5")
+			{
+				this.levelSettingHost = "HomeBase";
+			}
+			else if (this.levelSettingHost == "HomeBase")
+			{
+				if (!this.canResumeSavedMultGame)
+				{
+					this.levelSettingHost = "NewGame";
+				}
+				else
+				{
+					this.levelSettingHost = "ResumeGame";
+				}
+			}
+			else if (this.levelSettingHost == "ResumeGame")
+			{
+				this.levelSettingHost = "NewGame";
+			}
+		}
+		this.SetLevelTextHost();
+	}
+
+	public void PressedDecreaseLevelHost()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (!this.gc.freeVersion)
+		{
+			if (this.levelSettingHost == "NewGame")
+			{
+				if (!this.canResumeSavedMultGame)
+				{
+					this.levelSettingHost = "HomeBase";
+				}
+				else
+				{
+					this.levelSettingHost = "ResumeGame";
+				}
+			}
+			else if (this.levelSettingHost == "HomeBase")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor5", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor5";
+				}
+				else if (this.gc.unlocks.GetUnlock("Floor4", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor4";
+				}
+				else if (this.gc.unlocks.GetUnlock("Floor3", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor3";
+				}
+				else if (this.gc.unlocks.GetUnlock("Floor2", "Floor").unlocked)
+				{
+					this.levelSettingHost = "Floor2";
+				}
+				else
+				{
+					this.levelSettingHost = "NewGame";
+				}
+			}
+			else if (this.levelSettingHost == "Floor2")
+			{
+				this.levelSettingHost = "NewGame";
+			}
+			else if (this.levelSettingHost == "Floor3")
+			{
+				this.levelSettingHost = "Floor2";
+			}
+			else if (this.levelSettingHost == "Floor4")
+			{
+				this.levelSettingHost = "Floor3";
+			}
+			else if (this.levelSettingHost == "Floor5")
+			{
+				this.levelSettingHost = "Floor4";
+			}
+			else if (this.levelSettingHost == "ResumeGame")
+			{
+				this.levelSettingHost = "HomeBase";
+			}
+		}
+		this.SetLevelTextHost();
+	}
+
+	public void SetLevelTextLAN()
+	{
+		Text component = this.multiplayerLANContent.transform.FindChild("LevelLANButton").transform.FindChild("Text2").GetComponent<Text>();
+		this.SetLevelTextGeneral(component, this.levelSettingLAN);
+	}
+
+	public void PressedIncreaseLevelLAN()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (!this.gc.freeVersion)
+		{
+			if (this.levelSettingLAN == "NewGame")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor2", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor2";
+				}
+				else
+				{
+					this.levelSettingLAN = "HomeBase";
+				}
+			}
+			else if (this.levelSettingLAN == "Floor2")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor3", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor3";
+				}
+				else
+				{
+					this.levelSettingLAN = "HomeBase";
+				}
+			}
+			else if (this.levelSettingLAN == "Floor3")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor4", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor4";
+				}
+				else
+				{
+					this.levelSettingLAN = "HomeBase";
+				}
+			}
+			else if (this.levelSettingLAN == "Floor4")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor5", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor5";
+				}
+				else
+				{
+					this.levelSettingLAN = "HomeBase";
+				}
+			}
+			else if (this.levelSettingLAN == "Floor5")
+			{
+				this.levelSettingLAN = "HomeBase";
+			}
+			else if (this.levelSettingLAN == "HomeBase")
+			{
+				if (!this.canResumeSavedMultGame)
+				{
+					this.levelSettingLAN = "NewGame";
+				}
+				else
+				{
+					this.levelSettingLAN = "ResumeGame";
+				}
+			}
+			else if (this.levelSettingLAN == "ResumeGame")
+			{
+				this.levelSettingLAN = "NewGame";
+			}
+		}
+		this.SetLevelTextLAN();
+	}
+
+	public void PressedDecreaseLevelLAN()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (!this.gc.freeVersion)
+		{
+			if (this.levelSettingLAN == "NewGame")
+			{
+				if (!this.canResumeSavedMultGame)
+				{
+					this.levelSettingLAN = "HomeBase";
+				}
+				else
+				{
+					this.levelSettingLAN = "ResumeGame";
+				}
+			}
+			else if (this.levelSettingLAN == "HomeBase")
+			{
+				if (this.gc.unlocks.GetUnlock("Floor5", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor5";
+				}
+				else if (this.gc.unlocks.GetUnlock("Floor4", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor4";
+				}
+				else if (this.gc.unlocks.GetUnlock("Floor3", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor3";
+				}
+				else if (this.gc.unlocks.GetUnlock("Floor2", "Floor").unlocked)
+				{
+					this.levelSettingLAN = "Floor2";
+				}
+				else
+				{
+					this.levelSettingLAN = "NewGame";
+				}
+			}
+			else if (this.levelSettingLAN == "Floor2")
+			{
+				this.levelSettingLAN = "NewGame";
+			}
+			else if (this.levelSettingLAN == "Floor3")
+			{
+				this.levelSettingLAN = "Floor2";
+			}
+			else if (this.levelSettingLAN == "Floor4")
+			{
+				this.levelSettingLAN = "Floor3";
+			}
+			else if (this.levelSettingLAN == "Floor5")
+			{
+				this.levelSettingLAN = "Floor4";
+			}
+			else if (this.levelSettingLAN == "ResumeGame")
+			{
+				this.levelSettingLAN = "HomeBase";
+			}
+		}
+		this.SetLevelTextLAN();
+	}
+
+	public void SetResolutionText()
+	{
+		Text text = this.settingsGraphicsContent.transform.FindChild("ResolutionButton").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.firstGraphicsSelect.activeSelf)
+		{
+			text = this.firstGraphicsSelect.transform.FindChild("ResolutionButton").transform.FindChild("Text2").GetComponent<Text>();
+		}
+		text.text = this.resolutions[this.resNum].width + "x" + this.resolutions[this.resNum].height;
+	}
+
+	public void PressedIncreaseResolution()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.resNum++;
+		if (this.resNum >= this.resolutions.Length)
+		{
+			this.resNum = 0;
+		}
+		this.SetResolutionText();
+	}
+
+	public void PressedDecreaseResolution()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.resNum--;
+		if (this.resNum < 0)
+		{
+			this.resNum = this.resolutions.Length - 1;
+		}
+		this.SetResolutionText();
+	}
+
+	public void SetFullScreenText()
+	{
+		Text text = this.settingsGraphicsContent.transform.FindChild("FullScreenButton").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.firstGraphicsSelect.activeSelf)
+		{
+			text = this.firstGraphicsSelect.transform.FindChild("FullScreenButton").transform.FindChild("Text2").GetComponent<Text>();
+		}
+		if (this.gc.sessionDataBig.fullScreen)
+		{
+			text.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+		else
+		{
+			text.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseFullScreen()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.fullScreen)
+		{
+			this.gc.sessionDataBig.fullScreen = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.fullScreen = true;
+		}
+		this.SetFullScreenText();
+	}
+
+	public void SetMusicVolText()
+	{
+		Text component = this.settingsAudioContent.transform.FindChild("MusicVolumeButton").transform.FindChild("Text2").GetComponent<Text>();
+		component.text = string.Empty + this.musicVol;
+	}
+
+	public void PressedIncreaseMusicVolume()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.musicVol < 100)
+		{
+			this.musicVol += 5;
+		}
+		this.gc.sessionDataBig.musicVolume = this.musicVol;
+		this.gc.musicVolume = (float)this.musicVol;
+		this.gc.audioHandler.SetMusicVol();
+		this.SetMusicVolText();
+	}
+
+	public void PressedDecreaseMusicVolume()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.musicVol > 0)
+		{
+			this.musicVol -= 5;
+		}
+		this.gc.sessionDataBig.musicVolume = this.musicVol;
+		this.gc.musicVolume = (float)this.musicVol;
+		this.gc.audioHandler.SetMusicVol();
+		this.SetMusicVolText();
+	}
+
+	public void SetSFXVolText()
+	{
+		Text component = this.settingsAudioContent.transform.FindChild("SFXVolumeButton").transform.FindChild("Text2").GetComponent<Text>();
+		component.text = string.Empty + this.SFXVol;
+	}
+
+	public void PressedIncreaseSFXVolume()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.SFXVol < 100)
+		{
+			this.SFXVol += 5;
+		}
+		this.gc.sessionDataBig.SFXVolume = this.SFXVol;
+		this.gc.SFXVolume = (float)this.SFXVol;
+		this.SetSFXVolText();
+	}
+
+	public void PressedDecreaseSFXVolume()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.SFXVol > 0)
+		{
+			this.SFXVol -= 5;
+		}
+		this.gc.sessionDataBig.SFXVolume = this.SFXVol;
+		this.gc.SFXVolume = (float)this.SFXVol;
+		this.SetSFXVolText();
+	}
+
+	public void SetScreenShakeText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("ScreenShakeButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool screenShakeDisabled = this.gc.screenShakeDisabled;
+		if (!screenShakeDisabled)
+		{
+			if (!screenShakeDisabled)
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseScreenShake()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.screenShakeDisabled)
+		{
+			this.gc.screenShakeDisabled = false;
+		}
+		else
+		{
+			this.gc.screenShakeDisabled = true;
+		}
+		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
+		this.SetScreenShakeText();
+	}
+
+	public void PressedDecreaseScreenShake()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.screenShakeDisabled)
+		{
+			this.gc.screenShakeDisabled = false;
+		}
+		else
+		{
+			this.gc.screenShakeDisabled = true;
+		}
+		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
+		this.SetScreenShakeText();
+	}
+
+	public void SetBloodTypeText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("BloodButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool bloodEnabled = this.gc.bloodEnabled;
+		if (!bloodEnabled)
+		{
+			if (!bloodEnabled)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseBloodType()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.bloodEnabled)
+		{
+			this.gc.bloodEnabled = false;
+		}
+		else
+		{
+			this.gc.bloodEnabled = true;
+		}
+		this.gc.sessionDataBig.bloodEnabled = this.gc.bloodEnabled;
+		this.SetBloodTypeText();
+	}
+
+	public void PressedDecreaseBloodType()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.bloodEnabled)
+		{
+			this.gc.bloodEnabled = false;
+		}
+		else
+		{
+			this.gc.bloodEnabled = true;
+		}
+		this.gc.sessionDataBig.bloodEnabled = this.gc.bloodEnabled;
+		this.SetBloodTypeText();
+	}
+
+	public void Set2PlayerCameraText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("CoopCameraButton").transform.FindChild("Text2").GetComponent<Text>();
+		string splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+		if (splitScreenMode != null)
+		{
+			if (!(splitScreenMode == "FullAndSplit"))
+			{
+				if (!(splitScreenMode == "Full"))
+				{
+					if (splitScreenMode == "Split")
+					{
+						component.text = this.gc.nameDB.GetName("Split", "Interface");
+						if (this.gc.coopMode)
+						{
+							this.gc.cameraContainerS1.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, -10f);
+							this.gc.cameraContainerS2.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, -10f);
+						}
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("Full", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("FullAndSplit", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncrease2PlayerCamera()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit")
+		{
+			this.gc.sessionDataBig.splitScreenMode = "Full";
+		}
+		else if (this.gc.sessionDataBig.splitScreenMode == "Full")
+		{
+			this.gc.sessionDataBig.splitScreenMode = "Split";
+		}
+		else if (this.gc.sessionDataBig.splitScreenMode == "Split")
+		{
+			this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
+		}
+		this.Set2PlayerCameraText();
+	}
+
+	public void PressedDecrease2PlayerCamera()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit")
+		{
+			this.gc.sessionDataBig.splitScreenMode = "Split";
+		}
+		else if (this.gc.sessionDataBig.splitScreenMode == "Split")
+		{
+			this.gc.sessionDataBig.splitScreenMode = "Full";
+		}
+		else if (this.gc.sessionDataBig.splitScreenMode == "Full")
+		{
+			this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
+		}
+		this.Set2PlayerCameraText();
+	}
+
+	public void SetFreezeFrameText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("FreezeFrameButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool freezeFramesDisabled = this.gc.freezeFramesDisabled;
+		if (!freezeFramesDisabled)
+		{
+			if (!freezeFramesDisabled)
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseFreezeFrame()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.freezeFramesDisabled)
+		{
+			this.gc.freezeFramesDisabled = false;
+		}
+		else
+		{
+			this.gc.freezeFramesDisabled = true;
+		}
+		this.gc.sessionDataBig.freezeFramesDisabled = this.gc.freezeFramesDisabled;
+		this.SetFreezeFrameText();
+	}
+
+	public void PressedDecreaseFreezeFrames()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.freezeFramesDisabled)
+		{
+			this.gc.freezeFramesDisabled = false;
+		}
+		else
+		{
+			this.gc.freezeFramesDisabled = true;
+		}
+		this.gc.sessionDataBig.freezeFramesDisabled = this.gc.freezeFramesDisabled;
+		this.SetFreezeFrameText();
+	}
+
+	public void SetDamageNumbersText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("DamageNumbersButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool damageNumbersDisabled = this.gc.damageNumbersDisabled;
+		if (!damageNumbersDisabled)
+		{
+			if (!damageNumbersDisabled)
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseDamageNumbers()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.damageNumbersDisabled)
+		{
+			this.gc.damageNumbersDisabled = false;
+		}
+		else
+		{
+			this.gc.damageNumbersDisabled = true;
+		}
+		this.gc.sessionDataBig.damageNumbersDisabled = this.gc.damageNumbersDisabled;
+		this.SetDamageNumbersText();
+	}
+
+	public void PressedDecreaseDamageNumbers()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.damageNumbersDisabled)
+		{
+			this.gc.damageNumbersDisabled = false;
+		}
+		else
+		{
+			this.gc.damageNumbersDisabled = true;
+		}
+		this.gc.sessionDataBig.damageNumbersDisabled = this.gc.damageNumbersDisabled;
+		this.SetDamageNumbersText();
+	}
+
+	public void SetObjectGlowText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("ObjectGlowButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool objectGlowDisabled = this.gc.objectGlowDisabled;
+		if (!objectGlowDisabled)
+		{
+			if (!objectGlowDisabled)
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				for (int i = 0; i < this.gc.itemList.Count; i++)
+				{
+					if (!this.gc.itemList[i].cantPickUp)
+					{
+						this.gc.itemList[i].objectSprite.useWithItemB[0] = true;
+						this.gc.itemList[i].objectSprite.useWithItemB[1] = true;
+						this.gc.itemList[i].objectSprite.useWithItemB[2] = true;
+						this.gc.itemList[i].objectSprite.useWithItemB[3] = true;
+					}
+				}
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			if (this.gc.loadComplete)
+			{
+				for (int j = 0; j < this.gc.objectRealList.Count; j++)
+				{
+					if (this.gc.objectRealList[j].objectSprite != null && !this.gc.objectRealList[j].destroyed)
+					{
+						this.gc.objectRealList[j].objectSprite.useWithItem[0] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItemB[0] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItem[1] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItemB[1] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItem[2] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItemB[2] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItem[3] = false;
+						this.gc.objectRealList[j].objectSprite.useWithItemB[3] = false;
+						if (this.gc.objectRealList[j].objectSprite.curShader[0] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[0] == "UseWithItemB")
+						{
+							this.gc.objectRealList[j].objectSprite.curShader[0] = "Off";
+							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
+						}
+						if (this.gc.objectRealList[j].objectSprite.curShader[1] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[1] == "UseWithItemB")
+						{
+							this.gc.objectRealList[j].objectSprite.curShader[1] = "Off";
+							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
+						}
+						if (this.gc.objectRealList[j].objectSprite.curShader[2] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[2] == "UseWithItemB")
+						{
+							this.gc.objectRealList[j].objectSprite.curShader[2] = "Off";
+							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
+						}
+						if (this.gc.objectRealList[j].objectSprite.curShader[3] == "UseWithItem" || this.gc.objectRealList[j].objectSprite.curShader[3] == "UseWithItemB")
+						{
+							this.gc.objectRealList[j].objectSprite.curShader[3] = "Off";
+							this.gc.objectRealList[j].objectSprite.RefreshRenderer();
+						}
+					}
+				}
+			}
+			for (int k = 0; k < this.gc.itemList.Count; k++)
+			{
+				this.gc.itemList[k].objectSprite.useWithItemB[0] = false;
+				this.gc.itemList[k].objectSprite.useWithItemB[1] = false;
+				this.gc.itemList[k].objectSprite.useWithItemB[2] = false;
+				this.gc.itemList[k].objectSprite.useWithItemB[3] = false;
+				this.gc.itemList[k].objectSprite.curShader[0] = "Off";
+				this.gc.itemList[k].objectSprite.RefreshRenderer();
+			}
+		}
+	}
+
+	public void PressedIncreaseObjectGlow()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.objectGlowDisabled)
+		{
+			this.gc.objectGlowDisabled = false;
+		}
+		else
+		{
+			this.gc.objectGlowDisabled = true;
+		}
+		this.gc.sessionDataBig.objectGlowDisabled = this.gc.objectGlowDisabled;
+		this.SetObjectGlowText();
+	}
+
+	public void PressedDecreaseObjectGlow()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.objectGlowDisabled)
+		{
+			this.gc.objectGlowDisabled = false;
+		}
+		else
+		{
+			this.gc.objectGlowDisabled = true;
+		}
+		this.gc.sessionDataBig.objectGlowDisabled = this.gc.objectGlowDisabled;
+		this.SetObjectGlowText();
+	}
+
+	public void SetMinimapText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("MinimapButton").transform.FindChild("Text2").GetComponent<Text>();
+		string minimapSetting = this.gc.sessionDataBig.minimapSetting;
+		if (minimapSetting != null)
+		{
+			if (!(minimapSetting == "AlwaysOn"))
+			{
+				if (minimapSetting == "Off")
+				{
+					component.text = this.gc.nameDB.GetName("Off", "Interface");
+					if (this.gc.loadComplete)
+					{
+						this.gc.mainGUI.openedMinimap = false;
+						this.gc.minimap.go.SetActive(false);
+						this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.HideInterfaceAnim("Minimap"));
+					}
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+				if (this.gc.loadComplete && !this.gc.coopMode && !this.gc.fourPlayerMode)
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.gc.minimap.go.SetActive(true);
+					this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.ShowInterfaceAnim("Minimap"));
+				}
+			}
+		}
+	}
+
+	public void PressedIncreaseMinimap()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+		{
+			this.gc.sessionDataBig.minimapSetting = "Off";
+		}
+		else
+		{
+			this.gc.sessionDataBig.minimapSetting = "AlwaysOn";
+		}
+		this.SetMinimapText();
+	}
+
+	public void PressedDecreaseMinimap()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+		{
+			this.gc.sessionDataBig.minimapSetting = "Off";
+		}
+		else
+		{
+			this.gc.sessionDataBig.minimapSetting = "AlwaysOn";
+		}
+		this.SetMinimapText();
+	}
+
+	public void SetAutoSortInventoryText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("AutoSortInventoryButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool autoSortInventory = this.gc.autoSortInventory;
+		if (!autoSortInventory)
+		{
+			if (!autoSortInventory)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+				InvSlot.autoSort = false;
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+			InvSlot.autoSort = true;
+		}
+	}
+
+	public void PressedIncreaseAutoSortInventory()
+	{
+		if (this.gc.sessionDataBig.startedGame && this.gc.levelType != "HomeBase")
+		{
+			this.notificationType = "CantChangeAutoSort";
+			this.OpenNotification();
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+			if (this.gc.autoSortInventory)
+			{
+				this.gc.autoSortInventory = false;
+			}
+			else
+			{
+				this.gc.autoSortInventory = true;
+			}
+			this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
+			this.SetAutoSortInventoryText();
+		}
+	}
+
+	public void PressedDecreaseAutoSortInventory()
+	{
+		if (this.gc.sessionDataBig.startedGame && this.gc.levelType != "HomeBase")
+		{
+			this.notificationType = "CantChangeAutoSort";
+			this.OpenNotification();
+		}
+		else
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+			if (this.gc.autoSortInventory)
+			{
+				this.gc.autoSortInventory = false;
+			}
+			else
+			{
+				this.gc.autoSortInventory = true;
+			}
+			this.gc.sessionDataBig.autoSortInventory = this.gc.autoSortInventory;
+			this.SetAutoSortInventoryText();
+		}
+	}
+
+	public void SetAutoEquipWeaponsText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("AutoEquipWeaponsButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
+		if (!autoEquipWeapons)
+		{
+			if (!autoEquipWeapons)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseAutoEquipWeapons()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.autoEquipWeapons)
+		{
+			this.gc.sessionDataBig.autoEquipWeapons = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.autoEquipWeapons = true;
+		}
+		this.SetAutoEquipWeaponsText();
+	}
+
+	public void SetPvpText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("PvpButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool pvp = this.gc.sessionDataBig.pvp;
+		if (!pvp)
+		{
+			if (!pvp)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreasePvp()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.pvp)
+		{
+			this.gc.sessionDataBig.pvp = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.pvp = true;
+		}
+		this.SetPvpText();
+		if ((this.gc.multiplayerMode && this.gc.serverPlayer) || !this.gc.multiplayerMode)
+		{
+			this.gc.pvp = this.gc.sessionDataBig.pvp;
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				Text component = this.settingsGameplayContent.transform.FindChild("PvpButton").transform.FindChild("Text2").GetComponent<Text>();
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("ChangedPVPMode", component.text, string.Empty);
+			}
+		}
+	}
+
+	public void SetSlowMotionMenusText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("SlowMotionMenus1PButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus;
+		if (!slowMotionMenus)
+		{
+			if (!slowMotionMenus)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseSlowMotionMenus()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.slowMotionMenus)
+		{
+			this.gc.sessionDataBig.slowMotionMenus = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.slowMotionMenus = true;
+		}
+		this.SetSlowMotionMenusText();
+	}
+
+	public void SetSlowMotionCinematicText()
+	{
+		Text component = this.settingsGameplayContent.transform.FindChild("SlowMotionCinematic1PButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
+		if (!slowMotionCinematic)
+		{
+			if (!slowMotionCinematic)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseSlowMotionCinematic()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.slowMotionCinematic)
+		{
+			this.gc.sessionDataBig.slowMotionCinematic = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.slowMotionCinematic = true;
+		}
+		this.SetSlowMotionCinematicText();
+	}
+
+	public void SetLightingTypeText()
+	{
+		Text component = this.settingsGraphicsContent.transform.FindChild("LightingButton").transform.FindChild("Text2").GetComponent<Text>();
+		string text = this.lightingType;
+		if (text != null)
+		{
+			if (!(text == "Full"))
+			{
+				if (!(text == "Med"))
+				{
+					if (text == "None")
+					{
+						component.text = this.gc.nameDB.GetName("None", "Interface");
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("Medium", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Full", "Interface");
+			}
+		}
+		this.gc.sessionDataBig.lightingType = this.lightingType;
+	}
+
+	public void PressedIncreaseLightingType()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.lightingType == "Full")
+		{
+			this.lightingType = "None";
+		}
+		else if (this.lightingType == "None")
+		{
+			this.lightingType = "Full";
+		}
+		this.SetLightingTypeText();
+	}
+
+	public void PressedDecreaseLightingType()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.lightingType == "Full")
+		{
+			this.lightingType = "None";
+		}
+		else if (this.lightingType == "None")
+		{
+			this.lightingType = "Full";
+		}
+		this.SetLightingTypeText();
+	}
+
+	public void SetVSyncText()
+	{
+		Text component = this.settingsGraphicsContent.transform.FindChild("VSyncButton").transform.FindChild("Text2").GetComponent<Text>();
+		int vSyncCount = QualitySettings.vSyncCount;
+		if (vSyncCount != 1)
+		{
+			if (vSyncCount == 0)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseVSync()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (QualitySettings.vSyncCount == 1)
+		{
+			QualitySettings.vSyncCount = 0;
+			this.gc.sessionDataBig.vSyncEnabled = false;
+		}
+		else
+		{
+			QualitySettings.vSyncCount = 1;
+			this.gc.sessionDataBig.vSyncEnabled = true;
+		}
+		this.SetVSyncText();
+	}
+
+	public void SetMonitorNumText()
+	{
+		Text text = this.settingsGraphicsContent.transform.FindChild("MonitorNumButton").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.firstGraphicsSelect.activeSelf)
+		{
+			text = this.firstGraphicsSelect.transform.FindChild("MonitorNumButton").transform.FindChild("Text2").GetComponent<Text>();
+		}
+		text.text = string.Empty + (this.gc.sessionDataBig.monitorNum + 1);
+	}
+
+	public void PressedIncreaseMonitorNum()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (Display.displays.Length > 1)
+		{
+			this.gc.sessionDataBig.monitorNum++;
+			if (this.gc.sessionDataBig.monitorNum > Display.displays.Length - 1)
+			{
+				this.gc.sessionDataBig.monitorNum = 0;
+			}
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+			PlayerPrefs.SetInt("UnitySelectMonitor", this.gc.sessionDataBig.monitorNum);
+			Display display = Display.displays[this.gc.sessionDataBig.monitorNum];
+			int systemWidth = display.systemWidth;
+			int systemHeight = display.systemHeight;
+			Screen.SetResolution(800, 600, Screen.fullScreen);
+			base.StartCoroutine(this.SwitchMonitor(systemWidth, systemHeight));
+		}
+		this.SetMonitorNumText();
+	}
+
+	public void PressedDecreaseMonitorNum()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (Display.displays.Length > 1)
+		{
+			this.gc.sessionDataBig.monitorNum--;
+			if (this.gc.sessionDataBig.monitorNum < 0)
+			{
+				this.gc.sessionDataBig.monitorNum = Display.displays.Length - 1;
+			}
+			this.gc.saveLoad.SaveSettings();
+			this.gc.saveLoad.SaveTechSettings();
+			PlayerPrefs.SetInt("UnitySelectMonitor", this.gc.sessionDataBig.monitorNum);
+			Display display = Display.displays[this.gc.sessionDataBig.monitorNum];
+			int systemWidth = display.systemWidth;
+			int systemHeight = display.systemHeight;
+			Screen.SetResolution(800, 600, Screen.fullScreen);
+			base.StartCoroutine(this.SwitchMonitor(systemWidth, systemHeight));
+		}
+		this.SetMonitorNumText();
+	}
+
+	private IEnumerator SwitchMonitor(int resWidth, int resHeight)
+	{
+		yield return null;
+		Screen.SetResolution(resWidth, resHeight, Screen.fullScreen);
+		yield break;
+	}
+
+	public void SetCameraSpeedKeyboardText()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedKeyboardButton").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
+		{
+			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.1f)
+		{
+			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.025f)
+		{
+			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+		}
+	}
+
+	public void PressedIncreaseCameraSpeedKeyboard()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.3f;
+		}
+		this.SetCameraSpeedKeyboardText();
+	}
+
+	public void PressedDecreaseCameraSpeedKeyboard()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.3f;
+		}
+		this.SetCameraSpeedKeyboardText();
+	}
+
+	public void SetCameraSpeedG1Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG1Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
+		{
+			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.1f)
+		{
+			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.025f)
+		{
+			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+		}
+	}
+
+	public void PressedIncreaseCameraSpeedG1()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0.3f;
+		}
+		this.SetCameraSpeedG1Text();
+	}
+
+	public void PressedDecreaseCameraSpeedG1()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0.3f;
+		}
+		this.SetCameraSpeedG1Text();
+	}
+
+	public void SetCameraSpeedG2Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG2Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
+		{
+			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.1f)
+		{
+			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.025f)
+		{
+			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+		}
+	}
+
+	public void PressedIncreaseCameraSpeedG2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0.3f;
+		}
+		this.SetCameraSpeedG2Text();
+	}
+
+	public void PressedDecreaseCameraSpeedG2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0.3f;
+		}
+		this.SetCameraSpeedG2Text();
+	}
+
+	public void SetCameraSpeedG3Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG3Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
+		{
+			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.1f)
+		{
+			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.025f)
+		{
+			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+		}
+	}
+
+	public void PressedIncreaseCameraSpeedG3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0.3f;
+		}
+		this.SetCameraSpeedG3Text();
+	}
+
+	public void PressedDecreaseCameraSpeedG3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0.3f;
+		}
+		this.SetCameraSpeedG3Text();
+	}
+
+	public void SetCameraSpeedG4Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG4Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
+		{
+			component.text = this.gc.nameDB.GetName("Fast", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.1f)
+		{
+			component.text = this.gc.nameDB.GetName("Normal", "Interface");
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.025f)
+		{
+			component.text = this.gc.nameDB.GetName("Slow", "Interface");
+		}
+	}
+
+	public void PressedIncreaseCameraSpeedG4()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0.3f;
+		}
+		this.SetCameraSpeedG4Text();
+	}
+
+	public void PressedDecreaseCameraSpeedG4()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0.1f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.1f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0.025f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0.3f;
+		}
+		this.SetCameraSpeedG4Text();
+	}
+
+	public void SetVibrationG1Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("VibrationG1Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.vibrationG1 == 100)
+		{
+			component.text = this.gc.nameDB.GetName("High", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG1 == 50)
+		{
+			component.text = this.gc.nameDB.GetName("Low", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG1 == 0)
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseVibrationG1()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG1 < 100)
+		{
+			this.gc.sessionDataBig.vibrationG1 += 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG1 = 0;
+		}
+		this.SetVibrationG1Text();
+	}
+
+	public void PressedDecreaseVibrationG1()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG1 > 0)
+		{
+			this.gc.sessionDataBig.vibrationG1 -= 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG1 = 100;
+		}
+		this.SetVibrationG1Text();
+	}
+
+	public void SetVibrationG2Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("VibrationG2Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.vibrationG2 == 100)
+		{
+			component.text = this.gc.nameDB.GetName("High", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG2 == 50)
+		{
+			component.text = this.gc.nameDB.GetName("Low", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG2 == 0)
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseVibrationG2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG2 < 100)
+		{
+			this.gc.sessionDataBig.vibrationG2 += 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG2 = 0;
+		}
+		this.SetVibrationG2Text();
+	}
+
+	public void PressedDecreaseVibrationG2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG2 > 0)
+		{
+			this.gc.sessionDataBig.vibrationG2 -= 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG2 = 100;
+		}
+		this.SetVibrationG2Text();
+	}
+
+	public void SetVibrationG3Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("VibrationG3Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.vibrationG3 == 100)
+		{
+			component.text = this.gc.nameDB.GetName("High", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG3 == 50)
+		{
+			component.text = this.gc.nameDB.GetName("Low", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG3 == 0)
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseVibrationG3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG3 < 100)
+		{
+			this.gc.sessionDataBig.vibrationG3 += 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG3 = 0;
+		}
+		this.SetVibrationG3Text();
+	}
+
+	public void PressedDecreaseVibrationG3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG3 > 0)
+		{
+			this.gc.sessionDataBig.vibrationG3 -= 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG3 = 100;
+		}
+		this.SetVibrationG3Text();
+	}
+
+	public void SetVibrationG4Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("VibrationG4Button").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.gc.sessionDataBig.vibrationG4 == 100)
+		{
+			component.text = this.gc.nameDB.GetName("High", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG4 == 50)
+		{
+			component.text = this.gc.nameDB.GetName("Low", "Interface");
+		}
+		else if (this.gc.sessionDataBig.vibrationG4 == 0)
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseVibrationG4()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG4 < 100)
+		{
+			this.gc.sessionDataBig.vibrationG4 += 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG4 = 0;
+		}
+		this.SetVibrationG4Text();
+	}
+
+	public void PressedDecreaseVibrationG4()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.vibrationG4 > 0)
+		{
+			this.gc.sessionDataBig.vibrationG4 -= 50;
+		}
+		else
+		{
+			this.gc.sessionDataBig.vibrationG4 = 100;
+		}
+		this.SetVibrationG4Text();
+	}
+
+	public void SetButtonImagesG1Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG1Button").transform.FindChild("Text2").GetComponent<Text>();
+		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG1;
+		if (buttonImagesG != null)
+		{
+			if (!(buttonImagesG == "Recommended"))
+			{
+				if (!(buttonImagesG == "Xbox"))
+				{
+					if (buttonImagesG == "PlayStation")
+					{
+						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncreaseButtonImagesG1()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG1 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
+		}
+		this.SetButtonImagesG1Text();
+	}
+
+	public void PressedDecreaseButtonImagesG1()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG1 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
+		}
+		this.SetButtonImagesG1Text();
+	}
+
+	public void SetButtonImagesG2Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG2Button").transform.FindChild("Text2").GetComponent<Text>();
+		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG2;
+		if (buttonImagesG != null)
+		{
+			if (!(buttonImagesG == "Recommended"))
+			{
+				if (!(buttonImagesG == "Xbox"))
+				{
+					if (buttonImagesG == "PlayStation")
+					{
+						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncreaseButtonImagesG2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG2 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
+		}
+		this.SetButtonImagesG2Text();
+	}
+
+	public void PressedDecreaseButtonImagesG2()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG2 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
+		}
+		this.SetButtonImagesG2Text();
+	}
+
+	public void SetButtonImagesG3Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG3Button").transform.FindChild("Text2").GetComponent<Text>();
+		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG3;
+		if (buttonImagesG != null)
+		{
+			if (!(buttonImagesG == "Recommended"))
+			{
+				if (!(buttonImagesG == "Xbox"))
+				{
+					if (buttonImagesG == "PlayStation")
+					{
+						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncreaseButtonImagesG3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG3 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
+		}
+		this.SetButtonImagesG3Text();
+	}
+
+	public void PressedDecreaseButtonImagesG3()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG3 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
+		}
+		this.SetButtonImagesG3Text();
+	}
+
+	public void SetButtonImagesG4Text()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG4Button").transform.FindChild("Text2").GetComponent<Text>();
+		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG4;
+		if (buttonImagesG != null)
+		{
+			if (!(buttonImagesG == "Recommended"))
+			{
+				if (!(buttonImagesG == "Xbox"))
+				{
+					if (buttonImagesG == "PlayStation")
+					{
+						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("Xbox", "Interface");
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncreaseButtonImagesG4()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG4 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
+		}
+		this.SetButtonImagesG4Text();
+	}
+
+	public void PressedDecreaseButtonImagesG4()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.buttonImagesG4 == "Recommended")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "PlayStation";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Xbox";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "Xbox")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
+		}
+		this.SetButtonImagesG4Text();
+	}
+
+	public void PressedChangeLanguage(string myLanguage)
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.gc.ChangeLanguage(myLanguage);
+		if (this.titleScreen)
+		{
+			this.gc.loadLevel.QuitToMainMenu("ChangedLanguage");
+		}
+		else
+		{
+			this.notificationType = "TakesEffectNextLevel";
+			this.OpenNotification();
+			this.gc.saveLoad.SaveSettings();
+		}
+	}
+
+	public void PressedIncreaseFanTranslationsOn()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.IncreaseFanTranslationsOn();
+	}
+
+	public void IncreaseFanTranslationsOn()
+	{
+		if (this.gc.sessionDataBig.fanTranslationsOn)
+		{
+			this.gc.sessionDataBig.fanTranslationsOn = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.fanTranslationsOn = true;
+			this.gc.nameDB.GetTranslations();
+		}
+		this.gc.sessionDataBig.newLanguageNextLevel = true;
+		this.SetFanTranslationsOnText();
+		if (this.titleScreen)
+		{
+			this.gc.loadLevel.QuitToMainMenu("ChangedLanguage");
+		}
+		else
+		{
+			this.notificationType = "TakesEffectNextLevel";
+			this.OpenNotification();
+			this.gc.saveLoad.SaveSettings();
+		}
+	}
+
+	public void SetFanTranslationsOnText()
+	{
+		base.StartCoroutine(this.SetFanTranslationsOnText2());
+	}
+
+	public IEnumerator SetFanTranslationsOnText2()
+	{
+		yield return null;
+		Text myText = this.settingsLanguagesContent.transform.FindChild("FanTranslationsOnButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
+		if (!fanTranslationsOn)
+		{
+			if (!fanTranslationsOn)
+			{
+				myText.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			myText.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+		this.SetupMenuText();
+		base.BroadcastMessage("ChangeLanguage");
+		yield break;
+	}
+
+	public void PressedFanTranslationsButton()
+	{
+		Application.OpenURL("http://steamcommunity.com/app/512900/discussions/");
+	}
+
+	public void StoppedModifyingTwitchField()
+	{
+		this.stoppedModifyingTwitchField = true;
+	}
+
+	public void PressedIncreaseTwitchOn()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.twitchOn)
+		{
+			this.gc.sessionDataBig.twitchOn = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.twitchOn = true;
+		}
+		this.SetTwitchOnText();
+	}
+
+	public void SetTwitchOnText()
+	{
+		Text component = this.settingsTwitchContent.transform.FindChild("TwitchOnButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool twitchOn = this.gc.sessionDataBig.twitchOn;
+		if (!twitchOn)
+		{
+			if (!twitchOn)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedTwitchOAuthButton()
+	{
+		Application.OpenURL("http://twitchapps.com/tmi");
+	}
+
+	public void PressedIncreaseTwitchVoteDuration()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.twitchVoteDuration < 180)
+		{
+			this.gc.sessionDataBig.twitchVoteDuration += 10;
+		}
+		this.SetTwitchVoteDurationText();
+	}
+
+	public void PressedDecreaseTwitchVoteDuration()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.twitchVoteDuration > 10)
+		{
+			this.gc.sessionDataBig.twitchVoteDuration -= 10;
+		}
+		this.SetTwitchVoteDurationText();
+	}
+
+	public void SetTwitchVoteDurationText()
+	{
+		Text component = this.settingsTwitchContent.transform.FindChild("TwitchVoteDurationButton").transform.FindChild("Text2").GetComponent<Text>();
+		component.text = string.Empty + this.gc.sessionDataBig.twitchVoteDuration;
+	}
+
+	public void PressedIncreaseTwitchTraits()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.twitchTraits)
+		{
+			this.gc.sessionDataBig.twitchTraits = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.twitchTraits = true;
+		}
+		this.SetTwitchTraitsText();
+	}
+
+	public void SetTwitchTraitsText()
+	{
+		Text component = this.settingsTwitchContent.transform.FindChild("TwitchTraitsButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool twitchTraits = this.gc.sessionDataBig.twitchTraits;
+		if (!twitchTraits)
+		{
+			if (!twitchTraits)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseTwitchLevelFeelings()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.twitchLevelFeelings)
+		{
+			this.gc.sessionDataBig.twitchLevelFeelings = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.twitchLevelFeelings = true;
+		}
+		this.SetTwitchLevelFeelingsText();
+	}
+
+	public void SetTwitchLevelFeelingsText()
+	{
+		Text component = this.settingsTwitchContent.transform.FindChild("TwitchLevelFeelingsButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
+		if (!twitchLevelFeelings)
+		{
+			if (!twitchLevelFeelings)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseTwitchRewards()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.twitchRewards)
+		{
+			this.gc.sessionDataBig.twitchRewards = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.twitchRewards = true;
+		}
+		this.SetTwitchRewardsText();
+	}
+
+	public void SetTwitchRewardsText()
+	{
+		Text component = this.settingsTwitchContent.transform.FindChild("TwitchRewardsButton").transform.FindChild("Text2").GetComponent<Text>();
+		bool twitchRewards = this.gc.sessionDataBig.twitchRewards;
+		if (!twitchRewards)
+		{
+			if (!twitchRewards)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void MousedOverInstructionText(string type)
+	{
+		if (this.instructionText)
+		{
+			this.instructionText.text = this.gc.nameDB.GetName(type + "_Instr", "Interface");
+			if (this.instructionText.text.Contains("E_"))
+			{
+				this.instructionText.text = string.Empty;
+			}
+		}
+	}
+
+	public void MousedOffInstructionText()
+	{
+		if (this.instructionText != null)
+		{
+			this.instructionText.text = string.Empty;
+			if (this.instructionText && this.curSelected)
+			{
+				if (this.gc.playerAgent.controllerType != "Keyboard")
+				{
+					this.instructionText.text = this.gc.nameDB.GetName(this.curSelected.name + "_Instr", "Interface");
+				}
+				if (this.instructionText.text.Contains("E_"))
+				{
+					this.instructionText.text = string.Empty;
+				}
+			}
+		}
+	}
+
+	public void PressedChangeKey(string keyName)
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if ((keyName == "Attack" || keyName == "UseHealth") && this.gc.sessionDataBig.player1Controller == "Gamepad")
+		{
+			this.notificationType = "CantChangeControlsSpecific";
+			this.OpenNotification();
+		}
+		else
+		{
+			string text = string.Empty;
+			if (this.playerNum == 2)
+			{
+				text = "2";
+			}
+			this.changingKey = true;
+			this.screenBlocker.SetActive(true);
+			if (this.playerNum == 1 && this.player1Controller == "Keyboard")
+			{
+				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeKey", "Interface");
+			}
+			else if (this.playerNum == 2 && this.player1Controller == "Keyboard")
+			{
+				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+			}
+			else if (this.playerNum == 1)
+			{
+				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+			}
+			else if (this.playerNum == 2)
+			{
+				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton2", "Interface");
+			}
+			cInput.ChangeKey(keyName + text);
+		}
+	}
+
+	private void OnEnable()
+	{
+		cInput.OnKeyChanged += this.SetControlText;
+	}
+
+	private void OnDisable()
+	{
+		cInput.OnKeyChanged -= this.SetControlText;
+	}
+
+	public string FixText(string myText)
+	{
+		switch (myText)
+		{
+		case "Mouse0":
+			myText = "Left Mouse";
+			break;
+		case "Mouse1":
+			myText = "Right Mouse";
+			break;
+		case "Alpha1":
+			myText = "1";
+			break;
+		case "Alpha2":
+			myText = "2";
+			break;
+		case "Alpha3":
+			myText = "3";
+			break;
+		case "Alpha4":
+			myText = "4";
+			break;
+		case "Alpha5":
+			myText = "5";
+			break;
+		case "Alpha6":
+			myText = "6";
+			break;
+		case "Alpha7":
+			myText = "7";
+			break;
+		case "Alpha8":
+			myText = "8";
+			break;
+		case "Alpha9":
+			myText = "9";
+			break;
+		case "Alpha0":
+			myText = "0";
+			break;
+		case "Left Shoulder":
+			myText = "LB";
+			break;
+		case "Right Shoulder":
+			myText = "RB";
+			break;
+		case "Joy1 Axis 10+":
+			myText = "RT";
+			break;
+		case "Joy1 Axis 9+":
+			myText = "LT";
+			break;
+		case "Joystick1Button1":
+			myText = "B";
+			break;
+		case "Joystick1Button0":
+			myText = "A";
+			break;
+		case "Joystick1Button2":
+			myText = "X";
+			break;
+		case "Joystick1Button3":
+			myText = "Y";
+			break;
+		case "Joystick1Button6":
+			myText = "Back";
+			break;
+		case "Joystick1Button7":
+			myText = "Start";
+			break;
+		case "Joystick1Button4":
+			myText = "LB";
+			break;
+		case "Joystick1Button5":
+			myText = "RB";
+			break;
+		case "Joystick1Button8":
+			myText = "Left Stick";
+			break;
+		case "Joystick1Button9":
+			myText = "Right Stick";
+			break;
+		case "Joy1 Axis 7+":
+			myText = "D-Pad Up";
+			break;
+		case "Joy1 Axis 7-":
+			myText = "D-Pad Down";
+			break;
+		case "Joy1 Axis 6-":
+			myText = "D-Pad Left";
+			break;
+		case "Joy1 Axis 6+":
+			myText = "D-Pad Right";
+			break;
+		case "Joy2 Axis 10+":
+			myText = "RT";
+			break;
+		case "Joy2 Axis 9+":
+			myText = "LT";
+			break;
+		case "Joystick2Button1":
+			myText = "B";
+			break;
+		case "Joystick2Button0":
+			myText = "A";
+			break;
+		case "Joystick2Button2":
+			myText = "X";
+			break;
+		case "Joystick2Button3":
+			myText = "Y";
+			break;
+		case "Joystick2Button6":
+			myText = "Back";
+			break;
+		case "Joystick2Button7":
+			myText = "Start";
+			break;
+		case "Joystick2Button4":
+			myText = "LB";
+			break;
+		case "Joystick2Button5":
+			myText = "RB";
+			break;
+		case "Joystick2Button8":
+			myText = "Left Stick";
+			break;
+		case "Joystick2Button9":
+			myText = "Right Stick";
+			break;
+		case "Joy2 Axis 7+":
+			myText = "D-Pad Up";
+			break;
+		case "Joy2 Axis 7-":
+			myText = "D-Pad Down";
+			break;
+		case "Joy2 Axis 6-":
+			myText = "D-Pad Left";
+			break;
+		case "Joy2 Axis 6+":
+			myText = "D-Pad Right";
+			break;
+		}
+		return myText;
+	}
+
+	public Sprite GetButtonSprite(string myText)
+	{
+		this.gc = GameController.gameController;
+		switch (myText)
+		{
+		case "Joy1 Axis 10+":
+			return this.gc.playerControl.buttonRT;
+		case "Right Stick Y":
+			return this.gc.playerControl.buttonRT;
+		case "Joy1 Axis 9+":
+			return this.gc.playerControl.buttonLT;
+		case "Right Stick X":
+			return this.gc.playerControl.buttonLT;
+		case "Joystick1Button1":
+			return this.gc.playerControl.buttonB;
+		case "B":
+			return this.gc.playerControl.buttonB;
+		case "Joystick1Button0":
+			return this.gc.playerControl.buttonA;
+		case "A":
+			return this.gc.playerControl.buttonA;
+		case "Joystick1Button2":
+			return this.gc.playerControl.buttonX;
+		case "X":
+			return this.gc.playerControl.buttonX;
+		case "Joystick1Button3":
+			return this.gc.playerControl.buttonY;
+		case "Y":
+			return this.gc.playerControl.buttonY;
+		case "Joystick1Button6":
+			return this.gc.playerControl.buttonBack;
+		case "Back":
+			return this.gc.playerControl.buttonBack;
+		case "Joystick1Button7":
+			return this.gc.playerControl.buttonStart;
+		case "Joystick1Button4":
+			return this.gc.playerControl.buttonLB;
+		case "Left Shoulder":
+			return this.gc.playerControl.buttonLB;
+		case "Joystick1Button5":
+			return this.gc.playerControl.buttonRB;
+		case "Right Shoulder":
+			return this.gc.playerControl.buttonRB;
+		case "Joystick1Button8":
+			return this.gc.playerControl.buttonAnalogL;
+		case "Joystick1Button9":
+			return this.gc.playerControl.buttonAnalogR;
+		case "Joy1 Axis 7+":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy1 Axis 7-":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy1 Axis 6-":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy1 Axis 6+":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy2 Axis 10+":
+			return this.gc.playerControl.buttonRT;
+		case "Joy2 Axis 9+":
+			return this.gc.playerControl.buttonLT;
+		case "Joystick2Button1":
+			return this.gc.playerControl.buttonB;
+		case "Joystick2Button0":
+			return this.gc.playerControl.buttonA;
+		case "Joystick2Button2":
+			return this.gc.playerControl.buttonX;
+		case "Joystick2Button3":
+			return this.gc.playerControl.buttonY;
+		case "Joystick2Button6":
+			return this.gc.playerControl.buttonBack;
+		case "Joystick2Button7":
+			return this.gc.playerControl.buttonStart;
+		case "Joystick2Button4":
+			return this.gc.playerControl.buttonLB;
+		case "Joystick2Button5":
+			return this.gc.playerControl.buttonRB;
+		case "Joystick2Button8":
+			return this.gc.playerControl.buttonAnalogL;
+		case "Joystick2Button9":
+			return this.gc.playerControl.buttonAnalogR;
+		case "Joy2 Axis 7+":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy2 Axis 7-":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy2 Axis 6-":
+			return this.gc.playerControl.buttonDPad;
+		case "Joy2 Axis 6+":
+			return this.gc.playerControl.buttonDPad;
+		}
+		return this.gc.playerControl.buttonClear;
+	}
+
+	public void SetControlText()
+	{
+		foreach (InputAction inputAction in ReInput.mapping.ActionsInCategory(0))
+		{
+			Debug.Log(string.Concat(new string[] { inputAction.positiveDescriptiveName, " - ", inputAction.negativeDescriptiveName, " - ", inputAction.name }));
+		}
+		Transform transform = this.controlSetup.transform.FindChild("KeyboardControls").transform;
+		Transform transform2 = this.controlSetup.transform.FindChild("GamepadControls").transform;
+		if (this.playerNum == 1)
+		{
+			if (this.gc.sessionDataBig.player1Controller == "Keyboard")
+			{
+				transform.gameObject.SetActive(true);
+				transform2.gameObject.SetActive(false);
+			}
+			else
+			{
+				transform.gameObject.SetActive(false);
+				transform2.gameObject.SetActive(true);
+			}
+		}
+		else
+		{
+			transform.gameObject.SetActive(false);
+			transform2.gameObject.SetActive(true);
+		}
+		if (transform.gameObject.activeSelf)
+		{
+			ControllerMap controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Keyboard, 0, "Keyboard");
+			List<string> list = new List<string>();
+			foreach (ActionElementMap actionElementMap in controllerMap.AllMaps)
+			{
+				list.Add(actionElementMap.elementIdentifierName);
+			}
+			transform.FindChild("KeyUp").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[3]);
+			transform.FindChild("KeyDown").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[2]);
+			transform.FindChild("KeyLeft").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[0]);
+			transform.FindChild("KeyRight").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[1]);
+			transform.FindChild("KeyInteract").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[10]);
+			transform.FindChild("KeyUseHealth").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[9]);
+			transform.FindChild("KeyInventory").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[11]);
+			transform.FindChild("KeyQuests").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[12]);
+			transform.FindChild("KeyStats").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[13]);
+			transform.FindChild("KeyItem1").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[4]);
+			transform.FindChild("KeyItem2").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[5]);
+			transform.FindChild("KeyItem3").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[6]);
+			transform.FindChild("KeyItem4").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[7]);
+			transform.FindChild("KeyItem5").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[8]);
+			controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Mouse, 0, 0);
+			list.Clear();
+			foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
+			{
+				list.Add(actionElementMap2.elementIdentifierName);
+			}
+			transform.FindChild("KeyAttack").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[0]);
+			transform.FindChild("KeyCancel").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[1]);
+			transform.FindChild("KeySelectPrev").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[2]);
+			transform.FindChild("KeySelectNext").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[3]);
+		}
+		else if (this.playerNum == 1)
+		{
+			ControllerMap firstMapInCategory = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 0, 0);
+			List<string> list2 = new List<string>();
+			foreach (ActionElementMap actionElementMap3 in firstMapInCategory.AllMaps)
+			{
+				list2.Add(actionElementMap3.elementIdentifierName);
+			}
+			transform2.FindChild("KeyAttack").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[18]);
+			transform2.FindChild("KeyCancel").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[7]);
+			transform2.FindChild("KeyInteract").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[6]);
+			transform2.FindChild("KeyUseHealth").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[17]);
+			transform2.FindChild("KeyInventory").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[8]);
+			transform2.FindChild("KeyQuests").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[9]);
+			transform2.FindChild("KeyStats").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[10]);
+			transform2.FindChild("KeySelectUp").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[0]);
+			transform2.FindChild("KeySelectDown").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[1]);
+			transform2.FindChild("KeySelectLeft").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[2]);
+			transform2.FindChild("KeySelectRight").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[3]);
+			transform2.FindChild("KeyUseItem").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem"));
+			transform2.FindChild("KeyMenuJ").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[11]);
+			transform2.FindChild("KeySelectPrev").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[4]);
+			transform2.FindChild("KeySelectNext").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[5]);
+		}
+		else
+		{
+			ControllerMap firstMapInCategory2 = this.gc.playerControl.rewiredPlayer[1].controllers.maps.GetFirstMapInCategory(ControllerType.Joystick, 1, 0);
+			List<string> list3 = new List<string>();
+			foreach (ActionElementMap actionElementMap4 in firstMapInCategory2.AllMaps)
+			{
+				list3.Add(actionElementMap4.elementIdentifierName);
+			}
+			transform2.FindChild("KeyAttack").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[18]);
+			transform2.FindChild("KeyCancel").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[7]);
+			transform2.FindChild("KeyInteract").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[6]);
+			transform2.FindChild("KeyUseHealth").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[17]);
+			transform2.FindChild("KeyInventory").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[8]);
+			transform2.FindChild("KeyQuests").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[9]);
+			transform2.FindChild("KeyStats").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[10]);
+			transform2.FindChild("KeySelectUp").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[0]);
+			transform2.FindChild("KeySelectDown").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[1]);
+			transform2.FindChild("KeySelectLeft").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[2]);
+			transform2.FindChild("KeySelectRight").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[3]);
+			transform2.FindChild("KeyUseItem").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem2"));
+			transform2.FindChild("KeyMenuJ").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[11]);
+			transform2.FindChild("KeySelectPrev").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[4]);
+			transform2.FindChild("KeySelectNext").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[5]);
+		}
+		this.changingKey = false;
+		this.screenBlocker.SetActive(false);
+		this.MousedOffInstructionText();
+	}
+
+	public void PressedResetControls()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.yesNoType = "ResetControlsWarning";
+		this.OpenYesNoScreen();
+	}
+
+	public void ResetControls()
+	{
+		if (this.gc.sessionDataBig.player1Controller == "Keyboard")
+		{
+			this.player1Controller = "Keyboard";
+			this.gc.sessionDataBig.player1Controller = "Keyboard";
+			this.gc.playerControl.ChangeKeys(1, "Keyboard", true);
+			this.gc.sessionDataBig.player2Gamepad = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.xbox1);
+			this.gc.playerControl.ChangeKeys(2, "Xbox", true);
+		}
+		else
+		{
+			this.player1Controller = "Gamepad";
+			this.gc.sessionDataBig.player2Gamepad = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.xbox1);
+			this.gc.sessionDataBig.player1Controller = "Gamepad";
+			this.gc.playerControl.ChangeKeys(1, "Xbox", true);
+			this.gc.sessionDataBig.player2Gamepad = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.xbox2);
+			this.gc.playerControl.ChangeKeys(2, "Xbox", true);
+		}
+		this.SetControlText();
+	}
+
+	public void SetPlayerNumText()
+	{
+		Text component = this.controlSetup.transform.FindChild("PlayerNumButton").transform.FindChild("Text2").GetComponent<Text>();
+		component.text = string.Empty + this.playerNum;
+		GameObject gameObject = this.controlSetup.transform.FindChild("ControllerTypeButton").transform.FindChild("Button").gameObject;
+		GameObject gameObject2 = this.controlSetup.transform.FindChild("ControllerTypeButton").transform.FindChild("Button2").gameObject;
+		if (this.playerNum == 1)
+		{
+			gameObject.SetActive(true);
+			gameObject2.SetActive(true);
+		}
+		else
+		{
+			gameObject.SetActive(false);
+			gameObject2.SetActive(false);
+		}
+	}
+
+	public void PressedIncreasePlayerNum()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.playerNum == 1)
+		{
+			this.playerNum = 2;
+		}
+		else
+		{
+			this.playerNum = 1;
+		}
+		this.SetPlayerNumText();
+		this.SetControllerTypeText();
+		this.SetControlText();
+	}
+
+	public void SetControllerTypeText()
+	{
+		Text component = this.controlSetupContent.transform.FindChild("ControllerTypeButton").transform.FindChild("Text2").GetComponent<Text>();
+		if (this.playerNum == 1)
+		{
+			component.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.player1Controller, "Interface");
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.player2Controller, "Interface");
+		}
+	}
+
+	public void PressedIncreaseControllerType()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.IncreaseControllerType();
+	}
+
+	public void IncreaseControllerType()
+	{
+		if (this.gc.sessionDataBig.startedGame && !this.justChangedControllerType)
+		{
+			if (this.gc.levelType == "HomeBase" && !this.gc.multiplayerMode)
+			{
+				this.yesNoType = "ChangeControlsWarning";
+				this.OpenYesNoScreen();
+			}
+			else
+			{
+				this.notificationType = "CantChangeControls";
+				this.OpenNotification();
+			}
+		}
+		else
+		{
+			if (this.playerNum == 1)
+			{
+				if (this.gc.sessionDataBig.player1Controller == "Keyboard")
+				{
+					this.player1Controller = "Gamepad";
+					this.player2Controller = "Gamepad";
+					this.gc.sessionDataBig.player1Controller = "Gamepad";
+					this.gc.sessionDataBig.player2Controller = "Gamepad";
+					this.gc.sessionDataBig.player1Gamepad = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.xbox1);
+					this.gc.playerControl.ChangeKeys(1, "Xbox", false);
+					this.gc.sessionDataBig.player2Gamepad = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.xbox2);
+					this.gc.playerControl.ChangeKeys(2, "Xbox", false);
+				}
+				else
+				{
+					this.player1Controller = "Keyboard";
+					this.player2Controller = "Gamepad";
+					this.gc.sessionDataBig.player1Controller = "Keyboard";
+					this.gc.sessionDataBig.player2Controller = "Gamepad";
+					this.gc.sessionDataBig.player1Keyboard = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.keyboard);
+					this.gc.sessionDataBig.player1Gamepad = this.gc.playerControl.TransferToMyScheme(this.gc.playerControl.xbox1);
+					this.gc.playerControl.ChangeKeys(1, "Keyboard", false);
+					this.gc.playerControl.ChangeKeys(2, "Xbox", false);
+				}
+			}
+			IEnumerator enumerator = this.controlSetup.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.GetComponent<MenuButtonHelper>())
+					{
+						transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+			this.gc.playerControl.SetInGameControllers();
+			this.SetInstructionText();
+			this.SetControllerTypeText();
+		}
+	}
+
+	public void PressedCharSelected(string charName)
+	{
+		this.newCharacter = charName;
+		this.characterSelectText1.text = this.newCharacter;
+	}
+
+	public void PressedCharSelected2(string charName)
+	{
+		if (this.player2Controller != "None")
+		{
+			this.newCharacter2 = charName;
+			this.characterSelectText2.text = this.newCharacter2;
+		}
+	}
+
+	public void PressedControllerSelect(int playerNum)
+	{
+		if (playerNum == 2)
+		{
+			if (this.player2Controller == "None" && this.player1Controller == "Keyboard")
+			{
+				this.player2Controller = "Gamepad";
+			}
+			else if (this.player2Controller == "None" && this.player1Controller == "Gamepad")
+			{
+				this.player2Controller = "Keyboard";
+			}
+			else if (this.player2Controller != "None")
+			{
+				this.player2Controller = "None";
+			}
+		}
+		else if (playerNum == 1)
+		{
+			if (this.player1Controller == "Keyboard")
+			{
+				this.player1Controller = "Gamepad";
+				if (this.player2Controller == "Gamepad")
+				{
+					this.player2Controller = "Keyboard";
+				}
+			}
+			else if (this.player1Controller == "Gamepad")
+			{
+				this.player1Controller = "Keyboard";
+				if (this.player2Controller == "Keyboard")
+				{
+					this.player2Controller = "Gamepad";
+				}
+			}
+		}
+		this.controllerSelectText1.text = this.gc.nameDB.GetName(this.player1Controller, "Interface");
+		this.controllerSelectText2.text = this.gc.nameDB.GetName(this.player2Controller, "Interface");
+		if (this.player2Controller == "None")
+		{
+			this.characterSelectText2.text = this.gc.nameDB.GetName("None", "Interface");
+		}
+		else
+		{
+			this.characterSelectText2.text = this.newCharacter2;
+		}
+	}
+
+	public void PressedLightingSelect()
+	{
+		if (this.lightingType == "Full")
+		{
+			this.lightingType = "Med";
+		}
+		else if (this.lightingType == "Med")
+		{
+			this.lightingType = "None";
+		}
+		else if (this.lightingType == "None")
+		{
+			this.lightingType = "Full";
+		}
+		this.lightingSelectText.text = this.gc.nameDB.GetName(this.lightingType, "Interface");
+	}
+
+	public void PressedStartGame(int numPlayers)
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (numPlayers == 2 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit" || this.gc.sessionDataBig.splitScreenMode == "Split") && !this.okWithNoSplitScreen)
+		{
+			this.yesNoType = "CantDoSplitScreen";
+			this.OpenYesNoScreen();
+		}
+		else
+		{
+			if (numPlayers == 1)
+			{
+				this.coopMode = false;
+				this.fourPlayerMode = false;
+			}
+			else if (numPlayers == 2)
+			{
+				this.coopMode = true;
+				this.fourPlayerMode = false;
+			}
+			else if (numPlayers > 2)
+			{
+				this.coopMode = false;
+				this.fourPlayerMode = true;
+			}
+			if (this.gc.demoMode)
+			{
+				if (this.gc.sessionDataBig.startedGame)
+				{
+					this.gc.sessionDataBig.coopMode = this.coopMode;
+					this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+				}
+				else
+				{
+					this.gc.sessionDataBig.coopMode = false;
+					this.gc.sessionDataBig.fourPlayerMode = false;
+					this.gc.sessionDataBig.threePlayer = false;
+					this.gc.sessionDataBig.player1Controller = "Keyboard";
+				}
+				this.gc.sessionDataBig.fourPlayerMode = true;
+				this.gc.sessionDataBig.player1Controller = "Gamepad";
+				this.gc.sessionDataBig.startedGame = true;
+				this.gc.sessionDataBig.nextLevelType = "HomeBase";
+				base.transform.FindChild("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+				if (this.gc.sessionData != null)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+				}
+				this.gc.sessionDataBig.curLevel = 0;
+				this.gc.sessionDataBig.curLevelEndless = 0;
+				if (!this.gc.sessionDataBig.passedAttract)
+				{
+					this.gc.sessionDataBig.player1Controller = "Gamepad";
+					this.gc.sessionDataBig.player2Controller = "Gamepad";
+					this.gc.sessionDataBig.nextLevelType = "Attract";
+					this.gc.sessionDataBig.passedAttract = true;
+				}
+				this.gc.mainGUI.proTip = this.gc.mainGUI.transform.FindChild("ProTip").GetComponent<ProTip>();
+				if (this.gc.levelType == "Attract")
+				{
+					this.gc.loadLevel.RestartGame(1);
+				}
+				else
+				{
+					this.gc.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
+				}
+			}
+			else if (this.gc.debugMode && !this.gc.sessionDataBig.startedGame && !this.coopMode && !this.fourPlayerMode && this.player1Controller == "Keyboard")
+			{
+				this.gc.playerControl.pressedMenu[0] = true;
+				this.gc.sessionDataBig.startedGame = true;
+				this.gc.sessionDataBig.player1Controller = this.player1Controller;
+				this.gc.sessionDataBig.player2Controller = this.player2Controller;
+				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent, this.newCharacter);
+				this.CloseCharSelect();
+				this.CloseMainMenu();
+			}
+			else
+			{
+				this.gc.sessionDataBig.startedGame = true;
+				this.gc.sessionDataBig.coopMode = this.coopMode;
+				this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+				if (numPlayers == 3)
+				{
+					this.gc.sessionDataBig.threePlayer = true;
+				}
+				if (this.gc.sessionDataBig.dailyRun)
+				{
+					this.gc.sessionDataBig.nextLevelType = "Normal";
+					this.gc.sessionDataBig.curLevel = 1;
+					this.gc.sessionDataBig.curLevelEndless = 1;
+				}
+				else
+				{
+					this.gc.sessionDataBig.nextLevelType = "HomeBase";
+					if (this.charSelectType == "Tutorial")
+					{
+						this.gc.sessionDataBig.mustSelectCharacter = false;
+						this.gc.sessionDataBig.nextLevelType = "Tutorial";
+					}
+					else if (this.charSelectType == "HomeBase")
+					{
+						this.gc.sessionDataBig.mustSelectCharacter = false;
+					}
+					else
+					{
+						this.gc.sessionDataBig.mustSelectCharacter = true;
+					}
+					this.gc.sessionDataBig.newCharacter = "Hobo";
+					this.gc.sessionDataBig.newCharacter2 = "Soldier";
+					this.gc.sessionDataBig.newCharacter3 = "Gangbanger";
+					this.gc.sessionDataBig.newCharacter4 = "Thief";
+				}
+				this.gc.sessionDataBig.player2Controller = "Gamepad";
+				this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
+				if (this.gc.sessionData != null)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+				}
+				this.gc.sessionDataBig.generatingFloorText = string.Empty;
+				this.gc.saveGame.Invalidate();
+				if (NetworkManagerExtra.networkManagerExtra != null)
+				{
+					global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
+					NetworkManagerExtra.networkManagerExtra = null;
+					if (this.gc.sessionDataBig.dailyRun)
+					{
+						this.gc.StartCoroutine(this.gc.mainGUI.transform.FindChild("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+					}
+					else
+					{
+						SceneManager.LoadScene("MainGame");
+					}
+				}
+				else
+				{
+					SceneManager.LoadScene("MainGame");
+				}
+			}
+		}
+	}
+
+	public void RestoreGame()
+	{
+		this.gc.sessionDataBig.restoringGame = true;
+		this.gc.saveGame.Load();
+		this.gc.sessionDataBig.nextLevelType = "Normal";
+		this.gc.sessionData.gotData = true;
+		this.gc.loadLevel.IncreaseLevel();
+		this.gc.sessionDataBig.startedGame = true;
+		this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
+		this.gc.sessionDataBig.generatingFloorText = string.Empty;
+		if (NetworkManagerExtra.networkManagerExtra != null)
+		{
+			global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
+			NetworkManagerExtra.networkManagerExtra = null;
+			this.gc.StartCoroutine(this.gc.mainGUI.transform.FindChild("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+		}
+	}
+
+	public void PressedCloseReadThis()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseReadThis();
+	}
+
+	public void PressedCloseFeedbackInfo()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseFeedbackInfo();
+	}
+
+	public void PressedCloseDailyRunScreen()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseDailyRunScreen();
+	}
+
+	public void PressedCloseGameStartMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseGameStartMenu();
+	}
+
+	public void PressedCloseMultiplayerMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseMultiplayerMenu();
+	}
+
+	public void PressedCloseMultiplayerHost()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseMultiplayerHost();
+	}
+
+	public void PressedCloseMultiplayerJoin()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseMultiplayerJoin();
+	}
+
+	public void PressedCloseMultiplayerLAN()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseMultiplayerLAN();
+	}
+
+	public void PressedCloseMultiplayerSettings()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseMultiplayerSettings();
+	}
+
+	public void PressedCloseSettings()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseSettings();
+	}
+
+	public void PressedCloseSettingsGraphics()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseSettingsGraphics();
+	}
+
+	public void PressedCloseSettingsAudio()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseSettingsAudio();
+	}
+
+	public void PressedCloseSettingsGameplay()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseSettingsGameplay();
+	}
+
+	public void PressedCloseSettingsLanguages()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseSettingsLanguages();
+	}
+
+	public void PressedCloseSettingsTwitch()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseSettingsTwitch();
+	}
+
+	public void PressedCloseControlSetup()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseControlSetup();
+	}
+
+	public void PressedResetDefaultsGraphics()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.ResetDefaultsGraphics();
+	}
+
+	public void PressedResetDefaultsAudio()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.ResetDefaultsAudio();
+	}
+
+	public void PressedResetDefaultsGameplay()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.ResetDefaultsGameplay();
+	}
+
+	public void PressedResetDefaultsTwitch()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.ResetDefaultsTwitch();
+	}
+
+	public void PressedResetDefaultsControlSetup()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.ResetDefaultsControlSetup();
+	}
+
+	public void PressedFeedbackButton()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.gc.demoMode)
+		{
+			this.gc.sessionDataBig.player1Controller = "Keyboard";
+			this.gc.sessionDataBig.player2Controller = "Gamepad";
+			this.PressedStartGame(1);
+		}
+		else
+		{
+			this.OpenFeedbackForm();
+		}
+	}
+
+	public void PressedCloseFeedbackButton()
+	{
+		this.CloseFeedbackForm();
+	}
+
+	public void PressedSendFeedbackButton()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.feedbackForm.SubmitFeedback();
+	}
+
+	public void PressedSignUp()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.mailingList.SignUp();
+	}
+
+	public void PressedTwitchAccept()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		string text = GameObject.Find("TwitchNameField").GetComponent<InputField>().text;
+		string text2 = GameObject.Find("TwitchChannelField").GetComponent<InputField>().text;
+		if (text != string.Empty && text2 != string.Empty)
+		{
+			this.CloseTwitchSignIn();
+		}
+	}
+
+	public void PressedYesButton()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.yesNoType == "EndGame")
+		{
+			this.CloseYesNoScreen();
+			this.CloseMainMenu();
+			this.endedGame = true;
+			this.gc.playerAgent.Suicide();
+		}
+		else if (this.yesNoType == "QuitGame")
+		{
+			Application.Quit();
+		}
+		else if (this.yesNoType == "RestartDemo")
+		{
+			this.gc.loadLevel.RestartGame(201);
+			this.CloseYesNoScreen();
+			this.CloseMainMenu();
+		}
+		else if (this.yesNoType == "ResolutionRevert")
+		{
+			base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
+			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty;
+			this.dontRevertResolution = true;
+			this.CloseYesNoScreen();
+			base.StartCoroutine(this.CloseFirstGraphicsSelect2());
+		}
+		else if (this.yesNoType == "PlayerLeave")
+		{
+			if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ"))
+			{
+				this.gc.playerAgent.mainGUI.arcadeGUIScript.TimedOut();
+			}
+			else if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ"))
+			{
+				this.gc.playerAgent2.mainGUI.arcadeGUIScript.TimedOut();
+			}
+			else if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ"))
+			{
+				this.gc.playerAgent3.mainGUI.arcadeGUIScript.TimedOut();
+			}
+			else if (this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ"))
+			{
+				this.gc.playerAgent4.mainGUI.arcadeGUIScript.TimedOut();
+			}
+			this.CloseYesNoScreen();
+			this.CloseMainMenu();
+		}
+		else if (this.yesNoType == "QuitToMainMenu")
+		{
+			this.gc.loadLevel.QuitToMainMenu();
+		}
+		else if (this.yesNoType == "ControllerTypeWarning")
+		{
+			this.IncreaseControllerType();
+			this.CloseYesNoScreen();
+		}
+		else if (this.yesNoType == "ResetControlsWarning")
+		{
+			this.ResetControls();
+			this.CloseYesNoScreen();
+		}
+		else if (this.yesNoType == "ChangeControlsWarning")
+		{
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				this.gc.loadLevel.switchLevelMessage = "SwitchedToGamepad";
+			}
+			else
+			{
+				this.gc.loadLevel.switchLevelMessage = "SwitchedToKeyboard";
+			}
+			this.justChangedControllerType = true;
+			this.IncreaseControllerType();
+			this.gc.saveLoad.SaveTechSettings();
+			this.CloseYesNoScreen();
+			this.CloseMainMenu();
+			this.gc.loadLevel.RestartGame(0);
+		}
+		else if (this.yesNoType == "CantDoSplitScreen")
+		{
+			this.okWithNoSplitScreen = true;
+			this.gc.sessionDataBig.splitScreenMode = "Full";
+			this.PressedStartGame(2);
+		}
+	}
+
+	public void PressedNoButton()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseYesNoScreen();
+	}
+
+	public void PressedOKButton()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseNotification();
+	}
+
+	public void PressedNoThanksButton()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseMultBetaNotification();
+	}
+
+	public void PressedWebsiteButton()
+	{
+		Application.OpenURL("http://streetsofrogue.com");
+	}
+
+	public void PressedDownloadButton()
+	{
+		Application.OpenURL("http://streetsofrogue.com/sordownloads.html");
+	}
+
+	public void PressedMailChimpButton()
+	{
+		Application.OpenURL("http://eepurl.com/cdJn_X");
+	}
+
+	public void PressedFacebookButton()
+	{
+		Application.OpenURL("http://facebook.com/streetsofrogue");
+	}
+
+	public void PressedTwitterButton()
+	{
+		Application.OpenURL("http://twitter.com/madguy90");
+	}
+
+	public void PressedDevlogButton()
+	{
+		Application.OpenURL("http://streetsofrogue.tumblr.com/");
+	}
+
+	public void PressedWikiButton()
+	{
+		Application.OpenURL("http://streetsofrogue.gamepedia.com/Streets_of_Rogue_Wiki");
+	}
+
+	public void PressedDiscordButton()
+	{
+		Application.OpenURL("http://discord.gg/012u7sRDXlogIFqlb");
+	}
+
+	public void PressedSteamButton()
+	{
+		Application.OpenURL("http://store.steampowered.com/app/512900/");
+	}
+
+	public void PressedForumsButton()
+	{
+		Application.OpenURL("http://steamcommunity.com/app/512900/discussions/");
+	}
+
+	public void PressedGetSoundtrackButton()
+	{
+		Application.OpenURL("http://craigbarnes.bandcamp.com/");
+	}
+
+	public void PressedGetBetaButton()
+	{
+		Application.OpenURL("http://streetsofrogue.com/sordownloadsbeta.html");
+	}
+
+	public void GamepadNavigation()
+	{
+		if (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard)
+		{
+			return;
+		}
+		if (this.controlMapper.isOpen || this.controlMapper2.isOpen)
+		{
+			this.controlMapperWasJustOpen = true;
+			if (this.controlMapperCanvas.FindChild("Window") != null)
+			{
+				this.controlMapperWindowWasJustOpen = true;
+			}
+			else
+			{
+				this.controlMapperWindowWasJustOpen = false;
+			}
+			if (this.controlMapper2Canvas.FindChild("Window") != null)
+			{
+				this.controlMapper2WindowWasJustOpen = true;
+			}
+			else
+			{
+				this.controlMapper2WindowWasJustOpen = false;
+			}
+		}
+		else
+		{
+			if (this.controlMapperWasJustOpen)
+			{
+				this.controlMapperJustClosed = true;
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
+				this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+			}
+			this.controlMapperWasJustOpen = false;
+		}
+		if (Input.GetKey("m") && Input.GetKey("l") && Input.GetKey("i"))
+		{
+			this.devCheat = true;
+		}
+		else
+		{
+			this.devCheat = false;
+		}
+		if (this.curScrollBar != null)
+		{
+			if (Input.GetAxis("Mouse ScrollWheel") < 0f)
+			{
+				if (this.multiplayerJoin.activeSelf)
+				{
+					this.curScrollBar.value -= 30f / (((float)this.matchesGo.Count - 5f) * 30f);
+				}
+				else
+				{
+					this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
+				}
+			}
+			else if (Input.GetAxis("Mouse ScrollWheel") > 0f)
+			{
+				if (this.multiplayerJoin.activeSelf)
+				{
+					this.curScrollBar.value += 30f / (((float)this.matchesGo.Count - 5f) * 30f);
+				}
+				else
+				{
+					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+				}
+			}
+		}
+		if (this.gc.playerAgent.controllerType == "Gamepad")
+		{
+			if (!this.screenBlocker.activeSelf && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed && !this.genericJustClosed)
+			{
+				string text = this.gc.playerControl.analogNEWSDir[0];
+				if (text == "N")
+				{
+					this.SelectUp();
+				}
+				else if (text == "S")
+				{
+					this.SelectDown();
+				}
+				else if (text == "E")
+				{
+					this.SelectRight();
+				}
+				else if (text == "W")
+				{
+					this.SelectLeft();
+				}
+				if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ"))
+				{
+					this.SelectButton();
+				}
+				string text2 = this.gc.playerControl.analogNEWSDir[1];
+				if (text2 == "N")
+				{
+					this.SelectUp();
+				}
+				else if (text2 == "S")
+				{
+					this.SelectDown();
+				}
+				else if (text2 == "E")
+				{
+					this.SelectRight();
+				}
+				else if (text2 == "W")
+				{
+					this.SelectLeft();
+				}
+				string text3 = this.gc.playerControl.analogNEWSDir[2];
+				if (text3 == "N")
+				{
+					this.SelectUp();
+				}
+				else if (text3 == "S")
+				{
+					this.SelectDown();
+				}
+				else if (text3 == "E")
+				{
+					this.SelectRight();
+				}
+				else if (text3 == "W")
+				{
+					this.SelectLeft();
+				}
+				string text4 = this.gc.playerControl.analogNEWSDir[3];
+				if (text4 == "N")
+				{
+					this.SelectUp();
+				}
+				else if (text4 == "S")
+				{
+					this.SelectDown();
+				}
+				else if (text4 == "E")
+				{
+					this.SelectRight();
+				}
+				else if (text4 == "W")
+				{
+					this.SelectLeft();
+				}
+			}
+			if (this.prevSelected != this.curSelected && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && this.curSelected != null)
+			{
+				this.MousedOverInstructionText(this.curSelected.name);
+			}
+			this.prevSelected = this.curSelected;
+		}
+		this.controlMapperJustClosed = false;
+	}
+
+	public void SelectDown()
+	{
+		string text = string.Empty;
+		string text2 = string.Empty;
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.curSelected.name.Contains("GameListing"))
+		{
+			int i = 0;
+			while (i < this.matchHelpers.Count)
+			{
+				if (this.curSelected.gameObject == this.matchHelpers[i].gameObject)
+				{
+					if (i == this.matchHelpers.Count - 1)
+					{
+						text = "GoBackButtonMultiplayerJoin";
+						text2 = "MultiplayerJoin";
+						break;
+					}
+					this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					this.curSelected = this.matchHelpers[i + 1].GetComponent<Selectable>();
+					float num = (float)this.matchHelpers.Count;
+					float num2 = 60f;
+					float num3 = 5f;
+					float num4 = (float)(i + 1);
+					this.curScrollBar.value = 1f - num2 / ((num - num3) * num2) * (num4 - (num3 / 2f - 1f));
+					text = "GameListing";
+					break;
+				}
+				else
+				{
+					i++;
+				}
+			}
+		}
+		string name = this.curSelected.name;
+		switch (name)
+		{
+		case "ResumeGame":
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
+			{
+				text = "SettingsButton";
+			}
+			else
+			{
+				text = "StartNewGame";
+			}
+			text2 = "Home";
+			break;
+		case "StartNewGame":
+			text = "SettingsButton";
+			text2 = "Home";
+			break;
+		case "SettingsButton":
+			text = "ReadThisButton";
+			text2 = "Home";
+			break;
+		case "ReadThisButton":
+			if (this.gc.demoMode)
+			{
+				text = "StartNewGame";
+			}
+			else
+			{
+				text = "GiveFeedback";
+			}
+			text2 = "Home";
+			break;
+		case "GiveFeedback":
+			text = "Quit";
+			text2 = "Home";
+			break;
+		case "Quit":
+			if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+			{
+				text = "StartNewGame";
+			}
+			else
+			{
+				text = "ResumeGame";
+			}
+			text2 = "Home";
+			break;
+		case "QuickStartButton":
+			text = "HomeBaseButton";
+			text2 = "GameStartMenu";
+			break;
+		case "HomeBaseButton":
+			text = "MultiplayerMenuButton";
+			text2 = "GameStartMenu";
+			break;
+		case "MultiplayerMenuButton":
+			text = "DailyRunButton";
+			text2 = "GameStartMenu";
+			break;
+		case "DailyRunButton":
+			text = "GoBackButtonGameStartMenu";
+			text2 = "GameStartMenu";
+			break;
+		case "StartDailyRunButton":
+			text = "DailyRunLeaderboardsButton";
+			text2 = "DailyRun";
+			break;
+		case "DailyRunLeaderboardsButton":
+			text = "GoBackButtonDailyRun";
+			text2 = "DailyRun";
+			break;
+		case "GoBackButtonDailyRun":
+			text = "StartDailyRunButton";
+			text2 = "DailyRun";
+			break;
+		case "GoBackButtonGameStartMenu":
+			text = "QuickStartButton";
+			text2 = "GameStartMenu";
+			break;
+		case "MultiplayerHostButton":
+			text = "MultiplayerJoinButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "MultiplayerJoinButton":
+			text = "MultiplayerLANButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "MultiplayerLANButton":
+			text = "GoBackButtonMultiplayerMenu";
+			text2 = "MultiplayerMenu";
+			break;
+		case "MultiplayerSettingsButton":
+			text = "GoBackButtonMultiplayerMenu";
+			text2 = "MultiplayerMenu";
+			break;
+		case "GoBackButtonMultiplayerMenu":
+			text = "MultiplayerHostButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "HostNameButton":
+			text = "HostPlayerNameButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "HostPlayerNameButton":
+			text = "HostPasswordButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "HostPasswordButton":
+			text = "PlayerLimitButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "PlayerLimitButton":
+			text = "LevelHostButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "LevelHostButton":
+			text = "StartHostMatchButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "StartHostMatchButton":
+			text = "GoBackButtonMultiplayerHost";
+			text2 = "MultiplayerHost";
+			break;
+		case "ResumeHostMatchButton":
+			text = "GoBackButtonMultiplayerHost";
+			text2 = "MultiplayerHost";
+			break;
+		case "GoBackButtonMultiplayerHost":
+			text = "HostNameButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "ClientPlayerNameButton":
+			if (this.gc.freeVersion || this.forNow)
+			{
+				text = "RegionButton";
+			}
+			else
+			{
+				text = "FilterButton";
+			}
+			text2 = "MultiplayerJoin";
+			break;
+		case "FilterButton":
+			text = "RefreshGamesButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "RegionButton":
+			text = "RefreshGamesButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "RefreshGamesButton":
+			text = "GameBrowserTop";
+			text2 = "MultiplayerJoin";
+			break;
+		case "GoBackButtonMultiplayerJoin":
+			text = "ClientPlayerNameButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "LANPlayerNameButton":
+			text = "LANHostPortButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LANHostPortButton":
+			text = "LevelLANButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LevelLANButton":
+			text = "StartLANHostButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "StartLANHostButton":
+			text = "LANClientAddressButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "ResumeLANHostButton":
+			text = "LANClientAddressButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LANClientAddressButton":
+			text = "LANClientPortButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LANClientPortButton":
+			text = "StartLANClientButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "StartLANClientButton":
+			text = "GoBackButtonMultiplayerLAN";
+			text2 = "MultiplayerLAN";
+			break;
+		case "GoBackButtonMultiplayerLAN":
+			text = "LANPlayerNameButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "GameplayButton":
+			text = "ControlSetupButton";
+			text2 = "Settings";
+			break;
+		case "ControlSetupButton":
+			text = "GraphicsButton";
+			text2 = "Settings";
+			break;
+		case "GraphicsButton":
+			text = "AudioButton";
+			text2 = "Settings";
+			break;
+		case "AudioButton":
+			text = "TwitchButton";
+			text2 = "Settings";
+			break;
+		case "TwitchButton":
+			text = "LanguagesButton";
+			text2 = "Settings";
+			break;
+		case "LanguagesButton":
+			text = "DoneButtonSettings";
+			text2 = "Settings";
+			break;
+		case "DoneButtonSettings":
+			text = "GameplayButton";
+			text2 = "Settings";
+			break;
+		case "ResolutionButton":
+			text = "FullScreenButton";
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text2 = "Graphics";
+			}
+			break;
+		case "FullScreenButton":
+			text = "MonitorNumButton";
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text2 = "Graphics";
+			}
+			break;
+		case "MonitorNumButton":
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text = "DoneButtonGraphics";
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text = "LightingButton";
+				text2 = "Graphics";
+			}
+			break;
+		case "LightingButton":
+			text = "VSyncButton";
+			text2 = "Graphics";
+			break;
+		case "VSyncButton":
+			text = "ResetDefaultsButtonGraphics";
+			text2 = "Graphics";
+			break;
+		case "ResetDefaultsButtonGraphics":
+			text = "DoneButtonGraphics";
+			text2 = "Graphics";
+			break;
+		case "DoneButtonGraphics":
+			text = "ResolutionButton";
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text2 = "Graphics";
+			}
+			break;
+		case "MusicVolumeButton":
+			text = "SFXVolumeButton";
+			text2 = "Audio";
+			break;
+		case "SFXVolumeButton":
+			text = "ResetDefaultsButtonAudio";
+			text2 = "Audio";
+			break;
+		case "ResetDefaultsButtonAudio":
+			text = "DoneButtonAudio";
+			text2 = "Audio";
+			break;
+		case "DoneButtonAudio":
+			text = "MusicVolumeButton";
+			text2 = "Audio";
+			break;
+		case "ScreenShakeButton":
+			text = "FreezeFrameButton";
+			text2 = "Gameplay";
+			break;
+		case "FreezeFrameButton":
+			text = "BloodButton";
+			text2 = "Gameplay";
+			break;
+		case "BloodButton":
+			text = "CoopCameraButton";
+			text2 = "Gameplay";
+			break;
+		case "CoopCameraButton":
+			text = "DamageNumbersButton";
+			text2 = "Gameplay";
+			break;
+		case "DamageNumbersButton":
+			text = "ObjectGlowButton";
+			text2 = "Gameplay";
+			break;
+		case "ObjectGlowButton":
+			text = "MinimapButton";
+			text2 = "Gameplay";
+			break;
+		case "MinimapButton":
+			text = "AutoSortInventoryButton";
+			text2 = "Gameplay";
+			break;
+		case "AutoSortInventoryButton":
+			text = "AutoEquipWeaponsButton";
+			text2 = "Gameplay";
+			break;
+		case "AutoEquipWeaponsButton":
+			text = "PvpButton";
+			text2 = "Gameplay";
+			break;
+		case "PvpButton":
+			text = "SlowMotionMenus1PButton";
+			text2 = "Gameplay";
+			break;
+		case "SlowMotionMenus1PButton":
+			text = "SlowMotionCinematic1PButton";
+			text2 = "Gameplay";
+			break;
+		case "SlowMotionCinematic1PButton":
+			text = "ResetDefaultsButtonGameplay";
+			text2 = "Gameplay";
+			break;
+		case "ResetDefaultsButtonGameplay":
+			text = "DoneButtonGameplay";
+			text2 = "Gameplay";
+			break;
+		case "DoneButtonGameplay":
+			text = "ScreenShakeButton";
+			text2 = "Gameplay";
+			this.curScrollBar.value = 1f;
+			break;
+		case "PlayerNumButton":
+			text = "ControllerTypeButton";
+			text2 = "ControlSetup";
+			break;
+		case "ControllerTypeButton":
+			text = "ControlSetup2Button";
+			text2 = "ControlSetup";
+			break;
+		case "ControlSetup2Button":
+			text = "ControlSetup3Button";
+			text2 = "ControlSetup";
+			break;
+		case "ControlSetup3Button":
+			text = "CameraSpeedKeyboardButton";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedKeyboardButton":
+			text = "CameraSpeedG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG1Button":
+			text = "VibrationG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG1Button":
+			text = "ButtonImagesG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG1Button":
+			text = "CameraSpeedG2Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG2Button":
+			text = "VibrationG2Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG2Button":
+			text = "ButtonImagesG2Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG2Button":
+			text = "CameraSpeedG3Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG3Button":
+			text = "VibrationG3Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG3Button":
+			text = "ButtonImagesG3Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG3Button":
+			text = "CameraSpeedG4Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG4Button":
+			text = "VibrationG4Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG4Button":
+			text = "ButtonImagesG4Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG4Button":
+			text = "ResetDefaultsButtonControlSetup";
+			text2 = "ControlSetup";
+			break;
+		case "ResetDefaultsButtonControlSetup":
+			text = "DoneButtonControlSetup";
+			text2 = "ControlSetup";
+			break;
+		case "DoneButtonControlSetup":
+			text = "ControllerTypeButton";
+			text2 = "ControlSetup";
+			this.curScrollBar.value = 1f;
+			break;
+		case "ResetControlsButton":
+			if (this.gc.playerAgent.controllerType == "Gamepad")
+			{
+				text = "KeyAttack";
+				text2 = "Gamepad";
+			}
+			break;
+		case "KeyAttack":
+			text = "KeyCancel";
+			text2 = "Gamepad";
+			break;
+		case "KeyCancel":
+			text = "KeyInteract";
+			text2 = "Gamepad";
+			break;
+		case "KeyInteract":
+			text = "KeyUseHealth";
+			text2 = "Gamepad";
+			break;
+		case "KeyUseHealth":
+			text = "KeyInventory";
+			text2 = "Gamepad";
+			break;
+		case "KeyInventory":
+			text = "KeyQuests";
+			text2 = "Gamepad";
+			break;
+		case "KeyQuests":
+			text = "KeyStats";
+			text2 = "Gamepad";
+			break;
+		case "KeyStats":
+			text = "DoneButtonControlSetup";
+			text2 = "ControlSetup";
+			break;
+		case "KeySelectUp":
+			text = "KeySelectDown";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectDown":
+			text = "KeySelectLeft";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectLeft":
+			text = "KeySelectRight";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectRight":
+			text = "KeySelectNext";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectNext":
+			text = "KeySelectPrev";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectPrev":
+			text = "KeyMenuJ";
+			text2 = "Gamepad";
+			break;
+		case "KeyMenuJ":
+			text = "DoneButtonControlSetup";
+			text2 = "ControlSetup";
+			break;
+		case "EnglishButton":
+			text = "ChineseButton";
+			text2 = "Languages";
+			break;
+		case "ChineseButton":
+			text = "GermanButton";
+			text2 = "Languages";
+			break;
+		case "GermanButton":
+			text = "SpanishButton";
+			text2 = "Languages";
+			break;
+		case "SpanishButton":
+			text = "PortugueseButton";
+			text2 = "Languages";
+			break;
+		case "PortugueseButton":
+			text = "RussianButton";
+			text2 = "Languages";
+			break;
+		case "RussianButton":
+			text = "FrenchButton";
+			text2 = "Languages";
+			break;
+		case "FrenchButton":
+			text = "KoreanButton";
+			text2 = "Languages";
+			break;
+		case "KoreanButton":
+			text = "FanTranslationsOnButton";
+			text2 = "Languages";
+			break;
+		case "FanTranslationsOnButton":
+			text = "DoneButtonLanguages";
+			text2 = "Languages";
+			break;
+		case "DoneButtonLanguages":
+			text = "EnglishButton";
+			text2 = "Languages";
+			this.curScrollBar.value = 1f;
+			break;
+		case "TwitchOnButton":
+			text = "TwitchNameButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchNameButton":
+			text = "TwitchChannelButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchChannelButton":
+			text = "TwitchOAuthButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchOAuthButton":
+			text = "TwitchVoteDurationButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchVoteDurationButton":
+			text = "TwitchTraitsButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchTraitsButton":
+			text = "TwitchLevelFeelingsButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchLevelFeelingsButton":
+			text = "TwitchRewardsButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchRewardsButton":
+			text = "ResetDefaultsButtonTwitch";
+			text2 = "Twitch";
+			break;
+		case "ResetDefaultsButtonTwitch":
+			text = "DoneButtonTwitch";
+			text2 = "Twitch";
+			break;
+		case "DoneButtonTwitch":
+			text = "TwitchOnButton";
+			text2 = "Twitch";
+			this.curScrollBar.value = 1f;
+			break;
+		case "StartButton":
+			text = "StartButton2";
+			text2 = "CharacterSelect";
+			break;
+		case "StartButton2":
+			if (this.gc.freeVersion)
+			{
+				text = "StartBackButton";
+			}
+			else
+			{
+				text = "StartButton3";
+			}
+			text2 = "CharacterSelect";
+			break;
+		case "StartButton3":
+			text = "StartButton4";
+			text2 = "CharacterSelect";
+			break;
+		case "StartButton4":
+			text = "StartBackButton";
+			text2 = "CharacterSelect";
+			break;
+		case "StartBackButton":
+			text = "StartButton";
+			text2 = "CharacterSelect";
+			break;
+		}
+		if (text != string.Empty)
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			if (text == "GameBrowserTop")
+			{
+				if (this.matchHelpers.Count == 0)
+				{
+					text = "GoBackButtonMultiplayerJoin";
+				}
+				else
+				{
+					this.curSelected = this.matchHelpers[0].GetComponent<Selectable>();
+				}
+			}
+			if (text != "GameBrowserTop" && text != "GameListing")
+			{
+				if (text2 == "Home")
+				{
+					this.curSelected = base.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "GameStartMenu")
+				{
+					this.curSelected = this.gameStartMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "DailyRun")
+				{
+					this.curSelected = this.dailyRunScreenContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerMenu")
+				{
+					this.curSelected = this.multiplayerMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerHost")
+				{
+					this.curSelected = this.multiplayerHostContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerJoin")
+				{
+					this.curSelected = this.multiplayerJoinContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerLAN")
+				{
+					this.curSelected = this.multiplayerLANContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerSettings")
+				{
+					this.curSelected = this.multiplayerSettingsContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Settings")
+				{
+					this.curSelected = this.settingsContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "ControlSetup")
+				{
+					this.curSelected = this.controlSetupContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Gamepad")
+				{
+					this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Graphics")
+				{
+					this.curSelected = this.settingsGraphicsContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "FirstGraphics")
+				{
+					this.curSelected = this.firstGraphicsSelect.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Audio")
+				{
+					this.curSelected = this.settingsAudioContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Gameplay")
+				{
+					this.curSelected = this.settingsGameplayContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Languages")
+				{
+					this.curSelected = this.settingsLanguagesContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Twitch")
+				{
+					this.curSelected = this.settingsTwitchContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "CharacterSelect")
+				{
+					this.curSelected = this.characterSelect.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				if (!this.gc.demoMode && this.curSelected.transform.position.y / (float)Screen.height < 0.17f && this.curScrollBar != null)
+				{
+					this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
+				}
+			}
+		}
+	}
+
+	public void SelectUp()
+	{
+		string text = string.Empty;
+		string text2 = string.Empty;
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.curSelected.name.Contains("GameListing"))
+		{
+			int i = 0;
+			while (i < this.matchHelpers.Count)
+			{
+				if (this.curSelected.gameObject == this.matchHelpers[i].gameObject)
+				{
+					if (i == 0)
+					{
+						text = "RefreshGamesButton";
+						text2 = "MultiplayerJoin";
+						break;
+					}
+					this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+					this.curSelected = this.matchHelpers[i - 1].GetComponent<Selectable>();
+					text = "GameListing";
+					float num = (float)this.matchHelpers.Count;
+					float num2 = 60f;
+					float num3 = 5f;
+					float num4 = (float)(i + 1);
+					this.curScrollBar.value = 1f - num2 / ((num - num3) * num2) * (num4 - (num3 / 2f + 1f));
+					break;
+				}
+				else
+				{
+					i++;
+				}
+			}
+		}
+		string name = this.curSelected.name;
+		switch (name)
+		{
+		case "ResumeGame":
+			text = "Quit";
+			text2 = "Home";
+			break;
+		case "StartNewGame":
+			if (this.titleScreen && !this.canResumeSavedGame)
+			{
+				text = "Quit";
+			}
+			else if (this.gc.demoMode)
+			{
+				text = "ReadThisButton";
+			}
+			else
+			{
+				text = "ResumeGame";
+			}
+			text2 = "Home";
+			break;
+		case "SettingsButton":
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
+			{
+				text = "ResumeGame";
+			}
+			else
+			{
+				text = "StartNewGame";
+			}
+			text2 = "Home";
+			break;
+		case "ReadThisButton":
+			text = "SettingsButton";
+			text2 = "Home";
+			break;
+		case "GiveFeedback":
+			text = "ReadThisButton";
+			text2 = "Home";
+			break;
+		case "Quit":
+			text = "GiveFeedback";
+			text2 = "Home";
+			break;
+		case "QuickStartButton":
+			text = "GoBackButtonGameStartMenu";
+			text2 = "GameStartMenu";
+			break;
+		case "HomeBaseButton":
+			text = "QuickStartButton";
+			text2 = "GameStartMenu";
+			break;
+		case "MultiplayerMenuButton":
+			text = "HomeBaseButton";
+			text2 = "GameStartMenu";
+			break;
+		case "DailyRunButton":
+			text = "MultiplayerMenuButton";
+			text2 = "GameStartMenu";
+			break;
+		case "GoBackButtonGameStartMenu":
+			text = "DailyRunButton";
+			text2 = "GameStartMenu";
+			break;
+		case "StartDailyRunButton":
+			text = "GoBackButtonDailyRun";
+			text2 = "DailyRun";
+			break;
+		case "DailyRunLeaderboardsButton":
+			text = "StartDailyRunButton";
+			text2 = "DailyRun";
+			break;
+		case "GoBackButtonDailyRun":
+			text = "DailyRunLeaderboardsButton";
+			text2 = "DailyRun";
+			break;
+		case "MultiplayerHostButton":
+			text = "GoBackButtonMultiplayerMenu";
+			text2 = "MultiplayerMenu";
+			break;
+		case "MultiplayerJoinButton":
+			text = "MultiplayerHostButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "MultiplayerLANButton":
+			text = "MultiplayerJoinButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "MultiplayerSettingsButton":
+			text = "MultiplayerLANButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "GoBackButtonMultiplayerMenu":
+			text = "MultiplayerLANButton";
+			text2 = "MultiplayerMenu";
+			break;
+		case "HostNameButton":
+			text = "GoBackButtonMultiplayerHost";
+			text2 = "MultiplayerHost";
+			break;
+		case "HostPlayerNameButton":
+			text = "HostNameButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "HostPasswordButton":
+			text = "HostPlayerNameButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "PlayerLimitButton":
+			text = "HostPasswordButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "LevelHostButton":
+			text = "PlayerLimitButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "StartHostMatchButton":
+			text = "LevelHostButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "ResumeHostMatchButton":
+			text = "StartHostMatchButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "GoBackButtonMultiplayerHost":
+			text = "StartHostMatchButton";
+			text2 = "MultiplayerHost";
+			break;
+		case "ClientPlayerNameButton":
+			text = "GoBackButtonMultiplayerJoin";
+			text2 = "MultiplayerJoin";
+			break;
+		case "FilterButton":
+			text = "ClientPlayerNameButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "RefreshGamesButton":
+			text = "FilterButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "RegionButton":
+			text = "RefreshGamesButton";
+			text2 = "MultiplayerJoin";
+			break;
+		case "GoBackButtonMultiplayerJoin":
+			text = "GameBrowserBottom";
+			text2 = "MultiplayerJoin";
+			break;
+		case "LANPlayerNameButton":
+			text = "GoBackButtonMultiplayerLAN";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LANHostPortButton":
+			text = "LANPlayerNameButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LevelLANButton":
+			text = "LANHostPortButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "StartLANHostButton":
+			text = "LevelLANButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "ResumeLANHostButton":
+			text = "StartLANHostButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LANClientAddressButton":
+			text = "StartLANHostButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "LANClientPortButton":
+			text = "LANClientAddressButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "StartLANClientButton":
+			text = "LANClientPortButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "GoBackButtonMultiplayerLAN":
+			text = "StartLANClientButton";
+			text2 = "MultiplayerLAN";
+			break;
+		case "GameplayButton":
+			text = "DoneButtonSettings";
+			text2 = "Settings";
+			break;
+		case "ControlSetupButton":
+			text = "GameplayButton";
+			text2 = "Settings";
+			break;
+		case "GraphicsButton":
+			text = "ControlSetupButton";
+			text2 = "Settings";
+			break;
+		case "AudioButton":
+			text = "GraphicsButton";
+			text2 = "Settings";
+			break;
+		case "TwitchButton":
+			text = "AudioButton";
+			text2 = "Settings";
+			break;
+		case "LanguagesButton":
+			text = "TwitchButton";
+			text2 = "Settings";
+			break;
+		case "DoneButtonSettings":
+			text = "LanguagesButton";
+			text2 = "Settings";
+			break;
+		case "ResolutionButton":
+			text = "DoneButtonGraphics";
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text2 = "Graphics";
+			}
+			break;
+		case "FullScreenButton":
+			text = "ResolutionButton";
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text2 = "Graphics";
+			}
+			break;
+		case "MonitorNumButton":
+			text = "FullScreenButton";
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+			}
+			else
+			{
+				text2 = "Graphics";
+			}
+			break;
+		case "LightingButton":
+			text = "MonitorNumButton";
+			text2 = "Graphics";
+			break;
+		case "VSyncButton":
+			text = "LightingButton";
+			text2 = "Graphics";
+			break;
+		case "ResetDefaultsButtonGraphics":
+			text = "VSyncButton";
+			text2 = "Graphics";
+			break;
+		case "DoneButtonGraphics":
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				text2 = "FirstGraphics";
+				text = "MonitorNumButton";
+			}
+			else
+			{
+				text = "ResetDefaultsButtonGraphics";
+				text2 = "Graphics";
+			}
+			break;
+		case "MusicVolumeButton":
+			text = "DoneButtonAudio";
+			text2 = "Audio";
+			break;
+		case "SFXVolumeButton":
+			text = "MusicVolumeButton";
+			text2 = "Audio";
+			break;
+		case "ResetDefaultsButtonAudio":
+			text = "SFXVolumeButton";
+			text2 = "Audio";
+			break;
+		case "DoneButtonAudio":
+			text = "ResetDefaultsButtonAudio";
+			text2 = "Audio";
+			break;
+		case "ScreenShakeButton":
+			text = "DoneButtonGameplay";
+			text2 = "Gameplay";
+			this.curScrollBar.value = 0f;
+			break;
+		case "FreezeFrameButton":
+			text = "ScreenShakeButton";
+			text2 = "Gameplay";
+			break;
+		case "BloodButton":
+			text = "FreezeFrameButton";
+			text2 = "Gameplay";
+			break;
+		case "CoopCameraButton":
+			text = "BloodButton";
+			text2 = "Gameplay";
+			break;
+		case "DamageNumbersButton":
+			text = "CoopCameraButton";
+			text2 = "Gameplay";
+			break;
+		case "ObjectGlowButton":
+			text = "DamageNumbersButton";
+			text2 = "Gameplay";
+			break;
+		case "MinimapButton":
+			text = "ObjectGlowButton";
+			text2 = "Gameplay";
+			break;
+		case "AutoSortInventoryButton":
+			text = "MinimapButton";
+			text2 = "Gameplay";
+			break;
+		case "AutoEquipWeaponsButton":
+			text = "AutoSortInventoryButton";
+			text2 = "Gameplay";
+			break;
+		case "PvpButton":
+			text = "AutoEquipWeaponsButton";
+			text2 = "Gameplay";
+			break;
+		case "SlowMotionMenus1PButton":
+			text = "PvpButton";
+			text2 = "Gameplay";
+			break;
+		case "SlowMotionCinematic1PButton":
+			text = "SlowMotionMenus1PButton";
+			text2 = "Gameplay";
+			break;
+		case "ResetDefaultsButtonGameplay":
+			text = "SlowMotionCinematic1PButton";
+			text2 = "Gameplay";
+			break;
+		case "DoneButtonGameplay":
+			text = "ResetDefaultsButtonGameplay";
+			text2 = "Gameplay";
+			break;
+		case "PlayerNumButton":
+			if (this.gc.playerAgent.controllerType == "Gamepad")
+			{
+				text = "DoneButtonControlSetup";
+				text2 = "ControlSetup";
+			}
+			break;
+		case "ControllerTypeButton":
+			text = "DoneButtonControlSetup";
+			text2 = "ControlSetup";
+			this.curScrollBar.value = 0f;
+			break;
+		case "ControlSetup2Button":
+			text = "ControllerTypeButton";
+			text2 = "ControlSetup";
+			break;
+		case "ControlSetup3Button":
+			text = "ControlSetup2Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedKeyboardButton":
+			text = "ControlSetup3Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG1Button":
+			text = "CameraSpeedKeyboardButton";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG1Button":
+			text = "CameraSpeedG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG1Button":
+			text = "VibrationG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG2Button":
+			text = "ButtonImagesG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG2Button":
+			text = "CameraSpeedG2Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG2Button":
+			text = "VibrationG2Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG3Button":
+			text = "ButtonImagesG2Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG3Button":
+			text = "CameraSpeedG3Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG3Button":
+			text = "VibrationG3Button";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedG4Button":
+			text = "ButtonImagesG3Button";
+			text2 = "ControlSetup";
+			break;
+		case "VibrationG4Button":
+			text = "CameraSpeedG4Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG4Button":
+			text = "VibrationG4Button";
+			text2 = "ControlSetup";
+			break;
+		case "ResetDefaultsButtonControlSetup":
+			text = "ButtonImagesG4Button";
+			text2 = "ControlSetup";
+			break;
+		case "DoneButtonControlSetup":
+			text = "ResetDefaultsButtonControlSetup";
+			text2 = "ControlSetup";
+			break;
+		case "ResetControlsButton":
+			text = "ControllerTypeButton";
+			text2 = "ControlSetup";
+			break;
+		case "KeyAttack":
+			text = "ResetControlsButton";
+			text2 = "ControlSetup";
+			break;
+		case "KeyCancel":
+			text = "KeyAttack";
+			text2 = "Gamepad";
+			break;
+		case "KeyInteract":
+			text = "KeyCancel";
+			text2 = "Gamepad";
+			break;
+		case "KeyUseHealth":
+			text = "KeyInteract";
+			text2 = "Gamepad";
+			break;
+		case "KeyInventory":
+			text = "KeyUseHealth";
+			text2 = "Gamepad";
+			break;
+		case "KeyQuests":
+			text = "KeyInventory";
+			text2 = "Gamepad";
+			break;
+		case "KeyStats":
+			text = "KeyQuests";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectUp":
+			text = "ResetControlsButton";
+			text2 = "ControlSetup";
+			break;
+		case "KeySelectDown":
+			text = "KeySelectUp";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectLeft":
+			text = "KeySelectDown";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectRight":
+			text = "KeySelectLeft";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectNext":
+			text = "KeySelectRight";
+			text2 = "Gamepad";
+			break;
+		case "KeySelectPrev":
+			text = "KeySelectNext";
+			text2 = "Gamepad";
+			break;
+		case "KeyMenuJ":
+			text = "KeySelectPrev";
+			text2 = "Gamepad";
+			break;
+		case "EnglishButton":
+			text = "DoneButtonLanguages";
+			text2 = "Languages";
+			this.curScrollBar.value = 0f;
+			break;
+		case "ChineseButton":
+			text = "EnglishButton";
+			text2 = "Languages";
+			break;
+		case "GermanButton":
+			text = "ChineseButton";
+			text2 = "Languages";
+			break;
+		case "SpanishButton":
+			text = "GermanButton";
+			text2 = "Languages";
+			break;
+		case "PortugueseButton":
+			text = "SpanishButton";
+			text2 = "Languages";
+			break;
+		case "RussianButton":
+			text = "PortugueseButton";
+			text2 = "Languages";
+			break;
+		case "FrenchButton":
+			text = "RussianButton";
+			text2 = "Languages";
+			break;
+		case "KoreanButton":
+			text = "FrenchButton";
+			text2 = "Languages";
+			break;
+		case "FanTranslationsOnButton":
+			text = "KoreanButton";
+			text2 = "Languages";
+			break;
+		case "DoneButtonLanguages":
+			text = "FanTranslationsOnButton";
+			text2 = "Languages";
+			break;
+		case "TwitchOnButton":
+			text = "DoneButtonTwitch";
+			text2 = "Twitch";
+			this.curScrollBar.value = 0f;
+			break;
+		case "TwitchNameButton":
+			text = "TwitchOnButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchChannelButton":
+			text = "TwitchNameButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchOAuthButton":
+			text = "TwitchChannelButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchVoteDurationButton":
+			text = "TwitchOAuthButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchTraitsButton":
+			text = "TwitchVoteDurationButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchLevelFeelingsButton":
+			text = "TwitchTraitsButton";
+			text2 = "Twitch";
+			break;
+		case "TwitchRewardsButton":
+			text = "TwitchLevelFeelingsButton";
+			text2 = "Twitch";
+			break;
+		case "ResetDefaultsButtonTwitch":
+			text = "TwitchRewardsButton";
+			text2 = "Twitch";
+			break;
+		case "DoneButtonTwitch":
+			text = "ResetDefaultsButtonTwitch";
+			text2 = "Twitch";
+			break;
+		case "StartButton":
+			text = "StartBackButton";
+			text2 = "CharacterSelect";
+			break;
+		case "StartButton2":
+			text = "StartButton";
+			text2 = "CharacterSelect";
+			break;
+		case "StartButton3":
+			text = "StartButton2";
+			text2 = "CharacterSelect";
+			break;
+		case "StartButton4":
+			text = "StartButton3";
+			text2 = "CharacterSelect";
+			break;
+		case "StartBackButton":
+			if (this.gc.freeVersion)
+			{
+				text = "StartButton2";
+			}
+			else
+			{
+				text = "StartButton4";
+			}
+			text2 = "CharacterSelect";
+			break;
+		}
+		if (text != string.Empty)
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			if (text == "GameBrowserBottom")
+			{
+				if (this.matchHelpers.Count == 0)
+				{
+					if (this.gc.freeVersion || this.forNow)
+					{
+						text = "RegionButton";
+					}
+					else
+					{
+						text = "FilterButton";
+					}
+				}
+				else
+				{
+					this.curSelected = this.matchHelpers[this.matchHelpers.Count - 1].GetComponent<Selectable>();
+				}
+			}
+			if (text != "GameBrowserBottom" && text != "GameListing")
+			{
+				if (text2 == "Home")
+				{
+					this.curSelected = base.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "GameStartMenu")
+				{
+					this.curSelected = this.gameStartMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "DailyRun")
+				{
+					this.curSelected = this.dailyRunScreenContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerMenu")
+				{
+					this.curSelected = this.multiplayerMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerHost")
+				{
+					this.curSelected = this.multiplayerHostContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerJoin")
+				{
+					this.curSelected = this.multiplayerJoinContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerLAN")
+				{
+					this.curSelected = this.multiplayerLANContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "MultiplayerSettings")
+				{
+					this.curSelected = this.multiplayerSettingsContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Settings")
+				{
+					this.curSelected = this.settingsContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "ControlSetup")
+				{
+					this.curSelected = this.controlSetupContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Gamepad")
+				{
+					this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Graphics")
+				{
+					this.curSelected = this.settingsGraphicsContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "FirstGraphics")
+				{
+					this.curSelected = this.firstGraphicsSelect.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Audio")
+				{
+					this.curSelected = this.settingsAudioContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Gameplay")
+				{
+					this.curSelected = this.settingsGameplayContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Languages")
+				{
+					this.curSelected = this.settingsLanguagesContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "Twitch")
+				{
+					this.curSelected = this.settingsTwitchContent.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "CharacterSelect")
+				{
+					this.curSelected = this.characterSelect.transform.FindChild(text).GetComponent<Selectable>();
+				}
+				if (this.curSelected.transform.position.y / (float)Screen.height > 0.83f && this.curScrollBar != null)
+				{
+					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+				}
+			}
+		}
+	}
+
+	public void SelectLeft()
+	{
+		string name = this.curSelected.name;
+		switch (name)
+		{
+		case "LevelHostButton":
+			this.PressedDecreaseLevelHost();
+			break;
+		case "LevelLANButton":
+			this.PressedDecreaseLevelLAN();
+			break;
+		case "PlayerLimitButton":
+			this.PressedDecreasePlayerLimit();
+			break;
+		case "FilterButton":
+			this.PressedDecreaseFilter();
+			break;
+		case "RegionButton":
+			this.PressedDecreaseRegion();
+			break;
+		case "ResolutionButton":
+			this.PressedDecreaseResolution();
+			break;
+		case "FullScreenButton":
+			this.PressedIncreaseFullScreen();
+			break;
+		case "MonitorNumButton":
+			this.PressedDecreaseMonitorNum();
+			break;
+		case "LightingButton":
+			this.PressedDecreaseLightingType();
+			break;
+		case "VSyncButton":
+			this.PressedIncreaseVSync();
+			break;
+		case "MusicVolumeButton":
+			this.PressedDecreaseMusicVolume();
+			break;
+		case "SFXVolumeButton":
+			this.PressedDecreaseSFXVolume();
+			break;
+		case "ScreenShakeButton":
+			this.PressedDecreaseScreenShake();
+			break;
+		case "FreezeFrameButton":
+			this.PressedDecreaseFreezeFrames();
+			break;
+		case "BloodButton":
+			this.PressedDecreaseBloodType();
+			break;
+		case "CoopCameraButton":
+			this.PressedDecrease2PlayerCamera();
+			break;
+		case "DamageNumbersButton":
+			this.PressedDecreaseDamageNumbers();
+			break;
+		case "ObjectGlowButton":
+			this.PressedDecreaseObjectGlow();
+			break;
+		case "MinimapButton":
+			this.PressedDecreaseMinimap();
+			break;
+		case "AutoSortInventoryButton":
+			this.PressedDecreaseAutoSortInventory();
+			break;
+		case "AutoEquipWeaponsButton":
+			this.PressedIncreaseAutoEquipWeapons();
+			break;
+		case "PvpButton":
+			this.PressedIncreasePvp();
+			break;
+		case "SlowMotionMenus1PButton":
+			this.PressedIncreaseSlowMotionMenus();
+			break;
+		case "SlowMotionCinematic1PButton":
+			this.PressedIncreaseSlowMotionCinematic();
+			break;
+		case "NoButton":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.yesNoScreen.transform.FindChild("YesButton").GetComponent<Selectable>();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+			break;
+		case "PlayerNumButton":
+			this.PressedIncreasePlayerNum();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+			break;
+		case "ControllerTypeButton":
+			this.PressedIncreaseControllerType();
+			break;
+		case "CameraSpeedKeyboardButton":
+			this.PressedDecreaseCameraSpeedKeyboard();
+			break;
+		case "CameraSpeedG1Button":
+			this.PressedDecreaseCameraSpeedG1();
+			break;
+		case "CameraSpeedG2Button":
+			this.PressedDecreaseCameraSpeedG2();
+			break;
+		case "CameraSpeedG3Button":
+			this.PressedDecreaseCameraSpeedG3();
+			break;
+		case "CameraSpeedG4Button":
+			this.PressedDecreaseCameraSpeedG4();
+			break;
+		case "VibrationG1Button":
+			this.PressedDecreaseVibrationG1();
+			break;
+		case "VibrationG2Button":
+			this.PressedDecreaseVibrationG2();
+			break;
+		case "VibrationG3Button":
+			this.PressedDecreaseVibrationG3();
+			break;
+		case "VibrationG4Button":
+			this.PressedDecreaseVibrationG4();
+			break;
+		case "ButtonImagesG1Button":
+			this.PressedDecreaseButtonImagesG1();
+			break;
+		case "ButtonImagesG2Button":
+			this.PressedDecreaseButtonImagesG2();
+			break;
+		case "ButtonImagesG3Button":
+			this.PressedDecreaseButtonImagesG3();
+			break;
+		case "ButtonImagesG4Button":
+			this.PressedDecreaseButtonImagesG4();
+			break;
+		case "TwitchOnButton":
+			this.PressedIncreaseTwitchOn();
+			break;
+		case "TwitchVoteDurationButton":
+			this.PressedDecreaseTwitchVoteDuration();
+			break;
+		case "TwitchTraitsButton":
+			this.PressedIncreaseTwitchTraits();
+			break;
+		case "TwitchLevelFeelingsButton":
+			this.PressedIncreaseTwitchLevelFeelings();
+			break;
+		case "TwitchRewardsButton":
+			this.PressedIncreaseTwitchRewards();
+			break;
+		case "FanTranslationsOnButton":
+			this.PressedIncreaseFanTranslationsOn();
+			break;
+		case "KeySelectUp":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyAttack").GetComponent<Selectable>();
+			break;
+		case "KeySelectDown":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyCancel").GetComponent<Selectable>();
+			break;
+		case "KeySelectLeft":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyInteract").GetComponent<Selectable>();
+			break;
+		case "KeySelectRight":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyUseHealth").GetComponent<Selectable>();
+			break;
+		case "KeySelectNext":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyInventory").GetComponent<Selectable>();
+			break;
+		case "KeySelectPrev":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyQuests").GetComponent<Selectable>();
+			break;
+		case "KeyMenuJ":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyStats").GetComponent<Selectable>();
+			break;
+		}
+	}
+
+	public void SelectRight()
+	{
+		string name = this.curSelected.name;
+		switch (name)
+		{
+		case "LevelHostButton":
+			this.PressedIncreaseLevelHost();
+			break;
+		case "LevelLANButton":
+			this.PressedIncreaseLevelLAN();
+			break;
+		case "PlayerLimitButton":
+			this.PressedIncreasePlayerLimit();
+			break;
+		case "FilterButton":
+			this.PressedIncreaseFilter();
+			break;
+		case "RegionButton":
+			this.PressedIncreaseRegion();
+			break;
+		case "ResolutionButton":
+			this.PressedIncreaseResolution();
+			break;
+		case "FullScreenButton":
+			this.PressedIncreaseFullScreen();
+			break;
+		case "MonitorNumButton":
+			this.PressedIncreaseMonitorNum();
+			break;
+		case "LightingButton":
+			this.PressedIncreaseLightingType();
+			break;
+		case "VSyncButton":
+			this.PressedIncreaseVSync();
+			break;
+		case "MusicVolumeButton":
+			this.PressedIncreaseMusicVolume();
+			break;
+		case "SFXVolumeButton":
+			this.PressedIncreaseSFXVolume();
+			break;
+		case "ScreenShakeButton":
+			this.PressedIncreaseScreenShake();
+			break;
+		case "FreezeFrameButton":
+			this.PressedIncreaseFreezeFrame();
+			break;
+		case "BloodButton":
+			this.PressedIncreaseBloodType();
+			break;
+		case "CoopCameraButton":
+			this.PressedIncrease2PlayerCamera();
+			break;
+		case "DamageNumbersButton":
+			this.PressedIncreaseDamageNumbers();
+			break;
+		case "ObjectGlowButton":
+			this.PressedIncreaseObjectGlow();
+			break;
+		case "MinimapButton":
+			this.PressedIncreaseMinimap();
+			break;
+		case "AutoSortInventoryButton":
+			this.PressedIncreaseAutoSortInventory();
+			break;
+		case "AutoEquipWeaponsButton":
+			this.PressedIncreaseAutoEquipWeapons();
+			break;
+		case "PvpButton":
+			this.PressedIncreasePvp();
+			break;
+		case "SlowMotionMenus1PButton":
+			this.PressedIncreaseSlowMotionMenus();
+			break;
+		case "SlowMotionCinematic1PButton":
+			this.PressedIncreaseSlowMotionCinematic();
+			break;
+		case "YesButton":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.yesNoScreen.transform.FindChild("NoButton").GetComponent<Selectable>();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+			break;
+		case "PlayerNumButton":
+			this.PressedIncreasePlayerNum();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+			break;
+		case "ControllerTypeButton":
+			this.PressedIncreaseControllerType();
+			break;
+		case "CameraSpeedKeyboardButton":
+			this.PressedIncreaseCameraSpeedKeyboard();
+			break;
+		case "CameraSpeedG1Button":
+			this.PressedIncreaseCameraSpeedG1();
+			break;
+		case "CameraSpeedG2Button":
+			this.PressedIncreaseCameraSpeedG2();
+			break;
+		case "CameraSpeedG3Button":
+			this.PressedIncreaseCameraSpeedG3();
+			break;
+		case "CameraSpeedG4Button":
+			this.PressedIncreaseCameraSpeedG4();
+			break;
+		case "VibrationG1Button":
+			this.PressedIncreaseVibrationG1();
+			break;
+		case "VibrationG2Button":
+			this.PressedIncreaseVibrationG2();
+			break;
+		case "VibrationG3Button":
+			this.PressedIncreaseVibrationG3();
+			break;
+		case "VibrationG4Button":
+			this.PressedIncreaseVibrationG4();
+			break;
+		case "ButtonImagesG1Button":
+			this.PressedIncreaseButtonImagesG1();
+			break;
+		case "ButtonImagesG2Button":
+			this.PressedIncreaseButtonImagesG2();
+			break;
+		case "ButtonImagesG3Button":
+			this.PressedIncreaseButtonImagesG3();
+			break;
+		case "ButtonImagesG4Button":
+			this.PressedIncreaseButtonImagesG4();
+			break;
+		case "TwitchOnButton":
+			this.PressedIncreaseTwitchOn();
+			break;
+		case "TwitchVoteDurationButton":
+			this.PressedIncreaseTwitchVoteDuration();
+			break;
+		case "TwitchTraitsButton":
+			this.PressedIncreaseTwitchTraits();
+			break;
+		case "TwitchLevelFeelingsButton":
+			this.PressedIncreaseTwitchLevelFeelings();
+			break;
+		case "TwitchRewardsButton":
+			this.PressedIncreaseTwitchRewards();
+			break;
+		case "FanTranslationsOnButton":
+			this.PressedIncreaseFanTranslationsOn();
+			break;
+		case "KeyAttack":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectUp").GetComponent<Selectable>();
+			break;
+		case "KeyCancel":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectDown").GetComponent<Selectable>();
+			break;
+		case "KeyInteract":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectLeft").GetComponent<Selectable>();
+			break;
+		case "KeyUseHealth":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectRight").GetComponent<Selectable>();
+			break;
+		case "KeyInventory":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectNext").GetComponent<Selectable>();
+			break;
+		case "KeyQuests":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectPrev").GetComponent<Selectable>();
+			break;
+		case "KeyStats":
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyMenuJ").GetComponent<Selectable>();
+			break;
+		}
+	}
+
+	public void SelectButton()
+	{
+		if (this.curSelected == null)
+		{
+			return;
+		}
+		if (this.curSelected.name.Contains("GameListing"))
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().PressedJoinMatch();
+			return;
+		}
+		string name = this.curSelected.name;
+		switch (name)
+		{
+		case "ResumeGame":
+			this.PressedReturnToGame();
+			break;
+		case "StartNewGame":
+			this.PressedRestartGame();
+			break;
+		case "SettingsButton":
+			this.PressedSettings();
+			break;
+		case "ReadThisButton":
+			this.PressedReadThis();
+			break;
+		case "GiveFeedback":
+			this.PressedFeedbackButton();
+			break;
+		case "Quit":
+			this.PressedQuitGame();
+			break;
+		case "DailyRunButton":
+			this.PressedDailyRunScreen();
+			break;
+		case "StartDailyRunButton":
+			this.PressedStartDailyRun();
+			break;
+		case "DailyRunLeaderboardsButton":
+			this.PressedDailyRunLeaderboards();
+			break;
+		case "MultiplayerMenuButton":
+			this.PressedMultiplayerMenu();
+			break;
+		case "MultiplayerHostButton":
+			this.PressedMultiplayerHost();
+			break;
+		case "MultiplayerJoinButton":
+			this.PressedMultiplayerJoin();
+			break;
+		case "MultiplayerLANButton":
+			this.PressedMultiplayerLAN();
+			break;
+		case "MultiplayerSettingsButton":
+			this.PressedMultiplayerSettings();
+			break;
+		case "StartHostMatchButton":
+			this.PressedStartHostMatch();
+			break;
+		case "ResumeHostMatchButton":
+			this.PressedResumeHostMatch();
+			break;
+		case "RefreshGamesButton":
+			this.PressedRefreshMatches();
+			break;
+		case "StartLANHostButton":
+			this.PressedStartLANHostButton();
+			break;
+		case "ResumeLANHostButton":
+			this.PressedResumeLANHostButton();
+			break;
+		case "StartLANClientButton":
+			this.PressedStartLANClientButton();
+			break;
+		case "ControlSetupButton":
+			this.PressedControlSetup();
+			break;
+		case "ControlSetup2Button":
+			this.PressedControlSetup2();
+			break;
+		case "ControlSetup3Button":
+			this.PressedControlSetup3();
+			break;
+		case "GraphicsButton":
+			this.PressedSettingsGraphics();
+			break;
+		case "AudioButton":
+			this.PressedSettingsAudio();
+			break;
+		case "GameplayButton":
+			this.PressedSettingsGameplay();
+			break;
+		case "LanguagesButton":
+			this.PressedSettingsLanguages();
+			break;
+		case "TwitchButton":
+			this.PressedSettingsTwitch();
+			break;
+		case "NoButton":
+			this.PressedNoButton();
+			break;
+		case "YesButton":
+			this.PressedYesButton();
+			break;
+		case "OKButton":
+			this.PressedOKButton();
+			break;
+		case "NoThanksButton":
+			this.PressedNoThanksButton();
+			break;
+		case "SubmitPasswordButton":
+			this.PressedSubmitPasswordButton();
+			break;
+		case "CancelConnectingButton":
+			this.PressedCancelConnectingButton();
+			break;
+		case "KeyAttack":
+			this.PressedChangeKey("Attack");
+			break;
+		case "KeyCancel":
+			this.PressedChangeKey("Cancel");
+			break;
+		case "KeyInteract":
+			this.PressedChangeKey("Interact");
+			break;
+		case "KeyUseHealth":
+			this.PressedChangeKey("UseHealth");
+			break;
+		case "KeyInventory":
+			this.PressedChangeKey("Inventory");
+			break;
+		case "KeyQuests":
+			this.PressedChangeKey("Quests");
+			break;
+		case "KeyStats":
+			this.PressedChangeKey("Stats");
+			break;
+		case "KeySelectUp":
+			this.PressedChangeKey("SelectUp");
+			break;
+		case "KeySelectDown":
+			this.PressedChangeKey("SelectDown");
+			break;
+		case "KeySelectLeft":
+			this.PressedChangeKey("SelectLeft");
+			break;
+		case "KeySelectRight":
+			this.PressedChangeKey("SelectRight");
+			break;
+		case "KeySelectNext":
+			this.PressedChangeKey("SelectNext");
+			break;
+		case "KeySelectPrev":
+			this.PressedChangeKey("SelectPrev");
+			break;
+		case "KeyMenuJ":
+			this.PressedChangeKey("MenuJ");
+			break;
+		case "ResetControlsButton":
+			this.PressedResetControls();
+			break;
+		case "ResetDefaultsButtonGraphics":
+			this.PressedResetDefaultsGraphics();
+			break;
+		case "ResetDefaultsButtonAudio":
+			this.PressedResetDefaultsAudio();
+			break;
+		case "ResetDefaultsButtonGameplay":
+			this.PressedResetDefaultsGameplay();
+			break;
+		case "ResetDefaultsButtonControlSetup":
+			this.PressedResetDefaultsControlSetup();
+			break;
+		case "ResetDefaultsButtonTwitch":
+			this.PressedResetDefaultsTwitch();
+			break;
+		case "GoBackButtonGameStartMenu":
+			this.PressedCloseGameStartMenu();
+			break;
+		case "GoBackButtonDailyRun":
+			this.PressedCloseDailyRunScreen();
+			break;
+		case "GoBackButtonMultiplayerMenu":
+			this.PressedCloseMultiplayerMenu();
+			break;
+		case "GoBackButtonMultiplayerHost":
+			this.PressedCloseMultiplayerHost();
+			break;
+		case "GoBackButtonMultiplayerJoin":
+			this.PressedCloseMultiplayerJoin();
+			break;
+		case "GoBackButtonMultiplayerLAN":
+			this.PressedCloseMultiplayerLAN();
+			break;
+		case "GoBackButtonMultiplayerSettings":
+			this.PressedCloseMultiplayerSettings();
+			break;
+		case "DoneButtonSettings":
+			this.PressedCloseSettings();
+			break;
+		case "DoneButtonGraphics":
+			if (this.firstGraphicsSelect.activeSelf)
+			{
+				this.CloseFirstGraphicsSelect();
+			}
+			else
+			{
+				this.PressedCloseSettingsGraphics();
+			}
+			break;
+		case "DoneButtonAudio":
+			this.PressedCloseSettingsAudio();
+			break;
+		case "DoneButtonGameplay":
+			this.PressedCloseSettingsGameplay();
+			break;
+		case "DoneButtonControlSetup":
+			this.PressedCloseControlSetup();
+			break;
+		case "DoneButtonLanguages":
+			this.PressedCloseSettingsLanguages();
+			break;
+		case "DoneButtonTwitch":
+			this.PressedCloseSettingsTwitch();
+			break;
+		case "HomeBaseButton":
+			this.PressedHomeBase();
+			break;
+		case "QuickStartButton":
+			this.OpenCharSelect("QuickStart");
+			break;
+		case "TwoPlayerStartButton":
+			this.PressedStartGame(2);
+			break;
+		case "StartButton":
+			this.PressedStartGame(1);
+			break;
+		case "StartButton2":
+			this.PressedStartGame(2);
+			break;
+		case "StartButton3":
+			this.PressedStartGame(3);
+			break;
+		case "StartButton4":
+			this.PressedStartGame(4);
+			break;
+		case "StartBackButton":
+			this.PressedCloseCharSelect();
+			break;
+		case "ReadThisCloseButton":
+			this.CloseReadThis();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
+			break;
+		case "HostNameButton":
+			this.virtualKeyboardType = "HostNameButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "HostPasswordButton":
+			this.virtualKeyboardType = "HostPasswordButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "LANPlayerNameButton":
+			this.virtualKeyboardType = "LANPlayerNameButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "LANHostPortButton":
+			this.virtualKeyboardType = "LANHostPortButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "LANClientAddressButton":
+			this.virtualKeyboardType = "LANClientAddressButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "LANClientPortButton":
+			this.virtualKeyboardType = "LANClientPortButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "TwitchNameButton":
+			this.virtualKeyboardType = "TwitchNameButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "TwitchChannelButton":
+			this.virtualKeyboardType = "TwitchChannelButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "TwitchOAuthButton":
+			this.virtualKeyboardType = "TwitchOAuthButton";
+			this.AccessVirtualKeyboard();
+			break;
+		case "EnglishButton":
+			this.PressedChangeLanguage("english");
+			break;
+		case "ChineseButton":
+			this.PressedChangeLanguage("schinese");
+			break;
+		case "GermanButton":
+			this.PressedChangeLanguage("german");
+			break;
+		case "SpanishButton":
+			this.PressedChangeLanguage("spanish");
+			break;
+		case "PortugueseButton":
+			this.PressedChangeLanguage("portuguese");
+			break;
+		case "RussianButton":
+			this.PressedChangeLanguage("russian");
+			break;
+		case "FrenchButton":
+			this.PressedChangeLanguage("french");
+			break;
+		case "KoreanButton":
+			this.PressedChangeLanguage("koreana");
+			break;
+		}
+	}
+
+	public void Cancel()
+	{
+	}
+
+	private void Update()
+	{
+		this.GamepadNavigation();
+	}
+}

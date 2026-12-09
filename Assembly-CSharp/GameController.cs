@@ -1,0 +1,2244 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using Google2u;
+using Steamworks;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+public class GameController : MonoBehaviour
+{
+	public static GameController gameController;
+
+	public string version;
+
+	public string versionDate;
+
+	public bool debugMode;
+
+	public bool debugControls;
+
+	public bool showDebugInfo;
+
+	public bool screenshotMode;
+
+	public bool betaBranch;
+
+	public bool alphasMode;
+
+	public bool freeVersion;
+
+	public bool demoMode;
+
+	public bool twitchMode;
+
+	public bool arcadeMode;
+
+	public bool translationFiles;
+
+	public bool showFPS;
+
+	public bool multiplayerMode;
+
+	public bool coopMode;
+
+	public bool fourPlayerMode;
+
+	public bool player1Joy;
+
+	public bool player2Joy;
+
+	public bool startInHomeBase;
+
+	public string levelType;
+
+	public int levelTheme;
+
+	public string staticChunk;
+
+	public int staticChunkDifficulty;
+
+	public string scenario;
+
+	public int seedNum;
+
+	public string seedString;
+
+	public float musicVolume;
+
+	public float SFXVolume;
+
+	public bool musicOn;
+
+	public bool SFXOn;
+
+	public bool scaledDown;
+
+	public bool allChunks;
+
+	public string lightingType = "Full";
+
+	public int levelShape;
+
+	public bool holeLevel;
+
+	public string levelFeeling;
+
+	public int __________________;
+
+	public MainGUI mainGUIPrefab;
+
+	public WorldSpaceGUI worldSpaceGUIPrefab;
+
+	public NonClickableGUI nonClickableGUIPrefab;
+
+	public GameObject chunkLeashPrefab;
+
+	public NetworkManager networkManagerPrefab;
+
+	public Font munroFont;
+
+	public Font joystixFont;
+
+	public Font aansaFont;
+
+	public Font accentFont;
+
+	public Font russianFont;
+
+	public RandomSelection rnd;
+
+	public float timeSinceLoad;
+
+	public bool cinematic;
+
+	public bool pvp;
+
+	public static int testGlobal;
+
+	public int testGlobal2;
+
+	public bool loadComplete;
+
+	public bool loadCompleteEarly;
+
+	public bool loadCompleteReally;
+
+	public bool finishedLevel;
+
+	public bool splitScreen;
+
+	public Agent ghostPlayer;
+
+	public Agent finishedLevelPlayer;
+
+	public Agent backupAgent1;
+
+	public Agent backupAgent2;
+
+	public Agent backupAgent3;
+
+	public Agent backupAgent4;
+
+	public string splitScreenMode = "FullAndSplit";
+
+	public bool screenShakeDisabled;
+
+	public bool freezeFramesDisabled;
+
+	public bool damageNumbersDisabled;
+
+	public bool objectGlowDisabled;
+
+	public bool autoSortInventory = true;
+
+	public bool bloodEnabled = true;
+
+	public bool gameEventsStarted;
+
+	public bool clientLevelChange;
+
+	public bool pauseOnMenus;
+
+	public int mainGUICount;
+
+	public int worldSpaceGUICount;
+
+	public int nonClickableGUICount;
+
+	public int playfieldObjectCount;
+
+	public int agentCount;
+
+	public int bulletCount;
+
+	public int itemCount;
+
+	public int noiseCount;
+
+	public int invItemCount;
+
+	public int objectRealCount;
+
+	public int chestCount;
+
+	public int spawnerCount;
+
+	public int floorPenaltiesCount;
+
+	public int lightRealCount;
+
+	public bool waitingForHostToSelect;
+
+	public bool justFinishedTutorial;
+
+	public bool tutorialSeeDoctor;
+
+	public bool clientControlling;
+
+	public Agent playerAgent;
+
+	public Agent playerAgent2;
+
+	public Agent playerAgent3;
+
+	public Agent playerAgent4;
+
+	public Agent dummyAgent;
+
+	public List<GameObject> wallsList = new List<GameObject>();
+
+	public Dictionary<int, PlayfieldObject> playfieldObjectDic = new Dictionary<int, PlayfieldObject>();
+
+	public Dictionary<int, Agent> agentDic = new Dictionary<int, Agent>();
+
+	public Dictionary<int, Agent> agentDicWithBackups = new Dictionary<int, Agent>();
+
+	public List<Agent> agentList = new List<Agent>();
+
+	public List<Agent> agentListWithBackups = new List<Agent>();
+
+	public Dictionary<int, Bullet> bulletDic = new Dictionary<int, Bullet>();
+
+	public List<Bullet> bulletList = new List<Bullet>();
+
+	public List<Explosion> explosionList = new List<Explosion>();
+
+	public Dictionary<int, Item> itemDic = new Dictionary<int, Item>();
+
+	public List<Item> itemList = new List<Item>();
+
+	public List<PlayfieldObject> objectModifyEnvironmentList = new List<PlayfieldObject>();
+
+	public Dictionary<int, Noise> noiseDic = new Dictionary<int, Noise>();
+
+	public List<Noise> noiseList = new List<Noise>();
+
+	public List<QuestMarker> questMarkerList = new List<QuestMarker>();
+
+	public List<QuestMarkerSmall> questMarkerSmallList = new List<QuestMarkerSmall>();
+
+	public Dictionary<int, InvItem> invItemDic = new Dictionary<int, InvItem>();
+
+	public Dictionary<int, ObjectReal> objectRealDic = new Dictionary<int, ObjectReal>();
+
+	public List<ObjectReal> objectRealList = new List<ObjectReal>();
+
+	public List<ObjectReal> objectRealListWithDestroyed = new List<ObjectReal>();
+
+	public Dictionary<int, ObjectReal> chestDic = new Dictionary<int, ObjectReal>();
+
+	public List<ObjectReal> objectRealListTemp = new List<ObjectReal>();
+
+	public List<ObjectReal> chestList = new List<ObjectReal>();
+
+	public Dictionary<int, Spawner> spawnerDic = new Dictionary<int, Spawner>();
+
+	public Dictionary<int, GameObject> floorPenaltiesDic = new Dictionary<int, GameObject>();
+
+	public List<ColliderInfo> collidersList = new List<ColliderInfo>();
+
+	public List<LightReal> lightRealsList = new List<LightReal>();
+
+	public List<LightReal> lightRealsAmbientList = new List<LightReal>();
+
+	public List<Agent> playerAgentList = new List<Agent>();
+
+	public List<PlayfieldObject> importantObjectList = new List<PlayfieldObject>();
+
+	public List<Danger> dangerList = new List<Danger>();
+
+	public List<SoundHelper> soundHelperList = new List<SoundHelper>();
+
+	public List<Fire> firesList = new List<Fire>();
+
+	public List<ObjectInfo> objectInfoList = new List<ObjectInfo>();
+
+	public List<StatusText> statusTextList = new List<StatusText>();
+
+	public List<string> syringesIdentified = new List<string>();
+
+	public List<SyringeReference> syringeReferences = new List<SyringeReference>();
+
+	public List<string> syringeColorsAvailable = new List<string>();
+
+	public string floorName;
+
+	public string floorNameNum;
+
+	public List<string> challenges = new List<string>();
+
+	public NetworkManagerExtra networkManagerExtra;
+
+	public RandomSelection randomSelection;
+
+	public PlayerControl playerControl;
+
+	public LoadLevel loadLevel;
+
+	public ChunkLoad chunkLoad;
+
+	public TileInfo tileInfo;
+
+	public Quests quests;
+
+	public SpawnerMain spawnerMain;
+
+	public AudioHandler audioHandler;
+
+	public AudioSource musicPlayer;
+
+	public MouseCursorSet mouseCursorSet;
+
+	public FPSCounter fpsCounter;
+
+	public SaveLoad saveLoad;
+
+	public SaveGame saveGame;
+
+	public SessionData sessionData;
+
+	public SessionDataBig sessionDataBig;
+
+	public Unlocks unlocks;
+
+	public Stats stats;
+
+	public DialogueBox dialogueBox;
+
+	public Cinematics cinematics;
+
+	public Tutorial tutorial;
+
+	public AnalyticsFunctions analyticsFunctions;
+
+	public LevelFeelings levelFeelingsScript;
+
+	public TwitchFunctions twitchFunctions;
+
+	public CameraScript cameraScript;
+
+	public GameObject cameraContainer;
+
+	public CameraScript cameraScriptS1;
+
+	public GameObject cameraContainerS1;
+
+	public CameraScript cameraScriptS2;
+
+	public GameObject cameraContainerS2;
+
+	public MainGUI mainGUI;
+
+	public MainGUI mainGUI2;
+
+	public MainGUI mainGUI3;
+
+	public MainGUI mainGUI4;
+
+	public MenuGUI menuGUI;
+
+	public WorldSpaceGUI worldSpaceGUI;
+
+	public WorldSpaceGUI worldSpaceGUI2;
+
+	public WorldSpaceGUI worldSpaceGUI3;
+
+	public WorldSpaceGUI worldSpaceGUI4;
+
+	public Transform worldSpaceGUIMainTr;
+
+	public Transform worldSpaceGUIP1Tr;
+
+	public Transform worldSpaceGUIP2Tr;
+
+	public Transform worldSpaceGUIP3Tr;
+
+	public Transform worldSpaceGUIP4Tr;
+
+	public Transform worldSpaceGUIAltTr;
+
+	public NonClickableGUI nonClickableGUI;
+
+	public NonClickableGUI nonClickableGUI2;
+
+	public NonClickableGUI nonClickableGUI3;
+
+	public NonClickableGUI nonClickableGUI4;
+
+	public NonClickableGUI nuggetDisplay;
+
+	public ProTip proTip;
+
+	public Minimap minimap;
+
+	public Minimap minimapBig;
+
+	public Clock clock;
+
+	public Text versionText;
+
+	public Text versionText2;
+
+	public Text dailyRunText;
+
+	public StartingPoint startingPoint;
+
+	public ExitPoint exitPoint;
+
+	public Elevator elevatorUp;
+
+	public Elevator elevatorDown;
+
+	public Movie movie;
+
+	public NameDB nameDB;
+
+	public AgentNameDB AgentNames;
+
+	public ItemNameDB ItemNames;
+
+	public ObjectNameDB ObjectNames;
+
+	public StatusEffectNameDB StatusEffectNames;
+
+	public InterfaceNameDB InterfaceNames;
+
+	public DialogueNameDB DialogueNames;
+
+	public DescriptionNameDB DescriptionNames;
+
+	public UnlockNameDB UnlockNames;
+
+	public GameObject invButton;
+
+	public GameObject characterButton;
+
+	public GameObject questButton;
+
+	public Multiplayer multiplayer;
+
+	public Chatlog chatLog;
+
+	public bool serverPlayer;
+
+	public Agent hostPlayer;
+
+	public bool changeFont;
+
+	public bool hideCursor;
+
+	public GameObject agentsNest;
+
+	public GameObject itemsNest;
+
+	public GameObject wreckageNest;
+
+	public GameObject objectRealsNest;
+
+	public GameObject patrolPointsNest;
+
+	public GameObject bulletsNest;
+
+	public GameObject explosionsNest;
+
+	public GameObject firesNest;
+
+	public GameObject gasesNest;
+
+	public GameObject bombsFallingNest;
+
+	public GameObject noisesNest;
+
+	public GameObject lightsNest;
+
+	public GameObject particleEffectsNest;
+
+	public GameObject spawnersNest;
+
+	public GameObject soundHelpersNest;
+
+	public GameObject wallsNest;
+
+	public GameObject holesNest;
+
+	public GameObject chunksNest;
+
+	public GameObject dangersNest;
+
+	public GameObject floorPenaltiesNest;
+
+	public GameObject objectInfoNestP1;
+
+	public GameObject objectInfoNestP2;
+
+	public GameObject objectInfoNestP3;
+
+	public GameObject objectInfoNestP4;
+
+	public GameObject questMarkerNest;
+
+	public GameObject agentHealthBarNest;
+
+	public GameObject operatingBarNest;
+
+	public GameObject playerIndicatorNest;
+
+	public Shader normalShader;
+
+	public Shader litShader;
+
+	public Shader lightUpShader;
+
+	public Color32 normalColor;
+
+	public Color32 darkerColor;
+
+	public Color32 lightUpColor;
+
+	public Color32 brightColor;
+
+	public Color32 flashColor;
+
+	public Color32 burntColor;
+
+	public Color32 frozenColor;
+
+	public bool clearDataBuild;
+
+	protected Callback<GameLobbyJoinRequested_t> gameLobbyJoinRequested;
+
+	protected Callback<LobbyDataUpdate_t> Callback_lobbyInfo;
+
+	private bool doLoadUnlockData;
+
+	private bool doLoadUnlockDataDebug;
+
+	private CSteamID inviteLobby;
+
+	public float selectedTimeScale = 1f;
+
+	public float mainTimeScale = 1f;
+
+	public float secondaryTimeScale = -1f;
+
+	public float prevTimeScale;
+
+	public float freezeFrame = -1f;
+
+	public PlayfieldObject GetPlayfieldObject(int id)
+	{
+		return this.playfieldObjectDic[id];
+	}
+
+	public Agent GetAgent(int id)
+	{
+		return (Agent)this.playfieldObjectDic[id];
+	}
+
+	public Bullet GetBullet(int id)
+	{
+		return (Bullet)this.playfieldObjectDic[id];
+	}
+
+	public Item GetItem(int id)
+	{
+		return (Item)this.playfieldObjectDic[id];
+	}
+
+	public ObjectReal GetObjectReal(int id)
+	{
+		return (ObjectReal)this.playfieldObjectDic[id];
+	}
+
+	public Spawner GetSpawner(int id)
+	{
+		return this.spawnerDic[id];
+	}
+
+	private void Awake()
+	{
+		Debug.Log("------- LOADED SCENE -------");
+		GameController.gameController = this;
+		this.rnd = base.GetComponent<RandomSelection>();
+		this.loadLevel = base.GetComponent<LoadLevel>();
+		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
+		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
+		this.saveLoad = base.GetComponent<SaveLoad>();
+		this.saveGame = base.GetComponent<SaveGame>();
+		this.unlocks = base.GetComponent<Unlocks>();
+		this.nameDB = base.GetComponent<NameDB>();
+		this.spawnerMain = base.GetComponent<SpawnerMain>();
+		this.playerControl = base.GetComponent<PlayerControl>();
+		this.challenges = this.sessionDataBig.challenges;
+		this.randomSelection = base.GetComponent<RandomSelection>();
+		this.chunkLoad = base.GetComponent<ChunkLoad>();
+		this.tileInfo = base.GetComponent<TileInfo>();
+		this.quests = base.GetComponent<Quests>();
+		this.audioHandler = base.GetComponent<AudioHandler>();
+		this.musicPlayer = base.GetComponent<AudioSource>();
+		this.mouseCursorSet = base.GetComponent<MouseCursorSet>();
+		this.fpsCounter = GameObject.Find("FPSCounter").GetComponent<FPSCounter>();
+		this.stats = base.GetComponent<Stats>();
+		this.cinematics = base.GetComponent<Cinematics>();
+		this.tutorial = base.GetComponent<Tutorial>();
+		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
+		this.analyticsFunctions = base.GetComponent<AnalyticsFunctions>();
+		this.levelFeelingsScript = base.GetComponent<LevelFeelings>();
+		this.twitchFunctions = base.GetComponent<TwitchFunctions>();
+		this.cameraContainer = GameObject.Find("CameraContainer");
+		this.cameraScript = this.cameraContainer.transform.GetChild(0).GetComponent<CameraScript>();
+		this.cameraContainerS1 = GameObject.Find("CameraContainerS1");
+		this.cameraScriptS1 = this.cameraContainerS1.transform.GetChild(0).GetComponent<CameraScript>();
+		this.cameraContainerS2 = GameObject.Find("CameraContainerS2");
+		this.cameraScriptS2 = this.cameraContainerS2.transform.GetChild(0).GetComponent<CameraScript>();
+		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
+		this.worldSpaceGUI = GameObject.Find("WorldSpaceGUI").GetComponent<WorldSpaceGUI>();
+		this.nonClickableGUI = GameObject.Find("NonClickableGUI").GetComponent<NonClickableGUI>();
+		if (this.demoMode)
+		{
+			this.menuGUI = this.mainGUI.transform.FindChild("DemoMenu").GetComponent<MenuGUI>();
+		}
+		else
+		{
+			this.menuGUI = this.mainGUI.transform.FindChild("MainMenu").GetComponent<MenuGUI>();
+		}
+		try
+		{
+			this.mainGUI2 = GameObject.Find("MainGUI2").GetComponent<MainGUI>();
+			this.nonClickableGUI2 = GameObject.Find("NonClickableGUI2").GetComponent<NonClickableGUI>();
+			this.worldSpaceGUI2 = GameObject.Find("WorldSpaceGUI2").GetComponent<WorldSpaceGUI>();
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.mainGUI2 = GameObject.Find("MainGUI2").GetComponent<MainGUI>();
+			this.nonClickableGUI2 = GameObject.Find("NonClickableGUI2").GetComponent<NonClickableGUI>();
+			this.worldSpaceGUI2 = GameObject.Find("WorldSpaceGUI2").GetComponent<WorldSpaceGUI>();
+			this.mainGUI3 = GameObject.Find("MainGUI3").GetComponent<MainGUI>();
+			this.nonClickableGUI3 = GameObject.Find("NonClickableGUI3").GetComponent<NonClickableGUI>();
+			this.worldSpaceGUI3 = GameObject.Find("WorldSpaceGUI3").GetComponent<WorldSpaceGUI>();
+			this.mainGUI4 = GameObject.Find("MainGUI4").GetComponent<MainGUI>();
+			this.nonClickableGUI4 = GameObject.Find("NonClickableGUI4").GetComponent<NonClickableGUI>();
+			this.worldSpaceGUI4 = GameObject.Find("WorldSpaceGUI4").GetComponent<WorldSpaceGUI>();
+		}
+		catch
+		{
+		}
+		this.worldSpaceGUIMainTr = GameObject.Find("WorldSpaceGUIMain").transform;
+		this.worldSpaceGUIP1Tr = GameObject.Find("WorldSpaceGUIP1").transform;
+		this.worldSpaceGUIP2Tr = GameObject.Find("WorldSpaceGUIP2").transform;
+		this.worldSpaceGUIP3Tr = GameObject.Find("WorldSpaceGUIP3").transform;
+		this.worldSpaceGUIP4Tr = GameObject.Find("WorldSpaceGUIP4").transform;
+		this.worldSpaceGUIAltTr = GameObject.Find("WorldSpaceGUIAlt").transform;
+		this.nuggetDisplay = GameObject.Find("NuggetDisplay").GetComponent<NonClickableGUI>();
+		this.proTip = GameObject.Find("ProTip").GetComponent<ProTip>();
+		this.minimap = GameObject.Find("Minimap").GetComponent<Minimap>();
+		this.minimapBig = GameObject.Find("MinimapBig").GetComponent<Minimap>();
+		this.clock = GameObject.Find("Clock").GetComponent<Clock>();
+		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
+		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
+		this.dailyRunText = GameObject.Find("DailyRunText").GetComponent<Text>();
+		GameObject gameObject = GameObject.Find("Google2uDatabase").gameObject;
+		this.AgentNames = gameObject.GetComponent<AgentNameDB>();
+		this.ItemNames = gameObject.GetComponent<ItemNameDB>();
+		this.ObjectNames = gameObject.GetComponent<ObjectNameDB>();
+		this.StatusEffectNames = gameObject.GetComponent<StatusEffectNameDB>();
+		this.InterfaceNames = gameObject.GetComponent<InterfaceNameDB>();
+		this.DialogueNames = gameObject.GetComponent<DialogueNameDB>();
+		this.DescriptionNames = gameObject.GetComponent<DescriptionNameDB>();
+		this.UnlockNames = gameObject.GetComponent<UnlockNameDB>();
+		this.movie = this.mainGUI.transform.FindChild("Movie").GetComponent<Movie>();
+		this.chatLog = this.mainGUI.transform.FindChild("Chatlog").GetComponent<Chatlog>();
+		this.agentsNest = GameObject.Find("Agents");
+		this.itemsNest = GameObject.Find("Items");
+		this.wreckageNest = GameObject.Find("Wreckages");
+		this.objectRealsNest = GameObject.Find("ObjectReals");
+		this.patrolPointsNest = GameObject.Find("PatrolPoints");
+		this.bulletsNest = GameObject.Find("Bullets");
+		this.explosionsNest = GameObject.Find("Explosions");
+		this.firesNest = GameObject.Find("Fires");
+		this.gasesNest = GameObject.Find("Gases");
+		this.bombsFallingNest = GameObject.Find("BombsFalling");
+		this.noisesNest = GameObject.Find("Noises");
+		this.lightsNest = GameObject.Find("Lights");
+		this.particleEffectsNest = GameObject.Find("ParticleEffects");
+		this.spawnersNest = GameObject.Find("Spawners");
+		this.soundHelpersNest = GameObject.Find("SoundHelpers");
+		this.wallsNest = GameObject.Find("Walls");
+		this.holesNest = GameObject.Find("Holes");
+		this.dangersNest = GameObject.Find("Dangers");
+		this.chunksNest = GameObject.Find("Chunks");
+		this.floorPenaltiesNest = GameObject.Find("FloorPenalties");
+		this.objectInfoNestP1 = this.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
+		this.objectInfoNestP2 = this.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
+		this.objectInfoNestP3 = this.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
+		this.objectInfoNestP4 = this.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
+		this.questMarkerNest = GameObject.Find("QuestMarkerNest");
+		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
+		this.operatingBarNest = GameObject.Find("OperatingBarNest");
+		this.playerIndicatorNest = GameObject.Find("PlayerIndicatorNest");
+		if (this.sessionDataBig.cheatMode)
+		{
+			this.debugControls = true;
+		}
+		if (!this.sessionDataBig.loaded && !this.debugMode)
+		{
+			this.saveLoad.SetBuildsToBeCleared();
+			this.unlocks.SetBuildsToBeCleared();
+			this.saveLoad.LoadTechSettings();
+			this.saveLoad.LoadSettings();
+			this.doLoadUnlockData = true;
+		}
+		else if (!this.sessionDataBig.loaded && this.debugMode)
+		{
+			this.doLoadUnlockDataDebug = true;
+		}
+		this.sessionDataBig.RealAwake();
+		this.sessionData.RealAwake();
+		if (this.menuGUI.firstStartup)
+		{
+			if (SteamManager.Initialized)
+			{
+				this.sessionDataBig.gameLanguage = SteamApps.GetCurrentGameLanguage();
+				Debug.Log(this.sessionDataBig.gameLanguage);
+				if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
+				{
+					this.sessionDataBig.gameLanguage = "english";
+				}
+			}
+			else
+			{
+				this.sessionDataBig.gameLanguage = "english";
+			}
+		}
+		if (this.sessionDataBig.newLanguageNextLevel)
+		{
+			this.sessionDataBig.newLanguageNextLevel = false;
+			this.sessionDataBig.loadedDialogue = false;
+			this.sessionDataBig.dialogueTypes.Clear();
+		}
+		this.nameDB.RealAwake();
+		if (this.sessionDataBig.nextLevelType != string.Empty)
+		{
+			this.levelType = this.sessionDataBig.nextLevelType;
+			this.sessionDataBig.nextLevelType = string.Empty;
+		}
+		this.SetControllersAndLighting();
+		this.ChangeFont();
+		if (!this.debugMode)
+		{
+			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
+			this.musicOn = this.sessionDataBig.musicOn;
+			this.musicVolume = (float)this.sessionDataBig.musicVolume;
+			this.SFXVolume = (float)this.sessionDataBig.SFXVolume;
+			if (!this.sessionDataBig.loaded)
+			{
+				this.musicOn = true;
+				this.sessionDataBig.musicOn = true;
+			}
+			this.screenShakeDisabled = this.sessionDataBig.screenShakeDisabled;
+			this.freezeFramesDisabled = this.sessionDataBig.freezeFramesDisabled;
+			this.damageNumbersDisabled = this.sessionDataBig.damageNumbersDisabled;
+			this.objectGlowDisabled = this.sessionDataBig.objectGlowDisabled;
+			this.autoSortInventory = this.sessionDataBig.autoSortInventory;
+			this.bloodEnabled = this.sessionDataBig.bloodEnabled;
+			if (this.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.cameraScript.GetComponent<Camera>().aspect > 1.8f)
+			{
+				this.splitScreenMode = "Full";
+			}
+			else
+			{
+				this.splitScreenMode = this.sessionDataBig.splitScreenMode;
+			}
+			if (this.sessionDataBig.vSyncEnabled)
+			{
+				QualitySettings.vSyncCount = 1;
+			}
+			else
+			{
+				QualitySettings.vSyncCount = 0;
+			}
+		}
+		if (this.multiplayerMode && this.debugMode)
+		{
+			Debug.Log("Instantiate NetworkManager (GameController)");
+			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
+			gameObject2.name = "NetworkManager";
+			gameObject2.GetComponent<NetworkManagerExtra>().RealAwake();
+		}
+		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
+		{
+			if (GameObject.Find("NetworkManager") == null)
+			{
+				Debug.Log("Instantiate NetworkManager (GameController)");
+				GameObject gameObject3 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
+				gameObject3.name = "NetworkManager";
+				gameObject3.GetComponent<NetworkManagerExtra>().RealAwake();
+			}
+			this.menuGUI.titleScreen = true;
+			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
+			this.playerAgent.name = "TempPlayerAgent";
+			this.agentList.Remove(this.playerAgent);
+			this.agentDic.Remove(this.playerAgent.agentID);
+			this.agentListWithBackups.Remove(this.playerAgent);
+			this.agentDicWithBackups.Remove(this.playerAgent.agentID);
+			this.playerAgent.tr = this.playerAgent.GetComponent<Transform>();
+			this.playerAgent.gameObject.SetActive(false);
+			this.playerAgent.mainGUI = this.mainGUI;
+			this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
+			this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+			this.mainGUI.menuGUI = this.menuGUI;
+			this.mainGUI.invInterface = this.mainGUI.transform.FindChild("Inventory").GetComponent<InvInterface>();
+			this.playerControl.RealAwake();
+			this.playerControl.RealStart();
+			base.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
+			base.StartCoroutine(this.NewStuff2());
+		}
+		Debug.Log("GC Network Manager Setup");
+		if (NetworkManagerExtra.networkManagerExtra == null)
+		{
+			GameObject gameObject4 = GameObject.Find("NetworkManager");
+			if (gameObject4 != null)
+			{
+				this.networkManagerExtra = gameObject4.GetComponent<NetworkManagerExtra>();
+			}
+		}
+		else
+		{
+			this.networkManagerExtra = NetworkManagerExtra.networkManagerExtra;
+		}
+		if ((this.fourPlayerMode || GameController.gameController.sessionDataBig.fourPlayerMode) && (this.debugMode || this.sessionDataBig.restoringGame || (this.levelType == "HomeBase" && !this.sessionDataBig.mustSelectCharacter && !this.alphasMode && !this.demoMode)))
+		{
+			this.sessionData.fourPlayerActive[0] = true;
+			this.sessionData.fourPlayerActive[1] = true;
+			this.sessionData.fourPlayerActive[2] = true;
+			if (!this.sessionDataBig.threePlayer)
+			{
+				this.sessionData.fourPlayerActive[3] = true;
+			}
+		}
+		if (this.networkManagerExtra != null)
+		{
+			this.networkManagerExtra.StartNewLevel();
+		}
+		if (!this.sessionDataBig.didInitialInvite)
+		{
+			this.sessionDataBig.didInitialInvite = true;
+			string[] commandLineArgs = Environment.GetCommandLineArgs();
+			for (int i = 0; i < commandLineArgs.Length; i++)
+			{
+				if (commandLineArgs[i].Contains("connect_lobby"))
+				{
+					try
+					{
+						this.JoinLobbyAtStart(commandLineArgs[i + 1]);
+					}
+					catch
+					{
+					}
+					break;
+				}
+			}
+		}
+		this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
+		this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+		if (this.multiplayerMode)
+		{
+			base.StartCoroutine(this.WaitForRealStart());
+		}
+		else
+		{
+			this.serverPlayer = true;
+			base.StartCoroutine(this.WaitForRealStart());
+		}
+	}
+
+	private IEnumerator NewStuff2()
+	{
+		yield return null;
+		this.menuGUI.OpenMainMenu();
+		yield break;
+	}
+
+	public void SetControllersAndLighting()
+	{
+		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
+		{
+			this.player1Joy = true;
+			this.player2Joy = true;
+		}
+		if (this.levelType == "Attract")
+		{
+			this.player1Joy = true;
+			this.player2Joy = true;
+		}
+		else if (this.sessionDataBig.startedGame)
+		{
+			if (this.sessionDataBig.coopMode)
+			{
+				this.coopMode = true;
+			}
+			else
+			{
+				this.coopMode = false;
+			}
+			if (this.sessionDataBig.fourPlayerMode)
+			{
+				this.fourPlayerMode = true;
+			}
+			else
+			{
+				this.fourPlayerMode = false;
+			}
+			if (this.sessionDataBig.player1Controller == "Keyboard")
+			{
+				this.player1Joy = false;
+			}
+			else
+			{
+				this.player1Joy = true;
+			}
+			if (this.sessionDataBig.player2Controller == "Keyboard")
+			{
+				this.player2Joy = false;
+			}
+			else
+			{
+				this.player2Joy = true;
+			}
+			if (this.sessionDataBig.lightingType == "Med")
+			{
+				this.lightingType = "Med";
+			}
+			else if (this.sessionDataBig.lightingType == "None")
+			{
+				this.lightingType = "None";
+			}
+			else
+			{
+				this.lightingType = "Full";
+			}
+		}
+	}
+
+	private IEnumerator WaitForRealStart()
+	{
+		if (this.multiplayerMode)
+		{
+			if (this.debugMode)
+			{
+				Screen.SetResolution(640, 480, false);
+			}
+			Debug.Log("WaitForRealStart");
+		}
+		yield return new WaitForSeconds(0.1f);
+		if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
+		{
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+			this.CreateMultPlayerAgent(gameObject, 1);
+		}
+		yield break;
+	}
+
+	public Agent AddMultPlayerDetails(GameObject myMultPlayerAgent, int playerNum)
+	{
+		Agent component = myMultPlayerAgent.GetComponent<Agent>();
+		if (playerNum == 1)
+		{
+			component.name = "Playerr";
+		}
+		else if (playerNum == 2 && (this.coopMode || this.fourPlayerMode))
+		{
+			component.name = "Playerr2";
+		}
+		else if (playerNum == 3 && this.fourPlayerMode)
+		{
+			component.name = "Playerr3";
+		}
+		else if (playerNum == 4 && this.fourPlayerMode)
+		{
+			component.name = "Playerr4";
+		}
+		else if (this.multiplayerMode)
+		{
+			component.name = "PlayerrX";
+		}
+		if (this.serverPlayer || component.playerUniqueNum != 0 || component.name == "Playerr" || component.name == "Playerr2")
+		{
+			component.isPlayer = playerNum;
+			if (!component.GetComponent<NetworkVisibilityPlayer>())
+			{
+				NetworkVisibilityPlayer networkVisibilityPlayer = component.gameObject.AddComponent<NetworkVisibilityPlayer>();
+				component.networkVisibilityPlayer = networkVisibilityPlayer;
+			}
+		}
+		else
+		{
+			component.isPlayer = 0;
+		}
+		component.stopTime = true;
+		if (this.serverPlayer || component.name == "Playerr" || component.name == "Playerr2")
+		{
+			this.playerAgentList.Add(component);
+		}
+		return component;
+	}
+
+	public void CreateMultPlayerAgent(GameObject myMultPlayerAgent, int playerNum)
+	{
+		Debug.Log(string.Concat(new object[] { "CreateMultPlayerAgent ", myMultPlayerAgent, " - ", playerNum }));
+		Agent agent = this.AddMultPlayerDetails(myMultPlayerAgent, playerNum);
+		if (playerNum < 3)
+		{
+			this.playerAgent = agent;
+			this.playerAgent.localPlayer = true;
+			this.playerAgent.controllerTypeSpecific = "Keyboard";
+			if (!this.player1Joy)
+			{
+				this.playerAgent.controllerTypeSpecific = "Keyboard";
+			}
+			else
+			{
+				this.playerAgent.controllerTypeSpecific = "Xbox";
+			}
+		}
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			Agent agent2 = this.AddMultPlayerDetails(gameObject, 2);
+			this.playerAgent2 = agent2;
+			this.playerAgent2.localPlayer = true;
+			this.playerAgent2.controllerTypeSpecific = "Xbox";
+			if (!this.player2Joy)
+			{
+				this.playerAgent2.controllerTypeSpecific = "Keyboard";
+			}
+			else
+			{
+				this.playerAgent2.controllerTypeSpecific = "Xbox";
+			}
+		}
+		if (this.fourPlayerMode)
+		{
+			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			Agent agent3 = this.AddMultPlayerDetails(gameObject2, 3);
+			this.playerAgent3 = agent3;
+			this.playerAgent3.localPlayer = true;
+			this.playerAgent3.controllerTypeSpecific = "Xbox";
+			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			Agent agent4 = this.AddMultPlayerDetails(gameObject3, 4);
+			this.playerAgent4 = agent4;
+			this.playerAgent4.localPlayer = true;
+			this.playerAgent4.controllerTypeSpecific = "Xbox";
+		}
+		this.proTip.IncreaseLoadAmount();
+		if (playerNum == 1)
+		{
+			this.RealAwake();
+			this.AwakenObjects();
+		}
+	}
+
+	public void AwakenObjects()
+	{
+		this.gameEventsStarted = true;
+		this.cameraScript.RealAwake();
+		this.cameraScript.RealStart();
+		if (this.coopMode)
+		{
+			this.cameraScriptS1.RealAwake();
+			this.cameraScriptS1.RealStart();
+			this.cameraScriptS2.RealAwake();
+			this.cameraScriptS2.RealStart();
+		}
+		this.playerAgent.healthBar = this.nonClickableGUI.GetComponentInChildren<HealthBar>();
+		this.playerAgent.skillBar = this.nonClickableGUI.GetComponentInChildren<SkillBar>();
+		this.playerAgent.statusEffects.myStatusEffectDisplay = this.nonClickableGUI.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+		this.playerAgent.statusEffects.myTraitDisplay = this.nonClickableGUI.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			this.playerAgent2.healthBar = this.nonClickableGUI2.GetComponentInChildren<HealthBar>();
+			this.playerAgent2.skillBar = this.nonClickableGUI2.GetComponentInChildren<SkillBar>();
+			this.playerAgent2.statusEffects.myStatusEffectDisplay = this.nonClickableGUI2.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+			this.playerAgent2.statusEffects.myTraitDisplay = this.nonClickableGUI2.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent3.healthBar = this.nonClickableGUI3.GetComponentInChildren<HealthBar>();
+				this.playerAgent3.skillBar = this.nonClickableGUI3.GetComponentInChildren<SkillBar>();
+				this.playerAgent3.statusEffects.myStatusEffectDisplay = this.nonClickableGUI3.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+				this.playerAgent3.statusEffects.myTraitDisplay = this.nonClickableGUI3.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+				this.playerAgent4.healthBar = this.nonClickableGUI4.GetComponentInChildren<HealthBar>();
+				this.playerAgent4.skillBar = this.nonClickableGUI4.GetComponentInChildren<SkillBar>();
+				this.playerAgent4.statusEffects.myStatusEffectDisplay = this.nonClickableGUI4.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+				this.playerAgent4.statusEffects.myTraitDisplay = this.nonClickableGUI4.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+			}
+		}
+		this.playerControl.RealAwake();
+		if (this.coopMode)
+		{
+			this.mainGUI2.RealAwake();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.mainGUI2.RealAwake();
+			this.mainGUI3.RealAwake();
+			this.mainGUI4.RealAwake();
+		}
+		this.mainGUI.RealAwake();
+		if (this.coopMode)
+		{
+			this.worldSpaceGUI2.RealAwake();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.worldSpaceGUI2.RealAwake();
+			this.worldSpaceGUI3.RealAwake();
+			this.worldSpaceGUI4.RealAwake();
+		}
+		this.worldSpaceGUI.RealAwake();
+		if (this.coopMode)
+		{
+			this.mainGUI2.invInterface.RealAwake();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.mainGUI2.invInterface.RealAwake();
+			this.mainGUI3.invInterface.RealAwake();
+			this.mainGUI4.invInterface.RealAwake();
+		}
+		this.mainGUI.invInterface.RealAwake();
+		this.playerControl.RealStart();
+		if (this.coopMode)
+		{
+			this.mainGUI2.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.mainGUI2.RealStart();
+			this.mainGUI3.RealStart();
+			this.mainGUI4.RealStart();
+		}
+		this.mainGUI.RealStart();
+		if (this.coopMode)
+		{
+			this.worldSpaceGUI2.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.worldSpaceGUI2.RealStart();
+			this.worldSpaceGUI3.RealStart();
+			this.worldSpaceGUI4.RealStart();
+		}
+		this.worldSpaceGUI.RealStart();
+		this.quests.RealStart();
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			this.playerAgent2.healthBar.RealAwake();
+			this.playerAgent2.healthBar.RealStart();
+			this.playerAgent2.skillBar.RealAwake();
+			this.playerAgent2.skillBar.RealStart();
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent3.healthBar.RealAwake();
+				this.playerAgent3.healthBar.RealStart();
+				this.playerAgent3.skillBar.RealAwake();
+				this.playerAgent3.skillBar.RealStart();
+				this.playerAgent4.healthBar.RealAwake();
+				this.playerAgent4.healthBar.RealStart();
+				this.playerAgent4.skillBar.RealAwake();
+				this.playerAgent4.skillBar.RealStart();
+			}
+		}
+		this.playerAgent.healthBar.RealAwake();
+		this.playerAgent.healthBar.RealStart();
+		this.playerAgent.skillBar.RealAwake();
+		this.playerAgent.skillBar.RealStart();
+		if (this.coopMode)
+		{
+			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+		}
+		this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+		GameObject.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+		if (this.coopMode)
+		{
+			this.mainGUI2.characterSheetScript.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.mainGUI2.characterSheetScript.RealStart();
+			this.mainGUI3.characterSheetScript.RealStart();
+			this.mainGUI4.characterSheetScript.RealStart();
+		}
+		this.mainGUI.characterSheetScript.RealStart();
+		if (this.coopMode)
+		{
+			this.mainGUI2.bigImageScript.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.mainGUI2.bigImageScript.RealStart();
+			this.mainGUI3.bigImageScript.RealStart();
+			this.mainGUI4.bigImageScript.RealStart();
+		}
+		this.mainGUI.bigImageScript.RealStart();
+		this.mainGUI.bigMessageScript.RealStart();
+		if (this.fourPlayerMode)
+		{
+			this.mainGUI.arcadeGUIScript.RealStart();
+			this.mainGUI2.arcadeGUIScript.RealStart();
+			this.mainGUI3.arcadeGUIScript.RealStart();
+			this.mainGUI4.arcadeGUIScript.RealStart();
+		}
+		if (this.coopMode)
+		{
+			this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStart();
+			this.playerAgent3.statusEffects.myStatusEffectDisplay.RealStart();
+			this.playerAgent4.statusEffects.myStatusEffectDisplay.RealStart();
+		}
+		this.playerAgent.statusEffects.myStatusEffectDisplay.RealStart();
+		if (this.coopMode)
+		{
+			this.playerAgent2.statusEffects.myTraitDisplay.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.playerAgent2.statusEffects.myTraitDisplay.RealStart();
+			this.playerAgent3.statusEffects.myTraitDisplay.RealStart();
+			this.playerAgent4.statusEffects.myTraitDisplay.RealStart();
+		}
+		this.playerAgent.statusEffects.myTraitDisplay.RealStart();
+		if (this.coopMode)
+		{
+			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStart();
+			this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().RealStart();
+			this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().RealStart();
+		}
+		this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().RealStart();
+		if (this.coopMode)
+		{
+			this.playerAgent2.mainGUI.characterSelectScript.RealStart();
+		}
+		if (this.fourPlayerMode)
+		{
+			this.playerAgent2.mainGUI.characterSelectScript.RealStart();
+			this.playerAgent3.mainGUI.characterSelectScript.RealStart();
+			this.playerAgent4.mainGUI.characterSelectScript.RealStart();
+		}
+		this.playerAgent.mainGUI.characterSelectScript.RealStart();
+		this.SpawnDummyAndBackupAgents();
+		this.loadLevel.loadStuff();
+	}
+
+	public void RealAwake()
+	{
+		if (this.scaledDown)
+		{
+			this.playerAgent.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		this.playerAgent.target = GameObject.Find("Target1").GetComponent<Target>();
+		this.playerAgent.targetImage = GameObject.Find("TargetImage1").GetComponent<TargetImage>();
+		this.playerAgent.targetImageThrow = GameObject.Find("TargetImageThrow1").GetComponent<TargetImage>();
+		this.playerAgent.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
+		this.playerAgent.targetImage.agent = this.playerAgent;
+		this.playerAgent.targetImageThrow.agent = this.playerAgent;
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			if (this.playerAgent2.controllerTypeSpecific != "Keyboard")
+			{
+				this.playerAgent2.target = GameObject.Find("Target2").GetComponent<Target>();
+				this.playerAgent2.targetImage = GameObject.Find("TargetImage2").GetComponent<TargetImage>();
+				this.playerAgent2.targetImageThrow = GameObject.Find("TargetImageThrow2").GetComponent<TargetImage>();
+				this.playerAgent2.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
+				this.playerAgent2.targetImage.agent = this.playerAgent2;
+				this.playerAgent2.targetImageThrow.agent = this.playerAgent2;
+			}
+			if (this.fourPlayerMode)
+			{
+				if (this.playerAgent3.controllerTypeSpecific != "Keyboard")
+				{
+					this.playerAgent3.target = GameObject.Find("Target3").GetComponent<Target>();
+					this.playerAgent3.targetImage = GameObject.Find("TargetImage3").GetComponent<TargetImage>();
+					this.playerAgent3.targetImageThrow = GameObject.Find("TargetImageThrow3").GetComponent<TargetImage>();
+					this.playerAgent3.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
+					this.playerAgent3.targetImage.agent = this.playerAgent3;
+					this.playerAgent3.targetImageThrow.agent = this.playerAgent3;
+				}
+				if (this.playerAgent4.controllerTypeSpecific != "Keyboard")
+				{
+					this.playerAgent4.target = GameObject.Find("Target4").GetComponent<Target>();
+					this.playerAgent4.targetImage = GameObject.Find("TargetImage4").GetComponent<TargetImage>();
+					this.playerAgent4.targetImageThrow = GameObject.Find("TargetImageThrow4").GetComponent<TargetImage>();
+					this.playerAgent4.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
+					this.playerAgent4.targetImage.agent = this.playerAgent4;
+					this.playerAgent4.targetImageThrow.agent = this.playerAgent4;
+				}
+			}
+		}
+		if (this.lightingType == "Full")
+		{
+			RenderSettings.ambientLight = new Color32(58, 58, 58, byte.MaxValue);
+		}
+		else
+		{
+			RenderSettings.ambientLight = new Color32(79, 79, 79, byte.MaxValue);
+		}
+		this.normalShader = Shader.Find("tk2d/BlendVertexColor");
+		this.litShader = Shader.Find("tk2d/LitBlendVertexColor");
+		this.lightUpShader = Shader.Find("tk2d/BlendAdditiveVertexColor");
+		this.normalColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.darkerColor = new Color32(170, 170, 170, byte.MaxValue);
+		this.lightUpColor = new Color32(82, 75, 50, byte.MaxValue);
+		this.brightColor = new Color32(25, 25, 25, byte.MaxValue);
+		this.flashColor = new Color32(254, 254, 254, 254);
+		this.burntColor = new Color32(64, 64, 64, byte.MaxValue);
+		this.frozenColor = new Color32(0, 150, byte.MaxValue, byte.MaxValue);
+		this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+		this.worldSpaceGUI.agent = this.playerAgent;
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			GameObject.Find("Player2GUI").transform.GetChild(1).gameObject.SetActive(true);
+			this.worldSpaceGUI2 = GameObject.Find("WorldSpaceGUI2").GetComponent<WorldSpaceGUI>();
+			this.playerAgent2.worldSpaceGUI = this.worldSpaceGUI2;
+			this.worldSpaceGUI2.agent = this.playerAgent2;
+			IEnumerator enumerator = this.worldSpaceGUI2.transform.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					if (transform.name == "TalkTextNest" || transform.name == "StatusEffectTextNest")
+					{
+						global::UnityEngine.Object.Destroy(transform.gameObject);
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable;
+				if ((disposable = enumerator as IDisposable) != null)
+				{
+					disposable.Dispose();
+				}
+			}
+			if (this.fourPlayerMode)
+			{
+				GameObject.Find("Player3GUI").transform.GetChild(1).gameObject.SetActive(true);
+				this.worldSpaceGUI3 = GameObject.Find("WorldSpaceGUI3").GetComponent<WorldSpaceGUI>();
+				this.playerAgent3.worldSpaceGUI = this.worldSpaceGUI3;
+				this.worldSpaceGUI3.agent = this.playerAgent3;
+				IEnumerator enumerator2 = this.worldSpaceGUI3.transform.GetEnumerator();
+				try
+				{
+					while (enumerator2.MoveNext())
+					{
+						object obj2 = enumerator2.Current;
+						Transform transform2 = (Transform)obj2;
+						if (transform2.name == "TalkTextNest" || transform2.name == "StatusEffectTextNest")
+						{
+							global::UnityEngine.Object.Destroy(transform2.gameObject);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable2;
+					if ((disposable2 = enumerator2 as IDisposable) != null)
+					{
+						disposable2.Dispose();
+					}
+				}
+				GameObject.Find("Player4GUI").transform.GetChild(1).gameObject.SetActive(true);
+				this.worldSpaceGUI4 = GameObject.Find("WorldSpaceGUI4").GetComponent<WorldSpaceGUI>();
+				this.playerAgent4.worldSpaceGUI = this.worldSpaceGUI4;
+				this.worldSpaceGUI4.agent = this.playerAgent4;
+				IEnumerator enumerator3 = this.worldSpaceGUI4.transform.GetEnumerator();
+				try
+				{
+					while (enumerator3.MoveNext())
+					{
+						object obj3 = enumerator3.Current;
+						Transform transform3 = (Transform)obj3;
+						if (transform3.name == "TalkTextNest" || transform3.name == "StatusEffectTextNest")
+						{
+							global::UnityEngine.Object.Destroy(transform3.gameObject);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable3;
+					if ((disposable3 = enumerator3 as IDisposable) != null)
+					{
+						disposable3.Dispose();
+					}
+				}
+			}
+		}
+		else if (this.fourPlayerMode)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.worldSpaceGUI2.gameObject);
+				global::UnityEngine.Object.Destroy(this.worldSpaceGUI3.gameObject);
+				global::UnityEngine.Object.Destroy(this.worldSpaceGUI4.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		else
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.worldSpaceGUI2.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.nonClickableGUI.agent = this.playerAgent;
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			GameObject.Find("Player2GUI").transform.GetChild(2).gameObject.SetActive(true);
+			this.nonClickableGUI2 = GameObject.Find("NonClickableGUI2").GetComponent<NonClickableGUI>();
+			this.nonClickableGUI2.agent = this.playerAgent2;
+			IEnumerator enumerator4 = this.nonClickableGUI2.transform.GetEnumerator();
+			try
+			{
+				while (enumerator4.MoveNext())
+				{
+					object obj4 = enumerator4.Current;
+					Transform transform4 = (Transform)obj4;
+					if (transform4.name == "Minimap" || transform4.name == "MinimapBig")
+					{
+						global::UnityEngine.Object.Destroy(transform4.gameObject);
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable4;
+				if ((disposable4 = enumerator4 as IDisposable) != null)
+				{
+					disposable4.Dispose();
+				}
+			}
+			if (this.fourPlayerMode)
+			{
+				GameObject.Find("Player3GUI").transform.GetChild(2).gameObject.SetActive(true);
+				this.nonClickableGUI3 = GameObject.Find("NonClickableGUI3").GetComponent<NonClickableGUI>();
+				this.nonClickableGUI3.agent = this.playerAgent3;
+				IEnumerator enumerator5 = this.nonClickableGUI3.transform.GetEnumerator();
+				try
+				{
+					while (enumerator5.MoveNext())
+					{
+						object obj5 = enumerator5.Current;
+						Transform transform5 = (Transform)obj5;
+						if (transform5.name == "Minimap" || transform5.name == "MinimapBig")
+						{
+							global::UnityEngine.Object.Destroy(transform5.gameObject);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable5;
+					if ((disposable5 = enumerator5 as IDisposable) != null)
+					{
+						disposable5.Dispose();
+					}
+				}
+				GameObject.Find("Player4GUI").transform.GetChild(2).gameObject.SetActive(true);
+				this.nonClickableGUI4 = GameObject.Find("NonClickableGUI4").GetComponent<NonClickableGUI>();
+				this.nonClickableGUI4.agent = this.playerAgent4;
+				IEnumerator enumerator6 = this.nonClickableGUI4.transform.GetEnumerator();
+				try
+				{
+					while (enumerator6.MoveNext())
+					{
+						object obj6 = enumerator6.Current;
+						Transform transform6 = (Transform)obj6;
+						if (transform6.name == "Minimap" || transform6.name == "MinimapBig")
+						{
+							global::UnityEngine.Object.Destroy(transform6.gameObject);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable6;
+					if ((disposable6 = enumerator6 as IDisposable) != null)
+					{
+						disposable6.Dispose();
+					}
+				}
+			}
+		}
+		else if (this.fourPlayerMode)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.nonClickableGUI2.gameObject);
+				global::UnityEngine.Object.Destroy(this.nonClickableGUI3.gameObject);
+				global::UnityEngine.Object.Destroy(this.nonClickableGUI4.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		else
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.nonClickableGUI2.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.playerAgent.mainGUI = this.mainGUI;
+		this.mainGUI.agent = this.playerAgent;
+		if (this.coopMode || this.fourPlayerMode)
+		{
+			GameObject.Find("Player2GUI").transform.GetChild(0).gameObject.SetActive(true);
+			this.mainGUI2 = GameObject.Find("MainGUI2").GetComponent<MainGUI>();
+			this.mainGUI2.agent = this.playerAgent2;
+			this.playerAgent2.mainGUI = this.mainGUI2;
+			IEnumerator enumerator7 = this.mainGUI2.transform.GetEnumerator();
+			try
+			{
+				while (enumerator7.MoveNext())
+				{
+					object obj7 = enumerator7.Current;
+					Transform transform7 = (Transform)obj7;
+					if (transform7.name == "Fader" || transform7.name == "MainMenu" || transform7.name == "DemoMenu" || transform7.name == "FPSCounter" || transform7.name == "FeedbackButton" || transform7.name == "VersionText" || transform7.name == "VersionText2" || transform7.name == "Divider" || transform7.name == "Curtains")
+					{
+						global::UnityEngine.Object.Destroy(transform7.gameObject);
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable7;
+				if ((disposable7 = enumerator7 as IDisposable) != null)
+				{
+					disposable7.Dispose();
+				}
+			}
+			if (this.fourPlayerMode)
+			{
+				GameObject.Find("Player3GUI").transform.GetChild(0).gameObject.SetActive(true);
+				this.mainGUI3 = GameObject.Find("MainGUI3").GetComponent<MainGUI>();
+				this.mainGUI3.agent = this.playerAgent3;
+				this.playerAgent3.mainGUI = this.mainGUI3;
+				IEnumerator enumerator8 = this.mainGUI3.transform.GetEnumerator();
+				try
+				{
+					while (enumerator8.MoveNext())
+					{
+						object obj8 = enumerator8.Current;
+						Transform transform8 = (Transform)obj8;
+						if (transform8.name == "Fader" || transform8.name == "MainMenu" || transform8.name == "DemoMenu" || transform8.name == "FPSCounter" || transform8.name == "FeedbackButton" || transform8.name == "VersionText" || transform8.name == "VersionText2" || transform8.name == "Divider" || transform8.name == "Curtains")
+						{
+							global::UnityEngine.Object.Destroy(transform8.gameObject);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable8;
+					if ((disposable8 = enumerator8 as IDisposable) != null)
+					{
+						disposable8.Dispose();
+					}
+				}
+				GameObject.Find("Player4GUI").transform.GetChild(0).gameObject.SetActive(true);
+				this.mainGUI4 = GameObject.Find("MainGUI4").GetComponent<MainGUI>();
+				this.mainGUI4.agent = this.playerAgent4;
+				this.playerAgent4.mainGUI = this.mainGUI4;
+				IEnumerator enumerator9 = this.mainGUI4.transform.GetEnumerator();
+				try
+				{
+					while (enumerator9.MoveNext())
+					{
+						object obj9 = enumerator9.Current;
+						Transform transform9 = (Transform)obj9;
+						if (transform9.name == "Fader" || transform9.name == "MainMenu" || transform9.name == "DemoMenu" || transform9.name == "FPSCounter" || transform9.name == "FeedbackButton" || transform9.name == "VersionText" || transform9.name == "VersionText2" || transform9.name == "Divider" || transform9.name == "Curtains")
+						{
+							global::UnityEngine.Object.Destroy(transform9.gameObject);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable9;
+					if ((disposable9 = enumerator9 as IDisposable) != null)
+					{
+						disposable9.Dispose();
+					}
+				}
+			}
+		}
+		else if (this.fourPlayerMode)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.mainGUI2.gameObject);
+				global::UnityEngine.Object.Destroy(this.mainGUI3.gameObject);
+				global::UnityEngine.Object.Destroy(this.mainGUI4.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		else
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.mainGUI2.gameObject);
+			}
+			catch
+			{
+			}
+		}
+	}
+
+	public void ChangeLanguage(string myLanguage)
+	{
+		this.sessionDataBig.newLanguageNextLevel = true;
+		this.sessionDataBig.gameLanguage = myLanguage;
+	}
+
+	public void ChangeFont()
+	{
+		if (this.sessionDataBig.gameLanguage == "portuguese" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.fanTranslationsOn)
+		{
+			this.changeFont = true;
+			Text[] array = this.mainGUI.transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text in array)
+			{
+				this.SetFont(text);
+			}
+			array = this.worldSpaceGUI.transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text2 in array)
+			{
+				this.SetFont(text2);
+			}
+			array = this.nonClickableGUI.transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text3 in array)
+			{
+				this.SetFont(text3);
+			}
+			array = GameObject.Find("Player2GUI").transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text4 in array)
+			{
+				this.SetFont(text4);
+			}
+			array = GameObject.Find("Player3GUI").transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text5 in array)
+			{
+				this.SetFont(text5);
+			}
+			array = GameObject.Find("Player4GUI").transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text6 in array)
+			{
+				this.SetFont(text6);
+			}
+			array = GameObject.Find("WorldSpaceGUIZoom").transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text7 in array)
+			{
+				this.SetFont(text7);
+			}
+			array = this.worldSpaceGUIP1Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text8 in array)
+			{
+				this.SetFont(text8);
+			}
+			array = this.worldSpaceGUIP2Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text9 in array)
+			{
+				this.SetFont(text9);
+			}
+			array = this.worldSpaceGUIP3Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text10 in array)
+			{
+				this.SetFont(text10);
+			}
+			array = this.worldSpaceGUIP4Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text11 in array)
+			{
+				this.SetFont(text11);
+			}
+			array = this.worldSpaceGUIAltTr.GetComponentsInChildren<Text>(true);
+			foreach (Text text12 in array)
+			{
+				this.SetFont(text12);
+			}
+		}
+	}
+
+	public void SetFont(Text myText)
+	{
+		if (this.sessionDataBig.gameLanguage == "russian")
+		{
+			myText.font = this.russianFont;
+		}
+		else
+		{
+			myText.font = this.russianFont;
+		}
+	}
+
+	public void SetVersionText()
+	{
+		if (this.version.Contains("special"))
+		{
+			this.versionText.gameObject.SetActive(false);
+			this.versionText2.gameObject.SetActive(false);
+		}
+		else if (!this.coopMode && !this.multiplayerMode && this.freeVersion)
+		{
+			this.versionText.gameObject.SetActive(true);
+			this.versionText2.gameObject.SetActive(false);
+			this.versionText.text = string.Concat(new string[] { "Streets of Rogue\nVersion ", this.version, "\n", this.versionDate, "\nBy Matt Dabrowski\nStreetsOfRogue.com\n@madguy90" });
+		}
+		else if (this.demoMode)
+		{
+			this.versionText.gameObject.SetActive(false);
+			this.versionText2.gameObject.SetActive(false);
+		}
+		else
+		{
+			this.versionText.gameObject.SetActive(false);
+			this.versionText2.gameObject.SetActive(true);
+			this.versionText2.text = "Streets of Rogue " + this.version;
+		}
+	}
+
+	public void SetDailyRunText()
+	{
+		this.dailyRunText.text = string.Empty;
+		if (!this.demoMode)
+		{
+			if (this.menuGUI.mutatorList == null)
+			{
+				this.menuGUI.mutatorList = this.menuGUI.transform.FindChild("MutatorList").GetComponent<Text>();
+			}
+			this.menuGUI.mutatorList.text = string.Empty;
+		}
+		if (this.sessionDataBig.dailyRun || this.sessionDataBig.challenges.Count > 0)
+		{
+			this.dailyRunText.gameObject.SetActive(true);
+			this.dailyRunText.GetComponent<Canvas>().sortingOrder = 15;
+			if (this.sessionDataBig.dailyRun)
+			{
+				this.dailyRunText.text = this.nameDB.GetName("DailyRunButton", "Interface") + " " + GameController.gameController.sessionDataBig.dailyRunDate;
+				if (this.sessionDataBig.challenges.Count > 0)
+				{
+					Text text = this.dailyRunText;
+					text.text += " - ";
+				}
+			}
+			if (this.sessionDataBig.challenges.Count > 0)
+			{
+				int num = 0;
+				foreach (string text2 in this.sessionDataBig.challenges)
+				{
+					if (num == 0)
+					{
+						Text text3 = this.dailyRunText;
+						text3.text += this.nameDB.GetName(text2, "Unlock");
+					}
+					else if (num == 1)
+					{
+						Text text4 = this.dailyRunText;
+						text4.text = text4.text + ", " + this.nameDB.GetName(text2, "Unlock");
+					}
+					else if (num == 2)
+					{
+						Text text5 = this.dailyRunText;
+						text5.text = text5.text + ", " + this.nameDB.GetName(text2, "Unlock");
+					}
+					else if (num == 3)
+					{
+						Text text6 = this.dailyRunText;
+						text6.text += "...";
+					}
+					num++;
+				}
+				this.menuGUI.mutatorList.text = string.Empty;
+				for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
+				{
+					Text mutatorList = this.menuGUI.mutatorList;
+					mutatorList.text = mutatorList.text + this.nameDB.GetName(this.challenges[i], "Unlock") + "\n";
+				}
+				Text mutatorList2 = this.menuGUI.mutatorList;
+				mutatorList2.text += "\n";
+			}
+		}
+	}
+
+	private void Start()
+	{
+		this.sessionData = SessionData.sessionData;
+		this.sessionDataBig = SessionDataBig.sessionDataBig;
+		this.SetVersionText();
+		this.SetDailyRunText();
+		if (this.doLoadUnlockData && !this.debugMode)
+		{
+			this.unlocks.LoadUnlockData();
+			if (this.freeVersion || this.demoMode)
+			{
+				this.unlocks.UnlockEverything();
+			}
+		}
+		else if (this.debugMode && this.doLoadUnlockDataDebug)
+		{
+			this.unlocks.LoadInitialUnlocks();
+			this.unlocks.UnlockEverything();
+		}
+	}
+
+	public void SpawnDummyAndBackupAgents()
+	{
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		Agent component = gameObject.GetComponent<Agent>();
+		component.name = "DummyAgent";
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent1 = gameObject2.GetComponent<Agent>();
+		this.backupAgent1.name = "BackupAgent1";
+		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent2 = gameObject3.GetComponent<Agent>();
+		this.backupAgent2.name = "BackupAgent2";
+		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent3 = gameObject4.GetComponent<Agent>();
+		this.backupAgent3.name = "BackupAgent3";
+		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent4 = gameObject5.GetComponent<Agent>();
+		this.backupAgent4.name = "BackupAgent4";
+		this.dummyAgent = component;
+		component.isDummy = true;
+		this.agentDic.Remove(component.agentID);
+		this.agentList.Remove(component);
+		this.agentDicWithBackups.Remove(component.agentID);
+		this.agentListWithBackups.Remove(component);
+		this.playfieldObjectDic.Remove(component.UID);
+		this.agentDic.Remove(this.backupAgent1.agentID);
+		this.agentList.Remove(this.backupAgent1);
+		this.playfieldObjectDic.Remove(this.backupAgent1.UID);
+		this.agentDic.Remove(this.backupAgent2.agentID);
+		this.agentList.Remove(this.backupAgent2);
+		this.playfieldObjectDic.Remove(this.backupAgent2.UID);
+		this.agentDic.Remove(this.backupAgent3.agentID);
+		this.agentList.Remove(this.backupAgent3);
+		this.playfieldObjectDic.Remove(this.backupAgent3.UID);
+		this.agentDic.Remove(this.backupAgent4.agentID);
+		this.agentList.Remove(this.backupAgent4);
+		this.playfieldObjectDic.Remove(this.backupAgent4.UID);
+	}
+
+	private void OnGameLobbyJoinRequested(GameLobbyJoinRequested_t pCallback)
+	{
+		Debug.Log("OnGameLobbyJoinRequested");
+		this.inviteLobby = pCallback.m_steamIDLobby;
+		SteamMatchmaking.RequestLobbyData(this.inviteLobby);
+	}
+
+	private void JoinLobbyAtStart(string myLobbyString)
+	{
+		Debug.Log("JoinLobbyAtStart: " + myLobbyString);
+		base.StartCoroutine(this.JoinLobbyAtStart2(myLobbyString));
+	}
+
+	private IEnumerator JoinLobbyAtStart2(string myLobbyString)
+	{
+		while (!this.menuGUI.onMenu)
+		{
+			yield return null;
+		}
+		Debug.Log("JoinLobbyAtStart2: " + myLobbyString);
+		ulong lmyMatchID = ulong.Parse(myLobbyString);
+		this.inviteLobby = (CSteamID)lmyMatchID;
+		SteamMatchmaking.RequestLobbyData(this.inviteLobby);
+		yield break;
+	}
+
+	private void OnGetLobbyInfo(LobbyDataUpdate_t result)
+	{
+		Debug.Log("OnGetLobbyInfo");
+		if (this.inviteLobby != CSteamID.Nil)
+		{
+			this.sessionDataBig.inviteLobby = this.inviteLobby;
+			string lobbyData = SteamMatchmaking.GetLobbyData(this.sessionDataBig.inviteLobby, "password");
+			string lobbyData2 = SteamMatchmaking.GetLobbyData(this.sessionDataBig.inviteLobby, "version");
+			Debug.Log("Pass: " + lobbyData);
+			Debug.Log("Version: " + lobbyData2);
+			this.loadLevel.QuitToMainMenu("InvitedToMatch");
+		}
+	}
+
+	public T Choose<T>(T a, T b, params T[] p)
+	{
+		int num = global::UnityEngine.Random.Range(0, p.Length + 2);
+		if (num == 0)
+		{
+			return a;
+		}
+		if (num == 1)
+		{
+			return b;
+		}
+		return p[num - 2];
+	}
+
+	public bool percentChance(int myChance)
+	{
+		int num = global::UnityEngine.Random.Range(0, 100);
+		return num < myChance;
+	}
+
+	public float FindZPosition(float yPosition)
+	{
+		return yPosition / 10000f;
+	}
+
+	public int FindScenarioDifficulty(PlayfieldObject myObject)
+	{
+		string scenarioChoice = myObject.scenarioChoice;
+		if (scenarioChoice != null)
+		{
+			if (scenarioChoice == "ScenarioDifficulty1")
+			{
+				return 1;
+			}
+			if (scenarioChoice == "ScenarioDifficulty2")
+			{
+				return 2;
+			}
+			if (scenarioChoice == "ScenarioDifficulty3")
+			{
+				return 3;
+			}
+			if (scenarioChoice == "ScenarioDifficulty4")
+			{
+				return 4;
+			}
+			if (scenarioChoice == "ScenarioDifficulty5")
+			{
+				return 5;
+			}
+		}
+		return 1;
+	}
+
+	public void findFloorName()
+	{
+		if (this.levelType == "Tutorial")
+		{
+			this.floorName = this.nameDB.GetName("Tutorial", "Interface");
+		}
+		if (this.levelType == "HomeBase")
+		{
+			this.floorNameNum = "0";
+			this.floorName = this.nameDB.GetName("HomeBase", "Interface");
+		}
+		else
+		{
+			switch (this.sessionDataBig.curLevel)
+			{
+			case 1:
+				this.floorNameNum = "1-1";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
+				break;
+			case 2:
+				this.floorNameNum = "1-2";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
+				break;
+			case 3:
+				this.floorNameNum = "1-3";
+				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 3";
+				break;
+			case 4:
+				this.floorNameNum = "2-1";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
+				break;
+			case 5:
+				this.floorNameNum = "2-2";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
+				break;
+			case 6:
+				this.floorNameNum = "2-3";
+				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 3";
+				break;
+			case 7:
+				this.floorNameNum = "3-1";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+				break;
+			case 8:
+				this.floorNameNum = "3-2";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
+				break;
+			case 9:
+				this.floorNameNum = "3-3";
+				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 3";
+				break;
+			case 10:
+				this.floorNameNum = "4-1";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+				break;
+			case 11:
+				this.floorNameNum = "4-2";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
+				break;
+			case 12:
+				this.floorNameNum = "4-3";
+				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 3";
+				break;
+			case 13:
+				this.floorNameNum = "5-1";
+				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
+				break;
+			case 14:
+				this.floorNameNum = "5-2";
+				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 2";
+				break;
+			case 15:
+				this.floorNameNum = "5-3";
+				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
+				break;
+			}
+			if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless") || this.sessionDataBig.challenges.Contains("Sandbox"))
+			{
+				string text = this.floorName;
+				this.floorName = string.Concat(new object[]
+				{
+					text,
+					" (",
+					this.sessionDataBig.curLevelEndless,
+					")"
+				});
+			}
+		}
+	}
+
+	public void OwnCheck(Agent otherAgent, GameObject affectedGameObject, string ownCheckType, int strikes)
+	{
+		this.OwnCheck(otherAgent, affectedGameObject, ownCheckType, strikes, null);
+	}
+
+	public void OwnCheck(Agent otherAgent, GameObject affectedGameObject, string ownCheckType, int strikes, Fire fire)
+	{
+		if (!this.serverPlayer)
+		{
+			otherAgent.objectMult.OwnCheck(affectedGameObject, ownCheckType, strikes, fire);
+			return;
+		}
+		if (otherAgent != null && !otherAgent.inventory.HasItem("PropertyDeed"))
+		{
+			for (int i = 0; i < this.agentList.Count; i++)
+			{
+				if (this.agentList[i] != otherAgent && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
+				{
+					this.agentList[i].relationships.OwnCheck(otherAgent, affectedGameObject, ownCheckType, strikes, fire);
+				}
+			}
+		}
+	}
+
+	public void EnforcerAlert(Agent criminal, float noiseDist, int numStrikes)
+	{
+		for (int i = 0; i < this.agentList.Count; i++)
+		{
+			if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal)
+			{
+				this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, numStrikes);
+			}
+		}
+	}
+
+	public void EnforcerAlertAttack(Agent criminal, Agent victim, float noiseDist)
+	{
+		if (criminal.isPlayer <= 0 || victim.isPlayer <= 0)
+		{
+			for (int i = 0; i < this.agentList.Count; i++)
+			{
+				if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal && this.agentList[i] != victim)
+				{
+					this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, 0);
+				}
+			}
+		}
+	}
+
+	public void ScreenShake(float time, float offset, Vector2 myPos, Agent myAgent)
+	{
+		if (this.splitScreen)
+		{
+			if (myAgent != null)
+			{
+				if (myAgent == this.playerAgent)
+				{
+					this.cameraScriptS1.StartScreenShake(time, offset);
+				}
+				else if (myAgent == this.playerAgent2)
+				{
+					this.cameraScriptS2.StartScreenShake(time, offset);
+				}
+			}
+			else if (myPos != Vector2.zero)
+			{
+				if (Vector2.Distance(this.playerAgent.tr.position, myPos) < 13.44f)
+				{
+					this.cameraScriptS1.StartScreenShake(time, offset);
+				}
+				if (Vector2.Distance(this.playerAgent2.tr.position, myPos) < 13.44f)
+				{
+					this.cameraScriptS2.StartScreenShake(time, offset);
+				}
+			}
+		}
+		else
+		{
+			this.cameraScript.StartScreenShake(time, offset);
+		}
+	}
+
+	public void ScreenBump(float bumpTimeTotal, int bumpOffset, Agent myAgent)
+	{
+		if (this.splitScreen)
+		{
+			if (myAgent == this.playerAgent)
+			{
+				this.cameraScriptS1.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+			}
+			else if (myAgent == this.playerAgent2)
+			{
+				this.cameraScriptS2.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+			}
+		}
+		else
+		{
+			this.cameraScript.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+		}
+	}
+
+	public void SetTimeScale()
+	{
+		if (!this.screenshotMode)
+		{
+			if (this.mainTimeScale != 0f && this.secondaryTimeScale != -1f)
+			{
+				Time.timeScale = this.secondaryTimeScale;
+			}
+			else
+			{
+				Time.timeScale = this.mainTimeScale;
+			}
+			if (Time.timeScale != this.prevTimeScale)
+			{
+				foreach (SoundHelper soundHelper in this.soundHelperList)
+				{
+					if (Time.timeScale > 0f && !soundHelper.noSlowdown && !soundHelper.twoDSound)
+					{
+						soundHelper.audioSource.pitch = soundHelper.originalPitch * Mathf.Clamp(Time.timeScale, 0f, 1f);
+					}
+				}
+			}
+			if (this.freezeFrame != -1f && !this.freezeFramesDisabled)
+			{
+				if (!this.freezeFramesDisabled)
+				{
+					Time.timeScale = 0f;
+				}
+				this.freezeFrame -= Time.unscaledDeltaTime * 60f;
+				if (this.freezeFrame < -1f)
+				{
+					this.freezeFrame = -1f;
+				}
+			}
+			else if (Time.timeScale == 0f)
+			{
+				this.playerControl.StopVibration();
+			}
+			if (this.freezeFramesDisabled)
+			{
+				this.freezeFrame = -1f;
+			}
+			this.prevTimeScale = Time.timeScale;
+		}
+	}
+
+	public void FreezeFrames(int numFrames)
+	{
+		this.freezeFrame = (float)numFrames;
+		this.audioHandler.AccountForFreezeFrames(numFrames);
+	}
+
+	public IEnumerator SetSecondaryTimeScale(float amount, float myTime)
+	{
+		if (this.secondaryTimeScale == -1f)
+		{
+			this.secondaryTimeScale = amount;
+			yield return new WaitForSeconds(myTime);
+			this.secondaryTimeScale = -1f;
+		}
+		else
+		{
+			yield return null;
+		}
+		yield break;
+	}
+
+	private void LateUpdate()
+	{
+		this.SetTimeScale();
+	}
+
+	private void Update()
+	{
+		if (this.loadComplete)
+		{
+			this.timeSinceLoad += Time.deltaTime;
+		}
+	}
+}

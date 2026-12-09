@@ -1,0 +1,140 @@
+﻿using System;
+using System.Collections.Generic;
+
+[Serializable]
+public class InvItemLight
+{
+	public int invItemID;
+
+	public int itemNetID;
+
+	public string invItemName;
+
+	public string invItemRealName;
+
+	public string invItemDescription;
+
+	public string spriteName;
+
+	public int invItemCount;
+
+	public bool equipped;
+
+	public float hierarchy;
+
+	public int itemValue;
+
+	public int slotNum;
+
+	public int autoSortToolbarSlot;
+
+	public int initCount;
+
+	public int rewardCount;
+
+	public int maxAmmo;
+
+	public int lowCountThreshold;
+
+	public bool stackable;
+
+	public bool stackableContents;
+
+	public bool specialDamage;
+
+	public bool incendiaryDamage;
+
+	public int throwDistance;
+
+	public int throwDamage;
+
+	public int touchDamage;
+
+	public int otherDamage;
+
+	public int meleeDamage;
+
+	public bool nonLethal;
+
+	public bool rapidFire;
+
+	public string itemType;
+
+	public int specificChunk;
+
+	public int specificSector;
+
+	public int healthChange;
+
+	public string statusEffect;
+
+	public bool goesInToolbar;
+
+	public bool cantBeCloned;
+
+	public bool dontAutomaticallySelect;
+
+	public bool isWeapon;
+
+	public bool isArmor;
+
+	public bool isArmorHead;
+
+	public bool questItem;
+
+	public bool permanentHeadPiece;
+
+	public bool behindHair;
+
+	public bool cantShowHair;
+
+	public bool destroyAtLevelEnd;
+
+	public bool specialMeleeTexture;
+
+	public bool doSpill;
+
+	public bool canHaveStartingOwner;
+
+	public bool stealable;
+
+	public int treasureVal;
+
+	public bool used;
+
+	public bool addedToMoneyCount;
+
+	public string hitSoundType;
+
+	public string armorDepletionType;
+
+	public int startingChunk;
+
+	public int ownerID;
+
+	public bool canFix;
+
+	public int tiedToItemCode;
+
+	public List<string> Categories = new List<string>();
+
+	public List<string> contents = new List<string>();
+
+	public List<int> chunks = new List<int>();
+
+	public List<int> sectors = new List<int>();
+
+	public int speedMod;
+
+	public int strengthMod;
+
+	public int accuracyMod;
+
+	public int enduranceMod;
+
+	public int shadowOffset;
+
+	public int chanceToWear;
+
+	public string colliderSize;
+}

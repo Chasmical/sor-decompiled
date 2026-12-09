@@ -1,0 +1,235 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Google2u
+{
+	public class UnlockNameDB : Google2uComponentBase, IGoogle2uDB
+	{
+		public string[] rowNames = new string[]
+		{
+			"UnlockedNewCharacter", "UnlockedNewLoadoutItem", "UnlockedNewReward", "UnlockedNewMutator", "UnlockedNewFloor", "NoGuns", "NoMelee", "LowHealth", "EveryoneHatesYou", "TimeLimit",
+			"TimeLimit2", "TimeLimitQuestsGiveMoreTime", "SpeedUp", "ZAMNMode", "NoLevelFeelings", "OnlyMoneyRewards", "NewCharacterEveryLevel", "Sandbox", "Endless", "CreateAMutator",
+			"D_NoGuns", "D_NoMelee", "D_LowHealth", "D_EveryoneHatesYou", "D_TimeLimit", "D_TimeLimit2", "D_TimeLimitQuestsGiveMoreTime", "D_SpeedUp", "D_ZAMNMode", "D_NoLevelFeelings",
+			"D_OnlyMoneyRewards", "D_NewCharacterEveryLevel", "D_Sandbox", "D_Endless", "D_CreateAMutator", "Thief_Q", "D_Thief_Q", "CompleteAFloor", "D_CompleteAFloor", "CompleteLevel1",
+			"D_CompleteLevel1", "CompleteLevel2", "D_CompleteLevel2", "CompleteLevel3", "D_CompleteLevel3", "CompleteLevel4", "D_CompleteLevel4", "CompleteLevel5", "D_CompleteLevel5", "UnlockInvestmentBanker",
+			"UnlockWerewolf", "UnlockBartender", "UnlockAssassin", "UnlockWrestler", "UnlockCop", "UnlockShopkeeper", "UnlockGangbangerB", "UnlockComedian", "UnlockZombie", "UnlockEveryoneHatesYou",
+			"UnlockTimeLimit2", "UnlockSpeedUp", "UnlockOnlyMoneyRewards", "UnlockFloor2", "UnlockFloor3", "UnlockFloor4", "UnlockFloor5", "Unlocked", "CompleteGame", "CompleteGameWith",
+			"CompleteAllAvailableFloors", "CompleteAnyFloor", "CompleteLevel", "Spend", "Find", "ReachSkillLevel", "ReachFloor", "Achieve", "Characters", "KillingEveryone",
+			"WithoutKillingAnyone", "WithoutAlertingAnyone", "WithinTimeLimit", "UsingOnlyFists", "WithoutTakingDamage", "CompleteBigQuest", "TryAllChallenges", "D_TryAllChallenges", "CompleteTutorial", "D_CompleteTutorial",
+			"KilledNoOneLevel", "D_KilledNoOneLevel", "KilledEveryoneLevel", "D_KilledEveryoneLevel", "KillGhost", "D_KillGhost", "Prerequisites", "ClickForRequirements", "RocketLaunchers", "D_RocketLaunchers",
+			"RogueVision", "D_RogueVision", "Unlock", "InSingleGame", "FreeFromCage", "Destroy", "Purchase", "Kill", "Drink", "Poison",
+			"CurrentProgress", "KillYourself", "KillWith", "KillWithYourselfIncluded", "MakeEveryoneHateYou", "AlcoholicBeverages", "WithoutKilling", "WithoutAlerting", "CompleteAnyFloorWith", "CompleteFloor1With",
+			"CompleteFloor2With", "CompleteFloor3With", "CompleteFloor4With", "CompleteFloor5With", "CompleteFloor1", "CompleteFloor2", "CompleteFloor3", "CompleteFloor4", "CompleteFloor5", "ClearAll",
+			"D_ClearAll", "LevelFeelingsEveryLevel", "D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "Blahhhhh"
+		};
+
+		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
+
+		public override void AddRowGeneric(List<string> input)
+		{
+			this.Rows.Add(new UnlockNameDBRow(input[0], input[1], input[2], input[3], input[4], input[5], input[6], input[7], input[8], input[9]));
+		}
+
+		public override void Clear()
+		{
+			this.Rows.Clear();
+		}
+
+		public IGoogle2uRow GetGenRow(string in_RowString)
+		{
+			IGoogle2uRow google2uRow = null;
+			try
+			{
+				google2uRow = this.Rows[(int)Enum.Parse(typeof(UnlockNameDB.rowIds), in_RowString)];
+			}
+			catch (ArgumentException)
+			{
+				Debug.LogError(in_RowString + " is not a member of the rowIds enumeration.");
+			}
+			return google2uRow;
+		}
+
+		public IGoogle2uRow GetGenRow(UnlockNameDB.rowIds in_RowID)
+		{
+			IGoogle2uRow google2uRow = null;
+			try
+			{
+				google2uRow = this.Rows[(int)in_RowID];
+			}
+			catch (KeyNotFoundException ex)
+			{
+				Debug.LogError(in_RowID + " not found: " + ex.Message);
+			}
+			return google2uRow;
+		}
+
+		public UnlockNameDBRow GetRow(UnlockNameDB.rowIds in_RowID)
+		{
+			UnlockNameDBRow unlockNameDBRow = null;
+			try
+			{
+				unlockNameDBRow = this.Rows[(int)in_RowID];
+			}
+			catch (KeyNotFoundException ex)
+			{
+				Debug.LogError(in_RowID + " not found: " + ex.Message);
+			}
+			return unlockNameDBRow;
+		}
+
+		public UnlockNameDBRow GetRow(string in_RowString)
+		{
+			UnlockNameDBRow unlockNameDBRow = null;
+			try
+			{
+				unlockNameDBRow = this.Rows[(int)Enum.Parse(typeof(UnlockNameDB.rowIds), in_RowString)];
+			}
+			catch (ArgumentException)
+			{
+				Debug.LogError(in_RowString + " is not a member of the rowIds enumeration.");
+			}
+			return unlockNameDBRow;
+		}
+
+		public enum rowIds
+		{
+			UnlockedNewCharacter,
+			UnlockedNewLoadoutItem,
+			UnlockedNewReward,
+			UnlockedNewMutator,
+			UnlockedNewFloor,
+			NoGuns,
+			NoMelee,
+			LowHealth,
+			EveryoneHatesYou,
+			TimeLimit,
+			TimeLimit2,
+			TimeLimitQuestsGiveMoreTime,
+			SpeedUp,
+			ZAMNMode,
+			NoLevelFeelings,
+			OnlyMoneyRewards,
+			NewCharacterEveryLevel,
+			Sandbox,
+			Endless,
+			CreateAMutator,
+			D_NoGuns,
+			D_NoMelee,
+			D_LowHealth,
+			D_EveryoneHatesYou,
+			D_TimeLimit,
+			D_TimeLimit2,
+			D_TimeLimitQuestsGiveMoreTime,
+			D_SpeedUp,
+			D_ZAMNMode,
+			D_NoLevelFeelings,
+			D_OnlyMoneyRewards,
+			D_NewCharacterEveryLevel,
+			D_Sandbox,
+			D_Endless,
+			D_CreateAMutator,
+			Thief_Q,
+			D_Thief_Q,
+			CompleteAFloor,
+			D_CompleteAFloor,
+			CompleteLevel1,
+			D_CompleteLevel1,
+			CompleteLevel2,
+			D_CompleteLevel2,
+			CompleteLevel3,
+			D_CompleteLevel3,
+			CompleteLevel4,
+			D_CompleteLevel4,
+			CompleteLevel5,
+			D_CompleteLevel5,
+			UnlockInvestmentBanker,
+			UnlockWerewolf,
+			UnlockBartender,
+			UnlockAssassin,
+			UnlockWrestler,
+			UnlockCop,
+			UnlockShopkeeper,
+			UnlockGangbangerB,
+			UnlockComedian,
+			UnlockZombie,
+			UnlockEveryoneHatesYou,
+			UnlockTimeLimit2,
+			UnlockSpeedUp,
+			UnlockOnlyMoneyRewards,
+			UnlockFloor2,
+			UnlockFloor3,
+			UnlockFloor4,
+			UnlockFloor5,
+			Unlocked,
+			CompleteGame,
+			CompleteGameWith,
+			CompleteAllAvailableFloors,
+			CompleteAnyFloor,
+			CompleteLevel,
+			Spend,
+			Find,
+			ReachSkillLevel,
+			ReachFloor,
+			Achieve,
+			Characters,
+			KillingEveryone,
+			WithoutKillingAnyone,
+			WithoutAlertingAnyone,
+			WithinTimeLimit,
+			UsingOnlyFists,
+			WithoutTakingDamage,
+			CompleteBigQuest,
+			TryAllChallenges,
+			D_TryAllChallenges,
+			CompleteTutorial,
+			D_CompleteTutorial,
+			KilledNoOneLevel,
+			D_KilledNoOneLevel,
+			KilledEveryoneLevel,
+			D_KilledEveryoneLevel,
+			KillGhost,
+			D_KillGhost,
+			Prerequisites,
+			ClickForRequirements,
+			RocketLaunchers,
+			D_RocketLaunchers,
+			RogueVision,
+			D_RogueVision,
+			Unlock,
+			InSingleGame,
+			FreeFromCage,
+			Destroy,
+			Purchase,
+			Kill,
+			Drink,
+			Poison,
+			CurrentProgress,
+			KillYourself,
+			KillWith,
+			KillWithYourselfIncluded,
+			MakeEveryoneHateYou,
+			AlcoholicBeverages,
+			WithoutKilling,
+			WithoutAlerting,
+			CompleteAnyFloorWith,
+			CompleteFloor1With,
+			CompleteFloor2With,
+			CompleteFloor3With,
+			CompleteFloor4With,
+			CompleteFloor5With,
+			CompleteFloor1,
+			CompleteFloor2,
+			CompleteFloor3,
+			CompleteFloor4,
+			CompleteFloor5,
+			ClearAll,
+			D_ClearAll,
+			LevelFeelingsEveryLevel,
+			D_LevelFeelingsEveryLevel,
+			RealisticMode,
+			D_RealisticMode,
+			Blahhhhh
+		}
+	}
+}

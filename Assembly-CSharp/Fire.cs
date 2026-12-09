@@ -1,0 +1,553 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Fire : PlayfieldObject
+{
+	public Agent agent;
+
+	public int fireID;
+
+	public int fireNetID;
+
+	public int damage;
+
+	public List<GameObject> objectList = new List<GameObject>();
+
+	public TileInfo tileInfo;
+
+	public GameObject burningObject;
+
+	[SyncVar]
+	public NetworkInstanceId burningObjectID;
+
+	public ObjectReal objectReal;
+
+	public float timeLeft;
+
+	public bool fireHasSpread;
+
+	public GameObject particles;
+
+	[SyncVar]
+	public bool destroying;
+
+	public int generation;
+
+	[SyncVar]
+	public int timesDamaged;
+
+	public bool noObject;
+
+	public bool mustDestroy;
+
+	[SyncVar]
+	public Vector3 fireParticlesPosition;
+
+	public bool clientDestroyed;
+
+	public Transform ownCheckWallHelper;
+
+	private static List<Agent> AgentCollisions = new List<Agent>();
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.playfieldObjectType = "Fire";
+		base.NetworkobjectName = "Fire";
+	}
+
+	private void OnEnable()
+	{
+		this.timeLeft = 10f;
+		this.agent = null;
+		this.fireID = 0;
+		this.fireNetID = -1;
+		this.damage = 10;
+		this.generation = 0;
+		this.NetworktimesDamaged = 0;
+		this.objectList.Clear();
+		this.burningObject = null;
+		this.NetworkburningObjectID = NetworkInstanceId.Invalid;
+		this.fireHasSpread = false;
+		this.Networkdestroying = false;
+		this.particles = null;
+		this.gc.firesList.Add(this);
+		this.ownCheckWallHelper = this.tr.FindChild("OwnCheckWallHelper").transform;
+		this.noObject = false;
+		this.objectReal = null;
+		this.mustDestroy = false;
+		this.danger = null;
+		this.clientDestroyed = false;
+		if (!this.gc.serverPlayer)
+		{
+			this.SetParticlesAndLight();
+		}
+	}
+
+	private void OnDisable()
+	{
+		this.gc.firesList.Remove(this);
+		this.burningObject = null;
+		base.CancelInvoke();
+	}
+
+	private void Start()
+	{
+		this.tileInfo = GameController.gameController.tileInfo;
+		base.NetworkobjectName = "Fire";
+		if (this.gc.multiplayerMode)
+		{
+			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+			if (!this.gc.serverPlayer && this.burningObjectID != NetworkInstanceId.Invalid)
+			{
+				this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
+			}
+		}
+	}
+
+	public void SetParticlesAndLight()
+	{
+		GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("Fire", this.fireParticlesPosition, 0f);
+		gameObject.transform.SetParent(this.tr);
+		gameObject.transform.localPosition = Vector3.zero;
+		this.particles = gameObject;
+		this.particles.GetComponent<ParticleSystem>().Play();
+		this.gc.audioHandler.Play(this, "FirePersist");
+		this.lightTemp = this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
+	}
+
+	public void DoOwnChecks()
+	{
+		if (this.burningObject != null && this.agent != null)
+		{
+			this.gc.OwnCheck(this.agent, this.burningObject, "Fire", 0, this);
+		}
+	}
+
+	public IEnumerator FireSpread()
+	{
+		this.generation++;
+		float spreadOffset = 0.48f;
+		float spreadOffsetUp = 0.64f;
+		float spreadOffsetUp2 = 0.8f;
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x + spreadOffset, this.tr.position.y)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x - spreadOffset, this.tr.position.y)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y + spreadOffsetUp)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y + spreadOffsetUp2)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y + spreadOffset)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y - spreadOffsetUp)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y - spreadOffsetUp2)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y - spreadOffset)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x + spreadOffset, this.tr.position.y + spreadOffsetUp)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x - spreadOffset, this.tr.position.y - spreadOffsetUp)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x + spreadOffset, this.tr.position.y - spreadOffsetUp)))
+		{
+			yield return null;
+		}
+		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x - spreadOffset, this.tr.position.y + spreadOffsetUp)))
+		{
+			yield return null;
+		}
+		yield break;
+	}
+
+	public bool SpreadFireIfPossible(Vector2 pos)
+	{
+		bool flag = false;
+		GameObject gameObject = this.tileInfo.IsOverlapping(pos, "ObjectRealSprite");
+		if (gameObject != null)
+		{
+			gameObject = gameObject.transform.parent.gameObject;
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			if (component.spr.GetComponent<MeshRenderer>().enabled && !component.destroyed && !component.destroying && component.fire == null && component.destroyedByFire == null && !component.fireProof)
+			{
+				Fire fire = this.gc.spawnerMain.SpawnFire(this, gameObject);
+				if (fire != null)
+				{
+					fire.generation = this.generation;
+				}
+				return true;
+			}
+		}
+		if (!flag)
+		{
+			GameObject gameObject2 = this.tileInfo.IsOverlapping(pos, "Wall");
+			if (gameObject2 != null)
+			{
+				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, gameObject2);
+				if (fire2 != null)
+				{
+					fire2.generation = this.generation;
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public override void DestroyMe()
+	{
+		if (this.danger != null && this.danger.dangerSize == "ChunkSize")
+		{
+			for (int i = 0; i < this.gc.firesList.Count; i++)
+			{
+				if (this.gc.firesList[i] != this && !this.gc.firesList[i].destroying && this.gc.firesList[i].startingChunk == this.startingChunk)
+				{
+					this.danger.tr.SetParent(this.gc.firesList[i].tr);
+					this.gc.firesList[i].danger = this.danger;
+					this.danger.playfieldObject = this.gc.firesList[i];
+					this.danger = null;
+					break;
+				}
+			}
+		}
+		this.Networkdestroying = true;
+		this.gc.audioHandler.Stop(this, "FirePersist");
+		if (this.burningObject != null && this.gc.serverPlayer && (this.burningObject.CompareTag("ObjectReal") || this.burningObject.CompareTag("Item") || this.burningObject.CompareTag("Agent") || this.burningObject.CompareTag("Wall")))
+		{
+			if (this.burningObject.CompareTag("ObjectReal"))
+			{
+				this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
+				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+				if (this.burningObject.transform.GetComponent<Window>() != null)
+				{
+					this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
+				}
+				else
+				{
+					this.burningObject.transform.GetComponent<PlayfieldObject>().DestroyMe();
+				}
+			}
+			else if (this.burningObject.CompareTag("Agent"))
+			{
+				this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
+				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+			}
+			else if (this.burningObject.CompareTag("Wall"))
+			{
+				Door.freerAgent = this.agent;
+				this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
+				this.gc.audioHandler.Play(this, "WallDestroy");
+				this.burningObject.gameObject.layer = 1;
+				this.burningObject.GetComponent<GraphUpdateScene>().Apply();
+				this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
+				if (this.agent != null && this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+				}
+			}
+		}
+		this.particles.GetComponent<ParticleSystem>().Stop();
+		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
+		{
+			this.lightTemp.LightFade();
+			base.StartCoroutine(this.ParticlesFaded());
+		}
+	}
+
+	private IEnumerator ParticlesFaded()
+	{
+		yield return new WaitForSeconds(1f);
+		if (this.timeLeft <= 0f || this.mustDestroy)
+		{
+			base.DestroyMe();
+		}
+		yield break;
+	}
+
+	private void OnDestroy()
+	{
+	}
+
+	public void OnTriggerEnter2D(Collider2D other)
+	{
+		if (other.CompareTag("Agent") && !this.destroying)
+		{
+			Agent component = other.GetComponent<Agent>();
+			if (this.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
+			{
+				return;
+			}
+			if (!this.gc.serverPlayer && !component.localPlayer)
+			{
+				return;
+			}
+			if (component.dead && !component.burnt && !component.disappeared && (component.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !component.resurrect)
+			{
+				this.gc.spawnerMain.SpawnFire(component, component.go);
+				component.statusEffects.ChangeHealth(0f);
+			}
+			else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram)
+			{
+				component.Damage(this);
+				this.gc.audioHandler.Play(component, "Singe");
+				component.movement.KnockBack(base.gameObject, 115f, this);
+				Fire.AgentCollisions.Add(component);
+				if (this.objectReal != null && this.objectReal.objectName == "Door")
+				{
+					Door door = (Door)this.objectReal;
+					door.OpenDoor(component);
+				}
+				base.StartCoroutine(this.AgentCollisionTimer(component));
+				this.AddTimesDamaged(component);
+			}
+		}
+	}
+
+	public void AddTimesDamaged(Agent myAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.NetworktimesDamaged = this.timesDamaged + 1;
+			if (this.timesDamaged >= 2)
+			{
+				this.DestroyMe();
+			}
+		}
+		else
+		{
+			myAgent.objectMult.CallCmdFireAddTimesDamaged(this.objectNetID);
+		}
+	}
+
+	private IEnumerator AgentCollisionTimer(Agent myAgent)
+	{
+		yield return new WaitForSeconds(0.05f);
+		Fire.AgentCollisions.Remove(myAgent);
+		yield break;
+	}
+
+	private void Update()
+	{
+		if (this.gc.serverPlayer)
+		{
+			if (this.burningObject == null && !this.noObject)
+			{
+				this.timeLeft = 0f;
+				if (!this.destroying)
+				{
+					this.DestroyMe();
+				}
+			}
+			else if (!this.destroying && this.burningObject != null)
+			{
+				if (this.burningObject.CompareTag("Agent"))
+				{
+					this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+				}
+				else
+				{
+					this.tr.position = this.burningObject.transform.position;
+				}
+			}
+			if (this.timeLeft > 0f)
+			{
+				this.timeLeft -= Time.deltaTime;
+				if (this.timeLeft <= 5f && !this.fireHasSpread)
+				{
+					if (this.generation < 6 && this.gc.serverPlayer)
+					{
+						base.StartCoroutine(this.FireSpread());
+					}
+					this.fireHasSpread = true;
+				}
+				if (this.timeLeft <= 0f && !this.destroying)
+				{
+					this.DestroyMe();
+				}
+			}
+		}
+		else if (!this.clientDestroyed && this.destroying)
+		{
+			this.clientDestroyed = true;
+			this.DestroyMe();
+		}
+		else if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
+		{
+			if (this.burningObject.CompareTag("Agent"))
+			{
+				this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+			}
+			else
+			{
+				this.tr.position = this.burningObject.transform.position;
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public NetworkInstanceId NetworkburningObjectID
+	{
+		get
+		{
+			return this.burningObjectID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.burningObjectID, 2048U);
+		}
+	}
+
+	public bool Networkdestroying
+	{
+		get
+		{
+			return this.destroying;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.destroying, 4096U);
+		}
+	}
+
+	public int NetworktimesDamaged
+	{
+		get
+		{
+			return this.timesDamaged;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.timesDamaged, 8192U);
+		}
+	}
+
+	public Vector3 NetworkfireParticlesPosition
+	{
+		get
+		{
+			return this.fireParticlesPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.fireParticlesPosition, 16384U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.Write(this.burningObjectID);
+			writer.Write(this.destroying);
+			writer.WritePackedUInt32((uint)this.timesDamaged);
+			writer.Write(this.fireParticlesPosition);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.burningObjectID);
+		}
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.destroying);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.timesDamaged);
+		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.fireParticlesPosition);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.burningObjectID = reader.ReadNetworkId();
+			this.destroying = reader.ReadBoolean();
+			this.timesDamaged = (int)reader.ReadPackedUInt32();
+			this.fireParticlesPosition = reader.ReadVector3();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 2048) != 0)
+		{
+			this.burningObjectID = reader.ReadNetworkId();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.destroying = reader.ReadBoolean();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.timesDamaged = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.fireParticlesPosition = reader.ReadVector3();
+		}
+	}
+}

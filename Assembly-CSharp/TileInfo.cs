@@ -1,0 +1,2423 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using Pathfinding;
+using UnityEngine;
+
+public class TileInfo : MonoBehaviour
+{
+	private GameController gc;
+
+	public TileData[,] tileArray;
+
+	public List<PrisonBroken> prisonsBroken = new List<PrisonBroken>();
+
+	public LoadLevel loadLevel;
+
+	public tk2dTileMap tilemapWalls;
+
+	public tk2dTileMap tilemapWallTops;
+
+	public tk2dTileMap tilemapFloors;
+
+	public tk2dTileMap tilemapFloors2;
+
+	public tk2dTileMap tilemapFloors3;
+
+	public tk2dTileMap tilemapFloors4;
+
+	public tk2dTileMap tilemapShadows;
+
+	public tk2dTileMap tilemapOverlays;
+
+	public TileLogic tileLogic;
+
+	private bool dynamicWallTops = true;
+
+	public Sprite LightObstacleNearDoor;
+
+	public bool wallsDirtied;
+
+	public int numWallsDirtied;
+
+	private Collider2D[] hitsAlloc;
+
+	private Collider2D[] hitsAlloc2;
+
+	public List<Vector2> destroyedWalls = new List<Vector2>();
+
+	public List<Vector2> doorPositions = new List<Vector2>();
+
+	public List<Vector2> windowPositionsNS = new List<Vector2>();
+
+	public List<Vector2> windowPositionsEW = new List<Vector2>();
+
+	private bool justSetWallTop;
+
+	public List<string> doorLightObstacles;
+
+	private int origX;
+
+	private int origY;
+
+	private bool justSettingUpWindow;
+
+	public bool cantRegen;
+
+	public List<int> lightsOffList;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.loadLevel = base.GetComponent<LoadLevel>();
+		this.tileArray = new TileData[this.loadLevel.levelSizeAxis * 16, this.loadLevel.levelSizeAxis * 16];
+		for (int i = 0; i < this.loadLevel.levelSizeAxis * 16; i++)
+		{
+			for (int j = 0; j < this.loadLevel.levelSizeAxis * 16; j++)
+			{
+				this.tileArray[i, j] = new TileData();
+			}
+		}
+		this.tilemapWalls = GameObject.Find("TileMapWalls").GetComponent<tk2dTileMap>();
+		this.tilemapWallTops = GameObject.Find("TileMapWallTops").GetComponent<tk2dTileMap>();
+		this.tilemapFloors = GameObject.Find("TileMapFloors").GetComponent<tk2dTileMap>();
+		this.tilemapFloors2 = GameObject.Find("TileMapFloors2").GetComponent<tk2dTileMap>();
+		this.tilemapFloors3 = GameObject.Find("TileMapFloors3").GetComponent<tk2dTileMap>();
+		this.tilemapFloors4 = GameObject.Find("TileMapFloors4").GetComponent<tk2dTileMap>();
+		this.tilemapShadows = GameObject.Find("TileMapShadows").GetComponent<tk2dTileMap>();
+		this.tilemapOverlays = GameObject.Find("TileMapOverlays").GetComponent<tk2dTileMap>();
+		this.tileLogic = this.gc.GetComponent<TileLogic>();
+		this.hitsAlloc = new Collider2D[100];
+		this.hitsAlloc2 = new Collider2D[100];
+	}
+
+	private void Start()
+	{
+	}
+
+	public void SetupWallTiles()
+	{
+		for (int i = 1; i < this.loadLevel.levelSizeAxis * 16 - 1; i++)
+		{
+			for (int j = 1; j < this.loadLevel.levelSizeAxis * 16 - 1; j++)
+			{
+				if (this.WallExist(i, j))
+				{
+					this.SetupWallTile(i, j, string.Empty);
+				}
+				else if (this.tileArray[i, j].wallMaterial == "Door" || this.tileArray[i, j].wallMaterial == "Window")
+				{
+					this.SetupWallTile(i, j, string.Empty);
+				}
+			}
+		}
+	}
+
+	public void SetupFloorTiles()
+	{
+		for (int i = 1; i < this.loadLevel.levelSizeAxis * 16 - 1; i++)
+		{
+			for (int j = 1; j < this.loadLevel.levelSizeAxis * 16 - 1; j++)
+			{
+				if (this.FloorExist(i, j, 0))
+				{
+					this.SetupFloorTile(i, j, 0);
+				}
+				if (this.FloorExist(i, j, 3))
+				{
+					this.SetupFloorTile(i, j, 3);
+				}
+				if (this.FloorExist(i, j, 4))
+				{
+					this.SetupFloorTile(i, j, 4);
+				}
+			}
+		}
+	}
+
+	public bool WallExist(int x, int y)
+	{
+		return this.WallExist(x, y, "None");
+	}
+
+	public bool WallExist(int x, int y, string type)
+	{
+		if (type == "None")
+		{
+			return this.tilemapWalls.GetTile(x, y, 0) != -1;
+		}
+		if (type == "SameType")
+		{
+			return this.tilemapWalls.GetTile(x, y, 0) != -1 && this.tileArray[x, y].wallMaterial == this.tileArray[this.origX, this.origY].wallMaterial;
+		}
+		if (type == "Shadow")
+		{
+			return this.tilemapWalls.GetTile(x, y, 0) != -1 || (this.tileArray[x, y].wallMaterial == "Door" || this.tileArray[x, y].wallMaterial == "Window");
+		}
+		return type == "ShadowOtherWall" && !(this.tileArray[x, y].wallMaterial == "Door") && !(this.tileArray[x, y].wallMaterial == "Window") && !(this.tileArray[x - 1, y].wallMaterial == "Door") && !(this.tileArray[x - 1, y].wallMaterial == "Window") && (this.tilemapWalls.GetTile(x, y, 0) != -1 && this.tileArray[x, y].wallMaterial != this.tileArray[this.origX, this.origY].wallMaterial);
+	}
+
+	public bool FloorExist(int x, int y)
+	{
+		return this.FloorExist(x, y, "None", 0);
+	}
+
+	public bool FloorExist(int x, int y, int layerNum)
+	{
+		return this.FloorExist(x, y, "None", layerNum);
+	}
+
+	public bool FloorExist(int x, int y, string type, int layerNum)
+	{
+		if (layerNum == 0)
+		{
+			return (type == "SameType" && this.tilemapFloors.GetTile(x, y, 0) != -1 && this.tileArray[x, y].floorMaterial == this.tileArray[this.origX, this.origY].floorMaterial) || (!(type == "SameType") && this.tilemapFloors.GetTile(x, y, 0) != -1);
+		}
+		if (layerNum == 3)
+		{
+			return (type == "SameType" && this.tilemapFloors3.GetTile(x, y, 0) != -1 && this.tileArray[x, y].floorMaterial3 == this.tileArray[this.origX, this.origY].floorMaterial3) || (!(type == "SameType") && this.tilemapFloors3.GetTile(x, y, 0) != -1);
+		}
+		return layerNum == 4 && ((type == "SameType" && this.tilemapFloors4.GetTile(x, y, 0) != -1 && this.tileArray[x, y].floorMaterial4 == this.tileArray[this.origX, this.origY].floorMaterial4) || (!(type == "SameType") && this.tilemapFloors4.GetTile(x, y, 0) != -1));
+	}
+
+	public void setWall(int x, int y, int tileNum)
+	{
+		if (tileNum == 1)
+		{
+			this.tilemapWalls.SetTile(x, y, 0, tileNum + this.tileArray[x, y].wallMaterialOffset + int.Parse(this.gc.rnd.RandomSelect("WallTiles", "RandomFloorsWalls")));
+		}
+		else if (tileNum > 3)
+		{
+			this.tilemapWalls.SetTile(x, y, 0, tileNum + 4);
+		}
+		else
+		{
+			this.tilemapWalls.SetTile(x, y, 0, tileNum + this.tileArray[x, y].wallMaterialOffset);
+		}
+		int wallTileBeforeOffset = this.tileArray[x, y].wallTileBeforeOffset;
+		if (wallTileBeforeOffset == 13 || wallTileBeforeOffset == 14 || wallTileBeforeOffset == 15 || wallTileBeforeOffset == 22 || wallTileBeforeOffset == 23 || wallTileBeforeOffset == 26 || wallTileBeforeOffset == 27)
+		{
+			this.setWallTopSameY(x, y, -1);
+		}
+		this.tileArray[x, y].wallTileBeforeOffset = tileNum;
+	}
+
+	public void setFloor(int x, int y, int tileNum, int layerNum)
+	{
+		if (layerNum == 0)
+		{
+			if (this.tileArray[x, y].hole)
+			{
+				if (tileNum == 2)
+				{
+					this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset + int.Parse(this.gc.rnd.RandomSelect("HoleTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset);
+				}
+			}
+			else if (tileNum == 1)
+			{
+				this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
+			}
+			else
+			{
+				this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset);
+			}
+			this.tileArray[x, y].floorTileBeforeOffset = tileNum;
+		}
+		if (layerNum == 3)
+		{
+			if (tileNum == 1)
+			{
+				this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3 + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
+			}
+			else
+			{
+				this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3);
+			}
+			this.tileArray[x, y].floorTileBeforeOffset3 = tileNum;
+		}
+		if (layerNum == 4)
+		{
+			if (tileNum == 1)
+			{
+				this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4 + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
+			}
+			else
+			{
+				this.tilemapFloors4.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset4);
+			}
+			this.tileArray[x, y].floorTileBeforeOffset4 = tileNum;
+		}
+	}
+
+	public void setShadow(int x, int y, int tileNum)
+	{
+		this.tilemapShadows.SetTile(x, y, 0, tileNum);
+	}
+
+	public void setWallTop(int x, int y, int tileNum)
+	{
+		if (!this.dynamicWallTops)
+		{
+			this.tilemapWallTops.SetTile(x, y, 0, tileNum + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+		}
+		this.justSetWallTop = true;
+		this.tileArray[x, y].wallTileBeforeOffsetTop = tileNum;
+	}
+
+	public void setWallTopSameY(int x, int y, int tileNum)
+	{
+		if (!this.dynamicWallTops)
+		{
+			this.tilemapWallTops.SetTile(x, y, 0, tileNum + this.tileArray[x, y].wallMaterialOffsetTop);
+		}
+		this.justSetWallTop = true;
+	}
+
+	public void setWallBorderN(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 1;
+			switch (borderType)
+			{
+			case "None":
+				this.tilemapWallTops.SetTile(x, y, num, -1);
+				break;
+			case "All":
+				this.tilemapWallTops.SetTile(x, y, num, this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "M":
+				this.tilemapWallTops.SetTile(x, y, num, 1 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "ME":
+				this.tilemapWallTops.SetTile(x, y, num, 2 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "MW":
+				this.tilemapWallTops.SetTile(x, y, num, 3 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "E":
+				this.tilemapWallTops.SetTile(x, y, num, 4 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "W":
+				this.tilemapWallTops.SetTile(x, y, num, 5 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "EW":
+				this.tilemapWallTops.SetTile(x, y, num, 6 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			}
+		}
+	}
+
+	public void setWallBorderS(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 2;
+			switch (borderType)
+			{
+			case "None":
+				this.tilemapWallTops.SetTile(x, y, num, -1);
+				break;
+			case "All":
+				this.tilemapWallTops.SetTile(x, y, num, 7 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "M":
+				this.tilemapWallTops.SetTile(x, y, num, 8 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "ME":
+				this.tilemapWallTops.SetTile(x, y, num, 9 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "MW":
+				this.tilemapWallTops.SetTile(x, y, num, 10 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "E":
+				this.tilemapWallTops.SetTile(x, y, num, 11 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "W":
+				this.tilemapWallTops.SetTile(x, y, num, 12 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			case "EW":
+				this.tilemapWallTops.SetTile(x, y, num, 13 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+				break;
+			}
+		}
+	}
+
+	public void setWallBorderE(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 3;
+			if (borderType != null)
+			{
+				if (!(borderType == "None"))
+				{
+					if (!(borderType == "MS"))
+					{
+						if (!(borderType == "MN"))
+						{
+							if (borderType == "MAll")
+							{
+								this.tilemapWallTops.SetTile(x, y, num, 14 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+							}
+						}
+						else
+						{
+							this.tilemapWallTops.SetTile(x, y, num, 15 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+						}
+					}
+					else
+					{
+						this.tilemapWallTops.SetTile(x, y, num, 16 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+					}
+				}
+				else
+				{
+					this.tilemapWallTops.SetTile(x, y, num, -1);
+				}
+			}
+		}
+	}
+
+	public void setWallBorderW(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 4;
+			if (borderType != null)
+			{
+				if (!(borderType == "None"))
+				{
+					if (!(borderType == "MS"))
+					{
+						if (!(borderType == "MN"))
+						{
+							if (borderType == "MAll")
+							{
+								this.tilemapWallTops.SetTile(x, y, num, 21 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+							}
+						}
+						else
+						{
+							this.tilemapWallTops.SetTile(x, y, num, 22 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+						}
+					}
+					else
+					{
+						this.tilemapWallTops.SetTile(x, y, num, 23 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+					}
+				}
+				else
+				{
+					this.tilemapWallTops.SetTile(x, y, num, -1);
+				}
+			}
+		}
+	}
+
+	public void setWallBorderSideE(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 5;
+			if (borderType != null)
+			{
+				if (!(borderType == "None"))
+				{
+					if (borderType == "S")
+					{
+						this.tilemapWallTops.SetTile(x, y, num, 29 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+					}
+				}
+				else
+				{
+					this.tilemapWallTops.SetTile(x, y, num, -1);
+				}
+			}
+		}
+	}
+
+	public void setWallBorderSideW(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 6;
+			if (borderType != null)
+			{
+				if (!(borderType == "None"))
+				{
+					if (borderType == "S")
+					{
+						this.tilemapWallTops.SetTile(x, y, num, 28 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+					}
+				}
+				else
+				{
+					this.tilemapWallTops.SetTile(x, y, num, -1);
+				}
+			}
+		}
+	}
+
+	public void setWallOverN(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 7;
+			if (borderType != null)
+			{
+				if (!(borderType == "None"))
+				{
+					if (!(borderType == "All"))
+					{
+						if (!(borderType == "M"))
+						{
+							if (!(borderType == "E"))
+							{
+								if (borderType == "W")
+								{
+									this.tilemapWallTops.SetTile(x, y, num, 38 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+								}
+							}
+							else
+							{
+								this.tilemapWallTops.SetTile(x, y, num, 37 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+							}
+						}
+						else
+						{
+							this.tilemapWallTops.SetTile(x, y, num, 36 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+						}
+					}
+					else
+					{
+						this.tilemapWallTops.SetTile(x, y, num, 35 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+					}
+				}
+				else
+				{
+					this.tilemapWallTops.SetTile(x, y, num, -1);
+				}
+			}
+		}
+	}
+
+	public void setWallOverS(int x, int y, string borderType)
+	{
+		if (this.dynamicWallTops)
+		{
+			int num = 8;
+			if (borderType != null)
+			{
+				if (!(borderType == "None"))
+				{
+					if (!(borderType == "All"))
+					{
+						if (!(borderType == "M"))
+						{
+							if (!(borderType == "E"))
+							{
+								if (borderType == "W")
+								{
+									this.tilemapWallTops.SetTile(x, y, num, 45 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+								}
+							}
+							else
+							{
+								this.tilemapWallTops.SetTile(x, y, num, 44 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+							}
+						}
+						else
+						{
+							this.tilemapWallTops.SetTile(x, y, num, 43 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+						}
+					}
+					else
+					{
+						this.tilemapWallTops.SetTile(x, y, num, 42 + this.tileArray[x, y - 1].wallMaterialOffsetTop);
+					}
+				}
+				else
+				{
+					this.tilemapWallTops.SetTile(x, y, num, -1);
+				}
+			}
+		}
+	}
+
+	public void SetupFloorTile(int x, int y, int layerNum)
+	{
+		this.origX = x;
+		this.origY = y;
+		if (this.FloorExist(x + 1, y + 1, "SameType", layerNum) && this.FloorExist(x + 1, y, "SameType", layerNum) && this.FloorExist(x + 1, y - 1, "SameType", layerNum) && this.FloorExist(x, y - 1, "SameType", layerNum) && this.FloorExist(x - 1, y - 1, "SameType", layerNum) && this.FloorExist(x - 1, y, "SameType", layerNum) && this.FloorExist(x - 1, y + 1, "SameType", layerNum) && this.FloorExist(x, y + 1, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 1, layerNum);
+		}
+		else if (!this.FloorExist(x + 1, y + 1, "SameType", layerNum) && !this.FloorExist(x + 1, y, "SameType", layerNum) && !this.FloorExist(x, y + 1, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 10, layerNum);
+		}
+		else if (!this.FloorExist(x - 1, y, "SameType", layerNum) && !this.FloorExist(x - 1, y + 1, "SameType", layerNum) && !this.FloorExist(x, y + 1, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 11, layerNum);
+		}
+		else if (!this.FloorExist(x + 1, y, "SameType", layerNum) && !this.FloorExist(x + 1, y - 1, "SameType", layerNum) && !this.FloorExist(x, y - 1, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 12, layerNum);
+		}
+		else if (!this.FloorExist(x, y - 1, "SameType", layerNum) && !this.FloorExist(x - 1, y - 1, "SameType", layerNum) && !this.FloorExist(x - 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 13, layerNum);
+		}
+		else if (!this.FloorExist(x + 1, y + 1, "SameType", layerNum) && this.FloorExist(x, y - 1, "SameType", layerNum) && this.FloorExist(x - 1, y, "SameType", layerNum) && this.FloorExist(x, y + 1, "SameType", layerNum) && this.FloorExist(x + 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 6, layerNum);
+		}
+		else if (!this.FloorExist(x - 1, y + 1, "SameType", layerNum) && this.FloorExist(x, y - 1, "SameType", layerNum) && this.FloorExist(x - 1, y, "SameType", layerNum) && this.FloorExist(x, y + 1, "SameType", layerNum) && this.FloorExist(x + 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 7, layerNum);
+		}
+		else if (!this.FloorExist(x + 1, y - 1, "SameType", layerNum) && this.FloorExist(x, y - 1, "SameType", layerNum) && this.FloorExist(x - 1, y, "SameType", layerNum) && this.FloorExist(x, y + 1, "SameType", layerNum) && this.FloorExist(x + 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 8, layerNum);
+		}
+		else if (!this.FloorExist(x - 1, y - 1, "SameType", layerNum) && this.FloorExist(x, y - 1, "SameType", layerNum) && this.FloorExist(x - 1, y, "SameType", layerNum) && this.FloorExist(x, y + 1, "SameType", layerNum) && this.FloorExist(x + 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 9, layerNum);
+		}
+		else if (!this.FloorExist(x, y + 1, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 2, layerNum);
+		}
+		else if (!this.FloorExist(x, y - 1, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 3, layerNum);
+		}
+		else if (!this.FloorExist(x + 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 4, layerNum);
+		}
+		else if (!this.FloorExist(x - 1, y, "SameType", layerNum))
+		{
+			this.setFloor(x, y, 5, layerNum);
+		}
+	}
+
+	public bool isWallFront(int x, int y)
+	{
+		int wallMaterialOffset = this.tileArray[x, y].wallMaterialOffset;
+		int wallTileBeforeOffsetTop = this.tileArray[x, y + 1].wallTileBeforeOffsetTop;
+		return (wallTileBeforeOffsetTop >= wallMaterialOffset && wallTileBeforeOffsetTop <= 19 + wallMaterialOffset) || wallTileBeforeOffsetTop == 36 + wallMaterialOffset || wallTileBeforeOffsetTop == 37 + wallMaterialOffset || wallTileBeforeOffsetTop == 40 + wallMaterialOffset || wallTileBeforeOffsetTop == 41 + wallMaterialOffset || wallTileBeforeOffsetTop == 42 + wallMaterialOffset || wallTileBeforeOffsetTop == 43 + wallMaterialOffset || (wallTileBeforeOffsetTop >= 45 + wallMaterialOffset && wallTileBeforeOffsetTop <= 61 + wallMaterialOffset);
+	}
+
+	public void SetWallNearFrontY(int x, int y)
+	{
+		int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)(y - 1) * 0.64f), this.hitsAlloc);
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (collider2D.CompareTag("Wall"))
+			{
+				BoxCollider2D component = collider2D.GetComponent<BoxCollider2D>();
+				if (component.size.y > 0f)
+				{
+					int num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, ((float)y - 2f) * 0.64f), this.hitsAlloc2);
+					bool flag = false;
+					for (int j = 0; j < num2; j++)
+					{
+						Collider2D collider2D2 = this.hitsAlloc2[j];
+						if (collider2D2.CompareTag("Wall"))
+						{
+							flag = true;
+						}
+					}
+					num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, ((float)y - 3f) * 0.64f), this.hitsAlloc2);
+					bool flag2 = false;
+					for (int k = 0; k < num2; k++)
+					{
+						Collider2D collider2D3 = this.hitsAlloc2[k];
+						if (collider2D3.CompareTag("Wall"))
+						{
+							flag2 = true;
+						}
+					}
+					if (y > 3)
+					{
+						if (this.tileArray[x, y - 2].wallMaterial == "Door")
+						{
+							flag = false;
+						}
+						if (this.tileArray[x, y - 3].wallMaterial == "Door")
+						{
+							flag2 = false;
+						}
+					}
+					if (flag2 && flag)
+					{
+						component.size = new Vector2(component.size.x, 0.88f);
+						component.offset = new Vector2(component.offset.x, 0.1f);
+					}
+					else if (!flag2 && flag)
+					{
+						component.size = new Vector2(component.size.x, 0.88f);
+						component.offset = new Vector2(component.offset.x, 0.1f);
+					}
+					else if (flag2 && !flag)
+					{
+						component.size = new Vector2(component.size.x, 0.72f);
+						component.offset = new Vector2(component.offset.x, 0.24f);
+					}
+					else if (!flag2 && !flag)
+					{
+						component.size = new Vector2(component.size.x, 0.72f);
+						component.offset = new Vector2(component.offset.x, 0.24f);
+					}
+				}
+				else if (component.size.y == 0.44f)
+				{
+					component.size = new Vector2(component.size.x, component.size.y + 0.2f);
+					component.offset = new Vector2(component.offset.x, 0.2f);
+				}
+			}
+		}
+	}
+
+	public void SetWallNearFrontY2(int x, int y, BoxCollider2D myBox)
+	{
+		int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)(y + 1) * 0.64f), this.hitsAlloc);
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (collider2D.CompareTag("Wall"))
+			{
+				BoxCollider2D component = collider2D.GetComponent<BoxCollider2D>();
+				if (component.size.y == 0.48f || component.size.y == 0.32f)
+				{
+					myBox.size = new Vector2(myBox.size.x, 0.8f);
+					myBox.offset = new Vector2(myBox.offset.x, 0.18f);
+				}
+			}
+		}
+	}
+
+	public void DetermineDoorLightObstacle(int x, int y, BoxCollider2D myBox)
+	{
+		bool flag = false;
+		bool flag2 = false;
+		bool flag3 = false;
+		if (this.doorLightObstacles.Contains(x.ToString() + y.ToString()))
+		{
+			return;
+		}
+		this.doorLightObstacles.Add(x.ToString() + y.ToString());
+		int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)(y + 1) * 0.64f), this.hitsAlloc);
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (collider2D.CompareTag("Wall"))
+			{
+				flag = true;
+			}
+		}
+		num = Physics2D.OverlapPointNonAlloc(new Vector2((float)(x + 1) * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+		for (int j = 0; j < num; j++)
+		{
+			Collider2D collider2D2 = this.hitsAlloc[j];
+			if (collider2D2.CompareTag("Wall"))
+			{
+				flag2 = true;
+			}
+		}
+		num = Physics2D.OverlapPointNonAlloc(new Vector2((float)(x - 1) * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+		for (int k = 0; k < num; k++)
+		{
+			Collider2D collider2D3 = this.hitsAlloc[k];
+			if (collider2D3.CompareTag("Wall"))
+			{
+				flag3 = true;
+			}
+		}
+		if (flag && !flag2 && !flag3)
+		{
+			num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+			for (int l = 0; l < num; l++)
+			{
+				Collider2D collider2D4 = this.hitsAlloc[l];
+				if (collider2D4.CompareTag("Wall"))
+				{
+					try
+					{
+						SpriteRenderer component = collider2D4.transform.FindChild("LightObstacle").GetComponent<SpriteRenderer>();
+						component.sprite = this.LightObstacleNearDoor;
+						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - 0.16f, component.transform.position.z);
+					}
+					catch
+					{
+					}
+				}
+			}
+		}
+	}
+
+	public void SetupWallTile(int x, int y, string setupType)
+	{
+		this.origX = x;
+		this.origY = y;
+		if (!(setupType == "change") || this.WallExist(x, y, "Shadow"))
+		{
+			if (!(this.tileArray[x, y].wallMaterial == "Door") && !(this.tileArray[x, y].wallMaterial == "Window"))
+			{
+				this.tileLogic.SetupWalls(x, y);
+			}
+			if (this.tileArray[x, y].isNearDoor > 0)
+			{
+				this.tileLogic.setupWallNearDoor(x, y, this.tileArray[x, y].isNearDoor);
+			}
+			this.tileLogic.SetupShadows(x, y);
+			if (this.tileArray[x, y].wallMaterial == "Door" || this.tileArray[x, y].wallMaterial == "Window")
+			{
+				int num = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+				for (int i = 0; i < num; i++)
+				{
+					Collider2D collider2D = this.hitsAlloc[i];
+					if (collider2D.CompareTag("ObjectReal"))
+					{
+						if (collider2D.GetComponent<ObjectReal>().direction == "W")
+						{
+							this.setShadow(x, y, 26);
+						}
+						else if (collider2D.GetComponent<ObjectReal>().direction == "E")
+						{
+							this.setShadow(x, y, 26);
+						}
+					}
+				}
+			}
+		}
+		int wallMaterialOffset = this.tileArray[x, y].wallMaterialOffset;
+		int tile = this.tilemapWalls.GetTile(x, y, 0);
+		bool flag = false;
+		if (y != 159 && this.tileArray[x, y + 1].wallTileBeforeOffsetTop == 29)
+		{
+			flag = true;
+		}
+		if (this.justSettingUpWindow)
+		{
+			return;
+		}
+		if ((tile <= 7 + wallMaterialOffset && tile >= wallMaterialOffset) || tile == 20 || tile == 21 || tile == 24 || tile == 25 || tile == 28)
+		{
+			if (this.tileArray[x, y].wallSide == "Front")
+			{
+				if (this.justSetWallTop)
+				{
+					int num2 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+					for (int j = 0; j < num2; j++)
+					{
+						Collider2D collider2D2 = this.hitsAlloc[j];
+						if (collider2D2.CompareTag("Wall"))
+						{
+							BoxCollider2D component = collider2D2.GetComponent<BoxCollider2D>();
+							if (this.tileArray[x, y].isNearWindowS > 0)
+							{
+								component.size = new Vector2(0.4f, 0.48f);
+								component.offset = new Vector2(0f, 0.32f);
+							}
+							this.SetWallNearFrontY(x, y);
+						}
+					}
+				}
+			}
+			else
+			{
+				if (this.tileArray[x, y].wallSide == "Top")
+				{
+					int num3 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+					for (int k = 0; k < num3; k++)
+					{
+						Collider2D collider2D3 = this.hitsAlloc[k];
+						if (collider2D3.CompareTag("Wall"))
+						{
+							global::UnityEngine.Object.Destroy(collider2D3.gameObject);
+						}
+					}
+				}
+				GameObject gameObject = this.loadLevel.wallNormalFrontPrefab;
+				if (this.tileArray[x, y].wallMaterial == string.Empty)
+				{
+					gameObject = this.loadLevel.wallNormalFrontPrefab;
+				}
+				else if (this.tileArray[x, y].wallMaterial == "Normal")
+				{
+					gameObject = this.loadLevel.wallNormalFrontPrefab;
+				}
+				else if (this.tileArray[x, y].wallMaterial == "Wood")
+				{
+					gameObject = this.loadLevel.wallWoodFrontPrefab;
+				}
+				else if (this.tileArray[x, y].wallMaterial == "Border")
+				{
+					gameObject = this.loadLevel.wallNormalFrontPrefab;
+				}
+				else if (this.tileArray[x, y].wallMaterial == "Steel")
+				{
+					gameObject = this.loadLevel.wallSteelFrontPrefab;
+				}
+				Vector2 vector = new Vector2(this.tilemapWalls.GetTilePosition(x, y).x + 0.32f, this.tilemapWalls.GetTilePosition(x, y).y + 0.32f);
+				GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, base.transform.rotation);
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.wallsList.Add(gameObject2);
+				}
+				gameObject2.transform.parent = this.gc.wallsNest.transform;
+				gameObject2.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject.name });
+				this.tileArray[x, y].wallSide = "Front";
+				if (this.tileArray[x, y].wallMaterial == "Border" || this.tileArray[x, y].wallMaterial == "Steel")
+				{
+					gameObject2.layer = 9;
+				}
+				ColliderInfo colliderInfo = new ColliderInfo();
+				colliderInfo.go = gameObject2.gameObject;
+				colliderInfo.pos = gameObject2.transform.position;
+				colliderInfo.collider = gameObject2.GetComponent<BoxCollider2D>();
+				this.gc.collidersList.Add(colliderInfo);
+				if (this.justSetWallTop)
+				{
+					BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
+					if (this.tileArray[x, y].isNearWindowS > 0)
+					{
+						component2.size = new Vector2(0.4f, 0.48f);
+						component2.offset = new Vector2(0f, 0.32f);
+					}
+					this.SetWallNearFrontY(x, y);
+				}
+			}
+		}
+		else if (!flag)
+		{
+			if (this.tilemapWalls.GetTile(x, y, 0) != -1)
+			{
+				if (this.tileArray[x, y].wallSide == "Top")
+				{
+					if (this.justSetWallTop)
+					{
+						int num4 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+						for (int l = 0; l < num4; l++)
+						{
+							Collider2D collider2D4 = this.hitsAlloc[l];
+							if (collider2D4.CompareTag("Wall"))
+							{
+								BoxCollider2D component3 = collider2D4.GetComponent<BoxCollider2D>();
+								component3.size = new Vector2(0.64f, 0.72f);
+								component3.offset = new Vector2(0f, 0.04f);
+								this.SetWallNearFrontY2(x, y, component3);
+								if (!this.gc.loadComplete)
+								{
+									this.DetermineDoorLightObstacle(x, y, component3);
+								}
+							}
+						}
+					}
+				}
+				else
+				{
+					if (this.tileArray[x, y].wallSide == "Front")
+					{
+						int num5 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f), this.hitsAlloc);
+						for (int m = 0; m < num5; m++)
+						{
+							Collider2D collider2D5 = this.hitsAlloc[m];
+							if (collider2D5.CompareTag("Wall"))
+							{
+								global::UnityEngine.Object.Destroy(collider2D5.gameObject);
+							}
+						}
+					}
+					GameObject gameObject3 = this.loadLevel.wallNormalPrefab;
+					if (this.tileArray[x, y].wallMaterial == string.Empty)
+					{
+						gameObject3 = this.loadLevel.wallNormalPrefab;
+					}
+					else if (this.tileArray[x, y].wallMaterial == "Normal")
+					{
+						gameObject3 = this.loadLevel.wallNormalPrefab;
+					}
+					else if (this.tileArray[x, y].wallMaterial == "Wood")
+					{
+						gameObject3 = this.loadLevel.wallWoodPrefab;
+					}
+					else if (this.tileArray[x, y].wallMaterial == "Border")
+					{
+						gameObject3 = this.loadLevel.wallNormalPrefab;
+					}
+					else if (this.tileArray[x, y].wallMaterial == "Steel")
+					{
+						gameObject3 = this.loadLevel.wallSteelPrefab;
+					}
+					Vector2 vector2 = new Vector2(this.tilemapWalls.GetTilePosition(x, y).x + 0.32f, this.tilemapWalls.GetTilePosition(x, y).y + 0.32f);
+					GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector2, base.transform.rotation);
+					if (!this.gc.serverPlayer)
+					{
+						this.gc.wallsList.Add(gameObject4);
+					}
+					gameObject4.transform.parent = this.gc.wallsNest.transform;
+					gameObject4.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject3.name });
+					this.tileArray[x, y].wallSide = "Top";
+					if (this.tileArray[x, y].wallMaterial == "Border" || this.tileArray[x, y].wallMaterial == "Steel")
+					{
+						gameObject4.layer = 9;
+					}
+					ColliderInfo colliderInfo2 = new ColliderInfo();
+					colliderInfo2.go = gameObject4.gameObject;
+					colliderInfo2.pos = gameObject4.transform.position;
+					colliderInfo2.collider = gameObject4.GetComponent<BoxCollider2D>();
+					this.gc.collidersList.Add(colliderInfo2);
+					if (this.justSetWallTop)
+					{
+						BoxCollider2D component4 = gameObject4.GetComponent<BoxCollider2D>();
+						component4.size = new Vector2(0.64f, 0.72f);
+						component4.offset = new Vector2(0f, 0.04f);
+						this.SetWallNearFrontY2(x, y, component4);
+					}
+				}
+			}
+		}
+		int num6 = Physics2D.OverlapPointNonAlloc(new Vector2((float)x * 0.64f, (float)y * 0.64f + 0.08f), this.hitsAlloc);
+		for (int n = 0; n < num6; n++)
+		{
+			Collider2D collider2D6 = this.hitsAlloc[n];
+			if (collider2D6.CompareTag("Wall"))
+			{
+				this.SetWallSizeX(x, y, collider2D6.gameObject);
+			}
+		}
+		int num7 = this.tileArray[x, y].wallTileBeforeOffset;
+		if (!this.WallExist(x, y))
+		{
+			num7 = 0;
+		}
+		if (num7 == 13)
+		{
+			this.setWallTopSameY(x, y, 8);
+		}
+		else if (num7 == 14)
+		{
+			this.setWallTopSameY(x, y, 10);
+		}
+		else if (num7 == 15)
+		{
+			this.setWallTopSameY(x, y, 11);
+		}
+		else if (num7 == 22)
+		{
+			this.setWallTopSameY(x, y, 10);
+		}
+		else if (num7 == 23)
+		{
+			this.setWallTopSameY(x, y, 11);
+		}
+		else if (num7 == 26)
+		{
+			this.setWallTopSameY(x, y, 11);
+		}
+		else if (num7 == 27)
+		{
+			this.setWallTopSameY(x, y, 10);
+		}
+		this.justSetWallTop = false;
+	}
+
+	public void SetWallSizeX(int x, int y, GameObject myWall)
+	{
+		BoxCollider2D component = myWall.GetComponent<BoxCollider2D>();
+		int wallTileBeforeOffset = this.tileArray[x, y].wallTileBeforeOffset;
+		if (wallTileBeforeOffset == 1 || wallTileBeforeOffset == 5 || wallTileBeforeOffset == 24 || wallTileBeforeOffset == 25 || wallTileBeforeOffset == 28 || wallTileBeforeOffset == 29 || wallTileBeforeOffset == 30 || wallTileBeforeOffset == 31 || wallTileBeforeOffset == 32 || wallTileBeforeOffset == 33 || wallTileBeforeOffset == 34 || wallTileBeforeOffset == 35)
+		{
+			component.size = new Vector2(0.64f, component.size.y);
+			component.offset = new Vector2(0f, component.offset.y);
+		}
+		else if (wallTileBeforeOffset == 0 || wallTileBeforeOffset == 4 || wallTileBeforeOffset == 9 || wallTileBeforeOffset == 10 || wallTileBeforeOffset == 11 || wallTileBeforeOffset == 13 || wallTileBeforeOffset == 14 || wallTileBeforeOffset == 15 || wallTileBeforeOffset == 26 || wallTileBeforeOffset == 27)
+		{
+			component.size = new Vector2(0.4f, component.size.y);
+			component.offset = new Vector2(0f, component.offset.y);
+		}
+		else if (wallTileBeforeOffset == 2 || wallTileBeforeOffset == 6 || wallTileBeforeOffset == 18 || wallTileBeforeOffset == 21 || wallTileBeforeOffset == 22)
+		{
+			component.size = new Vector2(0.52f, component.size.y);
+			component.offset = new Vector2(0.06f, component.offset.y);
+		}
+		else if (wallTileBeforeOffset == 3 || wallTileBeforeOffset == 7 || wallTileBeforeOffset == 19 || wallTileBeforeOffset == 20 || wallTileBeforeOffset == 23)
+		{
+			component.size = new Vector2(0.52f, component.size.y);
+			component.offset = new Vector2(-0.06f, component.offset.y);
+		}
+	}
+
+	public void DestroyDoorsWindowsNearWalls(float x, float y, Agent lastHitByAgent)
+	{
+		int num;
+		int num2;
+		this.tilemapWalls.GetTileAtPosition(new Vector2(x, y), out num, out num2);
+		if (this.gc.loadComplete && this.tileArray[num, num2].isNearDoorGeneral)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				if (this.gc.objectRealList[i].objectName == "Door")
+				{
+					if (Vector2.Distance(this.gc.objectRealList[i].tr.position, new Vector2(x, y)) < 1.28f)
+					{
+						if (lastHitByAgent != null)
+						{
+							this.gc.objectRealList[i].lastHitByAgent = lastHitByAgent;
+						}
+						this.gc.objectRealList[i].DestroyMe();
+						break;
+					}
+				}
+				else if (this.gc.objectRealList[i].objectName == "Window")
+				{
+					if (Vector2.Distance(this.gc.objectRealList[i].tr.position, new Vector2(x, y)) < 1.28f)
+					{
+						Window window = (Window)this.gc.objectRealList[i];
+						if (!window.broken)
+						{
+							window.SpawnShards(null);
+						}
+						if (lastHitByAgent != null)
+						{
+							this.gc.objectRealList[i].lastHitByAgent = lastHitByAgent;
+						}
+						window.SpecialWindowDestroy(null);
+						break;
+					}
+				}
+				else if (this.gc.objectRealList[i].attachedToWall && Vector2.Distance(this.gc.objectRealList[i].tr.position, new Vector2(x, y)) < 1.28f)
+				{
+					if (lastHitByAgent != null)
+					{
+						this.gc.objectRealList[i].lastHitByAgent = lastHitByAgent;
+					}
+					this.gc.objectRealList[i].DestroyMe();
+					break;
+				}
+			}
+		}
+	}
+
+	public void DestroyWallTileAtPosition(float x, float y, bool checkPrisonWallDown, Agent lastHitByAgent)
+	{
+		this.DestroyWallTileAtPosition(x, y, Vector3.zero, checkPrisonWallDown, lastHitByAgent, false);
+	}
+
+	public void DestroyWallTileAtPosition(float x, float y, bool checkPrisonWallDown, Agent lastHitByAgent, bool burntDown)
+	{
+		this.DestroyWallTileAtPosition(x, y, Vector3.zero, checkPrisonWallDown, lastHitByAgent, burntDown);
+	}
+
+	public void DestroyWallTileAtPosition(float x, float y, Vector3 objectPos, bool checkPrisonWallDown, Agent lastHitByAgent, bool burntDown)
+	{
+		float num = 0f;
+		if (this.gc.loadComplete)
+		{
+			num = 0.12f;
+		}
+		int num2;
+		int num3;
+		this.tilemapWalls.GetTileAtPosition(new Vector2(x, y), out num2, out num3);
+		int wallMaterialOffset = this.tileArray[num2, num3].wallMaterialOffset;
+		if (this.gc.serverPlayer)
+		{
+			this.DestroyDoorsWindowsNearWalls(x, y, lastHitByAgent);
+		}
+		this.DestroyWallTile(num2, num3, checkPrisonWallDown);
+		GameObject gameObject = this.IsOverlapping(new Vector2(x, y + num), "Wall");
+		foreach (ColliderInfo colliderInfo in this.gc.collidersList)
+		{
+			if (colliderInfo.go == gameObject)
+			{
+				this.gc.collidersList.Remove(colliderInfo);
+				break;
+			}
+		}
+		if (this.tileArray[num2, num3].destroyedWall)
+		{
+			return;
+		}
+		this.tileArray[num2, num3].destroyedWall = true;
+		if (this.gc.loadComplete)
+		{
+			this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", new Vector2(x, y), 0f);
+		}
+		if (gameObject != null && this.gc.loadComplete)
+		{
+			gameObject.GetComponent<GraphUpdateScene>().Apply();
+		}
+		global::UnityEngine.Object.Destroy(gameObject);
+		if (this.gc.serverPlayer)
+		{
+			foreach (Fire fire in this.gc.firesList)
+			{
+				if (fire.burningObject == gameObject && !fire.destroying)
+				{
+					fire.timeLeft = 0f;
+					fire.DestroyMe();
+				}
+			}
+		}
+		string text = string.Empty;
+		if (wallMaterialOffset == 0 || wallMaterialOffset == 116 || wallMaterialOffset == 148 || wallMaterialOffset == 156 || wallMaterialOffset == 164)
+		{
+			text = "WallBrick";
+		}
+		else if (wallMaterialOffset == 36 || wallMaterialOffset == 130 || wallMaterialOffset == 172 || wallMaterialOffset == 180 || wallMaterialOffset == 188)
+		{
+			text = "WallWood";
+		}
+		else if (wallMaterialOffset == 108 || wallMaterialOffset == 138 || wallMaterialOffset == 196 || wallMaterialOffset == 204 || wallMaterialOffset == 212)
+		{
+			text = "WallSteel";
+		}
+		else if (wallMaterialOffset == 72 || wallMaterialOffset == 244 || wallMaterialOffset == 220 || wallMaterialOffset == 228 || wallMaterialOffset == 236)
+		{
+			text = "WallBorder";
+		}
+		bool flag = false;
+		if (this.gc.loadComplete && gameObject != null)
+		{
+			objectPos = gameObject.transform.position;
+			base.StartCoroutine(this.WallWreckage(objectPos, text, burntDown));
+			flag = true;
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer)
+				{
+					bool flag2 = false;
+					if (lastHitByAgent != null && !burntDown && lastHitByAgent.isPlayer > 0)
+					{
+						flag2 = true;
+					}
+					if (flag2)
+					{
+						lastHitByAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
+					}
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
+				}
+			}
+		}
+		if (!this.gc.serverPlayer && objectPos != Vector3.zero && !flag)
+		{
+			base.StartCoroutine(this.WallWreckage(objectPos, text, burntDown));
+		}
+		if (this.gc.serverPlayer && this.gc.loadComplete)
+		{
+			this.destroyedWalls.Add(new Vector2(x, y));
+		}
+	}
+
+	public IEnumerator WallWreckage(Vector3 otherPos, string wallType, bool burntDown)
+	{
+		yield return new WaitForSeconds(0.1f);
+		string levelType = string.Empty;
+		if (this.gc.sessionDataBig.curLevel >= 1 && this.gc.sessionDataBig.curLevel <= 3)
+		{
+			levelType = string.Empty;
+		}
+		else if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
+		{
+			levelType = "Industrial";
+		}
+		InvItem wreckage = new InvItem();
+		wreckage.invItemName = "Wreckage";
+		wreckage.SetupDetails(false);
+		wreckage.LoadItemSprite(wallType + levelType + "Wreckage1");
+		Item thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
+		thisWreckage.wallType = wallType;
+		yield return new WaitForSeconds(0.1f);
+		wreckage.LoadItemSprite(wallType + levelType + "Wreckage2");
+		thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
+		thisWreckage.wallType = wallType;
+		yield return new WaitForSeconds(0.1f);
+		wreckage.LoadItemSprite(wallType + levelType + "Wreckage3");
+		thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
+		thisWreckage.wallType = wallType;
+		yield break;
+	}
+
+	public void DestroyWallTile(int x, int y, bool checkPrisonWallDown)
+	{
+		this.tilemapWalls.SetTile(x, y, 0, -1);
+		this.tilemapWallTops.SetTile(x, y + 1, 0, -1);
+		if (this.dynamicWallTops)
+		{
+			this.tilemapWallTops.SetTile(x, y + 1, 1, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 2, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 3, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 4, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 5, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 6, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 7, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 8, -1);
+			this.tilemapWallTops.SetTile(x, y + 1, 9, -1);
+		}
+		this.tilemapShadows.SetTile(x + 1, y, 0, -1);
+		this.tilemapShadows.SetTile(x, y + 1, 0, -1);
+		this.tilemapShadows.SetTile(x + 1, y + 1, 0, -1);
+		this.tileArray[x, y].wallSide = string.Empty;
+		this.SetupWallTile(x + 1, y, "change");
+		this.SetupWallTile(x - 1, y, "change");
+		this.SetupWallTile(x, y + 1, "change");
+		this.SetupWallTile(x, y - 1, "change");
+		this.SetupWallTile(x + 1, y + 1, "change");
+		this.SetupWallTile(x + 1, y - 1, "change");
+		this.SetupWallTile(x - 1, y + 1, "change");
+		this.SetupWallTile(x - 1, y - 1, "change");
+		if (checkPrisonWallDown && this.gc.serverPlayer)
+		{
+			this.PrisonWallDownCheck(x, y);
+		}
+		if (this.gc.loadComplete)
+		{
+			this.tilemapWalls.Build();
+			this.tilemapWallTops.Build();
+			this.tilemapShadows.Build();
+			this.gc.minimap.UpdateMiniMapTile(x, y);
+		}
+		this.DirtyWalls();
+	}
+
+	public string GetWallMaterial(float x, float y)
+	{
+		int num;
+		int num2;
+		this.tilemapWalls.GetTileAtPosition(new Vector2(x, y), out num, out num2);
+		return this.tileArray[num, num2].wallMaterial;
+	}
+
+	public void ToggleDoorAtPosition(float x, float y, bool destroyed, bool open)
+	{
+		int num;
+		int num2;
+		this.tilemapWalls.GetTileAtPosition(new Vector2(x, y), out num, out num2);
+		this.ToggleDoor(num, num2, destroyed, open);
+	}
+
+	public void ToggleDoor(int x, int y, bool destroyed, bool open)
+	{
+		if (!open && !destroyed)
+		{
+			this.tileArray[x, y].wallMaterial = "Door";
+		}
+		else if (destroyed)
+		{
+			this.tileArray[x, y].wallMaterial = string.Empty;
+		}
+		else
+		{
+			this.tileArray[x, y].wallMaterial = "DoorOpen";
+		}
+		if (destroyed)
+		{
+			this.tilemapShadows.SetTile(x, y, 0, -1);
+			this.tilemapShadows.SetTile(x + 1, y, 0, -1);
+			this.tilemapShadows.SetTile(x, y + 1, 0, -1);
+			this.tilemapShadows.SetTile(x + 1, y + 1, 0, -1);
+		}
+		this.SetupWallTile(x, y, "change");
+		this.SetupWallTile(x + 1, y, "change");
+		this.SetupWallTile(x - 1, y, "change");
+		this.SetupWallTile(x, y + 1, "change");
+		this.SetupWallTile(x, y - 1, "change");
+		this.SetupWallTile(x + 1, y + 1, "change");
+		this.SetupWallTile(x + 1, y - 1, "change");
+		this.SetupWallTile(x - 1, y + 1, "change");
+		this.SetupWallTile(x - 1, y - 1, "change");
+		if (!this.WallExist(x, y + 1, "Shadow") && !this.WallExist(x, y - 1, "Shadow"))
+		{
+			if (!this.WallExist(x + 1, y, "Shadow"))
+			{
+				this.setShadow(x + 1, y, -1);
+				this.setShadow(x + 1, y + 1, -1);
+			}
+			if (!this.WallExist(x - 1, y, "Shadow"))
+			{
+				this.setShadow(x, y, -1);
+				this.setShadow(x, y + 1, -1);
+			}
+		}
+		else if (!this.WallExist(x + 1, y, "Shadow") && !this.WallExist(x - 1, y, "Shadow"))
+		{
+			if (!this.WallExist(x, y + 1, "Shadow"))
+			{
+				this.setShadow(x, y, -1);
+				this.setShadow(x, y + 1, -1);
+				this.setShadow(x + 1, y + 1, -1);
+			}
+			if (!this.WallExist(x, y - 1, "Shadow"))
+			{
+				this.setShadow(x + 1, y, -1);
+				this.setShadow(x, y, -1);
+			}
+		}
+		this.DestroyDoorAloneShadows(x, y);
+		this.tilemapShadows.Build();
+	}
+
+	public void SetupWindowAtPosition(float x, float y, bool destroyed)
+	{
+		int num;
+		int num2;
+		this.tilemapWalls.GetTileAtPosition(new Vector2(x, y), out num, out num2);
+		this.SetupWindow(num, num2, destroyed);
+	}
+
+	public void SetupWindow(int x, int y, bool destroyed)
+	{
+		if (!destroyed)
+		{
+			this.tileArray[x, y].wallMaterial = "Window";
+		}
+		else if (destroyed)
+		{
+			this.tileArray[x, y].wallMaterial = string.Empty;
+		}
+		if (destroyed)
+		{
+			this.tilemapShadows.SetTile(x, y, 0, -1);
+			this.tilemapShadows.SetTile(x + 1, y, 0, -1);
+			this.tilemapShadows.SetTile(x, y + 1, 0, -1);
+			this.tilemapShadows.SetTile(x + 1, y + 1, 0, -1);
+		}
+		this.justSettingUpWindow = true;
+		this.SetupWallTile(x, y, "change");
+		this.SetupWallTile(x + 1, y, "change");
+		this.SetupWallTile(x - 1, y, "change");
+		this.SetupWallTile(x, y + 1, "change");
+		this.SetupWallTile(x, y - 1, "change");
+		this.SetupWallTile(x + 1, y + 1, "change");
+		this.SetupWallTile(x + 1, y - 1, "change");
+		this.SetupWallTile(x - 1, y + 1, "change");
+		this.SetupWallTile(x - 1, y - 1, "change");
+		this.justSettingUpWindow = false;
+		if (!this.WallExist(x, y + 1, "Shadow") && !this.WallExist(x, y - 1, "Shadow"))
+		{
+			if (!this.WallExist(x + 1, y, "Shadow"))
+			{
+				this.setShadow(x + 1, y, -1);
+				this.setShadow(x + 1, y + 1, -1);
+			}
+			if (!this.WallExist(x - 1, y, "Shadow"))
+			{
+				this.setShadow(x, y, -1);
+				this.setShadow(x, y + 1, -1);
+			}
+		}
+		else if (!this.WallExist(x + 1, y, "Shadow") && !this.WallExist(x - 1, y, "Shadow"))
+		{
+			if (!this.WallExist(x, y + 1, "Shadow"))
+			{
+				this.setShadow(x, y, -1);
+				this.setShadow(x, y + 1, -1);
+				this.setShadow(x + 1, y + 1, -1);
+			}
+			if (!this.WallExist(x, y - 1, "Shadow"))
+			{
+				this.setShadow(x + 1, y, -1);
+				this.setShadow(x, y, -1);
+			}
+		}
+		this.DestroyDoorAloneShadows(x, y);
+		this.tilemapShadows.Build();
+	}
+
+	public void DestroyDoorAloneShadows(int x, int y)
+	{
+		if (!this.WallExist(x + 1, y, "Shadow") && !this.WallExist(x - 1, y, "Shadow") && !this.WallExist(x, y + 1, "Shadow") && !this.WallExist(x, y - 1, "Shadow"))
+		{
+			this.setShadow(x, y, -1);
+			this.setShadow(x, y + 1, -1);
+			this.setShadow(x + 1, y, -1);
+			this.setShadow(x + 1, y + 1, -1);
+		}
+	}
+
+	public void Regen()
+	{
+		GameObject.Find("A*").GetComponent<AstarPath>().Scan();
+		this.cantRegen = false;
+	}
+
+	public void PrisonWallDownCheck(int x, int y)
+	{
+		bool flag = false;
+		if ((this.WallExist(x + 1, y) || this.WallExist(x - 1, y)) && (this.WallExist(x, y + 1) || this.WallExist(x, y - 1)))
+		{
+			flag = true;
+		}
+		if (this.tileArray[x, y].prison > 0)
+		{
+			foreach (PrisonBroken prisonBroken in this.prisonsBroken)
+			{
+				if (prisonBroken.prisonID == this.tileArray[x, y].prison && prisonBroken.chunkID == this.tileArray[x, y].chunkID)
+				{
+					flag = true;
+				}
+			}
+		}
+		if (!flag)
+		{
+			PrisonBroken prisonBroken2 = new PrisonBroken();
+			prisonBroken2.chunkID = this.tileArray[x, y].chunkID;
+			prisonBroken2.prisonID = this.tileArray[x, y].prison;
+			this.prisonsBroken.Add(prisonBroken2);
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			{
+				if (keyValuePair.Value.objectName == "Door")
+				{
+					Door door = (Door)keyValuePair.Value;
+					if (door.locked && door.prisonDoor == this.tileArray[x, y].prison && door.startingChunk == this.tileArray[x, y].chunkID)
+					{
+						if (door.prisonObject > 0 && !door.prisonWallDown)
+						{
+							door.FreeFromPrison("Wall");
+						}
+						door.prisonWallDown = true;
+					}
+				}
+			}
+		}
+	}
+
+	public TileData GetTileData(Vector3 pos)
+	{
+		int num;
+		int num2;
+		this.gc.tileInfo.tilemapFloors.GetTileAtPosition(pos, out num, out num2);
+		if (num < 0)
+		{
+			num = 0;
+		}
+		else if (num > 159)
+		{
+			num = 159;
+		}
+		if (num2 < 0)
+		{
+			num2 = 0;
+		}
+		else if (num2 > 159)
+		{
+			num2 = 159;
+		}
+		TileData tileData = this.gc.tileInfo.tileArray[num, num2];
+		tileData.posX = num;
+		tileData.posY = num2;
+		return tileData;
+	}
+
+	public void RefreshPenalties(Vector3 nearPosition)
+	{
+		foreach (KeyValuePair<int, GameObject> keyValuePair in this.gc.floorPenaltiesDic)
+		{
+			GameObject value = keyValuePair.Value;
+			if (Vector2.Distance(nearPosition, value.transform.position) < 10f)
+			{
+				value.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+				value.GetComponent<GraphUpdateScene>().Apply();
+			}
+		}
+	}
+
+	public void TurnOffLights(int chunkID)
+	{
+		for (int i = 0; i < this.gc.lightRealsList.Count; i++)
+		{
+			if (this.gc.lightRealsList[i].startingChunk == chunkID)
+			{
+				this.gc.lightRealsList[i].gameObject.SetActive(false);
+			}
+		}
+		if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.playerAgent != null)
+		{
+			this.gc.playerAgent.objectMult.CallRpcTurnOffLights(chunkID);
+			this.lightsOffList.Add(chunkID);
+		}
+	}
+
+	public bool IsIndoors(Vector3 pos)
+	{
+		if (this.gc.levelShape == 2)
+		{
+			return true;
+		}
+		int num;
+		int num2;
+		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(pos, out num, out num2);
+		if (num < 0)
+		{
+			num = 0;
+		}
+		else if (num > 159)
+		{
+			num = 159;
+		}
+		if (num2 < 0)
+		{
+			num2 = 0;
+		}
+		else if (num2 > 159)
+		{
+			num2 = 159;
+		}
+		return this.tilemapFloors.GetTile(num, num2, 0) > 0;
+	}
+
+	public GameObject IsOverlapping(Vector2 pos, string myTag)
+	{
+		return this.IsOverlapping(pos, myTag, 0f);
+	}
+
+	public GameObject IsOverlapping(Vector2 pos, string myTag, float circleRadius)
+	{
+		int num;
+		if (circleRadius == 0f)
+		{
+			num = Physics2D.OverlapPointNonAlloc(pos, this.hitsAlloc);
+		}
+		else
+		{
+			num = Physics2D.OverlapCircleNonAlloc(pos, circleRadius, this.hitsAlloc);
+		}
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (myTag == "Anything")
+			{
+				if (collider2D.CompareTag("Wall") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Danger") || collider2D.CompareTag("Hole"))
+				{
+					return collider2D.gameObject;
+				}
+			}
+			else if (collider2D.CompareTag(myTag))
+			{
+				return collider2D.gameObject;
+			}
+		}
+		return null;
+	}
+
+	public GameObject IsOverlappingObject(Vector2 pos, string myTag, string objectName)
+	{
+		int num = Physics2D.OverlapPointNonAlloc(pos, this.hitsAlloc);
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (collider2D.CompareTag(myTag) && (collider2D.GetComponent<PlayfieldObject>().objectName == objectName || objectName == "Any"))
+			{
+				return collider2D.gameObject;
+			}
+		}
+		return null;
+	}
+
+	public void DeterminePrivateProperty()
+	{
+		List<GameObject> list = new List<GameObject>();
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.objectMult.modProtectsProperty == 1 && agent.ownerID > 0)
+			{
+				for (int j = 0; j < this.loadLevel.levelSizeAxis * 16; j++)
+				{
+					for (int k = 0; k < this.loadLevel.levelSizeAxis * 16; k++)
+					{
+						if (this.tileArray[j, k].owner == agent.ownerID && this.tileArray[j, k].chunkID == agent.startingChunk)
+						{
+							this.tileArray[j, k].privateProperty = agent.ownerID;
+							this.tilemapOverlays.SetTile(j, k, 0, 0);
+							Vector2 vector = new Vector2((float)j * 0.64f, (float)k * 0.64f);
+							if (this.IsOverlapping(vector, "FloorPenalty"))
+							{
+								GameObject gameObject = this.IsOverlapping(vector, "FloorPenalty");
+								if (!list.Contains(gameObject))
+								{
+									gameObject.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+									gameObject.GetComponent<GraphUpdateScene>().Apply();
+									list.Add(gameObject);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		{
+			if (keyValuePair.Value != null)
+			{
+				Vector3 vector2;
+				if (keyValuePair.Value.direction == "W")
+				{
+					vector2 = new Vector3(keyValuePair.Value.tr.position.x - 0.02f, keyValuePair.Value.tr.position.y - 0.2f, keyValuePair.Value.tr.position.z);
+				}
+				else if (keyValuePair.Value.direction == "E")
+				{
+					vector2 = new Vector3(keyValuePair.Value.tr.position.x + 0.02f, keyValuePair.Value.tr.position.y - 0.2f, keyValuePair.Value.tr.position.z);
+				}
+				else if (keyValuePair.Value.direction == "N")
+				{
+					vector2 = new Vector3(keyValuePair.Value.tr.position.x, keyValuePair.Value.tr.position.y - 0.16f, keyValuePair.Value.tr.position.z);
+				}
+				else
+				{
+					vector2 = new Vector3(keyValuePair.Value.tr.position.x, keyValuePair.Value.tr.position.y - 0.2f, keyValuePair.Value.tr.position.z);
+				}
+				int num;
+				int num2;
+				this.tilemapFloors.GetTileAtPosition(vector2, out num, out num2);
+				if (this.tileArray[num, num2].owner > 0 && keyValuePair.Value.owner == 0 && this.gc.levelType != "HomeBase")
+				{
+					keyValuePair.Value.Networkowner = this.tileArray[num, num2].owner;
+				}
+				if (keyValuePair.Value.objectName == "Door")
+				{
+					Door door = (Door)keyValuePair.Value;
+					if (door.locked)
+					{
+						for (int l = 0; l < this.loadLevel.levelSizeAxis * 16; l++)
+						{
+							for (int m = 0; m < this.loadLevel.levelSizeAxis * 16; m++)
+							{
+								if (this.tileArray[l, m].owner == door.owner && this.tileArray[l, m].chunkID == door.startingChunk)
+								{
+									this.tileArray[l, m].privateProperty = door.owner;
+									this.tilemapOverlays.SetTile(l, m, 0, 0);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		foreach (KeyValuePair<int, Item> keyValuePair2 in this.gc.itemDic)
+		{
+			int num3;
+			int num4;
+			this.tilemapFloors.GetTileAtPosition(keyValuePair2.Value.tr.position, out num3, out num4);
+			if (this.tileArray[num3, num4].owner > 0 && keyValuePair2.Value.startingOwner == 0 && keyValuePair2.Value.invItem.canHaveStartingOwner)
+			{
+				keyValuePair2.Value.startingOwner = this.tileArray[num3, num4].owner;
+			}
+		}
+	}
+
+	public void DeterminePrisons()
+	{
+		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		{
+			if (keyValuePair.Value != null)
+			{
+				int num;
+				int num2;
+				this.tilemapFloors.GetTileAtPosition(keyValuePair.Value.tr.position, out num, out num2);
+				if (keyValuePair.Value.objectName == "Door")
+				{
+					Door door = (Door)keyValuePair.Value;
+					if (door.locked && this.tileArray[num, num2].prison > 0)
+					{
+						door.prisonDoor = this.tileArray[num, num2].prison;
+						door.graphUpdateScene.setTag = 5;
+						door.graphUpdateScene.Apply();
+					}
+				}
+				if (this.tileArray[num, num2].prison > 0)
+				{
+					keyValuePair.Value.NetworkprisonObject = this.tileArray[num, num2].prison;
+				}
+			}
+		}
+		foreach (KeyValuePair<int, Item> keyValuePair2 in this.gc.itemDic)
+		{
+			int num3;
+			int num4;
+			this.tilemapFloors.GetTileAtPosition(keyValuePair2.Value.tr.position, out num3, out num4);
+			if (this.tileArray[num3, num4].prison > 0)
+			{
+				keyValuePair2.Value.prisonObject = this.tileArray[num3, num4].prison;
+			}
+		}
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent != null)
+			{
+				int num5;
+				int num6;
+				this.tilemapFloors.GetTileAtPosition(agent.tr.position, out num5, out num6);
+				if (this.tileArray[num5, num6].prison > 0)
+				{
+					agent.prisoner = this.tileArray[num5, num6].prison;
+				}
+			}
+		}
+		for (int j = 0; j < this.loadLevel.levelSizeAxis * 16; j++)
+		{
+			for (int k = 0; k < this.loadLevel.levelSizeAxis * 16; k++)
+			{
+				if (this.tileArray[j, k].prison > 0)
+				{
+					this.tilemapOverlays.SetTile(j, k, 1, 0);
+				}
+			}
+		}
+	}
+
+	public bool SafeToWalk(Agent myAgent, Vector3 myPos)
+	{
+		TileData tileData = this.GetTileData(myPos);
+		bool flag = true;
+		if (this.IsOverlapping(myPos, "ObjectReal") || this.IsOverlapping(myPos, "ObjectRealSprite") || this.IsOverlapping(myPos, "Wall") || this.IsOverlapping(myPos, "Danger") || this.IsOverlapping(myPos, "Hole"))
+		{
+			flag = false;
+		}
+		else if (this.WallExist(tileData.posX, tileData.posY))
+		{
+			flag = false;
+		}
+		else if (tileData.owner > 0 && tileData.owner != myAgent.ownerID)
+		{
+			flag = false;
+		}
+		else if (tileData.owner > 0 && tileData.owner == myAgent.ownerID && tileData.chunkID != myAgent.startingChunk)
+		{
+			flag = false;
+		}
+		else if (tileData.prison > 0 && tileData.prison != myAgent.prisoner)
+		{
+			flag = false;
+		}
+		else if (tileData.prison > 0 && tileData.prison == myAgent.prisoner && tileData.chunkID != myAgent.startingChunk)
+		{
+			flag = false;
+		}
+		else if (tileData.hole)
+		{
+			flag = false;
+		}
+		return flag;
+	}
+
+	public bool PossibleToWalk(Agent myAgent, Vector3 myPos)
+	{
+		TileData tileData = this.GetTileData(myPos);
+		bool flag = true;
+		if (this.IsOverlapping(myPos, "ObjectReal") || this.IsOverlapping(myPos, "ObjectRealSprite") || this.IsOverlapping(myPos, "Wall") || this.IsOverlapping(myPos, "Hole"))
+		{
+			flag = false;
+		}
+		else if (this.WallExist(tileData.posX, tileData.posY))
+		{
+			flag = false;
+		}
+		else if (tileData.prison > 0 && tileData.prison != myAgent.prisoner && !tileData.prisonOpened)
+		{
+			flag = false;
+		}
+		else if (tileData.prison > 0 && tileData.prison == myAgent.prisoner && tileData.chunkID != myAgent.startingChunk && !tileData.prisonOpened)
+		{
+			flag = false;
+		}
+		else if (tileData.hole)
+		{
+			flag = false;
+		}
+		return flag;
+	}
+
+	public Vector2 GetFleeLocation(Agent fleeingAgent, Vector3 dangerPosition)
+	{
+		fleeingAgent.finalDestObject = null;
+		float num = 0f;
+		float num2 = 0f;
+		if (dangerPosition.x >= fleeingAgent.tr.position.x)
+		{
+			num = (float)((int)(global::UnityEngine.Random.Range(0.64f, dangerPosition.x) / 0.64f)) * 0.64f;
+		}
+		if (dangerPosition.x < fleeingAgent.tr.position.x)
+		{
+			num = (float)((int)(global::UnityEngine.Random.Range(fleeingAgent.tr.position.x, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+		}
+		if (dangerPosition.y >= fleeingAgent.tr.position.y)
+		{
+			num2 = (float)((int)(global::UnityEngine.Random.Range(0.64f, dangerPosition.y) / 0.64f)) * 0.64f;
+		}
+		if (dangerPosition.y < fleeingAgent.tr.position.y)
+		{
+			num2 = (float)((int)(global::UnityEngine.Random.Range(fleeingAgent.tr.position.y, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+		}
+		return new Vector2(num, num2);
+	}
+
+	public Vector2 FindRandLocation(Agent searcher)
+	{
+		return this.FindRandLocation(searcher, false);
+	}
+
+	public Vector2 FindRandLocation(Agent searcher, bool includeOwned)
+	{
+		searcher.finalDestObject = null;
+		for (int i = 0; i < 50; i++)
+		{
+			float num = 1.28f;
+			float num2 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			float num3 = 1.28f;
+			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			if (this.gc.levelType == "HomeBase")
+			{
+				num = 42f;
+				num2 = 69f;
+				num3 = 39.5f;
+				num4 = 67f;
+			}
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			GameObject gameObject = this.IsOverlapping(vector, "Danger");
+			bool flag2 = false;
+			if (gameObject != null && gameObject.GetComponent<Danger>().dangerType == "Minor")
+			{
+				flag2 = true;
+			}
+			if (flag2)
+			{
+			}
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID && !includeOwned)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk && !includeOwned)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				return vector;
+			}
+		}
+		return searcher.tr.position;
+	}
+
+	public Vector2 FindRandLocationGeneral()
+	{
+		return this.FindRandLocationGeneral(0f);
+	}
+
+	public Vector2 FindRandLocationGeneral(float awayFromObjectsRadius)
+	{
+		for (int i = 0; i < 50; i++)
+		{
+			float num = 1.28f;
+			float num2 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			float num3 = 1.28f;
+			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			GameObject gameObject = this.IsOverlapping(vector, "Danger");
+			bool flag2 = false;
+			if (gameObject != null && gameObject.GetComponent<Danger>().dangerType == "Minor")
+			{
+				flag2 = true;
+			}
+			if (flag2)
+			{
+			}
+			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "Wall", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius)))
+			{
+				flag = true;
+			}
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Danger") || this.IsOverlapping(vector, "Hole"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				return vector;
+			}
+		}
+		return Vector2.zero;
+	}
+
+	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside)
+	{
+		for (int i = 0; i < 50; i++)
+		{
+			float num = global::UnityEngine.Random.Range(rangeNear, rangeFar);
+			float num2 = global::UnityEngine.Random.Range(rangeNear, rangeFar);
+			if (this.gc.percentChance(50))
+			{
+				num = -num;
+			}
+			if (this.gc.percentChance(50))
+			{
+				num2 = -num2;
+			}
+			bool flag = false;
+			Vector2 vector = new Vector2(pos.x + num, pos.y + num2);
+			TileData tileData = this.GetTileData(vector);
+			if ((this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole")) && accountForObstacles)
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY) && accountForObstacles)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (myAgent != null && accountForObstacles)
+			{
+				if (tileData.prison != myAgent.prisoner && !tileData.prisonOpened)
+				{
+					flag = true;
+				}
+				else if (!myAgent.movement.HasLOSPosition360IncludingObjects(vector))
+				{
+					flag = true;
+				}
+			}
+			else if (!accountForObstacles && (this.GetWallMaterial(vector.x, vector.y) == "Border" || this.IsOverlapping(vector, "Hole")))
+			{
+				flag = true;
+			}
+			if (notInside && this.IsIndoors(vector))
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				return vector;
+			}
+		}
+		return pos;
+	}
+
+	public Vector2 FindCuriousObjectLocation(PlayfieldObject myObject)
+	{
+		return myObject.tr.position;
+	}
+
+	public Vector2 FindSearchLocation(Agent searcher, Agent fugitive)
+	{
+		if (this.gc.levelFeeling == "HarmAtIntervals")
+		{
+			return this.FindWanderLocation(searcher);
+		}
+		searcher.finalDestObject = null;
+		Relationship relationship = searcher.relationships.RelDic[fugitive.UID];
+		float lastSawAngle = relationship.lastSawAngle;
+		Vector2 vector = relationship.lastSawPosition;
+		float num = 5.4f;
+		float num2 = 10f;
+		int num3 = 0;
+		for (int i = 0; i < 50; i++)
+		{
+			float num4 = global::UnityEngine.Random.Range(num, num2);
+			searcher.agentHelperTr.position = searcher.tr.position;
+			searcher.agentHelperTr.eulerAngles = new Vector3(0f, 0f, lastSawAngle - 90f);
+			searcher.agentHelperTr.Translate(Vector2.up * num4, Space.Self);
+			Vector2 vector2 = new Vector2(searcher.agentHelperTr.position.x, searcher.agentHelperTr.position.y);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector2);
+			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Danger"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (!searcher.movement.HasLOSPositionNormal(vector2))
+			{
+				if (num3 < 2)
+				{
+					num /= 1.4f;
+					num2 /= 1.4f;
+					num3++;
+					flag = true;
+				}
+				else
+				{
+					vector2 = vector;
+				}
+			}
+			if (!flag)
+			{
+				return vector2;
+			}
+		}
+		return searcher.tr.position;
+	}
+
+	public Vector2 FindWanderLocation(Agent searcher)
+	{
+		searcher.finalDestObject = null;
+		bool flag = false;
+		if (searcher.brain.Goals[0].SubGoals.Count > 0 && searcher.brain.Goals[0].SubGoals[0].goalName == "Search")
+		{
+			flag = true;
+		}
+		bool flag2 = false;
+		if (this.gc.levelFeeling == "HarmAtIntervals")
+		{
+			flag2 = true;
+		}
+		for (int i = 0; i < 50; i++)
+		{
+			float num = Mathf.Clamp(searcher.startingPosition.x - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num2 = Mathf.Clamp(searcher.startingPosition.x + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num3 = Mathf.Clamp(searcher.startingPosition.y - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num4 = Mathf.Clamp(searcher.startingPosition.y + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag3 = false;
+			TileData tileData = this.GetTileData(vector);
+			GameObject gameObject = this.IsOverlapping(vector, "Danger");
+			bool flag4 = false;
+			if (gameObject != null && gameObject.GetComponent<Danger>().dangerType == "Minor")
+			{
+				flag4 = true;
+			}
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Danger"))
+			{
+				flag3 = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag3 = true;
+			}
+			else if (flag && flag4)
+			{
+				flag3 = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			{
+				flag3 = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag3 = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+			{
+				flag3 = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+			{
+				flag3 = true;
+			}
+			else if (searcher.movement.HasLOSPosition360(vector))
+			{
+				flag3 = true;
+			}
+			else if (tileData.hole)
+			{
+				flag3 = true;
+			}
+			if (flag2 && !this.IsIndoors(vector))
+			{
+				flag3 = true;
+			}
+			if (!flag3)
+			{
+				return vector;
+			}
+		}
+		return searcher.tr.position;
+	}
+
+	public Vector2 FindWanderLocationCop(Agent searcher, bool canBeInView)
+	{
+		searcher.finalDestObject = null;
+		for (int i = 0; i < 50; i++)
+		{
+			float num = Mathf.Clamp(searcher.startingPosition.x - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num2 = Mathf.Clamp(searcher.startingPosition.x + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num3 = Mathf.Clamp(searcher.startingPosition.y - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num4 = Mathf.Clamp(searcher.startingPosition.y + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			GameObject gameObject = this.IsOverlapping(vector, "Danger");
+			if (!(gameObject != null) || gameObject.GetComponent<Danger>().dangerType == "Minor")
+			{
+			}
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Danger"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (!canBeInView)
+			{
+				if (searcher.movement.HasLOSPosition360(vector))
+				{
+					flag = true;
+				}
+			}
+			else if (canBeInView && Vector2.Distance(searcher.tr.position, vector) < 4f)
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				return vector;
+			}
+		}
+		if (!canBeInView)
+		{
+			return this.FindWanderLocationCop(searcher, true);
+		}
+		return searcher.tr.position;
+	}
+
+	public Vector2 FindFleeDangerLocation(Agent searcher, Danger dangerSource, bool runFar)
+	{
+		searcher.finalDestObject = null;
+		Vector2 vector = Vector2.zero;
+		if (runFar)
+		{
+			vector = searcher.tr.position;
+		}
+		for (int i = 0; i < 50; i++)
+		{
+			Vector2 vector2 = Vector2.zero;
+			if (dangerSource != null)
+			{
+				if (!runFar)
+				{
+					vector2 = this.GetFleeLocation(searcher, dangerSource.tr.position);
+				}
+				else
+				{
+					vector2 = new Vector2((float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
+				}
+			}
+			else
+			{
+				vector2 = new Vector2((float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
+			}
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector2);
+			if (this.IsOverlapping(vector2, "ObjectReal") || this.IsOverlapping(vector2, "ObjectRealSprite") || this.IsOverlapping(vector2, "Wall") || this.IsOverlapping(vector2, "Hole") || this.IsOverlapping(vector2, "Danger"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (runFar && Vector2.Distance(searcher.tr.position, vector2) < 30f)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				if (Vector2.Distance(searcher.tr.position, vector2) < Vector2.Distance(searcher.tr.position, vector))
+				{
+					if (!runFar)
+					{
+						vector = vector2;
+					}
+				}
+				else if (runFar)
+				{
+					vector = vector2;
+				}
+			}
+		}
+		if (vector == Vector2.zero)
+		{
+			return this.FindRandLocation(searcher);
+		}
+		return vector;
+	}
+
+	public Vector2 FindFleeAgentLocation(Agent searcher, PlayfieldObject pursuer)
+	{
+		searcher.finalDestObject = null;
+		for (int i = 0; i < 50; i++)
+		{
+			Vector2 vector = Vector2.zero;
+			vector = this.GetFleeLocation(searcher, pursuer.tr.position);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			if (this.IsOverlapping(vector, "ObjectReal") || this.IsOverlapping(vector, "ObjectRealSprite") || this.IsOverlapping(vector, "Wall") || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Danger"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData.posX, tileData.posY))
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (Vector2.Distance(pursuer.tr.position, vector) < 6f)
+			{
+				flag = true;
+			}
+			else if (Vector2.Distance(pursuer.tr.position, vector) < Vector2.Distance(pursuer.tr.position, searcher.tr.position))
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				return vector;
+			}
+		}
+		return this.FindRandLocation(searcher);
+	}
+
+	public void DirtyWalls()
+	{
+		this.DirtyWalls(0.1f);
+	}
+
+	public void DirtyWalls(float timeLength)
+	{
+		this.wallsDirtied = true;
+		this.numWallsDirtied++;
+		base.StartCoroutine(this.DirtyWalls2(timeLength));
+	}
+
+	public IEnumerator DirtyWalls2(float timeLength)
+	{
+		yield return new WaitForSeconds(timeLength);
+		this.numWallsDirtied--;
+		if (this.numWallsDirtied == 0)
+		{
+			this.wallsDirtied = false;
+		}
+		yield break;
+	}
+}

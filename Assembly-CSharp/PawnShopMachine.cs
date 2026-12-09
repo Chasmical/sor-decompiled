@@ -1,0 +1,219 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using UnityEngine.Networking;
+
+public class PawnShopMachine : ObjectReal
+{
+	[SyncVar]
+	public int hacked;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.shiftTowardWalls = true;
+		this.faceAwayFromWalls = true;
+		this.fourDirection = true;
+		this.shiftAmountEW = 0.2f;
+		this.shiftAmountN = 0.36f;
+		base.NetworkdamageThreshold = 15;
+		base.Networkhackable = true;
+		this.pickUppable = true;
+		this.customShadow = true;
+		this.electronic = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		base.MinimapDisplay();
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		if (!base.isBroken())
+		{
+			base.ShowUseOn("SellItem");
+		}
+	}
+
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		if (!base.isBroken())
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			base.DestroyLightReal();
+		}
+	}
+
+	public override void FinishedOperating()
+	{
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			base.ShowObjectButtons();
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		this.buttons.Add("IncreasePawnShopMachinePrices");
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "IncreasePawnShopMachinePrices")
+			{
+				this.IncreasePawnShopMachinePrices();
+				base.StopInteraction();
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "IncreasePawnShopMachinePrices")
+			{
+				this.IncreasePawnShopMachinePrices();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public void IncreasePawnShopMachinePrices()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.Networkhacked = 1;
+			base.Networkhackable = false;
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreasePawnShopMachinePrices");
+		}
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
+	{
+		if (!item.questItem && item.invItemName != "Money" && item.itemValue != 0)
+		{
+			if (combineType == "Combine")
+			{
+				int num = base.determineMoneyCostSelling(item, item.itemValue) / 2;
+				if (this.hacked == 1)
+				{
+					num = (int)((float)num * 1.5f);
+				}
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "Money";
+				invItem.invItemCount = num;
+				invItem.ItemSetup(true);
+				if (!this.interactingAgent.inventory.hasEmptySlotForItem(invItem))
+				{
+					this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
+				}
+				else
+				{
+					if (item.isArmor || item.isArmorHead || (item.isWeapon && item.itemType != "WeaponThrown"))
+					{
+						this.interactingAgent.inventory.DestroyItem(item);
+					}
+					else
+					{
+						this.interactingAgent.inventory.SubtractFromItemCount(item, 1);
+					}
+					this.interactingAgent.inventory.AddItem(invItem);
+					this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
+					this.interactingAgent.SayDialogue("PawnShopMachineItem");
+					base.PlayAnim("MachineOperate", this.interactingAgent);
+				}
+			}
+			return true;
+		}
+		return false;
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int Networkhacked
+	{
+		get
+		{
+			return this.hacked;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.hacked, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.hacked);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.hacked);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.hacked = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.hacked = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

@@ -1,0 +1,2312 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class AgentHitbox : MonoBehaviour
+{
+	public GameController gc;
+
+	public Agent agent;
+
+	public ObjectSprite objectSprite;
+
+	public string curPlayerDir;
+
+	public tk2dSprite hair;
+
+	public tk2dSprite facialHair;
+
+	public tk2dSprite headPiece;
+
+	public tk2dSprite eyes;
+
+	public tk2dSprite head;
+
+	public tk2dSprite body;
+
+	public tk2dSprite arm1;
+
+	public tk2dSprite arm2;
+
+	public tk2dSprite heldItem;
+
+	public tk2dSprite heldItem2;
+
+	public tk2dSprite leg1;
+
+	public tk2dSprite leg2;
+
+	public tk2dSprite meleeArm1;
+
+	public tk2dSprite meleeArm2;
+
+	public tk2dSprite meleeWeapon;
+
+	public tk2dSprite gunArm1;
+
+	public tk2dSprite gunArm2;
+
+	public tk2dSprite gunWeapon;
+
+	public Transform wholeBodyContainer;
+
+	public Transform hairTR;
+
+	public Transform hairWBTR;
+
+	public Transform headPieceTr;
+
+	public Transform headPieceWBTr;
+
+	public Transform heldItemTR;
+
+	public Transform heldItem2TR;
+
+	public tk2dSprite hairH;
+
+	public tk2dSprite facialHairH;
+
+	public tk2dSprite headPieceH;
+
+	public tk2dSprite eyesH;
+
+	public tk2dSprite headH;
+
+	public tk2dSprite bodyH;
+
+	public tk2dSprite arm1H;
+
+	public tk2dSprite arm2H;
+
+	public tk2dSprite heldItemH;
+
+	public tk2dSprite heldItem2H;
+
+	public tk2dSprite leg1H;
+
+	public tk2dSprite leg2H;
+
+	public tk2dSprite meleeArm1H;
+
+	public tk2dSprite meleeArm2H;
+
+	public tk2dSprite meleeWeaponH;
+
+	public tk2dSprite gunArm1H;
+
+	public tk2dSprite gunArm2H;
+
+	public tk2dSprite gunWeaponH;
+
+	public tk2dSprite hairWB;
+
+	public tk2dSprite facialHairWB;
+
+	public tk2dSprite headPieceWB;
+
+	public tk2dSprite eyesWB;
+
+	public tk2dSprite headWB;
+
+	public tk2dSprite bodyWB;
+
+	public tk2dSprite arm1WB;
+
+	public tk2dSprite arm2WB;
+
+	public tk2dSprite leg1WB;
+
+	public tk2dSprite leg2WB;
+
+	public tk2dSprite heldItemWB;
+
+	public tk2dSprite shadow;
+
+	public tk2dSprite hairWBH;
+
+	public tk2dSprite facialHairWBH;
+
+	public tk2dSprite headPieceWBH;
+
+	public tk2dSprite eyesWBH;
+
+	public tk2dSprite headWBH;
+
+	public tk2dSprite bodyWBH;
+
+	public tk2dSprite arm1WBH;
+
+	public tk2dSprite arm2WBH;
+
+	public tk2dSprite leg1WBH;
+
+	public tk2dSprite leg2WBH;
+
+	public tk2dSprite heldItemWBH;
+
+	public tk2dSprite attachmentImage;
+
+	public GameObject eyesWBGO;
+
+	public GameObject shadowGO;
+
+	public Color32 skinColor;
+
+	public Color32 hairColor;
+
+	public Color32 facialHairColor;
+
+	public Color32 bodyColor;
+
+	public Color32 legsColor;
+
+	public Color32 eyesColor;
+
+	public string hairColorName;
+
+	public string facialHairColorName;
+
+	public string skinColorName;
+
+	public string hairType;
+
+	public string facialHairType;
+
+	public string headPieceType;
+
+	public bool canHaveFacialHair;
+
+	public bool cantShowHairUnderHeadPiece;
+
+	public bool hasSetup;
+
+	public List<tk2dSprite> agentSpriteList = new List<tk2dSprite>();
+
+	public List<Renderer> agentSpriteRendererList = new List<Renderer>();
+
+	public List<GameObject> agentSpriteGoList = new List<GameObject>();
+
+	public List<Material> offMaterials = new List<Material>();
+
+	public List<Material> lightUpMaterials = new List<Material>();
+
+	public List<Transform> agentSpriteTrList = new List<Transform>();
+
+	public List<tk2dSprite> agentSpriteListH = new List<tk2dSprite>();
+
+	public List<Renderer> agentSpriteRendererListH = new List<Renderer>();
+
+	public List<GameObject> agentSpriteGoListH = new List<GameObject>();
+
+	public List<Transform> agentSpriteTrListH = new List<Transform>();
+
+	public Vector3 hairPos;
+
+	public Vector3 facialHairPos;
+
+	public Vector3 headPiecePos;
+
+	public Vector3 eyesPos;
+
+	public Vector3 headPos;
+
+	public Vector3 bodyPos;
+
+	public Vector3 arm1Pos;
+
+	public Vector3 arm2Pos;
+
+	public Vector3 heldItemPos;
+
+	public Vector3 heldItem2Pos;
+
+	public Vector3 leg1Pos;
+
+	public Vector3 leg2Pos;
+
+	public Renderer heldItemRenderer;
+
+	public Renderer heldItem2Renderer;
+
+	public Renderer heldItemWBRenderer;
+
+	public Animator headAnim;
+
+	public Animator bodyAnim;
+
+	public Animator armsAnim;
+
+	public Animator legsAnim;
+
+	public Animator wholeBodyAnim;
+
+	public string prevDir = "None";
+
+	public static bool setColors;
+
+	public static Color32 white;
+
+	public static Color32 black;
+
+	public static Color32 grey;
+
+	public static Color32 brown;
+
+	public static Color32 blonde;
+
+	public static Color32 orange;
+
+	public static Color32 red;
+
+	public static Color32 green;
+
+	public static Color32 pink;
+
+	public static Color32 blue;
+
+	public static Color32 purple;
+
+	public static Color32 skinWhite;
+
+	public static Color32 skinPink;
+
+	public static Color32 skinPale;
+
+	public static Color32 skinSuperPale;
+
+	public static Color32 skinMixed;
+
+	public static Color32 skinGold;
+
+	public static Color32 skinLightBlack;
+
+	public static Color32 skinBlack;
+
+	public static Color32 skinGorilla;
+
+	public static Color32 skinRobot;
+
+	public static Color32 skinWerewolf;
+
+	public static Color32 skinClear;
+
+	public List<string> agentBodyStrings = new List<string>();
+
+	public List<string> headStrings = new List<string>();
+
+	public List<string> eyesStrings = new List<string>();
+
+	public List<string> eyesDeadStrings = new List<string>();
+
+	public List<string> eyesNarrowStrings = new List<string>();
+
+	public List<string> eyesWideStrings = new List<string>();
+
+	private int walkSpeedHash;
+
+	private int dirHash;
+
+	public int wholeBodyMode;
+
+	public bool didSetup;
+
+	private string hitBoxType = "Normal";
+
+	private RandomSelection rnd;
+
+	private string skinColorChoice = string.Empty;
+
+	public List<GameObject> objectList = new List<GameObject>();
+
+	public bool dontHitItems = true;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		if (!AgentHitbox.setColors)
+		{
+			AgentHitbox.setColors = true;
+			AgentHitbox.white = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+			AgentHitbox.black = new Color32(70, 70, 70, byte.MaxValue);
+			AgentHitbox.grey = new Color32(120, 120, 120, byte.MaxValue);
+			AgentHitbox.brown = new Color32(133, 65, 28, byte.MaxValue);
+			AgentHitbox.blonde = new Color32(232, 226, 35, byte.MaxValue);
+			AgentHitbox.orange = new Color32(199, 70, 0, byte.MaxValue);
+			AgentHitbox.red = new Color32(133, 14, 14, byte.MaxValue);
+			AgentHitbox.green = new Color32(0, 161, 14, byte.MaxValue);
+			AgentHitbox.pink = new Color32(217, 60, 161, byte.MaxValue);
+			AgentHitbox.blue = new Color32(60, 81, 217, byte.MaxValue);
+			AgentHitbox.purple = new Color32(152, 0, 161, byte.MaxValue);
+			AgentHitbox.skinPink = new Color32(byte.MaxValue, 166, 133, byte.MaxValue);
+			AgentHitbox.skinPale = new Color32(249, 197, 158, byte.MaxValue);
+			AgentHitbox.skinSuperPale = new Color32(byte.MaxValue, 225, 225, byte.MaxValue);
+			AgentHitbox.skinWhite = new Color32(248, 179, 128, byte.MaxValue);
+			AgentHitbox.skinGold = new Color32(221, 152, 89, byte.MaxValue);
+			AgentHitbox.skinMixed = new Color32(199, 129, 75, byte.MaxValue);
+			AgentHitbox.skinLightBlack = new Color32(156, 104, 26, byte.MaxValue);
+			AgentHitbox.skinBlack = new Color32(128, 80, 7, byte.MaxValue);
+			AgentHitbox.skinGorilla = new Color32(128, 128, 128, byte.MaxValue);
+			AgentHitbox.skinRobot = new Color32(23, 76, 90, byte.MaxValue);
+			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
+			AgentHitbox.skinClear = new Color32(0, 0, 0, 0);
+		}
+		this.agent = base.transform.parent.GetComponent<Agent>();
+		this.eyesColor = Color.white;
+		this.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+		this.hair = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.facialHair = base.transform.GetChild(0).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.headPiece = base.transform.GetChild(0).transform.GetChild(2).GetComponent<tk2dSprite>();
+		this.eyes = base.transform.GetChild(0).transform.GetChild(3).GetComponent<tk2dSprite>();
+		this.head = base.transform.GetChild(0).transform.GetChild(4).GetComponent<tk2dSprite>();
+		this.body = base.transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.arm1 = base.transform.GetChild(2).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.arm2 = base.transform.GetChild(2).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.heldItem = this.arm1.transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.heldItem2 = this.arm2.transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.leg1 = base.transform.GetChild(3).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.leg2 = base.transform.GetChild(3).transform.GetChild(1).GetComponent<tk2dSprite>();
+		Transform transform = base.transform.FindChild("MeleeContainer").transform.FindChild("MeleeContainer2").transform.FindChild("Melee").transform;
+		this.meleeArm1 = transform.FindChild("MeleeArm1").GetComponent<tk2dSprite>();
+		this.meleeArm2 = transform.FindChild("MeleeArm2").GetComponent<tk2dSprite>();
+		this.meleeWeapon = this.meleeArm1.transform.FindChild("MeleeHitbox").GetComponent<tk2dSprite>();
+		Transform transform2 = base.transform.FindChild("GunContainer").transform.FindChild("GunContainer2").transform.FindChild("Gun").transform;
+		this.gunArm1 = transform2.FindChild("GunArm1").GetComponent<tk2dSprite>();
+		this.gunArm2 = transform2.FindChild("GunArm2").GetComponent<tk2dSprite>();
+		this.gunWeapon = transform2.FindChild("GunSprite").GetComponent<tk2dSprite>();
+		this.shadowGO = base.transform.FindChild("Shadow").gameObject;
+		this.shadow = this.shadowGO.GetComponent<tk2dSprite>();
+		this.hairH = base.transform.GetChild(0).transform.FindChild("HairH").GetComponent<tk2dSprite>();
+		this.headH = base.transform.GetChild(0).transform.FindChild("HeadH").GetComponent<tk2dSprite>();
+		this.facialHairH = base.transform.GetChild(0).transform.FindChild("FacialHairH").GetComponent<tk2dSprite>();
+		this.headPieceH = base.transform.GetChild(0).transform.FindChild("HeadPieceH").GetComponent<tk2dSprite>();
+		this.eyesH = base.transform.GetChild(0).transform.FindChild("EyesH").GetComponent<tk2dSprite>();
+		this.bodyH = base.transform.FindChild("BodyH").GetComponent<tk2dSprite>();
+		this.arm1H = base.transform.GetChild(2).transform.FindChild("Arm1H").GetComponent<tk2dSprite>();
+		this.arm2H = base.transform.GetChild(2).transform.FindChild("Arm2H").GetComponent<tk2dSprite>();
+		this.heldItemH = this.arm1H.transform.FindChild("HeldItemH").GetComponent<tk2dSprite>();
+		this.heldItem2H = this.arm2H.transform.FindChild("HeldItem2H").GetComponent<tk2dSprite>();
+		this.leg1H = base.transform.GetChild(3).transform.FindChild("Leg1H").GetComponent<tk2dSprite>();
+		this.leg2H = base.transform.GetChild(3).transform.FindChild("Leg2H").GetComponent<tk2dSprite>();
+		this.meleeArm1H = transform.FindChild("MeleeArm1H").GetComponent<tk2dSprite>();
+		this.meleeArm2H = transform.FindChild("MeleeArm2H").GetComponent<tk2dSprite>();
+		this.meleeWeaponH = this.meleeArm1H.transform.FindChild("MeleeHitboxH").GetComponent<tk2dSprite>();
+		this.gunArm1H = transform2.FindChild("GunArm1H").GetComponent<tk2dSprite>();
+		this.gunArm2H = transform2.FindChild("GunArm2H").GetComponent<tk2dSprite>();
+		this.gunWeaponH = transform2.FindChild("GunSpriteH").GetComponent<tk2dSprite>();
+		this.skinColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.hairColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.facialHairColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.bodyColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+		this.objectSprite = base.GetComponent<ObjectSprite>();
+		this.rnd = this.gc.GetComponent<RandomSelection>();
+		this.headAnim = base.transform.GetChild(0).GetComponent<Animator>();
+		this.bodyAnim = base.transform.GetChild(1).GetComponent<Animator>();
+		this.armsAnim = base.transform.GetChild(2).GetComponent<Animator>();
+		this.legsAnim = base.transform.GetChild(3).GetComponent<Animator>();
+		this.wholeBodyAnim = base.transform.GetChild(4).GetComponent<Animator>();
+		this.wholeBodyContainer = base.transform.FindChild("WholeBody").transform.FindChild("WholeBodyContainer").transform;
+		Transform transform3 = base.transform.GetChild(4).transform.GetChild(0).transform;
+		this.hairWB = transform3.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.facialHairWB = transform3.GetChild(0).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.headPieceWB = transform3.GetChild(0).transform.GetChild(2).GetComponent<tk2dSprite>();
+		this.eyesWB = transform3.GetChild(0).transform.GetChild(3).GetComponent<tk2dSprite>();
+		this.headWB = transform3.GetChild(0).transform.GetChild(4).GetComponent<tk2dSprite>();
+		this.bodyWB = transform3.GetChild(1).GetComponent<tk2dSprite>();
+		this.arm1WB = transform3.GetChild(2).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.arm2WB = transform3.GetChild(2).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.leg1WB = transform3.GetChild(3).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.leg2WB = transform3.GetChild(3).transform.GetChild(1).GetComponent<tk2dSprite>();
+		this.heldItemWB = this.arm1WB.transform.FindChild("HeldItem").GetComponent<tk2dSprite>();
+		this.hairWBH = transform3.GetChild(0).transform.FindChild("HairH").GetComponent<tk2dSprite>();
+		this.facialHairWBH = transform3.GetChild(0).transform.FindChild("FacialHairH").GetComponent<tk2dSprite>();
+		this.headPieceWBH = transform3.GetChild(0).transform.FindChild("HeadPieceH").GetComponent<tk2dSprite>();
+		this.eyesWBH = transform3.GetChild(0).transform.FindChild("EyesH").GetComponent<tk2dSprite>();
+		this.headWBH = transform3.GetChild(0).transform.FindChild("HeadH").GetComponent<tk2dSprite>();
+		this.bodyWBH = transform3.FindChild("BodyH").GetComponent<tk2dSprite>();
+		this.arm1WBH = transform3.GetChild(2).transform.FindChild("Arm1H").GetComponent<tk2dSprite>();
+		this.arm2WBH = transform3.GetChild(2).transform.FindChild("Arm2H").GetComponent<tk2dSprite>();
+		this.leg1WBH = transform3.GetChild(3).transform.FindChild("Leg1H").GetComponent<tk2dSprite>();
+		this.leg2WBH = transform3.GetChild(3).transform.FindChild("Leg2H").GetComponent<tk2dSprite>();
+		this.heldItemWBH = this.arm1WBH.transform.FindChild("HeldItemH").GetComponent<tk2dSprite>();
+		this.attachmentImage = base.transform.FindChild("AttachmentImage").GetComponent<tk2dSprite>();
+		this.eyesWBGO = this.eyesWB.gameObject;
+		this.heldItemRenderer = this.heldItem.GetComponent<Renderer>();
+		this.heldItem2Renderer = this.heldItem2.GetComponent<Renderer>();
+		this.heldItemWBRenderer = this.heldItemWB.GetComponent<Renderer>();
+		this.hairTR = this.hair.transform;
+		this.hairWBTR = this.hairWB.transform;
+		this.headPieceTr = this.headPiece.transform;
+		this.headPieceWBTr = this.headPieceWB.transform;
+		this.heldItemTR = this.heldItem.transform;
+		this.heldItem2TR = this.heldItem2.transform;
+	}
+
+	private void Start()
+	{
+		this.Start2();
+	}
+
+	public void Start2()
+	{
+		if (this.gc.serverPlayer || !this.gc.rnd.setupRandomness)
+		{
+		}
+		if (!this.didSetup)
+		{
+			base.StartCoroutine(this.StartSetup());
+		}
+	}
+
+	public IEnumerator StartSetup()
+	{
+		while (!this.gc.rnd.loadedRandomness)
+		{
+			yield return null;
+		}
+		if (!this.didSetup)
+		{
+			this.StartSetup2();
+		}
+		yield break;
+	}
+
+	public void StartSetup2()
+	{
+		if (this.agent.agentName == string.Empty || (this.agent.agentName == "Playerr" && (!this.gc.debugMode || this.gc.fourPlayerMode)))
+		{
+			return;
+		}
+		this.didSetup = true;
+		this.agentBodyStrings.Clear();
+		this.headStrings.Clear();
+		this.eyesStrings.Clear();
+		this.eyesDeadStrings.Clear();
+		this.eyesNarrowStrings.Clear();
+		this.eyesWideStrings.Clear();
+		if (this.agent.name != "DummyAgent" && !base.name.Contains("BackupAgent") && !this.agent.name.Contains("Playerr") && this.agent.npcFromPreviousLevel == 0)
+		{
+			this.SetupFeatures();
+		}
+		else if (this.gc.multiplayerMode && !this.agent.localPlayer)
+		{
+			this.SetupFeatures();
+		}
+		else
+		{
+			base.StartCoroutine(this.SetupStringsLate());
+		}
+		string text = string.Empty;
+		for (int i = 0; i < 8; i++)
+		{
+			switch (i)
+			{
+			case 0:
+				text = "N";
+				break;
+			case 1:
+				text = "NE";
+				break;
+			case 2:
+				text = "E";
+				break;
+			case 3:
+				text = "SE";
+				break;
+			case 4:
+				text = "S";
+				break;
+			case 5:
+				text = "SW";
+				break;
+			case 6:
+				text = "W";
+				break;
+			case 7:
+				text = "NW";
+				break;
+			}
+			this.agentBodyStrings.Add(this.agent.agentName + text);
+			this.headStrings.Add("Head" + text);
+			this.eyesStrings.Add("Eyes" + text);
+			this.eyesDeadStrings.Add("EyesDead" + text);
+			this.eyesNarrowStrings.Add("EyesNarrow" + text);
+			this.eyesWideStrings.Add("EyesWide" + text);
+		}
+		base.StartCoroutine(this.SpawnMaterialsLate());
+		this.SetWBSprites();
+	}
+
+	public IEnumerator SpawnMaterialsLate()
+	{
+		if (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.agentSpriteList.Add(this.hair);
+		this.agentSpriteListH.Add(this.hairH);
+		this.agentSpriteGoList.Add(this.hair.gameObject);
+		this.agentSpriteGoListH.Add(this.hairH.gameObject);
+		this.agentSpriteTrList.Add(this.hair.transform);
+		this.agentSpriteTrListH.Add(this.hairH.transform);
+		this.agentSpriteRendererList.Add(this.hair.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.hairH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.hairsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.facialHair);
+		this.agentSpriteListH.Add(this.facialHairH);
+		this.agentSpriteGoList.Add(this.facialHair.gameObject);
+		this.agentSpriteGoListH.Add(this.facialHairH.gameObject);
+		this.agentSpriteTrList.Add(this.facialHair.transform);
+		this.agentSpriteTrListH.Add(this.facialHairH.transform);
+		this.agentSpriteRendererList.Add(this.facialHair.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.facialHairH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.facialHairsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.headPiece);
+		this.agentSpriteListH.Add(this.headPieceH);
+		this.agentSpriteGoList.Add(this.headPiece.gameObject);
+		this.agentSpriteGoListH.Add(this.headPieceH.gameObject);
+		this.agentSpriteTrList.Add(this.headPiece.transform);
+		this.agentSpriteTrListH.Add(this.headPieceH.transform);
+		this.agentSpriteRendererList.Add(this.headPiece.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.headPieceH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.headPiecesMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.eyes);
+		this.agentSpriteListH.Add(this.eyesH);
+		this.agentSpriteGoList.Add(this.eyes.gameObject);
+		this.agentSpriteGoListH.Add(this.eyesH.gameObject);
+		this.agentSpriteTrList.Add(this.eyes.transform);
+		this.agentSpriteTrListH.Add(this.eyesH.transform);
+		this.agentSpriteRendererList.Add(this.eyes.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.eyesH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.head);
+		this.agentSpriteListH.Add(this.headH);
+		this.agentSpriteGoList.Add(this.head.gameObject);
+		this.agentSpriteGoListH.Add(this.headH.gameObject);
+		this.agentSpriteTrList.Add(this.head.transform);
+		this.agentSpriteTrListH.Add(this.headH.transform);
+		this.agentSpriteRendererList.Add(this.head.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.headH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.body);
+		this.agentSpriteListH.Add(this.bodyH);
+		this.agentSpriteGoList.Add(this.body.gameObject);
+		this.agentSpriteGoListH.Add(this.bodyH.gameObject);
+		this.agentSpriteTrList.Add(this.body.transform);
+		this.agentSpriteTrListH.Add(this.bodyH.transform);
+		this.agentSpriteRendererList.Add(this.body.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.bodyH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.bodiesMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.arm1);
+		this.agentSpriteListH.Add(this.arm1H);
+		this.agentSpriteGoList.Add(this.arm1.gameObject);
+		this.agentSpriteGoListH.Add(this.arm1H.gameObject);
+		this.agentSpriteTrList.Add(this.arm1.transform);
+		this.agentSpriteTrListH.Add(this.arm1H.transform);
+		this.agentSpriteRendererList.Add(this.arm1.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.arm1H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.arm2);
+		this.agentSpriteListH.Add(this.arm2H);
+		this.agentSpriteGoList.Add(this.arm2.gameObject);
+		this.agentSpriteGoListH.Add(this.arm2H.gameObject);
+		this.agentSpriteTrList.Add(this.arm2.transform);
+		this.agentSpriteTrListH.Add(this.arm2H.transform);
+		this.agentSpriteRendererList.Add(this.arm2.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.arm2H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.heldItem);
+		this.agentSpriteListH.Add(this.heldItemH);
+		this.agentSpriteGoList.Add(this.heldItem.gameObject);
+		this.agentSpriteGoListH.Add(this.heldItemH.gameObject);
+		this.agentSpriteTrList.Add(this.heldItem.transform);
+		this.agentSpriteTrListH.Add(this.heldItemH.transform);
+		this.agentSpriteRendererList.Add(this.heldItem.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.heldItemH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.heldItem2);
+		this.agentSpriteListH.Add(this.heldItem2H);
+		this.agentSpriteGoList.Add(this.heldItem2.gameObject);
+		this.agentSpriteGoListH.Add(this.heldItem2H.gameObject);
+		this.agentSpriteTrList.Add(this.heldItem2.transform);
+		this.agentSpriteTrListH.Add(this.heldItem2H.transform);
+		this.agentSpriteRendererList.Add(this.heldItem2.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.heldItem2H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.leg1);
+		this.agentSpriteListH.Add(this.leg1H);
+		this.agentSpriteGoList.Add(this.leg1.gameObject);
+		this.agentSpriteGoListH.Add(this.leg1H.gameObject);
+		this.agentSpriteTrList.Add(this.leg1.transform);
+		this.agentSpriteTrListH.Add(this.leg1H.transform);
+		this.agentSpriteRendererList.Add(this.leg1.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.leg1H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.leg2);
+		this.agentSpriteListH.Add(this.leg2H);
+		this.agentSpriteGoList.Add(this.leg2.gameObject);
+		this.agentSpriteGoListH.Add(this.leg2H.gameObject);
+		this.agentSpriteTrList.Add(this.leg2.transform);
+		this.agentSpriteTrListH.Add(this.leg2H.transform);
+		this.agentSpriteRendererList.Add(this.leg2.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.leg2H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.hairWB);
+		this.agentSpriteListH.Add(this.hairWBH);
+		this.agentSpriteGoList.Add(this.hairWB.gameObject);
+		this.agentSpriteGoListH.Add(this.hairWBH.gameObject);
+		this.agentSpriteTrList.Add(this.hairWB.transform);
+		this.agentSpriteTrListH.Add(this.hairWBH.transform);
+		this.agentSpriteRendererList.Add(this.hairWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.hairWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.hairsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.facialHairWB);
+		this.agentSpriteListH.Add(this.facialHairWBH);
+		this.agentSpriteGoList.Add(this.facialHairWB.gameObject);
+		this.agentSpriteGoListH.Add(this.facialHairWBH.gameObject);
+		this.agentSpriteTrList.Add(this.facialHairWB.transform);
+		this.agentSpriteTrListH.Add(this.facialHairWBH.transform);
+		this.agentSpriteRendererList.Add(this.facialHairWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.facialHairWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.facialHairsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.headPieceWB);
+		this.agentSpriteListH.Add(this.headPieceWBH);
+		this.agentSpriteGoList.Add(this.headPieceWB.gameObject);
+		this.agentSpriteGoListH.Add(this.headPieceWBH.gameObject);
+		this.agentSpriteTrList.Add(this.headPieceWB.transform);
+		this.agentSpriteTrListH.Add(this.headPieceWBH.transform);
+		this.agentSpriteRendererList.Add(this.headPieceWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.headPieceWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.headPiecesMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.eyesWB);
+		this.agentSpriteListH.Add(this.eyesWBH);
+		this.agentSpriteGoList.Add(this.eyesWB.gameObject);
+		this.agentSpriteGoListH.Add(this.eyesWBH.gameObject);
+		this.agentSpriteTrList.Add(this.eyesWB.transform);
+		this.agentSpriteTrListH.Add(this.eyesWBH.transform);
+		this.agentSpriteRendererList.Add(this.eyesWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.eyesWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.headWB);
+		this.agentSpriteListH.Add(this.headWBH);
+		this.agentSpriteGoList.Add(this.headWB.gameObject);
+		this.agentSpriteGoListH.Add(this.headWBH.gameObject);
+		this.agentSpriteTrList.Add(this.headWB.transform);
+		this.agentSpriteTrListH.Add(this.headWBH.transform);
+		this.agentSpriteRendererList.Add(this.headWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.headWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.bodyWB);
+		this.agentSpriteListH.Add(this.bodyWBH);
+		this.agentSpriteGoList.Add(this.bodyWB.gameObject);
+		this.agentSpriteGoListH.Add(this.bodyWBH.gameObject);
+		this.agentSpriteTrList.Add(this.bodyWB.transform);
+		this.agentSpriteTrListH.Add(this.bodyWBH.transform);
+		this.agentSpriteRendererList.Add(this.bodyWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.bodyWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.bodiesMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.arm1WB);
+		this.agentSpriteListH.Add(this.arm1WBH);
+		this.agentSpriteGoList.Add(this.arm1WB.gameObject);
+		this.agentSpriteGoListH.Add(this.arm1WBH.gameObject);
+		this.agentSpriteTrList.Add(this.arm1WB.transform);
+		this.agentSpriteTrListH.Add(this.arm1WBH.transform);
+		this.agentSpriteRendererList.Add(this.arm1WB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.arm1WBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.arm2WB);
+		this.agentSpriteListH.Add(this.arm2WBH);
+		this.agentSpriteGoList.Add(this.arm2WB.gameObject);
+		this.agentSpriteGoListH.Add(this.arm2WBH.gameObject);
+		this.agentSpriteTrList.Add(this.arm2WB.transform);
+		this.agentSpriteTrListH.Add(this.arm2WBH.transform);
+		this.agentSpriteRendererList.Add(this.arm2WB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.arm2WBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.leg1WB);
+		this.agentSpriteListH.Add(this.leg1WBH);
+		this.agentSpriteGoList.Add(this.leg1WB.gameObject);
+		this.agentSpriteGoListH.Add(this.leg1WBH.gameObject);
+		this.agentSpriteTrList.Add(this.leg1WB.transform);
+		this.agentSpriteTrListH.Add(this.leg1WBH.transform);
+		this.agentSpriteRendererList.Add(this.leg1WB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.leg1WBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.leg2WB);
+		this.agentSpriteListH.Add(this.leg2WBH);
+		this.agentSpriteGoList.Add(this.leg2WB.gameObject);
+		this.agentSpriteGoListH.Add(this.leg2WBH.gameObject);
+		this.agentSpriteTrList.Add(this.leg2WB.transform);
+		this.agentSpriteTrListH.Add(this.leg2WBH.transform);
+		this.agentSpriteRendererList.Add(this.leg2WB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.leg2WBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.meleeArm1);
+		this.agentSpriteListH.Add(this.meleeArm1H);
+		this.agentSpriteGoList.Add(this.meleeArm1.gameObject);
+		this.agentSpriteGoListH.Add(this.meleeArm1H.gameObject);
+		this.agentSpriteTrList.Add(this.meleeArm1.transform);
+		this.agentSpriteTrListH.Add(this.meleeArm1H.transform);
+		this.agentSpriteRendererList.Add(this.meleeArm1.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.meleeArm1H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.meleeArm2);
+		this.agentSpriteListH.Add(this.meleeArm2H);
+		this.agentSpriteGoList.Add(this.meleeArm2.gameObject);
+		this.agentSpriteGoListH.Add(this.meleeArm2H.gameObject);
+		this.agentSpriteTrList.Add(this.meleeArm2.transform);
+		this.agentSpriteTrListH.Add(this.meleeArm2H.transform);
+		this.agentSpriteRendererList.Add(this.meleeArm2.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.meleeArm2H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.gunArm1);
+		this.agentSpriteListH.Add(this.gunArm1H);
+		this.agentSpriteGoList.Add(this.gunArm1.gameObject);
+		this.agentSpriteGoListH.Add(this.gunArm1H.gameObject);
+		this.agentSpriteTrList.Add(this.gunArm1.transform);
+		this.agentSpriteTrListH.Add(this.gunArm1H.transform);
+		this.agentSpriteRendererList.Add(this.gunArm1.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.gunArm1H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.gunArm2);
+		this.agentSpriteListH.Add(this.gunArm2H);
+		this.agentSpriteGoList.Add(this.gunArm2.gameObject);
+		this.agentSpriteGoListH.Add(this.gunArm2H.gameObject);
+		this.agentSpriteTrList.Add(this.gunArm2.transform);
+		this.agentSpriteTrListH.Add(this.gunArm2H.transform);
+		this.agentSpriteRendererList.Add(this.gunArm2.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.gunArm2H.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.agentsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.meleeWeapon);
+		this.agentSpriteListH.Add(this.meleeWeaponH);
+		this.agentSpriteGoList.Add(this.meleeWeapon.gameObject);
+		this.agentSpriteGoListH.Add(this.meleeWeaponH.gameObject);
+		this.agentSpriteTrList.Add(this.meleeWeapon.transform);
+		this.agentSpriteTrListH.Add(this.meleeWeaponH.transform);
+		this.agentSpriteRendererList.Add(this.meleeWeapon.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.meleeWeaponH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.gunWeapon);
+		this.agentSpriteListH.Add(this.gunWeaponH);
+		this.agentSpriteGoList.Add(this.gunWeapon.gameObject);
+		this.agentSpriteGoListH.Add(this.gunWeaponH.gameObject);
+		this.agentSpriteTrList.Add(this.gunWeapon.transform);
+		this.agentSpriteTrListH.Add(this.gunWeaponH.transform);
+		this.agentSpriteRendererList.Add(this.gunWeapon.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.gunWeaponH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.agentSpriteList.Add(this.heldItemWB);
+		this.agentSpriteListH.Add(this.heldItemWBH);
+		this.agentSpriteGoList.Add(this.heldItemWB.gameObject);
+		this.agentSpriteGoListH.Add(this.heldItemWBH.gameObject);
+		this.agentSpriteTrList.Add(this.heldItemWB.transform);
+		this.agentSpriteTrListH.Add(this.heldItemWBH.transform);
+		this.agentSpriteRendererList.Add(this.heldItemWB.GetComponent<Renderer>());
+		this.agentSpriteRendererListH.Add(this.heldItemWBH.GetComponent<Renderer>());
+		if (!this.gc.spawnerMain.setAgentMaterials)
+		{
+			Material newMaterial = this.gc.spawnerMain.itemsMaterial;
+			newMaterial.shader = this.gc.normalShader;
+			this.gc.spawnerMain.offMaterials.Add(newMaterial);
+			Material newMaterial2 = global::UnityEngine.Object.Instantiate<Material>(newMaterial);
+			newMaterial2.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.lightUpMaterials.Add(newMaterial2);
+		}
+		this.gc.spawnerMain.setAgentMaterials = true;
+		for (int i = 0; i < this.gc.spawnerMain.offMaterials.Count; i++)
+		{
+			this.offMaterials.Add(this.gc.spawnerMain.offMaterials[i]);
+		}
+		for (int j = 0; j < this.gc.spawnerMain.lightUpMaterials.Count; j++)
+		{
+			this.lightUpMaterials.Add(this.gc.spawnerMain.lightUpMaterials[j]);
+		}
+		yield return null;
+		if (this.agent.objectAgent)
+		{
+			base.gameObject.SetActive(false);
+			this.agent.agentMouseBox.gameObject.SetActive(false);
+		}
+		if (this.agent.hologram)
+		{
+			this.eyes.gameObject.SetActive(false);
+			this.head.gameObject.SetActive(false);
+			this.headPiece.gameObject.SetActive(false);
+			this.facialHair.gameObject.SetActive(false);
+		}
+		yield break;
+	}
+
+	public IEnumerator SetupFeaturesLate()
+	{
+		yield return null;
+		this.SetupFeatures();
+		this.agent.playerDir = "X";
+		yield break;
+	}
+
+	public IEnumerator SetupStringsLate()
+	{
+		while (this.gc.playerAgent.agentName == "Playerr")
+		{
+			yield return null;
+		}
+		if (this.agent.isPlayer == 2)
+		{
+			while (this.agent.agentName == "Playerr")
+			{
+				yield return null;
+			}
+		}
+		if (this.gc.fourPlayerMode && (this.agent.isPlayer == 3 || this.agent.isPlayer == 4))
+		{
+			while (this.agent.agentName == "Playerr")
+			{
+				yield return null;
+			}
+		}
+		this.SetupBodyStrings();
+		yield break;
+	}
+
+	public void SetupBodyStrings()
+	{
+		string text = string.Empty;
+		this.agentBodyStrings.Clear();
+		for (int i = 0; i < 8; i++)
+		{
+			switch (i)
+			{
+			case 0:
+				text = "N";
+				break;
+			case 1:
+				text = "NE";
+				break;
+			case 2:
+				text = "E";
+				break;
+			case 3:
+				text = "SE";
+				break;
+			case 4:
+				text = "S";
+				break;
+			case 5:
+				text = "SW";
+				break;
+			case 6:
+				text = "W";
+				break;
+			case 7:
+				text = "NW";
+				break;
+			}
+			this.agentBodyStrings.Add(this.agent.agentName + text);
+		}
+	}
+
+	public Color32 chooseSkinColor(string agentName)
+	{
+		if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
+		{
+			if (agentName == "Gorilla")
+			{
+				this.skinColorChoice = "GorillaSkin";
+			}
+			else if (agentName == "WerewolfB")
+			{
+				this.skinColorChoice = "WerewolfSkin";
+			}
+			else if (agentName == "Robot")
+			{
+				this.skinColorChoice = "RobotSkin";
+			}
+			else if (agentName == "Vampire")
+			{
+				this.skinColorChoice = this.rnd.RandomSelect("VampireSkinColor", "SkinColors");
+			}
+			else if (agentName == "Zombie")
+			{
+				this.skinColorChoice = this.rnd.RandomSelect("ZombieSkinColor", "SkinColors");
+			}
+			else
+			{
+				this.skinColorChoice = this.rnd.RandomSelect("SkinColor", "SkinColors");
+			}
+			this.agent.objectMult.NetworkskinColor = this.skinColorChoice;
+		}
+		else
+		{
+			this.skinColorChoice = this.agent.objectMult.skinColor;
+		}
+		this.GetSkinColorFromString(this.skinColorChoice);
+		this.skinColorName = this.skinColorChoice;
+		return this.skinColor;
+	}
+
+	public void GetSkinColorFromString(string skinColorChoice)
+	{
+		switch (skinColorChoice)
+		{
+		case "WhiteSkin":
+			this.skinColor = AgentHitbox.skinWhite;
+			break;
+		case "PinkSkin":
+			this.skinColor = AgentHitbox.skinPink;
+			break;
+		case "PaleSkin":
+			this.skinColor = AgentHitbox.skinPale;
+			break;
+		case "SuperPaleSkin":
+			this.skinColor = AgentHitbox.skinSuperPale;
+			break;
+		case "MixedSkin":
+			this.skinColor = AgentHitbox.skinMixed;
+			break;
+		case "GoldSkin":
+			this.skinColor = AgentHitbox.skinGold;
+			break;
+		case "LightBlackSkin":
+			this.skinColor = AgentHitbox.skinLightBlack;
+			break;
+		case "BlackSkin":
+			this.skinColor = AgentHitbox.skinBlack;
+			break;
+		case "GorillaSkin":
+			this.skinColor = AgentHitbox.skinGorilla;
+			break;
+		case "RobotSkin":
+			this.skinColor = AgentHitbox.skinRobot;
+			break;
+		case "WerewolfSkin":
+			this.skinColor = AgentHitbox.skinWerewolf;
+			break;
+		}
+	}
+
+	public string chooseHairType(string agentName)
+	{
+		try
+		{
+			if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
+			{
+				this.hairType = this.rnd.RandomSelect(agentName + "_HairType", "HairTypes");
+				this.agent.objectMult.NetworkhairType = this.hairType;
+			}
+			else
+			{
+				this.hairType = this.agent.objectMult.hairType;
+			}
+		}
+		catch
+		{
+			this.hairType = "NormalHigh";
+		}
+		return this.hairType;
+	}
+
+	public string chooseFacialHairType(string agentName)
+	{
+		foreach (RandomElement randomElement in this.rnd.randomListTable["CanHaveFacialHairStyles"].elementList)
+		{
+			if (randomElement.rName == this.hairType || (this.agent.isPlayer > 0 && this.gc.levelType != "Tutorial" && !this.gc.sessionDataBig.dailyRun && !this.agent.transforming && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer)))
+			{
+				this.canHaveFacialHair = true;
+				break;
+			}
+		}
+		if (this.canHaveFacialHair)
+		{
+			if (!this.hasSetup)
+			{
+				if (this.agent.agentName == "Werewolf")
+				{
+					this.facialHairType = "Beard";
+				}
+				else
+				{
+					try
+					{
+						if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
+						{
+							this.facialHairType = this.rnd.RandomSelect("FacialHairStyles", "HairTypes");
+							this.agent.objectMult.NetworkfacialHairType = this.facialHairType;
+						}
+						else
+						{
+							this.facialHairType = this.agent.objectMult.facialHairType;
+						}
+					}
+					catch
+					{
+						this.facialHair.gameObject.SetActive(false);
+						this.facialHairWB.gameObject.SetActive(false);
+					}
+				}
+			}
+		}
+		else
+		{
+			this.facialHair.gameObject.SetActive(false);
+			this.facialHairWB.gameObject.SetActive(false);
+			this.facialHairType = "None";
+		}
+		if (this.facialHairType == "None")
+		{
+			this.facialHair.gameObject.SetActive(false);
+			this.facialHairWB.gameObject.SetActive(false);
+		}
+		else
+		{
+			this.facialHair.gameObject.SetActive(true);
+			this.facialHairWB.gameObject.SetActive(true);
+		}
+		return this.facialHairType;
+	}
+
+	public Color32 chooseHairColor(string agentName, bool returnChosenColor)
+	{
+		string text;
+		if (!this.gc.serverPlayer && !this.gc.clientControlling && !this.agent.localPlayer)
+		{
+			if (this.agent.name != "DummyAgent")
+			{
+				text = this.agent.objectMult.hairColor;
+				goto IL_009E;
+			}
+		}
+		try
+		{
+			text = this.rnd.RandomSelect(agentName + "_HairColor", "HairColors");
+		}
+		catch
+		{
+			text = "Brown";
+		}
+		this.agent.objectMult.NetworkhairColor = text;
+		IL_009E:
+		this.GetHairColorFromString(text);
+		this.hairColorName = text;
+		if ((this.skinColorChoice == "BlackSkin" || this.skinColorChoice == "LightBlackSkin") && text != "Grey")
+		{
+			this.hairColor = AgentHitbox.black;
+			this.hairColorName = "Black";
+		}
+		this.facialHairColor = this.hairColor;
+		this.facialHairColorName = this.hairColorName;
+		if (!returnChosenColor)
+		{
+			foreach (RandomElement randomElement in this.rnd.randomListTable["NotHairStyles"].elementList)
+			{
+				if (randomElement.rName == this.hairType)
+				{
+					this.hairColor = AgentHitbox.white;
+					this.hairColorName = "White";
+					this.agent.objectMult.NetworkhairColor = "White";
+					break;
+				}
+			}
+		}
+		return this.hairColor;
+	}
+
+	public void GetHairColorFromString(string hairColorChoice)
+	{
+		switch (hairColorChoice)
+		{
+		case "White":
+			this.hairColor = AgentHitbox.white;
+			break;
+		case "Black":
+			this.hairColor = AgentHitbox.black;
+			break;
+		case "Grey":
+			this.hairColor = AgentHitbox.grey;
+			break;
+		case "Brown":
+			this.hairColor = AgentHitbox.brown;
+			break;
+		case "Blonde":
+			this.hairColor = AgentHitbox.blonde;
+			break;
+		case "Orange":
+			this.hairColor = AgentHitbox.orange;
+			break;
+		case "Red":
+			this.hairColor = AgentHitbox.red;
+			break;
+		case "Green":
+			this.hairColor = AgentHitbox.green;
+			break;
+		case "Blue":
+			this.hairColor = AgentHitbox.blue;
+			break;
+		case "Purple":
+			this.hairColor = AgentHitbox.purple;
+			break;
+		case "Pink":
+			this.hairColor = AgentHitbox.pink;
+			break;
+		}
+	}
+
+	public void SetCantShowHairUnderHeadPiece()
+	{
+		this.cantShowHairUnderHeadPiece = false;
+		foreach (RandomElement randomElement in this.rnd.randomListTable["CantShowUnderHeadPiece"].elementList)
+		{
+			if (randomElement.rName == this.hairType)
+			{
+				this.cantShowHairUnderHeadPiece = true;
+				break;
+			}
+		}
+	}
+
+	public void SetupFeatures()
+	{
+		if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && this.agent.localPlayer)
+		{
+			this.hasSetup = false;
+		}
+		if (!this.hasSetup)
+		{
+			this.canHaveFacialHair = false;
+			this.cantShowHairUnderHeadPiece = false;
+			this.chooseSkinColor(this.agent.agentName);
+			this.chooseHairType(this.agent.agentName);
+		}
+		this.chooseFacialHairType(this.agent.agentName);
+		this.SetCantShowHairUnderHeadPiece();
+		if (!this.hasSetup)
+		{
+			this.chooseHairColor(this.agent.agentName, false);
+		}
+		if (this.agent.isPlayer > 0 && !this.hasSetup && this.agent.localPlayer && !this.gc.fourPlayerMode)
+		{
+			this.gc.sessionDataBig.hairType[this.agent.isPlayer] = this.hairType;
+			this.gc.sessionDataBig.hairColor[this.agent.isPlayer] = this.hairColorName;
+			this.gc.sessionDataBig.facialHairColor[this.agent.isPlayer] = this.facialHairColorName;
+			this.gc.sessionDataBig.facialHairType[this.agent.isPlayer] = this.facialHairType;
+			this.gc.sessionDataBig.skinColor[this.agent.isPlayer] = this.skinColorName;
+			this.gc.sessionDataBig.hairColor32[this.agent.isPlayer] = this.hairColor;
+			this.gc.sessionDataBig.facialHairColor32[this.agent.isPlayer] = this.facialHairColor;
+			this.gc.sessionDataBig.skinColor32[this.agent.isPlayer] = this.skinColor;
+		}
+		try
+		{
+			this.objectSprite.SetRenderer("Off");
+		}
+		catch
+		{
+		}
+	}
+
+	public void ChangeHitBox(string myHitboxType)
+	{
+		if (this.hitBoxType != myHitboxType)
+		{
+			if (myHitboxType != null)
+			{
+				if (!(myHitboxType == "Normal"))
+				{
+					if (myHitboxType == "Dead")
+					{
+						this.agent.agentHitbox.size = new Vector2(0.4f, 0.4f);
+						this.agent.agentHitbox.offset = new Vector2(0f, -0.3f);
+						this.agent.agentMouseBox.mouseBoxCollider.size = new Vector2(0.7f, 0.5f);
+						this.agent.agentMouseBox.mouseBoxCollider.offset = new Vector2(0f, -0.24f);
+						this.agent.agentItemCollider.size = this.agent.agentHitbox.size;
+						this.agent.agentItemCollider.offset = this.agent.agentHitbox.offset;
+					}
+				}
+				else
+				{
+					this.agent.agentHitbox.size = new Vector2(0.4f, 0.4f);
+					this.agent.agentHitbox.offset = Vector2.zero;
+					this.agent.agentMouseBox.mouseBoxCollider.size = new Vector2(0.44f, 0.72f);
+					this.agent.agentMouseBox.mouseBoxCollider.offset = new Vector2(0f, 0.02f);
+					this.agent.agentItemCollider.size = this.agent.agentHitbox.size;
+					this.agent.agentItemCollider.offset = this.agent.agentHitbox.offset;
+				}
+			}
+			this.hitBoxType = myHitboxType;
+		}
+	}
+
+	public void UpdateAnim()
+	{
+		if (!this.didSetup)
+		{
+			return;
+		}
+		if (!this.agent.dead && this.prevDir != this.agent.playerDir)
+		{
+			this.prevDir = this.agent.playerDir;
+			this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir));
+			this.facialHair.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + this.agent.playerDir));
+			try
+			{
+				if (this.agent.inventory.equippedArmorHead == null)
+				{
+					if (this.agent.inventory.defaultArmorHead == null)
+					{
+						this.headPiece.SetSprite("Clear");
+					}
+					else
+					{
+						this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + this.agent.playerDir));
+						if (this.agent.inventory.defaultArmorHead.behindHair)
+						{
+							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z);
+						}
+						else
+						{
+							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 1E-06f);
+						}
+						if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+						{
+							this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
+						}
+					}
+				}
+				else if (this.headPiece.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + this.agent.playerDir) == 0)
+				{
+					this.headPiece.SetSprite("Clear");
+				}
+				else
+				{
+					this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + this.agent.playerDir));
+					if (this.agent.inventory.equippedArmorHead.behindHair)
+					{
+						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z);
+					}
+					else
+					{
+						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 1E-06f);
+					}
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					{
+						this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
+					}
+				}
+			}
+			catch
+			{
+				Debug.Log("CATCH?");
+			}
+			int num = 0;
+			string playerDir = this.agent.playerDir;
+			switch (playerDir)
+			{
+			case "N":
+				num = 0;
+				break;
+			case "NE":
+				num = 1;
+				break;
+			case "E":
+				num = 2;
+				break;
+			case "SE":
+				num = 3;
+				break;
+			case "S":
+				num = 4;
+				break;
+			case "SW":
+				num = 5;
+				break;
+			case "W":
+				num = 6;
+				break;
+			case "NW":
+				num = 7;
+				break;
+			}
+			try
+			{
+				if (this.agent.objectMult.gettingBitByAgent != null || this.agent.aboutToCombust)
+				{
+					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesWideStrings[num]));
+				}
+				else if (this.agent.bitingAgent != null || this.agent.gettingArrestedByAgent != null)
+				{
+					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesNarrowStrings[num]));
+				}
+				else
+				{
+					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesStrings[num]));
+				}
+				if (this.agent.playerDir == "NE" || this.agent.playerDir == "NW" || this.agent.playerDir == "N")
+				{
+					this.eyes.SetSprite(this.eyes.GetSpriteIdByName("Clear"));
+				}
+				this.head.SetSprite(this.head.GetSpriteIdByName(this.headStrings[num]));
+				this.body.SetSprite(this.body.GetSpriteIdByName(this.agentBodyStrings[num]));
+				if (this.agent.agentName.Contains("Playerr"))
+				{
+					this.body.SetSprite(this.body.GetSpriteIdByName("Generic" + this.agent.playerDir));
+				}
+				if (this.agent.playerDir != string.Empty)
+				{
+				}
+				this.ChangeHitBox("Normal");
+			}
+			catch
+			{
+				Debug.LogError("Error in EyesString, HeadStrings etc. " + num);
+			}
+		}
+		int num3 = this.wholeBodyMode;
+		if (this.agent.dead)
+		{
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.dancing))
+			{
+				this.headAnim.gameObject.SetActive(false);
+				this.bodyAnim.gameObject.SetActive(false);
+				this.armsAnim.gameObject.SetActive(false);
+				this.legsAnim.gameObject.SetActive(false);
+				this.bodyH.gameObject.SetActive(false);
+				if (!this.agent.disappeared)
+				{
+					this.wholeBodyAnim.gameObject.SetActive(true);
+				}
+				this.SetWBSprites();
+				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
+				{
+					this.wholeBodyAnim.transform.localScale = new Vector3(-1f, 1f, 1f);
+				}
+				else
+				{
+					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
+				}
+				if (this.agent.fellInHole)
+				{
+					if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+					{
+						this.agent.playerIdentifier.SetActive(false);
+					}
+					this.wholeBodyAnim.gameObject.SetActive(true);
+					this.wholeBodyAnim.speed = 0.5f;
+					this.wholeBodyAnim.Play("Falling");
+				}
+				else if (this.agent.arrested)
+				{
+					this.wholeBodyAnim.speed = 1f;
+					if (this.agent.knockedOut)
+					{
+						this.wholeBodyAnim.Play("ArrestedJump");
+					}
+					else
+					{
+						this.wholeBodyAnim.Play("Arrested");
+					}
+					this.ChangeHitBox("Dead");
+				}
+				else
+				{
+					this.wholeBodyAnim.speed = 1f;
+					this.wholeBodyAnim.Play("Dead");
+					this.ChangeHitBox("Dead");
+				}
+			}
+			this.wholeBodyMode = 1;
+		}
+		else if (this.agent.sleeping)
+		{
+			if (this.wholeBodyMode != 1)
+			{
+				this.wholeBodyMode = 1;
+				this.headAnim.gameObject.SetActive(false);
+				this.bodyAnim.gameObject.SetActive(false);
+				this.armsAnim.gameObject.SetActive(false);
+				this.legsAnim.gameObject.SetActive(false);
+				this.bodyH.gameObject.SetActive(false);
+				this.wholeBodyAnim.gameObject.SetActive(true);
+				this.SetWBSprites();
+				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
+				{
+					this.wholeBodyAnim.transform.localScale = new Vector3(-1f, 1f, 1f);
+				}
+				else
+				{
+					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
+				}
+				this.wholeBodyAnim.speed = 1f;
+				this.wholeBodyAnim.Play("Sleep");
+				this.ChangeHitBox("Dead");
+			}
+		}
+		else if (this.agent.tripped)
+		{
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.dancing))
+			{
+				this.wholeBodyMode = 1;
+				this.headAnim.gameObject.SetActive(false);
+				this.bodyAnim.gameObject.SetActive(false);
+				this.armsAnim.gameObject.SetActive(false);
+				this.legsAnim.gameObject.SetActive(false);
+				this.bodyH.gameObject.SetActive(false);
+				this.wholeBodyAnim.gameObject.SetActive(true);
+				this.SetWBSprites();
+				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
+				{
+					this.wholeBodyAnim.transform.localScale = new Vector3(-1f, 1f, 1f);
+				}
+				else
+				{
+					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
+				}
+				this.wholeBodyAnim.speed = 1f;
+				this.wholeBodyAnim.Play("BodyFly");
+				this.ChangeHitBox("Dead");
+			}
+		}
+		else if (this.agent.dancing)
+		{
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.tripped))
+			{
+				this.wholeBodyMode = 1;
+				this.headAnim.gameObject.SetActive(false);
+				this.bodyAnim.gameObject.SetActive(false);
+				this.armsAnim.gameObject.SetActive(false);
+				this.legsAnim.gameObject.SetActive(false);
+				this.bodyH.gameObject.SetActive(false);
+				this.wholeBodyAnim.gameObject.SetActive(true);
+				this.SetWBSprites();
+				this.wholeBodyAnim.speed = 0.5f;
+				this.wholeBodyAnim.Play("Dance");
+			}
+		}
+		else if (this.agent.fellInHole)
+		{
+			this.wholeBodyMode = 1;
+			this.headAnim.gameObject.SetActive(false);
+			this.bodyAnim.gameObject.SetActive(false);
+			this.armsAnim.gameObject.SetActive(false);
+			this.legsAnim.gameObject.SetActive(false);
+			this.bodyH.gameObject.SetActive(false);
+			this.wholeBodyAnim.gameObject.SetActive(true);
+			this.wholeBodyAnim.gameObject.SetActive(true);
+			this.SetWBSprites();
+			this.wholeBodyAnim.speed = 0.5f;
+			this.wholeBodyAnim.Play("Falling");
+			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+			{
+				this.agent.playerIdentifier.SetActive(false);
+			}
+		}
+		else if (this.agent.underBox || this.agent.statusEffects.justTempExitedBox)
+		{
+			this.wholeBodyMode = 1;
+			this.headAnim.gameObject.SetActive(false);
+			this.bodyAnim.gameObject.SetActive(false);
+			this.armsAnim.gameObject.SetActive(false);
+			this.legsAnim.gameObject.SetActive(false);
+			this.bodyH.gameObject.SetActive(false);
+		}
+		else if ((this.agent.walking || this.agent.chargingForward) && !this.agent.objectMult.chargingSpecialCharge && (!this.agent.tempDontMove || this.agent.isPlayer != 0))
+		{
+			if (this.wholeBodyMode == 1)
+			{
+				this.wholeBodyMode = 2;
+				this.headAnim.gameObject.SetActive(true);
+				this.bodyAnim.gameObject.SetActive(true);
+				this.armsAnim.gameObject.SetActive(true);
+				this.legsAnim.gameObject.SetActive(true);
+				this.wholeBodyAnim.gameObject.SetActive(false);
+			}
+			this.legsAnim.SetBool("Walking", true);
+			this.headAnim.SetBool("Walking", true);
+			if (this.agent.isOperating)
+			{
+				this.armsAnim.SetBool("Operating", true);
+				this.armsAnim.SetBool("Walking", false);
+				this.armsAnim.speed = 3f;
+			}
+			else
+			{
+				this.armsAnim.SetBool("Operating", false);
+				this.armsAnim.SetBool("Walking", true);
+				this.armsAnim.speed = this.GetWalkSpeedAnim();
+			}
+			this.legsAnim.speed = this.GetWalkSpeedAnim();
+			this.headAnim.speed = this.GetWalkSpeedAnim();
+			float num4 = 0f;
+			int num5 = 0;
+			string playerDir2 = this.agent.playerDir;
+			switch (playerDir2)
+			{
+			case "E":
+				num4 = 0f;
+				num5 = 1;
+				break;
+			case "SE":
+				num4 = 0.14285f;
+				num5 = 2;
+				break;
+			case "S":
+				num4 = 0.28571f;
+				num5 = 3;
+				break;
+			case "SW":
+				num4 = 0.42857f;
+				num5 = 4;
+				break;
+			case "W":
+				num4 = 0.57142f;
+				num5 = 5;
+				break;
+			case "NW":
+				num4 = 0.71428f;
+				num5 = 6;
+				break;
+			case "N":
+				num4 = 0.85714f;
+				num5 = 7;
+				break;
+			case "NE":
+				num4 = 1f;
+				num5 = 8;
+				break;
+			}
+			this.legsAnim.SetFloat("Dir", num4);
+			this.armsAnim.SetInteger("Dir2", num5);
+			this.ChangeHitBox("Normal");
+		}
+		else
+		{
+			if (this.wholeBodyMode == 1)
+			{
+				this.wholeBodyMode = 2;
+				this.headAnim.gameObject.SetActive(true);
+				this.bodyAnim.gameObject.SetActive(true);
+				this.armsAnim.gameObject.SetActive(true);
+				this.legsAnim.gameObject.SetActive(true);
+				this.wholeBodyAnim.gameObject.SetActive(false);
+			}
+			if (this.wholeBodyMode == 0)
+			{
+				this.legsAnim.SetBool("Walking", false);
+				this.armsAnim.SetBool("Walking", false);
+				this.headAnim.SetBool("Walking", false);
+			}
+			if (this.agent.objectMult.chargingSpecialCharge)
+			{
+				this.armsAnim.SetBool("Walking", true);
+				this.armsAnim.speed = 5f;
+				this.legsAnim.SetBool("Walking", true);
+				this.legsAnim.speed = 5f;
+				this.headAnim.SetBool("Walking", true);
+				this.headAnim.speed = 5f;
+			}
+			else if (this.agent.isOperating)
+			{
+				this.armsAnim.SetBool("Operating", true);
+				this.armsAnim.speed = 3f;
+			}
+			else if (this.wholeBodyMode == 0)
+			{
+				this.armsAnim.SetBool("Operating", false);
+			}
+			if (this.agent.talkText != null && this.agent.talkText.go.activeSelf)
+			{
+				this.headAnim.SetBool("Walking", true);
+				if (Time.timeScale != 0f)
+				{
+					this.headAnim.speed = 5f / Time.timeScale;
+				}
+				else
+				{
+					this.headAnim.speed = 5f;
+				}
+			}
+			if (this.gc.dialogueBox.talkingAgent == this.agent || this.agent.bitingAgent != null)
+			{
+				this.headAnim.SetBool("Walking", true);
+				if (Time.timeScale != 0f)
+				{
+					this.headAnim.speed = 5f / Time.timeScale;
+				}
+				else
+				{
+					this.headAnim.speed = 5f;
+				}
+			}
+			float num6 = 0f;
+			int num7 = 0;
+			string playerDir3 = this.agent.playerDir;
+			switch (playerDir3)
+			{
+			case "E":
+				num6 = 0f;
+				num7 = 1;
+				break;
+			case "SE":
+				num6 = 0.14285f;
+				num7 = 2;
+				break;
+			case "S":
+				num6 = 0.28571f;
+				num7 = 3;
+				break;
+			case "SW":
+				num6 = 0.42857f;
+				num7 = 4;
+				break;
+			case "W":
+				num6 = 0.57142f;
+				num7 = 5;
+				break;
+			case "NW":
+				num6 = 0.71428f;
+				num7 = 6;
+				break;
+			case "N":
+				num6 = 0.85714f;
+				num7 = 7;
+				break;
+			case "NE":
+				num6 = 1f;
+				num7 = 8;
+				break;
+			}
+			if (this.wholeBodyMode == 0)
+			{
+				this.legsAnim.SetFloat("Dir", num6);
+				this.armsAnim.SetInteger("Dir2", num7);
+			}
+			this.ChangeHitBox("Normal");
+		}
+		if (num3 == 0 && this.wholeBodyMode == 1 && this.agent.interactingAgent != null)
+		{
+			this.agent.StopInteraction();
+		}
+		if (this.wholeBodyMode == 2)
+		{
+			this.wholeBodyMode = 0;
+		}
+		if (this.curPlayerDir != this.agent.playerDir)
+		{
+			this.objectSprite.RefreshRenderer();
+		}
+		this.curPlayerDir = this.agent.playerDir;
+	}
+
+	public void SetWBSprites()
+	{
+		if (this.agent.dancing && !this.agent.dead)
+		{
+			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S"));
+			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "S"));
+			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "S"));
+			this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesS"));
+			this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadS"));
+			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
+			this.arm1WB.SetSprite(this.arm1.spriteId);
+			this.arm2WB.SetSprite(this.arm2.spriteId);
+			this.leg1WB.SetSprite(this.leg1.spriteId);
+			this.leg2WB.SetSprite(this.leg2.spriteId);
+		}
+		else if (this.agent.arrested)
+		{
+			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E"));
+			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "E"));
+			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "E"));
+			if (this.agent.knockedOut)
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesNarrowE"));
+			}
+			else
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadE"));
+			}
+			this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
+			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "E"));
+			this.arm1WB.SetSprite(this.arm1.spriteId);
+			this.arm2WB.SetSprite(this.arm2.spriteId);
+			this.leg1WB.SetSprite(this.leg1.spriteId);
+			this.leg2WB.SetSprite(this.leg2.spriteId);
+			this.agent.wholeBody.transform.FindChild("WholeBodyContainer").transform.eulerAngles = new Vector3(0f, 0f, 270f);
+		}
+		else
+		{
+			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE"));
+			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "SE"));
+			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "SE"));
+			this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadSE"));
+			this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadSE"));
+			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "SE"));
+			this.arm1WB.SetSprite(this.arm1.spriteId);
+			this.arm2WB.SetSprite(this.arm2.spriteId);
+			this.leg1WB.SetSprite(this.leg1.spriteId);
+			this.leg2WB.SetSprite(this.leg2.spriteId);
+		}
+		if (this.agent.dead)
+		{
+			this.heldItemWBRenderer.enabled = false;
+		}
+		else
+		{
+			this.heldItemWBRenderer.enabled = this.heldItemRenderer.enabled;
+		}
+		this.heldItemWB.SetSprite(this.heldItem.spriteId);
+		if (this.agent.dancing)
+		{
+			if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
+			{
+				if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
+				{
+					this.heldItemWB.transform.localPosition = new Vector3(-this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+				}
+				else
+				{
+					this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+				}
+				this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, 295f);
+			}
+			else
+			{
+				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+				this.heldItemWB.transform.localEulerAngles = Vector3.zero;
+			}
+			this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
+		}
+		else
+		{
+			this.heldItemWB.transform.localPosition = new Vector3(0.08f, -0.16f, this.heldItemWB.transform.localPosition.z);
+			this.heldItemWB.transform.localRotation = Quaternion.Euler(0f, 0f, 225f);
+		}
+		if (this.agent.arrested && this.agent.knockedOut && !this.eyesWBGO.activeSelf)
+		{
+			this.eyesWBGO.SetActive(true);
+		}
+		else if ((this.agent.sleeping || this.agent.knockedOut) && this.eyesWBGO.activeSelf && !this.agent.arrested)
+		{
+			this.eyesWBGO.SetActive(false);
+		}
+		else if (!this.agent.sleeping && !this.agent.knockedOut && !this.eyesWBGO.activeSelf)
+		{
+			this.eyesWBGO.SetActive(true);
+		}
+		try
+		{
+			if (this.agent.inventory.equippedArmorHead != null)
+			{
+				if (this.agent.dancing && !this.agent.dead)
+				{
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + "S"));
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S_U"));
+					}
+				}
+				else if (this.agent.arrested)
+				{
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + "E"));
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E_U"));
+					}
+				}
+				else
+				{
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + "SE"));
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE_U"));
+					}
+				}
+				if (this.agent.inventory.defaultArmorHead.behindHair)
+				{
+					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z);
+				}
+				else
+				{
+					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z - 2E-06f);
+				}
+			}
+			else if (this.agent.inventory.defaultArmorHead == null)
+			{
+				this.headPieceWB.SetSprite("Clear");
+			}
+			else
+			{
+				if (this.agent.dancing && !this.agent.dead)
+				{
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "S"));
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S_U"));
+					}
+				}
+				else if (this.agent.arrested)
+				{
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "E"));
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E_U"));
+					}
+				}
+				else
+				{
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "SE"));
+					if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE_U"));
+					}
+				}
+				if (this.agent.inventory.defaultArmorHead.behindHair)
+				{
+					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z);
+				}
+				else
+				{
+					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z - 2E-06f);
+				}
+			}
+		}
+		catch
+		{
+		}
+		this.objectSprite.flashTime = 0f;
+	}
+
+	public float GetWalkSpeedAnim()
+	{
+		if (this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.clientControlling && Time.deltaTime != 0f))
+		{
+			float num = Vector2.Distance(this.agent.tr.position, this.agent.previousPositionTick) / Time.deltaTime;
+			return 1f + 1f * num / this.agent.agentSpriteTransform.localScale.x;
+		}
+		return 1f + 1f * this.agent.rb.velocity.magnitude / this.agent.agentSpriteTransform.localScale.x;
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		this.HitAgent(other.gameObject, false);
+	}
+
+	public void HitAgent(GameObject hitObject, bool fromClient)
+	{
+		if (hitObject.CompareTag("AgentSprite"))
+		{
+			if (!this.objectList.Contains(hitObject) && this.gc.loadComplete)
+			{
+				if (this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0 && !fromClient)
+				{
+					return;
+				}
+				Agent agent = hitObject.GetComponent<ObjectSprite>().agent;
+				if (this.gc.multiplayerMode)
+				{
+					if (this.gc.serverPlayer && this.agent.isPlayer == 0 && agent.isPlayer > 0 && !agent.localPlayer)
+					{
+						return;
+					}
+					if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && !agent.localPlayer)
+					{
+						return;
+					}
+					if (!this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer && !agent.localPlayer)
+					{
+						return;
+					}
+				}
+				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied))
+				{
+					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+					{
+						agent.Damage(this.agent, false);
+					}
+					else
+					{
+						agent.Damage(this.agent, fromClient);
+					}
+					this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+					if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
+					{
+						this.gc.FreezeFrames(2);
+					}
+					this.gc.spawnerMain.SpawnNoise(base.transform.position, 1f, null, null, this.agent);
+					if (!this.gc.serverPlayer && this.agent.localPlayer)
+					{
+						this.agent.objectMult.CallCmdAgentTouchAgent(agent.objectNetID);
+					}
+				}
+				else if (this.agent.statusEffects.hasStatusEffect("ElectroTouch"))
+				{
+					if ((!agent.dead || agent.justDied) && !agent.disappeared)
+					{
+						if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+						{
+							agent.Damage(this.agent, false);
+						}
+						else
+						{
+							agent.Damage(this.agent, fromClient);
+						}
+						if (!fromClient)
+						{
+							agent.movement.KnockBackBullet(this.agent.go, (float)(agent.damagedAmount * 20), true, this.agent);
+						}
+						if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
+						{
+							if (agent.damagedAmount >= 20)
+							{
+								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+							}
+							else if (agent.justDied)
+							{
+								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+							}
+							else
+							{
+								this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.agent);
+							}
+							this.gc.FreezeFrames(1);
+						}
+						this.gc.audioHandler.Play(this.agent, "ElectroZap");
+						this.gc.spawnerMain.SpawnNoise(base.transform.position, 1f, null, null, this.agent);
+						if (!this.gc.serverPlayer && this.agent.localPlayer)
+						{
+							this.agent.objectMultPlayfield.TempDisableNetworkTransform(agent);
+							Quaternion localRotation = this.agent.agentHelperTr.localRotation;
+							this.agent.agentHelperTr.localPosition = Vector3.zero;
+							this.agent.agentHelperTr.localPosition = new Vector3(0f, 10f, 0f);
+							Vector3 position = this.agent.agentHelperTr.position;
+							this.agent.agentHelperTr.localPosition = Vector3.zero;
+							this.agent.objectMult.CallCmdAgentTouchAgent2(agent.objectNetID, position, agent.damagedAmount * 20, agent.tr.position);
+						}
+					}
+				}
+				else if (this.agent.chargingForward && (!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
+				{
+					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
+					{
+						agent.Damage(this.agent, false);
+					}
+					else
+					{
+						agent.Damage(this.agent, fromClient);
+					}
+					float num = this.gc.Choose<float>(-45f, -135f, new float[0]);
+					if (!fromClient)
+					{
+						agent.movement.KnockBackSpecificAngleFromPoint(this.agent.go, this.agent.rb.velocity.magnitude * 20f, num, this.agent);
+					}
+					if ((this.agent.isPlayer > 0 && this.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
+					{
+						this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+						this.gc.FreezeFrames(1);
+					}
+					this.gc.audioHandler.Play(this.agent, "MeleeHitAgentSmall");
+					this.gc.spawnerMain.SpawnNoise(base.transform.position, 1f, null, null, this.agent);
+					if (!this.gc.serverPlayer && this.agent.localPlayer)
+					{
+						this.agent.objectMultPlayfield.TempDisableNetworkTransform(agent);
+						Quaternion localRotation2 = this.agent.agentHelperTr.localRotation;
+						this.agent.agentHelperTr.localPosition = Vector3.zero;
+						this.agent.agentHelperTr.localPosition = new Vector3(0f, 10f, 0f);
+						Vector3 position2 = this.agent.agentHelperTr.position;
+						this.agent.agentHelperTr.localPosition = Vector3.zero;
+						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num);
+					}
+				}
+				if (agent.underBox || agent.invisible)
+				{
+					string rel = this.agent.relationships.GetRel(agent);
+					if (!this.agent.sleeping && (rel == "Hateful" || rel == "Annoyed" || (rel == "Neutral" && this.agent.objectMult.modProtectsProperty > 0)))
+					{
+						agent.statusEffects.ExitBox(true);
+						this.gc.spawnerMain.SpawnNoise(agent.tr.position, 1f, null, null, agent);
+						if (!this.gc.serverPlayer && this.agent.localPlayer)
+						{
+							this.agent.objectMult.CallCmdAgentTouchAgent(agent.objectNetID);
+						}
+					}
+				}
+				if (this.agent.dead && this.agent.rb.velocity.magnitude > 4f && agent.dead && !agent.disappeared)
+				{
+					this.objectList.Add(hitObject);
+					agent.agentHitboxScript.objectList.Add(base.gameObject);
+					agent.movement.KnockBack(this.agent.go, this.agent.rb.velocity.magnitude / 4f * 50f, this.agent);
+				}
+			}
+		}
+		else if (hitObject.CompareTag("ItemImage") && !this.objectList.Contains(hitObject) && this.agent.dead && !this.agent.disappeared && this.agent.rb.velocity.magnitude > 4f && !this.dontHitItems && this.gc.serverPlayer)
+		{
+			this.objectList.Add(hitObject);
+			Item item = hitObject.GetComponent<ObjectSprite>().item;
+			if (!item.itemHitbox.objectList.Contains(hitObject))
+			{
+				item.itemHitbox.objectList.Add(item.itemHitbox.gameObject);
+				item.movement.KnockBack(this.agent.gameObject, this.agent.rb.velocity.magnitude / 4f * 100f, this.agent);
+			}
+		}
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (other.CompareTag("AgentSprite") && this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer)
+		{
+			Agent agent = other.GetComponent<ObjectSprite>().agent;
+			if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.sleeping && !this.agent.sleeping && !agent.objectMult.gettingBitByAgent && !this.agent.objectMult.gettingBitByAgent && !agent.gettingArrestedByAgent && !this.agent.gettingArrestedByAgent && this.agent.mostRecentGoal != "Battle" && agent.mostRecentGoal != "Battle" && this.agent.mostRecentGoal != "Flee" && agent.mostRecentGoal != "Flee" && this.agent.mostRecentGoal != "FleeDanger" && agent.mostRecentGoal != "FleeDanger" && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalName != "Guard" && this.agent.brain.Goals[0].goalName != "Guard" && agent.brain.Goals[0].goalName != "Interact" && this.agent.brain.Goals[0].goalName != "Interact")
+			{
+				if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
+				{
+					this.agent.movement.KnockBackBump(agent, 0.7f, agent);
+					agent.movement.KnockBackBump(this.agent, 10f, this.agent);
+				}
+				else
+				{
+					this.agent.movement.KnockBackBump(agent, 0.7f, agent);
+					agent.movement.KnockBackBump(this.agent, 0.7f, this.agent);
+				}
+			}
+		}
+	}
+
+	private void Update()
+	{
+		this.UpdateAnim();
+		if (this.agent.dead && this.dontHitItems && this.agent.rb.velocity.magnitude <= 4f)
+		{
+			this.objectList.Clear();
+			this.dontHitItems = false;
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.hairH.gameObject.activeSelf)
+		{
+		}
+	}
+}

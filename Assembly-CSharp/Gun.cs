@@ -1,0 +1,1133 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Gun : MonoBehaviour
+{
+	public Bullet bulletPrefab;
+
+	private GameController gc;
+
+	public Agent agent;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public Movement movement;
+
+	public MeshRenderer meshRenderer;
+
+	public MeshRenderer meshRendererArm1;
+
+	public MeshRenderer meshRendererArm2;
+
+	public tk2dSprite gunSprite;
+
+	public tk2dSprite arm1Sprite;
+
+	public tk2dSprite arm2Sprite;
+
+	public Renderer gunSpriteRenderer;
+
+	public Renderer arm1SpriteRenderer;
+
+	public Renderer arm2SpriteRenderer;
+
+	public Material gunOff;
+
+	public Material arm1Off;
+
+	public Material arm2Off;
+
+	public Material gunLightUp;
+
+	public Material arm1LightUp;
+
+	public Material arm2LightUp;
+
+	public Transform arm1Tr;
+
+	public Transform arm2Tr;
+
+	public MainGUI mainGUI;
+
+	public WorldSpaceGUI worldSpaceGUI;
+
+	public Animator gunAnim;
+
+	public Animator gunContainerAnim;
+
+	public Transform gunContainerTr;
+
+	public Transform gunContainer2Tr;
+
+	public Movement gunContainerMovement;
+
+	public GameObject thrownItemTarget;
+
+	public Transform thrownItemTargetTr;
+
+	public Movement thrownItemTargetMovement;
+
+	public float visibleTime;
+
+	public InvItem visibleGun;
+
+	public bool justSwitchedWeapon;
+
+	public bool holdingAttack;
+
+	public float timeSinceLastExtendedFire;
+
+	public float fleeingAndCanFire;
+
+	public List<int> bulletNetIDList = new List<int>();
+
+	public bool stopHoldAttack;
+
+	public Vector3 holdAttackAimPoint;
+
+	public int clientNPCAngle;
+
+	public bool dontAttackOneFrame;
+
+	public bool shootAnimPlaying;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.agent = base.transform.parent.transform.parent.transform.parent.transform.parent.GetComponent<Agent>();
+		this.tr = base.transform;
+		this.go = base.gameObject;
+		this.movement = base.GetComponent<Movement>();
+		this.gunAnim = base.GetComponent<Animator>();
+		this.meshRenderer = this.tr.GetChild(0).GetComponent<MeshRenderer>();
+		this.meshRendererArm1 = this.tr.GetChild(1).GetComponent<MeshRenderer>();
+		this.meshRendererArm2 = this.tr.GetChild(2).GetComponent<MeshRenderer>();
+		this.gunSprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		this.arm1Sprite = this.tr.GetChild(1).GetComponent<tk2dSprite>();
+		this.arm2Sprite = this.tr.GetChild(2).GetComponent<tk2dSprite>();
+		this.gunSpriteRenderer = this.gunSprite.GetComponent<Renderer>();
+		this.arm1SpriteRenderer = this.arm1Sprite.GetComponent<Renderer>();
+		this.arm2SpriteRenderer = this.arm2Sprite.GetComponent<Renderer>();
+		this.arm1Tr = this.arm1Sprite.transform;
+		this.arm2Tr = this.arm2Sprite.transform;
+		this.gunContainerAnim = this.tr.parent.transform.parent.GetComponent<Animator>();
+		this.gunContainerTr = this.tr.parent.transform.parent.transform;
+		this.gunContainer2Tr = this.tr.parent.transform;
+		this.gunContainerMovement = this.tr.parent.transform.parent.GetComponent<Movement>();
+	}
+
+	private void Start()
+	{
+		this.mainGUI = this.agent.mainGUI;
+		this.worldSpaceGUI = this.agent.worldSpaceGUI;
+		this.arm1Sprite.color = this.agent.agentHitboxScript.skinColor;
+		this.arm2Sprite.color = this.agent.agentHitboxScript.skinColor;
+		this.HideGun();
+		if (!this.gc.spawnerMain.setGunMaterials)
+		{
+			this.gc.spawnerMain.setGunMaterials = true;
+			this.gc.spawnerMain.gunArm1Off = this.gc.spawnerMain.agentsMaterial;
+			this.gc.spawnerMain.gunArm2Off = this.gc.spawnerMain.agentsMaterial;
+			this.gc.spawnerMain.gunOff = this.gc.spawnerMain.itemsMaterial;
+			this.gc.spawnerMain.gunArm1Off.shader = this.agent.defaultShader;
+			this.gc.spawnerMain.gunArm2Off.shader = this.agent.defaultShader;
+			this.gc.spawnerMain.gunOff.shader = this.agent.defaultShader;
+			this.gc.spawnerMain.gunArm1LightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.gunArm1Off);
+			this.gc.spawnerMain.gunArm1LightUp.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.gunArm2LightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.gunArm2Off);
+			this.gc.spawnerMain.gunArm2LightUp.shader = this.gc.lightUpShader;
+			this.gc.spawnerMain.gunLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.gunOff);
+			this.gc.spawnerMain.gunLightUp.shader = this.gc.lightUpShader;
+		}
+		this.arm1Off = this.gc.spawnerMain.gunArm1Off;
+		this.arm2Off = this.gc.spawnerMain.gunArm2Off;
+		this.gunOff = this.gc.spawnerMain.gunOff;
+		this.arm1LightUp = this.gc.spawnerMain.gunArm1LightUp;
+		this.arm2LightUp = this.gc.spawnerMain.gunArm2LightUp;
+		this.gunLightUp = this.gc.spawnerMain.gunLightUp;
+		if (this.agent.controllerTypeSpecific == "Keyboard")
+		{
+			this.thrownItemTarget = this.agent.worldSpaceGUI.transform.FindChild("Scaler").transform.FindChild("ThrownItemTarget").gameObject;
+			this.thrownItemTargetTr = this.thrownItemTarget.transform;
+			this.thrownItemTargetMovement = this.thrownItemTarget.GetComponent<Movement>();
+		}
+	}
+
+	private Bullet spawnBullet(string bulletType, InvItem myWeapon)
+	{
+		return this.spawnBullet(bulletType, myWeapon, -1);
+	}
+
+	public Bullet spawnBullet(string bulletType, InvItem myWeapon, int bulletNetID)
+	{
+		int num;
+		if (bulletType != null)
+		{
+			if (bulletType == "Shotgun")
+			{
+				num = 3;
+				goto IL_0029;
+			}
+		}
+		num = 1;
+		IL_0029:
+		Bullet bullet = null;
+		PlayfieldObject playfieldObject = null;
+		bool flag = false;
+		bool flag2 = false;
+		bool flag3 = false;
+		float num2 = 999f;
+		List<Bullet> list = new List<Bullet>();
+		for (int i = 0; i < num; i++)
+		{
+			if (this.bulletNetIDList.Count > 0)
+			{
+				bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, this.bulletNetIDList[i]);
+			}
+			else
+			{
+				bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, bulletNetID);
+			}
+			bullet.gun = myWeapon;
+			int num3 = 0;
+			if (myWeapon.contents.Contains("AccuracyMod"))
+			{
+				num3++;
+			}
+			if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
+			{
+				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+				if (this.agent.controllerType == "Keyboard")
+				{
+					bullet.movement.RotateToMouse(this.agent.agentCamera.actualCamera);
+				}
+				else if (this.agent.target.AttackTowardTarget())
+				{
+					bullet.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
+				}
+				else
+				{
+					bullet.tr.rotation = Quaternion.Euler(0f, 0f, this.FindWeaponAngleGamepad() - 90f);
+				}
+				if (!flag2)
+				{
+					if (this.gc.percentChance((this.agent.accuracyStatMod + 1 + num3) * 25) && i == 0)
+					{
+						playfieldObject = this.agent.movement.FindAimTarget();
+					}
+					flag2 = true;
+				}
+				if (playfieldObject != null)
+				{
+					bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
+				}
+				if (bulletType != "Shotgun")
+				{
+					this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, false, 0);
+				}
+				else
+				{
+					flag3 = true;
+				}
+			}
+			else if ((this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer) || (!this.gc.serverPlayer && !this.agent.localPlayer))
+			{
+				if (this.agent.melee.attackObject != null)
+				{
+					if (this.agent.isPlayer > 0)
+					{
+						bullet.movement.AutoAim(this.agent, this.agent.melee.attackObject, bullet);
+					}
+					else
+					{
+						bullet.movement.RotateToObjectOffset(this.agent.melee.attackObject.go);
+						Debug.Log(string.Concat(new object[]
+						{
+							"Shooting: ",
+							this.agent.melee.attackObject,
+							" - ",
+							this.clientNPCAngle
+						}));
+						if (this.clientNPCAngle != 0)
+						{
+							bullet.movement.AutoAim(this.agent, this.agent.melee.attackObject, bullet);
+							bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + (float)this.clientNPCAngle);
+						}
+					}
+				}
+				else if (bulletType == "Shotgun")
+				{
+					bullet.movement.RotateToPositionOffset(this.agent.melee.attackPositionList[i]);
+				}
+				else
+				{
+					bullet.movement.RotateToPositionOffset(this.agent.melee.attackPosition);
+				}
+			}
+			else
+			{
+				if (this.agent.opponent != null)
+				{
+					bullet.movement.RotateToObjectOffset(this.agent.opponent.go);
+					if (this.agent.opponent.isPlayer > 0 && this.agent.opponent.statusEffects.hasTrait("HardToShoot"))
+					{
+						num3 -= 2;
+					}
+				}
+				else
+				{
+					bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z);
+				}
+				if (!flag2)
+				{
+					if ((this.gc.percentChance(Mathf.Clamp(this.agent.accuracyStatMod + 1 + num3, 1, 10) * 25) && i == 0) || this.agent.accuracyStatMod == 90)
+					{
+						flag = true;
+					}
+					flag2 = true;
+				}
+				if (flag)
+				{
+					playfieldObject = this.agent.opponent;
+					if (bulletType != "Shotgun")
+					{
+						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, false, 0);
+					}
+					else
+					{
+						flag3 = true;
+					}
+				}
+				else if (!flag)
+				{
+					if (num2 == 999f)
+					{
+						if (this.agent.opponent != null)
+						{
+							bullet.movement.AutoAim(this.agent, this.agent.opponent, bullet);
+						}
+						if (this.gc.percentChance(50))
+						{
+							num2 = (float)global::UnityEngine.Random.Range(-10, -20);
+						}
+						else
+						{
+							num2 = (float)global::UnityEngine.Random.Range(10, 20);
+						}
+					}
+					bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + num2);
+					if (bulletType != "Shotgun")
+					{
+						this.agent.objectMult.MultAttackProjectile(this.agent.opponent, bullet, false, (int)num2);
+					}
+					else
+					{
+						flag3 = true;
+					}
+				}
+			}
+			float num4 = bullet.tr.eulerAngles.z;
+			float num5 = (float)((4 - (this.agent.accuracyStatMod + 1 + num3)) * 4);
+			num4 += global::UnityEngine.Random.Range(-num5, num5);
+			if (this.agent.agentName == "Robot")
+			{
+				num4 = bullet.tr.rotation.z;
+			}
+			if (this.agent.statusEffects.hasTrait("Accurate"))
+			{
+				num4 = bullet.tr.rotation.z;
+			}
+			if (bulletType == "Shotgun")
+			{
+				float num6 = bullet.tr.eulerAngles.z;
+				if (i == 0)
+				{
+					num6 += (float)global::UnityEngine.Random.Range(-2, 2);
+				}
+				else if (i == 1)
+				{
+					num6 += (float)global::UnityEngine.Random.Range(-4, -2);
+				}
+				else if (i == 2)
+				{
+					num6 += (float)global::UnityEngine.Random.Range(2, 4);
+				}
+				bullet.movement.RotateToAngleTransform(num6);
+				list.Add(bullet);
+			}
+			bullet.movement.MoveForwardTransform(0.32f);
+		}
+		if (bulletType == "Shotgun" && flag3)
+		{
+			this.agent.objectMult.MultAttackProjectileMore(playfieldObject, list, false);
+		}
+		return bullet;
+	}
+
+	public void SubtractBullets(int numBullets, InvItem myWeapon)
+	{
+		myWeapon.invItemCount -= numBullets;
+		if (myWeapon.invItemCount <= 0)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
+			if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+			{
+				this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
+			}
+			this.gc.audioHandler.Play(this.agent, "AmmoOut");
+			this.agent.inventory.ChooseWeapon();
+			this.agent.inventory.WaterPistolOut(myWeapon);
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.gc.tutorial.OutOfBullets();
+			}
+		}
+	}
+
+	public void SetWeaponCooldown(float cooldownTime)
+	{
+		this.agent.weaponCooldown = cooldownTime;
+	}
+
+	public int GetAimAngleString(float myAngle)
+	{
+		string text = this.movement.FindAngle8Dir(myAngle);
+		int num = 0;
+		switch (text)
+		{
+		case "S":
+			num = 8;
+			break;
+		case "SE":
+			num = 1;
+			break;
+		case "E":
+			num = 2;
+			break;
+		case "NE":
+			num = 3;
+			break;
+		case "N":
+			num = 4;
+			break;
+		case "NW":
+			num = 5;
+			break;
+		case "W":
+			num = 6;
+			break;
+		case "SW":
+			num = 7;
+			break;
+		}
+		return num;
+	}
+
+	public void AimGun()
+	{
+		InvItem equippedWeapon = this.agent.inventory.equippedWeapon;
+		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
+		{
+			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+			if (this.agent.controllerType == "Keyboard")
+			{
+				this.gunContainerMovement.RotateToMouse(this.agent.agentCamera.actualCamera);
+			}
+			else if (this.agent.target.AttackTowardTarget())
+			{
+				this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
+				this.agent.tr.eulerAngles = new Vector3(0f, 0f, this.gunContainerTr.eulerAngles.z + 90f);
+				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
+			}
+			else
+			{
+				this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z - 90f);
+			}
+			float num = this.tr.eulerAngles.z + 90f;
+			if (num >= 360f)
+			{
+				num -= 360f;
+			}
+			int aimAngleString = this.GetAimAngleString(num);
+			this.gunAnim.SetInteger("Dir", aimAngleString);
+			this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, num);
+			this.agent.movement.RotateToAngle(this.gunContainerTr.eulerAngles.z);
+		}
+		else if (this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer)
+		{
+			if (!this.agent.dead)
+			{
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, this.movement.FindAngleFromDirReverse(this.movement.FindAngleFromByte(this.agent.influenceAngle)));
+				this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, quaternion, Time.deltaTime * 15f);
+			}
+			int aimAngleString2 = this.GetAimAngleString(this.tr.eulerAngles.z);
+			this.gunAnim.SetInteger("Dir", aimAngleString2);
+		}
+		else if (equippedWeapon.invItemCount <= 0)
+		{
+			this.gc.audioHandler.Play(this.agent, "AmmoOut");
+			this.agent.inventory.ChooseWeapon();
+		}
+		else
+		{
+			if (!this.agent.dead)
+			{
+				if (this.agent.mostRecentGoal == "Flee")
+				{
+					if (this.agent.combat.inGunRange && this.agent.combat.canSee)
+					{
+						this.fleeingAndCanFire = 1f;
+						if (this.agent.opponent != null)
+						{
+							this.gunContainerMovement.RotateToObject(this.agent.opponent.gameObject);
+						}
+						else if (this.agent.melee.attackObject != null && !this.gc.serverPlayer)
+						{
+							this.gunContainerMovement.RotateToObject(this.agent.melee.attackObject);
+						}
+					}
+					else if (this.fleeingAndCanFire <= 0f)
+					{
+						this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, this.agent.tr.rotation, Time.deltaTime * 15f);
+					}
+				}
+				else
+				{
+					this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, this.agent.tr.rotation, Time.deltaTime * 15f);
+				}
+			}
+			int aimAngleString3 = this.GetAimAngleString(this.tr.eulerAngles.z);
+			this.gunAnim.SetInteger("Dir", aimAngleString3);
+		}
+		if (this.gunContainerTr.eulerAngles.z > 91f && this.gunContainerTr.eulerAngles.z < 271f)
+		{
+			this.gunContainerTr.localScale = new Vector3(1f, -1f, 1f);
+		}
+		else
+		{
+			this.gunContainerTr.localScale = new Vector3(1f, 1f, 1f);
+		}
+		if (this.agent.agentSpriteTransform.localScale.x > 0.65f && this.agent.agentSpriteTransform.localScale.x < 0.67f)
+		{
+			this.gunContainerTr.localScale = new Vector3(this.gunContainerTr.localScale.x * this.agent.melee.diminutiveScale.x, this.gunContainerTr.localScale.y * this.agent.melee.diminutiveScale.y, 1f);
+		}
+	}
+
+	public void Shoot(bool specialAbility)
+	{
+		this.Shoot(specialAbility, -1);
+	}
+
+	public void Shoot(bool specialAbility, int bulletNetID)
+	{
+		InvItem invItem;
+		if (specialAbility)
+		{
+			invItem = this.agent.inventory.equippedSpecialAbility;
+		}
+		else
+		{
+			invItem = this.agent.inventory.equippedWeapon;
+		}
+		bool flag = false;
+		if (invItem.invItemCount > 0)
+		{
+			flag = true;
+		}
+		else if (this.agent.isPlayer > 0)
+		{
+			this.gc.audioHandler.Play(this.agent, "AmmoOut");
+			this.agent.inventory.ChooseWeapon();
+			Debug.Log("Out of Ammo");
+		}
+		if (flag)
+		{
+			this.ShowGun();
+			string invItemName = invItem.invItemName;
+			switch (invItemName)
+			{
+			case "Pistol":
+				this.spawnBullet("Normal", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.09f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "PistolFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			case "Shotgun":
+				this.spawnBullet("Shotgun", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.39f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 20, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "ShotgunFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
+				break;
+			case "MachineGun":
+				this.spawnBullet("Normal", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.09f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "MachineGunFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			case "Flamethrower":
+			{
+				Bullet bullet = this.spawnBullet("Fire", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.05f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				float num2 = 1f;
+				if (this.gc.debugMode)
+				{
+					num2 *= 0.8f;
+				}
+				else
+				{
+					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "FlamethrowerEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "FlamethrowerFire");
+				}
+				base.StartCoroutine(this.StartedFire(bullet));
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
+			case "GhostBlaster":
+			{
+				Bullet bullet2 = null;
+				for (int i = 0; i < this.gc.bulletList.Count; i++)
+				{
+					if (this.gc.bulletList[i].bulletType == "GhostBlaster" && this.gc.bulletList[i].agent == this.agent)
+					{
+						this.gc.bulletList[i].timeSinceLaunch = 0f;
+						bullet2 = this.gc.bulletList[i];
+						break;
+					}
+				}
+				if (bullet2 == null)
+				{
+					bullet2 = this.spawnBullet("GhostBlaster", invItem, bulletNetID);
+				}
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.05f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "GhostGibberEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberFire") && !this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "GhostGibberFire");
+				}
+				base.StartCoroutine(this.StartedFire(bullet2));
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
+			case "RocketLauncher":
+				this.spawnBullet("Rocket", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.39f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 30, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
+				break;
+			case "RocketLauncherInf":
+				this.spawnBullet("Rocket", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
+				this.SetWeaponCooldown(2.2f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 30, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
+				break;
+			case "TranquilizerGun":
+				this.spawnBullet("Tranquilizer", invItem, bulletNetID);
+				this.SetWeaponCooldown(0.39f);
+				this.SubtractBullets(1, invItem);
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "TranquilizerFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			case "ShrinkRay":
+				this.spawnBullet("Shrink", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.39f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 20, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "ShrinkRayFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
+				break;
+			case "FreezeRay":
+				this.spawnBullet("FreezeRay", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.39f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 20, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "FreezeRayFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
+				break;
+			case "WaterPistol":
+			{
+				Bullet bullet3 = this.spawnBullet("WaterPistol", invItem, bulletNetID);
+				bullet3.statusEffect = invItem.contents[0];
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.09f);
+				this.SubtractBullets(1, invItem);
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "WaterPistolFire");
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
+			case "LeafBlower":
+			{
+				Bullet bullet4 = this.spawnBullet("LeafBlower", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.05f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				float num2 = 1f;
+				if (this.gc.debugMode)
+				{
+					num2 *= 0.8f;
+				}
+				else
+				{
+					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
+				}
+				base.StartCoroutine(this.StartedFire(bullet4));
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
+			}
+			this.gunContainerAnim.Play(string.Empty);
+			this.gunContainerAnim.Play("Gun-Shoot");
+			this.shootAnimPlaying = true;
+			if (this.agent.statusEffects.hasTrait("GunKnockback"))
+			{
+				this.agent.movement.KnockBack(this.go, 300f, null);
+			}
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				this.gc.stats.AddToStat(this.agent, "GunsUsed", true);
+			}
+		}
+	}
+
+	public IEnumerator StartedFire(Bullet myBullet)
+	{
+		this.timeSinceLastExtendedFire = 0f;
+		yield return new WaitForSeconds(0.15f);
+		if (this.timeSinceLastExtendedFire > 0.1f || this.agent.disappeared || this.agent.teleporting)
+		{
+			this.gc.audioHandler.Fade(this.agent, "FlamethrowerFire");
+			this.gc.audioHandler.Fade(this.agent, "FlamethrowerLoop");
+			this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
+			this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
+			this.gc.audioHandler.Fade(this.agent, "LeafBlowerFire");
+			this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
+		}
+		yield break;
+	}
+
+	public void stopShootAnim()
+	{
+		this.shootAnimPlaying = false;
+	}
+
+	public void ShowGun()
+	{
+		this.meshRenderer.enabled = true;
+		this.meshRendererArm1.enabled = true;
+		this.meshRendererArm2.enabled = true;
+		this.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = false;
+		this.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = false;
+		this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+		this.visibleTime = 4f;
+		this.visibleGun = this.agent.inventory.equippedWeapon;
+	}
+
+	public void HideGun()
+	{
+		this.meshRenderer.enabled = false;
+		this.meshRendererArm1.enabled = false;
+		this.meshRendererArm2.enabled = false;
+		this.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
+		this.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = true;
+		this.visibleTime = 0f;
+		this.visibleGun = null;
+		if (this.agent.isPlayer > 0 && this.gc.loadComplete && !this.agent.outOfControl && !this.agent.frozen && !this.agent.underBox)
+		{
+			this.agent.tr.eulerAngles = this.gunContainerTr.eulerAngles;
+		}
+	}
+
+	public float FindWeaponAngleGamepad()
+	{
+		float num = 0.19f;
+		float axis = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetAxis("MoveXJ");
+		float axis2 = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetAxis("MoveYJ");
+		Vector2 vector = new Vector2(axis, axis2);
+		if (vector.magnitude < num)
+		{
+			vector = Vector2.zero;
+		}
+		else
+		{
+			vector = vector.normalized * ((vector.magnitude - num) / (1f - num));
+		}
+		float num2 = Mathf.Atan2(vector.x, vector.y);
+		if (vector.magnitude >= num)
+		{
+			return -num2 * 57.29578f + 90f;
+		}
+		return this.agent.tr.eulerAngles.z;
+	}
+
+	public IEnumerator CheckAttackDelay()
+	{
+		yield return new WaitForSeconds(0.3f);
+		this.CheckAttack(false);
+		yield break;
+	}
+
+	public void CheckAttack(bool specialAbility)
+	{
+		bool flag = true;
+		InvItem invItem;
+		if (specialAbility)
+		{
+			invItem = this.agent.inventory.equippedSpecialAbility;
+		}
+		else
+		{
+			invItem = this.agent.inventory.equippedWeapon;
+		}
+		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
+		{
+			if (((this.mainGUI.overInterface || this.worldSpaceGUI.overInterface) && this.agent.controllerType == "Keyboard") || this.mainGUI.showingTarget || this.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks || this.mainGUI.showingInterface || this.mainGUI.preventClicks || this.mainGUI.invInterface.thrownItem != null || this.agent.isOperating)
+			{
+				flag = false;
+			}
+		}
+		if (flag && invItem != null && !this.agent.dead && this.agent.weaponCooldown <= 0f && (!this.gc.mainGUI.menuGUI.onMenu || this.gc.multiplayerMode) && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled)
+		{
+			if (invItem.itemType == "WeaponProjectile")
+			{
+				this.Shoot(specialAbility);
+				this.agent.statusEffects.RemoveInvisibleLimited();
+			}
+			else if (invItem.itemType == "WeaponThrown")
+			{
+				Item item = this.agent.inventory.ThrowWeapon(true, specialAbility, 0f, string.Empty);
+				this.agent.statusEffects.RemoveInvisibleLimited();
+			}
+			this.agent.statusEffects.ExitBox(false);
+		}
+	}
+
+	public void ThrowItem()
+	{
+		if (this.mainGUI.invInterface.thrownItem != null && !this.mainGUI.overInterface && !this.worldSpaceGUI.overInterface && !this.mainGUI.showingTarget && !this.worldSpaceGUI.openedObjectButtons && !this.worldSpaceGUI.preventClicks && !this.mainGUI.showingInterface && !this.mainGUI.preventClicks && !this.agent.dead && this.agent.weaponCooldown <= 0f && (!this.gc.mainGUI.menuGUI.onMenu || this.gc.multiplayerMode) && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled && !this.agent.isOperating)
+		{
+			InvItem thrownItem = this.mainGUI.invInterface.thrownItem;
+			if ((!thrownItem.stackable && !thrownItem.stackableContents) || thrownItem.itemType == "WeaponProjectile" || thrownItem.itemType == "WeaponMelee")
+			{
+				this.agent.inventory.ThrowItem(thrownItem, false);
+				this.agent.inventory.DestroyItem(thrownItem);
+			}
+			else
+			{
+				this.agent.inventory.ThrowItem(thrownItem, true);
+			}
+			this.mainGUI.invInterface.justThrewItem = true;
+		}
+	}
+
+	public void TargetObject()
+	{
+		if (this.mainGUI.showingTarget && !this.mainGUI.overInterface && !this.worldSpaceGUI.overInterface && !this.worldSpaceGUI.openedObjectButtons && !this.worldSpaceGUI.preventClicks && !this.mainGUI.showingInterface && !this.mainGUI.preventClicks && !this.agent.dead && this.agent.weaponCooldown <= 0f && !this.gc.mainGUI.menuGUI.onMenu && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled && !this.agent.isOperating)
+		{
+			if (this.agent.target != null)
+			{
+				if (this.agent.target.playfieldObject != null)
+				{
+					if (this.mainGUI.targetObject != null)
+					{
+						if (!this.mainGUI.targetObject.TargetObject(this.agent.target.playfieldObject, "Combine"))
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+					}
+					else if (this.mainGUI.targetItem != null)
+					{
+						if (!this.mainGUI.targetItem.TargetObject(this.agent.target.playfieldObject, "Combine"))
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+					}
+				}
+				else if (this.agent.mainGUI.invInterface.cursorTextBackgroundImage2.color != this.agent.mainGUI.invInterface.backgroundColorGreen)
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+				}
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
+		}
+	}
+
+	private void Update()
+	{
+		bool flag = false;
+		bool flag2 = false;
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			if (this.gc.playerControl.keyCheck("Attack", this.agent) && !this.agent.ghost)
+			{
+				flag = true;
+				this.holdingAttack = false;
+				if (this.agent.inventory.equippedWeapon.rapidFire && this.mainGUI.invInterface.thrownItem == null && !this.mainGUI.invInterface.justThrewItem)
+				{
+					this.holdingAttack = true;
+				}
+			}
+			else if (this.gc.playerControl.releasedAttack[this.agent.isPlayer - 1])
+			{
+				this.holdingAttack = false;
+				this.mainGUI.invInterface.justThrewItem = false;
+			}
+			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.gc.playerControl.keyCheckHeld("Attack", this.agent) && this.holdingAttack)
+			{
+				flag = true;
+			}
+			if (this.agent.agentInvDatabase.equippedSpecialAbility != null && this.agent.agentInvDatabase.equippedSpecialAbility.isWeapon && this.gc.playerControl.keyCheck("SpecialAbility", this.agent) && !this.agent.ghost)
+			{
+				flag = true;
+				this.holdingAttack = false;
+				flag2 = true;
+			}
+			if (this.thrownItemTarget != null)
+			{
+				if (this.agent.inventory.equippedWeapon.itemType == "WeaponThrown" && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead)
+				{
+					if (!this.agent.mainGUI.showingInterface && (float)this.agent.inventory.equippedWeapon.throwDistance < Vector2.Distance(this.agent.tr.position, this.mainGUI.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition)))
+					{
+						this.thrownItemTarget.SetActive(true);
+						this.thrownItemTargetTr.position = this.agent.tr.position;
+						this.thrownItemTargetMovement.RotateToMouse(this.mainGUI.agent.agentCamera.actualCamera);
+						this.thrownItemTargetMovement.MoveForwardTransform((float)this.agent.inventory.equippedWeapon.throwDistance);
+						this.thrownItemTargetTr.eulerAngles = Vector3.zero;
+					}
+					else if (this.thrownItemTarget.activeSelf)
+					{
+						this.thrownItemTarget.SetActive(false);
+					}
+				}
+				else if (this.thrownItemTarget.activeSelf)
+				{
+					this.thrownItemTarget.SetActive(false);
+				}
+			}
+		}
+		if (this.dontAttackOneFrame)
+		{
+			flag = false;
+		}
+		if (flag)
+		{
+			if (!flag2)
+			{
+				this.CheckAttack(false);
+				if (!this.justSwitchedWeapon)
+				{
+					this.agent.melee.CheckAttack(false);
+				}
+			}
+			else
+			{
+				this.CheckAttack(true);
+				if (!this.justSwitchedWeapon && this.agent.statusEffects.CanSpecialAttack(true) != null)
+				{
+					this.agent.melee.CheckAttack(true);
+				}
+			}
+			this.justSwitchedWeapon = false;
+			if (this.mainGUI.invInterface.thrownItem != null)
+			{
+				this.ThrowItem();
+			}
+			if (this.agent.target != null)
+			{
+				this.TargetObject();
+			}
+		}
+		if (this.agent.weaponCooldown > 0f)
+		{
+			this.agent.weaponCooldown -= Time.deltaTime;
+		}
+		if ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.visibleGun == null && !this.agent.dead && this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile" && this.agent.mostRecentGoal == "Battle")
+		{
+			this.ShowGun();
+		}
+		if (this.visibleTime > 0f)
+		{
+			this.visibleTime -= Time.deltaTime;
+			if (this.visibleTime <= 0f || this.agent.inventory.equippedWeapon != this.visibleGun || ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.agent.mostRecentGoal != "Battle" && this.agent.mostRecentGoal != "Flee" && this.agent.mostRecentGoal != "RobotFollow"))
+			{
+				this.HideGun();
+			}
+		}
+		if (this.agent.target != null && this.agent.controllerType != "Keyboard")
+		{
+			this.mainGUI.invInterface.TargetAnywhere(this.agent.target.tr.position, flag);
+		}
+		if (this.gc.playerControl.keyCheck("Interact", this.agent) && !this.agent.ghost && this.agent.controllerType != "Keyboard" && !this.mainGUI.showingInterface)
+		{
+			if (this.mainGUI.invInterface.thrownItem != null)
+			{
+				this.ThrowItem();
+			}
+			if (this.agent.target != null)
+			{
+				this.TargetObject();
+			}
+			if (this.agent.target != null && this.agent.controllerType != "Keyboard")
+			{
+				this.mainGUI.invInterface.TargetAnywhere(this.agent.target.tr.position, true);
+			}
+		}
+		if (this.timeSinceLastExtendedFire < 5f)
+		{
+			this.timeSinceLastExtendedFire += Time.deltaTime;
+		}
+		if (this.fleeingAndCanFire > 0f)
+		{
+			this.fleeingAndCanFire -= Time.deltaTime;
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.agent.dead)
+		{
+			base.enabled = false;
+		}
+		else if (this.agent.brain.active)
+		{
+			if (this.meshRenderer.enabled && Time.timeScale != 0f)
+			{
+				this.AimGun();
+			}
+			if (this.tr.eulerAngles.z >= 22.5f && this.tr.eulerAngles.z < 157.5f)
+			{
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agent.spr.transform.position.z + 0.0001f);
+			}
+			else
+			{
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agent.spr.transform.position.z - 0.0001f);
+			}
+		}
+		this.dontAttackOneFrame = false;
+	}
+}

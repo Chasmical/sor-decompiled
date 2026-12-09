@@ -1,0 +1,3951 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Quests : MonoBehaviour
+{
+	private GameController gc;
+
+	public RandomSelection rnd;
+
+	public TileInfo tileInfo;
+
+	public LoadLevel loadLevel;
+
+	public GameObject questMarkerPrefab;
+
+	public GameObject questMarkerSmallPrefab;
+
+	public GameObject questMarkerTextPrefab;
+
+	public GameObject chooseQuestButtonPrefab;
+
+	public List<Quest> mainQuestList = new List<Quest>();
+
+	public List<Quest> unchangingQuestList = new List<Quest>();
+
+	public List<string> questItemsGiven = new List<string>();
+
+	public List<string> questRetrieveItemsGiven = new List<string>();
+
+	public List<string> levelQuestTypes = new List<string>();
+
+	public bool settingUpQuests;
+
+	public int questTriesMain;
+
+	public int numQuests;
+
+	public bool floorComplete;
+
+	public QuestSheet questSheet;
+
+	public int questTriesTotal;
+
+	public int totalQuests;
+
+	public string oneQuest;
+
+	private bool realStarted;
+
+	private Chunk chosenChunk;
+
+	public Quest twitchQuest;
+
+	private void Awake()
+	{
+		this.questTriesTotal = 4;
+		this.totalQuests = 4;
+	}
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+	}
+
+	public void RealStart()
+	{
+		this.realStarted = true;
+		this.gc = GameController.gameController;
+		this.rnd = this.gc.GetComponent<RandomSelection>();
+		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.loadLevel = this.gc.GetComponent<LoadLevel>();
+		this.questSheet = this.gc.mainGUI.questSheetScript;
+	}
+
+	public void setupQuests()
+	{
+		this.settingUpQuests = true;
+		this.questItemsGiven.Remove("Money");
+		this.questItemsGiven.Remove("TwitchMystery");
+		if (this.oneQuest != string.Empty || this.gc.levelType == "Tutorial")
+		{
+			this.totalQuests = 1;
+		}
+		if (this.gc.challenges.Contains("Sandbox"))
+		{
+			this.totalQuests = 0;
+			this.settingUpQuests = false;
+			this.floorComplete = true;
+			this.gc.mainGUI.questNotification.showedFloorComplete = true;
+			return;
+		}
+		while (this.questTriesMain < this.questTriesTotal && this.settingUpQuests)
+		{
+			int num = 0;
+			bool flag = false;
+			while (num < 100 && !flag && this.settingUpQuests)
+			{
+				Agent agent = null;
+				Agent agent2 = null;
+				ObjectReal objectReal = null;
+				ObjectReal objectReal2 = null;
+				ObjectReal objectReal3 = null;
+				string text = string.Empty;
+				string text2 = string.Empty;
+				bool flag2 = false;
+				int num2 = 0;
+				bool flag3 = false;
+				if (this.numQuests == this.totalQuests - 1 && this.oneQuest == string.Empty && this.gc.levelType != "Tutorial")
+				{
+					flag3 = true;
+					while (!flag2 && num2 < 100)
+					{
+						int num3 = global::UnityEngine.Random.Range(0, this.gc.agentDic.Count);
+						try
+						{
+							agent = this.gc.agentDic[num3];
+							if (!this.CheckIfQuested(agent, null, "QuestGiver") && (agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer"))
+							{
+								flag2 = true;
+							}
+							if (agent.startingChunkReal.giveQuest > 0)
+							{
+								flag2 = false;
+							}
+						}
+						catch
+						{
+						}
+						num2++;
+					}
+				}
+				else
+				{
+					flag2 = true;
+				}
+				if (flag2)
+				{
+					bool flag4 = true;
+					this.chosenChunk = null;
+					if (this.gc.levelType == "Tutorial")
+					{
+						text = "Destroy";
+						foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+						{
+							ObjectReal value = keyValuePair.Value;
+							if (value.objectName == "Generator")
+							{
+								objectReal = value;
+								break;
+							}
+						}
+					}
+					else if (flag4 && this.oneQuest == string.Empty)
+					{
+						if (agent != null)
+						{
+							agent.startingChunkReal.quested = true;
+						}
+						foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
+						{
+							if (chunk.giveQuest > 0 && !chunk.quested && chunk.importantObjects.Count != 0)
+							{
+								this.chosenChunk = chunk;
+								break;
+							}
+						}
+						if (this.chosenChunk == null)
+						{
+							int num4 = 0;
+							foreach (Chunk chunk2 in this.gc.loadLevel.levelChunks)
+							{
+								if (!chunk2.quested && chunk2.importantObjects.Count != 0 && chunk2.difficultyLevel > num4)
+								{
+									num4 = chunk2.difficultyLevel;
+									this.chosenChunk = chunk2;
+								}
+							}
+						}
+						if (this.chosenChunk != null)
+						{
+							this.chosenChunk.quested = true;
+							List<string> list = new List<string>();
+							foreach (PlayfieldObject playfieldObject in this.chosenChunk.importantObjects)
+							{
+								if (playfieldObject.playfieldObjectType == "Agent")
+								{
+									agent2 = (Agent)playfieldObject;
+									if (!this.isAlignedInChunk(agent2))
+									{
+										if (agent2.prisoner > 0 && agent2.ownerID == 0)
+										{
+											bool flag5 = false;
+											for (int i = 0; i < this.gc.agentList.Count; i++)
+											{
+												if (this.gc.agentList[i].startingChunk == agent2.startingChunk && this.gc.agentList[i].prisoner > 0 && this.gc.agentList[i].prisoner != agent2.prisoner)
+												{
+													flag5 = true;
+													break;
+												}
+											}
+											if (flag5)
+											{
+												text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
+												agent2.potentialQuestTypes.Add("PrisonBreak");
+												if (!list.Contains("PrisonBreak"))
+												{
+													list.Add("PrisonBreak");
+													list.Add("PrisonBreak");
+													list.Add("PrisonBreak");
+												}
+												bool flag6 = true;
+												for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+												{
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[j]) == "Hateful")
+													{
+														flag6 = false;
+													}
+												}
+												if (flag6)
+												{
+													agent2.potentialQuestTypes.Add("Rescue");
+													if (!list.Contains("Rescue"))
+													{
+														list.Add("Rescue");
+													}
+												}
+												bool flag7 = true;
+												for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+												{
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) == "Aligned")
+													{
+														flag7 = false;
+													}
+												}
+												if (flag7)
+												{
+													agent2.potentialQuestTypes.Add("Kill");
+													if (!list.Contains("Kill"))
+													{
+														list.Add("Kill");
+													}
+												}
+											}
+											else
+											{
+												text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
+												bool flag8 = true;
+												for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+												{
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[l]) == "Hateful")
+													{
+														flag8 = false;
+													}
+												}
+												if (flag8)
+												{
+													agent2.potentialQuestTypes.Add("Rescue");
+													if (!list.Contains("Rescue"))
+													{
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+														list.Add("Rescue");
+													}
+												}
+												bool flag9 = true;
+												for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+												{
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[m]) == "Aligned")
+													{
+														flag9 = false;
+													}
+												}
+												if (flag9)
+												{
+													agent2.potentialQuestTypes.Add("Kill");
+													if (!list.Contains("Kill"))
+													{
+														list.Add("Kill");
+													}
+												}
+											}
+										}
+										else if (agent2.agentName == "Slave" && agent2.slaveOwners.Count != 0)
+										{
+											text = "FreeSlave";
+											agent2.potentialQuestTypes.Add("FreeSlave");
+											if (!list.Contains("FreeSlave"))
+											{
+												list.Add("FreeSlave");
+												list.Add("FreeSlave");
+											}
+										}
+										else
+										{
+											bool flag10 = false;
+											int num5 = 0;
+											do
+											{
+												text = this.gc.Choose<string>("Kill", "KillAll", new string[] { "KillAll", "KillAndRetrieve" });
+												bool flag11 = true;
+												for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+												{
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Aligned")
+													{
+														flag11 = false;
+													}
+												}
+												if (flag11)
+												{
+													agent2.potentialQuestTypes.Add("Kill");
+													if (!list.Contains("Kill"))
+													{
+														list.Add("Kill");
+													}
+													agent2.potentialQuestTypes.Add("KillAndRetrieve");
+													if (!list.Contains("KillAndRetrieve"))
+													{
+														list.Add("KillAndRetrieve");
+													}
+													if (agent != null)
+													{
+													}
+													flag10 = true;
+												}
+												if (agent2.ownerID != 0)
+												{
+													for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+													{
+														Agent agent3 = this.gc.agentList[num6];
+														if (agent2 != agent3 && agent2.startingChunk == agent3.startingChunk && agent2.ownerID == agent3.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard" && agent3.agentName != "Bouncer" && agent3.agentName != "Guard")
+														{
+															bool flag12 = true;
+															for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+															{
+																if (agent2.relationships.GetRel(this.gc.playerAgentList[num7]) == "Aligned")
+																{
+																	flag12 = false;
+																}
+															}
+															if (flag12)
+															{
+																agent2.potentialQuestTypes.Add("KillAll");
+																if (!list.Contains("KillAll"))
+																{
+																	list.Add("KillAll");
+																}
+																flag10 = true;
+															}
+														}
+													}
+												}
+												num5++;
+											}
+											while (!flag10 && num5 < 100);
+										}
+									}
+								}
+								else if (playfieldObject.playfieldObjectType == "ObjectReal")
+								{
+									objectReal = (ObjectReal)playfieldObject;
+									if (!this.isAlignedInChunk(objectReal))
+									{
+										if (objectReal.GetComponent<InvDatabase>() != null)
+										{
+											if (!objectReal.plantable)
+											{
+												if (objectReal.destroyableForQuest)
+												{
+													text = "DestroyAndRetrieve";
+													objectReal.potentialQuestTypes.Add("DestroyAndRetrieve");
+													if (!list.Contains("DestroyAndRetrieve"))
+													{
+														list.Add("DestroyAndRetrieve");
+													}
+												}
+												else
+												{
+													text = "Retrieve";
+													objectReal.potentialQuestTypes.Add("Retrieve");
+													if (!list.Contains("Retrieve"))
+													{
+														list.Add("Retrieve");
+													}
+												}
+											}
+										}
+										else if (objectReal.usable)
+										{
+											foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.objectRealDic)
+											{
+												ObjectReal value2 = keyValuePair2.Value;
+												if (objectReal != value2 && objectReal.startingChunk == value2.startingChunk && objectReal.objectName == value2.objectName)
+												{
+													text = "UseAll";
+													objectReal.potentialQuestTypes.Add("UseAll");
+													if (!list.Contains("UseAll"))
+													{
+														list.Add("UseAll");
+														list.Add("UseAll");
+													}
+												}
+											}
+										}
+										else
+										{
+											text = "Destroy";
+											objectReal.potentialQuestTypes.Add("Destroy");
+											if (!list.Contains("Destroy"))
+											{
+												list.Add("Destroy");
+											}
+											foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.objectRealDic)
+											{
+												ObjectReal value3 = keyValuePair3.Value;
+												if (objectReal != value3 && objectReal.startingChunk == value3.startingChunk && objectReal.objectName == value3.objectName)
+												{
+													text = "DestroyAll";
+													objectReal.potentialQuestTypes.Add("DestroyAll");
+													if (!list.Contains("DestroyAll"))
+													{
+														list.Add("DestroyAll");
+														list.Add("DestroyAll");
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+							agent2 = null;
+							objectReal = null;
+							int num8 = 0;
+							if (list.Count > 0)
+							{
+								do
+								{
+									text = list[global::UnityEngine.Random.Range(0, list.Count)];
+									num8++;
+								}
+								while (num8 < 30 && this.levelQuestTypes.Contains(text));
+								this.levelQuestTypes.Add(text);
+								foreach (PlayfieldObject playfieldObject2 in this.chosenChunk.importantObjects)
+								{
+									if (playfieldObject2.potentialQuestTypes.Contains(text))
+									{
+										if (playfieldObject2.playfieldObjectType == "Agent")
+										{
+											agent2 = (Agent)playfieldObject2;
+											break;
+										}
+										if (playfieldObject2.playfieldObjectType == "ObjectReal")
+										{
+											objectReal = (ObjectReal)playfieldObject2;
+											break;
+										}
+									}
+								}
+							}
+							else
+							{
+								Debug.Log("Couldn't find potential quest within chunk: " + this.chosenChunk);
+							}
+						}
+					}
+					if (this.oneQuest != string.Empty && this.oneQuest == "FindBombs")
+					{
+						text = "FindBombs";
+						int num9 = 0;
+						foreach (Chunk chunk3 in this.gc.loadLevel.levelChunks)
+						{
+							if (chunk3.giveQuest > 0 && !chunk3.quested)
+							{
+								foreach (KeyValuePair<int, ObjectReal> keyValuePair4 in this.gc.chestDic)
+								{
+									ObjectReal value4 = keyValuePair4.Value;
+									if (value4.startingChunkReal == chunk3 && value4.canSpill && this.gc.tileInfo.IsIndoors(value4.tr.position) && value4.objectName != "WasteBasket")
+									{
+										if (num9 == 0)
+										{
+											objectReal = value4;
+										}
+										else if (num9 == 1)
+										{
+											objectReal2 = value4;
+										}
+										else if (num9 == 2)
+										{
+											objectReal3 = value4;
+										}
+										num9++;
+										chunk3.quested = true;
+										break;
+									}
+								}
+								if (num9 == 3)
+								{
+									break;
+								}
+							}
+						}
+						int num10 = 0;
+						while (num9 < 3 && num10 < 5)
+						{
+							foreach (Chunk chunk4 in this.gc.loadLevel.levelChunks)
+							{
+								if (!chunk4.quested)
+								{
+									foreach (KeyValuePair<int, ObjectReal> keyValuePair5 in this.gc.chestDic)
+									{
+										ObjectReal value5 = keyValuePair5.Value;
+										if (value5.startingChunkReal == chunk4 && value5.canSpill && this.gc.tileInfo.IsIndoors(value5.tr.position))
+										{
+											if (num9 == 0)
+											{
+												objectReal = value5;
+											}
+											else if (num9 == 1)
+											{
+												objectReal2 = value5;
+											}
+											else if (num9 == 2)
+											{
+												objectReal3 = value5;
+											}
+											num9++;
+											chunk4.quested = true;
+											break;
+										}
+									}
+									if (num9 == 3)
+									{
+										break;
+									}
+								}
+							}
+							num10++;
+						}
+					}
+					if (text == string.Empty)
+					{
+						text = "Kill";
+					}
+					if (agent != null)
+					{
+						text2 = this.setQuestInfo(agent.agentName, text);
+					}
+					switch (text)
+					{
+					case "Deliver":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "QuestEnder");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "Destroy":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "DestroyAll":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "DestroyAndRetrieve":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "Escort":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType("Shopkeeper", agent, text2);
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "FindBombs":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, objectReal2, objectReal3, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "FreeSlave":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Slave");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "GiveStatusEffect":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Enemy");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "Kill":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Enemy");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "KillAll":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Enemy");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "KillAndRetrieve":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Enemy");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "PlantItem":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "PrisonBreak":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Prisoner");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "Rescue":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Prisoner");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "Retrieve":
+						if (objectReal == null)
+						{
+							objectReal = this.FindRetrieveLocation(null, agent, "Enemy");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "RetrieveDontKill":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Enemy");
+						}
+						if (agent2 != null)
+						{
+							objectReal = this.FindRetrieveDontKillLocation(null, agent, "Object", agent2);
+							if (objectReal != null)
+							{
+								this.SetupQuestType(text, agent, objectReal, agent2, null, flag3);
+								this.numQuests++;
+								flag = true;
+							}
+						}
+						break;
+					case "RoughUp":
+						if (agent2 == null)
+						{
+							agent2 = this.FindAgentType(text2, agent, "Enemy");
+						}
+						if (agent2 != null)
+						{
+							this.SetupQuestType(text, agent, agent2, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "UseObject":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					case "UseAll":
+						if (objectReal == null)
+						{
+							objectReal = this.FindObjectType(text2, agent, "Object");
+						}
+						if (objectReal != null)
+						{
+							this.SetupQuestType(text, agent, objectReal, null, null, flag3);
+							this.numQuests++;
+							flag = true;
+						}
+						break;
+					}
+					IL_1AA6:
+					num++;
+					continue;
+					goto IL_1AA6;
+				}
+				Debug.Log("Couldn't find quest agent");
+				this.settingUpQuests = false;
+			}
+			this.questTriesMain++;
+			if (this.numQuests >= this.totalQuests)
+			{
+				this.settingUpQuests = false;
+				Debug.Log("Set up all quests");
+			}
+		}
+		if (this.questTriesMain == this.questTriesTotal && this.settingUpQuests)
+		{
+			this.settingUpQuests = false;
+			Debug.Log("Couldn't set up all quests");
+		}
+	}
+
+	public void SetupQuestType(string randQuestType, Agent questAgent, PlayfieldObject targetObject, PlayfieldObject targetObject2, PlayfieldObject targetObject3, bool agentQuest)
+	{
+		Quest quest = new Quest();
+		this.mainQuestList.Add(quest);
+		this.unchangingQuestList.Add(quest);
+		quest.player = this.gc.playerAgent;
+		quest.questType = randQuestType;
+		quest.questFlavor = randQuestType;
+		quest.questText = "QT" + randQuestType;
+		quest.questGiver = questAgent;
+		quest.chosenChunk = this.chosenChunk;
+		if (this.chosenChunk != null)
+		{
+			quest.chosenChunkID = this.chosenChunk.chunkID;
+			this.chosenChunk.finalQuest = quest;
+		}
+		quest.killedOnQuest = new bool[10];
+		quest.angeredOnQuest = new bool[10];
+		quest.playerTally = new int[10];
+		quest.itemsDestroyed = new int[10];
+		if (questAgent != null)
+		{
+			questAgent.questGiverQuest = quest;
+		}
+		if (quest.questGiver != null)
+		{
+			quest.questGiver.objectMult.NetworkmodProtectsProperty = 0;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.startingChunk == quest.questGiver.startingChunk && agent.ownerID == quest.questGiver.ownerID)
+				{
+					agent.objectMult.NetworkmodProtectsProperty = 0;
+				}
+				if (quest.questGiver.relationships.GetRel(agent) == "Annoyed")
+				{
+					quest.questGiver.relationships.SetRel(agent, "Neutral");
+				}
+			}
+		}
+		InvItem invItem = new InvItem();
+		switch (randQuestType)
+		{
+		case "Kill":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			targetObject.GetComponent<Agent>().wontFlee = true;
+			this.GetQuestStartingItems(quest);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+			break;
+		case "KillAll":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			this.GetQuestStartingItems(quest);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+			break;
+		case "Retrieve":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			quest.questTarget1.GetComponent<ObjectReal>().NetworkquestChest = true;
+			quest.questTargetName1 = this.GetQuestRetrieveItem(quest, targetObject, null).invItemName;
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			invItem.invItemName = quest.questTargetName1;
+			invItem.SetupDetails(false);
+			quest.targetItem = invItem;
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			break;
+		case "Deliver":
+			quest.questEnder = targetObject.GetComponent<Agent>();
+			this.GetQuestStartingItems(quest);
+			quest.questTargetName1 = this.GetQuestStartingItems(quest).invItemName;
+			quest.targetItemSprite = Resources.Load<Sprite>(quest.questTargetName1);
+			invItem.invItemName = quest.questTargetName1;
+			invItem.SetupDetails(false);
+			quest.targetItem = invItem;
+			break;
+		case "KillAndRetrieve":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			targetObject.GetComponent<Agent>().wontFlee = true;
+			quest.questTargetName1 = this.GetQuestRetrieveItem(quest, targetObject, null).invItemName;
+			this.GetQuestStartingItems(quest);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.targetItemSprite = Resources.Load<Sprite>(quest.questTargetName1);
+			invItem.invItemName = quest.questTargetName1;
+			invItem.SetupDetails(false);
+			quest.targetItem = invItem;
+			quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+			break;
+		case "RetrieveDontKill":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			quest.questTarget1.GetComponent<ObjectReal>().NetworkquestChest = true;
+			quest.questTarget2 = targetObject2.GetComponent<Agent>();
+			quest.questTargetName1 = this.GetQuestRetrieveItem(quest, targetObject, null).invItemName;
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget2.objectName);
+			quest.targetItemSprite = Resources.Load<Sprite>(quest.questTargetName1);
+			invItem.invItemName = quest.questTargetName1;
+			invItem.SetupDetails(false);
+			quest.targetItem = invItem;
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			break;
+		case "Destroy":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
+			break;
+		case "DestroyAll":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
+			break;
+		case "DestroyAndRetrieve":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			quest.questTarget1.GetComponent<ObjectReal>().NetworkquestChest = true;
+			quest.questTargetName1 = this.GetQuestRetrieveItem(quest, targetObject, null).invItemName;
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.targetItemSprite = Resources.Load<Sprite>(quest.questTargetName1);
+			invItem.invItemName = quest.questTargetName1;
+			invItem.SetupDetails(false);
+			quest.targetItem = invItem;
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			break;
+		case "UseObject":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
+			break;
+		case "UseAll":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
+			break;
+		case "Rescue":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			this.GetQuestStartingItems(quest);
+			if (questAgent != null)
+			{
+				questAgent.relationships.SetRel((Agent)quest.questTarget1, "Aligned");
+				quest.questTarget1.GetComponent<Agent>().relationships.SetRel(questAgent, "Aligned");
+			}
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = 9999;
+			break;
+		case "FreeSlave":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			this.GetQuestStartingItems(quest);
+			if (questAgent != null)
+			{
+				questAgent.relationships.SetRel((Agent)quest.questTarget1, "Aligned");
+				quest.questTarget1.GetComponent<Agent>().relationships.SetRel(questAgent, "Aligned");
+			}
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = 9999;
+			break;
+		case "Escort":
+			quest.questEnder = targetObject.GetComponent<Agent>();
+			quest.questTarget1 = questAgent;
+			this.GetQuestStartingItems(quest);
+			if (questAgent != null)
+			{
+				questAgent.relationships.SetRel((Agent)quest.questTarget1, "Aligned");
+				quest.questTarget1.GetComponent<Agent>().relationships.SetRel(questAgent, "Aligned");
+			}
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.targetAgent2Sprite = Resources.Load<Sprite>(quest.questEnder.objectName);
+			break;
+		case "RoughUp":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			this.GetQuestStartingItems(quest);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+			break;
+		case "GiveStatusEffect":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			quest.questTargetName1 = this.GetQuestStatusEffect(quest);
+			this.GetQuestStartingItems(quest);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+			break;
+		case "PlantItem":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			this.GetQuestStartingItems(quest);
+			quest.targetObjectSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+			break;
+		case "PrisonBreak":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<Agent>();
+			this.GetQuestStartingItems(quest);
+			quest.targetAgentSprite = Resources.Load<Sprite>(quest.questTarget1.objectName);
+			quest.ownerID = 9999;
+			break;
+		case "FindBombs":
+			quest.questEnder = questAgent;
+			quest.questTarget1 = targetObject.GetComponent<ObjectReal>();
+			quest.questTarget1.GetComponent<ObjectReal>().NetworkquestChest = true;
+			quest.questTargetName1 = this.GetQuestRetrieveItem(quest, targetObject, "BigBomb").invItemName;
+			quest.questTarget2 = targetObject2.GetComponent<ObjectReal>();
+			quest.questTarget2.GetComponent<ObjectReal>().NetworkquestChest = true;
+			quest.questTargetName2 = this.GetQuestRetrieveItem(quest, targetObject2, "BigBomb").invItemName;
+			quest.questTarget3 = targetObject3.GetComponent<ObjectReal>();
+			quest.questTarget3.GetComponent<ObjectReal>().NetworkquestChest = true;
+			quest.questTargetName3 = this.GetQuestRetrieveItem(quest, targetObject3, "BigBomb").invItemName;
+			this.GetQuestStartingItems(quest);
+			invItem.invItemName = "BigBomb";
+			invItem.SetupDetails(false);
+			invItem.invItemCount = 3;
+			quest.targetItem = invItem;
+			quest.discovered = true;
+			break;
+		}
+		if (quest.questTarget1 != null && quest.questTarget1.GetComponent<ObjectReal>() != null)
+		{
+			quest.questTarget1.GetComponent<ObjectReal>().pickUppable = false;
+		}
+		if (quest.questTarget2 != null && quest.questTarget2.GetComponent<ObjectReal>() != null)
+		{
+			quest.questTarget2.GetComponent<ObjectReal>().pickUppable = false;
+		}
+		if (quest.questTarget3 != null && quest.questTarget3.GetComponent<ObjectReal>() != null)
+		{
+			quest.questTarget3.GetComponent<ObjectReal>().pickUppable = false;
+		}
+		if (questAgent != null)
+		{
+			quest.questEnder.questEnderQuest = quest;
+			quest.chunkQuestGiver = quest.questGiver.startingChunk;
+			quest.chunkQuestEnder = quest.questEnder.startingChunk;
+		}
+		if (quest.questTarget1 != null)
+		{
+			quest.chunkTarget = quest.questTarget1.startingChunk;
+			quest.targetIDName = quest.questTarget1.objectName;
+		}
+		if (quest.questTarget2 != null)
+		{
+			quest.chunkTarget = quest.questTarget2.startingChunk;
+			quest.targetIDName = quest.questTarget2.objectName;
+		}
+		if (this.gc.levelType != "Tutorial")
+		{
+			this.GetQuestRewards(quest);
+		}
+		this.SetupQuestMarkers(quest);
+		Debug.Log("Set up quest");
+		int num2;
+		if (!agentQuest)
+		{
+			num2 = this.AddQuest(this.gc.playerAgent, quest);
+		}
+		else
+		{
+			num2 = 3;
+		}
+		if (num2 == -1)
+		{
+			Debug.LogError("Couldn't find quest slot");
+		}
+		quest.questSlot = this.questSheet.questSlot[num2];
+		quest.questSlotNum = num2;
+		if (quest.questGiver != null)
+		{
+			quest.questGiver.objectMultPlayfield.NetworkquestNum = num2;
+		}
+		if (quest.questEnder != null)
+		{
+			quest.questEnder.objectMultPlayfield.NetworkquestNum = num2;
+		}
+		if (quest.questTarget1 != null && (quest.questTarget1.playfieldObjectType == "Agent" || quest.questTarget1.playfieldObjectType == "ObjectReal"))
+		{
+			quest.questTarget1.objectMultPlayfield.NetworkquestNum = num2;
+		}
+		if (quest.questTarget2 != null && (quest.questTarget2.playfieldObjectType == "Agent" || quest.questTarget2.playfieldObjectType == "ObjectReal"))
+		{
+			quest.questTarget2.objectMultPlayfield.NetworkquestNum = num2;
+		}
+		if (quest.questTarget3 != null && (quest.questTarget3.playfieldObjectType == "Agent" || quest.questTarget3.playfieldObjectType == "ObjectReal"))
+		{
+			quest.questTarget3.objectMultPlayfield.NetworkquestNum = num2;
+		}
+	}
+
+	public void SetupQuestSheetSprites(Quest newQuest)
+	{
+		string questType = newQuest.questType;
+		switch (questType)
+		{
+		case "Kill":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "KillAll":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "Retrieve":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "Deliver":
+			newQuest.targetItemSprite = Resources.Load<Sprite>(newQuest.questTargetName1);
+			break;
+		case "KillAndRetrieve":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			newQuest.targetItemSprite = Resources.Load<Sprite>(newQuest.questTargetName1);
+			break;
+		case "RetrieveDontKill":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget2.objectName);
+			newQuest.targetItemSprite = Resources.Load<Sprite>(newQuest.questTargetName1);
+			break;
+		case "Destroy":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "DestroyAll":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "DestroyAndRetrieve":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			newQuest.targetItemSprite = Resources.Load<Sprite>(newQuest.questTargetName1);
+			break;
+		case "UseObject":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "UseAll":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "Rescue":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "FreeSlave":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "Escort":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			newQuest.targetAgent2Sprite = Resources.Load<Sprite>(newQuest.questEnder.objectName);
+			break;
+		case "RoughUp":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "GiveStatusEffect":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "PlantItem":
+			newQuest.targetObjectSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		case "PrisonBreak":
+			newQuest.targetAgentSprite = Resources.Load<Sprite>(newQuest.questTarget1.objectName);
+			break;
+		}
+	}
+
+	public Agent FindAgentType(string questTargetName, Agent questAgent, string agentType)
+	{
+		for (int i = 0; i < 1; i++)
+		{
+			string text;
+			try
+			{
+				text = this.rnd.RandomSelect(questTargetName, "Agents");
+			}
+			catch
+			{
+				text = questTargetName;
+			}
+			List<Agent> list = new List<Agent>();
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				if (this.gc.agentList[j].agentName == text)
+				{
+					list.Add(this.gc.agentList[j]);
+				}
+			}
+			if (list.Count > 0)
+			{
+				int num = global::UnityEngine.Random.Range(0, list.Count);
+				Agent agent = list[num];
+				if (!this.CheckIfQuested(agent, questAgent, agentType))
+				{
+					return agent;
+				}
+			}
+		}
+		return null;
+	}
+
+	public ObjectReal FindObjectType(string questTargetName, Agent questAgent, string objectType)
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			string text;
+			try
+			{
+				text = this.rnd.RandomSelect(questTargetName, "Objects");
+			}
+			catch
+			{
+				text = questTargetName;
+			}
+			List<ObjectReal> list = new List<ObjectReal>();
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			{
+				if (keyValuePair.Value.objectName == text)
+				{
+					list.Add(keyValuePair.Value);
+				}
+			}
+			if (list.Count > 0)
+			{
+				int num = global::UnityEngine.Random.Range(0, list.Count);
+				ObjectReal objectReal = list[num];
+				if (!this.CheckIfQuested(objectReal, questAgent, objectType) && this.IsChunkDangerous(objectReal))
+				{
+					return objectReal;
+				}
+			}
+		}
+		Debug.Log("Couldn't FindObjectType " + questTargetName + ", " + objectType);
+		return null;
+	}
+
+	public ObjectReal FindRetrieveLocation(string questTargetName, Agent questAgent, string objectType)
+	{
+		int num = 0;
+		while (num < 30 && this.gc.chestDic.Count > 0)
+		{
+			int num2 = global::UnityEngine.Random.Range(0, this.gc.chestDic.Count);
+			ObjectReal objectReal = this.gc.chestDic[num2];
+			if (!this.CheckIfQuested(objectReal, questAgent, objectType) && this.IsChunkDangerous(objectReal))
+			{
+				return objectReal;
+			}
+			num++;
+		}
+		return null;
+	}
+
+	public ObjectReal FindRetrieveDontKillLocation(string questTargetName, Agent questAgent, string objectType, Agent questAgent2)
+	{
+		ObjectReal objectReal = new ObjectReal();
+		int num = 0;
+		while (num < 30 && this.gc.chestDic.Count > 0)
+		{
+			int num2 = global::UnityEngine.Random.Range(0, this.gc.chestDic.Count);
+			objectReal = this.gc.chestDic[num2];
+			if (objectReal.startingChunk == questAgent2.startingChunk)
+			{
+				if (questAgent2.objectMult.modProtectsProperty == 0)
+				{
+					return objectReal;
+				}
+				if (questAgent2.objectMult.modProtectsProperty > 0 && objectReal.owner > 0)
+				{
+					return objectReal;
+				}
+			}
+			num++;
+		}
+		return null;
+	}
+
+	public bool isAlignedInChunk(PlayfieldObject myTarget)
+	{
+		Agent agent = null;
+		ObjectReal objectReal = null;
+		if (myTarget.playfieldObjectType == "Agent")
+		{
+			agent = (Agent)myTarget;
+		}
+		else
+		{
+			objectReal = (ObjectReal)myTarget;
+		}
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent2 = this.gc.agentList[i];
+			if (agent != null)
+			{
+				if (agent.startingChunk == agent2.startingChunk && agent.ownerID == agent2.ownerID)
+				{
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						if (agent2.relationships.GetRel(this.gc.playerAgentList[j]) == "Aligned")
+						{
+							return true;
+						}
+					}
+				}
+			}
+			else if (objectReal != null && objectReal.startingChunk == agent2.startingChunk && objectReal.owner == agent2.ownerID)
+			{
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) == "Aligned")
+					{
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	public bool IsChunkDangerous(PlayfieldObject myObject)
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			string rel = agent.relationships.GetRel(this.gc.playerAgent);
+			if (agent.startingChunk == myObject.startingChunk)
+			{
+				TileData tileData = this.gc.tileInfo.GetTileData(myObject.transform.position);
+				if (agent.objectMult.modProtectsProperty == 0 && rel == "Hateful")
+				{
+					return true;
+				}
+				if (agent.objectMult.modProtectsProperty == 1 && tileData.owner > 0 && rel != "Aligned" && rel != "LightAligned" && rel != "Friendly" && rel != "Submissive")
+				{
+					return true;
+				}
+				if (agent.objectMult.modProtectsProperty == 2 && tileData.owner > 0 && rel != "Aligned" && rel != "LightAligned" && rel != "Friendly" && rel != "Submissive")
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public bool CheckIfQuested(PlayfieldObject object1, PlayfieldObject object2, string questerType)
+	{
+		if (!object1.CompareTag("Agent") && !object1.CompareTag("Item") && object1.startingChunk == object2.startingChunk)
+		{
+			return true;
+		}
+		if (object1.CompareTag("Agent"))
+		{
+			Agent agent = null;
+			Agent agent2 = null;
+			try
+			{
+				agent = object1.GetComponent<Agent>();
+			}
+			catch
+			{
+			}
+			try
+			{
+				agent2 = object2.GetComponent<Agent>();
+			}
+			catch
+			{
+			}
+			if (agent != null && agent.isPlayer > 0)
+			{
+				return true;
+			}
+			if (agent2 != null && agent2.isPlayer > 0)
+			{
+				return true;
+			}
+			if (agent2 != null && agent.startingChunk == agent2.startingChunk)
+			{
+				return true;
+			}
+			if (agent2 == agent)
+			{
+				return true;
+			}
+			string rel = agent.relationships.GetRel(this.gc.playerAgent);
+			if (agent.objectMult.modProtectsProperty == 1 && rel != "Aligned" && rel != "LightAligned" && rel != "Friendly" && rel != "Submissive" && rel != "Hateful" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
+			{
+				return true;
+			}
+			if (agent.objectMult.modProtectsProperty == 1 && rel == "Annoyed" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
+			{
+				return true;
+			}
+			if (rel == "Hateful" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
+			{
+				return true;
+			}
+			if (questerType == "Prisoner" && agent.prisoner == 0)
+			{
+				return true;
+			}
+			if (questerType == "Slave" && agent.slaveOwners.Count == 0)
+			{
+				return true;
+			}
+			if ((questerType == "QuestGiver" || questerType == "QuestEnder") && agent.prisoner != 0)
+			{
+				return true;
+			}
+		}
+		foreach (Quest quest in this.mainQuestList)
+		{
+			if (quest.chunkQuestGiver == object1.startingChunk)
+			{
+				return true;
+			}
+			if (quest.chunkQuestEnder == object1.startingChunk)
+			{
+				return true;
+			}
+			if (quest.chunkTarget == object1.startingChunk)
+			{
+				return true;
+			}
+			if (quest.questTarget1 == object1)
+			{
+				return true;
+			}
+			if (quest.questTarget2 == object1)
+			{
+				return true;
+			}
+			if (quest.questType == "PrisonBreak" && quest.chunkTarget == object1.startingChunk && quest.targetIDName == object1.objectName)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public InvItem GetQuestStartingItems(Quest newQuest)
+	{
+		InvItem invItem = null;
+		if (newQuest.questType == "GiveStatusEffect")
+		{
+			invItem = new InvItem();
+			invItem.invItemName = "RagePoison";
+			invItem.invItemCount = 1;
+			invItem.SetupDetails(false);
+			newQuest.startingItem1 = invItem;
+		}
+		else if (newQuest.questType == "PlantItem")
+		{
+			invItem = new InvItem();
+			bool flag;
+			do
+			{
+				flag = false;
+				invItem.invItemName = this.rnd.RandomSelect("QuestRetrieveItem", "Items");
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].inventory.HasItem(invItem.invItemName))
+					{
+						flag = true;
+					}
+				}
+			}
+			while (this.questRetrieveItemsGiven.Contains(invItem.invItemName) || flag);
+			invItem.invItemCount = 1;
+			invItem.SetupDetails(false);
+			newQuest.startingItem1 = invItem;
+		}
+		return invItem;
+	}
+
+	public InvItem GetQuestRetrieveItem(Quest newQuest, PlayfieldObject targetObject, string specificItem)
+	{
+		InvItem invItem = new InvItem();
+		if (specificItem == null)
+		{
+			bool flag;
+			do
+			{
+				flag = false;
+				invItem.invItemName = this.rnd.RandomSelect("QuestRetrieveItem", "Items");
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].inventory.HasItem(invItem.invItemName))
+					{
+						flag = true;
+					}
+				}
+			}
+			while (this.questRetrieveItemsGiven.Contains(invItem.invItemName) || flag);
+		}
+		else
+		{
+			invItem.invItemName = specificItem;
+		}
+		invItem.invItemCount = 1;
+		invItem.SetupDetails(false);
+		this.questRetrieveItemsGiven.Add(invItem.invItemName);
+		if (targetObject.CompareTag("ObjectReal"))
+		{
+			if (!targetObject.objectInvDatabase.InvItemList.Contains(null))
+			{
+				targetObject.objectInvDatabase.InvItemList[0] = new InvItem();
+			}
+			targetObject.objectInvDatabase.AddItem(invItem);
+			targetObject.objectInvDatabase.InvItemList[0].stealable = true;
+		}
+		else if (targetObject.CompareTag("Agent"))
+		{
+			Agent agent = (Agent)targetObject;
+			agent.inventory.AddItem(invItem);
+			agent.objectMult.NetworkhasQuestItem = true;
+		}
+		return invItem;
+	}
+
+	public void GetQuestRewards(Quest newQuest)
+	{
+		InvItem levelExitChallengeItem = this.GetLevelExitChallengeItem();
+		if (levelExitChallengeItem != null)
+		{
+			newQuest.reward1 = levelExitChallengeItem;
+			newQuest.reward1Sprite = Resources.Load<Sprite>(newQuest.reward1.invItemName);
+			if (newQuest.reward1.invItemName != "Money")
+			{
+			}
+		}
+		else
+		{
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "BananaPeel";
+			invItem.SetupDetails(false);
+			newQuest.reward1 = invItem;
+			newQuest.reward1Sprite = Resources.Load<Sprite>(newQuest.reward1.invItemName);
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = "Money";
+			invItem2.invItemCount = 4;
+			invItem2.SetupDetails(false);
+			newQuest.reward2 = invItem2;
+			newQuest.reward2Sprite = Resources.Load<Sprite>(newQuest.reward2.invItemName);
+		}
+	}
+
+	public string GetQuestStatusEffect(Quest newQuest)
+	{
+		return "Enraged";
+	}
+
+	public InvItem GetLevelExitChallengeItem()
+	{
+		bool flag = false;
+		string text = null;
+		string text2 = string.Empty;
+		if (this.questTriesTotal == 2)
+		{
+			if (!this.questItemsGiven.Contains("Money") && this.questTriesMain == 1)
+			{
+				text2 = this.gc.Choose<string>("Item", "Money", new string[0]);
+			}
+			else if (!this.questItemsGiven.Contains("TwitchMystery") && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)))
+			{
+				text2 = "TwitchMystery";
+			}
+			else
+			{
+				text2 = "Item";
+			}
+		}
+		else if (!this.questItemsGiven.Contains("Money"))
+		{
+			text2 = "Money";
+		}
+		else if (!this.questItemsGiven.Contains("TwitchMystery") && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)))
+		{
+			text2 = "TwitchMystery";
+		}
+		else if (this.questTriesMain == 3 && !this.gc.freeVersion && !this.gc.demoMode && this.gc.unlocks.CanDoUnlocks())
+		{
+			text2 = "Nugget";
+		}
+		else
+		{
+			text2 = "Item";
+		}
+		if (text2 == "Item")
+		{
+			for (int i = 0; i < this.loadLevel.levelSizeAxis; i++)
+			{
+				for (int j = 0; j < this.loadLevel.levelSizeAxis; j++)
+				{
+					if (this.loadLevel.mapChunkArray[i, j].special == "LevelEnd")
+					{
+						text = this.GetRewardItem();
+					}
+				}
+			}
+		}
+		else if (text2 == "TwitchMystery")
+		{
+			text = "TwitchMystery";
+		}
+		else if (text2 == "Nugget")
+		{
+			text = "Nugget";
+		}
+		else
+		{
+			text = "Money";
+		}
+		if (flag)
+		{
+		}
+		if (this.questItemsGiven.Contains(text))
+		{
+			text = null;
+		}
+		if (text == null)
+		{
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "BananaPeel";
+			invItem.SetupDetails(false);
+			invItem.invItemCount = invItem.rewardCount;
+			return invItem;
+		}
+		if (text == "TwitchMystery")
+		{
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = text;
+			invItem2.SetupDetails(false);
+			invItem2.invItemCount = invItem2.rewardCount;
+			this.questItemsGiven.Add(text);
+			return invItem2;
+		}
+		if (text != "Money" && text != "Nugget")
+		{
+			text = this.gc.playerAgent.inventory.SwapWeaponTypes(text);
+			InvItem invItem3 = new InvItem();
+			invItem3.invItemName = text;
+			invItem3.SetupDetails(false);
+			invItem3.invItemCount = invItem3.rewardCount;
+			this.questItemsGiven.Add(text);
+			return invItem3;
+		}
+		if (text == "Nugget")
+		{
+			text = this.gc.playerAgent.inventory.SwapWeaponTypes(text);
+			InvItem invItem4 = new InvItem();
+			invItem4.invItemName = text;
+			invItem4.SetupDetails(false);
+			invItem4.invItemCount = 5;
+			this.questItemsGiven.Add(text);
+			return invItem4;
+		}
+		InvItem invItem5 = new InvItem();
+		invItem5.invItemName = text;
+		invItem5.SetupDetails(false);
+		invItem5.invItemCount = global::UnityEngine.Random.Range(30, 70);
+		this.questItemsGiven.Add(text);
+		return invItem5;
+	}
+
+	public bool ItemRemovedFromGame(string myItem)
+	{
+		return this.gc.multiplayerMode && (myItem == "WaterPistol" || myItem == "RagePoison");
+	}
+
+	public string GetRewardItem()
+	{
+		string text = null;
+		int num = 0;
+		while (num < 300 && (text == null || this.questItemsGiven.Contains(text) || !this.gc.unlocks.IsUnlocked(text, "Item") || this.ItemRemovedFromGame(text)))
+		{
+			string text2 = string.Empty;
+			if (text2 == string.Empty || text2 == null)
+			{
+				text2 = "DefaultChallenge";
+			}
+			text = null;
+			if (this.gc.sessionDataBig.newRewardQueue.Count > 0)
+			{
+				text = this.gc.sessionDataBig.newRewardQueue[0];
+				this.gc.sessionDataBig.newRewardQueue.RemoveAt(0);
+			}
+			else
+			{
+				try
+				{
+					text = this.rnd.RandomSelect(text2, "Items");
+				}
+				catch
+				{
+					text = null;
+				}
+			}
+			if (text != null)
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].inventory.HasItem(text))
+					{
+						text = null;
+					}
+				}
+				InvItem invItem = new InvItem();
+				invItem.invItemName = text;
+				invItem.SetupDetails(false);
+				bool flag = true;
+				bool flag2 = true;
+				bool flag3 = true;
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					if (!this.gc.playerAgentList[j].statusEffects.hasTrait("CantUseWeapons"))
+					{
+						flag = false;
+					}
+					if (!this.gc.playerAgentList[j].statusEffects.hasTrait("CantUseWeapons2"))
+					{
+						flag2 = false;
+					}
+					if (!this.gc.playerAgentList[j].statusEffects.hasTrait("CantUseGuns"))
+					{
+						flag3 = false;
+					}
+				}
+				if (invItem.itemType == "WeaponProjectile" && flag3)
+				{
+					text = null;
+				}
+				else if ((invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee") && flag)
+				{
+					text = null;
+				}
+				else if (invItem.itemType == "WeaponThrown" && flag2)
+				{
+					text = null;
+				}
+			}
+			num++;
+		}
+		return text;
+	}
+
+	public void SetupQuestMarkers(Quest newQuest)
+	{
+		if (!this.gc.serverPlayer && (newQuest.questStatus == "Done" || newQuest.setupQuestMarkers))
+		{
+			return;
+		}
+		newQuest.setupQuestMarkers = true;
+		if (newQuest.questGiver == newQuest.questEnder && newQuest.questGiver != null)
+		{
+			this.CreateQuestMarker(newQuest.questGiver, newQuest, "QuestGiverAndEnder");
+		}
+		else if (newQuest.questGiver != null)
+		{
+			this.CreateQuestMarker(newQuest.questGiver, newQuest, "QuestGiver");
+			this.CreateQuestMarker(newQuest.questEnder, newQuest, "QuestEnder");
+		}
+		bool flag = false;
+		bool flag2 = false;
+		bool flag3 = false;
+		if (!this.gc.serverPlayer)
+		{
+			if (newQuest.questTarget1 != null && newQuest.questTarget1.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)newQuest.questTarget1;
+				if (agent != null && agent.dead && !agent.resurrect)
+				{
+					flag = true;
+				}
+			}
+			if (newQuest.questTarget2 != null && newQuest.questTarget2.playfieldObjectType == "Agent")
+			{
+				Agent agent2 = (Agent)newQuest.questTarget2;
+				if (agent2 != null && agent2.dead && !agent2.resurrect)
+				{
+					flag2 = true;
+				}
+			}
+			if (newQuest.questTarget3 != null && newQuest.questTarget3.playfieldObjectType == "Agent")
+			{
+				Agent agent3 = (Agent)newQuest.questTarget3;
+				if (agent3 != null && agent3.dead && !agent3.resurrect)
+				{
+					flag3 = true;
+				}
+			}
+			if (newQuest.questTarget1 != null && newQuest.questTarget1.playfieldObjectType == "ObjectReal")
+			{
+				ObjectReal objectReal = (ObjectReal)newQuest.questTarget1;
+				if (objectReal != null && (objectReal.destroyed || objectReal.usedObject))
+				{
+					flag = true;
+				}
+			}
+			if (newQuest.questTarget2 != null && newQuest.questTarget2.playfieldObjectType == "ObjectReal")
+			{
+				ObjectReal objectReal2 = (ObjectReal)newQuest.questTarget2;
+				if (objectReal2 != null && (objectReal2.destroyed || objectReal2.usedObject))
+				{
+					flag2 = true;
+				}
+			}
+			if (newQuest.questTarget3 != null && newQuest.questTarget3.playfieldObjectType == "ObjectReal")
+			{
+				ObjectReal objectReal3 = (ObjectReal)newQuest.questTarget3;
+				if (objectReal3 != null && (objectReal3.destroyed || objectReal3.usedObject))
+				{
+					flag3 = true;
+				}
+			}
+			if ((newQuest.questType == "Retrieve" || newQuest.questType == "KillAndRetrieve" || newQuest.questType == "FindBombs" || newQuest.questType == "DestroyAndRetrieve") && flag)
+			{
+				foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
+				{
+					Item value = keyValuePair.Value;
+					if (value.invItem.invItemName == newQuest.questTargetName1)
+					{
+						this.CreateQuestMarker(value, newQuest, "QuestTarget");
+						break;
+					}
+				}
+			}
+		}
+		if (newQuest.questTarget1 != null && !flag)
+		{
+			this.CreateQuestMarker(newQuest.questTarget1, newQuest, "QuestTarget");
+		}
+		if (newQuest.questTarget2 != null && !flag2)
+		{
+			this.CreateQuestMarker(newQuest.questTarget2, newQuest, "QuestTarget");
+		}
+		if (newQuest.questTarget3 != null && !flag3)
+		{
+			this.CreateQuestMarker(newQuest.questTarget3, newQuest, "QuestTarget");
+		}
+		if (newQuest.questType == "KillAll")
+		{
+			Agent agent4 = (Agent)newQuest.questTarget1;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent5 = this.gc.agentList[i];
+				if (newQuest.chunkTarget == agent5.startingChunk && agent5.ownerID == agent4.ownerID && agent5.agentName != "Bouncer" && agent5.agentName != "Guard")
+				{
+					if (this.gc.serverPlayer || !agent5.dead)
+					{
+						if (agent5.GetComponentInChildren<QuestMarker>() == null)
+						{
+							this.CreateQuestMarker(agent5, newQuest, "QuestTarget");
+						}
+						else if (agent5.GetComponentInChildren<QuestMarker>().quest == null)
+						{
+							this.CreateQuestMarker(agent5, newQuest, "QuestTarget");
+						}
+					}
+					agent5.wontFlee = true;
+				}
+			}
+		}
+		if (newQuest.questType == "FreeSlave")
+		{
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				Agent agent6 = this.gc.agentList[j];
+				if (newQuest.chunkTarget == agent6.startingChunk && agent6.agentName == "Slavemaster")
+				{
+					agent6.wontFlee = true;
+				}
+			}
+		}
+		if (newQuest.questType == "UseAll")
+		{
+			ObjectReal objectReal4 = (ObjectReal)newQuest.questTarget1;
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.objectRealDic)
+			{
+				ObjectReal value2 = keyValuePair2.Value;
+				if (newQuest.chunkTarget == value2.startingChunk && value2.objectName == objectReal4.objectName)
+				{
+					if (value2.GetComponentInChildren<QuestMarker>() == null)
+					{
+						this.CreateQuestMarker(value2, newQuest, "QuestTarget");
+					}
+					value2.importantToClient = true;
+					newQuest.totalTargets++;
+				}
+			}
+		}
+		if (newQuest.questType == "DestroyAll")
+		{
+			ObjectReal objectReal5 = (ObjectReal)newQuest.questTarget1;
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.objectRealDic)
+			{
+				ObjectReal value3 = keyValuePair3.Value;
+				if (newQuest.chunkTarget == value3.startingChunk && value3.objectName == objectReal5.objectName)
+				{
+					if (this.gc.serverPlayer || !value3.destroyed)
+					{
+						if (value3.GetComponentInChildren<QuestMarker>() == null)
+						{
+							this.CreateQuestMarker(value3, newQuest, "QuestTarget");
+						}
+					}
+					newQuest.totalTargets++;
+				}
+			}
+		}
+		if (newQuest.questType == "PrisonBreak")
+		{
+			for (int k = 0; k < this.gc.agentList.Count; k++)
+			{
+				Agent agent7 = this.gc.agentList[k];
+				if (newQuest.chunkTarget == agent7.startingChunk && agent7.prisoner > 0 && agent7.GetComponentInChildren<QuestMarker>() == null)
+				{
+					this.CreateQuestMarker(agent7, newQuest, "QuestTarget");
+				}
+			}
+		}
+	}
+
+	public void CreateQuestMarker(PlayfieldObject myObject, Quest newQuest, string markerType)
+	{
+		this.CreateQuestMarker(myObject, newQuest, markerType, null);
+	}
+
+	public void CreateQuestMarker(PlayfieldObject myObject, Quest newQuest, string markerType, string homeBaseMarkerType)
+	{
+		Vector3 vector = new Vector3(0f, 0f, 0f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		if (newQuest != null)
+		{
+			gameObject.name = markerType + " (" + newQuest.questType + ")";
+		}
+		else
+		{
+			gameObject.name = markerType + " (" + myObject.objectName + ")";
+		}
+		gameObject.transform.SetParent(myObject.transform);
+		QuestMarker component = gameObject.GetComponent<QuestMarker>();
+		component.quest = newQuest;
+		Vector3 vector2 = new Vector3(0f, 0f, 0f);
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
+		if (newQuest != null)
+		{
+			gameObject2.name = markerType + " (" + newQuest.questType + ")";
+			gameObject3.name = markerType + " (" + newQuest.questType + ")";
+		}
+		else
+		{
+			gameObject2.name = markerType + " (" + myObject.objectName + ")";
+			gameObject3.name = markerType + " (" + myObject.objectName + ")";
+		}
+		gameObject2.transform.SetParent(this.gc.minimap.transform);
+		gameObject3.transform.SetParent(this.gc.minimapBig.transform);
+		gameObject2.transform.localScale = new Vector3(1f, 1f, 1f);
+		gameObject3.transform.localScale = new Vector3(1f, 1f, 1f);
+		QuestMarkerSmall component2 = gameObject2.GetComponent<QuestMarkerSmall>();
+		QuestMarkerSmall component3 = gameObject3.GetComponent<QuestMarkerSmall>();
+		component2.NetworkminimapBig = false;
+		component3.NetworkminimapBig = true;
+		component2.quest = newQuest;
+		component3.quest = newQuest;
+		float num = 1.5f;
+		if (markerType == "NonQuestObject" || markerType == "NonQuestAgent")
+		{
+			num = 1f;
+		}
+		component3.transform.localScale = new Vector3(num, num, 1f);
+		QuestMarkerText questMarkerText = null;
+		if (newQuest != null)
+		{
+			Debug.Log("CREATE: " + newQuest.questType + " - " + markerType);
+		}
+		if (markerType == "QuestTarget")
+		{
+			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+			gameObject4.name = markerType + " (" + newQuest.questType + ")";
+			gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
+			questMarkerText.playfieldObject = myObject;
+			questMarkerText.quest = newQuest;
+			questMarkerText.questMarker = component;
+			component.questMarkerText = questMarkerText;
+			questMarkerText.canvasGroup.alpha = 0f;
+			if ((newQuest.questType == "Kill" || newQuest.questType == "KillAll" || newQuest.questType == "KillAndRetrieve") && myObject.playfieldObjectType == "Agent")
+			{
+				myObject.GetComponent<Agent>().killForQuest = newQuest;
+			}
+			if ((newQuest.questType == "Rescue" || newQuest.questType == "FreeSlave") && myObject.playfieldObjectType == "Agent")
+			{
+				myObject.GetComponent<Agent>().rescueForQuest = newQuest;
+				myObject.GetComponent<ObjectMult>().NetworkrescuingForQuest = true;
+			}
+			if (newQuest.questType == "Destroy" || newQuest.questType == "DestroyAll")
+			{
+				myObject.GetComponent<ObjectReal>().destroyForQuest = newQuest;
+			}
+			if (newQuest.questType == "DestroyAndRetrieve" && myObject.playfieldObjectType == "ObjectReal")
+			{
+				myObject.GetComponent<ObjectReal>().useForQuest = newQuest;
+			}
+			if (newQuest.questType == "UseObject" || newQuest.questType == "UseAll")
+			{
+				myObject.GetComponent<ObjectReal>().useForQuest = newQuest;
+			}
+			if (newQuest.questType == "PlantItem")
+			{
+				myObject.GetComponent<ObjectReal>().useForQuest = newQuest;
+			}
+			if (newQuest.questType == "FindBombs" && !this.gc.loadComplete)
+			{
+				myObject.GetComponent<ObjectReal>().useForQuest = newQuest;
+			}
+			newQuest.lineQuestMarkers.Add(component);
+		}
+		component.questMarkerSmall = component2;
+		component.questMarkerSmall2 = component3;
+		component2.questMarker = component;
+		component3.questMarker = component;
+		component.smallImage = gameObject2.GetComponent<Image>();
+		component.smallImage2 = gameObject3.GetComponent<Image>();
+		if (myObject.playfieldObjectType == "Agent")
+		{
+			Agent agent = (Agent)myObject;
+			component2.NetworkmarkerName = agent.agentRealName;
+			component3.NetworkmarkerName = agent.agentRealName;
+		}
+		else if (myObject.playfieldObjectType == "ObjectReal")
+		{
+			ObjectReal objectReal = (ObjectReal)myObject;
+			component2.NetworkmarkerName = objectReal.objectRealRealName;
+			component3.NetworkmarkerName = objectReal.objectRealRealName;
+		}
+		else if (myObject.playfieldObjectType == "Item")
+		{
+			Item item = (Item)myObject;
+			component2.NetworkmarkerName = item.invItem.invItemRealName;
+			component3.NetworkmarkerName = item.invItem.invItemRealName;
+		}
+		if (markerType != "NonQuestObject" && myObject.nonQuestObjectMarker != null)
+		{
+			global::UnityEngine.Object.Destroy(myObject.nonQuestObjectMarker);
+		}
+		if (markerType != "NonQuestAgent" && myObject.nonQuestObjectMarker != null)
+		{
+			global::UnityEngine.Object.Destroy(myObject.nonQuestObjectMarker);
+		}
+		switch (markerType)
+		{
+		case "QuestGiver":
+			component.Networkgiver = true;
+			myObject.questObjectMarker = component;
+			break;
+		case "QuestEnder":
+			component.Networkender = true;
+			myObject.questObjectMarker = component;
+			break;
+		case "QuestGiverAndEnder":
+			component.Networkgiver = true;
+			component.Networkender = true;
+			myObject.questObjectMarker = component;
+			break;
+		case "QuestTarget":
+			component.Networktarget = true;
+			myObject.questObjectMarker = component;
+			break;
+		case "NonQuestObject":
+			component.NetworknonQuestObject = true;
+			myObject.nonQuestObjectMarker = component;
+			break;
+		case "NonQuestAgent":
+			component.NetworknonQuestAgent = true;
+			myObject.nonQuestObjectMarker = component;
+			break;
+		case "HomeBaseMarker":
+		{
+			component.NetworkhomeBaseMarkerType = homeBaseMarkerType;
+			myObject.homeBaseMarker = component;
+			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+			gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
+			gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
+			questMarkerText.playfieldObject = myObject;
+			questMarkerText.questMarker = component;
+			component.questMarkerText = questMarkerText;
+			break;
+		}
+		}
+		if (this.gc.multiplayerMode && markerType != "NonQuestObject" && markerType != "NonQuestAgent" && this.gc.levelType != "HomeBase")
+		{
+			base.StartCoroutine(this.StartQuestMarkers(component, component2, component3, questMarkerText));
+		}
+	}
+
+	private IEnumerator StartQuestMarkers(QuestMarker questMarker, QuestMarkerSmall questMarkerSmall, QuestMarkerSmall questMarkerSmall2, QuestMarkerText questMarkerText)
+	{
+		yield return null;
+		if (!questMarker.reallyStarted)
+		{
+			questMarker.StartReal();
+		}
+		if (!questMarkerSmall.reallyStarted)
+		{
+			questMarkerSmall.StartReal();
+		}
+		if (!questMarkerSmall2.reallyStarted)
+		{
+			questMarkerSmall2.StartReal();
+		}
+		if (questMarkerText != null && !questMarkerText.reallyStarted)
+		{
+			questMarkerText.StartReal();
+		}
+		yield break;
+	}
+
+	public int AddQuest(Agent myAgent, Quest myQuest)
+	{
+		int num = 0;
+		int num2 = 0;
+		foreach (InvItem invItem in myAgent.inventory.InvItemList)
+		{
+			if (invItem != null && invItem.invItemName == null)
+			{
+				num++;
+			}
+		}
+		if (myQuest.startingItem1 != null && (!myQuest.startingItem1.stackable || !myAgent.inventory.HasItem(myQuest.startingItem1.invItemName)))
+		{
+			num2++;
+		}
+		if (myQuest.startingItem2 != null && (!myQuest.startingItem2.stackable || !myAgent.inventory.HasItem(myQuest.startingItem2.invItemName)))
+		{
+			num2++;
+		}
+		if (num2 > num)
+		{
+			myAgent.inventory.PlayerFullResponse(myAgent);
+		}
+		else
+		{
+			myAgent.myQuests.Add(myQuest);
+			myQuest.questStatus = "Accepted";
+			myQuest.wasAccepted = true;
+			this.gc.audioHandler.Play(myAgent, "QuestAccept");
+			myQuest.player = myAgent;
+			myAgent.mainGUI.HideQuestSheet();
+			if (myQuest.questGiver != null)
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					this.gc.playerAgentList[i].SetTeleportQuest(myQuest);
+				}
+			}
+			if (myQuest.startingItem1 != null)
+			{
+				myAgent.inventory.AddItem(myQuest.startingItem1);
+			}
+			if (myQuest.startingItem2 != null)
+			{
+				myAgent.inventory.AddItem(myQuest.startingItem2);
+			}
+			if (myQuest.questType == "Escort")
+			{
+				Agent agent = (Agent)myQuest.questTarget1;
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					if (agent.relationships.GetRel(this.gc.playerAgentList[j]) != "Aligned")
+					{
+						agent.relationships.SetRel(this.gc.playerAgentList[j], "LightAligned");
+						this.gc.playerAgentList[j].relationships.SetRel(agent, "LightAligned");
+					}
+				}
+				agent.relationships.JoinParty(myQuest.player);
+				agent.job = "Follow";
+				agent.employer = myQuest.player;
+				agent.SetTraversable(string.Empty);
+				agent.following = myQuest.player;
+				agent.prisonEscape = 0;
+			}
+			if (myQuest.questType == "Rescue" || myQuest.questType == "FreeSlave")
+			{
+				Agent agent2 = (Agent)myQuest.questTarget1;
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned")
+					{
+						agent2.relationships.SetRel(this.gc.playerAgentList[k], "LightAligned");
+						this.gc.playerAgentList[k].relationships.SetRel(agent2, "LightAligned");
+					}
+				}
+			}
+			for (int l = 0; l < this.questSheet.numQuestSlots; l++)
+			{
+				if (this.questSheet.questSlot[l].myQuest == null)
+				{
+					this.questSheet.questSlot[l].myQuest = myQuest;
+					return l;
+				}
+			}
+		}
+		return -1;
+	}
+
+	public void AddQuestLight(Agent myAgent, Quest myQuest)
+	{
+		myAgent.myQuests.Add(myQuest);
+		myQuest.questStatus = "Accepted";
+		myQuest.wasAccepted = true;
+		myQuest.player = myAgent;
+		if (myQuest.questGiver != null)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].SetTeleportQuest(myQuest);
+			}
+		}
+		if (myQuest.questType == "Escort")
+		{
+			Agent agent = (Agent)myQuest.questTarget1;
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (agent.relationships.GetRel(this.gc.playerAgentList[j]) != "Aligned")
+				{
+					agent.relationships.SetRel(this.gc.playerAgentList[j], "LightAligned");
+					this.gc.playerAgentList[j].relationships.SetRel(agent, "LightAligned");
+				}
+			}
+			agent.relationships.JoinParty(myQuest.player);
+			agent.job = "Follow";
+			agent.employer = myQuest.player;
+			agent.SetTraversable(string.Empty);
+			agent.following = myQuest.player;
+			agent.prisonEscape = 0;
+		}
+		if (myQuest.questType == "Rescue" || myQuest.questType == "FreeSlave")
+		{
+			Agent agent2 = (Agent)myQuest.questTarget1;
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			{
+				if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned")
+				{
+					agent2.relationships.SetRel(this.gc.playerAgentList[k], "LightAligned");
+					this.gc.playerAgentList[k].relationships.SetRel(agent2, "LightAligned");
+				}
+			}
+		}
+	}
+
+	public bool AgentHasSpaceForReward(Agent myAgent, Quest myQuest)
+	{
+		if (myQuest.reward1 == null)
+		{
+			return true;
+		}
+		if (myQuest.reward1.invItemName == "Nugget")
+		{
+			return true;
+		}
+		int num = 0;
+		int num2 = 0;
+		if (myAgent == null)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (myQuest.player == this.gc.playerAgentList[i])
+				{
+					myAgent = this.gc.playerAgentList[i];
+				}
+			}
+		}
+		if (myAgent == null)
+		{
+			myAgent = this.gc.playerAgent;
+			myQuest.player = myAgent;
+		}
+		if (myQuest.questType == "Retrieve" || myQuest.questType == "Deliver" || myQuest.questType == "KillAndRetrieve" || myQuest.questType == "RetrieveDontKill" || myQuest.questType == "DestroyAndRetrieve")
+		{
+			num++;
+		}
+		foreach (InvItem invItem in myAgent.inventory.InvItemList)
+		{
+			if (invItem != null && invItem.invItemName == null)
+			{
+				num++;
+			}
+		}
+		if (myQuest.reward1 != null && (!myQuest.reward1.stackable || !myAgent.inventory.HasItem(myQuest.reward1.invItemName)))
+		{
+			num2++;
+		}
+		if (myQuest.reward2 != null && (!myQuest.reward2.stackable || !myAgent.inventory.HasItem(myQuest.reward2.invItemName)))
+		{
+			num2++;
+		}
+		return num2 <= num;
+	}
+
+	public void CompleteQuest(Agent myAgent, Quest myQuest)
+	{
+		int num = 0;
+		if (myAgent == null)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (myQuest.player == this.gc.playerAgentList[i])
+				{
+					myAgent = this.gc.playerAgentList[i];
+				}
+			}
+		}
+		bool flag = this.AgentHasSpaceForReward(myAgent, myQuest);
+		if (num != -99)
+		{
+			if (myQuest.questType == "Retrieve" || myQuest.questType == "Deliver" || myQuest.questType == "KillAndRetrieve" || myQuest.questType == "RetrieveDontKill" || myQuest.questType == "DestroyAndRetrieve")
+			{
+				bool flag2 = false;
+				bool flag3 = false;
+				int num2 = 0;
+				foreach (InvItem invItem in myAgent.inventory.InvItemList)
+				{
+					if (invItem.invItemName == myQuest.questTargetName1 && !flag2)
+					{
+						flag2 = true;
+						myAgent.inventory.SubtractFromItemCount(num2, 1, false);
+						myAgent.objectMult.DestroyInvItemByName(invItem);
+					}
+					if (invItem.invItemName == myQuest.questTargetName2 && !flag3)
+					{
+						flag3 = true;
+						myAgent.inventory.SubtractFromItemCount(num2, 1, false);
+						myAgent.objectMult.DestroyInvItemByName(invItem);
+					}
+					num2++;
+				}
+			}
+			if (myQuest.questType == "FindBombs")
+			{
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					foreach (InvItem invItem2 in this.gc.playerAgentList[j].inventory.InvItemList)
+					{
+						if (invItem2.invItemName == myQuest.questTargetName1)
+						{
+							this.gc.playerAgentList[j].inventory.DestroyItem(invItem2);
+							this.gc.playerAgentList[j].objectMult.DestroyInvItemByName(invItem2);
+						}
+					}
+				}
+				this.gc.clock.StopClock();
+				this.gc.levelFeelingsScript.EndLevelFeeling();
+			}
+			if (myQuest.questType == "Rescue" || myQuest.questType == "Escort")
+			{
+				Agent agent = (Agent)myQuest.questTarget1;
+				agent.relationships.LeaveParty(myAgent);
+				agent.job = string.Empty;
+				agent.jobBig = string.Empty;
+				agent.following = null;
+				agent.employer = null;
+				agent.SetTraversable(string.Empty);
+				agent.prisonEscape = 0;
+				agent.defaultGoal = "Idle";
+				agent.settingNewHealth = true;
+				agent.halfEndurance = false;
+				agent.halfEndurancePlus = false;
+				agent.SetEndurance(agent.enduranceStatMod);
+				agent.StartCoroutine(agent.SetHealthDelay(agent.healthMax));
+				agent.objectMult.NetworkrescuingForQuest = false;
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					agent.relationships.SetRel(this.gc.playerAgentList[k], "Neutral");
+					agent.relationships.SetupRelationshipOriginal(this.gc.playerAgentList[k]);
+					this.gc.playerAgentList[k].relationships.SetRel(agent, "Neutral");
+					if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned")
+					{
+						agent.relationships.SetRel(this.gc.playerAgentList[k], "Friendly");
+					}
+				}
+			}
+			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && (myAgent.dead || myAgent.ghost))
+			{
+				List<Agent> list = new List<Agent>();
+				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+				{
+					if (!this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
+					{
+						list.Add(this.gc.playerAgentList[l]);
+					}
+				}
+				if (list.Count > 0)
+				{
+					int num3 = global::UnityEngine.Random.RandomRange(0, list.Count);
+					myAgent = list[num3];
+				}
+			}
+			if (myQuest.reward1 != null)
+			{
+				if (myQuest.reward1.invItemName != "TwitchMystery")
+				{
+					myAgent.inventory.dontPlayPickupSound = true;
+					if (!flag)
+					{
+						if (myQuest.reward1 != null)
+						{
+							myAgent.inventory.DropNewItem(myQuest.reward1);
+						}
+						if (myQuest.reward2 != null)
+						{
+							myAgent.inventory.DropNewItem(myQuest.reward2);
+						}
+					}
+					else
+					{
+						if (myQuest.reward1 != null)
+						{
+							myAgent.inventory.AddItem(myQuest.reward1.invItemName, myQuest.reward1.invItemCount);
+						}
+						if (myQuest.reward2 != null)
+						{
+							myAgent.inventory.AddItem(myQuest.reward2.invItemName, myQuest.reward2.invItemCount);
+						}
+					}
+				}
+				else if (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards))
+				{
+					base.StartCoroutine(this.GetTwitchReward(myAgent, myQuest));
+				}
+			}
+			base.StartCoroutine(this.SkillPointsLate(myAgent, myQuest, true));
+			if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+			{
+				for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+				{
+					if (this.gc.playerAgentList[m] != myAgent)
+					{
+						base.StartCoroutine(this.SkillPointsLate(this.gc.playerAgentList[m], myQuest, false));
+					}
+				}
+			}
+			base.StartCoroutine(this.gc.mainGUI.questNotification.MissionComplete(myQuest.reward1, myQuest.reward2, myAgent, myQuest));
+			if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime"))
+			{
+				this.gc.clock.AddMoreTime(60, true, myAgent);
+			}
+			myQuest.questStatus = "Done";
+			this.RemoveQuest(myAgent, myQuest);
+			if (myQuest.questGiver != null)
+			{
+				myQuest.questGiver.questGiverQuest = null;
+				myQuest.questEnder.questEnderQuest = null;
+			}
+			this.gc.playerAgent.mainGUI.HideQuestSheet();
+		}
+	}
+
+	public IEnumerator GetTwitchReward(Agent myAgent, Quest myQuest)
+	{
+		yield return new WaitForSeconds(0.4f);
+		this.twitchQuest = myQuest;
+		this.gc.mainGUI.ShowScrollingMenu("Rewards", null, myAgent);
+		yield break;
+	}
+
+	public IEnumerator SkillPointsLate(Agent myAgent, Quest myQuest, bool fullPoints)
+	{
+		yield return new WaitForSeconds(0.1f);
+		if (myQuest.chosenChunk == null)
+		{
+			myAgent.skillPoints.AddPoints("CompleteMission", 1);
+		}
+		else if (fullPoints)
+		{
+			myAgent.skillPoints.AddPoints("CompleteMission", myQuest.chosenChunk.difficultyLevel);
+			bool flag = true;
+			bool flag2 = true;
+			for (int i = 0; i < 10; i++)
+			{
+				if (myQuest.angeredOnQuest[i])
+				{
+					flag = false;
+				}
+				if (myQuest.killedOnQuest[i])
+				{
+					flag2 = false;
+				}
+			}
+			if (flag)
+			{
+				myAgent.skillPoints.AddPoints("NotAlertedBonus");
+			}
+			if (flag2)
+			{
+				myAgent.skillPoints.AddPoints("NoKillBonus");
+			}
+		}
+		else if (myAgent.health != 0f)
+		{
+			myAgent.skillPoints.AddPoints("CompleteMissionReduced", myQuest.chosenChunk.difficultyLevel);
+		}
+		yield break;
+	}
+
+	public void RemoveQuest(Agent myAgent, Quest myQuest)
+	{
+		if (myQuest.questStatus == "Failed")
+		{
+			myAgent.myQuests.Remove(myQuest);
+			this.mainQuestList.Remove(myQuest);
+		}
+		else if (myQuest.questStatus == "Done")
+		{
+			myAgent.myQuests.Remove(myQuest);
+			this.mainQuestList.Remove(myQuest);
+		}
+		else
+		{
+			myQuest.questStatus = "NotAccepted";
+			myQuest.chooseQuestButton = null;
+			myQuest.chooseQuestButton2 = null;
+			myAgent.myQuests.Remove(myQuest);
+			myQuest.player = null;
+		}
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.gc.playerAgentList[i].ResetTeleportQuest();
+		}
+		if (myAgent.myQuests.Count > 0)
+		{
+			if (myQuest.wasAccepted)
+			{
+				foreach (ChooseQuestButton chooseQuestButton in this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList)
+				{
+					if (chooseQuestButton.quest == myAgent.myQuests[0])
+					{
+						chooseQuestButton.PressedChoose();
+					}
+				}
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					foreach (ChooseQuestButton chooseQuestButton2 in this.gc.playerAgent2.mainGUI.questSheetScript.chooseQuestButtonList)
+					{
+						if (chooseQuestButton2.quest == myAgent.myQuests[0])
+						{
+							chooseQuestButton2.PressedChoose();
+						}
+					}
+					if (this.gc.fourPlayerMode)
+					{
+						foreach (ChooseQuestButton chooseQuestButton3 in this.gc.playerAgent3.mainGUI.questSheetScript.chooseQuestButtonList)
+						{
+							if (chooseQuestButton3.quest == myAgent.myQuests[0])
+							{
+								chooseQuestButton3.PressedChoose();
+							}
+						}
+						foreach (ChooseQuestButton chooseQuestButton4 in this.gc.playerAgent4.mainGUI.questSheetScript.chooseQuestButtonList)
+						{
+							if (chooseQuestButton4.quest == myAgent.myQuests[0])
+							{
+								chooseQuestButton4.PressedChoose();
+							}
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			this.gc.playerAgent.mainGUI.questSheetScript.myQuest = null;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.mainGUI.questSheetScript.myQuest = null;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.mainGUI.questSheetScript.myQuest = null;
+					this.gc.playerAgent4.mainGUI.questSheetScript.myQuest = null;
+				}
+			}
+		}
+		int num = 0;
+		foreach (ChooseQuestButton chooseQuestButton5 in this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList)
+		{
+			if (chooseQuestButton5.quest == myQuest)
+			{
+				global::UnityEngine.Object.Destroy(chooseQuestButton5.gameObject);
+				myAgent.mainGUI.questSheetScript.chooseQuestButtonList.Remove(chooseQuestButton5);
+				for (int j = num; j < this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList.Count; j++)
+				{
+					ChooseQuestButton chooseQuestButton6 = this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList[j];
+					chooseQuestButton6.transform.localPosition = new Vector3(chooseQuestButton6.transform.localPosition.x, chooseQuestButton6.transform.localPosition.y + 32f, chooseQuestButton6.transform.localPosition.z);
+				}
+				break;
+			}
+			num++;
+		}
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			{
+				Agent agent = this.gc.playerAgentList[k];
+				if (agent.isPlayer != 1)
+				{
+					foreach (ChooseQuestButton chooseQuestButton7 in agent.mainGUI.questSheetScript.chooseQuestButtonList)
+					{
+						if (chooseQuestButton7.quest == myQuest)
+						{
+							global::UnityEngine.Object.Destroy(chooseQuestButton7.gameObject);
+							agent.mainGUI.questSheetScript.chooseQuestButtonList.Remove(chooseQuestButton7);
+							for (int l = num; l < agent.mainGUI.questSheetScript.chooseQuestButtonList.Count; l++)
+							{
+								ChooseQuestButton chooseQuestButton8 = agent.mainGUI.questSheetScript.chooseQuestButtonList[l];
+								chooseQuestButton8.transform.localPosition = new Vector3(chooseQuestButton8.transform.localPosition.x, chooseQuestButton8.transform.localPosition.y + 32f, chooseQuestButton8.transform.localPosition.z);
+							}
+							break;
+						}
+						num++;
+					}
+				}
+			}
+		}
+		bool flag = true;
+		foreach (Quest quest in this.mainQuestList)
+		{
+			if (quest.questGiver == null)
+			{
+				flag = false;
+			}
+		}
+		if (flag)
+		{
+			this.floorComplete = true;
+			if (this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.CallRpcFloorComplete();
+			}
+		}
+		if (myQuest.wasAccepted)
+		{
+			this.gc.playerAgent.mainGUI.HideQuestSheet();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.mainGUI.HideQuestSheet();
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.mainGUI.HideQuestSheet();
+					this.gc.playerAgent4.mainGUI.HideQuestSheet();
+				}
+			}
+		}
+	}
+
+	public void SetQuestProgress(Quest myQuest, string questStatus)
+	{
+		this.SetQuestProgress(myQuest, questStatus, null);
+	}
+
+	public void SetQuestProgress(Quest myQuest, string questStatus, string extraDetails)
+	{
+		if (questStatus == "Failed")
+		{
+			myQuest.questStatus = "Failed";
+			myQuest.failureReason = extraDetails;
+			this.gc.audioHandler.Play(myQuest.player, "QuestFail");
+			Debug.Log("QUESTFAIL: " + myQuest.questType + " - " + extraDetails);
+		}
+		else if (questStatus == "Accepted")
+		{
+			if (myQuest.wasAccepted)
+			{
+				myQuest.questStatus = "Accepted";
+			}
+		}
+		else if (myQuest.questStatus != "NotAccepted")
+		{
+			myQuest.questStatus = questStatus;
+			if (questStatus == "Completed" && myQuest.questGiver != null && !myQuest.setTeleportOnce)
+			{
+				myQuest.setTeleportOnce = true;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					this.gc.playerAgentList[i].SetTeleportQuest(myQuest);
+				}
+			}
+		}
+	}
+
+	public void doPlayerTally(Quest quest)
+	{
+		if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+		{
+			int num = 0;
+			bool flag = false;
+			for (int i = 0; i < 10; i++)
+			{
+				if (quest.playerTally[i] > num)
+				{
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						if (this.gc.playerAgentList[j].isPlayer == i + 1)
+						{
+							quest.player = this.gc.playerAgentList[j];
+						}
+					}
+					num = quest.playerTally[i];
+					flag = true;
+				}
+			}
+			if (!flag)
+			{
+				quest.player = this.gc.playerAgent;
+				List<Agent> list = new List<Agent>();
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					if ((!this.gc.playerAgentList[k].dead || this.gc.playerAgentList[k].fakeDead) && !this.gc.playerAgentList[k].ghost)
+					{
+						list.Add(this.gc.playerAgentList[k]);
+					}
+				}
+				if (list.Count > 0)
+				{
+					int num2 = global::UnityEngine.Random.Range(0, list.Count);
+					quest.player = list[num2];
+				}
+			}
+		}
+	}
+
+	public void QuestUpdate()
+	{
+		foreach (Quest quest in this.mainQuestList)
+		{
+			string questType = quest.questType;
+			switch (questType)
+			{
+			case "Kill":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (agent.dead && !agent.resurrect)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					if (agent.lastHitByAgent != null)
+					{
+						for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+						{
+							if (agent.lastHitByAgent == this.gc.playerAgentList[i])
+							{
+								quest.player = this.gc.playerAgentList[i];
+							}
+						}
+					}
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				break;
+			}
+			case "KillAll":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				bool flag = false;
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					Agent agent2 = this.gc.agentList[j];
+					if (quest.chunkTarget == agent2.startingChunk && agent2.ownerID == agent.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard")
+					{
+						if (!agent2.dead || agent2.resurrect)
+						{
+							flag = true;
+						}
+						else if (agent2.questTrigger == 0 && agent2.GetComponentInChildren<QuestMarker>() != null)
+						{
+							agent2.questTrigger = 1;
+							global::UnityEngine.Object.Destroy(agent2.GetComponentInChildren<QuestMarker>().gameObject);
+						}
+					}
+				}
+				if (!flag)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					this.doPlayerTally(quest);
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				break;
+			}
+			case "Retrieve":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				if (quest.triggerPoint == 0 && !this.gc.objectRealDic.ContainsValue(objectReal))
+				{
+					quest.triggerPoint = 1;
+					foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
+					{
+						Item value = keyValuePair.Value;
+						if (value.invItem.invItemName == quest.questTargetName1)
+						{
+							this.CreateQuestMarker(value, quest, "QuestTarget");
+							break;
+						}
+					}
+				}
+				if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1))
+				{
+					this.SetQuestProgress(quest, "Completed");
+					quest.tookRetrieveTarget = true;
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+				{
+					bool flag2 = false;
+					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+					{
+						if (this.gc.playerAgentList[k].inventory.HasItem(quest.questTargetName1))
+						{
+							this.SetQuestProgress(quest, "Completed");
+							quest.tookRetrieveTarget = true;
+							quest.player = this.gc.playerAgentList[k];
+							if (quest.questGiver == null)
+							{
+								base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+							}
+							flag2 = true;
+							break;
+						}
+					}
+					if (!flag2)
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+				}
+				break;
+			}
+			case "Deliver":
+				if (quest.player.inventory.HasItem(quest.questTargetName1) && Vector2.Distance(quest.player.transform.position, quest.questEnder.transform.position) < this.loadLevel.halfChunkSize)
+				{
+					this.SetQuestProgress(quest, "Completed");
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				break;
+			case "KillAndRetrieve":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (agent.dead && !agent.resurrect && quest.triggerPoint == 0)
+				{
+					quest.triggerPoint = 1;
+					bool flag3 = false;
+					foreach (KeyValuePair<int, Item> keyValuePair2 in this.gc.itemDic)
+					{
+						Item value2 = keyValuePair2.Value;
+						if (value2.invItem.invItemName == quest.questTargetName1)
+						{
+							this.CreateQuestMarker(value2, quest, "QuestTarget");
+							flag3 = true;
+							break;
+						}
+					}
+					if (!flag3)
+					{
+						bool flag4 = true;
+						for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+						{
+							if (this.gc.playerAgentList[l].inventory.HasItem(quest.questTargetName1))
+							{
+								flag4 = false;
+							}
+						}
+						if (flag4)
+						{
+							this.SetQuestProgress(quest, "Failed", "FailLostItem");
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+						}
+					}
+					if (agent.GetComponentInChildren<QuestMarker>() != null)
+					{
+						global::UnityEngine.Object.Destroy(agent.GetComponentInChildren<QuestMarker>().gameObject);
+					}
+				}
+				else if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1))
+				{
+					this.SetQuestProgress(quest, "Completed");
+					quest.tookRetrieveTarget = true;
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else if (quest.questStatus != "Failed")
+				{
+					if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+					else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+					{
+						bool flag5 = false;
+						for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+						{
+							if (this.gc.playerAgentList[m].inventory.HasItem(quest.questTargetName1))
+							{
+								this.SetQuestProgress(quest, "Completed");
+								quest.tookRetrieveTarget = true;
+								quest.player = this.gc.playerAgentList[m];
+								if (quest.questGiver == null)
+								{
+									base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+								}
+								flag5 = true;
+								break;
+							}
+						}
+						if (!flag5)
+						{
+							this.SetQuestProgress(quest, "Accepted");
+						}
+					}
+				}
+				break;
+			}
+			case "RetrieveDontKill":
+			{
+				Agent agent = (Agent)quest.questTarget2;
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				if (quest.triggerPoint == 0 && !this.gc.objectRealDic.ContainsValue(objectReal))
+				{
+					quest.triggerPoint = 1;
+					foreach (KeyValuePair<int, Item> keyValuePair3 in this.gc.itemDic)
+					{
+						Item value3 = keyValuePair3.Value;
+						if (value3.invItem.invItemName == quest.questTargetName1)
+						{
+							this.CreateQuestMarker(value3, quest, "QuestTarget");
+							break;
+						}
+					}
+				}
+				if (!agent.dead || agent.resurrect)
+				{
+					if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1))
+					{
+						this.SetQuestProgress(quest, "Completed");
+						quest.tookRetrieveTarget = true;
+					}
+					else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+					else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+					{
+						bool flag6 = false;
+						for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+						{
+							if (this.gc.playerAgentList[n].inventory.HasItem(quest.questTargetName1))
+							{
+								this.SetQuestProgress(quest, "Completed");
+								quest.tookRetrieveTarget = true;
+								quest.player = this.gc.playerAgentList[n];
+								flag6 = true;
+								break;
+							}
+						}
+						if (!flag6)
+						{
+							this.SetQuestProgress(quest, "Accepted");
+						}
+					}
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Failed");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				break;
+			}
+			case "Destroy":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				if (this.gc.objectRealDic.ContainsValue((ObjectReal)quest.questTarget1))
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Completed");
+					if (objectReal.lastHitByAgent != null)
+					{
+						for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
+						{
+							if (objectReal.lastHitByAgent == this.gc.playerAgentList[num2])
+							{
+								quest.player = this.gc.playerAgentList[num2];
+							}
+						}
+					}
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				break;
+			}
+			case "DestroyAll":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				bool flag = false;
+				int num3 = 0;
+				foreach (KeyValuePair<int, ObjectReal> keyValuePair4 in this.gc.objectRealDic)
+				{
+					ObjectReal value4 = keyValuePair4.Value;
+					if (quest.chunkTarget == value4.startingChunk && value4.objectName == objectReal.objectName)
+					{
+						num3++;
+						flag = true;
+					}
+				}
+				if (flag)
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Completed");
+					this.doPlayerTally(quest);
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				break;
+			}
+			case "DestroyAndRetrieve":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				if (this.gc.objectRealDic.ContainsValue(objectReal))
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				else if (quest.triggerPoint == 0)
+				{
+					quest.triggerPoint = 1;
+					foreach (KeyValuePair<int, Item> keyValuePair5 in this.gc.itemDic)
+					{
+						Item value5 = keyValuePair5.Value;
+						if (value5.invItem.invItemName == quest.questTargetName1)
+						{
+							this.CreateQuestMarker(value5, quest, "QuestTarget");
+							break;
+						}
+					}
+				}
+				else if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1))
+				{
+					this.SetQuestProgress(quest, "Completed");
+					quest.tookRetrieveTarget = true;
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+				{
+					bool flag7 = false;
+					for (int num4 = 0; num4 < this.gc.playerAgentList.Count; num4++)
+					{
+						if (this.gc.playerAgentList[num4].inventory.HasItem(quest.questTargetName1))
+						{
+							this.SetQuestProgress(quest, "Completed");
+							quest.tookRetrieveTarget = true;
+							quest.player = this.gc.playerAgentList[num4];
+							if (quest.questGiver == null)
+							{
+								base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+							}
+							flag7 = true;
+							break;
+						}
+					}
+					if (!flag7)
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+				}
+				break;
+			}
+			case "UseObject":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				if (this.gc.objectRealDic.ContainsValue(objectReal))
+				{
+					if (!objectReal.usedObject)
+					{
+						this.SetQuestProgress(quest, "Completed");
+						quest.player = objectReal.usedQuestObject;
+						if (quest.questGiver == null)
+						{
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+						}
+					}
+					else
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+				}
+				break;
+			}
+			case "UseAll":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				bool flag = false;
+				int num3 = 0;
+				foreach (KeyValuePair<int, ObjectReal> keyValuePair6 in this.gc.objectRealDic)
+				{
+					ObjectReal value6 = keyValuePair6.Value;
+					if (quest.chunkTarget == value6.startingChunk && value6.objectName == objectReal.objectName)
+					{
+						num3++;
+						if (!value6.usedObject)
+						{
+							flag = true;
+						}
+						else if (value6.questTrigger == 0 && value6.GetComponentInChildren<QuestMarker>() != null)
+						{
+							value6.questTrigger = 1;
+							global::UnityEngine.Object.Destroy(value6.GetComponentInChildren<QuestMarker>().gameObject);
+						}
+					}
+				}
+				if (!flag)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					this.doPlayerTally(quest);
+					this.gc.tileInfo.TurnOffLights(quest.chosenChunk.chunkID);
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				break;
+			}
+			case "FreeSlave":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (agent.dead && !agent.resurrect)
+				{
+					this.SetQuestProgress(quest, "Failed", "FailKilledSlave");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				else if (agent.slaveOwners.Count == 0)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					if (agent.formerSlaveOwner.isPlayer == 0)
+					{
+						if (agent.formerSlaveOwner.lastHitByAgent != null)
+						{
+							for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+							{
+								if (agent.formerSlaveOwner.lastHitByAgent == this.gc.playerAgentList[num5])
+								{
+									quest.player = this.gc.playerAgentList[num5];
+								}
+							}
+						}
+					}
+					else
+					{
+						for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
+						{
+							if (agent.formerSlaveOwner == this.gc.playerAgentList[num6])
+							{
+								quest.player = this.gc.playerAgentList[num6];
+							}
+						}
+					}
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else
+				{
+					for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+					{
+						if (agent.relationships.GetRel(this.gc.playerAgentList[num7]) == "Hateful")
+						{
+							this.SetQuestProgress(quest, "Failed", "FailSlaveHatesYou");
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+						}
+					}
+				}
+				break;
+			}
+			case "Rescue":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (quest.questGiver != null)
+				{
+					if (Vector2.Distance(agent.transform.position, quest.questEnder.transform.position) < this.loadLevel.halfChunkSize)
+					{
+						this.SetQuestProgress(quest, "Completed");
+						this.doPlayerTally(quest);
+						if (quest.questGiver == null)
+						{
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+						}
+					}
+					else
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+				}
+				else if (!agent.wantsToExit && Vector2.Distance(agent.transform.position, this.gc.startingPoint.tr.position) < this.loadLevel.halfChunkSize)
+				{
+					agent.wantsToExit = true;
+				}
+				else if (agent.reachedExit)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					this.doPlayerTally(quest);
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				if (agent.prisoner == 0 && !quest.tookRetrieveTarget && quest.questStatus == "Accepted")
+				{
+					Agent agent3 = this.gc.playerAgent;
+					if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+					{
+						agent3 = this.gc.playerAgent;
+					}
+					else
+					{
+						bool flag8 = false;
+						if (Door.freerAgent != null && Door.freerAgent.isPlayer > 0)
+						{
+							agent3 = Door.freerAgent;
+							flag8 = true;
+						}
+						if (!flag8)
+						{
+							float num8 = 100000f;
+							for (int num9 = 0; num9 < this.gc.playerAgentList.Count; num9++)
+							{
+								float num10 = Vector2.Distance(this.gc.playerAgentList[num9].tr.position, agent.tr.position);
+								if (num10 < num8)
+								{
+									agent3 = this.gc.playerAgentList[num9];
+									num8 = num10;
+								}
+							}
+						}
+					}
+					if (agent3.isPlayer > 0)
+					{
+						quest.playerTally[agent3.isPlayer - 1]++;
+					}
+					quest.tookRetrieveTarget = true;
+					agent.relationships.JoinParty(agent3);
+					agent.job = "Follow";
+					agent.employer = agent3;
+					agent.SetTraversable(string.Empty);
+					agent.following = agent3;
+					if (quest.questGiver == null)
+					{
+						agent.SayDialogue("RescueStart", true);
+					}
+					else
+					{
+						agent.SayDialogue("RescueToAgent", true);
+					}
+					if (quest.questGiver == null)
+					{
+						this.CreateQuestMarker(this.gc.elevatorDown, quest, "QuestTarget");
+					}
+					else
+					{
+						this.CreateQuestMarker(quest.questGiver, quest, "QuestTarget");
+					}
+					if (quest.questGiver == null)
+					{
+						agent.questObjectMarker.questMarkerText.SetText("RescueMarker2");
+					}
+					else
+					{
+						agent.questObjectMarker.questMarkerText.SetText("RescueMarker3");
+					}
+				}
+				if (agent.dead && !agent.resurrect && !agent.reachedExit)
+				{
+					this.SetQuestProgress(quest, "Failed", "FailKilledPrisoner");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				for (int num11 = 0; num11 < this.gc.playerAgentList.Count; num11++)
+				{
+					if (agent.relationships.GetRel(this.gc.playerAgentList[num11]) == "Hateful")
+					{
+						this.SetQuestProgress(quest, "Failed", "FailPrisonerHatesYou");
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+					}
+				}
+				break;
+			}
+			case "Escort":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (Vector2.Distance(agent.transform.position, quest.questEnder.transform.position) < this.loadLevel.halfChunkSize)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				if (agent.dead && !agent.resurrect)
+				{
+					this.SetQuestProgress(quest, "Failed", "FailKilledEscort");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				for (int num12 = 0; num12 < this.gc.playerAgentList.Count; num12++)
+				{
+					if (agent.relationships.GetRel(this.gc.playerAgentList[num12]) == "Hateful")
+					{
+						this.SetQuestProgress(quest, "Failed", "FailEscortHatesYou");
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+					}
+				}
+				break;
+			}
+			case "RoughUp":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalName == "Flee")
+				{
+					quest.player = this.gc.playerAgent;
+					if (agent.lastHitByAgent != null)
+					{
+						for (int num13 = 0; num13 < this.gc.playerAgentList.Count; num13++)
+						{
+							if (agent.lastHitByAgent == this.gc.playerAgentList[num13])
+							{
+								quest.player = this.gc.playerAgentList[num13];
+							}
+						}
+					}
+					this.SetQuestProgress(quest, "Completed");
+				}
+				if (agent.dead && !agent.resurrect)
+				{
+					this.SetQuestProgress(quest, "Failed");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				break;
+			}
+			case "GiveStatusEffect":
+			{
+				Agent agent = (Agent)quest.questTarget1;
+				if (agent.statusEffects.hasStatusEffect(quest.questTargetName1))
+				{
+					this.SetQuestProgress(quest, "Completed");
+					quest.player = this.gc.playerAgent;
+					if (agent.lastHitByAgent != null)
+					{
+						for (int num14 = 0; num14 < this.gc.playerAgentList.Count; num14++)
+						{
+							if (agent.lastHitByAgent == this.gc.playerAgentList[num14])
+							{
+								quest.player = this.gc.playerAgentList[num14];
+							}
+						}
+					}
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				if (agent.dead && !agent.resurrect && quest.questStatus != "Completed")
+				{
+					this.SetQuestProgress(quest, "Failed");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				break;
+			}
+			case "PlantItem":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				if (this.gc.objectRealDic.ContainsValue(objectReal))
+				{
+					if (!objectReal.usedObject)
+					{
+						this.SetQuestProgress(quest, "Completed");
+						quest.player = objectReal.usedQuestObject;
+						if (quest.questGiver == null)
+						{
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+						}
+					}
+					else
+					{
+						this.SetQuestProgress(quest, "Accepted");
+					}
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Failed", "FailPlantLocationDestroyed");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				break;
+			}
+			case "PrisonBreak":
+			{
+				bool flag = false;
+				bool flag9 = false;
+				for (int num15 = 0; num15 < this.gc.agentList.Count; num15++)
+				{
+					Agent agent4 = this.gc.agentList[num15];
+					if (quest.chunkTarget == agent4.startingChunk)
+					{
+						if (agent4.dead && !agent4.resurrect && agent4.questTrigger == 0 && agent4.prisoner > 0 && agent4.GetComponentInChildren<QuestMarker>() != null)
+						{
+							agent4.questTrigger = 1;
+							global::UnityEngine.Object.Destroy(agent4.GetComponentInChildren<QuestMarker>().gameObject);
+						}
+						if (!agent4.dead || agent4.resurrect || agent4.prisoner <= 0)
+						{
+							if (agent4.prisoner > 0 || agent4.prisonEscape > 0)
+							{
+								flag9 = true;
+							}
+						}
+						if (agent4.prisoner > 0 && (!agent4.dead || agent4.resurrect))
+						{
+							flag = true;
+						}
+						else if (agent4.questTrigger == 0 && (!agent4.dead || agent4.resurrect) && agent4.GetComponentInChildren<QuestMarker>() != null)
+						{
+							agent4.questTrigger = 1;
+							global::UnityEngine.Object.Destroy(agent4.GetComponentInChildren<QuestMarker>().gameObject);
+							if (Door.freerAgent != null && Door.freerAgent.isPlayer > 0)
+							{
+								quest.playerTally[Door.freerAgent.isPlayer - 1]++;
+							}
+						}
+					}
+				}
+				if (!flag9)
+				{
+					this.SetQuestProgress(quest, "Failed", "FailKilledAllPrisoners");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				else if (flag)
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				else
+				{
+					this.doPlayerTally(quest);
+					this.SetQuestProgress(quest, "Completed");
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				break;
+			}
+			case "FindBombs":
+			{
+				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
+				ObjectReal objectReal2 = (ObjectReal)quest.questTarget2;
+				ObjectReal objectReal3 = (ObjectReal)quest.questTarget3;
+				int[] array = new int[10];
+				if (quest.triggerPoint == 0 && objectReal != null && (!this.gc.objectRealDic.ContainsValue(objectReal) || !objectReal.objectInvDatabase.HasItem(quest.questTargetName1)))
+				{
+					quest.triggerPoint = 1;
+					quest.targetItem.invItemCount--;
+					if (this.gc.objectRealDic.ContainsValue(objectReal))
+					{
+						global::UnityEngine.Object.Destroy(objectReal.questObjectMarker.gameObject);
+					}
+					foreach (KeyValuePair<int, Item> keyValuePair7 in this.gc.itemDic)
+					{
+						Item value7 = keyValuePair7.Value;
+						if (value7.invItem.invItemName == quest.questTargetName1)
+						{
+							this.CreateQuestMarker(value7, quest, "QuestTarget");
+							break;
+						}
+					}
+				}
+				if (quest.triggerPoint2 == 0 && objectReal2 != null && (!this.gc.objectRealDic.ContainsValue(objectReal2) || !objectReal2.objectInvDatabase.HasItem(quest.questTargetName2)))
+				{
+					quest.triggerPoint2 = 1;
+					quest.targetItem.invItemCount--;
+					if (this.gc.objectRealDic.ContainsValue(objectReal2))
+					{
+						global::UnityEngine.Object.Destroy(objectReal2.questObjectMarker.gameObject);
+					}
+					foreach (KeyValuePair<int, Item> keyValuePair8 in this.gc.itemDic)
+					{
+						Item value8 = keyValuePair8.Value;
+						if (value8.invItem.invItemName == quest.questTargetName2)
+						{
+							this.CreateQuestMarker(value8, quest, "QuestTarget");
+							break;
+						}
+					}
+				}
+				if (quest.triggerPoint3 == 0 && objectReal3 != null && (!this.gc.objectRealDic.ContainsValue(objectReal3) || !objectReal3.objectInvDatabase.HasItem(quest.questTargetName3)))
+				{
+					quest.triggerPoint3 = 1;
+					quest.targetItem.invItemCount--;
+					if (this.gc.objectRealDic.ContainsValue(objectReal3))
+					{
+						global::UnityEngine.Object.Destroy(objectReal3.questObjectMarker.gameObject);
+					}
+					foreach (KeyValuePair<int, Item> keyValuePair9 in this.gc.itemDic)
+					{
+						Item value9 = keyValuePair9.Value;
+						if (value9.invItem.invItemName == quest.questTargetName3)
+						{
+							this.CreateQuestMarker(value9, quest, "QuestTarget");
+							break;
+						}
+					}
+				}
+				for (int num16 = 0; num16 < this.gc.playerAgentList.Count; num16++)
+				{
+					foreach (InvItem invItem in this.gc.playerAgentList[num16].inventory.InvItemList)
+					{
+						if (invItem.invItemName == quest.questTargetName1)
+						{
+							array[num16] += invItem.invItemCount;
+						}
+					}
+				}
+				int num17 = 0;
+				for (int num18 = 0; num18 < array.Length; num18++)
+				{
+					array[num18] += quest.itemsDestroyed[num18];
+					num17 += array[num18];
+				}
+				int num19 = 0;
+				if (objectReal != null)
+				{
+					num19++;
+				}
+				if (objectReal2 != null)
+				{
+					num19++;
+				}
+				if (objectReal3 != null)
+				{
+					num19++;
+				}
+				if (num17 == num19)
+				{
+					this.SetQuestProgress(quest, "Completed");
+					quest.tookRetrieveTarget = true;
+					int num20 = 0;
+					for (int num21 = 0; num21 < this.gc.playerAgentList.Count; num21++)
+					{
+						if (array[num21] >= num20)
+						{
+							quest.player = this.gc.playerAgentList[num21];
+							num20 = array[num21];
+						}
+					}
+					if (quest.questGiver == null)
+					{
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
+					}
+				}
+				else
+				{
+					this.SetQuestProgress(quest, "Accepted");
+				}
+				break;
+			}
+			}
+			IL_2319:
+			if (quest.questGiver != null)
+			{
+				if (quest.questEnder.dead && !quest.questEnder.resurrect)
+				{
+					this.SetQuestProgress(quest, "Failed", "FailKilledQuestGiver");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				if (quest.questGiver.dead && !quest.questGiver.resurrect && quest.questStatus == "NotAccepted")
+				{
+					this.SetQuestProgress(quest, "Failed", "FailKilledQuestGiver");
+					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+				}
+				for (int num22 = 0; num22 < this.gc.playerAgentList.Count; num22++)
+				{
+					Relationship relationship = quest.questGiver.relationships.RelDic[this.gc.playerAgentList[num22].UID];
+					if (relationship.relType == "Hateful" || (relationship.relType == "Annoyed" && relationship.relStrikes > 1))
+					{
+						this.SetQuestProgress(quest, "Failed", "FailQuestGiverHatesYou");
+						base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
+					}
+				}
+				continue;
+			}
+			continue;
+			goto IL_2319;
+		}
+	}
+
+	public IEnumerator QuestUpdateBig(Quest quest, string status)
+	{
+		yield return null;
+		if (this.mainQuestList.Contains(quest) && !this.gc.loadLevel.restartingGame)
+		{
+			if (status == "Completed")
+			{
+				this.CompleteQuest(quest.player, quest);
+			}
+			else if (status == "Failed")
+			{
+				if (quest.wasAccepted)
+				{
+					base.StartCoroutine(this.gc.mainGUI.questNotification.MissionFailed(quest.failureReason, quest));
+				}
+				this.RemoveQuest(quest.player, quest);
+			}
+		}
+		yield break;
+	}
+
+	public string setQuestInfo(string agentName, string questType)
+	{
+		string text = string.Empty;
+		if (agentName != null)
+		{
+			if (!(agentName == "DrugDealer"))
+			{
+				if (!(agentName == "Gangbanger"))
+				{
+					if (!(agentName == "GangbangerB"))
+					{
+						if (agentName == "Shopkeeper")
+						{
+							switch (questType)
+							{
+							case "Deliver":
+								text = "Shopkeeper";
+								break;
+							case "Destroy":
+								text = "TrashCan";
+								break;
+							case "DestroyAndRetrieve":
+								text = "TrashCan";
+								break;
+							case "Escort":
+								text = "Shopkeeper";
+								break;
+							case "FreeSlave":
+								text = "Slave";
+								break;
+							case "GiveStatusEffect":
+								text = "Shopkeeper";
+								break;
+							case "Kill":
+								text = this.gc.Choose<string>("Shopkeeper", "Hooligans", new string[0]);
+								break;
+							case "KillAndRetrieve":
+								text = this.gc.Choose<string>("Shopkeeper", "Hooligans", new string[0]);
+								break;
+							case "PrisonBreak":
+								text = "Shopkeeper";
+								break;
+							case "Rescue":
+								text = "Prostitute";
+								break;
+							case "RetrieveDontKill":
+								text = "Shopkeeper";
+								break;
+							case "RoughUp":
+								text = "Hooligans";
+								break;
+							case "UseObject":
+								text = "Computer";
+								break;
+							}
+						}
+					}
+					else
+						switch (questType)
+						{
+						case "Deliver":
+							text = "GangbangerB";
+							break;
+						case "Destroy":
+							text = "TrashCan";
+							break;
+						case "DestroyAndRetrieve":
+							text = "TrashCan";
+							break;
+						case "Escort":
+							text = "GangbangerB";
+							break;
+						case "FreeSlave":
+							text = "Slave";
+							break;
+						case "GiveStatusEffect":
+							text = this.gc.Choose<string>("HooligansNoGangbangers", "BusinessOwners", new string[0]);
+							break;
+						case "Kill":
+							text = this.gc.Choose<string>("Gangbanger", "HooligansNoGangbangers", new string[] { "BusinessOwners" });
+							break;
+						case "KillAndRetrieve":
+							text = this.gc.Choose<string>("Gangbanger", "HooligansNoGangbangers", new string[] { "BusinessOwners" });
+							break;
+						case "PrisonBreak":
+							text = "GangbangerB";
+							break;
+						case "Rescue":
+							text = "GangbangerB";
+							break;
+						case "RetrieveDontKill":
+							text = this.gc.Choose<string>("HooligansNoGangbangers", "BusinessOwners", new string[0]);
+							break;
+						case "RoughUp":
+							text = this.gc.Choose<string>("HooligansNoGangbangers", "BusinessOwners", new string[0]);
+							break;
+						case "UseObject":
+							text = "Computer";
+							break;
+						}
+				}
+				else
+					switch (questType)
+					{
+					case "Deliver":
+						text = "Gangbanger";
+						break;
+					case "Destroy":
+						text = "TrashCan";
+						break;
+					case "DestroyAndRetrieve":
+						text = "TrashCan";
+						break;
+					case "Escort":
+						text = "Gangbanger";
+						break;
+					case "FreeSlave":
+						text = "Slave";
+						break;
+					case "GiveStatusEffect":
+						text = this.gc.Choose<string>("HooligansNoGangbangers", "BusinessOwners", new string[0]);
+						break;
+					case "Kill":
+						text = this.gc.Choose<string>("GangbangerB", "HooligansNoGangbangers", new string[] { "BusinessOwners" });
+						break;
+					case "KillAndRetrieve":
+						text = this.gc.Choose<string>("GangbangerB", "HooligansNoGangbangers", new string[] { "BusinessOwners" });
+						break;
+					case "PrisonBreak":
+						text = "Gangbanger";
+						break;
+					case "Rescue":
+						text = "Gangbanger";
+						break;
+					case "RetrieveDontKill":
+						text = this.gc.Choose<string>("HooligansNoGangbangers", "BusinessOwners", new string[0]);
+						break;
+					case "RoughUp":
+						text = this.gc.Choose<string>("HooligansNoGangbangers", "BusinessOwners", new string[0]);
+						break;
+					case "UseObject":
+						text = "Computer";
+						break;
+					}
+			}
+			else
+				switch (questType)
+				{
+				case "Deliver":
+					text = "Hooligans";
+					break;
+				case "Destroy":
+					text = "TrashCan";
+					break;
+				case "DestroyAndRetrieve":
+					text = "TrashCan";
+					break;
+				case "Escort":
+					text = "Shopkeeper";
+					break;
+				case "FreeSlave":
+					text = "Slave";
+					break;
+				case "GiveStatusEffect":
+					text = "Shopkeeper";
+					break;
+				case "Kill":
+					text = this.gc.Choose<string>("DrugDealer", "Shopkeeper", new string[] { "Hooligans" });
+					break;
+				case "KillAndRetrieve":
+					text = this.gc.Choose<string>("DrugDealer", "Shopkeeper", new string[] { "Hooligans" });
+					break;
+				case "PrisonBreak":
+					text = this.gc.Choose<string>("DrugDealer", "Slave", new string[0]);
+					break;
+				case "Rescue":
+					text = this.gc.Choose<string>("Prostitute", "Slave", new string[0]);
+					break;
+				case "RetrieveDontKill":
+					text = "Shopkeeper";
+					break;
+				case "RoughUp":
+					text = "Hooligans";
+					break;
+				case "UseObject":
+					text = "Computer";
+					break;
+				}
+		}
+		if (text != null)
+		{
+			return text;
+		}
+		Debug.Log("SetQuestInfo failed on " + agentName + ", " + questType);
+		return null;
+	}
+
+	private void Update()
+	{
+		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame)
+		{
+			this.QuestUpdate();
+			if (this.gc.multiplayerMode)
+			{
+				for (int i = 0; i < this.unchangingQuestList.Count; i++)
+				{
+					Quest quest = this.unchangingQuestList[i];
+					if (quest.questStatus != quest.previousQuestStatus)
+					{
+						quest.previousQuestStatus = quest.questStatus;
+						if (i == 0)
+						{
+							this.gc.playerAgent.objectMult.NetworkquestStatus1 = quest.questStatus;
+						}
+						else if (i == 1)
+						{
+							this.gc.playerAgent.objectMult.NetworkquestStatus2 = quest.questStatus;
+						}
+						else if (i == 2)
+						{
+							this.gc.playerAgent.objectMult.NetworkquestStatus3 = quest.questStatus;
+						}
+						else if (i == 3)
+						{
+							this.gc.playerAgent.objectMult.NetworkquestStatus4 = quest.questStatus;
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,168 @@
+﻿using System;
+using System.Collections;
+using Steamworks;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class FeedbackForm : MonoBehaviour
+{
+	private GameController gc;
+
+	public GameObject mainMenu;
+
+	private InputField feedbackName;
+
+	private InputField feedbackEmail;
+
+	public InputField feedbackText;
+
+	public Button sendButton;
+
+	public Button closeButton;
+
+	private Text feedbackStatus;
+
+	private bool sent;
+
+	private const string allowedChars = "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789";
+
+	private const string secretKey = "MahSecret";
+
+	private const string mailScriptURL = "http://mattdabrowski.net/MailScript.php";
+
+	private SendResult uploadReturn;
+
+	public bool isRunning;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+	}
+
+	private void Start()
+	{
+	}
+
+	public void JustOpened()
+	{
+		this.feedbackStatus = base.transform.FindChild("FeedbackStatus").GetComponent<Text>();
+		this.feedbackName = base.transform.Find("FeedbackName").GetComponent<InputField>();
+		this.feedbackEmail = base.transform.Find("FeedbackEmail").GetComponent<InputField>();
+		this.feedbackText = base.transform.FindChild("Scroll View").transform.FindChild("Viewport").transform.Find("FeedbackInput").GetComponent<InputField>();
+		this.sendButton = base.transform.Find("FeedbackSendButton").GetComponent<Button>();
+		this.closeButton = base.transform.Find("FeedbackCloseButton").GetComponent<Button>();
+		this.sendButton.interactable = true;
+		this.feedbackStatus.text = string.Empty;
+	}
+
+	public void SubmitFeedback()
+	{
+		base.StartCoroutine(this.submitForm());
+	}
+
+	private IEnumerator submitForm()
+	{
+		bool error = false;
+		this.isRunning = true;
+		this.sendButton.interactable = false;
+		this.closeButton.interactable = false;
+		if (string.IsNullOrEmpty(this.feedbackText.text))
+		{
+			this.uploadReturn = SendResult.FIELDS_EMPTY;
+			error = true;
+		}
+		if (!error)
+		{
+			string hash = MailUtils.getMD5("user@user.comFeedbackMahSecret");
+			string myName = "User";
+			string myEmail = "user@user.com";
+			string randLetters = string.Empty;
+			for (int i = 0; i < 6; i++)
+			{
+				int num = global::UnityEngine.Random.Range(0, 26);
+				char c = (char)(97 + num);
+				randLetters += c;
+			}
+			string subj = "Feedback";
+			string steamName = string.Empty;
+			if (SteamManager.Initialized)
+			{
+				steamName = SteamFriends.GetPersonaName();
+			}
+			string url = string.Concat(new string[]
+			{
+				"http://mattdabrowski.net/MailScript.php?message=",
+				WWW.EscapeURL(string.Concat(new object[]
+				{
+					this.feedbackName.text,
+					"\n",
+					this.feedbackEmail.text,
+					"\n",
+					steamName,
+					"\n\n",
+					this.gc.version,
+					" - ",
+					this.gc.versionDate,
+					" - ",
+					Application.platform,
+					"\n\n",
+					this.feedbackText.text
+				})),
+				"&subject=",
+				WWW.EscapeURL(subj),
+				"&email=",
+				myEmail,
+				"&name=",
+				myName,
+				"&hash=",
+				hash
+			});
+			WWW www = new WWW(url);
+			yield return www;
+			if (!string.IsNullOrEmpty(www.error))
+			{
+				Debug.Log(www.error);
+				this.uploadReturn = SendResult.OTHER;
+			}
+			else
+			{
+				this.uploadReturn = SendResult.SUCCESSFUL;
+			}
+		}
+		this.updateStatus();
+		this.isRunning = false;
+		yield break;
+	}
+
+	private void updateStatus()
+	{
+		switch (this.uploadReturn)
+		{
+		case SendResult.INVALID_EMAIL:
+			this.feedbackStatus.text = "Invalid E-Mail";
+			this.sendButton.interactable = true;
+			this.closeButton.interactable = true;
+			break;
+		case SendResult.FIELDS_EMPTY:
+			this.feedbackStatus.text = "Message field must be filled in";
+			this.sendButton.interactable = true;
+			this.closeButton.interactable = true;
+			break;
+		case SendResult.SUCCESSFUL:
+			this.feedbackStatus.text = "Successfully sent";
+			this.closeButton.interactable = true;
+			this.feedbackText.text = string.Empty;
+			break;
+		case SendResult.CAPTCHA_NOT_MATCH:
+			this.feedbackStatus.text = "Captcha does not match";
+			this.sendButton.interactable = true;
+			this.closeButton.interactable = true;
+			break;
+		default:
+			this.feedbackStatus.text = "An error has occurred";
+			this.sendButton.interactable = true;
+			this.closeButton.interactable = true;
+			break;
+		}
+	}
+}

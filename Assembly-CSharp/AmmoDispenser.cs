@@ -1,0 +1,294 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class AmmoDispenser : ObjectReal
+{
+	[SyncVar]
+	public int hacked;
+
+	private float animationCountdown;
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.shiftTowardWalls = true;
+		this.faceAwayFromWalls = true;
+		this.fourDirection = true;
+		this.shiftAmountEW = 0.2f;
+		this.shiftAmountN = 0.36f;
+		base.NetworkdamageThreshold = 30;
+		base.Networkhackable = true;
+		this.pickUppable = true;
+		this.customShadow = true;
+		this.electronic = true;
+		this.animates = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		base.MinimapDisplay();
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		if (!base.isBroken())
+		{
+			bool flag = false;
+			for (int i = 0; i < this.interactingAgent.inventory.InvItemList.Count; i++)
+			{
+				if (this.interactingAgent.inventory.InvItemList[i].itemType == "WeaponProjectile")
+				{
+					flag = true;
+					break;
+				}
+			}
+			if (flag)
+			{
+				base.ShowObjectButtons();
+			}
+			else
+			{
+				this.interactingAgent.SayDialogue("CantUseAmmoDispenser");
+				base.StopInteraction();
+			}
+		}
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			base.DestroyLightReal();
+		}
+	}
+
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		if (!base.isBroken())
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
+	}
+
+	public override void FinishedOperating()
+	{
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			base.ShowObjectButtons();
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			this.buttons.Add("ReduceAmmoPrices");
+		}
+		else
+		{
+			this.buttons.Add("RefillGun");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "RefillGun")
+			{
+				base.ShowUseOn("RefillGun");
+				return;
+			}
+			if (buttonText == "ReduceAmmoPrices")
+			{
+				this.ReduceAmmoPrices();
+				base.StopInteraction();
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "ReduceAmmoPrices")
+			{
+				this.ReduceAmmoPrices();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public void ReduceAmmoPrices()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.Networkhacked = 1;
+			base.Networkhackable = false;
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ReduceAmmoPrices");
+		}
+	}
+
+	public void RefillGun(int buttonPrice)
+	{
+		InvItem equippedWeapon = this.interactingAgent.inventory.equippedWeapon;
+		if (equippedWeapon.invItemName == "Fist" || equippedWeapon.itemType != "WeaponProjectile")
+		{
+			this.interactingAgent.SayDialogue("AmmoDispenserEquip");
+			base.StopInteraction();
+		}
+		else if (equippedWeapon.invItemCount == equippedWeapon.maxAmmo)
+		{
+			this.interactingAgent.SayDialogue("AmmoDispenserFull");
+			base.StopInteraction();
+		}
+		else if (!base.moneySuccess(buttonPrice))
+		{
+			base.StopInteraction();
+		}
+		else
+		{
+			equippedWeapon.invItemCount = equippedWeapon.maxAmmo;
+			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
+			base.StopInteraction();
+		}
+	}
+
+	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
+	{
+		if (item.itemType == "WeaponProjectile")
+		{
+			if (combineType == "Combine")
+			{
+				float num = (float)item.invItemCount / (float)item.maxAmmo * (float)item.itemValue;
+				float num2 = 1f;
+				if (this.hacked == 1)
+				{
+					num2 = 0.75f;
+				}
+				if (item.invItemCount == item.maxAmmo)
+				{
+					this.interactingAgent.SayDialogue("AmmoDispenserFull");
+					this.gc.audioHandler.Play(this, "CantDo");
+				}
+				else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(((float)item.itemValue - num) * num2 * 0.75f)), 0, 9999)))
+				{
+					item.invItemCount = item.maxAmmo;
+					this.interactingAgent.SayDialogue("AmmoDispenserFilled");
+					base.PlayAnim("MachineOperate", this.interactingAgent);
+				}
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+		else if (damageAmount >= 15f)
+		{
+		}
+	}
+
+	public void AnimationSequence()
+	{
+		if (!this.destroying && this.direction == "S" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow)
+		{
+			this.animationCountdown -= Time.deltaTime;
+			if (this.animationCountdown <= 0f)
+			{
+				if (this.spr.CurrentSprite.name == "AmmoDispenser" && this.functional)
+				{
+					base.ChangeSprite("AmmoDispenser2");
+				}
+				else
+				{
+					base.ChangeSprite("AmmoDispenser");
+				}
+				this.animationCountdown = 0.2f;
+			}
+		}
+	}
+
+	private void Update()
+	{
+		this.AnimationSequence();
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public int Networkhacked
+	{
+		get
+		{
+			return this.hacked;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.hacked, 1048576U);
+		}
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)this.hacked);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.hacked);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.hacked = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.hacked = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

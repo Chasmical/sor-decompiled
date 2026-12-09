@@ -1,0 +1,2728 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using Pathfinding;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class SpawnerMain : MonoBehaviour
+{
+	public GameController gc;
+
+	public Transform tr;
+
+	public GameObject go;
+
+	public GameObject agentPrefab;
+
+	public Bullet bulletPrefab;
+
+	public Explosion explosionPrefab;
+
+	public Fire firePrefab;
+
+	public Gas gasPrefab;
+
+	public BombFalling bombFallingPrefab;
+
+	public Item itemPrefab;
+
+	public Item wreckagePrefab;
+
+	public GameObject wreckage2Prefab;
+
+	public Noise noisePrefab;
+
+	public Danger dangerPrefab;
+
+	public Danger dangerBoxColliderPrefab;
+
+	public GameObject floorDecalPrefab;
+
+	public GameObject lightRealPrefab;
+
+	public GameObject lightReal2Prefab;
+
+	public GameObject lightRealFirePrefab;
+
+	public GameObject lightRobotPrefab;
+
+	public LightTemp lightTempPrefab;
+
+	public LightTemp lightTemp2Prefab;
+
+	public UIAnim uiAnimPrefab;
+
+	public StatusText statusTextPrefab;
+
+	public TalkText talkTextPrefab;
+
+	public ObjectInfo objectInfoPrefab;
+
+	public GameObject agentHealthBarPrefab;
+
+	public GameObject operatingBarPrefab;
+
+	public GameObject playerIndicatorPrefab;
+
+	public StateIndicator stateIndicatorPrefab;
+
+	public GameObject dizzyStarsPrefab;
+
+	public GameObject dizzyBStarsPrefab;
+
+	public SoundHelper soundHelperPrefab;
+
+	public GameObject specialInvDatabasePrefab;
+
+	public tk2dSprite objectShadowPrefab;
+
+	public GameObject statusEffectDisplayPiecePrefab;
+
+	public GameObject particleAirParticlesPrefab;
+
+	public GameObject particleBloodExplosionPrefab;
+
+	public GameObject particleBloodExplosionGhostPrefab;
+
+	public GameObject particleBloodHitPrefab;
+
+	public GameObject particleBloodHitMedPrefab;
+
+	public GameObject particleBloodHitLargePrefab;
+
+	public GameObject particleBloodHitYellowPrefab;
+
+	public GameObject particleBloodHitYellowMedPrefab;
+
+	public GameObject particleBloodHitYellowLargePrefab;
+
+	public GameObject particleBloodTrailPrefab;
+
+	public GameObject particleBulletHitPrefab;
+
+	public GameObject particleBulletHitTranquilizerPrefab;
+
+	public GameObject particleBulletHitShrinkRayPrefab;
+
+	public GameObject particleBulletHitFreezeRayPrefab;
+
+	public GameObject particleBulletTrailPrefab;
+
+	public GameObject particleBulletTrailTranquilizerPrefab;
+
+	public GameObject particleBulletTrailShrinkRayPrefab;
+
+	public GameObject particleBulletTrailFreezeRayPrefab;
+
+	public GameObject particleBulletTrailGhostBlasterPrefab;
+
+	public GameObject particleBulletTrailClearPrefab;
+
+	public GameObject particleExplosionPrefab;
+
+	public GameObject particleExplosionBigPrefab;
+
+	public GameObject particleExplosionHugePrefab;
+
+	public GameObject particleExplosionRidiculousPrefab;
+
+	public GameObject particleExplosionEMPPrefab;
+
+	public GameObject particleExplosionDizzyPrefab;
+
+	public GameObject particleFirePrefab;
+
+	public GameObject particleFireBarrelPrefab;
+
+	public GameObject particleFireExtinguisherPrefab;
+
+	public GameObject particleFlamethrowerPrefab;
+
+	public GameObject particleLeafBlowerPrefab;
+
+	public GameObject particleGasPrefab;
+
+	public GameObject particleMeleeTrailPrefab;
+
+	public GameObject particleMusicNotesPrefab;
+
+	public GameObject particleObjectDestroyedPrefab;
+
+	public GameObject particleObjectDestroyedSmokePrefab;
+
+	public GameObject particleSecurityCamBeamPrefab;
+
+	public GameObject particleSecurityCamBeam2Prefab;
+
+	public GameObject particleSmokePrefab;
+
+	public GameObject particleHackPrefab;
+
+	public GameObject particleHack2Prefab;
+
+	public GameObject particleSpawnPrefab;
+
+	public GameObject particleWallDestroyedPrefab;
+
+	public Transform agentTransform;
+
+	public Transform bulletTransform;
+
+	public Transform explosionTransform;
+
+	public Transform fireTransform;
+
+	public Transform gasTransform;
+
+	public Transform bombsFallingTransform;
+
+	public Transform itemTransform;
+
+	public Transform wreckageTransform;
+
+	public Transform noiseTransform;
+
+	public Transform lightTransform;
+
+	public Transform particleEffectTransform;
+
+	public Transform UIAnimTransform;
+
+	public GameObject floorPenaltyPrefab;
+
+	public GameObject holePrefab;
+
+	public Material agentsMaterial;
+
+	public Material headPiecesMaterial;
+
+	public Material facialHairsMaterial;
+
+	public Material hairsMaterial;
+
+	public Material bodiesMaterial;
+
+	public Material objectRealsMaterial;
+
+	public Material itemsMaterial;
+
+	public bool setAgentMaterials;
+
+	public bool setObjectRealMaterials;
+
+	public bool setItemMaterials;
+
+	public bool setGunMaterials;
+
+	public bool setMeleeMaterials;
+
+	public List<Material> offMaterials = new List<Material>();
+
+	public List<Material> lightUpMaterials = new List<Material>();
+
+	public Material itemOff;
+
+	public Material itemLightUp;
+
+	public Material objectOff;
+
+	public Material objectLightUp;
+
+	public Material gunArm1Off;
+
+	public Material gunArm2Off;
+
+	public Material gunOff;
+
+	public Material gunArm1LightUp;
+
+	public Material gunArm2LightUp;
+
+	public Material gunLightUp;
+
+	public Material meleeArm1Off;
+
+	public Material meleeArm2Off;
+
+	public Material meleeOff;
+
+	public Material meleeArm1LightUp;
+
+	public Material meleeArm2LightUp;
+
+	public Material meleeLightUp;
+
+	public tk2dSpriteCollectionData objectSprites;
+
+	public tk2dSpriteCollectionData itemSprites;
+
+	public Material normalObjectShaderMaterial;
+
+	public Material litObjectShaderMaterial;
+
+	public bool setObjectLightingMaterials;
+
+	public Material normalItemShaderMaterial;
+
+	public Material litItemShaderMaterial;
+
+	public bool setItemLightingMaterials;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.go = base.gameObject;
+	}
+
+	private void Start()
+	{
+		this.bulletPrefab.CreatePool(20);
+		this.explosionPrefab.CreatePool(10);
+		this.firePrefab.CreatePool(30);
+		this.gasPrefab.CreatePool(10);
+		this.itemPrefab.CreatePool(50);
+		this.wreckagePrefab.CreatePool(30);
+		this.wreckage2Prefab.CreatePool(200);
+		this.noisePrefab.CreatePool(40);
+		this.dangerPrefab.CreatePool(20);
+		this.dangerBoxColliderPrefab.CreatePool(20);
+		this.floorDecalPrefab.CreatePool(50);
+		this.lightTempPrefab.CreatePool(20);
+		this.lightTemp2Prefab.CreatePool(20);
+		this.uiAnimPrefab.CreatePool(10);
+		this.statusTextPrefab.CreatePool(20);
+		this.talkTextPrefab.CreatePool(10);
+		this.objectInfoPrefab.CreatePool(50);
+		this.dizzyStarsPrefab.CreatePool(10);
+		this.dizzyBStarsPrefab.CreatePool(10);
+		this.stateIndicatorPrefab.CreatePool(10);
+		this.soundHelperPrefab.CreatePool(10);
+		this.statusEffectDisplayPiecePrefab.CreatePool(10);
+		this.particleAirParticlesPrefab.CreatePool(10);
+		this.particleBloodExplosionPrefab.CreatePool(5);
+		this.particleBloodExplosionGhostPrefab.CreatePool(3);
+		this.particleBloodHitPrefab.CreatePool(10);
+		this.particleBloodHitMedPrefab.CreatePool(10);
+		this.particleBloodHitLargePrefab.CreatePool(10);
+		this.particleBloodHitYellowPrefab.CreatePool(3);
+		this.particleBloodHitYellowMedPrefab.CreatePool(3);
+		this.particleBloodHitYellowLargePrefab.CreatePool(3);
+		this.particleBloodTrailPrefab.CreatePool(10);
+		this.particleBulletHitPrefab.CreatePool(10);
+		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
+		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
+		this.particleBulletHitFreezeRayPrefab.CreatePool(10);
+		this.particleBulletTrailPrefab.CreatePool(10);
+		this.particleBulletTrailTranquilizerPrefab.CreatePool(10);
+		this.particleBulletTrailShrinkRayPrefab.CreatePool(10);
+		this.particleBulletTrailFreezeRayPrefab.CreatePool(10);
+		this.particleBulletTrailGhostBlasterPrefab.CreatePool(5);
+		this.particleBulletTrailClearPrefab.CreatePool(10);
+		this.particleExplosionPrefab.CreatePool(10);
+		this.particleExplosionEMPPrefab.CreatePool(10);
+		this.particleExplosionDizzyPrefab.CreatePool(10);
+		this.particleFirePrefab.CreatePool(30);
+		this.particleFireExtinguisherPrefab.CreatePool(3);
+		this.particleFlamethrowerPrefab.CreatePool(5);
+		this.particleLeafBlowerPrefab.CreatePool(5);
+		this.particleGasPrefab.CreatePool(10);
+		this.particleMeleeTrailPrefab.CreatePool(5);
+		this.particleObjectDestroyedPrefab.CreatePool(5);
+		this.particleSecurityCamBeamPrefab.CreatePool(8);
+		this.particleObjectDestroyedSmokePrefab.CreatePool(10);
+		this.particleSmokePrefab.CreatePool(10);
+		this.particleHackPrefab.CreatePool(2);
+		this.particleHack2Prefab.CreatePool(2);
+		this.particleSpawnPrefab.CreatePool(10);
+		this.particleWallDestroyedPrefab.CreatePool(10);
+		this.agentTransform = this.gc.agentsNest.transform;
+		this.bulletTransform = this.gc.bulletsNest.transform;
+		this.explosionTransform = this.gc.explosionsNest.transform;
+		this.fireTransform = this.gc.firesNest.transform;
+		this.gasTransform = this.gc.gasesNest.transform;
+		this.bombsFallingTransform = this.gc.bombsFallingNest.transform;
+		this.itemTransform = this.gc.itemsNest.transform;
+		this.wreckageTransform = this.gc.wreckageNest.transform;
+		this.noiseTransform = this.gc.noisesNest.transform;
+		this.lightTransform = this.gc.lightsNest.transform;
+		this.particleEffectTransform = this.gc.particleEffectsNest.transform;
+		this.UIAnimTransform = GameObject.Find("UIAnimNest").transform;
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor)
+	{
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, string.Empty, null, playerColor);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, string spawnType, Agent cameFromAgent)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, ObjectReal assignedObjectReal)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, string.Empty, null, 0);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, string.Empty, null, 0);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor)
+	{
+		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase")
+		{
+			this.gc.playerAgent.objectMult.CallCmdSpawnAgent(agentPos, cameFromAgent.objectNetID, agentType, spawnType);
+			return null;
+		}
+		Vector3 vector = new Vector3(agentPos.x, agentPos.y, 0f);
+		GameObject gameObject = this.agentPrefab;
+		if (playerColor != 0)
+		{
+			gameObject = this.agentPrefab;
+		}
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 270f));
+		Agent component = gameObject2.GetComponent<Agent>();
+		gameObject2.name = string.Concat(new object[] { agentType, " (", component.UID, ")" });
+		component.NetworkagentName = agentType;
+		component.NetworkobjectName = agentType;
+		if (playerColor != 0)
+		{
+			component.NetworkplayerColor = playerColor;
+		}
+		component.mult_NotPlayer = false;
+		component.NetworkstartingChunk = -1;
+		component.NetworkstartingPosition = component.tr.position;
+		component.startingChunkReal = null;
+		component.npcFromPreviousLevel = fromPreviousLevel;
+		component.SetTraversable("Normal");
+		Relationships component2 = component.GetComponent<Relationships>();
+		component2.SetupInterests();
+		if (!multPlayer)
+		{
+			global::UnityEngine.Object.Destroy(component.transform.FindChild("InteractionHelper").gameObject);
+		}
+		component.agentID = this.gc.agentCount++;
+		if (fromPreviousLevel == 0 && !multPlayer)
+		{
+			component.SetupAgentStats(string.Empty);
+		}
+		component.StartCoroutine(component.JustSpawned());
+		if (agentType == "ObjectAgent")
+		{
+			component.assignedObjectReal = assignedObjectReal;
+			component.ownerID = assignedObjectReal.owner;
+		}
+		if (agentType == "Hologram")
+		{
+			component.hologramTime = 30f;
+		}
+		component2.SetupRelationshipList();
+		component2.SetupRelationshipList2();
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (component != agent)
+			{
+				component2.SetupRelationshipOriginal(agent);
+				agent.relationships.SetupRelationshipOriginal(component);
+			}
+		}
+		if (!multPlayer)
+		{
+			base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+		}
+		component.brain.active = true;
+		this.gc.tileInfo.DirtyWalls(1.5f);
+		if (this.gc.multiplayerMode && !multPlayer)
+		{
+			if (!component.objectMultExtra.didSetRelPlayer2)
+			{
+				component.objectMultExtra.SetRelPlayer(2, 4);
+			}
+			if (!component.objectMultExtra.didSetRelPlayer3)
+			{
+				component.objectMultExtra.SetRelPlayer(3, 4);
+			}
+			if (!component.objectMultExtra.didSetRelPlayer4)
+			{
+				component.objectMultExtra.SetRelPlayer(4, 4);
+			}
+			if (this.gc.serverPlayer && this.gc.levelType != "HomeBase")
+			{
+				NetworkServer.Spawn(gameObject2);
+			}
+		}
+		if (spawnType != string.Empty && spawnType != null)
+		{
+			this.ActionsAfterAgentSpawn(component, cameFromAgent, spawnType);
+		}
+		return component;
+	}
+
+	public void TransformAgent(Agent myAgent, string agentType)
+	{
+		this.TransformAgent(myAgent, agentType, string.Empty);
+	}
+
+	public void TransformAgent(Agent myAgent, string agentType, string transformationType)
+	{
+		if (transformationType != "Possessing" && transformationType != "Transforming")
+		{
+			for (int i = myAgent.statusEffects.TraitList.Count; i > 0; i--)
+			{
+				myAgent.statusEffects.RemoveTrait(myAgent.statusEffects.TraitList[i - 1].traitName);
+			}
+		}
+		myAgent.StartCoroutine(myAgent.JustSpawned());
+		myAgent.NetworkagentName = agentType;
+		myAgent.SetupAgentStats(transformationType);
+		myAgent.agentHitboxScript.prevDir = string.Empty;
+		myAgent.agentHitboxScript.SetupFeatures();
+		if (myAgent.isPlayer > 0 && myAgent.localPlayer && myAgent.healthBar.gameObject.activeSelf && this.gc.nonClickableGUI.gameObject.activeSelf)
+		{
+			myAgent.healthBar.StartCoroutine(myAgent.healthBar.SetupFaceAfterTick());
+		}
+		if (myAgent.localPlayer)
+		{
+			foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+			{
+				if (randomElement.rName == myAgent.agentHitboxScript.hairType)
+				{
+					myAgent.agentHitboxScript.hairColor = AgentHitbox.white;
+					myAgent.agentHitboxScript.hairColorName = "White";
+					myAgent.objectMult.NetworkhairColor = "White";
+					break;
+				}
+			}
+		}
+		if (this.gc.serverPlayer)
+		{
+			if (transformationType == "Transforming" || transformationType == string.Empty)
+			{
+				Relationships component = myAgent.GetComponent<Relationships>();
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					Agent agent = this.gc.agentList[j];
+					if (myAgent != agent)
+					{
+						component.SetupRelationshipOriginal(agent);
+						agent.relationships.SetupRelationshipOriginal(myAgent);
+					}
+				}
+			}
+			this.gc.tileInfo.DirtyWalls();
+		}
+	}
+
+	private void ActionsAfterAgentSpawn(Agent myAgent, Agent cameFromAgent, string spawnType)
+	{
+		if (spawnType != null)
+		{
+			if (!(spawnType == "CloneMachine"))
+			{
+				if (!(spawnType == "FriendPhone"))
+				{
+					if (!(spawnType == "Hologram"))
+					{
+						if (spawnType == "Necronomicon")
+						{
+							myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+							this.gc.audioHandler.Play(myAgent, "Spawn");
+							myAgent.canGoBetweenLevels = true;
+							for (int i = 0; i < this.gc.agentList.Count; i++)
+							{
+								Agent agent = this.gc.agentList[i];
+								if (agent.opponent == cameFromAgent)
+								{
+									myAgent.relationships.SetRelHate(agent, 5);
+								}
+							}
+						}
+					}
+					else
+					{
+						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+						this.gc.audioHandler.Play(myAgent, "Spawn");
+					}
+				}
+				else
+				{
+					myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+					myAgent.SayDialogue("CloneMachineAgent");
+					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+					this.gc.audioHandler.Play(myAgent, "Spawn");
+					myAgent.canGoBetweenLevels = true;
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						Agent agent2 = this.gc.agentList[j];
+						if (agent2.opponent == cameFromAgent)
+						{
+							myAgent.relationships.SetRelHate(agent2, 5);
+						}
+					}
+				}
+			}
+			else
+			{
+				myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+				myAgent.SayDialogue("CloneMachineAgent");
+				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+				this.gc.audioHandler.Play(myAgent, "Spawn");
+				myAgent.canGoBetweenLevels = true;
+				myAgent.defaultGoal = "WanderFar";
+			}
+		}
+	}
+
+	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType)
+	{
+		Vector3 vector = new Vector3(objectPos.x, objectPos.y, 0f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(Resources.Load<GameObject>(objectType), vector, Quaternion.Euler(0f, 0f, 0f));
+		ObjectReal component = gameObject.GetComponent<ObjectReal>();
+		gameObject.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
+		component.NetworkobjectName = objectType;
+		component.NetworkstartingChunk = -1;
+		component.NetworkstartingPosition = component.tr.position;
+		component.startingChunkReal = null;
+		component.transform.parent = this.gc.objectRealsNest.transform;
+		if (!component.movingObject)
+		{
+			component.gameObject.isStatic = true;
+		}
+		if (component.blocksView)
+		{
+			component.gameObject.layer = 8;
+		}
+		component.Networkdirection = "S";
+		TileData tileData = this.gc.tileInfo.GetTileData(objectPos);
+		component.NetworkstartingChunk = tileData.chunkID;
+		component.objectRealID = this.gc.objectRealCount++;
+		Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
+		component.transform.position = vector2;
+		if (component.OnFloor)
+		{
+			component.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
+			vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -0.3f);
+		}
+		component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+		this.gc.tileInfo.DirtyWalls(1.5f);
+		if (component.objectCollider != null)
+		{
+			component.NetworkstartingBoxColliderSize = component.objectCollider.size;
+			component.NetworkstartingBoxColliderOffset = component.objectCollider.offset;
+		}
+		if (component.objectHitbox != null)
+		{
+			component.NetworkstartingSpriteBoxColliderSize = component.objectHitbox.size;
+			component.NetworkstartingSpriteBoxColliderOffset = component.objectHitbox.offset;
+		}
+		component.NetworkstartingObjectSprite = component.objectName;
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			NetworkServer.Spawn(gameObject);
+		}
+		return component;
+	}
+
+	public Bullet SpawnBullet(Vector3 bulletPos, string bulletType, PlayfieldObject myPlayfieldObject)
+	{
+		return this.SpawnBullet(bulletPos, bulletType, myPlayfieldObject, -1);
+	}
+
+	public Bullet SpawnBullet(Vector3 bulletPos, string bulletType, PlayfieldObject myPlayfieldObject, int bulletNetID)
+	{
+		Bullet bullet = this.bulletPrefab.Spawn(bulletPos);
+		Agent agent = null;
+		ObjectReal objectReal = null;
+		if (myPlayfieldObject != null)
+		{
+			if (myPlayfieldObject.playfieldObjectType == "Agent")
+			{
+				agent = (Agent)myPlayfieldObject;
+			}
+			else if (myPlayfieldObject.playfieldObjectType == "ObjectReal")
+			{
+				objectReal = (ObjectReal)myPlayfieldObject;
+			}
+		}
+		bullet.agent = agent;
+		bullet.objectReal = objectReal;
+		bullet.bulletType = bulletType;
+		bullet.tr.parent = this.bulletTransform;
+		bullet.spr.transform.localScale = Vector3.one;
+		bullet.bulletNetID = bulletNetID;
+		bool flag = false;
+		if (agent != null && agent.agentSpriteTransform.localScale.x > 0.65f && agent.agentSpriteTransform.localScale.x < 0.67f)
+		{
+			flag = true;
+		}
+		bullet.tr.localScale = Vector3.one;
+		if (agent != null)
+		{
+			if (flag)
+			{
+				bullet.tr.localScale = Vector3.one;
+			}
+			else
+			{
+				bullet.tr.localScale = agent.agentSpriteTransform.localScale;
+			}
+			if (agent.statusEffects.hasTrait("BigBullets") && (agent.agentSpriteTransform.localScale.x == 1f || flag))
+			{
+				bullet.tr.localScale *= 2f;
+			}
+			bullet.cameFromWeapon = agent.inventory.equippedWeapon.invItemName;
+		}
+		else
+		{
+			bullet.cameFromWeapon = myPlayfieldObject.objectName;
+		}
+		if (objectReal != null)
+		{
+			if (this.gc.serverPlayer && objectReal.objectAgent == null && !objectReal.cantMakeFollowersAttack)
+			{
+				objectReal.SpawnObjectAgent();
+			}
+			if (objectReal.objectAgent != null)
+			{
+				bullet.agent = objectReal.objectAgent;
+			}
+		}
+		bullet.SetupBullet();
+		if (bulletType == "Fire")
+		{
+			GameObject gameObject = this.SpawnParticleEffect("Flamethrower", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject.transform.parent = bullet.tr;
+			gameObject.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			if (agent != null)
+			{
+				float x = agent.spr.transform.localScale.x;
+				if (x != 1f && !flag)
+				{
+					gameObject.transform.localScale = new Vector3(x, x, x);
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+				bullet.myParticleScale = gameObject.transform.localScale.x;
+			}
+			bullet.particles = gameObject;
+		}
+		else if (bulletType == "LeafBlower")
+		{
+			GameObject gameObject2 = this.SpawnParticleEffect("LeafBlower", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject2.transform.parent = bullet.tr;
+			gameObject2.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			if (agent != null)
+			{
+				float x2 = agent.spr.transform.localScale.x;
+				gameObject2.transform.localScale = Vector3.one;
+				if (x2 != 1f && !flag)
+				{
+					gameObject2.transform.localScale = new Vector3(x2, x2, x2);
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject2.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+				bullet.spr.transform.localScale *= 6f;
+				gameObject2.transform.localScale *= 3f;
+				bullet.myParticleScale = gameObject2.transform.localScale.x;
+			}
+			bullet.particles = gameObject2;
+		}
+		else if (bulletType == "GhostBlaster")
+		{
+			GameObject gameObject3 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject3.transform.parent = bullet.tr;
+			gameObject3.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			gameObject3.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
+			gameObject3.transform.localScale = Vector3.one;
+			bullet.tr.localScale = Vector3.one;
+			bullet.myParticleScale = 1f;
+			gameObject3.GetComponent<ParticleSystem>().emissionRate = 0f;
+			gameObject3.GetComponent<ParticleSystem>().shape.length = 0f;
+			bullet.particles = gameObject3;
+		}
+		else
+		{
+			GameObject gameObject4;
+			if (bulletType == "Tranquilizer")
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Dart")
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "WaterPistol")
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Shrink")
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "FreezeRay")
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "Fire")
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else
+			{
+				gameObject4 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			gameObject4.transform.parent = bullet.tr;
+			gameObject4.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+			if (agent != null)
+			{
+				float x3 = agent.spr.transform.localScale.x;
+				if (x3 != 1f && !flag)
+				{
+					gameObject4.transform.localScale = new Vector3(x3, x3, x3);
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject4.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+			}
+			bullet.particles = gameObject4;
+		}
+		if (bulletType != "LeafBlower")
+		{
+			this.SpawnLightTemp(bulletPos, bullet, "Bullet" + bulletType);
+		}
+		return bullet;
+	}
+
+	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType)
+	{
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, false, -1, false, false);
+	}
+
+	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit)
+	{
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, -1, false, false);
+	}
+
+	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, bool hitMultPlayer)
+	{
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, -1, hitMultPlayer, false);
+	}
+
+	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, int explosionNetID, bool hitMultPlayer)
+	{
+		return this.SpawnExplosion(sourceObject, explosionPos, explosionType, immediateHit, explosionNetID, hitMultPlayer, false);
+	}
+
+	public Explosion SpawnExplosion(PlayfieldObject sourceObject, Vector3 explosionPos, string explosionType, bool immediateHit, int explosionNetID, bool hitMultPlayer, bool mustSpawnOnClients)
+	{
+		Vector3 vector = new Vector3(explosionPos.x, explosionPos.y, -0.8f);
+		Explosion explosion = this.explosionPrefab.Spawn(vector);
+		explosion.explosionType = explosionType;
+		explosion.immediateHit = immediateHit;
+		explosion.tr.parent = this.explosionTransform;
+		explosion.agent = this.FindSourceAgent(sourceObject);
+		explosion.explosionNetID = explosionNetID;
+		explosion.mustSpawnOnClients = mustSpawnOnClients;
+		if (hitMultPlayer)
+		{
+			explosion.mustHitOnServer = true;
+		}
+		this.gc.ScreenShake(0.5f, 40f, explosion.tr.position, null);
+		explosion.SetupExplosion();
+		return explosion;
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject)
+	{
+		return this.SpawnFire(sourceObject, burningObject, Vector3.zero, false, false, -1);
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, Vector3 firePos)
+	{
+		return this.SpawnFire(sourceObject, null, firePos, true, false, -1);
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject)
+	{
+		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, false, -1);
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients)
+	{
+		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, spawnOnClients, -1);
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients, int fireNetID)
+	{
+		if (!this.gc.serverPlayer && !spawnOnClients)
+		{
+			Agent agent = this.FindSourceAgent(sourceObject);
+			if (agent != null && agent.localPlayer)
+			{
+				this.gc.playerAgent.objectMult.SpawnFire(null, agent, firePos, burningObject, noObject);
+			}
+			return null;
+		}
+		bool flag = false;
+		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+		{
+			if (keyValuePair.Value.objectName == "Fire")
+			{
+				if (burningObject != null)
+				{
+					if (keyValuePair.Value.tr.position == burningObject.transform.position)
+					{
+						flag = true;
+					}
+				}
+				else if (keyValuePair.Value.tr.position == firePos)
+				{
+					flag = true;
+				}
+			}
+		}
+		foreach (Fire fire in this.gc.firesList)
+		{
+			if (fire.burningObject == burningObject && burningObject != null)
+			{
+				flag = true;
+			}
+		}
+		if (burningObject != null)
+		{
+			if (burningObject.CompareTag("Wall"))
+			{
+				TileData tileData = this.gc.tileInfo.GetTileData(burningObject.transform.position);
+				if (tileData.wallMaterial != "Wood")
+				{
+					flag = true;
+				}
+			}
+			else if (burningObject.CompareTag("ObjectReal") && burningObject.GetComponent<ObjectReal>().fireProof)
+			{
+				flag = true;
+			}
+		}
+		if (!flag)
+		{
+			Vector3 zero = Vector3.zero;
+			Fire fire2 = null;
+			if (burningObject == null)
+			{
+				zero = new Vector3(firePos.x, firePos.y, -0.8f);
+			}
+			else
+			{
+				zero = new Vector3(burningObject.transform.position.x, burningObject.transform.position.y, -0.8f);
+			}
+			fire2 = this.firePrefab.Spawn(zero);
+			fire2.tr.parent = this.fireTransform;
+			fire2.agent = this.FindSourceAgent(sourceObject);
+			fire2.fireNetID = fireNetID;
+			fire2.burningObject = burningObject;
+			if (burningObject != null && (burningObject.CompareTag("ObjectReal") || burningObject.CompareTag("Item") || burningObject.CompareTag("Agent")))
+			{
+				burningObject.transform.GetComponent<PlayfieldObject>().fire = fire2;
+				burningObject.transform.GetComponent<PlayfieldObject>().burnt = true;
+				fire2.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
+			}
+			if (burningObject != null)
+			{
+				if (burningObject.CompareTag("ObjectReal"))
+				{
+					ObjectReal component = burningObject.GetComponent<ObjectReal>();
+					fire2.objectReal = component;
+				}
+				if (burningObject.CompareTag("Agent"))
+				{
+					fire2.tr.position = new Vector3(fire2.tr.position.x, fire2.tr.position.y - 0.1f, fire2.tr.position.z);
+					burningObject.GetComponent<Agent>().objectSprite.burnt = true;
+				}
+			}
+			if (sourceObject != null)
+			{
+				fire2.NetworkfireParticlesPosition = sourceObject.tr.position;
+			}
+			else
+			{
+				fire2.NetworkfireParticlesPosition = firePos;
+			}
+			fire2.SetParticlesAndLight();
+			fire2.noObject = noObject;
+			if (sourceObject != null)
+			{
+				fire2.ownCheckWallHelper = sourceObject.tr;
+			}
+			TileData tileData2;
+			if (burningObject != null)
+			{
+				tileData2 = this.gc.tileInfo.GetTileData(burningObject.transform.position);
+			}
+			else
+			{
+				tileData2 = this.gc.tileInfo.GetTileData(fire2.tr.position);
+			}
+			fire2.NetworkstartingChunk = tileData2.chunkID;
+			if (fire2.startingChunkReal == null)
+			{
+				foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
+				{
+					if (chunk.chunkID == tileData2.chunkID)
+					{
+						fire2.startingChunkReal = chunk;
+						fire2.NetworkstartingChunk = chunk.chunkID;
+					}
+				}
+			}
+			if (fire2.startingChunkReal == null)
+			{
+				fire2.startingChunkReal = this.gc.loadLevel.staticChunk;
+			}
+			if (burningObject == null)
+			{
+				if (sourceObject != null)
+				{
+					if (sourceObject.objectName != "FlameGrate")
+					{
+						Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+						danger.noFlee = true;
+					}
+				}
+				else
+				{
+					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+					danger.noFlee = true;
+				}
+			}
+			else if (burningObject.CompareTag("Agent"))
+			{
+				Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+			}
+			else
+			{
+				bool flag2 = true;
+				for (int i = 0; i < this.gc.dangerList.Count; i++)
+				{
+					if (this.gc.dangerList[i].dangerType == "Fire" && this.gc.dangerList[i].dangerSize == "ChunkSize" && this.gc.dangerList[i].startingChunk == fire2.startingChunk)
+					{
+						flag2 = false;
+						break;
+					}
+				}
+				if (flag2)
+				{
+					Danger danger = this.SpawnDanger(fire2, "Fire", "ChunkSize");
+					danger.tr.position = fire2.startingChunkReal.transform.position;
+					fire2.danger = danger;
+				}
+			}
+			if (!noObject)
+			{
+				this.SpawnNoise(zero, 1f, null, null, fire2.agent);
+			}
+			fire2.InvokeRepeating("DoOwnChecks", -1f, 0.2f);
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				NetworkServer.Spawn(fire2.gameObject);
+			}
+			return fire2;
+		}
+		return null;
+	}
+
+	public Gas SpawnGas(PlayfieldObject sourceObject, Vector3 gasPos, List<string> contents, Agent myAgent)
+	{
+		return this.SpawnGas(sourceObject, gasPos, contents, myAgent, false);
+	}
+
+	public Gas SpawnGas(PlayfieldObject sourceObject, Vector3 gasPos, List<string> contents, Agent myAgent, bool spawnOnClients)
+	{
+		if (!this.gc.serverPlayer && !spawnOnClients)
+		{
+			if (myAgent != null && myAgent.localPlayer)
+			{
+				this.gc.playerAgent.objectMult.SpawnGas(null, sourceObject, gasPos, contents, myAgent);
+			}
+			return null;
+		}
+		Vector3 vector = new Vector3(gasPos.x, gasPos.y, -0.8f);
+		Gas gas = this.gasPrefab.Spawn(vector);
+		gas.tr.parent = this.gasTransform;
+		gas.agent = myAgent;
+		foreach (string text in contents)
+		{
+			gas.contents.Add(text);
+		}
+		gas.NetworkgasEffect = contents[0];
+		gas.NetworkgasParticlesPosition = sourceObject.tr.position;
+		gas.SetParticles();
+		gas.NetworkstartingChunk = sourceObject.startingChunk;
+		gas.startingChunkReal = sourceObject.startingChunkReal;
+		if (gas.startingChunkReal == null)
+		{
+			gas.startingChunkReal = this.gc.loadLevel.staticChunk;
+		}
+		bool flag = true;
+		for (int i = 0; i < this.gc.dangerList.Count; i++)
+		{
+			if (this.gc.dangerList[i].dangerType == "Gas" && this.gc.dangerList[i].startingChunk == sourceObject.startingChunk)
+			{
+				flag = false;
+			}
+		}
+		if (flag)
+		{
+			Danger danger = this.SpawnDanger(gas, "Gas", "ChunkSize");
+			danger.tr.position = sourceObject.startingChunkReal.transform.position;
+		}
+		this.SpawnNoise(vector, 1f, null, null, gas.agent);
+		if (sourceObject.objectName == "GasVent")
+		{
+			GasVent gasVent = (GasVent)sourceObject;
+			gasVent.contents.Clear();
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			NetworkServer.Spawn(gas.gameObject);
+		}
+		return gas;
+	}
+
+	public BombFalling SpawnBombFalling(Vector3 bombPos, string bombType)
+	{
+		Vector3 vector = new Vector3(bombPos.x, bombPos.y, -0.8f);
+		BombFalling bombFalling = this.bombFallingPrefab.Spawn(vector);
+		bombFalling.tr.parent = this.bombsFallingTransform;
+		Danger danger = this.SpawnDanger(bombFalling, "Major", "Huge");
+		bombFalling.danger = null;
+		danger.tr.position = bombFalling.tr.position;
+		danger.tr.parent = this.gc.dangersNest.transform;
+		danger.timer = 5f;
+		if (this.gc.serverPlayer && this.gc.multiplayerMode)
+		{
+			this.gc.playerAgent.objectMult.CallRpcSpawnBombFalling(bombPos);
+		}
+		return bombFalling;
+	}
+
+	public Item SpawnItem(Vector3 itemPos, InvItem item)
+	{
+		return this.SpawnItem(itemPos, item, false);
+	}
+
+	public Item SpawnItem(Vector3 itemPos, InvItem item, bool actionsAfterDrop)
+	{
+		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
+		Item item2 = this.itemPrefab.Spawn(vector);
+		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		item2.tr.parent = this.itemTransform;
+		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.invItem = item;
+		item2.NetworkitemName = item.invItemName;
+		item2.NetworkitemCount = item.invItemCount;
+		item2.NetworkobjectName = item.invItemName;
+		if (item.contents.Count > 0)
+		{
+			item2.NetworkfirstContents = item.contents[0];
+		}
+		if (this.gc.scaledDown)
+		{
+			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		this.SpawnItemSprite(item, component);
+		item2.NetworkspriteName = item2.invItem.spriteName;
+		component.transform.localPosition = Vector3.zero;
+		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+		item.slotNum = -1;
+		CircleCollider2D component2 = item2.GetComponent<CircleCollider2D>();
+		CircleCollider2D component3 = item2.spr.GetComponent<CircleCollider2D>();
+		string colliderSize = item2.invItem.colliderSize;
+		if (colliderSize != null)
+		{
+			if (colliderSize == "Big")
+			{
+				goto IL_01D9;
+			}
+		}
+		component2.radius = 0.16f;
+		component2.offset = new Vector2(0f, 0f);
+		component3.radius = 0.32f;
+		component3.offset = new Vector2(0f, 0f);
+		IL_01D9:
+		if (actionsAfterDrop)
+		{
+			item2.ActionsAfterDrop();
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			NetworkServer.Spawn(item2.gameObject);
+		}
+		return item2;
+	}
+
+	public Item SpillItem(Vector3 itemPos, InvItem item)
+	{
+		return this.SpillItem(itemPos, item, null);
+	}
+
+	public Item SpillItem(Vector3 itemPos, InvItem item, PlayfieldObject spillTowardObject)
+	{
+		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
+		Item item2 = this.itemPrefab.Spawn(vector);
+		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		item2.tr.parent = this.itemTransform;
+		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.invItem = item;
+		item.equipped = false;
+		item.autoSortToolbarSlot = -1;
+		item2.NetworkitemName = item.invItemName;
+		item2.NetworkobjectName = item.invItemName;
+		item2.NetworkitemCount = item.invItemCount;
+		if (item.contents.Count > 0)
+		{
+			item2.NetworkfirstContents = item.contents[0];
+		}
+		if (this.gc.scaledDown)
+		{
+			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		this.SpawnItemSprite(item, component);
+		item2.NetworkspriteName = item2.invItem.spriteName;
+		component.transform.localPosition = Vector3.zero;
+		item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 1");
+		item2.NetworkjustSpilled = true;
+		int num = 40;
+		if (item.invItemName == "Wreckage" || item.invItemName == "Giblet")
+		{
+			item2.tag = "Wreckage";
+			num = 160;
+		}
+		if (spillTowardObject == null)
+		{
+			item2.GetComponent<Movement>().Spill((float)num, null, null);
+		}
+		else
+		{
+			item2.GetComponent<Movement>().Spill((float)num, spillTowardObject.go, null);
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			NetworkServer.Spawn(item2.gameObject);
+		}
+		return item2;
+	}
+
+	public void SpawnItemSprite(InvItem item, tk2dSprite itemImage)
+	{
+		itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+		itemImage.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
+		if (item.invItemName == "Money")
+		{
+			if (item.invItemCount == 1)
+			{
+				itemImage.SetSprite(itemImage.GetSpriteIdByName("MoneyA"));
+			}
+			else if (item.invItemCount > 1 && item.invItemCount <= 5)
+			{
+				itemImage.SetSprite(itemImage.GetSpriteIdByName("MoneyB"));
+			}
+			else if (item.invItemCount > 5 && item.invItemCount < 10)
+			{
+				itemImage.SetSprite(itemImage.GetSpriteIdByName("MoneyC"));
+			}
+			if (item.invItemCount < 10)
+			{
+				item.shadowOffset = 5;
+			}
+			else
+			{
+				item.shadowOffset = 4;
+			}
+		}
+	}
+
+	public Item SpawnWreckage(Vector3 itemPos, InvItem item, PlayfieldObject sourceObject, PlayfieldObject spillAwayObject, bool burntWall)
+	{
+		Vector3 vector = new Vector3(itemPos.x, itemPos.y, global::UnityEngine.Random.Range(-0.78f, -1.82f));
+		Item item2 = this.wreckagePrefab.Spawn(vector);
+		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		item2.tr.parent = this.wreckageTransform;
+		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.invItem = item;
+		item.equipped = false;
+		item2.NetworkitemName = item.invItemName;
+		if (this.gc.scaledDown)
+		{
+			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		component.SetSprite(component.GetSpriteIdByName(item.spriteName));
+		component.transform.localPosition = Vector3.zero;
+		if (sourceObject != null && sourceObject.burnt && sourceObject.playfieldObjectType != "Agent")
+		{
+			component.color = this.gc.burntColor;
+			item2.burnt = true;
+		}
+		if (burntWall)
+		{
+			component.color = this.gc.burntColor;
+			item2.burnt = true;
+		}
+		if (item.spriteName.Contains("Wall"))
+		{
+			item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 2");
+		}
+		else
+		{
+			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+		}
+		item2.NetworkjustSpilled = true;
+		item2.source = sourceObject;
+		int num = global::UnityEngine.Random.Range(70, 90);
+		if (spillAwayObject == null)
+		{
+			item2.GetComponent<Movement>().Spill((float)num, null, null);
+		}
+		else
+		{
+			item2.GetComponent<Movement>().Spill((float)num, null, spillAwayObject.go);
+		}
+		return item2;
+	}
+
+	public Item SpawnItemWeapon(Vector3 itemPos, InvItem item, ObjectReal objectItem, Agent owner)
+	{
+		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
+		Item item2 = this.itemPrefab.Spawn(vector);
+		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		item2.tr.parent = this.itemTransform;
+		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.owner = owner;
+		if (this.gc.multiplayerMode)
+		{
+			item2.NetworkownerID = owner.objectNetID;
+		}
+		InvItem invItem = new InvItem();
+		invItem.invItemName = item.invItemName;
+		invItem.invItemCount = 1;
+		invItem.ItemSetup(false);
+		item2.invItem = invItem;
+		item2.NetworkitemName = item.invItemName;
+		item2.NetworkitemCount = item.invItemCount;
+		if (item.contents.Count > 0)
+		{
+			item2.NetworkfirstContents = item.contents[0];
+		}
+		if (this.gc.scaledDown)
+		{
+			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		if (invItem.invItemName == "TossItem")
+		{
+			invItem.spriteName = objectItem.objectName;
+			item2.NetworkspriteName = objectItem.objectName;
+			component.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
+			component.SetSprite(this.gc.spawnerMain.objectSprites, invItem.spriteName);
+		}
+		else
+		{
+			component.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+			component.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
+		}
+		component.transform.localPosition = Vector3.zero;
+		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+		if (this.gc.serverPlayer)
+		{
+			item2.ThrowAsWeapon();
+		}
+		item2.Networkairborne = true;
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			NetworkServer.Spawn(item2.gameObject);
+		}
+		return item2;
+	}
+
+	public void SpawnFloorDecal(Vector3 decalPos, string decalType)
+	{
+		Vector3 vector = new Vector3(decalPos.x, decalPos.y, 0f);
+		GameObject gameObject = this.floorDecalPrefab.Spawn(vector);
+		tk2dSprite component = gameObject.GetComponent<tk2dSprite>();
+		if (decalType != null)
+		{
+			if (!(decalType == "Explosion"))
+			{
+				if (!(decalType == "BloodExplosion"))
+				{
+					if (decalType == "BloodExplosionGhost")
+					{
+						component.SetSprite("BloodGhostDecal");
+						int num = global::UnityEngine.Random.Range(0, 4);
+						gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
+					}
+				}
+				else
+				{
+					component.SetSprite("BloodDecal");
+					int num = global::UnityEngine.Random.Range(0, 4);
+					gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
+				}
+			}
+			else
+			{
+				component.SetSprite("ExplosionDecal");
+				int num = global::UnityEngine.Random.Range(0, 4);
+				gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
+			}
+		}
+	}
+
+	public Noise SpawnNoise(Vector3 noisePos, float noiseVolume, PlayfieldObject sourceObject, string noiseType)
+	{
+		return this.SpawnNoise(noisePos, noiseVolume, sourceObject, noiseType, null, false, null);
+	}
+
+	public Noise SpawnNoise(Vector3 noisePos, float noiseVolume, PlayfieldObject sourceObject, string noiseType, Agent searchAgentSource)
+	{
+		return this.SpawnNoise(noisePos, noiseVolume, sourceObject, noiseType, searchAgentSource, false, null);
+	}
+
+	public Noise SpawnNoise(Vector3 noisePos, float noiseVolume, PlayfieldObject sourceObject, string noiseType, Agent searchAgentSource, bool dontAttract)
+	{
+		return this.SpawnNoise(noisePos, noiseVolume, sourceObject, noiseType, searchAgentSource, dontAttract, null);
+	}
+
+	public Noise SpawnNoise(Vector3 noisePos, float noiseVolume, PlayfieldObject sourceObject, string noiseType, Agent searchAgentSource, bool dontAttract, Agent targetAgent)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId2 = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId3 = NetworkInstanceId.Invalid;
+			if (sourceObject != null)
+			{
+				networkInstanceId = sourceObject.objectNetID;
+			}
+			if (searchAgentSource != null)
+			{
+				networkInstanceId2 = searchAgentSource.objectNetID;
+			}
+			if (targetAgent != null)
+			{
+				networkInstanceId3 = targetAgent.objectNetID;
+			}
+			this.gc.playerAgent.objectMult.SpawnNoise(noisePos, noiseVolume, networkInstanceId, noiseType, networkInstanceId2, dontAttract, networkInstanceId3);
+		}
+		Vector3 vector = new Vector3(noisePos.x, noisePos.y, -5f);
+		Noise noise = this.noisePrefab.Spawn(vector);
+		noise.tr.parent = this.noiseTransform;
+		noise.playfieldObject = sourceObject;
+		if (sourceObject != null)
+		{
+			noise.playfieldObjectPos = sourceObject.tr.position;
+		}
+		if (searchAgentSource != null)
+		{
+			noise.searchAgentSource = searchAgentSource;
+		}
+		noise.dontAttract = dontAttract;
+		noise.targetAgent = targetAgent;
+		noise.volume = noiseVolume;
+		noise.type = noiseType;
+		noise.SetupNoise();
+		return noise;
+	}
+
+	public Hole SpawnHole(PlayfieldObject playfieldObject, Vector3 holePos, Vector3 holeScale, Quaternion holeRot, bool spawnDanger)
+	{
+		Vector3 vector = new Vector3(holePos.x, holePos.y, -0.7f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		Hole component = gameObject.GetComponent<Hole>();
+		BoxCollider2D component2 = gameObject.GetComponent<BoxCollider2D>();
+		if (holeRot.z > 0f)
+		{
+			component2.size = new Vector2(holeScale.y * 0.64f - 0.64f, holeScale.x * 0.64f - 0.48f);
+		}
+		else
+		{
+			component2.size = new Vector2(holeScale.x * 0.64f - 0.64f, holeScale.y * 0.64f - 0.48f);
+		}
+		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
+		BoxCollider2D component3 = gameObject.transform.FindChild("HoleNoWalkZone").GetComponent<BoxCollider2D>();
+		component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
+		if (spawnDanger)
+		{
+			this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
+		}
+		component.transform.parent = this.gc.holesNest.transform;
+		component.playfieldObject = playfieldObject;
+		component.noWalkZone = component3;
+		return component;
+	}
+
+	public Danger SpawnDanger(PlayfieldObject playfieldObject, string dangerType, string dangerSize)
+	{
+		return this.SpawnDanger(playfieldObject, dangerType, dangerSize, null);
+	}
+
+	public Danger SpawnDanger(PlayfieldObject playfieldObject, string dangerType, string dangerSize, Agent dangerTarget)
+	{
+		bool flag = false;
+		if (playfieldObject.danger != null)
+		{
+			if (dangerSize == "Spooked")
+			{
+				if (playfieldObject.danger.dangerSize == "Spooked" && !playfieldObject.danger.dangerTargets.Contains(dangerTarget))
+				{
+					playfieldObject.danger.dangerTargets.Add(dangerTarget);
+				}
+				else if (playfieldObject.danger.dangerSize != "Spooked")
+				{
+					flag = true;
+				}
+			}
+			if (dangerSize == "AnnoyedAgent")
+			{
+				if (playfieldObject.danger.dangerSize == "AnnoyedAgent" && !playfieldObject.danger.dangerTargets.Contains(dangerTarget))
+				{
+					playfieldObject.danger.dangerTargets.Add(dangerTarget);
+				}
+				else if (playfieldObject.danger.dangerSize != "AnnoyedAgent")
+				{
+					flag = true;
+				}
+			}
+		}
+		if (playfieldObject.danger == null || flag)
+		{
+			float num = 0f;
+			switch (dangerType)
+			{
+			case "ReallyMinor":
+				num = 0.1f;
+				break;
+			case "Minor":
+				num = 0.1f;
+				break;
+			case "MajorMinor":
+				num = 0.1f;
+				break;
+			case "Major":
+				num = 0.02f;
+				break;
+			case "Gas":
+				num = 0.02f;
+				break;
+			case "Fire":
+				num = 0.02f;
+				break;
+			case "Prison":
+				num = 0.06f;
+				break;
+			case "Targeted":
+				num = 0.06f;
+				break;
+			case "Hole":
+				num = 0.06f;
+				break;
+			case "FireSpewer":
+				num = 0.06f;
+				break;
+			}
+			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
+			Danger danger = this.dangerPrefab;
+			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "Varied")
+			{
+				danger = this.dangerBoxColliderPrefab;
+			}
+			Danger danger2 = danger.Spawn(vector);
+			if (dangerType == "Prison")
+			{
+				danger2.tr.parent = GameObject.Find("Dangers").transform;
+			}
+			else
+			{
+				danger2.tr.parent = playfieldObject.tr;
+			}
+			danger2.playfieldObject = playfieldObject;
+			danger2.dangerType = dangerType;
+			danger2.dangerSize = dangerSize;
+			danger2.startingChunk = playfieldObject.startingChunk;
+			if (playfieldObject.danger != null)
+			{
+				if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent")
+				{
+					playfieldObject.danger = danger2;
+				}
+			}
+			else
+			{
+				playfieldObject.danger = danger2;
+			}
+			danger2.agent = this.FindSourceAgent(playfieldObject);
+			if (playfieldObject.hazardType == "NoFlee")
+			{
+				danger2.noFlee = true;
+			}
+			if (playfieldObject.CompareTag("Agent"))
+			{
+				danger2.agent = (Agent)playfieldObject;
+			}
+			else if (playfieldObject.CompareTag("ObjectReal"))
+			{
+				danger2.objectReal = (ObjectReal)playfieldObject;
+			}
+			else if (playfieldObject.CompareTag("Item"))
+			{
+				danger2.item = (Item)playfieldObject;
+			}
+			switch (dangerSize)
+			{
+			case "Normal":
+				danger2.GetComponent<CircleCollider2D>().radius = 0.76f;
+				break;
+			case "Large":
+				danger2.GetComponent<CircleCollider2D>().radius = 1.6f;
+				break;
+			case "Huge":
+				danger2.GetComponent<CircleCollider2D>().radius = 6f;
+				break;
+			case "Spooked":
+				danger2.GetComponent<CircleCollider2D>().radius = 10.24f;
+				break;
+			case "AnnoyedAgent":
+				if (playfieldObject.startingChunkReal.shape < 5)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 10.24f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 20.48f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 10.24f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 6)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
+				}
+				danger2.tr.position = playfieldObject.startingChunkReal.transform.position;
+				danger2.tr.SetParent(this.gc.dangersNest.transform);
+				break;
+			case "ChunkSize":
+				if (playfieldObject.startingChunkReal.shape < 5)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 10.24f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 20.48f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 10.24f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 6)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
+				}
+				break;
+			case "ChunkSizePlus":
+				if (playfieldObject.startingChunkReal.shape < 5)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.24f, 20.24f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.24f, 30.48f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 20.24f);
+				}
+				else if (playfieldObject.startingChunkReal.shape == 6)
+				{
+					danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 30.48f);
+				}
+				break;
+			case "HoleSize":
+				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.GetComponent<BoxCollider2D>().size.x + 1.28f, playfieldObject.GetComponent<BoxCollider2D>().size.y + 1.28f);
+				break;
+			case "Varied":
+				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
+				break;
+			}
+			switch (dangerType)
+			{
+			case "ReallyMinor":
+				danger2.timer = 3f;
+				break;
+			case "Minor":
+				danger2.timer = 7f;
+				break;
+			case "Major":
+				danger2.dangerHate = 5;
+				if (danger2.item == null)
+				{
+					danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				}
+				break;
+			case "Gas":
+				danger2.dangerHate = 5;
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "Fire":
+				danger2.dangerHate = 5;
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "Prison":
+			{
+				danger2.timer = 15f;
+				ObjectReal objectReal = (ObjectReal)playfieldObject;
+				danger2.prison = objectReal.prisonObject;
+				break;
+			}
+			case "Targeted":
+				danger2.timer = 15f;
+				if (dangerSize == "Spooked")
+				{
+					danger2.timer = 60f;
+				}
+				else if (dangerSize == "AnnoyedAgent")
+				{
+					danger2.timer = 10f;
+				}
+				danger2.dangerTargets.Add(dangerTarget);
+				break;
+			case "Hole":
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "FireSpewer":
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			}
+			return danger2;
+		}
+		if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent")
+		{
+			if (dangerType == "Minor" || dangerType == "ReallyMinor")
+			{
+				if (dangerType == "Minor")
+				{
+					playfieldObject.danger.timer = 7f;
+				}
+				else if (dangerType == "ReallyMinor" && playfieldObject.danger.timer < 3f)
+				{
+					playfieldObject.danger.timer = 3f;
+				}
+				if (dangerSize != playfieldObject.danger.dangerSize && dangerSize == "Huge")
+				{
+					playfieldObject.danger.GetComponent<CircleCollider2D>().radius = 6f;
+					playfieldObject.danger.dangerSize = "Huge";
+				}
+				if (dangerType != playfieldObject.danger.dangerType && dangerType == "Minor")
+				{
+					playfieldObject.danger.dangerType = "Minor";
+				}
+			}
+			return null;
+		}
+		return null;
+	}
+
+	public IEnumerator UpdateDangerAfterLoad(Danger danger)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		yield return null;
+		if (danger != null)
+		{
+			danger.GetComponent<GraphUpdateScene>().Apply();
+		}
+		yield break;
+	}
+
+	public LightReal SpawnLightReal(Vector3 lightPos, PlayfieldObject playfieldObject, int lightRange)
+	{
+		Vector3 vector = new Vector3(lightPos.x, lightPos.y, -0.5f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.lightRealPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		LightReal component = gameObject.GetComponent<LightReal>();
+		if (playfieldObject != null)
+		{
+			if (playfieldObject.playfieldObjectType == "Agent")
+			{
+				component.tr.SetParent(playfieldObject.tr.FindChild("AgentSprite").transform);
+			}
+			else
+			{
+				component.tr.parent = playfieldObject.tr;
+			}
+			playfieldObject.lightReal = component;
+		}
+		else
+		{
+			component.tr.SetParent(this.lightTransform);
+		}
+		component.lightRange = lightRange;
+		return component;
+	}
+
+	public LightTemp SpawnLightTemp(Vector3 lightPos, PlayfieldObject playfieldObject, string lightType)
+	{
+		if (this.gc.lightingType != "None")
+		{
+			Vector3 vector = new Vector3(lightPos.x, lightPos.y, -0.5f);
+			LightTemp lightTemp;
+			if (lightType == "Explosion" || lightType.Contains("Bullet") || lightType == "GunFlash" || lightType == "Lamp" || lightType == "Fire")
+			{
+				lightTemp = this.lightTemp2Prefab.Spawn(vector);
+			}
+			else
+			{
+				lightTemp = this.lightTempPrefab.Spawn(vector);
+			}
+			lightTemp.lightType = lightType;
+			if (playfieldObject != null)
+			{
+				lightTemp.tr.parent = playfieldObject.tr;
+				playfieldObject.lightTemp = lightTemp;
+			}
+			else
+			{
+				lightTemp.tr.parent = this.lightTransform;
+			}
+			lightTemp.SetupLight();
+			return lightTemp;
+		}
+		return null;
+	}
+
+	public void SetLightRange(Light myLight, int lightRange, bool fancyLight)
+	{
+		if (lightRange != 0)
+		{
+			if (lightRange == 1)
+			{
+				myLight.range = 10f;
+			}
+		}
+		else
+		{
+			myLight.range = 5f;
+		}
+	}
+
+	public GameObject SpawnParticleEffect(string effectType, Vector3 particleEffectPos, float angle)
+	{
+		return this.SpawnParticleEffect(effectType, particleEffectPos, angle, null);
+	}
+
+	public GameObject SpawnParticleEffect(string effectType, Vector3 particleEffectPos, float angle, Transform myParent)
+	{
+		GameObject gameObject = null;
+		switch (effectType)
+		{
+		case "AirParticles":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleAirParticlesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "BloodExplosion":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			}
+			break;
+		case "BloodExplosionGhost":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBloodExplosionGhostPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "BloodHit":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			}
+			break;
+		case "BloodHitMed":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodHitMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			}
+			break;
+		case "BloodHitLarge":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodHitLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			}
+			break;
+		case "BloodHitYellow":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodHitYellowPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			}
+			break;
+		case "BloodHitYellowMed":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodHitYellowMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			}
+			break;
+		case "BloodHitYellowLarge":
+			if (this.gc.bloodEnabled)
+			{
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				gameObject = this.particleBloodHitYellowLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			}
+			break;
+		case "BloodTrail":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBloodTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletHit":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletHitTranquilizer":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletHitTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletHitShrinkRay":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletHitShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletHitFreezeRay":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletHitFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrail":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrailTranquilizer":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrailShrinkRay":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrailFreezeRay":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrailGhostBlaster":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailGhostBlasterPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrailClear":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailClearPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "Explosion":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionBig":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleExplosionBigPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionHuge":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleExplosionHugePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionRidiculous":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleExplosionRidiculousPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionEMP":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleExplosionEMPPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionDizzy":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleExplosionDizzyPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Fire":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleFirePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "FireBarrel":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleFireBarrelPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "FireExtinguisher":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleFireExtinguisherPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Flamethrower":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleFlamethrowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Gas":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleGasPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "LeafBlower":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleLeafBlowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "MeleeTrail":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleMeleeTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "MusicNotes":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleMusicNotesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ObjectDestroyed":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleObjectDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ObjectDestroyedSmoke":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleObjectDestroyedSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SecurityCamBeam":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSecurityCamBeamPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SecurityCamBeam2":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSecurityCamBeam2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Smoke":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Hack":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleHackPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Hack2":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleHack2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "Spawn":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSpawnPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "WallDestroyed":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleWallDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		}
+		if (gameObject != null)
+		{
+			if (myParent == null)
+			{
+				gameObject.transform.parent = this.particleEffectTransform;
+			}
+			else
+			{
+				gameObject.transform.parent = myParent;
+			}
+			gameObject.transform.localScale = Vector3.one;
+			if (this.gc.scaledDown)
+			{
+				gameObject.transform.localScale = new Vector3(0.666f, 0.666f, 1f);
+			}
+		}
+		return gameObject;
+	}
+
+	public UIAnim SpawnUIAnim(string animType, Vector3 animPos, Sprite mySprite, MainGUI myMainGUI)
+	{
+		Vector3 vector = new Vector3(animPos.x, animPos.y, 1f);
+		UIAnim uianim = this.uiAnimPrefab.Spawn(vector);
+		uianim.tr.SetParent(this.UIAnimTransform);
+		if (animType != null)
+		{
+			if (!(animType == "UseItem"))
+			{
+				if (animType == "EquipItem")
+				{
+					uianim.image.sprite = null;
+					uianim.animator.speed = 5f;
+				}
+			}
+			else
+			{
+				uianim.image.sprite = mySprite;
+				uianim.animator.speed = 4f;
+			}
+		}
+		uianim.animator.Play(animType);
+		return uianim;
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText)
+	{
+		return this.SpawnStatusText(myPlayfieldObject, textType, myText, NetworkInstanceId.Invalid);
+	}
+
+	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText, NetworkInstanceId cameFromClient)
+	{
+		if (!this.gc.loadComplete)
+		{
+			return null;
+		}
+		StatusText statusText = null;
+		bool flag = true;
+		if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
+		{
+			flag = false;
+		}
+		if (flag)
+		{
+			Vector3 vector = new Vector3(myPlayfieldObject.tr.position.x, myPlayfieldObject.tr.position.y + 0.36f * (float)(myPlayfieldObject.hasStatusText + 1), -7f);
+			statusText = this.statusTextPrefab.Spawn(vector);
+			statusText.tr.SetParent(this.gc.worldSpaceGUI.statusEffectTextNest.transform);
+			statusText.myText.text = myText;
+			statusText.playfieldObject = myPlayfieldObject;
+			statusText.tr.localScale = Vector3.one;
+			statusText.animator.speed = 0.75f;
+			switch (textType)
+			{
+			case "ItemPickup":
+				statusText.myText.color = Color.white;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "ItemPickupSlow":
+				statusText.myText.color = Color.white;
+				statusText.animator.Play("StatusTextRiseSlow");
+				break;
+			case "ItemPickupSlower":
+				statusText.myText.color = Color.white;
+				statusText.animator.Play("StatusTextRiseSlower");
+				break;
+			case "Canceled":
+				statusText.myText.color = Color.red;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "PlayerHealthDown":
+				statusText.myText.color = Color.red;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "PlayerHealthDownCrit":
+				statusText.myText.color = Color.red;
+				statusText.animator.Play("StatusTextRiseCrit");
+				break;
+			case "Countdown":
+				statusText.myText.color = Color.yellow;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "NPCHealthDown":
+				statusText.myText.color = Color.yellow;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "NPCHealthDownCrit":
+				statusText.myText.color = Color.yellow;
+				statusText.animator.Play("StatusTextRiseCrit");
+				break;
+			case "HealthUp":
+				statusText.myText.color = Color.green;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "HealthUpSlow":
+				statusText.myText.color = Color.green;
+				statusText.animator.Play("StatusTextRiseSlow");
+				break;
+			case "HealthUpSlower":
+				statusText.myText.color = Color.green;
+				statusText.animator.Play("StatusTextRiseSlower");
+				break;
+			case "Buff":
+				statusText.myText.color = Color.cyan;
+				statusText.animator.Play("StatusTextRise");
+				break;
+			case "Debuff":
+				statusText.myText.color = Color.magenta;
+				statusText.animator.Play("StatusTextRise");
+				statusText.myText.text = "- " + myText;
+				break;
+			case "BuffSpecial":
+				statusText.myText.color = Color.cyan;
+				statusText.animator.Play("StatusTextRiseSlower");
+				break;
+			case "OutOfArmor":
+				statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
+				statusText.animator.Play("StatusTextRise");
+				statusText.myText.text = "- " + myText;
+				break;
+			case "OutOfAmmo":
+				statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
+				statusText.animator.Play("StatusTextRise");
+				statusText.myText.text = "- " + myText;
+				break;
+			case "UseItem":
+				statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
+				statusText.animator.Play("StatusTextRise");
+				statusText.myText.text = "- " + myText;
+				break;
+			case "LevelUp":
+				statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
+				statusText.animator.Play("StatusTextRiseCritSlower");
+				break;
+			case "SkillPointsUp":
+				statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
+				if (!this.gc.finishedLevel)
+				{
+					statusText.animator.Play("StatusTextRiseSlow");
+				}
+				else
+				{
+					statusText.animator.Play("StatusTextRiseSlower");
+				}
+				break;
+			case "SkillPointsDown":
+				statusText.myText.color = Color.red;
+				statusText.animator.Play("StatusTextRiseSlow");
+				break;
+			}
+			myPlayfieldObject.hasStatusText++;
+			statusText.textOffset = myPlayfieldObject.hasStatusText;
+			base.StartCoroutine(this.StatusTextSpawned(myPlayfieldObject));
+			this.gc.statusTextList.Add(statusText);
+		}
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (myPlayfieldObject.playfieldObjectType == "Agent")
+				{
+					Agent agent = (Agent)myPlayfieldObject;
+					if (textType == "PlayerHealthDown")
+					{
+						textType = "NPCHealthDown";
+					}
+					if (textType == "PlayerHealthDownCrit")
+					{
+						textType = "NPCHealthDownCrit";
+					}
+					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", agent }));
+					agent.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
+				}
+				else
+				{
+					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", myPlayfieldObject }));
+					myPlayfieldObject.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
+				}
+			}
+			else if (textType == "BuffSpecial" || textType == "LevelUp")
+			{
+				Debug.Log(string.Concat(new object[] { "Client SpawnStatusText ", textType, " - ", myText, " - ", myPlayfieldObject }));
+				myPlayfieldObject.objectMultPlayfield.CallCmdSpawnStatusText(textType, myText, myPlayfieldObject.objectNetID);
+			}
+		}
+		return statusText;
+	}
+
+	public IEnumerator StatusTextSpawned(PlayfieldObject myPlayfieldObject)
+	{
+		yield return null;
+		myPlayfieldObject.hasStatusText = 0;
+		yield break;
+	}
+
+	public TalkText SpawnTalkText(PlayfieldObject myPlayfieldObject, string myText)
+	{
+		return this.SpawnTalkText(myPlayfieldObject, myText, false);
+	}
+
+	public TalkText SpawnTalkText(PlayfieldObject myPlayfieldObject, string myText, bool important)
+	{
+		if (myPlayfieldObject.talkText != null)
+		{
+			if (myPlayfieldObject.talkText.importantText && !important)
+			{
+				return null;
+			}
+			if (myText != string.Empty)
+			{
+				myPlayfieldObject.talkText.myText.text = myText;
+				myPlayfieldObject.talkText.textTimer = 3f;
+				myPlayfieldObject.talkText.isActive = true;
+				myPlayfieldObject.talkText.importantText = important;
+				return myPlayfieldObject.talkText;
+			}
+			myPlayfieldObject.talkText.textTimer = 0.0001f;
+			return null;
+		}
+		else
+		{
+			if (myText != string.Empty)
+			{
+				Vector3 vector = new Vector3(0f, 0f, 0f);
+				TalkText talkText = this.talkTextPrefab.Spawn(vector);
+				talkText.tr.SetParent(this.gc.worldSpaceGUI.talkTextNest.transform);
+				talkText.myText.text = myText;
+				talkText.playfieldObject = myPlayfieldObject;
+				talkText.importantText = important;
+				myPlayfieldObject.talkText = talkText;
+				return talkText;
+			}
+			return null;
+		}
+	}
+
+	public void SpawnAllObjectInfo(Agent myAgent)
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (!this.gc.agentList[i].dead && (this.gc.agentList[i].isPlayer == 0 || (this.gc.multiplayerMode && this.gc.agentList[i].isPlayer != 1)) && this.gc.agentList[i].objectInfo[myAgent.isPlayer - 1] == null && !this.gc.agentList[i].objectAgent && (!this.gc.agentList[i].invisible || this.gc.agentList[i].isPlayer != 0) && this.gc.agentList[i].tr != null && myAgent.tr != null)
+			{
+				if (this.gc.coopMode && !this.gc.splitScreen)
+				{
+					if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 30f)
+					{
+						this.gc.spawnerMain.SpawnObjectInfo(this.gc.agentList[i], myAgent);
+					}
+				}
+				else if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 13.44f)
+				{
+					this.gc.spawnerMain.SpawnObjectInfo(this.gc.agentList[i], myAgent);
+				}
+			}
+		}
+	}
+
+	public void RemoveAllObjectInfo(Agent myAgent)
+	{
+		for (int i = 0; i < this.gc.objectInfoList.Count; i++)
+		{
+			if (this.gc.objectInfoList[i].myAgent == myAgent)
+			{
+				this.gc.objectInfoList[i].isActive = false;
+			}
+		}
+	}
+
+	public ObjectInfo SpawnObjectInfo(PlayfieldObject myPlayfieldObject, Agent myAgent)
+	{
+		Vector3 vector = new Vector3(0f, 0f, 0f);
+		ObjectInfo objectInfo = this.objectInfoPrefab.Spawn(vector);
+		if (myAgent.isPlayer == 1)
+		{
+			objectInfo.transform.SetParent(this.gc.objectInfoNestP1.transform);
+			objectInfo.gameObject.layer = this.gc.objectInfoNestP1.layer;
+		}
+		else if (myAgent.isPlayer == 2)
+		{
+			objectInfo.transform.SetParent(this.gc.objectInfoNestP2.transform);
+			objectInfo.gameObject.layer = this.gc.objectInfoNestP2.layer;
+		}
+		else if (this.gc.fourPlayerMode)
+		{
+			if (myAgent.isPlayer == 3)
+			{
+				objectInfo.transform.SetParent(this.gc.objectInfoNestP3.transform);
+				objectInfo.gameObject.layer = this.gc.objectInfoNestP3.layer;
+			}
+			else if (myAgent.isPlayer == 4)
+			{
+				objectInfo.transform.SetParent(this.gc.objectInfoNestP4.transform);
+				objectInfo.gameObject.layer = this.gc.objectInfoNestP4.layer;
+			}
+		}
+		objectInfo.playfieldObject = myPlayfieldObject;
+		objectInfo.myAgent = myAgent;
+		myPlayfieldObject.objectInfo[myAgent.isPlayer - 1] = objectInfo;
+		this.gc.objectInfoList.Add(objectInfo);
+		if (myPlayfieldObject.playfieldObjectType == "Agent")
+		{
+			objectInfo.otherAgent = (Agent)myPlayfieldObject;
+			objectInfo.objectReal = null;
+		}
+		else
+		{
+			objectInfo.objectReal = (ObjectReal)myPlayfieldObject;
+			objectInfo.otherAgent = null;
+		}
+		return objectInfo;
+	}
+
+	public StateIndicator SpawnStateIndicator(PlayfieldObject myPlayfieldObject, string myIndicator)
+	{
+		bool flag = true;
+		if (myPlayfieldObject.stateIndicator != null && (myPlayfieldObject.stateIndicator.curAnim == "Search" || myPlayfieldObject.stateIndicator.curAnim == "SearchStatic") && myIndicator == "Search")
+		{
+			flag = false;
+		}
+		if (myPlayfieldObject.playfieldObjectType == "Agent")
+		{
+			Agent agent = (Agent)myPlayfieldObject;
+			if (agent.invisible)
+			{
+				flag = false;
+			}
+		}
+		if (flag)
+		{
+			Vector3 vector = new Vector3(myPlayfieldObject.tr.position.x, myPlayfieldObject.tr.position.y + 0.36f * (float)(myPlayfieldObject.hasStatusText + 1), -7f);
+			StateIndicator stateIndicator = this.stateIndicatorPrefab.Spawn(vector);
+			stateIndicator.transform.SetParent(this.gc.worldSpaceGUI.stateIndicatorNest.transform);
+			stateIndicator.transform.localScale = new Vector3(1f, 1f, 1f);
+			stateIndicator.SetupStateIndicator();
+			stateIndicator.playfieldObject = myPlayfieldObject;
+			if (myPlayfieldObject.stateIndicator != null)
+			{
+				myPlayfieldObject.stateIndicator.StateIndicatorOff();
+			}
+			myPlayfieldObject.stateIndicator = stateIndicator;
+			stateIndicator.PlayAnim(myIndicator);
+			if (myIndicator != null)
+			{
+				if (!(myIndicator == "StartBattle"))
+				{
+					if (!(myIndicator == "Search"))
+					{
+						if (myIndicator == "Flee:")
+						{
+							this.gc.audioHandler.Play(myPlayfieldObject, "AgentFlee");
+						}
+					}
+					else
+					{
+						this.gc.audioHandler.Play(myPlayfieldObject, "AgentInvestigate");
+					}
+				}
+				else
+				{
+					this.gc.audioHandler.Play(myPlayfieldObject, "AgentAlert");
+				}
+			}
+			return stateIndicator;
+		}
+		return null;
+	}
+
+	public Agent FindSourceAgent(PlayfieldObject sourceObject)
+	{
+		if (sourceObject != null)
+		{
+			if (sourceObject.CompareTag("Melee"))
+			{
+				Melee melee = (Melee)sourceObject;
+				return melee.agent;
+			}
+			if (sourceObject.CompareTag("Bullet"))
+			{
+				Bullet bullet = (Bullet)sourceObject;
+				return bullet.agent;
+			}
+			if (sourceObject.CompareTag("Item"))
+			{
+				Item item = (Item)sourceObject;
+				return item.owner;
+			}
+			if (sourceObject.CompareTag("Explosion"))
+			{
+				Explosion explosion = (Explosion)sourceObject;
+				return explosion.agent;
+			}
+			if (sourceObject.CompareTag("Fire"))
+			{
+				Fire fire = (Fire)sourceObject;
+				return fire.agent;
+			}
+			if (sourceObject.CompareTag("Gas"))
+			{
+				Gas gas = (Gas)sourceObject;
+				return gas.agent;
+			}
+			if (sourceObject.CompareTag("Agent"))
+			{
+				return (Agent)sourceObject;
+			}
+			if (sourceObject.CompareTag("BombFalling"))
+			{
+				return null;
+			}
+		}
+		return null;
+	}
+
+	public void SetLighting(PlayfieldObject myObject)
+	{
+		if (this.gc.serverPlayer || !myObject.CompareTag("ObjectReal"))
+		{
+			this.SetLighting2(myObject);
+		}
+		else
+		{
+			base.StartCoroutine(this.WaitToSetLighting(myObject));
+		}
+	}
+
+	private IEnumerator WaitToSetLighting(PlayfieldObject myObject)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (myObject != null)
+		{
+			this.SetLighting2(myObject);
+		}
+		yield break;
+	}
+
+	public void SetLighting2(PlayfieldObject myObject)
+	{
+		if (myObject.CompareTag("ObjectReal"))
+		{
+			ObjectReal objectReal = (ObjectReal)myObject;
+			try
+			{
+				if (!this.setObjectLightingMaterials)
+				{
+					this.normalObjectShaderMaterial = objectReal.spr.GetComponent<Renderer>().material;
+					this.normalObjectShaderMaterial.shader = this.gc.normalShader;
+					this.litObjectShaderMaterial = global::UnityEngine.Object.Instantiate<Material>(this.normalObjectShaderMaterial);
+					this.litObjectShaderMaterial.shader = this.gc.litShader;
+					this.setObjectLightingMaterials = true;
+				}
+				if (this.gc.lightingType == "Full")
+				{
+					if (!objectReal.noLight)
+					{
+						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
+						objectReal.defaultShader = this.gc.litShader;
+						base.StartCoroutine(this.SetLightingLater(objectReal));
+					}
+					else
+					{
+						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
+						objectReal.defaultShader = this.gc.litShader;
+					}
+				}
+				else if (this.gc.lightingType == "Med")
+				{
+					if (!objectReal.noLight)
+					{
+						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
+						objectReal.defaultShader = this.gc.normalShader;
+						this.SpawnLightReal(objectReal.transform.position, objectReal, 1);
+					}
+					else
+					{
+						objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
+						objectReal.defaultShader = this.gc.litShader;
+					}
+				}
+				else
+				{
+					objectReal.spr.GetComponent<Renderer>().sharedMaterial = this.objectRealsMaterial;
+					objectReal.defaultShader = this.gc.normalShader;
+				}
+			}
+			catch
+			{
+			}
+		}
+		else if (myObject.CompareTag("Item") || myObject.CompareTag("Wreckage"))
+		{
+			Item item = (Item)myObject;
+			if (!this.setItemLightingMaterials)
+			{
+				this.normalItemShaderMaterial = item.spr.GetComponent<Renderer>().material;
+				this.normalItemShaderMaterial.shader = this.gc.normalShader;
+				this.litItemShaderMaterial = global::UnityEngine.Object.Instantiate<Material>(this.normalItemShaderMaterial);
+				this.litItemShaderMaterial.shader = this.gc.litShader;
+				this.setItemLightingMaterials = true;
+			}
+			if (this.gc.lightingType == "Full")
+			{
+				myObject.spr.color = this.gc.normalColor;
+				if (item.invItem.itemType != "NonItem")
+				{
+					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+					this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
+					myObject.defaultShader = this.gc.normalShader;
+				}
+				else
+				{
+					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+					myObject.defaultShader = this.gc.litShader;
+				}
+			}
+			else if (this.gc.lightingType == "Med")
+			{
+				myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+				myObject.spr.color = this.gc.normalColor;
+				if (item.invItem.itemType != "NonItem")
+				{
+					this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
+					myObject.defaultShader = this.gc.normalShader;
+				}
+				else
+				{
+					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+					myObject.defaultShader = this.gc.litShader;
+				}
+			}
+			else
+			{
+				myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+				myObject.defaultShader = this.gc.normalShader;
+			}
+		}
+		else if (myObject.CompareTag("Agent"))
+		{
+			Agent agent = (Agent)myObject;
+			if (!agent.objectAgent)
+			{
+				if (this.gc.lightingType == "Full")
+				{
+					myObject.defaultShader = this.gc.litShader;
+					LightReal lightReal = this.SpawnLightReal(myObject.transform.position, myObject, 0);
+					lightReal.tr.localScale = new Vector3(4f, 4f, 1f);
+					if (agent.isPlayer > 0)
+					{
+						lightReal.transform.position = new Vector3(lightReal.transform.position.x, lightReal.transform.position.y, lightReal.transform.position.z - 0.5f);
+					}
+					myObject.lightReal = lightReal;
+					if (agent.invisible)
+					{
+						lightReal.gameObject.SetActive(false);
+					}
+				}
+				else if (this.gc.lightingType == "Med")
+				{
+					myObject.defaultShader = this.gc.normalShader;
+					LightReal lightReal2 = this.SpawnLightReal(myObject.transform.position, myObject, 0);
+					if (agent.isPlayer > 0)
+					{
+						lightReal2.transform.position = new Vector3(lightReal2.transform.position.x, lightReal2.transform.position.y, lightReal2.transform.position.z - 0.5f);
+					}
+				}
+				else
+				{
+					myObject.defaultShader = this.gc.normalShader;
+				}
+			}
+		}
+	}
+
+	private IEnumerator SetLightingLater(ObjectReal objectReal)
+	{
+		yield return null;
+		if (objectReal != null)
+		{
+			if (this.gc.tileInfo.IsIndoors(objectReal.tr.position))
+			{
+				LightReal lightReal = this.SpawnLightReal(objectReal.transform.position, objectReal, 1);
+				lightReal.tr.localScale = new Vector3(3f, 3f, 1f);
+				objectReal.lightReal = lightReal;
+			}
+			else
+			{
+				this.SpawnLightReal(objectReal.transform.position, objectReal, 1);
+			}
+		}
+		yield break;
+	}
+
+	private void Update()
+	{
+	}
+}

@@ -1,0 +1,511 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
+{
+	public GameController gc;
+
+	public Selectable selectable;
+
+	public Button button;
+
+	public MainGUI mainGUI;
+
+	public WorldSpaceGUI worldSpaceGUI;
+
+	public Agent agent;
+
+	public Image image;
+
+	public Text myText;
+
+	public RectTransform buttonEdgesRect;
+
+	public RectTransform buttonEdges2Rect;
+
+	public RectTransform myRect;
+
+	public RectTransform myTextRect;
+
+	public Image buttonEdgesImage;
+
+	public Image buttonEdges2Image;
+
+	public static float[] biggestSize;
+
+	public static bool[] revertBiggestSize;
+
+	public bool isItemButton;
+
+	public bool justOpened;
+
+	public ScrollingMenu scrollingMenu;
+
+	public int scrollingButtonNum;
+
+	public string scrollingButtonType;
+
+	public Unlock scrollingButtonUnlock;
+
+	public InvItem scrollingButtonItem;
+
+	public string scrollingButtonAgentName;
+
+	public string scrollingButtonLevelFeeling;
+
+	public bool scrollingHighlighted;
+
+	public bool scrollingHighlighted2;
+
+	public bool scrollingHighlighted3;
+
+	public Sprite solidObjectButton;
+
+	public Sprite solidObjectButton2;
+
+	public Sprite solidObjectButton3;
+
+	public Sprite solidObjectButton4;
+
+	public Sprite solidObjectButtonSelected;
+
+	public Sprite solidObjectButtonSelected2;
+
+	public Sprite solidObjectButtonLocked;
+
+	public Sprite solidObjectButtonLocked2;
+
+	public Sprite solidObjectButtonRed;
+
+	public Sprite solidObjectButtonRed2;
+
+	public Sprite edgesNoTop;
+
+	public Sprite edgesNoTopOrBottom;
+
+	public Sprite edgesNoBottom;
+
+	private bool realStarted;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.selectable = base.GetComponent<Selectable>();
+		this.button = base.GetComponent<Button>();
+		this.image = base.GetComponent<Image>();
+		this.myText = base.transform.FindChild("Text").GetComponent<Text>();
+		this.myRect = base.GetComponent<RectTransform>();
+		this.myTextRect = this.myText.GetComponent<RectTransform>();
+		this.buttonEdgesRect = base.transform.FindChild("ButtonEdges").GetComponent<RectTransform>();
+		if (base.transform.FindChild("ButtonEdges2"))
+		{
+			this.buttonEdges2Rect = base.transform.FindChild("ButtonEdges2").GetComponent<RectTransform>();
+			this.buttonEdges2Image = base.transform.FindChild("ButtonEdges2").GetComponent<Image>();
+		}
+		else
+		{
+			this.buttonEdges2Rect = null;
+			this.buttonEdges2Image = null;
+		}
+		this.buttonEdgesImage = base.transform.FindChild("ButtonEdges").GetComponent<Image>();
+		this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButton");
+		this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2");
+		this.solidObjectButton3 = Resources.Load<Sprite>("SolidObjectButton3");
+		this.solidObjectButton4 = Resources.Load<Sprite>("SolidObjectButton4");
+		this.solidObjectButtonSelected = Resources.Load<Sprite>("SolidObjectButtonSelected");
+		this.solidObjectButtonSelected2 = Resources.Load<Sprite>("SolidObjectButtonSelected2");
+		this.solidObjectButtonLocked = Resources.Load<Sprite>("SolidObjectButtonLocked");
+		this.solidObjectButtonLocked2 = Resources.Load<Sprite>("SolidObjectButtonLocked2");
+		this.solidObjectButtonRed = Resources.Load<Sprite>("SolidObjectButtonRed");
+		this.solidObjectButtonRed2 = Resources.Load<Sprite>("SolidObjectButtonRed2");
+		this.edgesNoTop = Resources.Load<Sprite>("PanelEdgesNoTop");
+		this.edgesNoTopOrBottom = Resources.Load<Sprite>("PanelEdgesNoTopOrBottom");
+		this.edgesNoBottom = Resources.Load<Sprite>("PanelEdgesNoBottom");
+		ButtonHelper.biggestSize = new float[4];
+		ButtonHelper.revertBiggestSize = new bool[4];
+	}
+
+	private void Start()
+	{
+		base.StartCoroutine(this.YieldUntilMultStart());
+	}
+
+	private IEnumerator YieldUntilMultStart()
+	{
+		while (!this.gc.gameEventsStarted)
+		{
+			yield return null;
+		}
+		this.RealStart();
+		yield break;
+	}
+
+	public void RealStart()
+	{
+		this.realStarted = true;
+		if (this.gc.changeFont)
+		{
+			this.gc.SetFont(this.myText);
+		}
+		if (base.name.Contains("ItemButton"))
+		{
+			return;
+		}
+		if (this.mainGUI == null)
+		{
+			this.mainGUI = base.transform.parent.GetComponentInParent<MainGUI>();
+		}
+		if (this.worldSpaceGUI == null)
+		{
+			this.worldSpaceGUI = base.transform.parent.GetComponentInParent<WorldSpaceGUI>();
+		}
+		if (this.worldSpaceGUI == null && (this.gc.coopMode || this.gc.fourPlayerMode))
+		{
+			string name = base.transform.parent.transform.parent.transform.parent.transform.parent.name;
+			if (name == "WorldSpaceGUIP1")
+			{
+				this.worldSpaceGUI = this.gc.playerAgent.worldSpaceGUI;
+			}
+			else if (name == "WorldSpaceGUIP2")
+			{
+				this.worldSpaceGUI = this.gc.playerAgent2.worldSpaceGUI;
+			}
+			else if (name == "WorldSpaceGUIP3")
+			{
+				this.worldSpaceGUI = this.gc.playerAgent3.worldSpaceGUI;
+			}
+			else if (name == "WorldSpaceGUIP4")
+			{
+				this.worldSpaceGUI = this.gc.playerAgent4.worldSpaceGUI;
+			}
+		}
+		if (base.name.Contains("ItemButton"))
+		{
+			this.isItemButton = true;
+		}
+		try
+		{
+			this.agent = this.mainGUI.agent;
+		}
+		catch
+		{
+			this.agent = this.worldSpaceGUI.agent;
+		}
+		if (!base.name.Contains("Scrolling") && (this.gc.coopMode || this.gc.fourPlayerMode))
+		{
+			if (this.agent.isPlayer == 2)
+			{
+				this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButtonP2");
+				this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2P2");
+				this.buttonEdgesImage.color = new Color32(0, 195, 33, byte.MaxValue);
+				if (this.buttonEdges2Image != null)
+				{
+					this.buttonEdges2Image.color = new Color32(0, 203, 26, byte.MaxValue);
+				}
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButtonP3");
+				this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2P3");
+				this.buttonEdgesImage.color = new Color32(195, 0, 190, byte.MaxValue);
+				if (this.buttonEdges2Image != null)
+				{
+					this.buttonEdges2Image.color = new Color32(183, 0, 203, byte.MaxValue);
+				}
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButtonP4");
+				this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2P4");
+				this.buttonEdgesImage.color = new Color32(203, 155, 0, byte.MaxValue);
+				if (this.buttonEdges2Image != null)
+				{
+					this.buttonEdges2Image.color = new Color32(195, 157, 0, byte.MaxValue);
+				}
+			}
+		}
+	}
+
+	public void PressedScrollingMenuButtonMouse()
+	{
+		if (this.gc.coopMode)
+		{
+			if (Input.GetMouseButtonUp(0) || !this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit"))
+			{
+				this.PressedScrollingMenuButton();
+			}
+		}
+		else if (this.gc.fourPlayerMode)
+		{
+			if (Input.GetMouseButtonUp(0) || !this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || !this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || !this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit"))
+			{
+				this.PressedScrollingMenuButton();
+			}
+		}
+		else
+		{
+			this.PressedScrollingMenuButton();
+		}
+	}
+
+	public void PressedScrollingMenuButton()
+	{
+		if (this.scrollingMenu.timeOnMenu > 0.75f && this.scrollingMenu.canPressButtons)
+		{
+			this.scrollingMenu.PushedButton(this);
+		}
+	}
+
+	public void PushButton()
+	{
+		string name = base.name;
+		switch (name)
+		{
+		case "ItemButton1":
+			this.mainGUI.invInterface.PressedItemButton(1);
+			break;
+		case "ItemButton2":
+			this.mainGUI.invInterface.PressedItemButton(2);
+			break;
+		case "ItemButton3":
+			this.mainGUI.invInterface.PressedItemButton(3);
+			break;
+		case "ItemButton4":
+			this.mainGUI.invInterface.PressedItemButton(4);
+			break;
+		case "ObjectButton1":
+			this.agent.worldSpaceGUI.PressedButton(1);
+			break;
+		case "ObjectButton2":
+			this.agent.worldSpaceGUI.PressedButton(2);
+			break;
+		case "ObjectButton3":
+			this.agent.worldSpaceGUI.PressedButton(3);
+			break;
+		case "ObjectButton4":
+			this.agent.worldSpaceGUI.PressedButton(4);
+			break;
+		case "ObjectButton5":
+			this.agent.worldSpaceGUI.PressedButton(5);
+			break;
+		case "ObjectButton6":
+			this.agent.worldSpaceGUI.PressedButton(6);
+			break;
+		case "ObjectButton7":
+			this.agent.worldSpaceGUI.PressedButton(7);
+			break;
+		case "ObjectButton8":
+			this.agent.worldSpaceGUI.PressedButton(8);
+			break;
+		case "TakeAllButton":
+			this.agent.worldSpaceGUI.TakeAllFromChest();
+			break;
+		case "QuestActionButton":
+			base.transform.parent.GetComponent<QuestSlot>().PushedButton();
+			break;
+		}
+	}
+
+	public void OnPointerEnter(PointerEventData data)
+	{
+		if (this.agent.controllerType == "Keyboard")
+		{
+			this.EnteredSlot();
+		}
+	}
+
+	public void OnPointerExit(PointerEventData data)
+	{
+		if (this.agent.controllerType == "Keyboard")
+		{
+			this.ExitSlot();
+		}
+	}
+
+	public void EnteredSlot()
+	{
+		if (this.scrollingMenu != null)
+		{
+			this.scrollingMenu.ShowDetails(this);
+		}
+		else if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.interactionHelper.interactionObjectReal.buttonsHaveTooltips)
+		{
+			this.agent.mainGUI.invInterface.ShowTooltip(Vector3.zero, null, base.name);
+		}
+	}
+
+	public void ExitSlot()
+	{
+		this.agent.mainGUI.invInterface.HideTooltip();
+	}
+
+	private void Update()
+	{
+		if (!this.gc.gameEventsStarted || !this.realStarted || !this.gc.loadComplete)
+		{
+			return;
+		}
+		if (!this.realStarted)
+		{
+			this.RealStart();
+		}
+		float width = this.myTextRect.rect.width;
+		if (!this.isItemButton)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.agent == this.gc.playerAgentList[i] && this.agent.localPlayer)
+				{
+					if (ButtonHelper.revertBiggestSize[i])
+					{
+						ButtonHelper.revertBiggestSize[i] = false;
+						ButtonHelper.biggestSize[i] = 0f;
+					}
+					if (width > ButtonHelper.biggestSize[i])
+					{
+						ButtonHelper.biggestSize[i] = width;
+					}
+				}
+			}
+		}
+		if (this.agent.mainGUI.curSelected != null)
+		{
+			if (this.agent.mainGUI.curSelected == this.selectable)
+			{
+				if (!this.scrollingHighlighted && !this.scrollingHighlighted2 && !this.scrollingHighlighted3 && this.button.interactable)
+				{
+					this.image.sprite = this.solidObjectButton;
+				}
+				else if (this.scrollingHighlighted)
+				{
+					this.image.sprite = this.solidObjectButtonSelected;
+				}
+				else if (this.scrollingHighlighted2)
+				{
+					this.image.sprite = this.solidObjectButtonLocked;
+				}
+				else if (this.scrollingHighlighted3)
+				{
+					this.image.sprite = this.solidObjectButtonRed;
+				}
+				else
+				{
+					this.image.color = new Color32(90, 0, 0, 192);
+				}
+				string text = string.Empty;
+				if (this.agent.isPlayer != 1)
+				{
+					text += this.agent.isPlayer;
+				}
+				if (this.agent.controllerType != "Keyboard")
+				{
+					this.EnteredSlot();
+				}
+				if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf && !this.gc.menuGUI.onMenu)
+				{
+					if (this.worldSpaceGUI != null)
+					{
+						if (this.worldSpaceGUI.timeOnObjectButtons <= 0f)
+						{
+							this.PushButton();
+						}
+					}
+					else
+					{
+						this.PushButton();
+					}
+				}
+				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard" && this.scrollingMenu != null && this.button.interactable)
+				{
+					this.PressedScrollingMenuButton();
+				}
+			}
+			else if (this.scrollingHighlighted)
+			{
+				this.image.sprite = this.solidObjectButtonSelected2;
+			}
+			else if (this.scrollingHighlighted2)
+			{
+				this.image.sprite = this.solidObjectButtonLocked2;
+			}
+			else if (this.scrollingHighlighted3)
+			{
+				this.image.sprite = this.solidObjectButtonRed2;
+			}
+			else if (!this.button.interactable)
+			{
+				this.image.color = new Color32(30, 0, 0, 192);
+			}
+			else
+			{
+				this.image.sprite = this.solidObjectButton2;
+			}
+		}
+		else if (this.scrollingHighlighted)
+		{
+			this.image.sprite = this.solidObjectButtonSelected2;
+		}
+		else if (this.scrollingHighlighted2)
+		{
+			this.image.sprite = this.solidObjectButtonLocked2;
+		}
+		else if (this.scrollingHighlighted3)
+		{
+			this.image.sprite = this.solidObjectButtonRed2;
+		}
+		else if (!this.button.interactable)
+		{
+			this.image.color = new Color32(30, 0, 0, 192);
+		}
+		else
+		{
+			this.image.color = new Color32(1, 0, 30, 192);
+			this.image.sprite = this.solidObjectButton2;
+		}
+		this.image.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 192);
+	}
+
+	public void UpdateButtonSize()
+	{
+		if (this.scrollingMenu == null && !this.isItemButton && base.name != "QuestActionButton")
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.agent == this.gc.playerAgentList[i] && this.agent.localPlayer)
+				{
+					if (base.name == "TakeAllButton")
+					{
+						ButtonHelper.biggestSize[i] = this.myTextRect.rect.width;
+					}
+					if (ButtonHelper.biggestSize[i] > 2000f || this.justOpened)
+					{
+						ButtonHelper.biggestSize[i] = 62f;
+						this.justOpened = false;
+					}
+					this.myRect.sizeDelta = new Vector2(ButtonHelper.biggestSize[i] * 0.5f + 50f, this.myRect.sizeDelta.y);
+					this.buttonEdgesRect.sizeDelta = this.myRect.sizeDelta;
+					if (this.buttonEdges2Rect != null)
+					{
+						this.buttonEdges2Rect.sizeDelta = this.myRect.sizeDelta;
+					}
+					ButtonHelper.revertBiggestSize[i] = true;
+				}
+			}
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.gc.gameEventsStarted)
+		{
+			if (!this.realStarted)
+			{
+				this.RealStart();
+			}
+			this.UpdateButtonSize();
+		}
+	}
+}

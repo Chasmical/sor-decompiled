@@ -1,0 +1,63 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class SpawnerItem : Spawner
+{
+	public int itemCount = 1;
+
+	private void Start()
+	{
+		this.spawnerType = "Item";
+		if (!this.gc.serverPlayer)
+		{
+			this.spawned = true;
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+	}
+
+	public override void spawn(string itemName)
+	{
+		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.8f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		Item component = gameObject.GetComponent<Item>();
+		tk2dSprite component2 = gameObject.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		gameObject.transform.parent = this.gc.itemsNest.transform;
+		gameObject.name = string.Concat(new object[] { itemName, " (", component.UID, ")" });
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.invItemCount = this.itemCount;
+		if (invItem.invItemCount == 0)
+		{
+			invItem.invItemCount = 1;
+		}
+		invItem.ItemSetup(false);
+		component.invItem = invItem;
+		component.NetworkitemName = itemName;
+		this.gc.spawnerMain.SpawnItemSprite(invItem, component2);
+		component2.transform.localPosition = Vector3.zero;
+		if (component.invItem.canHaveStartingOwner)
+		{
+			component.startingOwner = this.ownedByID;
+		}
+		component.NetworkstartingChunk = this.startingChunk;
+		component.NetworkstartingPosition = base.transform.position;
+		component.scenarioChoice = this.scenarioChoice;
+		component.important = this.important;
+		component.extraVar = this.extraVar;
+		if (this.gc.scaledDown)
+		{
+			component.tr.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		if (this.gc.multiplayerMode)
+		{
+			NetworkServer.Spawn(gameObject);
+		}
+		this.spawned = true;
+		global::UnityEngine.Object.Destroy(base.gameObject);
+	}
+
+	private void Update()
+	{
+	}
+}

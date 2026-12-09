@@ -1,0 +1,345 @@
+﻿using System;
+using System.Collections;
+using Pathfinding;
+using UnityEngine;
+
+public class WallDestroyDetector : MonoBehaviour
+{
+	public GameController gc;
+
+	public Agent agent;
+
+	public Rigidbody2D rb;
+
+	public bool wallsStop;
+
+	public int numWallsBroken;
+
+	public int breakSpeedModifier;
+
+	public Vector3 previousPosition;
+
+	public Vector3 previousPreviousPosition;
+
+	public float previousMagnitude;
+
+	public float previousPreviousMagnitude;
+
+	private RaycastHit2D[] hitsAlloc;
+
+	public CircleCollider2D circleCollider;
+
+	public int curFrameCount;
+
+	public CircleCollider2D mySmallerDetectorCollider;
+
+	public LayerMask myLayerMask;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.agent = base.transform.parent.GetComponent<Agent>();
+		this.rb = base.GetComponent<Rigidbody2D>();
+		this.hitsAlloc = new RaycastHit2D[10];
+		this.circleCollider = base.GetComponent<CircleCollider2D>();
+		this.previousMagnitude = -1f;
+		this.previousPreviousMagnitude = -1f;
+		this.mySmallerDetectorCollider = base.transform.parent.transform.FindChild("WallDestroyDetector2").GetComponent<CircleCollider2D>();
+	}
+
+	public void RaycastCollisions()
+	{
+		this.previousPosition = this.agent.knockBackFrom;
+		Vector2 vector = this.previousPosition - this.agent.tr.position;
+		int num = Physics2D.RaycastNonAlloc(this.agent.tr.position, vector.normalized, this.hitsAlloc, Vector2.Distance(this.previousPosition, this.agent.tr.position), this.myLayerMask);
+		for (int i = 0; i < num; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			if (raycastHit2D.collider.CompareTag("Wall") || raycastHit2D.collider.CompareTag("ObjectReal"))
+			{
+				this.collided(raycastHit2D.collider, true, false);
+			}
+		}
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		this.collided(other, false, false);
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (this.agent.agentSpriteTransform.localScale.x != 3f || other.CompareTag("Wall"))
+		{
+			this.collided(other, false, false);
+		}
+	}
+
+	public void SetBreakModifier(float magnitude)
+	{
+		this.breakSpeedModifier = 0;
+		if (magnitude > 9f && this.agent != null && this.agent.knockedByObject != null && this.agent.lastHitByAgent != null && this.agent.knockedByObject.playfieldObjectType == "Agent" && this.agent.lastHitByAgent.isPlayer > 0 && this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
+		{
+			this.breakSpeedModifier = 8;
+		}
+	}
+
+	public void collided(Collider2D other, bool isRaycast, bool isSmallerDetector)
+	{
+		if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+		{
+			return;
+		}
+		if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+		{
+			return;
+		}
+		if (this.gc.loadComplete && !this.agent.ghost)
+		{
+			if (other.CompareTag("Wall"))
+			{
+				float magnitude = this.agent.rb.velocity.magnitude;
+				if (isRaycast && this.previousPreviousMagnitude != -1f)
+				{
+					magnitude = this.previousPreviousMagnitude;
+				}
+				if (isRaycast && this.previousMagnitude != -1f && this.previousMagnitude > magnitude)
+				{
+					magnitude = this.previousMagnitude;
+				}
+				else if (!isRaycast)
+				{
+					if (Time.frameCount == this.curFrameCount)
+					{
+						if (magnitude > this.previousMagnitude)
+						{
+							this.previousMagnitude = magnitude;
+						}
+					}
+					else
+					{
+						this.curFrameCount = Time.frameCount;
+						this.previousPreviousMagnitude = this.previousMagnitude;
+						this.previousMagnitude = magnitude;
+					}
+				}
+				this.SetBreakModifier(magnitude);
+				if (this.gc.serverPlayer || this.agent.isPlayer == 0)
+				{
+				}
+				if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.recentlyKnockedBack <= 1.6f)
+				{
+					return;
+				}
+				if (this.agent.agentName == "Playerr")
+				{
+				}
+				if (magnitude > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+				{
+					Vector3 position = other.transform.position;
+					TileData tileData = this.gc.tileInfo.GetTileData(position);
+					if ((((tileData.wallMaterial == "Normal" && magnitude > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == "Wood" && magnitude > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != "Steel") || (this.agent.chargingForward && tileData.wallMaterial != "Steel" && tileData.wallMaterial != "Border"))
+					{
+						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || isSmallerDetector)
+						{
+							GameObject gameObject = other.gameObject;
+							Door.freerAgent = this.agent.lastHitByAgent;
+							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, true, this.agent.lastHitByAgent);
+							this.gc.audioHandler.Play(this.agent, "WallDestroy");
+							gameObject.layer = 1;
+							other.GetComponent<GraphUpdateScene>().Apply();
+							if (this.gc.serverPlayer)
+							{
+								this.gc.spawnerMain.SpawnNoise(position, 1f, null, null, this.agent);
+							}
+							if (this.agent.isPlayer > 0)
+							{
+								this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+							}
+							if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+							{
+								this.gc.OwnCheck(this.agent, gameObject, "Normal", 0);
+								this.gc.ScreenShake(0.25f, 80f, Vector2.zero, this.agent);
+							}
+							else
+							{
+								this.gc.OwnCheck(this.agent, gameObject, "AgentBody", 1);
+								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+								if (this.agent.knockedByObject != null && this.agent.knockedByObject.playfieldObjectType == "Agent" && this.agent.lastHitByAgent != null && this.agent.lastHitByAgent.isPlayer > 0)
+								{
+									this.gc.stats.AddToStat(this.agent.lastHitByAgent, "Destruction", 1);
+								}
+							}
+							if (magnitude > (float)(17 - this.breakSpeedModifier))
+							{
+								this.numWallsBroken++;
+							}
+							if (this.numWallsBroken == 5)
+							{
+								this.wallsStop = true;
+								this.agent.go.layer = 20;
+								this.DisableIfPossible();
+								base.StartCoroutine(this.RevertWallDestroyDetector());
+							}
+						}
+					}
+					else if (this.agent.agentSpriteTransform.localScale.x != 3f || tileData.wallMaterial == "Steel")
+					{
+						this.wallsStop = true;
+						this.agent.go.layer = 20;
+						this.DisableIfPossible();
+						base.StartCoroutine(this.RevertWallDestroyDetector());
+						if (this.agent.chargingForward)
+						{
+							this.agent.movement.StopChargingForward();
+							this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude * 30f, null);
+							this.agent.Trip(null);
+							this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
+							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
+							this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+						}
+					}
+				}
+			}
+			else if (other.CompareTag("ObjectReal"))
+			{
+				float magnitude2 = this.agent.rb.velocity.magnitude;
+				this.SetBreakModifier(magnitude2);
+				ObjectReal component = other.GetComponent<ObjectReal>();
+				bool flag = true;
+				if (component.objectName == "Door")
+				{
+					Door door = (Door)component;
+					if (door.doorType == "Hard")
+					{
+						flag = false;
+					}
+				}
+				else if (component.objectName == "Laser")
+				{
+					Laser laser = (Laser)component;
+					laser.TripLaser(this.agent.myCollider2D);
+				}
+				else if (component.cantBeDestroyed)
+				{
+					flag = false;
+				}
+				else if (component.damageThreshold > 30 && !component.damageAccumulates && component.objectName != "Window")
+				{
+					flag = false;
+				}
+				if (component.OnFloor && this.agent.go.layer != 20)
+				{
+					flag = true;
+					component.ObjectCollide(this.agent, true);
+				}
+				if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.recentlyKnockedBack <= 1.6f)
+				{
+					return;
+				}
+				if ((magnitude2 > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward) && flag)
+				{
+					if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+					{
+						if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+						{
+							component.Damage(this.agent);
+						}
+						else if (this.agent.lastHitByAgent != null)
+						{
+							component.Damage(this.agent.lastHitByAgent);
+						}
+						else
+						{
+							component.Damage(this.agent);
+						}
+						if (component.destroying || component.justDamaged)
+						{
+							if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+							{
+								this.gc.ScreenShake(0.25f, 80f, Vector2.zero, this.agent);
+							}
+							else
+							{
+								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
+							}
+						}
+						if (this.gc.serverPlayer)
+						{
+							this.gc.spawnerMain.SpawnNoise(component.FindDamageNoisePos(component.tr.position), (float)component.noiseHitVol, null, null, this.agent);
+						}
+						if (this.agent.rigidBody2D.velocity.magnitude > (float)(17 - this.breakSpeedModifier))
+						{
+							this.gc.OwnCheck(this.agent, other.gameObject, "AgentBody", 1);
+						}
+						else
+						{
+							this.gc.OwnCheck(this.agent, other.gameObject, "Normal", 0);
+						}
+					}
+				}
+				else if (this.agent.agentSpriteTransform.localScale.x != 3f && !flag)
+				{
+					this.wallsStop = true;
+					this.agent.go.layer = 20;
+					this.DisableIfPossible();
+					base.StartCoroutine(this.RevertWallDestroyDetector());
+					if (this.agent.chargingForward)
+					{
+						this.agent.movement.StopChargingForward();
+						this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+						this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
+						this.agent.Trip(null);
+						this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
+						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
+						this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+					}
+				}
+			}
+			else if (other.CompareTag("Hole") && this.agent.chargingForward)
+			{
+				this.agent.go.layer = 20;
+				this.DisableIfPossible();
+				base.StartCoroutine(this.RevertWallDestroyDetector());
+				this.agent.movement.StopChargingForward();
+			}
+		}
+	}
+
+	public void EnableIfPossible()
+	{
+		this.circleCollider.enabled = true;
+	}
+
+	public void DisableIfPossible()
+	{
+		if (!this.agent.chargingForward && this.agent.agentSpriteTransform.localScale.x <= 1f)
+		{
+			this.circleCollider.enabled = false;
+		}
+	}
+
+	public IEnumerator RevertWallDestroyDetector()
+	{
+		yield return null;
+		yield return null;
+		this.previousMagnitude = -1f;
+		this.previousPreviousMagnitude = -1f;
+		this.mySmallerDetectorCollider.enabled = false;
+		yield break;
+	}
+
+	private void FixedUpdate()
+	{
+		if (!this.agent.ghost)
+		{
+			if (this.agent.rb.velocity.magnitude > (float)(17 - this.breakSpeedModifier) || this.previousMagnitude > (float)(17 - this.breakSpeedModifier) || this.previousPreviousMagnitude > (float)(17 - this.breakSpeedModifier))
+			{
+				this.RaycastCollisions();
+			}
+			this.previousPreviousPosition = this.previousPosition;
+			this.previousPosition = this.agent.tr.position;
+		}
+	}
+}

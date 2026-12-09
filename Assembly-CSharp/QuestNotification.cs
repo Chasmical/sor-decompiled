@@ -1,0 +1,997 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class QuestNotification : MonoBehaviour
+{
+	private GameController gc;
+
+	private Transform tr;
+
+	public Transform textHolder;
+
+	public Transform background;
+
+	public Image backgroundImage;
+
+	public Text myText;
+
+	public Text myText2;
+
+	public float textTimer;
+
+	public Animator animator;
+
+	public Animator backgroundAnimator;
+
+	public Image itemImage;
+
+	public Text rewardText;
+
+	public Text rewardItemText;
+
+	public Text rewardPlayerIdentifier;
+
+	public Text itemCountText;
+
+	public Text extraText;
+
+	public Transform extraTextGamepad;
+
+	public Text extraTextGamepad1;
+
+	public Text extraTextGamepad2;
+
+	public Image extraTextGamepadImage1;
+
+	public Image extraTextGamepadImage2;
+
+	public bool messageOnScreen;
+
+	public bool showedFloorComplete;
+
+	public bool deathAnimationComplete;
+
+	public bool deathSequenceBegan;
+
+	public bool gameIsOver;
+
+	public bool showedLevelStart;
+
+	public bool showingLevelFeeling;
+
+	public bool canStopAnim;
+
+	public bool showingWinMessage;
+
+	public GameObject blocker;
+
+	public CanvasGroup canvasGroup;
+
+	public Vector3 myTextPosition;
+
+	public Vector3 myText2Position;
+
+	public Vector3 itemImagePosition;
+
+	public Vector3 itemCountTextPosition;
+
+	public Vector3 rewardTextPosition;
+
+	public Vector3 rewardItemTextPosition;
+
+	public Vector3 rewardPlayerIdentifierPosition;
+
+	public Vector3 extraTextPosition;
+
+	public Vector3 extraTextGamepad1Position;
+
+	public Vector3 extraTextGamepad2Position;
+
+	public Vector3 extraTextGamepadImage1Position;
+
+	public Vector3 extraTextGamepadImage2Position;
+
+	public int addTimeForNotifications;
+
+	private bool fadingOut;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.textHolder = this.tr.FindChild("QuestNotificationTextHolder").transform;
+		this.background = this.tr.FindChild("QuestNotificationBackground").transform;
+		this.backgroundImage = this.background.GetComponent<Image>();
+		this.myText = this.textHolder.FindChild("QuestNotificationText").GetComponent<Text>();
+		this.myText2 = this.textHolder.FindChild("QuestNotificationText2").GetComponent<Text>();
+		this.animator = base.GetComponent<Animator>();
+		this.rewardText = this.textHolder.FindChild("QuestNotificationRewardText").GetComponent<Text>();
+		this.itemImage = this.textHolder.FindChild("QuestNotificationRewardImage").GetComponent<Image>();
+		this.itemCountText = this.textHolder.FindChild("QuestNotificationRewardCount").GetComponent<Text>();
+		this.rewardItemText = this.textHolder.FindChild("QuestNotificationRewardItemText").GetComponent<Text>();
+		this.rewardPlayerIdentifier = this.textHolder.FindChild("QuestNotificationRewardPlayerIdentifier").GetComponent<Text>();
+		this.extraText = this.textHolder.FindChild("QuestNotificationExtraText").GetComponent<Text>();
+		this.extraTextGamepad = this.textHolder.FindChild("QuestNotificationExtraTextGamepad").transform;
+		this.extraTextGamepad1 = this.extraTextGamepad.FindChild("Text1").GetComponent<Text>();
+		this.extraTextGamepad2 = this.extraTextGamepad.FindChild("Text2").GetComponent<Text>();
+		this.extraTextGamepadImage1 = this.extraTextGamepad.FindChild("Image1").GetComponent<Image>();
+		this.extraTextGamepadImage2 = this.extraTextGamepad.FindChild("Image2").GetComponent<Image>();
+		this.blocker = this.tr.FindChild("Blocker").gameObject;
+		this.canvasGroup = base.GetComponent<CanvasGroup>();
+		this.myTextPosition = this.myText.transform.localPosition;
+		this.myText2Position = this.myText2.transform.localPosition;
+		this.itemImagePosition = this.itemImage.transform.localPosition;
+		this.itemCountTextPosition = this.itemCountText.transform.localPosition;
+		this.rewardTextPosition = this.rewardText.transform.localPosition;
+		this.rewardItemTextPosition = this.rewardItemText.transform.localPosition;
+		this.rewardPlayerIdentifierPosition = this.rewardPlayerIdentifier.transform.localPosition;
+		this.extraTextPosition = this.extraText.transform.localPosition;
+		this.extraTextGamepad1Position = this.extraTextGamepad1.transform.localPosition;
+		this.extraTextGamepad2Position = this.extraTextGamepad2.transform.localPosition;
+		this.extraTextGamepadImage1Position = this.extraTextGamepadImage1.transform.localPosition;
+		this.extraTextGamepadImage2Position = this.extraTextGamepadImage2.transform.localPosition;
+		base.gameObject.SetActive(false);
+	}
+
+	public bool CanDisplayNotification()
+	{
+		if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+		{
+			return !this.gc.playerAgent.dead || this.gc.playerAgent.fakeDead || this.gc.playerAgent.resurrect;
+		}
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if ((!this.gc.playerAgentList[i].dead || this.gc.playerAgentList[i].fakeDead || this.gc.playerAgentList[i].resurrect) && !this.gc.playerAgentList[i].ghost)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public IEnumerator MissionComplete(InvItem reward1, InvItem reward2, Agent completedAgent, Quest myQuest)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			yield return null;
+			completedAgent.objectMult.SendChatAnnouncement("CompletedQuest", myQuest.questType, reward1.invItemName, reward1.invItemCount);
+			this.gc.audioHandler.Play(completedAgent, "QuestComplete");
+			if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+			{
+				this.showedFloorComplete = true;
+				this.gc.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+			}
+		}
+		else
+		{
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
+			{
+				this.gc.playerAgent.objectMult.PlayQuestNotification("MissionComplete", myQuest, completedAgent, string.Empty);
+			}
+			if (this.messageOnScreen)
+			{
+				while (this.messageOnScreen)
+				{
+					yield return null;
+				}
+				yield return new WaitForSeconds(0.2f);
+			}
+			else
+			{
+				this.messageOnScreen = true;
+				if (completedAgent.mainGUI.showingInterface)
+				{
+					yield return new WaitForSeconds(0.04f);
+				}
+				else
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
+			}
+			if (this.gc.mainGUI.interfaceAnimsPlaying != 0)
+			{
+				while (this.gc.mainGUI.interfaceAnimsPlaying != 0)
+				{
+					yield return null;
+				}
+			}
+			if (this.CanDisplayNotification())
+			{
+				this.gc.mainGUI.HideExtraInfoAndMinimap();
+				this.textHolder.localPosition = new Vector3(-4000f, -42f, this.textHolder.localPosition.z);
+				this.backgroundImage.color = new Color32(0, 0, 0, 0);
+				base.gameObject.SetActive(true);
+				this.canvasGroup.alpha = 1f;
+				this.blocker.SetActive(true);
+				this.myText.gameObject.SetActive(true);
+				this.myText.text = this.gc.nameDB.GetName("MissionComplete", "Interface");
+				this.myText2.gameObject.SetActive(false);
+				this.rewardText.gameObject.SetActive(true);
+				this.itemImage.gameObject.SetActive(true);
+				if (reward1 != null)
+				{
+					this.itemImage.sprite = reward1.itemIcon;
+					this.rewardItemText.gameObject.SetActive(true);
+					this.rewardItemText.text = reward1.invItemRealName;
+					if (reward1.invItemCount > 1 && !reward1.isArmor && !reward1.isArmorHead && reward1.itemType != "WeaponMelee")
+					{
+						this.itemCountText.gameObject.SetActive(false);
+						Text text = this.rewardItemText;
+						string text2 = text.text;
+						text.text = string.Concat(new object[] { text2, " (", reward1.invItemCount, ")" });
+					}
+					else
+					{
+						this.itemCountText.gameObject.SetActive(false);
+					}
+				}
+				if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+				{
+					this.rewardPlayerIdentifier.gameObject.SetActive(false);
+				}
+				else if (this.gc.multiplayerMode)
+				{
+					this.rewardPlayerIdentifier.gameObject.SetActive(true);
+					if (completedAgent.playerColor == 1)
+					{
+						this.rewardPlayerIdentifier.text = "<color=cyan>" + completedAgent.playerUniqueID + "</color>";
+					}
+					else if (completedAgent.playerColor == 2)
+					{
+						this.rewardPlayerIdentifier.text = "<color=lime>" + completedAgent.playerUniqueID + "</color>";
+					}
+					else if (completedAgent.playerColor == 3)
+					{
+						this.rewardPlayerIdentifier.text = "<color=magenta>" + completedAgent.playerUniqueID + "</color>";
+					}
+					else if (completedAgent.playerColor == 4)
+					{
+						this.rewardPlayerIdentifier.text = "<color=orange>" + completedAgent.playerUniqueID + "</color>";
+					}
+				}
+				else
+				{
+					this.rewardPlayerIdentifier.gameObject.SetActive(true);
+					if (completedAgent == this.gc.playerAgent)
+					{
+						this.rewardPlayerIdentifier.text = "<color=cyan>" + this.gc.nameDB.GetName("Player1", "Interface") + "</color>";
+					}
+					else if (completedAgent == this.gc.playerAgent2)
+					{
+						this.rewardPlayerIdentifier.text = "<color=lime>" + this.gc.nameDB.GetName("Player2", "Interface") + "</color>";
+					}
+					else if (completedAgent == this.gc.playerAgent3)
+					{
+						this.rewardPlayerIdentifier.text = "<color=magenta>" + this.gc.nameDB.GetName("Player3", "Interface") + "</color>";
+					}
+					else if (completedAgent == this.gc.playerAgent4)
+					{
+						this.rewardPlayerIdentifier.text = "<color=orange>" + this.gc.nameDB.GetName("Player4", "Interface") + "</color>";
+					}
+				}
+				this.extraText.gameObject.SetActive(false);
+				this.extraTextGamepad.gameObject.SetActive(false);
+				this.gc.audioHandler.PauseAllSounds();
+				this.animator.Play("MissionComplete1", 0, 0f);
+				this.gc.audioHandler.Play(completedAgent, "QuestComplete");
+				if (!this.gc.multiplayerMode)
+				{
+					this.gc.playerControl.cantPressButtons = true;
+					this.gc.mainTimeScale = 0f;
+				}
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.myText.transform.localPosition = new Vector2(this.myText.transform.localPosition.x, -100f);
+					this.myText2.gameObject.SetActive(false);
+					this.rewardText.gameObject.SetActive(false);
+					this.itemImage.gameObject.SetActive(false);
+					this.itemImage.gameObject.SetActive(false);
+					this.rewardItemText.gameObject.SetActive(false);
+					this.itemCountText.gameObject.SetActive(false);
+					this.rewardItemText.text = string.Empty;
+				}
+			}
+			else
+			{
+				this.messageOnScreen = false;
+			}
+		}
+		yield break;
+	}
+
+	public IEnumerator MissionFailed(string failureReason, Quest myQuest)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			yield return null;
+			this.gc.playerAgent.objectMult.SendChatAnnouncement("FailedQuest", myQuest.questType, failureReason);
+			if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+			{
+				this.showedFloorComplete = true;
+				base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+			}
+		}
+		else
+		{
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
+			{
+				this.gc.playerAgent.objectMult.PlayQuestNotification("MissionFailed", null, null, failureReason);
+			}
+			if (this.messageOnScreen)
+			{
+				while (this.messageOnScreen)
+				{
+					yield return null;
+				}
+				yield return new WaitForSeconds(0.2f);
+			}
+			else
+			{
+				this.messageOnScreen = true;
+				yield return new WaitForSeconds(0.2f);
+			}
+			if (this.CanDisplayNotification())
+			{
+				this.gc.mainGUI.HideExtraInfoAndMinimap();
+				this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+				this.blocker.SetActive(true);
+				base.gameObject.SetActive(true);
+				this.canvasGroup.alpha = 1f;
+				this.myText.gameObject.SetActive(true);
+				this.myText.text = this.gc.nameDB.GetName("MissionFailed", "Interface");
+				this.myText2.gameObject.SetActive(true);
+				this.myText2.text = this.gc.nameDB.GetName(failureReason, "Interface");
+				this.rewardText.gameObject.SetActive(false);
+				this.itemImage.gameObject.SetActive(false);
+				this.itemCountText.gameObject.SetActive(false);
+				this.rewardItemText.gameObject.SetActive(false);
+				this.rewardPlayerIdentifier.gameObject.SetActive(false);
+				this.extraText.gameObject.SetActive(false);
+				this.extraTextGamepad.gameObject.SetActive(false);
+				this.gc.audioHandler.PauseAllSounds();
+				this.animator.Play("MissionComplete1", 0, 0f);
+				if (!this.gc.multiplayerMode)
+				{
+					this.gc.playerControl.cantPressButtons = true;
+					this.gc.mainTimeScale = 0f;
+				}
+			}
+			else
+			{
+				this.messageOnScreen = false;
+			}
+		}
+		yield break;
+	}
+
+	public IEnumerator LevelStart()
+	{
+		if (this.messageOnScreen)
+		{
+			while (this.messageOnScreen)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			this.messageOnScreen = true;
+			yield return new WaitForSeconds(0.2f);
+		}
+		this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+		this.messageOnScreen = true;
+		base.gameObject.SetActive(true);
+		this.canvasGroup.alpha = 1f;
+		this.myText.gameObject.SetActive(true);
+		this.myText.text = this.gc.floorName;
+		this.myText2.gameObject.SetActive(true);
+		this.myText2.text = this.gc.nameDB.GetName("Go", "Interface");
+		this.rewardText.gameObject.SetActive(false);
+		this.itemImage.gameObject.SetActive(false);
+		this.itemCountText.gameObject.SetActive(false);
+		this.rewardItemText.gameObject.SetActive(false);
+		this.rewardPlayerIdentifier.gameObject.SetActive(false);
+		this.extraText.gameObject.SetActive(false);
+		this.extraTextGamepad.gameObject.SetActive(false);
+		this.blocker.SetActive(false);
+		this.animator.Play("LevelStart", 0, 0f);
+		yield break;
+	}
+
+	public IEnumerator FloorComplete()
+	{
+		if (!this.gc.challenges.Contains("Sandbox"))
+		{
+			if (this.gc.multiplayerMode)
+			{
+				yield return null;
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", string.Empty, string.Empty);
+			}
+			else
+			{
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
+				{
+					this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, string.Empty);
+				}
+				while (this.messageOnScreen)
+				{
+					yield return null;
+				}
+				if (this.CanDisplayNotification())
+				{
+					this.gc.mainGUI.HideExtraInfoAndMinimap();
+					this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+					this.messageOnScreen = true;
+					this.blocker.SetActive(true);
+					base.gameObject.SetActive(true);
+					this.canvasGroup.alpha = 1f;
+					this.myText.gameObject.SetActive(true);
+					this.myText.text = this.gc.nameDB.GetName("FloorClear", "Interface");
+					this.myText2.gameObject.SetActive(true);
+					this.myText2.text = this.gc.nameDB.GetName("ElevatorOpen", "Interface");
+					this.rewardText.gameObject.SetActive(false);
+					this.itemImage.gameObject.SetActive(false);
+					this.itemCountText.gameObject.SetActive(false);
+					this.rewardItemText.gameObject.SetActive(false);
+					this.rewardPlayerIdentifier.gameObject.SetActive(false);
+					this.extraText.gameObject.SetActive(false);
+					this.extraTextGamepad.gameObject.SetActive(false);
+					this.gc.audioHandler.PauseAllSounds();
+					this.animator.Play("MissionComplete2", 0, 0f);
+					if (!this.gc.multiplayerMode)
+					{
+						this.gc.playerControl.cantPressButtons = true;
+						this.gc.mainTimeScale = 0f;
+					}
+				}
+				else
+				{
+					this.messageOnScreen = false;
+				}
+			}
+		}
+		yield break;
+	}
+
+	public IEnumerator Unlock(string unlockType, string unlockName)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			yield return null;
+			string unlockMessage = string.Empty;
+			if (unlockType == "Agent")
+			{
+				string text = unlockMessage;
+				unlockMessage = string.Concat(new string[]
+				{
+					text,
+					"<color=yellow>",
+					this.gc.nameDB.GetName("CharacterUnlocked", "Interface"),
+					"</color><color=white> \"",
+					this.gc.nameDB.GetName(unlockName, "Agent"),
+					"\"</color>"
+				});
+			}
+			else if (unlockType == "Challenge")
+			{
+				string text = unlockMessage;
+				unlockMessage = string.Concat(new string[]
+				{
+					text,
+					"<color=yellow>",
+					this.gc.nameDB.GetName("ChallengeUnlocked", "Interface"),
+					"</color><color=white> \"",
+					this.gc.nameDB.GetName(unlockName, "Unlock"),
+					"\"</color>"
+				});
+			}
+			else if (unlockType == "Floor")
+			{
+				string text = unlockMessage;
+				unlockMessage = string.Concat(new string[]
+				{
+					text,
+					"<color=yellow>",
+					this.gc.nameDB.GetName("FloorUnlocked", "Interface"),
+					"</color><color=white> \"",
+					this.gc.nameDB.GetName(unlockName + "Name", "Interface"),
+					"\"</color>"
+				});
+			}
+			this.gc.playerAgent.objectMult.ShowChatMessagePersonal(unlockMessage);
+			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+		}
+		else
+		{
+			if (this.messageOnScreen)
+			{
+				while (this.messageOnScreen)
+				{
+					yield return null;
+				}
+				yield return new WaitForSeconds(0.2f);
+			}
+			else
+			{
+				this.messageOnScreen = true;
+				yield return new WaitForSeconds(0.2f);
+			}
+			this.gc.mainGUI.HideExtraInfoAndMinimap();
+			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+			this.messageOnScreen = true;
+			this.blocker.SetActive(true);
+			base.gameObject.SetActive(true);
+			this.canvasGroup.alpha = 1f;
+			this.myText.gameObject.SetActive(true);
+			this.myText2.gameObject.SetActive(true);
+			if (unlockType == "Agent")
+			{
+				this.myText.text = this.gc.nameDB.GetName("CharacterUnlocked", "Interface") + "...";
+				this.myText2.text = this.gc.nameDB.GetName(unlockName, "Agent") + "!";
+			}
+			else if (unlockType == "Challenge")
+			{
+				this.myText.text = this.gc.nameDB.GetName("ChallengeUnlocked", "Interface") + "...";
+				this.myText2.text = this.gc.nameDB.GetName(unlockName, "Unlock") + "!";
+			}
+			else if (unlockType == "Floor")
+			{
+				this.myText.text = this.gc.nameDB.GetName("FloorUnlocked", "Interface") + "...";
+				this.myText2.text = this.gc.nameDB.GetName(unlockName + "Name", "Interface") + "!";
+			}
+			this.rewardText.gameObject.SetActive(false);
+			this.itemImage.gameObject.SetActive(false);
+			this.itemCountText.gameObject.SetActive(false);
+			this.rewardItemText.gameObject.SetActive(false);
+			this.rewardPlayerIdentifier.gameObject.SetActive(false);
+			this.extraText.gameObject.SetActive(false);
+			this.extraTextGamepad.gameObject.SetActive(false);
+			this.gc.audioHandler.PauseAllSounds();
+			this.animator.Play("MissionComplete", 0, 0f);
+			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+			if (!this.gc.multiplayerMode)
+			{
+				this.gc.playerControl.cantPressButtons = true;
+				this.gc.mainTimeScale = 0f;
+			}
+		}
+		yield break;
+	}
+
+	public IEnumerator Dead()
+	{
+		Debug.Log("DEAD");
+		if (!this.gameIsOver)
+		{
+			this.gameIsOver = true;
+			this.gc.mainGUI.doingInitialCharacterSelect = false;
+			this.gc.audioHandler.MusicStop();
+			this.gc.saveGame.Invalidate();
+			if (this.gc.menuGUI.demoOver)
+			{
+				yield return new WaitForSeconds(0.3f * (float)this.addTimeForNotifications);
+			}
+			if (this.messageOnScreen)
+			{
+				while (this.messageOnScreen)
+				{
+					yield return null;
+				}
+				yield return new WaitForSeconds(0.2f);
+			}
+			else
+			{
+				this.messageOnScreen = true;
+				yield return new WaitForSeconds(1f);
+			}
+			this.gc.mainGUI.HideExtraInfoAndMinimap();
+			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+			this.deathSequenceBegan = true;
+			this.blocker.SetActive(false);
+			base.gameObject.SetActive(true);
+			this.canvasGroup.alpha = 1f;
+			this.myText.gameObject.SetActive(true);
+			this.myText2.gameObject.SetActive(false);
+			this.rewardText.gameObject.SetActive(false);
+			this.itemImage.gameObject.SetActive(false);
+			this.itemCountText.gameObject.SetActive(false);
+			this.rewardItemText.gameObject.SetActive(false);
+			this.rewardPlayerIdentifier.gameObject.SetActive(false);
+			if (this.gc.menuGUI.demoOver)
+			{
+				if (!this.gc.demoMode)
+				{
+					this.showingWinMessage = true;
+					this.myText.text = string.Empty;
+					this.extraText.text = string.Empty;
+					this.extraTextGamepad1.text = string.Empty;
+					this.extraTextGamepad2.text = string.Empty;
+					this.animator.speed = 0f;
+					string myBigMessage = string.Empty;
+					if (this.gc.freeVersion)
+					{
+						myBigMessage = string.Concat(new string[]
+						{
+							this.gc.nameDB.GetName("CompletedAllLevelsDemo", "Dialogue"),
+							"\n\n",
+							this.gc.nameDB.GetName("CompletedAllLevelsDemo2", "Dialogue"),
+							"\n\n",
+							this.gc.nameDB.GetName("CompletedAllLevelsDemo3", "Dialogue")
+						});
+					}
+					else
+					{
+						myBigMessage = string.Concat(new string[]
+						{
+							this.gc.nameDB.GetName("CompletedAllLevels", "Dialogue"),
+							"\n\n",
+							this.gc.nameDB.GetName("CompletedAllLevels2", "Dialogue"),
+							"\n\n",
+							this.gc.nameDB.GetName("CompletedAllLevels3", "Dialogue")
+						});
+					}
+					this.gc.mainGUI.ShowBigMessage(myBigMessage, string.Empty, string.Empty, null);
+					do
+					{
+						yield return null;
+					}
+					while (this.showingWinMessage);
+					this.animator.speed = 1f;
+				}
+				if (this.gc.demoMode)
+				{
+					this.myText.text = "Demo Over!\nThanks For Playing!";
+				}
+				else if (this.gc.freeVersion)
+				{
+					this.myText.text = "Demo Over!";
+				}
+				else
+				{
+					this.myText.text = this.gc.nameDB.GetName("GameOver", "Interface");
+				}
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName("YouDied", "Interface");
+				this.gc.sessionDataBig.totalDeaths++;
+			}
+			if (this.gc.sessionDataBig.dailyRun)
+			{
+				this.gc.sessionDataBig.lastDailyRun = this.gc.sessionDataBig.dailyRunSeed;
+			}
+			this.gc.unlocks.SaveUnlockData();
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				this.extraText.gameObject.SetActive(true);
+				this.extraTextGamepad.gameObject.SetActive(false);
+				if (this.gc.sessionDataBig.dailyRun)
+				{
+					this.extraText.text = "E - " + this.gc.nameDB.GetName("TryAgain", "Interface") + "\nQ - " + this.gc.nameDB.GetName("Menu", "Interface");
+				}
+				else if (this.gc.demoMode)
+				{
+					this.extraText.text = "\nE - " + this.gc.nameDB.GetName("QuickRestart", "Interface");
+				}
+				else if (this.gc.freeVersion)
+				{
+					this.extraText.text = string.Concat(new string[]
+					{
+						"E - ",
+						this.gc.nameDB.GetName("QuickRestart", "Interface"),
+						"\nQ - ",
+						this.gc.nameDB.GetName("HomeBase", "Interface"),
+						" (",
+						this.gc.nameDB.GetName("SteamOnlyShort", "Interface"),
+						")"
+					});
+				}
+				else if (this.gc.serverPlayer)
+				{
+					this.extraText.text = "E - " + this.gc.nameDB.GetName("QuickRestart", "Interface") + "\nQ - " + this.gc.nameDB.GetName("HomeBase", "Interface");
+				}
+				else
+				{
+					this.extraText.text = "E - " + this.gc.nameDB.GetName("QuickRestart", "Interface");
+				}
+			}
+			else
+			{
+				this.extraText.gameObject.SetActive(false);
+				this.extraTextGamepad.gameObject.SetActive(true);
+				if (this.gc.sessionDataBig.dailyRun)
+				{
+					this.extraTextGamepad1.text = this.gc.nameDB.GetName("TryAgain", "Interface");
+				}
+				else if (this.gc.demoMode)
+				{
+					this.extraTextGamepad1.text = string.Empty;
+				}
+				else
+				{
+					this.extraTextGamepad1.text = this.gc.nameDB.GetName("QuickRestart", "Interface");
+				}
+				if (this.gc.sessionDataBig.dailyRun)
+				{
+					this.extraTextGamepad2.text = this.gc.nameDB.GetName("Menu", "Interface");
+				}
+				else if (this.gc.demoMode)
+				{
+					this.extraTextGamepad2.text = this.gc.nameDB.GetName("RestartDemoButton", "Interface");
+				}
+				else if (this.gc.freeVersion)
+				{
+					this.extraTextGamepad2.text = this.gc.nameDB.GetName("HomeBase", "Interface") + " (" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
+				}
+				else if (this.gc.serverPlayer)
+				{
+					this.extraTextGamepad2.text = this.gc.nameDB.GetName("HomeBase", "Interface");
+				}
+				else
+				{
+					this.extraTextGamepad2.text = string.Empty;
+					this.extraTextGamepadImage2.gameObject.SetActive(false);
+				}
+				this.extraTextGamepadImage1.sprite = this.gc.playerControl.buttonA;
+				this.extraTextGamepadImage2.sprite = this.gc.playerControl.buttonX;
+				if (this.gc.demoMode)
+				{
+					this.extraTextGamepadImage1.gameObject.SetActive(false);
+					this.extraTextGamepadImage2.sprite = this.gc.playerControl.buttonA;
+				}
+			}
+			this.animator.applyRootMotion = true;
+			this.animator.Play("QuestNotificationDead1", 0, 0f);
+		}
+		yield break;
+	}
+
+	public IEnumerator LevelFeeling()
+	{
+		this.messageOnScreen = true;
+		this.showingLevelFeeling = true;
+		yield return new WaitForSeconds(0.5f);
+		base.gameObject.SetActive(true);
+		this.canvasGroup.alpha = 1f;
+		this.myText2.gameObject.SetActive(true);
+		this.myText.text = this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "1", "Description");
+		this.myText2.text = this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "2", "Description");
+		this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+		this.rewardText.gameObject.SetActive(false);
+		this.itemImage.gameObject.SetActive(false);
+		this.itemCountText.gameObject.SetActive(false);
+		this.rewardItemText.gameObject.SetActive(false);
+		this.rewardPlayerIdentifier.gameObject.SetActive(false);
+		this.extraText.gameObject.SetActive(false);
+		this.extraTextGamepad.gameObject.SetActive(false);
+		this.blocker.SetActive(false);
+		this.gc.audioHandler.Play(this.gc.playerAgent, "LevelWarning");
+		this.animator.Play("LevelFeeling", 0, 0f);
+		yield break;
+	}
+
+	public void AnimationCompleted()
+	{
+		this.canStopAnim = false;
+		if (this.gc.levelType != "Tutorial")
+		{
+			this.ResetElements();
+		}
+		if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial" && this.gc.serverPlayer)
+		{
+			this.showedFloorComplete = true;
+			this.messageOnScreen = false;
+			base.gameObject.SetActive(true);
+			base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+		}
+		else if (!this.showedLevelStart && this.gc.levelType != "Tutorial")
+		{
+			this.showedLevelStart = true;
+			this.messageOnScreen = false;
+			if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null)
+			{
+				base.StartCoroutine(this.gc.mainGUI.questNotification.LevelFeeling());
+			}
+			else
+			{
+				this.blocker.SetActive(false);
+				if (!this.fadingOut)
+				{
+					base.gameObject.SetActive(false);
+				}
+			}
+		}
+		else
+		{
+			this.messageOnScreen = false;
+			this.gc.playerControl.cantPressButtons = false;
+			if (Time.timeScale == 0f && !this.showingLevelFeeling)
+			{
+				if (this.gc.mainGUI.CanSpeedUp())
+				{
+					this.gc.mainTimeScale = this.gc.selectedTimeScale;
+				}
+				else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus)
+				{
+					this.gc.mainTimeScale = 0.2f;
+				}
+				else
+				{
+					this.gc.mainTimeScale = this.gc.selectedTimeScale;
+				}
+				this.gc.audioHandler.UnPauseAllSounds();
+			}
+			this.blocker.SetActive(false);
+			if (!this.fadingOut)
+			{
+				base.gameObject.SetActive(false);
+			}
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.gc.tutorial.CompleteMission();
+			}
+			if (this.showingLevelFeeling)
+			{
+				this.gc.levelFeelingsScript.startFeeling = true;
+				this.showingLevelFeeling = false;
+			}
+			if (Time.timeScale == 0f)
+			{
+				Time.timeScale = this.gc.selectedTimeScale;
+				this.gc.freezeFrame = -1f;
+			}
+		}
+	}
+
+	public void DeathAnimationCompleted()
+	{
+		if (!this.gc.arcadeMode)
+		{
+			this.gc.playerAgent.mainGUI.ShowStatsScreen();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.mainGUI.ShowStatsScreen();
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.mainGUI.ShowStatsScreen();
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.mainGUI.ShowStatsScreen();
+					}
+				}
+			}
+		}
+		base.StartCoroutine(this.WaitForStatsScreenAnim());
+	}
+
+	public void SetCanStopAnim()
+	{
+		this.canStopAnim = true;
+	}
+
+	public void ResetElements()
+	{
+		this.myText.transform.localPosition = this.myTextPosition;
+		this.myText2.transform.localPosition = this.myText2Position;
+		this.itemImage.transform.localPosition = this.itemImagePosition;
+		this.itemCountText.transform.localPosition = this.itemCountTextPosition;
+		this.rewardText.transform.localPosition = this.rewardTextPosition;
+		this.rewardItemText.transform.localPosition = this.rewardItemTextPosition;
+		this.rewardPlayerIdentifier.transform.localPosition = this.rewardPlayerIdentifierPosition;
+		this.extraText.transform.localPosition = this.extraTextPosition;
+		this.extraTextGamepad1.transform.localPosition = this.extraTextGamepad1Position;
+		this.extraTextGamepad2.transform.localPosition = this.extraTextGamepad2Position;
+		this.extraTextGamepadImage1.transform.localPosition = this.extraTextGamepadImage1Position;
+		this.extraTextGamepadImage2.transform.localPosition = this.extraTextGamepadImage2Position;
+	}
+
+	private IEnumerator WaitForStatsScreenAnim()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (this.gc.mainGUI.interfaceAnimPlaying);
+		this.deathAnimationComplete = true;
+		yield break;
+	}
+
+	private IEnumerator FadeOut()
+	{
+		this.fadingOut = true;
+		while (this.canvasGroup.alpha > 0f && this.fadingOut)
+		{
+			if (Time.timeScale != 0f)
+			{
+				this.canvasGroup.alpha -= 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale);
+			}
+			yield return null;
+		}
+		if (!this.messageOnScreen)
+		{
+			base.gameObject.SetActive(false);
+		}
+		this.canvasGroup.alpha = 1f;
+		this.fadingOut = false;
+		yield break;
+	}
+
+	private void Update()
+	{
+		if (this.textTimer > 0f)
+		{
+			this.textTimer -= Time.deltaTime;
+			if (this.textTimer <= 0f)
+			{
+				base.gameObject.SetActive(false);
+			}
+		}
+		if (this.canStopAnim)
+		{
+			bool flag = false;
+			if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.cancelStr[0]) || this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.interactStr[0]) || this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.attackStr[0]) || (this.gc.playerAgent.controllerType == "Keyboard" && this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.specialAbilityStr[0])))
+			{
+				flag = true;
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown(this.gc.playerControl.cancelStr[1]) || this.gc.playerControl.rewiredPlayer[1].GetButtonDown(this.gc.playerControl.interactStr[1]) || this.gc.playerControl.rewiredPlayer[1].GetButtonDown(this.gc.playerControl.attackStr[1]))
+				{
+					flag = true;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown(this.gc.playerControl.cancelStr[2]) || this.gc.playerControl.rewiredPlayer[2].GetButtonDown(this.gc.playerControl.interactStr[2]) || this.gc.playerControl.rewiredPlayer[2].GetButtonDown(this.gc.playerControl.attackStr[2]))
+					{
+						flag = true;
+					}
+					if (this.gc.playerControl.rewiredPlayer[3].GetButtonDown(this.gc.playerControl.cancelStr[3]) || this.gc.playerControl.rewiredPlayer[3].GetButtonDown(this.gc.playerControl.interactStr[3]) || this.gc.playerControl.rewiredPlayer[3].GetButtonDown(this.gc.playerControl.attackStr[3]))
+					{
+						flag = true;
+					}
+				}
+			}
+			if (flag)
+			{
+				this.animator.Stop();
+				if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+				{
+					base.gameObject.SetActive(false);
+				}
+				else
+				{
+					base.StartCoroutine(this.FadeOut());
+				}
+				this.AnimationCompleted();
+				if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.interactStr[0]))
+				{
+					this.gc.mainGUI.invInterface.justPressedInteract = true;
+				}
+				this.gc.mainGUI.invInterface.justPressedAttackOnInterface = true;
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					if (this.gc.playerControl.rewiredPlayer[1].GetButtonDown(this.gc.playerControl.interactStr[1]))
+					{
+						this.gc.mainGUI2.invInterface.justPressedInteract = true;
+					}
+					this.gc.mainGUI2.invInterface.justPressedAttackOnInterface = true;
+					if (this.gc.fourPlayerMode)
+					{
+						if (this.gc.playerControl.rewiredPlayer[2].GetButtonDown(this.gc.playerControl.interactStr[2]))
+						{
+							this.gc.mainGUI3.invInterface.justPressedInteract = true;
+						}
+						this.gc.mainGUI3.invInterface.justPressedAttackOnInterface = true;
+						if (this.gc.playerControl.rewiredPlayer[3].GetButtonDown(this.gc.playerControl.interactStr[3]))
+						{
+							this.gc.mainGUI4.invInterface.justPressedInteract = true;
+						}
+						this.gc.mainGUI4.invInterface.justPressedAttackOnInterface = true;
+					}
+				}
+			}
+		}
+	}
+}

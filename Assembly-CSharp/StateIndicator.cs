@@ -1,0 +1,255 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class StateIndicator : MonoBehaviour
+{
+	private GameController gc;
+
+	public PlayfieldObject playfieldObject;
+
+	public tk2dSprite spr;
+
+	public SpriteRenderer spriteRenderer;
+
+	public MeshRenderer meshRenderer;
+
+	public Image image;
+
+	public Animator animator;
+
+	public Animation myAnimation;
+
+	public Transform tr;
+
+	public Canvas canvas;
+
+	public Sprite startBattleSpr;
+
+	public Sprite searchSpr;
+
+	public Sprite fleeSpr;
+
+	public Sprite sleepSpr;
+
+	public Sprite musicNotesSpr;
+
+	public Sprite highVolumeSpr;
+
+	public string curAnim = "NoAnim";
+
+	public string prevAnim;
+
+	public bool setSearchToNoAnim;
+
+	public bool setupStateIndicator;
+
+	public GameObject dizzyStars1;
+
+	public GameObject dizzyStars2;
+
+	private void Awake()
+	{
+		this.SetupStateIndicator();
+	}
+
+	private void OnEnable()
+	{
+	}
+
+	private void OnDisable()
+	{
+	}
+
+	private void Start()
+	{
+	}
+
+	public void SetupStateIndicator()
+	{
+		if (!this.setupStateIndicator)
+		{
+			this.gc = GameController.gameController;
+			this.animator = base.GetComponent<Animator>();
+			this.startBattleSpr = Resources.Load<Sprite>("ExclamationRed");
+			this.searchSpr = Resources.Load<Sprite>("QuestionRed");
+			this.fleeSpr = Resources.Load<Sprite>("Flee");
+			this.sleepSpr = Resources.Load<Sprite>("SleepZ");
+			this.musicNotesSpr = Resources.Load<Sprite>("MusicNote");
+			this.highVolumeSpr = Resources.Load<Sprite>("HighVolume");
+			this.tr = base.transform;
+			this.image = base.transform.GetChild(0).GetComponent<Image>();
+			this.setupStateIndicator = true;
+		}
+	}
+
+	public void PlayAnim(string myAnim)
+	{
+		if (this.setSearchToNoAnim)
+		{
+			if (myAnim != "Search")
+			{
+				this.setSearchToNoAnim = false;
+			}
+			if (this.curAnim == "Search")
+			{
+				myAnim = "NoAnim";
+			}
+		}
+		this.image.enabled = true;
+		this.animator.Play("NoAnim");
+		this.curAnim = myAnim;
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.playfieldObject.objectMultPlayfield.SpawnStateIndicator(myAnim);
+			}
+			else if (myAnim == "NoAnim")
+			{
+				this.StateIndicatorOff();
+				return;
+			}
+		}
+		switch (myAnim)
+		{
+		case "NoAnim":
+			this.animator.Play("NoAnim");
+			break;
+		case "StartBattle":
+			this.image.sprite = this.startBattleSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("StartBattle");
+			break;
+		case "Flee":
+			this.image.sprite = this.fleeSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 4f;
+			this.animator.Play("Flee");
+			break;
+		case "MusicNotes":
+			this.image.sprite = this.musicNotesSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("SleepZAnim");
+			break;
+		case "HighVolume":
+			this.image.sprite = this.highVolumeSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("HighVolume");
+			break;
+		case "HighVolumeRepeating":
+			this.image.sprite = this.highVolumeSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("HighVolumeRepeating");
+			break;
+		case "Search":
+			this.image.sprite = this.searchSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("Search");
+			break;
+		case "SearchStatic":
+			this.image.sprite = this.searchSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 2f;
+			this.animator.Play("SearchStatic");
+			break;
+		case "Sleep":
+			this.image.sprite = this.sleepSpr;
+			this.image.color = Color.white;
+			this.animator.speed = 1f;
+			this.animator.Play("SleepZAnim");
+			break;
+		case "DizzyStars":
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1.transform.localScale = Vector3.one;
+			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2.transform.localScale = Vector3.one;
+			this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
+			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+			break;
+		case "DizzyStarsHigh":
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1.transform.localScale = Vector3.one;
+			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2.transform.localScale = Vector3.one;
+			this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
+			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+			break;
+		case "DizzyBStars":
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1.transform.localScale = Vector3.one;
+			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2.transform.localScale = Vector3.one;
+			this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
+			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+			break;
+		case "DizzyBStarsHigh":
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1.transform.localScale = Vector3.one;
+			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2.transform.localScale = Vector3.one;
+			this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
+			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
+			break;
+		}
+	}
+
+	public IEnumerator Wait1Second()
+	{
+		yield return new WaitForSeconds(1f);
+		this.StateIndicatorOff();
+		yield break;
+	}
+
+	public void StateIndicatorOff()
+	{
+		this.image.enabled = false;
+		this.animator.Play("NoAnim");
+		this.playfieldObject.stateIndicator = null;
+		this.prevAnim = this.curAnim;
+		this.curAnim = "NoAnim";
+		if (this.dizzyStars1 != null)
+		{
+			global::UnityEngine.Object.Destroy(this.dizzyStars1);
+			global::UnityEngine.Object.Destroy(this.dizzyStars2);
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.prevAnim != string.Empty && this.prevAnim != "NoAnim" && this.prevAnim != "StartBattle" && this.prevAnim != "Flee" && this.prevAnim != "HighVolume")
+		{
+			this.playfieldObject.objectMultPlayfield.StateIndicatorOff();
+		}
+		this.DestroyMe();
+	}
+
+	public void DestroyMe()
+	{
+		base.gameObject.Recycle();
+	}
+
+	private void LateUpdate()
+	{
+		if (this.playfieldObject == null)
+		{
+			return;
+		}
+		this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
+		this.tr.localScale = new Vector3(1f, 1f, 1f);
+	}
+}

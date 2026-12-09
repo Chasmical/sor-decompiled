@@ -1,0 +1,16736 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Steamworks;
+using Unity;
+using UnityEngine;
+using UnityEngine.Networking;
+
+[NetworkSettings(channel = 0, sendInterval = 0.1f)]
+public class ObjectMult : NetworkBehaviour
+{
+	[SyncVar]
+	public bool hostPlayer;
+
+	[SyncVar]
+	public string equippedWeapon;
+
+	[SyncVar]
+	public string equippedArmor;
+
+	[SyncVar]
+	public string equippedArmorHead;
+
+	[SyncVar]
+	public NetworkInstanceId employerID;
+
+	public NetworkInstanceId previousEmployerID;
+
+	[SyncVar]
+	public NetworkInstanceId followingID;
+
+	public NetworkInstanceId previousFollowingID;
+
+	[SyncVar]
+	public NetworkInstanceId opponentID;
+
+	public NetworkInstanceId previousOpponentID;
+
+	[SyncVar]
+	public int ownerID;
+
+	public int previousOwnerID;
+
+	[SyncVar]
+	public bool ghost;
+
+	public bool previousGhost;
+
+	[SyncVar]
+	public bool frozen;
+
+	public bool previousFrozen;
+
+	[SyncVar]
+	public bool burnt;
+
+	public bool previousBurnt;
+
+	[SyncVar]
+	public bool shrunk;
+
+	public bool previousShrunk;
+
+	[SyncVar]
+	public string job;
+
+	public string previousJob;
+
+	[SyncVar]
+	public int prisoner;
+
+	public int previousPrisoner;
+
+	[SyncVar]
+	public string skinColor;
+
+	[SyncVar]
+	public string hairColor;
+
+	[SyncVar]
+	public string hairType;
+
+	[SyncVar]
+	public string facialHairType;
+
+	[SyncVar]
+	public string questStatus1;
+
+	public string previousQuestStatus1;
+
+	[SyncVar]
+	public string questStatus2;
+
+	public string previousQuestStatus2;
+
+	[SyncVar]
+	public string questStatus3;
+
+	public string previousQuestStatus3;
+
+	[SyncVar]
+	public string questStatus4;
+
+	public string previousQuestStatus4;
+
+	[SyncVar]
+	public bool hasKey;
+
+	[SyncVar]
+	public bool hasSafeCombination;
+
+	[SyncVar]
+	public bool hasQuestItem;
+
+	[SyncVar]
+	public bool hasAttacked;
+
+	[SyncVar]
+	public bool rescuingForQuest;
+
+	[SyncVar]
+	public int modProtectsProperty;
+
+	[SyncVar]
+	public bool mustBeGuilty;
+
+	[SyncVar]
+	public bool mustBeInnocent;
+
+	[SyncVar]
+	public bool rioter;
+
+	public bool previousKnockedOut;
+
+	public bool previousArrested;
+
+	public bool previousChargingSpecialLunge;
+
+	public bool chargingSpecialLunge;
+
+	public bool previousChargingSpecialCharge;
+
+	public bool chargingSpecialCharge;
+
+	public Agent gettingBitByAgent;
+
+	public bool previousTripped;
+
+	public bool previousFellInHole;
+
+	public float previousHealth;
+
+	private GameController gc;
+
+	private PlayfieldObject playfieldObject;
+
+	private Agent agent;
+
+	private ObjectReal objectReal;
+
+	private Item item;
+
+	private ObjectMultExtra objectMultExtra;
+
+	private ObjectMultPlayfield objectMultPlayfield;
+
+	private InvItem endOfFrameWeapon;
+
+	private InvItem endOfFrameArmor;
+
+	private InvItem endOfFrameArmorHead;
+
+	private bool equipSfx;
+
+	private bool destroyingWallsEndOfFrame;
+
+	private bool destroyingWallsBurntDown;
+
+	private List<Vector2> destroyingWallsPos = new List<Vector2>();
+
+	private List<Vector2> destroyingWallsObjectPos = new List<Vector2>();
+
+	private bool gotGameState;
+
+	private int totalQuests;
+
+	private int questsRetrieved;
+
+	private int questsRetrievedStarting;
+
+	public bool gotAllQuests;
+
+	private bool[] retrievedQuestGiver;
+
+	private bool[] retrievedQuestEnder;
+
+	private bool[] retrievedQuestTarget1;
+
+	private bool[] retrievedQuestTarget2;
+
+	private bool[] retrievedQuestTarget3;
+
+	public bool finishedLevelAll;
+
+	public bool doingFinalCheckBeforeSceneChange;
+
+	private bool waitingForEveryoneToDie;
+
+	public bool allDead;
+
+	public string setNewChar1;
+
+	public string setNewChar2;
+
+	public string setNewChar3;
+
+	public string setNewChar4;
+
+	private static int kCmdCmdProvideWalkingToServer = -1245200475;
+
+	private static int kCmdCmdProvideRotationToServer;
+
+	private static int kCmdCmdProvideInfluenceAngleToServer;
+
+	private static int kCmdCmdAttackMeleeObject;
+
+	private static int kCmdCmdNPCAttackMeleeObject;
+
+	private static int kRpcRpcAttackMeleeObject;
+
+	private static int kCmdCmdAttackMeleePos;
+
+	private static int kCmdCmdNPCAttackMeleePos;
+
+	private static int kRpcRpcAttackMeleePos;
+
+	private static int kCmdCmdAttackProjectileObject;
+
+	private static int kRpcRpcAttackProjectileObject;
+
+	private static int kCmdCmdAttackProjectilePos;
+
+	private static int kRpcRpcAttackProjectilePos;
+
+	private static int kCmdCmdAttackProjectilePosMore;
+
+	private static int kRpcRpcAttackProjectilePosMore;
+
+	private static int kCmdCmdStopHoldAttack;
+
+	private static int kRpcRpcStopHoldAttack;
+
+	private static int kCmdCmdSendHoldAttackAimPoint;
+
+	private static int kRpcRpcSendHoldAttackAimPoint;
+
+	private static int kRpcRpcThrowItemAtObject;
+
+	private static int kRpcRpcThrowItemAtPos;
+
+	private static int kCmdCmdThrowItem;
+
+	private static int kCmdCmdMeleeHitAgent;
+
+	private static int kCmdCmdMeleeHitMelee;
+
+	private static int kCmdCmdMeleeHitObjectReal;
+
+	private static int kCmdCmdMeleeHitItem;
+
+	private static int kCmdCmdMeleeHitWall;
+
+	private static int kRpcRpcMeleeHitObjectFake;
+
+	private static int kCmdCmdMeleeHitAftermath;
+
+	private static int kRpcRpcMeleeHitAftermath;
+
+	private static int kCmdCmdBulletHitAgent;
+
+	private static int kCmdCmdBulletHitAgentTickEnd;
+
+	private static int kCmdCmdBulletHitObjectReal;
+
+	private static int kCmdCmdBulletHitItem;
+
+	private static int kCmdCmdBulletHitWall;
+
+	private static int kCmdCmdAgentTouchAgent;
+
+	private static int kCmdCmdAgentTouchAgent2;
+
+	private static int kCmdCmdAgentTouchAgent3;
+
+	private static int kCmdCmdKnockBack;
+
+	private static int kRpcRpcTurnOffLights;
+
+	private static int kCmdCmdInteract;
+
+	private static int kCmdCmdInteractFar;
+
+	private static int kCmdCmdStopInteract;
+
+	private static int kRpcRpcInteractSuccess;
+
+	private static int kRpcRpcInteractSuccessLoadItemsFromChest;
+
+	private static int kRpcRpcInteractSuccessLoadItemsFromInventory;
+
+	private static int kRpcRpcInteractSuccessLoadItemsFromChestAndInventory;
+
+	private static int kRpcRpcInteractFail;
+
+	private static int kCmdCmdStartOperating;
+
+	private static int kCmdCmdStopOperating;
+
+	private static int kCmdCmdObjectAction;
+
+	private static int kRpcRpcObjectAction;
+
+	private static int kCmdCmdObjectActionExtraString;
+
+	private static int kRpcRpcObjectActionExtraString;
+
+	private static int kCmdCmdObjectActionExtraFloat;
+
+	private static int kRpcRpcObjectActionExtraFloat;
+
+	private static int kCmdCmdSpecialAbility;
+
+	private static int kRpcRpcSpecialAbility;
+
+	private static int kCmdCmdClientUseItem;
+
+	private static int kRpcRpcItemFunction;
+
+	private static int kCmdCmdAgentGoHere;
+
+	private static int kCmdCmdAgentAttack;
+
+	private static int kTargetRpcTargetRetrieveAllSlaveOwners;
+
+	private static int kRpcRpcChangeSlaveOwners;
+
+	private static int kCmdCmdTakeItemFromChest;
+
+	private static int kRpcRpcTakeItemFromChest;
+
+	private static int kCmdCmdTakeItemFromShop;
+
+	private static int kRpcRpcTakeItemFromShop;
+
+	private static int kCmdCmdTakeItemFromAgent;
+
+	private static int kRpcRpcTakeItemFromAgent;
+
+	private static int kCmdCmdSpawnExplosion;
+
+	private static int kRpcRpcSpawnExplosion;
+
+	private static int kCmdCmdExplosionHitObject;
+
+	private static int kCmdCmdExplosionHitObject2;
+
+	private static int kCmdCmdFireAddTimesDamaged;
+
+	private static int kCmdCmdSpawnFire;
+
+	private static int kCmdCmdSpawnGas;
+
+	private static int kRpcRpcDestroyQuestMarker;
+
+	private static int kCmdCmdDestroyItemFromClient;
+
+	private static int kCmdCmdAddItemsPlayerStart;
+
+	private static int kCmdCmdAddItem;
+
+	private static int kRpcRpcAddItem;
+
+	private static int kCmdCmdDropItem;
+
+	private static int kCmdCmdSpillItem;
+
+	private static int kCmdCmdSpillMultipleItems;
+
+	private static int kCmdCmdDestroyInvItem;
+
+	private static int kRpcRpcDestroyInvItem;
+
+	private static int kCmdCmdDestroyInvItemByName;
+
+	private static int kRpcRpcDestroyInvItemByName;
+
+	private static int kCmdCmdEquipItem;
+
+	private static int kRpcRpcEquipItem;
+
+	private static int kCmdCmdEquipItemWithContent;
+
+	private static int kRpcRpcEquipItemWithContent;
+
+	private static int kCmdCmdEquipTossItem;
+
+	private static int kRpcRpcEquipTossItem;
+
+	private static int kCmdCmdUnequipArmor;
+
+	private static int kRpcRpcUnequipArmor;
+
+	private static int kCmdCmdUnequipArmorHead;
+
+	private static int kRpcRpcUnequipArmorHead;
+
+	private static int kRpcRpcIdentifySyringe;
+
+	private static int kCmdCmdHideGun;
+
+	private static int kRpcRpcHideGun;
+
+	private static int kCmdCmdChangeHealth;
+
+	private static int kCmdCmdChangeHealthNPC;
+
+	private static int kCmdCmdChangePlayerHealthBar;
+
+	private static int kRpcRpcChangePlayerHealthBar;
+
+	private static int kRpcRpcChangeHealth;
+
+	private static int kRpcRpcChangeHealthFromServer;
+
+	private static int kCmdCmdChangeHealthMax;
+
+	private static int kRpcRpcChangeHealthMax;
+
+	private static int kCmdCmdDamageObject;
+
+	private static int kCmdCmdAddTrait;
+
+	private static int kRpcRpcAddTrait;
+
+	private static int kCmdCmdRemoveTrait;
+
+	private static int kRpcRpcRemoveTrait;
+
+	private static int kCmdCmdRetrieveTraits;
+
+	private static int kTargetRpcTargetRetrieveTraits;
+
+	private static int kCmdCmdAddStatusEffect;
+
+	private static int kCmdCmdAddStatusEffectNPC;
+
+	private static int kRpcRpcAddStatusEffect;
+
+	private static int kCmdCmdRemoveStatusEffect;
+
+	private static int kRpcRpcRemoveStatusEffect;
+
+	private static int kCmdCmdEnterBox;
+
+	private static int kRpcRpcEnterBox;
+
+	private static int kCmdCmdExitBox;
+
+	private static int kRpcRpcExitBox;
+
+	private static int kCmdCmdTeleport;
+
+	private static int kCmdCmdTeleportEffects;
+
+	private static int kRpcRpcTeleportEffects;
+
+	private static int kCmdCmdTeleportReturnEffects;
+
+	private static int kRpcRpcTeleportReturnEffects;
+
+	private static int kCmdCmdGib;
+
+	private static int kRpcRpcGib;
+
+	private static int kCmdCmdDisappear;
+
+	private static int kCmdCmdDisappearNoDead;
+
+	private static int kRpcRpcDisappear;
+
+	private static int kRpcRpcDisappearNoDead;
+
+	private static int kCmdCmdSetupDeath;
+
+	private static int kRpcRpcSetupDeath;
+
+	private static int kCmdCmdRespawnAsGhost;
+
+	private static int kRpcRpcRespawnAsGhost;
+
+	private static int kCmdCmdReturnFromGhost;
+
+	private static int kCmdCmdReturnFromGhost2;
+
+	private static int kRpcRpcReturnFromGhost;
+
+	private static int kCmdCmdResurrectFromKnockout;
+
+	private static int kRpcRpcResurrectFromKnockout;
+
+	private static int kCmdCmdResurrect;
+
+	private static int kRpcRpcResurrect;
+
+	private static int kCmdCmdFellInHole;
+
+	private static int kRpcRpcFellInHole;
+
+	private static int kCmdCmdRetrieveUsedChunks;
+
+	private static int kTargetRpcTargetRetrieveUsedChunks;
+
+	private static int kCmdCmdDestroyWall;
+
+	private static int kRpcRpcDestroyWall;
+
+	private static int kRpcRpcSay;
+
+	private static int kRpcRpcSayDialogue;
+
+	private static int kCmdCmdSendChatAnnouncement;
+
+	private static int kRpcRpcSendChatAnnouncement;
+
+	private static int kCmdCmdSendChatMessage;
+
+	private static int kRpcRpcSendChatMessage;
+
+	private static int kRpcRpcSetRel;
+
+	private static int kCmdCmdOwnCheck;
+
+	private static int kCmdCmdOwnCheckWall;
+
+	private static int kCmdCmdOwnCheckSlaveOwners;
+
+	private static int kCmdCmdSpawnNoise;
+
+	private static int kCmdCmdSpawnAgent;
+
+	private static int kCmdCmdPlayObjectAnim;
+
+	private static int kRpcRpcPlayObjectAnim;
+
+	private static int kCmdCmdAgentFlash;
+
+	private static int kRpcRpcAgentFlash;
+
+	private static int kCmdCmdScreenEffect;
+
+	private static int kRpcRpcScreenEffect;
+
+	private static int kCmdCmdRetrieveLoadLevelStuff;
+
+	private static int kTargetRpcTargetRetrieveLoadLevelStuff;
+
+	private static int kTargetRpcTargetGotAllQuests;
+
+	private static int kTargetRpcTargetRetrieveQuests;
+
+	private static int kCmdCmdAcceptQuest;
+
+	private static int kRpcRpcAcceptQuest;
+
+	private static int kCmdCmdCompleteQuest;
+
+	private static int kRpcRpcPlayQuestNotification;
+
+	private static int kRpcRpcUnlock;
+
+	private static int kRpcRpcUnlockAll;
+
+	private static int kRpcRpcUnlockProgressAll;
+
+	private static int kRpcRpcAddSkillPoints;
+
+	private static int kRpcRpcAddToStatInt;
+
+	private static int kRpcRpcAddToStatBool;
+
+	private static int kRpcRpcLevelFeelingEvent;
+
+	private static int kRpcRpcSpawnBombFalling;
+
+	private static int kRpcRpcEndLevelFeeling;
+
+	private static int kRpcRpcStopClock;
+
+	private static int kCmdCmdFinishLevel;
+
+	private static int kRpcRpcFinishLevel;
+
+	private static int kRpcRpcFinishLevelAll;
+
+	private static int kCmdCmdFinishLevelRealMult;
+
+	private static int kCmdCmdCharacterSelected;
+
+	private static int kCmdCmdCharacterSelectedInitial;
+
+	private static int kRpcRpcCharacterSelected;
+
+	private static int kCmdCmdForceShowCharacterSelect;
+
+	private static int kRpcRpcForceShowCharacterSelect;
+
+	private static int kCmdCmdForceHideCharacterSelect;
+
+	private static int kRpcRpcForceHideCharacterSelect;
+
+	private static int kCmdCmdCheckIfOnHomeBaseCharacterSelect;
+
+	private static int kTargetRpcTargetCheckIfOnHomeBaseCharacterSelect;
+
+	private static int kRpcRpcFinalCheckBeforSceneChange;
+
+	private static int kCmdCmdFinalCheckBeforSceneChange;
+
+	private static int kRpcRpcCancelFinalCheckBeforeSceneChange;
+
+	private static int kCmdCmdPlayerReady;
+
+	private static int kRpcRpcPlayerReady;
+
+	private static int kCmdCmdReadyForObjects;
+
+	private static int kRpcRpcRealAwake;
+
+	private static int kCmdCmdSwitchCameraAtExit;
+
+	private static int kRpcRpcSwitchCameraAtExit;
+
+	private static int kCmdCmdSwitchCameraForNetworkVisibility;
+
+	private static int kRpcRpcAllDead;
+
+	private static int kCmdCmdDemoOver;
+
+	private static int kRpcRpcSuicide;
+
+	private static int kRpcRpcFadeOut;
+
+	private static int kRpcRpcNextLevel;
+
+	private static int kRpcRpcFloorComplete;
+
+	private static int kRpcRpcRestartGame;
+
+	private static int kCmdCmdQuitToMainMenu;
+
+	private static int kRpcRpcQuitToMainMenu;
+
+	private static int kCmdCmdExitLevel;
+
+	private static int kTargetRpcTargetSetNewCharacterEveryLevel;
+
+	private static int kCmdCmdStartWithFollowers;
+
+	private static int kCmdCmdRetrieveSyringes;
+
+	private static int kTargetRpcTargetRetrieveSyringes;
+
+	private static int kRpcRpcCantPressGameplayButtons;
+
+	private static int kRpcRpcClearPlayerData;
+
+	private static int kCmdCmdOpenQuestSheet;
+
+	private static int kCmdCmdCloseQuestSheet;
+
+	private static int kCmdCmdSetBool;
+
+	private static int kRpcRpcSetBool;
+
+	private static int kCmdCmdSetString;
+
+	private static int kRpcRpcSetString;
+
+	private static int kRpcRpcDisconnectNotify;
+
+	private static int kRpcRpcDisconnectNotify2;
+
+	private static int kCmdCmdDontDisconnectMe;
+
+	private static int kRpcRpcSuccessfulReconnect;
+
+	private static int kRpcRpcServerQuit;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.playfieldObject = base.GetComponent<PlayfieldObject>();
+		this.agent = base.GetComponent<Agent>();
+		this.objectReal = base.GetComponent<ObjectReal>();
+		this.item = base.GetComponent<Item>();
+		this.objectMultExtra = base.GetComponent<ObjectMultExtra>();
+		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
+	}
+
+	public NetworkInstanceId IsFromClient()
+	{
+		bool flag = false;
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			flag = true;
+		}
+		if (flag)
+		{
+			return this.agent.objectNetID;
+		}
+		return NetworkInstanceId.Invalid;
+	}
+
+	private void ProvideWalkingToServer()
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			if (this.agent.walking && !this.agent.previousWalking)
+			{
+				this.CallCmdProvideWalkingToServer(true);
+				this.agent.previousWalking = true;
+			}
+			else if (!this.agent.walking && this.agent.previousWalking)
+			{
+				this.CallCmdProvideWalkingToServer(false);
+				this.agent.previousWalking = false;
+			}
+		}
+	}
+
+	[Command]
+	private void CmdProvideWalkingToServer(bool isWalking)
+	{
+		if (isWalking != this.agent.walking)
+		{
+			this.agent.walking = isWalking;
+		}
+	}
+
+	private void ProvideRotationToServer()
+	{
+		if (this.agent.previousPlayerDir != this.agent.playerDir)
+		{
+			if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.agent.previousPlayerDir = this.agent.playerDir;
+				this.CallCmdProvideRotationToServer(this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir));
+			}
+			else if (this.gc.serverPlayer && (this.agent.localPlayer || (this.agent.isPlayer == 0 && this.agent.brainUpdate.collidersEnabled)))
+			{
+				this.agent.NetworksyncAngle = this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir);
+				this.agent.previousPlayerDir = this.agent.playerDir;
+			}
+		}
+		if (this.agent.previousInfluenceAngle != this.agent.influenceAngle && !this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.agent.previousInfluenceAngle = this.agent.influenceAngle;
+			this.CallCmdProvideInfluenceAngleToServer(this.agent.influenceAngle);
+		}
+	}
+
+	[Command]
+	private void CmdProvideRotationToServer(byte myRotation)
+	{
+		this.agent.NetworksyncAngle = myRotation;
+	}
+
+	[Command]
+	private void CmdProvideInfluenceAngleToServer(byte myInfluence)
+	{
+		this.agent.NetworkinfluenceAngle = myInfluence;
+	}
+
+	public void MultAttackMelee(PlayfieldObject aimObject, bool specialAbility)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (aimObject != null)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcAttackMeleeObject(aimObject.objectNetID, specialAbility);
+				}
+				else if (this.agent.localPlayer)
+				{
+					this.CallCmdAttackMeleeObject(aimObject.objectNetID, specialAbility);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdNPCAttackMeleeObject(this.agent.objectNetID, aimObject.objectNetID);
+				}
+			}
+			else
+			{
+				Vector2 vector = Vector2.zero;
+				Vector3 localPosition = this.agent.melee.meleeContainer2Tr.localPosition;
+				this.agent.melee.meleeContainer2Tr.localPosition = new Vector3(localPosition.x + 10f, localPosition.y, localPosition.z);
+				vector = this.agent.melee.meleeContainer2Tr.position;
+				this.agent.melee.meleeContainer2Tr.localPosition = localPosition;
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcAttackMeleePos(vector, specialAbility);
+				}
+				else if (this.agent.localPlayer)
+				{
+					this.CallCmdAttackMeleePos(vector, specialAbility);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdNPCAttackMeleePos(this.agent.objectNetID, vector);
+				}
+			}
+		}
+	}
+
+	public void AttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(attackObjectID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			this.agent.melee.attackObject = component;
+			if (this.agent.melee.attackAnimPlaying)
+			{
+				this.agent.melee.didAttackAgain = true;
+				this.agent.melee.didAttackAgainSpecial = specialAbility;
+			}
+			else
+			{
+				this.agent.melee.Attack(specialAbility);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	{
+		this.AttackMeleeObject(attackObjectID, specialAbility);
+		this.CallRpcAttackMeleeObject(attackObjectID, specialAbility);
+	}
+
+	[Command]
+	public void CmdNPCAttackMeleeObject(NetworkInstanceId myAgentID, NetworkInstanceId attackObjectID)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (!component.dead)
+			{
+				component.objectMult.AttackMeleeObject(attackObjectID, false);
+				component.objectMult.CallRpcAttackMeleeObject(attackObjectID, false);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee)
+		{
+			this.AttackMeleeObject(attackObjectID, specialAbility);
+		}
+	}
+
+	public void AttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	{
+		this.agent.melee.attackObject = null;
+		this.agent.melee.attackPosition = aimPosition;
+		if (this.agent.melee.attackAnimPlaying)
+		{
+			this.agent.melee.didAttackAgain = true;
+			this.agent.melee.didAttackAgainSpecial = specialAbility;
+		}
+		else
+		{
+			this.agent.melee.Attack(specialAbility);
+		}
+	}
+
+	[Command]
+	public void CmdAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	{
+		this.AttackMeleePos(aimPosition, specialAbility);
+		this.CallRpcAttackMeleePos(aimPosition, specialAbility);
+	}
+
+	[Command]
+	public void CmdNPCAttackMeleePos(NetworkInstanceId myAgentID, Vector2 aimPosition)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (!component.dead)
+			{
+				component.objectMult.AttackMeleePos(aimPosition, false);
+				component.objectMult.CallRpcAttackMeleePos(aimPosition, false);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee)
+		{
+			this.AttackMeleePos(aimPosition, specialAbility);
+		}
+	}
+
+	public void MultAttackProjectile(PlayfieldObject aimObject, Bullet bullet, bool specialAbility, int NPCAngle)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
+			if (aimObject != null && bullet.bulletType != "Rocket")
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcAttackProjectileObject(aimObject.objectNetID, specialAbility, bullet.bulletNetID, NPCAngle);
+				}
+				else
+				{
+					this.CallCmdAttackProjectileObject(aimObject.objectNetID, specialAbility, bullet.bulletNetID);
+				}
+			}
+			else
+			{
+				Vector2 vector = Vector2.zero;
+				Vector3 localPosition = bullet.dirHelper.localPosition;
+				bullet.dirHelper.localPosition = new Vector3(localPosition.x, localPosition.y + 10f, localPosition.z);
+				vector = bullet.dirHelper.position;
+				bullet.dirHelper.localPosition = localPosition;
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcAttackProjectilePos(vector, specialAbility, bullet.bulletNetID);
+				}
+				else
+				{
+					this.CallCmdAttackProjectilePos(vector, specialAbility, bullet.bulletNetID);
+				}
+			}
+		}
+	}
+
+	public void MultAttackProjectileMore(PlayfieldObject aimObject, List<Bullet> bulletList, bool specialAbility)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			int num = 3;
+			int[] array = new int[num];
+			Vector2[] array2 = new Vector2[num];
+			for (int i = 0; i < num; i++)
+			{
+				bulletList[i].bulletNetID = global::UnityEngine.Random.Range(0, 10000);
+				array[i] = bulletList[i].bulletNetID;
+			}
+			for (int j = 0; j < num; j++)
+			{
+				Vector3 localPosition = bulletList[j].dirHelper.localPosition;
+				bulletList[j].dirHelper.localPosition = new Vector3(localPosition.x, localPosition.y + 10f, localPosition.z);
+				array2[j] = bulletList[j].dirHelper.position;
+				bulletList[j].dirHelper.localPosition = localPosition;
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcAttackProjectilePosMore(array2, specialAbility, array);
+			}
+			else
+			{
+				this.CallCmdAttackProjectilePosMore(array2, specialAbility, array);
+			}
+		}
+	}
+
+	public void AttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID, int NPCAngle)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(attackObjectID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			this.agent.melee.attackObject = component;
+			this.agent.gun.clientNPCAngle = NPCAngle;
+			this.agent.gun.Shoot(specialAbility, bulletNetID);
+			this.agent.gun.holdAttackAimPoint = component.tr.position;
+			this.agent.gun.clientNPCAngle = 0;
+		}
+	}
+
+	[Command]
+	public void CmdAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID)
+	{
+		Debug.Log("CmdAttackProjectileObject " + bulletNetID);
+		this.AttackProjectileObject(attackObjectID, specialAbility, bulletNetID, 0);
+		this.CallRpcAttackProjectileObject(attackObjectID, specialAbility, bulletNetID, 0);
+	}
+
+	[ClientRpc]
+	public void RpcAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID, int NPCAngle)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		{
+			this.AttackProjectileObject(attackObjectID, specialAbility, bulletNetID, NPCAngle);
+		}
+	}
+
+	public void AttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	{
+		Debug.Log("AimPosition: " + aimPosition);
+		this.agent.melee.attackObject = null;
+		this.agent.melee.attackPosition = aimPosition;
+		this.agent.gun.Shoot(specialAbility, bulletNetID);
+		this.agent.gun.holdAttackAimPoint = aimPosition;
+	}
+
+	[Command]
+	public void CmdAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	{
+		Debug.Log("CmdAttackProjectilePos " + bulletNetID);
+		this.AttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+		this.CallRpcAttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+	}
+
+	[ClientRpc]
+	public void RpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		{
+			this.AttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+		}
+	}
+
+	public void AttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	{
+		Debug.Log("AimPosition: " + aimPosition[0]);
+		this.agent.melee.attackObject = null;
+		for (int i = 0; i < aimPosition.Length; i++)
+		{
+			this.agent.melee.attackPositionList.Add(aimPosition[i]);
+			this.agent.gun.bulletNetIDList.Add(bulletNetID[i]);
+		}
+		this.agent.gun.Shoot(specialAbility);
+		this.agent.gun.bulletNetIDList.Clear();
+		this.agent.melee.attackPositionList.Clear();
+	}
+
+	[Command]
+	public void CmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	{
+		Debug.Log("CmdAttackProjectilePosMore " + bulletNetID[0]);
+		this.AttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+		this.CallRpcAttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+	}
+
+	[ClientRpc]
+	public void RpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		{
+			this.AttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+		}
+	}
+
+	public void StopHoldAttack()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcStopHoldAttack();
+			}
+			else
+			{
+				this.CallCmdStopHoldAttack();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdStopHoldAttack()
+	{
+		this.CallRpcStopHoldAttack();
+		this.agent.gun.stopHoldAttack = true;
+	}
+
+	[ClientRpc]
+	public void RpcStopHoldAttack()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.gun.stopHoldAttack = true;
+		}
+	}
+
+	public void SendHoldAttackAimPoint(Vector2 myAimPoint)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcSendHoldAttackAimPoint(myAimPoint);
+			}
+			else
+			{
+				this.CallCmdSendHoldAttackAimPoint(myAimPoint);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSendHoldAttackAimPoint(Vector2 myAimPoint)
+	{
+		this.CallRpcSendHoldAttackAimPoint(myAimPoint);
+		this.agent.gun.holdAttackAimPoint = myAimPoint;
+	}
+
+	[ClientRpc]
+	public void RpcSendHoldAttackAimPoint(Vector2 myAimPoint)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.gun.holdAttackAimPoint = myAimPoint;
+		}
+	}
+
+	public void ThrowItem(PlayfieldObject aimObject, bool noMoreLeft, InvItem myItem)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (aimObject != null)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcThrowItemAtObject(aimObject.objectNetID);
+				}
+			}
+			else
+			{
+				Vector2 vector = Vector2.zero;
+				Vector3 localPosition = this.agent.melee.meleeContainer2Tr.localPosition;
+				this.agent.melee.meleeContainer2Tr.localPosition = new Vector3(localPosition.x + 10f, localPosition.y, localPosition.z);
+				vector = this.agent.melee.meleeContainer2Tr.position;
+				this.agent.melee.meleeContainer2Tr.localPosition = localPosition;
+				float num;
+				if (this.agent.controllerType == "Keyboard")
+				{
+					num = this.agent.movement.GetDistanceMouse(this.agent.go, this.agent.agentCamera.actualCamera);
+				}
+				else if (this.agent.target.AttackTowardTarget())
+				{
+					num = Vector2.Distance(this.agent.tr.position, this.agent.targetImage.transform.position);
+				}
+				else
+				{
+					num = (float)myItem.throwDistance;
+				}
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcThrowItemAtPos(vector);
+				}
+				else
+				{
+					this.CallCmdThrowItem(myItem.invItemName, vector, myItem.itemNetID, noMoreLeft, num);
+				}
+			}
+		}
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+			}
+			if (!this.gc.serverPlayer)
+			{
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcThrowItemAtObject(NetworkInstanceId attackObjectID)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(attackObjectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				this.agent.melee.attackObject = component;
+				this.agent.melee.Throw();
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcThrowItemAtPos(Vector2 aimPosition)
+	{
+		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		{
+			this.agent.melee.attackObject = null;
+			this.agent.melee.attackPosition = aimPosition;
+			this.agent.melee.Throw();
+		}
+	}
+
+	[Command]
+	public void CmdThrowItem(string itemName, Vector2 aimPosition, int itemNetID, bool noMoreLeft, float throwDist)
+	{
+		this.agent.melee.attackPosition = aimPosition;
+		Item item = this.agent.inventory.ThrowWeapon(true, false, throwDist, itemName);
+		if (noMoreLeft)
+		{
+			this.DestroyItem(itemNetID);
+		}
+	}
+
+	[Command]
+	public void CmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - " }));
+			component.justHitByAgent = this.agent;
+			component.justHitByAgent2 = this.agent;
+			component.lastHitByAgent = this.agent;
+			component.tr.position = otherAgentPos;
+			Vector2 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			Debug.Log(string.Concat(new object[]
+			{
+				"Agent KnockToPosition: ",
+				knockToPosition,
+				" - ",
+				knockBackStrength,
+				" - ",
+				component.tr.position
+			}));
+			this.agent.melee.meleeHitbox.HitObject(component.agentSprite.gameObject, true);
+			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdMeleeHitMelee(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - " }));
+			component.justHitByAgent = this.agent;
+			component.justHitByAgent2 = this.agent;
+			component.lastHitByAgent = this.agent;
+			component.tr.position = otherAgentPos;
+			Vector2 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			Debug.Log(string.Concat(new object[]
+			{
+				"CmdMeleeHitMelee KnockToPosition: ",
+				knockToPosition,
+				" - ",
+				component.tr.position
+			}));
+			this.agent.melee.meleeHitbox.HitObject(component.melee.meleeHitbox.gameObject, true);
+			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdMeleeHitObjectReal(NetworkInstanceId otherObjectNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherObjectNetID);
+		if (gameObject != null)
+		{
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			component.lastHitByAgent = this.agent;
+			Debug.Log("Server CmdMeleeHitObjectReal " + component);
+			this.agent.melee.meleeHitbox.HitObject(component.objectSprite.go, true);
+		}
+	}
+
+	[Command]
+	public void CmdMeleeHitItem(NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(itemNetID);
+		if (gameObject != null)
+		{
+			Item component = gameObject.GetComponent<Item>();
+			component.tr.position = itemPos;
+			Vector2 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			Debug.Log(string.Concat(new object[]
+			{
+				"Item KnockToPosition: ",
+				knockToPosition,
+				" - ",
+				component.tr.position
+			}));
+			this.agent.melee.meleeHitbox.HitObject(component.objectSprite.go, true);
+			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdMeleeHitWall(Vector2 wallPos)
+	{
+		GameObject gameObject = this.gc.tileInfo.IsOverlapping(wallPos, "Wall");
+		if (gameObject != null)
+		{
+			this.agent.melee.meleeHitbox.HitObject(gameObject, true);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcMeleeHitObjectFake(NetworkInstanceId objectID)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				this.agent.melee.meleeHitbox.FakeHit(component.objectSprite.go);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdMeleeHitAftermath(NetworkInstanceId otherAgentNetID, string meleeType)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			this.agent.melee.meleeHitbox.HitAftermath(component.objectSprite.go, true, component, meleeType);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcMeleeHitAftermath(NetworkInstanceId otherAgentNetID, string meleeType)
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(otherAgentNetID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				this.agent.melee.meleeHitbox.HitAftermath(component.objectSprite.go, true, component, meleeType);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdBulletHitAgent(NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Bullet bullet = null;
+			for (int i = 0; i < this.gc.bulletList.Count; i++)
+			{
+				if (this.gc.bulletList[i].bulletNetID == bulletNetID)
+				{
+					bullet = this.gc.bulletList[i];
+					break;
+				}
+			}
+			Debug.Log(string.Concat(new object[] { "CmdBulletHitAgent ", bulletNetID, " - ", bullet }));
+			if (bullet != null)
+			{
+				component.justHitByAgent = this.agent;
+				component.justHitByAgent2 = this.agent;
+				component.lastHitByAgent = this.agent;
+				component.tr.position = otherAgentPos;
+				Vector3 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+				vector.Normalize();
+				float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+				bullet.bulletHitboxScript.HitObject(component.agentSprite.gameObject, true);
+				if (knockBackStrength != 0)
+				{
+					component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+				}
+			}
+			else
+			{
+				Debug.Log("Couldn't find bullet");
+			}
+		}
+	}
+
+	[Command]
+	public void CmdBulletHitAgentTickEnd(NetworkInstanceId otherAgentNetID, int bulletNetID, int tickEndDamage, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Bullet bullet = null;
+			for (int i = 0; i < this.gc.bulletList.Count; i++)
+			{
+				if (this.gc.bulletList[i].bulletNetID == bulletNetID)
+				{
+					bullet = this.gc.bulletList[i];
+					break;
+				}
+			}
+			Debug.Log(string.Concat(new object[] { "CmdBulletHitAgentTickEnd ", bulletNetID, " - ", bullet }));
+			component.justHitByAgent = this.agent;
+			component.justHitByAgent2 = this.agent;
+			component.lastHitByAgent = this.agent;
+			component.tr.position = otherAgentPos;
+			Vector2 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			component.tickEndDamageFromClient = false;
+			component.TickEndAftermath(component, tickEndDamage, this.agent, bullet, quaternion);
+		}
+	}
+
+	[Command]
+	public void CmdBulletHitObjectReal(NetworkInstanceId otherObjectNetID, int bulletNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherObjectNetID);
+		if (gameObject != null)
+		{
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			Bullet bullet = null;
+			for (int i = 0; i < this.gc.bulletList.Count; i++)
+			{
+				if (this.gc.bulletList[i].bulletNetID == bulletNetID)
+				{
+					bullet = this.gc.bulletList[i];
+					break;
+				}
+			}
+			Debug.Log(string.Concat(new object[] { "CmdBulletHitObjectReal ", bulletNetID, " - ", bullet }));
+			if (bullet != null)
+			{
+				component.lastHitByAgent = this.agent;
+				bullet.bulletHitboxScript.HitObject(component.objectSprite.go, true);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdBulletHitItem(NetworkInstanceId itemNetID, int bulletNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(itemNetID);
+		if (gameObject != null)
+		{
+			Item component = gameObject.GetComponent<Item>();
+			Bullet bullet = null;
+			for (int i = 0; i < this.gc.bulletList.Count; i++)
+			{
+				if (this.gc.bulletList[i].bulletNetID == bulletNetID)
+				{
+					bullet = this.gc.bulletList[i];
+					break;
+				}
+			}
+			if (bullet != null)
+			{
+				bullet.bulletHitboxScript.HitObject(component.objectSprite.go, true);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdBulletHitWall(NetworkInstanceId wallNetID, int bulletNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(wallNetID);
+		if (gameObject != null)
+		{
+			Bullet bullet = null;
+			for (int i = 0; i < this.gc.bulletList.Count; i++)
+			{
+				if (this.gc.bulletList[i].bulletNetID == bulletNetID)
+				{
+					bullet = this.gc.bulletList[i];
+					break;
+				}
+			}
+			if (bullet != null)
+			{
+				bullet.bulletHitboxScript.HitObject(gameObject, true);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAgentTouchAgent(NetworkInstanceId otherAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
+		}
+	}
+
+	[Command]
+	public void CmdAgentTouchAgent2(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.tr.position = otherAgentPos;
+			Vector3 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
+			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdAgentTouchAgent3(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, float specificAngle)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.tr.position = otherAgentPos;
+			Vector3 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
+			vector.Normalize();
+			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
+			component.movement.KnockBackSpecificAngleFromPoint(quaternion, (float)knockBackStrength, specificAngle, this.agent);
+		}
+	}
+
+	[Command]
+	public void CmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - ", damageAmount, " - ", myAngle }));
+			component.movement.KnockBackBullet(myAngle, (float)damageAmount, true, this.agent);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcTurnOffLights(int chunkID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.tileInfo.TurnOffLights(chunkID);
+		}
+	}
+
+	[Command]
+	public void CmdInteract(NetworkInstanceId myNetID)
+	{
+		Debug.Log("CmdInteract");
+		Debug.Log(NetworkServer.FindLocalObject(myNetID));
+		GameObject gameObject = NetworkServer.FindLocalObject(myNetID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			this.agent.interactionHelper.ClientInteract(component);
+		}
+		else
+		{
+			this.CallRpcInteractFail(myNetID);
+		}
+	}
+
+	[Command]
+	public void CmdInteractFar(NetworkInstanceId myNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myNetID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			Debug.Log("CmdInteractFar - " + component);
+			component.NetworksomeoneInteracting = true;
+		}
+		else
+		{
+			this.CallRpcInteractFail(myNetID);
+		}
+	}
+
+	public void InteractSuccess(PlayfieldObject myObject)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			bool flag = false;
+			bool flag2 = false;
+			string[] array = null;
+			bool[] array2 = null;
+			bool[] array3 = null;
+			string[] array4 = null;
+			bool[] array5 = null;
+			bool[] array6 = null;
+			int[] array7 = null;
+			if (myObject.playfieldObjectType == "ObjectReal")
+			{
+				ObjectReal objectReal = (ObjectReal)myObject;
+				if (objectReal.chestReal)
+				{
+					flag = true;
+					array = new string[objectReal.objectInvDatabase.chestInvSlots];
+					array2 = new bool[objectReal.objectInvDatabase.chestInvSlots];
+					array3 = new bool[objectReal.objectInvDatabase.chestInvSlots];
+					for (int i = 0; i < objectReal.objectInvDatabase.InvItemList.Count; i++)
+					{
+						array[i] = objectReal.objectInvDatabase.InvItemList[i].invItemName;
+						array2[i] = objectReal.objectInvDatabase.InvItemList[i].stealable;
+						array3[i] = objectReal.objectInvDatabase.InvItemList[i].questItem;
+					}
+				}
+				if (objectReal.counterAgent != null)
+				{
+					if (myObject.counterAgent.statusEffects.hasTrait("ArtOfTheDeal"))
+					{
+						flag2 = true;
+						array4 = new string[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array5 = new bool[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array6 = new bool[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						array7 = new int[myObject.counterAgent.agentInvDatabase.npcInvSlots];
+						for (int j = 0; j < myObject.counterAgent.agentInvDatabase.InvItemList.Count; j++)
+						{
+							array4[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemName;
+							array5[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].stealable;
+							array6[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].questItem;
+							array7[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemCount;
+						}
+					}
+					if (myObject.counterAgent.specialInvDatabase != null)
+					{
+						flag = true;
+						array = new string[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
+						array2 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
+						array3 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
+						for (int k = 0; k < objectReal.counterAgent.specialInvDatabase.InvItemList.Count; k++)
+						{
+							array[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].invItemName;
+							array2[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].stealable;
+							array3[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].questItem;
+						}
+					}
+				}
+			}
+			else if (myObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)myObject;
+				if (this.agent.statusEffects.hasTrait("ArtOfTheDeal"))
+				{
+					flag2 = true;
+					array4 = new string[agent.agentInvDatabase.npcInvSlots];
+					array5 = new bool[agent.agentInvDatabase.npcInvSlots];
+					array6 = new bool[agent.agentInvDatabase.npcInvSlots];
+					array7 = new int[agent.agentInvDatabase.npcInvSlots];
+					for (int l = 0; l < agent.agentInvDatabase.InvItemList.Count; l++)
+					{
+						array4[l] = agent.agentInvDatabase.InvItemList[l].invItemName;
+						array5[l] = agent.agentInvDatabase.InvItemList[l].stealable;
+						array6[l] = agent.agentInvDatabase.InvItemList[l].questItem;
+						array7[l] = agent.agentInvDatabase.InvItemList[l].invItemCount;
+					}
+				}
+				if (agent.specialInvDatabase != null)
+				{
+					flag = true;
+					array = new string[agent.specialInvDatabase.npcInvSlots];
+					array2 = new bool[agent.specialInvDatabase.npcInvSlots];
+					array3 = new bool[agent.specialInvDatabase.npcInvSlots];
+					for (int m = 0; m < agent.specialInvDatabase.InvItemList.Count; m++)
+					{
+						array[m] = agent.specialInvDatabase.InvItemList[m].invItemName;
+						array2[m] = agent.specialInvDatabase.InvItemList[m].stealable;
+						array3[m] = agent.specialInvDatabase.InvItemList[m].questItem;
+					}
+				}
+			}
+			if (flag && flag2)
+			{
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChestAndInventory(myObject.objectNetID, array, array2, array3, array4, array5, array6, array7);
+			}
+			else if (flag)
+			{
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromChest(myObject.objectNetID, array, array2, array3);
+			}
+			else if (flag2)
+			{
+				this.agent.objectMult.CallRpcInteractSuccessLoadItemsFromInventory(myObject.objectNetID, array4, array5, array6, array7);
+			}
+			else
+			{
+				this.agent.objectMult.CallRpcInteractSuccess(myObject.objectNetID);
+			}
+		}
+	}
+
+	public void InteractFail(PlayfieldObject myObject)
+	{
+		Debug.Log("InteractFAIL");
+		if (this.gc.multiplayerMode)
+		{
+			this.agent.objectMult.CallRpcInteractFail(myObject.objectNetID);
+		}
+	}
+
+	[Command]
+	public void CmdStopInteract(NetworkInstanceId myNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myNetID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			Debug.Log("CmdStopInteract " + component);
+			component.StopInteraction();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcInteractSuccess(NetworkInstanceId myNetID)
+	{
+		if (this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myNetID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				Debug.Log(string.Concat(new object[] { "RPCSUCCESS + ", component, " - ", this.agent }));
+				this.agent.interactionHelper.clientInteracting = true;
+				component.Interact(this.agent);
+				this.agent.interactionHelper.AfterInteract(component);
+			}
+			else
+			{
+				this.agent.interactionHelper.interactionObject = null;
+			}
+		}
+	}
+
+	public void LoadItems(InvDatabase myInvDatabase, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	{
+		for (int i = 0; i < myInvDatabase.InvItemList.Count; i++)
+		{
+			myInvDatabase.InvItemList[i] = new InvItem();
+		}
+		for (int j = 0; j < itemArray.Length; j++)
+		{
+			if (itemArray[j] != string.Empty && itemArray[j] != null)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = itemArray[j];
+				invItem.stealable = stealableArray[j];
+				invItem.questItem = questItemArray[j];
+				invItem.SetupDetails(false);
+				if (invItemCountArray != null)
+				{
+					invItem.invItemCount = invItemCountArray[j];
+				}
+				else
+				{
+					invItem.invItemCount = invItem.initCount;
+				}
+				myInvDatabase.InvItemList[j] = invItem;
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray)
+	{
+		if (this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myNetID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				InvDatabase invDatabase = null;
+				if (component.playfieldObjectType == "ObjectReal")
+				{
+					if (component.counterAgent != null)
+					{
+						invDatabase = component.counterAgent.specialInvDatabase;
+					}
+					else
+					{
+						invDatabase = component.objectInvDatabase;
+					}
+				}
+				else if (component.playfieldObjectType == "Agent")
+				{
+					invDatabase = component.specialInvDatabase;
+				}
+				Debug.Log(component + " - " + component.specialInvDatabase);
+				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null);
+				this.agent.interactionHelper.clientInteracting = true;
+				component.Interact(this.agent);
+				this.agent.interactionHelper.AfterInteract(component);
+			}
+		}
+		else
+		{
+			this.agent.interactionHelper.interactionObject = null;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcInteractSuccessLoadItemsFromInventory(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	{
+		if (this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myNetID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				InvDatabase invDatabase = null;
+				if (component.playfieldObjectType == "ObjectReal")
+				{
+					if (component.counterAgent != null)
+					{
+						invDatabase = component.counterAgent.agentInvDatabase;
+					}
+					else
+					{
+						invDatabase = component.objectInvDatabase;
+					}
+				}
+				else if (component.playfieldObjectType == "Agent")
+				{
+					invDatabase = component.agentInvDatabase;
+				}
+				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
+				this.agent.interactionHelper.clientInteracting = true;
+				component.Interact(this.agent);
+				this.agent.interactionHelper.AfterInteract(component);
+			}
+		}
+		else
+		{
+			this.agent.interactionHelper.interactionObject = null;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcInteractSuccessLoadItemsFromChestAndInventory(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray, string[] invItemArray, bool[] invStealableArray, bool[] invQuestItemArray, int[] invItemCountArray)
+	{
+		if (this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myNetID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				InvDatabase invDatabase = null;
+				if (component.playfieldObjectType == "ObjectReal")
+				{
+					if (component.counterAgent != null)
+					{
+						invDatabase = component.counterAgent.agentInvDatabase;
+					}
+					else
+					{
+						invDatabase = component.objectInvDatabase;
+					}
+				}
+				else if (component.playfieldObjectType == "Agent")
+				{
+					invDatabase = component.agentInvDatabase;
+				}
+				this.LoadItems(invDatabase, invItemArray, invStealableArray, invQuestItemArray, invItemCountArray);
+				invDatabase = null;
+				if (component.playfieldObjectType == "ObjectReal")
+				{
+					if (component.counterAgent != null)
+					{
+						invDatabase = component.counterAgent.specialInvDatabase;
+					}
+					else
+					{
+						invDatabase = component.objectInvDatabase;
+					}
+				}
+				else if (component.playfieldObjectType == "Agent")
+				{
+					invDatabase = component.specialInvDatabase;
+				}
+				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null);
+				this.agent.interactionHelper.clientInteracting = true;
+				component.Interact(this.agent);
+				this.agent.interactionHelper.AfterInteract(component);
+			}
+		}
+		else
+		{
+			this.agent.interactionHelper.interactionObject = null;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcInteractFail(NetworkInstanceId myNetID)
+	{
+		if (this.agent.localPlayer)
+		{
+			PlayfieldObject playfieldObject = null;
+			GameObject gameObject = ClientScene.FindLocalObject(myNetID);
+			if (gameObject != null)
+			{
+				playfieldObject = ClientScene.FindLocalObject(myNetID).GetComponent<PlayfieldObject>();
+			}
+			Debug.Log(string.Concat(new object[] { "RPCFAIL ", playfieldObject, " - ", this.agent }));
+			this.agent.interactionHelper.interactionObject = null;
+		}
+	}
+
+	[Command]
+	public void CmdStartOperating()
+	{
+		this.agent.NetworkisOperating = true;
+	}
+
+	[Command]
+	public void CmdStopOperating()
+	{
+		this.agent.NetworkisOperating = false;
+	}
+
+	public void ObjectAction(NetworkInstanceId objectID, string myAction)
+	{
+		this.ObjectAction(objectID, myAction, string.Empty, -999f);
+	}
+
+	public void ObjectAction(NetworkInstanceId objectID, string myAction, string extraString)
+	{
+		this.ObjectAction(objectID, myAction, extraString, -999f);
+	}
+
+	public void ObjectAction(NetworkInstanceId objectID, string myAction, float extraFloat)
+	{
+		this.ObjectAction(objectID, myAction, string.Empty, extraFloat);
+	}
+
+	public void ObjectAction(NetworkInstanceId objectID, string myAction, string extraString, float extraFloat)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (extraFloat != -999f)
+				{
+					this.CallRpcObjectActionExtraFloat(objectID, myAction, extraFloat);
+				}
+				else if (extraString != string.Empty && extraString != null)
+				{
+					this.CallRpcObjectActionExtraString(objectID, myAction, extraString);
+				}
+				else
+				{
+					this.CallRpcObjectAction(objectID, myAction);
+				}
+			}
+			else if (extraFloat != -999f)
+			{
+				this.CallCmdObjectActionExtraFloat(objectID, myAction, extraFloat);
+			}
+			else if (extraString != string.Empty && extraString != null)
+			{
+				this.CallCmdObjectActionExtraString(objectID, myAction, extraString);
+			}
+			else
+			{
+				this.CallCmdObjectAction(objectID, myAction);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdObjectAction(NetworkInstanceId objectID, string myAction)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			Debug.Log(string.Concat(new object[] { "CmdObjectAction - ", component, " - ", myAction }));
+			component.ObjectAction(myAction, string.Empty, -999f, this.agent);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcObjectAction(NetworkInstanceId objectID, string myAction)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				Debug.Log(string.Concat(new object[] { "RpcObjectAction - ", component, " - ", myAction }));
+				component.ObjectAction(myAction, string.Empty, -999f, this.agent);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdObjectActionExtraString(NetworkInstanceId objectID, string myAction, string extraString)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			Debug.Log(string.Concat(new object[] { "CmdObjectActionExtraString - ", component, " - ", myAction, " - ", extraString }));
+			component.ObjectAction(myAction, extraString, -999f, this.agent);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcObjectActionExtraString(NetworkInstanceId objectID, string myAction, string extraString)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				Debug.Log(string.Concat(new object[] { "RpcObjectActionExtraString - ", component, " - ", myAction, " - ", extraString }));
+				component.ObjectAction(myAction, extraString, -999f, this.agent);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdObjectActionExtraFloat(NetworkInstanceId objectID, string myAction, float extraFloat)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			Debug.Log(string.Concat(new object[] { "CmdObjectActionExtraFloat - ", component, " - ", myAction, " - ", extraFloat }));
+			component.ObjectAction(myAction, string.Empty, extraFloat, this.agent);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcObjectActionExtraFloat(NetworkInstanceId objectID, string myAction, float extraFloat)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				Debug.Log(string.Concat(new object[] { "RpcObjectActionExtraFloat - ", component, " - ", myAction, " - ", extraFloat }));
+				component.ObjectAction(myAction, string.Empty, extraFloat, this.agent);
+			}
+		}
+	}
+
+	public void SpecialAbility(string myAction, PlayfieldObject affectedObject)
+	{
+		this.SpecialAbility(myAction, affectedObject, string.Empty);
+	}
+
+	public void SpecialAbility(string myAction, PlayfieldObject affectedObject, string extraString)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			if (affectedObject != null)
+			{
+				networkInstanceId = affectedObject.objectNetID;
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcSpecialAbility(myAction, networkInstanceId, extraString);
+			}
+			else
+			{
+				this.CallCmdSpecialAbility(myAction, networkInstanceId);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSpecialAbility(string myAction, NetworkInstanceId affectedObjectID)
+	{
+		PlayfieldObject playfieldObject = null;
+		if (affectedObjectID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(affectedObjectID);
+			if (!(gameObject != null))
+			{
+				return;
+			}
+			playfieldObject = gameObject.GetComponent<PlayfieldObject>();
+		}
+		switch (myAction)
+		{
+		case "Bite":
+			if (this.agent.bitingAgent == null)
+			{
+				this.agent.statusEffects.StartBiting((Agent)playfieldObject);
+				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Bite((Agent)playfieldObject));
+			}
+			break;
+		case "Joke":
+			if (!this.agent.statusEffects.makingJoke)
+			{
+				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Joke());
+			}
+			break;
+		case "Arrest":
+			if (this.agent.arrestingAgent == null)
+			{
+				this.agent.statusEffects.StartArrest((Agent)playfieldObject);
+				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Arrest());
+			}
+			break;
+		case "InvisibleLimited":
+			if (!this.agent.invisible)
+			{
+				this.agent.statusEffects.StartInvisibleLimited();
+			}
+			break;
+		case "Toss":
+			if (this.agent.hoistingObject == null)
+			{
+				this.agent.statusEffects.Toss((ObjectReal)playfieldObject);
+			}
+			break;
+		case "WerewolfTransform":
+			this.agent.statusEffects.WerewolfTransform();
+			this.SpecialAbility("WerewolfTransform", null);
+			break;
+		case "WerewolfTransformStart":
+			if (!this.agent.transforming)
+			{
+				this.agent.statusEffects.WerewolfTransformStart();
+			}
+			break;
+		case "WerewolfTransformBackStart":
+			this.agent.statusEffects.WerewolfTransformBackStart(false);
+			this.SpecialAbility("WerewolfTransformBack", null);
+			break;
+		case "WerewolfTransformBackStartDead":
+			this.agent.statusEffects.WerewolfTransformBackStart(true);
+			this.SpecialAbility("WerewolfTransformBackDead", null);
+			break;
+		case "WerewolfTransformBack":
+			this.agent.statusEffects.WerewolfTransformBack(false);
+			this.SpecialAbility("WerewolfTransformBack", null);
+			break;
+		case "WerewolfTransformBackDead":
+			this.agent.statusEffects.WerewolfTransformBack(true);
+			this.SpecialAbility("WerewolfTransformBackDead", null);
+			break;
+		case "PossessStart":
+			if (!this.agent.possessing)
+			{
+				this.agent.statusEffects.PossessStart((Agent)playfieldObject);
+			}
+			break;
+		case "DepossessStart":
+			this.agent.statusEffects.DepossessStart(null, false);
+			this.SpecialAbility("Depossess", playfieldObject);
+			break;
+		case "DepossessStartDead":
+			this.agent.statusEffects.DepossessStart(null, true);
+			this.SpecialAbility("DepossessDead", playfieldObject);
+			break;
+		case "DepossessDead":
+			this.agent.statusEffects.Depossess(null, true);
+			this.SpecialAbility("DepossessDead", playfieldObject);
+			break;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSpecialAbility(string myAction, NetworkInstanceId affectedObjectID, string extraString)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			PlayfieldObject playfieldObject = null;
+			if (affectedObjectID != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject = ClientScene.FindLocalObject(affectedObjectID);
+				if (!(gameObject != null))
+				{
+					if (myAction != null)
+					{
+						if (myAction == "Possess")
+						{
+							this.agent.statusEffects.PossessClientLight(extraString);
+						}
+					}
+					return;
+				}
+				playfieldObject = gameObject.GetComponent<PlayfieldObject>();
+			}
+			switch (myAction)
+			{
+			case "StartBiting":
+				if (!this.agent.localPlayer)
+				{
+					this.agent.statusEffects.StartBiting((Agent)playfieldObject);
+				}
+				break;
+			case "StopBiting":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.StopBiting((Agent)playfieldObject);
+				}
+				break;
+			case "StartArrest":
+				if (!this.agent.localPlayer)
+				{
+					this.agent.statusEffects.StartArrest((Agent)playfieldObject);
+				}
+				break;
+			case "CantGoInvisible":
+				this.agent.statusEffects.CantGoInvisible();
+				break;
+			case "CanGoInvisible":
+				this.agent.statusEffects.CanGoInvisible();
+				break;
+			case "Toss":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.Toss((ObjectReal)playfieldObject);
+				}
+				break;
+			case "WerewolfTransform":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.WerewolfTransform();
+				}
+				break;
+			case "WerewolfTransformBack":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.WerewolfTransformBack(false);
+				}
+				break;
+			case "WerewolfTransformBackDead":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.WerewolfTransformBack(true);
+				}
+				break;
+			case "Possess":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.Possess((Agent)playfieldObject);
+				}
+				break;
+			case "Depossess":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.Depossess(null, false);
+				}
+				break;
+			case "DepossessDead":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.Depossess(null, true);
+				}
+				break;
+			case "CantPossess":
+				if (this.agent.localPlayer)
+				{
+					this.agent.statusEffects.CantPossess();
+				}
+				break;
+			case "Bloodlust":
+				if (this.agent.localPlayer)
+				{
+					this.agent.statusEffects.ActivateBloodlust(10);
+				}
+				break;
+			case "Bloodlust2":
+				if (this.agent.localPlayer)
+				{
+					this.agent.statusEffects.ActivateBloodlust(8);
+				}
+				break;
+			}
+		}
+	}
+
+	[Command]
+	public void CmdClientUseItem(int itemNetID, string itemName)
+	{
+		InvItem invItem = null;
+		for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+		{
+			if (this.agent.inventory.InvItemList[i].itemNetID == itemNetID)
+			{
+				invItem = this.agent.inventory.InvItemList[i];
+				break;
+			}
+		}
+		if (invItem == null)
+		{
+			invItem = new InvItem();
+			invItem.invItemName = itemName;
+			invItem.SetupDetails(false);
+		}
+		invItem.itemFunctions.UseItem(invItem, this.agent);
+	}
+
+	[ClientRpc]
+	public void RpcItemFunction(string myItemName)
+	{
+		if (!this.gc.serverPlayer && myItemName != null)
+		{
+			if (!(myItemName == "KillProfiterAmmo"))
+			{
+				if (myItemName == "KillProfiterHealth")
+				{
+					this.agent.statusEffects.ActivateKillProfiterHealth();
+				}
+			}
+			else
+			{
+				this.agent.statusEffects.ActivateKillProfiterAmmo();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAgentGoHere(NetworkInstanceId agentID, Vector2 goPos, string jobType)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Debug.Log(string.Concat(new object[] { "CmdAgentGoHere - ", this.agent, " - ", component, " - ", goPos, " - ", jobType }));
+			if (jobType == "GoHere" || jobType == "StandGuard")
+			{
+				component.agentInteractions.GoHere(component, this.agent, goPos);
+			}
+			else if (jobType == "Ruckus")
+			{
+				component.agentInteractions.CauseRuckus(component, this.agent, goPos);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAgentAttack(NetworkInstanceId agentID, NetworkInstanceId enemyID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			PlayfieldObject component2 = NetworkServer.FindLocalObject(enemyID).GetComponent<PlayfieldObject>();
+			if (component2.playfieldObjectType == "ObjectReal")
+			{
+				ObjectReal objectReal = (ObjectReal)component2;
+				if (objectReal.objectAgent == null)
+				{
+					objectReal.SpawnObjectAgent();
+				}
+			}
+			Debug.Log(string.Concat(new object[] { "CmdAgentAttack - ", this.agent, " - ", component, " - ", component2 }));
+			component.agentInteractions.Attack(component, this.agent, component2);
+		}
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveAllSlaveOwners(NetworkConnection targetConnection, NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		base.StartCoroutine(this.WaitForSlaveToSpawn(myAgentID, slaveOwnerArray));
+	}
+
+	private IEnumerator WaitForSlaveToSpawn(NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
+	{
+		Agent myAgent = null;
+		do
+		{
+			GameObject myGo = ClientScene.FindLocalObject(myAgentID);
+			if (myGo != null)
+			{
+				myAgent = myGo.GetComponent<Agent>();
+			}
+			yield return new WaitForSeconds(0.1f);
+		}
+		while (myAgent == null);
+		for (int i = 0; i < slaveOwnerArray.Length; i++)
+		{
+			base.StartCoroutine(this.WaitForSlaveOwnerToSpawn(myAgent, slaveOwnerArray[i]));
+		}
+		yield break;
+	}
+
+	private IEnumerator WaitForSlaveOwnerToSpawn(Agent myAgent, NetworkInstanceId mySlaveOwnerID)
+	{
+		Agent mySlaveOwner = null;
+		do
+		{
+			GameObject myGo = ClientScene.FindLocalObject(mySlaveOwnerID);
+			if (myGo != null)
+			{
+				mySlaveOwner = myGo.GetComponent<Agent>();
+			}
+			yield return new WaitForSeconds(0.1f);
+		}
+		while (mySlaveOwner == null);
+		myAgent.slaveOwners.Add(mySlaveOwner);
+		yield break;
+	}
+
+	public void ChangeSlaveOwners(Agent myAgent)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			NetworkInstanceId[] array = new NetworkInstanceId[myAgent.slaveOwners.Count];
+			for (int i = 0; i < myAgent.slaveOwners.Count; i++)
+			{
+				array[i] = myAgent.slaveOwners[i].objectNetID;
+			}
+			this.CallRpcChangeSlaveOwners(myAgent.objectNetID, array);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcChangeSlaveOwners(NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			Agent agent = null;
+			GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+			}
+			if (agent != null)
+			{
+				agent.slaveOwners.Clear();
+				for (int i = 0; i < slaveOwnerArray.Length; i++)
+				{
+					gameObject = ClientScene.FindLocalObject(slaveOwnerArray[i]);
+					if (gameObject != null)
+					{
+						agent.slaveOwners.Add(gameObject.GetComponent<Agent>());
+					}
+				}
+			}
+		}
+	}
+
+	public void TakeItemFromChest(ObjectReal myChest, string itemName)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (myChest.objectInvDatabase.isEmpty())
+				{
+					this.CallRpcTakeItemFromChest(myChest.objectNetID, itemName);
+				}
+			}
+			else
+			{
+				this.CallCmdTakeItemFromChest(myChest.objectNetID, itemName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTakeItemFromChest(NetworkInstanceId chestID, string itemName)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(chestID);
+		if (gameObject != null)
+		{
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			if (component != null)
+			{
+				component.objectInvDatabase.DestroyItem(component.objectInvDatabase.FindItem(itemName));
+				if (component.objectInvDatabase.isEmpty())
+				{
+					component.MakeChestNonInteractable();
+					this.CallRpcTakeItemFromChest(chestID, itemName);
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcTakeItemFromChest(NetworkInstanceId chestID, string itemName)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(chestID);
+			if (gameObject != null)
+			{
+				ObjectReal component = gameObject.GetComponent<ObjectReal>();
+				if (component != null)
+				{
+					InvItem invItem = component.objectInvDatabase.FindItem(itemName);
+					if (invItem != null)
+					{
+						component.objectInvDatabase.DestroyItem(invItem);
+					}
+					if (component.objectInvDatabase.isEmpty())
+					{
+						component.MakeChestNonInteractable();
+					}
+				}
+			}
+		}
+	}
+
+	public void TakeItemFromShop(Agent myAgent, string itemName, bool specialDatabase)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcTakeItemFromShop(myAgent.objectNetID, itemName, specialDatabase);
+			}
+			else
+			{
+				this.CallCmdTakeItemFromShop(myAgent.objectNetID, itemName, specialDatabase);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTakeItemFromShop(NetworkInstanceId agentID, string itemName, bool specialDatabase)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (specialDatabase)
+			{
+				component.specialInvDatabase.DestroyItem(component.specialInvDatabase.FindItem(itemName));
+			}
+			else
+			{
+				component.inventory.DestroyItem(component.inventory.FindItem(itemName));
+			}
+			this.CallRpcTakeItemFromShop(agentID, itemName, specialDatabase);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcTakeItemFromShop(NetworkInstanceId agentID, string itemName, bool specialDatabase)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(agentID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				if (component != null)
+				{
+					if (specialDatabase)
+					{
+						if (component.specialInvDatabase != null)
+						{
+							InvItem invItem = component.specialInvDatabase.FindItem(itemName);
+							if (invItem != null)
+							{
+								component.specialInvDatabase.DestroyItem(invItem);
+							}
+						}
+						else
+						{
+							Debug.LogError("RpcTakeItemFromShop: Couldn't find SpecialInvDatabase");
+						}
+					}
+					else
+					{
+						InvItem invItem2 = component.inventory.FindItem(itemName);
+						if (invItem2 != null)
+						{
+							component.inventory.DestroyItem(invItem2);
+						}
+					}
+				}
+				else
+				{
+					Debug.LogError("RpcTakeItemFromShop: Couldn't find Agent");
+				}
+			}
+		}
+	}
+
+	public void TakeItemFromAgent(Agent myAgent, string itemName)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcTakeItemFromAgent(myAgent.objectNetID, itemName);
+			}
+			else
+			{
+				this.CallCmdTakeItemFromAgent(myAgent.objectNetID, itemName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTakeItemFromAgent(NetworkInstanceId agentID, string itemName)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.inventory.DestroyItem(component.inventory.FindItem(itemName));
+			this.CallRpcTakeItemFromAgent(agentID, itemName);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcTakeItemFromAgent(NetworkInstanceId agentID, string itemName)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(agentID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				if (component != null)
+				{
+					InvItem invItem = component.inventory.FindItem(itemName);
+					if (invItem != null)
+					{
+						component.inventory.DestroyItem(component.inventory.FindItem(itemName));
+					}
+				}
+			}
+		}
+	}
+
+	public void SpawnExplosion(Explosion myExplosion)
+	{
+		Debug.Log("SpawnExplosion");
+		if (this.gc.multiplayerMode)
+		{
+			byte b = 0;
+			if (myExplosion.explosionNetID == -1)
+			{
+				myExplosion.explosionNetID = global::UnityEngine.Random.Range(0, 10000);
+			}
+			string explosionType = myExplosion.explosionType;
+			switch (explosionType)
+			{
+			case "Normal":
+				b = 1;
+				break;
+			case "Big":
+				b = 2;
+				break;
+			case "Huge":
+				b = 3;
+				break;
+			case "Ridiculous":
+				b = 4;
+				break;
+			case "EMP":
+				b = 5;
+				break;
+			case "Knocker":
+				b = 6;
+				break;
+			case "Dizzy":
+				b = 7;
+				break;
+			}
+			if (this.gc.serverPlayer)
+			{
+				Debug.Log(string.Concat(new object[] { "RpcSpawnExplosion normal ", myExplosion.explosionNetID, " - ", myExplosion.mustHitOnServer }));
+				if (myExplosion.agent != null)
+				{
+					this.CallRpcSpawnExplosion(myExplosion.agent.objectNetID, myExplosion.tr.position, b, myExplosion.immediateHit, myExplosion.explosionNetID, myExplosion.mustHitOnServer, myExplosion.mustSpawnOnClients);
+				}
+				else
+				{
+					this.CallRpcSpawnExplosion(NetworkInstanceId.Invalid, myExplosion.tr.position, b, myExplosion.immediateHit, myExplosion.explosionNetID, myExplosion.mustHitOnServer, myExplosion.mustSpawnOnClients);
+				}
+			}
+			else if (myExplosion.agent != null)
+			{
+				if (myExplosion.agent.localPlayer && !myExplosion.mustSpawnOnClients)
+				{
+					Debug.Log("CmdSpawnExplosion normal " + myExplosion.explosionNetID);
+					this.CallCmdSpawnExplosion(myExplosion.agent.objectNetID, myExplosion.tr.position, b, myExplosion.immediateHit, myExplosion.explosionNetID, myExplosion.mustHitOnServer);
+				}
+				else if (myExplosion.mustHitOnServer && !myExplosion.mustSpawnOnClients)
+				{
+					Debug.Log("CmdSpawnExplosion mustHitOnServer " + myExplosion.explosionNetID);
+					this.CallCmdSpawnExplosion(myExplosion.agent.objectNetID, myExplosion.tr.position, b, myExplosion.immediateHit, myExplosion.explosionNetID, false);
+				}
+			}
+		}
+	}
+
+	private string GetExplosionType(byte explosionTypeByte)
+	{
+		string text = string.Empty;
+		switch (explosionTypeByte)
+		{
+		case 1:
+			text = "Normal";
+			break;
+		case 2:
+			text = "Big";
+			break;
+		case 3:
+			text = "Huge";
+			break;
+		case 4:
+			text = "Ridiculous";
+			break;
+		case 5:
+			text = "EMP";
+			break;
+		case 6:
+			text = "Knocker";
+			break;
+		case 7:
+			text = "Dizzy";
+			break;
+		}
+		return text;
+	}
+
+	[Command]
+	public void CmdSpawnExplosion(NetworkInstanceId agentID, Vector2 explosionPos, byte explosionTypeByte, bool immediateHit, int explosionNetID, bool mustHitOnServer)
+	{
+		Agent agent = null;
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			agent = gameObject.GetComponent<Agent>();
+		}
+		string explosionType = this.GetExplosionType(explosionTypeByte);
+		Debug.Log(string.Concat(new object[] { "CmdSpawnExplosion ", explosionNetID, " - ", this.agent }));
+		Explosion explosion = this.gc.spawnerMain.SpawnExplosion(agent, explosionPos, explosionType, immediateHit, explosionNetID, mustHitOnServer);
+	}
+
+	[ClientRpc]
+	public void RpcSpawnExplosion(NetworkInstanceId agentID, Vector2 explosionPos, byte explosionTypeByte, bool immediateHit, int explosionNetID, bool mustHitOnServer, bool mustSpawnOnClients)
+	{
+		Agent agent = null;
+		bool flag = false;
+		Debug.Log("RpcSpawnExplosion " + explosionNetID);
+		if (agentID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(agentID);
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+				if (agent.localPlayer)
+				{
+					flag = true;
+				}
+			}
+		}
+		for (int i = 0; i < this.gc.explosionList.Count; i++)
+		{
+			if (this.gc.explosionList[i].explosionNetID == explosionNetID)
+			{
+				return;
+			}
+		}
+		if (!this.gc.serverPlayer && (!flag || mustSpawnOnClients))
+		{
+			string explosionType = this.GetExplosionType(explosionTypeByte);
+			this.gc.spawnerMain.SpawnExplosion(agent, explosionPos, explosionType, immediateHit, explosionNetID, mustHitOnServer, mustSpawnOnClients);
+		}
+		else if (!this.gc.serverPlayer && flag && mustHitOnServer)
+		{
+			string explosionType2 = this.GetExplosionType(explosionTypeByte);
+			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(agent, explosionPos, explosionType2, false, explosionNetID, mustHitOnServer, mustSpawnOnClients);
+			explosion.circleCollider2D.gameObject.SetActive(false);
+		}
+	}
+
+	[Command]
+	public void CmdExplosionHitObject(NetworkInstanceId objectID, int explosionNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		PlayfieldObject playfieldObject = null;
+		if (gameObject != null)
+		{
+			playfieldObject = gameObject.GetComponent<PlayfieldObject>();
+		}
+		Explosion explosion = null;
+		for (int i = 0; i < this.gc.explosionList.Count; i++)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Explosion[",
+				i,
+				"] ",
+				this.gc.explosionList[i].explosionNetID
+			}));
+			if (this.gc.explosionList[i].explosionNetID == explosionNetID)
+			{
+				explosion = this.gc.explosionList[i];
+				break;
+			}
+		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdExplosionHitObject ",
+			explosionNetID,
+			" - ",
+			explosion,
+			" - ",
+			playfieldObject,
+			" - ",
+			this.gc.explosionList.Count
+		}));
+		if (playfieldObject != null)
+		{
+			if (playfieldObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)playfieldObject;
+				agent.justHitByAgent = this.agent;
+				agent.justHitByAgent2 = this.agent;
+				agent.lastHitByAgent = this.agent;
+			}
+			else if (playfieldObject.playfieldObjectType == "ObjectReal")
+			{
+				ObjectReal objectReal = (ObjectReal)playfieldObject;
+				objectReal.lastHitByAgent = this.agent;
+			}
+			explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
+		}
+		else if (gameObject != null)
+		{
+			explosion.ExplosionHit(gameObject, true);
+		}
+	}
+
+	[Command]
+	public void CmdExplosionHitObject2(NetworkInstanceId objectID, int explosionNetID, Vector3 knockToPosition, int knockBackStrength, Vector3 otherObjectPos)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		PlayfieldObject playfieldObject = null;
+		if (gameObject != null)
+		{
+			playfieldObject = gameObject.GetComponent<PlayfieldObject>();
+		}
+		Explosion explosion = null;
+		for (int i = 0; i < this.gc.explosionList.Count; i++)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Explosion[",
+				i,
+				"] ",
+				this.gc.explosionList[i].explosionNetID
+			}));
+			if (this.gc.explosionList[i].explosionNetID == explosionNetID)
+			{
+				explosion = this.gc.explosionList[i];
+				break;
+			}
+		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdExplosionHitObject2 ",
+			explosionNetID,
+			" - ",
+			explosion,
+			" - ",
+			playfieldObject,
+			" - ",
+			this.gc.explosionList.Count
+		}));
+		if (playfieldObject != null)
+		{
+			if (playfieldObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)playfieldObject;
+				agent.justHitByAgent = this.agent;
+				agent.justHitByAgent2 = this.agent;
+				agent.lastHitByAgent = this.agent;
+				agent.tr.position = otherObjectPos;
+				Vector3 vector = knockToPosition - agent.tr.position;
+				vector.Normalize();
+				float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+				Debug.Log(string.Concat(new object[]
+				{
+					"Agent KnockToPosition: ",
+					knockToPosition,
+					" - ",
+					agent.tr.position,
+					" - ",
+					agent
+				}));
+				agent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+			}
+			else if (playfieldObject.playfieldObjectType == "Item")
+			{
+				Item item = (Item)playfieldObject;
+				item.tr.position = otherObjectPos;
+				Vector3 vector2 = knockToPosition - item.tr.position;
+				vector2.Normalize();
+				float num2 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
+				Quaternion quaternion2 = Quaternion.Euler(0f, 0f, num2);
+				Debug.Log(string.Concat(new object[]
+				{
+					"Item KnockToPosition: ",
+					knockToPosition,
+					" - ",
+					item.tr.position,
+					" - ",
+					quaternion2
+				}));
+				item.movement.KnockBackBullet(quaternion2, (float)knockBackStrength, true, this.agent);
+			}
+			explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
+		}
+		else if (gameObject != null)
+		{
+			explosion.ExplosionHit(gameObject, true);
+		}
+	}
+
+	[Command]
+	public void CmdFireAddTimesDamaged(NetworkInstanceId fireID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(fireID);
+		if (gameObject != null)
+		{
+			Fire component = gameObject.GetComponent<Fire>();
+			component.AddTimesDamaged(this.agent);
+		}
+	}
+
+	public void SpawnFire(Fire myFire, Agent fireAgent, Vector2 firePos, GameObject burningObject, bool noObject)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			int num = global::UnityEngine.Random.Range(0, 10000);
+			if (myFire != null)
+			{
+				myFire.fireNetID = num;
+			}
+			NetworkInstanceId invalid = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			if (burningObject != null)
+			{
+				NetworkIdentity component = burningObject.GetComponent<NetworkIdentity>();
+				if (component != null)
+				{
+					networkInstanceId = component.netId;
+				}
+				else if (!burningObject.CompareTag("Wall"))
+				{
+					networkInstanceId = burningObject.transform.parent.GetComponent<NetworkIdentity>().netId;
+				}
+			}
+			if (!this.gc.serverPlayer)
+			{
+				if (fireAgent != null && fireAgent.localPlayer)
+				{
+					this.CallCmdSpawnFire(firePos, networkInstanceId, noObject, num);
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSpawnFire(Vector2 firePos, NetworkInstanceId burningObjectID, bool noObject, int fireNetID)
+	{
+		GameObject gameObject = null;
+		if (burningObjectID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject2 = ClientScene.FindLocalObject(burningObjectID);
+			if (gameObject2 != null)
+			{
+				gameObject = gameObject2.gameObject;
+			}
+		}
+		Fire fire = this.gc.spawnerMain.SpawnFire(this.agent, gameObject, firePos, noObject, true, fireNetID);
+	}
+
+	public void SpawnGas(Gas myGas, PlayfieldObject gasObject, Vector2 gasPos, List<string> gasContents, Agent gasAgent)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			string[] array = new string[10];
+			int num = 0;
+			foreach (string text in gasContents)
+			{
+				array[num] = text;
+				num++;
+			}
+			NetworkInstanceId invalid = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			if (gasObject != null)
+			{
+				NetworkIdentity component = gasObject.GetComponent<NetworkIdentity>();
+				networkInstanceId = component.netId;
+			}
+			if (!this.gc.serverPlayer)
+			{
+				if (gasAgent != null && gasAgent.localPlayer)
+				{
+					this.CallCmdSpawnGas(networkInstanceId, gasPos, array);
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSpawnGas(NetworkInstanceId gasObjectID, Vector2 gasPos, string[] gasContentsArray)
+	{
+		List<string> list = new List<string>();
+		for (int i = 0; i < gasContentsArray.Length; i++)
+		{
+			if (gasContentsArray[i] != string.Empty && gasContentsArray[i] != null)
+			{
+				list.Add(gasContentsArray[i]);
+			}
+		}
+		PlayfieldObject playfieldObject = null;
+		if (gasObjectID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(gasObjectID);
+			if (gameObject != null)
+			{
+				playfieldObject = gameObject.GetComponent<PlayfieldObject>();
+			}
+		}
+		Gas gas = this.gc.spawnerMain.SpawnGas(playfieldObject, gasPos, list, this.agent);
+	}
+
+	[ClientRpc]
+	public void RpcDestroyQuestMarker(NetworkInstanceId questMarkerObjectID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.questMarkerList.Count; i++)
+			{
+				if (this.gc.questMarkerList[i].myObjectIDSaved == questMarkerObjectID)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.questMarkerList[i]);
+				}
+			}
+		}
+	}
+
+	public void LoadItemsFromChest(PlayfieldObject myObject)
+	{
+	}
+
+	public InvItem ReCreateItem(int k, int itemNetID, string itemName, int itemCount, string contents, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		string[] array = new string[10];
+		int[] array2 = new int[10];
+		int[] array3 = new int[10];
+		array[0] = contents;
+		for (int i = 0; i < 10; i++)
+		{
+			try
+			{
+				if (chunksArray[k * 10 + i] != 0)
+				{
+					array2[i] = chunksArray[k * 10 + i];
+				}
+			}
+			catch
+			{
+			}
+		}
+		for (int j = 0; j < 10; j++)
+		{
+			try
+			{
+				if (sectorsArray[k * 10 + j] != 0)
+				{
+					array3[j] = sectorsArray[k * 10 + j];
+				}
+			}
+			catch
+			{
+			}
+		}
+		return this.ReCreateItem(itemNetID, itemName, itemCount, array, array2, array3, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+	}
+
+	public InvItem ReCreateItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		List<string> list = new List<string>();
+		List<int> list2 = new List<int>();
+		List<int> list3 = new List<int>();
+		for (int i = 0; i < contentsArray.Length; i++)
+		{
+			if (contentsArray[i] != string.Empty && contentsArray[i] != null)
+			{
+				list.Add(contentsArray[i]);
+			}
+		}
+		for (int j = 0; j < chunksArray.Length; j++)
+		{
+			if (chunksArray[j] != 0)
+			{
+				list2.Add(chunksArray[j]);
+			}
+		}
+		for (int k = 0; k < sectorsArray.Length; k++)
+		{
+			if (sectorsArray[k] != 0)
+			{
+				list3.Add(sectorsArray[k]);
+			}
+		}
+		InvItem invItem = new InvItem();
+		invItem.itemNetID = itemNetID;
+		invItem.invItemName = itemName;
+		invItem.invItemCount = itemCount;
+		invItem.contents = list;
+		invItem.SetupDetails(notNew);
+		invItem.chunks = list2;
+		invItem.sectors = list3;
+		invItem.slotNum = slotNumber;
+		invItem.itemType = itemType;
+		invItem.isWeapon = isWeapon;
+		invItem.tiedToItemCode = tiedToItemCode;
+		invItem.identifiedContents = identifiedContents;
+		invItem.specificChunk = specificChunk;
+		invItem.specificSector = specificSector;
+		return invItem;
+	}
+
+	[Command]
+	public void CmdDestroyItemFromClient(NetworkInstanceId itemID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(itemID);
+		if (gameObject != null)
+		{
+			Item component = gameObject.GetComponent<Item>();
+			component.DestroyMe();
+		}
+	}
+
+	public void SubtractFromItemCount(int itemNetID, int amount)
+	{
+		for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+		{
+			if (this.agent.inventory.InvItemList[i].itemNetID == itemNetID)
+			{
+				this.agent.inventory.SubtractFromItemCount(this.agent.inventory.InvItemList[i], amount);
+				break;
+			}
+		}
+	}
+
+	public void AddItemsPlayerStart()
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy && !this.gc.serverPlayer)
+		{
+			string[] array = new string[25];
+			int[] array2 = new int[25];
+			for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+			{
+				array[i] = this.agent.inventory.InvItemList[i].invItemName;
+				this.agent.inventory.InvItemList[i].itemNetID = global::UnityEngine.Random.Range(0, 10000);
+				array2[i] = this.agent.inventory.InvItemList[i].itemNetID;
+			}
+			if (this.agent.localPlayer)
+			{
+				this.CallCmdAddItemsPlayerStart(array, array2);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAddItemsPlayerStart(string[] itemArray, int[] itemNetIDArray)
+	{
+		for (int i = 0; i < itemArray.Length; i++)
+		{
+			if (itemArray[i] != string.Empty && itemArray[i] != null)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = itemArray[i];
+				invItem.SetupDetails(false);
+				invItem.invItemCount = invItem.initCount;
+				invItem.itemNetID = itemNetIDArray[i];
+				this.agent.inventory.InvItemList[i] = invItem;
+			}
+		}
+	}
+
+	public void AddItem(InvItem invItem, int fromClientOrServer)
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy)
+		{
+			bool flag = false;
+			if (fromClientOrServer == 1)
+			{
+				flag = true;
+			}
+			if (fromClientOrServer == 2)
+			{
+			}
+			string[] array = new string[10];
+			int[] array2 = new int[10];
+			int[] array3 = new int[10];
+			int num = 0;
+			foreach (string text in invItem.contents)
+			{
+				array[num] = text;
+				num++;
+			}
+			num = 0;
+			foreach (int num2 in invItem.sectors)
+			{
+				array2[num] = num2;
+				num++;
+			}
+			num = 0;
+			foreach (int num3 in invItem.chunks)
+			{
+				array3[num] = num3;
+				num++;
+			}
+			Debug.Log(string.Concat(new object[] { "MultAddItem ", invItem.invItemName, " - ", invItem.itemNetID, " - ", flag }));
+			if (this.gc.serverPlayer)
+			{
+				Debug.Log(string.Concat(new object[] { "RpcAddItem ", invItem.invItemName, " - ", invItem.itemNetID }));
+				this.CallRpcAddItem(invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector, flag);
+			}
+			else
+			{
+				Debug.Log(string.Concat(new object[] { "CmdAddItem ", invItem.invItemName, " - ", invItem.itemNetID }));
+				this.CallCmdAddItem(invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAddItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+		Debug.Log(string.Concat(new object[] { this.agent, " ADD ITEM ", invItem.invItemName, " (", invItem.itemNetID, ")" }));
+		this.agent.inventory.AddItem(invItem, 1);
+		invItem.agent = this.agent;
+		invItem.database = this.agent.inventory;
+	}
+
+	[ClientRpc]
+	public void RpcAddItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, bool fromClient)
+	{
+		if (!this.gc.serverPlayer && (!fromClient || !this.agent.localPlayer))
+		{
+			InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			Debug.Log(string.Concat(new object[] { this.agent, " ADD ITEM ", invItem.invItemName, " (", invItem.itemNetID, ")" }));
+			this.agent.inventory.AddItemOrDrop(invItem, 2);
+			invItem.agent = this.agent;
+			invItem.database = this.agent.inventory;
+		}
+	}
+
+	public void DropItem(InvItem invItem, int amountToDrop, bool actionsAfterDrop)
+	{
+		string[] array = new string[10];
+		int[] array2 = new int[10];
+		int[] array3 = new int[10];
+		int num = 0;
+		foreach (string text in invItem.contents)
+		{
+			array[num] = text;
+			num++;
+		}
+		num = 0;
+		foreach (int num2 in invItem.sectors)
+		{
+			array2[num] = num2;
+			num++;
+		}
+		num = 0;
+		foreach (int num3 in invItem.chunks)
+		{
+			array3[num] = num3;
+			num++;
+		}
+		int num4 = invItem.invItemCount - amountToDrop;
+		Debug.Log(string.Concat(new object[] { "CmdDropItem (Client): ", invItem.itemNetID, " - ", invItem.invItemName, " - ", amountToDrop, " - ", num4 }));
+		this.CallCmdDropItem(amountToDrop, num4, actionsAfterDrop, invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector);
+	}
+
+	[Command]
+	public void CmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+		Debug.Log("CmdDropItem");
+		if (amountToDrop == 0)
+		{
+			this.DestroyItem(itemNetID);
+			Item item = this.agent.inventory.DropItem(invItem, actionsAfterDrop);
+			Debug.Log(string.Concat(new object[] { "Item: ", itemNetID, " - ", item.itemName }));
+		}
+		else
+		{
+			if (amountAfterDrop <= 0)
+			{
+				this.DestroyItem(itemNetID);
+			}
+			Item item = this.agent.inventory.DropItemAmount(invItem, amountToDrop, actionsAfterDrop);
+			Debug.Log(string.Concat(new object[] { "Item: ", itemNetID, " - ", item.itemName, " - ", amountToDrop }));
+		}
+	}
+
+	public void SpillItem(InvItem invItem)
+	{
+		string[] array = new string[10];
+		int[] array2 = new int[10];
+		int[] array3 = new int[10];
+		int num = 0;
+		foreach (string text in invItem.contents)
+		{
+			array[num] = text;
+			num++;
+		}
+		num = 0;
+		foreach (int num2 in invItem.sectors)
+		{
+			array2[num] = num2;
+			num++;
+		}
+		num = 0;
+		foreach (int num3 in invItem.chunks)
+		{
+			array3[num] = num3;
+			num++;
+		}
+		Debug.Log(string.Concat(new object[] { "CmdDropItem (Client): ", invItem.itemNetID, " - ", invItem.invItemName }));
+		this.CallCmdSpillItem(invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector);
+	}
+
+	public void SpillMultipleItems(List<InvItem> invItemList)
+	{
+		int[] array = new int[25];
+		string[] array2 = new string[25];
+		int[] array3 = new int[25];
+		int[] array4 = new int[25];
+		string[] array5 = new string[25];
+		bool[] array6 = new bool[25];
+		int[] array7 = new int[25];
+		bool[] array8 = new bool[25];
+		int[] array9 = new int[25];
+		int[] array10 = new int[25];
+		string[] array11 = new string[25];
+		int[] array12 = new int[250];
+		int[] array13 = new int[250];
+		for (int i = 0; i < invItemList.Count; i++)
+		{
+			int num = 0;
+			foreach (int num2 in invItemList[i].sectors)
+			{
+				array12[i * 10 + num] = num2;
+				num++;
+			}
+			num = 0;
+			foreach (int num3 in invItemList[i].chunks)
+			{
+				array13[i * 10 + num] = num3;
+				num++;
+			}
+			if (invItemList[i].contents.Count > 0)
+			{
+				array11[i] = invItemList[i].contents[0];
+			}
+			array[i] = invItemList[i].itemNetID;
+			array2[i] = invItemList[i].invItemName;
+			array3[i] = invItemList[i].invItemCount;
+			array4[i] = invItemList[i].slotNum;
+			array5[i] = invItemList[i].itemType;
+			array6[i] = invItemList[i].isWeapon;
+			array7[i] = invItemList[i].tiedToItemCode;
+			array8[i] = invItemList[i].identifiedContents;
+			array9[i] = invItemList[i].specificChunk;
+			array10[i] = invItemList[i].specificSector;
+		}
+		this.CallCmdSpillMultipleItems(array, array2, array3, array11, array13, array12, array4, true, false, array5, array6, array7, array8, array9, array10);
+	}
+
+	[Command]
+	public void CmdSpillItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+		Debug.Log("CmdSpillItem " + itemName);
+		this.DestroyItem(itemNetID);
+		Vector2 vector = this.agent.tr.position;
+		if (this.agent.fellInHole)
+		{
+			vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
+		}
+		if (invItem.invItemName != string.Empty && invItem.invItemName != null && !invItem.cantDrop)
+		{
+			Item item = this.gc.spawnerMain.SpillItem(vector, invItem);
+			item.SetCantPickUp(false);
+			item.source = this.agent;
+		}
+	}
+
+	[Command]
+	public void CmdSpillMultipleItems(int[] itemNetID, string[] itemName, int[] itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int[] slotNumber, bool notNew, bool puttingBack, string[] itemType, bool[] isWeapon, int[] tiedToItemCode, bool[] identifiedContents, int[] specificChunk, int[] specificSector)
+	{
+		for (int i = 0; i < itemNetID.Length; i++)
+		{
+			InvItem invItem = this.ReCreateItem(i, itemNetID[i], itemName[i], itemCount[i], contentsArray[i], chunksArray, sectorsArray, slotNumber[i], notNew, puttingBack, itemType[i], isWeapon[i], tiedToItemCode[i], identifiedContents[i], specificChunk[i], specificSector[i]);
+			this.DestroyItem(itemNetID[i]);
+			Vector2 vector = this.agent.tr.position;
+			if (this.agent.fellInHole)
+			{
+				vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
+			}
+			if (invItem.invItemName != string.Empty && invItem.invItemName != null && !invItem.cantDrop)
+			{
+				Item item = this.gc.spawnerMain.SpillItem(vector, invItem);
+				item.SetCantPickUp(false);
+				item.source = this.agent;
+			}
+		}
+	}
+
+	public void DestroyInvItem(InvItem myItem)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcDestroyInvItem(myItem.itemNetID);
+			}
+			else if (this.agent.localPlayer)
+			{
+				this.CallCmdDestroyInvItem(myItem.itemNetID);
+			}
+		}
+	}
+
+	public void DestroyItem(int itemNetID)
+	{
+		if (this.agent.inventory != null && this.agent.inventory.InvItemList != null)
+		{
+			for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
+			{
+				if (this.agent.inventory.InvItemList[i].itemNetID == itemNetID)
+				{
+					this.agent.inventory.DestroyItem(this.agent.inventory.InvItemList[i]);
+					break;
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdDestroyInvItem(int itemNetID)
+	{
+		this.DestroyItem(itemNetID);
+	}
+
+	[ClientRpc]
+	public void RpcDestroyInvItem(int itemNetID)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.DestroyItem(itemNetID);
+		}
+	}
+
+	public void DestroyInvItemByName(InvItem myItem)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcDestroyInvItemByName(myItem.invItemName);
+			}
+			else if (this.agent.localPlayer)
+			{
+				this.CallCmdDestroyInvItemByName(myItem.invItemName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdDestroyInvItemByName(string invItemName)
+	{
+		bool flag = false;
+		foreach (InvItem invItem in this.agent.inventory.InvItemList)
+		{
+			if (invItem.invItemName == invItemName && !flag)
+			{
+				flag = true;
+				this.agent.inventory.DestroyItem(invItem);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDestroyInvItemByName(string invItemName)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			bool flag = false;
+			foreach (InvItem invItem in this.agent.inventory.InvItemList)
+			{
+				if (invItem.invItemName == invItemName && !flag)
+				{
+					flag = true;
+					this.agent.inventory.DestroyItem(invItem);
+				}
+			}
+		}
+	}
+
+	public void EquipItem(InvItem invItem)
+	{
+		if (this.gc.multiplayerMode && this.gc.loadCompleteEarly)
+		{
+			this.equipSfx = true;
+			if (!this.gc.loadComplete)
+			{
+				this.equipSfx = false;
+			}
+			if (this.endOfFrameWeapon == null && this.endOfFrameArmor == null && this.endOfFrameArmorHead == null)
+			{
+				base.StartCoroutine(this.EquipItemB());
+			}
+			if (invItem.isWeapon)
+			{
+				this.endOfFrameWeapon = invItem;
+			}
+			else if (invItem.isArmor)
+			{
+				this.endOfFrameArmor = invItem;
+			}
+			else if (invItem.isArmorHead)
+			{
+				this.endOfFrameArmorHead = invItem;
+			}
+		}
+	}
+
+	private IEnumerator EquipItemB()
+	{
+		yield return new WaitForEndOfFrame();
+		if (this.endOfFrameWeapon != null)
+		{
+			this.EquipItemC(this.endOfFrameWeapon);
+		}
+		if (this.endOfFrameArmor != null)
+		{
+			this.EquipItemC(this.endOfFrameArmor);
+		}
+		if (this.endOfFrameArmorHead != null)
+		{
+			this.EquipItemC(this.endOfFrameArmorHead);
+		}
+		this.endOfFrameWeapon = null;
+		this.endOfFrameArmor = null;
+		this.endOfFrameArmorHead = null;
+		yield break;
+	}
+
+	public void EquipItemC(InvItem invItem)
+	{
+		if (!(invItem.invItemName == "TossItem"))
+		{
+			if (invItem.contents.Count == 0)
+			{
+				if (this.gc.serverPlayer)
+				{
+					if (this.agent.localPlayer || this.gc.loadComplete)
+					{
+						this.CallRpcEquipItem(invItem.invItemName, this.equipSfx);
+					}
+				}
+				else if (this.agent.localPlayer)
+				{
+					Debug.Log(string.Concat(new object[] { "CmdEquipItem ", invItem.invItemName, " - ", this.agent }));
+					this.CallCmdEquipItem(invItem.invItemName, this.equipSfx);
+				}
+			}
+			else
+			{
+				string[] array = new string[10];
+				int num = 0;
+				foreach (string text in invItem.contents)
+				{
+					array[num] = text;
+					num++;
+				}
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcEquipItemWithContent(invItem.invItemName, array, this.equipSfx);
+				}
+				else if (this.agent.localPlayer)
+				{
+					Debug.Log(string.Concat(new object[] { "CmdEquipItemWithContents ", invItem.invItemName, " - ", this.agent }));
+					this.CallCmdEquipItemWithContent(invItem.invItemName, array, this.equipSfx);
+				}
+			}
+		}
+	}
+
+	public void EquipItem2(string itemName, string[] itemContent, string spriteName, NetworkInstanceId hoistingObjectID, bool sfx)
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.invItemCount = 1000;
+		if (itemContent != null)
+		{
+			List<string> list = new List<string>();
+			for (int i = 0; i < itemContent.Length; i++)
+			{
+				if (itemContent[i] != string.Empty && itemContent[i] != null)
+				{
+					list.Add(itemContent[i]);
+				}
+			}
+			invItem.contents = list;
+		}
+		invItem.SetupDetails(false);
+		if (spriteName != null && spriteName != string.Empty)
+		{
+			invItem.spriteName = spriteName;
+		}
+		if (hoistingObjectID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = NetworkServer.FindLocalObject(hoistingObjectID);
+			if (gameObject != null)
+			{
+				this.agent.hoistingObject = gameObject.GetComponent<ObjectReal>();
+				this.agent.isHoisting = true;
+			}
+		}
+		if (invItem.isWeapon)
+		{
+			this.agent.inventory.EquipWeapon(invItem, sfx);
+		}
+		else if (invItem.isArmor)
+		{
+			this.agent.inventory.EquipArmor(invItem, sfx);
+		}
+		else if (invItem.isArmorHead)
+		{
+			this.agent.inventory.EquipArmorHead(invItem, sfx);
+		}
+	}
+
+	[Command]
+	public void CmdEquipItem(string itemName, bool sfx)
+	{
+		this.EquipItem2(itemName, null, string.Empty, NetworkInstanceId.Invalid, sfx);
+	}
+
+	[ClientRpc]
+	public void RpcEquipItem(string itemName, bool sfx)
+	{
+		if (!this.gc.serverPlayer && !base.isLocalPlayer)
+		{
+			this.EquipItem2(itemName, null, string.Empty, NetworkInstanceId.Invalid, sfx);
+		}
+	}
+
+	[Command]
+	public void CmdEquipItemWithContent(string itemName, string[] itemContent, bool sfx)
+	{
+		this.EquipItem2(itemName, itemContent, string.Empty, NetworkInstanceId.Invalid, sfx);
+	}
+
+	[ClientRpc]
+	public void RpcEquipItemWithContent(string itemName, string[] itemContent, bool sfx)
+	{
+		if (!this.gc.serverPlayer && !base.isLocalPlayer)
+		{
+			this.EquipItem2(itemName, itemContent, string.Empty, NetworkInstanceId.Invalid, sfx);
+		}
+	}
+
+	[Command]
+	public void CmdEquipTossItem(string itemName, string spriteName, NetworkInstanceId hoistingObjectID)
+	{
+		this.EquipItem2(itemName, null, spriteName, hoistingObjectID, true);
+	}
+
+	[ClientRpc]
+	public void RpcEquipTossItem(string itemName, string spriteName, NetworkInstanceId hoistingObjectID)
+	{
+		if (!this.gc.serverPlayer && !base.isLocalPlayer)
+		{
+			this.EquipItem2(itemName, null, spriteName, hoistingObjectID, true);
+		}
+	}
+
+	public void UnequipItem(InvItem invItem)
+	{
+		if (this.gc.serverPlayer)
+		{
+			if (invItem.isArmor)
+			{
+				this.CallRpcUnequipArmor();
+			}
+			else if (invItem.isArmorHead)
+			{
+				this.CallRpcUnequipArmorHead();
+			}
+		}
+		else if (this.agent.localPlayer)
+		{
+			if (invItem.isArmor)
+			{
+				this.CallCmdUnequipArmor();
+			}
+			else if (invItem.isArmorHead)
+			{
+				this.CallCmdUnequipArmorHead();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdUnequipArmor()
+	{
+		this.agent.inventory.UnequipArmor();
+	}
+
+	[ClientRpc]
+	public void RpcUnequipArmor()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.inventory.UnequipArmor();
+		}
+	}
+
+	[Command]
+	public void CmdUnequipArmorHead()
+	{
+		this.agent.inventory.UnequipArmorHead();
+	}
+
+	[ClientRpc]
+	public void RpcUnequipArmorHead()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.inventory.UnequipArmorHead();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcIdentifySyringe(string myEffect)
+	{
+		if (this.agent.localPlayer)
+		{
+			this.agent.statusEffects.IdentifySyringe(myEffect);
+		}
+	}
+
+	public void HideGun()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (this.agent.localPlayer || this.gc.loadComplete)
+				{
+					this.CallRpcHideGun();
+				}
+			}
+			else if (this.agent.localPlayer)
+			{
+				this.CallCmdHideGun();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdHideGun()
+	{
+		this.agent.gun.HideGun();
+	}
+
+	[ClientRpc]
+	public void RpcHideGun()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.gun.HideGun();
+		}
+	}
+
+	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject, NetworkInstanceId cameFromClient, float finalHealthNum)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			string text = string.Empty;
+			byte b = 0;
+			if (!this.gc.serverPlayer && this.gc.playerAgent.melee.successfullyBackstabbed)
+			{
+				b = 1;
+			}
+			if (damagerObject != null)
+			{
+				networkInstanceId = damagerObject.objectNetID;
+				text = damagerObject.objectName;
+			}
+			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
+			{
+				Debug.Log(string.Concat(new object[] { "CmdChangeHealth ", healthNum, " - ", finalHealthNum }));
+				this.CallCmdChangeHealth((int)healthNum, text, (int)finalHealthNum, b);
+			}
+			else if (!this.gc.serverPlayer && this.agent.isPlayer == 0)
+			{
+				this.gc.playerAgent.objectMult.CallCmdChangeHealthNPC(this.agent.objectNetID, (int)healthNum, text, (int)finalHealthNum, b);
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.CallRpcChangeHealth(this.agent.healthMax);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdChangeHealth(int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
+	{
+		Debug.Log(string.Concat(new object[] { "CmdChangeHealth ", healthNum, " - ", finalHealthNum }));
+		this.agent.statusEffects.ChangeHealth((float)healthNum, null, this.agent.objectNetID, (float)finalHealthNum, damagerObjectName, extraVar);
+	}
+
+	[Command]
+	public void CmdChangeHealthNPC(NetworkInstanceId agentID, int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.statusEffects.ChangeHealth((float)healthNum, null, this.agent.objectNetID, (float)finalHealthNum, damagerObjectName, extraVar);
+		}
+	}
+
+	public void ChangePlayerHealthBar()
+	{
+		base.StartCoroutine(this.ChangePlayerHealthBar2());
+	}
+
+	private IEnumerator ChangePlayerHealthBar2()
+	{
+		yield return new WaitForEndOfFrame();
+		if (this.gc.serverPlayer)
+		{
+			this.CallRpcChangePlayerHealthBar(this.agent.health);
+		}
+		else
+		{
+			this.CallCmdChangePlayerHealthBar(this.agent.health);
+		}
+		yield break;
+	}
+
+	[Command]
+	public void CmdChangePlayerHealthBar(float myHealth)
+	{
+		this.agent.health = myHealth;
+		if (this.agent.agentHealthBar != null)
+		{
+			this.agent.agentHealthBar.ChangeHealth(true);
+		}
+		this.CallRpcChangePlayerHealthBar(this.agent.health);
+	}
+
+	[ClientRpc]
+	public void RpcChangePlayerHealthBar(float myHealth)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.health = myHealth;
+			if (this.agent.agentHealthBar != null)
+			{
+				this.agent.agentHealthBar.ChangeHealth(true);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcChangeHealth(float healthMax)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.healthMax = healthMax;
+			if (this.agent.agentHealthBar != null)
+			{
+				this.agent.agentHealthBar.ChangeHealth();
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcChangeHealthFromServer(int healthNum)
+	{
+		if (this.agent.localPlayer)
+		{
+			this.agent.statusEffects.ChangeHealth((float)healthNum);
+		}
+	}
+
+	public void ChangeHealthMax()
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (this.agent.localPlayer || this.gc.loadComplete)
+				{
+					this.CallRpcChangeHealthMax((int)this.agent.healthMax);
+				}
+			}
+			else if (this.agent.localPlayer)
+			{
+				this.CallCmdChangeHealthMax((int)this.agent.healthMax);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdChangeHealthMax(int healthMax)
+	{
+		this.agent.healthMax = (float)healthMax;
+		this.CallRpcChangeHealthMax(healthMax);
+	}
+
+	[ClientRpc]
+	public void RpcChangeHealthMax(int healthMax)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.healthMax = (float)healthMax;
+		}
+	}
+
+	[Command]
+	public void CmdDamageObject(NetworkInstanceId objectID, int damageVal)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		if (gameObject != null)
+		{
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			Debug.Log(string.Concat(new object[] { "CmdDamageObject - ", component, " - ", damageVal }));
+			component.lastHitByAgent = this.agent;
+			if (!component.damageAccumulates)
+			{
+				component.DamagedObject(this.agent, (float)damageVal);
+			}
+			else
+			{
+				ObjectReal objectReal = component;
+				objectReal.NetworkdamageTotal = objectReal.damageTotal + (float)damageVal;
+				component.DamagedObject(this.agent, component.damageTotal);
+			}
+		}
+	}
+
+	public void AddTrait(string traitName)
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy)
+		{
+			if (this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0))
+			{
+				this.CallRpcAddTrait(traitName);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdAddTrait(traitName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAddTrait(string traitName)
+	{
+		this.agent.statusEffects.AddTrait(traitName);
+		this.CallRpcAddTrait(traitName);
+	}
+
+	[ClientRpc]
+	public void RpcAddTrait(string traitName)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.statusEffects.AddTrait(traitName);
+		}
+	}
+
+	public void RemoveTrait(string traitName)
+	{
+		if (this.gc.multiplayerMode && traitName != "Diminutive")
+		{
+			if (this.gc.serverPlayer && (this.agent.localPlayer || this.agent.isPlayer == 0))
+			{
+				this.CallRpcRemoveTrait(traitName);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdRemoveTrait(traitName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdRemoveTrait(string traitName)
+	{
+		this.agent.statusEffects.RemoveTrait(traitName);
+		this.CallRpcRemoveTrait(traitName);
+	}
+
+	[ClientRpc]
+	public void RpcRemoveTrait(string traitName)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.statusEffects.RemoveTrait(traitName);
+		}
+	}
+
+	[Command]
+	public void CmdRetrieveTraits(NetworkInstanceId myAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			string[] array = new string[component.statusEffects.TraitList.Count];
+			for (int i = 0; i < component.statusEffects.TraitList.Count; i++)
+			{
+				if (!component.statusEffects.hasStatusEffect(component.statusEffects.TraitList[i].traitName))
+				{
+					array[i] = component.statusEffects.TraitList[i].traitName;
+				}
+			}
+			this.CallTargetRetrieveTraits(base.connectionToClient, myAgentID, array);
+		}
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveTraits(NetworkConnection targetConnection, NetworkInstanceId myAgentID, string[] traitArray)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			for (int i = 0; i < traitArray.Length; i++)
+			{
+				if (!component.statusEffects.hasTrait(traitArray[i]) && traitArray[i] != null && traitArray[i] != string.Empty)
+				{
+					component.statusEffects.AddTrait(traitArray[i]);
+				}
+			}
+		}
+	}
+
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient)
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy)
+		{
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			if (causingAgent != null)
+			{
+				networkInstanceId = causingAgent.objectNetID;
+			}
+			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
+			{
+				this.agent.objectMult.CallCmdAddStatusEffect(statusEffectName, networkInstanceId, showText);
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.CallRpcAddStatusEffect(statusEffectName, networkInstanceId, showText, cameFromClient);
+				Debug.Log("RpcAddStatusEffect: " + statusEffectName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	{
+		Agent agent = null;
+		if (causingAgentID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = NetworkServer.FindLocalObject(causingAgentID);
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+				this.agent.justHitByAgent = agent;
+				this.agent.justHitByAgent2 = agent;
+				this.agent.lastHitByAgent = agent;
+			}
+		}
+		this.agent.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID);
+	}
+
+	[Command]
+	public void CmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	{
+		Agent component = NetworkServer.FindLocalObject(agentID).GetComponent<Agent>();
+		Agent agent = this.agent;
+		component.justHitByAgent = agent;
+		component.justHitByAgent2 = agent;
+		component.lastHitByAgent = agent;
+		component.statusEffects.AddStatusEffect(statusEffectName, showText, agent, this.agent.objectNetID);
+	}
+
+	[ClientRpc]
+	public void RpcAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient)
+	{
+		Agent agent = null;
+		if (cameFromClient != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(cameFromClient);
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+			}
+		}
+		bool flag = false;
+		if (agent != null && agent.localPlayer)
+		{
+			flag = true;
+		}
+		if (!this.gc.serverPlayer && !flag)
+		{
+			Agent agent2 = null;
+			if (causingAgentID != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject2 = ClientScene.FindLocalObject(causingAgentID);
+				if (gameObject2 != null)
+				{
+					agent2 = gameObject2.GetComponent<Agent>();
+				}
+			}
+			this.agent.statusEffects.AddStatusEffect(statusEffectName, false, agent2, NetworkInstanceId.Invalid);
+		}
+	}
+
+	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy)
+		{
+			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
+			{
+				this.agent.objectMult.CallCmdRemoveStatusEffect(statusEffectName, showText);
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.agent.objectMult.CallRpcRemoveStatusEffect(statusEffectName, showText, cameFromClient);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdRemoveStatusEffect(string statusEffectName, bool showText)
+	{
+		this.agent.statusEffects.RemoveStatusEffect(statusEffectName, showText, this.agent.objectNetID);
+	}
+
+	[ClientRpc]
+	public void RpcRemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
+	{
+		Agent agent = null;
+		if (cameFromClient != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(cameFromClient);
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+			}
+		}
+		bool flag = false;
+		if (agent != null && agent.localPlayer)
+		{
+			flag = true;
+		}
+		if (!this.gc.serverPlayer && !flag)
+		{
+			this.agent.statusEffects.RemoveStatusEffect(statusEffectName, false, NetworkInstanceId.Invalid);
+		}
+	}
+
+	public void EnterBox()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcEnterBox();
+			}
+			else
+			{
+				this.CallCmdEnterBox();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdEnterBox()
+	{
+		this.CallRpcEnterBox();
+	}
+
+	[ClientRpc]
+	public void RpcEnterBox()
+	{
+		if (!this.agent.localPlayer)
+		{
+			this.agent.statusEffects.EnterBox();
+		}
+	}
+
+	public void ExitBox()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcExitBox();
+			}
+			else
+			{
+				this.CallCmdExitBox();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdExitBox()
+	{
+		this.CallRpcExitBox();
+	}
+
+	[ClientRpc]
+	public void RpcExitBox()
+	{
+		if (!this.agent.localPlayer)
+		{
+			this.agent.statusEffects.ExitBox(false);
+		}
+	}
+
+	public void Teleport(Vector3 pos, bool bringOthers)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (!this.gc.serverPlayer)
+			{
+				if (this.agent.localPlayer)
+				{
+					Debug.Log("CmdTeleport");
+					this.CallCmdTeleport(pos, bringOthers);
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTeleport(Vector3 pos, bool bringOthers)
+	{
+		Debug.Log("CmdTeleport");
+		this.agent.Teleport(pos, bringOthers, false);
+	}
+
+	public void TeleportEffects(Vector3 pos)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				Debug.Log("RpcTeleportEffects " + pos);
+				this.CallRpcTeleportEffects(pos);
+			}
+			else if (this.agent.localPlayer)
+			{
+				Debug.Log("CmdTeleportEffects " + pos);
+				this.CallCmdTeleportEffects(pos);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTeleportEffects(Vector3 pos)
+	{
+		Debug.Log("CmdTeleportEffects " + pos);
+		this.agent.TeleportEffects(pos);
+	}
+
+	[ClientRpc]
+	public void RpcTeleportEffects(Vector3 pos)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			Debug.Log("RpcTeleportEffects " + pos);
+			this.agent.TeleportEffects(pos);
+		}
+	}
+
+	public void TeleportReturnEffects(Vector3 pos)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				Debug.Log("RpcTeleportReturnEffects " + pos);
+				this.CallRpcTeleportReturnEffects(pos);
+			}
+			else if (this.agent.localPlayer)
+			{
+				Debug.Log("CmdTeleportReturnEffects " + pos);
+				this.CallCmdTeleportReturnEffects(pos);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTeleportReturnEffects(Vector3 pos)
+	{
+		Debug.Log("RpcTeleportReturnEffects " + pos);
+		this.agent.TeleportReturnEffects(pos);
+	}
+
+	[ClientRpc]
+	public void RpcTeleportReturnEffects(Vector3 pos)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			Debug.Log("RpcTeleportReturnEffects " + pos);
+			this.agent.TeleportReturnEffects(pos);
+		}
+	}
+
+	public void Gib(int gibType)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcGib(gibType);
+			}
+			else
+			{
+				this.CallCmdGib(gibType);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdGib(int gibType)
+	{
+		if (gibType == 0)
+		{
+			this.agent.statusEffects.NormalGib();
+		}
+		else if (gibType == 1)
+		{
+			this.agent.statusEffects.IceGib();
+		}
+		else if (gibType == 2)
+		{
+			this.agent.statusEffects.GhostGib();
+		}
+		this.CallRpcGib(gibType);
+	}
+
+	[ClientRpc]
+	public void RpcGib(int gibType)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			if (gibType == 0)
+			{
+				this.agent.statusEffects.NormalGib();
+			}
+			else if (gibType == 1)
+			{
+				this.agent.statusEffects.IceGib();
+			}
+			else if (gibType == 2)
+			{
+				this.agent.statusEffects.GhostGib();
+			}
+		}
+	}
+
+	public void Disappear()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcDisappear();
+			}
+			else
+			{
+				this.CallCmdDisappear();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdDisappear()
+	{
+		this.agent.statusEffects.Disappear();
+		this.CallRpcDisappear();
+	}
+
+	[Command]
+	public void CmdDisappearNoDead()
+	{
+		this.agent.statusEffects.Disappear(true);
+		this.CallRpcDisappearNoDead();
+	}
+
+	[ClientRpc]
+	public void RpcDisappear()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.statusEffects.Disappear();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDisappearNoDead()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.statusEffects.Disappear(true);
+		}
+	}
+
+	public void SetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
+			{
+				this.CallRpcSetupDeath(knockedOut, arrested, resurrect);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdSetupDeath(knockedOut, arrested, resurrect);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	{
+		this.CallRpcSetupDeath(knockedOut, arrested, resurrect);
+	}
+
+	[ClientRpc]
+	public void RpcSetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	{
+		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0) && !this.agent.killedOnClient)
+		{
+			if (knockedOut)
+			{
+				if (!this.gc.audioHandler.soundsPlaying.Contains("ChloroformAgent") && !arrested)
+				{
+					this.gc.audioHandler.Play(this.agent, "AgentKnockOut");
+				}
+				if (!arrested)
+				{
+					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyStars");
+				}
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "AgentDie");
+				if (this.agent.isPlayer != 0)
+				{
+					this.gc.audioHandler.Play(this.agent, "PlayerDeath");
+				}
+			}
+			if (resurrect)
+			{
+				this.agent.resurrect = true;
+			}
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.tr.localPosition = new Vector3(0f, -0.2f, 0f);
+			}
+			this.agent.Say(string.Empty, true);
+			this.agent.Networkdead = true;
+			this.agent.justDied = true;
+			this.agent.justDied2 = true;
+			base.StartCoroutine(this.agent.statusEffects.JustDiedChange());
+			this.gc.audioHandler.StopSoundsOnDeath(this.agent);
+			base.StartCoroutine(this.agent.statusEffects.EndJustHitByAgent());
+			this.agent.bulletsCanPass = true;
+			this.agent.gun.gunContainerTr.transform.FindChild("GunContainer2").transform.localPosition = Vector3.zero;
+			this.agent.gun.HideGun();
+			if (this.agent.gun.thrownItemTarget != null)
+			{
+				this.agent.gun.thrownItemTarget.SetActive(false);
+			}
+			this.agent.melee.meleeHitbox.SetDisabled();
+			this.agent.agentItemColliderTr.gameObject.SetActive(false);
+			this.agent.Networktripped = false;
+		}
+		this.agent.killedOnClient = false;
+	}
+
+	public void RespawnAsGhost()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
+			{
+				this.CallRpcRespawnAsGhost();
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdRespawnAsGhost();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdRespawnAsGhost()
+	{
+		this.CallRpcRespawnAsGhost();
+	}
+
+	[ClientRpc]
+	public void RpcRespawnAsGhost()
+	{
+		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
+		{
+			this.agent.Networkdead = false;
+			this.agent.bodyVanished = false;
+			this.agent.bulletsCanPass = true;
+			this.agent.meleeCanPass = true;
+			this.agent.NetworkknockedOut = false;
+			this.agent.gun.enabled = true;
+			this.agent.melee.enabled = true;
+			this.agent.NetworkfellInHole = false;
+			this.agent.overHole = false;
+			this.agent.agentHitboxScript.dontHitItems = true;
+			this.agent.burnt = false;
+			this.agent.ghost = true;
+			this.agent.health = 0f;
+			this.agent.objectSprite.SetRenderer("Off");
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+			}
+			this.agent.go.layer = 17;
+			this.agent.agentItemColliderTr.gameObject.SetActive(false);
+			this.agent.GetComponent<Rigidbody2D>().isKinematic = false;
+			this.agent.EnableColliderIfPossible();
+			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.Networkdisappeared = false;
+			this.agent.agentSprite.gameObject.SetActive(true);
+			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+			{
+				this.agent.playerIdentifier.gameObject.SetActive(true);
+			}
+			this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(true);
+			}
+			this.agent.agentHitboxScript.UpdateAnim();
+			this.agent.inventory.equippedWeapon = this.agent.inventory.fist;
+		}
+	}
+
+	public void ReturnFromGhost(int myHealth)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcReturnFromGhost(myHealth);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdReturnFromGhost(myHealth);
+			}
+			else if (!this.gc.serverPlayer && !this.agent.localPlayer)
+			{
+				this.gc.playerAgent.objectMult.CallCmdReturnFromGhost2(this.agent.objectNetID, myHealth);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdReturnFromGhost(int myHealth)
+	{
+		this.CallRpcReturnFromGhost(myHealth);
+	}
+
+	[Command]
+	public void CmdReturnFromGhost2(NetworkInstanceId myAgentID, int myHealth)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.objectMult.CallRpcReturnFromGhost(myHealth);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcReturnFromGhost(int myHealth)
+	{
+		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
+		{
+			this.agent.bulletsCanPass = false;
+			this.agent.meleeCanPass = false;
+			this.agent.ghost = false;
+			this.gc.audioHandler.Play(this.agent, "AgentRevive");
+			this.agent.objectSprite.SetRenderer("Off");
+			this.agent.go.layer = 20;
+			this.agent.agentItemColliderTr.gameObject.SetActive(true);
+		}
+		if (this.agent.localPlayer)
+		{
+			this.agent.statusEffects.ReturnFromGhost(myHealth);
+		}
+	}
+
+	public void Resurrect()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
+			{
+				this.CallRpcResurrect(false, (int)this.agent.health);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdResurrect(false, (int)this.agent.health);
+			}
+		}
+	}
+
+	public void ResurrectFromKnockout(Agent myAgent)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcResurrectFromKnockout(myAgent.objectNetID);
+			}
+			else if (!this.gc.serverPlayer)
+			{
+				Debug.Log("CmdResurrectFromKnockout");
+				this.CallCmdResurrectFromKnockout(myAgent.objectNetID);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdResurrectFromKnockout(NetworkInstanceId myAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Debug.Log("CmdResurrectFromKnockout " + component);
+			component.statusEffects.Resurrect(true);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcResurrectFromKnockout(NetworkInstanceId myAgentID)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (!this.gc.serverPlayer && component.localPlayer)
+			{
+				component.statusEffects.Resurrect(true);
+				Debug.Log("RpcResurrectFromKnockout - " + component);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdResurrect(bool wasKnockedOut, int agentHealth)
+	{
+		this.CallRpcResurrect(wasKnockedOut, agentHealth);
+	}
+
+	[ClientRpc]
+	public void RpcResurrect(bool wasKnockedOut, int agentHealth)
+	{
+		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
+		{
+			this.agent.Networkdead = false;
+			this.agent.bodyVanished = false;
+			this.agent.resurrect = false;
+			this.agent.knockedOutTime = 0f;
+			this.agent.deadTime = 0f;
+			this.agent.gun.enabled = true;
+			this.agent.melee.enabled = true;
+			this.agent.bulletsCanPass = false;
+			this.agent.meleeCanPass = false;
+			bool flag = false;
+			if (this.agent.fellInHole)
+			{
+				this.agent.NetworkfellInHole = false;
+				this.agent.overHole = false;
+				this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
+				this.agent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
+				if (flag)
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+				}
+			}
+			this.gc.audioHandler.Play(this.agent, "AgentRevive");
+			this.agent.objectSprite.SetRenderer("Off");
+			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+			}
+			this.agent.EnableColliderIfPossible();
+			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.Networkdisappeared = false;
+			this.agent.agentSprite.gameObject.SetActive(true);
+			this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(true);
+			}
+			this.agent.justHitByAgent = null;
+			if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")
+			{
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+			}
+			this.agent.NetworkknockedOut = false;
+			this.gc.tileInfo.DirtyWalls();
+		}
+	}
+
+	public void FellInHole()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcFellInHole();
+			}
+			else
+			{
+				this.CallCmdFellInHole();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdFellInHole()
+	{
+		this.gc.audioHandler.Fade(this.agent, "FlamethrowerFire");
+		this.gc.audioHandler.Fade(this.agent, "FlamethrowerLoop");
+		this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
+		this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
+		this.gc.audioHandler.Fade(this.agent, "LeafBlowerFire");
+		this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
+	}
+
+	[ClientRpc]
+	public void RpcFellInHole()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.audioHandler.Fade(this.agent, "FlamethrowerFire");
+			this.gc.audioHandler.Fade(this.agent, "FlamethrowerLoop");
+			this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
+			this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
+			this.gc.audioHandler.Fade(this.agent, "LeafBlowerFire");
+			this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
+		}
+	}
+
+	[Command]
+	public void CmdRetrieveUsedChunks()
+	{
+		short[] array = new short[this.gc.loadLevel.usedChunksBeforeLevelLoad.Count];
+		for (int i = 0; i < this.gc.loadLevel.usedChunksBeforeLevelLoad.Count; i++)
+		{
+			array[i] = (short)this.gc.loadLevel.usedChunksBeforeLevelLoad[i];
+		}
+		this.CallTargetRetrieveUsedChunks(base.connectionToClient, array);
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveUsedChunks(NetworkConnection targetConnection, short[] usedChunksArray)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		for (int i = 0; i < usedChunksArray.Length; i++)
+		{
+			this.gc.sessionData.usedChunks.Add((int)usedChunksArray[i]);
+		}
+		this.gc.loadLevel.loadStuff2();
+	}
+
+	private IEnumerator WaitToSetupMore2()
+	{
+		while (!this.gotGameState || !this.gc.loadLevel.readyForSetupMore2)
+		{
+			yield return null;
+		}
+		this.gc.loadLevel.SetupMore2();
+		yield break;
+	}
+
+	public void DestroyWall(Vector2 wallPos, Vector3 objectPos, bool burntDown)
+	{
+		if (!this.destroyingWallsEndOfFrame)
+		{
+			this.destroyingWallsEndOfFrame = true;
+			base.StartCoroutine(this.DestroyWallsEndOfFrame());
+		}
+		this.destroyingWallsPos.Add(wallPos);
+		this.destroyingWallsObjectPos.Add(objectPos);
+		this.destroyingWallsBurntDown = burntDown;
+	}
+
+	private IEnumerator DestroyWallsEndOfFrame()
+	{
+		yield return null;
+		yield return new WaitForEndOfFrame();
+		Vector2[] destroyingWallsPosArray = new Vector2[this.destroyingWallsPos.Count];
+		Vector2[] destroyingWallsObjectPosArray = new Vector2[this.destroyingWallsObjectPos.Count];
+		for (int i = 0; i < this.destroyingWallsPos.Count; i++)
+		{
+			destroyingWallsPosArray[i] = this.destroyingWallsPos[i];
+			destroyingWallsObjectPosArray[i] = this.destroyingWallsObjectPos[i];
+		}
+		if (this.gc.serverPlayer)
+		{
+			this.CallRpcDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown);
+		}
+		else
+		{
+			this.CallCmdDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown);
+		}
+		this.destroyingWallsEndOfFrame = false;
+		this.destroyingWallsBurntDown = false;
+		this.destroyingWallsPos.Clear();
+		this.destroyingWallsObjectPos.Clear();
+		yield break;
+	}
+
+	[Command]
+	public void CmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	{
+		for (int i = 0; i < wallPos.Length; i++)
+		{
+			this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < wallPos.Length; i++)
+			{
+				this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown);
+			}
+		}
+	}
+
+	public string GetChatPlayerColor(int myPlayerColor)
+	{
+		string text = string.Empty;
+		switch (myPlayerColor)
+		{
+		case 1:
+			text = "cyan";
+			break;
+		case 2:
+			text = "lime";
+			break;
+		case 3:
+			text = "magenta";
+			break;
+		case 4:
+			text = "orange";
+			break;
+		}
+		return text;
+	}
+
+	[ClientRpc]
+	public void RpcSay(string myDialogue, bool importantText)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.Say(myDialogue, importantText);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSayDialogue(string type, bool importantText)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.SayDialogue(type, importantText);
+		}
+	}
+
+	public void SendChatAnnouncement(string myMessage, string myMessage2, string myMessage3)
+	{
+		this.SendChatAnnouncement(myMessage, myMessage2, myMessage3, 0);
+	}
+
+	public void SendChatAnnouncement(string myMessage, string myMessage2, string myMessage3, int myMessage4)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcSendChatAnnouncement(myMessage, myMessage2, myMessage3, myMessage4);
+			}
+			else
+			{
+				this.CallCmdSendChatAnnouncement(myMessage, myMessage2, myMessage3, myMessage4);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSendChatAnnouncement(string myMessage, string myMessage2, string myMessage3, int myMessage4)
+	{
+		this.CallRpcSendChatAnnouncement(myMessage, myMessage2, myMessage3, myMessage4);
+	}
+
+	[ClientRpc]
+	public void RpcSendChatAnnouncement(string myMessage, string myMessage2, string myMessage3, int myMessage4)
+	{
+		if (this.gc.chatLog.scrollBar == null || this.gc.chatLog.scrollBarGo == null)
+		{
+			Debug.Log("Too Early to send Chat Message " + myMessage);
+			return;
+		}
+		bool flag = true;
+		if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
+		{
+			flag = false;
+		}
+		string text = this.GetChatPlayerColor(this.agent.playerColor);
+		if (myMessage == "LeftGame")
+		{
+			text = this.GetChatPlayerColor(int.Parse(myMessage3));
+		}
+		else if (myMessage == "RevivedAgent")
+		{
+			text = this.GetChatPlayerColor(int.Parse(myMessage3));
+		}
+		string text2 = string.Empty;
+		switch (myMessage)
+		{
+		case "DiedAgent":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_DiedAgent", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color><color=yellow> ",
+				this.gc.nameDB.GetName("MultMsg_DiedAgent2", "Interface"),
+				" </color><color=white>",
+				myMessage3,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "DiedPlayer":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_DiedPlayer", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color><color=yellow> ",
+				this.gc.nameDB.GetName("MultMsg_DiedPlayer2", "Interface"),
+				" </color><color=white>",
+				myMessage3,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "DiedOther":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_DiedOther", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "DiedSelf":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_DiedSelf", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "KnockedOutAgent":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_KnockedOutAgent", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color><color=yellow> ",
+				this.gc.nameDB.GetName("MultMsg_KnockedOutAgent2", "Interface"),
+				" </color><color=white>",
+				myMessage3,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "KnockedOutPlayer":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_KnockedOutPlayer", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color><color=yellow> ",
+				this.gc.nameDB.GetName("MultMsg_KnockedOutPlayer2", "Interface"),
+				" </color><color=white>",
+				myMessage3,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "KnockedOutOther":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_KnockedOutOther", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "KnockedOutSelf":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_KnockedOutSelf", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "Suicided":
+			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
+			goto IL_1722;
+		case "RevivedAgent":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				myMessage2,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_RevivedAgent", "Interface"),
+				"</color><color=white> ",
+				this.agent.playerUniqueID,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "AcceptedQuest":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_AcceptedQuest", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "Interface"),
+				"\"</color>"
+			});
+			goto IL_1722;
+		case "CompletedQuest":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_CompletedQuest", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "Interface"),
+				"\"</color><color=yellow> ",
+				this.gc.nameDB.GetName("MultMsg_CompletedQuest2", "Interface"),
+				" </color><color=white>",
+				this.gc.nameDB.GetName(myMessage3, "Item"),
+				"</color>"
+			});
+			if (myMessage4 > 1)
+			{
+				string text3 = text2;
+				text2 = string.Concat(new object[] { text3, " (", myMessage4, ")" });
+			}
+			goto IL_1722;
+		case "FailedQuest":
+			text2 = string.Concat(new string[]
+			{
+				"<color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_FailedQuest", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "Interface"),
+				"\" - ",
+				this.gc.nameDB.GetName(myMessage3, "Interface"),
+				"</color>"
+			});
+			goto IL_1722;
+		case "AllQuestsComplete":
+			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "JoinedGame":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				myMessage2,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_JoinedGame", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "LeftGame":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				myMessage2,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_LeftGame", "Interface"),
+				"</color>"
+			});
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			if (this.gc.playerAgent.playerColor == int.Parse(myMessage3))
+			{
+				Debug.Log("Disconnected, but not really?");
+				if (!this.gc.loadLevel.restartingGame)
+				{
+					this.gc.loadLevel.QuitToMainMenu("Disconnected");
+				}
+			}
+			goto IL_1722;
+		case "SelectedCharacter":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_SelectedCharacter", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "Agent"),
+				"\"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "DeselectedCharacter":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_DeselectedCharacter", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "WantsToGo":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_WantsToGo", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "NeedsMoreTime":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_NeedsMoreTime", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "FinishedLevel":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_FinishedLevel", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "LevelUp":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_LevelUp", "Interface"),
+				"</color><color=white> ",
+				myMessage2,
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "ReadyForNextLevel":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_ReadyForNextLevel", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "ChoseTrait":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_ChoseTrait", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "StatusEffect"),
+				"\" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_ChoseTrait2", "Interface"),
+				"</color>"
+			});
+			if (this.agent != this.gc.playerAgent)
+			{
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			}
+			goto IL_1722;
+		case "KickedPlayer":
+			if (this.agent == this.gc.playerAgent)
+			{
+				this.gc.loadLevel.QuitToMainMenu("Kicked");
+			}
+			else
+			{
+				text2 = string.Concat(new string[]
+				{
+					"<color=",
+					text,
+					">",
+					this.agent.playerUniqueID,
+					" </color><color=yellow>",
+					this.gc.nameDB.GetName("MultMsg_KickedPlayer", "Interface"),
+					"</color>"
+				});
+				if (this.agent != this.gc.playerAgent)
+				{
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+				}
+			}
+			goto IL_1722;
+		case "ChangedPVPMode":
+			text2 = string.Concat(new string[]
+			{
+				"<color=yellow>* ",
+				this.gc.nameDB.GetName("MultMsg_ChangedPVPMode", "Interface"),
+				": ",
+				this.gc.nameDB.GetName(myMessage2, "Interface"),
+				"</color>"
+			});
+			if (!this.gc.serverPlayer)
+			{
+				if (myMessage2 == "Off")
+				{
+					this.gc.pvp = false;
+				}
+				else
+				{
+					this.gc.pvp = true;
+				}
+			}
+			goto IL_1722;
+		case "AddedChallenge":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_AddedChallenge", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "Unlock"),
+				"\"</color>"
+			});
+			if (!this.gc.challenges.Contains(myMessage2))
+			{
+				this.gc.challenges.Add(myMessage2);
+				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.SetDailyRunText();
+				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
+			}
+			goto IL_1722;
+		case "RemovedChallenge":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_RemovedChallenge", "Interface"),
+				"</color><color=white> \"",
+				this.gc.nameDB.GetName(myMessage2, "Unlock"),
+				"\"</color>"
+			});
+			if (this.gc.challenges.Contains(myMessage2))
+			{
+				this.gc.challenges.Remove(myMessage2);
+				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.SetDailyRunText();
+				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
+			}
+			goto IL_1722;
+		case "ClearedAllChallenges":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_ClearedAllChallenges", "Interface"),
+				"</color>"
+			});
+			this.gc.challenges.Clear();
+			this.gc.sessionDataBig.challenges = this.gc.challenges;
+			this.gc.SetDailyRunText();
+			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
+			goto IL_1722;
+		}
+		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
+		IL_1722:
+		this.gc.chatLog.AddChatlogText(text2, flag);
+	}
+
+	public void ShowChatMessage(string myMessage)
+	{
+		bool flag = true;
+		if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
+		{
+			flag = false;
+		}
+		string chatPlayerColor = this.GetChatPlayerColor(this.agent.playerColor);
+		string text = string.Concat(new string[]
+		{
+			"<color=",
+			chatPlayerColor,
+			">",
+			this.agent.playerUniqueID,
+			"</color> ",
+			myMessage
+		});
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatMessage");
+		this.gc.chatLog.AddChatlogText(text, flag);
+		this.agent.Say(myMessage);
+	}
+
+	public void ShowChatMessagePersonal(string myMessage)
+	{
+		bool flag = true;
+		if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
+		{
+			flag = false;
+		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatMessage");
+		this.gc.chatLog.AddChatlogText(myMessage, flag);
+	}
+
+	public void ShowChatCommand(string myMessage)
+	{
+		string chatPlayerColor = this.GetChatPlayerColor(this.agent.playerColor);
+		string text = string.Empty;
+		switch (myMessage)
+		{
+		case "Welcome":
+			text = this.gc.nameDB.GetName("Chat_Welcome", "Interface");
+			break;
+		case "/help":
+			text = string.Concat(new string[]
+			{
+				string.Empty,
+				this.gc.nameDB.GetName("Chat_HelpKick", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpMe", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpTeleport", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpWho", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpInvite", "Interface")
+			});
+			break;
+		case "/ping":
+			text = this.gc.playerAgent.clientPing.ToString();
+			break;
+		case "/who":
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				string chatPlayerColor2 = this.GetChatPlayerColor(this.gc.playerAgentList[i].playerColor);
+				if (i > 0)
+				{
+					text += "\n";
+				}
+				string text2 = text;
+				text = string.Concat(new string[]
+				{
+					text2,
+					"<color=",
+					chatPlayerColor2,
+					">",
+					this.gc.playerAgentList[i].playerUniqueID,
+					"</color>"
+				});
+				if (this.gc.playerAgentList[i].agentRealName != "E_" && this.gc.playerAgentList[i].agentRealName != string.Empty && this.gc.playerAgentList[i].agentRealName != null)
+				{
+					text = text + " (" + this.gc.playerAgentList[i].agentRealName + ")";
+				}
+			}
+			break;
+		}
+		case "/teleport":
+		{
+			Vector3 vector = Vector3.zero;
+			do
+			{
+				vector = this.gc.tileInfo.FindRandLocation(this.agent);
+			}
+			while (Vector2.Distance(vector, this.agent.tr.position) < 20f);
+			this.agent.Teleport(vector);
+			this.agent.agentCamera.fastLerpTime = 1f;
+			break;
+		}
+		case "/invite":
+			if (this.gc.networkManagerExtra.usingSteam && SteamManager.Initialized)
+			{
+				SteamFriends.ActivateGameOverlay("LobbyInvite");
+			}
+			break;
+		case "/cheat":
+			if (!this.gc.sessionDataBig.cheatMode)
+			{
+			}
+			break;
+		}
+		if (myMessage.Contains("/me "))
+		{
+			string text3 = myMessage.Substring(4);
+			text = string.Concat(new string[]
+			{
+				"<color=",
+				chatPlayerColor,
+				">",
+				this.agent.playerUniqueID,
+				" </color><color=yellow>",
+				text3,
+				"</color>"
+			});
+		}
+		else if (myMessage.Contains("/kick ") && this.gc.serverPlayer)
+		{
+			Agent agent = null;
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (myMessage.Contains(this.gc.playerAgentList[j].playerUniqueID))
+				{
+					agent = this.gc.playerAgentList[j];
+				}
+			}
+			if (agent != null && agent != this.gc.playerAgent)
+			{
+				agent.objectMult.CallRpcSendChatAnnouncement("KickedPlayer", string.Empty, string.Empty, 0);
+			}
+		}
+		if (text != string.Empty)
+		{
+			bool flag = true;
+			if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
+			{
+				flag = false;
+			}
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatCommand");
+			this.gc.chatLog.AddChatlogText(text, flag);
+		}
+	}
+
+	public void SendChatMessage(string myMessage)
+	{
+		if (myMessage.ToCharArray()[0] == '/')
+		{
+			this.ShowChatCommand(myMessage);
+		}
+		else
+		{
+			this.ShowChatMessage(myMessage);
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.gc.playerAgent.objectMult.CallRpcSendChatMessage(myMessage);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdSendChatMessage(myMessage);
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSendChatMessage(string myMessage)
+	{
+		this.ShowChatMessage(myMessage);
+		this.CallRpcSendChatMessage(myMessage);
+	}
+
+	[ClientRpc]
+	public void RpcSendChatMessage(string myMessage)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.ShowChatMessage(myMessage);
+		}
+	}
+
+	public void SetRel(Agent otherAgent, string newRel)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.agent.isDummy)
+		{
+			if (!this.gc.loadComplete)
+			{
+				if (this.agent.playerColor == 0 || otherAgent.playerColor == 0)
+				{
+					if (!(this.agent.employer != null) && !(otherAgent.employer != null))
+					{
+						return;
+					}
+				}
+			}
+			if (this.agent.playerColor == 0 && otherAgent.playerColor == 0)
+			{
+				if (!(this.agent.employer != null) && !(otherAgent.employer != null))
+				{
+					if ((!this.agent.objectAgent && !otherAgent.objectAgent) || this.gc.loadLevel.recentlyStartedLevel)
+					{
+						return;
+					}
+				}
+			}
+			if (newRel != this.agent.relationships.GetRel(otherAgent))
+			{
+				int num = 0;
+				switch (newRel)
+				{
+				case "Aligned":
+					num = 0;
+					break;
+				case "LightAligned":
+					num = 1;
+					break;
+				case "Friendly":
+					num = 2;
+					break;
+				case "Submissive":
+					num = 3;
+					break;
+				case "Neutral":
+					num = 4;
+					break;
+				case "Annoyed":
+					num = 5;
+					break;
+				case "Hateful":
+					num = 6;
+					break;
+				}
+				if (otherAgent.playerColor > 1)
+				{
+					this.agent.objectMultExtra.SetRelPlayer(otherAgent.playerColor, num);
+				}
+				this.CallRpcSetRel(otherAgent.objectNetID, num);
+			}
+		}
+	}
+
+	public string GetRelFromInt(int relType)
+	{
+		switch (relType)
+		{
+		case 0:
+			return "Aligned";
+		case 1:
+			return "LightAligned";
+		case 2:
+			return "Friendly";
+		case 3:
+			return "Submissive";
+		case 4:
+			return "Neutral";
+		case 5:
+			return "Annoyed";
+		case 6:
+			return "Hateful";
+		default:
+			return "Neutral";
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetRel(NetworkInstanceId otherAgentID, int relType)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			string relFromInt = this.GetRelFromInt(relType);
+			base.StartCoroutine(this.SetRelWhenAgentSpawned(otherAgentID, relFromInt));
+		}
+	}
+
+	private IEnumerator SetRelWhenAgentSpawned(NetworkInstanceId otherAgentID, string newRel)
+	{
+		float timeWaited = 0f;
+		GameObject otherAgentGo = null;
+		do
+		{
+			otherAgentGo = ClientScene.FindLocalObject(otherAgentID);
+			timeWaited += Time.deltaTime;
+			yield return null;
+		}
+		while (otherAgentGo == null && timeWaited < 5f);
+		if (otherAgentGo != null)
+		{
+			Agent component = otherAgentGo.GetComponent<Agent>();
+			this.agent.relationships.SetRel(component, newRel, true);
+		}
+		yield break;
+	}
+
+	public void OwnCheck(GameObject affectedGameObject, string ownCheckType, int strikes, Fire fire)
+	{
+		int num = 0;
+		switch (ownCheckType)
+		{
+
+			num = 0;
+			break;
+		case "AgentBody":
+			num = 1;
+			break;
+		case "Door":
+			num = 2;
+			break;
+		case "Fire":
+			num = 3;
+			break;
+		case "Explosion":
+			num = 4;
+			break;
+		case "Security":
+			num = 5;
+			break;
+		case "Agent":
+			num = 6;
+			break;
+		}
+		int num3 = -1;
+		if (fire != null)
+		{
+			num3 = fire.fireNetID;
+		}
+		Debug.Log(string.Concat(new object[] { "CmdOwnCheck: ", affectedGameObject, " - ", ownCheckType, " - ", strikes, " - ", num3 }));
+		NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+		if (affectedGameObject.CompareTag("ObjectRealSprite"))
+		{
+			networkInstanceId = affectedGameObject.GetComponent<ObjectSprite>().playFieldObject.objectNetID;
+		}
+		else if (affectedGameObject.CompareTag("ObjectReal"))
+		{
+			networkInstanceId = affectedGameObject.GetComponent<ObjectReal>().objectNetID;
+		}
+		else if (affectedGameObject.CompareTag("Item"))
+		{
+			networkInstanceId = affectedGameObject.GetComponent<Item>().objectNetID;
+		}
+		else
+		{
+			if (affectedGameObject.CompareTag("Wall"))
+			{
+				this.CallCmdOwnCheckWall(affectedGameObject.transform.position, num, strikes, num3);
+				return;
+			}
+			if (affectedGameObject.CompareTag("AgentSprite"))
+			{
+				networkInstanceId = affectedGameObject.GetComponent<ObjectSprite>().playFieldObject.objectNetID;
+			}
+			else if (affectedGameObject.CompareTag("Agent"))
+			{
+				networkInstanceId = affectedGameObject.GetComponent<Agent>().objectNetID;
+			}
+		}
+		this.CallCmdOwnCheck(networkInstanceId, num, strikes, num3);
+	}
+
+	[Command]
+	public void CmdOwnCheck(NetworkInstanceId affectedGameObjectID, int ownCheckNum, int strikes, int fireID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(affectedGameObjectID);
+		this.CmdOwnCheck2(gameObject, ownCheckNum, strikes, fireID);
+	}
+
+	[Command]
+	public void CmdOwnCheckWall(Vector2 wallPos, int ownCheckNum, int strikes, int fireID)
+	{
+		GameObject gameObject = this.gc.tileInfo.IsOverlapping(wallPos, "Wall");
+		this.CmdOwnCheck2(gameObject, ownCheckNum, strikes, fireID);
+	}
+
+	public void CmdOwnCheck2(GameObject affectedGameObject, int ownCheckNum, int strikes, int fireID)
+	{
+		Fire fire = null;
+		if (fireID != -1)
+		{
+			for (int i = 0; i < this.gc.firesList.Count; i++)
+			{
+				if (this.gc.firesList[i].fireNetID == fireID)
+				{
+					fire = this.gc.firesList[i];
+					break;
+				}
+			}
+		}
+		string text = string.Empty;
+		switch (ownCheckNum)
+		{
+		case 0:
+			text = string.Empty;
+			break;
+		case 1:
+			text = "AgentBody";
+			break;
+		case 2:
+			text = "Door";
+			break;
+		case 3:
+			text = "Fire";
+			break;
+		case 4:
+			text = "Explosion";
+			break;
+		case 5:
+			text = "Security";
+			break;
+		case 6:
+			text = "Agent";
+			break;
+		}
+		if (affectedGameObject != null)
+		{
+			this.gc.OwnCheck(this.agent, affectedGameObject, text, strikes, fire);
+		}
+	}
+
+	[Command]
+	public void CmdOwnCheckSlaveOwners(NetworkInstanceId slaveID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(slaveID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			base.StartCoroutine(component.agentInteractions.OwnCheckSlaveOwners(component, this.agent));
+		}
+	}
+
+	public void SpawnNoise(Vector3 noisePos, float noiseVolume, NetworkInstanceId sourceObjectID, string noiseType, NetworkInstanceId searchAgentSourceID, bool dontAttract, NetworkInstanceId targetAgentID)
+	{
+		Debug.Log(string.Concat(new object[] { "CmdSpawnNoise ", sourceObjectID, " - ", noiseType, " - ", searchAgentSourceID, " - ", targetAgentID }));
+		this.CallCmdSpawnNoise(noisePos, noiseVolume, sourceObjectID, noiseType, searchAgentSourceID, dontAttract, targetAgentID);
+	}
+
+	[Command]
+	public void CmdSpawnNoise(Vector2 noisePos, float noiseVolume, NetworkInstanceId sourceObjectID, string noiseType, NetworkInstanceId searchAgentSourceID, bool dontAttract, NetworkInstanceId targetAgentID)
+	{
+		PlayfieldObject playfieldObject = null;
+		Agent agent = null;
+		Agent agent2 = null;
+		if (sourceObjectID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = NetworkServer.FindLocalObject(sourceObjectID);
+			if (gameObject != null)
+			{
+				playfieldObject = gameObject.GetComponent<PlayfieldObject>();
+			}
+		}
+		if (searchAgentSourceID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject2 = NetworkServer.FindLocalObject(searchAgentSourceID);
+			if (gameObject2 != null)
+			{
+				agent = gameObject2.GetComponent<Agent>();
+			}
+		}
+		if (targetAgentID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject3 = NetworkServer.FindLocalObject(targetAgentID);
+			if (gameObject3 != null)
+			{
+				agent2 = gameObject3.GetComponent<Agent>();
+			}
+		}
+		this.gc.spawnerMain.SpawnNoise(noisePos, noiseVolume, playfieldObject, noiseType, agent, dontAttract, agent2);
+	}
+
+	[Command]
+	public void CmdSpawnAgent(Vector2 spawnLocation, NetworkInstanceId cameFromAgentID, string agentType, string spawnType)
+	{
+		Agent agent = null;
+		GameObject gameObject = NetworkServer.FindLocalObject(cameFromAgentID);
+		if (gameObject != null)
+		{
+			agent = gameObject.GetComponent<Agent>();
+		}
+		this.gc.spawnerMain.SpawnAgent(spawnLocation, null, agentType, spawnType, agent);
+	}
+
+	public void PlayObjectAnim(ObjectReal myObject, string animType)
+	{
+		int num = 0;
+		if (animType != null)
+		{
+			if (!(animType == "MachineOperate"))
+			{
+				if (animType == "MachineGoingToExplode")
+				{
+					num = 1;
+				}
+			}
+			else
+			{
+				num = 0;
+			}
+		}
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcPlayObjectAnim(myObject.objectNetID, num);
+			}
+			else
+			{
+				this.CallCmdPlayObjectAnim(myObject.objectNetID, num);
+			}
+		}
+	}
+
+	private string GetAnimType(int animNum)
+	{
+		string text = string.Empty;
+		if (animNum != 0)
+		{
+			if (animNum == 1)
+			{
+				text = "MachineGoingToExplode";
+			}
+		}
+		else
+		{
+			text = "MachineOperate";
+		}
+		return text;
+	}
+
+	[Command]
+	public void CmdPlayObjectAnim(NetworkInstanceId objectID, int animNum)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
+		if (gameObject != null)
+		{
+			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			string animType = this.GetAnimType(animNum);
+			component.PlayAnim(animType, this.agent);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcPlayObjectAnim(NetworkInstanceId objectID, int animNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				ObjectReal component = gameObject.GetComponent<ObjectReal>();
+				string animType = this.GetAnimType(animNum);
+				component.PlayAnim(animType, this.agent);
+			}
+		}
+	}
+
+	public void AgentFlash()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcAgentFlash();
+			}
+			else
+			{
+				this.CallCmdAgentFlash();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAgentFlash()
+	{
+		this.agent.objectSprite.Flash();
+		this.CallRpcAgentFlash();
+	}
+
+	[ClientRpc]
+	public void RpcAgentFlash()
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.agent.objectSprite.Flash();
+		}
+	}
+
+	public void SpawnScreenEffect(string effectName)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			byte b = 0;
+			if (effectName != null)
+			{
+				if (!(effectName == "RadiationBlast"))
+				{
+					if (!(effectName == "Blindenizer"))
+					{
+						if (effectName == "GiantExplosion")
+						{
+							b = 3;
+						}
+					}
+					else
+					{
+						b = 2;
+					}
+				}
+				else
+				{
+					b = 1;
+				}
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcScreenEffect(b);
+			}
+			else
+			{
+				this.CallCmdScreenEffect(b);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdScreenEffect(byte effectNameByte)
+	{
+		this.CallRpcScreenEffect(effectNameByte);
+	}
+
+	[ClientRpc]
+	public void RpcScreenEffect(byte effectNameByte)
+	{
+		if (!this.agent.localPlayer)
+		{
+			if (effectNameByte != 1)
+			{
+				if (effectNameByte != 2)
+				{
+					if (effectNameByte == 3)
+					{
+						this.gc.levelFeelingsScript.PlayGiantBombAnimation();
+					}
+				}
+				else
+				{
+					this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeSplit", 0, 0f);
+				}
+			}
+			else
+			{
+				this.gc.levelFeelingsScript.HarmAtInterval();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdRetrieveLoadLevelStuff()
+	{
+		this.RetrieveLoadLevelStuff(base.connectionToClient);
+	}
+
+	public void RetrieveLoadLevelStuff(NetworkConnection conn)
+	{
+		int num = 0;
+		if (this.gc.networkManagerExtra.waitingForClientsToExitLevel)
+		{
+			this.agent.multExitedLevel = true;
+		}
+		else if (this.gc.playerAgent.objectMult.allDead)
+		{
+			num = 1;
+		}
+		else if (this.gc.playerAgent.objectMult.finishedLevelAll)
+		{
+			num = 2;
+		}
+		else if (this.gc.quests.floorComplete)
+		{
+			num = 3;
+		}
+		Vector2[] array = new Vector2[this.gc.tileInfo.destroyedWalls.Count];
+		Vector2[] array2 = new Vector2[this.gc.tileInfo.doorPositions.Count];
+		Vector2[] array3 = new Vector2[this.gc.tileInfo.windowPositionsNS.Count];
+		Vector2[] array4 = new Vector2[this.gc.tileInfo.windowPositionsEW.Count];
+		int[] array5 = new int[this.gc.tileInfo.lightsOffList.Count];
+		string[] array6 = new string[this.gc.challenges.Count];
+		for (int i = 0; i < this.gc.tileInfo.destroyedWalls.Count; i++)
+		{
+			array[i] = this.gc.tileInfo.destroyedWalls[i];
+		}
+		for (int j = 0; j < this.gc.tileInfo.doorPositions.Count; j++)
+		{
+			array2[j] = this.gc.tileInfo.doorPositions[j];
+		}
+		for (int k = 0; k < this.gc.tileInfo.windowPositionsNS.Count; k++)
+		{
+			array3[k] = this.gc.tileInfo.windowPositionsNS[k];
+		}
+		for (int l = 0; l < this.gc.tileInfo.windowPositionsEW.Count; l++)
+		{
+			array4[l] = this.gc.tileInfo.windowPositionsEW[l];
+		}
+		for (int m = 0; m < this.gc.tileInfo.lightsOffList.Count; m++)
+		{
+			array5[m] = this.gc.tileInfo.lightsOffList[m];
+		}
+		for (int n = 0; n < this.gc.challenges.Count; n++)
+		{
+			array6[n] = this.gc.challenges[n];
+		}
+		this.CallTargetRetrieveLoadLevelStuff(conn, num, array, array2, array3, array4, array5, array6);
+		for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
+		{
+			if (this.gc.agentList[num2].slaveOwners.Count > 0)
+			{
+				Agent agent = this.gc.agentList[num2];
+				NetworkInstanceId[] array7 = new NetworkInstanceId[agent.slaveOwners.Count];
+				for (int num3 = 0; num3 < agent.slaveOwners.Count; num3++)
+				{
+					array7[num3] = agent.slaveOwners[num3].objectNetID;
+				}
+				this.CallTargetRetrieveAllSlaveOwners(base.connectionToClient, agent.objectNetID, array7);
+			}
+		}
+		if (this.gc.quests.unchangingQuestList.Count == 0)
+		{
+			this.CallTargetGotAllQuests(base.connectionToClient);
+		}
+		for (int num4 = 0; num4 < this.gc.quests.unchangingQuestList.Count; num4++)
+		{
+			Quest quest = this.gc.quests.unchangingQuestList[num4];
+			string text = string.Empty;
+			string text2 = string.Empty;
+			string text3 = string.Empty;
+			string empty = string.Empty;
+			string empty2 = string.Empty;
+			string empty3 = string.Empty;
+			int num5 = 0;
+			int num6 = 0;
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId2 = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId3 = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId4 = NetworkInstanceId.Invalid;
+			NetworkInstanceId networkInstanceId5 = NetworkInstanceId.Invalid;
+			if (quest.startingItem1 != null)
+			{
+				text = quest.startingItem1.invItemName;
+				num5 = quest.startingItem1.invItemCount;
+			}
+			if (quest.reward1 != null)
+			{
+				text2 = quest.reward1.invItemName;
+				num6 = quest.reward1.invItemCount;
+			}
+			if (quest.targetItem != null)
+			{
+				text3 = quest.targetItem.invItemName;
+			}
+			if (quest.questGiver != null)
+			{
+				networkInstanceId = quest.questGiver.objectNetID;
+			}
+			if (quest.questEnder != null)
+			{
+				networkInstanceId2 = quest.questEnder.objectNetID;
+			}
+			if (quest.questTarget1 != null)
+			{
+				networkInstanceId3 = quest.questTarget1.objectNetID;
+			}
+			if (quest.questTarget2 != null)
+			{
+				networkInstanceId4 = quest.questTarget2.objectNetID;
+			}
+			if (quest.questTarget3 != null)
+			{
+				networkInstanceId5 = quest.questTarget3.objectNetID;
+			}
+			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num5, num6, quest.chunkTarget, quest.chosenChunkID);
+		}
+		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			this.CallTargetSetNewCharacterEveryLevel(base.connectionToClient, this.gc.playerAgent.objectMult.setNewChar1, this.gc.playerAgent.objectMult.setNewChar2, this.gc.playerAgent.objectMult.setNewChar3, this.gc.playerAgent.objectMult.setNewChar4);
+		}
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, int[] lightsOffArray, string[] challengesArray)
+	{
+		Debug.Log("RetrieveLoadLevelStuff");
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, lightsOffArray, challengesArray));
+	}
+
+	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, int[] lightsOffArray, string[] challengesArray)
+	{
+		while (!this.gc.loadLevel.readyForSetupMore2)
+		{
+			yield return null;
+		}
+		Debug.Log("RetrieveLoadLevelStuff2");
+		this.gotGameState = true;
+		base.StartCoroutine(this.RetrieveGameState2(gameState));
+		for (int i = 0; i < destroyedWallArray.Length; i++)
+		{
+			this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false);
+		}
+		for (int j = 0; j < doorPositionsArray.Length; j++)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("Door", doorPositionsArray[j].x, doorPositionsArray[j].y);
+		}
+		for (int k = 0; k < windowPositionsNSArray.Length; k++)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", windowPositionsNSArray[k].x, windowPositionsNSArray[k].y);
+		}
+		for (int l = 0; l < windowPositionsEWArray.Length; l++)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", windowPositionsEWArray[l].x, windowPositionsEWArray[l].y);
+		}
+		for (int m = 0; m < lightsOffArray.Length; m++)
+		{
+			this.gc.tileInfo.TurnOffLights(lightsOffArray[m]);
+		}
+		for (int n = 0; n < challengesArray.Length; n++)
+		{
+			if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[n]))
+			{
+				this.gc.challenges.Add(challengesArray[n]);
+				this.gc.sessionDataBig.challenges = this.gc.challenges;
+			}
+		}
+		this.gc.SetDailyRunText();
+		base.StartCoroutine(this.WaitToSetupMore2());
+		yield break;
+	}
+
+	public IEnumerator RetrieveGameState2(int gameState)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (gameState == 1)
+		{
+			yield return new WaitForSeconds(1f);
+			this.agent.SuicideMult();
+			this.agent.stopTime = true;
+			this.agent.fakeDead = false;
+			base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
+			this.allDead = true;
+		}
+		else if (gameState == 2)
+		{
+			yield return new WaitForSeconds(1f);
+			this.agent.tr.position = new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, this.agent.tr.position.z);
+			this.gc.quests.floorComplete = true;
+			this.agent.finishedLevel = true;
+			this.agent.finishedLevelImmediate = true;
+			this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+			this.gc.audioHandler.Play(this.agent, "Spawn");
+			this.agent.GetComponent<CircleCollider2D>().enabled = false;
+			this.agent.statusEffects.Disappear();
+			this.CallCmdDisappearNoDead();
+			this.agent.stopTime = true;
+			this.agent.fakeDead = true;
+			this.gc.playerAgent.mainGUI.statsScreenScript.dontGiveBonuses = true;
+			base.StartCoroutine(this.gc.playerAgent.mainGUI.ShowStatsScreenDelayed());
+			this.finishedLevelAll = true;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].fakeDead = true;
+				this.gc.playerAgentList[i].finishedLevel = true;
+			}
+		}
+		else if (gameState == 3)
+		{
+			this.gc.quests.floorComplete = true;
+		}
+		yield break;
+	}
+
+	[TargetRpc]
+	public void TargetGotAllQuests(NetworkConnection targetConnection)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		this.gotAllQuests = true;
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		if (this.totalQuests == 0)
+		{
+			this.retrievedQuestGiver = new bool[4];
+			this.retrievedQuestEnder = new bool[4];
+			this.retrievedQuestTarget1 = new bool[4];
+			this.retrievedQuestTarget2 = new bool[4];
+			this.retrievedQuestTarget3 = new bool[4];
+		}
+		this.totalQuests = totalNumQuests;
+		Quest quest = new Quest();
+		quest.questNum = this.questsRetrievedStarting;
+		this.questsRetrievedStarting++;
+		this.gc.quests.mainQuestList.Add(quest);
+		this.gc.quests.unchangingQuestList.Add(quest);
+		quest.questType = questType;
+		quest.questTargetName1 = questTargetName1;
+		quest.questTargetName2 = questTargetName2;
+		quest.questTargetName3 = questTargetName3;
+		quest.chunkTarget = chunkTarget;
+		quest.chosenChunkID = chosenChunkID;
+		for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
+		{
+			if (this.gc.loadLevel.levelChunks[i].chunkID == chosenChunkID)
+			{
+				quest.chosenChunk = this.gc.loadLevel.levelChunks[i];
+			}
+		}
+		if (questGiverID == NetworkInstanceId.Invalid)
+		{
+			this.retrievedQuestGiver[quest.questNum] = true;
+		}
+		if (questEnderID == NetworkInstanceId.Invalid)
+		{
+			this.retrievedQuestEnder[quest.questNum] = true;
+		}
+		if (questTarget1ID == NetworkInstanceId.Invalid)
+		{
+			this.retrievedQuestTarget1[quest.questNum] = true;
+		}
+		if (questTarget2ID == NetworkInstanceId.Invalid)
+		{
+			this.retrievedQuestTarget2[quest.questNum] = true;
+		}
+		if (questTarget3ID == NetworkInstanceId.Invalid)
+		{
+			this.retrievedQuestTarget3[quest.questNum] = true;
+		}
+		if (questGiverID != NetworkInstanceId.Invalid)
+		{
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questGiverID, "QuestGiver", quest));
+		}
+		if (questEnderID != NetworkInstanceId.Invalid)
+		{
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questEnderID, "QuestEnder", quest));
+		}
+		if (questTarget1ID != NetworkInstanceId.Invalid)
+		{
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget1ID, "QuestTarget1", quest));
+		}
+		if (questTarget2ID != NetworkInstanceId.Invalid)
+		{
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget2ID, "QuestTarget2", quest));
+		}
+		if (questTarget3ID != NetworkInstanceId.Invalid)
+		{
+			base.StartCoroutine(this.RetrieveQuestsWaitForObject(questTarget3ID, "QuestTarget3", quest));
+		}
+		if (questType == "FindBombs")
+		{
+			quest.discovered = true;
+		}
+		if (startingItemName != string.Empty && startingItemName != null)
+		{
+			InvItem invItem = new InvItem();
+			invItem.invItemName = startingItemName;
+			invItem.SetupDetails(false);
+			invItem.invItemCount = startingItemCount;
+			quest.startingItem1 = invItem;
+			quest.startingItem1Sprite = Resources.Load<Sprite>(startingItemName);
+		}
+		if (rewardItemName != string.Empty && rewardItemName != null)
+		{
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = rewardItemName;
+			invItem2.SetupDetails(false);
+			invItem2.invItemCount = rewardItemCount;
+			quest.reward1 = invItem2;
+			quest.reward1Sprite = Resources.Load<Sprite>(rewardItemName);
+		}
+		if (targetItemName != string.Empty && targetItemName != null)
+		{
+			InvItem invItem3 = new InvItem();
+			invItem3.invItemName = targetItemName;
+			invItem3.SetupDetails(false);
+			quest.targetItem = invItem3;
+			quest.targetItemSprite = Resources.Load<Sprite>(targetItemName);
+		}
+		if (questSlotNum != 3 || quest.questStatus != "NotAccepted")
+		{
+			this.agent.mainGUI.questSheetScript.questSlot[questSlotNum].myQuest = quest;
+		}
+		quest.questSlot = this.agent.mainGUI.questSheetScript.questSlot[questSlotNum];
+	}
+
+	private IEnumerator RetrieveQuestsWaitForObject(NetworkInstanceId objectID, string purpose, Quest newQuest)
+	{
+		GameObject myGo = null;
+		do
+		{
+			myGo = ClientScene.FindLocalObject(objectID);
+			yield return new WaitForSeconds(0.1f);
+		}
+		while (myGo == null);
+		if (purpose != null)
+		{
+			if (!(purpose == "QuestGiver"))
+			{
+				if (!(purpose == "QuestEnder"))
+				{
+					if (!(purpose == "QuestTarget1"))
+					{
+						if (!(purpose == "QuestTarget2"))
+						{
+							if (purpose == "QuestTarget3")
+							{
+								newQuest.questTarget3 = myGo.GetComponent<PlayfieldObject>();
+								this.retrievedQuestTarget3[newQuest.questNum] = true;
+							}
+						}
+						else
+						{
+							newQuest.questTarget2 = myGo.GetComponent<PlayfieldObject>();
+							this.retrievedQuestTarget2[newQuest.questNum] = true;
+						}
+					}
+					else
+					{
+						newQuest.questTarget1 = myGo.GetComponent<PlayfieldObject>();
+						this.retrievedQuestTarget1[newQuest.questNum] = true;
+					}
+				}
+				else
+				{
+					newQuest.questEnder = myGo.GetComponent<Agent>();
+					this.retrievedQuestEnder[newQuest.questNum] = true;
+					myGo.GetComponent<Agent>().questEnderQuest = newQuest;
+				}
+			}
+			else
+			{
+				newQuest.questGiver = myGo.GetComponent<Agent>();
+				this.retrievedQuestGiver[newQuest.questNum] = true;
+				myGo.GetComponent<Agent>().questGiverQuest = newQuest;
+			}
+		}
+		if (this.retrievedQuestGiver[newQuest.questNum] && this.retrievedQuestEnder[newQuest.questNum] && this.retrievedQuestTarget1[newQuest.questNum] && this.retrievedQuestTarget2[newQuest.questNum] && this.retrievedQuestTarget3[newQuest.questNum])
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"Retrieved All? ",
+				this.retrievedQuestGiver[newQuest.questNum],
+				" - ",
+				this.retrievedQuestEnder[newQuest.questNum],
+				" - ",
+				this.retrievedQuestTarget1[newQuest.questNum]
+			}));
+			this.gc.quests.SetupQuestSheetSprites(newQuest);
+			this.questsRetrieved++;
+			if (this.questsRetrieved == this.totalQuests)
+			{
+				this.gotAllQuests = true;
+				Debug.Log("Got All Quests");
+			}
+		}
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (!newQuest.setupQuestMarkers)
+		{
+			this.gc.quests.SetupQuestMarkers(newQuest);
+		}
+		if (newQuest.questNum == 3 && newQuest.questStatus != "NotAccepted")
+		{
+			this.agent.mainGUI.questSheetScript.questSlot[3].myQuest = newQuest;
+		}
+		yield break;
+	}
+
+	public void AcceptQuest()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcAcceptQuest();
+			}
+			else
+			{
+				this.CallCmdAcceptQuest();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAcceptQuest()
+	{
+		Quest quest = null;
+		for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
+		{
+			if (this.gc.quests.unchangingQuestList[i].questGiver != null)
+			{
+				quest = this.gc.quests.unchangingQuestList[i];
+			}
+		}
+		this.gc.quests.AddQuestLight(this.agent, quest);
+		this.agent.mainGUI.questSheetScript.questSlot[3].myQuest = quest;
+		this.CallRpcAcceptQuest();
+	}
+
+	[ClientRpc]
+	public void RpcAcceptQuest()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			Quest quest = null;
+			for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
+			{
+				if (this.gc.quests.unchangingQuestList[i].questGiver != null)
+				{
+					quest = this.gc.quests.unchangingQuestList[i];
+				}
+			}
+			this.agent.mainGUI.questSheetScript.questSlot[3].myQuest = quest;
+			this.agent.objectMult.SendChatAnnouncement("AcceptedQuest", quest.questType, string.Empty);
+		}
+	}
+
+	public void CompleteQuest()
+	{
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+		{
+			this.CallCmdCompleteQuest();
+		}
+	}
+
+	[Command]
+	public void CmdCompleteQuest()
+	{
+		Quest quest = null;
+		for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
+		{
+			if (this.gc.quests.unchangingQuestList[i].questGiver != null)
+			{
+				quest = this.gc.quests.unchangingQuestList[i];
+			}
+		}
+		this.gc.quests.CompleteQuest(this.agent, quest);
+	}
+
+	public void CheckForQuestMarkerTransition(Quest quest)
+	{
+		base.StartCoroutine(this.CheckForQuestMarkerTransition2(quest));
+	}
+
+	private IEnumerator CheckForQuestMarkerTransition2(Quest quest)
+	{
+		if (quest != null && (quest.questType == "Retrieve" || quest.questType == "KillAndRetrieve" || quest.questType == "DestroyAndRetrieve" || quest.questType == "FindBombs"))
+		{
+			bool createdMarker = false;
+			do
+			{
+				for (int i = 0; i < this.gc.itemList.Count; i++)
+				{
+					Item item = this.gc.itemList[i];
+					if (item.invItem.invItemName == quest.questTargetName1)
+					{
+						this.gc.quests.CreateQuestMarker(item, quest, "QuestTarget");
+						createdMarker = true;
+						break;
+					}
+				}
+				yield return null;
+			}
+			while (!createdMarker);
+		}
+		yield break;
+	}
+
+	public void PlayQuestNotification(string notificationType, Quest myQuest, Agent myPlayer, string extraString)
+	{
+		if (this.gc.serverPlayer)
+		{
+			int num = -1;
+			if (myQuest != null)
+			{
+				num = myQuest.questSlotNum;
+			}
+			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			if (myPlayer != null)
+			{
+				networkInstanceId = myPlayer.objectNetID;
+			}
+			this.CallRpcPlayQuestNotification(notificationType, num, networkInstanceId, extraString);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcPlayQuestNotification(string notificationType, int myQuestNum, NetworkInstanceId myPlayerID, string extraString)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			Quest quest = null;
+			Agent agent = null;
+			if (myQuestNum != -1)
+			{
+				quest = this.gc.quests.unchangingQuestList[myQuestNum];
+			}
+			if (myPlayerID != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject = ClientScene.FindLocalObject(myPlayerID);
+				if (gameObject != null)
+				{
+					agent = gameObject.GetComponent<Agent>();
+				}
+			}
+			if (notificationType != null)
+			{
+				if (!(notificationType == "MissionComplete"))
+				{
+					if (!(notificationType == "MissionFailed"))
+					{
+						if (notificationType == "FloorComplete")
+						{
+							base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+						}
+					}
+					else
+					{
+						base.StartCoroutine(this.gc.mainGUI.questNotification.MissionFailed(extraString, quest));
+						this.gc.playerAgent.mainGUI.HideQuestSheet();
+					}
+				}
+				else
+				{
+					base.StartCoroutine(this.gc.mainGUI.questNotification.MissionComplete(quest.reward1, quest.reward2, agent, quest));
+					this.gc.playerAgent.mainGUI.HideQuestSheet();
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcUnlock(string unlockName, string unlockType)
+	{
+		if (!this.gc.serverPlayer && this.agent == this.gc.playerAgent)
+		{
+			this.gc.unlocks.DoUnlock(unlockName, unlockType);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcUnlockAll(string unlockName, string unlockType)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.unlocks.DoUnlock(unlockName, unlockType);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcUnlockProgressAll(string unlockName, string unlockType)
+	{
+		if (!this.gc.serverPlayer && unlockName == "GangbangerB" && unlockType == "Agent")
+		{
+			this.gc.sessionData.gangbangersKilled++;
+			if (this.gc.sessionData.gangbangersKilled >= this.gc.unlocks.gangbangerUnlockAmount)
+			{
+				this.gc.unlocks.DoUnlock("GangbangerB", "Agent");
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcAddSkillPoints(string pointsType, int extraNum)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.skillPoints.AddPoints(pointsType, extraNum);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcAddToStatInt(string statName, int numPoints)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.stats.AddToStat(this.agent, statName, numPoints);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcAddToStatBool(string statName, bool trueFalse)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.stats.AddToStat(this.agent, statName, trueFalse);
+		}
+	}
+
+	public void LevelFeelingEvent(int eventNum)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.CallRpcLevelFeelingEvent(eventNum);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcLevelFeelingEvent(int eventNum)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			if (eventNum == 0)
+			{
+				if (this.gc.loadComplete)
+				{
+					this.gc.levelFeelingsScript.HarmAtInterval();
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSpawnBombFalling(Vector3 bombPos)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			BombFalling bombFalling = this.gc.spawnerMain.SpawnBombFalling(bombPos, "Normal");
+			base.StartCoroutine(bombFalling.DropBomb());
+		}
+	}
+
+	[ClientRpc]
+	public void RpcEndLevelFeeling()
+	{
+		this.gc.levelFeeling = string.Empty;
+	}
+
+	public void StopClock()
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.CallRpcStopClock();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStopClock()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.clock.StopClock();
+		}
+	}
+
+	public void FinishLevel()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.agent.finishedLevel = true;
+				this.CallRpcFinishLevel();
+			}
+			else
+			{
+				this.CallCmdFinishLevel();
+			}
+		}
+	}
+
+	public IEnumerator WaitForEveryoneToFinishLevel()
+	{
+		bool everyoneFinished = false;
+		bool atLeastOneFinished = false;
+		bool canExit = false;
+		do
+		{
+			everyoneFinished = true;
+			atLeastOneFinished = false;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent.finishedLevel)
+				{
+					atLeastOneFinished = true;
+				}
+				if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel) || agent.teleporting || agent.fellInHole)
+				{
+					everyoneFinished = false;
+				}
+			}
+			yield return new WaitForSeconds(0.1f);
+			if (everyoneFinished && atLeastOneFinished)
+			{
+				canExit = true;
+			}
+		}
+		while (!canExit);
+		bool didSuicide = false;
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			if (this.gc.playerAgentList[j].suicided)
+			{
+				this.CallRpcAllDead(true);
+				didSuicide = true;
+				this.gc.playerAgent.suiciding = true;
+				break;
+			}
+		}
+		if (!didSuicide)
+		{
+			this.CallRpcFinishLevelAll();
+		}
+		yield break;
+	}
+
+	[Command]
+	public void CmdFinishLevel()
+	{
+		this.agent.finishedLevel = true;
+		this.agent.fakeDead = true;
+		this.gc.exitPoint.EmployeesExit(this.agent);
+		this.CallRpcFinishLevel();
+	}
+
+	[ClientRpc]
+	public void RpcFinishLevel()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.agent.objectMult.SendChatAnnouncement("FinishedLevel", string.Empty, string.Empty);
+		}
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.finishedLevel = true;
+			this.agent.fakeDead = true;
+		}
+	}
+
+	[ClientRpc]
+	public void RpcFinishLevelAll()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			agent.finishedLevel = true;
+			agent.finishedLevelImmediate = true;
+			if (agent.ghost || agent.knockedOut)
+			{
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", agent.tr.position, 0f);
+				this.gc.audioHandler.Play(agent, "Spawn");
+				this.gc.spawnerMain.SpawnStateIndicator(agent, "NoAnim");
+				if (agent.localPlayer)
+				{
+					agent.tr.position = new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, agent.tr.position.z);
+				}
+				agent.GetComponent<CircleCollider2D>().enabled = false;
+				agent.statusEffects.Disappear();
+				agent.stopTime = true;
+			}
+		}
+		base.StartCoroutine(this.gc.playerAgent.mainGUI.ShowStatsScreenDelayed());
+		this.finishedLevelAll = true;
+		this.LevelEndTimeout(true);
+	}
+
+	public void LevelEndTimeout(bool fullTime)
+	{
+		base.StartCoroutine(this.LevelEndTimeout2(fullTime));
+	}
+
+	private IEnumerator LevelEndTimeout2(bool fullTime)
+	{
+		if (fullTime)
+		{
+			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout", "Interface"));
+			yield return new WaitForSeconds(30f);
+		}
+		this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
+		yield return new WaitForSeconds(15f);
+		this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout3", "Interface"));
+		yield return new WaitForSeconds(15f);
+		if (this.gc.serverPlayer)
+		{
+			bool flag = true;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].objectMultExtra.notReadyToEnterLevel)
+				{
+					flag = false;
+					this.SendChatAnnouncement("WaitingForCharacterSelections", string.Empty, string.Empty);
+				}
+			}
+			if (flag)
+			{
+				this.gc.loadLevel.NextLevel();
+			}
+			else
+			{
+				this.LevelEndTimeout(false);
+			}
+		}
+		yield break;
+	}
+
+	[Command]
+	public void CmdFinishLevelRealMult()
+	{
+		this.agent.finishedLevelRealMult = true;
+	}
+
+	public void CharacterSelected(string characterName)
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				if (!this.gc.mainGUI.doingInitialCharacterSelect)
+				{
+					this.agent.multNextCharacter = characterName;
+				}
+				this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+				this.CallRpcCharacterSelected(characterName);
+			}
+			else if (!this.gc.mainGUI.doingInitialCharacterSelect)
+			{
+				this.CallCmdCharacterSelected(characterName);
+			}
+			else
+			{
+				this.CallCmdCharacterSelectedInitial(characterName);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdCharacterSelected(string characterName)
+	{
+		if (!this.gc.loadLevel.restartingGame)
+		{
+			this.agent.multNextCharacter = characterName;
+			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+			this.CallRpcCharacterSelected(characterName);
+		}
+	}
+
+	[Command]
+	public void CmdCharacterSelectedInitial(string characterName)
+	{
+		if (!this.gc.loadLevel.restartingGame)
+		{
+			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+			this.CallRpcCharacterSelected(characterName);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcCharacterSelected(string characterName)
+	{
+		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
+		if (this.gc.loadCompleteEarly && !this.agent.dead && this.agent != this.gc.playerAgent)
+		{
+			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
+		}
+	}
+
+	[Command]
+	public void CmdForceShowCharacterSelect()
+	{
+		this.gc.mainGUI.ShowCharacterSelect();
+		this.CallRpcForceShowCharacterSelect();
+		this.SendChatAnnouncement("WantsToGo", string.Empty, string.Empty);
+	}
+
+	[ClientRpc]
+	public void RpcForceShowCharacterSelect()
+	{
+		if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
+		{
+			this.gc.mainGUI.ShowCharacterSelect();
+		}
+	}
+
+	[Command]
+	public void CmdForceHideCharacterSelect()
+	{
+		this.gc.mainGUI.HideCharacterSelect();
+		this.CallRpcForceHideCharacterSelect();
+		this.SendChatAnnouncement("NeedsMoreTime", string.Empty, string.Empty);
+	}
+
+	[ClientRpc]
+	public void RpcForceHideCharacterSelect()
+	{
+		if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
+		{
+			this.gc.mainGUI.HideCharacterSelect();
+		}
+	}
+
+	[Command]
+	public void CmdCheckIfOnHomeBaseCharacterSelect()
+	{
+		if (this.gc.mainGUI.openedCharacterSelect)
+		{
+			this.CallTargetCheckIfOnHomeBaseCharacterSelect(base.connectionToClient);
+		}
+	}
+
+	[TargetRpc]
+	public void TargetCheckIfOnHomeBaseCharacterSelect(NetworkConnection targetConnection)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		this.gc.mainGUI.ShowCharacterSelect();
+	}
+
+	[ClientRpc]
+	public void RpcFinalCheckBeforSceneChange()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			if (this.gc.mainGUI.characterSelectScript.choiceAccepted[0])
+			{
+				this.gc.playerAgent.objectMult.doingFinalCheckBeforeSceneChange = true;
+				bool flag = true;
+				if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
+				{
+					flag = false;
+				}
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatCommand");
+				this.gc.chatLog.AddChatlogText(this.gc.nameDB.GetName("MultMsg_ExitingLevel", "Interface"), flag);
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.playerAgent.objectMult.CallCmdFinalCheckBeforSceneChange();
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdFinalCheckBeforSceneChange()
+	{
+		this.agent.finalCheckBeforSceneChangeMult = true;
+		Debug.Log("FINALCHECK");
+	}
+
+	[ClientRpc]
+	public void RpcCancelFinalCheckBeforeSceneChange()
+	{
+		this.gc.playerAgent.objectMult.doingFinalCheckBeforeSceneChange = false;
+		Debug.Log("CANCELFINALCHECK");
+	}
+
+	[Command]
+	public void CmdPlayerReady()
+	{
+		this.CallRpcPlayerReady();
+	}
+
+	[ClientRpc]
+	public void RpcPlayerReady()
+	{
+		if (!this.agent.localPlayer)
+		{
+			base.StartCoroutine(this.PlayerReadyWait());
+		}
+	}
+
+	[Command]
+	public void CmdReadyForObjects()
+	{
+		this.agent.readyForObjects = true;
+	}
+
+	private IEnumerator ReadyForObjects2()
+	{
+		yield return new WaitForSeconds(10f);
+		this.agent.readyForObjects = true;
+		yield break;
+	}
+
+	[ClientRpc]
+	public void RpcRealAwake()
+	{
+		Debug.Log("RpcRealAwake");
+		if (!this.gc.playerAgent.setupStats)
+		{
+			this.gc.playerAgent.StartReal();
+			this.gc.RealAwake();
+			this.gc.AwakenObjects();
+		}
+	}
+
+	private IEnumerator PlayerReadyWait()
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		this.agent.invisible = false;
+		this.agent.statusEffects.Reappear();
+		this.agent.agentHitboxScript.hasSetup = false;
+		this.agent.agentHitboxScript.StartSetup2();
+		this.agent.agentHitboxScript.prevDir = string.Empty;
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+		this.gc.audioHandler.Play(this.agent, "Spawn");
+		this.agent.objectMultExtra.NetworknotReadyToEnterLevel = false;
+		yield break;
+	}
+
+	public void SwitchCameraAtExit()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcSwitchCameraAtExit();
+			}
+			else
+			{
+				this.CallCmdSwitchCameraAtExit();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSwitchCameraAtExit()
+	{
+		this.CallRpcSwitchCameraAtExit();
+	}
+
+	[ClientRpc]
+	public void RpcSwitchCameraAtExit()
+	{
+		if (this.gc.cameraScript.playerAgent == this.agent)
+		{
+			this.gc.exitPoint.SwitchCameraMult(this.gc.playerAgent);
+		}
+	}
+
+	[Command]
+	public void CmdSwitchCameraForNetworkVisibility(int myPlayerColor)
+	{
+		Debug.Log("COMMAND SWITCH");
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if (this.gc.playerAgentList[i].playerColor == myPlayerColor)
+			{
+				this.agent.networkVisibilityPlayer.agent = this.gc.playerAgentList[i];
+				Debug.Log("SWITCH: " + this.gc.playerAgentList[i]);
+			}
+		}
+	}
+
+	public void WaitForEveryoneToDie()
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.localPlayer && !this.waitingForEveryoneToDie)
+		{
+			this.waitingForEveryoneToDie = true;
+			base.StartCoroutine(this.WaitForEveryoneToDie2());
+		}
+	}
+
+	public IEnumerator WaitForEveryoneToDie2()
+	{
+		bool everyoneDied = false;
+		do
+		{
+			everyoneDied = true;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (!(agent == null))
+				{
+					if ((agent.dead || agent.ghost) && !agent.resurrect && !agent.teleporting && (!agent.fellInHole || agent.health <= 0f))
+					{
+						if (agent.fakeDead && !agent.suicided && (agent.finishedLevelImmediate || agent.finishedLevel) && agent.health > 0f)
+						{
+							everyoneDied = false;
+						}
+					}
+					else
+					{
+						everyoneDied = false;
+					}
+				}
+			}
+			if (this.gc.playerAgentList.Count != this.gc.networkManagerExtra.FindNumPlayers())
+			{
+				everyoneDied = false;
+			}
+			yield return new WaitForSeconds(0.1f);
+		}
+		while (!everyoneDied);
+		if (!this.gc.playerAgent.suicided)
+		{
+			this.CallRpcAllDead(this.gc.playerAgent.suicided);
+		}
+		yield break;
+	}
+
+	[ClientRpc]
+	public void RpcAllDead(bool suicided)
+	{
+		this.AllDead(suicided);
+	}
+
+	public void AllDead(bool suicided)
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent == this.gc.playerAgent)
+			{
+				if (agent.ghost && !suicided)
+				{
+					agent.statusEffects.GhostGib();
+					this.gc.ScreenShake(0.5f, 40f, agent.tr.position, null);
+				}
+				else if (!agent.dead)
+				{
+					Debug.Log("AllDead Failsafe");
+					agent.finishedLevel = false;
+					agent.finishedLevelImmediate = false;
+					agent.fakeDead = false;
+					this.gc.finishedLevel = false;
+					agent.statusEffects.RemoveStatusEffect("Invincible", false);
+					agent.statusEffects.ChangeHealth(-200f);
+					this.gc.ScreenShake(0.5f, 40f, agent.tr.position, null);
+					this.gc.spawnerMain.SpawnNoise(agent.tr.position, 3f, null, null, agent);
+				}
+			}
+			agent.stopTime = true;
+			agent.fakeDead = false;
+		}
+		base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
+		this.allDead = true;
+	}
+
+	[Command]
+	public void CmdDemoOver()
+	{
+		if (!this.gc.menuGUI.demoOver)
+		{
+			this.gc.menuGUI.endedGame = true;
+			this.gc.menuGUI.demoOver = true;
+			this.gc.playerAgent.Suicide();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSuicide(bool demoOver)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.menuGUI.endedGame = true;
+			if (demoOver)
+			{
+				this.gc.menuGUI.demoOver = true;
+			}
+			this.gc.mainGUI.doingInitialCharacterSelect = false;
+			if (this.gc.mainGUI.openedCharacterSelect)
+			{
+				this.gc.mainGUI.HideCharacterSelect();
+			}
+			this.agent.SuicideMult();
+			this.AllDead(true);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcFadeOut()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.clientLevelChange = true;
+			this.gc.audioHandler.MusicFade();
+			this.gc.mainGUI.fader.GetComponent<Fader>().CurtainsClose();
+		}
+	}
+
+	public void NextLevel()
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.multExitedLevel = true;
+			this.CallRpcNextLevel();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcNextLevel()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.loadLevel.NextLevel();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcFloorComplete()
+	{
+		this.gc.quests.floorComplete = true;
+	}
+
+	public void RestartGame(int myLevel)
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.multExitedLevel = true;
+			this.CallRpcRestartGame(myLevel);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcRestartGame(int myLevel)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.loadLevel.RestartGame(myLevel);
+		}
+	}
+
+	public void QuitToMainMenu()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (!this.gc.serverPlayer)
+			{
+				this.CallCmdQuitToMainMenu();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdQuitToMainMenu()
+	{
+	}
+
+	[ClientRpc]
+	public void RpcQuitToMainMenu()
+	{
+		if (!this.gc.serverPlayer)
+		{
+		}
+	}
+
+	[Command]
+	public void CmdExitLevel()
+	{
+		this.agent.multExitedLevel = true;
+	}
+
+	public void SetNewCharacterEveryLevel()
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.challenges.Contains("NewCharacterEveryLevel"))
+		{
+			List<string> list = new List<string>();
+			foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+			{
+				if (unlock.unlockType == "Agent" && unlock.unlocked)
+				{
+					list.Add(unlock.unlockName);
+				}
+			}
+			this.setNewChar1 = list[global::UnityEngine.Random.Range(0, list.Count)];
+			this.setNewChar2 = list[global::UnityEngine.Random.Range(0, list.Count)];
+			this.setNewChar3 = list[global::UnityEngine.Random.Range(0, list.Count)];
+			this.setNewChar4 = list[global::UnityEngine.Random.Range(0, list.Count)];
+		}
+	}
+
+	[TargetRpc]
+	public void TargetSetNewCharacterEveryLevel(NetworkConnection targetConnection, string player1Char, string player2Char, string player3Char, string player4Char)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		base.StartCoroutine(this.WaitToSetNewCharacter(player1Char, player2Char, player3Char, player4Char));
+	}
+
+	private IEnumerator WaitToSetNewCharacter(string player1Char, string player2Char, string player3Char, string player4Char)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.setNewChar1 = player1Char;
+		this.setNewChar2 = player2Char;
+		this.setNewChar3 = player3Char;
+		this.setNewChar4 = player4Char;
+		yield break;
+	}
+
+	public void StartWithFollowers()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.96f, true, false), this.agent, this.agent.agentName);
+				agent.agentInteractions.HireUnofficially(agent, this.agent);
+				agent.canGoBetweenLevels = true;
+			}
+			else
+			{
+				this.CallCmdStartWithFollowers();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdStartWithFollowers()
+	{
+		this.StartWithFollowers();
+	}
+
+	[Command]
+	public void CmdRetrieveSyringes()
+	{
+		string[] array = new string[this.gc.syringeReferences.Count];
+		string[] array2 = new string[this.gc.syringeReferences.Count];
+		for (int i = 0; i < this.gc.syringeReferences.Count; i++)
+		{
+			array[i] = this.gc.syringeReferences[i].myColor;
+			array2[i] = this.gc.syringeReferences[i].myEffect;
+		}
+		this.CallTargetRetrieveSyringes(base.connectionToClient, array, array2);
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveSyringes(NetworkConnection targetConnection, string[] colorArray, string[] effectArray)
+	{
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		for (int i = 0; i < colorArray.Length; i++)
+		{
+			SyringeReference syringeReference = new SyringeReference();
+			syringeReference.myColor = colorArray[i];
+			syringeReference.myEffect = effectArray[i];
+			this.gc.syringeReferences.Add(syringeReference);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcCantPressGameplayButtons(bool cantPress)
+	{
+		if (this.agent.localPlayer)
+		{
+			if (cantPress)
+			{
+				this.agent.mainGUI.HideEverything();
+				this.agent.worldSpaceGUI.HideEverything();
+				this.agent.mainGUI.invInterface.HideTarget();
+				this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 1;
+			}
+			else
+			{
+				this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcClearPlayerData(int playerColor)
+	{
+		this.gc.sessionData.ClearNormalData(playerColor);
+	}
+
+	public void SetBool(byte boolType, bool setting)
+	{
+		switch (boolType)
+		{
+		case 0:
+			this.chargingSpecialLunge = setting;
+			break;
+		case 1:
+			this.chargingSpecialCharge = setting;
+			break;
+		case 2:
+			this.agent.Networktripped = setting;
+			break;
+		case 3:
+			this.agent.NetworkfellInHole = setting;
+			if (!this.agent.fellInHole && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+			{
+				this.agent.playerIdentifier.SetActive(true);
+			}
+			break;
+		case 4:
+			this.agent.NetworkknockedOut = setting;
+			break;
+		}
+	}
+
+	[Command]
+	public void CmdOpenQuestSheet()
+	{
+		this.gc.mainGUI.questSheetScript.clientsShowingQuestSheet++;
+	}
+
+	[Command]
+	public void CmdCloseQuestSheet()
+	{
+		if (this.gc.mainGUI.questSheetScript.clientsShowingQuestSheet > 0)
+		{
+			this.gc.mainGUI.questSheetScript.clientsShowingQuestSheet--;
+		}
+	}
+
+	[Command]
+	public void CmdSetBool(byte boolType, bool setting)
+	{
+		this.SetBool(boolType, setting);
+	}
+
+	[ClientRpc]
+	public void RpcSetBool(byte boolType, bool setting)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.SetBool(boolType, setting);
+		}
+	}
+
+	public void SetString(byte stringType, string setting)
+	{
+		Debug.Log(string.Concat(new object[] { "RpcSetString: ", stringType, " - ", setting }));
+		switch (stringType)
+		{
+		case 0:
+			this.NetworkskinColor = setting;
+			this.agent.agentHitboxScript.skinColorName = this.skinColor;
+			this.agent.agentHitboxScript.GetSkinColorFromString(this.skinColor);
+			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.UpdateAnim();
+			break;
+		case 1:
+			this.NetworkhairColor = setting;
+			this.agent.agentHitboxScript.hairColorName = this.hairColor;
+			this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
+			this.agent.agentHitboxScript.GetHairColorFromString(this.hairColor);
+			this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
+			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.UpdateAnim();
+			break;
+		case 2:
+			this.NetworkhairType = setting;
+			this.agent.agentHitboxScript.hairType = this.hairType;
+			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
+			this.agent.agentHitboxScript.UpdateAnim();
+			break;
+		case 3:
+			this.NetworkfacialHairType = setting;
+			this.agent.agentHitboxScript.facialHairType = this.facialHairType;
+			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.UpdateAnim();
+			if (this.facialHairType == "None")
+			{
+				this.agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
+			}
+			else
+			{
+				this.agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
+			}
+			break;
+		}
+	}
+
+	[Command]
+	public void CmdSetString(byte stringType, string setting)
+	{
+		this.SetString(stringType, setting);
+		this.CallRpcSetString(stringType, setting);
+	}
+
+	[ClientRpc]
+	public void RpcSetString(byte stringType, string setting)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.SetString(stringType, setting);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDisconnectNotify(string playerUniqueID)
+	{
+		if (this.gc.playerAgent.playerUniqueID == playerUniqueID)
+		{
+			Debug.Log("RpcDisconnectNotify Called: " + playerUniqueID);
+		}
+		if (this.gc.playerAgent.playerUniqueID == playerUniqueID && !this.gc.serverPlayer)
+		{
+			Debug.Log("Disconnect Notification: " + playerUniqueID);
+			if (this.gc.sessionDataBig.quitToMainMenuReason == string.Empty || this.gc.sessionDataBig.quitToMainMenuReason == "Disconnect")
+			{
+				Debug.Log("Sending back Reconnect notification");
+				this.CallCmdDontDisconnectMe(playerUniqueID);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDisconnectNotify2(string playerUniqueID)
+	{
+		if (this.gc.playerAgent.playerUniqueID == playerUniqueID)
+		{
+			Debug.Log("RpcDisconnectNotify2 Called: " + playerUniqueID);
+		}
+		if (this.gc.playerAgent.playerUniqueID == playerUniqueID && !this.gc.serverPlayer)
+		{
+			Debug.Log("Disconnect Notification 2: " + playerUniqueID);
+			if (this.gc.sessionDataBig.quitToMainMenuReason == string.Empty || this.gc.sessionDataBig.quitToMainMenuReason == "Disconnect")
+			{
+				Debug.Log("Sending back Reconnect notification (2)");
+				this.CallCmdDontDisconnectMe(playerUniqueID);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdDontDisconnectMe(string playerUniqueID)
+	{
+		Debug.Log("Received DontDisconnect: " + playerUniqueID);
+		if (this.gc.networkManagerExtra.disconnectingIDs.Contains(playerUniqueID) && !this.gc.networkManagerExtra.dontDisconnectIDs.Contains(playerUniqueID))
+		{
+			this.gc.networkManagerExtra.dontDisconnectIDs.Add(playerUniqueID);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSuccessfulReconnect(string playerUniqueID, int methodUsed)
+	{
+		if (this.gc.playerAgent.playerUniqueID == playerUniqueID)
+		{
+			Debug.Log(string.Concat(new object[] { "RpcSuccessfulReconnect Called: ", playerUniqueID, " - ", methodUsed }));
+		}
+		if (this.gc.playerAgent.playerUniqueID == playerUniqueID && !this.gc.serverPlayer)
+		{
+			bool flag = true;
+			if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
+			{
+				flag = false;
+			}
+			string chatPlayerColor = this.GetChatPlayerColor(this.agent.playerColor);
+			string text = "<color=red>Code #" + methodUsed + ": If you see this message, does your game get 'weird' in any way?  Let Matt know in the feedback form.</color> ";
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatMessage");
+			this.gc.chatLog.AddChatlogText(text, flag);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcServerQuit()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.loadLevel.QuitToMainMenu("ServerQuit");
+		}
+	}
+
+	private void Update()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.agent != null)
+			{
+				if (this.agent.isDummy)
+				{
+					return;
+				}
+				if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+				{
+					if (this.chargingSpecialLunge != this.previousChargingSpecialLunge)
+					{
+						this.previousChargingSpecialLunge = this.chargingSpecialLunge;
+						if (this.gc.serverPlayer)
+						{
+							this.CallRpcSetBool(0, this.chargingSpecialLunge);
+						}
+						else
+						{
+							this.CallCmdSetBool(0, this.chargingSpecialLunge);
+						}
+					}
+					if (this.chargingSpecialCharge != this.previousChargingSpecialCharge)
+					{
+						this.previousChargingSpecialCharge = this.chargingSpecialCharge;
+						if (this.gc.serverPlayer)
+						{
+							this.CallRpcSetBool(1, this.chargingSpecialCharge);
+						}
+						else
+						{
+							this.CallCmdSetBool(1, this.chargingSpecialCharge);
+						}
+					}
+					if (this.agent.tripped != this.previousTripped)
+					{
+						this.previousTripped = this.agent.tripped;
+						if (this.gc.serverPlayer)
+						{
+							this.CallRpcSetBool(2, this.agent.tripped);
+						}
+						else
+						{
+							this.CallCmdSetBool(2, this.agent.tripped);
+						}
+					}
+					if (this.agent.fellInHole != this.previousFellInHole)
+					{
+						this.previousFellInHole = this.agent.fellInHole;
+						if (this.gc.serverPlayer)
+						{
+							this.CallRpcSetBool(3, this.agent.fellInHole);
+						}
+						else
+						{
+							this.CallCmdSetBool(3, this.agent.fellInHole);
+						}
+					}
+					if (this.agent.knockedOut != this.previousKnockedOut)
+					{
+						this.previousKnockedOut = this.agent.knockedOut;
+						if (this.gc.serverPlayer)
+						{
+							this.CallRpcSetBool(4, this.agent.knockedOut);
+						}
+						else
+						{
+							this.CallCmdSetBool(4, this.agent.knockedOut);
+						}
+						this.agent.agentHitboxScript.wholeBodyMode = 0;
+						this.agent.agentHitboxScript.SetWBSprites();
+					}
+					if (this.agent.agentHitboxScript.skinColorName != this.skinColor)
+					{
+						this.NetworkskinColor = this.agent.agentHitboxScript.skinColorName;
+						if (!this.gc.serverPlayer)
+						{
+							this.CallCmdSetString(0, this.skinColor);
+						}
+					}
+					if (this.agent.agentHitboxScript.hairColorName != this.hairColor)
+					{
+						this.NetworkhairColor = this.agent.agentHitboxScript.hairColorName;
+						if (!this.gc.serverPlayer)
+						{
+							this.CallCmdSetString(1, this.hairColor);
+						}
+					}
+					if (this.agent.agentHitboxScript.hairType != this.hairType)
+					{
+						this.NetworkhairType = this.agent.agentHitboxScript.hairType;
+						if (!this.gc.serverPlayer)
+						{
+							this.CallCmdSetString(2, this.hairType);
+						}
+					}
+					if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
+					{
+						this.NetworkfacialHairType = this.agent.agentHitboxScript.facialHairType;
+						if (!this.gc.serverPlayer)
+						{
+							this.CallCmdSetString(3, this.facialHairType);
+						}
+					}
+				}
+				if (this.gc.serverPlayer)
+				{
+					this.NetworkownerID = this.agent.ownerID;
+					this.Networkfrozen = this.agent.frozen;
+					this.Networkghost = this.agent.ghost;
+					this.Networkjob = this.agent.job;
+					this.Networkburnt = this.agent.objectSprite.burnt;
+					this.Networkshrunk = this.agent.shrunk;
+					if (this.agent.isPlayer == 0)
+					{
+						if (this.agent.opponent != null)
+						{
+							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch)
+							{
+								this.agent.combat.NetworkmeleeOpponentNum = this.agent.opponent.playerColor;
+								if (!this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoal == "Battle")
+								{
+									base.StartCoroutine(this.objectMultPlayfield.GiveClientControl(this.agent.opponent));
+								}
+								else if (this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoal != "Battle")
+								{
+									this.objectMultPlayfield.StopGiveClientControl();
+								}
+							}
+							else if (this.agent.combat.meleeOpponentNum != 0)
+							{
+								this.agent.combat.NetworkmeleeOpponentNum = 0;
+								if (this.objectMultPlayfield.clientHasControl)
+								{
+									this.objectMultPlayfield.StopGiveClientControl();
+								}
+							}
+						}
+						else if (this.agent.combat.meleeOpponentNum != 0)
+						{
+							this.agent.combat.NetworkmeleeOpponentNum = 0;
+							if (this.objectMultPlayfield.clientHasControl)
+							{
+								this.objectMultPlayfield.StopGiveClientControl();
+							}
+						}
+						if (this.agent.dead && this.objectMultPlayfield.clientHasControl)
+						{
+							this.objectMultPlayfield.StopGiveClientControl();
+						}
+						if (this.agent.finalDestPosition != this.agent.previousFinalDestPosition)
+						{
+						}
+					}
+				}
+				else
+				{
+					if (this.gc.playerAgent != null && this.gc.loadComplete)
+					{
+						if (this.agent.combat.meleeOpponentNum == this.gc.playerAgent.playerColor)
+						{
+							this.agent.opponent = this.gc.playerAgent;
+							this.agent.combat.ClientMelee();
+						}
+						else if (this.agent.opponent == this.gc.playerAgent)
+						{
+							this.agent.opponent = null;
+						}
+					}
+					if (new Vector2(this.agent.finalDestPosition.x, this.agent.finalDestPosition.y) != this.agent.objectMultExtra.finalDest)
+					{
+					}
+				}
+				if (this.ghost != this.previousGhost)
+				{
+					this.previousGhost = this.ghost;
+					this.agent.ghost = this.ghost;
+					if (this.ghost)
+					{
+						this.agent.go.layer = 17;
+					}
+					else
+					{
+						this.agent.go.layer = 20;
+					}
+				}
+				if (this.ghost && this.agent.go.layer != 17)
+				{
+					this.agent.go.layer = 17;
+				}
+				if (this.agent.health != this.previousHealth)
+				{
+					if (this.gc.serverPlayer)
+					{
+						this.agent.NetworkcurrentHealth = (int)this.agent.health;
+					}
+					this.previousHealth = this.agent.health;
+					if (this.agent.agentHealthBar != null && this.gc.timeSinceLoad > 1f)
+					{
+						this.agent.agentHealthBar.ChangeHealth();
+					}
+					if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
+					{
+						this.ChangePlayerHealthBar();
+					}
+				}
+				if (this.frozen != this.previousFrozen)
+				{
+					this.previousFrozen = this.frozen;
+					this.agent.frozen = this.frozen;
+					if (this.frozen)
+					{
+						this.agent.objectSprite.frozen = true;
+					}
+					else
+					{
+						this.agent.objectSprite.frozen = false;
+						this.agent.objectSprite.SetRenderer("Off");
+					}
+				}
+				if (this.burnt != this.previousBurnt)
+				{
+					this.previousBurnt = this.burnt;
+					this.agent.objectSprite.burnt = this.burnt;
+				}
+				if (this.shrunk != this.previousShrunk)
+				{
+					this.previousShrunk = this.shrunk;
+					this.agent.shrunk = this.shrunk;
+				}
+				if (this.gc.serverPlayer)
+				{
+					if (this.prisoner != this.agent.prisoner)
+					{
+						this.Networkprisoner = this.agent.prisoner;
+					}
+				}
+				else if (!this.gc.serverPlayer)
+				{
+					if (this.job != this.previousJob)
+					{
+						this.previousJob = this.job;
+						this.agent.job = this.job;
+					}
+					if (this.prisoner != this.previousPrisoner)
+					{
+						this.previousPrisoner = this.prisoner;
+						this.agent.prisoner = this.prisoner;
+					}
+					if (this.agent.mostRecentGoalByte != this.agent.previousMostRecentGoalByte)
+					{
+						this.agent.previousMostRecentGoalByte = this.agent.mostRecentGoalByte;
+						this.agent.brainUpdate.RetrieveMostRecentGoalByte();
+					}
+				}
+			}
+			if (!this.gc.serverPlayer && this.agent != null)
+			{
+				if (!this.agent.localPlayer)
+				{
+					if (this.agent.inventory.equippedWeapon.invItemName != this.equippedWeapon && this.equippedWeapon != string.Empty && this.equippedWeapon != null)
+					{
+						this.EquipItem2(this.equippedWeapon, null, string.Empty, NetworkInstanceId.Invalid, true);
+					}
+					if (this.agent.inventory.equippedArmor == null)
+					{
+						if (this.equippedArmor != string.Empty && this.equippedArmor != null)
+						{
+							this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, true);
+						}
+					}
+					else if (this.equippedArmor == string.Empty || this.equippedArmor == null)
+					{
+						this.agent.inventory.UnequipArmor();
+					}
+					else if (this.agent.inventory.equippedArmor.invItemName != this.equippedArmor && this.equippedArmor != string.Empty && this.equippedArmor != null)
+					{
+						this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, true);
+					}
+					if (this.agent.inventory.equippedArmorHead == null)
+					{
+						if (this.equippedArmorHead != string.Empty && this.equippedArmorHead != null)
+						{
+							this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, true);
+						}
+					}
+					else if (this.equippedArmorHead == string.Empty || this.equippedArmorHead == null)
+					{
+						this.agent.inventory.UnequipArmorHead();
+					}
+					else if (this.agent.inventory.equippedArmorHead.invItemName != this.equippedArmorHead && this.equippedArmorHead != string.Empty && this.equippedArmorHead != null)
+					{
+						this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, true);
+					}
+					if (this.opponentID != this.previousOpponentID)
+					{
+						this.previousOpponentID = this.opponentID;
+						if (this.opponentID == NetworkInstanceId.Invalid)
+						{
+							this.agent.opponent = null;
+						}
+						else
+						{
+							GameObject gameObject = ClientScene.FindLocalObject(this.opponentID);
+							if (gameObject != null)
+							{
+								this.agent.opponent = gameObject.GetComponent<Agent>();
+							}
+							else
+							{
+								this.agent.opponent = null;
+							}
+						}
+					}
+					if (this.employerID != this.previousEmployerID)
+					{
+						this.previousEmployerID = this.employerID;
+						if (this.employerID == NetworkInstanceId.Invalid)
+						{
+							this.agent.employer = null;
+						}
+						else
+						{
+							GameObject gameObject2 = ClientScene.FindLocalObject(this.employerID);
+							if (gameObject2 != null)
+							{
+								this.agent.employer = gameObject2.GetComponent<Agent>();
+							}
+							else
+							{
+								this.agent.employer = null;
+							}
+						}
+					}
+					if (this.followingID != this.previousFollowingID)
+					{
+						this.previousFollowingID = this.followingID;
+						if (this.followingID == NetworkInstanceId.Invalid)
+						{
+							this.agent.following = null;
+						}
+						else
+						{
+							GameObject gameObject3 = ClientScene.FindLocalObject(this.followingID);
+							if (gameObject3 != null)
+							{
+								this.agent.following = gameObject3.GetComponent<Agent>();
+							}
+							else
+							{
+								this.agent.following = null;
+							}
+						}
+					}
+					if (this.ownerID != this.previousOwnerID)
+					{
+						this.previousOwnerID = this.ownerID;
+						this.agent.ownerID = this.ownerID;
+					}
+					if (this.previousArrested != this.agent.arrested)
+					{
+						this.previousArrested = this.agent.arrested;
+						this.agent.agentHitboxScript.wholeBodyMode = 0;
+						this.agent.agentHitboxScript.SetWBSprites();
+					}
+					if (!this.agent.name.Contains("Backup") && !this.agent.isDummy)
+					{
+						if (this.agent.agentHitboxScript.skinColorName != this.skinColor)
+						{
+							this.agent.agentHitboxScript.skinColorName = this.skinColor;
+							this.agent.agentHitboxScript.GetSkinColorFromString(this.skinColor);
+							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.UpdateAnim();
+						}
+						if (this.agent.agentHitboxScript.hairColorName != this.hairColor)
+						{
+							this.agent.agentHitboxScript.hairColorName = this.hairColor;
+							this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
+							this.agent.agentHitboxScript.GetHairColorFromString(this.hairColor);
+							this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
+							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.UpdateAnim();
+						}
+						if (this.agent.agentHitboxScript.hairType != this.hairType)
+						{
+							this.agent.agentHitboxScript.hairType = this.hairType;
+							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.UpdateAnim();
+						}
+						if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
+						{
+							this.agent.agentHitboxScript.facialHairType = this.facialHairType;
+							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.UpdateAnim();
+							if (this.facialHairType == "None")
+							{
+								this.agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
+							}
+							else
+							{
+								this.agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
+							}
+						}
+					}
+				}
+				else if (this.agent.localPlayer && this.gotAllQuests && this.gc.hostPlayer != null)
+				{
+					if (this.gc.hostPlayer.objectMult.questStatus1 != this.previousQuestStatus1 && this.gc.hostPlayer.objectMult.questStatus1 != string.Empty && this.gc.hostPlayer.objectMult.questStatus1 != null)
+					{
+						this.previousQuestStatus1 = this.gc.hostPlayer.objectMult.questStatus1;
+						this.gc.quests.unchangingQuestList[0].questStatus = this.gc.hostPlayer.objectMult.questStatus1;
+					}
+					if (this.gc.hostPlayer.objectMult.questStatus2 != this.previousQuestStatus2 && this.gc.hostPlayer.objectMult.questStatus2 != string.Empty && this.gc.hostPlayer.objectMult.questStatus2 != null)
+					{
+						this.previousQuestStatus2 = this.gc.hostPlayer.objectMult.questStatus2;
+						this.gc.quests.unchangingQuestList[1].questStatus = this.gc.hostPlayer.objectMult.questStatus2;
+					}
+					if (this.gc.hostPlayer.objectMult.questStatus3 != this.previousQuestStatus3 && this.gc.hostPlayer.objectMult.questStatus3 != string.Empty && this.gc.hostPlayer.objectMult.questStatus3 != null)
+					{
+						this.previousQuestStatus3 = this.gc.hostPlayer.objectMult.questStatus3;
+						this.gc.quests.unchangingQuestList[2].questStatus = this.gc.hostPlayer.objectMult.questStatus3;
+					}
+					if (this.gc.hostPlayer.objectMult.questStatus4 != this.previousQuestStatus4 && this.gc.hostPlayer.objectMult.questStatus4 != string.Empty && this.gc.hostPlayer.objectMult.questStatus4 != null)
+					{
+						this.previousQuestStatus4 = this.gc.hostPlayer.objectMult.questStatus4;
+						this.gc.quests.unchangingQuestList[3].questStatus = this.gc.hostPlayer.objectMult.questStatus4;
+					}
+				}
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public bool NetworkhostPlayer
+	{
+		get
+		{
+			return this.hostPlayer;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hostPlayer, 1U);
+		}
+	}
+
+	public string NetworkequippedWeapon
+	{
+		get
+		{
+			return this.equippedWeapon;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.equippedWeapon, 2U);
+		}
+	}
+
+	public string NetworkequippedArmor
+	{
+		get
+		{
+			return this.equippedArmor;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.equippedArmor, 4U);
+		}
+	}
+
+	public string NetworkequippedArmorHead
+	{
+		get
+		{
+			return this.equippedArmorHead;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.equippedArmorHead, 8U);
+		}
+	}
+
+	public NetworkInstanceId NetworkemployerID
+	{
+		get
+		{
+			return this.employerID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.employerID, 16U);
+		}
+	}
+
+	public NetworkInstanceId NetworkfollowingID
+	{
+		get
+		{
+			return this.followingID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.followingID, 32U);
+		}
+	}
+
+	public NetworkInstanceId NetworkopponentID
+	{
+		get
+		{
+			return this.opponentID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.opponentID, 64U);
+		}
+	}
+
+	public int NetworkownerID
+	{
+		get
+		{
+			return this.ownerID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.ownerID, 128U);
+		}
+	}
+
+	public bool Networkghost
+	{
+		get
+		{
+			return this.ghost;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.ghost, 256U);
+		}
+	}
+
+	public bool Networkfrozen
+	{
+		get
+		{
+			return this.frozen;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.frozen, 512U);
+		}
+	}
+
+	public bool Networkburnt
+	{
+		get
+		{
+			return this.burnt;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.burnt, 1024U);
+		}
+	}
+
+	public bool Networkshrunk
+	{
+		get
+		{
+			return this.shrunk;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.shrunk, 2048U);
+		}
+	}
+
+	public string Networkjob
+	{
+		get
+		{
+			return this.job;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.job, 4096U);
+		}
+	}
+
+	public int Networkprisoner
+	{
+		get
+		{
+			return this.prisoner;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.prisoner, 8192U);
+		}
+	}
+
+	public string NetworkskinColor
+	{
+		get
+		{
+			return this.skinColor;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.skinColor, 16384U);
+		}
+	}
+
+	public string NetworkhairColor
+	{
+		get
+		{
+			return this.hairColor;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.hairColor, 32768U);
+		}
+	}
+
+	public string NetworkhairType
+	{
+		get
+		{
+			return this.hairType;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.hairType, 65536U);
+		}
+	}
+
+	public string NetworkfacialHairType
+	{
+		get
+		{
+			return this.facialHairType;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.facialHairType, 131072U);
+		}
+	}
+
+	public string NetworkquestStatus1
+	{
+		get
+		{
+			return this.questStatus1;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.questStatus1, 262144U);
+		}
+	}
+
+	public string NetworkquestStatus2
+	{
+		get
+		{
+			return this.questStatus2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.questStatus2, 524288U);
+		}
+	}
+
+	public string NetworkquestStatus3
+	{
+		get
+		{
+			return this.questStatus3;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.questStatus3, 1048576U);
+		}
+	}
+
+	public string NetworkquestStatus4
+	{
+		get
+		{
+			return this.questStatus4;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.questStatus4, 2097152U);
+		}
+	}
+
+	public bool NetworkhasKey
+	{
+		get
+		{
+			return this.hasKey;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hasKey, 4194304U);
+		}
+	}
+
+	public bool NetworkhasSafeCombination
+	{
+		get
+		{
+			return this.hasSafeCombination;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hasSafeCombination, 8388608U);
+		}
+	}
+
+	public bool NetworkhasQuestItem
+	{
+		get
+		{
+			return this.hasQuestItem;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hasQuestItem, 16777216U);
+		}
+	}
+
+	public bool NetworkhasAttacked
+	{
+		get
+		{
+			return this.hasAttacked;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hasAttacked, 33554432U);
+		}
+	}
+
+	public bool NetworkrescuingForQuest
+	{
+		get
+		{
+			return this.rescuingForQuest;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.rescuingForQuest, 67108864U);
+		}
+	}
+
+	public int NetworkmodProtectsProperty
+	{
+		get
+		{
+			return this.modProtectsProperty;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.modProtectsProperty, 134217728U);
+		}
+	}
+
+	public bool NetworkmustBeGuilty
+	{
+		get
+		{
+			return this.mustBeGuilty;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.mustBeGuilty, 268435456U);
+		}
+	}
+
+	public bool NetworkmustBeInnocent
+	{
+		get
+		{
+			return this.mustBeInnocent;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.mustBeInnocent, 536870912U);
+		}
+	}
+
+	public bool Networkrioter
+	{
+		get
+		{
+			return this.rioter;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.rioter, 1073741824U);
+		}
+	}
+
+	protected static void InvokeCmdCmdProvideWalkingToServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdProvideWalkingToServer called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdProvideWalkingToServer(reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdProvideRotationToServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdProvideRotationToServer called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdProvideRotationToServer((byte)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdProvideInfluenceAngleToServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdProvideInfluenceAngleToServer called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdProvideInfluenceAngleToServer((byte)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdAttackMeleeObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAttackMeleeObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAttackMeleeObject(reader.ReadNetworkId(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdNPCAttackMeleeObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdNPCAttackMeleeObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdNPCAttackMeleeObject(reader.ReadNetworkId(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdAttackMeleePos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAttackMeleePos called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAttackMeleePos(reader.ReadVector2(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdNPCAttackMeleePos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdNPCAttackMeleePos called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdNPCAttackMeleePos(reader.ReadNetworkId(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdAttackProjectileObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAttackProjectileObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAttackProjectileObject(reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdAttackProjectilePos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAttackProjectilePos called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdAttackProjectilePosMore(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAttackProjectilePosMore called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAttackProjectilePosMore(GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeCmdCmdStopHoldAttack(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStopHoldAttack called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStopHoldAttack();
+	}
+
+	protected static void InvokeCmdCmdSendHoldAttackAimPoint(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSendHoldAttackAimPoint called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSendHoldAttackAimPoint(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdThrowItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdThrowItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdThrowItem(reader.ReadString(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadSingle());
+	}
+
+	protected static void InvokeCmdCmdMeleeHitAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMeleeHitAgent called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMeleeHitAgent(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdMeleeHitMelee(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMeleeHitMelee called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMeleeHitMelee(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdMeleeHitObjectReal(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMeleeHitObjectReal called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMeleeHitObjectReal(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdMeleeHitItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMeleeHitItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMeleeHitItem(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdMeleeHitWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMeleeHitWall called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMeleeHitWall(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdMeleeHitAftermath(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMeleeHitAftermath called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMeleeHitAftermath(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdBulletHitAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBulletHitAgent called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBulletHitAgent(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdBulletHitAgentTickEnd(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBulletHitAgentTickEnd called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBulletHitAgentTickEnd(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdBulletHitObjectReal(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBulletHitObjectReal called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBulletHitObjectReal(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdBulletHitItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBulletHitItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBulletHitItem(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdBulletHitWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBulletHitWall called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBulletHitWall(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdAgentTouchAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentTouchAgent called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentTouchAgent(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdAgentTouchAgent2(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentTouchAgent2 called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentTouchAgent2(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdAgentTouchAgent3(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentTouchAgent3 called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentTouchAgent3(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadSingle());
+	}
+
+	protected static void InvokeCmdCmdKnockBack(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdKnockBack called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdKnockBack(reader.ReadNetworkId(), reader.ReadQuaternion(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdInteract(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdInteract called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdInteract(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdInteractFar(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdInteractFar called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdInteractFar(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdStopInteract(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStopInteract called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStopInteract(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdStartOperating(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStartOperating called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStartOperating();
+	}
+
+	protected static void InvokeCmdCmdStopOperating(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStopOperating called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStopOperating();
+	}
+
+	protected static void InvokeCmdCmdObjectAction(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdObjectAction called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdObjectAction(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdObjectActionExtraString(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdObjectActionExtraString called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdObjectActionExtraString(reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdObjectActionExtraFloat(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdObjectActionExtraFloat called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdObjectActionExtraFloat(reader.ReadNetworkId(), reader.ReadString(), reader.ReadSingle());
+	}
+
+	protected static void InvokeCmdCmdSpecialAbility(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpecialAbility called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpecialAbility(reader.ReadString(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdClientUseItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdClientUseItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdClientUseItem((int)reader.ReadPackedUInt32(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdAgentGoHere(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentGoHere called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentGoHere(reader.ReadNetworkId(), reader.ReadVector2(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdAgentAttack(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentAttack called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentAttack(reader.ReadNetworkId(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdTakeItemFromChest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTakeItemFromChest called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTakeItemFromChest(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdTakeItemFromShop(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTakeItemFromShop called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTakeItemFromShop(reader.ReadNetworkId(), reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdTakeItemFromAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTakeItemFromAgent called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTakeItemFromAgent(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdSpawnExplosion(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpawnExplosion called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpawnExplosion(reader.ReadNetworkId(), reader.ReadVector2(), (byte)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdExplosionHitObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdExplosionHitObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdExplosionHitObject(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdExplosionHitObject2(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdExplosionHitObject2 called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdExplosionHitObject2(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector3(), (int)reader.ReadPackedUInt32(), reader.ReadVector3());
+	}
+
+	protected static void InvokeCmdCmdFireAddTimesDamaged(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFireAddTimesDamaged called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFireAddTimesDamaged(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdSpawnFire(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpawnFire called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpawnFire(reader.ReadVector2(), reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSpawnGas(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpawnGas called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpawnGas(reader.ReadNetworkId(), reader.ReadVector2(), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
+	protected static void InvokeCmdCmdDestroyItemFromClient(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDestroyItemFromClient called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDestroyItemFromClient(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdAddItemsPlayerStart(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAddItemsPlayerStart called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAddItemsPlayerStart(GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeCmdCmdAddItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAddItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAddItem((int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdDropItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDropItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDropItem((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSpillItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpillItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpillItem((int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSpillMultipleItems(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpillMultipleItems called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpillMultipleItems(GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeCmdCmdDestroyInvItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDestroyInvItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDestroyInvItem((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdDestroyInvItemByName(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDestroyInvItemByName called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDestroyInvItemByName(reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdEquipItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdEquipItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdEquipItem(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdEquipItemWithContent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdEquipItemWithContent called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdEquipItemWithContent(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdEquipTossItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdEquipTossItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdEquipTossItem(reader.ReadString(), reader.ReadString(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdUnequipArmor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdUnequipArmor called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdUnequipArmor();
+	}
+
+	protected static void InvokeCmdCmdUnequipArmorHead(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdUnequipArmorHead called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdUnequipArmorHead();
+	}
+
+	protected static void InvokeCmdCmdHideGun(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdHideGun called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdHideGun();
+	}
+
+	protected static void InvokeCmdCmdChangeHealth(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdChangeHealth called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdChangeHealth((int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (byte)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdChangeHealthNPC(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdChangeHealthNPC called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdChangeHealthNPC(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (byte)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdChangePlayerHealthBar(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdChangePlayerHealthBar called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdChangePlayerHealthBar(reader.ReadSingle());
+	}
+
+	protected static void InvokeCmdCmdChangeHealthMax(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdChangeHealthMax called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdChangeHealthMax((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdDamageObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDamageObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDamageObject(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdAddTrait(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAddTrait called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAddTrait(reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdRemoveTrait(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRemoveTrait called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRemoveTrait(reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdRetrieveTraits(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRetrieveTraits called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRetrieveTraits(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdAddStatusEffect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAddStatusEffect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdAddStatusEffectNPC(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAddStatusEffectNPC called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAddStatusEffectNPC(reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdRemoveStatusEffect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRemoveStatusEffect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRemoveStatusEffect(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdEnterBox(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdEnterBox called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdEnterBox();
+	}
+
+	protected static void InvokeCmdCmdExitBox(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdExitBox called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdExitBox();
+	}
+
+	protected static void InvokeCmdCmdTeleport(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTeleport called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTeleport(reader.ReadVector3(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdTeleportEffects(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTeleportEffects called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTeleportEffects(reader.ReadVector3());
+	}
+
+	protected static void InvokeCmdCmdTeleportReturnEffects(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTeleportReturnEffects called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTeleportReturnEffects(reader.ReadVector3());
+	}
+
+	protected static void InvokeCmdCmdGib(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdGib called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdGib((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdDisappear(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDisappear called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDisappear();
+	}
+
+	protected static void InvokeCmdCmdDisappearNoDead(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDisappearNoDead called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDisappearNoDead();
+	}
+
+	protected static void InvokeCmdCmdSetupDeath(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetupDeath called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetupDeath(reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdRespawnAsGhost(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRespawnAsGhost called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRespawnAsGhost();
+	}
+
+	protected static void InvokeCmdCmdReturnFromGhost(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdReturnFromGhost called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdReturnFromGhost((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdReturnFromGhost2(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdReturnFromGhost2 called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdReturnFromGhost2(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdResurrectFromKnockout(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdResurrectFromKnockout called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdResurrectFromKnockout(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdResurrect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdResurrect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdResurrect(reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdFellInHole(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFellInHole called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFellInHole();
+	}
+
+	protected static void InvokeCmdCmdRetrieveUsedChunks(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRetrieveUsedChunks called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRetrieveUsedChunks();
+	}
+
+	protected static void InvokeCmdCmdDestroyWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDestroyWall called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdSendChatAnnouncement(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSendChatAnnouncement called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSendChatAnnouncement(reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSendChatMessage(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSendChatMessage called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSendChatMessage(reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdOwnCheck(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdOwnCheck called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdOwnCheck(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdOwnCheckWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdOwnCheckWall called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdOwnCheckWall(reader.ReadVector2(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdOwnCheckSlaveOwners(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdOwnCheckSlaveOwners called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdOwnCheckSlaveOwners(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdSpawnNoise(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpawnNoise called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpawnNoise(reader.ReadVector2(), reader.ReadSingle(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdSpawnAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSpawnAgent called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSpawnAgent(reader.ReadVector2(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdPlayObjectAnim(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdPlayObjectAnim called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdPlayObjectAnim(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdAgentFlash(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentFlash called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentFlash();
+	}
+
+	protected static void InvokeCmdCmdScreenEffect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdScreenEffect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdScreenEffect((byte)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdRetrieveLoadLevelStuff(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRetrieveLoadLevelStuff called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRetrieveLoadLevelStuff();
+	}
+
+	protected static void InvokeCmdCmdAcceptQuest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAcceptQuest called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAcceptQuest();
+	}
+
+	protected static void InvokeCmdCmdCompleteQuest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdCompleteQuest called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdCompleteQuest();
+	}
+
+	protected static void InvokeCmdCmdFinishLevel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFinishLevel called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFinishLevel();
+	}
+
+	protected static void InvokeCmdCmdFinishLevelRealMult(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFinishLevelRealMult called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFinishLevelRealMult();
+	}
+
+	protected static void InvokeCmdCmdCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdCharacterSelected called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdCharacterSelected(reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdCharacterSelectedInitial(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdCharacterSelectedInitial called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdCharacterSelectedInitial(reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdForceShowCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdForceShowCharacterSelect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdForceShowCharacterSelect();
+	}
+
+	protected static void InvokeCmdCmdForceHideCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdForceHideCharacterSelect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdForceHideCharacterSelect();
+	}
+
+	protected static void InvokeCmdCmdCheckIfOnHomeBaseCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdCheckIfOnHomeBaseCharacterSelect called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdCheckIfOnHomeBaseCharacterSelect();
+	}
+
+	protected static void InvokeCmdCmdFinalCheckBeforSceneChange(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFinalCheckBeforSceneChange called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFinalCheckBeforSceneChange();
+	}
+
+	protected static void InvokeCmdCmdPlayerReady(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdPlayerReady called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdPlayerReady();
+	}
+
+	protected static void InvokeCmdCmdReadyForObjects(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdReadyForObjects called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdReadyForObjects();
+	}
+
+	protected static void InvokeCmdCmdSwitchCameraAtExit(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSwitchCameraAtExit called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSwitchCameraAtExit();
+	}
+
+	protected static void InvokeCmdCmdSwitchCameraForNetworkVisibility(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSwitchCameraForNetworkVisibility called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSwitchCameraForNetworkVisibility((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdDemoOver(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDemoOver called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDemoOver();
+	}
+
+	protected static void InvokeCmdCmdQuitToMainMenu(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdQuitToMainMenu called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdQuitToMainMenu();
+	}
+
+	protected static void InvokeCmdCmdExitLevel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdExitLevel called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdExitLevel();
+	}
+
+	protected static void InvokeCmdCmdStartWithFollowers(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStartWithFollowers called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStartWithFollowers();
+	}
+
+	protected static void InvokeCmdCmdRetrieveSyringes(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdRetrieveSyringes called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdRetrieveSyringes();
+	}
+
+	protected static void InvokeCmdCmdOpenQuestSheet(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdOpenQuestSheet called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdOpenQuestSheet();
+	}
+
+	protected static void InvokeCmdCmdCloseQuestSheet(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdCloseQuestSheet called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdCloseQuestSheet();
+	}
+
+	protected static void InvokeCmdCmdSetBool(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetBool called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetBool((byte)reader.ReadPackedUInt32(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeCmdCmdSetString(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetString called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetString((byte)reader.ReadPackedUInt32(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdDontDisconnectMe(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDontDisconnectMe called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDontDisconnectMe(reader.ReadString());
+	}
+
+	public void CallCmdProvideWalkingToServer(bool isWalking)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdProvideWalkingToServer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdProvideWalkingToServer(isWalking);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdProvideWalkingToServer);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(isWalking);
+		base.SendCommandInternal(networkWriter, 0, "CmdProvideWalkingToServer");
+	}
+
+	public void CallCmdProvideRotationToServer(byte myRotation)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdProvideRotationToServer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdProvideRotationToServer(myRotation);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdProvideRotationToServer);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myRotation);
+		base.SendCommandInternal(networkWriter, 0, "CmdProvideRotationToServer");
+	}
+
+	public void CallCmdProvideInfluenceAngleToServer(byte myInfluence)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdProvideInfluenceAngleToServer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdProvideInfluenceAngleToServer(myInfluence);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdProvideInfluenceAngleToServer);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myInfluence);
+		base.SendCommandInternal(networkWriter, 0, "CmdProvideInfluenceAngleToServer");
+	}
+
+	public void CallCmdAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAttackMeleeObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAttackMeleeObject(attackObjectID, specialAbility);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAttackMeleeObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(attackObjectID);
+		networkWriter.Write(specialAbility);
+		base.SendCommandInternal(networkWriter, 0, "CmdAttackMeleeObject");
+	}
+
+	public void CallCmdNPCAttackMeleeObject(NetworkInstanceId myAgentID, NetworkInstanceId attackObjectID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdNPCAttackMeleeObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdNPCAttackMeleeObject(myAgentID, attackObjectID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdNPCAttackMeleeObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		networkWriter.Write(attackObjectID);
+		base.SendCommandInternal(networkWriter, 0, "CmdNPCAttackMeleeObject");
+	}
+
+	public void CallCmdAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAttackMeleePos called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAttackMeleePos(aimPosition, specialAbility);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAttackMeleePos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(aimPosition);
+		networkWriter.Write(specialAbility);
+		base.SendCommandInternal(networkWriter, 0, "CmdAttackMeleePos");
+	}
+
+	public void CallCmdNPCAttackMeleePos(NetworkInstanceId myAgentID, Vector2 aimPosition)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdNPCAttackMeleePos called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdNPCAttackMeleePos(myAgentID, aimPosition);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdNPCAttackMeleePos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		networkWriter.Write(aimPosition);
+		base.SendCommandInternal(networkWriter, 0, "CmdNPCAttackMeleePos");
+	}
+
+	public void CallCmdAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAttackProjectileObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAttackProjectileObject(attackObjectID, specialAbility, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAttackProjectileObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(attackObjectID);
+		networkWriter.Write(specialAbility);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectileObject");
+	}
+
+	public void CallCmdAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAttackProjectilePos called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAttackProjectilePos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(aimPosition);
+		networkWriter.Write(specialAbility);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectilePos");
+	}
+
+	public void CallCmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAttackProjectilePosMore called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAttackProjectilePosMore);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, aimPosition);
+		networkWriter.Write(specialAbility);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectilePosMore");
+	}
+
+	public void CallCmdStopHoldAttack()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStopHoldAttack called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStopHoldAttack();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStopHoldAttack);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStopHoldAttack");
+	}
+
+	public void CallCmdSendHoldAttackAimPoint(Vector2 myAimPoint)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSendHoldAttackAimPoint called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSendHoldAttackAimPoint(myAimPoint);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSendHoldAttackAimPoint);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAimPoint);
+		base.SendCommandInternal(networkWriter, 0, "CmdSendHoldAttackAimPoint");
+	}
+
+	public void CallCmdThrowItem(string itemName, Vector2 aimPosition, int itemNetID, bool noMoreLeft, float throwDist)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdThrowItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdThrowItem(itemName, aimPosition, itemNetID, noMoreLeft, throwDist);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdThrowItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		networkWriter.Write(aimPosition);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(noMoreLeft);
+		networkWriter.Write(throwDist);
+		base.SendCommandInternal(networkWriter, 0, "CmdThrowItem");
+	}
+
+	public void CallCmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMeleeHitAgent called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMeleeHitAgent(otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMeleeHitAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherAgentPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitAgent");
+	}
+
+	public void CallCmdMeleeHitMelee(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMeleeHitMelee called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMeleeHitMelee(otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMeleeHitMelee);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherAgentPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitMelee");
+	}
+
+	public void CallCmdMeleeHitObjectReal(NetworkInstanceId otherObjectNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMeleeHitObjectReal called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMeleeHitObjectReal(otherObjectNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMeleeHitObjectReal);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherObjectNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitObjectReal");
+	}
+
+	public void CallCmdMeleeHitItem(NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMeleeHitItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMeleeHitItem(itemNetID, knockToPosition, knockBackStrength, itemPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMeleeHitItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemNetID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(itemPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitItem");
+	}
+
+	public void CallCmdMeleeHitWall(Vector2 wallPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMeleeHitWall called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMeleeHitWall(wallPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMeleeHitWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(wallPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitWall");
+	}
+
+	public void CallCmdMeleeHitAftermath(NetworkInstanceId otherAgentNetID, string meleeType)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMeleeHitAftermath called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMeleeHitAftermath(otherAgentNetID, meleeType);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMeleeHitAftermath);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.Write(meleeType);
+		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitAftermath");
+	}
+
+	public void CallCmdBulletHitAgent(NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBulletHitAgent called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBulletHitAgent(otherAgentNetID, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBulletHitAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherAgentPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitAgent");
+	}
+
+	public void CallCmdBulletHitAgentTickEnd(NetworkInstanceId otherAgentNetID, int bulletNetID, int tickEndDamage, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBulletHitAgentTickEnd called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBulletHitAgentTickEnd(otherAgentNetID, bulletNetID, tickEndDamage, knockToPosition, knockBackStrength, otherAgentPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBulletHitAgentTickEnd);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		networkWriter.WritePackedUInt32((uint)tickEndDamage);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherAgentPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitAgentTickEnd");
+	}
+
+	public void CallCmdBulletHitObjectReal(NetworkInstanceId otherObjectNetID, int bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBulletHitObjectReal called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBulletHitObjectReal(otherObjectNetID, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBulletHitObjectReal);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherObjectNetID);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitObjectReal");
+	}
+
+	public void CallCmdBulletHitItem(NetworkInstanceId itemNetID, int bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBulletHitItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBulletHitItem(itemNetID, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBulletHitItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemNetID);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitItem");
+	}
+
+	public void CallCmdBulletHitWall(NetworkInstanceId wallNetID, int bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBulletHitWall called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBulletHitWall(wallNetID, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBulletHitWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(wallNetID);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitWall");
+	}
+
+	public void CallCmdAgentTouchAgent(NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentTouchAgent called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentTouchAgent(otherAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentTouchAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent");
+	}
+
+	public void CallCmdAgentTouchAgent2(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentTouchAgent2 called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentTouchAgent2(otherAgentID, knockToPosition, knockBackStrength, otherAgentPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentTouchAgent2);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherAgentPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent2");
+	}
+
+	public void CallCmdAgentTouchAgent3(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, float specificAngle)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentTouchAgent3 called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentTouchAgent3(otherAgentID, knockToPosition, knockBackStrength, otherAgentPos, specificAngle);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentTouchAgent3);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(specificAngle);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent3");
+	}
+
+	public void CallCmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdKnockBack called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdKnockBack(otherAgentNetID, myAngle, damageAmount);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdKnockBack);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.Write(myAngle);
+		networkWriter.WritePackedUInt32((uint)damageAmount);
+		base.SendCommandInternal(networkWriter, 0, "CmdKnockBack");
+	}
+
+	public void CallCmdInteract(NetworkInstanceId myNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdInteract called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdInteract(myNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdInteract);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdInteract");
+	}
+
+	public void CallCmdInteractFar(NetworkInstanceId myNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdInteractFar called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdInteractFar(myNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdInteractFar);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdInteractFar");
+	}
+
+	public void CallCmdStopInteract(NetworkInstanceId myNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStopInteract called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStopInteract(myNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStopInteract);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdStopInteract");
+	}
+
+	public void CallCmdStartOperating()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStartOperating called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStartOperating();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStartOperating);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStartOperating");
+	}
+
+	public void CallCmdStopOperating()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStopOperating called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStopOperating();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStopOperating);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStopOperating");
+	}
+
+	public void CallCmdObjectAction(NetworkInstanceId objectID, string myAction)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdObjectAction called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdObjectAction(objectID, myAction);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdObjectAction);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		base.SendCommandInternal(networkWriter, 0, "CmdObjectAction");
+	}
+
+	public void CallCmdObjectActionExtraString(NetworkInstanceId objectID, string myAction, string extraString)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdObjectActionExtraString called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdObjectActionExtraString(objectID, myAction, extraString);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdObjectActionExtraString);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		networkWriter.Write(extraString);
+		base.SendCommandInternal(networkWriter, 0, "CmdObjectActionExtraString");
+	}
+
+	public void CallCmdObjectActionExtraFloat(NetworkInstanceId objectID, string myAction, float extraFloat)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdObjectActionExtraFloat called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdObjectActionExtraFloat(objectID, myAction, extraFloat);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdObjectActionExtraFloat);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		networkWriter.Write(extraFloat);
+		base.SendCommandInternal(networkWriter, 0, "CmdObjectActionExtraFloat");
+	}
+
+	public void CallCmdSpecialAbility(string myAction, NetworkInstanceId affectedObjectID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpecialAbility called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpecialAbility(myAction, affectedObjectID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpecialAbility);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAction);
+		networkWriter.Write(affectedObjectID);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpecialAbility");
+	}
+
+	public void CallCmdClientUseItem(int itemNetID, string itemName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdClientUseItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdClientUseItem(itemNetID, itemName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdClientUseItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		base.SendCommandInternal(networkWriter, 0, "CmdClientUseItem");
+	}
+
+	public void CallCmdAgentGoHere(NetworkInstanceId agentID, Vector2 goPos, string jobType)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentGoHere called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentGoHere(agentID, goPos, jobType);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentGoHere);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(goPos);
+		networkWriter.Write(jobType);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentGoHere");
+	}
+
+	public void CallCmdAgentAttack(NetworkInstanceId agentID, NetworkInstanceId enemyID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentAttack called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentAttack(agentID, enemyID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentAttack);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(enemyID);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentAttack");
+	}
+
+	public void CallCmdTakeItemFromChest(NetworkInstanceId chestID, string itemName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTakeItemFromChest called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTakeItemFromChest(chestID, itemName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTakeItemFromChest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(chestID);
+		networkWriter.Write(itemName);
+		base.SendCommandInternal(networkWriter, 0, "CmdTakeItemFromChest");
+	}
+
+	public void CallCmdTakeItemFromShop(NetworkInstanceId agentID, string itemName, bool specialDatabase)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTakeItemFromShop called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTakeItemFromShop(agentID, itemName, specialDatabase);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTakeItemFromShop);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(itemName);
+		networkWriter.Write(specialDatabase);
+		base.SendCommandInternal(networkWriter, 0, "CmdTakeItemFromShop");
+	}
+
+	public void CallCmdTakeItemFromAgent(NetworkInstanceId agentID, string itemName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTakeItemFromAgent called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTakeItemFromAgent(agentID, itemName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTakeItemFromAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(itemName);
+		base.SendCommandInternal(networkWriter, 0, "CmdTakeItemFromAgent");
+	}
+
+	public void CallCmdSpawnExplosion(NetworkInstanceId agentID, Vector2 explosionPos, byte explosionTypeByte, bool immediateHit, int explosionNetID, bool mustHitOnServer)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpawnExplosion called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpawnExplosion(agentID, explosionPos, explosionTypeByte, immediateHit, explosionNetID, mustHitOnServer);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpawnExplosion);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(explosionPos);
+		networkWriter.WritePackedUInt32((uint)explosionTypeByte);
+		networkWriter.Write(immediateHit);
+		networkWriter.WritePackedUInt32((uint)explosionNetID);
+		networkWriter.Write(mustHitOnServer);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpawnExplosion");
+	}
+
+	public void CallCmdExplosionHitObject(NetworkInstanceId objectID, int explosionNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdExplosionHitObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdExplosionHitObject(objectID, explosionNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdExplosionHitObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.WritePackedUInt32((uint)explosionNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdExplosionHitObject");
+	}
+
+	public void CallCmdExplosionHitObject2(NetworkInstanceId objectID, int explosionNetID, Vector3 knockToPosition, int knockBackStrength, Vector3 otherObjectPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdExplosionHitObject2 called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdExplosionHitObject2(objectID, explosionNetID, knockToPosition, knockBackStrength, otherObjectPos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdExplosionHitObject2);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.WritePackedUInt32((uint)explosionNetID);
+		networkWriter.Write(knockToPosition);
+		networkWriter.WritePackedUInt32((uint)knockBackStrength);
+		networkWriter.Write(otherObjectPos);
+		base.SendCommandInternal(networkWriter, 0, "CmdExplosionHitObject2");
+	}
+
+	public void CallCmdFireAddTimesDamaged(NetworkInstanceId fireID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFireAddTimesDamaged called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFireAddTimesDamaged(fireID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFireAddTimesDamaged);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(fireID);
+		base.SendCommandInternal(networkWriter, 0, "CmdFireAddTimesDamaged");
+	}
+
+	public void CallCmdSpawnFire(Vector2 firePos, NetworkInstanceId burningObjectID, bool noObject, int fireNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpawnFire called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpawnFire(firePos, burningObjectID, noObject, fireNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpawnFire);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(firePos);
+		networkWriter.Write(burningObjectID);
+		networkWriter.Write(noObject);
+		networkWriter.WritePackedUInt32((uint)fireNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpawnFire");
+	}
+
+	public void CallCmdSpawnGas(NetworkInstanceId gasObjectID, Vector2 gasPos, string[] gasContentsArray)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpawnGas called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpawnGas(gasObjectID, gasPos, gasContentsArray);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpawnGas);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(gasObjectID);
+		networkWriter.Write(gasPos);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, gasContentsArray);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpawnGas");
+	}
+
+	public void CallCmdDestroyItemFromClient(NetworkInstanceId itemID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDestroyItemFromClient called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDestroyItemFromClient(itemID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyItemFromClient);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemID);
+		base.SendCommandInternal(networkWriter, 0, "CmdDestroyItemFromClient");
+	}
+
+	public void CallCmdAddItemsPlayerStart(string[] itemArray, int[] itemNetIDArray)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAddItemsPlayerStart called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAddItemsPlayerStart(itemArray, itemNetIDArray);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddItemsPlayerStart);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, itemNetIDArray);
+		base.SendCommandInternal(networkWriter, 0, "CmdAddItemsPlayerStart");
+	}
+
+	public void CallCmdAddItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAddItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAddItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		base.SendCommandInternal(networkWriter, 0, "CmdAddItem");
+	}
+
+	public void CallCmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDropItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDropItem(amountToDrop, amountAfterDrop, actionsAfterDrop, itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDropItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)amountToDrop);
+		networkWriter.WritePackedUInt32((uint)amountAfterDrop);
+		networkWriter.Write(actionsAfterDrop);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		base.SendCommandInternal(networkWriter, 0, "CmdDropItem");
+	}
+
+	public void CallCmdSpillItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpillItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpillItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpillItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpillItem");
+	}
+
+	public void CallCmdSpillMultipleItems(int[] itemNetID, string[] itemName, int[] itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int[] slotNumber, bool notNew, bool puttingBack, string[] itemType, bool[] isWeapon, int[] tiedToItemCode, bool[] identifiedContents, int[] specificChunk, int[] specificSector)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpillMultipleItems called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpillMultipleItems(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpillMultipleItems);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, itemNetID);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemName);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemType);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, isWeapon);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, tiedToItemCode);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, identifiedContents);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, specificChunk);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, specificSector);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpillMultipleItems");
+	}
+
+	public void CallCmdDestroyInvItem(int itemNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDestroyInvItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDestroyInvItem(itemNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyInvItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdDestroyInvItem");
+	}
+
+	public void CallCmdDestroyInvItemByName(string invItemName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDestroyInvItemByName called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDestroyInvItemByName(invItemName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyInvItemByName);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(invItemName);
+		base.SendCommandInternal(networkWriter, 0, "CmdDestroyInvItemByName");
+	}
+
+	public void CallCmdEquipItem(string itemName, bool sfx)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdEquipItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdEquipItem(itemName, sfx);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdEquipItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		networkWriter.Write(sfx);
+		base.SendCommandInternal(networkWriter, 0, "CmdEquipItem");
+	}
+
+	public void CallCmdEquipItemWithContent(string itemName, string[] itemContent, bool sfx)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdEquipItemWithContent called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdEquipItemWithContent(itemName, itemContent, sfx);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdEquipItemWithContent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemContent);
+		networkWriter.Write(sfx);
+		base.SendCommandInternal(networkWriter, 0, "CmdEquipItemWithContent");
+	}
+
+	public void CallCmdEquipTossItem(string itemName, string spriteName, NetworkInstanceId hoistingObjectID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdEquipTossItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdEquipTossItem(itemName, spriteName, hoistingObjectID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdEquipTossItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		networkWriter.Write(spriteName);
+		networkWriter.Write(hoistingObjectID);
+		base.SendCommandInternal(networkWriter, 0, "CmdEquipTossItem");
+	}
+
+	public void CallCmdUnequipArmor()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdUnequipArmor called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdUnequipArmor();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdUnequipArmor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdUnequipArmor");
+	}
+
+	public void CallCmdUnequipArmorHead()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdUnequipArmorHead called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdUnequipArmorHead();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdUnequipArmorHead);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdUnequipArmorHead");
+	}
+
+	public void CallCmdHideGun()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdHideGun called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdHideGun();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdHideGun);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdHideGun");
+	}
+
+	public void CallCmdChangeHealth(int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdChangeHealth called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdChangeHealth(healthNum, damagerObjectName, finalHealthNum, extraVar);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdChangeHealth);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)healthNum);
+		networkWriter.Write(damagerObjectName);
+		networkWriter.WritePackedUInt32((uint)finalHealthNum);
+		networkWriter.WritePackedUInt32((uint)extraVar);
+		base.SendCommandInternal(networkWriter, 0, "CmdChangeHealth");
+	}
+
+	public void CallCmdChangeHealthNPC(NetworkInstanceId agentID, int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdChangeHealthNPC called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdChangeHealthNPC(agentID, healthNum, damagerObjectName, finalHealthNum, extraVar);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdChangeHealthNPC);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.WritePackedUInt32((uint)healthNum);
+		networkWriter.Write(damagerObjectName);
+		networkWriter.WritePackedUInt32((uint)finalHealthNum);
+		networkWriter.WritePackedUInt32((uint)extraVar);
+		base.SendCommandInternal(networkWriter, 0, "CmdChangeHealthNPC");
+	}
+
+	public void CallCmdChangePlayerHealthBar(float myHealth)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdChangePlayerHealthBar called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdChangePlayerHealthBar(myHealth);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdChangePlayerHealthBar);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myHealth);
+		base.SendCommandInternal(networkWriter, 0, "CmdChangePlayerHealthBar");
+	}
+
+	public void CallCmdChangeHealthMax(int healthMax)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdChangeHealthMax called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdChangeHealthMax(healthMax);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdChangeHealthMax);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)healthMax);
+		base.SendCommandInternal(networkWriter, 0, "CmdChangeHealthMax");
+	}
+
+	public void CallCmdDamageObject(NetworkInstanceId objectID, int damageVal)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDamageObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDamageObject(objectID, damageVal);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDamageObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.WritePackedUInt32((uint)damageVal);
+		base.SendCommandInternal(networkWriter, 0, "CmdDamageObject");
+	}
+
+	public void CallCmdAddTrait(string traitName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAddTrait called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAddTrait(traitName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddTrait);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(traitName);
+		base.SendCommandInternal(networkWriter, 0, "CmdAddTrait");
+	}
+
+	public void CallCmdRemoveTrait(string traitName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRemoveTrait called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRemoveTrait(traitName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRemoveTrait);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(traitName);
+		base.SendCommandInternal(networkWriter, 0, "CmdRemoveTrait");
+	}
+
+	public void CallCmdRetrieveTraits(NetworkInstanceId myAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRetrieveTraits called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRetrieveTraits(myAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRetrieveTraits);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveTraits");
+	}
+
+	public void CallCmdAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAddStatusEffect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAddStatusEffect(statusEffectName, causingAgentID, showText);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddStatusEffect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statusEffectName);
+		networkWriter.Write(causingAgentID);
+		networkWriter.Write(showText);
+		base.SendCommandInternal(networkWriter, 0, "CmdAddStatusEffect");
+	}
+
+	public void CallCmdAddStatusEffectNPC(NetworkInstanceId agentID, string statusEffectName, NetworkInstanceId causingAgentID, bool showText)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAddStatusEffectNPC called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAddStatusEffectNPC(agentID, statusEffectName, causingAgentID, showText);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddStatusEffectNPC);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(statusEffectName);
+		networkWriter.Write(causingAgentID);
+		networkWriter.Write(showText);
+		base.SendCommandInternal(networkWriter, 0, "CmdAddStatusEffectNPC");
+	}
+
+	public void CallCmdRemoveStatusEffect(string statusEffectName, bool showText)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRemoveStatusEffect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRemoveStatusEffect(statusEffectName, showText);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRemoveStatusEffect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statusEffectName);
+		networkWriter.Write(showText);
+		base.SendCommandInternal(networkWriter, 0, "CmdRemoveStatusEffect");
+	}
+
+	public void CallCmdEnterBox()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdEnterBox called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdEnterBox();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdEnterBox);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdEnterBox");
+	}
+
+	public void CallCmdExitBox()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdExitBox called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdExitBox();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdExitBox);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdExitBox");
+	}
+
+	public void CallCmdTeleport(Vector3 pos, bool bringOthers)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTeleport called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTeleport(pos, bringOthers);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTeleport);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		networkWriter.Write(bringOthers);
+		base.SendCommandInternal(networkWriter, 0, "CmdTeleport");
+	}
+
+	public void CallCmdTeleportEffects(Vector3 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTeleportEffects called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTeleportEffects(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTeleportEffects);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		base.SendCommandInternal(networkWriter, 0, "CmdTeleportEffects");
+	}
+
+	public void CallCmdTeleportReturnEffects(Vector3 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTeleportReturnEffects called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTeleportReturnEffects(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTeleportReturnEffects);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		base.SendCommandInternal(networkWriter, 0, "CmdTeleportReturnEffects");
+	}
+
+	public void CallCmdGib(int gibType)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdGib called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdGib(gibType);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdGib);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)gibType);
+		base.SendCommandInternal(networkWriter, 0, "CmdGib");
+	}
+
+	public void CallCmdDisappear()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDisappear called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDisappear();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDisappear);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdDisappear");
+	}
+
+	public void CallCmdDisappearNoDead()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDisappearNoDead called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDisappearNoDead();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDisappearNoDead);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdDisappearNoDead");
+	}
+
+	public void CallCmdSetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetupDeath called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetupDeath(knockedOut, arrested, resurrect);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetupDeath);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(knockedOut);
+		networkWriter.Write(arrested);
+		networkWriter.Write(resurrect);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetupDeath");
+	}
+
+	public void CallCmdRespawnAsGhost()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRespawnAsGhost called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRespawnAsGhost();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRespawnAsGhost);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdRespawnAsGhost");
+	}
+
+	public void CallCmdReturnFromGhost(int myHealth)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdReturnFromGhost called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdReturnFromGhost(myHealth);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdReturnFromGhost);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myHealth);
+		base.SendCommandInternal(networkWriter, 0, "CmdReturnFromGhost");
+	}
+
+	public void CallCmdReturnFromGhost2(NetworkInstanceId myAgentID, int myHealth)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdReturnFromGhost2 called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdReturnFromGhost2(myAgentID, myHealth);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdReturnFromGhost2);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		networkWriter.WritePackedUInt32((uint)myHealth);
+		base.SendCommandInternal(networkWriter, 0, "CmdReturnFromGhost2");
+	}
+
+	public void CallCmdResurrectFromKnockout(NetworkInstanceId myAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdResurrectFromKnockout called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdResurrectFromKnockout(myAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdResurrectFromKnockout);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdResurrectFromKnockout");
+	}
+
+	public void CallCmdResurrect(bool wasKnockedOut, int agentHealth)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdResurrect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdResurrect(wasKnockedOut, agentHealth);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdResurrect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(wasKnockedOut);
+		networkWriter.WritePackedUInt32((uint)agentHealth);
+		base.SendCommandInternal(networkWriter, 0, "CmdResurrect");
+	}
+
+	public void CallCmdFellInHole()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFellInHole called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFellInHole();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFellInHole);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdFellInHole");
+	}
+
+	public void CallCmdRetrieveUsedChunks()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRetrieveUsedChunks called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRetrieveUsedChunks();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRetrieveUsedChunks);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveUsedChunks");
+	}
+
+	public void CallCmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDestroyWall called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDestroyWall(wallPos, objectPos, burntDown);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, wallPos);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, objectPos);
+		networkWriter.Write(burntDown);
+		base.SendCommandInternal(networkWriter, 0, "CmdDestroyWall");
+	}
+
+	public void CallCmdSendChatAnnouncement(string myMessage, string myMessage2, string myMessage3, int myMessage4)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSendChatAnnouncement called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSendChatAnnouncement(myMessage, myMessage2, myMessage3, myMessage4);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSendChatAnnouncement);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myMessage);
+		networkWriter.Write(myMessage2);
+		networkWriter.Write(myMessage3);
+		networkWriter.WritePackedUInt32((uint)myMessage4);
+		base.SendCommandInternal(networkWriter, 0, "CmdSendChatAnnouncement");
+	}
+
+	public void CallCmdSendChatMessage(string myMessage)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSendChatMessage called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSendChatMessage(myMessage);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSendChatMessage);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myMessage);
+		base.SendCommandInternal(networkWriter, 0, "CmdSendChatMessage");
+	}
+
+	public void CallCmdOwnCheck(NetworkInstanceId affectedGameObjectID, int ownCheckNum, int strikes, int fireID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdOwnCheck called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdOwnCheck(affectedGameObjectID, ownCheckNum, strikes, fireID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdOwnCheck);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(affectedGameObjectID);
+		networkWriter.WritePackedUInt32((uint)ownCheckNum);
+		networkWriter.WritePackedUInt32((uint)strikes);
+		networkWriter.WritePackedUInt32((uint)fireID);
+		base.SendCommandInternal(networkWriter, 0, "CmdOwnCheck");
+	}
+
+	public void CallCmdOwnCheckWall(Vector2 wallPos, int ownCheckNum, int strikes, int fireID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdOwnCheckWall called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdOwnCheckWall(wallPos, ownCheckNum, strikes, fireID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdOwnCheckWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(wallPos);
+		networkWriter.WritePackedUInt32((uint)ownCheckNum);
+		networkWriter.WritePackedUInt32((uint)strikes);
+		networkWriter.WritePackedUInt32((uint)fireID);
+		base.SendCommandInternal(networkWriter, 0, "CmdOwnCheckWall");
+	}
+
+	public void CallCmdOwnCheckSlaveOwners(NetworkInstanceId slaveID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdOwnCheckSlaveOwners called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdOwnCheckSlaveOwners(slaveID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdOwnCheckSlaveOwners);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(slaveID);
+		base.SendCommandInternal(networkWriter, 0, "CmdOwnCheckSlaveOwners");
+	}
+
+	public void CallCmdSpawnNoise(Vector2 noisePos, float noiseVolume, NetworkInstanceId sourceObjectID, string noiseType, NetworkInstanceId searchAgentSourceID, bool dontAttract, NetworkInstanceId targetAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpawnNoise called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpawnNoise(noisePos, noiseVolume, sourceObjectID, noiseType, searchAgentSourceID, dontAttract, targetAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpawnNoise);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(noisePos);
+		networkWriter.Write(noiseVolume);
+		networkWriter.Write(sourceObjectID);
+		networkWriter.Write(noiseType);
+		networkWriter.Write(searchAgentSourceID);
+		networkWriter.Write(dontAttract);
+		networkWriter.Write(targetAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpawnNoise");
+	}
+
+	public void CallCmdSpawnAgent(Vector2 spawnLocation, NetworkInstanceId cameFromAgentID, string agentType, string spawnType)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSpawnAgent called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSpawnAgent(spawnLocation, cameFromAgentID, agentType, spawnType);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSpawnAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(spawnLocation);
+		networkWriter.Write(cameFromAgentID);
+		networkWriter.Write(agentType);
+		networkWriter.Write(spawnType);
+		base.SendCommandInternal(networkWriter, 0, "CmdSpawnAgent");
+	}
+
+	public void CallCmdPlayObjectAnim(NetworkInstanceId objectID, int animNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdPlayObjectAnim called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdPlayObjectAnim(objectID, animNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdPlayObjectAnim);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.WritePackedUInt32((uint)animNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdPlayObjectAnim");
+	}
+
+	public void CallCmdAgentFlash()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentFlash called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentFlash();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentFlash);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentFlash");
+	}
+
+	public void CallCmdScreenEffect(byte effectNameByte)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdScreenEffect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdScreenEffect(effectNameByte);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdScreenEffect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)effectNameByte);
+		base.SendCommandInternal(networkWriter, 0, "CmdScreenEffect");
+	}
+
+	public void CallCmdRetrieveLoadLevelStuff()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRetrieveLoadLevelStuff called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRetrieveLoadLevelStuff();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRetrieveLoadLevelStuff);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveLoadLevelStuff");
+	}
+
+	public void CallCmdAcceptQuest()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAcceptQuest called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAcceptQuest();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAcceptQuest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdAcceptQuest");
+	}
+
+	public void CallCmdCompleteQuest()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdCompleteQuest called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdCompleteQuest();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCompleteQuest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdCompleteQuest");
+	}
+
+	public void CallCmdFinishLevel()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFinishLevel called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFinishLevel();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFinishLevel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdFinishLevel");
+	}
+
+	public void CallCmdFinishLevelRealMult()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFinishLevelRealMult called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFinishLevelRealMult();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFinishLevelRealMult);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdFinishLevelRealMult");
+	}
+
+	public void CallCmdCharacterSelected(string characterName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdCharacterSelected called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdCharacterSelected(characterName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCharacterSelected);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(characterName);
+		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelected");
+	}
+
+	public void CallCmdCharacterSelectedInitial(string characterName)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdCharacterSelectedInitial called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdCharacterSelectedInitial(characterName);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCharacterSelectedInitial);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(characterName);
+		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitial");
+	}
+
+	public void CallCmdForceShowCharacterSelect()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdForceShowCharacterSelect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdForceShowCharacterSelect();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdForceShowCharacterSelect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdForceShowCharacterSelect");
+	}
+
+	public void CallCmdForceHideCharacterSelect()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdForceHideCharacterSelect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdForceHideCharacterSelect();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdForceHideCharacterSelect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdForceHideCharacterSelect");
+	}
+
+	public void CallCmdCheckIfOnHomeBaseCharacterSelect()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdCheckIfOnHomeBaseCharacterSelect called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdCheckIfOnHomeBaseCharacterSelect();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCheckIfOnHomeBaseCharacterSelect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdCheckIfOnHomeBaseCharacterSelect");
+	}
+
+	public void CallCmdFinalCheckBeforSceneChange()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFinalCheckBeforSceneChange called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFinalCheckBeforSceneChange();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFinalCheckBeforSceneChange);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdFinalCheckBeforSceneChange");
+	}
+
+	public void CallCmdPlayerReady()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdPlayerReady called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdPlayerReady();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdPlayerReady);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdPlayerReady");
+	}
+
+	public void CallCmdReadyForObjects()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdReadyForObjects called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdReadyForObjects();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdReadyForObjects);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdReadyForObjects");
+	}
+
+	public void CallCmdSwitchCameraAtExit()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSwitchCameraAtExit called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSwitchCameraAtExit();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSwitchCameraAtExit);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdSwitchCameraAtExit");
+	}
+
+	public void CallCmdSwitchCameraForNetworkVisibility(int myPlayerColor)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSwitchCameraForNetworkVisibility called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSwitchCameraForNetworkVisibility(myPlayerColor);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSwitchCameraForNetworkVisibility);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myPlayerColor);
+		base.SendCommandInternal(networkWriter, 0, "CmdSwitchCameraForNetworkVisibility");
+	}
+
+	public void CallCmdDemoOver()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDemoOver called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDemoOver();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDemoOver);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdDemoOver");
+	}
+
+	public void CallCmdQuitToMainMenu()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdQuitToMainMenu called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdQuitToMainMenu();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdQuitToMainMenu);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdQuitToMainMenu");
+	}
+
+	public void CallCmdExitLevel()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdExitLevel called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdExitLevel();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdExitLevel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdExitLevel");
+	}
+
+	public void CallCmdStartWithFollowers()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStartWithFollowers called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStartWithFollowers();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStartWithFollowers);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStartWithFollowers");
+	}
+
+	public void CallCmdRetrieveSyringes()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdRetrieveSyringes called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdRetrieveSyringes();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdRetrieveSyringes);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveSyringes");
+	}
+
+	public void CallCmdOpenQuestSheet()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdOpenQuestSheet called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdOpenQuestSheet();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdOpenQuestSheet);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdOpenQuestSheet");
+	}
+
+	public void CallCmdCloseQuestSheet()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdCloseQuestSheet called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdCloseQuestSheet();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCloseQuestSheet);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdCloseQuestSheet");
+	}
+
+	public void CallCmdSetBool(byte boolType, bool setting)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetBool called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetBool(boolType, setting);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetBool);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)boolType);
+		networkWriter.Write(setting);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetBool");
+	}
+
+	public void CallCmdSetString(byte stringType, string setting)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetString called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetString(stringType, setting);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetString);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)stringType);
+		networkWriter.Write(setting);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetString");
+	}
+
+	public void CallCmdDontDisconnectMe(string playerUniqueID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDontDisconnectMe called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDontDisconnectMe(playerUniqueID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDontDisconnectMe);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(playerUniqueID);
+		base.SendCommandInternal(networkWriter, 0, "CmdDontDisconnectMe");
+	}
+
+	protected static void InvokeRpcRpcAttackMeleeObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAttackMeleeObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAttackMeleeObject(reader.ReadNetworkId(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcAttackMeleePos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAttackMeleePos called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAttackMeleePos(reader.ReadVector2(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcAttackProjectileObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAttackProjectileObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAttackProjectileObject(reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAttackProjectilePos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAttackProjectilePos called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAttackProjectilePosMore(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAttackProjectilePosMore called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAttackProjectilePosMore(GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeRpcRpcStopHoldAttack(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStopHoldAttack called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStopHoldAttack();
+	}
+
+	protected static void InvokeRpcRpcSendHoldAttackAimPoint(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSendHoldAttackAimPoint called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSendHoldAttackAimPoint(reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcThrowItemAtObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcThrowItemAtObject called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcThrowItemAtObject(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcThrowItemAtPos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcThrowItemAtPos called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcThrowItemAtPos(reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcMeleeHitObjectFake(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcMeleeHitObjectFake called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcMeleeHitObjectFake(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcMeleeHitAftermath(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcMeleeHitAftermath called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcMeleeHitAftermath(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcTurnOffLights(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTurnOffLights called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTurnOffLights((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcInteractSuccess(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcInteractSuccess called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcInteractSuccess(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcInteractSuccessLoadItemsFromChest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromChest called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChest(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader));
+	}
+
+	protected static void InvokeRpcRpcInteractSuccessLoadItemsFromInventory(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromInventory called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromInventory(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeRpcRpcInteractSuccessLoadItemsFromChestAndInventory(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcInteractSuccessLoadItemsFromChestAndInventory called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcInteractSuccessLoadItemsFromChestAndInventory(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeRpcRpcInteractFail(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcInteractFail called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcInteractFail(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcObjectAction(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcObjectAction called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcObjectAction(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcObjectActionExtraString(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcObjectActionExtraString called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcObjectActionExtraString(reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcObjectActionExtraFloat(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcObjectActionExtraFloat called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcObjectActionExtraFloat(reader.ReadNetworkId(), reader.ReadString(), reader.ReadSingle());
+	}
+
+	protected static void InvokeRpcRpcSpecialAbility(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSpecialAbility called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSpecialAbility(reader.ReadString(), reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcItemFunction(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcItemFunction called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcItemFunction(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcChangeSlaveOwners(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangeSlaveOwners called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangeSlaveOwners(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayNetworkInstanceId_None(reader));
+	}
+
+	protected static void InvokeRpcRpcTakeItemFromChest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTakeItemFromChest called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTakeItemFromChest(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcTakeItemFromShop(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTakeItemFromShop called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTakeItemFromShop(reader.ReadNetworkId(), reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcTakeItemFromAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTakeItemFromAgent called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTakeItemFromAgent(reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcSpawnExplosion(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSpawnExplosion called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSpawnExplosion(reader.ReadNetworkId(), reader.ReadVector2(), (byte)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcDestroyQuestMarker(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDestroyQuestMarker called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDestroyQuestMarker(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcAddItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddItem called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddItem((int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcDestroyInvItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDestroyInvItem called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDestroyInvItem((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcDestroyInvItemByName(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDestroyInvItemByName called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDestroyInvItemByName(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcEquipItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcEquipItem called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcEquipItem(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcEquipItemWithContent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcEquipItemWithContent called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcEquipItemWithContent(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcEquipTossItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcEquipTossItem called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcEquipTossItem(reader.ReadString(), reader.ReadString(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcUnequipArmor(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnequipArmor called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnequipArmor();
+	}
+
+	protected static void InvokeRpcRpcUnequipArmorHead(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnequipArmorHead called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnequipArmorHead();
+	}
+
+	protected static void InvokeRpcRpcIdentifySyringe(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcIdentifySyringe called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcIdentifySyringe(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcHideGun(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcHideGun called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcHideGun();
+	}
+
+	protected static void InvokeRpcRpcChangePlayerHealthBar(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangePlayerHealthBar called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangePlayerHealthBar(reader.ReadSingle());
+	}
+
+	protected static void InvokeRpcRpcChangeHealth(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangeHealth called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangeHealth(reader.ReadSingle());
+	}
+
+	protected static void InvokeRpcRpcChangeHealthFromServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangeHealthFromServer called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangeHealthFromServer((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcChangeHealthMax(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangeHealthMax called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangeHealthMax((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAddTrait(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddTrait called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddTrait(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcRemoveTrait(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRemoveTrait called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRemoveTrait(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcAddStatusEffect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddStatusEffect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcRemoveStatusEffect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRemoveStatusEffect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRemoveStatusEffect(reader.ReadString(), reader.ReadBoolean(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcEnterBox(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcEnterBox called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcEnterBox();
+	}
+
+	protected static void InvokeRpcRpcExitBox(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcExitBox called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcExitBox();
+	}
+
+	protected static void InvokeRpcRpcTeleportEffects(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTeleportEffects called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTeleportEffects(reader.ReadVector3());
+	}
+
+	protected static void InvokeRpcRpcTeleportReturnEffects(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTeleportReturnEffects called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTeleportReturnEffects(reader.ReadVector3());
+	}
+
+	protected static void InvokeRpcRpcGib(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcGib called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcGib((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcDisappear(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDisappear called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDisappear();
+	}
+
+	protected static void InvokeRpcRpcDisappearNoDead(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDisappearNoDead called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDisappearNoDead();
+	}
+
+	protected static void InvokeRpcRpcSetupDeath(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetupDeath called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetupDeath(reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcRespawnAsGhost(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRespawnAsGhost called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRespawnAsGhost();
+	}
+
+	protected static void InvokeRpcRpcReturnFromGhost(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcReturnFromGhost called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcReturnFromGhost((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcResurrectFromKnockout(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcResurrectFromKnockout called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcResurrectFromKnockout(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcResurrect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcResurrect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcResurrect(reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcFellInHole(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFellInHole called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFellInHole();
+	}
+
+	protected static void InvokeRpcRpcDestroyWall(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDestroyWall called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcSay(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSay called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSay(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcSayDialogue(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSayDialogue called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSayDialogue(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcSendChatAnnouncement(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSendChatAnnouncement called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSendChatAnnouncement(reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSendChatMessage(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSendChatMessage called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSendChatMessage(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcSetRel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetRel called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetRel(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcPlayObjectAnim(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcPlayObjectAnim called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcPlayObjectAnim(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAgentFlash(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAgentFlash called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAgentFlash();
+	}
+
+	protected static void InvokeRpcRpcScreenEffect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcScreenEffect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcScreenEffect((byte)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAcceptQuest(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAcceptQuest called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAcceptQuest();
+	}
+
+	protected static void InvokeRpcRpcPlayQuestNotification(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcPlayQuestNotification called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcPlayQuestNotification(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadNetworkId(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcUnlock(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnlock called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnlock(reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcUnlockAll(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnlockAll called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnlockAll(reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcUnlockProgressAll(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnlockProgressAll called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnlockProgressAll(reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcAddSkillPoints(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddSkillPoints called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddSkillPoints(reader.ReadString(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAddToStatInt(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddToStatInt called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddToStatInt(reader.ReadString(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcAddToStatBool(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddToStatBool called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddToStatBool(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcLevelFeelingEvent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcLevelFeelingEvent called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcLevelFeelingEvent((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSpawnBombFalling(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSpawnBombFalling called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSpawnBombFalling(reader.ReadVector3());
+	}
+
+	protected static void InvokeRpcRpcEndLevelFeeling(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcEndLevelFeeling called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcEndLevelFeeling();
+	}
+
+	protected static void InvokeRpcRpcStopClock(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStopClock called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStopClock();
+	}
+
+	protected static void InvokeRpcRpcFinishLevel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFinishLevel called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFinishLevel();
+	}
+
+	protected static void InvokeRpcRpcFinishLevelAll(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFinishLevelAll called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFinishLevelAll();
+	}
+
+	protected static void InvokeRpcRpcCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcCharacterSelected called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcCharacterSelected(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcForceShowCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcForceShowCharacterSelect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcForceShowCharacterSelect();
+	}
+
+	protected static void InvokeRpcRpcForceHideCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcForceHideCharacterSelect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcForceHideCharacterSelect();
+	}
+
+	protected static void InvokeRpcRpcFinalCheckBeforSceneChange(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFinalCheckBeforSceneChange called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFinalCheckBeforSceneChange();
+	}
+
+	protected static void InvokeRpcRpcCancelFinalCheckBeforeSceneChange(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcCancelFinalCheckBeforeSceneChange called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcCancelFinalCheckBeforeSceneChange();
+	}
+
+	protected static void InvokeRpcRpcPlayerReady(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcPlayerReady called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcPlayerReady();
+	}
+
+	protected static void InvokeRpcRpcRealAwake(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRealAwake called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRealAwake();
+	}
+
+	protected static void InvokeRpcRpcSwitchCameraAtExit(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSwitchCameraAtExit called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSwitchCameraAtExit();
+	}
+
+	protected static void InvokeRpcRpcAllDead(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAllDead called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAllDead(reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcSuicide(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSuicide called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSuicide(reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcFadeOut(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFadeOut called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFadeOut();
+	}
+
+	protected static void InvokeRpcRpcNextLevel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcNextLevel called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcNextLevel();
+	}
+
+	protected static void InvokeRpcRpcFloorComplete(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFloorComplete called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFloorComplete();
+	}
+
+	protected static void InvokeRpcRpcRestartGame(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcRestartGame called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcRestartGame((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcQuitToMainMenu(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcQuitToMainMenu called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcQuitToMainMenu();
+	}
+
+	protected static void InvokeRpcRpcCantPressGameplayButtons(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcCantPressGameplayButtons called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcCantPressGameplayButtons(reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcClearPlayerData(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcClearPlayerData called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcClearPlayerData((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetBool(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetBool called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetBool((byte)reader.ReadPackedUInt32(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcSetString(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetString called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetString((byte)reader.ReadPackedUInt32(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcDisconnectNotify(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDisconnectNotify called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDisconnectNotify(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcDisconnectNotify2(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDisconnectNotify2 called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDisconnectNotify2(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcSuccessfulReconnect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSuccessfulReconnect called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSuccessfulReconnect(reader.ReadString(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcServerQuit(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcServerQuit called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcServerQuit();
+	}
+
+	protected static void InvokeRpcTargetRetrieveAllSlaveOwners(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveAllSlaveOwners called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveAllSlaveOwners(ClientScene.readyConnection, reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayNetworkInstanceId_None(reader));
+	}
+
+	protected static void InvokeRpcTargetRetrieveTraits(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveTraits called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveTraits(ClientScene.readyConnection, reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
+	protected static void InvokeRpcTargetRetrieveUsedChunks(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveUsedChunks called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveUsedChunks(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayInt16_None(reader));
+	}
+
+	protected static void InvokeRpcTargetRetrieveLoadLevelStuff(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
+	protected static void InvokeRpcTargetGotAllQuests(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetGotAllQuests called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetGotAllQuests(ClientScene.readyConnection);
+	}
+
+	protected static void InvokeRpcTargetRetrieveQuests(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveQuests called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveQuests(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcTargetCheckIfOnHomeBaseCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetCheckIfOnHomeBaseCharacterSelect called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetCheckIfOnHomeBaseCharacterSelect(ClientScene.readyConnection);
+	}
+
+	protected static void InvokeRpcTargetSetNewCharacterEveryLevel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetSetNewCharacterEveryLevel called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetSetNewCharacterEveryLevel(ClientScene.readyConnection, reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcTargetRetrieveSyringes(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveSyringes called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveSyringes(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
+	public void CallRpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAttackMeleeObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAttackMeleeObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(attackObjectID);
+		networkWriter.Write(specialAbility);
+		this.SendRPCInternal(networkWriter, 0, "RpcAttackMeleeObject");
+	}
+
+	public void CallRpcAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAttackMeleePos called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAttackMeleePos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(aimPosition);
+		networkWriter.Write(specialAbility);
+		this.SendRPCInternal(networkWriter, 0, "RpcAttackMeleePos");
+	}
+
+	public void CallRpcAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID, int NPCAngle)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAttackProjectileObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAttackProjectileObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(attackObjectID);
+		networkWriter.Write(specialAbility);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		networkWriter.WritePackedUInt32((uint)NPCAngle);
+		this.SendRPCInternal(networkWriter, 0, "RpcAttackProjectileObject");
+	}
+
+	public void CallRpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAttackProjectilePos called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAttackProjectilePos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(aimPosition);
+		networkWriter.Write(specialAbility);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcAttackProjectilePos");
+	}
+
+	public void CallRpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAttackProjectilePosMore called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAttackProjectilePosMore);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, aimPosition);
+		networkWriter.Write(specialAbility);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, bulletNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcAttackProjectilePosMore");
+	}
+
+	public void CallRpcStopHoldAttack()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStopHoldAttack called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStopHoldAttack);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcStopHoldAttack");
+	}
+
+	public void CallRpcSendHoldAttackAimPoint(Vector2 myAimPoint)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSendHoldAttackAimPoint called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSendHoldAttackAimPoint);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAimPoint);
+		this.SendRPCInternal(networkWriter, 0, "RpcSendHoldAttackAimPoint");
+	}
+
+	public void CallRpcThrowItemAtObject(NetworkInstanceId attackObjectID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcThrowItemAtObject called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcThrowItemAtObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(attackObjectID);
+		this.SendRPCInternal(networkWriter, 0, "RpcThrowItemAtObject");
+	}
+
+	public void CallRpcThrowItemAtPos(Vector2 aimPosition)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcThrowItemAtPos called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcThrowItemAtPos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(aimPosition);
+		this.SendRPCInternal(networkWriter, 0, "RpcThrowItemAtPos");
+	}
+
+	public void CallRpcMeleeHitObjectFake(NetworkInstanceId objectID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcMeleeHitObjectFake called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcMeleeHitObjectFake);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		this.SendRPCInternal(networkWriter, 0, "RpcMeleeHitObjectFake");
+	}
+
+	public void CallRpcMeleeHitAftermath(NetworkInstanceId otherAgentNetID, string meleeType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcMeleeHitAftermath called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcMeleeHitAftermath);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentNetID);
+		networkWriter.Write(meleeType);
+		this.SendRPCInternal(networkWriter, 0, "RpcMeleeHitAftermath");
+	}
+
+	public void CallRpcTurnOffLights(int chunkID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTurnOffLights called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTurnOffLights);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)chunkID);
+		this.SendRPCInternal(networkWriter, 0, "RpcTurnOffLights");
+	}
+
+	public void CallRpcInteractSuccess(NetworkInstanceId myNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcInteractSuccess called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractSuccess);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccess");
+	}
+
+	public void CallRpcInteractSuccessLoadItemsFromChest(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcInteractSuccessLoadItemsFromChest called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, stealableArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, questItemArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromChest");
+	}
+
+	public void CallRpcInteractSuccessLoadItemsFromInventory(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray, int[] invItemCountArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcInteractSuccessLoadItemsFromInventory called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractSuccessLoadItemsFromInventory);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, stealableArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, questItemArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, invItemCountArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromInventory");
+	}
+
+	public void CallRpcInteractSuccessLoadItemsFromChestAndInventory(NetworkInstanceId myNetID, string[] itemArray, bool[] stealableArray, bool[] questItemArray, string[] invItemArray, bool[] invStealableArray, bool[] invQuestItemArray, int[] invItemCountArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcInteractSuccessLoadItemsFromChestAndInventory called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChestAndInventory);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, stealableArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, questItemArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, invItemArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, invStealableArray);
+		GeneratedNetworkCode._WriteArrayBoolean_None(networkWriter, invQuestItemArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, invItemCountArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccessLoadItemsFromChestAndInventory");
+	}
+
+	public void CallRpcInteractFail(NetworkInstanceId myNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcInteractFail called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractFail);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcInteractFail");
+	}
+
+	public void CallRpcObjectAction(NetworkInstanceId objectID, string myAction)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcObjectAction called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcObjectAction);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		this.SendRPCInternal(networkWriter, 0, "RpcObjectAction");
+	}
+
+	public void CallRpcObjectActionExtraString(NetworkInstanceId objectID, string myAction, string extraString)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcObjectActionExtraString called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcObjectActionExtraString);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		networkWriter.Write(extraString);
+		this.SendRPCInternal(networkWriter, 0, "RpcObjectActionExtraString");
+	}
+
+	public void CallRpcObjectActionExtraFloat(NetworkInstanceId objectID, string myAction, float extraFloat)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcObjectActionExtraFloat called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcObjectActionExtraFloat);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		networkWriter.Write(extraFloat);
+		this.SendRPCInternal(networkWriter, 0, "RpcObjectActionExtraFloat");
+	}
+
+	public void CallRpcSpecialAbility(string myAction, NetworkInstanceId affectedObjectID, string extraString)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSpecialAbility called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSpecialAbility);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAction);
+		networkWriter.Write(affectedObjectID);
+		networkWriter.Write(extraString);
+		this.SendRPCInternal(networkWriter, 0, "RpcSpecialAbility");
+	}
+
+	public void CallRpcItemFunction(string myItemName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcItemFunction called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcItemFunction);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myItemName);
+		this.SendRPCInternal(networkWriter, 0, "RpcItemFunction");
+	}
+
+	public void CallRpcChangeSlaveOwners(NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangeSlaveOwners called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangeSlaveOwners);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		GeneratedNetworkCode._WriteArrayNetworkInstanceId_None(networkWriter, slaveOwnerArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangeSlaveOwners");
+	}
+
+	public void CallRpcTakeItemFromChest(NetworkInstanceId chestID, string itemName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTakeItemFromChest called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTakeItemFromChest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(chestID);
+		networkWriter.Write(itemName);
+		this.SendRPCInternal(networkWriter, 0, "RpcTakeItemFromChest");
+	}
+
+	public void CallRpcTakeItemFromShop(NetworkInstanceId agentID, string itemName, bool specialDatabase)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTakeItemFromShop called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTakeItemFromShop);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(itemName);
+		networkWriter.Write(specialDatabase);
+		this.SendRPCInternal(networkWriter, 0, "RpcTakeItemFromShop");
+	}
+
+	public void CallRpcTakeItemFromAgent(NetworkInstanceId agentID, string itemName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTakeItemFromAgent called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTakeItemFromAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(itemName);
+		this.SendRPCInternal(networkWriter, 0, "RpcTakeItemFromAgent");
+	}
+
+	public void CallRpcSpawnExplosion(NetworkInstanceId agentID, Vector2 explosionPos, byte explosionTypeByte, bool immediateHit, int explosionNetID, bool mustHitOnServer, bool mustSpawnOnClients)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSpawnExplosion called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSpawnExplosion);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(explosionPos);
+		networkWriter.WritePackedUInt32((uint)explosionTypeByte);
+		networkWriter.Write(immediateHit);
+		networkWriter.WritePackedUInt32((uint)explosionNetID);
+		networkWriter.Write(mustHitOnServer);
+		networkWriter.Write(mustSpawnOnClients);
+		this.SendRPCInternal(networkWriter, 0, "RpcSpawnExplosion");
+	}
+
+	public void CallRpcDestroyQuestMarker(NetworkInstanceId questMarkerObjectID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDestroyQuestMarker called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyQuestMarker);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(questMarkerObjectID);
+		this.SendRPCInternal(networkWriter, 0, "RpcDestroyQuestMarker");
+	}
+
+	public void CallRpcAddItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, bool fromClient)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddItem called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		networkWriter.Write(fromClient);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddItem");
+	}
+
+	public void CallRpcDestroyInvItem(int itemNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDestroyInvItem called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyInvItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcDestroyInvItem");
+	}
+
+	public void CallRpcDestroyInvItemByName(string invItemName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDestroyInvItemByName called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyInvItemByName);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(invItemName);
+		this.SendRPCInternal(networkWriter, 0, "RpcDestroyInvItemByName");
+	}
+
+	public void CallRpcEquipItem(string itemName, bool sfx)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcEquipItem called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcEquipItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		networkWriter.Write(sfx);
+		this.SendRPCInternal(networkWriter, 0, "RpcEquipItem");
+	}
+
+	public void CallRpcEquipItemWithContent(string itemName, string[] itemContent, bool sfx)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcEquipItemWithContent called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcEquipItemWithContent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemContent);
+		networkWriter.Write(sfx);
+		this.SendRPCInternal(networkWriter, 0, "RpcEquipItemWithContent");
+	}
+
+	public void CallRpcEquipTossItem(string itemName, string spriteName, NetworkInstanceId hoistingObjectID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcEquipTossItem called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcEquipTossItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(itemName);
+		networkWriter.Write(spriteName);
+		networkWriter.Write(hoistingObjectID);
+		this.SendRPCInternal(networkWriter, 0, "RpcEquipTossItem");
+	}
+
+	public void CallRpcUnequipArmor()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnequipArmor called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnequipArmor);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnequipArmor");
+	}
+
+	public void CallRpcUnequipArmorHead()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnequipArmorHead called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnequipArmorHead);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnequipArmorHead");
+	}
+
+	public void CallRpcIdentifySyringe(string myEffect)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcIdentifySyringe called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcIdentifySyringe);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myEffect);
+		this.SendRPCInternal(networkWriter, 0, "RpcIdentifySyringe");
+	}
+
+	public void CallRpcHideGun()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcHideGun called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcHideGun);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcHideGun");
+	}
+
+	public void CallRpcChangePlayerHealthBar(float myHealth)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangePlayerHealthBar called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangePlayerHealthBar);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myHealth);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangePlayerHealthBar");
+	}
+
+	public void CallRpcChangeHealth(float healthMax)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangeHealth called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangeHealth);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(healthMax);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangeHealth");
+	}
+
+	public void CallRpcChangeHealthFromServer(int healthNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangeHealthFromServer called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangeHealthFromServer);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)healthNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangeHealthFromServer");
+	}
+
+	public void CallRpcChangeHealthMax(int healthMax)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangeHealthMax called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangeHealthMax);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)healthMax);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangeHealthMax");
+	}
+
+	public void CallRpcAddTrait(string traitName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddTrait called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddTrait);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(traitName);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddTrait");
+	}
+
+	public void CallRpcRemoveTrait(string traitName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRemoveTrait called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRemoveTrait);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(traitName);
+		this.SendRPCInternal(networkWriter, 0, "RpcRemoveTrait");
+	}
+
+	public void CallRpcAddStatusEffect(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddStatusEffect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddStatusEffect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statusEffectName);
+		networkWriter.Write(causingAgentID);
+		networkWriter.Write(showText);
+		networkWriter.Write(cameFromClient);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddStatusEffect");
+	}
+
+	public void CallRpcRemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRemoveStatusEffect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRemoveStatusEffect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statusEffectName);
+		networkWriter.Write(showText);
+		networkWriter.Write(cameFromClient);
+		this.SendRPCInternal(networkWriter, 0, "RpcRemoveStatusEffect");
+	}
+
+	public void CallRpcEnterBox()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcEnterBox called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcEnterBox);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcEnterBox");
+	}
+
+	public void CallRpcExitBox()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcExitBox called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcExitBox);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcExitBox");
+	}
+
+	public void CallRpcTeleportEffects(Vector3 pos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTeleportEffects called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTeleportEffects);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		this.SendRPCInternal(networkWriter, 0, "RpcTeleportEffects");
+	}
+
+	public void CallRpcTeleportReturnEffects(Vector3 pos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTeleportReturnEffects called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTeleportReturnEffects);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		this.SendRPCInternal(networkWriter, 0, "RpcTeleportReturnEffects");
+	}
+
+	public void CallRpcGib(int gibType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcGib called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcGib);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)gibType);
+		this.SendRPCInternal(networkWriter, 0, "RpcGib");
+	}
+
+	public void CallRpcDisappear()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDisappear called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDisappear);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcDisappear");
+	}
+
+	public void CallRpcDisappearNoDead()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDisappearNoDead called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDisappearNoDead);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcDisappearNoDead");
+	}
+
+	public void CallRpcSetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetupDeath called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetupDeath);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(knockedOut);
+		networkWriter.Write(arrested);
+		networkWriter.Write(resurrect);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetupDeath");
+	}
+
+	public void CallRpcRespawnAsGhost()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRespawnAsGhost called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRespawnAsGhost);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcRespawnAsGhost");
+	}
+
+	public void CallRpcReturnFromGhost(int myHealth)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcReturnFromGhost called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcReturnFromGhost);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myHealth);
+		this.SendRPCInternal(networkWriter, 0, "RpcReturnFromGhost");
+	}
+
+	public void CallRpcResurrectFromKnockout(NetworkInstanceId myAgentID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcResurrectFromKnockout called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcResurrectFromKnockout);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		this.SendRPCInternal(networkWriter, 0, "RpcResurrectFromKnockout");
+	}
+
+	public void CallRpcResurrect(bool wasKnockedOut, int agentHealth)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcResurrect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcResurrect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(wasKnockedOut);
+		networkWriter.WritePackedUInt32((uint)agentHealth);
+		this.SendRPCInternal(networkWriter, 0, "RpcResurrect");
+	}
+
+	public void CallRpcFellInHole()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFellInHole called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFellInHole);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcFellInHole");
+	}
+
+	public void CallRpcDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDestroyWall called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyWall);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, wallPos);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, objectPos);
+		networkWriter.Write(burntDown);
+		this.SendRPCInternal(networkWriter, 0, "RpcDestroyWall");
+	}
+
+	public void CallRpcSay(string myDialogue, bool importantText)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSay called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSay);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myDialogue);
+		networkWriter.Write(importantText);
+		this.SendRPCInternal(networkWriter, 0, "RpcSay");
+	}
+
+	public void CallRpcSayDialogue(string type, bool importantText)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSayDialogue called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSayDialogue);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(type);
+		networkWriter.Write(importantText);
+		this.SendRPCInternal(networkWriter, 0, "RpcSayDialogue");
+	}
+
+	public void CallRpcSendChatAnnouncement(string myMessage, string myMessage2, string myMessage3, int myMessage4)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSendChatAnnouncement called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSendChatAnnouncement);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myMessage);
+		networkWriter.Write(myMessage2);
+		networkWriter.Write(myMessage3);
+		networkWriter.WritePackedUInt32((uint)myMessage4);
+		this.SendRPCInternal(networkWriter, 0, "RpcSendChatAnnouncement");
+	}
+
+	public void CallRpcSendChatMessage(string myMessage)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSendChatMessage called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSendChatMessage);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myMessage);
+		this.SendRPCInternal(networkWriter, 0, "RpcSendChatMessage");
+	}
+
+	public void CallRpcSetRel(NetworkInstanceId otherAgentID, int relType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetRel called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetRel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		networkWriter.WritePackedUInt32((uint)relType);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetRel");
+	}
+
+	public void CallRpcPlayObjectAnim(NetworkInstanceId objectID, int animNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcPlayObjectAnim called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcPlayObjectAnim);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.WritePackedUInt32((uint)animNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcPlayObjectAnim");
+	}
+
+	public void CallRpcAgentFlash()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAgentFlash called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAgentFlash);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcAgentFlash");
+	}
+
+	public void CallRpcScreenEffect(byte effectNameByte)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcScreenEffect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcScreenEffect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)effectNameByte);
+		this.SendRPCInternal(networkWriter, 0, "RpcScreenEffect");
+	}
+
+	public void CallRpcAcceptQuest()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAcceptQuest called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAcceptQuest);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcAcceptQuest");
+	}
+
+	public void CallRpcPlayQuestNotification(string notificationType, int myQuestNum, NetworkInstanceId myPlayerID, string extraString)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcPlayQuestNotification called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcPlayQuestNotification);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(notificationType);
+		networkWriter.WritePackedUInt32((uint)myQuestNum);
+		networkWriter.Write(myPlayerID);
+		networkWriter.Write(extraString);
+		this.SendRPCInternal(networkWriter, 0, "RpcPlayQuestNotification");
+	}
+
+	public void CallRpcUnlock(string unlockName, string unlockType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnlock called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnlock);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(unlockName);
+		networkWriter.Write(unlockType);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnlock");
+	}
+
+	public void CallRpcUnlockAll(string unlockName, string unlockType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnlockAll called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnlockAll);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(unlockName);
+		networkWriter.Write(unlockType);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnlockAll");
+	}
+
+	public void CallRpcUnlockProgressAll(string unlockName, string unlockType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnlockProgressAll called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnlockProgressAll);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(unlockName);
+		networkWriter.Write(unlockType);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnlockProgressAll");
+	}
+
+	public void CallRpcAddSkillPoints(string pointsType, int extraNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddSkillPoints called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddSkillPoints);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pointsType);
+		networkWriter.WritePackedUInt32((uint)extraNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddSkillPoints");
+	}
+
+	public void CallRpcAddToStatInt(string statName, int numPoints)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddToStatInt called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddToStatInt);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statName);
+		networkWriter.WritePackedUInt32((uint)numPoints);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddToStatInt");
+	}
+
+	public void CallRpcAddToStatBool(string statName, bool trueFalse)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddToStatBool called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddToStatBool);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statName);
+		networkWriter.Write(trueFalse);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddToStatBool");
+	}
+
+	public void CallRpcLevelFeelingEvent(int eventNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcLevelFeelingEvent called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcLevelFeelingEvent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)eventNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcLevelFeelingEvent");
+	}
+
+	public void CallRpcSpawnBombFalling(Vector3 bombPos)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSpawnBombFalling called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSpawnBombFalling);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(bombPos);
+		this.SendRPCInternal(networkWriter, 0, "RpcSpawnBombFalling");
+	}
+
+	public void CallRpcEndLevelFeeling()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcEndLevelFeeling called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcEndLevelFeeling);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcEndLevelFeeling");
+	}
+
+	public void CallRpcStopClock()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStopClock called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStopClock);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcStopClock");
+	}
+
+	public void CallRpcFinishLevel()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFinishLevel called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFinishLevel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcFinishLevel");
+	}
+
+	public void CallRpcFinishLevelAll()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFinishLevelAll called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFinishLevelAll);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcFinishLevelAll");
+	}
+
+	public void CallRpcCharacterSelected(string characterName)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcCharacterSelected called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcCharacterSelected);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(characterName);
+		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelected");
+	}
+
+	public void CallRpcForceShowCharacterSelect()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcForceShowCharacterSelect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcForceShowCharacterSelect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcForceShowCharacterSelect");
+	}
+
+	public void CallRpcForceHideCharacterSelect()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcForceHideCharacterSelect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcForceHideCharacterSelect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcForceHideCharacterSelect");
+	}
+
+	public void CallRpcFinalCheckBeforSceneChange()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFinalCheckBeforSceneChange called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFinalCheckBeforSceneChange);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcFinalCheckBeforSceneChange");
+	}
+
+	public void CallRpcCancelFinalCheckBeforeSceneChange()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcCancelFinalCheckBeforeSceneChange called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcCancelFinalCheckBeforeSceneChange);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcCancelFinalCheckBeforeSceneChange");
+	}
+
+	public void CallRpcPlayerReady()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcPlayerReady called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcPlayerReady);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcPlayerReady");
+	}
+
+	public void CallRpcRealAwake()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRealAwake called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRealAwake);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcRealAwake");
+	}
+
+	public void CallRpcSwitchCameraAtExit()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSwitchCameraAtExit called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSwitchCameraAtExit);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcSwitchCameraAtExit");
+	}
+
+	public void CallRpcAllDead(bool suicided)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAllDead called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAllDead);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(suicided);
+		this.SendRPCInternal(networkWriter, 0, "RpcAllDead");
+	}
+
+	public void CallRpcSuicide(bool demoOver)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSuicide called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSuicide);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(demoOver);
+		this.SendRPCInternal(networkWriter, 0, "RpcSuicide");
+	}
+
+	public void CallRpcFadeOut()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFadeOut called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFadeOut);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcFadeOut");
+	}
+
+	public void CallRpcNextLevel()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcNextLevel called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcNextLevel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcNextLevel");
+	}
+
+	public void CallRpcFloorComplete()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFloorComplete called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFloorComplete);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcFloorComplete");
+	}
+
+	public void CallRpcRestartGame(int myLevel)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcRestartGame called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcRestartGame);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myLevel);
+		this.SendRPCInternal(networkWriter, 0, "RpcRestartGame");
+	}
+
+	public void CallRpcQuitToMainMenu()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcQuitToMainMenu called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcQuitToMainMenu);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcQuitToMainMenu");
+	}
+
+	public void CallRpcCantPressGameplayButtons(bool cantPress)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcCantPressGameplayButtons called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcCantPressGameplayButtons);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(cantPress);
+		this.SendRPCInternal(networkWriter, 0, "RpcCantPressGameplayButtons");
+	}
+
+	public void CallRpcClearPlayerData(int playerColor)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcClearPlayerData called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcClearPlayerData);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)playerColor);
+		this.SendRPCInternal(networkWriter, 0, "RpcClearPlayerData");
+	}
+
+	public void CallRpcSetBool(byte boolType, bool setting)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetBool called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetBool);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)boolType);
+		networkWriter.Write(setting);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetBool");
+	}
+
+	public void CallRpcSetString(byte stringType, string setting)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetString called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetString);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)stringType);
+		networkWriter.Write(setting);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetString");
+	}
+
+	public void CallRpcDisconnectNotify(string playerUniqueID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDisconnectNotify called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDisconnectNotify);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(playerUniqueID);
+		this.SendRPCInternal(networkWriter, 0, "RpcDisconnectNotify");
+	}
+
+	public void CallRpcDisconnectNotify2(string playerUniqueID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDisconnectNotify2 called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDisconnectNotify2);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(playerUniqueID);
+		this.SendRPCInternal(networkWriter, 0, "RpcDisconnectNotify2");
+	}
+
+	public void CallRpcSuccessfulReconnect(string playerUniqueID, int methodUsed)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSuccessfulReconnect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSuccessfulReconnect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(playerUniqueID);
+		networkWriter.WritePackedUInt32((uint)methodUsed);
+		this.SendRPCInternal(networkWriter, 0, "RpcSuccessfulReconnect");
+	}
+
+	public void CallRpcServerQuit()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcServerQuit called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcServerQuit);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcServerQuit");
+	}
+
+	public void CallTargetRetrieveAllSlaveOwners(NetworkConnection targetConnection, NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveAllSlaveOwners called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		GeneratedNetworkCode._WriteArrayNetworkInstanceId_None(networkWriter, slaveOwnerArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveAllSlaveOwners");
+	}
+
+	public void CallTargetRetrieveTraits(NetworkConnection targetConnection, NetworkInstanceId myAgentID, string[] traitArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveTraits called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveTraits);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveTraits");
+	}
+
+	public void CallTargetRetrieveUsedChunks(NetworkConnection targetConnection, short[] usedChunksArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveUsedChunks called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveUsedChunks);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayInt16_None(networkWriter, usedChunksArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveUsedChunks");
+	}
+
+	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, int[] lightsOffArray, string[] challengesArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)gameState);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, destroyedWallArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, doorPositionsArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, windowPositionsNSArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, windowPositionsEWArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, lightsOffArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, challengesArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff");
+	}
+
+	public void CallTargetGotAllQuests(NetworkConnection targetConnection)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetGotAllQuests called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetGotAllQuests);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGotAllQuests");
+	}
+
+	public void CallTargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveQuests called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveQuests);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)totalNumQuests);
+		networkWriter.Write(questType);
+		networkWriter.Write(questGiverID);
+		networkWriter.Write(questEnderID);
+		networkWriter.Write(questTarget1ID);
+		networkWriter.Write(questTarget2ID);
+		networkWriter.Write(questTarget3ID);
+		networkWriter.Write(questTargetName1);
+		networkWriter.Write(questTargetName2);
+		networkWriter.Write(questTargetName3);
+		networkWriter.Write(startingItemName);
+		networkWriter.Write(rewardItemName);
+		networkWriter.Write(targetItemName);
+		networkWriter.WritePackedUInt32((uint)questSlotNum);
+		networkWriter.WritePackedUInt32((uint)startingItemCount);
+		networkWriter.WritePackedUInt32((uint)rewardItemCount);
+		networkWriter.WritePackedUInt32((uint)chunkTarget);
+		networkWriter.WritePackedUInt32((uint)chosenChunkID);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveQuests");
+	}
+
+	public void CallTargetCheckIfOnHomeBaseCharacterSelect(NetworkConnection targetConnection)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetCheckIfOnHomeBaseCharacterSelect called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetCheckIfOnHomeBaseCharacterSelect);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetCheckIfOnHomeBaseCharacterSelect");
+	}
+
+	public void CallTargetSetNewCharacterEveryLevel(NetworkConnection targetConnection, string player1Char, string player2Char, string player3Char, string player4Char)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetSetNewCharacterEveryLevel called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetSetNewCharacterEveryLevel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(player1Char);
+		networkWriter.Write(player2Char);
+		networkWriter.Write(player3Char);
+		networkWriter.Write(player4Char);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetSetNewCharacterEveryLevel");
+	}
+
+	public void CallTargetRetrieveSyringes(NetworkConnection targetConnection, string[] colorArray, string[] effectArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveSyringes called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveSyringes);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, colorArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, effectArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveSyringes");
+	}
+
+	static ObjectMult()
+	{
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdProvideWalkingToServer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdProvideWalkingToServer));
+		ObjectMult.kCmdCmdProvideRotationToServer = 361686926;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdProvideRotationToServer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdProvideRotationToServer));
+		ObjectMult.kCmdCmdProvideInfluenceAngleToServer = 209907054;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdProvideInfluenceAngleToServer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdProvideInfluenceAngleToServer));
+		ObjectMult.kCmdCmdAttackMeleeObject = 1299706556;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackMeleeObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackMeleeObject));
+		ObjectMult.kCmdCmdNPCAttackMeleeObject = -9086055;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdNPCAttackMeleeObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdNPCAttackMeleeObject));
+		ObjectMult.kCmdCmdAttackMeleePos = -994583561;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackMeleePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackMeleePos));
+		ObjectMult.kCmdCmdNPCAttackMeleePos = -195205062;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdNPCAttackMeleePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdNPCAttackMeleePos));
+		ObjectMult.kCmdCmdAttackProjectileObject = 2142008127;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackProjectileObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackProjectileObject));
+		ObjectMult.kCmdCmdAttackProjectilePos = 1466425940;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackProjectilePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackProjectilePos));
+		ObjectMult.kCmdCmdAttackProjectilePosMore = -1049933879;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackProjectilePosMore, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackProjectilePosMore));
+		ObjectMult.kCmdCmdStopHoldAttack = -580299048;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStopHoldAttack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStopHoldAttack));
+		ObjectMult.kCmdCmdSendHoldAttackAimPoint = 68322377;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendHoldAttackAimPoint, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendHoldAttackAimPoint));
+		ObjectMult.kCmdCmdThrowItem = -1995189142;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdThrowItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdThrowItem));
+		ObjectMult.kCmdCmdMeleeHitAgent = -792571497;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitAgent));
+		ObjectMult.kCmdCmdMeleeHitMelee = -781542394;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitMelee, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitMelee));
+		ObjectMult.kCmdCmdMeleeHitObjectReal = 506918443;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitObjectReal, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitObjectReal));
+		ObjectMult.kCmdCmdMeleeHitItem = -856599999;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitItem));
+		ObjectMult.kCmdCmdMeleeHitWall = -856200968;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitWall));
+		ObjectMult.kCmdCmdMeleeHitAftermath = -1076284298;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitAftermath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitAftermath));
+		ObjectMult.kCmdCmdBulletHitAgent = -1271286877;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBulletHitAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBulletHitAgent));
+		ObjectMult.kCmdCmdBulletHitAgentTickEnd = 1958974683;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBulletHitAgentTickEnd, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBulletHitAgentTickEnd));
+		ObjectMult.kCmdCmdBulletHitObjectReal = 478608287;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBulletHitObjectReal, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBulletHitObjectReal));
+		ObjectMult.kCmdCmdBulletHitItem = -1287684427;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBulletHitItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBulletHitItem));
+		ObjectMult.kCmdCmdBulletHitWall = -1287285396;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBulletHitWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBulletHitWall));
+		ObjectMult.kCmdCmdAgentTouchAgent = 187572348;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentTouchAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentTouchAgent));
+		ObjectMult.kCmdCmdAgentTouchAgent2 = 1519775542;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentTouchAgent2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentTouchAgent2));
+		ObjectMult.kCmdCmdAgentTouchAgent3 = 1519775543;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentTouchAgent3, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentTouchAgent3));
+		ObjectMult.kCmdCmdKnockBack = 236556588;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdKnockBack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdKnockBack));
+		ObjectMult.kCmdCmdInteract = 1793492677;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdInteract, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdInteract));
+		ObjectMult.kCmdCmdInteractFar = 547248658;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdInteractFar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdInteractFar));
+		ObjectMult.kCmdCmdStopInteract = 2145317223;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStopInteract, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStopInteract));
+		ObjectMult.kCmdCmdStartOperating = 915015758;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartOperating, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartOperating));
+		ObjectMult.kCmdCmdStopOperating = -1054416848;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStopOperating, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStopOperating));
+		ObjectMult.kCmdCmdObjectAction = 935687012;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdObjectAction, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdObjectAction));
+		ObjectMult.kCmdCmdObjectActionExtraString = 781812285;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdObjectActionExtraString, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdObjectActionExtraString));
+		ObjectMult.kCmdCmdObjectActionExtraFloat = -1926690128;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdObjectActionExtraFloat, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdObjectActionExtraFloat));
+		ObjectMult.kCmdCmdSpecialAbility = -1530887296;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpecialAbility));
+		ObjectMult.kCmdCmdClientUseItem = -433486912;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdClientUseItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdClientUseItem));
+		ObjectMult.kCmdCmdAgentGoHere = 6473070;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentGoHere, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentGoHere));
+		ObjectMult.kCmdCmdAgentAttack = -159377730;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentAttack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentAttack));
+		ObjectMult.kCmdCmdTakeItemFromChest = 359502510;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTakeItemFromChest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTakeItemFromChest));
+		ObjectMult.kCmdCmdTakeItemFromShop = -1511946839;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTakeItemFromShop, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTakeItemFromShop));
+		ObjectMult.kCmdCmdTakeItemFromAgent = 357625522;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTakeItemFromAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTakeItemFromAgent));
+		ObjectMult.kCmdCmdSpawnExplosion = 1543906089;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnExplosion, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnExplosion));
+		ObjectMult.kCmdCmdExplosionHitObject = 3753708;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdExplosionHitObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdExplosionHitObject));
+		ObjectMult.kCmdCmdExplosionHitObject2 = 116364998;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdExplosionHitObject2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdExplosionHitObject2));
+		ObjectMult.kCmdCmdFireAddTimesDamaged = 1383004907;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFireAddTimesDamaged, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFireAddTimesDamaged));
+		ObjectMult.kCmdCmdSpawnFire = -1112192606;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnFire, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnFire));
+		ObjectMult.kCmdCmdSpawnGas = -1005707795;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnGas, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnGas));
+		ObjectMult.kCmdCmdDestroyItemFromClient = -1319269901;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyItemFromClient, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyItemFromClient));
+		ObjectMult.kCmdCmdAddItemsPlayerStart = 144052467;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItemsPlayerStart, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItemsPlayerStart));
+		ObjectMult.kCmdCmdAddItem = 1522954469;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItem));
+		ObjectMult.kCmdCmdDropItem = 790232881;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDropItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDropItem));
+		ObjectMult.kCmdCmdSpillItem = 1376201392;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpillItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpillItem));
+		ObjectMult.kCmdCmdSpillMultipleItems = -885969773;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpillMultipleItems, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpillMultipleItems));
+		ObjectMult.kCmdCmdDestroyInvItem = 756882073;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyInvItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyInvItem));
+		ObjectMult.kCmdCmdDestroyInvItemByName = -1704401029;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyInvItemByName, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyInvItemByName));
+		ObjectMult.kCmdCmdEquipItem = 336519348;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEquipItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEquipItem));
+		ObjectMult.kCmdCmdEquipItemWithContent = 454156159;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEquipItemWithContent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEquipItemWithContent));
+		ObjectMult.kCmdCmdEquipTossItem = 1108377839;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEquipTossItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEquipTossItem));
+		ObjectMult.kCmdCmdUnequipArmor = -458089641;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdUnequipArmor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdUnequipArmor));
+		ObjectMult.kCmdCmdUnequipArmorHead = -1122444841;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdUnequipArmorHead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdUnequipArmorHead));
+		ObjectMult.kCmdCmdHideGun = -710517201;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdHideGun));
+		ObjectMult.kCmdCmdChangeHealth = -1968337093;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdChangeHealth, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdChangeHealth));
+		ObjectMult.kCmdCmdChangeHealthNPC = 458232230;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdChangeHealthNPC, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdChangeHealthNPC));
+		ObjectMult.kCmdCmdChangePlayerHealthBar = 631915575;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdChangePlayerHealthBar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdChangePlayerHealthBar));
+		ObjectMult.kCmdCmdChangeHealthMax = 458231849;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdChangeHealthMax, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdChangeHealthMax));
+		ObjectMult.kCmdCmdDamageObject = 2011274397;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDamageObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDamageObject));
+		ObjectMult.kCmdCmdAddTrait = -22956420;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddTrait, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddTrait));
+		ObjectMult.kCmdCmdRemoveTrait = -1600598789;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveTrait, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveTrait));
+		ObjectMult.kCmdCmdRetrieveTraits = 1759799504;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveTraits, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveTraits));
+		ObjectMult.kCmdCmdAddStatusEffect = 152648693;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddStatusEffect));
+		ObjectMult.kCmdCmdAddStatusEffectNPC = -813075796;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddStatusEffectNPC, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddStatusEffectNPC));
+		ObjectMult.kCmdCmdRemoveStatusEffect = 1976739990;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveStatusEffect));
+		ObjectMult.kCmdCmdEnterBox = -882810782;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEnterBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEnterBox));
+		ObjectMult.kCmdCmdExitBox = 1356435806;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdExitBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdExitBox));
+		ObjectMult.kCmdCmdTeleport = -137107526;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTeleport, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTeleport));
+		ObjectMult.kCmdCmdTeleportEffects = -1009916952;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTeleportEffects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTeleportEffects));
+		ObjectMult.kCmdCmdTeleportReturnEffects = -24919016;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTeleportReturnEffects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTeleportReturnEffects));
+		ObjectMult.kCmdCmdGib = -553893423;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGib, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGib));
+		ObjectMult.kCmdCmdDisappear = -916500236;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappear, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappear));
+		ObjectMult.kCmdCmdDisappearNoDead = -278238247;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappearNoDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappearNoDead));
+		ObjectMult.kCmdCmdSetupDeath = -382175546;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetupDeath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetupDeath));
+		ObjectMult.kCmdCmdRespawnAsGhost = -2062584700;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRespawnAsGhost, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRespawnAsGhost));
+		ObjectMult.kCmdCmdReturnFromGhost = -1589086650;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdReturnFromGhost, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdReturnFromGhost));
+		ObjectMult.kCmdCmdReturnFromGhost2 = -2017045844;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdReturnFromGhost2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdReturnFromGhost2));
+		ObjectMult.kCmdCmdResurrectFromKnockout = -828805930;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdResurrectFromKnockout, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdResurrectFromKnockout));
+		ObjectMult.kCmdCmdResurrect = 1742124018;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdResurrect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdResurrect));
+		ObjectMult.kCmdCmdFellInHole = 638720947;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFellInHole, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFellInHole));
+		ObjectMult.kCmdCmdRetrieveUsedChunks = -411742994;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveUsedChunks, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveUsedChunks));
+		ObjectMult.kCmdCmdDestroyWall = 1015818741;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyWall));
+		ObjectMult.kCmdCmdSendChatAnnouncement = -1576958346;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatAnnouncement, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatAnnouncement));
+		ObjectMult.kCmdCmdSendChatMessage = 851477880;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatMessage, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatMessage));
+		ObjectMult.kCmdCmdOwnCheck = -1440417359;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheck, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheck));
+		ObjectMult.kCmdCmdOwnCheckWall = -1226326245;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckWall));
+		ObjectMult.kCmdCmdOwnCheckSlaveOwners = 1145559654;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckSlaveOwners));
+		ObjectMult.kCmdCmdSpawnNoise = -110673618;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnNoise, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnNoise));
+		ObjectMult.kCmdCmdSpawnAgent = -122921703;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnAgent));
+		ObjectMult.kCmdCmdPlayObjectAnim = 1503994259;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdPlayObjectAnim, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdPlayObjectAnim));
+		ObjectMult.kCmdCmdAgentFlash = 1661788346;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentFlash, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentFlash));
+		ObjectMult.kCmdCmdScreenEffect = 655390252;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdScreenEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdScreenEffect));
+		ObjectMult.kCmdCmdRetrieveLoadLevelStuff = -48002047;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveLoadLevelStuff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveLoadLevelStuff));
+		ObjectMult.kCmdCmdAcceptQuest = -681023029;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAcceptQuest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAcceptQuest));
+		ObjectMult.kCmdCmdCompleteQuest = -533339142;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdCompleteQuest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdCompleteQuest));
+		ObjectMult.kCmdCmdFinishLevel = 33100738;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFinishLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFinishLevel));
+		ObjectMult.kCmdCmdFinishLevelRealMult = 967095760;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFinishLevelRealMult, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFinishLevelRealMult));
+		ObjectMult.kCmdCmdCharacterSelected = -1575741131;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdCharacterSelected, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdCharacterSelected));
+		ObjectMult.kCmdCmdCharacterSelectedInitial = -171573169;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdCharacterSelectedInitial, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdCharacterSelectedInitial));
+		ObjectMult.kCmdCmdForceShowCharacterSelect = 1789441644;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdForceShowCharacterSelect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdForceShowCharacterSelect));
+		ObjectMult.kCmdCmdForceHideCharacterSelect = 89801095;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdForceHideCharacterSelect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdForceHideCharacterSelect));
+		ObjectMult.kCmdCmdCheckIfOnHomeBaseCharacterSelect = -1106686720;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdCheckIfOnHomeBaseCharacterSelect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdCheckIfOnHomeBaseCharacterSelect));
+		ObjectMult.kCmdCmdFinalCheckBeforSceneChange = -1044470281;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFinalCheckBeforSceneChange, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFinalCheckBeforSceneChange));
+		ObjectMult.kCmdCmdPlayerReady = -752155565;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdPlayerReady, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdPlayerReady));
+		ObjectMult.kCmdCmdReadyForObjects = 1658778271;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdReadyForObjects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdReadyForObjects));
+		ObjectMult.kCmdCmdSwitchCameraAtExit = 1859489433;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSwitchCameraAtExit, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSwitchCameraAtExit));
+		ObjectMult.kCmdCmdSwitchCameraForNetworkVisibility = 144627391;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSwitchCameraForNetworkVisibility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSwitchCameraForNetworkVisibility));
+		ObjectMult.kCmdCmdDemoOver = 2079585766;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDemoOver, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDemoOver));
+		ObjectMult.kCmdCmdQuitToMainMenu = -1309703343;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdQuitToMainMenu, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdQuitToMainMenu));
+		ObjectMult.kCmdCmdExitLevel = -2126309801;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdExitLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdExitLevel));
+		ObjectMult.kCmdCmdStartWithFollowers = -1263946116;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowers, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowers));
+		ObjectMult.kCmdCmdRetrieveSyringes = -388534609;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveSyringes, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveSyringes));
+		ObjectMult.kCmdCmdOpenQuestSheet = -857618218;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOpenQuestSheet, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOpenQuestSheet));
+		ObjectMult.kCmdCmdCloseQuestSheet = 1760646726;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdCloseQuestSheet, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdCloseQuestSheet));
+		ObjectMult.kCmdCmdSetBool = 361343997;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetBool, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetBool));
+		ObjectMult.kCmdCmdSetString = -149366684;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetString, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetString));
+		ObjectMult.kCmdCmdDontDisconnectMe = -395361516;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDontDisconnectMe, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDontDisconnectMe));
+		ObjectMult.kRpcRpcAttackMeleeObject = -1601751642;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackMeleeObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackMeleeObject));
+		ObjectMult.kRpcRpcAttackMeleePos = 1874301261;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackMeleePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackMeleePos));
+		ObjectMult.kRpcRpcAttackProjectileObject = -316378475;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackProjectileObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackProjectileObject));
+		ObjectMult.kRpcRpcAttackProjectilePos = 598872766;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackProjectilePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackProjectilePos));
+		ObjectMult.kRpcRpcAttackProjectilePosMore = 49492787;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackProjectilePosMore, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackProjectilePosMore));
+		ObjectMult.kRpcRpcStopHoldAttack = -2006381522;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopHoldAttack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopHoldAttack));
+		ObjectMult.kRpcRpcSendHoldAttackAimPoint = 1904903071;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendHoldAttackAimPoint, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendHoldAttackAimPoint));
+		ObjectMult.kRpcRpcThrowItemAtObject = 239721158;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcThrowItemAtObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcThrowItemAtObject));
+		ObjectMult.kRpcRpcThrowItemAtPos = 1373372461;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcThrowItemAtPos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcThrowItemAtPos));
+		ObjectMult.kRpcRpcMeleeHitObjectFake = 755666488;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcMeleeHitObjectFake, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcMeleeHitObjectFake));
+		ObjectMult.kRpcRpcMeleeHitAftermath = 317224800;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcMeleeHitAftermath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcMeleeHitAftermath));
+		ObjectMult.kRpcRpcTurnOffLights = 223161642;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTurnOffLights, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTurnOffLights));
+		ObjectMult.kRpcRpcInteractSuccess = 486739688;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccess, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccess));
+		ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChest = -1095241435;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccessLoadItemsFromChest));
+		ObjectMult.kRpcRpcInteractSuccessLoadItemsFromInventory = 629830016;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccessLoadItemsFromInventory, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccessLoadItemsFromInventory));
+		ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChestAndInventory = -1873242358;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChestAndInventory, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccessLoadItemsFromChestAndInventory));
+		ObjectMult.kRpcRpcInteractFail = -131728807;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractFail, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractFail));
+		ObjectMult.kRpcRpcObjectAction = 1019119162;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectAction, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectAction));
+		ObjectMult.kRpcRpcObjectActionExtraString = 1881238951;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraString, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraString));
+		ObjectMult.kRpcRpcObjectActionExtraFloat = -90109434;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraFloat, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraFloat));
+		ObjectMult.kRpcRpcSpecialAbility = 1337997526;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSpecialAbility));
+		ObjectMult.kRpcRpcItemFunction = 546026480;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcItemFunction, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcItemFunction));
+		ObjectMult.kRpcRpcChangeSlaveOwners = -1150525886;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeSlaveOwners));
+		ObjectMult.kRpcRpcTakeItemFromChest = 1753011608;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTakeItemFromChest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTakeItemFromChest));
+		ObjectMult.kRpcRpcTakeItemFromShop = -1882636929;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTakeItemFromShop, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTakeItemFromShop));
+		ObjectMult.kRpcRpcTakeItemFromAgent = 1751134620;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTakeItemFromAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTakeItemFromAgent));
+		ObjectMult.kRpcRpcSpawnExplosion = 117823615;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSpawnExplosion, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSpawnExplosion));
+		ObjectMult.kRpcRpcDestroyQuestMarker = 980087687;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyQuestMarker, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyQuestMarker));
+		ObjectMult.kRpcRpcAddItem = -2723761;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddItem));
+		ObjectMult.kRpcRpcDestroyInvItem = -669200401;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyInvItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyInvItem));
+		ObjectMult.kRpcRpcDestroyInvItemByName = 1466221649;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyInvItemByName, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyInvItemByName));
+		ObjectMult.kRpcRpcEquipItem = -1256411746;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcEquipItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcEquipItem));
+		ObjectMult.kRpcRpcEquipItemWithContent = -670188459;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcEquipItemWithContent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcEquipItemWithContent));
+		ObjectMult.kRpcRpcEquipTossItem = -600192807;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcEquipTossItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcEquipTossItem));
+		ObjectMult.kRpcRpcUnequipArmor = -374657491;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnequipArmor, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnequipArmor));
+		ObjectMult.kRpcRpcUnequipArmorHead = -1493134931;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnequipArmorHead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnequipArmorHead));
+		ObjectMult.kRpcRpcIdentifySyringe = 769414878;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcIdentifySyringe, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcIdentifySyringe));
+		ObjectMult.kRpcRpcHideGun = 2058771865;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcHideGun));
+		ObjectMult.kRpcRpcChangePlayerHealthBar = 136970785;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangePlayerHealthBar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangePlayerHealthBar));
+		ObjectMult.kRpcRpcChangeHealth = -1884904943;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeHealth, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeHealth));
+		ObjectMult.kRpcRpcChangeHealthFromServer = 1259546750;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeHealthFromServer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeHealthFromServer));
+		ObjectMult.kRpcRpcChangeHealthMax = -800651885;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeHealthMax, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeHealthMax));
+		ObjectMult.kRpcRpcAddTrait = -74341294;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddTrait, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddTrait));
+		ObjectMult.kRpcRpcRemoveTrait = 895944549;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveTrait, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveTrait));
+		ObjectMult.kRpcRpcAddStatusEffect = -1106235041;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddStatusEffect));
+		ObjectMult.kRpcRpcRemoveStatusEffect = -2069118228;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveStatusEffect));
+		ObjectMult.kRpcRpcEnterBox = -934195656;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcEnterBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcEnterBox));
+		ObjectMult.kRpcRpcExitBox = -169242424;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcExitBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcExitBox));
+		ObjectMult.kRpcRpcTeleportEffects = 2026166610;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTeleportEffects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTeleportEffects));
+		ObjectMult.kRpcRpcTeleportReturnEffects = -519863806;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTeleportReturnEffects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTeleportReturnEffects));
+		ObjectMult.kRpcRpcGib = -1644657093;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcGib, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcGib));
+		ObjectMult.kRpcRpcDisappear = 1785535966;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisappear, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisappear));
+		ObjectMult.kRpcRpcDisappearNoDead = -1537121981;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisappearNoDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisappearNoDead));
+		ObjectMult.kRpcRpcSetupDeath = 1776568092;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetupDeath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetupDeath));
+		ObjectMult.kRpcRpcRespawnAsGhost = 806300122;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRespawnAsGhost, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRespawnAsGhost));
+		ObjectMult.kRpcRpcReturnFromGhost = 1446996912;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcReturnFromGhost, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcReturnFromGhost));
+		ObjectMult.kRpcRpcResurrectFromKnockout = -1323750720;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcResurrectFromKnockout, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcResurrectFromKnockout));
+		ObjectMult.kRpcRpcResurrect = 149192924;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcResurrect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcResurrect));
+		ObjectMult.kRpcRpcFellInHole = -1497502711;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFellInHole, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFellInHole));
+		ObjectMult.kRpcRpcDestroyWall = -782605217;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyWall));
+		ObjectMult.kRpcRpcSay = -1644645786;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSay, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSay));
+		ObjectMult.kRpcRpcSayDialogue = -1001051554;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSayDialogue, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSayDialogue));
+		ObjectMult.kRpcRpcSendChatAnnouncement = 1593664332;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendChatAnnouncement, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendChatAnnouncement));
+		ObjectMult.kRpcRpcSendChatMessage = -407405854;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendChatMessage, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendChatMessage));
+		ObjectMult.kRpcRpcSetRel = 1347929212;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetRel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetRel));
+		ObjectMult.kRpcRpcPlayObjectAnim = 77911785;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayObjectAnim, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayObjectAnim));
+		ObjectMult.kRpcRpcAgentFlash = -474435312;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAgentFlash, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAgentFlash));
+		ObjectMult.kRpcRpcScreenEffect = 738822402;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcScreenEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcScreenEffect));
+		ObjectMult.kRpcRpcAcceptQuest = 1815520309;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAcceptQuest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAcceptQuest));
+		ObjectMult.kRpcRpcPlayQuestNotification = -1321720876;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayQuestNotification, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayQuestNotification));
+		ObjectMult.kRpcRpcUnlock = 1413288681;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlock, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlock));
+		ObjectMult.kRpcRpcUnlockAll = -281241096;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlockAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlockAll));
+		ObjectMult.kRpcRpcUnlockProgressAll = -1194439285;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlockProgressAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlockProgressAll));
+		ObjectMult.kRpcRpcAddSkillPoints = 956645848;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddSkillPoints, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddSkillPoints));
+		ObjectMult.kRpcRpcAddToStatInt = -866659772;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddToStatInt, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddToStatInt));
+		ObjectMult.kRpcRpcAddToStatBool = -1096856779;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddToStatBool, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddToStatBool));
+		ObjectMult.kRpcRpcLevelFeelingEvent = -103631779;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcLevelFeelingEvent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcLevelFeelingEvent));
+		ObjectMult.kRpcRpcSpawnBombFalling = -1532510097;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSpawnBombFalling, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSpawnBombFalling));
+		ObjectMult.kRpcRpcEndLevelFeeling = -1508488498;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcEndLevelFeeling, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcEndLevelFeeling));
+		ObjectMult.kRpcRpcStopClock = -727678105;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopClock, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopClock));
+		ObjectMult.kRpcRpcFinishLevel = -1765323220;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFinishLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFinishLevel));
+		ObjectMult.kRpcRpcFinishLevelAll = 1130558421;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFinishLevelAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFinishLevelAll));
+		ObjectMult.kRpcRpcCharacterSelected = -182232033;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCharacterSelected, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCharacterSelected));
+		ObjectMult.kRpcRpcForceShowCharacterSelect = 1511929922;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcForceShowCharacterSelect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcForceShowCharacterSelect));
+		ObjectMult.kRpcRpcForceHideCharacterSelect = -187710627;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcForceHideCharacterSelect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcForceHideCharacterSelect));
+		ObjectMult.kRpcRpcFinalCheckBeforSceneChange = -1445262771;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFinalCheckBeforSceneChange, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFinalCheckBeforSceneChange));
+		ObjectMult.kRpcRpcCancelFinalCheckBeforeSceneChange = -635627092;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCancelFinalCheckBeforeSceneChange, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCancelFinalCheckBeforeSceneChange));
+		ObjectMult.kRpcRpcPlayerReady = 1744387773;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayerReady, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayerReady));
+		ObjectMult.kRpcRpcRealAwake = 1051226306;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRealAwake, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRealAwake));
+		ObjectMult.kRpcRpcSwitchCameraAtExit = 2108598511;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSwitchCameraAtExit, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSwitchCameraAtExit));
+		ObjectMult.kRpcRpcAllDead = 233534112;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAllDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAllDead));
+		ObjectMult.kRpcRpcSuicide = -715449559;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSuicide, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSuicide));
+		ObjectMult.kRpcRpcFadeOut = 54738989;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFadeOut, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFadeOut));
+		ObjectMult.kRpcRpcNextLevel = -1132466548;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcNextLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcNextLevel));
+		ObjectMult.kRpcRpcFloorComplete = 417220128;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFloorComplete, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFloorComplete));
+		ObjectMult.kRpcRpcRestartGame = 2002979356;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRestartGame, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRestartGame));
+		ObjectMult.kRpcRpcQuitToMainMenu = 1559181479;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcQuitToMainMenu, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcQuitToMainMenu));
+		ObjectMult.kRpcRpcCantPressGameplayButtons = 707117281;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCantPressGameplayButtons, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCantPressGameplayButtons));
+		ObjectMult.kRpcRpcClearPlayerData = 757371475;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcClearPlayerData, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcClearPlayerData));
+		ObjectMult.kRpcRpcSetBool = -1164334233;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetBool, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetBool));
+		ObjectMult.kRpcRpcSetString = -1742297778;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetString, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetString));
+		ObjectMult.kRpcRpcDisconnectNotify = 151822442;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisconnectNotify, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisconnectNotify));
+		ObjectMult.kRpcRpcDisconnectNotify2 = 411528456;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDisconnectNotify2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDisconnectNotify2));
+		ObjectMult.kRpcRpcSuccessfulReconnect = -2079916456;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSuccessfulReconnect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSuccessfulReconnect));
+		ObjectMult.kRpcRpcServerQuit = -1094564521;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcServerQuit, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcServerQuit));
+		ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners = -212937004;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveAllSlaveOwners));
+		ObjectMult.kTargetRpcTargetRetrieveTraits = -802987901;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveTraits, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveTraits));
+		ObjectMult.kTargetRpcTargetRetrieveUsedChunks = 574305057;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveUsedChunks, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveUsedChunks));
+		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff = -111861580;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff));
+		ObjectMult.kTargetRpcTargetGotAllQuests = 2097197864;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetGotAllQuests, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetGotAllQuests));
+		ObjectMult.kTargetRpcTargetRetrieveQuests = -885976017;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveQuests, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveQuests));
+		ObjectMult.kTargetRpcTargetCheckIfOnHomeBaseCharacterSelect = 1144708595;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetCheckIfOnHomeBaseCharacterSelect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetCheckIfOnHomeBaseCharacterSelect));
+		ObjectMult.kTargetRpcTargetSetNewCharacterEveryLevel = -1691967438;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetSetNewCharacterEveryLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetSetNewCharacterEveryLevel));
+		ObjectMult.kTargetRpcTargetRetrieveSyringes = 2083997090;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveSyringes, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveSyringes));
+		NetworkCRC.RegisterBehaviour("ObjectMult", 0);
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		if (forceAll)
+		{
+			writer.Write(this.hostPlayer);
+			writer.Write(this.equippedWeapon);
+			writer.Write(this.equippedArmor);
+			writer.Write(this.equippedArmorHead);
+			writer.Write(this.employerID);
+			writer.Write(this.followingID);
+			writer.Write(this.opponentID);
+			writer.WritePackedUInt32((uint)this.ownerID);
+			writer.Write(this.ghost);
+			writer.Write(this.frozen);
+			writer.Write(this.burnt);
+			writer.Write(this.shrunk);
+			writer.Write(this.job);
+			writer.WritePackedUInt32((uint)this.prisoner);
+			writer.Write(this.skinColor);
+			writer.Write(this.hairColor);
+			writer.Write(this.hairType);
+			writer.Write(this.facialHairType);
+			writer.Write(this.questStatus1);
+			writer.Write(this.questStatus2);
+			writer.Write(this.questStatus3);
+			writer.Write(this.questStatus4);
+			writer.Write(this.hasKey);
+			writer.Write(this.hasSafeCombination);
+			writer.Write(this.hasQuestItem);
+			writer.Write(this.hasAttacked);
+			writer.Write(this.rescuingForQuest);
+			writer.WritePackedUInt32((uint)this.modProtectsProperty);
+			writer.Write(this.mustBeGuilty);
+			writer.Write(this.mustBeInnocent);
+			writer.Write(this.rioter);
+			return true;
+		}
+		bool flag = false;
+		if ((base.syncVarDirtyBits & 1U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hostPlayer);
+		}
+		if ((base.syncVarDirtyBits & 2U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.equippedWeapon);
+		}
+		if ((base.syncVarDirtyBits & 4U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.equippedArmor);
+		}
+		if ((base.syncVarDirtyBits & 8U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.equippedArmorHead);
+		}
+		if ((base.syncVarDirtyBits & 16U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.employerID);
+		}
+		if ((base.syncVarDirtyBits & 32U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.followingID);
+		}
+		if ((base.syncVarDirtyBits & 64U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.opponentID);
+		}
+		if ((base.syncVarDirtyBits & 128U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)this.ownerID);
+		}
+		if ((base.syncVarDirtyBits & 256U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.ghost);
+		}
+		if ((base.syncVarDirtyBits & 512U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.frozen);
+		}
+		if ((base.syncVarDirtyBits & 1024U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.burnt);
+		}
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.shrunk);
+		}
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.job);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)this.prisoner);
+		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.skinColor);
+		}
+		if ((base.syncVarDirtyBits & 32768U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hairColor);
+		}
+		if ((base.syncVarDirtyBits & 65536U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hairType);
+		}
+		if ((base.syncVarDirtyBits & 131072U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.facialHairType);
+		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questStatus1);
+		}
+		if ((base.syncVarDirtyBits & 524288U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questStatus2);
+		}
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questStatus3);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.questStatus4);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hasKey);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hasSafeCombination);
+		}
+		if ((base.syncVarDirtyBits & 16777216U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hasQuestItem);
+		}
+		if ((base.syncVarDirtyBits & 33554432U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hasAttacked);
+		}
+		if ((base.syncVarDirtyBits & 67108864U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.rescuingForQuest);
+		}
+		if ((base.syncVarDirtyBits & 134217728U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)this.modProtectsProperty);
+		}
+		if ((base.syncVarDirtyBits & 268435456U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.mustBeGuilty);
+		}
+		if ((base.syncVarDirtyBits & 536870912U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.mustBeInnocent);
+		}
+		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.rioter);
+		}
+		if (!flag)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		if (initialState)
+		{
+			this.hostPlayer = reader.ReadBoolean();
+			this.equippedWeapon = reader.ReadString();
+			this.equippedArmor = reader.ReadString();
+			this.equippedArmorHead = reader.ReadString();
+			this.employerID = reader.ReadNetworkId();
+			this.followingID = reader.ReadNetworkId();
+			this.opponentID = reader.ReadNetworkId();
+			this.ownerID = (int)reader.ReadPackedUInt32();
+			this.ghost = reader.ReadBoolean();
+			this.frozen = reader.ReadBoolean();
+			this.burnt = reader.ReadBoolean();
+			this.shrunk = reader.ReadBoolean();
+			this.job = reader.ReadString();
+			this.prisoner = (int)reader.ReadPackedUInt32();
+			this.skinColor = reader.ReadString();
+			this.hairColor = reader.ReadString();
+			this.hairType = reader.ReadString();
+			this.facialHairType = reader.ReadString();
+			this.questStatus1 = reader.ReadString();
+			this.questStatus2 = reader.ReadString();
+			this.questStatus3 = reader.ReadString();
+			this.questStatus4 = reader.ReadString();
+			this.hasKey = reader.ReadBoolean();
+			this.hasSafeCombination = reader.ReadBoolean();
+			this.hasQuestItem = reader.ReadBoolean();
+			this.hasAttacked = reader.ReadBoolean();
+			this.rescuingForQuest = reader.ReadBoolean();
+			this.modProtectsProperty = (int)reader.ReadPackedUInt32();
+			this.mustBeGuilty = reader.ReadBoolean();
+			this.mustBeInnocent = reader.ReadBoolean();
+			this.rioter = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			this.hostPlayer = reader.ReadBoolean();
+		}
+		if ((num & 2) != 0)
+		{
+			this.equippedWeapon = reader.ReadString();
+		}
+		if ((num & 4) != 0)
+		{
+			this.equippedArmor = reader.ReadString();
+		}
+		if ((num & 8) != 0)
+		{
+			this.equippedArmorHead = reader.ReadString();
+		}
+		if ((num & 16) != 0)
+		{
+			this.employerID = reader.ReadNetworkId();
+		}
+		if ((num & 32) != 0)
+		{
+			this.followingID = reader.ReadNetworkId();
+		}
+		if ((num & 64) != 0)
+		{
+			this.opponentID = reader.ReadNetworkId();
+		}
+		if ((num & 128) != 0)
+		{
+			this.ownerID = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 256) != 0)
+		{
+			this.ghost = reader.ReadBoolean();
+		}
+		if ((num & 512) != 0)
+		{
+			this.frozen = reader.ReadBoolean();
+		}
+		if ((num & 1024) != 0)
+		{
+			this.burnt = reader.ReadBoolean();
+		}
+		if ((num & 2048) != 0)
+		{
+			this.shrunk = reader.ReadBoolean();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.job = reader.ReadString();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.prisoner = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.skinColor = reader.ReadString();
+		}
+		if ((num & 32768) != 0)
+		{
+			this.hairColor = reader.ReadString();
+		}
+		if ((num & 65536) != 0)
+		{
+			this.hairType = reader.ReadString();
+		}
+		if ((num & 131072) != 0)
+		{
+			this.facialHairType = reader.ReadString();
+		}
+		if ((num & 262144) != 0)
+		{
+			this.questStatus1 = reader.ReadString();
+		}
+		if ((num & 524288) != 0)
+		{
+			this.questStatus2 = reader.ReadString();
+		}
+		if ((num & 1048576) != 0)
+		{
+			this.questStatus3 = reader.ReadString();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.questStatus4 = reader.ReadString();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.hasKey = reader.ReadBoolean();
+		}
+		if ((num & 8388608) != 0)
+		{
+			this.hasSafeCombination = reader.ReadBoolean();
+		}
+		if ((num & 16777216) != 0)
+		{
+			this.hasQuestItem = reader.ReadBoolean();
+		}
+		if ((num & 33554432) != 0)
+		{
+			this.hasAttacked = reader.ReadBoolean();
+		}
+		if ((num & 67108864) != 0)
+		{
+			this.rescuingForQuest = reader.ReadBoolean();
+		}
+		if ((num & 134217728) != 0)
+		{
+			this.modProtectsProperty = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 268435456) != 0)
+		{
+			this.mustBeGuilty = reader.ReadBoolean();
+		}
+		if ((num & 536870912) != 0)
+		{
+			this.mustBeInnocent = reader.ReadBoolean();
+		}
+		if ((num & 1073741824) != 0)
+		{
+			this.rioter = reader.ReadBoolean();
+		}
+	}
+}

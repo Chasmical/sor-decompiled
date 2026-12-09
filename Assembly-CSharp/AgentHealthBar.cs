@@ -1,0 +1,142 @@
+﻿using System;
+using UnityEngine;
+
+public class AgentHealthBar : MonoBehaviour
+{
+	public GameController gc;
+
+	public Transform tr;
+
+	public PlayfieldObject playfieldObject;
+
+	public Agent agent;
+
+	public CanvasGroup canvasGroup;
+
+	public Canvas canvas;
+
+	public GameObject healthBarDynamic;
+
+	public GameObject healthBarStatic;
+
+	public Transform dTr;
+
+	public bool isActive;
+
+	public float curPosY;
+
+	public float curScale;
+
+	public RectTransform rectTransform;
+
+	public float activeTime;
+
+	public float defaultActiveTime;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+		this.tr = base.transform;
+		this.healthBarStatic = base.transform.FindChild("HealthBarStatic").gameObject;
+		this.healthBarDynamic = base.transform.FindChild("HealthBarDynamic").gameObject;
+		this.dTr = this.healthBarDynamic.transform;
+		this.canvasGroup = base.GetComponent<CanvasGroup>();
+		this.canvas = base.GetComponent<Canvas>();
+		this.rectTransform = base.GetComponent<RectTransform>();
+		this.defaultActiveTime = 5f;
+		this.curScale = 0.72f;
+	}
+
+	private void Start()
+	{
+		this.canvas.overrideSorting = true;
+		this.canvas.sortingOrder = 2;
+		if (this.agent.npcFromPreviousLevel > 0 || this.agent.formerPossessor != null)
+		{
+			this.ChangeHealth();
+		}
+	}
+
+	public void ChangeHealth()
+	{
+		this.ChangeHealth(false);
+	}
+
+	public void ChangeHealth(bool otherMultPlayer)
+	{
+		if (!otherMultPlayer && this.agent.isPlayer != 0)
+		{
+			return;
+		}
+		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram && !this.agent.invisible)
+		{
+			if (this.agent.cantShowHealthBar <= 0f)
+			{
+				this.isActive = true;
+				this.activeTime = this.defaultActiveTime;
+			}
+			float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+			if (num > 1f)
+			{
+				num = 1f;
+			}
+			this.dTr.localScale = new Vector3(num, this.dTr.localScale.y, this.dTr.localScale.z);
+		}
+	}
+
+	private void Update()
+	{
+		if (!this.agent.objectAgent && !this.agent.hologram && (this.gc.serverPlayer || !this.gc.clientControlling))
+		{
+			if (!this.agent.brain.active || this.agent.dead || this.agent.ghost || (this.agent.invisible && this.agent.isPlayer == 0))
+			{
+				this.isActive = false;
+			}
+			else if (this.activeTime > 0f || this.agent.mostRecentGoal == "Battle" || this.agent.mostRecentGoal == "Flee")
+			{
+				this.isActive = true;
+			}
+			else if (this.agent.objectSprite.curHighlight[0] == "Normal" && this.agent.health != this.agent.healthMax)
+			{
+				this.isActive = true;
+			}
+			else if (this.agent.objectSprite.curHighlight[1] == "Normal" && this.agent.health != this.agent.healthMax)
+			{
+				this.isActive = true;
+			}
+			else
+			{
+				this.isActive = false;
+			}
+			if (this.isActive)
+			{
+				this.canvasGroup.alpha = 1f;
+			}
+			else
+			{
+				this.canvasGroup.alpha = 0f;
+			}
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.playfieldObject == null)
+		{
+			return;
+		}
+		if (this.playfieldObject.objectSprite.tr.localScale.x > 1f)
+		{
+			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.4f - 0.625f), -8f);
+		}
+		else
+		{
+			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -8f);
+		}
+		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
+		if (this.activeTime > 0f)
+		{
+			this.activeTime -= Time.deltaTime;
+		}
+	}
+}
