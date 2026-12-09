@@ -3428,7 +3428,7 @@ public class GameController : MonoBehaviour
 			{
 				this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
 			}
-			else if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless") || this.sessionDataBig.challenges.Contains("Sandbox"))
+			else if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless"))
 			{
 				string text = this.floorName;
 				this.floorName = string.Concat(new object[]

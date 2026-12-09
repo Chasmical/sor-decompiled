@@ -1674,7 +1674,7 @@ public class AgentInteractions
 			agent.StopInteraction();
 			return;
 		case "BorrowMoney":
-			if ((agent.gc.sessionDataBig.challenges.Contains("Endless") || agent.gc.sessionDataBig.challenges.Contains("Sandbox")) && (agent.gc.levelTheme == 4 || agent.gc.levelTheme == 5))
+			if (!agent.gc.sessionDataBig.challenges.Contains("Endless") && (agent.gc.levelTheme == 4 || agent.gc.levelTheme == 5))
 			{
 				agent.SayDialogue("CantBorrowHighFloor");
 				agent.gc.audioHandler.Play(interactingAgent, "CantDo");

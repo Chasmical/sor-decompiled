@@ -228,7 +228,7 @@ public class StatsScreen : MonoBehaviour
 				{
 					flag2 = true;
 				}
-				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 				{
 					flag3 = true;
 				}
@@ -242,7 +242,7 @@ public class StatsScreen : MonoBehaviour
 					{
 						flag2 = true;
 					}
-					if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+					if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 					{
 						flag3 = true;
 					}
@@ -262,7 +262,7 @@ public class StatsScreen : MonoBehaviour
 			else if (this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 			{
 				flag2 = true;
-				if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 				{
 					flag3 = true;
 				}
@@ -296,9 +296,12 @@ public class StatsScreen : MonoBehaviour
 			if (flag3)
 			{
 				this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
-				this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
-				this.gc.unlocks.DoUnlock("CompleteAnyBigQuest", "Extra");
-				base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.agentName + "_BQ", this.agent));
+				if (!this.gc.challenges.Contains("Sandbox"))
+				{
+					this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
+					this.gc.unlocks.DoUnlock("CompleteAnyBigQuest", "Extra");
+					base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.agentName + "_BQ", this.agent));
+				}
 				this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
 				if (!this.gc.serverPlayer)
 				{

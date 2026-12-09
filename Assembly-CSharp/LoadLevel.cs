@@ -1606,7 +1606,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.levelTheme = 0;
 		}
-		else if (!this.gc.sessionDataBig.challenges.Contains("Endless") && !this.gc.sessionDataBig.challenges.Contains("Sandbox") && ((!this.quickGame && this.gc.sessionDataBig.curLevel == 16) || (this.quickGame && this.gc.sessionDataBig.curLevel == 11)))
+		else if (!this.gc.sessionDataBig.challenges.Contains("Endless") && ((!this.quickGame && this.gc.sessionDataBig.curLevel == 16) || (this.quickGame && this.gc.sessionDataBig.curLevel == 11)))
 		{
 			this.hasSetLevelTheme = true;
 			this.gc.levelTheme = 5;
@@ -9831,13 +9831,13 @@ public class LoadLevel : MonoBehaviour
 
 	public void IncreaseLevel()
 	{
-		if ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && ((!this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 15)))
+		if (this.gc.sessionDataBig.challenges.Contains("Endless") && ((!this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 15)))
 		{
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
 		}
-		else if ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && this.gc.sessionDataBig.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevel == 10)
+		else if (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevel == 10)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_9.5: " + this.gc.sessionDataBig.curLevel);
