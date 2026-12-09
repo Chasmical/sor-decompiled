@@ -381,6 +381,10 @@ public class QuestSheet : MonoBehaviour
 				}
 				else if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.cancelStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer))
 				{
+					if (this.questSlot[3].quest != null && this.questSlot[3].quest.questStatus == "NotAccepted")
+					{
+						this.questSlot[3].quest = null;
+					}
 					if (this.lastOpenedByPlayer.mainGUI.curSelected != this.questSlot[0].transform.Find("FakeSlot").GetComponent<Selectable>())
 					{
 						this.gc.playerAgent.mainGUI.invInterface.HideTooltip();

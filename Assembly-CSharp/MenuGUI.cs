@@ -855,6 +855,13 @@ public class MenuGUI : MonoBehaviour
 					disposable8.Dispose();
 				}
 			}
+			this.multiplayerMenuContent.transform.Find("MultiplayerLANButton").gameObject.SetActive(false);
+			Transform transform9 = this.multiplayerMenuContent.transform.Find("MultiplayerHostButton").transform;
+			transform9.localPosition = new Vector2(transform9.localPosition.x, transform9.localPosition.y - 40f);
+			transform9 = this.multiplayerMenuContent.transform.Find("MultiplayerJoinButton").transform;
+			transform9.localPosition = new Vector2(transform9.localPosition.x, transform9.localPosition.y - 40f);
+			transform9 = this.multiplayerMenuContent.transform.Find("GoBackButtonMultiplayerMenu").transform;
+			transform9.localPosition = new Vector2(transform9.localPosition.x, transform9.localPosition.y + 40f);
 			this.controlSetupContent.transform.Find("ControllerTypeButton").gameObject.SetActive(false);
 			this.controlSetupContent.transform.Find("ControlSetup2Button").gameObject.SetActive(false);
 			this.controlSetupContent.transform.Find("TrackpadModeButton").gameObject.SetActive(false);
@@ -870,64 +877,64 @@ public class MenuGUI : MonoBehaviour
 				while (enumerator9.MoveNext())
 				{
 					object obj9 = enumerator9.Current;
-					Transform transform9 = (Transform)obj9;
-					if (transform9.GetComponent<MenuButtonHelper>())
+					Transform transform10 = (Transform)obj9;
+					if (transform10.GetComponent<MenuButtonHelper>())
 					{
-						if (transform9.name == "ControlSetup3Button")
+						if (transform10.name == "ControlSetup3Button")
 						{
 							num = 0;
 						}
-						else if (transform9.name == "TrackpadModeButton")
+						else if (transform10.name == "TrackpadModeButton")
 						{
 							num = 1;
 						}
-						else if (transform9.name == "CameraSpeedG1Button")
+						else if (transform10.name == "CameraSpeedG1Button")
 						{
 							num = 2;
 						}
-						else if (transform9.name == "CameraSpeedG2Button")
+						else if (transform10.name == "CameraSpeedG2Button")
 						{
 							num = 3;
 						}
-						else if (transform9.name == "CameraSpeedG3Button")
+						else if (transform10.name == "CameraSpeedG3Button")
 						{
 							num = 4;
 						}
-						else if (transform9.name == "CameraSpeedG4Button")
+						else if (transform10.name == "CameraSpeedG4Button")
 						{
 							num = 5;
 						}
-						else if (transform9.name == "ResetDefaultsButtonControlSetup")
+						else if (transform10.name == "ResetDefaultsButtonControlSetup")
 						{
 							num = 6;
 						}
 						if (num == 0)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 160f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 160f);
 						}
 						else if (num == 1)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 240f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 240f);
 						}
 						else if (num == 2)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 320f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 320f);
 						}
 						else if (num == 3)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 400f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 400f);
 						}
 						else if (num == 4)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 480f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 480f);
 						}
 						else if (num == 5)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 560f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 560f);
 						}
 						else if (num == 6)
 						{
-							transform9.transform.localPosition = new Vector2(transform9.transform.localPosition.x, transform9.transform.localPosition.y + 640f);
+							transform10.transform.localPosition = new Vector2(transform10.transform.localPosition.x, transform10.transform.localPosition.y + 640f);
 						}
 					}
 				}
@@ -943,8 +950,6 @@ public class MenuGUI : MonoBehaviour
 			this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("FanTranslationsInstructions").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition = new Vector2(this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.x, this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.y + 80f);
-			this.dailyRunScreenContent.transform.Find("StartDailyRunButton").transform.localPosition = new Vector2(this.dailyRunScreenContent.transform.Find("StartDailyRunButton").transform.localPosition.x, this.dailyRunScreenContent.transform.Find("StartDailyRunButton").transform.localPosition.y - 80f);
-			this.dailyRunScreenContent.transform.Find("DailyRunLeaderboardsButton").gameObject.SetActive(false);
 		}
 		if (this.gc.chineseVersion)
 		{
@@ -1836,6 +1841,9 @@ public class MenuGUI : MonoBehaviour
 			case "CharacterDescription":
 				text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
 				break;
+			case "SetSeed":
+				text = this.gc.mainGUI.setSeedScript.setSeedInputField.text;
+				break;
 			}
 		}
 		bool flag = false;
@@ -1910,6 +1918,9 @@ public class MenuGUI : MonoBehaviour
 				GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = returnedText;
 				this.PressedSubmitPasswordButtonA();
 				break;
+			case "SetSeed":
+				this.gc.mainGUI.setSeedScript.setSeedInputField.text = returnedText;
+				break;
 			}
 		}
 		else
@@ -1923,7 +1934,7 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		base.StartCoroutine(this.StopAccessingVirtualKeyboard());
+		this.gc.StartCoroutine(this.StopAccessingVirtualKeyboard());
 	}
 
 	private IEnumerator StopAccessingVirtualKeyboard()
@@ -2422,15 +2433,15 @@ public class MenuGUI : MonoBehaviour
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 					if (this.gc.xboxVersion)
 					{
-						this.notificationType = "NotLoggedIntoSteam";
+						this.notificationType = "NotLoggedIntoXbox";
 					}
 					else if (this.gc.ps4Version)
 					{
-						this.notificationType = "NotLoggedIntoSteam";
+						this.notificationType = "NotLoggedIntoPS4";
 					}
 					else if (this.gc.switchVersion)
 					{
-						this.notificationType = "NotLoggedIntoSteam";
+						this.notificationType = "NotLoggedIntoSwitch";
 					}
 					this.OpenNotification();
 				}
@@ -4132,7 +4143,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
 		}
-		else if (this.notificationType == "NotLoggedIntoSteam" || this.notificationType == "PirateVersion")
+		else if (this.notificationType == "NotLoggedIntoSteam" || this.notificationType == "NotLoggedIntoXbox" || this.notificationType == "NotLoggedIntoPS4" || this.notificationType == "NotLoggedIntoSwitch" || this.notificationType == "PirateVersion")
 		{
 			if (this.multiplayerHost.activeSelf)
 			{
@@ -6344,6 +6355,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.multFilter == "PasswordProtected")
 		{
+			this.multFilter = "Friends";
+		}
+		else if (this.multFilter == "Friends")
+		{
 			this.multFilter = "NumPlayers";
 		}
 		else if (this.multFilter == "NumPlayers")
@@ -6387,6 +6402,10 @@ public class MenuGUI : MonoBehaviour
 			this.multFilter = "None";
 		}
 		else if (this.multFilter == "NumPlayers")
+		{
+			this.multFilter = "Friends";
+		}
+		else if (this.multFilter == "Friends")
 		{
 			this.multFilter = "PasswordProtected";
 		}
@@ -11039,7 +11058,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "MultiplayerMenu";
 			break;
 		case "MultiplayerJoinButton":
-			text = "MultiplayerLANButton";
+			if (this.gc.consoleVersion)
+			{
+				text = "GoBackButtonMultiplayerMenu";
+			}
+			else
+			{
+				text = "MultiplayerLANButton";
+			}
 			text2 = "MultiplayerMenu";
 			break;
 		case "MultiplayerLANButton":
@@ -12053,7 +12079,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "MultiplayerMenu";
 			break;
 		case "GoBackButtonMultiplayerMenu":
-			text = "MultiplayerLANButton";
+			if (this.gc.consoleVersion)
+			{
+				text = "MultiplayerJoinButton";
+			}
+			else
+			{
+				text = "MultiplayerLANButton";
+			}
 			text2 = "MultiplayerMenu";
 			break;
 		case "HostNameButton":

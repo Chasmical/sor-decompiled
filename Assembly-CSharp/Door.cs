@@ -729,6 +729,32 @@ public class Door : ObjectReal
 					base.ShowObjectButtons();
 				}
 			}
+			else if (this.doorType == "DoorNoEntry")
+			{
+				if ((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0) || this.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
+				{
+					if (!this.open)
+					{
+						if (this.doorCooldown <= 0f)
+						{
+							this.OpenDoor(agent);
+						}
+						base.StopInteraction();
+					}
+					else if (this.open)
+					{
+						if (this.doorCooldown <= 0f && !this.DoorBlocked())
+						{
+							this.CloseDoor(agent);
+						}
+						base.StopInteraction();
+					}
+				}
+				else
+				{
+					base.ShowObjectButtons();
+				}
+			}
 			else if (this.doorType == "DoorAutomatic" || (this.doorType == "DoorPanicRoom" && !interactingAgent.curTileData.panicRoom))
 			{
 				base.StopInteraction();
@@ -795,36 +821,44 @@ public class Door : ObjectReal
 					this.buttons.Add("Knock");
 					this.buttonsExtra.Add(string.Empty);
 				}
-				bool flag = false;
-				foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
+				if (this.doorType == "DoorNoEntry")
 				{
-					if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(this.startingChunk) || (invItem.sectors.Contains(this.startingSector) && this.startingSector != 0)))
+					this.buttons.Add("Open");
+					this.buttonsExtra.Add(string.Empty);
+					if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
 					{
-						this.buttons.Add("UseKey");
+						this.buttons.Add("PlaceDetonator");
+						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
+					}
+				}
+				else
+				{
+					bool flag = false;
+					foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
+					{
+						if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(this.startingChunk) || (invItem.sectors.Contains(this.startingSector) && this.startingSector != 0)))
+						{
+							this.buttons.Add("UseKey");
+							this.buttonsExtra.Add(string.Empty);
+							flag = true;
+						}
+					}
+					if (!flag && this.interactingAgent.inventory.HasItem("SkeletonKey"))
+					{
+						this.buttons.Add("UseSkeletonKey");
 						this.buttonsExtra.Add(string.Empty);
 						flag = true;
 					}
-				}
-				if (!flag && this.interactingAgent.inventory.HasItem("SkeletonKey"))
-				{
-					this.buttons.Add("UseSkeletonKey");
-					this.buttonsExtra.Add(string.Empty);
-					flag = true;
-				}
-				if (!flag && this.interactingAgent.inventory.HasItem("Lockpick"))
-				{
-					this.buttons.Add("UseLockpick");
-					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount + ")");
-				}
-				if (!flag && this.interactingAgent.inventory.HasItem("Crowbar"))
-				{
-					this.buttons.Add("UseCrowbar");
-					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
-				}
-				if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
-				{
-					this.buttons.Add("PlaceDetonator");
-					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
+					if (!flag && this.interactingAgent.inventory.HasItem("Lockpick"))
+					{
+						this.buttons.Add("UseLockpick");
+						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount + ")");
+					}
+					if (!flag && this.interactingAgent.inventory.HasItem("Crowbar"))
+					{
+						this.buttons.Add("UseCrowbar");
+						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
+					}
 				}
 			}
 		}
@@ -858,6 +892,10 @@ public class Door : ObjectReal
 			return;
 		case "UseSkeletonKey":
 			this.Unlock();
+			this.OpenDoor(this.interactingAgent);
+			base.StopInteraction();
+			return;
+		case "Open":
 			this.OpenDoor(this.interactingAgent);
 			base.StopInteraction();
 			return;

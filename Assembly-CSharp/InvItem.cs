@@ -1215,7 +1215,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("GunAccessory");
 			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
-			this.itemValue = 50;
+			this.itemValue = 35;
 			this.initCount = 1;
 			this.rewardCount = 2;
 			this.stackable = true;

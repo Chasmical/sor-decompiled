@@ -270,7 +270,19 @@ public class Melee : PlayfieldObject
 		{
 			this.agent.gun.HideGun();
 		}
-		this.realArm2.enabled = false;
+		bool flag = false;
+		if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+		{
+			flag = true;
+		}
+		if (flag)
+		{
+			this.realArm1.enabled = false;
+		}
+		else
+		{
+			this.realArm2.enabled = false;
+		}
 		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 		{
 			this.agent.agentSpriteContainer.rotation = Quaternion.identity;
@@ -1115,6 +1127,10 @@ public class Melee : PlayfieldObject
 		if (!flag)
 		{
 			this.realArm2.enabled = true;
+		}
+		else
+		{
+			this.realArm2.enabled = false;
 		}
 		this.twoHandSwing = false;
 		this.visibleTime = 0f;

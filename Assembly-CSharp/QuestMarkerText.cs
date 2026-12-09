@@ -122,11 +122,6 @@ public class QuestMarkerText : NetworkBehaviour
 		if (this.questMarker.homeBaseMarkerType != string.Empty)
 		{
 			this.myText.text = this.gc.nameDB.GetName(this.questMarker.homeBaseMarkerType, "Interface");
-			if (this.questMarker.homeBaseMarkerType == "CreateACharacterMarker" || this.questMarker.homeBaseMarkerType == "SetSeedMarker")
-			{
-				Text text = this.myText;
-				text.text = text.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
-			}
 			return;
 		}
 		string questType = this.quest.questType;
@@ -212,10 +207,10 @@ public class QuestMarkerText : NetworkBehaviour
 		if (this.isBigQuest)
 		{
 			this.SetText(string.Empty);
-			string text2 = this.bigQuestType;
-			if (text2 != null)
+			string text = this.bigQuestType;
+			if (text != null)
 			{
-				if (!(text2 == "Gangbanger"))
+				if (!(text == "Gangbanger"))
 				{
 				}
 			}

@@ -2068,7 +2068,7 @@ public class SpawnerMain : MonoBehaviour
 					}
 					for (int k = 0; k < this.gc.agentList.Count; k++)
 					{
-						if (this.gc.agentList[k].agentName == "Firefighter")
+						if (this.gc.agentList[k].firefighter)
 						{
 							InvItem invItem = this.gc.agentList[k].inventory.FindItem("FireExtinguisher");
 							bool flag4 = true;
@@ -2216,8 +2216,15 @@ public class SpawnerMain : MonoBehaviour
 					}
 					else if (sourceObject.objectName != "FlameGrate")
 					{
-						Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
-						danger.noFlee = true;
+						try
+						{
+							Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+							danger.noFlee = true;
+						}
+						catch
+						{
+							Debug.LogError("Fire SpawnDanger Error 1: " + fire3);
+						}
 					}
 					else if (sourceObject.objectName == "FlameGrate")
 					{
@@ -2226,13 +2233,27 @@ public class SpawnerMain : MonoBehaviour
 				}
 				else
 				{
-					Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
-					danger.noFlee = true;
+					try
+					{
+						Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+						danger.noFlee = true;
+					}
+					catch
+					{
+						Debug.LogError("Fire SpawnDanger Error 2: " + fire3);
+					}
 				}
 			}
 			else if (burningObject.CompareTag("Agent"))
 			{
-				Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+				try
+				{
+					Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+				}
+				catch
+				{
+					Debug.LogError("Fire SpawnDanger Error 3: " + fire3);
+				}
 			}
 			else if (!burningObject.CompareTag("Item"))
 			{
@@ -2252,7 +2273,14 @@ public class SpawnerMain : MonoBehaviour
 				if (fire3.startingChunkReal.description == "Factory" || fire3.startingChunkReal.description == "Hideout")
 				{
 					flag7 = false;
-					Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+					try
+					{
+						Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
+					}
+					catch
+					{
+						Debug.LogError("Fire SpawnDanger Error 4: " + fire3);
+					}
 				}
 				fire3.getOut = true;
 				if (fire3.startingChunk != 0)
@@ -2268,10 +2296,17 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (flag7)
 			{
-				Danger danger = this.SpawnDanger(fire3, "Fire", "ChunkSize");
-				danger.tr.position = fire3.startingChunkReal.transform.position;
-				danger.curPosition = danger.tr.position;
-				fire3.danger = danger;
+				try
+				{
+					Danger danger = this.SpawnDanger(fire3, "Fire", "ChunkSize");
+					danger.tr.position = fire3.startingChunkReal.transform.position;
+					danger.curPosition = danger.tr.position;
+					fire3.danger = danger;
+				}
+				catch
+				{
+					Debug.LogError("Fire SpawnDanger Error 5: " + fire3);
+				}
 			}
 			if (!noObject)
 			{

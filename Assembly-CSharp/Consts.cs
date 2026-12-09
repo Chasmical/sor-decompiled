@@ -294,5 +294,5 @@ public class Consts
 
 	public const int agentIDLimit = 150;
 
-	public const int nuggetLimit = 50;
+	public const int nuggetLimit = 99;
 }

@@ -2342,8 +2342,6 @@ public class PlayerControl : MonoBehaviour
 							}
 							if (this.rewiredPlayer[0].GetButtonDown("NextLevel") && this.gc.consoleVersion)
 							{
-								this.gc.sessionDataBig.curLevel = 4;
-								this.gc.sessionDataBig.curLevelEndless = 4;
 								this.gc.loadLevel.NextLevel();
 							}
 						}
@@ -2438,6 +2436,11 @@ public class PlayerControl : MonoBehaviour
 									{
 										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
 										this.mainGUI[i].HideBigImage();
+									}
+									if (this.mainGUI[i].openedSetSeed)
+									{
+										this.mainGUI[i].invInterface.justPressedAttackOnInterface = true;
+										this.mainGUI[i].HideSetSeed();
 									}
 									if (this.player[i].interactionHelper.interactionObject != null)
 									{
@@ -3079,7 +3082,7 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-					if (this.gc.multiplayerMode)
+					if (this.gc.multiplayerMode && !this.gc.mainGUI.openedSetSeed && !this.gc.mainGUI.justClosedSetSeed)
 					{
 						if (EventSystem.current.currentSelectedGameObject == this.gc.chatLog.inputField.gameObject && Input.GetKeyDown(KeyCode.Return))
 						{
@@ -4499,6 +4502,10 @@ public class PlayerControl : MonoBehaviour
 			if (this.mainGUI[i].openedBigImage)
 			{
 				this.mainGUI[i].HideBigImage();
+			}
+			if (this.mainGUI[i].openedSetSeed)
+			{
+				this.mainGUI[i].HideSetSeed();
 			}
 			if (this.mainGUI[i].openedCharacterSheet)
 			{

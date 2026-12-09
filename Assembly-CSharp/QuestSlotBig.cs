@@ -190,7 +190,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "GangbangerB":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -233,7 +233,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Zombie":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -271,7 +271,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Zombified", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Cop":
 			{
 				int num2;
@@ -318,7 +318,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("CopPoints", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			}
 			case "Doctor":
 			{
@@ -368,7 +368,7 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			}
 			case "Businessman":
 			{
@@ -418,7 +418,7 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			}
 			case "Firefighter":
 			{
@@ -426,13 +426,13 @@ public class QuestSlotBig : MonoBehaviour
 				int num3;
 				if (flag)
 				{
-					num2 = 50;
-					num3 = 10;
+					num2 = 30;
+					num3 = 6;
 				}
 				else
 				{
-					num2 = 75;
-					num3 = 15;
+					num2 = 45;
+					num3 = 9;
 				}
 				this.DisplayCounterRunMessage(bigQuestObjectCount, num2, "ObjectsBurnt", true, true);
 				this.DisplayCounterThemeMessage(bigQuestObjectCount, num3, "ObjectsBurnt", true, true);
@@ -447,7 +447,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Floor", "Interface"),
 						": ",
 						bigQuestObjectCount,
-						"/5 ",
+						"/3 ",
 						this.gc.nameDB.GetName("ObjectsBurnt", "Interface"),
 						"</color>"
 					});
@@ -463,12 +463,12 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Floor", "Interface"),
 						": ",
 						bigQuestObjectCount,
-						"/5 ",
+						"/3 ",
 						this.gc.nameDB.GetName("ObjectsBurnt", "Interface"),
 						"</color>"
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			}
 			case "ShapeShifter":
 				if (bigQuestObjectCountTotal == 999)
@@ -550,7 +550,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Hacker":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -592,7 +592,7 @@ public class QuestSlotBig : MonoBehaviour
 					Text text32 = this.questDescription;
 					text32.text = text32.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("InstallMalware", "Interface");
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Werewolf":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -631,7 +631,7 @@ public class QuestSlotBig : MonoBehaviour
 						string.Empty
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Bartender":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -670,7 +670,7 @@ public class QuestSlotBig : MonoBehaviour
 						string.Empty
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Gorilla":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -713,7 +713,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Freed", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Thief":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -756,7 +756,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Robbed", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Wrestler":
 				if (bigQuestObjectCountTotal == 999)
 				{
@@ -829,7 +829,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Athlete":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -877,7 +877,7 @@ public class QuestSlotBig : MonoBehaviour
 						"\n"
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Comedian":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -915,7 +915,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Entertained", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Slavemaster":
 				if (bigQuestObjectCountTotal == 999)
 				{
@@ -984,7 +984,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Soldier":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -1027,7 +1027,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Destroyed", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Vampire":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -1097,7 +1097,7 @@ public class QuestSlotBig : MonoBehaviour
 					Text text65 = this.questDescription;
 					text65.text = text65.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("KillWerewolf", "Interface");
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Hobo":
 			{
 				int num2;
@@ -1141,7 +1141,7 @@ public class QuestSlotBig : MonoBehaviour
 						"/$50"
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			}
 			case "Cannibal":
 				if (bigQuestObjectCountTotal == 999)
@@ -1201,7 +1201,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Shopkeeper":
 				if (bigQuestObjectCountTotal == 999)
 				{
@@ -1269,7 +1269,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Assassin":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -1312,7 +1312,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_340B;
+				goto IL_340A;
 			case "Scientist":
 				if (bigQuestObjectCountTotal == 999)
 				{
@@ -1393,7 +1393,7 @@ public class QuestSlotBig : MonoBehaviour
 						});
 					}
 				}
-				goto IL_340B;
+				goto IL_340A;
 			}
 			this.questTitle.gameObject.SetActive(true);
 			this.questTitle.text = "(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
@@ -1405,7 +1405,7 @@ public class QuestSlotBig : MonoBehaviour
 				" - ",
 				this.agent.bigQuest
 			}));
-			IL_340B:;
+			IL_340A:;
 		}
 		catch
 		{

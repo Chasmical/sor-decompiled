@@ -805,6 +805,7 @@
     <Compile Include="SendResult.cs" />
     <Compile Include="SessionData.cs" />
     <Compile Include="SessionDataBig.cs" />
+    <Compile Include="SetSeed.cs" />
     <Compile Include="SettingsSaveData.cs" />
     <Compile Include="SFLight.cs" />
     <Compile Include="SFPolygon.cs" />

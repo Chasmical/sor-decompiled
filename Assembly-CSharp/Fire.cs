@@ -367,12 +367,20 @@ public class Fire : PlayfieldObject
 			GameObject gameObject2 = this.tileInfo.IsOverlapping(pos, "Wall");
 			if (gameObject2 != null)
 			{
-				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, gameObject2);
-				if (fire2 != null)
+				TileData tileData = this.gc.tileInfo.GetTileData(pos);
+				TileData tileDataInt = this.gc.tileInfo.GetTileDataInt(tileData.posX + 1, tileData.posY);
+				TileData tileDataInt2 = this.gc.tileInfo.GetTileDataInt(tileData.posX - 1, tileData.posY);
+				TileData tileDataInt3 = this.gc.tileInfo.GetTileDataInt(tileData.posX, tileData.posY + 1);
+				TileData tileDataInt4 = this.gc.tileInfo.GetTileDataInt(tileData.posX, tileData.posY - 1);
+				if (tileDataInt.wallMaterial == wallMaterialType.None || tileDataInt.destroyedWall || tileDataInt2.wallMaterial == wallMaterialType.None || tileDataInt2.destroyedWall || tileDataInt3.wallMaterial == wallMaterialType.None || tileDataInt3.destroyedWall || tileDataInt4.wallMaterial == wallMaterialType.None || tileDataInt4.destroyedWall)
 				{
-					fire2.generation = this.generation;
+					Fire fire2 = this.gc.spawnerMain.SpawnFire(this, gameObject2);
+					if (fire2 != null)
+					{
+						fire2.generation = this.generation;
+					}
+					return true;
 				}
-				return true;
 			}
 		}
 		return false;
@@ -677,21 +685,34 @@ public class Fire : PlayfieldObject
 				}
 				else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram && !this.gc.cinematic)
 				{
-					if (!Fire.recentlyHitAgents.Contains(component))
+					if ((component.objectMultExtraVars.superSpecialAbility || component.statusEffects.hasTrait("FireproofSkin2")) && component.agentName == "Firefighter")
 					{
-						component.Damage(this);
-						this.gc.StartCoroutine(this.gc.FireRecentlyHit(component));
+						this.gc.audioHandler.Play(component, "Singe");
+						this.puttingOutFire = true;
+						this.DestroyMe();
+						if (!this.gc.serverPlayer)
+						{
+							component.objectMult.CallCmdDestroyFire(this.objectNetID, true);
+						}
 					}
-					this.gc.audioHandler.Play(component, "Singe");
-					component.movement.KnockBackSameForEveryone(this.go, 75f, this);
-					Fire.AgentCollisions.Add(component);
-					if (this.objectReal != null && this.objectReal.objectName == "Door")
+					else
 					{
-						Door door = (Door)this.objectReal;
-						door.OpenDoor(component);
+						if (!Fire.recentlyHitAgents.Contains(component))
+						{
+							component.Damage(this);
+							this.gc.StartCoroutine(this.gc.FireRecentlyHit(component));
+						}
+						this.gc.audioHandler.Play(component, "Singe");
+						component.movement.KnockBackSameForEveryone(this.go, 75f, this);
+						Fire.AgentCollisions.Add(component);
+						if (this.objectReal != null && this.objectReal.objectName == "Door")
+						{
+							Door door = (Door)this.objectReal;
+							door.OpenDoor(component);
+						}
+						this.gc.StartCoroutine(this.gc.FireAgentCollisionTimer(component));
+						this.AddTimesDamaged(component, 1);
 					}
-					this.gc.StartCoroutine(this.gc.FireAgentCollisionTimer(component));
-					this.AddTimesDamaged(component);
 				}
 			}
 			catch
@@ -727,11 +748,11 @@ public class Fire : PlayfieldObject
 		}
 	}
 
-	public void AddTimesDamaged(Agent myAgent)
+	public void AddTimesDamaged(Agent myAgent, int myTimesDamaged)
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworktimesDamaged = this.timesDamaged + 1;
+			this.NetworktimesDamaged = this.timesDamaged + myTimesDamaged;
 			if (this.timesDamaged >= 2 && !this.neverGoOut)
 			{
 				this.DestroyMe();
@@ -739,7 +760,7 @@ public class Fire : PlayfieldObject
 		}
 		else
 		{
-			myAgent.objectMult.CallCmdFireAddTimesDamaged(this.objectNetID);
+			myAgent.objectMult.CallCmdFireAddTimesDamaged(this.objectNetID, myTimesDamaged);
 		}
 	}
 

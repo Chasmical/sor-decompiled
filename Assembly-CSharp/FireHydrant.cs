@@ -35,10 +35,7 @@ public class FireHydrant : ObjectReal
 	public void SetVars()
 	{
 		base.NetworkdamageThreshold = 30;
-		if (this.gc.releaseReady)
-		{
-			base.Networkinteractable = true;
-		}
+		base.Networkinteractable = true;
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
 		this.fireDoesntDamage = true;

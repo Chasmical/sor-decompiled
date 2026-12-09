@@ -1016,6 +1016,9 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.audioHandler.fadeOutMusic = 0f;
 		this.gc.audioHandler.fadeInMusic = 0f;
+		this.gc.audioHandler.soundsPlaying.Clear();
+		this.gc.audioHandler.soundsPlayingRecently.Clear();
+		this.gc.audioHandler.preventPlaying.Clear();
 		for (int num25 = 0; num25 < this.gc.quests.questCoroutineList.Count; num25++)
 		{
 			try
@@ -1120,7 +1123,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2EEC;
+					goto IL_2F2B;
 				}
 			}
 			try
@@ -1144,7 +1147,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2EEC:
+			IL_2F2B:
 			if (this.gc.fourPlayerMode)
 			{
 				try

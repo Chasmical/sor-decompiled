@@ -96,8 +96,9 @@ namespace Google2u
 			"NA_WrestlerCrowdWin1", "NA_WrestlerCrowdWin2", "Zombie_Win1", "Zombie_Win2", "Zombie_Win3", "Zombie_Win4", "Zombie_Win5", "NA_ZombieCrowdWin1", "NA_ZombieCrowdWin2", "NA_ZombieCrowdWin3",
 			"Zombie_Win6", "EndingStoleHat", "EndingAskedForHat", "EndingWonElection", "EndingThreatenedMayor", "EndingBoughtHat", "EndingDead", "EndingKnockedOut", "EndingZombified", "EndingDeadWithResurrect",
 			"EndingArrested", "EndingPlayedEvidence", "EndingDialog1", "EndingDialog2", "EndingDialog3", "EndingDialog4", "EndingDialog5", "EndingDialog6", "EndingDialog7", "HatGoneEndingDialog1",
-			"HatGoneEndingDialog2", "HatGoneEndingDialog3", "HatGoneEndingDialog4", "HatGoneEndingDialog5", "EndingNoOneNearby1", "EndingNoOneNearby2", "EndingDialogCustom", "NeedMoreControllers", "NA_NoRecordsToPlay", "NA_GotFreeItem",
-			"NA_CantUpgradeTrait", "NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent", "NA_CantAugmentPossessing", "NA_BarbecueBurntOut"
+			"HatGoneEndingDialog2", "HatGoneEndingDialog3", "HatGoneEndingDialog4", "HatGoneEndingDialog5", "EndingNoOneNearby1", "EndingNoOneNearby2", "EndingNoOneNearby3", "EndingDialogCustom", "NeedMoreControllers", "NA_NoRecordsToPlay",
+			"NA_GotFreeItem", "NA_CantUpgradeTrait", "NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent", "NA_CantAugmentPossessing", "NA_BarbecueBurntOut", "NA_CantUseFireHydrant", "NA_CantSetSeed", "Firefighter_Win1",
+			"Firefighter_Win2", "Firefighter_Win3", "dasda"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1056,6 +1057,7 @@ namespace Google2u
 			HatGoneEndingDialog5,
 			EndingNoOneNearby1,
 			EndingNoOneNearby2,
+			EndingNoOneNearby3,
 			EndingDialogCustom,
 			NeedMoreControllers,
 			NA_NoRecordsToPlay,
@@ -1065,7 +1067,13 @@ namespace Google2u
 			NA_CantChangeTraitRandom,
 			NA_CantChangeTraitRandomEquivalent,
 			NA_CantAugmentPossessing,
-			NA_BarbecueBurntOut
+			NA_BarbecueBurntOut,
+			NA_CantUseFireHydrant,
+			NA_CantSetSeed,
+			Firefighter_Win1,
+			Firefighter_Win2,
+			Firefighter_Win3,
+			dasda
 		}
 	}
 }

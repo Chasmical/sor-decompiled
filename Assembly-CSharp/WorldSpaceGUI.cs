@@ -1540,6 +1540,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		if (this.gc.playerControl.mouseButtonDown(1) && this.agent.controllerType == "Keyboard" && this.openedObjectButtons && !flag)
 		{
+			this.gc.mainGUI.invInterface.justPressedAttackOnInterface = true;
 			this.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
 			return true;
 		}

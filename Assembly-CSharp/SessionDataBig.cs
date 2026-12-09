@@ -476,7 +476,7 @@ public class SessionDataBig : MonoBehaviour
 			this.customCharacterSlots = new List<string>();
 			this.homeBaseCustomCharacter = new SaveCharacterData[10];
 			this.customCharacterSlotsDetails = new List<SaveCharacterData>();
-			for (int i = 0; i < 8; i++)
+			for (int i = 0; i < 16; i++)
 			{
 				this.customCharacterSlots.Add(string.Empty);
 				this.customCharacterSlotsDetails.Add(new SaveCharacterData());

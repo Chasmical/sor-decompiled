@@ -635,7 +635,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			else if (this.slotType == "CharacterSelect" && Cursor.visible)
 			{
 				bool flag = false;
-				if (this.slotNumber >= 40 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == null))
+				if (this.slotNumber >= 32 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null))
 				{
 					this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
 					flag = true;
@@ -727,9 +727,9 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		else if (this.slotType == "CharacterSelect" && !this.mainGUI.interfaceAnimPlaying)
 		{
-			if (this.slotNumber >= 40)
+			if (this.slotNumber >= 32)
 			{
-				if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == null)
+				if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null)
 				{
 					if (this.gc.freeVersion)
 					{
@@ -743,21 +743,21 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				else
 				{
 					bool flag2 = false;
-					if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !Input.GetMouseButtonDown(1) && this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber - 40] != null)
+					if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !Input.GetMouseButtonDown(1) && this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber - 32] != null)
 					{
-						flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber - 40].exceededPoints;
+						flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber - 32].exceededPoints;
 					}
 					if (this.gc.multiplayerMode && flag2 && !this.gc.debugMode)
 					{
-						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "OnlyPasswordProtected");
+						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32], "OnlyPasswordProtected");
 					}
 					else if (this.gc.freeVersion)
 					{
-						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "SteamOnly");
+						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32], "SteamOnly");
 					}
 					else
 					{
-						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40], "RightClickToChangeCharacter");
+						this.invInterface.ShowCursorText(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32], "RightClickToChangeCharacter");
 						if (Input.GetMouseButtonDown(1))
 						{
 							this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
@@ -1467,7 +1467,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 				}
 			}
-			else if (this.slotType == "CharacterSelect" && !this.invInterface.preventRightClicks && !this.preventRightClicksSlot && ((this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 1 && this.mainGUI.agent.controllerType == "Gamepad") || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 2) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 3) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 4)) && this.overSlot && this.slotNumber >= 40 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 40] == null || this.mainGUI.agent.controllerType == "Keyboard"))
+			else if (this.slotType == "CharacterSelect" && !this.invInterface.preventRightClicks && !this.preventRightClicksSlot && ((this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 1 && this.mainGUI.agent.controllerType == "Gamepad") || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 2) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 3) || (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.isPlayer == 4)) && this.overSlot && this.slotNumber >= 32 && (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[this.slotNumber - 32] == null || this.mainGUI.agent.controllerType == "Keyboard"))
 			{
 				this.gc.mainGUI.ShowCharacterCreation(null, this.agent.gc.playerAgent, this.slotNumber);
 				base.StartCoroutine(this.PreventRightClicksSlot());
@@ -2285,7 +2285,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		else if (this.slotType == "CharacterSelect")
 		{
-			if (this.slotNumber >= 40)
+			if (this.slotNumber >= 32)
 			{
 				if (this.characterSelectType == string.Empty)
 				{

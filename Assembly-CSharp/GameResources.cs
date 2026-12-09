@@ -418,6 +418,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("WaterCannon", this.itemList[208]);
 		this.itemDic.Add("WaterCannonMelee", this.itemList[209]);
 		this.itemDic.Add("MolotovCocktail", this.itemList[210]);
+		this.itemDic.Add("Arm", this.itemList[211]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);

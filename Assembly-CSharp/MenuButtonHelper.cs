@@ -140,6 +140,14 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
 		}
+		else if (this.gc.menuGUI.multFilter == "Friends")
+		{
+			if (this.gc.consoleFunctions.LobbyHasFriends(this.myMatchConsoleID) > this.gc.consoleFunctions.LobbyHasFriends(otherMenuButtonHelper.myMatchConsoleID))
+			{
+				return 0;
+			}
+			return 1;
+		}
 		else if (this.gc.menuGUI.multFilter == "NumPlayers")
 		{
 			if (this.gc.consoleVersion)

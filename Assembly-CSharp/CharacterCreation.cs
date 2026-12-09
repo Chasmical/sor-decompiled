@@ -4016,9 +4016,9 @@ public class CharacterCreation : MonoBehaviour
 		}
 		else
 		{
-			for (int i = 40; i < 48; i++)
+			for (int i = 32; i < 48; i++)
 			{
-				if (this.gc.mainGUI.characterSelectScript.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == this.nameChosen && i - 40 != this.slotNumber)
+				if (this.gc.mainGUI.characterSelectScript.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == this.nameChosen && i - 32 != this.slotNumber)
 				{
 					this.OpenNotification("CharacterCreationHasSlot");
 					flag = false;

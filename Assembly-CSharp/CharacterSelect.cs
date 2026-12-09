@@ -258,10 +258,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			this.slotAgentTypes.Add("Zombie");
 		}
-		if (GameController.gameController.releaseReady)
-		{
-			this.slotAgentTypes.Add("Firefighter");
-		}
+		this.slotAgentTypes.Add("Firefighter");
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");
@@ -279,8 +276,8 @@ public class CharacterSelect : MonoBehaviour
 		this.unlockedInFreeVersion.Add("Assassin");
 		this.unlockedInFreeVersion.Add("ShapeShifter");
 		this.canvas = base.GetComponent<Canvas>();
-		this.characterLoaded = new bool[8];
-		this.attemptedCharacterLoad = new bool[8];
+		this.characterLoaded = new bool[16];
+		this.attemptedCharacterLoad = new bool[16];
 	}
 
 	private void Start()
@@ -322,31 +319,31 @@ public class CharacterSelect : MonoBehaviour
 	{
 		yield return null;
 		CharacterCreation characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
-		for (int i = 40; i < 48; i++)
+		for (int i = 32; i < 48; i++)
 		{
-			if (this.gc.sessionDataBig.customCharacterSlots[i - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[i - 40] != null)
+			if (this.gc.sessionDataBig.customCharacterSlots[i - 32] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[i - 32] != null)
 			{
-				if (this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40].characterName != null)
+				if (this.gc.sessionDataBig.customCharacterSlotsDetails[i - 32].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[i - 32].characterName != null)
 				{
-					this.characterLoaded[i - 40] = false;
-					this.attemptedCharacterLoad[i - 40] = true;
+					this.characterLoaded[i - 32] = false;
+					this.attemptedCharacterLoad[i - 32] = true;
 				}
 				else
 				{
-					characterCreationScript.LoadCharacterLight(i - 40, false);
+					characterCreationScript.LoadCharacterLight(i - 32, false);
 				}
 			}
 			else
 			{
-				this.characterLoaded[i - 40] = false;
-				this.attemptedCharacterLoad[i - 40] = true;
+				this.characterLoaded[i - 32] = false;
+				this.attemptedCharacterLoad[i - 32] = true;
 			}
 		}
 		bool slotsLoaded = false;
 		do
 		{
 			slotsLoaded = true;
-			for (int j = 0; j < 8; j++)
+			for (int j = 0; j < 16; j++)
 			{
 				if (!this.attemptedCharacterLoad[j])
 				{
@@ -434,19 +431,19 @@ public class CharacterSelect : MonoBehaviour
 					this.slotAgent[l].transform.Find("DisabledImage").gameObject.SetActive(true);
 				}
 			}
-			else if (l >= 40 && l < 48)
+			else if (l >= 32 && l < 48)
 			{
 				try
 				{
 					bool flag = false;
-					if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
+					if (this.gc.sessionDataBig.customCharacterSlots[l - 32] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 32] != null)
 					{
-						bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.characterLoaded[l - 40];
+						bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 32].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 32].characterName != null) || this.characterLoaded[l - 32];
 						if (flag2)
 						{
 							try
 							{
-								this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
+								this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 32], this.agent);
 							}
 							catch
 							{
@@ -460,7 +457,7 @@ public class CharacterSelect : MonoBehaviour
 									this.agent
 								}));
 							}
-							flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].exceededPoints;
+							flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 32].exceededPoints;
 							if (!this.gc.freeVersion)
 							{
 								this.unlocked[l] = true;
@@ -469,7 +466,7 @@ public class CharacterSelect : MonoBehaviour
 						else
 						{
 							this.slotAgent[l].gameObject.SetActive(false);
-							this.gc.sessionDataBig.customCharacterSlots[l - 40] = string.Empty;
+							this.gc.sessionDataBig.customCharacterSlots[l - 32] = string.Empty;
 						}
 					}
 					else
@@ -482,11 +479,11 @@ public class CharacterSelect : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error loading custom character " + (l - 40));
+					Debug.LogError("Error loading custom character " + (l - 32));
 					try
 					{
 						this.slotAgent[l].gameObject.SetActive(false);
-						this.gc.sessionDataBig.customCharacterSlots[l - 40] = string.Empty;
+						this.gc.sessionDataBig.customCharacterSlots[l - 32] = string.Empty;
 					}
 					catch
 					{
@@ -512,7 +509,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			if (this.gc.playerAgent.agentName == "Custom")
 			{
-				for (int i = 40; i < 48; i++)
+				for (int i = 32; i < 48; i++)
 				{
 					if (this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent.agentRealName)
 					{
@@ -547,7 +544,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (this.gc.playerAgent2.agentName == "Custom")
 				{
-					for (int j = 40; j < 48; j++)
+					for (int j = 32; j < 48; j++)
 					{
 						if (this.slotAgent[j].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.agentRealName)
 						{
@@ -574,7 +571,7 @@ public class CharacterSelect : MonoBehaviour
 				{
 					if (this.gc.playerAgent3.agentName == "Custom")
 					{
-						for (int k = 40; k < 48; k++)
+						for (int k = 32; k < 48; k++)
 						{
 							if (this.slotAgent[k].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.agentRealName)
 							{
@@ -599,7 +596,7 @@ public class CharacterSelect : MonoBehaviour
 				{
 					if (this.gc.playerAgent4.agentName == "Custom")
 					{
-						for (int l = 40; l < 48; l++)
+						for (int l = 32; l < 48; l++)
 						{
 							if (this.slotAgent[l].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.agentRealName)
 							{
@@ -712,22 +709,22 @@ public class CharacterSelect : MonoBehaviour
 
 	public void AddCustomCharacter(int slotNum)
 	{
-		this.SetupSlotAgent(slotNum + 40, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.gc.mainGUI.characterCreationScript.agent);
-		this.unlocked[slotNum + 40] = true;
-		this.SetupSlotAgent(slotNum + 40, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.gc.mainGUI.characterCreationScript.agent);
+		this.SetupSlotAgent(slotNum + 32, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.gc.mainGUI.characterCreationScript.agent);
+		this.unlocked[slotNum + 32] = true;
+		this.SetupSlotAgent(slotNum + 32, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.gc.mainGUI.characterCreationScript.agent);
 		this.SetupSlotAgent(48, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.gc.mainGUI.characterCreationScript.agent);
 	}
 
 	public void RemoveCustomCharacter(string agentName)
 	{
-		for (int i = 40; i < 48; i++)
+		for (int i = 32; i < 48; i++)
 		{
 			if (this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == agentName)
 			{
 				this.unlocked[i] = false;
 				this.slotAgent[i].gameObject.SetActive(false);
-				this.gc.sessionDataBig.customCharacterSlots[i - 40] = string.Empty;
-				this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40] = null;
+				this.gc.sessionDataBig.customCharacterSlots[i - 32] = string.Empty;
+				this.gc.sessionDataBig.customCharacterSlotsDetails[i - 32] = null;
 				this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType = string.Empty;
 				this.removingCustomCharacter = true;
 				if (this.selectedInvSlot[0] != null && this.selectedInvSlot[0].slotNumber == i)
@@ -1222,10 +1219,11 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmor = null;
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
-			if (n >= 40 && n < 48)
+			this.dummyAgent.hasSpecialAbilityArm2 = false;
+			if (n >= 32 && n < 48)
 			{
 				this.dummyAgent.NetworkagentName = "Custom";
-				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 40];
+				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 32];
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.skinColorName, "Skin");
@@ -1386,12 +1384,50 @@ public class CharacterSelect : MonoBehaviour
 			if (this.dummyAgent.agentName == "Custom")
 			{
 				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
-				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+				if (this.dummyAgent.hasSpecialAbilityArm2)
+				{
+					string invItemName = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
+					if (invItemName == "WaterCannon")
+					{
+						this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
+					}
+					else
+					{
+						this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					}
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic[invItemName + "Melee"];
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic["Arm"];
+				}
 			}
 			else
 			{
 				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
-				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
+				if (this.dummyAgent.hasSpecialAbilityArm2)
+				{
+					string invItemName2 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
+					if (invItemName2 == "WaterCannon")
+					{
+						this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
+					}
+					else
+					{
+						this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					}
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic[invItemName2 + "Melee"];
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic["Arm"];
+				}
 			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
@@ -1500,7 +1536,7 @@ public class CharacterSelect : MonoBehaviour
 				}
 			}
 		}
-		else if ((!this.setSlotAgent[n] || (n >= 40 && n < 48)) && n != 48)
+		else if ((!this.setSlotAgent[n] || (n >= 32 && n < 48)) && n != 48)
 		{
 			this.setSlotAgent[n] = true;
 			this.dummyAgent.agentHitboxScript.canHaveFacialHair = false;
@@ -1511,10 +1547,11 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmor = null;
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
-			if (n >= 40 && n < 48)
+			this.dummyAgent.hasSpecialAbilityArm2 = false;
+			if (n >= 32 && n < 48)
 			{
 				this.dummyAgent.NetworkagentName = "Custom";
-				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 40];
+				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 32];
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.skinColorName, "Skin");
@@ -1670,7 +1707,26 @@ public class CharacterSelect : MonoBehaviour
 			}
 			this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.hairColor;
 			this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
-			this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = color;
+			if (this.dummyAgent.hasSpecialAbilityArm2)
+			{
+				string invItemName3 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
+				if (invItemName3 == "WaterCannon")
+				{
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+				}
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic[invItemName3 + "Melee"];
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = color;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic["Arm"];
+			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
 				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = color;
@@ -1870,14 +1926,15 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.equippedArmor = null;
 			this.dummyAgent.inventory.equippedArmorHead = null;
 			this.dummyAgent.customCharacterData = null;
+			this.dummyAgent.hasSpecialAbilityArm2 = false;
 			bool flag6 = false;
 			int num2 = 0;
-			for (int i = 40; i < 48; i++)
+			for (int i = 32; i < 48; i++)
 			{
 				if (this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == mySlotAgentType)
 				{
 					this.dummyAgent.NetworkagentName = "Custom";
-					this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40];
+					this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[i - 32];
 					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
 					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
 					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.skinColorName, "Skin");
@@ -2094,12 +2151,50 @@ public class CharacterSelect : MonoBehaviour
 			if (this.dummyAgent.agentName == "Custom")
 			{
 				gameObject2.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
-				gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+				if (this.dummyAgent.hasSpecialAbilityArm2)
+				{
+					string invItemName4 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
+					if (invItemName4 == "WaterCannon")
+					{
+						gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
+					}
+					else
+					{
+						gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					}
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic[invItemName4 + "Melee"];
+				}
+				else
+				{
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic["Arm"];
+				}
 			}
 			else
 			{
 				gameObject2.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
-				gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
+				if (this.dummyAgent.hasSpecialAbilityArm2)
+				{
+					string invItemName5 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
+					if (invItemName5 == "WaterCannon")
+					{
+						gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
+					}
+					else
+					{
+						gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					}
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic[invItemName5 + "Melee"];
+				}
+				else
+				{
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(16f, 16f);
+					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().sprite = this.gr.itemDic["Arm"];
+				}
 			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
@@ -2215,7 +2310,7 @@ public class CharacterSelect : MonoBehaviour
 			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 			{
 				int slotNumber = this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
-				if (slotNumber >= 40 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber - 40] != null && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber - 40].exceededPoints)
+				if (slotNumber >= 32 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber - 32] != null && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber - 32].exceededPoints)
 				{
 					this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface") + "</color>\n\n";
 				}
@@ -2436,12 +2531,12 @@ public class CharacterSelect : MonoBehaviour
 			if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 			{
 				int slotNumber2 = this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
-				if (slotNumber2 >= 40 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber2 - 40] != null && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber2 - 40].exceededPoints)
+				if (slotNumber2 >= 32 && this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber2 - 32] != null && this.gc.sessionDataBig.customCharacterSlotsDetails[slotNumber2 - 32].exceededPoints)
 				{
 					this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("OnlyPasswordProtected", "Interface") + "</color>";
 				}
 			}
-			if (this.gc.freeVersion && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 40)
+			if (this.gc.freeVersion && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 32)
 			{
 				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Concat(new string[]
 				{
@@ -2981,9 +3076,9 @@ public class CharacterSelect : MonoBehaviour
 	{
 		bool flag = true;
 		bool flag2 = false;
-		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.selectedInvSlot[0].slotNumber >= 40 && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40] != null)
+		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.selectedInvSlot[0].slotNumber >= 32 && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 32] != null)
 		{
-			flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40].exceededPoints;
+			flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 32].exceededPoints;
 		}
 		if (flag && !this.gc.mainGUI.justClosedCharacterCreation)
 		{
@@ -2995,7 +3090,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				Debug.Log("BadAccept - Two");
 			}
-			else if (this.selectedInvSlot[playerNum].slotNumber >= 40 && this.gc.multiplayerMode && ((flag2 && !this.gc.debugMode) || this.gc.challenges.Contains("NoCustomCharacters")))
+			else if (this.selectedInvSlot[playerNum].slotNumber >= 32 && this.gc.multiplayerMode && ((flag2 && !this.gc.debugMode) || this.gc.challenges.Contains("NoCustomCharacters")))
 			{
 				this.gc.audioHandler.PlayMust(this.agent, "CantDo");
 			}
@@ -3206,9 +3301,9 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.gc.playerAgent.objectMultExtra.NetworknotReadyToEnterLevel = false;
 			}
-			if (this.selectedInvSlot[0].slotNumber >= 40)
+			if (this.selectedInvSlot[0].slotNumber >= 32)
 			{
-				this.gc.sessionDataBig.customData1 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40];
+				this.gc.sessionDataBig.customData1 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 32];
 				this.gc.sessionDataBig.newCharacter = "Custom";
 				Debug.Log("Player 1 Chose Character: Custom");
 			}
@@ -3220,9 +3315,9 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
-				if (this.selectedInvSlot[1].slotNumber >= 40)
+				if (this.selectedInvSlot[1].slotNumber >= 32)
 				{
-					this.gc.sessionDataBig.customData2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[1].slotNumber - 40];
+					this.gc.sessionDataBig.customData2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[1].slotNumber - 32];
 					this.gc.sessionDataBig.newCharacter2 = "Custom";
 					Debug.Log("Player 2 Chose Character: Custom");
 				}
@@ -3234,9 +3329,9 @@ public class CharacterSelect : MonoBehaviour
 				}
 				if (this.gc.fourPlayerMode)
 				{
-					if (this.selectedInvSlot[2].slotNumber >= 40)
+					if (this.selectedInvSlot[2].slotNumber >= 32)
 					{
-						this.gc.sessionDataBig.customData3 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[2].slotNumber - 40];
+						this.gc.sessionDataBig.customData3 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[2].slotNumber - 32];
 						this.gc.sessionDataBig.newCharacter3 = "Custom";
 						Debug.Log("Player 3 Chose Character: Custom");
 					}
@@ -3248,9 +3343,9 @@ public class CharacterSelect : MonoBehaviour
 					}
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
-						if (this.selectedInvSlot[3].slotNumber >= 40)
+						if (this.selectedInvSlot[3].slotNumber >= 32)
 						{
-							this.gc.sessionDataBig.customData4 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[3].slotNumber - 40];
+							this.gc.sessionDataBig.customData4 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[3].slotNumber - 32];
 							this.gc.sessionDataBig.newCharacter4 = "Custom";
 							Debug.Log("Player 4 Chose Character: Custom");
 						}
@@ -3639,7 +3734,7 @@ public class CharacterSelect : MonoBehaviour
 					InvSlot component = agent.mainGUI.curSelected.GetComponent<InvSlot>();
 					if (component != null)
 					{
-						if (component.slotNumber >= 40)
+						if (component.slotNumber >= 32)
 						{
 							if (component.characterSelectType == string.Empty || component.characterSelectType == null)
 							{
@@ -3722,7 +3817,7 @@ public class CharacterSelect : MonoBehaviour
 						num = this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 					}
 					bool flag = true;
-					if (num >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num - 40] == null))
+					if (num >= 32 && (this.gc.sessionDataBig.customCharacterSlots[num - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num - 32] == null))
 					{
 						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent, num);
 						flag = false;
@@ -3809,7 +3904,7 @@ public class CharacterSelect : MonoBehaviour
 				num2 = this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 			}
 			bool flag3 = true;
-			if (num2 >= 40)
+			if (num2 >= 32)
 			{
 				this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent, num2);
 				flag3 = false;
@@ -3878,7 +3973,7 @@ public class CharacterSelect : MonoBehaviour
 						num4 = this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 					}
 					bool flag5 = true;
-					if (num4 >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num4 - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num4 - 40] == null))
+					if (num4 >= 32 && (this.gc.sessionDataBig.customCharacterSlots[num4 - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num4 - 32] == null))
 					{
 						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent2, num4);
 						flag5 = false;
@@ -3919,7 +4014,7 @@ public class CharacterSelect : MonoBehaviour
 					num5 = this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 				}
 				bool flag6 = true;
-				if (num5 >= 40)
+				if (num5 >= 32)
 				{
 					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent2, num5);
 					flag6 = false;
@@ -3989,7 +4084,7 @@ public class CharacterSelect : MonoBehaviour
 						num7 = this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 					}
 					bool flag8 = true;
-					if (num7 >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num7 - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num7 - 40] == null))
+					if (num7 >= 32 && (this.gc.sessionDataBig.customCharacterSlots[num7 - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num7 - 32] == null))
 					{
 						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent3, num7);
 						flag8 = false;
@@ -4030,7 +4125,7 @@ public class CharacterSelect : MonoBehaviour
 					num8 = this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 				}
 				bool flag9 = true;
-				if (num8 >= 40)
+				if (num8 >= 32)
 				{
 					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent3, num8);
 					flag9 = false;
@@ -4100,7 +4195,7 @@ public class CharacterSelect : MonoBehaviour
 						num10 = this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 					}
 					bool flag11 = true;
-					if (num10 >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num10 - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num10 - 40] == null))
+					if (num10 >= 32 && (this.gc.sessionDataBig.customCharacterSlots[num10 - 32] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num10 - 32] == null))
 					{
 						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent4, num10);
 						flag11 = false;
@@ -4141,7 +4236,7 @@ public class CharacterSelect : MonoBehaviour
 					num11 = this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 				}
 				bool flag12 = true;
-				if (num11 >= 40)
+				if (num11 >= 32)
 				{
 					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent4, num11);
 					flag12 = false;

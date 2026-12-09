@@ -1683,7 +1683,7 @@ public class Movement : MonoBehaviour
 		}
 		if (this.agent.controllerType != "Keyboard")
 		{
-			if (!this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation)
+			if (!this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedSetSeed)
 			{
 				float num2 = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
 				float num3 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
@@ -1721,7 +1721,7 @@ public class Movement : MonoBehaviour
 				}
 			}
 		}
-		else if (this.agent.controllerType == "Keyboard" && !this.agent.worldSpaceGUI.openedObjectButtons && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0)
+		else if (this.agent.controllerType == "Keyboard" && !this.agent.worldSpaceGUI.openedObjectButtons && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedSetSeed && !this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0)
 		{
 			int num5 = 0;
 			int num6 = 0;

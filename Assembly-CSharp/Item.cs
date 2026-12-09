@@ -173,6 +173,8 @@ public class Item : PlayfieldObject
 
 	public bool didExplode;
 
+	public bool dontStealFromGround;
+
 	private int oldLightAlpha;
 
 	private bool cantExitWater;
@@ -484,6 +486,7 @@ public class Item : PlayfieldObject
 			this.timeInWall = 0;
 			this.destroyingFromClient = false;
 			this.didExplode = false;
+			this.dontStealFromGround = false;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -2010,7 +2013,7 @@ public class Item : PlayfieldObject
 			if (this.airborne)
 			{
 				this.Networkairborne = false;
-				if (this.gc.serverPlayer)
+				if (this.gc.serverPlayer && !this.overHole)
 				{
 					this.LandOnGround();
 				}

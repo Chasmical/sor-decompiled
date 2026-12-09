@@ -1874,6 +1874,7 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "FirePersist":
+				flag6 = true;
 				flag5 = true;
 				flag7 = true;
 				num4 = 18;

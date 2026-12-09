@@ -297,7 +297,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
 				}
 				bool flag4 = true;
-				if (myWeapon.rapidFire && this.heldFire)
+				if (myWeapon != null && myWeapon.rapidFire && this.heldFire)
 				{
 					flag4 = false;
 				}
@@ -497,7 +497,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")))
+		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && (!this.agent.objectMultExtraVars.superSpecialAbility || !(this.agent.agentName == "Firefighter") || !(myWeapon.invItemName == "WaterCannon")))
 		{
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{
@@ -878,10 +878,6 @@ public class Gun : MonoBehaviour
 			{
 				Bullet bullet3 = this.spawnBullet(bulletStatus.FireExtinguisher, invItem, bulletNetID, false);
 				bullet = bullet3;
-				if (this.gc.serverPlayer)
-				{
-					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-				}
 				this.SetWeaponCooldown(0.05f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
@@ -918,10 +914,6 @@ public class Gun : MonoBehaviour
 			{
 				Bullet bullet4 = this.spawnBullet(bulletStatus.Water2, invItem, bulletNetID, true);
 				bullet = bullet4;
-				if (this.gc.serverPlayer)
-				{
-					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-				}
 				this.SetWeaponCooldown(0.05f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)

@@ -34,7 +34,7 @@ public class GoalFollow : Goal
 		{
 			this.followDistance = 2.2f;
 		}
-		if (this.agent.hasFollowing)
+		if (this.followingAgent != null)
 		{
 			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) && !this.agent.tempDontMove && (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) >= 5f || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk || !this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
 			{
@@ -57,7 +57,7 @@ public class GoalFollow : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.hasFollowing)
+		if (this.followingAgent != null)
 		{
 			string rel = this.agent.relationships.GetRel(this.followingAgent);
 			if (rel == "Hateful")

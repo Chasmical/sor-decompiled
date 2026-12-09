@@ -1165,10 +1165,6 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			else if (this.agent.agentName == "Firefighter" && !this.gc.releaseReady)
-			{
-				text = "FireExtinguisher";
-			}
 			else
 			{
 				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1, "AgentWeapons");
@@ -3187,6 +3183,17 @@ public class InvDatabase : MonoBehaviour
 			if (invItem.invItemName != "TossItem")
 			{
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", invItem.invItemRealName);
+				if (this.gc.serverPlayer && this.agent.arsonist && invItem.invItemName == "MolotovCocktail" && this.agent.isPlayer == 0)
+				{
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+					}
+					if (this.gc.multiplayerMode)
+					{
+						this.gc.playerAgent.objectMult.CallRpcDestroyQuestMarker(this.agent.objectNetID);
+					}
+				}
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
 					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemRealName, this.agent.objectNetID);

@@ -933,7 +933,7 @@ public class InvInterface : MonoBehaviour
 						this.slotYPos -= 80;
 					}
 					gameObject9.transform.localScale = new Vector3(1f, 1f, 1f);
-					if (num >= 40)
+					if (num >= 32)
 					{
 						gameObject9.GetComponent<InvSlot>().itemImage.sprite = sprite;
 					}

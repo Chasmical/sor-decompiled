@@ -549,7 +549,15 @@ public class Unlocks : MonoBehaviour
 					{
 						this.gc.sessionDataBig.customCharacterSlots = new List<string>();
 						this.gc.sessionDataBig.customCharacterSlotsDetails = new List<SaveCharacterData>();
-						for (int i = 0; i < 8; i++)
+						for (int i = 0; i < 16; i++)
+						{
+							this.gc.sessionDataBig.customCharacterSlots.Add(string.Empty);
+							this.gc.sessionDataBig.customCharacterSlotsDetails.Add(new SaveCharacterData());
+						}
+					}
+					else if (this.gc.sessionDataBig.customCharacterSlots.Count == 8)
+					{
+						for (int j = 0; j < 8; j++)
 						{
 							this.gc.sessionDataBig.customCharacterSlots.Add(string.Empty);
 							this.gc.sessionDataBig.customCharacterSlotsDetails.Add(new SaveCharacterData());
@@ -575,9 +583,9 @@ public class Unlocks : MonoBehaviour
 					this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
 					this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
 					this.gc.sessionDataBig.viewedReadThis = unlockSaveData.viewedReadThis;
-					if (this.gc.sessionDataBig.nuggets > 50)
+					if (this.gc.sessionDataBig.nuggets > 99)
 					{
-						this.gc.sessionDataBig.nuggets = 50;
+						this.gc.sessionDataBig.nuggets = 99;
 					}
 				}
 				this.LoadInitialUnlocks();
@@ -964,10 +972,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf", "Agent", false);
 		this.AddUnlock("Wrestler", "Agent", false);
 		this.AddUnlock("Zombie", "Agent", false);
-		if (this.gc.releaseReady)
-		{
-			this.AddUnlock("Firefighter", "Agent", false);
-		}
+		this.AddUnlock("Firefighter", "Agent", false);
 		this.AddUnlock("Assassin_BQ", "BigQuest", false);
 		this.AddUnlock("Athlete_BQ", "BigQuest", false);
 		this.AddUnlock("Bartender_BQ", "BigQuest", false);
@@ -992,10 +997,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf_BQ", "BigQuest", false);
 		this.AddUnlock("Wrestler_BQ", "BigQuest", false);
 		this.AddUnlock("Zombie_BQ", "BigQuest", false);
-		if (this.gc.releaseReady)
-		{
-			this.AddUnlock("Firefighter_BQ", "BigQuest", false);
-		}
+		this.AddUnlock("Firefighter_BQ", "BigQuest", false);
 		int num = 2;
 		int num2 = 5;
 		int num3 = 7;
@@ -1039,12 +1041,9 @@ public class Unlocks : MonoBehaviour
 		unlock3 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Athlete");
-		if (this.gc.releaseReady)
-		{
-			unlock3 = new Unlock("WaterCannon", "Ability", false, 0, 0, num13);
-			unlock4 = this.AddUnlock(unlock3);
-			unlock4.prerequisites.Add("Firefighter");
-		}
+		unlock3 = new Unlock("WaterCannon", "Ability", false, 0, 0, num13);
+		unlock4 = this.AddUnlock(unlock3);
+		unlock4.prerequisites.Add("Firefighter");
 		unlock3 = new Unlock("ChloroformHankie", "Ability", true, 0, 0, num16);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock3 = new Unlock("Enslave", "Ability", false, 0, 0, num15);
@@ -1285,6 +1284,17 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Movement");
+		unlock6.isUpgrade = true;
+		unlock6.unavailable = true;
+		unlock5 = new Unlock("FireproofSkin", "Trait", false, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Firefighter");
+		unlock6.categories.Add("Defense");
+		unlock6.upgrade = "FireproofSkin2";
+		unlock5 = new Unlock("FireproofSkin2", "Trait", false, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Firefighter");
+		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
 		unlock6.unavailable = true;
 		unlock5 = new Unlock("BigBullets", "Trait", false, num3, 0, num13);
@@ -1660,6 +1670,10 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("DestructionXP", "Trait", false, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Athlete");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("FireExtinguishXP", "Trait", false, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Firefighter");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("NoTechSkill", "Trait", false, 0, 0, num18);
 		unlock6 = this.AddUnlock(unlock5);
@@ -2108,6 +2122,10 @@ public class Unlocks : MonoBehaviour
 		unlock6.specialAbilities.Add("ZombieSpit");
 		unlock6.leadingTraits.Add("Zombify");
 		unlock6.unavailable = true;
+		unlock5 = new Unlock("StrongerWaterCannon", "Trait", false, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.specialAbilities.Add("WaterCannon");
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("EnduranceTrait", "Trait", false, 0, 0, 0);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.unavailable = true;
@@ -2152,13 +2170,10 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("GrenadeEMP");
 		unlock8.prerequisites.Add("GrenadeDizzy");
-		if (this.gc.releaseReady)
-		{
-			unlock7 = new Unlock("MolotovCocktail", "Item", false, num3, num6, num26);
-			unlock8 = this.AddUnlock(unlock7);
-			unlock8.prerequisites.Add("GrenadeEMP");
-			unlock8.prerequisites.Add("GrenadeDizzy");
-		}
+		unlock7 = new Unlock("MolotovCocktail", "Item", false, num3, num6, num26);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("GrenadeEMP");
+		unlock8.prerequisites.Add("GrenadeDizzy");
 		unlock7 = new Unlock("ParalyzerTrap", "Item", false, num, num6, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("BearTrap", "Item", false, num3, num7, num27);

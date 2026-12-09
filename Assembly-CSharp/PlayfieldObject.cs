@@ -1243,9 +1243,20 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else if (text == "Fire")
 		{
-			if (flag && agent.statusEffects.hasTrait("ResistFire"))
+			if (flag)
 			{
-				num /= 1.5f;
+				if (agent.statusEffects.hasTrait("ResistFire"))
+				{
+					num /= 1.5f;
+				}
+				if (agent.statusEffects.hasTrait("FireproofSkin2"))
+				{
+					num = 0f;
+				}
+				else if (agent.statusEffects.hasTrait("FireproofSkin"))
+				{
+					num /= 1.5f;
+				}
 			}
 		}
 		else if (text == "Throw")
@@ -1529,7 +1540,7 @@ public class PlayfieldObject : NetworkBehaviour
 								{
 									if (relCode3 != relStatus.Loyal)
 									{
-										goto IL_1D85;
+										goto IL_1DC5;
 									}
 								}
 								try
@@ -1540,7 +1551,7 @@ public class PlayfieldObject : NetworkBehaviour
 								{
 								}
 							}
-							IL_1D85:;
+							IL_1DC5:;
 						}
 					}
 				}

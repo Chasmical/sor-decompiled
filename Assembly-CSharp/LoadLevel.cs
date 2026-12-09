@@ -5147,6 +5147,7 @@ public class LoadLevel : MonoBehaviour
 							myAgent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 							myAgent3.SetDefaultGoal("WanderFar");
 							myLocation3 = Vector2.zero;
+							myAgent3.mustSpillMoney = true;
 							tries30 = 0;
 							do
 							{
@@ -5869,7 +5870,7 @@ public class LoadLevel : MonoBehaviour
 				for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 				{
 					Agent agent10 = this.gc.agentList[num9];
-					if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.usesNewHead && !agent10.zombified && !agent10.objectMultExtra.hidden && !agent10.objectMultExtraVars.secretWerewolf && agent10.agentName != "Vampire" && !agent10.QuestInvolvementFull())
+					if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.usesNewHead && !agent10.zombified && !agent10.objectMultExtra.hidden && !agent10.objectMultExtraVars.secretWerewolf && !agent10.arsonist && agent10.agentName != "Vampire" && !agent10.QuestInvolvementFull())
 					{
 						list.Add(agent10);
 					}
@@ -6580,6 +6581,7 @@ public class LoadLevel : MonoBehaviour
 					agent2.SetDefaultGoal("CuriousObject");
 					agent2.relationships.SetupInterests();
 					agent2.startingAngle = 270;
+					this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "SetSeedMarker");
 					break;
 				case "ShapeShifter":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);

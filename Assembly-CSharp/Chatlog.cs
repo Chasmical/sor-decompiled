@@ -59,6 +59,7 @@ public class Chatlog : NetworkBehaviour
 
 	public void PlayerEntersInput()
 	{
+		Debug.LogError("INPUT");
 		if (this.inputField.text != string.Empty)
 		{
 			this.gc.playerAgent.objectMult.SendChatMessage(this.inputField.text);

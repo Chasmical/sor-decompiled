@@ -1895,7 +1895,13 @@ public class SessionData : MonoBehaviour
 		{
 		}
 		this.drankAlcoholicBeverages[i] = 0;
-		this.firesExtinguished[i] = 0;
+		try
+		{
+			this.firesExtinguished[i] = 0;
+		}
+		catch
+		{
+		}
 		this.usedOnlyFists[i] = 0;
 		this.gangbangersKilled = 0;
 		this.gravestonesDestroyed = 0;

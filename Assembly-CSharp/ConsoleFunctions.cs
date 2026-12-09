@@ -195,6 +195,11 @@ public class ConsoleFunctions : MonoBehaviour
 		return string.Empty;
 	}
 
+	public int LobbyHasFriends(int matchID)
+	{
+		return 0;
+	}
+
 	public void CheckIfInvitedToMatch()
 	{
 	}

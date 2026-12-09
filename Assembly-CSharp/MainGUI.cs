@@ -26,6 +26,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public GameObject bigImage;
 
+	public GameObject setSeed;
+
 	public GameObject bigMessage;
 
 	public GameObject creditsList;
@@ -86,6 +88,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public BigImage bigImageScript;
 
+	public SetSeed setSeedScript;
+
 	public BigMessage bigMessageScript;
 
 	public CreditsList creditsListScript;
@@ -142,6 +146,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool openedBigImage;
 
+	public bool openedSetSeed;
+
 	public bool openedBigMessage;
 
 	public bool openedCreditsList;
@@ -173,6 +179,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public bool justClosedItemButtons;
 
 	public bool justClosedBigImage;
+
+	public bool justClosedSetSeed;
 
 	public bool justClosedBigMessage;
 
@@ -335,6 +343,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterSheet = base.transform.Find("CharacterSheet").gameObject;
 		this.questSheet = GameObject.Find("QuestSheet").gameObject;
 		this.bigImage = base.transform.Find("BigImage").gameObject;
+		if (this.agent == this.gc.playerAgent)
+		{
+			this.setSeed = base.transform.Find("SetSeed").gameObject;
+		}
 		this.bigMessage = GameObject.Find("BigMessage").gameObject;
 		this.creditsList = GameObject.Find("CreditsList").gameObject;
 		this.arcadeGUI = base.transform.Find("ArcadeGUI").gameObject;
@@ -382,6 +394,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterSheetScript = this.characterSheet.GetComponent<CharacterSheet>();
 		this.questSheetScript = this.questSheet.GetComponent<QuestSheet>();
 		this.bigImageScript = this.bigImage.GetComponent<BigImage>();
+		if (this.agent == this.gc.playerAgent)
+		{
+			this.setSeedScript = this.setSeed.GetComponent<SetSeed>();
+			this.setSeedScript.myMainGUI = this;
+		}
 		this.bigMessageScript = this.bigMessage.GetComponent<BigMessage>();
 		this.creditsListScript = this.creditsList.GetComponent<CreditsList>();
 		this.arcadeGUIScript = this.arcadeGUI.GetComponent<ArcadeGUI>();
@@ -572,6 +589,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.HideInventory();
 		this.HideCharacterSheet();
 		this.HideBigImage();
+		this.HideSetSeed();
 		this.HideBigMessage();
 		this.HideCreditsList();
 		if (!this.gc.fourPlayerMode)
@@ -614,6 +632,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.inventory.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.characterSheet.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.bigImage.GetComponent<CanvasGroup>().blocksRaycasts = false;
+			if (this.setSeed != null)
+			{
+				this.setSeed.GetComponent<CanvasGroup>().blocksRaycasts = false;
+			}
 			this.arcadeGUI.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.toolbar.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.invInterface.itemButtons.GetComponent<CanvasGroup>().blocksRaycasts = false;
@@ -680,6 +702,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.openedBigImage)
 		{
 			this.HideBigImage();
+		}
+		if (this.openedSetSeed)
+		{
+			this.HideSetSeed();
 		}
 		if (this.openedBigMessage)
 		{
@@ -842,6 +868,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			if (this.openedBigImage)
 			{
 				this.HideBigImage();
+			}
+			if (this.openedSetSeed)
+			{
+				this.HideSetSeed();
 			}
 			if (this.agent.worldSpaceGUI.openedObjectButtons && this.agent.worldSpaceGUI.openedChest2)
 			{
@@ -1702,6 +1732,81 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 	}
 
+	public void ShowSetSeed(PlayfieldObject otherObject)
+	{
+		this.gc.audioHandler.Play(this.agent, "ShowInterface");
+		this.HideEverything();
+		this.agent.worldSpaceGUI.HideObjectButtons();
+		this.setSeedScript.otherObject = otherObject;
+		this.setSeed.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.setSeed.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			this.HideToolbarAndOtherInfo();
+		}
+		this.openedSetSeed = true;
+		this.setSeedScript.setSeedInputField.text = this.gc.sessionDataBig.userSetSeed;
+		this.setSeedScript.setSeedInputField.Select();
+		base.StartCoroutine(this.setSeedScript.SetSeedCoroutine());
+		base.StartCoroutine(this.ShowInterfaceAnim("SetSeed"));
+	}
+
+	public void HideSetSeed()
+	{
+		if (this.setSeed == null)
+		{
+			return;
+		}
+		if (this.gc.sessionDataBig.userSetSeed != this.setSeedScript.setSeedInputField.text)
+		{
+			this.gc.sessionDataBig.userSetSeed = this.setSeedScript.setSeedInputField.text;
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				if (this.gc.sessionDataBig.userSetSeed == string.Empty || this.gc.sessionDataBig.userSetSeed == null)
+				{
+					this.agent.objectMult.SendChatAnnouncement("RemovedSeed", string.Empty, string.Empty);
+				}
+				else
+				{
+					this.agent.objectMult.SendChatAnnouncement("AddedSeed", this.gc.sessionDataBig.userSetSeed, string.Empty);
+				}
+			}
+		}
+		this.gc.SetDailyRunText();
+		if (this.setSeedScript.otherObject != null)
+		{
+			this.setSeedScript.otherObject.StopInteraction();
+		}
+		if (this.openedSetSeed && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
+		{
+			this.gc.audioHandler.Play(this.agent, "HideInterface");
+		}
+		if (this.setSeedScript.otherObject != null)
+		{
+			try
+			{
+				this.setSeedScript.otherObject.StopInteraction();
+				this.setSeedScript.otherObject = null;
+			}
+			catch
+			{
+			}
+		}
+		if (this.gc.fourPlayerMode && this.openedSetSeed)
+		{
+			this.ShowToolbarAndOtherInfo();
+		}
+		this.openedSetSeed = false;
+		if (!this.justClosedSetSeed)
+		{
+			this.justClosedSetSeed = true;
+			base.StartCoroutine(this.HideInterfaceAnim("SetSeed"));
+		}
+	}
+
 	public void ShowBigMessage(string textName, string imageName, string special, PlayfieldObject otherObject)
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
@@ -2382,7 +2487,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterCreationScript.agent = this.agent;
 		this.characterCreationScript.otherObject = otherObject;
 		this.characterCreationScript.agent = myAgent;
-		this.characterCreationScript.slotNumber = slotNumber - 40;
+		this.characterCreationScript.slotNumber = slotNumber - 32;
 		this.RemoveQuestNotificationEndGame();
 		this.gc.mainGUI.openedCharacterCreation = true;
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -2599,6 +2704,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			return this.invInterface.itemButtons.gameObject;
 		case "BigImage":
 			return this.bigImage.gameObject;
+		case "SetSeed":
+			return this.setSeed.gameObject;
 		case "BigMessage":
 			return this.bigMessage.gameObject;
 		case "CreditsList":
@@ -2649,6 +2756,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			return this.openedItemButtons;
 		case "BigImage":
 			return this.openedBigImage;
+		case "SetSeed":
+			return this.openedSetSeed;
 		case "BigMessage":
 			return this.openedBigMessage;
 		case "CreditsList":
@@ -2751,6 +2860,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 			{
 				this.bigImage.GetComponent<GraphicRaycaster>().enabled = active;
+			}
+			break;
+		case "SetSeed":
+			this.setSeed.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.setSeed.GetComponent<GraphicRaycaster>().enabled = active;
 			}
 			break;
 		case "BigMessage":
@@ -3184,7 +3300,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.playerControl.cantPressGameplayButtons = 1;
 			this.gc.playerAgent.mainGUI.invInterface.tooltipCanvas.enabled = false;
 		}
-		if (((interfaceType == "Inventory" && this.openedInventory) || (interfaceType == "CharacterSheet" && this.openedCharacterSheet) || (interfaceType == "BigImage" && this.openedBigImage) || (interfaceType == "UseOn" && this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus)
+		if (((interfaceType == "Inventory" && this.openedInventory) || (interfaceType == "CharacterSheet" && this.openedCharacterSheet) || (interfaceType == "BigImage" && this.openedBigImage) || (interfaceType == "SetSeed" && this.openedSetSeed) || (interfaceType == "UseOn" && this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus)
 		{
 			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus && (!this.agent.interactionHelper.interactingFar || this.agent.interactionHelper.interactingCounter))
 			{
@@ -3205,7 +3321,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		GameObject myGameObject = this.GetInterfaceGO(interfaceType);
 		CanvasGroup myCanvasGroup = myGameObject.GetComponent<CanvasGroup>();
 		RectTransform myRectTransform = myGameObject.GetComponent<RectTransform>();
-		if (((interfaceType == "Inventory" && !this.openedInventory) || (interfaceType == "CharacterSheet" && !this.openedCharacterSheet) || (interfaceType == "StatsScreen" && !this.openedStatsScreen) || (interfaceType == "BigImage" && !this.openedBigImage) || (interfaceType == "UseOn" && !this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && !this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus && this.invInterface.draggedInvItem == null && this.invInterface.thrownItem == null && !this.showingTarget)
+		if (((interfaceType == "Inventory" && !this.openedInventory) || (interfaceType == "CharacterSheet" && !this.openedCharacterSheet) || (interfaceType == "StatsScreen" && !this.openedStatsScreen) || (interfaceType == "BigImage" && !this.openedBigImage) || (interfaceType == "SetSeed" && !this.openedSetSeed) || (interfaceType == "UseOn" && !this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && !this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus && this.invInterface.draggedInvItem == null && this.invInterface.thrownItem == null && !this.showingTarget)
 		{
 			bool flag = true;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -3215,7 +3331,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					if (this.agent != this.gc.playerAgentList[i])
 					{
 						Agent agent = this.gc.playerAgentList[i];
-						if (agent.mainGUI.openedInventory || agent.mainGUI.openedCharacterSheet || agent.mainGUI.openedBigImage || agent.mainGUI.openedBigMessage || agent.mainGUI.openedStatsScreen || agent.worldSpaceGUI.openedUseOn || agent.worldSpaceGUI.openedObjectButtons || (agent.mainGUI.invInterface.draggedInvItem != null && agent.mainGUI.invInterface.thrownItem != null && !agent.mainGUI.showingTarget))
+						if (agent.mainGUI.openedInventory || agent.mainGUI.openedCharacterSheet || agent.mainGUI.openedBigImage || agent.mainGUI.openedBigMessage || agent.mainGUI.openedSetSeed || agent.mainGUI.openedStatsScreen || agent.worldSpaceGUI.openedUseOn || agent.worldSpaceGUI.openedObjectButtons || (agent.mainGUI.invInterface.draggedInvItem != null && agent.mainGUI.invInterface.thrownItem != null && !agent.mainGUI.showingTarget))
 						{
 							flag = false;
 						}
@@ -5409,7 +5525,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			return;
 		}
-		if (this.openedInventory || this.openedCharacterSheet || this.openedStatsScreen || this.openedQuestSheet || this.openedBigImage || this.openedBigMessage || this.openedCharacterSelect || this.openedScrollingMenu || this.openedScrollingMenuPersonal || this.openedCharacterCreation || this.agent.worldSpaceGUI.openedChest || this.agent.worldSpaceGUI.openedNPCChest || this.agent.worldSpaceGUI.openedUseOn || this.agent.worldSpaceGUI.openedObjectButtons)
+		if (this.openedInventory || this.openedCharacterSheet || this.openedStatsScreen || this.openedQuestSheet || this.openedBigImage || this.openedSetSeed || this.openedBigMessage || this.openedCharacterSelect || this.openedScrollingMenu || this.openedScrollingMenuPersonal || this.openedCharacterCreation || this.agent.worldSpaceGUI.openedChest || this.agent.worldSpaceGUI.openedNPCChest || this.agent.worldSpaceGUI.openedUseOn || this.agent.worldSpaceGUI.openedObjectButtons)
 		{
 			this.showingInterface = true;
 		}
@@ -5445,6 +5561,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.justClosedCharacterSheet = false;
 		this.justClosedItemButtons = false;
 		this.justClosedBigImage = false;
+		this.justClosedSetSeed = false;
 		this.justClosedBigMessage = false;
 		this.justClosedArcadeGUI = false;
 		this.justClosedCharacterSelect = false;

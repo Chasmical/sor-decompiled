@@ -405,6 +405,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "LeafBlower", 3);
 		component.CreateRandomElement(randomList, "FireExtinguisher", 3);
 		component.CreateRandomElement(randomList, "Necronomicon", 3);
+		component.CreateRandomElement(randomList, "MolotovCocktail", 3);
 		randomList = component.CreateRandomList("ShopkeeperRewards", "Items", "Item");
 		component.CreateRandomElement(randomList, "RocketLauncher", 3);
 		component.CreateRandomElement(randomList, "MachineGun", 3);
@@ -472,6 +473,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "LeafBlower", 3);
 		component.CreateRandomElement(randomList, "FireExtinguisher", 3);
 		component.CreateRandomElement(randomList, "Necronomicon", 3);
+		component.CreateRandomElement(randomList, "MolotovCocktail", 3);
 		randomList = component.CreateRandomList("ShopkeeperSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Food", 5);
 		component.CreateRandomElement(randomList, "Medical2", 5);

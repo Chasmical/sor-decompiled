@@ -257,7 +257,10 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.circleCollider2D.radius = 1.28f;
-			base.StartCoroutine(this.SpawnFiresLate());
+			if (this.gc.serverPlayer)
+			{
+				base.StartCoroutine(this.SpawnFiresLate());
+			}
 			break;
 		}
 		if (this.immediateHit)
@@ -462,7 +465,7 @@ public class Explosion : PlayfieldObject
 				for (int j = 0; j < num; j++)
 				{
 					Collider2D collider2D = hitsAlloc[j];
-					if (collider2D.CompareTag("Fire"))
+					if (collider2D.CompareTag("Fire") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Hole") || collider2D.CompareTag("ConveyorBelt") || collider2D.CompareTag("Water"))
 					{
 						flag = false;
 						break;

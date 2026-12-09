@@ -1915,7 +1915,7 @@ public class StatusEffects : MonoBehaviour
 				foreach (InvItem invItem3 in this.agent.inventory.InvItemList)
 				{
 					bool flag3 = true;
-					if (invItem3.invItemName == "Money" && !this.agent.hasEmployer && !this.agent.hasFormerEmployer && !this.agent.hasPreviousEmployer && !this.agent.stoleStuff && !this.agent.shapeShifter)
+					if (invItem3.invItemName == "Money" && !this.agent.hasEmployer && !this.agent.hasFormerEmployer && !this.agent.hasPreviousEmployer && !this.agent.stoleStuff && !this.agent.shapeShifter && !this.agent.mustSpillMoney)
 					{
 						string text = this.gc.rnd.RandomSelect("MoneySpillChance", "Items");
 						if (text == "No")
@@ -1997,6 +1997,7 @@ public class StatusEffects : MonoBehaviour
 						Item item5 = this.gc.spawnerMain.SpillItem(vector, invItem7);
 						item5.SetCantPickUp(false);
 						item5.source = this.agent;
+						item5.dontStealFromGround = true;
 					}
 				}
 				else if (!this.agent.inventory.InvItemList[n].CantDrop(this.agent))
@@ -2016,6 +2017,7 @@ public class StatusEffects : MonoBehaviour
 					Item item6 = this.gc.spawnerMain.SpillItem(vector2, this.agent.mainGUI.invInterface.draggedInvItem);
 					item6.SetCantPickUp(false);
 					item6.source = this.agent;
+					item6.dontStealFromGround = true;
 				}
 				else
 				{
@@ -8654,6 +8656,7 @@ public class StatusEffects : MonoBehaviour
 			case "ChloroformHankie":
 				this.RechargeSpecialAbility(abilityName);
 				this.SpecialAbilityInterfaceCheck();
+				this.agent.hasSpecialAbilityArm2 = true;
 				break;
 			case "Enslave":
 				this.SpecialAbilityInterfaceCheck();
@@ -8672,6 +8675,19 @@ public class StatusEffects : MonoBehaviour
 				this.RechargeSpecialAbility(abilityName);
 				this.SpecialAbilityInterfaceCheck();
 				break;
+			case "StealingGlove":
+				this.agent.hasSpecialAbilityArm2 = true;
+				break;
+			case "WaterCannon":
+				try
+				{
+					this.agent.melee.realArm2.enabled = false;
+				}
+				catch
+				{
+				}
+				this.agent.hasSpecialAbilityArm2 = true;
+				break;
 			case "Toss":
 				this.SpecialAbilityInterfaceCheck();
 				break;
@@ -8681,6 +8697,27 @@ public class StatusEffects : MonoBehaviour
 					this.RechargeSpecialAbility(abilityName);
 				}
 				break;
+			}
+		}
+		else if (abilityName != null)
+		{
+			if (!(abilityName == "ChloroformHankie"))
+			{
+				if (!(abilityName == "StealingGlove"))
+				{
+					if (abilityName == "WaterCannon")
+					{
+						this.agent.hasSpecialAbilityArm2 = true;
+					}
+				}
+				else
+				{
+					this.agent.hasSpecialAbilityArm2 = true;
+				}
+			}
+			else
+			{
+				this.agent.hasSpecialAbilityArm2 = true;
 			}
 		}
 	}
@@ -9284,8 +9321,11 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "Charge":
-				this.agent.objectMult.chargingSpecialCharge = true;
-				this.gc.audioHandler.Play(this.agent, "ChargePrepare");
+				if (!this.agent.objectMult.chargingSpecialCharge)
+				{
+					this.agent.objectMult.chargingSpecialCharge = true;
+					this.gc.audioHandler.Play(this.agent, "ChargePrepare");
+				}
 				break;
 			case "Enslave":
 				if (this.agent.arrestingAgent == null)
@@ -9405,8 +9445,11 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "Lunge":
-				this.agent.objectMult.chargingSpecialLunge = true;
-				this.gc.audioHandler.Play(this.agent, "LungePrepare");
+				if (!this.agent.objectMult.chargingSpecialLunge)
+				{
+					this.agent.objectMult.chargingSpecialLunge = true;
+					this.gc.audioHandler.Play(this.agent, "LungePrepare");
+				}
 				break;
 			case "Possess":
 				if (this.agent.isPlayer > 0)
@@ -9519,8 +9562,11 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "ZombieSpit":
-				this.agent.objectMult.chargingSpecialLunge = true;
-				this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
+				if (!this.agent.objectMult.chargingSpecialLunge)
+				{
+					this.agent.objectMult.chargingSpecialLunge = true;
+					this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
+				}
 				break;
 			}
 		}

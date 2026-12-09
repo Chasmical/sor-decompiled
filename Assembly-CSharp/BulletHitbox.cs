@@ -186,7 +186,19 @@ public class BulletHitbox : MonoBehaviour
 					noise.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
-				agent.movement.KnockBackBullet(this.myBullet.go, 14f, false, this.myBullet);
+				bool flag3 = false;
+				if (this.myBullet.agent != null && (this.myBullet.agent.objectMultExtraVars.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon")))
+				{
+					flag3 = true;
+				}
+				if (flag3)
+				{
+					agent.movement.KnockBackBullet(this.myBullet.go, 200f, false, this.myBullet);
+				}
+				else
+				{
+					agent.movement.KnockBackBullet(this.myBullet.go, 14f, false, this.myBullet);
+				}
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
 			}
@@ -540,27 +552,27 @@ public class BulletHitbox : MonoBehaviour
 			}
 			if (agent.justDied && agent.tickEndDamage == 0)
 			{
-				bool flag3 = false;
+				bool flag4 = false;
 				if (agent.isPlayer > 0 && agent.localPlayer)
 				{
-					flag3 = true;
+					flag4 = true;
 				}
 				else if (this.myBullet.agent != null && bulletPlayerNum > 0 && bulletLocalPlayer)
 				{
-					flag3 = true;
+					flag4 = true;
 				}
-				if (flag3)
+				if (flag4)
 				{
 					this.gc.ScreenShake(0.25f, 160f, this.myBullet.tr.position, this.myBullet.agent);
 					this.gc.FreezeFrames(1);
 				}
 			}
-			bool flag4 = false;
+			bool flag5 = false;
 			if (this.myBullet.agent != null && bulletPlayerNum > 0 && bulletLocalPlayer)
 			{
-				flag4 = true;
+				flag5 = true;
 			}
-			if (agent.justDied && ((agent.isPlayer > 0 && agent.localPlayer) || flag4) && agent.tickEndDamage == 0)
+			if (agent.justDied && ((agent.isPlayer > 0 && agent.localPlayer) || flag5) && agent.tickEndDamage == 0)
 			{
 				this.gc.ScreenShake(0.25f, 160f, this.myBullet.tr.position, this.myBullet.agent);
 				this.gc.FreezeFrames(1);
@@ -993,7 +1005,7 @@ public class BulletHitbox : MonoBehaviour
 						bool flag10 = true;
 						if (this.myBullet.agent != null && this.myBullet.bulletType != bulletStatus.ResearchGun)
 						{
-							flag10 = this.myBullet.agent.DontHitAlignedCheck(agent3);
+							flag10 = this.myBullet.agent.DontHitAlignedCheck(agent3, this.myBullet.bulletType);
 						}
 						if (agent3 != this.myBullet.agent && flag10)
 						{
@@ -1329,15 +1341,28 @@ public class BulletHitbox : MonoBehaviour
 						this.DestroyBullet(hitObject);
 					}
 				}
-				else if (hitObject.CompareTag("BulletHitbox") && !this.myBullet.streamBullet && this.myBullet.agent != null)
+				else if (hitObject.CompareTag("BulletHitbox"))
 				{
 					Bullet bullet = hitObject.GetComponent<BulletHitbox>().myBullet;
-					if (this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets") && this.myBullet.agent != bullet.agent && !bullet.streamBullet)
+					if (!this.myBullet.streamBullet)
 					{
-						this.myBullet.BulletHitEffect(hitObject);
-						this.DestroyBullet(hitObject);
+						if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets") && this.myBullet.agent != bullet.agent && !bullet.streamBullet)
+						{
+							this.myBullet.BulletHitEffect(hitObject);
+							this.DestroyBullet(hitObject);
+							bullet.BulletHitEffect(base.gameObject);
+							bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+						}
+					}
+					else if (this.myBullet.bulletType == bulletStatus.Water2 && (this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || this.myBullet.agent.objectMultExtraVars.superSpecialAbility) && this.myBullet.agent != bullet.agent)
+					{
 						bullet.BulletHitEffect(base.gameObject);
 						bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+					}
+					if (bullet.bulletType == bulletStatus.Water2 && (bullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || bullet.agent.objectMultExtraVars.superSpecialAbility) && bullet.agent != this.myBullet.agent)
+					{
+						this.myBullet.BulletHitEffect(base.gameObject);
+						this.myBullet.bulletHitboxScript.DestroyBullet(base.gameObject);
 					}
 				}
 			}
@@ -1353,12 +1378,16 @@ public class BulletHitbox : MonoBehaviour
 			{
 				this.myBullet.doingFakeHit = true;
 			}
-			if (this.gc.releaseReady && !myFire.puttingOutFire && !myFire.destroying && this.myBullet.agent != null && this.myBullet.agent.localPlayer)
+			if (!myFire.puttingOutFire && !myFire.destroying && this.myBullet.agent != null && this.myBullet.agent.localPlayer)
 			{
 				this.gc.sessionData.firesExtinguished[this.myBullet.agent.isPlayer]++;
 				if (this.gc.sessionData.firesExtinguished[this.myBullet.agent.isPlayer] == this.gc.unlocks.fireUnlockAmount)
 				{
 					this.gc.unlocks.DoUnlock("Firefighter", "Agent");
+				}
+				if (myFire.agent != this.myBullet.agent && !myFire.itemFire && myFire.canSpread && this.myBullet.agent.statusEffects.hasTrait("FireExtinguishXP"))
+				{
+					this.myBullet.agent.skillPoints.AddPoints("FireExtinguishPoints");
 				}
 			}
 			myFire.puttingOutFire = true;

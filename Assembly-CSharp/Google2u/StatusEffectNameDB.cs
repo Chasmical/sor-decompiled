@@ -39,9 +39,10 @@ namespace Google2u
 			"JokesMoreSuccessful", "JokesAlwaysSuccessful", "LessArrestXPLoss", "NoArrestXPLoss", "FasterLunge", "HackImmediate", "HackingMakesNoSound", "HacksBlowUpObjects", "PossessShorterCooldown", "NoDepossessHealthLoss",
 			"NoPossessHate", "SlavesDontMutiny", "BiggerSlaveHelmetExplosions", "LegalEnslavement", "AgentsDontSeePickpocket", "BiteFaster", "BiteGainMoreHealth", "BiteNoAnnoy", "BiteFullHealth", "WerewolfLastLonger",
 			"WerewolfShorterCooldown", "WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown", "ZombiesFaster", "ZombiesStronger", "EnemiesDieWhenFleeing", "BuffFromMultipleKills", "BulletKnockouts",
-			"StatusEffectsCausedLastLonger", "PoliceIgnoreSmallCrimes", "ResurrectionAllies", "AIShorterSearches", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster",
-			"SlipThroughBrokenWindows", "StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "MysteryCrate", "SlavesFightForYou", "PickpocketMoreMoney",
-			"EnduranceTrait", "SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese"
+			"FireproofSkin", "FireproofSkin2", "FightsFires", "StrongerWaterCannon", "FireExtinguishXP", "StatusEffectsCausedLastLonger", "PoliceIgnoreSmallCrimes", "ResurrectionAllies", "AIShorterSearches", "WaterGivesBuff",
+			"CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster", "SlipThroughBrokenWindows", "StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed",
+			"HigherWerewolfDamage", "ResearchGunStatusEffects", "MysteryCrate", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait", "SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalizeFaster_Chinese",
+			"CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -424,6 +425,11 @@ namespace Google2u
 			EnemiesDieWhenFleeing,
 			BuffFromMultipleKills,
 			BulletKnockouts,
+			FireproofSkin,
+			FireproofSkin2,
+			FightsFires,
+			StrongerWaterCannon,
+			FireExtinguishXP,
 			StatusEffectsCausedLastLonger,
 			PoliceIgnoreSmallCrimes,
 			ResurrectionAllies,

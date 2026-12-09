@@ -49,7 +49,7 @@ public class SkillPoints : MonoBehaviour
 
 	public IEnumerator AddPointsLate(string pointsType, int extraNum)
 	{
-		if (pointsType == "DestructionPoints" || pointsType == "DestructionPoints2")
+		if (pointsType == "DestructionPoints" || pointsType == "DestructionPoints2" || pointsType == "FireExtinguishPoints")
 		{
 			yield return null;
 		}
@@ -284,6 +284,10 @@ public class SkillPoints : MonoBehaviour
 			break;
 		case "DestructionPoints2":
 			myPoints = 2;
+			dontShowOnUI = true;
+			break;
+		case "FireExtinguishPoints":
+			myPoints = 5;
 			dontShowOnUI = true;
 			break;
 		case "WonElectionPoints":
