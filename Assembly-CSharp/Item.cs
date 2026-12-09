@@ -2127,25 +2127,6 @@ public class Item : PlayfieldObject
 		{
 			this.DestroyMe();
 		}
-		else if (this.gc.serverPlayer && !this.isWreckage && (this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Glass))
-		{
-			this.timeInWall++;
-			if ((float)this.timeInWall >= 5f * (1f / Time.timeScale))
-			{
-				Vector3 position = this.tr.position;
-				this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 1f, 3f, true, false);
-				if (this.tr.position == position)
-				{
-					this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 1f, 6f, true, false);
-				}
-				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
-				this.gc.audioHandler.Play(this, "Spawn");
-			}
-		}
-		else
-		{
-			this.timeInWall = 0;
-		}
 		if (!this.isWreckage || this.isGiblet)
 		{
 			Vector3 zero = Vector3.zero;
