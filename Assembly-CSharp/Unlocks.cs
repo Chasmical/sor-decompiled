@@ -71,7 +71,7 @@ public class Unlocks : MonoBehaviour
 			{
 				this.gc.consoleFunctions.SetAchievement(achievementName);
 			}
-			else if (SteamManager.Initialized)
+			else if (this.gc.steamGog.Initialized())
 			{
 				this.gc.steamGog.SetAchievement(achievementName);
 				this.gc.steamGog.StoreStats();
@@ -85,7 +85,7 @@ public class Unlocks : MonoBehaviour
 		{
 			this.gc.consoleFunctions.RemoveAchievement(achievementName);
 		}
-		else if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		else if (this.gc.sessionDataBig.usingSteam && this.gc.steamGog.Initialized())
 		{
 			this.gc.steamGog.ClearAchievement(achievementName);
 			this.gc.steamGog.StoreStats();
@@ -98,7 +98,7 @@ public class Unlocks : MonoBehaviour
 		{
 			this.gc.consoleFunctions.RemoveAchievement(achievementName);
 		}
-		else if (SteamManager.Initialized)
+		else if (this.gc.steamGog.Initialized())
 		{
 			this.gc.steamGog.ClearAchievement(achievementName);
 		}
@@ -161,7 +161,7 @@ public class Unlocks : MonoBehaviour
 		}
 		if (!this.gc.consoleVersion)
 		{
-			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+			if (this.gc.sessionDataBig.usingSteam && this.gc.steamGog.Initialized())
 			{
 				this.gc.steamGog.StoreStats();
 			}
@@ -1281,9 +1281,11 @@ public class Unlocks : MonoBehaviour
 		unlock = new Unlock("SpeedRun", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock2.cancellations.Add("SpeedRun2");
+		unlock2.unavailable = true;
 		unlock = new Unlock("SpeedRun2", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock2.cancellations.Add("SpeedRun");
+		unlock2.unavailable = true;
 		if (this.gc.releaseReady)
 		{
 			unlock = new Unlock("ZombiesWelcome", "Challenge", true);
@@ -3018,7 +3020,7 @@ public class Unlocks : MonoBehaviour
 		{
 			flag = true;
 		}
-		else if (!this.gc.debugMode && SteamManager.Initialized)
+		else if (!this.gc.debugMode && this.gc.steamGog.Initialized())
 		{
 			flag = true;
 		}

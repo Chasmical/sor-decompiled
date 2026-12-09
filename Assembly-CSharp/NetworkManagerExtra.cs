@@ -1395,7 +1395,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				try
 				{
-					if (SteamManager.Initialized)
+					if (this.gc.steamGog.Initialized())
 					{
 						this.gc.steamGog.LeaveLobby(this.myLobby);
 						this.myLobby = 0UL;
@@ -1445,7 +1445,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				try
 				{
-					if (SteamManager.Initialized)
+					if (this.gc.steamGog.Initialized())
 					{
 						this.gc.steamGog.LeaveLobby(this.myLobby);
 						this.myLobby = 0UL;
@@ -1637,7 +1637,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else if (this.gc.sessionDataBig.usingSteam)
 		{
-			if (SteamManager.Initialized)
+			if (this.gc.steamGog.Initialized())
 			{
 				if (this.gc.sessionDataBig.regionSetting == "Far")
 				{

@@ -2142,7 +2142,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			flag = this.gc.consoleFunctions.AccessVirtualKeyboard(this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
 		}
-		else if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		else if (this.gc.sessionDataBig.usingSteam && !this.gc.usingGog && SteamManager.Initialized)
 		{
 			flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
 		}
@@ -2853,14 +2853,21 @@ public class MenuGUI : MonoBehaviour
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
-				if (SteamManager.Initialized)
+				if (this.gc.steamGog.Initialized())
 				{
 					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
 				}
 				else
 				{
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-					this.notificationType = "NotLoggedIntoSteam";
+					if (this.gc.usingGog)
+					{
+						this.notificationType = "NotLoggedIntoGog";
+					}
+					else
+					{
+						this.notificationType = "NotLoggedIntoSteam";
+					}
 					this.OpenNotification();
 				}
 				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().interactable = false;
@@ -2969,14 +2976,21 @@ public class MenuGUI : MonoBehaviour
 		this.RefreshMatches();
 		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.sessionDataBig.usingSteam)
 		{
-			if (SteamManager.Initialized)
+			if (this.gc.steamGog.Initialized())
 			{
 				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
 			}
 			else
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-				this.notificationType = "NotLoggedIntoSteam";
+				if (this.gc.usingGog)
+				{
+					this.notificationType = "NotLoggedIntoGog";
+				}
+				else
+				{
+					this.notificationType = "NotLoggedIntoSteam";
+				}
 				this.OpenNotification();
 			}
 			this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
@@ -4624,6 +4638,11 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenNotification()
 	{
+		this.OpenNotification(string.Empty);
+	}
+
+	public void OpenNotification(string extraVar)
+	{
 		if (this.notificationType != "JoinMatchFailed")
 		{
 			this.previousCurSelected = this.curSelected;
@@ -4636,6 +4655,10 @@ public class MenuGUI : MonoBehaviour
 		if (this.notificationType == "TakesEffectNextLevel")
 		{
 			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface");
+		}
+		else if (this.notificationType == "DifferentVersions" && extraVar != string.Empty)
+		{
+			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.notificationType, "Interface") + " (" + extraVar + ")";
 		}
 		else
 		{
@@ -4710,7 +4733,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
 		}
-		else if (this.notificationType == "NotLoggedIntoSteam" || this.notificationType == "NotLoggedIntoXbox" || this.notificationType == "NotLoggedIntoPS4" || this.notificationType == "NotLoggedIntoSwitch" || this.notificationType == "PirateVersion")
+		else if (this.notificationType == "NotLoggedIntoSteam" || this.notificationType == "NotLoggedIntoGog" || this.notificationType == "NotLoggedIntoXbox" || this.notificationType == "NotLoggedIntoPS4" || this.notificationType == "NotLoggedIntoSwitch" || this.notificationType == "PirateVersion")
 		{
 			if (this.multiplayerHost.activeSelf)
 			{
@@ -6471,7 +6494,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 			this.notificationType = "DifferentVersions";
-			this.OpenNotification();
+			this.OpenNotification(myMatchVersion);
 			return;
 		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");

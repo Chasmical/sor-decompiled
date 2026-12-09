@@ -89,7 +89,7 @@ public class FeedbackForm : MonoBehaviour
 			}
 			string subj = "Feedback";
 			string steamName = string.Empty;
-			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+			if (this.gc.sessionDataBig.usingSteam && this.gc.steamGog.Initialized())
 			{
 				steamName = this.gc.steamGog.GetPersonaName();
 			}

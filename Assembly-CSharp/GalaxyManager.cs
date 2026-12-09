@@ -6,8 +6,6 @@ using UnityEngine;
 
 public class GalaxyManager : MonoBehaviour
 {
-	public bool testVersion;
-
 	private readonly string clientID = "52455613884169645";
 
 	private readonly string clientSecret = "4a453042f28b9e414fd51fa57603efd2320b687b702e78b90062a246f475b2ec";
@@ -159,11 +157,17 @@ public class GalaxyManager : MonoBehaviour
 		Debug.Log("Signing user in...");
 		try
 		{
-			if (SteamManager.Initialized && !this.testVersion)
+			if (SteamManager.Initialized && !this.gc.usingGog)
 			{
 				Debug.Log("Steam Galaxy Sign In");
 				SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
 				this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
+			}
+			else if (this.gc.usingGog)
+			{
+				Debug.Log("Gog Galaxy Sign In");
+				GalaxyInstance.User().SignInGalaxy();
+				base.StartCoroutine(this.TestGalaxySignedIn());
 			}
 		}
 		catch (GalaxyInstance.Error error)
@@ -433,7 +437,6 @@ public class GalaxyManager : MonoBehaviour
 	{
 		public override void OnLobbyDataUpdated(GalaxyID lobbyID, GalaxyID memberID)
 		{
-			Debug.Log(string.Concat(new object[] { "LobbyID: ", lobbyID, "\nMemberID: ", memberID }));
 			if (memberID == new GalaxyID(0UL))
 			{
 				GameController.gameController.networkManagerExtra.OnGetLobbyInfoGog(lobbyID.GetRealID());

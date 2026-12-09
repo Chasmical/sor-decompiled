@@ -2406,13 +2406,14 @@ public class PlayfieldObject : MonoBehaviour
 			agent.lastHitByAgent = agent2;
 			if (!agent2.inhuman && !agent.inhuman)
 			{
+				relStatus relCode3 = agent2.relationships.GetRelCode(agent);
 				if (damagerObject.isExplosion)
 				{
 					Explosion explosion2 = (Explosion)damagerObject;
 					if (explosion2.explosionType == "Huge" || explosion2.explosionType == "Ridiculous")
 					{
 						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f, explosion2.tr.position);
-						if (agent2.ownerID != 0)
+						if (agent2.ownerID != 0 && relCode3 == relStatus.Hostile)
 						{
 							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f, explosion2.tr.position);
 						}
@@ -2420,7 +2421,7 @@ public class PlayfieldObject : MonoBehaviour
 					else
 					{
 						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f, explosion2.tr.position);
-						if (agent2.ownerID != 0)
+						if (agent2.ownerID != 0 && relCode3 == relStatus.Hostile)
 						{
 							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f, explosion2.tr.position);
 						}
@@ -2429,7 +2430,11 @@ public class PlayfieldObject : MonoBehaviour
 				else
 				{
 					this.gc.EnforcerAlertAttack(agent2, agent, 7.4f);
-					if (agent2.ownerID != 0)
+					if (agent2.agentName == "Cop" && agent.isPlayer == 1)
+					{
+						Debug.LogError(string.Concat(new object[] { this, " - ", agent2, " - ", agent2.enforcer }));
+					}
+					if (agent2.ownerID != 0 && relCode3 == relStatus.Hostile)
 					{
 						this.gc.EnforcerAlertAttack(agent, agent2, 7.4f);
 					}

@@ -14,16 +14,16 @@ public class SteamGog : MonoBehaviour
 
 	public bool Initialized()
 	{
-		if (this.gc.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			return GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().SignedIn();
 		}
-		return this.gc.sessionDataBig.usingSteam && SteamManager.Initialized;
+		return SteamManager.Initialized;
 	}
 
 	public string GetPersonaName()
 	{
-		if (this.gc.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			return GalaxyInstance.Friends().GetPersonaName();
 		}

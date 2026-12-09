@@ -1033,6 +1033,10 @@ public class GameController : MonoBehaviour
 		{
 			this.sessionDataBig.finishedTutorial = true;
 		}
+		if (this.consoleVersion)
+		{
+			this.usingGalaxy = false;
+		}
 		if (this.usingGalaxy && !this.sessionDataBig.spawnedGalaxyManager)
 		{
 			global::UnityEngine.Object.Instantiate<GalaxyManager>(this.galaxyManagerPrefab);
@@ -1604,7 +1608,7 @@ public class GameController : MonoBehaviour
 			}
 			else
 			{
-				if (SteamManager.Initialized)
+				if (this.steamGog.Initialized())
 				{
 					this.sessionDataBig.gameLanguage = this.steamGog.GetCurrentGameLanguage();
 					Debug.Log(this.sessionDataBig.gameLanguage);
@@ -1641,32 +1645,32 @@ public class GameController : MonoBehaviour
 			{
 			case "english":
 				this.bwfSources[0] = "english";
-				goto IL_032B;
+				goto IL_0331;
 			case "schinese":
 				this.bwfSources = new string[0];
-				goto IL_032B;
+				goto IL_0331;
 			case "german":
 				this.bwfSources[0] = "german";
-				goto IL_032B;
+				goto IL_0331;
 			case "spanish":
 				this.bwfSources[0] = "spanish";
-				goto IL_032B;
+				goto IL_0331;
 			case "brazilian":
 				this.bwfSources[0] = "portuguese";
-				goto IL_032B;
+				goto IL_0331;
 			case "russian":
 				this.bwfSources[0] = "russian";
-				goto IL_032B;
+				goto IL_0331;
 			case "french":
 				this.bwfSources[0] = "french";
-				goto IL_032B;
+				goto IL_0331;
 			case "koreana":
 				this.bwfSources = new string[0];
-				goto IL_032B;
+				goto IL_0331;
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_032B:
+		IL_0331:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;

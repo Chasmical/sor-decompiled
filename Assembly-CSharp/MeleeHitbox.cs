@@ -660,6 +660,7 @@ public class MeleeHitbox : MonoBehaviour
 				}
 				else
 				{
+					otherAgent.inventory.MoneyCheck();
 					this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", "Empty", "Item");
 					if (this.myMelee.agent.isPlayer == 0)
 					{

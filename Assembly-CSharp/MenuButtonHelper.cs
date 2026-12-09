@@ -199,6 +199,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "version").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "version"));
 			}
+			if (this.gc.usingGalaxy)
+			{
+				return this.gc.steamGog.GetPingWith(this.myMatchSteam).CompareTo(this.gc.steamGog.GetPingWith(otherMenuButtonHelper.myMatchSteam));
+			}
 			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "version"));
 		}
 	}
