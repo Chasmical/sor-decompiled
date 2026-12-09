@@ -89,7 +89,7 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (this.gc.levelTheme != 2 && (text == "HarmAtIntervals" || text == "Lockdown"))
+			if (this.gc.levelTheme == 2 && (text == "HarmAtIntervals" || text == "Lockdown"))
 			{
 				flag = false;
 			}

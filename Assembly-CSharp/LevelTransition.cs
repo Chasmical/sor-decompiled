@@ -609,6 +609,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.tileInfo.lakeSTile = 0;
 		this.gc.tileInfo.lakeETile = 0;
 		this.gc.tileInfo.lakeWTile = 0;
+		this.gc.tileInfo.oozeMinimapCount = 0;
 		this.gc.tileInfo.origX = 0;
 		this.gc.tileInfo.origY = 0;
 		this.gc.clock.clockText.text = string.Empty;

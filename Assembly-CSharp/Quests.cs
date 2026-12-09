@@ -233,7 +233,10 @@ public class Quests : MonoBehaviour
 											}
 											if (flag8)
 											{
-												text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
+												if (this.gc.levelFeeling != "Ooze")
+												{
+													text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
+												}
 												agent2.potentialQuestTypes.Add("PrisonBreak");
 												if (!list.Contains("PrisonBreak"))
 												{
@@ -249,7 +252,7 @@ public class Quests : MonoBehaviour
 														flag9 = false;
 													}
 												}
-												if (flag9)
+												if (flag9 && this.gc.levelFeeling != "Ooze")
 												{
 													agent2.potentialQuestTypes.Add("Rescue");
 													if (!list.Contains("Rescue"))
@@ -276,7 +279,10 @@ public class Quests : MonoBehaviour
 											}
 											else
 											{
-												text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
+												if (this.gc.levelFeeling != "Ooze")
+												{
+													text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
+												}
 												bool flag11 = true;
 												for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
 												{
@@ -285,7 +291,7 @@ public class Quests : MonoBehaviour
 														flag11 = false;
 													}
 												}
-												if (flag11)
+												if (flag11 && this.gc.levelFeeling != "Ooze")
 												{
 													agent2.potentialQuestTypes.Add("Rescue");
 													if (!list.Contains("Rescue"))
@@ -811,10 +817,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1B70:
+					IL_1BD8:
 					num++;
 					continue;
-					goto IL_1B70;
+					goto IL_1BD8;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;

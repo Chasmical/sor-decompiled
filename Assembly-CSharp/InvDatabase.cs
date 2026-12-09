@@ -591,7 +591,7 @@ public class InvDatabase : MonoBehaviour
 								for (int l = 0; l < this.gc.agentList.Count; l++)
 								{
 									Agent agent3 = this.gc.agentList[l];
-									if (agent3 != this.agent && agent3.ownerID == this.agent.ownerID && agent3.startingChunk == this.agent.startingChunk && agent3.agentName != "Guard" && agent3.agentName != "Bouncer" && !agent3.objectAgent && (agent3.prisoner == 0 || agent3.prisoner != safe.prisonObject))
+									if (agent3 != this.agent && agent3.ownerID == this.agent.ownerID && agent3.startingChunk == this.agent.startingChunk && agent3.agentName != "Guard" && agent3.agentName != "Bouncer" && agent3.prisoner == 0 && !agent3.objectAgent && (agent3.prisoner == 0 || agent3.prisoner != safe.prisonObject))
 									{
 										flag5 = false;
 									}

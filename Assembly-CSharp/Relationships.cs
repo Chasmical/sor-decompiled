@@ -1167,6 +1167,10 @@ public class Relationships : MonoBehaviour
 			Relationship relationship = this.RelList2[otherAgent.agentID];
 			if (relationship.relHate < 5f || (float)newHate >= relationship.relHate)
 			{
+				if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
+				{
+					Debug.Log(string.Concat(new object[] { "SETRELHATE: ", this.agent, " - ", otherAgent }));
+				}
 				relationship.relHate = (float)newHate;
 				this.DetermineRel(otherAgent, relationship);
 			}
@@ -1178,6 +1182,10 @@ public class Relationships : MonoBehaviour
 		if (!this.agent.dead && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 		{
 			Relationship relationship = this.RelList2[otherAgent.agentID];
+			if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
+			{
+				Debug.Log(string.Concat(new object[] { "ADDRELHATE: ", this.agent, " - ", otherAgent }));
+			}
 			int num = addedHate;
 			Relationship relationship2 = otherAgent.relationships.RelList2[this.agent.agentID];
 			if (relationship.relTypeCode == relStatus.Loyal || relationship2.relTypeCode == relStatus.Loyal)

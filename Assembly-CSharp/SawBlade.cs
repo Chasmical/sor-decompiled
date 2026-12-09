@@ -231,6 +231,12 @@ public class SawBlade : ObjectReal
 		}
 		this.sawBladeTrack.localScale = new Vector3(1f, (float)this.stepCount + 1f, 1f);
 		this.sawBladeTrack.GetComponent<tk2dSprite>().SetSprite("SawBladeTrack");
+		if (this.myBlocker == null)
+		{
+			Debug.LogError("Couldn't find Blocker for SawBlade");
+			base.RemoveMe();
+			return;
+		}
 		if (this.direction == "N")
 		{
 			this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.64f, this.sawBladeTrack.transform.position.z);

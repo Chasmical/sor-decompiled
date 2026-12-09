@@ -490,7 +490,10 @@ public class Fire : PlayfieldObject
 			this.pathingHelper.go.layer = 22;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
-		this.gc.tileInfo.CleanUpLiquid(this.tr.position, "Oil");
+		if (this.gc.tileInfo.GetTileData(this.tr.position).spillOil)
+		{
+			this.gc.tileInfo.CleanUpLiquid(this.tr.position, "Oil");
+		}
 		this.particles.GetComponent<ParticleSystem>().Stop();
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
 		{

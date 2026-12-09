@@ -223,6 +223,12 @@ public class Crusher : ObjectReal
 
 	public void SetupDanger()
 	{
+		if (this.myBlocker == null)
+		{
+			Debug.LogError("Couldn't find Blocker for Crusher");
+			base.RemoveMe();
+			return;
+		}
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
 		if (this.direction == "N" || this.direction == "S")
 		{

@@ -7208,14 +7208,26 @@ public class Agent : PlayfieldObject
 	public void RetreatIndoors()
 	{
 		Vector3 vector = this.startingPosition;
-		base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 0);
-		if (this.startingPosition == Vector2.zero)
+		bool flag = false;
+		if (this.ownerID != 0)
+		{
+			base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 0);
+			if (this.startingPosition != Vector2.zero)
+			{
+				flag = true;
+			}
+		}
+		if (!flag)
 		{
 			base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 1);
 		}
 		if (this.startingPosition == Vector2.zero)
 		{
 			base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 2);
+		}
+		if (this.startingPosition == Vector2.zero)
+		{
+			base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 3);
 			if (this.startingPosition != Vector2.zero)
 			{
 				this.retreatedDesperate = true;
@@ -7595,7 +7607,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.curTileData.spillOoze)
 		{
-			if (!this.ghost && !this.disappeared && !this.preventStatusEffects && !this.jumped && (this.isPlayer == 0 || this.localPlayer))
+			if (!this.ghost && !this.disappeared && !this.preventStatusEffects && !this.jumped && (this.isPlayer == 0 || this.localPlayer) && (this.gc.serverPlayer || this.localPlayer))
 			{
 				this.oozeTime += Time.deltaTime;
 				if (this.isPlayer == 0 && this.gc.serverPlayer)

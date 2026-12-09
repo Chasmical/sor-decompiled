@@ -1146,7 +1146,7 @@ public class AgentInteractions
 				this.AddButton("StandGuard");
 			}
 		}
-		if (agent.isPlayer == 0)
+		if (agent.isPlayer == 0 && !agent.butlerBot)
 		{
 			if (interactingAgent.statusEffects.hasTrait("ArtOfTheDeal"))
 			{

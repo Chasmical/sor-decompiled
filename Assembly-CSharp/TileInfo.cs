@@ -90,6 +90,8 @@ public class TileInfo : MonoBehaviour
 
 	public bool justSetWallTop;
 
+	public int oozeMinimapCount;
+
 	public int origX;
 
 	public int origY;
@@ -3615,7 +3617,14 @@ public class TileInfo : MonoBehaviour
 			float num2;
 			float num3;
 			float num4;
-			if (thisTry == 0)
+			if (thisTry == 0 && searcher.hasStartingChunkReal)
+			{
+				num = Mathf.Clamp(searcher.startingChunkReal.transform.position.x - 4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+				num2 = Mathf.Clamp(searcher.startingChunkReal.transform.position.x + 4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+				num3 = Mathf.Clamp(searcher.startingChunkReal.transform.position.y - 4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+				num4 = Mathf.Clamp(searcher.startingChunkReal.transform.position.y + 4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			}
+			else if (thisTry == 1)
 			{
 				num = Mathf.Clamp(searcher.startingPosition.x - 20f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 				num2 = Mathf.Clamp(searcher.startingPosition.x + 20f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
@@ -3641,7 +3650,7 @@ public class TileInfo : MonoBehaviour
 					Agent agent2 = this.gc.agentList[j];
 					if (agent2.startingChunk == tileData.chunkID && agent2.ownerID != 0 && !agent2.dead)
 					{
-						if (agent2.objectMult.modProtectsProperty == 0 || thisTry >= 2)
+						if (agent2.objectMult.modProtectsProperty == 0 || thisTry >= 3)
 						{
 							flag = true;
 							agent = agent2;
@@ -4237,6 +4246,10 @@ public class TileInfo : MonoBehaviour
 		List<Vector2> list = new List<Vector2>();
 		List<Vector2> list2 = new List<Vector2>();
 		List<Vector2> list3 = new List<Vector2>();
+		if (this.oozeEdges.Count == 0)
+		{
+			return;
+		}
 		Vector2 oozeEdgePosition = this.oozeEdges[global::UnityEngine.Random.Range(0, this.oozeEdges.Count)].oozeEdgePosition;
 		list.Add(oozeEdgePosition);
 		for (int i = 0; i < this.oozeEdges.Count; i++)
@@ -4369,6 +4382,12 @@ public class TileInfo : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			this.tilemapLiquid.Build();
+		}
+		this.oozeMinimapCount++;
+		if (this.oozeMinimapCount >= 20)
+		{
+			this.gc.minimap.UpdateMiniMap();
+			this.oozeMinimapCount = 0;
 		}
 		return true;
 	}

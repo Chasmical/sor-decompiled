@@ -380,7 +380,7 @@ public class Minimap : MonoBehaviour
 					Color color2 = this.windowColor;
 					this.texture.SetPixel(i, j, color2);
 				}
-				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice)
+				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice || this.tileInfo.tileArray[i, j].spillOoze)
 				{
 					Color color3 = this.waterColor;
 					this.texture.SetPixel(i, j, color3);
