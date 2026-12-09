@@ -1611,7 +1611,7 @@ public class Item : PlayfieldObject
 				}
 			}
 		}
-		if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && this.gc.loadComplete && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination"))
+		if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && this.gc.loadComplete && !this.gc.levelTransitioning && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination"))
 		{
 			float num = 1000000f;
 			Agent agent = this.gc.playerAgent;

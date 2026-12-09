@@ -2423,6 +2423,7 @@ public class Agent : PlayfieldObject
 			this.combat.RecycleStart();
 			this.inventory.RecycleStartAgent();
 			this.statusEffects.RecycleStart();
+			yield return null;
 			if (this.hasSpecialInvDatabase)
 			{
 				this.specialInvDatabase.agent = this;

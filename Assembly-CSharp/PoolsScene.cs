@@ -727,6 +727,20 @@ public class PoolsScene : MonoBehaviour
 			myObjectReal.networkVisibility.networkIdentity.RebuildObservers(true);
 		}
 		myObjectReal.StopAllCoroutines();
+		if (!this.gc.levelTransitioning)
+		{
+			for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
+			{
+				for (int j = 0; j < this.gc.loadLevel.levelChunks[i].importantObjects.Count; j++)
+				{
+					if (myObjectReal == this.gc.loadLevel.levelChunks[i].importantObjects[j])
+					{
+						this.gc.loadLevel.levelChunks[i].importantObjects.Remove(myObjectReal);
+						break;
+					}
+				}
+			}
+		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !simpleObject)
 		{
 			NetworkServer.UnSpawn(myObjectReal.go);
@@ -1052,6 +1066,20 @@ public class PoolsScene : MonoBehaviour
 			myAgent.StopAllCoroutines();
 			myAgent.agentHitboxScript.hasSetup = false;
 			myAgent.agentHitboxScript.SetupBodyStrings();
+			if (!this.gc.levelTransitioning)
+			{
+				for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
+				{
+					for (int j = 0; j < this.gc.loadLevel.levelChunks[i].importantObjects.Count; j++)
+					{
+						if (myAgent == this.gc.loadLevel.levelChunks[i].importantObjects[j])
+						{
+							this.gc.loadLevel.levelChunks[i].importantObjects.Remove(myAgent);
+							break;
+						}
+					}
+				}
+			}
 			if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
 			{
 				if (this.agentLocalIterator > 0)
