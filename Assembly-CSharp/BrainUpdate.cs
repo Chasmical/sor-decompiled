@@ -1110,7 +1110,7 @@ public class BrainUpdate : MonoBehaviour
 			bool flag = false;
 			for (int i = 0; i < this.agent.relationships.hateList.Count; i++)
 			{
-				Agent agent3 = this.gc.agentList[i];
+				Agent agent3 = this.agent.relationships.hateList[i];
 				if (agent3.brain.active && this.agent.agentID != agent3.agentID && !agent3.dead && !agent3.ghost && this.agent.prisoner == agent3.prisoner)
 				{
 					Relationship relationship = this.agent.relationships.RelDic[agent3.UID];
