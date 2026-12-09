@@ -1266,7 +1266,7 @@ public class Relationships : MonoBehaviour
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
-		if (this.agent.ownerID == otherAgent.ownerID && otherAgent.ownerID > 0 && (this.agent.startingChunk == otherAgent.startingChunk || (this.agent.startingSector == otherAgent.startingSector && this.agent.startingSector != 0)) && this.GetRel(otherAgent) != "Hateful")
+		if (this.agent.ownerID == otherAgent.ownerID && otherAgent.ownerID > 0 && !this.agent.zombified && !otherAgent.zombified && (this.agent.startingChunk == otherAgent.startingChunk || (this.agent.startingSector == otherAgent.startingSector && this.agent.startingSector != 0)) && this.GetRel(otherAgent) != "Hateful")
 		{
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
