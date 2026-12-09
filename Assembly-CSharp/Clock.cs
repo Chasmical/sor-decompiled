@@ -85,12 +85,28 @@ public class Clock : MonoBehaviour
 		}
 		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal")
 		{
-			this.timeLeft = 240f;
+			int num = 0;
+			for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
+			{
+				if (!this.gc.quests.unchangingQuestList[i].hasQuestGiver)
+				{
+					num++;
+				}
+			}
+			this.timeLeft = (float)(135 + num * 45);
 			this.countingDown = true;
 		}
 		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal")
 		{
-			this.timeLeft = 150f;
+			int num2 = 0;
+			for (int j = 0; j < this.gc.quests.unchangingQuestList.Count; j++)
+			{
+				if (!this.gc.quests.unchangingQuestList[j].hasQuestGiver)
+				{
+					num2++;
+				}
+			}
+			this.timeLeft = (float)(45 + num2 * 45);
 			this.countingDown = true;
 		}
 		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal")

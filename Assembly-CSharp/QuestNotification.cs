@@ -144,7 +144,6 @@ public class QuestNotification : MonoBehaviour
 		this.extraTextGamepad2Position = this.extraTextGamepad2.transform.localPosition;
 		this.extraTextGamepadImage1Position = this.extraTextGamepadImage1.transform.localPosition;
 		this.extraTextGamepadImage2Position = this.extraTextGamepadImage2.transform.localPosition;
-		this.rewardText.text = this.gc.nameDB.GetName("Reward", "Interface");
 		this.setContinues = -99;
 		base.gameObject.SetActive(false);
 	}
@@ -320,6 +319,7 @@ public class QuestNotification : MonoBehaviour
 				this.blocker.SetActive(true);
 				this.myText.gameObject.SetActive(true);
 				this.myText.text = this.gc.nameDB.GetName("MissionComplete", "Interface");
+				this.rewardText.text = this.gc.nameDB.GetName("Reward", "Interface");
 				this.myText2.gameObject.SetActive(false);
 				this.rewardText.gameObject.SetActive(true);
 				this.itemImage.gameObject.SetActive(true);
@@ -1181,7 +1181,14 @@ public class QuestNotification : MonoBehaviour
 					this.extraTextGamepadImage2.gameObject.SetActive(false);
 				}
 				this.extraTextGamepadImage1.sprite = this.gc.playerControl.buttonA;
-				this.extraTextGamepadImage2.sprite = this.gc.playerControl.buttonX;
+				if (this.gc.switchVersion)
+				{
+					this.extraTextGamepadImage2.sprite = this.gc.playerControl.buttonY;
+				}
+				else
+				{
+					this.extraTextGamepadImage2.sprite = this.gc.playerControl.buttonX;
+				}
 				if (this.gc.demoMode)
 				{
 					this.extraTextGamepadImage1.gameObject.SetActive(false);

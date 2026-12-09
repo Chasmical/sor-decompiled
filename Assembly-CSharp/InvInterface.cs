@@ -1823,13 +1823,27 @@ public class InvInterface : MonoBehaviour
 					{
 						Text text31 = this.tooltipText1[num];
 						string text4 = text31.text;
-						text31.text = string.Concat(new object[] { text4, " +", num5, " Health" });
+						text31.text = string.Concat(new object[]
+						{
+							text4,
+							" +",
+							num5,
+							" ",
+							this.gc.nameDB.GetName("Health", "Interface")
+						});
 					}
 					else if (num5 < 0)
 					{
 						Text text32 = this.tooltipText1[num];
 						string text4 = text32.text;
-						text32.text = string.Concat(new object[] { text4, " -", num5, " Health" });
+						text32.text = string.Concat(new object[]
+						{
+							text4,
+							" -",
+							num5,
+							" ",
+							this.gc.nameDB.GetName("Health", "Interface")
+						});
 					}
 					if (invItem.statusEffect != string.Empty && invItem.statusEffect != null)
 					{

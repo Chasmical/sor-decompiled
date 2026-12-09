@@ -40,6 +40,14 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public VectorLine myLine;
 
+	public GameObject myLineObject;
+
+	public Image myLineObjectImage;
+
+	public RectTransform myLineObjectRectTr;
+
+	public Transform myLineObjectTr;
+
 	public Transform questColorIndicatorTr;
 
 	public QuestSlot questSlot;
@@ -73,6 +81,16 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public Color orange;
 
+	public Color redTransparent;
+
+	public Color orangeTransparent;
+
+	public Color cyanTransparent;
+
+	public Color yellowTransparent;
+
+	public Color magentaTransparent;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -103,6 +121,15 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 			}
 		}
 		this.orange = new Color32(253, 112, 0, byte.MaxValue);
+		this.redTransparent = Color.red;
+		this.yellowTransparent = Color.yellow;
+		this.cyanTransparent = Color.cyan;
+		this.magentaTransparent = Color.magenta;
+		this.redTransparent = new Color(this.redTransparent.r, this.redTransparent.g, this.redTransparent.b, 0.7f);
+		this.yellowTransparent = new Color(this.yellowTransparent.r, this.yellowTransparent.g, this.yellowTransparent.b, 0.7f);
+		this.cyanTransparent = new Color(this.cyanTransparent.r, this.cyanTransparent.g, this.cyanTransparent.b, 0.7f);
+		this.orangeTransparent = new Color(this.orangeTransparent.r, this.orangeTransparent.g, this.orangeTransparent.b, 0.7f);
+		this.magentaTransparent = new Color(this.magentaTransparent.r, this.magentaTransparent.g, this.magentaTransparent.b, 0.7f);
 	}
 
 	private void Start()
@@ -171,7 +198,14 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		this.reallyStarted = true;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.simpleMarker)
 		{
-			this.NetworkquestMarkerID = this.questMarker.GetComponent<NetworkIdentity>().netId;
+			try
+			{
+				this.NetworkquestMarkerID = this.questMarker.GetComponent<NetworkIdentity>().netId;
+			}
+			catch
+			{
+				Debug.LogError("QuestMarker StartReal Error 1: " + this.questMarker);
+			}
 		}
 		if (base.name.Contains("PlayerMarker") || base.name.Contains("StartingChunk") || base.name.Contains("EndingChunk"))
 		{
@@ -185,7 +219,14 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		{
 			this.myImageH = base.transform.Find("ImageH").GetComponent<Image>();
 		}
-		this.minimap = this.tr.parent.GetComponent<Minimap>();
+		try
+		{
+			this.minimap = this.tr.parent.GetComponent<Minimap>();
+		}
+		catch
+		{
+			Debug.LogError("QuestMarker StartReal Error 2: " + this.tr.parent);
+		}
 	}
 
 	public void OnPointerEnter(PointerEventData data)
@@ -386,10 +427,6 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void SetupLine()
 	{
-		if (this.gc.consoleVersion)
-		{
-			return;
-		}
 		List<Vector2> list = new List<Vector2>();
 		if (this.quest != null)
 		{
@@ -413,18 +450,20 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				if (this.isBigQuest)
 				{
 					this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
-					this.myLine = new VectorLine("Test", list, this.questSlotBig.lineTexture, 5f);
-					this.myLine.SetCanvas(this.questSheet.canvas);
-					this.myLine.material = this.questSlotBig.lineMaterial;
-					this.questSlotBig.questLines.Add(this.myLine);
+					this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
+					this.myLineObjectTr = this.myLineObject.transform;
+					this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
+					this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
+					this.questSlot.questLineObjects.Add(this.myLineObject);
 				}
 				else
 				{
 					this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
-					this.myLine = new VectorLine("Test", list, this.questSlot.lineTexture, 5f);
-					this.myLine.SetCanvas(this.questSheet.canvas);
-					this.myLine.material = this.questSlot.lineMaterial;
-					this.questSlot.questLines.Add(this.myLine);
+					this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
+					this.myLineObjectTr = this.myLineObject.transform;
+					this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
+					this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
+					this.questSlot.questLineObjects.Add(this.myLineObject);
 				}
 				this.lineExists = true;
 			}
@@ -433,14 +472,11 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void ModifyLine()
 	{
-		if (this.gc.consoleVersion)
-		{
-			return;
-		}
 		if (this.isBigQuest)
 		{
-			this.myLine.color = this.orange;
-			this.questSlotBig.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlotBig.questColorIndicatorTr.localPosition.y, this.questSlotBig.questColorIndicatorTr.localPosition.z);
+			this.myLineObjectImage.color = this.orangeTransparent;
+			this.questSlotBig.questColorIndicatorTr.position = new Vector3(this.questSlotBig.transform.localPosition.x - 205f, this.questSlotBig.questBackground.transform.localPosition.y, this.questSlotBig.questColorIndicatorTr.localPosition.z);
+			this.questSlotBig.questColorIndicatorTr.position = new Vector3(this.questSlotBig.questColorIndicatorTr.position.x, this.questSlotBig.questBackground.transform.position.y, this.questSlotBig.questColorIndicatorTr.position.z);
 		}
 		else
 		{
@@ -455,66 +491,58 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 						{
 							if (slotColor == "Yellow")
 							{
-								this.myLine.color = Color.yellow;
-								this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+								this.myLineObjectImage.color = this.yellowTransparent;
+								this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+								this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
 							}
 						}
 						else
 						{
-							this.myLine.color = Color.magenta;
+							this.myLineObjectImage.color = this.magentaTransparent;
 						}
 					}
 					else
 					{
-						this.myLine.color = Color.cyan;
+						this.myLineObjectImage.color = this.cyanTransparent;
 					}
 				}
 				else
 				{
-					this.myLine.color = Color.red;
+					this.myLineObjectImage.color = this.redTransparent;
 				}
 			}
 		}
-		this.myLine.points2.Clear();
-		this.myLine.points2.Add(new Vector2(this.questColorIndicatorTr.position.x, this.questColorIndicatorTr.position.y));
-		this.myLine.points2.Add(new Vector2(this.tr.position.x, this.tr.position.y));
-		this.myLine.Draw();
+		this.myLineObjectTr.position = new Vector2((this.questColorIndicatorTr.position.x + this.tr.position.x) / 2f, (this.questColorIndicatorTr.position.y + this.tr.position.y) / 2f);
+		float magnitude = (this.questColorIndicatorTr.localPosition - this.tr.localPosition).magnitude;
+		this.myLineObjectRectTr.sizeDelta = new Vector2(magnitude - 4f, 20f);
+		Vector3 vector = this.myLineObjectTr.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.myLineObjectTr.rotation = Quaternion.Euler(0f, 0f, num);
 	}
 
 	public void RemoveLine()
 	{
-		if (this.gc.consoleVersion)
-		{
-			return;
-		}
 		if (this.isBigQuest)
 		{
-			if (this.myLine != null && this.lineExists)
+			if (this.myLineObject != null && this.lineExists)
 			{
 				try
 				{
-					if (this.myLine.points2.Count != 0)
-					{
-						this.myLine.points2.Clear();
-						this.myLine.Draw();
-						this.lineExists = false;
-					}
+					global::UnityEngine.Object.Destroy(this.myLineObject);
+					this.lineExists = false;
 				}
 				catch
 				{
 				}
 			}
 		}
-		else if (this.questSlot != null && this.myLine != null && this.lineExists)
+		else if (this.questSlot != null && this.myLineObject != null && this.lineExists)
 		{
 			try
 			{
-				if (this.myLine.points2.Count != 0)
-				{
-					this.myLine.points2.Clear();
-					this.myLine.Draw();
-					this.lineExists = false;
-				}
+				global::UnityEngine.Object.Destroy(this.myLineObject);
+				this.lineExists = false;
 			}
 			catch
 			{

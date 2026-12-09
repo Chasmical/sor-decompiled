@@ -3650,8 +3650,16 @@ public class CharacterSelect : MonoBehaviour
 				Vector3 localPosition = this.instructionText1[playerNum].rectTransform.localPosition;
 				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(118f, 27.25f, localPosition.z);
 				this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonA;
-				this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonX;
-				this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonY;
+				if (this.gc.switchVersion)
+				{
+					this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonY;
+					this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonX;
+				}
+				else
+				{
+					this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonX;
+					this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonY;
+				}
 				this.instructionTextImage4[playerNum].sprite = this.gc.playerControl.buttonB;
 				Vector3 localPosition2 = this.instructionTextImage1[playerNum].rectTransform.localPosition;
 				Vector3 localPosition3 = this.instructionTextImage2[playerNum].rectTransform.localPosition;
@@ -3672,9 +3680,17 @@ public class CharacterSelect : MonoBehaviour
 				Vector3 localPosition6 = this.instructionText1[playerNum].rectTransform.localPosition;
 				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(118f, 27.25f, localPosition6.z);
 				this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonA;
-				this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonX;
 				this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonB;
-				this.instructionTextImage4[playerNum].sprite = this.gc.playerControl.buttonY;
+				if (this.gc.switchVersion)
+				{
+					this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonY;
+					this.instructionTextImage4[playerNum].sprite = this.gc.playerControl.buttonX;
+				}
+				else
+				{
+					this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonX;
+					this.instructionTextImage4[playerNum].sprite = this.gc.playerControl.buttonY;
+				}
 				Vector3 localPosition7 = this.instructionTextImage1[playerNum].rectTransform.localPosition;
 				Vector3 localPosition8 = this.instructionTextImage2[playerNum].rectTransform.localPosition;
 				Vector3 localPosition9 = this.instructionTextImage3[playerNum].rectTransform.localPosition;
@@ -3714,8 +3730,16 @@ public class CharacterSelect : MonoBehaviour
 				this.instructionText3[playerNum].rectTransform.localPosition = new Vector3(172f, localPosition13.y, localPosition13.z);
 				this.instructionText4[playerNum].rectTransform.localPosition = new Vector3(172f, localPosition14.y, localPosition14.z);
 				this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonA;
-				this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonX;
-				this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonY;
+				if (this.gc.switchVersion)
+				{
+					this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonY;
+					this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonX;
+				}
+				else
+				{
+					this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonX;
+					this.instructionTextImage3[playerNum].sprite = this.gc.playerControl.buttonY;
+				}
 				this.instructionTextImage4[playerNum].sprite = this.gc.playerControl.buttonB;
 				Vector3 localPosition15 = this.instructionTextImage1[playerNum].rectTransform.localPosition;
 				Vector3 localPosition16 = this.instructionTextImage2[playerNum].rectTransform.localPosition;
@@ -3748,7 +3772,14 @@ public class CharacterSelect : MonoBehaviour
 							this.instructionText2[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr8", "Interface");
 							this.instructionText3[playerNum].text = string.Empty;
 							this.instructionText4[playerNum].text = string.Empty;
-							this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonY;
+							if (this.gc.switchVersion)
+							{
+								this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonX;
+							}
+							else
+							{
+								this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonY;
+							}
 							this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonB;
 							this.instructionTextImage3[playerNum].gameObject.SetActive(false);
 							this.instructionTextImage4[playerNum].gameObject.SetActive(false);

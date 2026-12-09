@@ -794,9 +794,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map59 == null)
+			if (Computer.<>f__switch$map5A == null)
 			{
-				Computer.<>f__switch$map59 = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map5A = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -815,7 +815,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map59.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map5A.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -879,7 +879,21 @@ public class Computer : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		base.DestroyMe(damagerObject);
-		this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+		if (this.gc.serverPlayer)
+		{
+			if (this.lastHitByAgent != null)
+			{
+				this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+			}
+			else
+			{
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+			}
+		}
+		if (!this.gc.cinematic && this.gc.levelType != "Tutorial")
+		{
+			this.gc.audioHandler.Play(this, "SecurityCamSpot");
+		}
 		this.MakeNonFunctional(damagerObject);
 	}
 

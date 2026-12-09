@@ -1493,7 +1493,10 @@ public class CameraScript : MonoBehaviour
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
 							this.gc.minimap.SetMinimapPosition();
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
-							this.gc.CameraSwitch();
+							if (!this.gc.playerAgent.teleporting && !this.gc.playerAgent2.teleporting)
+							{
+								this.gc.CameraSwitch();
+							}
 						}
 					}
 					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen && !this.gc.loadLevel.restartingGame && !this.gc.cinematic)

@@ -54,7 +54,7 @@ public class DoorHelper2 : ObjectReal
 		{
 			Agent component = other.GetComponent<Agent>();
 			this.agentsOnDoorHelper.Add(component);
-			if (this.door.open && !component.invisible && !component.ghost)
+			if (this.door != null && this.door.open && !component.invisible && !component.ghost)
 			{
 				float num = 0f;
 				float num2 = 0f;

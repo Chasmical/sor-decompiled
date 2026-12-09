@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -50,7 +51,18 @@ public class SlotMachine : ObjectReal
 	{
 		base.Start();
 		SlotMachine.numPlays = 0;
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless);
 		SlotMachine.numPlaysPossible = global::UnityEngine.Random.Range(7, 11);
+		yield break;
 	}
 
 	public override void Interact(Agent agent)

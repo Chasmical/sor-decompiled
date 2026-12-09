@@ -8,6 +8,8 @@ public class Timer : MonoBehaviour
 
 	public Text myText;
 
+	public bool myTimerOn;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -16,9 +18,9 @@ public class Timer : MonoBehaviour
 
 	public void UpdateTimer()
 	{
-		if (this.gc.sessionDataBig.timerOn && this.gc.levelType == "Normal" && !this.gc.menuGUI.titleScreen && !this.gc.levelTransitioning && !this.gc.finishedLevel && this.gc.loadCompleteReally)
+		if ((this.gc.sessionDataBig.timerOn || this.myTimerOn) && this.gc.levelType == "Normal" && !this.gc.menuGUI.titleScreen && !this.gc.levelTransitioning && !this.gc.finishedLevel && this.gc.loadCompleteReally && !this.gc.loadLevel.restartingGame && !this.gc.loadLevel.switchingLevel)
 		{
-			float num = this.gc.stats.timeTaken[1] + this.gc.sessionData.endStats[1].timeTaken;
+			float num = this.gc.stats.timeTakenTotal + this.gc.sessionData.timeTakenTotal;
 			int num2 = (int)((num - Mathf.Floor(num)) * 100f);
 			int num3 = (int)(num % 60f);
 			num /= 60f;

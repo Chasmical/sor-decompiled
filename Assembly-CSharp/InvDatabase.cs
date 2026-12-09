@@ -523,6 +523,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			return;
 		}
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 		int num = 0;
 		if (this.agent.ownerID > 0 && this.agent.prisoner == 0)
 		{
@@ -713,6 +714,7 @@ public class InvDatabase : MonoBehaviour
 	public void FillChest(bool afterQuestAssigned)
 	{
 		ObjectReal component = base.GetComponent<ObjectReal>();
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.objectRealID);
 		if (!this.gc.serverPlayer)
 		{
 			bool flag = false;
@@ -831,16 +833,12 @@ public class InvDatabase : MonoBehaviour
 				invItem3.ownerID = component.owner;
 			}
 			bool flag4 = true;
-			if (component.objectName == "Lamp")
+			if (!(component.objectName == "Lamp"))
 			{
-				if (this.gc.percentChance(70))
+				if (component.objectName == "Gravestone" && this.gc.percentChance(75))
 				{
 					flag4 = false;
 				}
-			}
-			else if (component.objectName == "Gravestone" && this.gc.percentChance(75))
-			{
-				flag4 = false;
 			}
 			if (invItem == null && invItem2 == null && invItem3 == null && flag4 && !flag2)
 			{
@@ -974,10 +972,48 @@ public class InvDatabase : MonoBehaviour
 						}
 					}
 				}
-				else if (this.objectReal.objectName == "ATMMachine" && this.gc.sessionDataBig.storedItem != null)
+				else if (this.objectReal.objectName == "ATMMachine")
 				{
-					InvItem item = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem);
-					this.AddItem(item);
+					if (this.gc.sessionDataBig.storedItem != null)
+					{
+						InvItem item = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem);
+						if (item != null && item.invItemName != string.Empty && item.invItemName != null)
+						{
+							this.AddItem(item);
+						}
+					}
+					if (this.gc.sessionDataBig.storedItem2 != null)
+					{
+						InvItem item2 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem2);
+						if (item2 != null && item2.invItemName != string.Empty && item2.invItemName != null)
+						{
+							this.AddItem(item2);
+						}
+					}
+					if (this.gc.sessionDataBig.storedItem3 != null)
+					{
+						InvItem item3 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem3);
+						if (item3 != null && item3.invItemName != string.Empty && item3.invItemName != null)
+						{
+							this.AddItem(item3);
+						}
+					}
+					if (this.gc.sessionDataBig.storedItem4 != null)
+					{
+						InvItem item4 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem4);
+						if (item4 != null && item4.invItemName != string.Empty && item4.invItemName != null)
+						{
+							this.AddItem(item4);
+						}
+					}
+					if (this.gc.sessionDataBig.storedItem5 != null)
+					{
+						InvItem item5 = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem5);
+						if (item5 != null && item5.invItemName != string.Empty && item5.invItemName != null)
+						{
+							this.AddItem(item5);
+						}
+					}
 				}
 			}
 			else
@@ -2953,6 +2989,7 @@ public class InvDatabase : MonoBehaviour
 			this.gc.mainGUI.invInterface.DirtySlots();
 			invItem.invItemCount -= amount;
 			this.agent.melee.depletedDuringThisAttack = true;
+			this.agent.melee.depletedDuringThisAttackAmount = amount;
 			if (invItem.invItemCount <= 0)
 			{
 				invItem.invItemCount = 0;

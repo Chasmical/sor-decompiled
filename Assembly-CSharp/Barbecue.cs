@@ -148,7 +148,7 @@ public class Barbecue : ObjectReal
 				}
 				else
 				{
-					this.StopFireInObject();
+					this.StopFireInObject(null);
 				}
 			}
 			else
@@ -211,7 +211,7 @@ public class Barbecue : ObjectReal
 			if (this.fudGrilled <= 0)
 			{
 				this.NetworkburntOut = true;
-				this.StopFireInObject();
+				this.StopFireInObject(null);
 			}
 		}
 		else
@@ -239,17 +239,28 @@ public class Barbecue : ObjectReal
 		this.objectMultObject.NetworkhasParticleEffect = true;
 	}
 
-	public override void StopFireInObject()
+	public override void StopFireInObject(Agent myAgent)
 	{
-		base.StopFireInObject();
-		if (this.gc.serverPlayer)
+		base.StopFireInObject(myAgent);
+		if (this.objectMultObject.hasParticleEffect)
 		{
-			this.StopFireParticles();
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireParticles");
-		}
-		else
-		{
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireInObject");
+			if (this.gc.serverPlayer)
+			{
+				this.StopFireParticles();
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireParticles");
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireInObject");
+			}
+			if (myAgent != null && myAgent.localPlayer)
+			{
+				this.gc.sessionData.firesExtinguished[myAgent.isPlayer]++;
+				if (this.gc.sessionData.firesExtinguished[myAgent.isPlayer] == this.gc.unlocks.fireUnlockAmount)
+				{
+					this.gc.unlocks.DoUnlock("Firefighter", "Agent");
+				}
+			}
 		}
 	}
 

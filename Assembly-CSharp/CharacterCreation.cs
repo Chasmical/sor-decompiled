@@ -565,6 +565,7 @@ public class CharacterCreation : MonoBehaviour
 		this.instructionTextImageRB = this.instructionText.Find("InstructionTextImageRB").GetComponent<Image>();
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
+			this.detailsTextAttributes.resizeTextForBestFit = false;
 			this.detailsTextLoad.resizeTextForBestFit = false;
 			this.detailsTextTraits.resizeTextForBestFit = false;
 			this.detailsTextItems.resizeTextForBestFit = false;
@@ -2383,9 +2384,18 @@ public class CharacterCreation : MonoBehaviour
 			this.cancelButton2.transform.Find("ButtonImage").gameObject.SetActive(true);
 			this.loadButton.transform.Find("ButtonImage").gameObject.SetActive(true);
 			this.saveCharacterButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonStart;
-			this.deleteButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
-			this.sortByButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
-			this.clearCharacterButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonX;
+			if (this.gc.switchVersion)
+			{
+				this.deleteButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonX;
+				this.sortByButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonX;
+				this.clearCharacterButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
+			}
+			else
+			{
+				this.deleteButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
+				this.sortByButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
+				this.clearCharacterButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonX;
+			}
 			this.cancelButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonB;
 			this.cancelButton2.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonB;
 			this.loadButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonBack;

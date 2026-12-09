@@ -314,6 +314,10 @@ public class BulletHitbox : MonoBehaviour
 				{
 					if (this.gc.serverPlayer || agent.localPlayer)
 					{
+						if (this.myBullet.objectReal != null)
+						{
+							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.myBullet.objectReal.objectRealID);
+						}
 						agent.statusEffects.GiveRandomDartStatusEffect();
 					}
 					if (this.gc.serverPlayer)
@@ -488,7 +492,7 @@ public class BulletHitbox : MonoBehaviour
 			else if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.objectMultExtraVars.bigQuestTarget1 && this.myBullet.agent.objectMultExtraVars.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.objectMultExtraVars.bigQuestTarget2))
 			{
 				agent.researchedAmount++;
-				if (agent.researchedAmount > 30)
+				if (agent.researchedAmount > 15)
 				{
 					agent.researchedFully = true;
 					if (this.gc.serverPlayer)
@@ -576,9 +580,13 @@ public class BulletHitbox : MonoBehaviour
 				}
 			}
 			bool flag5 = false;
-			if (this.myBullet.agent != null && bulletPlayerNum > 0 && bulletLocalPlayer)
+			if (this.myBullet.agent != null)
 			{
-				flag5 = true;
+				if (bulletPlayerNum > 0 && bulletLocalPlayer)
+				{
+					flag5 = true;
+				}
+				this.myBullet.agent.relationships.FollowerAlert(agent);
 			}
 			if (agent.justDied && ((agent.isPlayer > 0 && agent.localPlayer) || flag5) && agent.tickEndDamage == 0)
 			{
@@ -1000,7 +1008,7 @@ public class BulletHitbox : MonoBehaviour
 						{
 							if (objectReal.canStartFireInObject)
 							{
-								objectReal.StopFireInObject();
+								objectReal.StopFireInObject(this.myBullet.agent);
 							}
 							else if (objectReal.fire != null)
 							{
@@ -1370,6 +1378,14 @@ public class BulletHitbox : MonoBehaviour
 							bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
 						}
 					}
+					else if (this.myBullet.bulletType == bulletStatus.LeafBlower)
+					{
+						if (!bullet.alteredSpeed && this.myBullet.agent != bullet.agent && !bullet.streamBullet)
+						{
+							bullet.speed /= 2;
+							bullet.alteredSpeed = true;
+						}
+					}
 					else if (this.myBullet.bulletType == bulletStatus.Water2 && (this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || this.myBullet.agent.objectMultExtraVars.superSpecialAbility) && this.myBullet.agent != bullet.agent)
 					{
 						bullet.BulletHitEffect(base.gameObject);
@@ -1379,6 +1395,11 @@ public class BulletHitbox : MonoBehaviour
 					{
 						this.myBullet.BulletHitEffect(base.gameObject);
 						this.myBullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+					}
+					if (bullet.bulletType == bulletStatus.LeafBlower && !this.myBullet.alteredSpeed && this.myBullet.agent != bullet.agent && !bullet.streamBullet)
+					{
+						this.myBullet.speed /= 2;
+						this.myBullet.alteredSpeed = true;
 					}
 				}
 			}

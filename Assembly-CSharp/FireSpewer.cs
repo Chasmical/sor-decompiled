@@ -157,6 +157,7 @@ public class FireSpewer : ObjectReal
 		{
 			this.clientCanStartMoving = true;
 		}
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;

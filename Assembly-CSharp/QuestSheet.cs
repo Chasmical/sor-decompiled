@@ -123,6 +123,8 @@ public class QuestSheet : MonoBehaviour
 
 	public bool canvasEnabled;
 
+	public Transform lineObjectNest;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -149,6 +151,7 @@ public class QuestSheet : MonoBehaviour
 		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
 		this.levelNumtr = base.transform.Find("LevelNumText").transform;
 		this.levelNumText = this.levelNumtr.transform.Find("Text").GetComponent<Text>();
+		this.lineObjectNest = base.transform.Find("LineObjectNest").transform;
 	}
 
 	public void StartRealB()
@@ -259,13 +262,13 @@ public class QuestSheet : MonoBehaviour
 					{
 						list.Add(actionElementMap.elementIdentifierName);
 					}
-					this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
 				}
 			}
 			catch
 			{
 				Debug.LogError("Failed to load buttons");
 			}
+			this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
 		}
 		else
 		{

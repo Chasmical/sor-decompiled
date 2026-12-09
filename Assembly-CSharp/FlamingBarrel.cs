@@ -83,7 +83,7 @@ public class FlamingBarrel : ObjectReal
 				}
 				else
 				{
-					this.StopFireInObject();
+					this.StopFireInObject(null);
 				}
 			}
 			else
@@ -130,17 +130,28 @@ public class FlamingBarrel : ObjectReal
 		this.objectMultObject.NetworkhasParticleEffect = true;
 	}
 
-	public override void StopFireInObject()
+	public override void StopFireInObject(Agent myAgent)
 	{
-		base.StopFireInObject();
-		if (this.gc.serverPlayer)
+		base.StopFireInObject(myAgent);
+		if (this.objectMultObject.hasParticleEffect)
 		{
-			this.StopFireParticles();
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireParticles");
-		}
-		else
-		{
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireInObject");
+			if (this.gc.serverPlayer)
+			{
+				this.StopFireParticles();
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireParticles");
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireInObject");
+			}
+			if (myAgent != null && myAgent.localPlayer)
+			{
+				this.gc.sessionData.firesExtinguished[myAgent.isPlayer]++;
+				if (this.gc.sessionData.firesExtinguished[myAgent.isPlayer] == this.gc.unlocks.fireUnlockAmount)
+				{
+					this.gc.unlocks.DoUnlock("Firefighter", "Agent");
+				}
+			}
 		}
 	}
 

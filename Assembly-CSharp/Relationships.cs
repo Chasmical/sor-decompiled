@@ -725,6 +725,7 @@ public class Relationships : MonoBehaviour
 					relationship12.sawUnderBox = relationship13.sawUnderBox;
 					relationship12.sawBecomeHidden = relationship13.sawBecomeHidden;
 					relationship12.secretHate = relationship13.secretHate;
+					relationship12.didCologne = relationship13.didCologne;
 					relationship12.hitNumberOfTimes = relationship13.hitNumberOfTimes;
 					relationship12.hitNumberOfTimesInCombat = relationship13.hitNumberOfTimesInCombat;
 					relationship12.waterHitNumberOfTimes = relationship13.waterHitNumberOfTimes;
@@ -948,6 +949,7 @@ public class Relationships : MonoBehaviour
 					relationship11.sawUnderBox = relationship12.sawUnderBox;
 					relationship11.sawBecomeHidden = relationship12.sawBecomeHidden;
 					relationship11.secretHate = relationship12.secretHate;
+					relationship11.didCologne = relationship12.didCologne;
 					relationship11.hitNumberOfTimes = relationship12.hitNumberOfTimes;
 					relationship11.hitNumberOfTimesInCombat = relationship12.hitNumberOfTimesInCombat;
 					relationship11.waterHitNumberOfTimes = relationship12.waterHitNumberOfTimes;
@@ -1927,6 +1929,10 @@ public class Relationships : MonoBehaviour
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
+		if (this.agent.statusEffects.hasTrait("DontHitOwnKind") && otherAgent.agentName == this.agent.agentName && otherAgent.relationships.GetRelCode(this.agent) == relStatus.Neutral)
+		{
+			otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
+		}
 		if (this.GetRel(otherAgent) == "Neutral" && (this.agent.objectMult.modProtectsProperty != 1 || this.agent.dontLeavePost) && (otherAgent.statusEffects.hasTrait("Likeable") || otherAgent.statusEffects.hasTrait("Likeable2")) && !this.agent.inhuman)
 		{
 			if ((otherAgent.agentName == "Bartender" && otherAgent.objectMultExtraVars.superSpecialAbility) || otherAgent.statusEffects.hasTrait("Likeable2"))
@@ -2764,6 +2770,12 @@ public class Relationships : MonoBehaviour
 									this.agent.relationships.SetRel(otherAgent, "Hateful");
 									this.agent.relationships.SetRelHate(otherAgent, 5);
 									this.agent.objectMult.NetworkmustBeGuilty = true;
+									bool flag5 = false;
+									if (otherAgent.statusEffects.hasTrait("RandomPeopleSecretHate"))
+									{
+										this.agent.noEnforcerAlert = true;
+										flag5 = true;
+									}
 									for (int i = 0; i < this.gc.agentList.Count; i++)
 									{
 										Agent agent = this.gc.agentList[i];
@@ -2771,6 +2783,10 @@ public class Relationships : MonoBehaviour
 										if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive) && (agent.startingChunk == this.agent.startingChunk || Vector2.Distance(this.agent.tr.position, agent.tr.position) < 10.8f))
 										{
 											agent.objectMult.NetworkmustBeGuilty = true;
+											if (flag5)
+											{
+												agent.noEnforcerAlert = true;
+											}
 										}
 									}
 									if (this.agent.bountyHunter)
@@ -2826,6 +2842,43 @@ public class Relationships : MonoBehaviour
 			{
 				relationship.hasLOS = false;
 				relationship.hasLOS360 = false;
+			}
+		}
+	}
+
+	public void PotentialAlignmentCheck(relStatus myRel)
+	{
+		bool flag = false;
+		Agent agent = this.agent;
+		if (myRel != relStatus.Hostile && myRel != relStatus.Aligned)
+		{
+			flag = true;
+		}
+		if (flag)
+		{
+			List<Agent> agentList = this.gc.agentList;
+			for (int i = 0; i < agentList.Count; i++)
+			{
+				Agent agent2 = agentList[i];
+				if ((agent2.brain.active || agent2.isPlayer > 0) && agent.agentID != agent2.agentID && !agent2.dead && !agent2.ghost && agent.prisoner == agent2.prisoner && Vector2.Distance(agent.curPosition, agent2.curPosition) < agent2.LOSRange / agent.hardToSeeFromDistance)
+				{
+					relStatus relCode = agent.relationships.GetRelCode(agent2);
+					if (relCode != relStatus.Aligned)
+					{
+						if (relCode != relStatus.Loyal)
+						{
+							goto IL_00E7;
+						}
+					}
+					try
+					{
+						agent2.relationships.AlignmentCheck(agent);
+					}
+					catch
+					{
+					}
+				}
+				IL_00E7:;
 			}
 		}
 	}
@@ -4077,6 +4130,84 @@ public class Relationships : MonoBehaviour
 					else
 					{
 						this.agent.relationships.SetRelHate(criminal, 5);
+					}
+				}
+			}
+		}
+	}
+
+	public void FollowerAlert(Agent otherAgent)
+	{
+		if (otherAgent.isPlayer != 0 || this.agent.isPlayer != 0)
+		{
+			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
+			{
+				Agent agent = this.gc.activeBrainAgentList[i];
+				if (agent.hasEmployer)
+				{
+					if (agent.employer == otherAgent)
+					{
+						Relationship relationship = agent.relationships.GetRelationship(otherAgent);
+						if (relationship.relTypeCode != relStatus.Submissive && agent.rescueForQuest == null && agent.jobCode != jobType.GoHere)
+						{
+							float num = Vector2.Distance(agent.curPosition, otherAgent.curPosition);
+							if (num < 7.4f)
+							{
+								Relationship relationship2 = agent.relationships.GetRelationship(this.agent);
+								if (relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal)
+								{
+									if (agent.mostRecentGoalCode != goalType.Battle)
+									{
+										agent.SetJustHitByAgent(this.agent);
+									}
+									relationship2.lastSawPosition = this.agent.curPosition;
+									relationship2.distance = num;
+									if (!this.gc.serverPlayer && agent.mostRecentGoalByte != 1)
+									{
+										if (this.agent.isPlayer != 0 && this.agent.localPlayer)
+										{
+											this.agent.objectMult.CallCmdFollowerAlert(otherAgent.objectNetID);
+										}
+										else if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
+										{
+											otherAgent.objectMult.CallCmdFollowerAlert(this.agent.objectNetID);
+										}
+										break;
+									}
+									if (relationship2.relTypeCode != relStatus.Hostile)
+									{
+										agent.relationships.SetRel(this.agent, "Hateful");
+										agent.relationships.AddRelHate(this.agent, 5);
+									}
+								}
+							}
+						}
+					}
+					else if (agent.employer == this.agent)
+					{
+						Relationship relationship3 = agent.relationships.GetRelationship(this.agent);
+						if (relationship3.relTypeCode != relStatus.Submissive && agent.rescueForQuest == null && agent.jobCode != jobType.GoHere)
+						{
+							float num2 = Vector2.Distance(agent.curPosition, this.agent.curPosition);
+							if (num2 < 7.4f)
+							{
+								Relationship relationship4 = agent.relationships.GetRelationship(otherAgent);
+								if (relationship4.relTypeCode != relStatus.Aligned && relationship4.relTypeCode != relStatus.Loyal)
+								{
+									if (agent.mostRecentGoalCode != goalType.Battle)
+									{
+										agent.SetJustHitByAgent(otherAgent);
+									}
+									relationship4.lastSawPosition = otherAgent.curPosition;
+									relationship4.distance = num2;
+									if (relationship4.relTypeCode != relStatus.Hostile)
+									{
+										agent.relationships.SetRel(otherAgent, "Hateful");
+										agent.relationships.AddRelHate(otherAgent, 5);
+									}
+								}
+							}
+						}
 					}
 				}
 			}

@@ -118,17 +118,19 @@ public class ATMMachine : ObjectReal
 		else
 		{
 			bool flag = false;
-			if (!this.gc.challenges.Contains("Sandbox"))
+			if (!this.gc.challenges.Contains("Sandbox") && !this.gc.challenges.Contains("SpeedRun"))
 			{
 				this.buttons.Add("StoreItem");
+				this.buttonPrices.Add(0);
+				this.buttonsExtra.Add(string.Empty);
+				flag = true;
 			}
-			this.buttonPrices.Add(0);
-			this.buttonsExtra.Add(string.Empty);
-			if (this.specialInvDatabase.InvItemList[0].invItemName != string.Empty && this.specialInvDatabase.InvItemList[0].invItemName != null)
+			if (!this.specialInvDatabase.isEmpty() && !this.gc.challenges.Contains("SpeedRun"))
 			{
 				this.buttons.Add("RetrieveStoredItem");
 				this.buttonPrices.Add(0);
 				this.buttonsExtra.Add(string.Empty);
+				flag = true;
 			}
 			if (this.interactingAgent.statusEffects.hasStatusEffect("InDebt") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt2") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
 			{
@@ -146,6 +148,7 @@ public class ATMMachine : ObjectReal
 			}
 			if (!flag)
 			{
+				this.interactingAgent.SayDialogue("NoReasonToUse");
 			}
 		}
 	}
@@ -358,13 +361,57 @@ public class ATMMachine : ObjectReal
 		{
 			this.interactingAgent.inventory.DestroyItem(item);
 			this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
-			if (this.gc.sessionDataBig.storedItem != null && this.gc.sessionDataBig.storedItem.invItemName == item.invItemName && item.stackable && !item.isWeapon)
+			if (this.specialInvDatabase.HasItem(item.invItemName) && item.stackable && !item.isWeapon)
 			{
-				item.invItemCount += this.gc.sessionDataBig.storedItem.invItemCount;
+				InvItem invItem = this.specialInvDatabase.FindItem(item.invItemName);
+				if (invItem != null)
+				{
+					item.invItemCount += invItem.invItemCount;
+				}
 			}
-			this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(item);
-			this.specialInvDatabase.ClearInventory(false);
+			if (!this.specialInvDatabase.hasEmptySlotForItem(item))
+			{
+				int num = global::UnityEngine.Random.Range(0, this.specialInvDatabase.InvItemList.Count);
+				if (this.specialInvDatabase.InvItemList[num] != null)
+				{
+					this.specialInvDatabase.DestroyItem(this.specialInvDatabase.InvItemList[num]);
+				}
+				else
+				{
+					this.specialInvDatabase.DestroyItem(this.specialInvDatabase.InvItemList[0]);
+				}
+			}
 			this.specialInvDatabase.AddItem(item);
+			for (int i = 0; i < this.specialInvDatabase.InvItemList.Count; i++)
+			{
+				if (this.specialInvDatabase.InvItemList[i].invItemName == item.invItemName)
+				{
+					break;
+				}
+			}
+			for (int j = 0; j < this.specialInvDatabase.InvItemList.Count; j++)
+			{
+				if (j == 0)
+				{
+					this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(this.specialInvDatabase.InvItemList[j]);
+				}
+				else if (j == 1)
+				{
+					this.gc.sessionDataBig.storedItem2 = this.gc.saveGame.GetItemLight(this.specialInvDatabase.InvItemList[j]);
+				}
+				else if (j == 2)
+				{
+					this.gc.sessionDataBig.storedItem3 = this.gc.saveGame.GetItemLight(this.specialInvDatabase.InvItemList[j]);
+				}
+				else if (j == 3)
+				{
+					this.gc.sessionDataBig.storedItem4 = this.gc.saveGame.GetItemLight(this.specialInvDatabase.InvItemList[j]);
+				}
+				else if (j == 4)
+				{
+					this.gc.sessionDataBig.storedItem5 = this.gc.saveGame.GetItemLight(this.specialInvDatabase.InvItemList[j]);
+				}
+			}
 			this.gc.unlocks.SaveUnlockData();
 			base.Say("ATMItemStored");
 			base.PlayAnim("MachineOperate", this.interactingAgent);
@@ -386,6 +433,7 @@ public class ATMMachine : ObjectReal
 			InvItem invItem = new InvItem();
 			invItem.invItemName = "Money";
 			invItem.ItemSetup(false);
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			invItem.invItemCount = global::UnityEngine.Random.Range(10, 41);
 			Vector3 position = this.tr.position;
 			string direction = this.direction;

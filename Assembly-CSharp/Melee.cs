@@ -99,6 +99,8 @@ public class Melee : PlayfieldObject
 
 	public bool depletedDuringThisAttack;
 
+	public int depletedDuringThisAttackAmount;
+
 	public bool successfullyBackstabbed;
 
 	public bool successfullySleepKilled;
@@ -156,6 +158,7 @@ public class Melee : PlayfieldObject
 		this.canMove = true;
 		this.throwing = false;
 		this.depletedDuringThisAttack = false;
+		this.depletedDuringThisAttackAmount = 0;
 		this.successfullyBackstabbed = false;
 		this.successfullySleepKilled = false;
 		this.mustDoBackstab = false;

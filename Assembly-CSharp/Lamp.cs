@@ -8,7 +8,8 @@ public class Lamp : ObjectReal
 	{
 		base.NetworknoLight = true;
 		base.Networkinteractable = false;
-		this.chestMoneyTier = 1;
+		this.chestMoneyTier = 10;
+		this.chestReal = true;
 		base.NetworkdamageThreshold = 30;
 		this.canSpill = false;
 		this.colliderSize = "Long";
@@ -99,10 +100,26 @@ public class Lamp : ObjectReal
 		if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 		{
 			this.canSpill = true;
+			if (!this.objectInvDatabase.isEmpty())
+			{
+				InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
+				if (invItem != null)
+				{
+					this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
+				}
+			}
 		}
 		if (this.objectBeingThrown && this.tossedBy != null && this.tossedBy.inventory.HasItem("CubeOfLampey"))
 		{
 			this.canSpill = true;
+			if (!this.objectInvDatabase.isEmpty())
+			{
+				InvItem invItem2 = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
+				if (invItem2 != null)
+				{
+					this.lastHitByAgent.inventory.SubtractFromItemCount(invItem2, 1);
+				}
+			}
 		}
 		base.DestroyMe(damagerObject);
 	}

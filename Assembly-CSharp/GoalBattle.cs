@@ -63,15 +63,12 @@ public class GoalBattle : Goal
 					flag = true;
 				}
 			}
-			if (this.gc.levelTheme == 4 && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && !this.agent.curTileData.lockdownWall && !this.agent.curTileData.dangerousToWalk && (AlarmButton.lockdownTimer < 10f || !this.gc.lockdown))
-			{
-				this.agent.CauseLockdown();
-			}
 			if (this.agent.combat.canTakeDrugs)
 			{
 				this.timeInCombat++;
 				if (!this.agent.combat.tookDrugs && this.timeInCombat > this.takeDrugsThreshold)
 				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
 					this.agent.statusEffects.AddStatusEffect(text);
 					this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", "Syringe");

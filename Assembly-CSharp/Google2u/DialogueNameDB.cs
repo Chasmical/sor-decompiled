@@ -98,16 +98,17 @@ namespace Google2u
 			"NA_CantAugmentPossessing", "NA_BarbecueBurntOut", "NA_CantUseFireHydrant", "NA_CantSetSeed", "Firefighter_Win1", "Firefighter_Win2", "Firefighter_Win3", "Alien_Interact_1", "Athlete_Interact_1", "Athlete_Interact_2",
 			"Athlete_Interact_3", "Athlete_Interact_4", "Businessman_Interact_1", "Businessman_Interact_2", "Businessman_Interact_3", "Comedian_Interact_1", "Comedian_Interact_2", "Comedian_Interact_3", "Cannibal_Interact_1", "Cannibal_Interact_2",
 			"Cannibal_Interact_3", "Firefighter_Interact_1", "Firefighter_Interact_2", "Firefighter_Interact_3", "Firefighter_Interact_4", "Firefighter_Interact_5", "Guard_Interact_2", "Guard_Interact_3", "Guard_Interact_4", "Guard_Interact_5",
-			"Hacker_Interact_1", "Hacker_Interact_2", "Hacker_Interact_3", "Musician_Interact_1", "Musician_Interact_2", "Musician_Interact_3", "Soldier_Interact_1", "Soldier_Interact_2", "Soldier_Interact_3", "Soldier_Interact_4",
-			"Thief_Interact_1", "Thief_Interact_2", "Thief_Interact_3", "Thief_Interact_4", "Thief_Interact_5", "Vampire_Interact_1", "Vampire_Interact_2", "Vampire_Interact_3", "Vampire_Interact_4", "Vampire_Interact_5",
-			"Worker_Interact_1", "Worker_Interact_2", "Worker_Interact_3", "Worker_Interact_4", "Worker_Interact_5", "CopBot_Interact_1", "CopBot_Interact_2", "CopBot_Interact_3", "CopBot_Interact_4", "CopBot_Interact_5",
-			"Vampire_InteractHB_1", "Hobo_InteractHB_1", "Shopkeeper_InteractHB_1", "Cop_InteractHB_1", "Wrestler_InteractHB_1", "Athlete_InteractHB_1", "Comedian_InteractHB_1", "Businessman_InteractHB_1", "GangbangerB_InteractHB_1", "Firefighter_InteractHB_1",
-			"Bartender_InteractHB_1", "Cannibal_InteractHB_1", "ShapeShifter_InteractHB_1", "Slavemaster_InteractHB_1", "Slave_InteractHB_1", "Assassin_InteractHB_1", "ResistanceLeader_InteractHB_2", "ResistanceLeader_InteractHB_3", "ResistanceLeader_InteractHB_4", "ResistanceLeader_InteractHB_5",
-			"Clerk_GenericTalk", "Clerk_HospitalTalk", "Clerk_MovieTheaterTalk", "Clerk_OfficeBuildingTalk", "Sign_Industrial", "Sign_Industrial2", "Sign_Downtown", "Sign_Downtown2", "Sign_Downtown3", "Cop_FleeBattle_1",
-			"Cop_FleeBattle_2", "Cop_FleeBattle_3", "Cop_FleeBattle_4", "Cop_FleeBattle_5", "Generic_FleeBattle_1", "Generic_FleeBattle_2", "Generic_FleeBattle_3", "Generic_FleeBattle_4", "Generic_FleeBattle_5", "Generic_FleeBattle_6",
-			"Generic_FleeBattle_7", "Generic_FleeBattle_8", "Generic_FleeBattle_9", "Generic_FleeBattle_10", "Protip_40", "Protip_41", "Protip_42", "Protip_43", "Protip_44", "Protip_45",
-			"Protip_46", "Protip_47", "Protip_48", "Protip_49", "Protip_50", "Protip_51", "Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese",
-			"Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2"
+			"Guard2_Interact_2", "Guard2_Interact_3", "Guard2_Interact_4", "Guard2_Interact_5", "Hacker_Interact_1", "Hacker_Interact_2", "Hacker_Interact_3", "Musician_Interact_1", "Musician_Interact_2", "Musician_Interact_3",
+			"Soldier_Interact_1", "Soldier_Interact_2", "Soldier_Interact_3", "Soldier_Interact_4", "Thief_Interact_1", "Thief_Interact_2", "Thief_Interact_3", "Thief_Interact_4", "Thief_Interact_5", "Vampire_Interact_1",
+			"Vampire_Interact_2", "Vampire_Interact_3", "Vampire_Interact_4", "Vampire_Interact_5", "Worker_Interact_1", "Worker_Interact_2", "Worker_Interact_3", "Worker_Interact_4", "Worker_Interact_5", "CopBot_Interact_1",
+			"CopBot_Interact_2", "CopBot_Interact_3", "CopBot_Interact_4", "CopBot_Interact_5", "Vampire_InteractHB_1", "Hobo_InteractHB_1", "Shopkeeper_InteractHB_1", "Cop_InteractHB_1", "Wrestler_InteractHB_1", "Athlete_InteractHB_1",
+			"Comedian_InteractHB_1", "Businessman_InteractHB_1", "GangbangerB_InteractHB_1", "Firefighter_InteractHB_1", "Bartender_InteractHB_1", "Cannibal_InteractHB_1", "ShapeShifter_InteractHB_1", "Slavemaster_InteractHB_1", "Slave_InteractHB_1", "Assassin_InteractHB_1",
+			"ResistanceLeader_InteractHB_2", "ResistanceLeader_InteractHB_3", "ResistanceLeader_InteractHB_4", "ResistanceLeader_InteractHB_5", "Clerk_GenericTalk", "Clerk_HospitalTalk", "Clerk_MovieTheaterTalk", "Clerk_OfficeBuildingTalk", "Sign_Industrial", "Sign_Industrial2",
+			"Sign_Downtown", "Sign_Downtown2", "Sign_Downtown3", "Cop_FleeBattle_1", "Cop_FleeBattle_2", "Cop_FleeBattle_3", "Cop_FleeBattle_4", "Cop_FleeBattle_5", "Generic_FleeBattle_1", "Generic_FleeBattle_2",
+			"Generic_FleeBattle_3", "Generic_FleeBattle_4", "Generic_FleeBattle_5", "Generic_FleeBattle_6", "Generic_FleeBattle_7", "Generic_FleeBattle_8", "Generic_FleeBattle_9", "Generic_FleeBattle_10", "Protip_40", "Protip_41",
+			"Protip_42", "Protip_43", "Protip_44", "Protip_45", "Protip_46", "Protip_47", "Protip_48", "Protip_49", "Protip_50", "Protip_51",
+			"Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese", "Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2",
+			"ResistanceLeader_Interact_1"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1080,6 +1081,10 @@ namespace Google2u
 			Guard_Interact_3,
 			Guard_Interact_4,
 			Guard_Interact_5,
+			Guard2_Interact_2,
+			Guard2_Interact_3,
+			Guard2_Interact_4,
+			Guard2_Interact_5,
 			Hacker_Interact_1,
 			Hacker_Interact_2,
 			Hacker_Interact_3,
@@ -1175,7 +1180,8 @@ namespace Google2u
 			Cannibal_Win2_Chinese,
 			NA_CannibalCrowdWin1_Chinese,
 			Gorilla_InteractHB_1,
-			Tut_UseItemInToolbarJDirectional_2
+			Tut_UseItemInToolbarJDirectional_2,
+			ResistanceLeader_Interact_1
 		}
 	}
 }

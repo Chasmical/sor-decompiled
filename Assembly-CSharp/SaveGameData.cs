@@ -56,6 +56,8 @@ public class SaveGameData
 
 	public bool[] confused;
 
+	public bool[] diminutive;
+
 	public bool[] upperCrusty;
 
 	public bool[] superSpecialAbility;
@@ -168,6 +170,8 @@ public class SaveGameData
 
 	public int gravestonesDestroyed;
 
+	public float timeTakenTotal;
+
 	public float stockPrice;
 
 	public float currentStockPrice;
@@ -217,6 +221,14 @@ public class SaveGameData
 	public List<string> challenges;
 
 	public List<string> originalChallenges;
+
+	public List<string> randomListTableKeys = new List<string>();
+
+	public List<RandomList> randomListTableObjects = new List<RandomList>();
+
+	public List<string> randomListTableStaticKeys = new List<string>();
+
+	public List<RandomList> randomListTableStaticObjects = new List<RandomList>();
 
 	public bool coopMode;
 

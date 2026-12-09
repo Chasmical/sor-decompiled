@@ -59,6 +59,24 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public bool superSpecialAbility;
 
+	[SyncVar]
+	public string equippedSpecialAbility;
+
+	[SyncVar]
+	public bool diminutive;
+
+	public bool previousDiminutive;
+
+	[SyncVar]
+	public bool shirtless;
+
+	public bool previousShirtless;
+
+	[SyncVar]
+	public bool pantsless;
+
+	public bool previousPantsless;
+
 	public void RevertAllVars()
 	{
 		this.NetworkgameCode = string.Empty;
@@ -79,6 +97,13 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworkmayorTurnover = string.Empty;
 		this.NetworkdefaultGoalCode = goalType.None;
 		this.NetworksuperSpecialAbility = false;
+		this.NetworkequippedSpecialAbility = string.Empty;
+		this.Networkdiminutive = false;
+		this.previousDiminutive = false;
+		this.Networkshirtless = false;
+		this.previousShirtless = false;
+		this.Networkpantsless = false;
+		this.previousPantsless = false;
 	}
 
 	private void UNetVersion()
@@ -319,6 +344,58 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public string NetworkequippedSpecialAbility
+	{
+		get
+		{
+			return this.equippedSpecialAbility;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.equippedSpecialAbility, 262144U);
+		}
+	}
+
+	public bool Networkdiminutive
+	{
+		get
+		{
+			return this.diminutive;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.diminutive, 524288U);
+		}
+	}
+
+	public bool Networkshirtless
+	{
+		get
+		{
+			return this.shirtless;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.shirtless, 1048576U);
+		}
+	}
+
+	public bool Networkpantsless
+	{
+		get
+		{
+			return this.pantsless;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.pantsless, 2097152U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -346,6 +423,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.mayorTurnover);
 			writer.Write((int)this.defaultGoalCode);
 			writer.Write(this.superSpecialAbility);
+			writer.Write(this.equippedSpecialAbility);
+			writer.Write(this.diminutive);
+			writer.Write(this.shirtless);
+			writer.Write(this.pantsless);
 			return true;
 		}
 		bool flag = false;
@@ -511,6 +592,42 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.Write(this.superSpecialAbility);
 		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.equippedSpecialAbility);
+		}
+		if ((base.syncVarDirtyBits & 524288U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.diminutive);
+		}
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.shirtless);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.pantsless);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -540,6 +657,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.mayorTurnover = reader.ReadString();
 			this.defaultGoalCode = (goalType)reader.ReadInt32();
 			this.superSpecialAbility = reader.ReadBoolean();
+			this.equippedSpecialAbility = reader.ReadString();
+			this.diminutive = reader.ReadBoolean();
+			this.shirtless = reader.ReadBoolean();
+			this.pantsless = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -614,6 +735,22 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 131072) != 0)
 		{
 			this.superSpecialAbility = reader.ReadBoolean();
+		}
+		if ((num & 262144) != 0)
+		{
+			this.equippedSpecialAbility = reader.ReadString();
+		}
+		if ((num & 524288) != 0)
+		{
+			this.diminutive = reader.ReadBoolean();
+		}
+		if ((num & 1048576) != 0)
+		{
+			this.shirtless = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.pantsless = reader.ReadBoolean();
 		}
 	}
 }

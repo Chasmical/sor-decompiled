@@ -1269,8 +1269,8 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
 			{
 				this.agentBodyStrings.Add("ShapeShifter" + text);
-				this.agent.shirtless = true;
-				this.agent.pantsless = true;
+				this.agent.agentHitboxScript.SetShirtless(true);
+				this.agent.agentHitboxScript.SetPantsless(true);
 				this.agent.defaultSwimming = true;
 			}
 			else
@@ -2527,8 +2527,8 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
-				this.agent.shirtless = true;
-				this.agent.pantsless = true;
+				this.agent.agentHitboxScript.SetShirtless(true);
+				this.agent.agentHitboxScript.SetPantsless(true);
 				this.agent.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
@@ -2638,8 +2638,8 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
-				this.agent.shirtless = true;
-				this.agent.pantsless = true;
+				this.agent.agentHitboxScript.SetShirtless(true);
+				this.agent.agentHitboxScript.SetPantsless(true);
 				this.agent.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
@@ -2722,8 +2722,8 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
-				this.agent.shirtless = true;
-				this.agent.pantsless = true;
+				this.agent.agentHitboxScript.SetShirtless(true);
+				this.agent.agentHitboxScript.SetPantsless(true);
 				this.agent.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
@@ -2802,8 +2802,8 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.objectMultExtraVars.defaultGoalCode == goalType.Swim || this.agent.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
-				this.agent.shirtless = true;
-				this.agent.pantsless = true;
+				this.agent.agentHitboxScript.SetShirtless(true);
+				this.agent.agentHitboxScript.SetPantsless(true);
 				this.agent.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
@@ -3147,6 +3147,18 @@ public class AgentHitbox : MonoBehaviour
 		return 1f + 1f * this.agent.rb.velocity.magnitude / x;
 	}
 
+	public void SetShirtless(bool isShirtless)
+	{
+		this.agent.shirtless = isShirtless;
+		this.agent.objectMultExtraVars.Networkshirtless = isShirtless;
+	}
+
+	public void SetPantsless(bool isPantsless)
+	{
+		this.agent.pantsless = isPantsless;
+		this.agent.objectMultExtraVars.Networkpantsless = isPantsless;
+	}
+
 	private void OnTriggerEnter2D(Collider2D other)
 	{
 		this.HitAgent(other.gameObject, false);
@@ -3455,16 +3467,24 @@ public class AgentHitbox : MonoBehaviour
 
 	public void ExitWater()
 	{
-		if (this.agent.underWater)
+		this.ExitWater(true);
+	}
+
+	public void ExitWater(bool playSound)
+	{
+		if (playSound)
 		{
-			if (!this.agent.teleporting && !this.agent.ghost)
+			if (this.agent.underWater)
 			{
-				this.gc.audioHandler.Play(this.agent, "JumpOutWater");
+				if (!this.agent.teleporting && !this.agent.ghost)
+				{
+					this.gc.audioHandler.Play(this.agent, "JumpOutWater");
+				}
 			}
-		}
-		else
-		{
-			this.gc.audioHandler.Play(this.agent, "Jump");
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "Jump");
+			}
 		}
 		this.agent.NetworkunderWater = false;
 		this.agent.depthMask.SetActive(false);

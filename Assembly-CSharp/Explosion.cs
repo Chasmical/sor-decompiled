@@ -726,7 +726,7 @@ public class Explosion : PlayfieldObject
 					}
 					else if (this.explosionType == "Water" && objectReal.canStartFireInObject)
 					{
-						objectReal.StopFireInObject();
+						objectReal.StopFireInObject(this.agent);
 					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer)
 					{

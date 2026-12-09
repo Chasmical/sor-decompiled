@@ -13,6 +13,8 @@ public class NameDB : MonoBehaviour
 
 	public static bool gotFanTranslations;
 
+	public bool setupNameDB;
+
 	public static Dictionary<string, string> fanAgent = new Dictionary<string, string>();
 
 	public static Dictionary<string, string> fanItem = new Dictionary<string, string>();
@@ -210,9 +212,9 @@ public class NameDB : MonoBehaviour
 	{
 		if (type != null)
 		{
-			if (NameDB.<>f__switch$map4D == null)
+			if (NameDB.<>f__switch$map4E == null)
 			{
-				NameDB.<>f__switch$map4D = new Dictionary<string, int>(8)
+				NameDB.<>f__switch$map4E = new Dictionary<string, int>(8)
 				{
 					{ "Agent", 0 },
 					{ "Item", 1 },
@@ -225,7 +227,7 @@ public class NameDB : MonoBehaviour
 				};
 			}
 			int num;
-			if (NameDB.<>f__switch$map4D.TryGetValue(type, out num))
+			if (NameDB.<>f__switch$map4E.TryGetValue(type, out num))
 			{
 				switch (num)
 				{

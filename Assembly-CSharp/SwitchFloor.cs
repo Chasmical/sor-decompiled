@@ -99,7 +99,7 @@ public class SwitchFloor : ObjectReal
 		this.originalPosition = this.tr.position;
 		if (this.gc.serverPlayer)
 		{
-			this.FindPos();
+			base.StartCoroutine(this.FindPosLate());
 		}
 		this.objectCollider.offset = new Vector2(0f, 0.2f);
 		this.objectCollider.size = new Vector2(0.4f, 0.16f);
@@ -123,9 +123,20 @@ public class SwitchFloor : ObjectReal
 		this.noMoreObjectActions = false;
 	}
 
+	private IEnumerator FindPosLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		this.FindPos();
+		yield break;
+	}
+
 	public void FindPos()
 	{
 		bool flag = false;
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		while (!flag && this.stepCountE < 100)
 		{
 			this.stepCountE++;
@@ -413,7 +424,10 @@ public class SwitchFloor : ObjectReal
 		{
 			for (int i = 0; i < this.myTraps.Count; i++)
 			{
-				this.myTraps[i].Trap(myAgent);
+				if (this.myTraps[i].gameObject.activeSelf)
+				{
+					this.myTraps[i].Trap(myAgent);
+				}
 			}
 		}
 		else

@@ -384,6 +384,7 @@ public class Gun : MonoBehaviour
 			}
 			else
 			{
+				int num7 = 25;
 				if (this.agent.opponent != null)
 				{
 					bullet.movement.RotateToObjectOffsetTr(this.agent.opponent.go);
@@ -395,7 +396,8 @@ public class Gun : MonoBehaviour
 						}
 						else if (this.agent.opponent.statusEffects.hasTrait("HardToShoot2"))
 						{
-							num5 -= 4;
+							num5 -= 2;
+							num7 = 15;
 						}
 					}
 				}
@@ -405,7 +407,7 @@ public class Gun : MonoBehaviour
 				}
 				if (!flag2)
 				{
-					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 0, 10) * 25) && i == 0) || num4 == 90) && num4 != -90)
+					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 1, 10) * num7) && i == 0) || num4 == 90) && num4 != -90)
 					{
 						flag = true;
 					}
@@ -451,29 +453,29 @@ public class Gun : MonoBehaviour
 					}
 				}
 			}
-			float num7 = bullet.tr.eulerAngles.z;
-			float num8 = (float)((4 - (num4 + 1 + num5)) * 4);
-			num7 += global::UnityEngine.Random.Range(-num8, num8);
+			float num8 = bullet.tr.eulerAngles.z;
+			float num9 = (float)((4 - (num4 + 1 + num5)) * 4);
+			num8 += global::UnityEngine.Random.Range(-num9, num9);
 			if (this.agent.killerRobot)
 			{
-				num7 = bullet.tr.rotation.z;
+				num8 = bullet.tr.rotation.z;
 			}
 			if (bulletType == bulletStatus.Shotgun)
 			{
-				float num9 = bullet.tr.eulerAngles.z;
+				float num10 = bullet.tr.eulerAngles.z;
 				if (i == 0)
 				{
-					num9 += (float)global::UnityEngine.Random.Range(-2, 2);
+					num10 += (float)global::UnityEngine.Random.Range(-2, 2);
 				}
 				else if (i == 1)
 				{
-					num9 += (float)global::UnityEngine.Random.Range(-4, -2);
+					num10 += (float)global::UnityEngine.Random.Range(-4, -2);
 				}
 				else if (i == 2)
 				{
-					num9 += (float)global::UnityEngine.Random.Range(2, 4);
+					num10 += (float)global::UnityEngine.Random.Range(2, 4);
 				}
-				bullet.movement.RotateToAngleTransform(num9);
+				bullet.movement.RotateToAngleTransform(num10);
 				list.Add(bullet);
 			}
 			bullet.movement.MoveForwardTransform(0.32f);

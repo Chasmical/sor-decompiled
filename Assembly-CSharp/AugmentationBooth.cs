@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
@@ -158,6 +159,7 @@ public class AugmentationBooth : ObjectReal
 			if (buttonText == "ChangeTraitRandom")
 			{
 				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsChangeTraitRandom();
 				if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
 				{

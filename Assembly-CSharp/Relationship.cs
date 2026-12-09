@@ -68,6 +68,8 @@ public class Relationship
 
 	public bool secretHate;
 
+	public bool didCologne;
+
 	public int hitNumberOfTimes;
 
 	public int hitNumberOfTimesInCombat;

@@ -174,6 +174,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private ObjectMultPlayfield objectMultPlayfield;
 
+	private ObjectMultExtraVars objectMultExtraVars;
+
 	public bool gotReadyForObjects;
 
 	public bool gotPlayerReady;
@@ -680,6 +682,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdOwnCheckSlaveOwners;
 
+	private static int kCmdCmdFollowerAlert;
+
 	private static int kRpcRpcSetGangMugging;
 
 	private static int kRpcRpcSetGangMuggingOff;
@@ -991,6 +995,7 @@ public class ObjectMult : NetworkBehaviour
 		this.item = base.GetComponent<Item>();
 		this.objectMultExtra = base.GetComponent<ObjectMultExtra>();
 		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
+		this.objectMultExtraVars = base.GetComponent<ObjectMultExtraVars>();
 		this.NetworkfacialHairType = "None";
 	}
 
@@ -1602,7 +1607,7 @@ public class ObjectMult : NetworkBehaviour
 				" - ",
 				component.tr.position
 			}));
-			this.agent.melee.meleeHitbox.HitObject(component.melee.meleeHitbox.gameObject, true);
+			this.agent.melee.meleeHitbox.HitObject(component.melee.meleeHitbox.meleeColliderBox.gameObject, true);
 			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
 		}
 	}
@@ -6085,7 +6090,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.ghost = true;
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;
-			this.agent.agentHitboxScript.ExitWater();
+			this.agent.agentHitboxScript.ExitWater(false);
 			if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
 			{
 				this.agent.agentHitboxScript.shadowGO.SetActive(true);
@@ -8173,6 +8178,17 @@ public class ObjectMult : NetworkBehaviour
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			base.StartCoroutine(component.agentInteractions.OwnCheckSlaveOwners(component, this.agent));
+		}
+	}
+
+	[Command]
+	public void CmdFollowerAlert(NetworkInstanceId otherAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			this.agent.relationships.FollowerAlert(component);
 		}
 	}
 
@@ -12182,6 +12198,29 @@ public class ObjectMult : NetworkBehaviour
 					this.previousShrunk = this.shrunk;
 					this.agent.shrunk = this.shrunk;
 				}
+				if (this.objectMultExtraVars.diminutive != this.objectMultExtraVars.previousDiminutive)
+				{
+					this.objectMultExtraVars.previousDiminutive = this.objectMultExtraVars.diminutive;
+					this.agent.diminutive = this.objectMultExtraVars.diminutive;
+					if (this.agent.diminutive)
+					{
+						this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
+					}
+					else
+					{
+						this.agent.agentSpriteTransform.localScale = Vector3.one;
+					}
+				}
+				if (this.objectMultExtraVars.shirtless != this.objectMultExtraVars.previousShirtless)
+				{
+					this.objectMultExtraVars.previousShirtless = this.objectMultExtraVars.shirtless;
+					this.agent.shirtless = this.objectMultExtraVars.shirtless;
+				}
+				if (this.objectMultExtraVars.pantsless != this.objectMultExtraVars.previousPantsless)
+				{
+					this.objectMultExtraVars.previousPantsless = this.objectMultExtraVars.pantsless;
+					this.agent.pantsless = this.objectMultExtraVars.pantsless;
+				}
 				if (this.gc.serverPlayer)
 				{
 					if (this.prisoner != this.agent.prisoner)
@@ -12216,6 +12255,17 @@ public class ObjectMult : NetworkBehaviour
 					if (this.agent.inventory.equippedWeapon.invItemName != this.equippedWeapon && this.equippedWeapon != string.Empty && this.equippedWeapon != null)
 					{
 						this.EquipItem2(this.equippedWeapon, null, string.Empty, NetworkInstanceId.Invalid, false);
+					}
+					if (this.objectMultExtraVars.equippedSpecialAbility != string.Empty && this.objectMultExtraVars.equippedSpecialAbility != null)
+					{
+						if (this.agent.inventory.equippedSpecialAbility == null)
+						{
+							this.agent.statusEffects.GiveSpecialAbility(this.objectMultExtraVars.equippedSpecialAbility);
+						}
+						else if (this.agent.inventory.equippedSpecialAbility.invItemName != this.objectMultExtraVars.equippedSpecialAbility)
+						{
+							this.agent.statusEffects.GiveSpecialAbility(this.objectMultExtraVars.equippedSpecialAbility);
+						}
 					}
 					if (this.agent.inventory.equippedArmor == null)
 					{
@@ -12363,6 +12413,8 @@ public class ObjectMult : NetworkBehaviour
 							this.agent.agentHitboxScript.SetUsesNewHead();
 							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
+							this.agent.objectSprite.SetRenderer("Off");
+							this.agent.objectSprite.RefreshRenderer();
 						}
 						if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
 						{
@@ -12409,6 +12461,8 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
+								this.agent.objectSprite.SetRenderer("Off");
+								this.agent.objectSprite.RefreshRenderer();
 							}
 							if (this.agent.customCharacterData.legsColorName != this.objectMultExtra.legsColor)
 							{
@@ -14145,6 +14199,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdOwnCheckSlaveOwners(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdFollowerAlert(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFollowerAlert called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFollowerAlert(reader.ReadNetworkId());
 	}
 
 	protected static void InvokeCmdCmdSpawnNoise(NetworkBehaviour obj, NetworkReader reader)
@@ -17359,6 +17423,27 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(slaveID);
 		base.SendCommandInternal(networkWriter, 0, "CmdOwnCheckSlaveOwners");
+	}
+
+	public void CallCmdFollowerAlert(NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFollowerAlert called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFollowerAlert(otherAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFollowerAlert);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdFollowerAlert");
 	}
 
 	public void CallCmdSpawnNoise(Vector2 noisePos, float noiseVolume, NetworkInstanceId sourceObjectID, string noiseType, NetworkInstanceId searchAgentSourceID, bool dontAttract, NetworkInstanceId targetAgentID)
@@ -23013,6 +23098,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckWall));
 		ObjectMult.kCmdCmdOwnCheckSlaveOwners = 1145559654;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckSlaveOwners));
+		ObjectMult.kCmdCmdFollowerAlert = 1277357231;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFollowerAlert, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFollowerAlert));
 		ObjectMult.kCmdCmdSpawnNoise = -110673618;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnNoise, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnNoise));
 		ObjectMult.kCmdCmdSpawnAgent = -122921703;

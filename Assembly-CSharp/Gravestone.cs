@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class Gravestone : ObjectReal
@@ -53,6 +54,7 @@ public class Gravestone : ObjectReal
 			if (this.gc.serverPlayer)
 			{
 				int num = 20;
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				if (this.lastHitByAgent != null)
 				{
 					num = this.lastHitByAgent.DetermineLuck(num, "DestroyGravestone", true);

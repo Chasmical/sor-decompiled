@@ -1621,7 +1621,30 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
 					{
-						this.gc.sessionDataBig.storedItem = null;
+						InvDatabase specialInvDatabase = this.agent.interactionHelper.interactionObjectReal.specialInvDatabase;
+						for (int i = 0; i < specialInvDatabase.InvItemList.Count; i++)
+						{
+							if (i == 0)
+							{
+								this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+							}
+							else if (i == 1)
+							{
+								this.gc.sessionDataBig.storedItem2 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+							}
+							else if (i == 2)
+							{
+								this.gc.sessionDataBig.storedItem3 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+							}
+							else if (i == 3)
+							{
+								this.gc.sessionDataBig.storedItem4 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+							}
+							else if (i == 4)
+							{
+								this.gc.sessionDataBig.storedItem5 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+							}
+						}
 						this.gc.unlocks.SaveUnlockData();
 					}
 					return flag4;

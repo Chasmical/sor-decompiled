@@ -1646,6 +1646,7 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.SubtractFromItemCount(invItem7, 1);
 					}
+					agent.agentInvDatabase.SubtractFromItemCount(item, 1);
 					InvItem invItem8 = new InvItem();
 					invItem8.invItemName = "Fud";
 					invItem8.invItemCount = 1;
@@ -1708,6 +1709,7 @@ public class ItemFunctions
 						{
 							agent.agentInvDatabase.SubtractFromItemCount(invItem10, 1);
 						}
+						agent.agentInvDatabase.SubtractFromItemCount(item, 1);
 						float num = Mathf.Clamp01((float)invItem10.itemValue / 150f);
 						int num2 = 0;
 						foreach (InvItem invItem11 in agent.agentInvDatabase.InvItemList)

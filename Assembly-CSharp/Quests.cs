@@ -5039,7 +5039,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -5067,7 +5067,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -5098,7 +5098,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -5125,7 +5125,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Athlete":
 					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -5157,6 +5157,7 @@ public class Quests : MonoBehaviour
 						}
 						if (list.Count > 0)
 						{
+							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 							bool flag = false;
 							int num3 = 0;
 							do
@@ -5218,7 +5219,7 @@ public class Quests : MonoBehaviour
 						Debug.Log("Jock Object: " + myObject);
 						return true;
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && !myObject.hasOptionalQuest)
 					{
@@ -5246,7 +5247,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5283,6 +5284,7 @@ public class Quests : MonoBehaviour
 							}
 							if (!flag2)
 							{
+								global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 								int num9 = global::UnityEngine.Random.Range(0, list4.Count);
 								Agent agent6 = list4[num9];
 								agent6.objectMultExtraVars.NetworksecretWerewolf = true;
@@ -5310,7 +5312,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5372,7 +5374,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -5392,7 +5394,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				case "Firefighter":
 				{
 					List<Agent> list5 = new List<Agent>();
@@ -5433,6 +5435,7 @@ public class Quests : MonoBehaviour
 						}
 						if (this.gc.levelTheme != 5)
 						{
+							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 							agent.needArsonist = 1;
 							agent.arsonistAppearance = (float)global::UnityEngine.Random.Range(10, 120);
 						}
@@ -5446,10 +5449,10 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_10D8;
+					goto IL_115F;
 				}
 
-					goto IL_10D8;
+					goto IL_115F;
 				}
 				if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
 				{
@@ -5457,7 +5460,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_10D8:;
+			IL_115F:;
 		}
 		return false;
 	}
@@ -6154,6 +6157,7 @@ public class Quests : MonoBehaviour
 					bool flag2 = false;
 					bool flag3 = false;
 					int num8 = 0;
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 					do
 					{
 						if (list.Count > 0)
@@ -6416,6 +6420,7 @@ public class Quests : MonoBehaviour
 						}
 					}
 					bool flag7 = false;
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 					if (flag6)
 					{
 						if (list9.Count > 0)
@@ -6638,6 +6643,7 @@ public class Quests : MonoBehaviour
 					}
 					bool flag8 = false;
 					int num41 = 0;
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 					do
 					{
 						if (list12.Count > 0)
@@ -7048,6 +7054,7 @@ public class Quests : MonoBehaviour
 					{
 						Debug.Log("Loading Big Quest Assassin Gang");
 						int num72 = 1;
+						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 						for (int num73 = 0; num73 < num72; num73++)
 						{
 							Vector2 vector = Vector2.zero;
@@ -7170,6 +7177,7 @@ public class Quests : MonoBehaviour
 				}
 				if (!agent.setUpBigQuestDetails && this.gc.loadCompleteEarly)
 				{
+					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 					if (!flag)
 					{
 						Vector2 vector2 = Vector2.zero;

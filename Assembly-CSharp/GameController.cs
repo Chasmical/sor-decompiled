@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using Google2u;
 using Light2D;
+using Rewired.UI.ControlMapper;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -168,6 +169,22 @@ public class GameController : MonoBehaviour
 	public PS4Functions ps4FunctionsPrefab;
 
 	public Movie moviePrefab;
+
+	public LanguageData controlMapperEnglish;
+
+	public LanguageData controlMapperSpanish;
+
+	public LanguageData controlMapperChinese;
+
+	public LanguageData controlMapperGerman;
+
+	public LanguageData controlMapperBrazilian;
+
+	public LanguageData controlMapperFrench;
+
+	public LanguageData controlMapperRussian;
+
+	public LanguageData controlMapperKorean;
 
 	public Font munroFont;
 
@@ -387,7 +404,7 @@ public class GameController : MonoBehaviour
 
 	public List<ObjectReal> chestList = new List<ObjectReal>();
 
-	public List<Window> windowList = new List<Window>();
+	public List<global::Window> windowList = new List<global::Window>();
 
 	public List<PatrolPoint> patrolPointList = new List<PatrolPoint>();
 
@@ -1755,6 +1772,7 @@ public class GameController : MonoBehaviour
 			this.menuGUI.SetResolutionAspect();
 		}
 		this.nameDB.RealAwake();
+		this.nameDB.setupNameDB = true;
 		this.menuGUI.RealAwake();
 		if (this.multiplayerMode)
 		{
@@ -2572,6 +2590,7 @@ public class GameController : MonoBehaviour
 			this.backupAgent0[m].agentID = num++;
 			this.backupAgent0[m].UID = num;
 		}
+		this.agentCount = 32;
 		if (this.serverPlayer)
 		{
 			this.loadLevel.loadStuff();
@@ -3022,10 +3041,19 @@ public class GameController : MonoBehaviour
 			this.SetFont(this.proTip.transform.GetChild(0).Find("ProTipEscText").GetComponent<Text>());
 			this.SetFont(this.proTip.transform.GetChild(0).Find("ProTipEscTextJ").GetComponent<Text>());
 		}
+		else if (this.sessionDataBig.gameLanguage == "schinese" || this.sessionDataBig.gameLanguage == "koreana")
+		{
+			this.proTip.transform.GetChild(0).transform.GetChild(0).GetComponent<Text>().font = this.munroFont;
+			this.proTip.transform.GetChild(0).Find("ProTipEscText").GetComponent<Text>()
+				.font = this.munroFont;
+			this.proTip.transform.GetChild(0).Find("ProTipEscTextJ").GetComponent<Text>()
+				.font = this.munroFont;
+		}
 	}
 
 	public void ChangeFont()
 	{
+		this.ChangeFontProtip();
 		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.fanTranslationsOn)
 		{
 			this.changeFont = true;

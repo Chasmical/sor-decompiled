@@ -57,6 +57,8 @@ public class Bullet : PlayfieldObject
 
 	public bool streamBullet;
 
+	public bool alteredSpeed;
+
 	private bool exploding;
 
 	private string substance;
@@ -262,6 +264,7 @@ public class Bullet : PlayfieldObject
 		this.needsOnTriggerStay = false;
 		this.didSetParticleStoppingPoint = false;
 		this.moreAccuracy = 0;
+		this.alteredSpeed = false;
 	}
 
 	private void OnDisable()

@@ -3,7 +3,7 @@
 [Serializable]
 public class GoalCombatEngage : Goal
 {
-	public PlayfieldObject battlingAgent;
+	public Agent battlingAgent;
 
 	public GoalCombatEngage()
 	{
@@ -14,7 +14,7 @@ public class GoalCombatEngage : Goal
 	{
 		base.Activate();
 		this.agent.inCombat = true;
-		this.agent.SetOpponent((Agent)this.battlingAgent);
+		this.agent.SetOpponent(this.battlingAgent);
 		this.agent.combat.inMeleeRange = false;
 		this.agent.combat.advanceRetreat = 0;
 		this.agent.combat.avoidDanger = null;
@@ -24,7 +24,7 @@ public class GoalCombatEngage : Goal
 	{
 		base.Process();
 		this.agent.inCombat = true;
-		this.agent.SetOpponent((Agent)this.battlingAgent);
+		this.agent.SetOpponent(this.battlingAgent);
 		if (!this.agent.curTileData.arenaFloor)
 		{
 			if (!this.agent.hasDanger && !this.agent.warZoneAgent)
@@ -35,6 +35,10 @@ public class GoalCombatEngage : Goal
 			{
 				this.gc.spawnerMain.SpawnDanger(this.battlingAgent, "ReallyMinor", "Large");
 			}
+		}
+		if (this.gc.levelTheme == 4 && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && !this.agent.curTileData.lockdownWall && !this.agent.curTileData.dangerousToWalk && (AlarmButton.lockdownTimer < 5f || !this.gc.lockdown) && this.battlingAgent.isPlayer != 0)
+		{
+			this.agent.CauseLockdown();
 		}
 	}
 

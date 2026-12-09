@@ -71,6 +71,7 @@ public class SwitchBasic : ObjectReal
 		}
 		if (!this.setCountdown)
 		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			if (this.gc.percentChance(33))
 			{
 				this.NetworkcountdownSwitch = true;

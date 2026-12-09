@@ -210,6 +210,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool startedMainGUICoroutines;
 
+	public bool openedScrollingMenuPersonalSlow;
+
 	public bool foundOriginalPositions;
 
 	public Vector3 inventoryOP;
@@ -2417,6 +2419,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.gc.nuggetDisplay.GetComponent<Canvas>().sortingOrder = 2;
 		}
+		if (type == "UpgradeTrait" || type == "RemoveTrait" || type == "ChangeTraitRandom")
+		{
+			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus)
+			{
+				this.gc.mainTimeScale = 0.2f;
+				this.openedScrollingMenuPersonalSlow = true;
+			}
+			else
+			{
+				this.gc.mainTimeScale = this.gc.selectedTimeScale;
+			}
+		}
 	}
 
 	public void HideScrollingMenuPersonal()
@@ -2464,6 +2478,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.ShowToolbarAndOtherInfo();
 		}
+		this.openedScrollingMenuPersonalSlow = false;
 	}
 
 	public void HideLocalCoopStuff()
@@ -3308,7 +3323,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.playerControl.cantPressGameplayButtons = 1;
 			this.gc.playerAgent.mainGUI.invInterface.tooltipCanvas.enabled = false;
 		}
-		if (((interfaceType == "Inventory" && this.openedInventory) || (interfaceType == "CharacterSheet" && this.openedCharacterSheet) || (interfaceType == "BigImage" && this.openedBigImage) || (interfaceType == "SetSeed" && this.openedSetSeed) || (interfaceType == "UseOn" && this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus)
+		if (((interfaceType == "Inventory" && this.openedInventory) || (interfaceType == "CharacterSheet" && this.openedCharacterSheet) || (interfaceType == "BigImage" && this.openedBigImage) || (interfaceType == "SetSeed" && this.openedSetSeed) || (interfaceType == "UseOn" && this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && this.agent.worldSpaceGUI.openedObjectButtons) || this.openedScrollingMenuPersonalSlow) && !this.gc.pauseOnMenus)
 		{
 			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus && (!this.agent.interactionHelper.interactingFar || this.agent.interactionHelper.interactingCounter))
 			{
@@ -3329,7 +3344,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		GameObject myGameObject = this.GetInterfaceGO(interfaceType);
 		CanvasGroup myCanvasGroup = myGameObject.GetComponent<CanvasGroup>();
 		RectTransform myRectTransform = myGameObject.GetComponent<RectTransform>();
-		if (((interfaceType == "Inventory" && !this.openedInventory) || (interfaceType == "CharacterSheet" && !this.openedCharacterSheet) || (interfaceType == "StatsScreen" && !this.openedStatsScreen) || (interfaceType == "BigImage" && !this.openedBigImage) || (interfaceType == "SetSeed" && !this.openedSetSeed) || (interfaceType == "UseOn" && !this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && !this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus && this.invInterface.draggedInvItem == null && this.invInterface.thrownItem == null && !this.showingTarget)
+		if (((interfaceType == "Inventory" && !this.openedInventory) || (interfaceType == "CharacterSheet" && !this.openedCharacterSheet) || (interfaceType == "StatsScreen" && !this.openedStatsScreen) || (interfaceType == "BigImage" && !this.openedBigImage) || (interfaceType == "SetSeed" && !this.openedSetSeed) || (interfaceType == "UseOn" && !this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && !this.agent.worldSpaceGUI.openedObjectButtons) || this.openedScrollingMenuPersonalSlow) && !this.gc.pauseOnMenus && this.invInterface.draggedInvItem == null && this.invInterface.thrownItem == null && !this.showingTarget)
 		{
 			bool flag = true;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)

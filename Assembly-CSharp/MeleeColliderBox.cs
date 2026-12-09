@@ -17,6 +17,7 @@ public class MeleeColliderBox : MonoBehaviour
 		this.tr = base.transform;
 		this.meleeColliders = this.tr.parent.transform.parent.GetComponent<MeleeColliders>();
 		this.meleeHitbox = this.meleeColliders.meleeHitbox;
+		this.meleeHitbox.meleeColliderBox = this;
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)

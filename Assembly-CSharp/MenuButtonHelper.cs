@@ -255,6 +255,28 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public void SetupText()
 	{
+		if (!this.gc.nameDB.setupNameDB)
+		{
+			this.gc.StartCoroutine(this.SetupText2());
+		}
+		else
+		{
+			this.SetupText3();
+		}
+	}
+
+	public IEnumerator SetupText2()
+	{
+		while (!this.gc.nameDB.setupNameDB)
+		{
+			yield return null;
+		}
+		this.SetupText3();
+		yield break;
+	}
+
+	public void SetupText3()
+	{
 		if (this.gc.demoMode)
 		{
 			if (base.name.Contains("Done"))

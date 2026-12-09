@@ -124,6 +124,8 @@ public class QuestSlot : MonoBehaviour
 
 	public List<InvSlot> invSlots = new List<InvSlot>();
 
+	public List<GameObject> questLineObjects = new List<GameObject>();
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -138,6 +140,7 @@ public class QuestSlot : MonoBehaviour
 		this.questBackground = base.transform.Find("QuestBackground").GetComponent<Image>();
 		this.questColorIndicator = base.transform.Find("QuestColorIndicator").GetComponent<Image>();
 		this.questColorIndicatorTr = this.questColorIndicator.transform;
+		this.questColorIndicatorTr.SetParent(this.questSheet.transform.Find("LineObjectNest").transform);
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.questTitle = base.transform.Find("QuestTitle").GetComponent<Text>();
 		this.questDescription = base.transform.Find("QuestDescription").GetComponent<Text>();
@@ -358,8 +361,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "KillAll":
 				this.questInstruction1.text = this.gc.nameDB.GetName("KillAll", "Interface");
@@ -369,8 +378,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(false);
-				this.questInstructionItem2Go.SetActive(false);
+				if (this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(false);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "Retrieve":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
@@ -386,8 +401,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = true;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "Deliver":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Deliver", "Interface") + ":";
@@ -400,8 +421,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "KillAndRetrieve":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
@@ -417,8 +444,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "RetrieveDontKill":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
@@ -430,8 +463,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "Destroy":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
@@ -445,8 +484,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = true;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "DestroyAll":
 				this.questInstruction1.text = this.gc.nameDB.GetName("DestroyAll", "Interface") + ":";
@@ -460,8 +505,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = true;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "DestroyAndRetrieve":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
@@ -477,8 +528,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = true;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "UseObject":
 				this.questInstruction1.text = this.gc.nameDB.GetName("UseObject", "Interface") + ":";
@@ -492,8 +549,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = true;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "UseAll":
 				this.questInstruction1.text = this.gc.nameDB.GetName("UseAll", "Interface") + ":";
@@ -507,8 +570,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = true;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "FreeSlave":
 				this.questInstruction1.text = this.gc.nameDB.GetName("FreeSlave", "Interface") + ":";
@@ -520,8 +589,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "Rescue":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Rescue", "Interface") + ":";
@@ -533,8 +608,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "Escort":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Escort", "Interface") + ":";
@@ -549,8 +630,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "RoughUp":
 				this.questInstruction1.text = this.gc.nameDB.GetName("RoughUp", "Interface") + ":";
@@ -562,8 +649,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "GiveStatusEffect":
 				this.questInstruction1.text = this.gc.nameDB.GetName("GiveStatusEffect", "Interface") + ":";
@@ -579,8 +672,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "PlantItem":
 				this.questInstruction1.text = this.gc.nameDB.GetName("PlantItem", "Interface") + ":";
@@ -598,8 +697,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = true;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			case "PrisonBreak":
 				this.questInstruction1.text = this.gc.nameDB.GetName("PrisonBreak", "Interface");
@@ -609,8 +714,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(false);
-				this.questInstructionItem2Go.SetActive(false);
+				if (this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(false);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "FindBombs":
 				this.questInstruction1.text = this.gc.nameDB.GetName("FindBombs", "Interface") + ":";
@@ -621,8 +732,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = false;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(false);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(false);
+				}
 				break;
 			case "MayorQuest":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
@@ -640,8 +757,14 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.enabled = false;
 				this.questImage2.enabled = false;
 				this.questImage3.enabled = true;
-				this.questInstructionItem1Go.SetActive(true);
-				this.questInstructionItem2Go.SetActive(true);
+				if (!this.questInstructionItem1Go.activeSelf)
+				{
+					this.questInstructionItem1Go.SetActive(true);
+				}
+				if (!this.questInstructionItem2Go.activeSelf)
+				{
+					this.questInstructionItem2Go.SetActive(true);
+				}
 				break;
 			}
 			if (this.questImage1.sprite != null)
@@ -662,23 +785,38 @@ public class QuestSlot : MonoBehaviour
 				if (this.questReward1 != null)
 				{
 					this.questRewards.enabled = true;
-					this.questReward1Go.SetActive(true);
+					if (!this.questReward1Go.activeSelf)
+					{
+						this.questReward1Go.SetActive(true);
+					}
 				}
 				else
 				{
 					this.questRewards.enabled = false;
-					this.questReward1Go.SetActive(false);
+					if (this.questReward1Go.activeSelf)
+					{
+						this.questReward1Go.SetActive(false);
+					}
 				}
 			}
 			this.questStatus.enabled = true;
 			this.questActionButton.enabled = true;
-			this.questActionButtonGo.SetActive(true);
-			this.questActionButtonReplacementTextGo.SetActive(false);
+			if (!this.questActionButtonGo.activeSelf)
+			{
+				this.questActionButtonGo.SetActive(true);
+			}
+			if (this.questActionButtonReplacementTextGo.activeSelf)
+			{
+				this.questActionButtonReplacementTextGo.SetActive(false);
+			}
 			if (this.questSheet.openedByPlayer != null)
 			{
 				if (this.questSheet.openedByPlayer.controllerType == "Keyboard")
 				{
-					this.questActionButtonImage.gameObject.SetActive(false);
+					if (this.questActionButtonImage.gameObject.activeSelf)
+					{
+						this.questActionButtonImage.gameObject.SetActive(false);
+					}
 				}
 				else
 				{
@@ -692,7 +830,10 @@ public class QuestSlot : MonoBehaviour
 							}
 						}
 					}
-					this.questActionButtonImage.gameObject.SetActive(true);
+					if (!this.questActionButtonImage.gameObject.activeSelf)
+					{
+						this.questActionButtonImage.gameObject.SetActive(true);
+					}
 					this.questActionButtonImage.sprite = this.gc.playerControl.buttonA;
 				}
 			}
@@ -700,9 +841,12 @@ public class QuestSlot : MonoBehaviour
 			{
 				if (this.questSheet.otherAgent != null)
 				{
-					chooseQuestButton.go.SetActive(false);
+					if (chooseQuestButton.go.activeSelf)
+					{
+						chooseQuestButton.go.SetActive(false);
+					}
 				}
-				else
+				else if (!chooseQuestButton.go.activeSelf)
 				{
 					chooseQuestButton.go.SetActive(true);
 				}
@@ -729,12 +873,18 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questStatus.text = this.gc.nameDB.GetName("QuestAccepted", "Interface");
 				}
-				this.questActionButtonGo.SetActive(false);
+				if (this.questActionButtonGo.activeSelf)
+				{
+					this.questActionButtonGo.SetActive(false);
+				}
 			}
 			else if (this.quest.questStatus == "Done")
 			{
 				this.questStatus.text = "<color=lime>" + this.gc.nameDB.GetName("QuestDone", "Interface") + "</color>";
-				this.questActionButtonGo.SetActive(false);
+				if (this.questActionButtonGo.activeSelf)
+				{
+					this.questActionButtonGo.SetActive(false);
+				}
 			}
 			else if (this.quest.questStatus == "Completed")
 			{
@@ -750,8 +900,14 @@ public class QuestSlot : MonoBehaviour
 				{
 					if ((this.quest.questType == "Retrieve" || this.quest.questType == "DestroyAndRetrieve" || this.quest.questType == "KillAndRetrieve" || this.quest.questType == "RetrieveDontKill" || this.quest.questType == "MayorQuest") && !this.questSheet.openedByPlayer.inventory.HasItem(this.quest.targetItem.invItemName))
 					{
-						this.questActionButtonGo.SetActive(false);
-						this.questActionButtonReplacementTextGo.SetActive(true);
+						if (this.questActionButtonGo.activeSelf)
+						{
+							this.questActionButtonGo.SetActive(false);
+						}
+						if (!this.questActionButtonReplacementTextGo.activeSelf)
+						{
+							this.questActionButtonReplacementTextGo.SetActive(true);
+						}
 						this.questActionButtonReplacementText.text = "<color=red>" + this.gc.nameDB.GetName("QuestDontHaveItem", "Interface") + "</color>";
 					}
 					else
@@ -759,7 +915,7 @@ public class QuestSlot : MonoBehaviour
 						this.buttonText.text = this.gc.nameDB.GetName("QuestButtonComplete", "Interface");
 					}
 				}
-				else
+				else if (this.questActionButtonGo.activeSelf)
 				{
 					this.questActionButtonGo.SetActive(false);
 				}
@@ -768,7 +924,10 @@ public class QuestSlot : MonoBehaviour
 			{
 				this.questStatus.text = "<color=red>" + this.gc.nameDB.GetName("QuestFailed", "Interface") + "</color>";
 				this.buttonText.text = this.gc.nameDB.GetName("QuestButtonCancel", "Interface");
-				this.questActionButtonGo.SetActive(false);
+				if (this.questActionButtonGo.activeSelf)
+				{
+					this.questActionButtonGo.SetActive(false);
+				}
 			}
 			if (this.questSheet.openedByPlayer != null && this.questSheet.openedByPlayer.controllerType == "Keyboard")
 			{
@@ -789,16 +948,37 @@ public class QuestSlot : MonoBehaviour
 			this.questImage1.enabled = false;
 			this.questImage2.enabled = false;
 			this.questImage3.enabled = false;
-			this.questInstructionItem1Go.SetActive(false);
-			this.questInstructionItem2Go.SetActive(false);
+			if (this.questInstructionItem1Go.activeSelf)
+			{
+				this.questInstructionItem1Go.SetActive(false);
+			}
+			if (this.questInstructionItem2Go.activeSelf)
+			{
+				this.questInstructionItem2Go.SetActive(false);
+			}
 			this.questStartingItems.enabled = false;
-			this.questStartingItem1Go.SetActive(false);
-			this.questStartingItem2Go.SetActive(false);
+			if (this.questStartingItem1Go.activeSelf)
+			{
+				this.questStartingItem1Go.SetActive(false);
+			}
+			if (this.questStartingItem2Go.activeSelf)
+			{
+				this.questStartingItem2Go.SetActive(false);
+			}
 			this.questRewards.enabled = false;
-			this.questReward1Go.SetActive(false);
-			this.questReward2Go.SetActive(false);
+			if (this.questReward1Go.activeSelf)
+			{
+				this.questReward1Go.SetActive(false);
+			}
+			if (this.questReward2Go.activeSelf)
+			{
+				this.questReward2Go.SetActive(false);
+			}
 			this.questStatus.enabled = false;
-			this.questActionButtonGo.SetActive(false);
+			if (this.questActionButtonGo.activeSelf)
+			{
+				this.questActionButtonGo.SetActive(false);
+			}
 			this.HideSlotAgent();
 		}
 	}
@@ -864,7 +1044,10 @@ public class QuestSlot : MonoBehaviour
 			if (!flag)
 			{
 				agent.SetupAgentStats(string.Empty);
-				this.slotAgent[n].gameObject.SetActive(true);
+				if (!this.slotAgent[n].gameObject.activeSelf)
+				{
+					this.slotAgent[n].gameObject.SetActive(true);
+				}
 				if (agent.defaultSwimming)
 				{
 					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];

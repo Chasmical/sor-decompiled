@@ -227,6 +227,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<string> musicTracks;
 
+	public List<Unlock>[] loadoutList;
+
 	public Dictionary<string, AudioClip> musicTrackDic = new Dictionary<string, AudioClip>();
 
 	public int demoMusicTrack;
@@ -306,6 +308,14 @@ public class SessionDataBig : MonoBehaviour
 	public List<int> joystickAssignments;
 
 	public InvItemLight storedItem;
+
+	public InvItemLight storedItem2;
+
+	public InvItemLight storedItem3;
+
+	public InvItemLight storedItem4;
+
+	public InvItemLight storedItem5;
 
 	public int totalDeaths;
 
@@ -444,6 +454,15 @@ public class SessionDataBig : MonoBehaviour
 			this.CScantShowHair = new bool[50];
 			this.proTips = new List<string>();
 			this.earlyProTips = new List<string>();
+			this.loadoutList = new List<Unlock>[30];
+			for (int i = 0; i < 30; i++)
+			{
+				this.loadoutList[i] = new List<Unlock>();
+				for (int j = 0; j < 5; j++)
+				{
+					this.loadoutList[i].Add(null);
+				}
+			}
 			this.musicTracks = new List<string>();
 			this.dialogueTypes = new List<DialogueType>();
 			this.loadouts1 = new List<string>();
@@ -476,7 +495,7 @@ public class SessionDataBig : MonoBehaviour
 			this.customCharacterSlots = new List<string>();
 			this.homeBaseCustomCharacter = new SaveCharacterData[10];
 			this.customCharacterSlotsDetails = new List<SaveCharacterData>();
-			for (int i = 0; i < 16; i++)
+			for (int k = 0; k < 16; k++)
 			{
 				this.customCharacterSlots.Add(string.Empty);
 				this.customCharacterSlotsDetails.Add(new SaveCharacterData());

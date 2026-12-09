@@ -12,6 +12,14 @@ public class UnlockSaveData
 
 	public InvItemLight storedItem;
 
+	public InvItemLight storedItem2;
+
+	public InvItemLight storedItem3;
+
+	public InvItemLight storedItem4;
+
+	public InvItemLight storedItem5;
+
 	public int totalDeaths;
 
 	public int totalWins;
@@ -27,4 +35,6 @@ public class UnlockSaveData
 	public bool viewedReadThis;
 
 	public string currentVersion;
+
+	public List<Unlock>[] loadoutList;
 }

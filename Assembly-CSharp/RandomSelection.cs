@@ -51,14 +51,14 @@ public class RandomSelection : MonoBehaviour
 	public void LoadRandomness()
 	{
 		this.loadedRandomness = true;
-		if (this.gc.sessionData.gotData && !this.gc.multiplayerMode && !this.gc.sessionDataBig.restoringGame)
+		if (this.gc.sessionData.gotData && !this.gc.multiplayerMode && this.gc.sessionData.randomListTable.Count != 0)
 		{
 			this.randomListTable = this.gc.sessionData.randomListTable;
 			this.randomListTableStatic = this.gc.sessionData.randomListTableStatic;
 		}
 		else if (!this.setupRandomness)
 		{
-			if (this.gc.sessionData.gotData && this.gc.multiplayerMode && !this.gc.sessionDataBig.restoringGame)
+			if (this.gc.sessionData.gotData && this.gc.multiplayerMode && this.gc.sessionData.randomListTable.Count != 0)
 			{
 				this.randomListTable = this.gc.sessionData.randomListTable;
 				this.randomListTableStatic = this.gc.sessionData.randomListTableStatic;
@@ -134,7 +134,7 @@ public class RandomSelection : MonoBehaviour
 	{
 		RandomList randomList = new RandomList();
 		RandomList randomList2 = new RandomList();
-		if (!this.gc.multiplayerMode || !this.gc.sessionData.gotData || this.gc.sessionDataBig.restoringGame || !(rCategory != "RandomFloorWall") || !(rCategory != "Scenarios") || !(rCategory != "Walls") || !(rCategory != "Basic"))
+		if (!this.gc.multiplayerMode || !this.gc.sessionData.gotData || this.gc.sessionData.randomListTable.Count == 0 || !(rCategory != "RandomFloorWall") || !(rCategory != "Scenarios") || !(rCategory != "Walls") || !(rCategory != "Basic"))
 		{
 			this.randomListTable.Add(rName, randomList);
 			if (!this.randomListTableStatic.ContainsKey(rName))

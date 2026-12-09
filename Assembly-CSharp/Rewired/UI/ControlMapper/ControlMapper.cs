@@ -1333,6 +1333,35 @@ namespace Rewired.UI.ControlMapper
 				Debug.LogError("Rawired UI: Language must be set in the inspector!");
 				return;
 			}
+			GameController gameController = GameController.gameController;
+			string gameLanguage = gameController.sessionDataBig.gameLanguage;
+			switch (gameLanguage)
+			{
+			case "english":
+				this._language = gameController.controlMapperEnglish;
+				break;
+			case "spanish":
+				this._language = gameController.controlMapperSpanish;
+				break;
+			case "schinese":
+				this._language = gameController.controlMapperChinese;
+				break;
+			case "german":
+				this._language = gameController.controlMapperGerman;
+				break;
+			case "brazilian":
+				this._language = gameController.controlMapperBrazilian;
+				break;
+			case "french":
+				this._language = gameController.controlMapperFrench;
+				break;
+			case "russian":
+				this._language = gameController.controlMapperRussian;
+				break;
+			case "koreana":
+				this._language = gameController.controlMapperKorean;
+				break;
+			}
 			this._language.Initialize();
 			this.inputFieldActivatedDelegate = new Action<InputFieldInfo>(this.OnInputFieldActivated);
 			this.inputFieldInvertToggleStateChangedDelegate = new Action<ToggleInfo, bool>(this.OnInputFieldInvertToggleStateChanged);
@@ -3109,6 +3138,36 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
+		public string GetIdentifierName(string myIdentifierName, bool mustGet)
+		{
+			GameController gameController = GameController.gameController;
+			if (gameController.consoleVersion || mustGet)
+			{
+				myIdentifierName = myIdentifierName.Replace(' ', '_');
+				myIdentifierName = myIdentifierName.Replace('-', '_');
+				string text = string.Empty;
+				if (gameController.xboxVersion)
+				{
+					text = "Xbox_";
+				}
+				else if (gameController.ps4Version)
+				{
+					text = "PS4_";
+				}
+				else if (gameController.switchVersion)
+				{
+					text = "NS_";
+				}
+				else if (mustGet)
+				{
+					text = "Xbox_";
+				}
+				myIdentifierName = text + myIdentifierName;
+				myIdentifierName = gameController.nameDB.GetName(myIdentifierName, "Interface");
+			}
+			return myIdentifierName;
+		}
+
 		private void PopulateInputFieldGroup(ControlMapper.InputActionSet actionSet, ControllerMap controllerMap, ControllerType controllerType, int controllerId, int maxFields)
 		{
 			if (controllerMap == null)
@@ -3119,6 +3178,7 @@ namespace Rewired.UI.ControlMapper
 			this.inputGrid.SetFixedFieldData(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId);
 			foreach (ActionElementMap actionElementMap in controllerMap.ElementMapsWithAction(actionSet.actionId))
 			{
+				string identifierName = this.GetIdentifierName(actionElementMap.elementIdentifierName, false);
 				if (actionElementMap.elementType == ControllerElementType.Button)
 				{
 					if (actionSet.axisRange == AxisRange.Full)
@@ -3136,7 +3196,7 @@ namespace Rewired.UI.ControlMapper
 					{
 						continue;
 					}
-					this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, actionElementMap.elementIdentifierName, false);
+					this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, false);
 				}
 				else if (actionElementMap.elementType == ControllerElementType.Axis)
 				{
@@ -3146,7 +3206,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							continue;
 						}
-						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, actionElementMap.elementIdentifierName, actionElementMap.invert);
+						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, actionElementMap.invert);
 					}
 					else if (actionSet.axisRange == AxisRange.Positive)
 					{
@@ -3158,7 +3218,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							continue;
 						}
-						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, actionElementMap.elementIdentifierName, false);
+						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, false);
 					}
 					else if (actionSet.axisRange == AxisRange.Negative)
 					{
@@ -3170,7 +3230,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							continue;
 						}
-						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, actionElementMap.elementIdentifierName, false);
+						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, false);
 					}
 				}
 				num++;
@@ -3234,7 +3294,8 @@ namespace Rewired.UI.ControlMapper
 				{
 					GameObject gameObject = UITools.InstantiateGUIObject<ButtonInfo>(this.prefabs.button, this.references.playersGroup.content, "Player" + i + "Button");
 					ControlMapper.GUIButton guibutton = new ControlMapper.GUIButton(gameObject);
-					guibutton.SetLabel(player.descriptiveName);
+					string identifierName = this.GetIdentifierName(player.descriptiveName, true);
+					guibutton.SetLabel(identifierName);
 					guibutton.SetButtonInfoData("PlayerSelection", player.id);
 					guibutton.SetOnClickCallback(new Action<ButtonInfo>(this.OnButtonActivated));
 					guibutton.buttonInfo.OnSelectedEvent += this.OnUIElementSelected;

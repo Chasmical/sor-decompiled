@@ -2209,7 +2209,7 @@ public class ObjectReal : PlayfieldObject
 	{
 	}
 
-	public virtual void StopFireInObject()
+	public virtual void StopFireInObject(Agent myAgent)
 	{
 	}
 

@@ -787,7 +787,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					else
 					{
-						num = 50f;
+						num = 20f;
 					}
 					if (!agent.dead && !testOnly)
 					{
@@ -1169,7 +1169,7 @@ public class PlayfieldObject : NetworkBehaviour
 					InvItem equippedArmor = agent2.inventory.equippedArmor;
 					if (equippedArmor.armorDepletionType == "MeleeAttack" && flag)
 					{
-						agent2.inventory.DepleteArmor("Normal", (int)(num / 2f));
+						agent2.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num / 2f), 0, 12));
 					}
 				}
 				if (agent2.inventory.equippedArmorHead != null && !testOnly)
@@ -1177,7 +1177,7 @@ public class PlayfieldObject : NetworkBehaviour
 					InvItem equippedArmorHead = agent2.inventory.equippedArmorHead;
 					if (equippedArmorHead.armorDepletionType == "MeleeAttack" && flag)
 					{
-						agent2.inventory.DepleteArmor("Head", (int)(num / 2f));
+						agent2.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num / 2f), 0, 12));
 					}
 				}
 			}
@@ -1279,7 +1279,14 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					if (agent != item.thrower)
 					{
-						num = 200f;
+						if (agent.health >= 100f)
+						{
+							num = 100f;
+						}
+						else
+						{
+							num = 200f;
+						}
 					}
 					else
 					{
@@ -1438,15 +1445,15 @@ public class PlayfieldObject : NetworkBehaviour
 				InvItem equippedArmor2 = agent.inventory.equippedArmor;
 				if (equippedArmor2.armorDepletionType == "Everything")
 				{
-					agent.inventory.DepleteArmor("Normal", (int)(num * 2f));
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12));
 				}
 				else if (equippedArmor2.armorDepletionType == "Bullet" && text == "Bullet")
 				{
-					agent.inventory.DepleteArmor("Normal", (int)(num * 2f));
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12));
 				}
 				else if (equippedArmor2.armorDepletionType == "Fire" && text == "Fire")
 				{
-					agent.inventory.DepleteArmor("Normal", (int)(num * 2f));
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12));
 				}
 			}
 			if (agent.inventory.equippedArmorHead != null && !testOnly && flag6)
@@ -1454,15 +1461,15 @@ public class PlayfieldObject : NetworkBehaviour
 				InvItem equippedArmorHead2 = agent.inventory.equippedArmorHead;
 				if (equippedArmorHead2.armorDepletionType == "Everything")
 				{
-					agent.inventory.DepleteArmor("Head", (int)(num * 2f));
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12));
 				}
 				else if (equippedArmorHead2.armorDepletionType == "Bullet" && text == "Bullet")
 				{
-					agent.inventory.DepleteArmor("Head", (int)(num * 2f));
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12));
 				}
 				else if (equippedArmorHead2.armorDepletionType == "Fire" && text == "Fire")
 				{
-					agent.inventory.DepleteArmor("Head", (int)(num * 2f));
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12));
 				}
 			}
 			if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer") || agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
@@ -1516,52 +1523,21 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if ((float)num16 < agent.health)
 			{
-				bool flag10 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				relStatus relStatus = relStatus.Neutral;
-				bool flag11 = false;
+				bool flag10 = false;
 				if (relationship != null)
 				{
 					relStatus = relationship.relTypeCode;
-					flag11 = relationship.sawBecomeHidden;
+					flag10 = relationship.sawBecomeHidden;
 				}
-				if ((!agent2.invisible || flag11) && flag4)
+				if ((!agent2.invisible || flag10) && flag4)
 				{
-					if (relStatus != relStatus.Hostile && relStatus != relStatus.Aligned)
-					{
-						flag10 = true;
-					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num16, 5, 200));
 					}
-					if (flag10)
-					{
-						List<Agent> agentList2 = this.gc.agentList;
-						for (int l = 0; l < agentList2.Count; l++)
-						{
-							Agent agent6 = agentList2[l];
-							if ((agent6.brain.active || agent6.isPlayer > 0) && agent.agentID != agent6.agentID && !agent6.dead && !agent6.ghost && agent.prisoner == agent6.prisoner && Vector2.Distance(agent.curPosition, agent6.curPosition) < agent6.LOSRange / agent.hardToSeeFromDistance)
-							{
-								relStatus relCode3 = agent.relationships.GetRelCode(agent6);
-								if (relCode3 != relStatus.Aligned)
-								{
-									if (relCode3 != relStatus.Loyal)
-									{
-										goto IL_1DC5;
-									}
-								}
-								try
-								{
-									agent6.relationships.AlignmentCheck(agent);
-								}
-								catch
-								{
-								}
-							}
-							IL_1DC5:;
-						}
-					}
+					agent.relationships.PotentialAlignmentCheck(relStatus);
 				}
 			}
 			agent.SetJustHitByAgent(agent2);
@@ -3294,8 +3270,9 @@ public class PlayfieldObject : NetworkBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
-		bool flag4 = true;
+		bool flag4 = false;
 		bool flag5 = true;
+		bool flag6 = true;
 		switch (transactionType)
 		{
 		case "AgentItemSale":
@@ -3380,6 +3357,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num = 0f;
 			}
+			num *= 0.75f;
 			flag2 = true;
 			break;
 		case "ATMMachine":
@@ -3412,11 +3390,11 @@ public class PlayfieldObject : NetworkBehaviour
 			CapsuleMachine capsuleMachine = (CapsuleMachine)this;
 			if (capsuleMachine.hacked)
 			{
-				num = 45f;
+				num = 35f;
 			}
 			else
 			{
-				num = 60f;
+				num = 50f;
 			}
 			flag3 = true;
 			break;
@@ -3488,7 +3466,8 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			break;
 		case "Revive":
-			num = 70f;
+			num = 60f;
+			flag3 = true;
 			break;
 		case "IdentifySyringe":
 			num = 20f;
@@ -3504,18 +3483,18 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "Investment":
 			num = (float)this.gc.FindStockMoney(50);
-			flag4 = false;
 			flag5 = false;
+			flag6 = false;
 			break;
 		case "Investment2":
 			num = (float)this.gc.FindStockMoney(100);
-			flag4 = false;
 			flag5 = false;
+			flag6 = false;
 			break;
 		case "Investment3":
 			num = (float)this.gc.FindStockMoney(200);
-			flag4 = false;
 			flag5 = false;
+			flag6 = false;
 			break;
 		case "BuyKey":
 			num = 40f;
@@ -3535,7 +3514,7 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "PutMoneyTowardHome":
 			num = 50f;
-			flag4 = false;
+			flag5 = false;
 			flag2 = false;
 			break;
 		case "BribeMayorBadge":
@@ -3557,6 +3536,11 @@ public class PlayfieldObject : NetworkBehaviour
 			float num6 = 1f + (float)(num3 - 1) * 0.05f;
 			num *= num6;
 		}
+		if (flag4)
+		{
+			float num7 = 1f + (float)(num3 - 1) * 0.03f;
+			num *= num7;
+		}
 		if (this.playfieldObjectType == "Agent")
 		{
 			if (this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Shopkeeper" && transactionType != "AgentItemSale" && transactionType != "ArtOfTheDealSale")
@@ -3570,15 +3554,15 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (this.interactingAgent.statusEffects.hasTrait("LowCostJobs"))
 				{
-					num *= 0.75f;
+					num *= 0.65f;
 				}
 				else if (this.interactingAgent.statusEffects.hasTrait("LowCostJobs2"))
 				{
-					num *= 0.4f;
+					num *= 0.3f;
 				}
 			}
 			Agent agent = (Agent)this;
-			if (agent.isPlayer == 0 && flag4)
+			if (agent.isPlayer == 0 && flag5)
 			{
 				string rel = agent.relationships.GetRel(this.interactingAgent);
 				if (rel == "Friendly")
@@ -3599,9 +3583,9 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
-		if (this.gc.challenges.Contains("HighCost") && flag5)
+		if (this.gc.challenges.Contains("HighCost") && flag6)
 		{
-			num *= 1.5f;
+			num *= 1.4f;
 		}
 		moneyAmt = (int)num;
 		return moneyAmt;

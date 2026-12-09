@@ -846,11 +846,11 @@ public class PlayerControl : MonoBehaviour
 			this.buttonB = this.gr.gamepadButtons[15];
 			this.buttonX = this.gr.gamepadButtons[16];
 			this.buttonY = this.gr.gamepadButtons[17];
-			this.buttonDPad = this.gr.gamepadButtons[4];
+			this.buttonDPad = this.gr.gamepadButtons[38];
 			this.buttonAnalogL = this.gr.gamepadButtons[6];
 			this.buttonAnalogR = this.gr.gamepadButtons[7];
-			this.buttonStart = this.gr.gamepadButtons[18];
-			this.buttonBack = this.gr.gamepadButtons[19];
+			this.buttonStart = this.gr.gamepadButtons[19];
+			this.buttonBack = this.gr.gamepadButtons[18];
 			this.buttonLB = this.gr.gamepadButtons[20];
 			this.buttonRB = this.gr.gamepadButtons[21];
 			this.buttonLT = this.gr.gamepadButtons[22];
@@ -865,8 +865,8 @@ public class PlayerControl : MonoBehaviour
 			this.buttonDPad = this.gr.gamepadButtons[4];
 			this.buttonAnalogL = this.gr.gamepadButtons[6];
 			this.buttonAnalogR = this.gr.gamepadButtons[7];
-			this.buttonStart = this.gr.gamepadButtons[28];
-			this.buttonBack = this.gr.gamepadButtons[29];
+			this.buttonStart = this.gr.gamepadButtons[29];
+			this.buttonBack = this.gr.gamepadButtons[28];
 			this.buttonLB = this.gr.gamepadButtons[30];
 			this.buttonRB = this.gr.gamepadButtons[31];
 			this.buttonLT = this.gr.gamepadButtons[32];
@@ -881,8 +881,8 @@ public class PlayerControl : MonoBehaviour
 			this.buttonDPad = this.gr.gamepadButtons[4];
 			this.buttonAnalogL = this.gr.gamepadButtons[6];
 			this.buttonAnalogR = this.gr.gamepadButtons[7];
-			this.buttonStart = this.gr.gamepadButtons[18];
-			this.buttonBack = this.gr.gamepadButtons[19];
+			this.buttonStart = this.gr.gamepadButtons[40];
+			this.buttonBack = this.gr.gamepadButtons[39];
 			this.buttonLB = this.gr.gamepadButtons[20];
 			this.buttonRB = this.gr.gamepadButtons[21];
 			this.buttonLT = this.gr.gamepadButtons[22];

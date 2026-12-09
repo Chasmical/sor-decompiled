@@ -91,7 +91,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "KnockOutPoints":
-			myPoints = 100;
+			myPoints = 75;
 			break;
 		case "KnockOutPointsInnocent":
 			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
@@ -112,6 +112,9 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "KillPointsRival":
+			myPoints = 150;
+			break;
+		case "KnockOutPointsRival":
 			myPoints = 150;
 			break;
 		case "ArrestedPoints":

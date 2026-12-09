@@ -151,19 +151,19 @@ public class TalkText : MonoBehaviour
 				this.myTextRect.sizeDelta = new Vector2(1400f, 1080f);
 				int num3 = 0;
 				LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
-				if (this.myTextRect.rect.height >= 335f)
+				if (this.myTextRect.rect.height >= 320f)
 				{
 					num3 = 72;
 					num2 = 184f;
 					this.backgroundTr.localPosition = new Vector2(0f, 71f);
 				}
-				else if (this.myTextRect.rect.height >= 248f)
+				else if (this.myTextRect.rect.height >= 240f)
 				{
 					num3 = 48;
 					num2 = 143f;
 					this.backgroundTr.localPosition = new Vector2(0f, 49f);
 				}
-				else if (this.myTextRect.rect.height >= 161f)
+				else if (this.myTextRect.rect.height >= 160f)
 				{
 					num3 = 24;
 					num2 = 99f;

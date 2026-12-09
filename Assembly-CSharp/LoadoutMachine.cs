@@ -82,25 +82,33 @@ public class LoadoutMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (this.interactingAgent.isPlayer == 1)
+		if (this.gc.challenges.Contains("SpeedRun"))
 		{
-			this.specialInvDatabase = this.inventory1;
+			this.interactingAgent.SayDialogue("NoReasonToUse");
+			base.StopInteraction();
 		}
-		else if (this.interactingAgent.isPlayer == 2)
+		else
 		{
-			this.specialInvDatabase = this.inventory2;
-		}
-		else if (this.interactingAgent.isPlayer == 3)
-		{
-			this.specialInvDatabase = this.inventory3;
-		}
-		else if (this.interactingAgent.isPlayer == 4)
-		{
-			this.specialInvDatabase = this.inventory4;
-		}
-		if (!base.isBroken())
-		{
-			base.ShowNPCChest();
+			if (this.interactingAgent.isPlayer == 1)
+			{
+				this.specialInvDatabase = this.inventory1;
+			}
+			else if (this.interactingAgent.isPlayer == 2)
+			{
+				this.specialInvDatabase = this.inventory2;
+			}
+			else if (this.interactingAgent.isPlayer == 3)
+			{
+				this.specialInvDatabase = this.inventory3;
+			}
+			else if (this.interactingAgent.isPlayer == 4)
+			{
+				this.specialInvDatabase = this.inventory4;
+			}
+			if (!base.isBroken())
+			{
+				base.ShowNPCChest();
+			}
 		}
 	}
 

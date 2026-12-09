@@ -68,6 +68,8 @@ public class Consts
 
 	public const float hearingDistanceSoftish = 1.92f;
 
+	public const float hearingDistanceSoftMed = 4.7f;
+
 	public const float hearingDistanceMed = 7.4f;
 
 	public const float hearingDistanceLoud = 10.8f;

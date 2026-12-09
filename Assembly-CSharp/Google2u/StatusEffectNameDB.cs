@@ -31,17 +31,17 @@ namespace Google2u
 			"OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit", "DontHitOwnKind", "FleshFeast", "FleshFeast2", "HatesBlahds", "HatesCrepes", "UpperCrusty", "FleshFeast_Chinese",
 			"Zombify_Chinese", "Bloodlust_Chinese", "Addict_Chinese", "Withdrawal_Chinese", "Nicotine_Chinese", "AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "ResistBulletsTrait", "ResistBulletsTrait2", "HonorAmongThieves",
 			"HonorAmongThieves2", "Ooze", "Euphoric", "WerewolfAwareness", "FeelingLucky", "FeelingUnlucky", "ChanceAttacksDoZeroDamage", "ChanceAttacksDoZeroDamage2", "AttacksDamageAttacker", "AttacksDamageAttacker2",
-			"MeleeDestroysBullets", "CauseBiggerKnockback", "BlocksSometimesHit", "BlocksSometimesHit2", "MeleeHoldDeflectsBullets", "MeleeHoldDeflectsBullets2", "MeleeDestroysWalls", "MeleeDestroysWalls2", "ExplosionsDontDamageCauser", "ExplosionsBreakEverything",
-			"MoreAmmoInDroppedWeapons", "MoreAmmoInDroppedWeapons2", "ReloadWeaponsNewLevel", "BulletsCauseFire", "BulletsPassThroughObjects", "BulletsDestroyOtherBullets", "OperateSecretly", "TeleportAnytime", "HitObjectsNoNoise", "ThiefToolsMayNotSubtract",
-			"ThiefToolsMayNotSubtract2", "RandomPeopleAligned", "RandomPeopleAligned2", "MoreFollowersLessDamageToPlayer", "MoreFollowersLessDamageToPlayer2", "MoreFollowersCauseMoreDamage", "MoreFollowersCauseMoreDamage2", "AgentsFollowToNextLevel", "HealthItemsGiveFollowersExtraHealth", "HealthItemsGiveFollowersExtraHealth2",
-			"CannibalsNeutral", "MafiaAligned", "ChanceFreeShopItem", "ChanceFreeShopItem2", "MoneyAtLevelStart", "MoneyAtLevelStart2", "VendorsDropShopItem", "VendorsDropShopItem2", "BumpsDontEndCamouflage", "FailedAttacksDontEndCamouflage",
-			"FasterCharge", "ChargeMorePowerful", "ChargeNoTrip", "ChargeNoHealthLoss", "CannibalizeFaster", "CannibalizeMoreHealth", "CannibalizeNoAnnoy", "JokesNeverCauseHate", "JokesMoreSuccessful", "JokesAlwaysSuccessful",
-			"LessArrestXPLoss", "NoArrestXPLoss", "FasterLunge", "HackImmediate", "HackingMakesNoSound", "HacksBlowUpObjects", "PossessShorterCooldown", "NoDepossessHealthLoss", "NoPossessHate", "SlavesDontMutiny",
-			"BiggerSlaveHelmetExplosions", "LegalEnslavement", "AgentsDontSeePickpocket", "BiteFaster", "BiteGainMoreHealth", "BiteNoAnnoy", "BiteFullHealth", "WerewolfLastLonger", "WerewolfShorterCooldown", "WerewolfNoDizzy",
-			"FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown", "ZombiesFaster", "ZombiesStronger", "EnemiesDieWhenFleeing", "BuffFromMultipleKills", "BulletKnockouts", "FireproofSkin", "FireproofSkin2",
-			"FightsFires", "StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster",
-			"StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait", "SpeedTrait",
-			"AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese"
+			"CauseBiggerKnockback", "BlocksSometimesHit", "BlocksSometimesHit2", "MeleeHoldDeflectsBullets", "MeleeHoldDeflectsBullets2", "MeleeDestroysWalls", "MeleeDestroysWalls2", "ExplosionsDontDamageCauser", "ExplosionsBreakEverything", "MoreAmmoInDroppedWeapons",
+			"MoreAmmoInDroppedWeapons2", "ReloadWeaponsNewLevel", "BulletsCauseFire", "BulletsPassThroughObjects", "BulletsDestroyOtherBullets", "OperateSecretly", "TeleportAnytime", "HitObjectsNoNoise", "ThiefToolsMayNotSubtract", "ThiefToolsMayNotSubtract2",
+			"RandomPeopleAligned", "RandomPeopleAligned2", "MoreFollowersLessDamageToPlayer", "MoreFollowersLessDamageToPlayer2", "MoreFollowersCauseMoreDamage", "MoreFollowersCauseMoreDamage2", "AgentsFollowToNextLevel", "HealthItemsGiveFollowersExtraHealth", "HealthItemsGiveFollowersExtraHealth2", "CannibalsNeutral",
+			"MafiaAligned", "ChanceFreeShopItem", "ChanceFreeShopItem2", "MoneyAtLevelStart", "MoneyAtLevelStart2", "VendorsDropShopItem", "VendorsDropShopItem2", "BumpsDontEndCamouflage", "FailedAttacksDontEndCamouflage", "FasterCharge",
+			"ChargeMorePowerful", "ChargeNoTrip", "ChargeNoHealthLoss", "CannibalizeFaster", "CannibalizeMoreHealth", "CannibalizeNoAnnoy", "JokesNeverCauseHate", "JokesMoreSuccessful", "JokesAlwaysSuccessful", "LessArrestXPLoss",
+			"NoArrestXPLoss", "FasterLunge", "HackImmediate", "HackingMakesNoSound", "HacksBlowUpObjects", "PossessShorterCooldown", "NoDepossessHealthLoss", "NoPossessHate", "SlavesDontMutiny", "BiggerSlaveHelmetExplosions",
+			"LegalEnslavement", "AgentsDontSeePickpocket", "BiteFaster", "BiteGainMoreHealth", "BiteNoAnnoy", "BiteFullHealth", "WerewolfLastLonger", "WerewolfShorterCooldown", "WerewolfNoDizzy", "FasterZombieSpitCharge",
+			"NoZombieSpitHealthLoss", "NoChloroformCooldown", "ZombiesFaster", "ZombiesStronger", "EnemiesDieWhenFleeing", "BuffFromMultipleKills", "BulletKnockouts", "FireproofSkin", "FireproofSkin2", "FightsFires",
+			"StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster", "StandingStillCausesCamouflage",
+			"ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait", "SpeedTrait", "AccuracyTrait",
+			"StrengthTrait", "CannibalsNeutral_Chinese", "wwe"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -344,7 +344,6 @@ namespace Google2u
 			ChanceAttacksDoZeroDamage2,
 			AttacksDamageAttacker,
 			AttacksDamageAttacker2,
-			MeleeDestroysBullets,
 			CauseBiggerKnockback,
 			BlocksSometimesHit,
 			BlocksSometimesHit2,
@@ -446,7 +445,8 @@ namespace Google2u
 			SpeedTrait,
 			AccuracyTrait,
 			StrengthTrait,
-			CannibalsNeutral_Chinese
+			CannibalsNeutral_Chinese,
+			wwe
 		}
 	}
 }

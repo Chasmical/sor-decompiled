@@ -14,6 +14,10 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "MoneyAmt1", 17);
 		component.CreateRandomElement(randomList, "MoneyAmt2", 2);
 		component.CreateRandomElement(randomList, "MoneyAmt3", 1);
+		randomList = component.CreateRandomList("MoneyTier10", "Items", "Item");
+		component.CreateRandomElement(randomList, "MoneyAmt1", 10);
+		component.CreateRandomElement(randomList, "MoneyAmt2", 5);
+		component.CreateRandomElement(randomList, "MoneyAmt3", 2);
 		randomList = component.CreateRandomList("MoneyTier11", "Items", "Item");
 		component.CreateRandomElement(randomList, "MoneyAmt2", 14);
 		component.CreateRandomElement(randomList, "MoneyAmt3", 4);
@@ -99,11 +103,11 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Supplies2", component.tier2Standard);
 		component.CreateRandomElement(randomList, "Supplies3", component.tier3Standard);
 		randomList = component.CreateRandomList("Supplies1", "Items", "Item");
-		component.CreateRandomElement(randomList, "Everyday1", 3);
-		component.CreateRandomElement(randomList, "Tool1", 3);
-		component.CreateRandomElement(randomList, "Science1", 3);
-		component.CreateRandomElement(randomList, "Tech1", 3);
-		component.CreateRandomElement(randomList, "Junk", 3);
+		component.CreateRandomElement(randomList, "Everyday1", 2);
+		component.CreateRandomElement(randomList, "Tool1", 4);
+		component.CreateRandomElement(randomList, "Science1", 4);
+		component.CreateRandomElement(randomList, "Tech1", 4);
+		component.CreateRandomElement(randomList, "Junk", 4);
 		randomList = component.CreateRandomList("Supplies2", "Items", "Item");
 		component.CreateRandomElement(randomList, "Tool2", 3);
 		component.CreateRandomElement(randomList, "Science2", 3);
@@ -406,6 +410,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "FireExtinguisher", 3);
 		component.CreateRandomElement(randomList, "Necronomicon", 3);
 		component.CreateRandomElement(randomList, "MolotovCocktail", 3);
+		component.CreateRandomElement(randomList, "Shuriken", 3);
 		randomList = component.CreateRandomList("ShopkeeperRewards", "Items", "Item");
 		component.CreateRandomElement(randomList, "RocketLauncher", 3);
 		component.CreateRandomElement(randomList, "MachineGun", 3);
@@ -474,6 +479,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "FireExtinguisher", 3);
 		component.CreateRandomElement(randomList, "Necronomicon", 3);
 		component.CreateRandomElement(randomList, "MolotovCocktail", 3);
+		component.CreateRandomElement(randomList, "Shuriken", 3);
 		randomList = component.CreateRandomList("ShopkeeperSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Food", 5);
 		component.CreateRandomElement(randomList, "Medical2", 5);
@@ -484,7 +490,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Melee2", 2);
 		component.CreateRandomElement(randomList, "Armor1", 3);
 		component.CreateRandomElement(randomList, "Armor2", 2);
-		component.CreateRandomElement(randomList, "Everyday1", 3);
+		component.CreateRandomElement(randomList, "Everyday1", 2);
 		component.CreateRandomElement(randomList, "Tech2", 1);
 		component.CreateRandomElement(randomList, "Tool1", 1);
 		component.CreateRandomElement(randomList, "Tool2", 1);

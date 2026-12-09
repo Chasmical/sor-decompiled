@@ -35,7 +35,7 @@ public class Statue : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.24f, this.spr.transform.position.z);
+		this.spr.transform.localPosition = new Vector3(0f, 0.24f, 0f);
 		this.objectCollider.size = new Vector2(0.64f, this.objectCollider.size.y);
 		base.StartCoroutine(this.SetLightExtras());
 	}

@@ -88,6 +88,7 @@ public class Crate : ObjectReal
 				list.Add("LandMine");
 				list.Add("TimeBomb");
 				int count = list.Count;
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				while (list.Count > count - 3)
 				{
 					int num = global::UnityEngine.Random.Range(0, list.Count);
@@ -140,6 +141,7 @@ public class Crate : ObjectReal
 			}
 			else if (this.supplyCrate == "Scientist")
 			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				string text2 = this.gc.Choose<string>("Syringe", "Syringe", new string[] { "Syringe", "Syringe", "Syringe", "Syringe", "Syringe", "Syringe", "Giantizer", "Shrinker", "RagePoison", "ElectroPill" });
 				InvItem invItem3 = new InvItem();
 				if (text2 == "Syringe")

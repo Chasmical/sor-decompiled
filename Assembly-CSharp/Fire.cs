@@ -106,6 +106,8 @@ public class Fire : PlayfieldObject
 
 	public TileData curTileData;
 
+	public int numOwnChecks;
+
 	public static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -182,6 +184,7 @@ public class Fire : PlayfieldObject
 		this.hasObjectAgent = false;
 		this.wallOwner = -1;
 		this.wallStartingChunk = -1;
+		this.numOwnChecks = 0;
 		Fire.recentlyHitAgents = new List<Agent>();
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		if (!this.gc.serverPlayer)
@@ -265,10 +268,11 @@ public class Fire : PlayfieldObject
 	{
 		while (!this.destroying)
 		{
-			if (this.hasBurningObject && this.hasAgent)
+			if (this.hasBurningObject && this.hasAgent && (!this.agent.firefighter || (this.numOwnChecks <= 4 && this.generation == 0 && this.numOwnChecks != 0)))
 			{
 				this.gc.OwnCheck(this.agent, this.burningObject, "Fire", 0, this);
 			}
+			this.numOwnChecks++;
 			yield return new WaitForSeconds(0.2f);
 		}
 		yield break;
@@ -278,10 +282,11 @@ public class Fire : PlayfieldObject
 	{
 		while (!this.destroying)
 		{
-			if (this.hasAgent)
+			if (this.hasAgent && (!this.agent.firefighter || (this.numOwnChecks <= 4 && this.generation == 0 && this.numOwnChecks != 0)))
 			{
 				this.gc.OwnCheckPosition(this.agent, this.curPosition, 0);
 			}
+			this.numOwnChecks++;
 			yield return new WaitForSeconds(0.2f);
 		}
 		yield break;

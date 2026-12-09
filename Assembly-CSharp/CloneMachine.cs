@@ -10,6 +10,9 @@ public class CloneMachine : ObjectReal
 	public int itemsCloned;
 
 	[SyncVar]
+	public int peopleCloned;
+
+	[SyncVar]
 	public bool hacked;
 
 	public int itemLimit;
@@ -33,6 +36,7 @@ public class CloneMachine : ObjectReal
 	{
 		base.RevertAllVars();
 		this.NetworkitemsCloned = 0;
+		this.NetworkpeopleCloned = 0;
 		this.Networkhacked = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -287,7 +291,9 @@ public class CloneMachine : ObjectReal
 			if (this.gc.level6Ready)
 			{
 			}
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.peopleCloned);
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
+			this.NetworkpeopleCloned = this.peopleCloned + 1;
 		}
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
 		base.PlayAnim("MachineOperate", causerAgent);
@@ -358,6 +364,19 @@ public class CloneMachine : ObjectReal
 		}
 	}
 
+	public int NetworkpeopleCloned
+	{
+		get
+		{
+			return this.peopleCloned;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.peopleCloned, 2097152U);
+		}
+	}
+
 	public bool Networkhacked
 	{
 		get
@@ -367,7 +386,7 @@ public class CloneMachine : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.hacked, 2097152U);
+			base.SetSyncVar<bool>(value, ref this.hacked, 4194304U);
 		}
 	}
 
@@ -377,6 +396,7 @@ public class CloneMachine : ObjectReal
 		if (forceAll)
 		{
 			writer.WritePackedUInt32((uint)this.itemsCloned);
+			writer.WritePackedUInt32((uint)this.peopleCloned);
 			writer.Write(this.hacked);
 			return true;
 		}
@@ -391,6 +411,15 @@ public class CloneMachine : ObjectReal
 			writer.WritePackedUInt32((uint)this.itemsCloned);
 		}
 		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.peopleCloned);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
 		{
 			if (!flag2)
 			{
@@ -412,6 +441,7 @@ public class CloneMachine : ObjectReal
 		if (initialState)
 		{
 			this.itemsCloned = (int)reader.ReadPackedUInt32();
+			this.peopleCloned = (int)reader.ReadPackedUInt32();
 			this.hacked = reader.ReadBoolean();
 			return;
 		}
@@ -421,6 +451,10 @@ public class CloneMachine : ObjectReal
 			this.itemsCloned = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 2097152) != 0)
+		{
+			this.peopleCloned = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 4194304) != 0)
 		{
 			this.hacked = reader.ReadBoolean();
 		}

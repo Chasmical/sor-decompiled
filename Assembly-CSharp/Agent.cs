@@ -653,6 +653,8 @@ public class Agent : PlayfieldObject
 
 	public bool dontPickUpWeapons;
 
+	public bool diminutive;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -1493,6 +1495,7 @@ public class Agent : PlayfieldObject
 		this.hasSpecialAbilityArm2 = false;
 		this.mustSpillMoney = false;
 		this.dontPickUpWeapons = false;
+		this.diminutive = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -1822,9 +1825,7 @@ public class Agent : PlayfieldObject
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
 			this.agentID = this.gc.agentCount++;
-			this.gc.agentDic.Add(this.agentID, this);
 			this.gc.agentList.Add(this);
-			this.gc.agentDicWithBackups.Add(this.agentID, this);
 			this.gc.agentListWithBackups.Add(this);
 		}
 		else if (base.name != "DummyAgent")
@@ -1924,9 +1925,7 @@ public class Agent : PlayfieldObject
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
 			this.agentID = this.gc.agentCount++;
-			this.gc.agentDic.Add(this.agentID, this);
 			this.gc.agentList.Add(this);
-			this.gc.agentDicWithBackups.Add(this.agentID, this);
 			this.gc.agentListWithBackups.Add(this);
 		}
 		else if (base.name != "DummyAgent")
@@ -2902,6 +2901,7 @@ public class Agent : PlayfieldObject
 
 	public void SetupAgentStats(string transformationType)
 	{
+		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agentID);
 		if (this.isDummy)
 		{
 			this.objectMultExtraVars.NetworksuperSpecialAbility = false;
@@ -3169,7 +3169,6 @@ public class Agent : PlayfieldObject
 				this.SetSpeed(3);
 				this.statusEffects.GiveSpecialAbility("InvisibleLimitedItem");
 				this.statusEffects.AddTrait("Backstabber");
-				this.statusEffects.AddTrait("SleepKiller");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
@@ -3826,6 +3825,7 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.AddJob("Hack", 5);
 				this.inventory.AddItemPlayerStart("Translator", 0);
+				this.inventory.AddItemPlayerStart("QuickEscapeTeleporter", 0);
 				this.inventory.AddItemPlayerStart("HologramItem", 3);
 				if (this.gc.version == "Alpha E3")
 				{
@@ -4225,8 +4225,8 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 0;
 				this.modToughness = 0;
 				this.modVigilant = 0;
-				this.shirtless = true;
-				this.pantsless = true;
+				this.agentHitboxScript.SetShirtless(true);
+				this.agentHitboxScript.SetPantsless(true);
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 				this.agentHitboxScript.GetColorFromString("Red", "Eyes");
 				this.cantChallengeToFight = true;
@@ -4618,7 +4618,7 @@ public class Agent : PlayfieldObject
 				}
 				this.inventory.AddItemPlayerStart("Steroids", 0);
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
-				this.shirtless = true;
+				this.agentHitboxScript.SetShirtless(true);
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Melee");
 				this.agentCategories.Add("Defense");
@@ -5477,97 +5477,89 @@ public class Agent : PlayfieldObject
 				break;
 			}
 			List<string> list2 = new List<string>();
-			List<int> list3 = new List<int>();
-			list2.Add(string.Empty);
-			list2.Add(string.Empty);
-			list2.Add(string.Empty);
-			list3.Add(0);
-			list3.Add(0);
-			list3.Add(0);
-			for (int k = 0; k < 7; k++)
+			list2.Add("Melee");
+			list2.Add("Guns");
+			list2.Add("Defense");
+			list2.Add("Movement");
+			list2.Add("Trade");
+			list2.Add("Social");
+			list2.Add("Stealth");
+			for (int k = 0; k < list2.Count; k++)
 			{
-				int num2 = 0;
-				string text2 = string.Empty;
-				switch (k)
+				string text2 = list2[k];
+				int num2 = global::UnityEngine.Random.Range(k, list2.Count);
+				list2[k] = list2[num2];
+				list2[num2] = text2;
+			}
+			List<string> list3 = new List<string>();
+			List<int> list4 = new List<int>();
+			list3.Add(string.Empty);
+			list3.Add(string.Empty);
+			list3.Add(string.Empty);
+			list4.Add(0);
+			list4.Add(0);
+			list4.Add(0);
+			for (int l = 0; l < 7; l++)
+			{
+				int num3 = 0;
+				string text3 = string.Empty;
+				text3 = list2[l];
+				for (int m = 0; m < list.Count; m++)
 				{
-				case 0:
-					text2 = "Melee";
-					break;
-				case 1:
-					text2 = "Guns";
-					break;
-				case 2:
-					text2 = "Defense";
-					break;
-				case 3:
-					text2 = "Movement";
-					break;
-				case 4:
-					text2 = "Trade";
-					break;
-				case 5:
-					text2 = "Social";
-					break;
-				case 6:
-					text2 = "Stealth";
-					break;
-				}
-				for (int l = 0; l < list.Count; l++)
-				{
-					if (list[l] == text2)
+					if (list[m] == text3)
 					{
-						num2++;
+						num3++;
 					}
 				}
-				if (num2 > list3[0])
+				if (num3 > list4[0])
 				{
-					list2[2] = list2[1];
 					list3[2] = list3[1];
-					list2[1] = list2[0];
+					list4[2] = list4[1];
 					list3[1] = list3[0];
-					list2[0] = text2;
-					list3[0] = num2;
+					list4[1] = list4[0];
+					list3[0] = text3;
+					list4[0] = num3;
 				}
-				else if (num2 > list3[1])
+				else if (num3 > list4[1])
 				{
-					list2[2] = list2[1];
 					list3[2] = list3[1];
-					list2[1] = text2;
-					list3[1] = num2;
+					list4[2] = list4[1];
+					list3[1] = text3;
+					list4[1] = num3;
 				}
-				else if (num2 > list3[2])
+				else if (num3 > list4[2])
 				{
-					list2[2] = text2;
-					list3[2] = num2;
+					list3[2] = text3;
+					list4[2] = num3;
 				}
 			}
 			Debug.Log(string.Concat(new object[]
 			{
 				this,
 				" - ",
-				list2[0],
+				list3[0],
 				" - ",
-				list3[0]
+				list4[0]
 			}));
 			Debug.Log(string.Concat(new object[]
 			{
 				this,
 				" - ",
-				list2[1],
+				list3[1],
 				" - ",
-				list3[1]
+				list4[1]
 			}));
 			Debug.Log(string.Concat(new object[]
 			{
 				this,
 				" - ",
-				list2[2],
+				list3[2],
 				" - ",
-				list3[2]
+				list4[2]
 			}));
-			this.category1 = list2[0];
-			this.category2 = list2[1];
-			this.category3 = list2[2];
+			this.category1 = list3[0];
+			this.category2 = list3[1];
+			this.category3 = list3[2];
 		}
 	}
 
@@ -6146,15 +6138,36 @@ public class Agent : PlayfieldObject
 		int num = this.gc.sessionData.debtAmount[this.isPlayer - 1];
 		if (this.statusEffects.hasStatusEffect("InDebt"))
 		{
-			num = (int)((float)num * 1.25f);
+			if (this.statusEffects.hasTrait("CanBorrowMoney"))
+			{
+				num = (int)((float)num * 1.1f);
+			}
+			else
+			{
+				num = (int)((float)num * 1.25f);
+			}
 		}
 		else if (this.statusEffects.hasStatusEffect("InDebt2"))
 		{
-			num = (int)((float)num * 1.5f);
+			if (this.statusEffects.hasTrait("CanBorrowMoney"))
+			{
+				num = (int)((float)num * 1.2f);
+			}
+			else
+			{
+				num = (int)((float)num * 1.5f);
+			}
 		}
 		else if (this.statusEffects.hasStatusEffect("InDebt3"))
 		{
-			num = (int)((float)num * 1.75f);
+			if (this.statusEffects.hasTrait("CanBorrowMoney"))
+			{
+				num = (int)((float)num * 1.3f);
+			}
+			else
+			{
+				num = (int)((float)num * 1.75f);
+			}
 		}
 		return num;
 	}
@@ -6862,9 +6875,9 @@ public class Agent : PlayfieldObject
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Agent.<>f__switch$map11 == null)
+			if (Agent.<>f__switch$map12 == null)
 			{
-				Agent.<>f__switch$map11 = new Dictionary<string, int>(81)
+				Agent.<>f__switch$map12 = new Dictionary<string, int>(81)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -6950,7 +6963,7 @@ public class Agent : PlayfieldObject
 				};
 			}
 			int num;
-			if (Agent.<>f__switch$map11.TryGetValue(myAction, out num))
+			if (Agent.<>f__switch$map12.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

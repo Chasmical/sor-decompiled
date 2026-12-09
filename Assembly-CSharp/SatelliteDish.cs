@@ -56,7 +56,7 @@ public class SatelliteDish : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.16f, this.spr.transform.position.z);
+		this.spr.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 		this.objectCollider.offset = new Vector2(0f, 0.04f);
 		this.objectCollider.size = new Vector2(0.96f, 0.32f);
 		base.MinimapDisplay();

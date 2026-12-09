@@ -372,6 +372,16 @@ public class Unlocks : MonoBehaviour
 				catch
 				{
 				}
+				try
+				{
+					unlockSaveData.storedItem2 = this.gc.sessionDataBig.storedItem2;
+					unlockSaveData.storedItem3 = this.gc.sessionDataBig.storedItem3;
+					unlockSaveData.storedItem4 = this.gc.sessionDataBig.storedItem4;
+					unlockSaveData.storedItem5 = this.gc.sessionDataBig.storedItem5;
+				}
+				catch
+				{
+				}
 				unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
 				try
@@ -386,6 +396,26 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
 				unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
 				unlockSaveData.currentVersion = this.gc.version;
+				try
+				{
+					unlockSaveData.loadoutList = new List<Unlock>[30];
+					for (int i = 0; i < this.gc.sessionDataBig.loadoutList.Length; i++)
+					{
+						unlockSaveData.loadoutList[i] = new List<Unlock>();
+						if (this.gc.sessionDataBig.loadoutList[i] != null)
+						{
+							for (int j = 0; j < this.gc.sessionDataBig.loadoutList[i].Count; j++)
+							{
+								Unlock unlock = this.gc.sessionDataBig.loadoutList[i][j];
+								unlockSaveData.loadoutList[i].Add(unlock);
+							}
+						}
+					}
+				}
+				catch
+				{
+					Debug.LogError("LoadoutList Save Error");
+				}
 				Debug.Log("SAVE UNLOCK DATA");
 				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
@@ -570,6 +600,16 @@ public class Unlocks : MonoBehaviour
 					catch
 					{
 					}
+					try
+					{
+						this.gc.sessionDataBig.storedItem2 = unlockSaveData.storedItem2;
+						this.gc.sessionDataBig.storedItem3 = unlockSaveData.storedItem3;
+						this.gc.sessionDataBig.storedItem4 = unlockSaveData.storedItem4;
+						this.gc.sessionDataBig.storedItem5 = unlockSaveData.storedItem5;
+					}
+					catch
+					{
+					}
 					this.gc.sessionDataBig.totalDeaths = unlockSaveData.totalDeaths;
 					this.gc.sessionDataBig.totalWins = unlockSaveData.totalWins;
 					try
@@ -583,6 +623,25 @@ public class Unlocks : MonoBehaviour
 					this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
 					this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
 					this.gc.sessionDataBig.viewedReadThis = unlockSaveData.viewedReadThis;
+					try
+					{
+						for (int k = 0; k < unlockSaveData.loadoutList.Length; k++)
+						{
+							this.gc.sessionDataBig.loadoutList[k] = new List<Unlock>();
+							if (unlockSaveData.loadoutList[k] != null)
+							{
+								for (int l = 0; l < unlockSaveData.loadoutList[k].Count; l++)
+								{
+									Unlock unlock = unlockSaveData.loadoutList[k][l];
+									this.gc.sessionDataBig.loadoutList[k].Add(unlock);
+								}
+							}
+						}
+					}
+					catch
+					{
+						Debug.LogError("LoadoutList Load Error");
+					}
 					if (this.gc.sessionDataBig.nuggets > 99)
 					{
 						this.gc.sessionDataBig.nuggets = 99;
@@ -624,6 +683,16 @@ public class Unlocks : MonoBehaviour
 				catch
 				{
 				}
+				try
+				{
+					unlockSaveData2.storedItem2 = this.gc.sessionDataBig.storedItem2;
+					unlockSaveData2.storedItem3 = this.gc.sessionDataBig.storedItem3;
+					unlockSaveData2.storedItem4 = this.gc.sessionDataBig.storedItem4;
+					unlockSaveData2.storedItem5 = this.gc.sessionDataBig.storedItem5;
+				}
+				catch
+				{
+				}
 				unlockSaveData2.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData2.totalWins = this.gc.sessionDataBig.totalWins;
 				try
@@ -638,6 +707,26 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData2.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
 				unlockSaveData2.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
 				unlockSaveData2.currentVersion = this.gc.version;
+				try
+				{
+					unlockSaveData2.loadoutList = new List<Unlock>[30];
+					for (int m = 0; m < this.gc.sessionDataBig.loadoutList.Length; m++)
+					{
+						unlockSaveData2.loadoutList[m] = new List<Unlock>();
+						if (this.gc.sessionDataBig.loadoutList[m] != null)
+						{
+							for (int n = 0; n < this.gc.sessionDataBig.loadoutList[m].Count; n++)
+							{
+								Unlock unlock2 = this.gc.sessionDataBig.loadoutList[m][n];
+								unlockSaveData2.loadoutList[m].Add(unlock2);
+							}
+						}
+					}
+				}
+				catch
+				{
+					Debug.LogError("LoadoutList Save Error 2");
+				}
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					this.gc.consoleFunctions.SaveData(unlockSaveData2, saveSlotText + "GameUnlocks");
@@ -901,51 +990,97 @@ public class Unlocks : MonoBehaviour
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("QuickGame", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("ContinuesMode", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoSlums", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoIndustrial", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoPark", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoDowntown", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoUptown", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("Endless", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("Sandbox", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_HarmAtIntervals", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_DropBombs", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_Ooze", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_WarZone", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_StatusEffectChange", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_Zombies", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_FindBombs", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_Lockdown", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_Riot", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_Killer", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoD_Bounty", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.unavailable = true;
 		unlock = new Unlock("NoCustomCharacters", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
-		if (this.gc.level6Ready)
+		unlock2.unavailable = true;
+		unlock = new Unlock("SuperSpecialCharacters", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("NewCharacterEveryLevel");
+		unlock2.unavailable = true;
+		unlock = new Unlock("SpeedRun", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		if (this.gc.releaseReady)
 		{
-			unlock = new Unlock("SuperSpecialCharacters", "Challenge", true);
+			unlock = new Unlock("ZombiesWelcome", "Challenge", true);
 			unlock2 = this.AddUnlock(unlock);
-			unlock2.cancellations.Add("NewCharacterEveryLevel");
+			unlock = new Unlock("SupercopsReplaceCops", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("MoneyRewards", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("GorillaTown", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("ManyWerewolf", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("HighCost", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("AssassinsEveryLevel", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("DoctorsMoreImportant", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("BigKnockbackForAll", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("NoCowards", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+			unlock = new Unlock("CannibalsDontAttack", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
 		}
 		this.AddUnlock("Assassin", "Agent", false);
 		this.AddUnlock("Athlete", "Agent", false);
@@ -1090,6 +1225,7 @@ public class Unlocks : MonoBehaviour
 			unlock5 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
 			unlock6 = this.AddUnlock(unlock5);
 			unlock6.cancellations.Add("CannibalizeRestoresHealth");
+			unlock5.onlyInCharacterCreation = true;
 		}
 		unlock5 = new Unlock("DontHitAligned", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1262,19 +1398,15 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
 		unlock5.unavailable = true;
-		unlock5 = new Unlock("MeleeHoldDeflectsBullets", "Trait", false, num4, 0, num14);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.categories.Add("Melee");
-		unlock6.categories.Add("Defense");
-		unlock5 = new Unlock("MeleeHoldDeflectsBullets2", "Trait", false, 0, 0, num15);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.categories.Add("Melee");
-		unlock6.categories.Add("Defense");
-		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
 		unlock5 = new Unlock("MeleeDestroysWalls", "Trait", false, num5, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
+		unlock6.upgrade = "MeleeDestroysWalls2";
+		unlock5 = new Unlock("MeleeDestroysWalls2", "Trait", false, 0, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.categories.Add("Melee");
+		unlock6.isUpgrade = true;
+		unlock5.unavailable = true;
 		unlock5 = new Unlock("HardToShoot", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
@@ -1351,7 +1483,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("OperateQuickly");
 		unlock6.categories.Add("Stealth");
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("DontTriggerFloorHazards", "Trait", true, 0, 0, num13);
+		unlock5 = new Unlock("DontTriggerFloorHazards", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Stealth");
 		unlock5 = new Unlock("IgnoreLasers", "Trait", false, num, 0, num12);
@@ -1370,14 +1502,10 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("NoOwnCheckOnBreak", "Trait", false, num3, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Social");
-		unlock5 = new Unlock("NoStealPenalty", "Trait", false, num4, 0, num14);
+		unlock5 = new Unlock("NoStealPenalty", "Trait", false, num2, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("NoOwnCheckOnBreak");
 		unlock6.categories.Add("Social");
-		unlock6.categories.Add("Stealth");
-		unlock5 = new Unlock("SleepKiller", "Trait", false, num2, 0, num11);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Stealth");
 		unlock5 = new Unlock("TeleportAnytime", "Trait", false, num3, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1696,7 +1824,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.recommendations.Add("DrinkMixer");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Social");
-		unlock5 = new Unlock("CanBorrowMoney", "Trait", false, 0, 0, num13);
+		unlock5 = new Unlock("CanBorrowMoney", "Trait", false, 0, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Businessman");
 		unlock6.onlyInCharacterCreation = true;
@@ -2262,7 +2390,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("AmmoStealer");
 		unlock7 = new Unlock("MiniFridge", "Item", true, 0, num7, num27);
 		unlock8 = this.AddUnlock(unlock7);
-		unlock7 = new Unlock("FoodProcessor", "Item", false, num3, num8, num29);
+		unlock7 = new Unlock("FoodProcessor", "Item", false, num3, num8, num28);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("KillProfiterHealth", "Item", false, num4, num9, num30);
 		unlock8 = this.AddUnlock(unlock7);
@@ -2729,6 +2857,8 @@ public class Unlocks : MonoBehaviour
 				this.gc.nameDB.GetName("Fire", "Object"),
 				" x",
 				this.fireUnlockAmount,
+				"\n",
+				this.gc.nameDB.GetName("WithFireExtinguisher", "Interface"),
 				"\n",
 				this.gc.nameDB.GetName("InSingleGame", "Unlock")
 			});

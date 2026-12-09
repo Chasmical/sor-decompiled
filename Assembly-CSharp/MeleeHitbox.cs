@@ -37,6 +37,8 @@ public class MeleeHitbox : MonoBehaviour
 
 	private RaycastHit2D[] hitsAlloc;
 
+	public MeleeColliderBox meleeColliderBox;
+
 	public LayerMask myLayerMask;
 
 	public void RevertAllVars()
@@ -78,6 +80,7 @@ public class MeleeHitbox : MonoBehaviour
 		this.myMelee.meshRendererMeleeH.enabled = false;
 		this.myMelee.meleeColliders.go.SetActive(false);
 		this.myMelee.depletedDuringThisAttack = false;
+		this.myMelee.depletedDuringThisAttackAmount = 0;
 		this.objectList.Clear();
 		this.canHitMore = true;
 		this.myMelee.agent.weaponCooldown = 0f;
@@ -929,6 +932,7 @@ public class MeleeHitbox : MonoBehaviour
 							}
 						}
 						agent3.Damage(this.myMelee, fromClient);
+						this.myMelee.agent.relationships.FollowerAlert(agent3);
 						if (agent3.statusEffects.hasTrait("AttacksDamageAttacker2"))
 						{
 							int num = agent3.DetermineLuck(20, "AttacksDamageAttacker", true);
@@ -1331,7 +1335,7 @@ public class MeleeHitbox : MonoBehaviour
 						num14 = 50;
 						num15 = 200;
 					}
-					if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2"))
+					if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2") && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
 					{
 						num11 = 0;
 						num12 = 0;
@@ -1339,7 +1343,7 @@ public class MeleeHitbox : MonoBehaviour
 						num14 = 0;
 						num15 = 0;
 					}
-					else if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls"))
+					else if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls") && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
 					{
 						num11 = 0;
 						num12 = 0;
@@ -1376,6 +1380,15 @@ public class MeleeHitbox : MonoBehaviour
 								this.gc.FreezeFrames(3);
 							}
 							flag6 = true;
+							if (this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
+							{
+								if (this.myMelee.depletedDuringThisAttack && this.myMelee.agent.inventory.equippedWeapon.invItemCount > 0)
+								{
+									this.myMelee.depletedDuringThisAttack = false;
+									this.myMelee.agent.inventory.equippedWeapon.invItemCount += this.myMelee.depletedDuringThisAttackAmount;
+								}
+								this.myMelee.agent.inventory.DepleteMelee(40);
+							}
 						}
 					}
 					if (this.myMelee.hitParticlesTr != null && this.myMelee.meleeContainerTr != null)

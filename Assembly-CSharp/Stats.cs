@@ -37,6 +37,8 @@ public class Stats : MonoBehaviour
 
 	public int[] itemsUsed;
 
+	public float timeTakenTotal;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -65,6 +67,7 @@ public class Stats : MonoBehaviour
 		this.itemsUsed = new int[10];
 		this.gunsUsed = new bool[10];
 		this.meleeUsed = new bool[10];
+		this.timeTakenTotal = 0f;
 	}
 
 	public void AddToStat(Agent myAgent, string statName, int numPoints)
@@ -160,12 +163,18 @@ public class Stats : MonoBehaviour
 
 	public void UpdateStats()
 	{
+		bool flag = false;
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			if (!this.gc.playerAgentList[i].stopTime && this.gc.playerAgentList[i].localPlayer && this.gc.loadCompleteReally)
 			{
 				this.timeTaken[this.gc.playerAgentList[i].isPlayer] += Time.deltaTime;
+				flag = true;
 			}
+		}
+		if (flag)
+		{
+			this.timeTakenTotal += Time.deltaTime;
 		}
 	}
 }

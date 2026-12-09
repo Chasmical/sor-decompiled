@@ -2192,20 +2192,27 @@ public class MenuGUI : MonoBehaviour
 		global::UnityEngine.Random.InitState(this.dailyRunSeed.GetHashCode());
 		List<string> slotAgentTypes = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>().slotAgentTypes;
 		this.dailyRunCharacter = slotAgentTypes[global::UnityEngine.Random.Range(0, slotAgentTypes.Count - 1)];
-		List<Unlock> challengeUnlocks = this.gc.sessionDataBig.challengeUnlocks;
+		List<Unlock> list = new List<Unlock>();
+		for (int i = 0; i < this.gc.sessionDataBig.challengeUnlocks.Count; i++)
+		{
+			if (!this.gc.sessionDataBig.challengeUnlocks[i].unavailable)
+			{
+				list.Add(this.gc.sessionDataBig.challengeUnlocks[i]);
+			}
+		}
 		this.dailyRunMutatorCount = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2, 3 });
 		this.dailyRunMutator = string.Empty;
 		this.dailyRunMutator2 = string.Empty;
 		this.dailyRunMutator3 = string.Empty;
 		Unlock unlock = null;
 		Unlock unlock2 = null;
-		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 22)];
+		Unlock unlock3 = list[global::UnityEngine.Random.Range(0, list.Count)];
 		this.dailyRunMutator = unlock3.unlockName;
 		if (this.dailyRunMutatorCount > 1)
 		{
 			do
 			{
-				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 22)];
+				unlock = list[global::UnityEngine.Random.Range(0, list.Count)];
 				this.dailyRunMutator2 = unlock.unlockName;
 			}
 			while (this.dailyRunMutator2 == this.dailyRunMutator || unlock.cancellations.Contains(this.dailyRunMutator));
@@ -2214,7 +2221,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			do
 			{
-				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 22)];
+				unlock2 = list[global::UnityEngine.Random.Range(0, list.Count)];
 				this.dailyRunMutator3 = unlock2.unlockName;
 			}
 			while (this.dailyRunMutator3 == this.dailyRunMutator || unlock2.cancellations.Contains(this.dailyRunMutator) || this.dailyRunMutator3 == this.dailyRunMutator2 || unlock2.cancellations.Contains(this.dailyRunMutator2));
@@ -3772,6 +3779,7 @@ public class MenuGUI : MonoBehaviour
 			GameObject gameObject6 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("ControllerGroup").transform.Find("ControllerSettingsGroup").transform.Find("ButtonLayoutGroup").transform.Find("RemoveButton").gameObject;
 			gameObject5.transform.position = gameObject6.transform.position;
 			gameObject6.SetActive(false);
+			gameObject5.SetActive(false);
 		}
 	}
 
@@ -5439,11 +5447,20 @@ public class MenuGUI : MonoBehaviour
 			this.resumingMultGame = false;
 			return;
 		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		base.StartCoroutine(this.PressedStartHostMatch2(text2, text, text3));
 	}
 
 	private IEnumerator PressedStartHostMatch2(string myHostPlayerName, string myHostName, string myHostPassword)
 	{
+		if (this.gc.networkManagerExtra.usingNATTraversal)
+		{
+			this.OpenConnecting();
+		}
+		else
+		{
+			this.OpenConnecting();
+		}
 		if (this.gc.logoAnimationOn)
 		{
 			this.gc.audioHandler.MusicFade();
@@ -5519,14 +5536,6 @@ public class MenuGUI : MonoBehaviour
 		this.currentConnectingType = "Host";
 		this.startingGame = true;
 		this.gc.multiplayerMode = true;
-		if (this.gc.networkManagerExtra.usingNATTraversal)
-		{
-			this.OpenConnecting();
-		}
-		else
-		{
-			this.OpenConnecting();
-		}
 		if (this.gc.consoleVersion)
 		{
 			this.gc.networkManagerExtra.CreateMatchConsole(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
@@ -5580,6 +5589,7 @@ public class MenuGUI : MonoBehaviour
 			this.resumingMultGame = false;
 			return;
 		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		base.StartCoroutine(this.PressedStartLANHostButton2(text, text2));
 	}
 
@@ -5876,6 +5886,7 @@ public class MenuGUI : MonoBehaviour
 			this.OpenNotification();
 			return;
 		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		if (this.gc.consoleVersion)
 		{
 			text = this.gc.consoleFunctions.GetUserName();
@@ -5953,6 +5964,7 @@ public class MenuGUI : MonoBehaviour
 			this.OpenNotification();
 			return;
 		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.gc.sessionDataBig.multPlayerName = text;
 		this.gc.sessionDataBig.multGameType = "LAN";
 		this.gc.sessionDataBig.passwordProtection = true;
@@ -6002,6 +6014,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatch2(string myPassword)
 	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.ClosePasswordEntry();
 		this.currentConnectingType = "Client";
 		if (this.gc.networkManagerExtra.usingNATTraversal)
@@ -9388,6 +9401,14 @@ public class MenuGUI : MonoBehaviour
 			return this.gc.playerControl.buttonBack;
 		case "back button":
 			return this.gc.playerControl.buttonBack;
+		case "View":
+			return this.gc.playerControl.buttonBack;
+		case "View button":
+			return this.gc.playerControl.buttonBack;
+		case "view":
+			return this.gc.playerControl.buttonBack;
+		case "view button":
+			return this.gc.playerControl.buttonBack;
 		case "minus":
 			return this.gc.playerControl.buttonBack;
 		case "Minus":
@@ -9409,6 +9430,22 @@ public class MenuGUI : MonoBehaviour
 		case "plus button":
 			return this.gc.playerControl.buttonStart;
 		case "Plus button":
+			return this.gc.playerControl.buttonStart;
+		case "Start":
+			return this.gc.playerControl.buttonStart;
+		case "Start button":
+			return this.gc.playerControl.buttonStart;
+		case "start":
+			return this.gc.playerControl.buttonStart;
+		case "start button":
+			return this.gc.playerControl.buttonStart;
+		case "Menu":
+			return this.gc.playerControl.buttonStart;
+		case "Menu button":
+			return this.gc.playerControl.buttonStart;
+		case "menu":
+			return this.gc.playerControl.buttonStart;
+		case "menu button":
 			return this.gc.playerControl.buttonStart;
 		case "Joystick1Button4":
 			return this.gc.playerControl.buttonLB;

@@ -899,17 +899,14 @@ public class PoolsScene : MonoBehaviour
 			for (int i = 0; i < objectIterator; i++)
 			{
 				ObjectReal objectReal = value.objectRealList[i];
-				if (objectReal.simpleObject)
+				flag = true;
+				try
 				{
-					flag = true;
-					try
-					{
-						this.ResetObjectReal(objectReal, value);
-					}
-					catch
-					{
-						Debug.LogError("Error in ResetObjectRealClient: " + objectReal);
-					}
+					this.ResetObjectReal(objectReal, value);
+				}
+				catch
+				{
+					Debug.LogError("Error in ResetObjectRealClient: " + objectReal);
 				}
 			}
 			if (flag)
@@ -1574,7 +1571,10 @@ public class PoolsScene : MonoBehaviour
 		if (!this.gc.loadLevel.quittingToMainMenu)
 		{
 			ObjectReal component = spawned.GetComponent<ObjectReal>();
-			this.RemoveObjectReal(component);
+			if (component.objectName != string.Empty)
+			{
+				this.RemoveObjectReal(component);
+			}
 		}
 	}
 

@@ -88,6 +88,7 @@ public class GasVent : ObjectReal
 		}
 		if (this.gc.serverPlayer && !this.fumigationSelected && this.gc.levelTheme == 1 && (this.startingChunkReal.description == "Hideout" || this.startingChunkReal.description == "Factory"))
 		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			string text = this.gc.rnd.RandomSelect("FumigatingHideout", "Scenarios");
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
@@ -137,6 +138,7 @@ public class GasVent : ObjectReal
 			}
 			if (!flag)
 			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				this.NetworkinitialContents = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "Confused" });
 				this.contents.Add(this.initialContents);
 				for (int l = 0; l < this.gc.agentList.Count; l++)

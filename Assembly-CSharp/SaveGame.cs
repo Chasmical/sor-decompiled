@@ -851,6 +851,13 @@ public class SaveGame : MonoBehaviour
 					{
 					}
 					saveGameData.confused = this.gc.sessionData.confused;
+					try
+					{
+						saveGameData.diminutive = this.gc.sessionData.diminutive;
+					}
+					catch
+					{
+					}
 					saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
 					try
 					{
@@ -1026,6 +1033,13 @@ public class SaveGame : MonoBehaviour
 					saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
 					try
 					{
+						saveGameData.timeTakenTotal = this.gc.sessionData.timeTakenTotal;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.stockPrice = this.gc.sessionData.stockPrice;
 						saveGameData.currentStockPrice = this.gc.sessionData.currentStockPrice;
 					}
@@ -1072,6 +1086,30 @@ public class SaveGame : MonoBehaviour
 					saveGameData.usedChunks = this.gc.sessionData.usedChunks;
 					saveGameData.challenges = this.gc.sessionDataBig.challenges;
 					saveGameData.originalChallenges = this.gc.sessionDataBig.originalChallenges;
+					try
+					{
+						foreach (KeyValuePair<string, RandomList> keyValuePair in this.gc.sessionData.randomListTable)
+						{
+							saveGameData.randomListTableKeys.Add(keyValuePair.Key);
+							saveGameData.randomListTableObjects.Add(keyValuePair.Value);
+						}
+					}
+					catch
+					{
+						Debug.LogError("Couldn't Save rand data");
+					}
+					try
+					{
+						foreach (KeyValuePair<string, RandomList> keyValuePair2 in this.gc.sessionData.randomListTableStatic)
+						{
+							saveGameData.randomListTableStaticKeys.Add(keyValuePair2.Key);
+							saveGameData.randomListTableStaticObjects.Add(keyValuePair2.Value);
+						}
+					}
+					catch
+					{
+						Debug.LogError("Couldn't Save rand data 2");
+					}
 					saveGameData.coopMode = this.gc.sessionDataBig.coopMode;
 					saveGameData.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
 					saveGameData.threePlayer = this.gc.sessionDataBig.threePlayer;
@@ -1263,6 +1301,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.confused = saveGameData.confused;
 				try
 				{
+					this.gc.sessionData.diminutive = saveGameData.diminutive;
+				}
+				catch
+				{
+				}
+				try
+				{
 					this.gc.sessionData.upperCrusty = saveGameData.upperCrusty;
 				}
 				catch
@@ -1435,6 +1480,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
 				try
 				{
+					this.gc.sessionData.timeTakenTotal = saveGameData.timeTakenTotal;
+				}
+				catch
+				{
+				}
+				try
+				{
 					this.gc.sessionData.stockPrice = saveGameData.stockPrice;
 					this.gc.sessionData.currentStockPrice = saveGameData.currentStockPrice;
 				}
@@ -1508,6 +1560,30 @@ public class SaveGame : MonoBehaviour
 				this.gc.challenges = this.gc.sessionDataBig.challenges;
 				this.gc.originalChallenges = this.gc.sessionDataBig.originalChallenges;
 				this.gc.SetDailyRunText();
+				try
+				{
+					this.gc.sessionData.randomListTable.Clear();
+					for (int num3 = 0; num3 < saveGameData.randomListTableKeys.Count; num3++)
+					{
+						this.gc.sessionData.randomListTable.Add(saveGameData.randomListTableKeys[num3], saveGameData.randomListTableObjects[num3]);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't Load rand data");
+				}
+				try
+				{
+					this.gc.sessionData.randomListTableStatic.Clear();
+					for (int num4 = 0; num4 < saveGameData.randomListTableStaticKeys.Count; num4++)
+					{
+						this.gc.sessionData.randomListTableStatic.Add(saveGameData.randomListTableStaticKeys[num4], saveGameData.randomListTableStaticObjects[num4]);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't Load rand data 2");
+				}
 				this.gc.sessionDataBig.coopMode = saveGameData.coopMode;
 				this.gc.sessionDataBig.fourPlayerMode = saveGameData.fourPlayerMode;
 				this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;
@@ -1652,6 +1728,13 @@ public class SaveGame : MonoBehaviour
 			{
 			}
 			this.gc.sessionData.confused[playerColor] = saveGameData.confused[loadedPlayerColor];
+			try
+			{
+				this.gc.sessionData.diminutive[playerColor] = saveGameData.diminutive[loadedPlayerColor];
+			}
+			catch
+			{
+			}
 			try
 			{
 				this.gc.sessionData.upperCrusty[playerColor] = saveGameData.upperCrusty[loadedPlayerColor];
@@ -1800,6 +1883,13 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
 			this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
 			this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
+			try
+			{
+				this.gc.sessionData.timeTakenTotal = saveGameData.timeTakenTotal;
+			}
+			catch
+			{
+			}
 			try
 			{
 				this.gc.sessionData.stockPrice = saveGameData.stockPrice;

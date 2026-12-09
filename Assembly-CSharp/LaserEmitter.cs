@@ -327,6 +327,7 @@ public class LaserEmitter : ObjectReal
 			}
 			if (this.securityType == string.Empty || this.securityType == null)
 			{
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				this.NetworksecurityType = list[global::UnityEngine.Random.Range(0, list.Count)];
 			}
 			this.otherLaserEmitter.NetworksecurityType = this.securityType;

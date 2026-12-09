@@ -39,7 +39,7 @@ public class Fountain : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.24f, this.spr.transform.position.z);
+		this.spr.transform.localPosition = new Vector3(0f, 0.24f, 0f);
 		this.objectCollider.size = new Vector2(1.12f, this.objectCollider.size.y);
 		this.objectHitbox.size = new Vector2(0.6f, this.objectHitbox.size.y);
 		base.StartCoroutine(this.SetLightExtras());

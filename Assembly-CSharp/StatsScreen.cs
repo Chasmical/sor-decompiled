@@ -631,6 +631,8 @@ public class StatsScreen : MonoBehaviour
 		int num10 = 0;
 		int num11 = 0;
 		int num12 = 0;
+		int num13 = 0;
+		int num14 = 0;
 		Agent agent = this.agent;
 		if (this.agent.possessing)
 		{
@@ -659,33 +661,20 @@ public class StatsScreen : MonoBehaviour
 				Relationship relationship = agent2.relationships.GetRelationship(agent);
 				relStatus relTypeCode = relationship.relTypeCode;
 				relStatus initialRelTypeCode = relationship.initialRelTypeCode;
-				int num13 = 0;
+				int num15 = 0;
 				if (!agent2.dead || agent2.reachedExit)
 				{
-					if (relTypeCode == relStatus.Friendly && initialRelTypeCode != relStatus.Friendly)
+					if (relTypeCode == relStatus.Friendly && initialRelTypeCode != relStatus.Friendly && !relationship.didCologne)
 					{
-						num13 = 1;
+						num15 = 1;
 						num2++;
 					}
 					else if (relTypeCode == relStatus.Friendly && initialRelTypeCode == relStatus.Friendly)
 					{
-						if (num10 == 4)
+						if (num11 == 4)
 						{
-							num13 = 1;
+							num15 = 1;
 							num5++;
-							num10 = 0;
-						}
-						else
-						{
-							num10++;
-						}
-					}
-					else if (relTypeCode == relStatus.Loyal && initialRelTypeCode == relStatus.Loyal)
-					{
-						if (num11 == 3)
-						{
-							num13 = 1;
-							num6++;
 							num11 = 0;
 						}
 						else
@@ -693,12 +682,12 @@ public class StatsScreen : MonoBehaviour
 							num11++;
 						}
 					}
-					else if (relTypeCode == relStatus.Aligned && initialRelTypeCode == relStatus.Aligned)
+					else if (relTypeCode == relStatus.Friendly && initialRelTypeCode != relStatus.Friendly && relationship.didCologne)
 					{
-						if (num12 == 2)
+						if (num12 == 6)
 						{
-							num13 = 1;
-							num7++;
+							num15 = 1;
+							num6++;
 							num12 = 0;
 						}
 						else
@@ -706,69 +695,95 @@ public class StatsScreen : MonoBehaviour
 							num12++;
 						}
 					}
+					else if (relTypeCode == relStatus.Loyal && initialRelTypeCode == relStatus.Loyal)
+					{
+						if (num13 == 3)
+						{
+							num15 = 1;
+							num7++;
+							num13 = 0;
+						}
+						else
+						{
+							num13++;
+						}
+					}
+					else if (relTypeCode == relStatus.Aligned && initialRelTypeCode == relStatus.Aligned)
+					{
+						if (num14 == 2)
+						{
+							num15 = 1;
+							num8++;
+							num14 = 0;
+						}
+						else
+						{
+							num14++;
+						}
+					}
 					else if ((relTypeCode == relStatus.Loyal || relTypeCode == relStatus.Aligned) && initialRelTypeCode != relStatus.Loyal && initialRelTypeCode != relStatus.Aligned)
 					{
-						num13 = 1;
+						num15 = 1;
 						num2++;
 					}
 					else if ((relTypeCode == relStatus.Annoyed || relTypeCode == relStatus.Hostile) && initialRelTypeCode != relStatus.Annoyed && initialRelTypeCode != relStatus.Hostile)
 					{
-						num13 = -1;
+						num15 = -1;
 						num3--;
 					}
-					if (num13 == 0 && agent2.agentName == this.agent.agentName && !this.agent.possessing)
+					if (num15 == 0 && agent2.agentName == this.agent.agentName && !this.agent.possessing)
 					{
 						if (agent2.agentName == "Zombie")
 						{
-							num13 = 1;
+							num15 = 1;
 							num4++;
 						}
-						else if (num9 == 3)
+						else if (num10 == 3)
 						{
-							num13 = 1;
+							num15 = 1;
 							num4++;
-							num9 = 0;
+							num10 = 0;
 						}
 						else
 						{
-							num9++;
+							num10++;
 						}
 					}
-					if (num13 == 0)
+					if (num15 == 0)
 					{
 						if (this.gc.multiplayerMode)
 						{
-							num13 += agent2.changeElectionPoints;
+							num15 += agent2.changeElectionPoints;
 						}
 						else if (this.agent.isPlayer == 1)
 						{
-							num13 += agent2.changeElectionPoints;
+							num15 += agent2.changeElectionPoints;
 						}
 						else if (this.agent.isPlayer == 2)
 						{
-							num13 += agent2.changeElectionPoints2;
+							num15 += agent2.changeElectionPoints2;
 						}
 						else if (this.agent.isPlayer == 3)
 						{
-							num13 += agent2.changeElectionPoints3;
+							num15 += agent2.changeElectionPoints3;
 						}
 						else if (this.agent.isPlayer == 4)
 						{
-							num13 += agent2.changeElectionPoints4;
+							num15 += agent2.changeElectionPoints4;
 						}
-						num8 += num13;
+						num9 += num15;
 					}
 				}
 				else if (agent2.dead && (initialRelTypeCode == relStatus.Annoyed || (initialRelTypeCode == relStatus.Hostile && !agent2.zombified)))
 				{
-					num13 = 1;
+					num15 = 1;
 					num3++;
 				}
-				num += num13;
+				num += num15;
 			}
 		}
-		int num14 = -this.gc.stats.destruction[agentNum] / 5;
-		int num15 = -this.gc.stats.innocentsKilled[agentNum];
+		int num16 = -this.gc.stats.destruction[agentNum] / 5;
+		int num17 = -this.gc.stats.innocentsKilled[agentNum];
 		if (this.agent.missionElectionBonus)
 		{
 		}
@@ -782,9 +797,9 @@ public class StatsScreen : MonoBehaviour
 			Debug.Log("Friend: " + num2);
 			Debug.Log("Enemy: " + num3);
 			Debug.Log("SameName: " + num4);
-			Debug.Log("ChangedElection: " + num8);
-			Debug.Log("Destruction: " + num14);
-			Debug.Log("Innocents Killed: " + num15);
+			Debug.Log("ChangedElection: " + num9);
+			Debug.Log("Destruction: " + num16);
+			Debug.Log("Innocents Killed: " + num17);
 			Debug.Log("Election Score: " + num);
 		}
 	}

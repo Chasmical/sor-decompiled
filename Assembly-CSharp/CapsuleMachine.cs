@@ -215,6 +215,7 @@ public class CapsuleMachine : ObjectReal
 			while (num < 300 && (!(invItem.invItemName != string.Empty) || invItem.invItemName == null || flag))
 			{
 				flag = false;
+				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.numPurchases);
 				invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
 				if (this.gc.quests.ItemRemovedFromGame(invItem.invItemName))
 				{

@@ -29,7 +29,8 @@ namespace Google2u
 			"Prison", "ResistanceBase", "Restaurant", "Shack", "Shop", "SlaveShop", "Stadium", "Tunnel", "TVStation", "Warehouse",
 			"Zoo", "Empty", "MilitaryOutpost", "Greenhouse", "Cabin", "HedgeMaze", "Hotel", "DanceClub", "IceRink", "CityPark",
 			"GunShop", "TrainStation", "MusicHall", "JewelryStore", "ChokePoint", "HouseUptown", "PrivateClub", "Bathhouse", "Mansion", "GatedCommunity",
-			"DeportationCenter", "ConfiscationCenter", "PoliceOutpost", "TargetRange", "MayorOffice", "GuardPost", "DrugDen_Chinese", "PoliceStation_Chinese", "Prison_Chinese", "Hole"
+			"DeportationCenter", "ConfiscationCenter", "PoliceOutpost", "TargetRange", "MayorOffice", "GuardPost", "DrugDen_Chinese", "PoliceStation_Chinese", "Prison_Chinese", "Hole",
+			"bvcb"
 		};
 
 		public List<ObjectNameDBRow> Rows = new List<ObjectNameDBRow>();
@@ -321,7 +322,8 @@ namespace Google2u
 			DrugDen_Chinese,
 			PoliceStation_Chinese,
 			Prison_Chinese,
-			Hole
+			Hole,
+			bvcb
 		}
 	}
 }

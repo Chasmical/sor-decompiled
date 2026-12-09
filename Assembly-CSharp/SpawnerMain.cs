@@ -353,6 +353,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject conveyorBeltImagePrefab;
 
+	public GameObject lineObjectPrefab;
+
 	public Transform agentTransform;
 
 	public Transform bulletTransform;
@@ -714,7 +716,6 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component.transform.Find("InteractionHelper").gameObject.SetActive(false);
 		}
-		component.agentID = this.gc.agentCount++;
 		component.StartCoroutine(component.JustSpawned());
 		component2.SetupRelationshipList();
 		component2.SetupRelationshipList2();
@@ -911,7 +912,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		myAgent.StartCoroutine(myAgent.JustSpawned());
 		myAgent.NetworkagentName = agentType;
-		if (myAgent.isPlayer != 0 && myAgent.localPlayer)
+		if (myAgent.isPlayer != 0 && myAgent.localPlayer && transformationType != "Possessing")
 		{
 			try
 			{
@@ -1292,7 +1293,6 @@ public class SpawnerMain : MonoBehaviour
 		component.Networkdirection = "S";
 		TileData tileData = this.gc.tileInfo.GetTileData(objectPos);
 		component.NetworkstartingChunk = tileData.chunkID;
-		component.objectRealID = this.gc.objectRealCount++;
 		Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
 		component.transform.position = vector2;
 		if (component.OnFloor)
@@ -1949,8 +1949,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				bullet.myParticleScale = num;
-				gameObject6.transform.localScale = new Vector3(num, num, num);
+				bullet.myParticleScale = num * 3f;
+				gameObject6.transform.localScale = new Vector3(num * 3f, num * 3f, num * 3f);
 			}
 			bullet.particles = gameObject6;
 			ParticleEffect component5 = bullet.particles.GetComponent<ParticleEffect>();
@@ -2335,6 +2335,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			fire3 = this.firePrefab.Spawn(zero);
 			fire3.DoEnable();
+			Debug.Log("SPAWN: " + fire3.UID);
 			fire3.agent = this.FindSourceAgent(sourceObject);
 			if (fire3.agent != null)
 			{

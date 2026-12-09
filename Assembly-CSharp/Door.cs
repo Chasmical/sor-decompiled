@@ -641,6 +641,7 @@ public class Door : ObjectReal
 				yield return null;
 			}
 			int myDifficulty = this.gc.FindScenarioDifficulty(this);
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			string doorIsHard = this.gc.rnd.RandomSelect("DoorIsHard" + myDifficulty, "Others");
 			if (this.startingChunkReal.quested && this.prisonDoor == 0)
 			{
@@ -930,9 +931,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map5C == null)
+			if (Door.<>f__switch$map5D == null)
 			{
-				Door.<>f__switch$map5C = new Dictionary<string, int>(12)
+				Door.<>f__switch$map5D = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -949,7 +950,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map5C.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map5D.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

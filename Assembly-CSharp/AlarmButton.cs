@@ -24,6 +24,14 @@ public class AlarmButton : ObjectReal
 
 	public static float lockdownTimerCooldown;
 
+	public bool endLockDownGoing;
+
+	public bool keepGoing;
+
+	public bool firstTick;
+
+	public bool mustKeepGoing;
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -34,7 +42,7 @@ public class AlarmButton : ObjectReal
 		this.pickUppable = false;
 		base.Networkhackable = true;
 		this.noStrikesIfDestroyed = true;
-		AlarmButton.lockdownTimer = 15f;
+		AlarmButton.lockdownTimer = 7.5f;
 		AlarmButton.lockdownTimerBig = 40f;
 		AlarmButton.lockdownTimerCooldown = 0f;
 		base.StartCoroutine(this.RemoveIfNoPoliceBox());
@@ -47,7 +55,12 @@ public class AlarmButton : ObjectReal
 		this.NetworknumSpawns = 0;
 		this.noLockdown = false;
 		this.Networkhacked = false;
+		this.endLockDownGoing = false;
+		this.keepGoing = false;
+		this.firstTick = false;
+		this.mustKeepGoing = false;
 		base.StopAllCoroutines();
+		base.CancelInvoke();
 	}
 
 	protected override void Awake()
@@ -257,7 +270,10 @@ public class AlarmButton : ObjectReal
 					this.SpawnEnforcer(causerAgent, criminal);
 				}
 			}
-			this.DoLockdown();
+			if (criminal != null && criminal.isPlayer != 0)
+			{
+				this.DoLockdown();
+			}
 		}
 		else
 		{
@@ -348,17 +364,21 @@ public class AlarmButton : ObjectReal
 			{
 				if (this.gc.lockdown)
 				{
-					AlarmButton.lockdownTimer = 15f;
+					AlarmButton.lockdownTimer = 7.5f;
 				}
 				else
 				{
-					AlarmButton.lockdownTimer = 15f;
+					AlarmButton.lockdownTimer = 7.5f;
 					AlarmButton.lockdownTimerBig = 40f;
 					if (!this.noLockdown)
 					{
 						this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "DoLockdown");
 					}
-					base.StartCoroutine(this.EndLockdownCoroutine());
+					this.endLockDownGoing = true;
+					this.keepGoing = true;
+					this.firstTick = true;
+					this.mustKeepGoing = false;
+					base.InvokeRepeating("EndLockdownCoroutine", 0.01f, 0.1f);
 					if (!this.noLockdown)
 					{
 						for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -372,12 +392,9 @@ public class AlarmButton : ObjectReal
 					}
 				}
 			}
-			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "Zombies" && !this.gc.challenges.Contains("ZombieMutator"))
+			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "Zombies" && !this.gc.challenges.Contains("ZombieMutator") && !this.gc.lockdown)
 			{
-				if (!this.gc.lockdown)
-				{
-					this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
-				}
+				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
 				for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
 				{
 					LockdownWall lockdownWall = this.gc.lockdownWallList[j];
@@ -412,51 +429,49 @@ public class AlarmButton : ObjectReal
 		}
 	}
 
-	private IEnumerator EndLockdownCoroutine()
+	public void EndLockdownCoroutine()
 	{
-		bool keepGoing = true;
-		bool firstTick = true;
-		bool mustKeepGoing = false;
-		do
+		AlarmButton.lockdownTimer -= 0.1f;
+		AlarmButton.lockdownTimerBig -= 0.1f;
+		this.keepGoing = false;
+		if (this.mustKeepGoing)
 		{
-			yield return new WaitForSeconds(0.1f);
-			AlarmButton.lockdownTimer -= 0.1f;
-			AlarmButton.lockdownTimerBig -= 0.1f;
-			keepGoing = false;
-			if (mustKeepGoing)
+			this.keepGoing = true;
+		}
+		else
+		{
+			List<Agent> agentList = this.gc.agentList;
+			for (int i = 0; i < agentList.Count; i++)
 			{
-				keepGoing = true;
-			}
-			else
-			{
-				List<Agent> agentList = this.gc.agentList;
-				for (int i = 0; i < agentList.Count; i++)
+				Agent agent = agentList[i];
+				if (agent.agentName == "Cop2" && agent.investigation != 4 && agent.investigation != 0 && !agent.dead)
 				{
-					Agent agent = agentList[i];
-					if (agent.agentName == "Cop2" && agent.investigation != 4 && agent.investigation != 0 && !agent.dead)
+					if ((AlarmButton.lockdownTimer > 0f && AlarmButton.lockdownTimerBig > 0f) || agent.inCombatRecently)
 					{
-						if ((AlarmButton.lockdownTimer > 0f && AlarmButton.lockdownTimerBig > 0f) || agent.inCombatRecently)
-						{
-							keepGoing = true;
-							break;
-						}
-						agent.investigation = 6;
+						this.keepGoing = true;
+						break;
 					}
+					agent.investigation = 6;
 				}
-			}
-			if (firstTick)
-			{
-				if (!keepGoing)
-				{
-					mustKeepGoing = true;
-					keepGoing = true;
-				}
-				firstTick = false;
 			}
 		}
-		while (keepGoing && AlarmButton.lockdownTimer > 0f && AlarmButton.lockdownTimerBig > 0f);
-		this.EndLockdown();
-		yield break;
+		if (this.firstTick)
+		{
+			if (!this.keepGoing)
+			{
+				this.mustKeepGoing = true;
+				this.keepGoing = true;
+			}
+			this.firstTick = false;
+		}
+		if (!this.keepGoing || AlarmButton.lockdownTimer <= 0f || AlarmButton.lockdownTimerBig <= 0f)
+		{
+			base.CancelInvoke();
+			this.EndLockdown();
+			this.keepGoing = false;
+			this.firstTick = false;
+			this.mustKeepGoing = false;
+		}
 	}
 
 	public void EndLockdown()
@@ -554,7 +569,10 @@ public class AlarmButton : ObjectReal
 		{
 			this.gc.audioHandler.Play(this, "AlarmButton");
 			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
-			this.DoLockdown();
+			if (this.lastHitByAgent != null && this.lastHitByAgent.isPlayer != 0)
+			{
+				this.DoLockdown();
+			}
 		}
 		base.DestroyMe(damagerObject);
 	}

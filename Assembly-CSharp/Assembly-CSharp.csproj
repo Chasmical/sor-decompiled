@@ -207,15 +207,6 @@
     <Compile Include="ChunkLoad.cs" />
     <Compile Include="ChunkLoadBasic.cs" />
     <Compile Include="Cinematics.cs" />
-    <Compile Include="cInputDemoBoss.cs" />
-    <Compile Include="cInputDemoBullet.cs" />
-    <Compile Include="cInputDemoDestroy.cs" />
-    <Compile Include="cInputDemoEnemy.cs" />
-    <Compile Include="cInputDemoPlanes.cs" />
-    <Compile Include="cInputDemoRestart.cs" />
-    <Compile Include="cInputDemoRocket.cs" />
-    <Compile Include="cInputDemoSetup.cs" />
-    <Compile Include="cInputDemoTurret.cs" />
     <Compile Include="Clock.cs" />
     <Compile Include="CloneMachine.cs" />
     <Compile Include="ColliderInfo.cs" />

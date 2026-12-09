@@ -25,7 +25,9 @@ public class PawnShopMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
-		this.moneyLimit = 200;
+		int num = Mathf.Clamp(this.gc.sessionDataBig.curLevelEndless, 1, 15);
+		float num2 = 1f + (float)(num - 1) * 0.05f;
+		this.moneyLimit = (int)(170f * num2);
 	}
 
 	public override void RevertAllVars()

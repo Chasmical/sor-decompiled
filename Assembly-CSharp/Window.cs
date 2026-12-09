@@ -145,6 +145,11 @@ public class Window : ObjectReal
 			this.buttons.Add("UseWindowCutter");
 			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("WindowCutter").invItemCount + ")");
 		}
+		if (this.broken)
+		{
+			this.buttons.Add("SlipThroughWindow");
+			this.buttonsExtra.Add(" - 15HP");
+		}
 	}
 
 	public override void PressedButton(string buttonText)
@@ -166,6 +171,11 @@ public class Window : ObjectReal
 			if (buttonText == "UseWindowCutter")
 			{
 				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
+				return;
+			}
+			if (buttonText == "SlipThroughWindow")
+			{
+				this.SlipThroughWindow(this.interactingAgent);
 				return;
 			}
 		}
@@ -278,6 +288,37 @@ public class Window : ObjectReal
 				base.StopInteraction();
 			}
 		}
+	}
+
+	public void SlipThroughWindow(Agent myAgent)
+	{
+		this.gc.audioHandler.Play(myAgent, "MeleeHitAgentCutSmallClients");
+		base.StopInteraction();
+		if (this.direction == "E" || this.direction == "W")
+		{
+			if (myAgent.tr.position.x < this.tr.position.x)
+			{
+				myAgent.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z);
+			}
+			else
+			{
+				myAgent.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z);
+			}
+		}
+		else if (myAgent.tr.position.y < this.tr.position.y)
+		{
+			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z);
+		}
+		else
+		{
+			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
+		}
+		float num = 15f;
+		if (myAgent.health <= num)
+		{
+			num = myAgent.health - 1f;
+		}
+		myAgent.statusEffects.ChangeHealth(-num);
 	}
 
 	public IEnumerator SetWindowAsWall()

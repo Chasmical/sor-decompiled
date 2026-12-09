@@ -55,6 +55,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] confused;
 
+	public bool[] diminutive;
+
 	public bool[] upperCrusty;
 
 	public bool[] enslavedByPlayer;
@@ -179,6 +181,8 @@ public class SessionData : MonoBehaviour
 
 	public int gravestonesDestroyed;
 
+	public float timeTakenTotal;
+
 	public float stockPrice;
 
 	public float currentStockPrice;
@@ -285,6 +289,7 @@ public class SessionData : MonoBehaviour
 			this.feelingLucky = new bool[30];
 			this.feelingUnlucky = new bool[30];
 			this.confused = new bool[30];
+			this.diminutive = new bool[30];
 			this.upperCrusty = new bool[30];
 			this.enslavedByPlayer = new bool[30];
 			this.mutinous = new bool[30];
@@ -459,6 +464,7 @@ public class SessionData : MonoBehaviour
 			{
 				this.endStats[playerNum].meleeUsed = true;
 			}
+			this.timeTakenTotal = gameController.stats.timeTakenTotal;
 			this.syringesIdentified = gameController.syringesIdentified;
 			this.syringeReferences = gameController.syringeReferences;
 			this.syringeColorsAvailable = gameController.syringeColorsAvailable;
@@ -587,6 +593,13 @@ public class SessionData : MonoBehaviour
 		{
 		}
 		this.confused[playerNum] = agent.confused;
+		try
+		{
+			this.diminutive[playerNum] = agent.diminutive;
+		}
+		catch
+		{
+		}
 		this.upperCrusty[playerNum] = agent.upperCrusty;
 		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
 		this.mutinous[playerNum] = agent.mutinous;
@@ -1341,7 +1354,11 @@ public class SessionData : MonoBehaviour
 				{
 					if (invItem15.itemType == "WeaponProjectile" && !invItem15.noRefills && !invItem15.Categories.Contains("NotRealWeapons"))
 					{
-						invItem15.invItemCount = invItem15.maxAmmo;
+						invItem15.invItemCount += (int)((float)invItem15.maxAmmo * 0.36f);
+						if (invItem15.invItemCount > invItem15.maxAmmo)
+						{
+							invItem15.invItemCount = invItem15.maxAmmo;
+						}
 					}
 				}
 				if (myAgent.inventory.equippedSpecialAbility != null && myAgent.inventory.equippedSpecialAbility.itemType == "WeaponProjectile")
@@ -1634,6 +1651,13 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			myAgent.confused = this.confused[playerNum];
+			try
+			{
+				myAgent.diminutive = this.diminutive[playerNum];
+			}
+			catch
+			{
+			}
 			myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
 			try
 			{
@@ -1969,6 +1993,7 @@ public class SessionData : MonoBehaviour
 		this.usedOnlyFists[i] = 0;
 		this.gangbangersKilled = 0;
 		this.gravestonesDestroyed = 0;
+		this.timeTakenTotal = 0f;
 		this.critChance[i] = 0;
 		this.debtAmount[i] = 0;
 		try
@@ -2039,6 +2064,7 @@ public class SessionData : MonoBehaviour
 		this.feelingLucky[i] = false;
 		this.feelingUnlucky[i] = false;
 		this.confused[i] = false;
+		this.diminutive[i] = false;
 		this.upperCrusty[i] = false;
 		this.enslavedByPlayer[i] = false;
 		this.mutinous[i] = false;

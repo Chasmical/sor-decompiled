@@ -59,7 +59,7 @@ public class GoalFleeDanger : Goal
 		{
 			flag = true;
 		}
-		else if (this.danger.dangerType == "Targeted" && this.agent.ownerID == 0 && this.agent.startingChunk == this.danger.startingChunk && this.gc.levelShape == 0 && (this.agent.defaultGoal == "Idle" || this.agent.defaultGoal == "CuriousObject" || this.agent.defaultGoal == "Guard"))
+		else if (this.danger.dangerType == "Targeted" && this.agent.ownerID == 0 && this.agent.startingChunk == this.danger.startingChunk && this.gc.levelShape == 0 && (this.agent.defaultGoal == "Idle" || this.agent.defaultGoal == "CuriousObject" || this.agent.defaultGoal == "Guard" || this.agent.defaultGoal == string.Empty || this.agent.defaultGoal == "Sit" || this.agent.defaultGoal == "Sleep" || this.agent.defaultGoal == "WanderInOwnedProperty" || this.agent.defaultGoal == "DoNothing" || this.agent.defaultGoal == "Swim"))
 		{
 			this.agent.SetDefaultGoal("WanderFar");
 		}
