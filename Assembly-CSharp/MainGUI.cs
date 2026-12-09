@@ -2123,7 +2123,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		base.StartCoroutine(this.ShowInterfaceAnim("ScrollingMenu"));
 		base.StartCoroutine(this.scrollingMenuScript.ScrollingMenuCoroutine());
 		this.HideExtraInfoAndMinimap();
-		if (type == "FreeItems")
+		if (type == "FreeItems" && !this.gc.multiplayerMode)
 		{
 			this.gc.mainTimeScale = 0.2f;
 		}

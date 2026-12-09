@@ -73,6 +73,15 @@ public class GasVent : ObjectReal
 			base.RemoveMe();
 			return;
 		}
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		if (this.gc.serverPlayer && !this.fumigationSelected && this.gc.levelTheme == 1 && (this.startingChunkReal.description == "Hideout" || this.startingChunkReal.description == "Factory"))
 		{
 			string text = this.gc.rnd.RandomSelect("FumigatingHideout", "Scenarios");
@@ -138,6 +147,7 @@ public class GasVent : ObjectReal
 			this.NetworkreleasedGas = true;
 			this.Operate(null);
 		}
+		yield break;
 	}
 
 	protected IEnumerator RemoveIfNoAirConditioner()

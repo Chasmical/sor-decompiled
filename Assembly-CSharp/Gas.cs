@@ -96,6 +96,8 @@ public class Gas : PlayfieldObject
 				this.contents.Add(this.gasEffect);
 			}
 		}
+		this.playfieldObjectGas = this;
+		this.isGas = true;
 	}
 
 	public void SetParticles()

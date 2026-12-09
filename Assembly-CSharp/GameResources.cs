@@ -618,6 +618,8 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("CultistSE", this.bodyList[91]);
 		this.bodyDic.Add("FirefighterS", this.bodyList[92]);
 		this.bodyDic.Add("FirefighterSE", this.bodyList[93]);
+		this.bodyDic.Add("MayorS", this.bodyList[94]);
+		this.bodyDic.Add("MayorSE", this.bodyList[95]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
 		this.bodyGDic.Add("G_AthleteS", this.bodyGList[1]);
 		this.bodyGDic.Add("G_BartenderS", this.bodyGList[2]);
@@ -656,6 +658,7 @@ public class GameResources : MonoBehaviour
 		this.bodyGDic.Add("G_CopBotS", this.bodyGList[35]);
 		this.bodyGDic.Add("G_CultistS", this.bodyGList[36]);
 		this.bodyGDic.Add("G_FirefighterS", this.bodyGList[37]);
+		this.bodyGDic.Add("G_MayorS", this.bodyGList[38]);
 		this.hairDic.Add("AfroS", this.hairList[0]);
 		this.hairDic.Add("AfroS_U", this.hairList[1]);
 		this.hairDic.Add("AssassinMaskS", this.hairList[2]);

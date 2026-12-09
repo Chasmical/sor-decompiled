@@ -149,8 +149,6 @@ public class Item : PlayfieldObject
 
 	public bool isRealItem;
 
-	public bool isWreckage;
-
 	public bool isGiblet;
 
 	public bool isFactoryItem;
@@ -188,7 +186,14 @@ public class Item : PlayfieldObject
 	protected override void Awake()
 	{
 		base.Awake();
-		this.isItem = true;
+		if (base.CompareTag("Item"))
+		{
+			this.isItem = true;
+		}
+		else
+		{
+			this.isWreckage = true;
+		}
 		this.itemImage = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageReal = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageRealTransform = this.itemImageReal.GetComponent<Transform>();

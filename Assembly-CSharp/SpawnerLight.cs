@@ -142,7 +142,7 @@ public class SpawnerLight : Spawner
 					component.lightReal2Color = this.labColor;
 					break;
 				case "HomeLight":
-					if (this.gc.levelTheme == 4)
+					if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 					{
 						component.lightReal2Color = this.homeColorUptown;
 					}

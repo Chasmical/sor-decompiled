@@ -64,7 +64,7 @@ public class SpawnerFloor : Spawner
 					{
 						num5 = 924;
 					}
-					else if (this.gc.levelTheme == 4)
+					else if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 					{
 						num5 = 1184;
 					}
@@ -270,7 +270,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.Muted;
 					break;
 				case "Hole":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4)
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5)
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -333,7 +333,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0C4A:
+				IL_0C6C:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (this.ownedByID != 55)
@@ -377,7 +377,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0C4A;
+				goto IL_0C6C;
 			}
 		}
 		this.spawned = true;
@@ -422,26 +422,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_11F7;
+							goto IL_1219;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_11F7;
+							goto IL_1219;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_11F7;
+							goto IL_1219;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_11F7;
+							goto IL_1219;
 						}
 					}
 					text2 = "S";
-					IL_11F7:
+					IL_1219:
 					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

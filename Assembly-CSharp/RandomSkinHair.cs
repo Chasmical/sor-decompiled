@@ -312,6 +312,11 @@ public class RandomSkinHair
 		component.CreateRandomElement(randomList, "MaleStyles", 3);
 		randomList = component.CreateRandomList("Mafia_HairColor", "HairColors", string.Empty);
 		component.CreateRandomElement(randomList, "NormalColors", 3);
+		randomList = component.CreateRandomList("Mayor_HairType", "HairTypes", string.Empty);
+		component.CreateRandomElement(randomList, "MaleStyles", 3);
+		component.CreateRandomElement(randomList, "FemaleStyles", 3);
+		randomList = component.CreateRandomList("Mayor_HairColor", "HairColors", string.Empty);
+		component.CreateRandomElement(randomList, "NormalColors", 3);
 		randomList = component.CreateRandomList("Mortician_HairType", "HairTypes", string.Empty);
 		component.CreateRandomElement(randomList, "MaleStyles", 3);
 		component.CreateRandomElement(randomList, "FemaleStyles", 3);

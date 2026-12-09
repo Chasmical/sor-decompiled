@@ -1957,6 +1957,10 @@ public class TileInfo : MonoBehaviour
 			{
 				levelType = "Uptown";
 			}
+			else if (this.gc.levelTheme == 5)
+			{
+				levelType = "Uptown";
+			}
 			InvItem wreckage = new InvItem();
 			wreckage.invItemName = "Wreckage";
 			wreckage.SetupDetails(false);

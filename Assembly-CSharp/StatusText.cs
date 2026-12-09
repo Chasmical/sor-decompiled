@@ -68,6 +68,7 @@ public class StatusText : MonoBehaviour
 			this.gc.statusTextList.Remove(this);
 			if (base.gameObject)
 			{
+				this.FakeSetInactive();
 				base.gameObject.Recycle();
 			}
 		}

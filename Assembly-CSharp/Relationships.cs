@@ -135,6 +135,7 @@ public class Relationships : MonoBehaviour
 				interest.interestValue = 50f;
 				interest.interestValueMax = 50f;
 				interest.playfieldObject = objectReal;
+				interest.playfieldObjectID = objectReal.objectRealID;
 				this.agent.interests.Add(interest);
 			}
 		}
@@ -1215,10 +1216,6 @@ public class Relationships : MonoBehaviour
 			Relationship relationship = this.RelList2[otherAgent.agentID];
 			if (relationship.relHate < 5f || (float)newHate >= relationship.relHate)
 			{
-				if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
-				{
-					Debug.Log(string.Concat(new object[] { "SETRELHATE: ", this.agent, " - ", otherAgent }));
-				}
 				relationship.relHate = (float)newHate;
 				this.DetermineRel(otherAgent, relationship);
 			}
@@ -1230,10 +1227,6 @@ public class Relationships : MonoBehaviour
 		if (!this.agent.dead && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 		{
 			Relationship relationship = this.RelList2[otherAgent.agentID];
-			if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
-			{
-				Debug.Log(string.Concat(new object[] { "ADDRELHATE: ", this.agent, " - ", otherAgent }));
-			}
 			int num = addedHate;
 			Relationship relationship2 = otherAgent.relationships.RelList2[this.agent.agentID];
 			if (relationship.relTypeCode == relStatus.Loyal || relationship2.relTypeCode == relStatus.Loyal)
@@ -3178,7 +3171,7 @@ public class Relationships : MonoBehaviour
 		}
 	}
 
-	public void OwnCheck(Agent otherAgent, GameObject affectedGameObject, string ownCheckType, int strikes, Fire fire)
+	public void OwnCheck(Agent otherAgent, GameObject affectedGameObject, int tagType, string ownCheckType, bool extraSprite, int strikes, Fire fire)
 	{
 		bool flag = true;
 		int num = 0;
@@ -3192,54 +3185,32 @@ public class Relationships : MonoBehaviour
 		bool flag6 = false;
 		bool flag7 = false;
 		bool flag8 = false;
-		string tag = affectedGameObject.tag;
-		if (tag != null)
+		switch (tagType)
 		{
-			if (!(tag == "ObjectReal"))
-			{
-				if (!(tag == "ObjectRealSprite"))
-				{
-					if (!(tag == "Item"))
-					{
-						if (!(tag == "Wall"))
-						{
-							if (!(tag == "Agent"))
-							{
-								if (tag == "AgentSprite")
-								{
-									flag8 = true;
-								}
-							}
-							else
-							{
-								flag7 = true;
-							}
-						}
-						else
-						{
-							flag6 = true;
-						}
-					}
-					else
-					{
-						flag5 = true;
-					}
-				}
-				else
-				{
-					flag4 = true;
-				}
-			}
-			else
-			{
-				flag3 = true;
-			}
+		case 1:
+			flag3 = true;
+			break;
+		case 2:
+			flag4 = true;
+			break;
+		case 3:
+			flag5 = true;
+			break;
+		case 4:
+			flag6 = true;
+			break;
+		case 5:
+			flag7 = true;
+			break;
+		case 6:
+			flag8 = true;
+			break;
 		}
 		if (flag4 || flag3)
 		{
 			if (flag4)
 			{
-				if (affectedGameObject.name.Contains("ExtraSprite"))
+				if (extraSprite)
 				{
 					objectReal = affectedGameObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
 				}

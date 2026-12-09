@@ -561,7 +561,13 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.curAIOffsetGroup = 0;
 		for (int num11 = 0; num11 < 6; num11++)
 		{
-			this.gc.loadLevel.AIOffsetGroups[num11].Clear();
+			try
+			{
+				this.gc.loadLevel.AIOffsetGroups[num11].Clear();
+			}
+			catch
+			{
+			}
 		}
 		this.gc.loadLevel.spawnFromPreviousLevel = false;
 		this.gc.loadLevel.recentlyStartedLevel = false;
@@ -583,6 +589,13 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.restartingGame = false;
 		this.gc.loadLevel.didComeFromElevator = false;
 		this.gc.loadLevel.allChunksFilled = false;
+		try
+		{
+			this.gc.loadLevel.StopCoroutine(this.gc.loadLevel.AIOffsetGroupsCoroutine);
+		}
+		catch
+		{
+		}
 		this.gc.tileInfo.tileArray = new TileData[this.gc.loadLevel.levelSizeAxis * 16, this.gc.loadLevel.levelSizeAxis * 16];
 		for (int num12 = 0; num12 < this.gc.loadLevel.levelSizeAxis * 16; num12++)
 		{
@@ -731,7 +744,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_20C6;
+					goto IL_20FC;
 				}
 			}
 			try
@@ -755,7 +768,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_20C6:
+			IL_20FC:
 			if (this.gc.fourPlayerMode)
 			{
 				try

@@ -364,7 +364,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		else if (this.gc.levelTheme == 4 && base.name == "Bartender")
+		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && base.name == "Bartender")
 		{
 			this.type = "Clerk";
 		}
@@ -389,7 +389,7 @@ public class Spawner : MonoBehaviour
 			{
 				this.type = "DowntownAgent";
 			}
-			else if (this.gc.levelTheme == 4 && chunk.description != "DeportationCenter" && chunk.description != "Zoo")
+			else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && chunk.description != "DeportationCenter" && chunk.description != "Zoo")
 			{
 				this.type = "UptownAgent";
 			}
@@ -405,7 +405,7 @@ public class Spawner : MonoBehaviour
 			{
 				this.type = "SlumsAgent";
 			}
-			else if (this.gc.levelTheme == 4)
+			else if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 			{
 				this.type = "UptownAgent";
 			}
@@ -426,7 +426,7 @@ public class Spawner : MonoBehaviour
 				this.type = "DowntownAgent";
 			}
 		}
-		else if (this.type == "Hooligans" && this.gc.levelTheme == 4)
+		else if (this.type == "Hooligans" && (this.gc.levelTheme == 4 || this.gc.levelTheme == 5))
 		{
 			Chunk chunk4 = base.transform.parent.GetComponent<Chunk>();
 			if (chunk4 == null)

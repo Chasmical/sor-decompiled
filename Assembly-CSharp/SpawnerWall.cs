@@ -135,7 +135,7 @@ public class SpawnerWall : Spawner
 					TileData tileData = this.tileInfo.tileArray[num9, num10];
 					if (wallName == null)
 					{
-						goto IL_0883;
+						goto IL_08DF;
 					}
 					if (SpawnerWall.<>f__switch$map85 == null)
 					{
@@ -159,7 +159,7 @@ public class SpawnerWall : Spawner
 					int num13;
 					if (!SpawnerWall.<>f__switch$map85.TryGetValue(wallName, out num13))
 					{
-						goto IL_0883;
+						goto IL_08DF;
 					}
 					switch (num13)
 					{
@@ -189,6 +189,10 @@ public class SpawnerWall : Spawner
 							num11 = 164;
 							num12 = 469;
 							break;
+						case 5:
+							num11 = 164;
+							num12 = 469;
+							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
 						tileData.wallMaterialOffset = num11;
@@ -215,6 +219,10 @@ public class SpawnerWall : Spawner
 							num12 = 1155;
 							break;
 						case 4:
+							num11 = 236;
+							num12 = 1225;
+							break;
+						case 5:
 							num11 = 236;
 							num12 = 1225;
 							break;
@@ -263,6 +271,10 @@ public class SpawnerWall : Spawner
 							num11 = 188;
 							num12 = 749;
 							break;
+						case 5:
+							num11 = 188;
+							num12 = 749;
+							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
 						tileData.wallMaterialOffset = num11;
@@ -289,6 +301,10 @@ public class SpawnerWall : Spawner
 							num12 = 917;
 							break;
 						case 4:
+							num11 = 212;
+							num12 = 966;
+							break;
+						case 5:
 							num11 = 212;
 							num12 = 966;
 							break;
@@ -336,17 +352,17 @@ public class SpawnerWall : Spawner
 						}
 						break;
 					case 10:
-						goto IL_0883;
+						goto IL_08DF;
 					default:
-						goto IL_0883;
+						goto IL_08DF;
 					}
-					IL_0899:
+					IL_08F5:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_0883:
+					IL_08DF:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_0899;
+					goto IL_08F5;
 				}
 				num++;
 				num2 = 0;

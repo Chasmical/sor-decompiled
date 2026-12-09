@@ -251,6 +251,8 @@ public class LoadLevel : MonoBehaviour
 
 	public bool reallyMustDoSceneChange;
 
+	public Coroutine AIOffsetGroupsCoroutine;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -1394,6 +1396,10 @@ public class LoadLevel : MonoBehaviour
 									{
 										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 									}
+									else if (this.gc.levelTheme == 5)
+									{
+										num50 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+									}
 									TileData tileData2 = this.tileInfo.tileArray[num48, num49 - 1];
 									this.tilemapWalls.ClearTile(num48, num49 - 1, 0);
 									tileData2.wallMaterialOffset = 0;
@@ -1428,6 +1434,10 @@ public class LoadLevel : MonoBehaviour
 									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
 								}
 								else if (this.gc.levelTheme == 4)
+								{
+									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+								}
+								else if (this.gc.levelTheme == 5)
 								{
 									num51 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 								}
@@ -1472,6 +1482,11 @@ public class LoadLevel : MonoBehaviour
 		if (this.gc.levelType == "HomeBase" || this.gc.levelType == "Tutorial")
 		{
 			this.gc.levelTheme = 0;
+		}
+		else if (!this.gc.sessionDataBig.challenges.Contains("Endless") && ((!this.quickGame && this.gc.sessionDataBig.curLevel == 16) || (this.quickGame && this.gc.sessionDataBig.curLevel == 11)))
+		{
+			this.hasSetLevelTheme = true;
+			this.gc.levelTheme = 5;
 		}
 		else if (!this.hasSetLevelTheme && this.gc.serverPlayer)
 		{
@@ -1839,6 +1854,10 @@ public class LoadLevel : MonoBehaviour
 									num6 = 236;
 									num7 = 1225;
 									break;
+								case 5:
+									num6 = 236;
+									num7 = 1225;
+									break;
 								}
 								TileData tileData = this.tileInfo.tileArray[m, n - 1];
 								this.tilemapWalls.SetTile(m, n - 1, 0, 0);
@@ -1939,6 +1958,16 @@ public class LoadLevel : MonoBehaviour
 			" - ",
 			this.gc.serverPlayer
 		}));
+		if (this.gc.selectedTimeScale != 0f)
+		{
+			this.gc.mainTimeScale = this.gc.selectedTimeScale;
+		}
+		else
+		{
+			this.gc.mainTimeScale = 1f;
+		}
+		this.gc.SetTimeScale();
+		Time.timeScale = this.gc.mainTimeScale;
 		yield return null;
 		yield break;
 	}
@@ -2497,6 +2526,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (this.hasLakes)
 				{
+					Debug.Log("Loading Lakes");
 					List<Water> lakeList = new List<Water>();
 					string lakeType = "Water";
 					if (this.WaterToIce())
@@ -2769,6 +2799,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasPowerBoxes)
 				{
+					Debug.Log("Loading Power Boxes");
 					int numObjects2 = this.gc.Choose<int>(0, 1, new int[0]);
 					for (int j = 0; j < numObjects2; j++)
 					{
@@ -2818,7 +2849,7 @@ public class LoadLevel : MonoBehaviour
 									}
 									while (vector4 == Vector2.zero && tries2 < 300);
 									string text = "Cop";
-									if (this.gc.levelTheme == 4)
+									if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 									{
 										text = "Cop2";
 									}
@@ -2843,6 +2874,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasSlimeBarrelsOutdoor)
 				{
+					Debug.Log("Loading Slime Barrels");
 					int numObjects3 = global::UnityEngine.Random.Range(2, 6);
 					Water myLake = null;
 					for (int num19 = 0; num19 < this.gc.watersList.Count; num19++)
@@ -2884,6 +2916,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasOilSpills && this.gc.serverPlayer)
 				{
+					Debug.Log("Loading Oil Spills");
 					int numObjects4 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 					for (int l = 0; l < numObjects4; l++)
 					{
@@ -2901,6 +2934,7 @@ public class LoadLevel : MonoBehaviour
 				bool hasVendingMachines = true;
 				if (hasVendingMachines)
 				{
+					Debug.Log("Loading Vending Machines");
 					List<string> needVendingMachines = new List<string>();
 					needVendingMachines.Add("PawnShopMachine");
 					needVendingMachines.Add("AmmoDispenser");
@@ -3091,6 +3125,7 @@ public class LoadLevel : MonoBehaviour
 				bool hasTrashCans = true;
 				if (hasTrashCans)
 				{
+					Debug.Log("Loading Trash Cans");
 					int numObjects6 = (int)((float)global::UnityEngine.Random.Range(6, 12) * this.levelSizeModifier);
 					List<int> spawnedInChunks2 = new List<int>();
 					for (int n = 0; n < numObjects6; n++)
@@ -3227,6 +3262,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasVendorCarts)
 				{
+					Debug.Log("Loading Vendor Carts");
 					int numObjects7 = 2;
 					for (int i2 = 0; i2 < numObjects7; i2++)
 					{
@@ -3308,6 +3344,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasPoliceBoxes)
 				{
+					Debug.Log("Loading Police Boxes");
 					if (this.gc.levelTheme == 4)
 					{
 						for (int j2 = 0; j2 < this.gc.tileInfo.lockdownZones.Count; j2++)
@@ -3413,6 +3450,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasAlarmButtons)
 				{
+					Debug.Log("Loading Alarm Buttons");
 					int numObjects9 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 					for (int i4 = 0; i4 < numObjects9; i4++)
 					{
@@ -3465,6 +3503,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasManholesWarZone)
 				{
+					Debug.Log("Loading Manholes (War Zone)");
 					int numObjects10 = (int)((float)global::UnityEngine.Random.Range(4, 8) * this.levelSizeModifier);
 					for (int i5 = 0; i5 < numObjects10; i5++)
 					{
@@ -3517,6 +3556,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasManholes)
 				{
+					Debug.Log("Loading Manholes");
 					int numObjects11 = (int)((float)global::UnityEngine.Random.Range(8, 12) * this.levelSizeModifier);
 					for (int i6 = 0; i6 < numObjects11; i6++)
 					{
@@ -3610,12 +3650,13 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 				bool hasFireHydrants = false;
-				if (this.gc.levelTheme == 1 || this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
+				if (this.gc.levelTheme == 1 || this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
 				{
 					hasFireHydrants = true;
 				}
 				if (hasFireHydrants)
 				{
+					Debug.Log("Loading Fire Hydrants");
 					int numObjects12 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 					for (int i8 = 0; i8 < numObjects12; i8++)
 					{
@@ -3668,6 +3709,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasExplodingAndSlimeBarrels || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
 				{
+					Debug.Log("Loading Exploding and Slime Barrels");
 					int numObjects13 = (int)((float)global::UnityEngine.Random.Range(11, 16) * this.levelSizeModifier);
 					for (int i9 = 0; i9 < numObjects13; i9++)
 					{
@@ -3699,6 +3741,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasFlamingBarrels)
 				{
+					Debug.Log("Loading Flaming Barrels");
 					int numObjects14 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 					for (int i10 = 0; i10 < numObjects14; i10++)
 					{
@@ -3739,6 +3782,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (this.hasFlameGrates)
 				{
+					Debug.Log("Loading Flame Grates");
 					int numObjects15 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 					for (int i11 = 0; i11 < numObjects15; i11++)
 					{
@@ -3786,6 +3830,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasBarbecues)
 				{
+					Debug.Log("Loading Barbecues");
 					int numObjects16 = (int)((float)global::UnityEngine.Random.Range(3, 5) * this.levelSizeModifier);
 					for (int i12 = 0; i12 < numObjects16; i12++)
 					{
@@ -3823,6 +3868,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasFountains)
 				{
+					Debug.Log("Loading Fountains");
 					int numObjects17 = 1;
 					for (int i13 = 0; i13 < numObjects17; i13++)
 					{
@@ -3860,6 +3906,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasTrees)
 				{
+					Debug.Log("Loading Trees");
 					int numObjects18 = (int)((float)global::UnityEngine.Random.Range(30, 40) * this.levelSizeModifier);
 					for (int i14 = 0; i14 < numObjects18; i14++)
 					{
@@ -3894,6 +3941,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasBoulders)
 				{
+					Debug.Log("Loading Boulders");
 					int numObjects19 = (int)((float)global::UnityEngine.Random.Range(10, 20) * this.levelSizeModifier);
 					for (int i15 = 0; i15 < numObjects19; i15++)
 					{
@@ -3950,6 +3998,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasBushes)
 				{
+					Debug.Log("Loading Bushes");
 					global::UnityEngine.Random.InitState(this.randomSeedNum);
 					int numObjects20 = (int)((float)global::UnityEngine.Random.Range(20, 30) * this.levelSizeModifier);
 					for (int i17 = 0; i17 < numObjects20; i17++)
@@ -4040,6 +4089,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasMines)
 				{
+					Debug.Log("Loading Mines");
 					if (this.gc.levelTheme == 2)
 					{
 						for (int j3 = 0; j3 < this.levelChunks.Count; j3++)
@@ -4126,6 +4176,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				if (hasBearTraps)
 				{
+					Debug.Log("Loading Bear Traps");
 					int numObjects23 = (int)((float)global::UnityEngine.Random.Range(10, 20) * this.levelSizeModifier);
 					for (int i21 = 0; i21 < numObjects23; i21++)
 					{
@@ -4169,6 +4220,7 @@ public class LoadLevel : MonoBehaviour
 				bool hasLamps = true;
 				if (hasLamps)
 				{
+					Debug.Log("Loading Lamps");
 					int numObjects24 = (int)((float)global::UnityEngine.Random.Range(18, 22) * this.levelSizeModifier);
 					List<int> spawnedInChunks3 = new List<int>();
 					for (int i22 = 0; i22 < numObjects24; i22++)
@@ -4235,6 +4287,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					if (hasSlumDwellers && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
+						Debug.Log("Loading Slum Dwellers");
 						int numAgents = (int)((float)global::UnityEngine.Random.Range(16, 20) * this.levelSizeModifier);
 						for (int i23 = 0; i23 < numAgents; i23++)
 						{
@@ -4283,7 +4336,7 @@ public class LoadLevel : MonoBehaviour
 										agentType = this.gc.Choose<string>("Hobo", "Worker", new string[0]);
 									}
 								}
-								if (this.gc.levelTheme == 2)
+								else if (this.gc.levelTheme == 2)
 								{
 									if (hasPoliceBoxes)
 									{
@@ -4294,7 +4347,7 @@ public class LoadLevel : MonoBehaviour
 										agentType = this.gc.rnd.RandomSelect("ParkAgent", "Agents");
 									}
 								}
-								if (this.gc.levelTheme == 3)
+								else if (this.gc.levelTheme == 3)
 								{
 									if (this.gc.percentChance(10))
 									{
@@ -4305,7 +4358,18 @@ public class LoadLevel : MonoBehaviour
 										agentType = this.gc.Choose<string>("Hobo", "UpperCruster", new string[] { "UpperCruster" });
 									}
 								}
-								if (this.gc.levelTheme == 4)
+								else if (this.gc.levelTheme == 4)
+								{
+									if (this.gc.percentChance(10))
+									{
+										agentType = "Firefighter";
+									}
+									else
+									{
+										agentType = this.gc.Choose<string>("UpperCruster", "UpperCruster", new string[0]);
+									}
+								}
+								else if (this.gc.levelTheme == 5)
 								{
 									if (this.gc.percentChance(10))
 									{
@@ -4352,12 +4416,13 @@ public class LoadLevel : MonoBehaviour
 						}
 					}
 					bool hasMusician = false;
-					if ((this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33))) && this.gc.percentChance(33))
+					if ((this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33))) && this.gc.percentChance(33))
 					{
 						hasMusician = true;
 					}
 					if (hasMusician && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
+						Debug.Log("Loading Musician");
 						int numAgents2 = 1;
 						for (int i24 = 0; i24 < numAgents2; i24++)
 						{
@@ -4424,12 +4489,13 @@ public class LoadLevel : MonoBehaviour
 					{
 						hasCops = true;
 					}
-					if ((this.gc.levelTheme == 3 || this.gc.levelTheme == 4) && !this.gc.challenges.Contains("NoCops") && this.gc.debugMode)
+					if ((this.gc.levelTheme == 3 || this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && !this.gc.challenges.Contains("NoCops") && this.gc.debugMode)
 					{
 						hasCops = true;
 					}
 					if (hasCops)
 					{
+						Debug.Log("Loading Cops");
 						int numAgents3 = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
 						numAgents3 -= earlyCops;
 						for (int i25 = 0; i25 < numAgents3; i25++)
@@ -4443,7 +4509,7 @@ public class LoadLevel : MonoBehaviour
 							}
 							while ((myCopLocation == Vector2.zero || Vector2.Distance(myCopLocation, this.gc.playerAgent.tr.position) < 20f) && tries30 < 300);
 							string agentType3 = "Cop";
-							if (this.gc.levelTheme == 4)
+							if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 							{
 								agentType3 = "Cop2";
 							}
@@ -4464,6 +4530,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					if (hasCopBots)
 					{
+						Debug.Log("Loading CopBots");
 						int numAgents4 = (int)((float)global::UnityEngine.Random.Range(4, 6) * this.levelSizeModifier);
 						string curSecurityType = "Normal";
 						for (int i26 = 0; i26 < numAgents4; i26++)
@@ -4514,6 +4581,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					if (hasZombies)
 					{
+						Debug.Log("Loading Zombies");
 						int numZombies = (int)((float)global::UnityEngine.Random.Range(25, 36) * this.levelSizeModifier);
 						for (int i27 = 0; i27 < numZombies; i27++)
 						{
@@ -4545,6 +4613,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					if (hasRovingGangs && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
+						Debug.Log("Loading Roving Gangs");
 						int numGangs = this.gc.Choose<int>(0, 0, new int[] { 0, 0, 1, 1, 2 });
 						for (int k2 = 0; k2 < numGangs; k2++)
 						{
@@ -4601,6 +4670,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					if (hasMafia && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
+						Debug.Log("Loading Mafia");
 						int numGangs2 = global::UnityEngine.Random.Range(3, 5);
 						for (int k3 = 0; k3 < numGangs2; k3++)
 						{
@@ -4658,6 +4728,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.agentList[k4].isPlayer > 0 && this.gc.agentList[k4].statusEffects.hasStatusEffect("InDebt3"))
 					{
+						Debug.Log("Loading Assassins");
 						List<Agent> assassinGang = new List<Agent>();
 						Agent.gangCount++;
 						this.gc.agentList[k4].gangStalking = Agent.gangCount;
@@ -5123,7 +5194,7 @@ public class LoadLevel : MonoBehaviour
 	{
 		Debug.Log("SETUPMORE5");
 		base.StartCoroutine(this.SetupMore5_2());
-		base.StartCoroutine(this.UpdateAIOffsetGroups());
+		this.AIOffsetGroupsCoroutine = base.StartCoroutine(this.UpdateAIOffsetGroups());
 	}
 
 	private IEnumerator SetupMore5_2()
@@ -5446,6 +5517,10 @@ public class LoadLevel : MonoBehaviour
 				{
 					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(77, 45, 74, byte.MaxValue);
 				}
+				break;
+			case 5:
+				RenderSettings.ambientLight = new Color32(byte.MaxValue, 240, byte.MaxValue, byte.MaxValue);
+				GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(45, 42, 45, byte.MaxValue);
 				break;
 			default:
 				RenderSettings.ambientLight = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
@@ -6838,6 +6913,10 @@ public class LoadLevel : MonoBehaviour
 								{
 									num5 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 								}
+								else if (this.gc.levelTheme == 5)
+								{
+									num5 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+								}
 							}
 							else
 							{
@@ -6884,6 +6963,10 @@ public class LoadLevel : MonoBehaviour
 									num10 = 236;
 									num11 = 1225;
 									break;
+								case 5:
+									num10 = 236;
+									num11 = 1225;
+									break;
 								}
 								this.tilemapWalls.SetTile(m, n - 1, 0, 0);
 								TileData tileData = this.tileInfo.tileArray[m, n - 1];
@@ -6911,6 +6994,10 @@ public class LoadLevel : MonoBehaviour
 										num12 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 4)
+									{
+										num12 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+									}
+									else if (this.gc.levelTheme == 5)
 									{
 										num12 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 									}
@@ -7791,7 +7878,14 @@ public class LoadLevel : MonoBehaviour
 									num3 = 0;
 								}
 							}
-							else if (this.gc.levelTheme == 4 && num3 >= 1 && num3 <= 4)
+							else if (this.gc.levelTheme == 4)
+							{
+								if (num3 >= 1 && num3 <= 4)
+								{
+									num3 = 0;
+								}
+							}
+							else if (this.gc.levelTheme == 5 && num3 >= 1 && num3 <= 4)
 							{
 								num3 = 0;
 							}
@@ -8736,7 +8830,33 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
-		else if (this.gc.levelTheme == 4 && text != "Generic")
+		else if (this.gc.levelTheme == 4)
+		{
+			if (text != "Generic")
+			{
+				if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Farm" || text == "Shack" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Casino" || text == "Bar" || text == "Arcade" || text == "MovieTheater" || text == "Arena" || text == "DanceClub" || text == "Hotel" || text == "Hideout")
+				{
+					return false;
+				}
+				if (num >= 5 && text == "HouseUptown")
+				{
+					return false;
+				}
+				if (num >= 3 && text == "PoliceOutpost")
+				{
+					return false;
+				}
+				if (num >= 2 && (text == "MusicHall" || text == "GatedCommunity" || text == "PrivateClub" || text == "Bathroom"))
+				{
+					return false;
+				}
+				if (num >= 1 && !this.squareMap && (text == "Bank" || text == "Graveyard" || text == "Hideout" || text == "Shop" || text == "SlaveShop" || text == "IceRink" || text == "TVStation" || text == "Church" || text == "CityPark" || text == "Mall" || text == "Mansion" || text == "Bathhouse" || text == "Zoo" || text == "DeportationCenter" || text == "PoliceStation" || text == "ConfiscationCenter" || text == "Pit" || text == "FireStation"))
+				{
+					return false;
+				}
+			}
+		}
+		else if (this.gc.levelTheme == 5 && text != "Generic")
 		{
 			if (text == "Island" || text == "Lake" || text == "Cabin" || text == "HedgeMaze" || text == "MilitaryOutpost" || text == "Cave" || text == "Farm" || text == "Shack" || text == "Prison" || text == "Armory" || text == "Apartments" || text == "OfficeBuilding" || text == "DrugDen" || text == "House" || text == "Casino" || text == "Bar" || text == "Arcade" || text == "MovieTheater" || text == "Arena" || text == "DanceClub" || text == "Hotel" || text == "Hideout")
 			{

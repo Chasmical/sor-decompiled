@@ -138,6 +138,8 @@ public class Bullet : PlayfieldObject
 		this.dirHelper = this.tr.Find("DirHelper").transform;
 		base.NetworkobjectName = "Bullet";
 		this.playfieldObjectType = "Bullet";
+		this.playfieldObjectBullet = this;
+		this.isBullet = true;
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletSpriteTr = this.bulletSprite.transform;

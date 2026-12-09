@@ -134,7 +134,7 @@ public class BasicWall : MonoBehaviour
 					TileData tileData = this.tileInfo.tileArray[num13, num14];
 					if (wallName == null)
 					{
-						goto IL_086D;
+						goto IL_08C9;
 					}
 					if (BasicWall.<>f__switch$map7A == null)
 					{
@@ -158,7 +158,7 @@ public class BasicWall : MonoBehaviour
 					int num17;
 					if (!BasicWall.<>f__switch$map7A.TryGetValue(wallName, out num17))
 					{
-						goto IL_086D;
+						goto IL_08C9;
 					}
 					switch (num17)
 					{
@@ -188,6 +188,10 @@ public class BasicWall : MonoBehaviour
 							num15 = 164;
 							num16 = 469;
 							break;
+						case 5:
+							num15 = 164;
+							num16 = 469;
+							break;
 						}
 						this.tilemapWalls.SetTile(num13, num14, 0, num15);
 						tileData.wallMaterialOffset = num15;
@@ -214,6 +218,10 @@ public class BasicWall : MonoBehaviour
 							num16 = 1155;
 							break;
 						case 4:
+							num15 = 236;
+							num16 = 1225;
+							break;
+						case 5:
 							num15 = 236;
 							num16 = 1225;
 							break;
@@ -262,6 +270,10 @@ public class BasicWall : MonoBehaviour
 							num15 = 188;
 							num16 = 749;
 							break;
+						case 5:
+							num15 = 188;
+							num16 = 749;
+							break;
 						}
 						this.tilemapWalls.SetTile(num13, num14, 0, num15);
 						tileData.wallMaterialOffset = num15;
@@ -288,6 +300,10 @@ public class BasicWall : MonoBehaviour
 							num16 = 917;
 							break;
 						case 4:
+							num15 = 212;
+							num16 = 966;
+							break;
+						case 5:
 							num15 = 212;
 							num16 = 966;
 							break;
@@ -335,17 +351,17 @@ public class BasicWall : MonoBehaviour
 						}
 						break;
 					case 10:
-						goto IL_086D;
+						goto IL_08C9;
 					default:
-						goto IL_086D;
+						goto IL_08C9;
 					}
-					IL_0883:
+					IL_08DF:
 					num6++;
 					num12 += 0.64f;
 					continue;
-					IL_086D:
+					IL_08C9:
 					this.tilemapWalls.SetTile(num13, num14, 0, 0);
-					goto IL_0883;
+					goto IL_08DF;
 				}
 				num5++;
 				num6 = 0;

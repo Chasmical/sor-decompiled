@@ -437,6 +437,16 @@ public class RandomAgentWeapons
 		component.CreateRandomElement(randomList, "Empty", 8);
 		randomList = component.CreateRandomList("MorticianWeapon1", "AgentWeapons", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", 8);
+		randomList = component.CreateRandomList("MayorWeapon1", "AgentWeapons", string.Empty);
+		component.CreateRandomElement(randomList, "Empty", 8);
+		randomList = component.CreateRandomList("MayorWeapon2", "AgentWeapons", string.Empty);
+		component.CreateRandomElement(randomList, "Empty", 8);
+		randomList = component.CreateRandomList("MayorWeapon3", "AgentWeapons", string.Empty);
+		component.CreateRandomElement(randomList, "Empty", 8);
+		randomList = component.CreateRandomList("MayorWeapon4", "AgentWeapons", string.Empty);
+		component.CreateRandomElement(randomList, "Empty", 8);
+		randomList = component.CreateRandomList("MayorWeapon5", "AgentWeapons", string.Empty);
+		component.CreateRandomElement(randomList, "Empty", 8);
 		randomList = component.CreateRandomList("MorticianWeapon2", "AgentWeapons", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", 8);
 		component.CreateRandomElement(randomList, "Shovel", 1);

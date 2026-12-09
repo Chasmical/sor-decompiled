@@ -167,6 +167,10 @@ public class ItemHitbox : MonoBehaviour
 		{
 			text = "Uptown";
 		}
+		else if (this.item.gc.levelTheme == 5)
+		{
+			text = "Uptown";
+		}
 		string text2 = string.Concat(new object[]
 		{
 			this.item.wallType,

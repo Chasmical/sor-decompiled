@@ -54,6 +54,8 @@ public class Explosion : PlayfieldObject
 		base.Awake();
 		this.playfieldObjectType = "Explosion";
 		base.NetworkobjectName = "Explosion";
+		this.playfieldObjectExplosion = this;
+		this.isExplosion = true;
 	}
 
 	private void OnEnable()

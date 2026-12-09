@@ -300,11 +300,37 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public Item playfieldObjectItem;
 
+	public Bullet playfieldObjectBullet;
+
+	public Melee playfieldObjectMelee;
+
+	public Noise playfieldObjectNoise;
+
+	public Explosion playfieldObjectExplosion;
+
+	public Fire playfieldObjectFire;
+
+	public Gas playfieldObjectGas;
+
 	public bool isAgent;
 
 	public bool isItem;
 
+	public bool isWreckage;
+
 	public bool isObjectReal;
+
+	public bool isBullet;
+
+	public bool isMelee;
+
+	public bool isNoise;
+
+	public bool isExplosion;
+
+	public bool isFire;
+
+	public bool isGas;
 
 	public bool dontRecycleOrDestroy;
 
@@ -662,12 +688,12 @@ public class PlayfieldObject : NetworkBehaviour
 		bool flag2 = false;
 		bool flag3 = false;
 		bool flag4 = true;
-		if (this.playfieldObjectType == "Agent" && !generic)
+		if (this.isAgent && !generic)
 		{
 			agent = (Agent)this;
 			flag = true;
 		}
-		else if (this.playfieldObjectType == "ObjectReal" && !generic)
+		else if (this.isObjectReal && !generic)
 		{
 			objectReal = (ObjectReal)this;
 			flag3 = true;
@@ -678,7 +704,7 @@ public class PlayfieldObject : NetworkBehaviour
 		bool flag5 = false;
 		Item item = null;
 		bool flag6 = true;
-		if (damagerObject.CompareTag("Agent"))
+		if (damagerObject.isAgent)
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
 			agent2 = component;
@@ -738,7 +764,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			text = "TouchDamage";
 		}
-		else if (damagerObject.CompareTag("Bullet"))
+		else if (damagerObject.isBullet)
 		{
 			Bullet component2 = damagerObject.GetComponent<Bullet>();
 			agent2 = component2.agent;
@@ -799,19 +825,19 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
-		else if (damagerObject.CompareTag("Melee"))
+		else if (damagerObject.isMelee)
 		{
-			Melee component3 = damagerObject.GetComponent<Melee>();
-			agent2 = component3.agent;
+			Melee melee = damagerObject.playfieldObjectMelee;
+			agent2 = melee.agent;
 			flag2 = true;
 			InvItem invItem;
-			if (component3.invItem.weaponCode != weaponType.WeaponMelee)
+			if (melee.invItem.weaponCode != weaponType.WeaponMelee)
 			{
 				invItem = agent2.inventory.fist;
 			}
 			else
 			{
-				invItem = component3.invItem;
+				invItem = melee.invItem;
 			}
 			num = (float)invItem.meleeDamage;
 			num *= 1f + (float)agent2.strengthStatMod / 3f;
@@ -839,19 +865,19 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		else if (damagerObject.CompareTag("Explosion"))
+		else if (damagerObject.isExplosion)
 		{
-			Explosion component4 = damagerObject.GetComponent<Explosion>();
-			agent2 = component4.agent;
-			if (component4.agent != null)
+			Explosion explosion = damagerObject.playfieldObjectExplosion;
+			agent2 = explosion.agent;
+			if (explosion.agent != null)
 			{
 				flag2 = true;
-				if (flag && component4.realSource != null && component4.realSource.isItem && !agent.movement.HasLOSAgent360(component4.agent))
+				if (flag && explosion.realSource != null && explosion.realSource.isItem && !agent.movement.HasLOSAgent360(explosion.agent))
 				{
 					flag4 = false;
 				}
 			}
-			num = (float)component4.damage;
+			num = (float)explosion.damage;
 			text = "Explosion";
 			if (flag2 && flag)
 			{
@@ -874,19 +900,19 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		else if (damagerObject.CompareTag("Fire"))
+		else if (this.isFire)
 		{
-			Fire component5 = damagerObject.GetComponent<Fire>();
-			agent2 = component5.agent;
-			if (component5.agent != null)
+			Fire fire = damagerObject.playfieldObjectFire;
+			agent2 = fire.agent;
+			if (fire.agent != null)
 			{
 				flag2 = true;
-				if (flag && !agent.movement.HasLOSAgent360(component5.agent))
+				if (flag && !agent.movement.HasLOSAgent360(fire.agent))
 				{
 					flag4 = false;
 				}
 			}
-			num = (float)component5.damage;
+			num = (float)fire.damage;
 			text = "Fire";
 			if (flag)
 			{
@@ -905,10 +931,10 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
-		else if (damagerObject.CompareTag("ObjectReal"))
+		else if (damagerObject.isObjectReal)
 		{
-			ObjectReal component6 = damagerObject.GetComponent<ObjectReal>();
-			num = (float)component6.hazardDamage;
+			ObjectReal objectReal2 = damagerObject.playfieldObjectReal;
+			num = (float)objectReal2.hazardDamage;
 			text = "Hazard";
 			if (flag && agent.knockedByObject != null && agent.bouncy && agent.knockedByObject.playfieldObjectType == "Agent" && agent.lastHitByAgent != null)
 			{
@@ -919,9 +945,9 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (!agent.dead && !testOnly)
 				{
-					agent.deathMethodItem = component6.objectName;
-					agent.deathMethodObject = component6.objectName;
-					agent.deathMethod = component6.objectName;
+					agent.deathMethodItem = objectReal2.objectName;
+					agent.deathMethodObject = objectReal2.objectName;
+					agent.deathMethod = objectReal2.objectName;
 					agent.deathKiller = agent2.agentName;
 				}
 			}
@@ -929,9 +955,9 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (!agent.dead && !testOnly)
 				{
-					agent.deathMethodItem = component6.objectName;
-					agent.deathMethodObject = component6.objectName;
-					agent.deathMethod = component6.objectName;
+					agent.deathMethodItem = objectReal2.objectName;
+					agent.deathMethodObject = objectReal2.objectName;
+					agent.deathMethod = objectReal2.objectName;
 					agent.deathKiller = "Nature";
 				}
 			}
@@ -940,9 +966,9 @@ public class PlayfieldObject : NetworkBehaviour
 				num = 30f;
 			}
 		}
-		else if (damagerObject.CompareTag("Item"))
+		else if (damagerObject.isItem)
 		{
-			item = damagerObject.GetComponent<Item>();
+			item = damagerObject.playfieldObjectItem;
 			if (item.invItem.otherDamage > 0 && item.otherDamageMode)
 			{
 				if (item.hitCauser != null)
@@ -1329,7 +1355,7 @@ public class PlayfieldObject : NetworkBehaviour
 			num = 200f;
 		}
 		int num7 = Mathf.Clamp((int)num, 1, 1000);
-		if (damagerObject.CompareTag("Item") && text == "Throw" && num == 0f)
+		if (damagerObject.isItem && text == "Throw" && num == 0f)
 		{
 			num7 = 0;
 		}
@@ -1352,7 +1378,7 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						flag9 = true;
 					}
-					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
+					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num7, 5, 200));
 					}
@@ -1379,15 +1405,15 @@ public class PlayfieldObject : NetworkBehaviour
 			agent.lastHitByAgent = agent2;
 			if (!agent2.inhuman && !agent.inhuman)
 			{
-				if (damagerObject.CompareTag("Explosion"))
+				if (damagerObject.isExplosion)
 				{
-					Explosion explosion = (Explosion)damagerObject;
-					if (explosion.explosionType == "Huge" || explosion.explosionType == "Ridiculous")
+					Explosion explosion2 = (Explosion)damagerObject;
+					if (explosion2.explosionType == "Huge" || explosion2.explosionType == "Ridiculous")
 					{
-						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f, explosion.tr.position);
+						this.gc.EnforcerAlertAttack(agent2, agent, 10.8f, explosion2.tr.position);
 						if (agent2.ownerID != 0)
 						{
-							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f, explosion.tr.position);
+							this.gc.EnforcerAlertAttack(agent, agent2, 10.8f, explosion2.tr.position);
 						}
 					}
 					else
@@ -1457,7 +1483,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.tickEndDamageFromClient = false;
 		}
-		if (this.tickEndObject.CompareTag("Bullet"))
+		if (this.tickEndObject.isBullet)
 		{
 			this.tickEndBullet = (Bullet)this.tickEndObject;
 		}
@@ -1625,7 +1651,7 @@ public class PlayfieldObject : NetworkBehaviour
 	public void SetupSpecialInvDatabase()
 	{
 		bool flag = true;
-		if (base.CompareTag("Agent") && (base.GetComponent<Agent>().isPlayer > 0 || base.GetComponent<Agent>().npcFromPreviousLevel > 0 || (this.gc.loadComplete && (this.gc.serverPlayer || base.GetComponent<Agent>().isPlayer != 0) && this.specialInvDatabase != null)))
+		if (this.isAgent && (base.GetComponent<Agent>().isPlayer > 0 || base.GetComponent<Agent>().npcFromPreviousLevel > 0 || (this.gc.loadComplete && (this.gc.serverPlayer || base.GetComponent<Agent>().isPlayer != 0) && this.specialInvDatabase != null)))
 		{
 			flag = false;
 		}
@@ -1871,54 +1897,58 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void DestroyMe()
 	{
-		if (!base.CompareTag("Bullet"))
+		if (!this.isBullet)
 		{
-			if (base.CompareTag("Noise"))
+			if (this.isNoise)
 			{
 				this.DestroyNoise();
 				return;
 			}
 		}
-		if (!base.CompareTag("Noise") && !base.CompareTag("Bullet"))
+		if (!this.isNoise && !this.isBullet)
 		{
 			if (this.danger != null && this.danger.dangerType != "Prison")
 			{
 				this.danger.DestroyLate();
 			}
 			Agent agent = null;
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				agent = this.gc.agentList[i];
-				if (agent.interactionHelper != null && agent.interactionHelper.TriggerList.Contains(base.gameObject))
+				agent = this.gc.playerAgentList[i];
+				if (agent.isPlayer != 0 && agent.interactionHelper != null)
 				{
-					agent.interactionHelper.TriggerList.Remove(base.gameObject);
-				}
-				IEnumerator enumerator = this.tr.GetEnumerator();
-				try
-				{
-					while (enumerator.MoveNext())
+					if (agent.interactionHelper.TriggerList.Contains(base.gameObject))
 					{
-						object obj = enumerator.Current;
-						Transform transform = (Transform)obj;
-						if (agent.interactionHelper != null && agent.interactionHelper.TriggerList.Contains(transform.gameObject))
+						agent.interactionHelper.TriggerList.Remove(base.gameObject);
+					}
+					IEnumerator enumerator = this.tr.GetEnumerator();
+					try
+					{
+						while (enumerator.MoveNext())
 						{
-							agent.interactionHelper.TriggerList.Remove(transform.gameObject);
+							object obj = enumerator.Current;
+							Transform transform = (Transform)obj;
+							if (agent.interactionHelper.TriggerList.Contains(transform.gameObject))
+							{
+								agent.interactionHelper.TriggerList.Remove(transform.gameObject);
+							}
+						}
+					}
+					finally
+					{
+						IDisposable disposable;
+						if ((disposable = enumerator as IDisposable) != null)
+						{
+							disposable.Dispose();
 						}
 					}
 				}
-				finally
+				if (this.isObjectReal)
 				{
-					IDisposable disposable;
-					if ((disposable = enumerator as IDisposable) != null)
+					for (int j = 0; j < agent.interests.Count; j++)
 					{
-						disposable.Dispose();
-					}
-				}
-				if (base.CompareTag("ObjectReal"))
-				{
-					foreach (Interest interest in agent.interests)
-					{
-						if (interest.playfieldObject == this)
+						Interest interest = agent.interests[j];
+						if (interest.playfieldObjectID == this.playfieldObjectReal.objectRealID)
 						{
 							agent.interests.Remove(interest);
 							if (agent.interest == interest)
@@ -1929,12 +1959,13 @@ public class PlayfieldObject : NetworkBehaviour
 						}
 					}
 				}
-				if (base.CompareTag("Agent"))
+				if (this.isAgent)
 				{
-					Agent agent2 = (Agent)this;
-					foreach (Relationship relationship in agent2.relationships.RelList)
+					Agent agent2 = this.playfieldObjectAgent;
+					for (int k = 0; k < agent2.relationships.RelList.Count; k++)
 					{
-						if (relationship.agent == agent2)
+						Relationship relationship = agent2.relationships.RelList[k];
+						if (relationship.agent.agentID == agent2.agentID)
 						{
 							agent2.relationships.RelList.Remove(relationship);
 							try
@@ -1952,7 +1983,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 		}
 		this.gc.playfieldObjectDic.Remove(this.UID);
-		if (base.CompareTag("ObjectReal"))
+		if (this.isObjectReal)
 		{
 			base.StartCoroutine(this.RemoveObjectRealLate());
 			if (this.spr.CurrentSprite.name == "Clear" && !this.playfieldObjectReal.questChest && !this.playfieldObjectReal.destroyableForQuest && !this.playfieldObjectReal.importantToClient)
@@ -1960,57 +1991,56 @@ public class PlayfieldObject : NetworkBehaviour
 				this.gc.objectRealListWithDestroyed.Remove((ObjectReal)this);
 			}
 		}
-		else if (base.CompareTag("Agent"))
+		else if (this.isAgent)
 		{
 			this.DestroyAgentExtras();
 		}
-		else if (base.CompareTag("Item"))
+		else if (this.isItem)
 		{
 			this.gc.playfieldObjectDic.Remove(this.UID);
-			this.gc.itemDic.Remove(base.GetComponent<Item>().itemID);
-			this.gc.itemList.Remove((Item)this);
+			this.gc.itemDic.Remove(this.playfieldObjectItem.itemID);
+			this.gc.itemList.Remove(this.playfieldObjectItem);
 		}
-		else if (base.CompareTag("Wreckage"))
+		else if (this.isWreckage)
 		{
-			this.gc.wreckageList.Remove((Item)this);
+			this.gc.wreckageList.Remove(this.playfieldObjectItem);
 		}
-		else if (base.CompareTag("Bullet"))
+		else if (this.isBullet)
 		{
-			this.gc.bulletDic.Remove(base.GetComponent<Bullet>().bulletID);
-			this.gc.bulletList.Remove((Bullet)this);
+			this.gc.bulletDic.Remove(this.playfieldObjectBullet.bulletID);
+			this.gc.bulletList.Remove(this.playfieldObjectBullet);
 		}
-		else if (base.CompareTag("Noise"))
+		else if (this.isNoise)
 		{
-			this.gc.noiseDic.Remove(base.GetComponent<Noise>().noiseID);
-			this.gc.noiseList.Remove(base.GetComponent<Noise>());
+			this.gc.noiseDic.Remove(this.playfieldObjectNoise.noiseID);
+			this.gc.noiseList.Remove(this.playfieldObjectNoise);
 		}
-		else if (base.CompareTag("Explosion"))
+		else if (this.isExplosion)
 		{
-			this.gc.explosionList.Remove((Explosion)this);
+			this.gc.explosionList.Remove(this.playfieldObjectExplosion);
 		}
-		else if (!base.CompareTag("Fire"))
+		else if (!this.isFire)
 		{
-			if (base.CompareTag("Gas"))
+			if (this.isGas)
 			{
 			}
 		}
-		if (!base.CompareTag("Agent"))
+		if (!this.isAgent)
 		{
-			if (!base.CompareTag("ObjectReal"))
+			if (!this.isObjectReal)
 			{
-				goto IL_054E;
+				goto IL_04E6;
 			}
 		}
 		try
 		{
-			base.GetComponent<InvDatabase>();
-			this.gc.chestDic.Remove(base.GetComponent<ObjectReal>().chestID);
-			this.gc.chestList.Remove(base.GetComponent<ObjectReal>());
+			this.gc.chestDic.Remove(this.playfieldObjectReal.chestID);
+			this.gc.chestList.Remove(this.playfieldObjectReal);
 		}
 		catch
 		{
 		}
-		IL_054E:
+		IL_04E6:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2037,36 +2067,36 @@ public class PlayfieldObject : NetworkBehaviour
 				this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 				this.mainGUI.invInterface.HideCursorText();
 			}
-			else if (base.CompareTag("ObjectReal"))
+			else if (this.isObjectReal)
 			{
-				if (this.mainGUI.invInterface.cursorTextString.text.Contains(base.GetComponent<ObjectReal>().objectRealRealName))
+				if (this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectReal.objectRealRealName))
 				{
 					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 					this.mainGUI.invInterface.HideCursorText();
 				}
 			}
-			else if (base.CompareTag("Agent"))
+			else if (this.isAgent)
 			{
-				if (this.mainGUI.invInterface.cursorTextString.text.Contains(base.GetComponent<Agent>().agentRealName))
+				if (this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectAgent.agentRealName))
 				{
 					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 					this.mainGUI.invInterface.HideCursorText();
 				}
 			}
-			else if (base.CompareTag("Item") && this.mainGUI.invInterface.cursorTextString.text.Contains(base.GetComponent<Item>().invItem.invItemRealName))
+			else if (this.isItem && this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectItem.invItem.invItemRealName))
 			{
 				this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 				this.mainGUI.invInterface.HideCursorText();
 			}
 		}
 		this.timeCountdownClock = -1;
-		if (base.CompareTag("Noise"))
+		if (this.isNoise)
 		{
 			this.go.Recycle();
 		}
-		else if (base.CompareTag("Bullet"))
+		else if (this.isBullet)
 		{
-			Bullet bullet = (Bullet)this;
+			Bullet bullet = this.playfieldObjectBullet;
 			if (bullet.bulletType != bulletStatus.Normal && bullet.bulletType != bulletStatus.Shotgun && !bullet.particleEffectGetsDeattached)
 			{
 				try
@@ -2095,16 +2125,16 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else
 		{
-			if (!base.CompareTag("Item") && !base.CompareTag("Wreckage") && !base.CompareTag("Explosion") && !base.CompareTag("Fire"))
+			if (!this.isItem && !this.isWreckage && !this.isExplosion && !this.isFire)
 			{
-				if (!base.CompareTag("Gas"))
+				if (!this.isGas)
 				{
-					if (base.CompareTag("ObjectReal"))
+					if (this.isObjectReal)
 					{
 						this.DestroyObjectExtras();
 						if (this.gc.multiplayerMode && this.gc.serverPlayer)
 						{
-							ObjectReal objectReal = (ObjectReal)this;
+							ObjectReal objectReal = this.playfieldObjectReal;
 							if (objectReal.objectBeingThrown)
 							{
 								this.objectMultPlayfield.CallRpcDestroyAtPosition(this.tr.position);
@@ -2120,15 +2150,17 @@ public class PlayfieldObject : NetworkBehaviour
 						}
 						return;
 					}
-					if (base.CompareTag("Agent"))
+					if (this.isAgent)
 					{
-						Agent component = base.GetComponent<Agent>();
-						foreach (InvItem invItem in component.inventory.InvItemList)
+						Agent agent3 = this.playfieldObjectAgent;
+						for (int l = 0; l < agent3.inventory.InvItemList.Count; l++)
 						{
+							InvItem invItem = agent3.inventory.InvItemList[l];
 							if (invItem.questItem)
 							{
-								foreach (Quest quest in this.gc.quests.mainQuestList)
+								for (int m = 0; m < this.gc.quests.mainQuestList.Count; m++)
 								{
+									Quest quest = this.gc.quests.mainQuestList[m];
 									if (invItem.invItemName == quest.questTargetName1)
 									{
 										this.gc.quests.SetQuestProgress(quest, "Failed", "FailLostItem");
@@ -2139,7 +2171,7 @@ public class PlayfieldObject : NetworkBehaviour
 						}
 						if (this.gc.agentPools)
 						{
-							this.gc.poolsScene.RemoveAgent(component);
+							this.gc.poolsScene.RemoveAgent(agent3);
 						}
 						global::UnityEngine.Object.Destroy(this.go);
 						return;
@@ -2169,7 +2201,7 @@ public class PlayfieldObject : NetworkBehaviour
 			catch
 			{
 			}
-			if (base.CompareTag("Item"))
+			if (this.isItem)
 			{
 				this.objectSprite.SetHighlight("Off");
 				this.objectSprite.flashingRepeatedly = false;
@@ -2201,7 +2233,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.objectMultPlayfield.CallRpcDestroy();
 				}
 			}
-			if (this.gc.multiplayerMode && (base.CompareTag("Fire") || base.CompareTag("Gas")))
+			if (this.gc.multiplayerMode && (this.isFire || this.isGas))
 			{
 				global::UnityEngine.Object.Destroy(this.go);
 			}
@@ -2214,7 +2246,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void DestroyBullet()
 	{
-		Bullet bullet = (Bullet)this;
+		Bullet bullet = this.playfieldObjectBullet;
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		this.gc.bulletDic.Remove(bullet.bulletID);
 		this.gc.bulletList.Remove(bullet);
@@ -2237,7 +2269,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void DestroyNoise()
 	{
-		Noise noise = (Noise)this;
+		Noise noise = this.playfieldObjectNoise;
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		this.gc.noiseDic.Remove(noise.noiseID);
 		this.gc.noiseList.Remove(noise);
@@ -2250,16 +2282,16 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			return;
 		}
-		if (base.CompareTag("ObjectReal"))
+		if (this.isObjectReal)
 		{
-			ObjectReal component = base.GetComponent<ObjectReal>();
-			this.gc.playfieldObjectDic.Remove(component.UID);
-			this.gc.objectRealList.Remove(component);
-			this.gc.objectRealListActive.Remove(component);
-			this.gc.objectRealListAnimator.Remove(component);
-			this.gc.objectRealListAnimatedSprite.Remove(component);
-			this.gc.objectRealListUpdate.Remove(component);
-			this.gc.quests.RemoveObjectFromQuestLists(component);
+			ObjectReal objectReal = this.playfieldObjectReal;
+			this.gc.playfieldObjectDic.Remove(objectReal.UID);
+			this.gc.objectRealList.Remove(objectReal);
+			this.gc.objectRealListActive.Remove(objectReal);
+			this.gc.objectRealListAnimator.Remove(objectReal);
+			this.gc.objectRealListAnimatedSprite.Remove(objectReal);
+			this.gc.objectRealListUpdate.Remove(objectReal);
+			this.gc.quests.RemoveObjectFromQuestLists(objectReal);
 			if (this.playfieldObjectReal.extraSprites.Count > 0)
 			{
 				for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
@@ -2270,11 +2302,11 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			if (this.spr != null && this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
+			if (this.spr != null && this.spr.CurrentSprite.name == "Clear" && !objectReal.questChest && !objectReal.destroyableForQuest && !objectReal.importantToClient)
 			{
-				this.gc.objectRealListWithDestroyed.Remove(component);
+				this.gc.objectRealListWithDestroyed.Remove(objectReal);
 			}
-			if (!component.destroyed && !component.destroying)
+			if (!objectReal.destroyed && !objectReal.destroying)
 			{
 				this.gc.audioHandler.StopObjectSounds(this);
 			}
@@ -2289,72 +2321,73 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 				}
 			}
-			if (component.attachedParticleEffect != null)
+			if (objectReal.attachedParticleEffect != null)
 			{
-				ParticleSystem component2 = component.attachedParticleEffect.GetComponent<ParticleSystem>();
-				component2.emission.enabled = false;
+				ParticleSystem component = objectReal.attachedParticleEffect.GetComponent<ParticleSystem>();
+				component.emission.enabled = false;
 			}
 		}
-		else if (base.CompareTag("Agent"))
+		else if (this.isAgent)
 		{
-			Agent component3 = base.GetComponent<Agent>();
-			if (this.gc.multiplayerMode && (component3.isPlayer != 0 || !this.gc.serverPlayer))
+			Agent agent = this.playfieldObjectAgent;
+			if (this.gc.multiplayerMode && (agent.isPlayer != 0 || !this.gc.serverPlayer))
 			{
-				if (this.gc.serverPlayer && component3.isPlayer != 0)
+				if (this.gc.serverPlayer && agent.isPlayer != 0)
 				{
-					component3.statusEffects.StopInteractionsDead();
+					agent.statusEffects.StopInteractionsDead();
 				}
-				if (this.gc.serverPlayer && !component3.localPlayer && component3.playerUniqueID != string.Empty && component3.playerUniqueID != null && !this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame)
+				if (this.gc.serverPlayer && !agent.localPlayer && agent.playerUniqueID != string.Empty && agent.playerUniqueID != null && !this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame)
 				{
-					if (component3.clientBeingKicked)
+					if (agent.clientBeingKicked)
 					{
-						this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", component3.playerUniqueID, component3.playerColor + string.Empty);
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", agent.playerUniqueID, agent.playerColor + string.Empty);
 					}
-					else if (component3.clientBeingBanned)
+					else if (agent.clientBeingBanned)
 					{
-						this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", component3.playerUniqueID, component3.playerColor + string.Empty);
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", agent.playerUniqueID, agent.playerColor + string.Empty);
 					}
 					else
 					{
-						this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", component3.playerUniqueID, component3.playerColor + string.Empty);
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
 					}
 				}
-				if (component3.isPlayer != 0)
+				if (agent.isPlayer != 0)
 				{
-					this.gc.playerAgentList.Remove(component3);
+					this.gc.playerAgentList.Remove(agent);
 					try
 					{
-						this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(component3);
+						this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(agent);
 					}
 					catch
 					{
 					}
 				}
-				this.gc.minimap.SetPlayerMarkerInactive(component3.playerColor);
-				this.gc.minimapBig.SetPlayerMarkerInactive(component3.playerColor);
+				this.gc.minimap.SetPlayerMarkerInactive(agent.playerColor);
+				this.gc.minimapBig.SetPlayerMarkerInactive(agent.playerColor);
 				this.DestroyAgentExtras();
 				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{
-					Agent agent = this.gc.agentList[j];
-					if (agent != component3)
+					Agent agent2 = this.gc.agentList[j];
+					if (agent2 != agent)
 					{
-						foreach (Relationship relationship in agent.relationships.RelList)
+						for (int k = 0; k < agent2.relationships.RelList.Count; k++)
 						{
-							if (relationship.agent == component3)
+							Relationship relationship = agent2.relationships.RelList[k];
+							if (relationship.agent == agent)
 							{
-								agent.relationships.RelList.Remove(relationship);
+								agent2.relationships.RelList.Remove(relationship);
 								try
 								{
-									agent.relationships.RelList2[component3.agentID] = null;
+									agent2.relationships.RelList2[agent.agentID] = null;
 								}
 								catch
 								{
 								}
-								agent.relationships.RelDic.Remove(this.UID);
-								agent.relationships.hateList.Remove(component3);
-								agent.relationships.alignedList.Remove(component3);
-								agent.relationships.loyalList.Remove(component3);
-								agent.relationships.alignedLoyalList.Remove(component3);
+								agent2.relationships.RelDic.Remove(this.UID);
+								agent2.relationships.hateList.Remove(agent);
+								agent2.relationships.alignedList.Remove(agent);
+								agent2.relationships.loyalList.Remove(agent);
+								agent2.relationships.alignedLoyalList.Remove(agent);
 								break;
 							}
 						}
@@ -2362,16 +2395,16 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (!this.gc.serverPlayer)
 				{
-					this.gc.playfieldObjectDic.Remove(component3.UID);
-					this.gc.agentDic.Remove(component3.agentID);
-					this.gc.agentList.Remove(component3);
-					this.gc.activeBrainAgentList.Remove(component3);
-					this.gc.activeBrainAgentListIDs.Remove(component3.agentID);
-					this.gc.agentFixedUpdateList.Remove(component3);
-					this.gc.lastSawAgentList.Remove(component3);
+					this.gc.playfieldObjectDic.Remove(agent.UID);
+					this.gc.agentDic.Remove(agent.agentID);
+					this.gc.agentList.Remove(agent);
+					this.gc.activeBrainAgentList.Remove(agent);
+					this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
+					this.gc.agentFixedUpdateList.Remove(agent);
+					this.gc.lastSawAgentList.Remove(agent);
 					try
 					{
-						this.gc.loadLevel.AIOffsetGroups[component3.myAIOffsetGroup].Remove(component3);
+						this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);
 					}
 					catch
 					{
@@ -2391,24 +2424,24 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
-		else if (base.CompareTag("Item"))
+		else if (this.isItem)
 		{
-			Item component4 = base.GetComponent<Item>();
-			component4.StopItemAudio();
-			if (component4.stateIndicator != null)
+			Item item = this.playfieldObjectItem;
+			item.StopItemAudio();
+			if (item.stateIndicator != null)
 			{
-				component4.stateIndicator.StateIndicatorOff();
+				item.stateIndicator.StateIndicatorOff();
 			}
 			this.gc.playfieldObjectDic.Remove(this.UID);
-			this.gc.itemDic.Remove(component4.itemID);
-			this.gc.itemList.Remove(component4);
+			this.gc.itemDic.Remove(item.itemID);
+			this.gc.itemList.Remove(item);
 		}
 	}
 
 	private IEnumerator Destroying()
 	{
 		yield return new WaitForSeconds(Time.deltaTime * 60f);
-		if (base.CompareTag("Bullet") || base.CompareTag("Explosion") || base.CompareTag("Fire") || base.CompareTag("Gas") || base.CompareTag("Noise"))
+		if (this.isBullet || this.isExplosion || this.isFire || this.isGas || this.isNoise)
 		{
 			this.go.Recycle();
 		}
@@ -2421,7 +2454,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void DestroyAgentExtras()
 	{
-		Agent agent = (Agent)this;
+		Agent agent = this.playfieldObjectAgent;
 		if (agent.melee != null)
 		{
 			this.gc.playfieldObjectDic.Remove(agent.melee.UID);
@@ -2490,20 +2523,23 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			global::UnityEngine.Object.Destroy(agent.agentHealthBar);
 		}
-		for (int k = 0; k < this.gc.objectRealList.Count; k++)
+		if (agent.isPlayer != 0)
 		{
-			if (this.gc.objectRealList[k].interactingAgent == agent)
+			for (int k = 0; k < this.gc.objectRealList.Count; k++)
 			{
-				this.gc.objectRealList[k].interactingAgent = null;
-				this.gc.objectRealList[k].NetworksomeoneInteracting = false;
+				if (this.gc.objectRealList[k].interactingAgent == agent)
+				{
+					this.gc.objectRealList[k].interactingAgent = null;
+					this.gc.objectRealList[k].NetworksomeoneInteracting = false;
+				}
 			}
-		}
-		for (int l = 0; l < this.gc.agentList.Count; l++)
-		{
-			if (this.gc.agentList[l].interactingAgent == agent)
+			for (int l = 0; l < this.gc.agentList.Count; l++)
 			{
-				this.gc.agentList[l].interactingAgent = null;
-				this.gc.agentList[l].NetworksomeoneInteracting = false;
+				if (this.gc.agentList[l].interactingAgent == agent)
+				{
+					this.gc.agentList[l].interactingAgent = null;
+					this.gc.agentList[l].NetworksomeoneInteracting = false;
+				}
 			}
 		}
 		if (this.gc.serverPlayer && !agent.possessingAndDestroying)
@@ -3733,7 +3769,7 @@ public class PlayfieldObject : NetworkBehaviour
 						this.DestroyMe();
 					}
 				}
-				if (this.tickEndObject.CompareTag("Bullet"))
+				if (this.tickEndObject.isBullet)
 				{
 					this.gc.OwnCheck(this.tickEndObject.GetComponent<Bullet>().agent, objectReal.gameObject, "Normal", 1);
 				}

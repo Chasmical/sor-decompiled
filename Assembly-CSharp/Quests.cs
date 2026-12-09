@@ -5908,7 +5908,7 @@ public class Quests : MonoBehaviour
 					for (int num47 = 0; num47 < this.gc.agentList.Count; num47++)
 					{
 						Agent agent17 = this.gc.agentList[num47];
-						if (agent17.isPlayer == 0 && !agent17.dead && !agent17.objectAgent && !agent17.ghost && !agent17.inhuman && agent17.agentName != "Slave" && !agent17.QuestInvolvementFull())
+						if (agent17.isPlayer == 0 && !agent17.dead && !agent17.objectAgent && !agent17.ghost && !agent17.inhuman && agent17.agentName != "Slave" && !agent17.cantCannibalize && !agent17.QuestInvolvementFull())
 						{
 							if (!list14.Contains(agent17.agentName))
 							{

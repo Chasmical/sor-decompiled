@@ -196,6 +196,8 @@ public class Melee : PlayfieldObject
 		base.NetworkobjectName = "Melee";
 		this.playfieldObjectType = "Melee";
 		this.meleeContainerAnim.enabled = false;
+		this.playfieldObjectMelee = this;
+		this.isMelee = true;
 	}
 
 	private void Start()

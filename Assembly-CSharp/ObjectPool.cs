@@ -367,7 +367,7 @@ public sealed class ObjectPool : MonoBehaviour
 						}
 					}
 				}
-				else if (prefab.GetComponent<StatusText>())
+				else if (prefab.CompareTag("StatusText"))
 				{
 					while (gameObject == null && list.Count > 0)
 					{
@@ -379,12 +379,11 @@ public sealed class ObjectPool : MonoBehaviour
 						transform = gameObject.transform;
 						transform.localPosition = position;
 						transform.localRotation = rotation;
-						gameObject.GetComponent<StatusText>().FakeSetActive();
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
 					}
 				}
-				else if (prefab.GetComponent<LightTemp>())
+				else if (prefab.CompareTag("Light"))
 				{
 					while (gameObject == null && list.Count > 0)
 					{
@@ -396,7 +395,6 @@ public sealed class ObjectPool : MonoBehaviour
 						transform = gameObject.transform;
 						transform.localPosition = position;
 						transform.localRotation = rotation;
-						gameObject.GetComponent<LightTemp>().FakeSetActive();
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
 					}
@@ -539,13 +537,12 @@ public sealed class ObjectPool : MonoBehaviour
 				obj.SetActive(false);
 			}
 		}
-		else if (prefab.GetComponent<StatusText>())
+		else if (prefab.CompareTag("StatusText"))
 		{
-			obj.GetComponent<StatusText>().FakeSetInactive();
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);
 			ObjectPool.instance.spawnedObjects.Remove(obj);
 		}
-		else if (prefab.GetComponent<LightTemp>())
+		else if (prefab.CompareTag("Light"))
 		{
 			obj.GetComponent<LightTemp>().FakeSetInactive();
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);

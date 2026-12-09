@@ -98,7 +98,10 @@ public class Noise : PlayfieldObject
 		base.Awake();
 		this.awoken = true;
 		this.seeker = base.GetComponent<Seeker>();
+		this.movement = base.GetComponent<Movement>();
 		this.standardInitialPause = 0.18f;
+		this.playfieldObjectNoise = this;
+		this.isNoise = true;
 		this.TempAwake();
 	}
 
@@ -140,7 +143,6 @@ public class Noise : PlayfieldObject
 		this.type2 = string.Empty;
 		this.distraction = false;
 		this.state = 0;
-		this.movement = base.GetComponent<Movement>();
 		this.closestWindow = null;
 		this.playfieldObject = null;
 		this.searchAgentSource = null;

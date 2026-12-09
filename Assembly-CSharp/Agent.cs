@@ -3261,6 +3261,23 @@ public class Agent : PlayfieldObject
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Weird");
 			}
+			else if (this.agentName == "Mayor")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(2);
+				this.SetAccuracy(0);
+				this.SetSpeed(2);
+				this.statusEffects.AddTrait("UpperCrusty");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.mustFlee = true;
+				this.moneyTier = 11;
+				this.inventory.AddItemPlayerStart("Whiskey", 0);
+				base.SetupSpecialInvDatabase();
+				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+			}
 			else if (this.agentName == "Mortician")
 			{
 				this.SetStrength(1);
@@ -4880,7 +4897,7 @@ public class Agent : PlayfieldObject
 
 	public void LoadDialogue()
 	{
-		for (int i = 0; i < 58; i++)
+		for (int i = 0; i < 59; i++)
 		{
 			DialogueType dialogueType = new DialogueType();
 			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
@@ -5059,6 +5076,9 @@ public class Agent : PlayfieldObject
 				break;
 			case 57:
 				dialogueType.className = "Cultist";
+				break;
+			case 58:
+				dialogueType.className = "Mayor";
 				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");

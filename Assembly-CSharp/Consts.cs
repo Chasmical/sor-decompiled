@@ -252,6 +252,22 @@ public class Consts
 
 	public const int offsetSteelTopWealthy = 966;
 
+	public const int offsetNormalFinalFloor = 164;
+
+	public const int offsetNormalTopFinalFloor = 469;
+
+	public const int offsetWoodFinalFloor = 188;
+
+	public const int offsetWoodTopFinalFloor = 749;
+
+	public const int offsetBorderFinalFloor = 236;
+
+	public const int offsetBorderTopFinalFloor = 1225;
+
+	public const int offsetSteelFinalFloor = 212;
+
+	public const int offsetSteelTopFinalFloor = 966;
+
 	public const int offsetHedge = 260;
 
 	public const int offsetCave = 252;

@@ -644,6 +644,7 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("Firefighter");
 		if (this.gc.level6Ready)
 		{
+			this.bodyTypes.Add("Mayor");
 		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
@@ -683,6 +684,7 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("G_Firefighter");
 		if (this.gc.level6Ready)
 		{
+			this.bodyTypes.Add("G_Mayor");
 		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");

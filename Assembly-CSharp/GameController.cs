@@ -2971,6 +2971,10 @@ public class GameController : MonoBehaviour
 			{
 				return 5;
 			}
+			if (scenarioChoice == "ScenarioDifficulty6")
+			{
+				return 5;
+			}
 		}
 		if (this.debugMode)
 		{
@@ -2991,6 +2995,10 @@ public class GameController : MonoBehaviour
 				return 4;
 			}
 			if (this.levelTheme == 4)
+			{
+				return 5;
+			}
+			if (this.levelTheme == 5)
 			{
 				return 5;
 			}
@@ -3183,8 +3191,16 @@ public class GameController : MonoBehaviour
 				}
 				break;
 			case 11:
-				this.floorNameNum = "4-2";
-				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
+				if (flag)
+				{
+					this.floorNameNum = "6";
+					this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
+				}
+				else
+				{
+					this.floorNameNum = "4-2";
+					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
+				}
 				break;
 			case 12:
 				this.floorNameNum = "4-3";
@@ -3201,6 +3217,10 @@ public class GameController : MonoBehaviour
 			case 15:
 				this.floorNameNum = "5-3";
 				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 3";
+				break;
+			case 16:
+				this.floorNameNum = "6";
+				this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
 				break;
 			}
 			if (this.challenges.Contains("NoSlums") || this.challenges.Contains("NoIndustrial") || this.challenges.Contains("NoPark") || this.challenges.Contains("NoDowntown") || this.challenges.Contains("NoUptown") || this.challenges.Contains("RandomLevelThemes"))
@@ -3255,13 +3275,59 @@ public class GameController : MonoBehaviour
 			otherAgent.objectMult.OwnCheck(affectedGameObject, ownCheckType, strikes, fire);
 			return;
 		}
+		string tag = affectedGameObject.tag;
+		int num = 0;
+		if (tag != null)
+		{
+			if (!(tag == "ObjectReal"))
+			{
+				if (!(tag == "ObjectRealSprite"))
+				{
+					if (!(tag == "Item"))
+					{
+						if (!(tag == "Wall"))
+						{
+							if (!(tag == "Agent"))
+							{
+								if (tag == "AgentSprite")
+								{
+									num = 6;
+								}
+							}
+							else
+							{
+								num = 5;
+							}
+						}
+						else
+						{
+							num = 4;
+						}
+					}
+					else
+					{
+						num = 3;
+					}
+				}
+				else
+				{
+					num = 2;
+				}
+			}
+			else
+			{
+				num = 1;
+			}
+		}
+		bool flag = affectedGameObject.name.Contains("ExtraSprite");
 		if (!otherAgent.inventory.hasPropertyDeed)
 		{
-			for (int i = 0; i < this.agentList.Count; i++)
+			for (int i = 0; i < this.activeBrainAgentList.Count; i++)
 			{
-				if (this.agentList[i].isPlayer != otherAgent.isPlayer && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
+				Agent agent = this.activeBrainAgentList[i];
+				if (agent.isPlayer != otherAgent.isPlayer && !agent.dead && agent.isPlayer == 0)
 				{
-					this.agentList[i].relationships.OwnCheck(otherAgent, affectedGameObject, ownCheckType, strikes, fire);
+					agent.relationships.OwnCheck(otherAgent, affectedGameObject, num, ownCheckType, flag, strikes, fire);
 				}
 			}
 		}
@@ -3269,11 +3335,12 @@ public class GameController : MonoBehaviour
 
 	public void EnforcerAlert(Agent criminal, float noiseDist, Vector2 noisePos, int numStrikes)
 	{
-		for (int i = 0; i < this.agentList.Count; i++)
+		for (int i = 0; i < this.activeBrainAgentList.Count; i++)
 		{
-			if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal)
+			Agent agent = this.activeBrainAgentList[i];
+			if (agent.enforcer && agent.brain.active && !agent.dead && agent.agentID != criminal.agentID)
 			{
-				this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, noisePos, numStrikes);
+				agent.relationships.EnforcerAlert(criminal, noiseDist, noisePos, numStrikes);
 			}
 		}
 	}
@@ -3299,11 +3366,12 @@ public class GameController : MonoBehaviour
 		}
 		if (criminal.isPlayer <= 0 || victim.isPlayer <= 0)
 		{
-			for (int i = 0; i < this.agentList.Count; i++)
+			for (int i = 0; i < this.activeBrainAgentList.Count; i++)
 			{
-				if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal && this.agentList[i] != victim)
+				Agent agent = this.activeBrainAgentList[i];
+				if (agent.enforcer && agent.brain.active && !agent.dead && agent != criminal && agent != victim)
 				{
-					this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, noisePos, 0);
+					agent.relationships.EnforcerAlert(criminal, noiseDist, noisePos, 0);
 				}
 			}
 		}

@@ -265,7 +265,7 @@ public class BasicSpawn : MonoBehaviour
 				}
 			}
 		}
-		else if (this.gc.levelTheme == 4 && spawnerBasic.spawnerName == "Bartender")
+		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && spawnerBasic.spawnerName == "Bartender")
 		{
 			spawnerBasic.type = "Clerk";
 		}
@@ -276,7 +276,7 @@ public class BasicSpawn : MonoBehaviour
 			{
 				spawnerBasic.type = "DowntownAgent";
 			}
-			else if (this.gc.levelTheme == 4 && startingChunkReal5.description != "DeportationCenter" && startingChunkReal5.description != "Zoo")
+			else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && startingChunkReal5.description != "DeportationCenter" && startingChunkReal5.description != "Zoo")
 			{
 				spawnerBasic.type = "UptownAgent";
 			}
@@ -288,7 +288,7 @@ public class BasicSpawn : MonoBehaviour
 			{
 				spawnerBasic.type = "SlumsAgent";
 			}
-			else if (this.gc.levelTheme == 4)
+			else if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 			{
 				spawnerBasic.type = "UptownAgent";
 			}
@@ -305,7 +305,7 @@ public class BasicSpawn : MonoBehaviour
 				spawnerBasic.type = "DowntownAgent";
 			}
 		}
-		else if (spawnerBasic.type == "Hooligans" && this.gc.levelTheme == 4)
+		else if (spawnerBasic.type == "Hooligans" && (this.gc.levelTheme == 4 || this.gc.levelTheme == 5))
 		{
 			Chunk startingChunkReal8 = spawnerBasic.startingChunkReal;
 			if (startingChunkReal8.description != "DeportationCenter" && startingChunkReal8.description != "Zoo" && startingChunkReal8.description != "PoliceStation")

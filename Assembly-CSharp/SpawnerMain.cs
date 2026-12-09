@@ -3087,6 +3087,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				lightTemp = this.lightTempPrefab.Spawn(vector);
 			}
+			lightTemp.FakeSetActive();
 			lightTemp.lightType = lightType;
 			if (playfieldObject != null)
 			{
@@ -3616,7 +3617,11 @@ public class SpawnerMain : MonoBehaviour
 		StatusText statusText = null;
 		bool flag = true;
 		bool flag2 = false;
-		if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
+		if ((myPlayfieldObject.isAgent || myPlayfieldObject.isItem || myPlayfieldObject.isObjectReal) && !myPlayfieldObject.onCamera)
+		{
+			flag = false;
+		}
+		else if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
 		{
 			flag = false;
 		}
@@ -3628,6 +3633,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(myPlayfieldObject.tr.position.x, myPlayfieldObject.tr.position.y + 0.36f * (float)(myPlayfieldObject.hasStatusText + 1), -7f);
 			statusText = this.statusTextPrefab.Spawn(vector);
+			statusText.FakeSetActive();
 			statusText.tr.SetParent(this.gc.worldSpaceGUI.statusEffectTextNest.transform);
 			statusText.myText.text = myText;
 			statusText.playfieldObject = myPlayfieldObject;

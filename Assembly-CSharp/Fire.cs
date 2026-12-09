@@ -110,6 +110,8 @@ public class Fire : PlayfieldObject
 		this.playfieldObjectType = "Fire";
 		base.NetworkobjectName = "Fire";
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		this.playfieldObjectFire = this;
+		this.isFire = true;
 	}
 
 	private void OnEnable()
