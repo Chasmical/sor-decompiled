@@ -292,7 +292,7 @@ public class Laser : ObjectReal
 			}
 			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && agent.movement.HasLOSObjectNormal(this))
 			{
-				this.laserEmitter.TripLaser(other.transform.parent.GetComponentInParent<Melee>().agent, false);
+				this.laserEmitter.TripLaser(agent, false);
 			}
 		}
 	}

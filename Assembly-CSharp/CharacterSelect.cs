@@ -3076,7 +3076,7 @@ public class CharacterSelect : MonoBehaviour
 	{
 		bool flag = true;
 		bool flag2 = false;
-		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.selectedInvSlot[0].slotNumber >= 32 && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 32] != null)
+		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.selectedInvSlot[0] != null && this.selectedInvSlot[0].slotNumber >= 32 && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 32] != null)
 		{
 			flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 32].exceededPoints;
 		}

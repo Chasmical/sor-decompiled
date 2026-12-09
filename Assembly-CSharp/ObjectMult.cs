@@ -332,6 +332,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcDestroyObjectSimple;
 
+	private static int kCmdCmdDestroyHoistingObject;
+
 	private static int kRpcRpcStopBushShaking;
 
 	private static int kCmdCmdAgentJump;
@@ -1908,6 +1910,24 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.objectRealList[i].destroyedSimpleObject = true;
 					this.gc.objectRealList[i].DestroyMe();
 				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdDestroyHoistingObject(NetworkInstanceId myObjectID)
+	{
+		if (this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myObjectID);
+			if (gameObject != null)
+			{
+				ObjectReal component = gameObject.GetComponent<ObjectReal>();
+				Debug.Log("CmdDestroyHoistingObject - " + component);
+				component.tr.position = this.agent.tr.position;
+				this.agent.hoistingObject = null;
+				this.agent.isHoisting = false;
+				component.DestroyMe();
 			}
 		}
 	}
@@ -11267,6 +11287,10 @@ public class ObjectMult : NetworkBehaviour
 			break;
 		case 2:
 			this.agent.Networktripped = setting;
+			if (!this.agent.tripped && this.agent.localPlayer)
+			{
+				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.agent.isPlayer - 1);
+			}
 			break;
 		case 3:
 			this.agent.NetworkfellInHole = setting;
@@ -13035,6 +13059,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdDestroyObjectSimple(reader.ReadVector2());
+	}
+
+	protected static void InvokeCmdCmdDestroyHoistingObject(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDestroyHoistingObject called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDestroyHoistingObject(reader.ReadNetworkId());
 	}
 
 	protected static void InvokeCmdCmdAgentJump(NetworkBehaviour obj, NetworkReader reader)
@@ -14997,6 +15031,27 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(objectPos);
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyObjectSimple");
+	}
+
+	public void CallCmdDestroyHoistingObject(NetworkInstanceId myObjectID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDestroyHoistingObject called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDestroyHoistingObject(myObjectID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyHoistingObject);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myObjectID);
+		base.SendCommandInternal(networkWriter, 0, "CmdDestroyHoistingObject");
 	}
 
 	public void CallCmdAgentJump()
@@ -22422,6 +22477,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentTouchAgent3, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentTouchAgent3));
 		ObjectMult.kCmdCmdDestroyObjectSimple = -457485572;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyObjectSimple, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyObjectSimple));
+		ObjectMult.kCmdCmdDestroyHoistingObject = -528158359;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyHoistingObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyHoistingObject));
 		ObjectMult.kCmdCmdAgentJump = 1854849572;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentJump, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentJump));
 		ObjectMult.kCmdCmdAgentJumpBattle = 729994236;

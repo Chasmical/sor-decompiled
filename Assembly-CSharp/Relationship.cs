@@ -84,6 +84,10 @@ public class Relationship
 
 	public int lastSawTimer;
 
+	public int brainCyclesSinceLastHomeCheck;
+
+	public float lastHomeCheckDistance;
+
 	public bool HasLOS(string LOStype)
 	{
 		if (LOStype == "360")

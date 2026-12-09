@@ -92,9 +92,8 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			this.myMelee.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
 			bool flag = false;
-			if (this.myMelee.agent.inventory.equippedSpecialAbility != null && this.myMelee.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+			if (this.myMelee.agent.inventory.equippedSpecialAbility != null)
 			{
-				flag = true;
 			}
 			if (!flag)
 			{

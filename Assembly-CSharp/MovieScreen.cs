@@ -23,6 +23,7 @@ public class MovieScreen : ObjectReal
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
+		this.faceAwayFromWalls = true;
 		this.shiftAmountEW = 0.4f;
 		this.shiftAmountN = 0.68f;
 		this.shiftAmountS = 0.12f;

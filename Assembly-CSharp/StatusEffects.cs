@@ -1869,14 +1869,20 @@ public class StatusEffects : MonoBehaviour
 				if (this.gc.agentList[k].copBotAccosting == this.agent.agentID)
 				{
 					this.gc.agentList[k].copBotAccosting = -1;
-					Debug.LogError("HERE");
 				}
 			}
 		}
 		if (this.agent.hoistingObject != null && !this.agent.fellInHole)
 		{
 			this.agent.hoistingObject.tr.position = this.agent.tr.position;
-			this.agent.hoistingObject.DestroyMe();
+			if (this.gc.serverPlayer)
+			{
+				this.agent.hoistingObject.DestroyMe();
+			}
+			else
+			{
+				this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID);
+			}
 			this.agent.inventory.DontPlayPickupSounds(true);
 			this.agent.inventory.EquipWeapon(this.agent.inventory.fist);
 			this.agent.inventory.DontPlayPickupSounds(false);
@@ -5764,7 +5770,14 @@ public class StatusEffects : MonoBehaviour
 		if (this.agent.hoistingObject != null)
 		{
 			this.agent.hoistingObject.tr.position = this.agent.tr.position;
-			this.agent.hoistingObject.DestroyMe();
+			if (this.gc.serverPlayer)
+			{
+				this.agent.hoistingObject.DestroyMe();
+			}
+			else
+			{
+				this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID);
+			}
 			this.agent.hoistingObject = null;
 			this.agent.isHoisting = false;
 			this.agent.inventory.EquipWeapon(this.agent.inventory.lastEquippedWeapon, false);
@@ -5843,7 +5856,14 @@ public class StatusEffects : MonoBehaviour
 		if (this.agent.hoistingObject != null)
 		{
 			this.agent.hoistingObject.tr.position = this.agent.tr.position;
-			this.agent.hoistingObject.DestroyMe();
+			if (this.gc.serverPlayer)
+			{
+				this.agent.hoistingObject.DestroyMe();
+			}
+			else
+			{
+				this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID);
+			}
 			this.agent.hoistingObject = null;
 			this.agent.isHoisting = false;
 			this.agent.inventory.EquipWeapon(this.agent.inventory.lastEquippedWeapon, false);

@@ -1877,6 +1877,9 @@ public class SessionData : MonoBehaviour
 		this.syringesIdentified.Clear();
 		this.syringeReferences.Clear();
 		this.syringeColorsAvailable.Clear();
+		gameController.syringesIdentified.Clear();
+		gameController.syringeReferences.Clear();
+		gameController.syringeColorsAvailable.Clear();
 		this.questItemsGiven.Clear();
 		this.availableAgentsNewCharacterEveryLevel.Clear();
 		this.continues = 3;

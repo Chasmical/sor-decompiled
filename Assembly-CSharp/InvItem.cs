@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -3162,6 +3163,34 @@ public class InvItem : IComparable<InvItem>
 				this.invInterface.CombineItem(this, this.slotNum);
 			}
 		}
+		this.gc.StartCoroutine(this.TooltipCheck(this.agent));
+	}
+
+	private IEnumerator TooltipCheck(Agent agent)
+	{
+		yield return null;
+		if (agent != null && agent.isPlayer != 0 && agent.localPlayer)
+		{
+			bool flag = false;
+			if (agent.mainGUI.showingInterface)
+			{
+				flag = true;
+			}
+			Debug.LogError("HIDETOOLTIPPPPPPPPP");
+			agent.mainGUI.invInterface.HideTooltip();
+			if (flag)
+			{
+				agent.mainGUI.CheckMouseOver();
+			}
+			else
+			{
+				Debug.LogError("2");
+				agent.mainGUI.showingInterface = true;
+				agent.mainGUI.CheckMouseOver();
+				agent.mainGUI.showingInterface = false;
+			}
+		}
+		yield break;
 	}
 
 	public void addStatusEffect(Agent affectedAgent, Agent damagerAgent)

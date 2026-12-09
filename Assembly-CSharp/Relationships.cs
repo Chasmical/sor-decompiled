@@ -1955,10 +1955,6 @@ public class Relationships : MonoBehaviour
 			string rel3 = this.agent.relationships.GetRel(otherAgent);
 			if (otherAgent != this.agent && (rel3 == "Neutral" || rel3 == "Annoyed" || rel3 == "Friendly") && this.agent.agentName != "Slave" && (!otherAgent.statusEffects.hasTrait("GenericAgentsAligned") || !(this.agent.agentName == "Hobo")) && (!otherAgent.statusEffects.hasTrait("MafiaAligned") || !(this.agent.agentName == "Mafia")) && (!otherAgent.statusEffects.hasTrait("CannibalsNeutral") || !(this.agent.agentName == "Cannibal")))
 			{
-				if (this.agent.agentName == "Cannibal" && otherAgent.agentName == "Cannibal - " + rel3)
-				{
-					Debug.LogError("HERE");
-				}
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 				this.SetRelHate(otherAgent, 5);

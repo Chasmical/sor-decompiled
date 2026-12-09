@@ -803,10 +803,6 @@ public class Agent : PlayfieldObject
 
 	public int patrolNum;
 
-	public int brainCyclesSinceLastHomeCheck;
-
-	public float lastHomeCheckDistance;
-
 	public Agent following;
 
 	public Agent previousFollowing;
@@ -1583,8 +1579,6 @@ public class Agent : PlayfieldObject
 		this.initialOwnerID = 0;
 		this.initialStartingChunk = 0;
 		this.patrolNum = 0;
-		this.brainCyclesSinceLastHomeCheck = 0;
-		this.lastHomeCheckDistance = 0f;
 		this.following = null;
 		this.hasFollowing = false;
 		this.previousFollowing = null;
@@ -8462,22 +8456,25 @@ public class Agent : PlayfieldObject
 
 	public void Trip(Item causerObject)
 	{
-		this.agentHitboxScript.MustRefresh();
-		this.statusEffects.ExitBox(false);
-		this.agentHitboxScript.wholeBodyMode = 2;
-		this.movement.StopChargingForward();
-		this.Networktripped = true;
-		this.wholeBody.damagerItem = causerObject;
-		if (this.isPlayer > 0)
+		if (!this.tripped && this.agentHitboxScript.wholeBodyMode == 0)
 		{
-			if (this.localPlayer)
+			this.agentHitboxScript.MustRefresh();
+			this.statusEffects.ExitBox(false);
+			this.agentHitboxScript.wholeBodyMode = 2;
+			this.movement.StopChargingForward();
+			this.Networktripped = true;
+			this.wholeBody.damagerItem = causerObject;
+			if (this.isPlayer > 0)
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 1, this.isPlayer - 1);
+				if (this.localPlayer)
+				{
+					this.gc.playerControl.SetCantPressGameplayButtons("Trip", 1, this.isPlayer - 1);
+				}
 			}
-		}
-		else if (this.mostRecentGoal == "Battle")
-		{
-			this.battlingBeforeTrip = true;
+			else if (this.mostRecentGoal == "Battle")
+			{
+				this.battlingBeforeTrip = true;
+			}
 		}
 	}
 
@@ -8486,10 +8483,10 @@ public class Agent : PlayfieldObject
 		if (this.tripped)
 		{
 			this.Networktripped = false;
-			if (this.isPlayer > 0 && this.localPlayer)
-			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
-			}
+		}
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
 		}
 	}
 
@@ -8498,10 +8495,10 @@ public class Agent : PlayfieldObject
 		if (this.jumped)
 		{
 			this.jumped = false;
-			if (this.isPlayer > 0 && this.localPlayer)
-			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
-			}
+		}
+		if (this.isPlayer > 0 && this.localPlayer)
+		{
+			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
 		}
 	}
 

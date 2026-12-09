@@ -1864,32 +1864,30 @@ public class BrainUpdate : MonoBehaviour
 			int num2 = 1;
 			float num3 = 0f;
 			float num4 = 0f;
-			Agent agent = null;
-			Agent agent2 = null;
 			bool flag = false;
 			List<Agent> hateList = this.agent.relationships.hateList;
 			for (int i = 0; i < hateList.Count; i++)
 			{
-				Agent agent3 = hateList[i];
-				if (agent3.brain.active && this.agent.agentID != agent3.agentID && !agent3.dead && !agent3.ghost && this.agent.prisoner == agent3.prisoner)
+				Agent agent = hateList[i];
+				if (agent.brain.active && this.agent.agentID != agent.agentID && !agent.dead && !agent.ghost && this.agent.prisoner == agent.prisoner)
 				{
-					Relationship relationship = this.agent.relationships.GetRelationship(agent3);
-					if (relationship.relTypeCode == relStatus.Hostile && (relationship.lastSawPosition != Vector3.zero || this.agent.justHitByAgent.agentID == agent3.agentID))
+					Relationship relationship = this.agent.relationships.GetRelationship(agent);
+					if (relationship.relTypeCode == relStatus.Hostile && (relationship.lastSawPosition != Vector3.zero || this.agent.justHitByAgent.agentID == agent.agentID))
 					{
 						if (!flag)
 						{
 							flag = true;
 							num = this.agent.relationships.GetTeamSize(true);
-							num2 = agent3.relationships.GetTeamSize(true);
+							num2 = agent.relationships.GetTeamSize(true);
 						}
-						if (this.agent.justHitByAgent.agentID == agent3.agentID)
+						if (this.agent.justHitByAgent.agentID == agent.agentID)
 						{
-							relationship.lastSawPosition = agent3.curPosition;
+							relationship.lastSawPosition = agent.curPosition;
 						}
 						float distance = relationship.distance;
 						float relHate = relationship.relHate;
-						float num5 = this.agent.relationships.AssessBattle(agent3, num, num2, distance, relHate, relationship);
-						float num6 = this.agent.relationships.AssessFlee(agent3, num, num2, distance, relHate, relationship);
+						float num5 = this.agent.relationships.AssessBattle(agent, num, num2, distance, relHate, relationship);
+						float num6 = this.agent.relationships.AssessFlee(agent, num, num2, distance, relHate, relationship);
 						if (this.agent.mustFlee && this.agent.slaveOwners.Count == 0)
 						{
 							num6 = 999999f;
@@ -1906,7 +1904,7 @@ public class BrainUpdate : MonoBehaviour
 						{
 							num6 = 0f;
 						}
-						if (this.agent.hasStealingFromAgent && agent3.agentID == this.agent.stealingFromAgent.agentID && relHate < 15f)
+						if (this.agent.hasStealingFromAgent && agent.agentID == this.agent.stealingFromAgent.agentID && relHate < 15f)
 						{
 							if (this.agent.defaultGoalCode == goalType.Steal)
 							{
@@ -1916,19 +1914,19 @@ public class BrainUpdate : MonoBehaviour
 							num6 = 999999f;
 						}
 						float num11;
-						if (this.agent.modLeashes == 1 && this.agent.brainCyclesSinceLastHomeCheck > 10)
+						if (this.agent.modLeashes == 1 && relationship.brainCyclesSinceLastHomeCheck > 10)
 						{
-							this.agent.brainCyclesSinceLastHomeCheck = 0;
+							relationship.brainCyclesSinceLastHomeCheck = 0;
 							float num7 = 0f;
 							if (this.agent.hasStartingChunkReal)
 							{
 								if (this.levelTypeNormal)
 								{
-									num7 = Vector2.Distance(agent3.curPosition, this.agent.startingChunkReal.chunkLeash1Tr);
+									num7 = Vector2.Distance(agent.curPosition, this.agent.startingChunkReal.chunkLeash1Tr);
 								}
 								if (this.agent.startingChunkReal.shape == 5 || this.agent.startingChunkReal.shape == 6)
 								{
-									float num8 = Vector2.Distance(agent3.curPosition, this.agent.startingChunkReal.chunkLeash2Tr);
+									float num8 = Vector2.Distance(agent.curPosition, this.agent.startingChunkReal.chunkLeash2Tr);
 									if (num8 < num7)
 									{
 										num7 = num8;
@@ -1936,7 +1934,7 @@ public class BrainUpdate : MonoBehaviour
 								}
 								if (this.agent.startingChunkReal.shape == 5 || this.agent.startingChunkReal.shape == 6)
 								{
-									float num9 = Vector2.Distance(agent3.curPosition, this.agent.startingChunkReal.chunkLeash3Tr);
+									float num9 = Vector2.Distance(agent.curPosition, this.agent.startingChunkReal.chunkLeash3Tr);
 									if (num9 < num7)
 									{
 										num7 = num9;
@@ -1944,7 +1942,7 @@ public class BrainUpdate : MonoBehaviour
 								}
 								if (this.agent.startingChunkReal.shape == 6)
 								{
-									float num10 = Vector2.Distance(agent3.curPosition, this.agent.startingChunkReal.chunkLeash4Tr);
+									float num10 = Vector2.Distance(agent.curPosition, this.agent.startingChunkReal.chunkLeash4Tr);
 									if (num10 < num7)
 									{
 										num7 = num10;
@@ -1953,92 +1951,78 @@ public class BrainUpdate : MonoBehaviour
 							}
 							if (num7 == 0f)
 							{
-								num7 = Vector2.Distance(agent3.curPosition, this.agent.startingPosition);
+								num7 = Vector2.Distance(agent.curPosition, this.agent.startingPosition);
 							}
 							if (this.chunkStatic)
 							{
 								num7 = 0f;
 							}
-							this.agent.lastHomeCheckDistance = num7;
+							relationship.lastHomeCheckDistance = num7;
 							num11 = num7;
 						}
 						else
 						{
-							num11 = this.agent.lastHomeCheckDistance;
-							this.agent.brainCyclesSinceLastHomeCheck++;
+							num11 = relationship.lastHomeCheckDistance;
+							relationship.brainCyclesSinceLastHomeCheck++;
 						}
-						if (this.agent.hasEmployer && !agent3.objectAgent && agent3.isPlayer == 0)
+						if (this.agent.hasEmployer && !agent.objectAgent && agent.isPlayer == 0)
 						{
-							if (agent3.brain.Goals[0].goalCode == goalType.Flee)
+							if (agent.brain.Goals[0].goalCode == goalType.Flee)
 							{
 								num11 = Vector2.Distance(this.agent.curPosition, this.agent.employer.curPosition);
 							}
-							if (agent3.brain.Goals[0].goalCode != goalType.Battle && agent3.brain.Goals[0].goalCode != goalType.Flee && agent3 != this.agent.assignedAgent)
+							if (agent.brain.Goals[0].goalCode != goalType.Battle && agent.brain.Goals[0].goalCode != goalType.Flee && agent != this.agent.assignedAgent)
 							{
 								num5 = 0f;
 								num6 = 0f;
 							}
 						}
-						if (this.agent.zombified && !agent3.objectAgent && !this.agent.hasEmployer && distance > 6.72f)
+						if (this.agent.zombified && !agent.objectAgent && !this.agent.hasEmployer && distance > 6.72f)
 						{
 							num5 = 0f;
 						}
-						if (agent3.objectAgent && agent3.assignedObjectReal != null && agent3.assignedObjectReal.meleeCanPass)
+						if (agent.objectAgent && agent.assignedObjectReal != null && agent.assignedObjectReal.meleeCanPass)
 						{
 							num5 = 0f;
 							num6 = 0f;
 						}
-						if (this.gc.lockdown && this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent3.curTileData))
+						if (this.gc.lockdown && this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent.curTileData))
 						{
 							num5 = 0f;
 							num6 = 0f;
 						}
 						if (num5 >= num3 && distance < 21.6f)
 						{
-							if (this.brain.Goals[0].goalCode != goalType.Battle && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent3.agentID) && distance < 13.44f)
+							if (this.brain.Goals[0].goalCode != goalType.Battle && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent.agentID) && distance < 13.44f)
 							{
 								this.curDesirability = num5;
-								num3 = num5;
-								agent = agent3;
 							}
 							else if (this.brain.Goals[0].goalCode == goalType.Battle || this.agent.doorFollow)
 							{
 								this.curDesirability = num5;
-								num3 = num5;
-								agent = agent3;
 							}
 							else if (this.agent.attackCooldown > 0f)
 							{
 								this.curDesirability = num5;
-								num3 = num5;
-								agent = agent3;
 							}
 						}
 						if (num6 >= num4 && distance < 21.6f)
 						{
-							if (this.brain.Goals[0].goalCode != goalType.Flee && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent3.agentID) && distance < 13.44f)
+							if (this.brain.Goals[0].goalCode != goalType.Flee && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent.agentID) && distance < 13.44f)
 							{
 								this.curDesirability2 = num6;
-								num4 = num6;
-								agent2 = agent3;
 							}
 							else if (this.brain.Goals[0].goalCode == goalType.Flee)
 							{
 								this.curDesirability2 = num6;
-								num4 = num6;
-								agent2 = agent3;
 							}
 							else if (this.agent.attackCooldown > 0f)
 							{
 								this.curDesirability2 = num6;
-								num4 = num6;
-								agent2 = agent3;
 							}
-							else if (this.agent.hasStealingFromAgent && agent3.agentID == this.agent.stealingFromAgent.agentID && relHate < 15f)
+							else if (this.agent.hasStealingFromAgent && agent.agentID == this.agent.stealingFromAgent.agentID && relHate < 15f)
 							{
 								this.curDesirability2 = num6;
-								num4 = num6;
-								agent2 = agent3;
 							}
 						}
 						if (this.agent.enraged && (this.curDesirability > 0f || this.curDesirability2 > 0f))
@@ -2046,17 +2030,17 @@ public class BrainUpdate : MonoBehaviour
 							this.curDesirability = 100f;
 							this.curDesirability2 = 0f;
 						}
-						if (this.agent.shrunk && !agent3.shrunk && (this.curDesirability > 0f || this.curDesirability2 > 0f))
+						if (this.agent.shrunk && !agent.shrunk && (this.curDesirability > 0f || this.curDesirability2 > 0f))
 						{
 							this.curDesirability = 0f;
 							this.curDesirability2 = 100f;
 						}
-						if (!this.agent.shrunk && agent3.shrunk && (this.curDesirability > 0f || this.curDesirability2 > 0f))
+						if (!this.agent.shrunk && agent.shrunk && (this.curDesirability > 0f || this.curDesirability2 > 0f))
 						{
 							this.curDesirability = 100f;
 							this.curDesirability2 = 0f;
 						}
-						if (this.agent.rescueForQuest != null && agent3.objectAgent)
+						if (this.agent.rescueForQuest != null && agent.objectAgent)
 						{
 							this.curDesirability = 100f;
 							this.curDesirability2 = 0f;
@@ -2066,13 +2050,13 @@ public class BrainUpdate : MonoBehaviour
 							this.curDesirability = 100f;
 							this.curDesirability2 = 0f;
 						}
-						string agentName = agent3.agentName;
-						if (agent3.killerRobot)
+						string agentName = agent.agentName;
+						if (agent.killerRobot)
 						{
 							this.curDesirability = 0f;
 							this.curDesirability2 = 100f;
 						}
-						if (agent3.hasGettingArrestedByAgent || agent3.hasGettingBitByAgent)
+						if (agent.hasGettingArrestedByAgent || agent.hasGettingBitByAgent)
 						{
 							this.curDesirability = 0f;
 							this.curDesirability2 = 0f;
@@ -2087,7 +2071,7 @@ public class BrainUpdate : MonoBehaviour
 							if (this.agent.hasEmployer)
 							{
 								flag2 = true;
-								if (num11 > 8f && agent3.mostRecentGoalCode == goalType.Flee)
+								if (num11 > 8f && agent.mostRecentGoalCode == goalType.Flee)
 								{
 									flag2 = false;
 								}
@@ -2100,14 +2084,16 @@ public class BrainUpdate : MonoBehaviour
 							{
 								flag2 = false;
 							}
-							if (agent3.onFireServer)
+							if (agent.onFireServer)
 							{
 								flag2 = true;
 							}
-							if (flag2 && agent != null)
+							if (flag2 && num5 > num3)
 							{
+								num3 = num5;
+								Agent agent2 = agent;
 								this.highestDesirability = this.curDesirability;
-								this.tempGoalBattle.battlingAgent = agent;
+								this.tempGoalBattle.battlingAgent = agent2;
 								goalType = goalType.Battle;
 							}
 						}
@@ -2121,12 +2107,13 @@ public class BrainUpdate : MonoBehaviour
 							if (this.curDesirability2 == 100f)
 							{
 								flag3 = true;
-								agent2 = agent3;
 							}
-							if (flag3 && agent2 != null)
+							if (flag3 && num6 > num4)
 							{
+								num4 = num6;
+								Agent agent3 = agent;
 								this.highestDesirability = this.curDesirability2;
-								this.tempGoalFlee.fleeingAgent = agent2;
+								this.tempGoalFlee.fleeingAgent = agent3;
 								goalType = goalType.Flee;
 							}
 						}
