@@ -321,12 +321,12 @@ public class SpawnerMain : MonoBehaviour
 		this.lightTempPrefab.CreatePool(80);
 		this.lightTemp2Prefab.CreatePool(80);
 		this.uiAnimPrefab.CreatePool(10);
-		this.statusTextPrefab.CreatePool(30);
+		this.statusTextPrefab.CreatePool(40);
 		this.talkTextPrefab.CreatePool(20);
 		this.objectInfoPrefab.CreatePool(50);
 		this.dizzyStarsPrefab.CreatePool(30);
 		this.dizzyBStarsPrefab.CreatePool(30);
-		this.stateIndicatorPrefab.CreatePool(10);
+		this.stateIndicatorPrefab.CreatePool(20);
 		this.soundHelperPrefab.CreatePool(50);
 		this.statusEffectDisplayPiecePrefab.CreatePool(10);
 		this.particleAirParticlesPrefab.CreatePool(10);
@@ -2774,6 +2774,77 @@ public class SpawnerMain : MonoBehaviour
 		return uianim;
 	}
 
+	public bool PositionOnCamera(Vector2 pos)
+	{
+		if (!this.gc.coopMode || this.gc.splitScreen)
+		{
+			float num = 13f;
+			float num2 = 8f;
+			Vector2 vector = this.gc.playerAgent.agentCamera.curPosition;
+			if (vector.x > pos.x - num && vector.x < pos.x + num && vector.y > pos.y - num2 && vector.y < pos.y + num2)
+			{
+				return true;
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				vector = this.gc.playerAgent2.agentCamera.curPosition;
+				if (vector.x > pos.x - num && vector.x < pos.x + num && vector.y > pos.y - num2 && vector.y < pos.y + num2)
+				{
+					return true;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					vector = this.gc.playerAgent3.agentCamera.curPosition;
+					if (vector.x > pos.x - num && vector.x < pos.x + num && vector.y > pos.y - num2 && vector.y < pos.y + num2)
+					{
+						return true;
+					}
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						vector = this.gc.playerAgent4.agentCamera.curPosition;
+						if (vector.x > pos.x - num && vector.x < pos.x + num && vector.y > pos.y - num2 && vector.y < pos.y + num2)
+						{
+							return true;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			Vector2 vector2 = this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(pos);
+			if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+			{
+				return true;
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				vector2 = this.gc.playerAgent2.agentCamera.originalCamera.WorldToViewportPoint(pos);
+				if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+				{
+					return true;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					vector2 = this.gc.playerAgent3.agentCamera.originalCamera.WorldToViewportPoint(pos);
+					if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+					{
+						return true;
+					}
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						vector2 = this.gc.playerAgent4.agentCamera.originalCamera.WorldToViewportPoint(pos);
+						if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+						{
+							return true;
+						}
+					}
+				}
+			}
+		}
+		return false;
+	}
+
 	public StatusText SpawnStatusText(PlayfieldObject myPlayfieldObject, string textType, string myText)
 	{
 		return this.SpawnStatusText(myPlayfieldObject, textType, myText, NetworkInstanceId.Invalid);
@@ -2788,6 +2859,10 @@ public class SpawnerMain : MonoBehaviour
 		StatusText statusText = null;
 		bool flag = true;
 		if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))
+		{
+			flag = false;
+		}
+		else if (!this.PositionOnCamera(myPlayfieldObject.curPosition))
 		{
 			flag = false;
 		}

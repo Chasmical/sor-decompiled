@@ -1080,6 +1080,9 @@ public class LoadLevel : MonoBehaviour
 				this.gc.playfieldObjectDic.Remove(objectReal.UID);
 				this.gc.objectRealDic.Remove(objectReal.objectRealID);
 				this.gc.objectRealList.Remove(objectReal);
+				this.gc.objectRealListActive.Remove(objectReal);
+				this.gc.objectRealListAnimator.Remove(objectReal);
+				this.gc.objectRealListUpdate.Remove(objectReal);
 				global::UnityEngine.Object.Destroy(objectReal.gameObject);
 			}
 			Debug.Log("readyForSetupMore2 true");

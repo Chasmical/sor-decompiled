@@ -1568,7 +1568,11 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			yield return null;
 		}
-		this.gc.objectRealList.Remove((ObjectReal)this);
+		ObjectReal myObjectReal = (ObjectReal)this;
+		this.gc.objectRealList.Remove(myObjectReal);
+		this.gc.objectRealListActive.Remove(myObjectReal);
+		this.gc.objectRealListAnimator.Remove(myObjectReal);
+		this.gc.objectRealListUpdate.Remove(myObjectReal);
 		if (this.playfieldObjectReal.extraSprites.Count > 0)
 		{
 			for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
@@ -1935,6 +1939,9 @@ public class PlayfieldObject : NetworkBehaviour
 			ObjectReal component = base.GetComponent<ObjectReal>();
 			this.gc.objectRealDic.Remove(component.objectRealID);
 			this.gc.objectRealList.Remove(component);
+			this.gc.objectRealListActive.Remove(component);
+			this.gc.objectRealListAnimator.Remove(component);
+			this.gc.objectRealListUpdate.Remove(component);
 			if (this.playfieldObjectReal.extraSprites.Count > 0)
 			{
 				for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)

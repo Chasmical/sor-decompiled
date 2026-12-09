@@ -24,6 +24,7 @@ public class AmmoDispenser : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		this.animates = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

@@ -18,6 +18,7 @@ public class FanMoving : ObjectReal
 		this.noInterest = true;
 		this.movingObject = true;
 		this.movementDirection = "S";
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

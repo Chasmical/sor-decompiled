@@ -90,6 +90,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool needsObjectCollideStay;
 
+	public bool hasUpdate;
+
 	public bool destroyedSimpleObject;
 
 	public bool objectWall;
@@ -323,10 +325,15 @@ public class ObjectReal : PlayfieldObject
 		this.playfieldObjectType = "ObjectReal";
 		this.mainGUI = this.gc.mainGUI;
 		this.worldSpaceGUI = this.gc.worldSpaceGUI;
+		if (this.hasUpdate)
+		{
+			this.gc.objectRealListUpdate.Add(this);
+		}
 		this.animator = base.GetComponent<Animator>();
 		if (this.animator != null)
 		{
 			this.hasAnimator = true;
+			this.gc.objectRealListAnimator.Add(this);
 		}
 		if (this.objectSprite != null)
 		{
@@ -1541,6 +1548,9 @@ public class ObjectReal : PlayfieldObject
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		this.gc.objectRealDic.Remove(this.objectRealID);
 		this.gc.objectRealList.Remove(this);
+		this.gc.objectRealListActive.Remove(this);
+		this.gc.objectRealListAnimator.Remove(this);
+		this.gc.objectRealListUpdate.Remove(this);
 		if (this.graphUpdateScene.GetBounds().center != Vector3.zero)
 		{
 			this.graphUpdateScene.Apply();
@@ -1554,6 +1564,9 @@ public class ObjectReal : PlayfieldObject
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		this.gc.objectRealDic.Remove(this.objectRealID);
 		this.gc.objectRealList.Remove(this);
+		this.gc.objectRealListActive.Remove(this);
+		this.gc.objectRealListAnimator.Remove(this);
+		this.gc.objectRealListUpdate.Remove(this);
 		if (this.graphUpdateScene.GetBounds().size != Vector3.zero)
 		{
 			this.graphUpdateScene.Apply();

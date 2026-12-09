@@ -97,6 +97,7 @@ public class Door : ObjectReal
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
 		this.needsObjectCollideStay = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()
@@ -1978,6 +1979,12 @@ public class Door : ObjectReal
 		this.gc.objectRealList.Remove(this.doorHelper);
 		this.gc.objectRealDic.Remove(this.doorHelper2.objectRealID);
 		this.gc.objectRealList.Remove(this.doorHelper2);
+		this.gc.objectRealListActive.Remove(this.doorHelper);
+		this.gc.objectRealListAnimator.Remove(this.doorHelper);
+		this.gc.objectRealListUpdate.Remove(this.doorHelper);
+		this.gc.objectRealListActive.Remove(this.doorHelper2);
+		this.gc.objectRealListAnimator.Remove(this.doorHelper2);
+		this.gc.objectRealListUpdate.Remove(this.doorHelper2);
 		this.doorHelper.DestroyMe();
 		this.doorHelper2.DestroyMe();
 		global::UnityEngine.Object.Destroy(this.lightObstacle);

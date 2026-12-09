@@ -88,6 +88,7 @@ public class FireSpewer : ObjectReal
 			this.NetworkeastLimit = 99999f;
 			this.NetworknorthLimit = 99999f;
 		}
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

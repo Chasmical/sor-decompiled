@@ -102,6 +102,7 @@ public class SecurityCam : ObjectReal
 		this.rotatingCamera = true;
 		this.electronic = true;
 		this.aimAtObject = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

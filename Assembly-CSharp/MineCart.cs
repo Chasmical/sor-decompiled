@@ -50,6 +50,7 @@ public class MineCart : ObjectReal
 		MineCart.recentlyHitAgents = new List<Agent>();
 		this.ambientAudio = "MineCart";
 		this.specialCaseAmbient = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

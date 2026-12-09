@@ -90,6 +90,7 @@ public class Crusher : ObjectReal
 		this.crusherCoil = this.tr.Find("CrusherCoil").transform;
 		this.crusherCoilOriginalPosition = this.crusherCoil.transform.position;
 		this.crushSpeed = 12f;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

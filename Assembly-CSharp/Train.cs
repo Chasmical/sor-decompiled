@@ -50,6 +50,7 @@ public class Train : ObjectReal
 		Train.recentlyHitAgents = new List<Agent>();
 		this.ambientAudio = "Train";
 		this.specialCaseAmbient = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

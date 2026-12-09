@@ -20,6 +20,7 @@ public class Bed : ObjectReal
 		{
 			base.Networkinteractable = false;
 		}
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

@@ -58,6 +58,7 @@ public class Turret : ObjectReal
 		}
 		this.electronic = true;
 		this.aimAtObject = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

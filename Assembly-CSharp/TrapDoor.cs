@@ -27,6 +27,7 @@ public class TrapDoor : ObjectReal
 		this.colliderSize = "Huge";
 		base.NetworknoLight = true;
 		this.needsObjectCollideStay = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

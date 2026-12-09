@@ -42,6 +42,7 @@ public class Computer : ObjectReal
 		{
 			base.StartCoroutine(this.DetermineIfCanPoison());
 		}
+		this.hasUpdate = true;
 	}
 
 	private IEnumerator DetermineIfCanPoison()

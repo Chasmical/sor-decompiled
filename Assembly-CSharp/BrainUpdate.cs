@@ -630,6 +630,7 @@ public class BrainUpdate : MonoBehaviour
 								objectReal.myParticleSystem.emission.enabled = true;
 							}
 							objectReal.setInitialActiveness = true;
+							this.gc.objectRealListActive.Add(objectReal);
 						}
 						objectReal.activeObject = true;
 					}
@@ -646,6 +647,7 @@ public class BrainUpdate : MonoBehaviour
 								objectReal.myParticleSystem.emission.enabled = false;
 							}
 							objectReal.setInitialActiveness = true;
+							this.gc.objectRealListActive.Remove(objectReal);
 						}
 						objectReal.activeObject = false;
 					}
@@ -656,15 +658,23 @@ public class BrainUpdate : MonoBehaviour
 					{
 						if (this.ContainsNearbyChunksObjects(objectReal) || this.chunkStatic || !this.levelTypeNormal)
 						{
-							objectReal.collidersDontDisappearActiveObject = true;
+							if (!objectReal.collidersDontDisappearActiveObject)
+							{
+								objectReal.collidersDontDisappearActiveObject = true;
+								this.gc.objectRealListActive.Add(objectReal);
+							}
 						}
-						else
+						else if (objectReal.collidersDontDisappearActiveObject)
 						{
 							objectReal.collidersDontDisappearActiveObject = false;
+							this.gc.objectRealListActive.Remove(objectReal);
 						}
-						objectReal.activeObject = true;
+						if (!objectReal.activeObject)
+						{
+							objectReal.activeObject = true;
+						}
 					}
-					else
+					else if (objectReal.activeObject)
 					{
 						objectReal.activeObject = false;
 					}
@@ -1782,7 +1792,6 @@ public class BrainUpdate : MonoBehaviour
 			}
 			if (num >= num3)
 			{
-				Debug.Log("DoJob: " + num);
 				num3 = num;
 				this.tempGoalDoJob.workingForAgent = this.agent.employer;
 				this.tempGoalDoJob.curJob = this.agent.job;

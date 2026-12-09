@@ -25,6 +25,7 @@ public class Generator2 : ObjectReal
 			base.Networkinteractable = false;
 		}
 		this.aimAtObject = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

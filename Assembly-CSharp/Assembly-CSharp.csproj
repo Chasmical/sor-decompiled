@@ -697,6 +697,7 @@
     <Compile Include="SpawnerWall.cs" />
     <Compile Include="Speaker.cs" />
     <Compile Include="SpecialAbilityIndicator.cs" />
+    <Compile Include="spriteColor.cs" />
     <Compile Include="StartingPoint.cs" />
     <Compile Include="StateIndicator.cs" />
     <Compile Include="Stats.cs" />

@@ -79,6 +79,7 @@ public class Tube : ObjectReal
 		{
 			base.RemoveMe();
 		}
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

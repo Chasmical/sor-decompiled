@@ -24,6 +24,7 @@ public class Television : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		this.animates = true;
+		this.hasUpdate = true;
 	}
 
 	public override void InteractFar(Agent agent)

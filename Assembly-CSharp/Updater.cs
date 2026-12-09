@@ -150,13 +150,52 @@ public class Updater : MonoBehaviour
 		}
 	}
 
+	public void Part1(ObjectReal myObjectReal)
+	{
+		myObjectReal.ObjectRealOnCamera();
+	}
+
+	public void Part2(ObjectReal myObjectReal)
+	{
+		if (myObjectReal.hasAnimator)
+		{
+			if (myObjectReal.onCamera && !myObjectReal.wasOnCamera)
+			{
+				myObjectReal.wasOnCamera = true;
+				myObjectReal.animator.enabled = true;
+			}
+			else if (!myObjectReal.onCamera && myObjectReal.wasOnCamera)
+			{
+				myObjectReal.wasOnCamera = false;
+				myObjectReal.animator.enabled = false;
+			}
+		}
+	}
+
+	public void Part3(ObjectReal myObjectReal)
+	{
+		myObjectReal.ObjectUpdate();
+	}
+
+	public void Part4(ObjectReal myObjectReal)
+	{
+		if (this.gc.multiplayerMode && !myObjectReal.notRealObject)
+		{
+			myObjectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
+		}
+	}
+
 	public void UpdateObjectReals()
 	{
-		List<ObjectReal> objectRealList = this.gc.objectRealList;
-		for (int i = 0; i < objectRealList.Count; i++)
+		List<ObjectReal> objectRealListActive = this.gc.objectRealListActive;
+		for (int i = 0; i < objectRealListActive.Count; i++)
 		{
-			ObjectReal objectReal = objectRealList[i];
-			objectReal.ObjectRealOnCamera();
+			objectRealListActive[i].ObjectRealOnCamera();
+		}
+		List<ObjectReal> objectRealListAnimator = this.gc.objectRealListAnimator;
+		for (int j = 0; j < objectRealListAnimator.Count; j++)
+		{
+			ObjectReal objectReal = objectRealListAnimator[j];
 			if (objectReal.hasAnimator)
 			{
 				if (objectReal.onCamera && !objectReal.wasOnCamera)
@@ -170,10 +209,22 @@ public class Updater : MonoBehaviour
 					objectReal.animator.enabled = false;
 				}
 			}
-			objectReal.ObjectUpdate();
-			if (this.gc.multiplayerMode && !objectReal.notRealObject)
+		}
+		List<ObjectReal> objectRealListUpdate = this.gc.objectRealListUpdate;
+		for (int k = 0; k < objectRealListUpdate.Count; k++)
+		{
+			objectRealListUpdate[k].ObjectUpdate();
+		}
+		if (this.gc.multiplayerMode)
+		{
+			List<ObjectReal> objectRealList = this.gc.objectRealList;
+			for (int l = 0; l < objectRealList.Count; l++)
 			{
-				objectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
+				ObjectReal objectReal2 = objectRealList[l];
+				if (!objectReal2.notRealObject)
+				{
+					objectReal2.objectMultPlayfield.UpdateObjectMultPlayfield();
+				}
 			}
 		}
 	}

@@ -276,6 +276,12 @@ public class GameController : MonoBehaviour
 
 	public List<ObjectReal> objectRealList = new List<ObjectReal>();
 
+	public List<ObjectReal> objectRealListActive = new List<ObjectReal>();
+
+	public List<ObjectReal> objectRealListAnimator = new List<ObjectReal>();
+
+	public List<ObjectReal> objectRealListUpdate = new List<ObjectReal>();
+
 	public List<ObjectReal> objectRealListWithDestroyed = new List<ObjectReal>();
 
 	public Dictionary<int, ObjectReal> chestDic = new Dictionary<int, ObjectReal>();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ObjectSprite : MonoBehaviour
@@ -129,6 +130,10 @@ public class ObjectSprite : MonoBehaviour
 	public string player4Text;
 
 	public bool extraSprite;
+
+	public spriteColor mySpriteColor;
+
+	public bool spriteRendererDirty;
 
 	private string cursorObjectRealRealName = string.Empty;
 
@@ -789,33 +794,19 @@ public class ObjectSprite : MonoBehaviour
 
 	public void SetAgentHighlight(int i, int agentNum)
 	{
-		this.agentHitbox.agentSpriteListH[i].SetSprite(this.agentHitbox.agentSpriteList[i].spriteId);
-		this.agentHitbox.agentSpriteRendererListH[i].sharedMaterial = this.agentHitbox.lightUpMaterials[i];
-		this.agentHitbox.agentSpriteTrListH[i].localRotation = this.agentHitbox.agentSpriteTrList[i].localRotation;
-		this.agentHitbox.agentSpriteTrListH[i].localScale = this.agentHitbox.agentSpriteTrList[i].localScale;
-		if (i == 6 || i == 7 || i == 10 || i == 11 || i >= 18)
-		{
-			this.agentHitbox.agentSpriteTrListH[i].localPosition = new Vector3(this.agentHitbox.agentSpriteTrList[i].localPosition.x, this.agentHitbox.agentSpriteTrList[i].localPosition.y, this.agentHitbox.agentSpriteTrList[i].localPosition.z - 1.1E-06f);
-		}
-		else if (i == 8 || i == 9)
-		{
-			this.agentHitbox.agentSpriteTrListH[i].localPosition = new Vector3(this.agentHitbox.agentSpriteTrList[i].localPosition.x, this.agentHitbox.agentSpriteTrList[i].localPosition.y, this.agentHitbox.agentSpriteTrList[i].localPosition.z - 1E-06f);
-		}
-		else
-		{
-			this.agentHitbox.agentSpriteTrListH[i].localPosition = new Vector3(this.agentHitbox.agentSpriteTrList[i].localPosition.x, this.agentHitbox.agentSpriteTrList[i].localPosition.y, this.agentHitbox.agentSpriteTrList[i].localPosition.z - 4E-06f);
-		}
+		Renderer renderer = this.agentHitbox.agentSpriteRendererListH[i];
 		if (this.agentHitbox.agentSpriteRendererList[i].enabled)
 		{
-			this.agentHitbox.agentSpriteRendererListH[i].enabled = true;
+			renderer.enabled = true;
+			if (i != 6 && i != 7 && i != 10 && i != 11 && i != 18 && i != 19 && i != 20 && i != 21 && this.spriteRendererDirty)
+			{
+				this.agentHitbox.agentSpriteListH[i].SetSprite(this.agentHitbox.agentSpriteList[i].spriteId);
+			}
+			renderer.sharedMaterial = this.agentHitbox.lightUpMaterials[i];
 		}
 		else
 		{
-			this.agentHitbox.agentSpriteRendererListH[i].enabled = false;
-		}
-		if (!this.agentHitbox.agentSpriteGoList[i].activeSelf)
-		{
-			this.agentHitbox.agentSpriteListH[i].color = this.clearColor;
+			renderer.enabled = false;
 		}
 		if (this.agent.agentSpriteTransform.localScale.x > 1f)
 		{
@@ -917,10 +908,12 @@ public class ObjectSprite : MonoBehaviour
 		{
 			flag = true;
 		}
-		for (int i = 0; i < this.agentHitbox.agentSpriteList.Count; i++)
+		List<tk2dSprite> agentSpriteList = this.agentHitbox.agentSpriteList;
+		List<Renderer> agentSpriteRendererList = this.agentHitbox.agentSpriteRendererList;
+		for (int i = 0; i < agentSpriteList.Count; i++)
 		{
-			tk2dSprite tk2dSprite = this.agentHitbox.agentSpriteList[i];
-			Renderer renderer = this.agentHitbox.agentSpriteRendererList[i];
+			tk2dSprite tk2dSprite = agentSpriteList[i];
+			Renderer renderer = agentSpriteRendererList[i];
 			if (this.agent.ghost)
 			{
 				tk2dSprite.color = this.ghostColor;
@@ -943,23 +936,23 @@ public class ObjectSprite : MonoBehaviour
 					{
 						tk2dSprite.color = this.agentHitbox.skinColor;
 					}
-					goto IL_0363;
+					goto IL_036C;
 				case "Arm1":
 					tk2dSprite.color = this.agentHitbox.skinColor;
-					goto IL_0363;
+					goto IL_036C;
 				case "Arm2":
 					tk2dSprite.color = this.agentHitbox.skinColor;
-					goto IL_0363;
+					goto IL_036C;
 				case "Hair":
 					tk2dSprite.color = this.agentHitbox.hairColor;
 					if (this.agent.zombified && this.agent.agentOriginalName == "Gorilla")
 					{
 						tk2dSprite.color = this.agentHitbox.skinColor;
 					}
-					goto IL_0363;
+					goto IL_036C;
 				case "FacialHair":
 					tk2dSprite.color = this.agentHitbox.facialHairColor;
-					goto IL_0363;
+					goto IL_036C;
 				case "Body":
 					if (this.agent.shirtless)
 					{
@@ -969,7 +962,7 @@ public class ObjectSprite : MonoBehaviour
 					{
 						tk2dSprite.color = this.agentHitbox.bodyColor;
 					}
-					goto IL_0363;
+					goto IL_036C;
 				case "Leg1":
 					if (this.agent.pantsless)
 					{
@@ -979,7 +972,7 @@ public class ObjectSprite : MonoBehaviour
 					{
 						tk2dSprite.color = this.agentHitbox.legsColor;
 					}
-					goto IL_0363;
+					goto IL_036C;
 				case "Leg2":
 					if (this.agent.pantsless)
 					{
@@ -989,14 +982,14 @@ public class ObjectSprite : MonoBehaviour
 					{
 						tk2dSprite.color = this.agentHitbox.legsColor;
 					}
-					goto IL_0363;
+					goto IL_036C;
 				case "Eyes":
 					tk2dSprite.color = this.agentHitbox.eyesColor;
-					goto IL_0363;
+					goto IL_036C;
 				}
 				tk2dSprite.color = this.playFieldObject.gc.normalColor;
 			}
-			IL_0363:
+			IL_036C:
 			renderer.sharedMaterial = this.agentHitbox.offMaterials[i];
 			this.curShader[agentNum] = "Off";
 			if (this.agent.invisible || this.agent.rogueVisionInvisible || this.agent.ghost || this.agent.hologram)
@@ -1012,7 +1005,7 @@ public class ObjectSprite : MonoBehaviour
 				}
 				tk2dSprite.color = new Color(tk2dSprite.color.r, tk2dSprite.color.g, tk2dSprite.color.b, num2);
 			}
-			this.agentHitbox.agentSpriteListH[i].color = this.clearColor;
+			this.agentHitbox.agentSpriteRendererListH[i].enabled = false;
 		}
 		if (this.agent.ghost)
 		{
@@ -1087,19 +1080,35 @@ public class ObjectSprite : MonoBehaviour
 		{
 			if (base.CompareTag("AgentSprite"))
 			{
-				for (int i = 0; i < this.agentHitbox.agentSpriteList.Count; i++)
+				List<tk2dSprite> agentSpriteList = this.agentHitbox.agentSpriteList;
+				List<tk2dSprite> agentSpriteListH = this.agentHitbox.agentSpriteListH;
+				List<Renderer> agentSpriteRendererList = this.agentHitbox.agentSpriteRendererList;
+				List<Renderer> agentSpriteRendererListH = this.agentHitbox.agentSpriteRendererListH;
+				bool flag = false;
+				for (int i = 0; i < agentSpriteList.Count; i++)
 				{
 					if (this.flashType == "GhostBlaster")
 					{
 						this.SetAgentHighlight(i, agentNum);
-						this.agentHitbox.agentSpriteListH[i].color = this.redHighlightColor;
+						if (this.mySpriteColor != spriteColor.RedHighlight || flag)
+						{
+							agentSpriteListH[i].color = this.redHighlightColor;
+							this.mySpriteColor = spriteColor.RedHighlight;
+							flag = true;
+						}
 					}
 					else
 					{
 						this.SetAgentHighlight(i, agentNum);
-						this.agentHitbox.agentSpriteListH[i].color = this.playFieldObject.gc.flashColor;
+						if (this.mySpriteColor != spriteColor.Flash || flag)
+						{
+							agentSpriteListH[i].color = this.playFieldObject.gc.flashColor;
+							this.mySpriteColor = spriteColor.Flash;
+							flag = true;
+						}
 					}
 				}
+				this.spriteRendererDirty = false;
 				this.curShader[agentNum] = "Flash";
 			}
 			else
@@ -1178,11 +1187,20 @@ public class ObjectSprite : MonoBehaviour
 				}
 				if (base.CompareTag("AgentSprite"))
 				{
-					for (int j = 0; j < this.agentHitbox.agentSpriteList.Count; j++)
+					bool flag2 = false;
+					List<tk2dSprite> agentSpriteList2 = this.agentHitbox.agentSpriteList;
+					List<tk2dSprite> agentSpriteListH2 = this.agentHitbox.agentSpriteListH;
+					for (int j = 0; j < agentSpriteList2.Count; j++)
 					{
 						this.SetAgentHighlight(j, agentNum);
-						this.agentHitbox.agentSpriteListH[j].color = this.highlightColor;
+						if (this.mySpriteColor != spriteColor.Highlight || flag2)
+						{
+							agentSpriteListH2[j].color = this.highlightColor;
+							this.mySpriteColor = spriteColor.Highlight;
+							flag2 = true;
+						}
 					}
+					this.spriteRendererDirty = false;
 					this.curShader[agentNum] = "Normal";
 				}
 				else
@@ -1195,26 +1213,27 @@ public class ObjectSprite : MonoBehaviour
 			case "Burnt":
 				if (base.CompareTag("AgentSprite"))
 				{
-					for (int k = 0; k < this.agentHitbox.agentSpriteList.Count; k++)
+					List<tk2dSprite> agentSpriteList3 = this.agentHitbox.agentSpriteList;
+					for (int k = 0; k < agentSpriteList3.Count; k++)
 					{
 						if (k == 3 || k == 15)
 						{
 							if (this.agent.zombified)
 							{
-								this.agentHitbox.agentSpriteList[k].color = Color.yellow;
+								agentSpriteList3[k].color = Color.yellow;
 							}
 							else if (this.agent.shapeShifter)
 							{
-								this.agentHitbox.agentSpriteList[k].color = Color.red;
+								agentSpriteList3[k].color = Color.red;
 							}
 							else
 							{
-								this.agentHitbox.agentSpriteList[k].color = this.playFieldObject.gc.normalColor;
+								agentSpriteList3[k].color = this.playFieldObject.gc.normalColor;
 							}
 						}
 						else
 						{
-							this.agentHitbox.agentSpriteList[k].color = this.playFieldObject.gc.burntColor;
+							agentSpriteList3[k].color = this.playFieldObject.gc.burntColor;
 						}
 						this.curShader[agentNum] = "Burnt";
 					}
@@ -1229,9 +1248,10 @@ public class ObjectSprite : MonoBehaviour
 			case "Frozen":
 				if (base.CompareTag("AgentSprite"))
 				{
-					for (int l = 0; l < this.agentHitbox.agentSpriteList.Count; l++)
+					List<tk2dSprite> agentSpriteList4 = this.agentHitbox.agentSpriteList;
+					for (int l = 0; l < agentSpriteList4.Count; l++)
 					{
-						this.agentHitbox.agentSpriteList[l].color = this.playFieldObject.gc.frozenColor;
+						agentSpriteList4[l].color = this.playFieldObject.gc.frozenColor;
 						this.curShader[agentNum] = "Frozen";
 					}
 				}
@@ -1247,11 +1267,20 @@ public class ObjectSprite : MonoBehaviour
 				{
 					if (base.CompareTag("AgentSprite"))
 					{
-						for (int m = 0; m < this.agentHitbox.agentSpriteList.Count; m++)
+						bool flag3 = false;
+						List<tk2dSprite> agentSpriteList5 = this.agentHitbox.agentSpriteList;
+						List<tk2dSprite> agentSpriteListH3 = this.agentHitbox.agentSpriteListH;
+						for (int m = 0; m < agentSpriteList5.Count; m++)
 						{
 							this.SetAgentHighlight(m, agentNum);
-							this.agentHitbox.agentSpriteListH[m].color = this.redHighlightColor;
+							if (this.mySpriteColor != spriteColor.RedHighlight || flag3)
+							{
+								agentSpriteListH3[m].color = this.redHighlightColor;
+								this.mySpriteColor = spriteColor.RedHighlight;
+								flag3 = true;
+							}
 						}
+						this.spriteRendererDirty = false;
 						this.curShader[agentNum] = "FlashRepeatedly";
 						this.flashRepeatedlySequence++;
 						if (this.flashRepeatedlySequence == 4)
@@ -1291,12 +1320,21 @@ public class ObjectSprite : MonoBehaviour
 				{
 					if (base.CompareTag("AgentSprite"))
 					{
-						for (int n = 0; n < this.agentHitbox.agentSpriteList.Count; n++)
+						bool flag4 = false;
+						List<tk2dSprite> agentSpriteList6 = this.agentHitbox.agentSpriteList;
+						List<tk2dSprite> agentSpriteListH4 = this.agentHitbox.agentSpriteListH;
+						for (int n = 0; n < agentSpriteList6.Count; n++)
 						{
 							this.SetAgentHighlight(n, agentNum);
-							this.agentHitbox.agentSpriteListH[n].color = this.playFieldObject.gc.flashColor;
+							if (this.mySpriteColor != spriteColor.Flash || flag4)
+							{
+								agentSpriteListH4[n].color = this.playFieldObject.gc.flashColor;
+								this.mySpriteColor = spriteColor.Flash;
+								flag4 = true;
+							}
 							this.curShader[agentNum] = "Dangerous";
 						}
+						this.spriteRendererDirty = false;
 					}
 					else
 					{
@@ -1412,13 +1450,16 @@ public class ObjectSprite : MonoBehaviour
 					{
 						if ((this.agent.brain.active || this.agent.dead) && !this.agent.rogueVisionInvisible)
 						{
-							for (int num2 = 0; num2 < this.agentHitbox.agentSpriteList.Count; num2++)
+							List<tk2dSprite> agentSpriteList7 = this.agentHitbox.agentSpriteList;
+							List<tk2dSprite> agentSpriteListH5 = this.agentHitbox.agentSpriteListH;
+							for (int num2 = 0; num2 < agentSpriteList7.Count; num2++)
 							{
 								this.SetAgentHighlight(num2, agentNum);
-								tk2dSprite tk2dSprite = this.agentHitbox.agentSpriteListH[num2];
+								tk2dSprite tk2dSprite = agentSpriteListH5[num2];
 								this.curShader[agentNum] = "UseWithItem2";
 								tk2dSprite.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 							}
+							this.spriteRendererDirty = false;
 						}
 					}
 					else if (base.CompareTag("ObjectRealSprite"))

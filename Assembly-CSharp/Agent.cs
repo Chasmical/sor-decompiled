@@ -5868,9 +5868,10 @@ public class Agent : PlayfieldObject
 			int num = 96;
 			this.lightReal.fancyLight.Color = new Color32(color.r, color.g, color.b, 96);
 			Vector2 vector = this.curPosLateUpdate;
-			for (int i = 0; i < this.gc.lightRealsAmbientList.Count; i++)
+			List<LightReal> lightRealsAmbientList = this.gc.lightRealsAmbientList;
+			for (int i = 0; i < lightRealsAmbientList.Count; i++)
 			{
-				LightReal lightReal = this.gc.lightRealsAmbientList[i];
+				LightReal lightReal = lightRealsAmbientList[i];
 				if (this.curPosX - 12f < lightReal.curPosX && this.curPosX + 12f > lightReal.curPosX && this.curPosY - 12f < lightReal.curPosY && this.curPosY + 12f > lightReal.curPosY)
 				{
 					float num2 = Vector2.Distance(vector, lightReal.curPosition);
@@ -5893,13 +5894,14 @@ public class Agent : PlayfieldObject
 				}
 			}
 			int num4 = 0;
-			for (int j = 0; j < this.gc.activeBrainAgentList.Count; j++)
+			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+			for (int j = 0; j < activeBrainAgentList.Count; j++)
 			{
-				Agent agent = this.gc.activeBrainAgentList[j];
+				Agent agent = activeBrainAgentList[j];
 				if (!agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && agent.onCamera && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
 				{
 					LightReal lightReal2 = agent.lightReal;
-					float num5 = Vector2.Distance(vector, lightReal2.tr.position);
+					float num5 = Vector2.Distance(vector, lightReal2.curPosition);
 					if (num5 < 2.56f)
 					{
 						num4++;

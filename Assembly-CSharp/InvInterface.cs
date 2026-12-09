@@ -2221,7 +2221,7 @@ public class InvInterface : MonoBehaviour
 		}
 	}
 
-	public void TargetAnywhere(Vector3 myPos, bool pressedButton)
+	public void TargetAnywhere(Vector2 myPos, bool pressedButton)
 	{
 		this.cursorHighlightTargetObjects = true;
 		if (this.mainGUI.targetObject != null)

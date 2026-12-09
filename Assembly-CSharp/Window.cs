@@ -332,6 +332,9 @@ public class Window : ObjectReal
 		this.reallyDestroyedWindow = true;
 		this.gc.objectRealDic.Remove(this.windowHelper.objectRealID);
 		this.gc.objectRealList.Remove(this.windowHelper);
+		this.gc.objectRealListActive.Remove(this.windowHelper);
+		this.gc.objectRealListAnimator.Remove(this.windowHelper);
+		this.gc.objectRealListUpdate.Remove(this.windowHelper);
 		this.windowHelper.DestroyMe();
 		this.DestroyMe(damagerObject);
 		if (this.direction == "E" || this.direction == "W")

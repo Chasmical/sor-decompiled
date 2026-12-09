@@ -39,6 +39,7 @@ public class FireHydrant : ObjectReal
 		this.customShadow = true;
 		this.aimAtObject = true;
 		this.damageImmediateOnClient = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

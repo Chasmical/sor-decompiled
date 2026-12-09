@@ -25,6 +25,7 @@ public class Mine : ObjectReal
 		this.noShadow = true;
 		this.electronic = true;
 		this.dontDestroyImmediateOnClient = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

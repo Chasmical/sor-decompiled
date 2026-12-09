@@ -82,6 +82,7 @@ public class SawBlade : ObjectReal
 		SawBlade.recentlyHitAgents = new List<Agent>();
 		this.specialCaseAmbient = true;
 		this.ambientAudio = "SawBladeRun";
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()

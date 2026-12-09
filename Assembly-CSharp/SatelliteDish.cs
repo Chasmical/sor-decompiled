@@ -26,6 +26,7 @@ public class SatelliteDish : ObjectReal
 			base.Networkinteractable = false;
 		}
 		this.aimAtObject = true;
+		this.hasUpdate = true;
 	}
 
 	public override void Interact(Agent agent)
