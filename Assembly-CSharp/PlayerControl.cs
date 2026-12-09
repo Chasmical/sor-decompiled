@@ -982,15 +982,15 @@ public class PlayerControl : MonoBehaviour
 				{
 					Debug.Log("F4");
 				}
-				if (ReInput.controllers.joystickCount > 0)
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[0])
 				{
 					if (usingFix)
 					{
 						Debug.Log("F5");
 					}
-					if (ReInput.controllers.Joysticks[0] != null && !usingFix)
+					if (ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]] != null && !usingFix)
 					{
-						this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[0], true);
+						this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]], true);
 						ReInput.userDataStore.Load();
 						flag = true;
 					}
@@ -1012,15 +1012,15 @@ public class PlayerControl : MonoBehaviour
 						Debug.Log("F7");
 					}
 					this.rewiredPlayer[2].controllers.ClearAllControllers();
-					if (ReInput.controllers.joystickCount > 1)
+					if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[1])
 					{
 						if (usingFix)
 						{
 							Debug.Log("F8");
 						}
-						if (ReInput.controllers.Joysticks[1] != null && !usingFix)
+						if (ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]] != null && !usingFix)
 						{
-							this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[1], true);
+							this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
 							ReInput.userDataStore.Load();
 							flag = true;
 						}
@@ -1036,15 +1036,15 @@ public class PlayerControl : MonoBehaviour
 						}
 					}
 					this.rewiredPlayer[3].controllers.ClearAllControllers();
-					if (ReInput.controllers.joystickCount > 2)
+					if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[2])
 					{
 						if (usingFix)
 						{
 							Debug.Log("F10");
 						}
-						if (ReInput.controllers.Joysticks[2] != null && !usingFix)
+						if (ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]] != null && !usingFix)
 						{
-							this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[2], true);
+							this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
 							ReInput.userDataStore.Load();
 							flag = true;
 						}
@@ -1068,47 +1068,47 @@ public class PlayerControl : MonoBehaviour
 					Debug.Log("F12");
 				}
 				this.rewiredPlayer[0].controllers.ClearAllControllers();
-				if (ReInput.controllers.Joysticks.Count > 1 && ReInput.controllers.Joysticks[1] != null)
+				if (ReInput.controllers.Joysticks.Count > this.gc.sessionDataBig.joystickAssignments[0] && ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]] != null)
 				{
 					if (usingFix)
 					{
 						Debug.Log("F13");
 					}
-					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[1], true);
+					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]], true);
 					ReInput.userDataStore.Load();
 				}
 				this.rewiredPlayer[1].controllers.ClearAllControllers();
-				if (ReInput.controllers.Joysticks.Count > 2 && ReInput.controllers.Joysticks[2] != null)
+				if (ReInput.controllers.Joysticks.Count > this.gc.sessionDataBig.joystickAssignments[1] && ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]] != null)
 				{
 					if (usingFix)
 					{
 						Debug.Log("F14");
 					}
-					this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[2], true);
+					this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
 					ReInput.userDataStore.Load();
 				}
 				if (this.gc.fourPlayerMode)
 				{
 					this.rewiredPlayer[2].controllers.ClearAllControllers();
-					if (ReInput.controllers.Joysticks.Count > 3 && ReInput.controllers.Joysticks[3] != null)
+					if (ReInput.controllers.Joysticks.Count > this.gc.sessionDataBig.joystickAssignments[2] && ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]] != null)
 					{
 						if (usingFix)
 						{
 							Debug.Log("F15");
 						}
-						this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[3], true);
+						this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
 						ReInput.userDataStore.Load();
 					}
-					if (ReInput.controllers.Joysticks.Count > 4)
+					if (ReInput.controllers.Joysticks.Count > this.gc.sessionDataBig.joystickAssignments[3])
 					{
 						this.rewiredPlayer[3].controllers.ClearAllControllers();
-						if (ReInput.controllers.Joysticks[4] != null)
+						if (ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]] != null)
 						{
 							if (usingFix)
 							{
 								Debug.Log("F16");
 							}
-							this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[4], true);
+							this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
 							ReInput.userDataStore.Load();
 						}
 					}
@@ -1120,26 +1120,24 @@ public class PlayerControl : MonoBehaviour
 				{
 					Debug.Log("F17");
 				}
-				if (ReInput.controllers.joystickCount > 0)
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[0])
 				{
-					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[0], true);
+					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]], true);
 				}
-				if (ReInput.controllers.joystickCount > 1)
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[1])
 				{
-					this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[1], true);
+					this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
 				}
-				if (ReInput.controllers.joystickCount > 2)
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[2])
 				{
-					this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[2], true);
+					this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
 				}
-				if (ReInput.controllers.joystickCount > 3)
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[3])
 				{
-					this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[3], true);
+					this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
 				}
-				if (ReInput.controllers.joystickCount > 4)
-				{
-					this.rewiredPlayer[4].controllers.AddController(ReInput.controllers.Joysticks[4], true);
-				}
+				Debug.Log(this.gc.sessionDataBig.joystickAssignments[0]);
+				ReInput.userDataStore.Load();
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
@@ -1147,6 +1145,24 @@ public class PlayerControl : MonoBehaviour
 				{
 					Debug.Log("F18");
 				}
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[0])
+				{
+					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]], true);
+				}
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[1])
+				{
+					this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
+				}
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[2])
+				{
+					this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
+				}
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[3])
+				{
+					this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
+				}
+				ReInput.userDataStore.Load();
+				this.rewiredPlayer[0].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 				this.rewiredPlayer[1].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 				if (this.gc.fourPlayerMode)
 				{
@@ -1172,15 +1188,15 @@ public class PlayerControl : MonoBehaviour
 					Debug.Log("F21");
 				}
 				this.rewiredPlayer[0].controllers.ClearAllControllers();
-				if (ReInput.controllers.joystickCount > 0)
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[0])
 				{
 					if (usingFix)
 					{
 						Debug.Log("F22");
 					}
-					if (ReInput.controllers.Joysticks[0] != null && !usingFix)
+					if (ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]] != null && !usingFix)
 					{
-						this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[0], true);
+						this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]], true);
 						ReInput.userDataStore.Load();
 						Debug.Log("Normal");
 					}
@@ -1202,6 +1218,7 @@ public class PlayerControl : MonoBehaviour
 						}
 					}
 				}
+				this.rewiredPlayer[0].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 				this.rewiredPlayer[1].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
 				this.rewiredPlayer[2].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
 				this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
@@ -1220,6 +1237,7 @@ public class PlayerControl : MonoBehaviour
 		}
 		if (this.resetControls)
 		{
+			Debug.LogError("RESET");
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Keyboard);
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Mouse);

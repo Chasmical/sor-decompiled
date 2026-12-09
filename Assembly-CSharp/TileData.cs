@@ -23,6 +23,8 @@ public class TileData
 
 	public bool ice;
 
+	public bool organic;
+
 	public bool incinerator;
 
 	public string direction = string.Empty;

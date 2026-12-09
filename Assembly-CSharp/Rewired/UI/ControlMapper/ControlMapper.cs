@@ -1081,8 +1081,6 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ControlMapper.Instance != null)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Only one ControlMapper can exist at one time!");
-				return;
 			}
 			ControlMapper.Instance = this;
 			if (this.prefabs == null || !this.prefabs.Check())

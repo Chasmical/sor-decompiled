@@ -86,6 +86,8 @@ internal class SettingsSaveData
 
 	public string regionSetting;
 
+	public List<int> joystickAssignments = new List<int>();
+
 	public List<string> earlyProTips = new List<string>();
 
 	public List<string> proTips = new List<string>();

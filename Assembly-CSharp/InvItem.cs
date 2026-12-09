@@ -2026,7 +2026,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 23f;
-			if (this.gc.challenges.Contains("EveryoneHatesYou"))
+			if (this.gc.challenges.Contains("RocketLaunchers"))
 			{
 				this.itemValue = 20;
 			}

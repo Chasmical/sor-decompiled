@@ -3410,6 +3410,31 @@ public class MenuGUI : MonoBehaviour
 						this.controlMapperJustClosed2 = true;
 						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
 						this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+						for (int i = 0; i < 4; i++)
+						{
+							if (this.gc.playerControl.rewiredPlayer[i].controllers.Joysticks.Count > 0)
+							{
+								for (int j = 0; j < ReInput.controllers.Joysticks.Count; j++)
+								{
+									if (this.gc.playerControl.rewiredPlayer[i].controllers.Joysticks[0] == ReInput.controllers.Joysticks[j])
+									{
+										this.gc.sessionDataBig.joystickAssignments[i] = j;
+									}
+								}
+							}
+						}
+						List<int> list = new List<int>();
+						for (int k = 0; k < 4; k++)
+						{
+							if (list.Contains(this.gc.sessionDataBig.joystickAssignments[k]))
+							{
+								this.gc.sessionDataBig.joystickAssignments[k] = 5;
+							}
+							else
+							{
+								list.Add(this.gc.sessionDataBig.joystickAssignments[k]);
+							}
+						}
 					}
 					this.controlMapperWasJustOpen2 = false;
 				}

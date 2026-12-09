@@ -155,7 +155,7 @@ public class TileInfo : MonoBehaviour
 		{
 			for (int l = 1; l < this.loadLevel.levelSizeAxis * 16 - 1; l++)
 			{
-				if (!this.tileArray[k, l].water && this.tileArray[k + 1, l].water && this.tileArray[k, l - 1].water && !this.tileArray[k - 1, l].water && !this.tileArray[k, l + 1].water && this.tileArray[k + 1, l - 1].water)
+				if (!this.tileArray[k, l].organic && this.tileArray[k + 1, l].organic && this.tileArray[k, l - 1].organic && !this.tileArray[k - 1, l].organic && !this.tileArray[k, l + 1].organic && this.tileArray[k + 1, l - 1].organic)
 				{
 					this.tilemapFloors4.SetTile(k, l, 0, 708);
 					if (this.tilemapFloors4.GetTile(k + 1, l, 0) == 701)
@@ -175,7 +175,7 @@ public class TileInfo : MonoBehaviour
 						this.tilemapFloors4.SetTile(k, l - 1, 0, 701);
 					}
 				}
-				if (!this.tileArray[k, l].water && this.tileArray[k - 1, l].water && this.tileArray[k, l - 1].water && !this.tileArray[k + 1, l].water && !this.tileArray[k, l + 1].water && this.tileArray[k - 1, l - 1].water)
+				if (!this.tileArray[k, l].organic && this.tileArray[k - 1, l].organic && this.tileArray[k, l - 1].organic && !this.tileArray[k + 1, l].organic && !this.tileArray[k, l + 1].organic && this.tileArray[k - 1, l - 1].organic)
 				{
 					this.tilemapFloors4.SetTile(k, l, 0, 709);
 					if (this.tilemapFloors4.GetTile(k - 1, l, 0) == 695)
@@ -195,7 +195,7 @@ public class TileInfo : MonoBehaviour
 						this.tilemapFloors4.SetTile(k, l - 1, 0, 695);
 					}
 				}
-				if (!this.tileArray[k, l].water && this.tileArray[k + 1, l].water && this.tileArray[k, l + 1].water && !this.tileArray[k - 1, l].water && !this.tileArray[k, l - 1].water && this.tileArray[k + 1, l + 1].water)
+				if (!this.tileArray[k, l].organic && this.tileArray[k + 1, l].organic && this.tileArray[k, l + 1].organic && !this.tileArray[k - 1, l].organic && !this.tileArray[k, l - 1].organic && this.tileArray[k + 1, l + 1].organic)
 				{
 					this.tilemapFloors4.SetTile(k, l, 0, 711);
 					if (this.tilemapFloors4.GetTile(k + 1, l, 0) == 701)
@@ -215,7 +215,7 @@ public class TileInfo : MonoBehaviour
 						this.tilemapFloors4.SetTile(k, l + 1, 0, 701);
 					}
 				}
-				if (!this.tileArray[k, l].water && this.tileArray[k - 1, l].water && this.tileArray[k, l + 1].water && !this.tileArray[k + 1, l].water && !this.tileArray[k, l - 1].water && this.tileArray[k - 1, l + 1].water)
+				if (!this.tileArray[k, l].organic && this.tileArray[k - 1, l].organic && this.tileArray[k, l + 1].organic && !this.tileArray[k + 1, l].organic && !this.tileArray[k, l - 1].organic && this.tileArray[k - 1, l + 1].organic)
 				{
 					this.tilemapFloors4.SetTile(k, l, 0, 710);
 					if (this.tilemapFloors4.GetTile(k - 1, l, 0) == 695)
@@ -832,22 +832,22 @@ public class TileInfo : MonoBehaviour
 
 	public void SetupFloorTile(int x, int y, int layerNum)
 	{
-		if (this.tileArray[x, y].water)
+		if (this.tileArray[x, y].organic)
 		{
 			int num = 0;
-			if (this.tileArray[x, y + 1].water)
+			if (this.tileArray[x, y + 1].organic)
 			{
 				num++;
 			}
-			if (this.tileArray[x - 1, y].water)
+			if (this.tileArray[x - 1, y].organic)
 			{
 				num += 2;
 			}
-			if (this.tileArray[x, y - 1].water)
+			if (this.tileArray[x, y - 1].organic)
 			{
 				num += 4;
 			}
-			if (this.tileArray[x + 1, y].water)
+			if (this.tileArray[x + 1, y].organic)
 			{
 				num += 8;
 			}

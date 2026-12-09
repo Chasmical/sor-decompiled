@@ -162,6 +162,7 @@ public class SaveLoad : MonoBehaviour
 				twitchRewards = this.gc.sessionDataBig.twitchRewards,
 				fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn,
 				regionSetting = this.gc.sessionDataBig.regionSetting,
+				joystickAssignments = this.gc.sessionDataBig.joystickAssignments,
 				proTips = this.gc.sessionDataBig.proTips,
 				earlyProTips = this.gc.sessionDataBig.earlyProTips,
 				finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips
@@ -268,6 +269,7 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.twitchRewards = settingsSaveData.twitchRewards;
 				this.gc.sessionDataBig.fanTranslationsOn = settingsSaveData.fanTranslationsOn;
 				this.gc.sessionDataBig.regionSetting = settingsSaveData.regionSetting;
+				this.gc.sessionDataBig.joystickAssignments = settingsSaveData.joystickAssignments;
 				this.gc.sessionDataBig.proTips = settingsSaveData.proTips;
 				this.gc.sessionDataBig.earlyProTips = settingsSaveData.earlyProTips;
 				this.gc.sessionDataBig.finishedEarlyProTips = settingsSaveData.finishedEarlyProTips;
@@ -412,6 +414,12 @@ public class SaveLoad : MonoBehaviour
 			}
 			num++;
 		}
+		this.gc.sessionDataBig.joystickAssignments = new List<int>();
+		this.gc.sessionDataBig.joystickAssignments.Add(0);
+		this.gc.sessionDataBig.joystickAssignments.Add(1);
+		this.gc.sessionDataBig.joystickAssignments.Add(2);
+		this.gc.sessionDataBig.joystickAssignments.Add(3);
+		this.gc.sessionDataBig.joystickAssignments.Add(4);
 		this.gc.sessionDataBig.proTips = new List<string>();
 		this.gc.sessionDataBig.earlyProTips = new List<string>();
 		this.gc.sessionDataBig.finishedEarlyProTips = false;
@@ -482,7 +490,9 @@ public class SaveLoad : MonoBehaviour
 				twitchLevelFeelings = true,
 				twitchRewards = true,
 				fanTranslationsOn = false,
-				regionSetting = "Far"
+				regionSetting = "Far",
+				joystickAssignments = new List<int>(),
+				joystickAssignments = { 0, 1, 2, 3, 4 }
 			});
 			Debug.Log("CreateSettings 3");
 			fileStream.Close();

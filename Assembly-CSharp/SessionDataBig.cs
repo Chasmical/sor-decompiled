@@ -259,6 +259,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<HighScore> highScores;
 
+	public List<int> joystickAssignments;
+
 	public int totalDeaths;
 
 	public int totalWins;
@@ -361,6 +363,15 @@ public class SessionDataBig : MonoBehaviour
 			this.achievementUnlocks = new List<Unlock>();
 			this.traitUnlocks = new List<Unlock>();
 			this.highScores = new List<HighScore>();
+			if (this.joystickAssignments == null)
+			{
+				this.joystickAssignments = new List<int>();
+				this.joystickAssignments.Add(0);
+				this.joystickAssignments.Add(1);
+				this.joystickAssignments.Add(2);
+				this.joystickAssignments.Add(3);
+				this.joystickAssignments.Add(4);
+			}
 			this.chunkList = new List<GameObject>();
 			if (GameController.gameController.debugMode)
 			{

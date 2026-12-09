@@ -145,17 +145,19 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					break;
 				case "Water":
-					num5 = 712;
+					num5 = 688;
 					this.tileInfo.tileArray[num, num2].water = true;
+					this.tileInfo.tileArray[num, num2].organic = true;
 					this.floorLayer = 2;
 					break;
 				case "Ice":
 					num5 = 712;
 					this.tileInfo.tileArray[num, num2].ice = true;
+					this.tileInfo.tileArray[num, num2].organic = true;
 					this.floorLayer = 2;
 					break;
 				}
-				IL_05FB:
+				IL_062F:
 				if (this.floorLayer == 0)
 				{
 					this.tilemapFloors.SetTile(num, num2, 0, 1);
@@ -174,7 +176,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_05FB;
+				goto IL_062F;
 			}
 		}
 		this.spawned = true;
@@ -207,26 +209,26 @@ public class SpawnerFloor : Spawner
 					if (text == "N")
 					{
 						text2 = "N";
-						goto IL_0936;
+						goto IL_096A;
 					}
 					if (text == "S")
 					{
 						text2 = "S";
-						goto IL_0936;
+						goto IL_096A;
 					}
 					if (text == "E")
 					{
 						text2 = "E";
-						goto IL_0936;
+						goto IL_096A;
 					}
 					if (text == "W")
 					{
 						text2 = "W";
-						goto IL_0936;
+						goto IL_096A;
 					}
 				}
 				text2 = "S";
-				IL_0936:
+				IL_096A:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
