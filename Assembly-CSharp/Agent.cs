@@ -5471,7 +5471,7 @@ public class Agent : PlayfieldObject
 							{
 								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[m], -1);
 							}
-							if (this.gc.sessionDataBig.loadouts1[m] == "BombMaker")
+							if (this.gc.sessionDataBig.loadouts2[m] == "BombMaker")
 							{
 								this.inventory.AddItemPlayerStart("BombTrigger", 0);
 							}
@@ -5505,7 +5505,7 @@ public class Agent : PlayfieldObject
 								{
 									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[num], -1);
 								}
-								if (this.gc.sessionDataBig.loadouts1[num] == "BombMaker")
+								if (this.gc.sessionDataBig.loadouts3[num] == "BombMaker")
 								{
 									this.inventory.AddItemPlayerStart("BombTrigger", 0);
 								}
@@ -5537,7 +5537,7 @@ public class Agent : PlayfieldObject
 								{
 									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[num3], -1);
 								}
-								if (this.gc.sessionDataBig.loadouts1[num3] == "BombMaker")
+								if (this.gc.sessionDataBig.loadouts4[num3] == "BombMaker")
 								{
 									this.inventory.AddItemPlayerStart("BombTrigger", 0);
 								}
@@ -11210,6 +11210,17 @@ public class Agent : PlayfieldObject
 			return true;
 		}
 		if ((otherAgent.arsonist && (this.firefighter || this.bigQuest == "Firefighter")) || ((otherAgent.firefighter || otherAgent.bigQuest == "Firefighter") && this.arsonist))
+		{
+			return true;
+		}
+		if (this.gc.serverPlayer)
+		{
+			if ((otherAgent.guardTargetKill && this.bigQuest == "Guard") || (this.guardTargetKill && otherAgent.bigQuest == "Guard"))
+			{
+				return true;
+			}
+		}
+		else if ((otherAgent.guardTargetKill && !otherAgent.oma.guardTarget && this.bigQuest == "Guard") || (this.guardTargetKill && !this.oma.guardTarget && otherAgent.bigQuest == "Guard"))
 		{
 			return true;
 		}

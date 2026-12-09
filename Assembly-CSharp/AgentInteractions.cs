@@ -5574,9 +5574,9 @@ public class AgentInteractions
 			{
 				if (agent.relationships.GetRel(agent2) != "Aligned" && agent.relationships.GetRel(agent2) != "Loyal" && agent.relationships.GetRel(agent2) != "Submissive")
 				{
-					agent.relationships.SetSecretHate(agent2, false);
 					agent.relationships.SetRel(agent2, "Friendly");
 				}
+				agent.relationships.SetSecretHate(agent2, false);
 				if (agent2 != interactingAgent)
 				{
 				}
@@ -5587,9 +5587,9 @@ public class AgentInteractions
 					{
 						if (agent3.relationships.GetRel(agent2) != "Aligned" && agent3.relationships.GetRel(agent2) != "Loyal" && agent3.relationships.GetRel(agent2) != "Submissive")
 						{
-							agent3.relationships.SetSecretHate(agent2, false);
 							agent3.relationships.SetRel(agent2, "Friendly");
 						}
+						agent3.relationships.SetSecretHate(agent2, false);
 					}
 				}
 			}
@@ -5614,10 +5614,10 @@ public class AgentInteractions
 					agent.relationships.SetRel(agent2, "Submissive");
 					if (agent2.relationships.GetRel(agent) == "Hateful" || agent2.relationships.GetRel(agent) == "Annoyed")
 					{
-						agent2.relationships.SetSecretHate(agent, false);
 						agent2.relationships.SetRel(agent, "Neutral");
 					}
 				}
+				agent2.relationships.SetSecretHate(agent, false);
 				if (agent2 != interactingAgent)
 				{
 				}
@@ -5631,10 +5631,10 @@ public class AgentInteractions
 							agent3.relationships.SetRel(agent2, "Submissive");
 							if (agent2.relationships.GetRel(agent3) == "Hateful" || agent2.relationships.GetRel(agent3) == "Annoyed")
 							{
-								agent2.relationships.SetSecretHate(agent3, false);
 								agent2.relationships.SetRel(agent3, "Neutral");
 							}
 						}
+						agent2.relationships.SetSecretHate(agent3, false);
 					}
 				}
 			}

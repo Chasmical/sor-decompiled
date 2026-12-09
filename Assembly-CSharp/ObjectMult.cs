@@ -12345,7 +12345,14 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdAddBigQuestPoints(string pointsType)
 	{
-		this.gc.quests.AddBigQuestPoints(this.agent, pointsType);
+		if (pointsType == "Destruction")
+		{
+			this.gc.stats.AddDestructionQuestPoints();
+		}
+		else
+		{
+			this.gc.quests.AddBigQuestPoints(this.agent, pointsType);
+		}
 	}
 
 	[ClientRpc]

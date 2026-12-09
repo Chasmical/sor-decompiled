@@ -86,6 +86,11 @@ public class Stats : MonoBehaviour
 		{
 			if (this.gc.playerAgentList[i].bigQuest == "Demolitionist")
 			{
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("Destruction");
+					break;
+				}
 				this.gc.quests.AddBigQuestPoints(this.gc.playerAgentList[i], "Destruction");
 			}
 		}

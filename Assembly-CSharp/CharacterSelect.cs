@@ -1165,6 +1165,7 @@ public class CharacterSelect : MonoBehaviour
 			this.player2Tr.Find("AcceptButton").transform.localPosition = new Vector3(-vector.x, vector.y, vector.z);
 			vector = this.player2Tr.Find("InstructionText").transform.localPosition;
 			this.player2Tr.Find("InstructionText").transform.localPosition = new Vector3(-vector.x - 38f, vector.y, vector.z);
+			this.instructionText[0].transform.localPosition = new Vector2(-314f, this.instructionText[0].transform.localPosition.y);
 			this.instructionText[1].transform.Find("Image").GetComponent<Image>().color = new Color32(0, 36, 9, 192);
 			this.instructionText[1].transform.Find("PanelEdges").GetComponent<Image>().color = new Color32(0, 189, 9, byte.MaxValue);
 			this.bigSlot[1].transform.Find("Image").GetComponent<Image>().color = new Color32(0, 36, 9, 192);

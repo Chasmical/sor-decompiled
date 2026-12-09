@@ -8992,7 +8992,7 @@ public class Quests : MonoBehaviour
 							for (int j = 0; j < this.gc.agentList.Count; j++)
 							{
 								Agent agent3 = this.gc.agentList[j];
-								if (agent3.startingChunk == agent2.startingChunk && agent3.ownerID == agent2.ownerID && !agent3.dead)
+								if (agent3.startingChunk == agent2.startingChunk && agent3.ownerID == agent2.ownerID && (!agent3.dead || agent3.teleporting || agent3.resurrect) && !agent3.zombified && agent3.ownerID != 0)
 								{
 									num++;
 								}
