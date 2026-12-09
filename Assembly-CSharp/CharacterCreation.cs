@@ -1180,34 +1180,47 @@ public class CharacterCreation : MonoBehaviour
 		List<Unlock> list3 = new List<Unlock>();
 		foreach (Unlock unlock in myUnlockList)
 		{
-			if (unlock.unlocked)
+			bool flag = true;
+			bool flag2 = true;
+			if (!unlock.unlocked)
 			{
-				list.Add(unlock);
+				bool flag3 = false;
+				foreach (string text in unlock.prerequisites)
+				{
+					if (!this.gc.unlocks.IsUnlocked(text, unlockType))
+					{
+						flag2 = false;
+					}
+					if (this.gc.unlocks.HasUnlock(text, "Agent"))
+					{
+						flag3 = true;
+						if (!this.gc.unlocks.IsUnlocked(text, "Agent"))
+						{
+							flag = false;
+							flag2 = false;
+						}
+					}
+				}
+				if (flag && flag3)
+				{
+					unlock.nowAvailable = true;
+					unlock.unlocked = true;
+				}
+				else if (flag2)
+				{
+					unlock.nowAvailable = true;
+				}
+				if (unlock.nowAvailable && !unlock.unlocked)
+				{
+					list2.Add(unlock);
+				}
 			}
 		}
 		foreach (Unlock unlock2 in myUnlockList)
 		{
-			bool flag = true;
-			if (!unlock2.unlocked)
+			if (unlock2.unlocked)
 			{
-				if (!unlock2.nowAvailable)
-				{
-					foreach (string text in unlock2.prerequisites)
-					{
-						if (!this.gc.unlocks.IsUnlocked(text, unlockType))
-						{
-							flag = false;
-						}
-					}
-					if (flag)
-					{
-						unlock2.nowAvailable = true;
-					}
-				}
-				if (unlock2.nowAvailable)
-				{
-					list2.Add(unlock2);
-				}
+				list.Add(unlock2);
 			}
 		}
 		foreach (Unlock unlock3 in myUnlockList)
@@ -1814,6 +1827,7 @@ public class CharacterCreation : MonoBehaviour
 				if (this.gc.unlocks.IsUnlocked(text, "Agent"))
 				{
 					flag = true;
+					myUnlock.unlocked = true;
 					flag2 = true;
 				}
 			}
@@ -2458,7 +2472,6 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				this.gc.unlocks.AddNuggets(myButton.scrollingButtonUnlock.cost3);
 				myButton.scrollingHighlighted = false;
 				SpriteState spriteState9 = default(SpriteState);
 				spriteState9.highlightedSprite = myButton.solidObjectButton;

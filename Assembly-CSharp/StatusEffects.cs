@@ -3746,6 +3746,8 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Zombify":
 				this.agent.zombified = true;
+				break;
+			case "EveryoneHatesZombie":
 				this.agent.hasDangerMajorMinor = true;
 				break;
 			}
@@ -4142,6 +4144,8 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Zombify":
 				this.agent.zombified = false;
+				break;
+			case "EveryoneHatesZombie":
 				this.agent.hasDangerMajorMinor = false;
 				break;
 			}
@@ -4939,6 +4943,10 @@ public class StatusEffects : MonoBehaviour
 				else
 				{
 					myBitingAgent.statusEffects.ChangeHealth(-3f);
+					if (this.agent.zombified && myBitingAgent.isPlayer == 0)
+					{
+						myBitingAgent.zombieWhenDead = true;
+					}
 				}
 				this.gc.audioHandler.Play(myBitingAgent, "BloodSuck");
 				myBitingAgent.SpawnParticleEffect("BloodHit", myBitingAgent.tr.position, this.agent.tr.eulerAngles.z + 90f);

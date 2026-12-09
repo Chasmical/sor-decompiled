@@ -3370,6 +3370,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenPasswordEntry()
 	{
+		this.gc.sessionDataBig.passwordProtection = true;
 		this.previousCurSelected = this.curSelected;
 		this.passwordEntry.gameObject.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;

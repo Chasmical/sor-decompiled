@@ -295,7 +295,11 @@ public class CharacterSelect : MonoBehaviour
 		string text4 = "Thief";
 		if (this.gc.playerAgent.agentName != string.Empty && this.gc.playerAgent.agentName != null && this.gc.playerAgent.agentName != "Playerr")
 		{
-			if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
+			if (this.gc.playerAgent.agentName == "Custom")
+			{
+				text = this.gc.playerAgent.agentRealName;
+			}
+			else if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
 			{
 				text = "Werewolf";
 			}

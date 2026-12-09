@@ -2981,14 +2981,17 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.gc.clock.StartClock();
 		this.gc.playerControl.cantPressButtons = false;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.gc.playerAgentList[i].stopTime = false;
+		}
 		if (this.gc.multiplayerMode)
 		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 			{
-				this.gc.playerAgentList[i].stopTime = false;
-				if (!this.gc.playerAgentList[i].agentHitboxScript.didSetup && this.gc.playerAgentList[i] != this.gc.playerAgent)
+				if (!this.gc.playerAgentList[j].agentHitboxScript.didSetup && this.gc.playerAgentList[j] != this.gc.playerAgent)
 				{
-					Agent agent = this.gc.playerAgentList[i];
+					Agent agent = this.gc.playerAgentList[j];
 					if (agent.agentName == "Custom")
 					{
 						agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.bodyColorName, "Body");

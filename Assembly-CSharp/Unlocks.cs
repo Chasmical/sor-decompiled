@@ -208,6 +208,18 @@ public class Unlocks : MonoBehaviour
 		return false;
 	}
 
+	public bool HasUnlock(string unlockName, string unlockType)
+	{
+		foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+		{
+			if (unlock.unlockName == unlockName && unlock.unlockType == unlockType)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public void SaveUnlockData()
 	{
 		if (this.gc.debugMode)
