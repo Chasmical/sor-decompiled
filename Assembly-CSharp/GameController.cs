@@ -169,7 +169,7 @@ public class GameController : MonoBehaviour
 
 	public string splitScreenMode = "FullAndSplit";
 
-	public string splitScreenModeFourPlayer = "Split";
+	public string splitScreenModeFourPlayer = "Full";
 
 	public bool screenShakeDisabled;
 
@@ -928,7 +928,7 @@ public class GameController : MonoBehaviour
 			if (this.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.cameraScript.GetComponent<Camera>().aspect > 1.8f)
 			{
 				this.splitScreenMode = "Full";
-				this.splitScreenModeFourPlayer = "Split";
+				this.splitScreenModeFourPlayer = "Full";
 			}
 			else
 			{

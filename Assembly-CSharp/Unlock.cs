@@ -48,6 +48,8 @@ public class Unlock : IComparable<Unlock>
 
 	public List<string> progressList = new List<string>();
 
+	public List<string> agents = new List<string>();
+
 	public List<string> prerequisites = new List<string>();
 
 	public List<string> cancellations = new List<string>();
