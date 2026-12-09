@@ -553,6 +553,10 @@ public class SpawnerMain : MonoBehaviour
 		{
 			this.ActionsAfterAgentSpawn(component, agentSource, cameFromAgent, spawnType);
 		}
+		if (this.gc.serverPlayer && this.gc.multiplayerMode)
+		{
+			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+		}
 		return component;
 	}
 

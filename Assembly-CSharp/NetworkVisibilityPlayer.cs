@@ -33,11 +33,19 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 
 	public List<Agent> currentPlayerAgents = new List<Agent>();
 
+	public List<int> currentObjectIDs = new List<int>();
+
+	public List<int> currentAgentIDs = new List<int>();
+
+	public List<int> currentItemIDs = new List<int>();
+
 	public bool doRebuildPlayerAgents;
 
 	public static List<NetworkConnection> primaryObserversList = new List<NetworkConnection>();
 
 	public bool primaryObserversListDirty;
+
+	public bool doRefresh;
 
 	private bool checkingBadConnectionAgain;
 
@@ -45,6 +53,15 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.agent = base.GetComponent<Agent>();
+		this.doRefresh = true;
+	}
+
+	public void RefreshAll()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.gc.playerAgentList[i].networkVisibilityPlayer.doRefresh = true;
+		}
 	}
 
 	private void Update()
@@ -55,19 +72,22 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 		}
 		if (Time.time * 1000f - this.visUpdateTime > this.visUpdateInterval)
 		{
-			if (!(this.agent == this.gc.playerAgent) || !(this.agent == base.GetComponent<Agent>()))
+			if ((!(this.agent == this.gc.playerAgent) || !(this.agent == base.GetComponent<Agent>())) && this.agent.readyForObjects && this.doRefresh)
 			{
+				this.doRefresh = false;
 				List<ObjectReal> list = new List<ObjectReal>();
+				List<int> list2 = new List<int>();
 				for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
 				{
-					if (this.gc.objectRealListWithDestroyed[i] != null && this.agent.readyForObjects && (Vector2.Distance(this.agent.tr.position, this.gc.objectRealListWithDestroyed[i].tr.position) < (float)this.visRadius || this.gc.objectRealListWithDestroyed[i].questObjectMarker != null || this.gc.objectRealListWithDestroyed[i].questChest || this.gc.objectRealListWithDestroyed[i].destroyableForQuest || this.gc.objectRealListWithDestroyed[i].importantToClient))
+					if (this.gc.objectRealListWithDestroyed[i] != null && this.agent.readyForObjects)
 					{
 						list.Add(this.gc.objectRealListWithDestroyed[i]);
+						list2.Add(this.gc.objectRealListWithDestroyed[i].UID);
 					}
 				}
 				for (int j = 0; j < list.Count; j++)
 				{
-					if (!this.currentObjects.Contains(list[j]))
+					if (!this.currentObjectIDs.Contains(list[j].UID))
 					{
 						NetworkVisibility networkVisibility = list[j].networkVisibility;
 						if (networkVisibility != null && base.connectionToClient != null)
@@ -79,7 +99,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				}
 				for (int k = 0; k < this.currentObjects.Count; k++)
 				{
-					if (!list.Contains(this.currentObjects[k]) && this.currentObjects[k] != null)
+					if (!list2.Contains(this.currentObjectIDs[k]) && this.currentObjects[k] != null)
 					{
 						NetworkVisibility networkVisibility2 = this.currentObjects[k].networkVisibility;
 						if (networkVisibility2 != null && base.connectionToClient != null)
@@ -89,19 +109,21 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						}
 					}
 				}
-				List<Agent> list2 = new List<Agent>();
+				List<Agent> list3 = new List<Agent>();
+				List<int> list4 = new List<int>();
 				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
-					if (this.gc.agentList[l] != null && this.agent.readyForObjects && (Vector2.Distance(this.agent.tr.position, this.gc.agentList[l].tr.position) < (float)this.visRadius || this.gc.agentList[l].questObjectMarker != null || this.gc.agentList[l].objectMult.hasQuestItem || this.gc.agentList[l].playerColor > 0 || this.gc.agentList[l].rescueForQuest != null || this.gc.agentList[l].killForQuest != null || this.gc.agentList[l].questGiverQuest != null || this.gc.agentList[l].questEnderQuest != null || this.gc.agentList[l].importantToClient))
+					if (this.gc.agentList[l] != null && this.agent.readyForObjects)
 					{
-						list2.Add(this.gc.agentList[l]);
+						list3.Add(this.gc.agentList[l]);
+						list4.Add(this.gc.agentList[l].UID);
 					}
 				}
-				for (int m = 0; m < list2.Count; m++)
+				for (int m = 0; m < list3.Count; m++)
 				{
-					if (!this.currentAgents.Contains(list2[m]))
+					if (!this.currentAgentIDs.Contains(list4[m]))
 					{
-						NetworkVisibility networkVisibility3 = list2[m].networkVisibility;
+						NetworkVisibility networkVisibility3 = list3[m].networkVisibility;
 						if (networkVisibility3 != null && base.connectionToClient != null && !networkVisibility3.isPlayer)
 						{
 							networkVisibility3.playersObserving.Add(base.connectionToClient);
@@ -111,7 +133,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				}
 				for (int n = 0; n < this.currentAgents.Count; n++)
 				{
-					if (!list2.Contains(this.currentAgents[n]) && this.currentAgents[n] != null && this.gc.agentList[n].playerColor == 0)
+					if (!list4.Contains(this.currentAgentIDs[n]) && this.currentAgents[n] != null && this.gc.agentList[n].playerColor == 0)
 					{
 						NetworkVisibility networkVisibility4 = this.currentAgents[n].networkVisibility;
 						if (networkVisibility4 != null && base.connectionToClient != null && !networkVisibility4.isPlayer)
@@ -121,19 +143,18 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						}
 					}
 				}
-				List<Item> list3 = new List<Item>();
+				List<Item> list5 = new List<Item>();
+				List<int> list6 = new List<int>();
 				for (int num = 0; num < this.gc.itemList.Count; num++)
 				{
-					if (this.gc.itemList[num] != null && this.agent.readyForObjects && (Vector2.Distance(this.agent.tr.position, this.gc.itemList[num].tr.position) < (float)this.visRadius || this.gc.itemList[num].questObjectMarker != null))
-					{
-						list3.Add(this.gc.itemList[num]);
-					}
+					list5.Add(this.gc.itemList[num]);
+					list6.Add(this.gc.itemList[num].UID);
 				}
-				for (int num2 = 0; num2 < list3.Count; num2++)
+				for (int num2 = 0; num2 < list5.Count; num2++)
 				{
-					if (!this.currentItems.Contains(list3[num2]))
+					if (!this.currentItemIDs.Contains(list6[num2]))
 					{
-						NetworkVisibility networkVisibility5 = list3[num2].networkVisibility;
+						NetworkVisibility networkVisibility5 = list5[num2].networkVisibility;
 						if (networkVisibility5 != null && base.connectionToClient != null)
 						{
 							networkVisibility5.playersObserving.Add(base.connectionToClient);
@@ -143,7 +164,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				}
 				for (int num3 = 0; num3 < this.currentItems.Count; num3++)
 				{
-					if (!list3.Contains(this.currentItems[num3]) && this.currentItems[num3] != null)
+					if (!list6.Contains(this.currentItemIDs[num3]) && this.currentItems[num3] != null)
 					{
 						NetworkVisibility networkVisibility6 = this.currentItems[num3].networkVisibility;
 						if (networkVisibility6 != null && base.connectionToClient != null)
@@ -155,10 +176,16 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				}
 				this.currentObjects.Clear();
 				this.currentObjects = list;
+				this.currentObjectIDs.Clear();
+				this.currentObjectIDs = list2;
 				this.currentAgents.Clear();
-				this.currentAgents = list2;
+				this.currentAgents = list3;
+				this.currentAgentIDs.Clear();
+				this.currentAgentIDs = list4;
 				this.currentItems.Clear();
-				this.currentItems = list3;
+				this.currentItems = list5;
+				this.currentItemIDs.Clear();
+				this.currentItemIDs = list6;
 				this.RebuildChangedObjects();
 			}
 			if (this.agent.networkIdentity.observers.Count > 0)

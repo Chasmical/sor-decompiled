@@ -2205,7 +2205,12 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.database.newUsableItemList.Clear();
 				List<InvItem> list = new List<InvItem>();
 				List<InvItem> list2 = new List<InvItem>();
-				foreach (InvItem invItem in this.database.sortedUseItemList)
+				List<InvItem> list3 = this.database.sortedUseItemList;
+				if (!InvSlot.autoSort)
+				{
+					list3 = this.database.InvItemList;
+				}
+				foreach (InvItem invItem in list3)
 				{
 					if (invItem.invItemName != null)
 					{

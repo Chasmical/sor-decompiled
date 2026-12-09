@@ -178,7 +178,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		float myTimer = 0f;
 		for (;;)
 		{
-			if (!this.gc.serverPlayer)
+			if (!this.gc.serverPlayer && this.client != null)
 			{
 				if (this.client.isConnected && !previousConnected)
 				{
@@ -955,10 +955,16 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		try
 		{
-			SteamMatchmaking.LeaveLobby(this.myLobby);
-			this.myLobby = CSteamID.Nil;
+			if (this.gc.sessionDataBig.usingSteam)
+			{
+				SteamMatchmaking.LeaveLobby(this.myLobby);
+				this.myLobby = CSteamID.Nil;
+			}
+		}
+		catch
+		{
 		}
 		this.DestroyNetworkManager(false);
 	}

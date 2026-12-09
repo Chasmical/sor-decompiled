@@ -1412,7 +1412,10 @@ public class PlayfieldObject : NetworkBehaviour
 	public void ShowScrollingMenu(string type)
 	{
 		this.interactingAgent.mainGUI.ShowScrollingMenu(type, this, this.interactingAgent);
-		this.interactingAgent.worldSpaceGUI.HideObjectButtons();
+		if (this.interactingAgent != null)
+		{
+			this.interactingAgent.worldSpaceGUI.HideObjectButtons();
+		}
 	}
 
 	public void HideScrollingMenu()
@@ -2141,6 +2144,10 @@ public class PlayfieldObject : NetworkBehaviour
 								{
 								}
 								agent.relationships.RelDic.Remove(this.UID);
+								agent.relationships.hateList.Remove(component3);
+								agent.relationships.alignedList.Remove(component3);
+								agent.relationships.loyalList.Remove(component3);
+								agent.relationships.alignedLoyalList.Remove(component3);
 								break;
 							}
 						}

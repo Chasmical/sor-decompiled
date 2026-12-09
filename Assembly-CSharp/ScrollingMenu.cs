@@ -720,15 +720,25 @@ public class ScrollingMenu : MonoBehaviour
 					bool flag2 = false;
 					if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
 					{
-						for (int j = 0; j < this.gc.sessionDataBig.newTraitQueue.Count; j++)
+						int j = 0;
+						while (j < this.gc.sessionDataBig.newTraitQueue.Count)
 						{
 							Unlock unlock3 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[j], "Trait");
 							if (!this.agent.statusEffects.hasTrait(unlock3.unlockName) && this.CanHaveTrait(unlock3))
 							{
+								if (unlock2.notActive)
+								{
+									this.gc.sessionDataBig.newTraitQueue.RemoveAt(j);
+									break;
+								}
 								unlock2 = unlock3;
 								this.gc.sessionDataBig.newTraitQueue.RemoveAt(j);
 								flag2 = true;
 								break;
+							}
+							else
+							{
+								j++;
 							}
 						}
 					}
@@ -839,10 +849,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_199C:
+			IL_19C4:
 			num4++;
 			continue;
-			goto IL_199C;
+			goto IL_19C4;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
