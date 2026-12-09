@@ -687,7 +687,7 @@ public class QuestNotification : MonoBehaviour
 			this.extraText.gameObject.SetActive(false);
 			this.extraTextGamepad.gameObject.SetActive(false);
 			this.gc.audioHandler.PauseAllSounds();
-			this.animator.Play("MissionComplete", 0, 0f);
+			this.animator.Play("MissionComplete1", 0, 0f);
 			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
 			if (!this.gc.multiplayerMode)
 			{
