@@ -971,6 +971,11 @@ public class PoolsScene : MonoBehaviour
 			myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
 			base.StartCoroutine(this.WaitToRemoveAgent(myAgent));
 		}
+		else if (!this.gc.multiplayerMode && !this.gc.levelTransitioning && this.gc.loadComplete)
+		{
+			myAgent.statusEffects.Disappear(false, true);
+			base.StartCoroutine(this.WaitToRemoveAgentLocal(myAgent));
+		}
 		else
 		{
 			this.RemoveAgent2(myAgent);
@@ -980,6 +985,23 @@ public class PoolsScene : MonoBehaviour
 	private IEnumerator WaitToRemoveAgent(Agent myAgent)
 	{
 		for (int i = 0; i < 10; i++)
+		{
+			yield return new WaitForSeconds(1f);
+			if (!this.gc.loadComplete || this.gc.levelTransitioning)
+			{
+				break;
+			}
+		}
+		if (this.gc.loadComplete && !this.gc.levelTransitioning)
+		{
+			this.RemoveAgent2(myAgent);
+		}
+		yield break;
+	}
+
+	private IEnumerator WaitToRemoveAgentLocal(Agent myAgent)
+	{
+		for (int i = 0; i < 5; i++)
 		{
 			yield return new WaitForSeconds(1f);
 			if (!this.gc.loadComplete || this.gc.levelTransitioning)
@@ -1157,14 +1179,17 @@ public class PoolsScene : MonoBehaviour
 
 	public void UnSpawnAgentClient(GameObject spawned)
 	{
-		Agent component = spawned.GetComponent<Agent>();
-		if (component.playerColor != 0)
+		if (!this.gc.loadLevel.quittingToMainMenu)
 		{
-			global::UnityEngine.Object.Destroy(spawned);
-		}
-		else if (component.gameObject.activeSelf)
-		{
-			component.DestroyMe();
+			Agent component = spawned.GetComponent<Agent>();
+			if (component.playerColor != 0)
+			{
+				global::UnityEngine.Object.Destroy(spawned);
+			}
+			else if (component.gameObject.activeSelf)
+			{
+				component.DestroyMe();
+			}
 		}
 	}
 
@@ -1186,7 +1211,7 @@ public class PoolsScene : MonoBehaviour
 
 	public void UnSpawnItemClient(GameObject spawned)
 	{
-		if (spawned.gameObject.activeSelf)
+		if (!this.gc.loadLevel.quittingToMainMenu && spawned.gameObject.activeSelf)
 		{
 			spawned.GetComponent<Item>().DestroyMe();
 		}
@@ -1216,7 +1241,7 @@ public class PoolsScene : MonoBehaviour
 
 	public void UnSpawnFactoryObjectClient(GameObject spawned)
 	{
-		if (spawned.gameObject.activeSelf)
+		if (!this.gc.loadLevel.quittingToMainMenu && spawned.gameObject.activeSelf)
 		{
 			spawned.GetComponent<Item>().DestroyMe();
 		}
@@ -1239,7 +1264,10 @@ public class PoolsScene : MonoBehaviour
 
 	public void UnSpawnFireClient(GameObject spawned)
 	{
-		spawned.GetComponent<Fire>().DestroyMe();
+		if (!this.gc.loadLevel.quittingToMainMenu)
+		{
+			spawned.GetComponent<Fire>().DestroyMe();
+		}
 	}
 
 	public GameObject SpawnGasClient(Vector3 position, NetworkHash128 assetId)
@@ -1259,7 +1287,10 @@ public class PoolsScene : MonoBehaviour
 
 	public void UnSpawnGasClient(GameObject spawned)
 	{
-		spawned.GetComponent<Gas>().DestroyMe();
+		if (!this.gc.loadLevel.quittingToMainMenu)
+		{
+			spawned.GetComponent<Gas>().DestroyMe();
+		}
 	}
 
 	public GameObject SpawnObjectRealClient(Vector3 position, NetworkHash128 assetId)
@@ -1270,8 +1301,11 @@ public class PoolsScene : MonoBehaviour
 
 	public void UnSpawnObjectRealClient(GameObject spawned)
 	{
-		ObjectReal component = spawned.GetComponent<ObjectReal>();
-		this.RemoveObjectReal(component);
+		if (!this.gc.loadLevel.quittingToMainMenu)
+		{
+			ObjectReal component = spawned.GetComponent<ObjectReal>();
+			this.RemoveObjectReal(component);
+		}
 	}
 
 	public delegate GameObject SpawnDelegate(Vector3 position, NetworkHash128 assetId);

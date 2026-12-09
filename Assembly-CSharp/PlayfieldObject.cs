@@ -773,7 +773,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (flag)
 				{
-					if (!agent2.superSpecialAbility)
+					if (!agent2.objectMultExtraVars.superSpecialAbility)
 					{
 						num = 10f;
 					}
@@ -1069,6 +1069,10 @@ public class PlayfieldObject : NetworkBehaviour
 					flag2 = true;
 				}
 				num = (float)item.invItem.throwDamage;
+				if (flag2 && item.invItem.invItemName == "TossItem" && agent2.objectMultExtraVars.superSpecialAbility)
+				{
+					num *= 2f;
+				}
 				text = "Throw";
 			}
 			if (!flag2 && item.thrower != null && item.thrower.statusEffects.hasTrait("KillerThrower"))
@@ -1201,7 +1205,7 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						flag9 = true;
 					}
-					if (!flag8 && !flag9)
+					if (!flag8 && !flag9 && !agent2.objectMultExtraVars.superSpecialAbility)
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -1440,11 +1444,22 @@ public class PlayfieldObject : NetworkBehaviour
 							if ((agent4.brain.active || agent4.isPlayer > 0) && agent.agentID != agent4.agentID && !agent4.dead && !agent4.ghost && agent.prisoner == agent4.prisoner && Vector2.Distance(agent.curPosition, agent4.curPosition) < agent4.LOSRange / agent.hardToSeeFromDistance)
 							{
 								relStatus relCode3 = agent.relationships.GetRelCode(agent4);
-								if (relCode3 == relStatus.Aligned || relCode3 == relStatus.Loyal)
+								if (relCode3 != relStatus.Aligned)
+								{
+									if (relCode3 != relStatus.Loyal)
+									{
+										goto IL_19F5;
+									}
+								}
+								try
 								{
 									agent4.relationships.AlignmentCheck(agent);
 								}
+								catch
+								{
+								}
 							}
+							IL_19F5:;
 						}
 					}
 				}
@@ -2589,6 +2604,12 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.agentFixedUpdateList.Remove(agent);
 		this.gc.deadAgentList.Remove(agent);
 		this.gc.lastSawAgentList.Remove(agent);
+		if (this.fire != null && !this.fire.destroying)
+		{
+			this.fire.agentDestroyed = true;
+			this.fire.timeLeft = 0f;
+			this.fire.DestroyMe();
+		}
 		try
 		{
 			this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);
@@ -3100,7 +3121,14 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				num *= 0.65f;
+				if (this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				{
+					num *= 0.4f;
+				}
+				else
+				{
+					num *= 0.65f;
+				}
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
 			{
@@ -3129,7 +3157,14 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				num *= 0.65f;
+				if (this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				{
+					num *= 0.4f;
+				}
+				else
+				{
+					num *= 0.65f;
+				}
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
 			{
@@ -3319,6 +3354,10 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (this.playfieldObjectType == "Agent")
 		{
+			if (this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Shopkeeper" && transactionType != "AgentItemSale" && transactionType != "ArtOfTheDealSale")
+			{
+				num *= 0.6f;
+			}
 			if (this.interactingAgent.agentName == "Shopkeeper")
 			{
 			}
@@ -3394,7 +3433,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				num *= 1.3f;
+				if (this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				{
+					num *= 1.6f;
+				}
+				else
+				{
+					num *= 1.3f;
+				}
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
 			{
@@ -3598,7 +3644,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				this.gc.audioHandler.Play(myAgent, "Operating");
 			}
-			if (barType == "Grilling")
+			if (barType == "Grilling" || (barType == "Hacking" && myAgent.agentName == "Hacker" && myAgent.objectMultExtraVars.superSpecialAbility))
 			{
 				doOwnCheck = false;
 			}
@@ -3680,17 +3726,20 @@ public class PlayfieldObject : NetworkBehaviour
 							}
 							else if (barType == "Enslaving")
 							{
-								Agent agent2 = (Agent)this;
-								this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
-								for (int i = 0; i < this.gc.agentList.Count; i++)
+								if (!myAgent.objectMultExtraVars.superSpecialAbility)
 								{
-									Agent agent3 = this.gc.agentList[i];
-									if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
+									Agent agent2 = (Agent)this;
+									this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
+									for (int i = 0; i < this.gc.agentList.Count; i++)
 									{
-										string rel = agent3.relationships.GetRel(myAgent);
-										if (rel == "Neutral" && agent3.relationships.GetRelationship(myAgent).hasLOS)
+										Agent agent3 = this.gc.agentList[i];
+										if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
 										{
-											agent3.relationships.SetStrikes(myAgent, 2);
+											string rel = agent3.relationships.GetRel(myAgent);
+											if (rel == "Neutral" && agent3.relationships.GetRelationship(myAgent).hasLOS)
+											{
+												agent3.relationships.SetStrikes(myAgent, 2);
+											}
 										}
 									}
 								}

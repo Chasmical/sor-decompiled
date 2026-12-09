@@ -273,6 +273,14 @@ public class MenuGUI : MonoBehaviour
 
 	public bool blockSelect4;
 
+	public float selectionBoxBrightnessStart;
+
+	public float selectionBoxBrightness;
+
+	public float timePassed;
+
+	public bool noTitleMusic;
+
 	public bool accessingVirtualKeyboard;
 
 	public string virtualKeyboardType;
@@ -379,6 +387,8 @@ public class MenuGUI : MonoBehaviour
 
 	private bool okWithNoSplitScreen;
 
+	private Coroutine fadeInCoroutine;
+
 	public string previousUserName;
 
 	private bool changingUserMidGame;
@@ -405,6 +415,7 @@ public class MenuGUI : MonoBehaviour
 		this.feedbackInfo = base.transform.Find("FeedbackInfo").gameObject;
 		this.settings = base.transform.Find("Settings").gameObject;
 		this.settingsContent = this.settings.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.selectionBoxBrightnessStart = 215f;
 		if (!this.gc.demoMode)
 		{
 			this.gameStartMenu = base.transform.Find("GameStartMenu").gameObject;
@@ -437,7 +448,10 @@ public class MenuGUI : MonoBehaviour
 			this.scrollHelperS = this.gc.menuGUI.transform.Find("ScrollHelperS").transform;
 			this.scrollHelperN = this.gc.menuGUI.transform.Find("ScrollHelperN").transform;
 			this.logoMenu = base.transform.Find("GameLogo").GetComponent<LogoMenu>();
-			this.logoMenu.finishedAnimation = true;
+			if (!this.gc.logoAnimationOn || this.gc.sessionDataBig.playedLogoMenuAnimation)
+			{
+				this.logoMenu.finishedAnimation = true;
+			}
 			this.firstSaveNotification = base.transform.Find("FirstSaveNotification").gameObject;
 		}
 		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
@@ -1212,15 +1226,23 @@ public class MenuGUI : MonoBehaviour
 			this.gc.mainGUI.HideCharacterSelect();
 		}
 		this.gc.nonClickableGUI.GetComponent<CanvasGroup>().alpha = 0f;
+		if (this.gc.gameEventsStarted)
+		{
+			this.gc.mainGUI.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+		}
 		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.nonClickableGUI2 != null)
 		{
 			this.gc.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 0f;
+			this.gc.mainGUI2.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+			this.gc.coopMinimapSpot.GetComponent<CanvasGroup>().alpha = 0f;
 			if (this.gc.fourPlayerMode)
 			{
 				this.gc.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 0f;
+				this.gc.mainGUI3.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
 				if (!this.gc.sessionDataBig.threePlayer)
 				{
 					this.gc.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 0f;
+					this.gc.mainGUI4.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
 				}
 			}
 		}
@@ -1345,6 +1367,7 @@ public class MenuGUI : MonoBehaviour
 		if ((this.firstStartup || (!this.gc.sessionDataBig.finishedTutorial && !this.gc.freeVersion)) && !this.gc.demoMode && !this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
 		{
 			this.gc.sessionDataBig.playedLogoMenuAnimation = true;
+			this.noTitleMusic = true;
 			if (this.gc.consoleVersion)
 			{
 				if (this.gc.sessionDataBig.player1Controller != "Gamepad")
@@ -1382,6 +1405,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (!this.gc.sessionDataBig.viewedReadThis && this.gc.sessionDataBig.quitToMainMenuReason != "InvitedToMatch" && this.titleScreen && !this.gc.demoMode && !this.gc.consoleVersion)
 		{
+			this.gc.sessionDataBig.playedLogoMenuAnimation = true;
 			this.OpenReadThis();
 			this.gc.sessionDataBig.viewedReadThis = true;
 			this.gc.playerAgent.gc.unlocks.SaveUnlockData();
@@ -1640,15 +1664,23 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.gc.dailyRunText.gameObject.SetActive(true);
 			this.gc.nonClickableGUI.GetComponent<CanvasGroup>().alpha = 1f;
+			if (this.gc.gameEventsStarted)
+			{
+				this.gc.mainGUI.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 1f;
+				this.gc.mainGUI2.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+				this.gc.coopMinimapSpot.GetComponent<CanvasGroup>().alpha = 1f;
 				if (this.gc.fourPlayerMode)
 				{
 					this.gc.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 1f;
+					this.gc.mainGUI3.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
 						this.gc.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 1f;
+						this.gc.mainGUI4.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
 					}
 				}
 			}
@@ -3479,7 +3511,6 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.twitchOAuth = string.Empty;
 		this.gc.sessionDataBig.twitchVoteDuration = 30;
 		this.SetTwitchVoteDurationText();
-		Debug.LogError("HERE1");
 		this.gc.sessionDataBig.twitchTraits = true;
 		this.SetTwitchTraitsText();
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
@@ -5180,6 +5211,14 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator PressedStartHostMatch2(string myHostPlayerName, string myHostName, string myHostPassword)
 	{
+		if (this.gc.logoAnimationOn)
+		{
+			this.gc.audioHandler.MusicFade();
+			while (this.gc.audioHandler.musicFadeCoroutine != null)
+			{
+				yield return null;
+			}
+		}
 		if (this.resumingMultGame)
 		{
 			this.gc.sessionDataBig.restoringGame = true;
@@ -5313,6 +5352,33 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator PressedStartLANHostButton2(string myHostPlayerName, string myHostPort)
 	{
+		if (this.gc.logoAnimationOn)
+		{
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+			this.gc.sessionDataBig.generatingFloorText = string.Empty;
+			if (this.fadeInCoroutine != null)
+			{
+				base.StopCoroutine(this.fadeInCoroutine);
+			}
+			this.gc.audioHandler.MusicFade();
+			float fadeTime = this.blackScreenCanvasGroup.alpha;
+			while (fadeTime < 1f)
+			{
+				fadeTime += Time.deltaTime * 6f;
+				this.blackScreenCanvasGroup.alpha = Mathf.Clamp(fadeTime, 0f, 1f);
+				yield return null;
+			}
+			this.blackScreenCanvasGroup.alpha = 1f;
+			while (this.gc.audioHandler.musicFadeCoroutine != null)
+			{
+				yield return null;
+			}
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
+		}
+		else
+		{
+			this.blackScreenCanvasGroup.alpha = 1f;
+		}
 		if (this.resumingMultGame)
 		{
 			this.gc.sessionDataBig.restoringGame = true;
@@ -5342,6 +5408,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.saveLoad.SaveSettings();
 		this.BeginLANHostMatch();
 		this.gc.networkManagerExtra.StartHost();
+		this.blackScreen.GetComponent<CanvasGroup>().alpha = 0f;
 		yield break;
 	}
 
@@ -5469,9 +5536,13 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
 		}
-		for (int j = 0; j < this.gc.networkManagerExtra.colorsAvailable.Count; j++)
+		for (int j = 0; j < this.gc.networkManagerExtra.nextCharacterSuperSpecial.Count; j++)
 		{
-			this.gc.networkManagerExtra.colorsAvailable[j] = true;
+			this.gc.networkManagerExtra.nextCharacterSuperSpecial[j] = false;
+		}
+		for (int k = 0; k < this.gc.networkManagerExtra.colorsAvailable.Count; k++)
+		{
+			this.gc.networkManagerExtra.colorsAvailable[k] = true;
 		}
 		Debug.Log("STARTING MATCH ");
 		this.gc.networkManagerExtra.gameObject.SetActive(true);
@@ -5740,6 +5811,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void BeginJoinMatch2()
 	{
+		this.gc.audioHandler.MusicStop();
 		this.onMenu = false;
 		this.titleScreen = false;
 		this.gc.multiplayerMode = true;
@@ -5786,9 +5858,13 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
 		}
-		for (int j = 0; j < this.gc.networkManagerExtra.colorsAvailable.Count; j++)
+		for (int j = 0; j < this.gc.networkManagerExtra.nextCharacterSuperSpecial.Count; j++)
 		{
-			this.gc.networkManagerExtra.colorsAvailable[j] = true;
+			this.gc.networkManagerExtra.nextCharacterSuperSpecial[j] = false;
+		}
+		for (int k = 0; k < this.gc.networkManagerExtra.colorsAvailable.Count; k++)
+		{
+			this.gc.networkManagerExtra.colorsAvailable[k] = true;
 		}
 		if (this.myCurrentMatch == null)
 		{
@@ -9735,8 +9811,32 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.sessionDataBig.threePlayer = true;
 			}
-			this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
-			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+			CanvasGroup blackScreenCanvasGroup = this.blackScreen.GetComponent<CanvasGroup>();
+			blackScreenCanvasGroup.blocksRaycasts = true;
+			if (this.gc.logoAnimationOn && this.charSelectType != "Tutorial")
+			{
+				if (this.fadeInCoroutine != null)
+				{
+					base.StopCoroutine(this.fadeInCoroutine);
+				}
+				this.gc.audioHandler.MusicFade();
+				float fadeTime = blackScreenCanvasGroup.alpha;
+				while (fadeTime < 1f)
+				{
+					fadeTime += Time.deltaTime * 6f;
+					blackScreenCanvasGroup.alpha = Mathf.Clamp(fadeTime, 0f, 1f);
+					yield return null;
+				}
+				blackScreenCanvasGroup.alpha = 1f;
+				while (this.gc.audioHandler.musicFadeCoroutine != null)
+				{
+					yield return null;
+				}
+			}
+			else
+			{
+				blackScreenCanvasGroup.alpha = 1f;
+			}
 			yield return null;
 			if (numPlayers == -1)
 			{
@@ -9869,6 +9969,28 @@ public class MenuGUI : MonoBehaviour
 		this.gc.offlineGameStarting = false;
 		this.blackScreen.GetComponent<CanvasGroup>().alpha = 0f;
 		this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
+		yield break;
+	}
+
+	public void FadeIn()
+	{
+		this.fadeInCoroutine = base.StartCoroutine(this.FadeIn2());
+	}
+
+	private IEnumerator FadeIn2()
+	{
+		if (this.gc.logoAnimationOn)
+		{
+			float fadeTime = 1f;
+			this.blackScreenCanvasGroup.alpha = 1f;
+			while (fadeTime > 0f)
+			{
+				fadeTime -= Time.deltaTime * 3f;
+				this.blackScreenCanvasGroup.alpha = Mathf.Clamp(fadeTime, 0f, 1f);
+				yield return null;
+			}
+			this.blackScreenCanvasGroup.alpha = 0f;
+		}
 		yield break;
 	}
 
@@ -10111,7 +10233,7 @@ public class MenuGUI : MonoBehaviour
 		else if (this.yesNoType == "EndGame")
 		{
 			this.CloseYesNoScreen();
-			if (this.gc.playerAgent.dead)
+			if (this.gc.playerAgent.dead && !this.gc.playerAgent.finishedLevel)
 			{
 				this.notificationType = "CantEndGame";
 				this.OpenNotification();
@@ -10374,6 +10496,8 @@ public class MenuGUI : MonoBehaviour
 
 	public void GamepadNavigation()
 	{
+		this.selectionBoxBrightness = Mathf.Sin(6f * this.timePassed) * 40f + this.selectionBoxBrightnessStart;
+		this.timePassed += Time.unscaledDeltaTime;
 		if (!this.gc.demoMode && (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard || !this.logoMenu.finishedAnimation))
 		{
 			return;

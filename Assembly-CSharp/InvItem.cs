@@ -2976,6 +2976,17 @@ public class InvItem : IComparable<InvItem>
 			this.throwDistance = 4;
 			break;
 		}
+		if (this.weaponCode == weaponType.WeaponProjectile)
+		{
+			if (this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") && !this.Categories.Contains("NonStandardWeapons") && !this.Categories.Contains("NonStandardWeapons2"))
+			{
+				this.itemValue = (int)((float)this.itemValue * 0.5f);
+			}
+			else if (this.gc.challenges.Contains("InfiniteAmmo") && this.invItemName != "WaterPistol")
+			{
+				this.itemValue = (int)((float)this.itemValue * 0.5f);
+			}
+		}
 		if (this.maxAmmo == 0)
 		{
 			this.maxAmmo = this.initCount;

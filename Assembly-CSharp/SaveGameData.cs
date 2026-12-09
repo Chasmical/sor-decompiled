@@ -54,6 +54,8 @@ public class SaveGameData
 
 	public bool[] upperCrusty;
 
+	public bool[] superSpecialAbility;
+
 	public float[] hardToSeeFromDistance;
 
 	public float[] timeSinceLastTookDrugs;

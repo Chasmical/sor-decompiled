@@ -480,7 +480,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")))
+		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && (!this.agent.objectMultExtraVars.superSpecialAbility || !(myWeapon.invItemName == "TranquilizerGun")))
 		{
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{
@@ -1234,10 +1234,21 @@ public class Gun : MonoBehaviour
 		this.meshRendererArm2.enabled = false;
 		this.gunAnim.enabled = false;
 		this.gunContainerAnim.enabled = false;
-		Color32 color = this.agent.agentHitboxScript.arm1.color;
-		this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, byte.MaxValue);
-		color = this.agent.agentHitboxScript.arm2.color;
-		this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, byte.MaxValue);
+		if (this.agent.invisible)
+		{
+			Color32 color = this.agent.agentHitboxScript.arm1.color;
+			Color32 color2 = this.agent.agentHitboxScript.leg1.color;
+			this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, color2.a);
+			color = this.agent.agentHitboxScript.arm2.color;
+			this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, color2.a);
+		}
+		else
+		{
+			Color32 color3 = this.agent.agentHitboxScript.arm1.color;
+			this.agent.agentHitboxScript.arm1.color = new Color32(color3.r, color3.g, color3.b, byte.MaxValue);
+			color3 = this.agent.agentHitboxScript.arm2.color;
+			this.agent.agentHitboxScript.arm2.color = new Color32(color3.r, color3.g, color3.b, byte.MaxValue);
+		}
 		this.visibleTime = 0f;
 		this.visibleGun = null;
 		if (this.agent.isPlayer > 0 && this.gc.loadComplete && !this.agent.outOfControl && !this.agent.frozen && !this.agent.underBox)
@@ -1299,12 +1310,18 @@ public class Gun : MonoBehaviour
 			if (invItem.itemType == "WeaponProjectile")
 			{
 				this.Shoot(specialAbility);
-				this.agent.statusEffects.RemoveInvisibleLimited();
+				if (!this.agent.objectMultExtraVars.superSpecialAbility)
+				{
+					this.agent.statusEffects.RemoveInvisibleLimited();
+				}
 			}
 			else if (invItem.itemType == "WeaponThrown")
 			{
 				Item item = this.agent.inventory.ThrowWeapon(true, specialAbility, 0f, string.Empty);
-				this.agent.statusEffects.RemoveInvisibleLimited();
+				if (!this.agent.objectMultExtraVars.superSpecialAbility)
+				{
+					this.agent.statusEffects.RemoveInvisibleLimited();
+				}
 			}
 			this.agent.statusEffects.ExitBox(false);
 		}

@@ -286,6 +286,10 @@ public class Item : PlayfieldObject
 
 	public override void Interact(Agent agent)
 	{
+		if (!this.go.activeSelf)
+		{
+			return;
+		}
 		base.Interact(agent);
 		if (!this.cantPickUp && this.invItem.itemType != "NonItem")
 		{

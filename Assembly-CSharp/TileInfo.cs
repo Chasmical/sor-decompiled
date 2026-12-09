@@ -2831,10 +2831,15 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindRandLocation(Agent searcher)
 	{
-		return this.FindRandLocation(searcher, false);
+		return this.FindRandLocation(searcher, false, false);
 	}
 
 	public Vector2 FindRandLocation(Agent searcher, bool includeOwned)
+	{
+		return this.FindRandLocation(searcher, includeOwned, false);
+	}
+
+	public Vector2 FindRandLocation(Agent searcher, bool includeOwned, bool canDoDifferentLockdownZones)
 	{
 		searcher.SetFinalDestObject(null);
 		for (int i = 0; i < 50; i++)
@@ -2889,7 +2894,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
+			else if (this.DifferentLockdownZones(tileData, searcher.curTileData) && !canDoDifferentLockdownZones)
 			{
 				flag = true;
 			}

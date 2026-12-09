@@ -469,35 +469,40 @@ public class SpawnerMain : MonoBehaviour
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor)
 	{
-		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, string.Empty, null, playerColor, null);
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, string.Empty, null, playerColor, null, false);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor, bool superSpecial)
+	{
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, string.Empty, null, playerColor, null, superSpecial);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0, null);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0, null, false);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, string spawnType, Agent cameFromAgent)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0, null);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0, null, false);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, ObjectReal assignedObjectReal)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, string.Empty, null, 0, null);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, string.Empty, null, 0, null, false);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, Fire assignedFire)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0, assignedFire);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0, assignedFire, false);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, string.Empty, null, 0, null);
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, string.Empty, null, 0, null, false);
 	}
 
-	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire)
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire, bool superSpecial)
 	{
 		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase")
 		{
@@ -528,6 +533,7 @@ public class SpawnerMain : MonoBehaviour
 		Agent component = gameObject2.GetComponent<Agent>();
 		gameObject2.name = string.Concat(new object[] { agentType, " (", component.UID, ")" });
 		component.NetworkagentName = agentType;
+		component.canHaveSuperSpecialAbility = superSpecial;
 		if (agentType == "Custom" && cameFromAgent != null && cameFromAgent.customCharacterData != null)
 		{
 			component.customCharacterData = cameFromAgent.customCharacterData;

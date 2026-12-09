@@ -812,6 +812,19 @@ public class PlayerControl : MonoBehaviour
 		this.player[1] = this.gc.playerAgent2;
 		this.player[2] = this.gc.playerAgent3;
 		this.player[3] = this.gc.playerAgent4;
+		this.buttonA = this.buttonClear;
+		this.buttonB = this.buttonClear;
+		this.buttonX = this.buttonClear;
+		this.buttonY = this.buttonClear;
+		this.buttonDPad = this.buttonClear;
+		this.buttonAnalogL = this.buttonClear;
+		this.buttonAnalogR = this.buttonClear;
+		this.buttonStart = this.buttonClear;
+		this.buttonBack = this.buttonClear;
+		this.buttonLB = this.buttonClear;
+		this.buttonRB = this.buttonClear;
+		this.buttonLT = this.buttonClear;
+		this.buttonRT = this.buttonClear;
 		if (this.gc.switchVersion)
 		{
 			this.buttonA = this.gr.gamepadButtons[14];

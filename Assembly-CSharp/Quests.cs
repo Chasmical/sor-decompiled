@@ -2088,7 +2088,7 @@ public class Quests : MonoBehaviour
 	{
 		string text = string.Empty;
 		int num = 0;
-		while (num < 300 && (text == string.Empty || this.questItemsGiven.Contains(text) || !this.gc.unlocks.IsUnlockedAndActive(text, "Item") || this.ItemRemovedFromGame(text)))
+		while (num < 300 && (text == string.Empty || this.questItemsGiven.Contains(text) || (!this.gc.unlocks.IsUnlockedAndActive(text, "Item") && !this.gc.sessionDataBig.dailyRun) || this.ItemRemovedFromGame(text)))
 		{
 			string text2 = string.Empty;
 			if (text2 == string.Empty || text2 == null)

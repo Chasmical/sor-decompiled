@@ -92,6 +92,8 @@ public class GameController : MonoBehaviour
 
 	public bool noSceneChangeMainMenu;
 
+	public bool logoAnimationOn;
+
 	public int __________________;
 
 	public float musicVolume;
@@ -602,6 +604,8 @@ public class GameController : MonoBehaviour
 
 	public Minimap minimapBig;
 
+	public Transform coopMinimapSpot;
+
 	public Clock clock;
 
 	public Text versionText;
@@ -1043,6 +1047,7 @@ public class GameController : MonoBehaviour
 		this.nuggetDisplay = GameObject.Find("NuggetDisplay").GetComponent<NonClickableGUI>();
 		this.proTip = GameObject.Find("ProTip").GetComponent<ProTip>();
 		this.minimap = GameObject.Find("Minimap").GetComponent<Minimap>();
+		this.coopMinimapSpot = GameObject.Find("CoopMinimapSpot").transform;
 		this.minimapBig = GameObject.Find("MinimapBig").GetComponent<Minimap>();
 		this.clock = GameObject.Find("Clock").GetComponent<Clock>();
 		this.dailyRunText = GameObject.Find("DailyRunText").GetComponent<Text>();
@@ -1242,7 +1247,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_1232;
+								goto IL_1247;
 							}
 						}
 						try
@@ -1257,7 +1262,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_1232:;
+						IL_1247:;
 					}
 					catch
 					{

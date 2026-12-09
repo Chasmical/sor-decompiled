@@ -1662,7 +1662,7 @@ public class Movement : MonoBehaviour
 		{
 			float num = this.tr.eulerAngles.z - 90f;
 			Vector2 vector2 = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
-			if (!this.agent.superSpecialAbility)
+			if (!this.agent.objectMultExtraVars.superSpecialAbility)
 			{
 				this.rb.AddForce(vector2 * 54f);
 			}

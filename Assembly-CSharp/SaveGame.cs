@@ -805,6 +805,13 @@ public class SaveGame : MonoBehaviour
 					}
 					saveGameData.confused = this.gc.sessionData.confused;
 					saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
+					try
+					{
+						saveGameData.superSpecialAbility = this.gc.sessionData.superSpecialAbility;
+					}
+					catch
+					{
+					}
 					saveGameData.hardToSeeFromDistance = this.gc.sessionData.hardToSeeFromDistance;
 					saveGameData.timeSinceLastTookDrugs = this.gc.sessionData.timeSinceLastTookDrugs;
 					saveGameData.enduranceStatDefault = this.gc.sessionData.enduranceStatDefault;
@@ -1149,6 +1156,13 @@ public class SaveGame : MonoBehaviour
 				catch
 				{
 				}
+				try
+				{
+					this.gc.sessionData.superSpecialAbility = saveGameData.superSpecialAbility;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.hardToSeeFromDistance = saveGameData.hardToSeeFromDistance;
 				this.gc.sessionData.timeSinceLastTookDrugs = saveGameData.timeSinceLastTookDrugs;
 				this.gc.sessionData.enduranceStatDefault = saveGameData.enduranceStatDefault;
@@ -1465,6 +1479,13 @@ public class SaveGame : MonoBehaviour
 					try
 					{
 						this.gc.sessionData.upperCrusty[playerColor] = saveGameData.upperCrusty[loadedPlayerColor];
+					}
+					catch
+					{
+					}
+					try
+					{
+						this.gc.sessionData.superSpecialAbility[playerColor] = saveGameData.superSpecialAbility[loadedPlayerColor];
 					}
 					catch
 					{

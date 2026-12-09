@@ -538,6 +538,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcRemoveStatusEffect;
 
+	private static int kCmdCmdBecomeSuperSpecial;
+
 	private static int kCmdCmdEnterBox;
 
 	private static int kRpcRpcEnterBox;
@@ -5411,6 +5413,23 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	[Command]
+	public void CmdBecomeSuperSpecial()
+	{
+		this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
+		if (this.agent.agentName == "Cop")
+		{
+			this.agent.NetworkagentName = "Cop2";
+			this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
+		}
+		else if (this.agent.agentName == "Hobo")
+		{
+			this.agent.NetworkagentName = "UpperCruster";
+		}
+		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = this.agent.agentName;
+		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = true;
+	}
+
 	public void EnterBox()
 	{
 		if (this.gc.multiplayerMode)
@@ -9261,7 +9280,10 @@ public class ObjectMult : NetworkBehaviour
 		{
 			if (this.gc.playerAgentList[i].suicided)
 			{
-				this.CallRpcAllDead(true);
+				if (this.gc.serverPlayer)
+				{
+					this.CallRpcAllDead(true);
+				}
 				flag = true;
 				this.gc.playerAgent.suiciding = true;
 				break;
@@ -9551,6 +9573,7 @@ public class ObjectMult : NetworkBehaviour
 					this.agent.multNextCharacter = characterName;
 				}
 				this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+				this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = this.gc.unlocks.isBigQuestCompleted(characterName);
 				if (characterName == "Custom")
 				{
 					string[] array = new string[this.gc.sessionDataBig.customData1.traits.Count];
@@ -9562,7 +9585,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				else
 				{
-					this.CallRpcCharacterSelected(characterName);
+					this.CallRpcCharacterSelected(characterName, this.gc.unlocks.isBigQuestCompleted(characterName));
 				}
 			}
 			else if (characterName == "Custom")
@@ -9583,11 +9606,11 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else if (!this.gc.mainGUI.doingInitialCharacterSelect)
 			{
-				this.CallCmdCharacterSelected(characterName);
+				this.CallCmdCharacterSelected(characterName, this.gc.unlocks.isBigQuestCompleted(characterName));
 			}
 			else
 			{
-				this.CallCmdCharacterSelectedInitial(characterName);
+				this.CallCmdCharacterSelectedInitial(characterName, this.gc.unlocks.isBigQuestCompleted(characterName));
 			}
 		}
 	}
@@ -9611,17 +9634,18 @@ public class ObjectMult : NetworkBehaviour
 		}
 		else
 		{
-			this.CallCmdLoadSavedClient(this.agent.agentName, array, array2);
+			this.CallCmdLoadSavedClient(this.agent.agentName, array, array2, this.gc.unlocks.isBigQuestCompleted(this.agent.agentName));
 		}
 		this.AddItemsPlayerStart();
 	}
 
 	[Command]
-	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, bool superSpecial)
 	{
 		Debug.Log(string.Concat(new object[] { "CmdLoadSavedClient: ", characterName, " - ", traitArray.Length, " - ", statusEffectArray.Length }));
 		this.agent.multNextCharacter = characterName;
 		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = superSpecial;
 		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray);
 	}
 
@@ -9645,13 +9669,14 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelected(string characterName)
+	public void CmdCharacterSelected(string characterName, bool finishedBigQuest)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelected(characterName);
+			this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = finishedBigQuest;
+			this.CallRpcCharacterSelected(characterName, finishedBigQuest);
 		}
 	}
 
@@ -9667,12 +9692,13 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelectedInitial(string characterName)
+	public void CmdCharacterSelectedInitial(string characterName, bool finishedBigQuest)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelected(characterName);
+			this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = finishedBigQuest;
+			this.CallRpcCharacterSelected(characterName, finishedBigQuest);
 		}
 	}
 
@@ -9687,13 +9713,16 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcCharacterSelected(string characterName)
+	public void RpcCharacterSelected(string characterName, bool finishedBigQuest)
 	{
 		if (characterName == string.Empty)
 		{
 			characterName = this.firstCharacter;
 		}
-		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
+		if (!this.agent.localPlayer)
+		{
+			this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
+		}
 		if (this.agent.agentRealName.Contains("E_"))
 		{
 			this.agent.agentRealName = characterName;
@@ -9701,6 +9730,7 @@ public class ObjectMult : NetworkBehaviour
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
 			this.agent.justStartedGameClient = true;
+			this.agent.canHaveSuperSpecialAbility = finishedBigQuest;
 			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
 			this.agent.justStartedGameClient = false;
 		}
@@ -10296,7 +10326,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
 				{
-					if (unlock.unlockType == "Agent" && unlock.unlocked)
+					if (unlock.unlockType == "Agent" && unlock.unlocked && unlock.unlockName != "Cop2" && unlock.unlockName != "UpperCruster")
 					{
 						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
 					}
@@ -12822,6 +12852,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdRemoveStatusEffect(reader.ReadString(), reader.ReadBoolean());
 	}
 
+	protected static void InvokeCmdCmdBecomeSuperSpecial(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBecomeSuperSpecial called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBecomeSuperSpecial();
+	}
+
 	protected static void InvokeCmdCmdEnterBox(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -13179,7 +13219,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdLoadSavedClient called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).CmdLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
@@ -13189,7 +13229,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelected called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelected(reader.ReadString());
+		((ObjectMult)obj).CmdCharacterSelected(reader.ReadString(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdCharacterSelectedCustom(NetworkBehaviour obj, NetworkReader reader)
@@ -13209,7 +13249,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelectedInitial called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedInitial(reader.ReadString());
+		((ObjectMult)obj).CmdCharacterSelectedInitial(reader.ReadString(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdCharacterSelectedInitialCustom(NetworkBehaviour obj, NetworkReader reader)
@@ -15524,6 +15564,26 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdRemoveStatusEffect");
 	}
 
+	public void CallCmdBecomeSuperSpecial()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBecomeSuperSpecial called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBecomeSuperSpecial();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBecomeSuperSpecial);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdBecomeSuperSpecial");
+	}
+
 	public void CallCmdEnterBox()
 	{
 		if (!NetworkClient.active)
@@ -16273,7 +16333,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdFinishLevelRealMult");
 	}
 
-	public void CallCmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	public void CallCmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, bool superSpecial)
 	{
 		if (!NetworkClient.active)
 		{
@@ -16282,7 +16342,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdLoadSavedClient(characterName, traitArray, statusEffectArray);
+			this.CmdLoadSavedClient(characterName, traitArray, statusEffectArray, superSpecial);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -16293,10 +16353,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(characterName);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		networkWriter.Write(superSpecial);
 		base.SendCommandInternal(networkWriter, 0, "CmdLoadSavedClient");
 	}
 
-	public void CallCmdCharacterSelected(string characterName)
+	public void CallCmdCharacterSelected(string characterName, bool finishedBigQuest)
 	{
 		if (!NetworkClient.active)
 		{
@@ -16305,7 +16366,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelected(characterName);
+			this.CmdCharacterSelected(characterName, finishedBigQuest);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -16314,6 +16375,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCharacterSelected);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(characterName);
+		networkWriter.Write(finishedBigQuest);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelected");
 	}
 
@@ -16352,7 +16414,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedCustom");
 	}
 
-	public void CallCmdCharacterSelectedInitial(string characterName)
+	public void CallCmdCharacterSelectedInitial(string characterName, bool finishedBigQuest)
 	{
 		if (!NetworkClient.active)
 		{
@@ -16361,7 +16423,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedInitial(characterName);
+			this.CmdCharacterSelectedInitial(characterName, finishedBigQuest);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -16370,6 +16432,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdCharacterSelectedInitial);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(characterName);
+		networkWriter.Write(finishedBigQuest);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitial");
 	}
 
@@ -17932,7 +17995,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcCharacterSelected called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCharacterSelected(reader.ReadString());
+		((ObjectMult)obj).RpcCharacterSelected(reader.ReadString(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcCharacterSelectedCustom(NetworkBehaviour obj, NetworkReader reader)
@@ -20183,7 +20246,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcLoadSavedClient");
 	}
 
-	public void CallRpcCharacterSelected(string characterName)
+	public void CallRpcCharacterSelected(string characterName, bool finishedBigQuest)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20196,6 +20259,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcCharacterSelected);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(characterName);
+		networkWriter.Write(finishedBigQuest);
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelected");
 	}
 
@@ -21062,6 +21126,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddStatusEffectNPC, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddStatusEffectNPC));
 		ObjectMult.kCmdCmdRemoveStatusEffect = 1976739990;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveStatusEffect));
+		ObjectMult.kCmdCmdBecomeSuperSpecial = 374056436;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBecomeSuperSpecial, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBecomeSuperSpecial));
 		ObjectMult.kCmdCmdEnterBox = -882810782;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEnterBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEnterBox));
 		ObjectMult.kCmdCmdExitBox = 1356435806;

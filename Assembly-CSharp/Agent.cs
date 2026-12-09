@@ -592,7 +592,7 @@ public class Agent : PlayfieldObject
 
 	public bool dontWalkGang;
 
-	public bool superSpecialAbility;
+	public bool canHaveSuperSpecialAbility;
 
 	public bool losCheckAtIntervals;
 
@@ -1393,7 +1393,7 @@ public class Agent : PlayfieldObject
 		this.guardingMayor = false;
 		this.isMayor = false;
 		this.dontWalkGang = false;
-		this.superSpecialAbility = false;
+		this.canHaveSuperSpecialAbility = false;
 		this.losCheckAtIntervals = false;
 		this.fleeDontMakeNoise = false;
 		this.specialAbilityAttack = false;
@@ -2364,7 +2364,10 @@ public class Agent : PlayfieldObject
 		if (!this.transforming && !this.possessing && !this.wasPossessing && !this.localPlayer && this.agentHealthBar != null && this.playerColor == 0 && !this.isDummy && !base.name.Contains("Backup") && this.gc.multiplayerMode)
 		{
 			this.cantShowHealthBar = 1f;
-			this.health = (float)this.currentHealth;
+			if (!this.gc.serverPlayer)
+			{
+				this.health = (float)this.currentHealth;
+			}
 			this.agentHealthBar.ChangeHealth();
 			base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
 		}
@@ -2605,6 +2608,25 @@ public class Agent : PlayfieldObject
 
 	public void SetupAgentStats(string transformationType)
 	{
+		if (this.isDummy)
+		{
+			this.objectMultExtraVars.NetworksuperSpecialAbility = false;
+		}
+		if ((this.isPlayer != 0 || this.isDummy) && (!this.gc.challenges.Contains("NewCharacterEveryLevel") || !this.gc.multiplayerMode) && this.gc.challenges.Contains("SuperSpecialCharacters") && ((this.gc.unlocks.isBigQuestCompleted(this.agentName) && (this.localPlayer || this.isDummy)) || this.canHaveSuperSpecialAbility))
+		{
+			this.objectMultExtraVars.NetworksuperSpecialAbility = true;
+		}
+		if (this.objectMultExtraVars.superSpecialAbility)
+		{
+			if (this.agentName == "Cop")
+			{
+				this.NetworkagentName = "Cop2";
+			}
+			else if (this.agentName == "Hobo")
+			{
+				this.NetworkagentName = "UpperCruster";
+			}
+		}
 		if (!this.agentHitboxScript.didSetup && (!this.invisible || !this.gc.serverPlayer))
 		{
 			this.agentHitboxScript.Start2();
@@ -2654,12 +2676,12 @@ public class Agent : PlayfieldObject
 				{
 					if (this.gc.sessionDataBig.dailyRun)
 					{
-						if (unlock.unlockType == "Agent")
+						if (unlock.unlockType == "Agent" && unlock.unlockName != "Cop2" && unlock.unlockName != "UpperCruster")
 						{
 							this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
 						}
 					}
-					else if (unlock.unlockType == "Agent" && unlock.unlocked)
+					else if (unlock.unlockType == "Agent" && unlock.unlocked && unlock.unlockName != "Cop2" && unlock.unlockName != "UpperCruster")
 					{
 						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Add(unlock.unlockName);
 					}
@@ -2697,6 +2719,21 @@ public class Agent : PlayfieldObject
 						}
 					}
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
+					if (this.gc.challenges.Contains("SuperSpecialCharacters") && ((this.gc.unlocks.isBigQuestCompleted(this.agentName) && (this.localPlayer || this.isDummy)) || this.canHaveSuperSpecialAbility))
+					{
+						this.objectMultExtraVars.NetworksuperSpecialAbility = true;
+					}
+					if (this.objectMultExtraVars.superSpecialAbility)
+					{
+						if (this.agentName == "Cop")
+						{
+							this.NetworkagentName = "Cop2";
+						}
+						else if (this.agentName == "Hobo")
+						{
+							this.NetworkagentName = "UpperCruster";
+						}
+					}
 					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
 					if (!this.gc.fourPlayerMode || !this.gc.sessionDataBig.threePlayer || this.isPlayer != 4)
 					{
@@ -3130,6 +3167,7 @@ public class Agent : PlayfieldObject
 				{
 					this.inventory.AddItemPlayerStart("PoliceBaton", 0);
 					this.inventory.AddItemPlayerStart("Pistol", 0);
+					this.inventory.AddItemPlayerStart("GrenadeDizzy", 0);
 				}
 				this.inventory.startingHeadPiece = "Cop2Hat";
 				this.canChallengeToFight = true;
@@ -3341,6 +3379,10 @@ public class Agent : PlayfieldObject
 				this.statusEffects.AddTrait("KnockbackLess");
 				this.statusEffects.AddTrait("HatesScientist");
 				this.statusEffects.AddTrait("BananaLover");
+				if (this.objectMultExtraVars.superSpecialAbility)
+				{
+					this.statusEffects.AddTrait("FollowersExtraHealth");
+				}
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 2;
@@ -3746,6 +3788,17 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("GhostBlaster", 0);
 				this.inventory.AddItemPlayerStart("Giantizer", 2);
 				this.inventory.AddItemPlayerStart("RagePoison", 3);
+				if (this.objectMultExtraVars.superSpecialAbility)
+				{
+					this.inventory.AddItemPlayerStart("CritterUpper", 3);
+					this.inventory.AddItemPlayerStart("CyanidePill", 3);
+					this.inventory.AddItemPlayerStart("ElectroPill", 3);
+					this.inventory.AddItemPlayerStart("Giantizer", 3);
+					this.inventory.AddItemPlayerStart("RagePoison", 3);
+					this.inventory.AddItemPlayerStart("KillerThrower", 3);
+					this.inventory.AddItemPlayerStart("Shrinker", 3);
+					this.inventory.AddItemPlayerStart("Steroids", 3);
+				}
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 			}
 			else if (this.agentName == "ShapeShifter")
@@ -3829,7 +3882,7 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
 				this.statusEffects.GiveSpecialAbility("Enslave");
-				if ((this.isPlayer != 0 || this.isDummy) && !this.possessing)
+				if ((this.isPlayer != 0 || this.isDummy) && !this.possessing && !this.objectMultExtraVars.superSpecialAbility)
 				{
 					this.statusEffects.AddTrait("RandomPeopleSecretHate");
 				}
@@ -3859,7 +3912,14 @@ public class Agent : PlayfieldObject
 			{
 				this.SetStrength(2);
 				this.SetEndurance(1);
-				this.SetAccuracy(3);
+				if (this.objectMultExtraVars.superSpecialAbility)
+				{
+					this.SetAccuracy(4);
+				}
+				else
+				{
+					this.SetAccuracy(3);
+				}
 				this.SetSpeed(1);
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
@@ -3916,8 +3976,16 @@ public class Agent : PlayfieldObject
 				this.AddJob("Lockpick", 5);
 				this.AddDesire("Supplies");
 				this.inventory.AddItemPlayerStart("Crowbar", 0);
-				this.inventory.AddItemPlayerStart("Lockpick", 3);
-				this.inventory.AddItemPlayerStart("SafeBuster", 3);
+				if (this.objectMultExtraVars.superSpecialAbility)
+				{
+					this.inventory.AddItemPlayerStart("SkeletonKey", 1);
+					this.inventory.AddItemPlayerStart("SafeCrackingTool", 1);
+				}
+				else
+				{
+					this.inventory.AddItemPlayerStart("Lockpick", 3);
+					this.inventory.AddItemPlayerStart("SafeBuster", 3);
+				}
 				this.inventory.AddItemPlayerStart("CardboardBox", 3);
 				this.inventory.AddItemPlayerStart("WallBypasser", 5);
 				this.inventory.AddItemPlayerStart("WindowCutter", 3);
@@ -3932,6 +4000,9 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(2);
 				this.statusEffects.AddTrait("UpperCrusty");
+				this.statusEffects.AddTrait("MoreSkillPoints2");
+				this.statusEffects.AddTrait("MoreTraitChoices");
+				this.statusEffects.AddTrait("IncreaseStatEvery2Levels");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
@@ -3994,8 +4065,15 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "WerewolfB")
 			{
-				this.SetStrength(5);
-				if ((this.originalWerewolf || this.isPlayer != 0) && !this.superSpecialAbility)
+				if (this.objectMultExtraVars.superSpecialAbility)
+				{
+					this.SetStrength(7);
+				}
+				else
+				{
+					this.SetStrength(5);
+				}
+				if ((this.originalWerewolf || this.isPlayer != 0) && !this.objectMultExtraVars.superSpecialAbility)
 				{
 					this.SetEndurance(0);
 				}
@@ -4004,9 +4082,16 @@ public class Agent : PlayfieldObject
 					this.SetEndurance(4);
 				}
 				this.SetAccuracy(0);
-				this.SetSpeed(7);
+				if (this.objectMultExtraVars.superSpecialAbility)
+				{
+					this.SetSpeed(9);
+				}
+				else
+				{
+					this.SetSpeed(7);
+				}
 				this.statusEffects.GiveSpecialAbility("WerewolfLunge");
-				if (this.superSpecialAbility)
+				if (this.objectMultExtraVars.superSpecialAbility)
 				{
 					this.statusEffects.AddStatusEffect("ResistDamageLarge");
 				}
@@ -4089,10 +4174,48 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Zombie")
 			{
-				this.SetStrength(2);
-				this.SetEndurance(0);
-				this.SetAccuracy(0);
-				this.SetSpeed(0);
+				bool flag2 = false;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].agentName == "Zombie" && this.gc.playerAgentList[i].objectMultExtraVars.superSpecialAbility)
+					{
+						flag2 = true;
+					}
+				}
+				if (this.gc.multiplayerMode && this.gc.serverPlayer)
+				{
+					for (int j = 0; j < this.gc.networkManagerExtra.nextCharacter.Count; j++)
+					{
+						try
+						{
+							if (this.gc.networkManagerExtra.nextCharacter[j] == "Zombie" && this.gc.networkManagerExtra.nextCharacterSuperSpecial[j])
+							{
+								flag2 = true;
+							}
+						}
+						catch
+						{
+						}
+					}
+				}
+				if (this.isPlayer != 0 && this.objectMultExtraVars.superSpecialAbility)
+				{
+					flag2 = true;
+				}
+				if (flag2)
+				{
+					this.SetStrength(3);
+					this.SetEndurance(2);
+					this.SetAccuracy(0);
+					this.SetSpeed(2);
+				}
+				else
+				{
+					this.SetStrength(2);
+					this.SetEndurance(0);
+					this.SetAccuracy(0);
+					this.SetSpeed(0);
+				}
 				this.statusEffects.GiveSpecialAbility("ZombieSpit");
 				this.statusEffects.AddTrait("Zombify");
 				this.statusEffects.AddTrait("FleshFeast");
@@ -4225,57 +4348,57 @@ public class Agent : PlayfieldObject
 			{
 				if (this.isPlayer == 1)
 				{
-					for (int i = 0; i < this.gc.sessionDataBig.loadouts1.Count; i++)
-					{
-						bool flag2 = true;
-						InvItem invItem3 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts1[i]);
-						if (invItem3 != null && invItem3.CantDrop(this))
-						{
-							flag2 = false;
-						}
-						if (flag2)
-						{
-							if (invItem3 != null)
-							{
-								this.inventory.AddItem(this.gc.sessionDataBig.loadouts1[i], invItem3.rewardCount);
-							}
-							else
-							{
-								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], -1);
-							}
-						}
-					}
-					for (int j = 0; j < this.gc.sessionDataBig.loadouts1.Count; j++)
-					{
-						this.gc.sessionDataBig.loadoutsForMachine1.Add(this.gc.sessionDataBig.loadouts1[j]);
-					}
-					this.gc.sessionDataBig.loadouts1.Clear();
-				}
-				if (this.isPlayer == 2)
-				{
-					for (int k = 0; k < this.gc.sessionDataBig.loadouts2.Count; k++)
+					for (int k = 0; k < this.gc.sessionDataBig.loadouts1.Count; k++)
 					{
 						bool flag3 = true;
-						InvItem invItem4 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts2[k]);
-						if (invItem4 != null && invItem4.CantDrop(this))
+						InvItem invItem3 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts1[k]);
+						if (invItem3 != null && invItem3.CantDrop(this))
 						{
 							flag3 = false;
 						}
 						if (flag3)
 						{
-							if (invItem4 != null)
+							if (invItem3 != null)
 							{
-								this.inventory.AddItem(this.gc.sessionDataBig.loadouts2[k], invItem4.rewardCount);
+								this.inventory.AddItem(this.gc.sessionDataBig.loadouts1[k], invItem3.rewardCount);
 							}
 							else
 							{
-								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[k], -1);
+								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[k], -1);
 							}
 						}
 					}
-					for (int l = 0; l < this.gc.sessionDataBig.loadouts2.Count; l++)
+					for (int l = 0; l < this.gc.sessionDataBig.loadouts1.Count; l++)
 					{
-						this.gc.sessionDataBig.loadoutsForMachine2.Add(this.gc.sessionDataBig.loadouts2[l]);
+						this.gc.sessionDataBig.loadoutsForMachine1.Add(this.gc.sessionDataBig.loadouts1[l]);
+					}
+					this.gc.sessionDataBig.loadouts1.Clear();
+				}
+				if (this.isPlayer == 2)
+				{
+					for (int m = 0; m < this.gc.sessionDataBig.loadouts2.Count; m++)
+					{
+						bool flag4 = true;
+						InvItem invItem4 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts2[m]);
+						if (invItem4 != null && invItem4.CantDrop(this))
+						{
+							flag4 = false;
+						}
+						if (flag4)
+						{
+							if (invItem4 != null)
+							{
+								this.inventory.AddItem(this.gc.sessionDataBig.loadouts2[m], invItem4.rewardCount);
+							}
+							else
+							{
+								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[m], -1);
+							}
+						}
+					}
+					for (int n = 0; n < this.gc.sessionDataBig.loadouts2.Count; n++)
+					{
+						this.gc.sessionDataBig.loadoutsForMachine2.Add(this.gc.sessionDataBig.loadouts2[n]);
 					}
 					this.gc.sessionDataBig.loadouts2.Clear();
 				}
@@ -4283,57 +4406,57 @@ public class Agent : PlayfieldObject
 				{
 					if (this.isPlayer == 3)
 					{
-						for (int m = 0; m < this.gc.sessionDataBig.loadouts3.Count; m++)
-						{
-							bool flag4 = true;
-							InvItem invItem5 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts3[m]);
-							if (invItem5 != null && invItem5.CantDrop(this))
-							{
-								flag4 = false;
-							}
-							if (flag4)
-							{
-								if (invItem5 != null)
-								{
-									this.inventory.AddItem(this.gc.sessionDataBig.loadouts3[m], invItem5.rewardCount);
-								}
-								else
-								{
-									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[m], -1);
-								}
-							}
-						}
-						for (int n = 0; n < this.gc.sessionDataBig.loadouts3.Count; n++)
-						{
-							this.gc.sessionDataBig.loadoutsForMachine3.Add(this.gc.sessionDataBig.loadouts3[n]);
-						}
-						this.gc.sessionDataBig.loadouts3.Clear();
-					}
-					if (this.isPlayer == 4)
-					{
-						for (int num = 0; num < this.gc.sessionDataBig.loadouts4.Count; num++)
+						for (int num = 0; num < this.gc.sessionDataBig.loadouts3.Count; num++)
 						{
 							bool flag5 = true;
-							InvItem invItem6 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts4[num]);
-							if (invItem6 != null && invItem6.CantDrop(this))
+							InvItem invItem5 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts3[num]);
+							if (invItem5 != null && invItem5.CantDrop(this))
 							{
 								flag5 = false;
 							}
 							if (flag5)
 							{
-								if (invItem6 != null)
+								if (invItem5 != null)
 								{
-									this.inventory.AddItem(this.gc.sessionDataBig.loadouts4[num], invItem6.rewardCount);
+									this.inventory.AddItem(this.gc.sessionDataBig.loadouts3[num], invItem5.rewardCount);
 								}
 								else
 								{
-									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[num], -1);
+									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[num], -1);
 								}
 							}
 						}
-						for (int num2 = 0; num2 < this.gc.sessionDataBig.loadouts4.Count; num2++)
+						for (int num2 = 0; num2 < this.gc.sessionDataBig.loadouts3.Count; num2++)
 						{
-							this.gc.sessionDataBig.loadoutsForMachine4.Add(this.gc.sessionDataBig.loadouts4[num2]);
+							this.gc.sessionDataBig.loadoutsForMachine3.Add(this.gc.sessionDataBig.loadouts3[num2]);
+						}
+						this.gc.sessionDataBig.loadouts3.Clear();
+					}
+					if (this.isPlayer == 4)
+					{
+						for (int num3 = 0; num3 < this.gc.sessionDataBig.loadouts4.Count; num3++)
+						{
+							bool flag6 = true;
+							InvItem invItem6 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts4[num3]);
+							if (invItem6 != null && invItem6.CantDrop(this))
+							{
+								flag6 = false;
+							}
+							if (flag6)
+							{
+								if (invItem6 != null)
+								{
+									this.inventory.AddItem(this.gc.sessionDataBig.loadouts4[num3], invItem6.rewardCount);
+								}
+								else
+								{
+									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[num3], -1);
+								}
+							}
+						}
+						for (int num4 = 0; num4 < this.gc.sessionDataBig.loadouts4.Count; num4++)
+						{
+							this.gc.sessionDataBig.loadoutsForMachine4.Add(this.gc.sessionDataBig.loadouts4[num4]);
 						}
 						this.gc.sessionDataBig.loadouts4.Clear();
 					}
@@ -4355,15 +4478,15 @@ public class Agent : PlayfieldObject
 		}
 		if (this.defaultGoal == "Patrol")
 		{
-			bool flag6 = true;
-			for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
+			bool flag7 = true;
+			for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 			{
-				if (this.gc.agentList[num3].startingChunk == this.startingChunk && this.gc.agentList[num3].patrolNum > 0 && this.gc.agentList[num3].patrolNum == this.patrolNum && this.gc.agentList[num3].defaultGoal == "Patrol" && this.gc.agentList[num3] != this)
+				if (this.gc.agentList[num5].startingChunk == this.startingChunk && this.gc.agentList[num5].patrolNum > 0 && this.gc.agentList[num5].patrolNum == this.patrolNum && this.gc.agentList[num5].defaultGoal == "Patrol" && this.gc.agentList[num5] != this)
 				{
-					flag6 = false;
+					flag7 = false;
 				}
 			}
-			if (this.gc.percentChance(50) && flag6)
+			if (this.gc.percentChance(50) && flag7)
 			{
 				this.reversePatrol = true;
 			}
@@ -5141,6 +5264,10 @@ public class Agent : PlayfieldObject
 
 	public override void Interact(Agent otherAgent)
 	{
+		if (!this.go.activeSelf)
+		{
+			return;
+		}
 		base.Interact(otherAgent);
 		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && (this.relationships.GetStrikes(this.interactingAgent) > 1f || !this.gc.serverPlayer) && (this.gang != this.interactingAgent.gangMugging || this.gang == 0) && this.doingMugging != this.interactingAgent.agentID)
 		{
@@ -8011,7 +8138,7 @@ public class Agent : PlayfieldObject
 			this.onCamera = true;
 			return true;
 		}
-		if ((!this.brain.active && !this.dead && !this.frozen && !this.wasPossessed2 && this.gc.serverPlayer) || this.objectAgent)
+		if ((!this.brain.active && !this.dead && !this.frozen && !this.wasPossessed2 && this.gc.serverPlayer && this.gc.loadCompleteReally && !this.gc.loadLevel.recentlyStartedLevel) || this.objectAgent)
 		{
 			this.onCamera = false;
 			return false;
@@ -8096,6 +8223,7 @@ public class Agent : PlayfieldObject
 		this.agentHitboxScript.armsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+		this.objectSprite.MouseOrTargetExit(this);
 		yield return null;
 		this.agentHitboxScript.headAnim.cullingMode = AnimatorCullingMode.CullCompletely;
 		this.agentHitboxScript.armsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
@@ -9388,7 +9516,7 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (!this.objectAgent && (this.onCamera || this.mostRecentGoalCode == goalType.Battle) && this.agentSpriteContainer.rotation != Quaternion.identity)
+		if (!this.objectAgent && (this.onCamera || this.mostRecentGoalCode == goalType.Battle || !this.gc.loadCompleteReally) && this.agentSpriteContainer.rotation != Quaternion.identity)
 		{
 			this.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agentSpriteTransform.rotation = Quaternion.identity;

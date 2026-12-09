@@ -740,6 +740,29 @@ public class QuestNotification : MonoBehaviour
 					yield return new WaitForSeconds(0.2f);
 				}
 			}
+			if (unlockType == "BigQuest" && this.gc.level6Ready)
+			{
+				this.showingWinMessage = true;
+				this.myText.text = string.Empty;
+				this.extraText.text = string.Empty;
+				this.extraTextGamepad1.text = string.Empty;
+				this.extraTextGamepad2.text = string.Empty;
+				this.animator.Play("QuestNotificationNoAnim", 0, 0f);
+				string myBigMessage = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
+				});
+				this.gc.mainGUI.ShowBigMessage(myBigMessage, string.Empty, string.Empty, null);
+				do
+				{
+					yield return null;
+				}
+				while (this.showingWinMessage);
+			}
 			Debug.Log("QUEST NOTIFICATION UNLOCK 4");
 			this.gc.mainGUI.HideExtraInfoAndMinimap();
 			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);

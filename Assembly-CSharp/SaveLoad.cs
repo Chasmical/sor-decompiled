@@ -906,7 +906,6 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.twitchChannel = string.Empty;
 			settingsSaveData.twitchOAuth = string.Empty;
 			settingsSaveData.twitchVoteDuration = 30;
-			Debug.LogError("HERE4");
 			settingsSaveData.twitchTraits = true;
 			settingsSaveData.twitchLevelFeelings = true;
 			settingsSaveData.twitchRewards = true;

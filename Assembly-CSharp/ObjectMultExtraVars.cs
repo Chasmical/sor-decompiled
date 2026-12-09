@@ -56,6 +56,9 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public goalType defaultGoalCode;
 
+	[SyncVar]
+	public bool superSpecialAbility;
+
 	public void RevertAllVars()
 	{
 		this.NetworkgameCode = string.Empty;
@@ -75,6 +78,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworkdancingEndingAgent = false;
 		this.NetworkmayorTurnover = string.Empty;
 		this.NetworkdefaultGoalCode = goalType.None;
+		this.NetworksuperSpecialAbility = false;
 	}
 
 	private void UNetVersion()
@@ -302,6 +306,19 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public bool NetworksuperSpecialAbility
+	{
+		get
+		{
+			return this.superSpecialAbility;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.superSpecialAbility, 131072U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -328,6 +345,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.dancingEndingAgent);
 			writer.Write(this.mayorTurnover);
 			writer.Write((int)this.defaultGoalCode);
+			writer.Write(this.superSpecialAbility);
 			return true;
 		}
 		bool flag = false;
@@ -484,6 +502,15 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.Write((int)this.defaultGoalCode);
 		}
+		if ((base.syncVarDirtyBits & 131072U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.superSpecialAbility);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -512,6 +539,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.dancingEndingAgent = reader.ReadBoolean();
 			this.mayorTurnover = reader.ReadString();
 			this.defaultGoalCode = (goalType)reader.ReadInt32();
+			this.superSpecialAbility = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -582,6 +610,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 65536) != 0)
 		{
 			this.defaultGoalCode = (goalType)reader.ReadInt32();
+		}
+		if ((num & 131072) != 0)
+		{
+			this.superSpecialAbility = reader.ReadBoolean();
 		}
 	}
 }

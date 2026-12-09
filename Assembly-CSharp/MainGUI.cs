@@ -436,6 +436,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			this.skipCutscene = base.transform.Find("SkipCutscene").gameObject;
 			this.questNotification = base.transform.Find("QuestNotification").GetComponent<QuestNotification>();
+			this.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 			this.proTip = base.transform.Find("ProTip").GetComponent<ProTip>();
 			if (this.gc.mainGUI2 != null)
 			{

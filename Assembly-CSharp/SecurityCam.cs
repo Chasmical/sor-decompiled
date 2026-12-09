@@ -311,7 +311,7 @@ public class SecurityCam : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		base.HackObject(agent);
 	}
 
 	public override void FinishedOperating()
@@ -381,6 +381,11 @@ public class SecurityCam : ObjectReal
 			}
 			else
 			{
+				this.buttonsExtra.Add(string.Empty);
+			}
+			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				this.buttons.Add("HackExplode");
 				this.buttonsExtra.Add(string.Empty);
 			}
 		}

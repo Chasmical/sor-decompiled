@@ -579,24 +579,28 @@ public class CharacterCreation : MonoBehaviour
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentLoad.transform);
 			this.buttonCacheLoad.Add(gameObject);
 			gameObject.SetActive(false);
+			gameObject.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
 		for (int j = 0; j < 100; j++)
 		{
 			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentTraits.transform);
 			this.buttonCacheTraits.Add(gameObject2);
 			gameObject2.SetActive(false);
+			gameObject2.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
 		for (int k = 0; k < 100; k++)
 		{
 			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentItems.transform);
 			this.buttonCacheItems.Add(gameObject3);
 			gameObject3.SetActive(false);
+			gameObject3.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
 		for (int l = 0; l < 100; l++)
 		{
 			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentAbilities.transform);
 			this.buttonCacheAbilities.Add(gameObject4);
 			gameObject4.SetActive(false);
+			gameObject4.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
 		}
 		this.menuType = "CharacterCreation";
 		this.bodyTypes.Add("Assassin");

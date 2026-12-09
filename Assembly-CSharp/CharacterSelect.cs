@@ -444,6 +444,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = "Cop";
 			}
+			else if (this.gc.playerAgent.agentName == "UpperCruster")
+			{
+				text = "Hobo";
+			}
 			else if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
 			{
 				text = "Werewolf";
@@ -1071,6 +1075,22 @@ public class CharacterSelect : MonoBehaviour
 			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.slotAgent[n].gameObject.SetActive(true);
+			if (mySlotAgentType == "Cop2")
+			{
+				mySlotAgentType = "Cop";
+			}
+			if (mySlotAgentType == "Cop" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Cop2";
+			}
+			if (mySlotAgentType == "UpperCruster")
+			{
+				mySlotAgentType = "Hobo";
+			}
+			if (mySlotAgentType == "Hobo" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "UpperCruster";
+			}
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			if (this.dummyAgent.agentName == "Custom")
 			{
@@ -1344,6 +1364,22 @@ public class CharacterSelect : MonoBehaviour
 			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.slotAgent[n].gameObject.SetActive(true);
+			if (mySlotAgentType == "Cop2")
+			{
+				mySlotAgentType = "Cop";
+			}
+			if (mySlotAgentType == "Cop" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Cop2";
+			}
+			if (mySlotAgentType == "UpperCruster")
+			{
+				mySlotAgentType = "Hobo";
+			}
+			if (mySlotAgentType == "Hobo" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "UpperCruster";
+			}
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			if (this.dummyAgent.agentName == "Custom")
 			{
@@ -1705,6 +1741,14 @@ public class CharacterSelect : MonoBehaviour
 			gameObject2.transform.Find("Legs").transform.Find("Leg1").gameObject.SetActive(true);
 			gameObject2.transform.Find("Legs").transform.Find("Leg2").gameObject.SetActive(true);
 			this.curSelected[curPlayer.isPlayer - 1] = mySlotAgentType;
+			if (mySlotAgentType == "Cop2" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Cop";
+			}
+			if (mySlotAgentType == "UpperCruster" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Hobo";
+			}
 			if (this.dummyAgent.agentName != "Custom")
 			{
 				foreach (string text6 in this.slotAgentTypes)
@@ -1718,6 +1762,22 @@ public class CharacterSelect : MonoBehaviour
 					}
 					num++;
 				}
+			}
+			if (mySlotAgentType == "Cop2")
+			{
+				mySlotAgentType = "Cop";
+			}
+			if (mySlotAgentType == "Cop" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "Cop2";
+			}
+			if (mySlotAgentType == "UpperCruster")
+			{
+				mySlotAgentType = "Hobo";
+			}
+			if (mySlotAgentType == "Hobo" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			{
+				mySlotAgentType = "UpperCruster";
 			}
 			if (this.dummyAgent.agentName == "Custom")
 			{
@@ -2101,31 +2161,55 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = string.Empty;
 			}
+			else if (this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>- " + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + " -</color>";
+				string text20 = this.dummyAgent.agentName;
+				if (text20 == "Cop2")
+				{
+					text20 = "Cop";
+				}
+				else if (text20 == "UpperCruster")
+				{
+					text20 = "Hobo";
+				}
+				Text text21 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+				text21.text = text21.text + "\n" + this.gc.nameDB.GetName("BQC_" + text20, "Unlock");
+			}
 			else
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
-				string name = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_BQ", "Unlock");
+				string text22 = this.dummyAgent.agentName;
+				if (text22 == "Cop2")
+				{
+					text22 = "Cop";
+				}
+				else if (text22 == "UpperCruster")
+				{
+					text22 = "Hobo";
+				}
+				string name = this.gc.nameDB.GetName(text22 + "_BQ", "Unlock");
 				if (this.gc.freeVersion)
 				{
-					Text text20 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text20.text = text20.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
+					Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text23.text = text23.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
 				}
 				else if (name.Contains("E_"))
 				{
-					Text text21 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text21.text = text21.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+					Text text24 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text24.text = text24.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 				}
 				else
 				{
-					Text text22 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text22.text = text22.text + "\n<color=cyan>" + name + "</color>";
-					Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text23.text = text23.text + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_BQ", "Unlock");
-					if (this.gc.unlocks.IsUnlocked(this.dummyAgent.agentName, "BigQuest"))
+					Text text25 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text25.text = text25.text + "\n<color=cyan>" + name + "</color>";
+					if (this.gc.unlocks.isBigQuestCompleted(text22))
 					{
-						Text text24 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text24.text = text24.text + "\n\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+						Text text26 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text26.text = text26.text + "\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
 					}
+					Text text27 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text27.text = text27.text + "\n" + this.gc.nameDB.GetName("D_" + text22 + "_BQ", "Unlock");
 				}
 			}
 			if (this.gc.freeVersion && !this.unlockedInFreeVersion.Contains(this.dummyAgent.agentName))
@@ -3126,6 +3210,14 @@ public class CharacterSelect : MonoBehaviour
 			this.lastSelectableCosmetic[playerNum] = this.gc.playerAgent4.mainGUI.curSelected;
 			this.gc.playerAgent4.mainGUI.curSelected = this.lastSelected[playerNum];
 		}
+	}
+
+	public void RefreshSuperSpecials()
+	{
+		this.setSlotAgent[0] = false;
+		this.SetupSlotAgent(0, this.gc.mainGUI.characterSelectScript.slotAgentTypes[0], this.gc.playerAgent);
+		this.setSlotAgent[11] = false;
+		this.SetupSlotAgent(11, this.gc.mainGUI.characterSelectScript.slotAgentTypes[11], this.gc.playerAgent);
 	}
 
 	private IEnumerator SetInstructionTextWhenPossible()

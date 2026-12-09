@@ -324,7 +324,10 @@ public class Melee : PlayfieldObject
 		this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
 		this.gc.audioHandler.Play(this.agent, "ThrowItem");
 		this.agent.statusEffects.ExitBox(false);
-		this.agent.statusEffects.RemoveInvisibleLimited();
+		if (!this.agent.objectMultExtraVars.superSpecialAbility)
+		{
+			this.agent.statusEffects.RemoveInvisibleLimited();
+		}
 	}
 
 	public void Attack(bool specialAbility)

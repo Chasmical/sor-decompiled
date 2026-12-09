@@ -585,7 +585,7 @@ public class ItemFunctions
 			int num8 = 0;
 			do
 			{
-				vector = this.gc.tileInfo.FindRandLocation(agent);
+				vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
 				num8++;
 			}
 			while (Vector2.Distance(vector, agent.tr.position) < 20f && num8 < 10);
@@ -594,7 +594,7 @@ public class ItemFunctions
 				num8 = 0;
 				do
 				{
-					vector = this.gc.tileInfo.FindRandLocation(agent);
+					vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
 					num8++;
 				}
 				while (Vector2.Distance(vector, agent.tr.position) < 10f && num8 < 10);
@@ -603,7 +603,7 @@ public class ItemFunctions
 					num8 = 0;
 					do
 					{
-						vector = this.gc.tileInfo.FindRandLocation(agent);
+						vector = this.gc.tileInfo.FindRandLocation(agent, false, true);
 						num8++;
 					}
 					while (num8 < 10);

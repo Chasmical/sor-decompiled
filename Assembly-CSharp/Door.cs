@@ -652,7 +652,7 @@ public class Door : ObjectReal
 		base.InteractFar(agent);
 		if (!base.isBroken())
 		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+			base.HackObject(agent);
 		}
 	}
 
@@ -748,6 +748,11 @@ public class Door : ObjectReal
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
+				if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				{
+					this.buttons.Add("HackExplode");
+					this.buttonsExtra.Add(string.Empty);
+				}
 			}
 		}
 		else if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")

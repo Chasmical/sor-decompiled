@@ -76,7 +76,7 @@ public class Jukebox : ObjectReal
 			base.InteractFar(agent);
 			if (!base.isBroken())
 			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+				base.HackObject(agent);
 			}
 		}
 	}
@@ -95,6 +95,10 @@ public class Jukebox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("HackJukebox");
+			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				this.buttons.Add("HackExplode");
+			}
 		}
 		else
 		{

@@ -88,7 +88,7 @@ public class Refrigerator : ObjectReal
 		base.InteractFar(agent);
 		if (!base.isBroken())
 		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+			base.HackObject(agent);
 		}
 	}
 
@@ -113,6 +113,10 @@ public class Refrigerator : ObjectReal
 	{
 		base.DetermineButtons();
 		this.buttons.Add("RefrigeratorRun");
+		if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+		{
+			this.buttons.Add("HackExplode");
+		}
 	}
 
 	public override void PressedButton(string buttonText)

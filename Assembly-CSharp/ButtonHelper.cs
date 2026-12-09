@@ -42,6 +42,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public bool isItemButton;
 
+	public bool isScrollingMenuButton;
+
 	public bool justOpened;
 
 	public SaveCharacterData saveCharacterData;
@@ -423,7 +425,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 			this.RealStart();
 		}
 		float width = this.myTextRect.rect.width;
-		if (!this.isItemButton)
+		if (!this.isItemButton && !this.isScrollingMenuButton)
 		{
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
@@ -559,7 +561,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public void UpdateButtonSize()
 	{
-		if (this.scrollingMenu == null && this.characterCreation == null && !this.isItemButton && base.name != "QuestActionButton")
+		if (this.scrollingMenu == null && this.characterCreation == null && !this.isItemButton && !this.isScrollingMenuButton && base.name != "QuestActionButton")
 		{
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{

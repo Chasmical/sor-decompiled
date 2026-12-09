@@ -240,7 +240,7 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
-				if (!this.myBullet.agent.killerRobot && !agent.killerRobot)
+				if (!this.myBullet.agent.killerRobot && !agent.killerRobot && (!(this.myBullet.agent.agentName == "Slavemaster") || !this.myBullet.agent.objectMultExtraVars.superSpecialAbility))
 				{
 					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 				}
@@ -412,7 +412,20 @@ public class BulletHitbox : MonoBehaviour
 		}
 		else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
 		{
-			if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.objectMultExtraVars.bigQuestTarget1 && this.myBullet.agent.objectMultExtraVars.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.objectMultExtraVars.bigQuestTarget2))
+			if (this.gc.serverPlayer && this.myBullet.agent.objectMultExtraVars.superSpecialAbility)
+			{
+				if (this.gc.serverPlayer && !agent.researchedFully)
+				{
+					agent.researchedFully = true;
+					agent.relationships.AddRelHate(this.myBullet.agent, 5);
+					agent.statusEffects.AddStatusEffectSpecial(agent.statusEffects.ChooseRandomBadStatusEffect(), this.myBullet.agent, this.myBullet.agent);
+					Noise noise9 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+					noise9.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+					noise9.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					this.gc.tileInfo.DirtyWalls();
+				}
+			}
+			else if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.objectMultExtraVars.bigQuestTarget1 && this.myBullet.agent.objectMultExtraVars.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.objectMultExtraVars.bigQuestTarget2))
 			{
 				agent.researchedAmount++;
 				if (agent.researchedAmount > 30)
@@ -446,9 +459,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise9 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise9.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise9.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, this.myBullet.tr.position, agent);
@@ -477,9 +490,9 @@ public class BulletHitbox : MonoBehaviour
 			}
 			if (this.gc.serverPlayer)
 			{
-				Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-				noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-				noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
+				Noise noise11 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+				noise11.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+				noise11.transform.Translate(Vector3.up * -0.32f, Space.Self);
 			}
 			if (agent.justDied && agent.tickEndDamage == 0)
 			{
@@ -1083,6 +1096,10 @@ public class BulletHitbox : MonoBehaviour
 									num2 = 0;
 								}
 								else if (this.myBullet.bulletType == bulletStatus.Shotgun)
+								{
+									num2 = 0;
+								}
+								else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
 								{
 									num2 = 0;
 								}

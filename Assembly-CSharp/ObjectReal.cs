@@ -502,6 +502,10 @@ public class ObjectReal : PlayfieldObject
 		this.potentialTraps = new List<ObjectReal>();
 		this.potentialTrapTypes = new List<string>();
 		this.tr.localScale = Vector3.one;
+		if (this.rb != null)
+		{
+			this.rb.simulated = true;
+		}
 	}
 
 	protected override void Awake()
@@ -917,7 +921,15 @@ public class ObjectReal : PlayfieldObject
 				{
 					if (!(myAction == "LaptopHack"))
 					{
-						if (myAction == "HackingToolHack")
+						if (!(myAction == "HackingToolHack"))
+						{
+							if (myAction == "HackExplode")
+							{
+								this.HackExplode(causerAgent);
+								this.noMoreObjectActions = true;
+							}
+						}
+						else
 						{
 							this.HackingToolHack(causerAgent);
 							this.noMoreObjectActions = true;
@@ -947,14 +959,17 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (agent.gc.serverPlayer)
 		{
-			base.StartCoroutine(this.HackOwnCheck());
-			if (agent.gc.percentChance(50))
+			if (!agent.objectMultExtraVars.superSpecialAbility)
 			{
-				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
-				this.gc.audioHandler.Play(this, "Hack");
-				this.SpawnParticleEffect("Hack", this.tr.position);
-				this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-				this.gc.OwnCheck(agent, this.go, "Normal", 0);
+				base.StartCoroutine(this.HackOwnCheck());
+				if (agent.gc.percentChance(50))
+				{
+					this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
+					this.gc.audioHandler.Play(this, "Hack");
+					this.SpawnParticleEffect("Hack", this.tr.position);
+					this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+					this.gc.OwnCheck(agent, this.go, "Normal", 0);
+				}
 			}
 		}
 		else
@@ -2442,6 +2457,53 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void SimulateRb(bool isSimulated, bool changeStatus)
 	{
+	}
+
+	public void HackExplode(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			bool flag = false;
+			if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
+			{
+				flag = true;
+			}
+			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(null, this.tr.position, "Normal", false, -1, false, flag);
+			explosion.realSource = this;
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "HackExplode");
+		}
+	}
+
+	public override void PressedButton(string buttonText)
+	{
+		this.PressedButton(buttonText, 0);
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "HackExplode")
+			{
+				this.HackExplode(this.interactingAgent);
+			}
+		}
+	}
+
+	public void HackObject(Agent agent)
+	{
+		if (agent.agentName == "Hacker" && agent.objectMultExtraVars.superSpecialAbility)
+		{
+			base.ShowObjectButtons();
+		}
+		else
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
 	}
 
 	public void SetLightBrightness()

@@ -566,7 +566,21 @@ public class Updater : MonoBehaviour
 			try
 			{
 				item2.ItemLateUpdate();
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate Wreckages: " + item2);
+			}
+			try
+			{
 				item2.movement.LateUpdateMovement();
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate Wreckages 2: " + item2);
+			}
+			try
+			{
 				if (item2.onCamera && this.gc.serverPlayer)
 				{
 					item2.objectSprite.LateUpdateObjectSprite();
@@ -574,7 +588,7 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Wreckages: " + item2);
+				Debug.LogError("Error in LateUpdate Wreckages 3: " + item2);
 			}
 		}
 	}

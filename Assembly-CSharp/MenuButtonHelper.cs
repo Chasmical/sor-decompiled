@@ -92,6 +92,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			this.isCharacterCreation = true;
 		}
 		this.gc.menuButtonHelpersList.Add(this);
+		this.mouseEnteredSlot = false;
 	}
 
 	private void Start()
@@ -435,7 +436,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		}
 		else
 		{
-			this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+			this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
 		}
 		this.mouseEnteredSlot = true;
 	}
@@ -479,7 +480,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					}
 					else
 					{
-						this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+						this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
 					}
 					if (this.agent.controllerType != "Keyboard")
 					{
@@ -488,6 +489,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled)
 					{
 						this.PushButton();
+					}
+				}
+				else if (this.mouseEnteredSlot)
+				{
+					if (this.isRed)
+					{
+						this.image.color = new Color32(197, 0, 94, byte.MaxValue);
+					}
+					else
+					{
+						this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
 					}
 				}
 				else if (!this.mouseEnteredSlot)
@@ -500,6 +512,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					{
 						this.image.color = new Color32(1, 0, 30, 0);
 					}
+				}
+			}
+			else if (this.mouseEnteredSlot)
+			{
+				if (this.isRed)
+				{
+					this.image.color = new Color32(197, 0, 94, byte.MaxValue);
+				}
+				else
+				{
+					this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
 				}
 			}
 			else if (!this.mouseEnteredSlot)

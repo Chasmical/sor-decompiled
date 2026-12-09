@@ -115,6 +115,10 @@ public class AlarmButton : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("AllAccessAlarmButton");
+			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				this.buttons.Add("HackExplode");
+			}
 		}
 	}
 

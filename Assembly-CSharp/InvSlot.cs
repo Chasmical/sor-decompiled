@@ -2180,6 +2180,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.agent.interactionHelper.interactionObjectReal.objectName == "LoadoutMachine")
 					{
 						int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "LoadoutMachine");
+						if (this.agent.objectMultExtraVars.superSpecialAbility && this.agent.agentName == "Soldier")
+						{
+							num2 = 0;
+						}
 						if (num2 != this.previousPrice)
 						{
 							this.toolbarNumText.text = "$" + num2;
@@ -2372,6 +2376,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						if (num7 == 0 && this.item.invItemCount != this.item.maxAmmo)
 						{
 							num7 = 1;
+						}
+						if (this.agent.objectMultExtraVars.superSpecialAbility && this.agent.agentName == "Soldier")
+						{
+							num7 = 0;
 						}
 						if (this.previousPrice != num7)
 						{

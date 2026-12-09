@@ -14,7 +14,7 @@ public class MeleeContainer : MonoBehaviour
 	{
 		if (!this.melee.successfullyBackstabbed)
 		{
-			if (this.melee.agent.isPlayer == 0 || this.melee.agent.localPlayer)
+			if ((this.melee.agent.isPlayer == 0 || this.melee.agent.localPlayer) && !this.melee.agent.objectMultExtraVars.superSpecialAbility)
 			{
 				this.melee.agent.statusEffects.RemoveInvisibleLimited();
 			}

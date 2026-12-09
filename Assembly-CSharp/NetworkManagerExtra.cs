@@ -56,6 +56,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public List<string> nextCharacter = new List<string>();
 
+	public List<bool> nextCharacterSuperSpecial = new List<bool>();
+
 	public List<float> timeSinceLastPing = new List<float>();
 
 	public List<string> disconnectingIDs = new List<string>();
@@ -161,8 +163,10 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				this.playerControllerIDList.Add(-1);
 				this.timeSinceLastPing.Add(-1f);
 				this.nextCharacter.Add(string.Empty);
+				this.nextCharacterSuperSpecial.Add(false);
 			}
 			this.nextCharacter[0] = string.Empty;
+			this.nextCharacterSuperSpecial[0] = false;
 		}
 		else if (NetworkManagerExtra.networkManagerExtra != this)
 		{
@@ -398,6 +402,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			Debug.Log(string.Concat(new object[] { "IsPlayer (Host): ", myAgent, " - ", myAgent.isPlayer }));
 			myAgent.NetworkagentName = this.nextCharacter[0];
 			myAgent.agentRealName = this.gc.nameDB.GetName(myAgent.agentName, "Agent");
+			myAgent.canHaveSuperSpecialAbility = this.nextCharacterSuperSpecial[0];
 			myAgent.GetComponent<ObjectMult>().NetworkhostPlayer = true;
 			this.currentNum++;
 			this.networkConnectionList[0] = conn;
@@ -534,9 +539,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 			}
 			string agentType = string.Empty;
+			bool superSpecial = false;
 			if (foundPreviousConnection && this.nextCharacter[myPlayerNum - 2] != string.Empty && this.nextCharacter[myPlayerNum - 2] != null)
 			{
 				agentType = this.nextCharacter[myPlayerNum - 2];
+				superSpecial = this.nextCharacterSuperSpecial[myPlayerNum - 2];
 			}
 			else
 			{
@@ -613,7 +620,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					}
 				}
 			}
-			Agent myAgent = this.gc.spawnerMain.SpawnAgent(startingPosition, agentType, myPlayerColor);
+			Agent myAgent = this.gc.spawnerMain.SpawnAgent(startingPosition, agentType, myPlayerColor, superSpecial);
 			this.gc.AddMultPlayerDetails(myAgent.gameObject, myAgent.playerColor + 1);
 			Debug.Log(string.Concat(new object[] { "IsPlayer (Client): ", myAgent, " - ", myAgent.isPlayer, " - ", myPlayerColor, " - ", myAgent.UID }));
 			this.agentList.Add(myAgent);

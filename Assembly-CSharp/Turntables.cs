@@ -66,7 +66,7 @@ public class Turntables : ObjectReal
 		base.InteractFar(agent);
 		if (!base.isBroken())
 		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+			base.HackObject(agent);
 		}
 	}
 
@@ -113,6 +113,10 @@ public class Turntables : ObjectReal
 		{
 			this.buttons.Add("PlayBadMusic");
 			this.buttons.Add("PlayBadMusic2");
+			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				this.buttons.Add("HackExplode");
+			}
 		}
 		else if (!this.SpeakersFunctional())
 		{

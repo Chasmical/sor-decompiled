@@ -57,6 +57,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] mutinous;
 
+	public bool[] superSpecialAbility;
+
 	public bool[] feelingLucky;
 
 	public bool[] feelingUnlucky;
@@ -262,6 +264,7 @@ public class SessionData : MonoBehaviour
 			this.upperCrusty = new bool[30];
 			this.enslavedByPlayer = new bool[30];
 			this.mutinous = new bool[30];
+			this.superSpecialAbility = new bool[30];
 			this.timeSinceLastTookDrugs = new float[30];
 			this.hardToSeeFromDistance = new float[30];
 			this.enduranceStatDefault = new int[30];
@@ -439,16 +442,16 @@ public class SessionData : MonoBehaviour
 			{
 				Agent agent2 = gameController.agentList[k];
 				bool flag = false;
-				if (agent2.dead && !agent2.fakeDead)
+				if ((agent2.dead && !agent2.fakeDead) || agent2.health <= 0f)
 				{
 					flag = true;
 				}
-				if (agent2 != agent && agent2.employer == agent && !flag && agent2.canGoBetweenLevels)
+				if (agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && agent2.canGoBetweenLevels)
 				{
 					gameController.sessionData.Store(num, agent2, isLevelEnd);
 					num2++;
 					num++;
-					if (num2 == 8)
+					if (num2 == 5)
 					{
 						break;
 					}
@@ -524,9 +527,16 @@ public class SessionData : MonoBehaviour
 		this.upperCrusty[playerNum] = agent.upperCrusty;
 		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
 		this.mutinous[playerNum] = agent.mutinous;
+		try
+		{
+			this.superSpecialAbility[playerNum] = agent.objectMultExtraVars.superSpecialAbility;
+		}
+		catch
+		{
+		}
 		this.hardToSeeFromDistance[playerNum] = agent.hardToSeeFromDistance;
 		this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
-		if ((agent.dead && (agent.isPlayer > 0 || agent.playerColor != 0)) || agent.ghost || agent.health <= 0f)
+		if ((agent.dead || agent.ghost || agent.health <= 0f) && (agent.isPlayer > 0 || agent.playerColor != 0))
 		{
 			this.ghost[playerNum] = true;
 			agent.health = 0f;
@@ -607,9 +617,12 @@ public class SessionData : MonoBehaviour
 			}
 		}
 		this.invItemList[playerNum] = new List<InvItem>();
-		for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
+		if (agent.inventory.InvItemList != null)
 		{
-			this.invItemList[playerNum].Add(agent.inventory.InvItemList[n]);
+			for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
+			{
+				this.invItemList[playerNum].Add(agent.inventory.InvItemList[n]);
+			}
 		}
 		this.equippedWeapon[playerNum] = agent.inventory.equippedWeapon;
 		this.equippedSpecialAbility[playerNum] = agent.inventory.equippedSpecialAbility;
@@ -1421,6 +1434,13 @@ public class SessionData : MonoBehaviour
 		{
 			myAgent.confused = this.confused[playerNum];
 			myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
+			try
+			{
+				myAgent.objectMultExtraVars.NetworksuperSpecialAbility = this.superSpecialAbility[playerNum];
+			}
+			catch
+			{
+			}
 			myAgent.mutinous = this.mutinous[playerNum];
 			myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 			myAgent.scary = this.scary[playerNum];
@@ -1509,6 +1529,99 @@ public class SessionData : MonoBehaviour
 		{
 			myAgent.objectMult.LoadSavedClient();
 			gc.clientRestoringCharacter = false;
+		}
+		if (myAgent.objectMultExtraVars.superSpecialAbility && gc.levelTheme == 5)
+		{
+			string text = myAgent.agentName;
+			switch (text)
+			{
+			case "Cop2":
+				if (myAgent.strengthStatMod < 2)
+				{
+					myAgent.SetStrength(2);
+				}
+				if (myAgent.enduranceStatMod < 3)
+				{
+					myAgent.SetEndurance(3);
+				}
+				if (myAgent.accuracyStatMod < 3)
+				{
+					myAgent.SetAccuracy(3);
+				}
+				if (myAgent.speedStatMod < 2)
+				{
+					myAgent.SetSpeed(2);
+				}
+				myAgent.inventory.startingHeadPiece = "Cop2Hat";
+				break;
+			case "Gorilla":
+				if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
+				{
+					myAgent.statusEffects.AddTrait("FollowersExtraHealth");
+				}
+				break;
+			case "Scientist":
+				myAgent.inventory.AddItem("CritterUpper", 3);
+				myAgent.inventory.AddItem("CyanidePill", 3);
+				myAgent.inventory.AddItem("ElectroPill", 3);
+				myAgent.inventory.AddItem("Giantizer", 3);
+				myAgent.inventory.AddItem("RagePoison", 3);
+				myAgent.inventory.AddItem("KillerThrower", 3);
+				myAgent.inventory.AddItem("Shrinker", 3);
+				myAgent.inventory.AddItem("Steroids", 3);
+				break;
+			case "Slavemaster":
+				myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
+				break;
+			case "Soldier":
+				if (myAgent.accuracyStatMod < 4)
+				{
+					myAgent.SetAccuracy(4);
+				}
+				break;
+			case "Thief":
+				myAgent.inventory.AddItem("SkeletonKey", 1);
+				myAgent.inventory.AddItem("SafeCrackingTool", 1);
+				break;
+			case "UpperCruster":
+				if (myAgent.enduranceStatMod < 2)
+				{
+					myAgent.SetEndurance(2);
+				}
+				if (myAgent.speedStatMod < 2)
+				{
+					myAgent.SetSpeed(2);
+				}
+				if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
+				{
+					myAgent.statusEffects.AddTrait("UpperCrusty");
+				}
+				myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+				break;
+			case "Zombie":
+				if (myAgent.strengthStatMod < 3)
+				{
+					myAgent.SetStrength(3);
+				}
+				if (myAgent.enduranceStatMod < 2)
+				{
+					myAgent.SetEndurance(2);
+					myAgent.health = myAgent.healthMax;
+					if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+					{
+						myAgent.healthBar.StartChange();
+					}
+					else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
+					{
+						myAgent.agentHealthBar.ChangeHealth();
+					}
+				}
+				if (myAgent.speedStatMod < 2)
+				{
+					myAgent.SetSpeed(2);
+				}
+				break;
+			}
 		}
 		yield break;
 	}
@@ -1663,6 +1776,13 @@ public class SessionData : MonoBehaviour
 		this.upperCrusty[i] = false;
 		this.enslavedByPlayer[i] = false;
 		this.mutinous[i] = false;
+		try
+		{
+			this.superSpecialAbility[i] = false;
+		}
+		catch
+		{
+		}
 		this.hardToSeeFromDistance[i] = 1f;
 		this.timeSinceLastTookDrugs[i] = 0f;
 		this.enduranceStatDefault[i] = 0;

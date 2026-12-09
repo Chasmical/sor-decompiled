@@ -72,7 +72,7 @@ public class ATMMachine : ObjectReal
 		base.InteractFar(agent);
 		if (!base.isBroken())
 		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+			base.HackObject(agent);
 		}
 	}
 
@@ -100,6 +100,10 @@ public class ATMMachine : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("SpitOutMoney");
+			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				this.buttons.Add("HackExplode");
+			}
 		}
 		else
 		{
@@ -165,7 +169,7 @@ public class ATMMachine : ObjectReal
 			base.StopInteraction();
 			return;
 		case "SpitOutMoney":
-			this.SpitOutMoney();
+			this.SpitOutMoney(this.interactingAgent);
 			base.StopInteraction();
 			return;
 		}
@@ -185,7 +189,7 @@ public class ATMMachine : ObjectReal
 					{
 						if (myAction == "SpitOutMoney")
 						{
-							this.SpitOutMoney();
+							this.SpitOutMoney(causerAgent);
 						}
 					}
 					else
@@ -360,9 +364,9 @@ public class ATMMachine : ObjectReal
 		return false;
 	}
 
-	public void SpitOutMoney()
+	public void SpitOutMoney(Agent causerAgent)
 	{
-		if (this.interactingAgent.gc.serverPlayer)
+		if (this.gc.serverPlayer)
 		{
 			base.Networkhackable = false;
 			InvItem invItem = new InvItem();

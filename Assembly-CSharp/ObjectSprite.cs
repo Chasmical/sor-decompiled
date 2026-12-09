@@ -1208,7 +1208,10 @@ public class ObjectSprite : MonoBehaviour
 					{
 						num2 = 0f;
 					}
-					tk2dSprite.color = new Color(tk2dSprite.color.r, tk2dSprite.color.g, tk2dSprite.color.b, num2);
+					if ((!(tk2dSprite.name == "Arm1") && !(tk2dSprite.name == "Arm2")) || !this.agent.gun.meshRenderer.enabled)
+					{
+						tk2dSprite.color = new Color(tk2dSprite.color.r, tk2dSprite.color.g, tk2dSprite.color.b, num2);
+					}
 				}
 			}
 			if (this.agent.ghost)

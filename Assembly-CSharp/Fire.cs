@@ -59,6 +59,10 @@ public class Fire : PlayfieldObject
 
 	public bool mustDestroy;
 
+	public bool agentDestroyed;
+
+	public bool destroyNow;
+
 	[SyncVar]
 	public Vector3 fireParticlesPosition;
 
@@ -154,6 +158,8 @@ public class Fire : PlayfieldObject
 		this.noObject = false;
 		this.objectReal = null;
 		this.mustDestroy = false;
+		this.agentDestroyed = false;
+		this.destroyNow = false;
 		this.danger = null;
 		this.clientDestroyed = false;
 		this.neverGoOut = false;
@@ -403,6 +409,7 @@ public class Fire : PlayfieldObject
 		else
 		{
 			base.StopAllCoroutines();
+			this.destroyNow = true;
 		}
 		if (this.danger != null && this.danger.dangerSize == "ChunkSize")
 		{
@@ -520,12 +527,14 @@ public class Fire : PlayfieldObject
 		{
 			this.particles.GetComponent<ParticleSystem>().Stop();
 		}
+		bool flag = false;
 		if (this.lightTemp != null && this.lightTemp.gameObject != null && this.lightTemp.gameObject.activeSelf)
 		{
 			this.lightTemp.LightFade();
 			try
 			{
 				base.StartCoroutine(this.ParticlesFaded());
+				flag = true;
 			}
 			catch
 			{
@@ -541,20 +550,26 @@ public class Fire : PlayfieldObject
 		}
 		this.burningObject = null;
 		this.hasBurningObject = false;
+		if (this.destroyNow || !flag)
+		{
+			base.DestroyMe();
+			this.gc.firesList.Remove(this);
+			base.CancelInvoke();
+		}
 	}
 
 	private IEnumerator ParticlesFaded()
 	{
-		if (!this.gc.levelTransitioning)
+		if (!this.destroyNow)
 		{
-			yield return new WaitForSeconds(1f);
-		}
-		if (this.timeLeft <= 0f || this.mustDestroy || !this.gc.serverPlayer || this.gc.levelTransitioning)
-		{
+			if (!this.gc.levelTransitioning)
+			{
+				yield return new WaitForSeconds(1f);
+			}
 			base.DestroyMe();
+			this.gc.firesList.Remove(this);
+			base.CancelInvoke();
 		}
-		this.gc.firesList.Remove(this);
-		base.CancelInvoke();
 		yield break;
 	}
 

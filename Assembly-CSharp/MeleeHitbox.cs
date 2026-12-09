@@ -448,7 +448,7 @@ public class MeleeHitbox : MonoBehaviour
 				this.gc.ScreenShake(0.25f, 160f, this.myMelee.agent.tr.position, this.myMelee.agent);
 				this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, 0.15f, 0.2f);
 				this.gc.playerControl.Vibrate(otherAgent.isPlayer, 0.15f, 0.2f);
-				if (this.myMelee.agent.localPlayer)
+				if (this.myMelee.agent.localPlayer && !this.myMelee.agent.objectMultExtraVars.superSpecialAbility)
 				{
 					this.myMelee.agent.inventory.equippedSpecialAbility.invItemCount = 5;
 					this.myMelee.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
@@ -577,7 +577,7 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					this.myMelee.agent.SetFleeDontMakeNoise();
 				}
-				if (!this.myMelee.agent.superSpecialAbility)
+				if (!this.myMelee.agent.objectMultExtraVars.superSpecialAbility)
 				{
 					this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
 					if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
@@ -796,7 +796,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (this.myMelee.invItem.meleeNoHit && !agent2.dead)
 					{
 						Relationship relationship = agent2.relationships.GetRelationship(this.myMelee.agent);
-						if (!agent2.movement.HasLOSObjectBehind(this.myMelee.agent) || agent2.sleeping || this.myMelee.agent.isPlayer == 0 || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.superSpecialAbility))
+						if (!agent2.movement.HasLOSObjectBehind(this.myMelee.agent) || agent2.sleeping || this.myMelee.agent.isPlayer == 0 || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.objectMultExtraVars.superSpecialAbility))
 						{
 							this.canHitMore = false;
 							if (this.myMelee.invItem.invItemName == "ChloroformHankie")
@@ -808,7 +808,7 @@ public class MeleeHitbox : MonoBehaviour
 							}
 							else if (this.myMelee.invItem.invItemName == "StealingGlove")
 							{
-								if (this.myMelee.agent.superSpecialAbility)
+								if (this.myMelee.agent.objectMultExtraVars.superSpecialAbility)
 								{
 									this.HitAftermath(hitObject, fromClient, agent2, this.myMelee.invItem.invItemName);
 								}

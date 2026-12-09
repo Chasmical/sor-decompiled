@@ -231,6 +231,20 @@ public class StatsScreen : MonoBehaviour
 					{
 						this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
 						this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
+						this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
+						if (!this.gc.serverPlayer)
+						{
+							this.agent.objectMult.CallCmdBecomeSuperSpecial();
+						}
+						if (this.agent.agentName == "Cop")
+						{
+							this.agent.NetworkagentName = "Cop2";
+							this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
+						}
+						else if (this.agent.agentName == "Hobo")
+						{
+							this.agent.NetworkagentName = "UpperCruster";
+						}
 					}
 				}
 				else

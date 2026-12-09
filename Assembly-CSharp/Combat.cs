@@ -342,7 +342,10 @@ public class Combat : NetworkBehaviour
 			{
 				this.clientBattle = true;
 				this.agent.networkTransform.enabled = false;
-				this.agent.smoothSync.enabled = false;
+				if (this.agent.doSmoothSync)
+				{
+					this.agent.smoothSync.enabled = false;
+				}
 				this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
 				this.clientCanSee = this.agent.movement.HasLOSObject360(this.agent.opponent);
 				this.CombatEngage();
