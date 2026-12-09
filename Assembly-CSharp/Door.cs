@@ -318,6 +318,17 @@ public class Door : ObjectReal
 		{
 			this.immediateInteractions = true;
 		}
+		base.StartCoroutine(this.GraphUpdateLate());
+	}
+
+	private IEnumerator GraphUpdateLate()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.graphUpdateScene.Apply();
+		yield break;
 	}
 
 	public IEnumerator HardIfBars()
@@ -637,9 +648,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map52 == null)
+			if (Door.<>f__switch$map53 == null)
 			{
-				Door.<>f__switch$map52 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map53 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -655,7 +666,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map52.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map53.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1543,7 +1554,7 @@ public class Door : ObjectReal
 			string rel = myAgent.relationships.GetRel(Door.freerAgent);
 			if (rel == "Neutral")
 			{
-				myAgent.relationships.SetRel(Door.freerAgent, "LightAligned");
+				myAgent.relationships.SetRel(Door.freerAgent, "Loyal");
 			}
 		}
 	}

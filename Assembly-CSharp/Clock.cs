@@ -104,6 +104,27 @@ public class Clock : MonoBehaviour
 	{
 		this.clockFlashing = true;
 		this.clockText.color = Color.white;
+		int prevSecondsInt = int.Parse(this.prevSeconds);
+		if (this.gc.levelFeeling == "HarmAtIntervals" && prevSecondsInt < 5 && prevSecondsInt > 1)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
+		}
+		else if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
+		}
+		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
+		}
+		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
+		}
+		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal" && prevSecondsInt < 22 && prevSecondsInt > 1)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
+		}
 		yield return null;
 		yield return null;
 		if (int.Parse(this.prevSeconds) < 32)

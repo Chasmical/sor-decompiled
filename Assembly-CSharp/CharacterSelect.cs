@@ -157,6 +157,7 @@ public class CharacterSelect : MonoBehaviour
 		this.slotAgentTypes.Add("Businessman");
 		this.slotAgentTypes.Add("Werewolf");
 		this.slotAgentTypes.Add("Cannibal");
+		this.slotAgentTypes.Add("Slavemaster");
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");
@@ -1320,7 +1321,7 @@ public class CharacterSelect : MonoBehaviour
 
 	public bool CanChangeBodyParts(Agent curPlayer, string bodyPart)
 	{
-		return !(this.curSelected[curPlayer.isPlayer - 1] == "Gorilla") && (!(this.curSelected[curPlayer.isPlayer - 1] == "DrugDealer") || !(bodyPart == "HairType")) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Assassin") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType")));
+		return !(this.curSelected[curPlayer.isPlayer - 1] == "Gorilla") && (!(this.curSelected[curPlayer.isPlayer - 1] == "DrugDealer") || !(bodyPart == "HairType")) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Assassin") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType"))) && (!(this.curSelected[curPlayer.isPlayer - 1] == "Slavemaster") || (!(bodyPart == "HairType") && !(bodyPart == "HairColor") && !(bodyPart == "FacialHairType")));
 	}
 
 	public void ChangeHairType(string dir)

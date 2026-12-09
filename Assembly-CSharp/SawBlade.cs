@@ -401,7 +401,7 @@ public class SawBlade : ObjectReal
 			{
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 115f, this);
-				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmallClients");
+				this.gc.audioHandler.Play(agent, "SawBladeHit");
 				base.StartCoroutine(this.RecentlyHit(agent));
 			}
 		}

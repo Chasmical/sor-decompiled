@@ -184,8 +184,32 @@ public class Turret : ObjectReal
 	{
 		base.DetermineButtons();
 		this.buttons.Add("TurretAttackOwners");
+		if (this.targets == "Owners")
+		{
+			this.buttonsExtra.Add(" *");
+		}
+		else
+		{
+			this.buttonsExtra.Add(string.Empty);
+		}
 		this.buttons.Add("TurretAttackNonOwners");
+		if (this.targets == "NonOwners")
+		{
+			this.buttonsExtra.Add(" *");
+		}
+		else
+		{
+			this.buttonsExtra.Add(string.Empty);
+		}
 		this.buttons.Add("TurretAttackEveryone");
+		if (this.targets == "Everyone")
+		{
+			this.buttonsExtra.Add(" *");
+		}
+		else
+		{
+			this.buttonsExtra.Add(string.Empty);
+		}
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
@@ -393,7 +417,7 @@ public class Turret : ObjectReal
 
 	public bool isOpponent(Agent myAgent, bool brainMustBeActive)
 	{
-		if ((!brainMustBeActive || myAgent.brain.active) && !myAgent.invisible && !myAgent.ghost && !myAgent.objectAgent && (myAgent.prisoner <= 0 || myAgent.ownerID != 0))
+		if ((!brainMustBeActive || myAgent.brain.active) && !myAgent.invisible && !myAgent.ghost && !myAgent.objectAgent && (myAgent.prisoner <= 0 || myAgent.ownerID != 0) && !myAgent.statusEffects.hasTrait("InvisibleToCameras"))
 		{
 			if (this.targets == "NonOwners")
 			{
@@ -504,7 +528,7 @@ public class Turret : ObjectReal
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						string rel = this.gc.agentList[i].relationships.GetRel(this.opponent);
-						if (rel == "Aligned" || rel == "LightAligned" || rel == "Submissive")
+						if (rel == "Aligned" || rel == "Loyal" || rel == "Submissive")
 						{
 							this.gc.agentList[i].relationships.AddRelHate(this.objectAgent, 5);
 						}

@@ -239,9 +239,27 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 				{
 					this.myText.text = string.Empty;
 				}
+				else if (this.item.rechargeAmount > 0)
+				{
+					if (this.item.invItemCount == this.item.rechargeAmount)
+					{
+						this.myText.text = string.Empty + (this.item.rechargeAmount - 1);
+						this.myText.color = Color.red;
+					}
+					else if (this.item.invItemCount != 1)
+					{
+						this.myText.text = (this.item.invItemCount - 1).ToString();
+						this.myText.color = Color.red;
+					}
+					else
+					{
+						this.myText.text = string.Empty;
+					}
+				}
 				else
 				{
 					this.myText.text = this.item.invItemCount.ToString();
+					this.myText.color = Color.white;
 				}
 			}
 			if (this.weaponSelectNum == 0)

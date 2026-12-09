@@ -13,6 +13,14 @@ public class GoalGuard : Goal
 	{
 		base.Activate();
 		this.baseGoal = true;
+		if (this.agent.runBackToPosition || this.agent.goBackToPosition)
+		{
+			this.agent.SetTraversable("IgnoreFireSpewer");
+		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 		if (Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) > 0.2f)
 		{
 			GoalPathTo goalPathTo = new GoalPathTo();

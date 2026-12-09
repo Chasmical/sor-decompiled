@@ -17,6 +17,8 @@ public class Unlocks : MonoBehaviour
 
 	public int bartenderUnlockAmount;
 
+	public int slavemasterUnlockAmount;
+
 	public List<Unlock> tempUnlocks = new List<Unlock>();
 
 	private void Awake()
@@ -25,6 +27,7 @@ public class Unlocks : MonoBehaviour
 		this.gangbangerUnlockAmount = 10;
 		this.gravestoneUnlockAmount = 20;
 		this.bartenderUnlockAmount = 10;
+		this.slavemasterUnlockAmount = 4;
 	}
 
 	public void SetAchievement(string achievementName)
@@ -76,6 +79,7 @@ public class Unlocks : MonoBehaviour
 			SteamUserStats.ClearAchievement("Agent_Werewolf");
 			SteamUserStats.ClearAchievement("Agent_Wrestler");
 			SteamUserStats.ClearAchievement("Agent_Cannibal");
+			SteamUserStats.ClearAchievement("Agent_Slavemaster");
 			SteamUserStats.StoreStats();
 		}
 	}
@@ -203,20 +207,25 @@ public class Unlocks : MonoBehaviour
 			{
 				this.gc = GameController.gameController;
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
-				binaryFormatter.Serialize(fileStream, new UnlockSaveData
+				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+				if (!File.Exists(Application.persistentDataPath + "/CloudData/GameUnlocks.dat"))
 				{
-					unlocks = this.gc.sessionDataBig.unlocks,
-					highScores = this.gc.sessionDataBig.highScores,
-					totalDeaths = this.gc.sessionDataBig.totalDeaths,
-					totalWins = this.gc.sessionDataBig.totalWins,
-					nuggets = this.gc.sessionDataBig.nuggets,
-					lastDailyRun = this.gc.sessionDataBig.lastDailyRun,
-					finishedTutorial = this.gc.sessionDataBig.finishedTutorial,
-					viewedReadThis = this.gc.sessionDataBig.viewedReadThis,
-					currentVersion = this.gc.version
-				});
+					File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
+				}
+				UnlockSaveData unlockSaveData = new UnlockSaveData();
+				unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
+				unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
+				unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
+				unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
+				unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
+				unlockSaveData.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
+				unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
+				unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
+				unlockSaveData.currentVersion = this.gc.version;
+				Debug.Log("SAVE UNLOCK DATA");
+				binaryFormatter.Serialize(fileStream, unlockSaveData);
 				fileStream.Close();
+				File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameUnlocks.dat", Application.persistentDataPath + "/CloudData/BackupGameUnlocks.dat");
 			}
 		}
 		catch
@@ -494,6 +503,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Scientist", "Agent", false);
 		this.AddUnlock("ShapeShifter", "Agent", false);
 		this.AddUnlock("Shopkeeper", "Agent", false);
+		this.AddUnlock("Slavemaster", "Agent", false);
 		this.AddUnlock("Soldier", "Agent", true);
 		this.AddUnlock("Thief", "Agent", true);
 		this.AddUnlock("Vampire", "Agent", false);
@@ -807,6 +817,10 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("FriendPhone", "Item", false, num5, num10);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Boombox");
+		unlock5 = new Unlock("Cigarettes", "Item", true, 0, num6);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("CigaretteLighter", "Item", true, 0, num6);
+		unlock6 = this.AddUnlock(unlock5);
 		GameController.gameController.sessionDataBig.extraUnlocks.Clear();
 		GameController.gameController.sessionDataBig.agentUnlocks.Clear();
 		GameController.gameController.sessionDataBig.homeBaseUnlocks.Clear();
@@ -924,6 +938,12 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "Shopkeeper":
 			if (myUnlock.progressCount >= 1500)
+			{
+				return true;
+			}
+			break;
+		case "Slavemaster":
+			if (myUnlock.progressCount >= this.slavemasterUnlockAmount)
 			{
 				return true;
 			}
@@ -1089,6 +1109,29 @@ public class Unlocks : MonoBehaviour
 				"</color>\n$",
 				myUnlock.progressCount,
 				" / $1500"
+			});
+			break;
+		}
+		case "Slavemaster":
+		{
+			text = string.Concat(new object[]
+			{
+				this.gc.nameDB.GetName("Purchase", "Unlock"),
+				"\n",
+				this.gc.nameDB.GetName("Slave", "Agent"),
+				" x",
+				this.slavemasterUnlockAmount
+			});
+			string text2 = text;
+			text = string.Concat(new object[]
+			{
+				text2,
+				"\n\n<color=cyan>",
+				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+				"</color>\n",
+				myUnlock.progressCount,
+				" / ",
+				this.slavemasterUnlockAmount
 			});
 			break;
 		}

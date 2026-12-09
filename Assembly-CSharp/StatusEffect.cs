@@ -19,5 +19,7 @@ public class StatusEffect
 
 	public bool dontRemoveOnDeath;
 
+	public bool removeOnKnockout;
+
 	public Agent causingAgent;
 }

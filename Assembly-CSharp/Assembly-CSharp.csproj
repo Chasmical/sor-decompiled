@@ -33,6 +33,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="AlienFXManagedWrapper3.5">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\AlienFXManagedWrapper3.5.dll</HintPath>
+    </Reference>
     <Reference Include="Assembly-CSharp-firstpass">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath>
     </Reference>
@@ -88,6 +91,7 @@
     <Compile Include="AILerp.cs" />
     <Compile Include="AIPath.cs" />
     <Compile Include="AirConditioner.cs" />
+    <Compile Include="AlienFX.cs" />
     <Compile Include="AmmoDispenser.cs" />
     <Compile Include="AnalyticsFunctions.cs" />
     <Compile Include="AnimatedLogo.cs" />

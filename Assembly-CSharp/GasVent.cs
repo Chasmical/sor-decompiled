@@ -151,10 +151,14 @@ public class GasVent : ObjectReal
 	{
 		Gas gas = this.gc.spawnerMain.SpawnGas(this, this.tr.position, this.contents, myAgent);
 		gas.syringe = this.syringe;
-		this.gc.audioHandler.Play(this, "GasSpawn");
 		if (this.extraVar == 1)
 		{
 			gas.neverGoAway = true;
+			this.gc.audioHandler.Play(this, "GasConstant");
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this, "GasSpawn");
 		}
 	}
 

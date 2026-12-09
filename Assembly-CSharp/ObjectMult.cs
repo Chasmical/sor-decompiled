@@ -2531,6 +2531,13 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Arrest());
 			}
 			break;
+		case "Enslave":
+			if (this.agent.arrestingAgent == null)
+			{
+				this.agent.statusEffects.StartEnslave((Agent)playfieldObject);
+				this.agent.statusEffects.StartCoroutine(this.agent.statusEffects.Enslave());
+			}
+			break;
 		case "InvisibleLimited":
 			if (!this.agent.invisible)
 			{
@@ -2642,6 +2649,12 @@ public class ObjectMult : NetworkBehaviour
 				if (!this.agent.localPlayer)
 				{
 					this.agent.statusEffects.StartArrest((Agent)playfieldObject);
+				}
+				break;
+			case "StartEnslave":
+				if (!this.agent.localPlayer)
+				{
+					this.agent.statusEffects.StartEnslave((Agent)playfieldObject);
 				}
 				break;
 			case "CantGoInvisible":
@@ -3932,7 +3945,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
 		}
-		if (invItem.invItemName != string.Empty && invItem.invItemName != null && !invItem.cantDrop)
+		if (invItem.invItemName != string.Empty && invItem.invItemName != null && !invItem.CantDrop(this.agent))
 		{
 			Item item = this.gc.spawnerMain.SpillItem(vector, invItem);
 			item.SetCantPickUp(false);
@@ -3952,7 +3965,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
 			}
-			if (invItem.invItemName != string.Empty && invItem.invItemName != null && !invItem.cantDrop)
+			if (invItem.invItemName != string.Empty && invItem.invItemName != null && !invItem.CantDrop(this.agent))
 			{
 				Item item = this.gc.spawnerMain.SpillItem(vector, invItem);
 				item.SetCantPickUp(false);
@@ -4353,7 +4366,12 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else if (!this.gc.serverPlayer && this.agent.isPlayer == 0)
 			{
-				this.gc.playerAgent.objectMult.CallCmdChangeHealthNPC(this.agent.objectNetID, (int)healthNum, text, (int)finalHealthNum, b);
+				NetworkInstanceId networkInstanceId2 = NetworkInstanceId.Invalid;
+				if (this.agent.justHitByAgent2 != null)
+				{
+					networkInstanceId2 = this.agent.justHitByAgent2.objectNetID;
+				}
+				this.gc.playerAgent.objectMult.CallCmdChangeHealthNPC(this.agent.objectNetID, (int)healthNum, text, (int)finalHealthNum, b, networkInstanceId2);
 			}
 			else if (this.gc.serverPlayer)
 			{
@@ -4370,12 +4388,20 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdChangeHealthNPC(NetworkInstanceId agentID, int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
+	public void CmdChangeHealthNPC(NetworkInstanceId agentID, int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar, NetworkInstanceId justHitByID)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
+			GameObject gameObject2 = NetworkServer.FindLocalObject(justHitByID);
+			if (gameObject2 != null)
+			{
+				Agent component2 = gameObject2.GetComponent<Agent>();
+				component.justHitByAgent = component2;
+				component.justHitByAgent2 = component2;
+				component.lastHitByAgent = component2;
+			}
 			component.statusEffects.ChangeHealth((float)healthNum, null, this.agent.objectNetID, (float)finalHealthNum, damagerObjectName, extraVar);
 		}
 	}
@@ -6472,7 +6498,7 @@ public class ObjectMult : NetworkBehaviour
 				case "Aligned":
 					num = 0;
 					break;
-				case "LightAligned":
+				case "Loyal":
 					num = 1;
 					break;
 				case "Friendly":
@@ -6507,7 +6533,7 @@ public class ObjectMult : NetworkBehaviour
 		case 0:
 			return "Aligned";
 		case 1:
-			return "LightAligned";
+			return "Loyal";
 		case 2:
 			return "Friendly";
 		case 3:
@@ -9392,6 +9418,12 @@ public class ObjectMult : NetworkBehaviour
 						this.previousOwnerID = this.ownerID;
 						this.agent.ownerID = this.ownerID;
 					}
+					if (this.previousKnockedOut != this.agent.knockedOut)
+					{
+						this.previousKnockedOut = this.agent.knockedOut;
+						this.agent.agentHitboxScript.wholeBodyMode = 0;
+						this.agent.agentHitboxScript.SetWBSprites();
+					}
 					if (this.previousArrested != this.agent.arrested)
 					{
 						this.previousArrested = this.agent.arrested;
@@ -10629,7 +10661,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdChangeHealthNPC called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdChangeHealthNPC(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (byte)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdChangeHealthNPC(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (byte)reader.ReadPackedUInt32(), reader.ReadNetworkId());
 	}
 
 	protected static void InvokeCmdCmdChangePlayerHealthBar(NetworkBehaviour obj, NetworkReader reader)
@@ -12991,7 +13023,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdChangeHealth");
 	}
 
-	public void CallCmdChangeHealthNPC(NetworkInstanceId agentID, int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
+	public void CallCmdChangeHealthNPC(NetworkInstanceId agentID, int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar, NetworkInstanceId justHitByID)
 	{
 		if (!NetworkClient.active)
 		{
@@ -13000,7 +13032,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdChangeHealthNPC(agentID, healthNum, damagerObjectName, finalHealthNum, extraVar);
+			this.CmdChangeHealthNPC(agentID, healthNum, damagerObjectName, finalHealthNum, extraVar, justHitByID);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -13013,6 +13045,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(damagerObjectName);
 		networkWriter.WritePackedUInt32((uint)finalHealthNum);
 		networkWriter.WritePackedUInt32((uint)extraVar);
+		networkWriter.Write(justHitByID);
 		base.SendCommandInternal(networkWriter, 0, "CmdChangeHealthNPC");
 	}
 

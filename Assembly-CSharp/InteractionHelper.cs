@@ -516,7 +516,7 @@ public class InteractionHelper : MonoBehaviour
 			else if (myObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)myObject;
-				if (!agent.dead)
+				if (!agent.dead && agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
 				{
 					this.agent.objectMult.InteractSuccess(agent);
 					agent.interactingAgent = this.agent;

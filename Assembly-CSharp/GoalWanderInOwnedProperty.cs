@@ -18,6 +18,10 @@ public class GoalWanderInOwnedProperty : Goal
 		{
 			this.agent.SetTraversable("IgnoreFireSpewer");
 		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 		GoalPathTo goalPathTo = new GoalPathTo();
 		if (this.agent.agentName == "Cop")
 		{

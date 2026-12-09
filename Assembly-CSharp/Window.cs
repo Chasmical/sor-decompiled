@@ -259,7 +259,6 @@ public class Window : ObjectReal
 		}
 		else if (!this.broken)
 		{
-			Debug.Log("BROKE");
 			this.Networkbroken = true;
 			this.meleeCanPass = true;
 			this.NetworkwindowMeleeCanPass = true;

@@ -179,7 +179,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -189,7 +189,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -199,7 +199,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -213,7 +213,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				else if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				else if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					if (completedAgent.mainGUI.showingInterface)
 					{
@@ -362,7 +362,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -372,7 +372,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -382,7 +382,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -392,7 +392,7 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
-				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -445,7 +445,7 @@ public class QuestNotification : MonoBehaviour
 		else
 		{
 			this.messageOnScreen = true;
-			if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+			if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 			{
 				yield return new WaitForSeconds(0.2f);
 			}
@@ -492,7 +492,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -502,7 +502,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -512,7 +512,7 @@ public class QuestNotification : MonoBehaviour
 							{
 								yield return null;
 							}
-							if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+							if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 							{
 								yield return new WaitForSeconds(0.2f);
 							}
@@ -522,7 +522,7 @@ public class QuestNotification : MonoBehaviour
 				else
 				{
 					this.messageOnScreen = true;
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -620,7 +620,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -630,7 +630,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -640,7 +640,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}
@@ -650,7 +650,7 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
-				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -706,6 +706,7 @@ public class QuestNotification : MonoBehaviour
 			this.gameIsOver = true;
 			this.gc.mainGUI.doingInitialCharacterSelect = false;
 			this.gc.audioHandler.MusicStop();
+			this.gc.alienFX.Death();
 			this.gc.saveGame.Invalidate();
 			if (this.gc.menuGUI.demoOver)
 			{
@@ -717,7 +718,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
@@ -727,7 +728,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						yield return null;
 					}
-					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+					if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 					{
 						yield return new WaitForSeconds(0.2f);
 					}
@@ -737,7 +738,7 @@ public class QuestNotification : MonoBehaviour
 						{
 							yield return null;
 						}
-						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f)
+						if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 						{
 							yield return new WaitForSeconds(0.2f);
 						}

@@ -56,6 +56,8 @@ public class Relationship
 
 	public bool sawBecomeHidden;
 
+	public bool secretHate;
+
 	public int hitNumberOfTimes;
 
 	public int hitNumberOfTimesInCombat;

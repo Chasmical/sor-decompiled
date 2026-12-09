@@ -403,7 +403,6 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			this.myMelee.agent.objectMult.CallCmdMeleeHitAftermath(otherAgent.objectNetID, meleeType);
 		}
-		Debug.Log(this.myMelee.invItem.invItemName);
 		if (meleeType == "ChloroformHankie")
 		{
 			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman)
@@ -494,12 +493,12 @@ public class MeleeHitbox : MonoBehaviour
 		else if (meleeType == "ChloroformHankieFail")
 		{
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
-			otherAgent.relationships.SetRelHate(this.myMelee.agent, 5);
+			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
 		}
 		else if (meleeType == "StealingGloveFail")
 		{
 			otherAgent.relationships.SetRel(this.myMelee.agent, "Hateful");
-			otherAgent.relationships.SetRelHate(this.myMelee.agent, 5);
+			otherAgent.relationships.AddRelHate(this.myMelee.agent, 5);
 		}
 	}
 
@@ -619,6 +618,7 @@ public class MeleeHitbox : MonoBehaviour
 							this.gc.ScreenShake(0.1f, 80f, Vector2.zero, this.myMelee.agent);
 							this.gc.FreezeFrames(0);
 						}
+						this.gc.alienFX.HitObject(this.myMelee.agent);
 						this.MeleeHitEffect(hitObject);
 						this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, Mathf.Clamp((float)objectReal2.damagedAmount / 100f + 0.05f, 0f, 0.25f), Mathf.Clamp((float)objectReal2.damagedAmount / 132f + 0.05f, 0f, 0.2f));
 						if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer > 0)
@@ -715,15 +715,15 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						flag2 = false;
 					}
-					else if ((this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "LightAligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && this.myMelee.agent.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && agent2.relationships.GetRel(this.myMelee.agent) != "Hateful")
+					else if ((this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Loyal" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && this.myMelee.agent.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && agent2.relationships.GetRel(this.myMelee.agent) != "Hateful")
 					{
 						flag2 = false;
 					}
-					else if ((agent2.relationships.GetRel(this.myMelee.agent) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "LightAligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && agent2.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && this.myMelee.agent.relationships.GetRel(agent2) != "Hateful")
+					else if ((agent2.relationships.GetRel(this.myMelee.agent) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Loyal" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && agent2.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && this.myMelee.agent.relationships.GetRel(agent2) != "Hateful")
 					{
 						flag2 = false;
 					}
-					if (this.myMelee.agent.employer != null && (this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "LightAligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && this.myMelee.agent.employer.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && agent2.relationships.GetRel(this.myMelee.agent) != "Hateful")
+					if (this.myMelee.agent.employer != null && (this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Loyal" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && this.myMelee.agent.employer.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && agent2.relationships.GetRel(this.myMelee.agent) != "Hateful")
 					{
 						flag2 = false;
 					}
@@ -777,6 +777,7 @@ public class MeleeHitbox : MonoBehaviour
 								this.gc.ScreenShake(0.2f, (float)Mathf.Clamp(15 * agent2.damagedAmount, 0, 500), Vector2.zero, this.myMelee.agent);
 							}
 						}
+						this.gc.alienFX.PlayerHitEnemy(this.myMelee.agent);
 						this.myMelee.agent.combat.meleeJustHitCooldown = this.myMelee.agent.combat.meleeJustHitTimeStart;
 						this.myMelee.agent.combat.meleeJustHitCloseCooldown = this.myMelee.agent.combat.meleeJustHitCloseTimeStart;
 						if (this.gc.serverPlayer)
@@ -987,6 +988,8 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myMelee.agent);
 						this.gc.FreezeFrames(1);
 					}
+					this.gc.alienFX.BlockAttack(this.myMelee.agent);
+					this.gc.alienFX.BlockAttack(melee.agent);
 					if (!this.myMelee.agent.inhuman && !melee.agent.inhuman)
 					{
 						this.gc.EnforcerAlertAttack(this.myMelee.agent, melee.agent, 7.4f);
@@ -1061,6 +1064,10 @@ public class MeleeHitbox : MonoBehaviour
 							Door.freerAgent = this.myMelee.agent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, true, this.myMelee.agent);
 							this.gc.audioHandler.Play(this.myMelee.agent, "WallDestroy");
+							if (hitObject.name.Contains("Glass"))
+							{
+								this.gc.audioHandler.Play(this.myMelee.agent, "WindowDamage");
+							}
 							hitObject.layer = 1;
 							hitObject.GetComponent<GraphUpdateScene>().Apply();
 							this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myMelee.agent);

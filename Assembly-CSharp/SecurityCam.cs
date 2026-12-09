@@ -298,9 +298,34 @@ public class SecurityCam : ObjectReal
 			{
 				this.buttons.Add("TurnCameraOn");
 			}
+			this.buttonsExtra.Add(string.Empty);
 			this.buttons.Add("CamerasCaptureOwners");
+			if (this.targets == "Owners")
+			{
+				this.buttonsExtra.Add(" *");
+			}
+			else
+			{
+				this.buttonsExtra.Add(string.Empty);
+			}
 			this.buttons.Add("CamerasCaptureNonOwners");
+			if (this.targets == "NonOwners")
+			{
+				this.buttonsExtra.Add(" *");
+			}
+			else
+			{
+				this.buttonsExtra.Add(string.Empty);
+			}
 			this.buttons.Add("CamerasCaptureEveryone");
+			if (this.targets == "Everyone")
+			{
+				this.buttonsExtra.Add(" *");
+			}
+			else
+			{
+				this.buttonsExtra.Add(string.Empty);
+			}
 		}
 		else
 		{
@@ -385,9 +410,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map56 == null)
+			if (SecurityCam.<>f__switch$map57 == null)
 			{
-				SecurityCam.<>f__switch$map56 = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map57 = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -403,7 +428,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map56.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map57.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -705,6 +730,7 @@ public class SecurityCam : ObjectReal
 				if (this.zRot <= this.initialRotation - 45f)
 				{
 					this.zRot = this.initialRotation - 45f;
+					this.gc.audioHandler.Stop(this, "SecurityCamTurn");
 					if (this.gc.serverPlayer)
 					{
 						this.NetworkcameraTurningState = 1;
@@ -719,6 +745,7 @@ public class SecurityCam : ObjectReal
 					if (this.pauseTime >= 2f)
 					{
 						this.pauseTime = 0f;
+						this.gc.audioHandler.Play(this, "SecurityCamTurn");
 						this.NetworkcameraTurningState = 2;
 					}
 				}
@@ -729,6 +756,7 @@ public class SecurityCam : ObjectReal
 				if (this.zRot >= this.initialRotation + 45f)
 				{
 					this.zRot = this.initialRotation + 45f;
+					this.gc.audioHandler.Stop(this, "SecurityCamTurn");
 					if (this.gc.serverPlayer)
 					{
 						this.NetworkcameraTurningState = 3;
@@ -741,6 +769,7 @@ public class SecurityCam : ObjectReal
 				if (this.pauseTime >= 2f)
 				{
 					this.pauseTime = 0f;
+					this.gc.audioHandler.Play(this, "SecurityCamTurn");
 					this.NetworkcameraTurningState = 0;
 				}
 			}

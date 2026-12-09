@@ -97,7 +97,10 @@ public class Hole : PlayfieldObject
 						{
 							component.brain.RemoveAllSubgoals(component.brain.Goals[0]);
 						}
-						component.brain.Goals.Clear();
+						if (this.gc.serverPlayer)
+						{
+							component.brain.Goals.Clear();
+						}
 						component.inCombat = false;
 						component.inFleeCombat = false;
 					}

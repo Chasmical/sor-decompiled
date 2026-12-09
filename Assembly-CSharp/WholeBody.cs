@@ -19,6 +19,8 @@ public class WholeBody : MonoBehaviour
 		{
 			if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
 			{
+				this.agent.deathMethod = "Charge";
+				this.agent.deathKiller = "Self";
 				this.agent.Damage(this.agent);
 			}
 			this.gc.audioHandler.Play(this.agent, "ChargeLand");

@@ -2971,13 +2971,43 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					num5++;
 				}
+				if (this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetChild(8).gameObject.activeSelf)
+				{
+					num5++;
+				}
+				if (this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetChild(9).gameObject.activeSelf)
+				{
+					num5++;
+				}
+				if (this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetChild(10).gameObject.activeSelf)
+				{
+					num5++;
+				}
+				if (this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetChild(11).gameObject.activeSelf)
+				{
+					num5++;
+				}
 				if (dir == "N")
 				{
-					this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num5);
+					if (this.curSelectedChild == 0)
+					{
+						this.curSelectedChild = num5;
+					}
+					else
+					{
+						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num5);
+					}
 				}
 				if (dir == "S")
 				{
-					this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num5);
+					if (this.curSelectedChild == num5)
+					{
+						this.curSelectedChild = 0;
+					}
+					else
+					{
+						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num5);
+					}
 				}
 				return this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 			}

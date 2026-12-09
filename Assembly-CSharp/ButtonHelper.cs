@@ -300,6 +300,18 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		case "ObjectButton8":
 			this.agent.worldSpaceGUI.PressedButton(8);
 			break;
+		case "ObjectButton9":
+			this.agent.worldSpaceGUI.PressedButton(9);
+			break;
+		case "ObjectButton10":
+			this.agent.worldSpaceGUI.PressedButton(10);
+			break;
+		case "ObjectButton11":
+			this.agent.worldSpaceGUI.PressedButton(11);
+			break;
+		case "ObjectButton12":
+			this.agent.worldSpaceGUI.PressedButton(12);
+			break;
 		case "TakeAllButton":
 			this.agent.worldSpaceGUI.TakeAllFromChest();
 			break;

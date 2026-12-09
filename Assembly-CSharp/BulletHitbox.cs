@@ -118,6 +118,10 @@ public class BulletHitbox : MonoBehaviour
 				agent.justHitByAgent = this.myBullet.agent;
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "Tranquilizer")
@@ -152,6 +156,41 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 0f);
+				}
+			}
+		}
+		else if (this.myBullet.bulletType == "Taser")
+		{
+			if (!this.myBullet.doingFakeHit)
+			{
+				if (flag)
+				{
+					if (this.gc.serverPlayer || agent.localPlayer)
+					{
+						agent.statusEffects.AddStatusEffectSpecial("Electrocuted", this.myBullet.agent, this.myBullet.agent);
+					}
+					if (this.gc.serverPlayer)
+					{
+						agent.relationships.AddRelHate(this.myBullet.agent, 5);
+						this.gc.tileInfo.DirtyWalls();
+						Noise noise2 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise2.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise2.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					}
+				}
+				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
+				if ((agent.isPlayer > 0 && agent.localPlayer) || (bulletPlayerNum > 0 && bulletLocalPlayer))
+				{
+					this.gc.FreezeFrames(1);
+				}
+				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "Dart")
@@ -175,9 +214,9 @@ public class BulletHitbox : MonoBehaviour
 							}
 							if (this.myBullet.agent != null && this.myBullet.agent.relationships.HurtFriendCheck(agent))
 							{
-								Noise noise2 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-								noise2.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-								noise2.transform.Translate(Vector3.up * -0.32f, Space.Self);
+								Noise noise3 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+								noise3.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+								noise3.transform.Translate(Vector3.up * -0.32f, Space.Self);
 							}
 						}
 						this.gc.tileInfo.DirtyWalls();
@@ -193,6 +232,10 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
+				if (agent != null && this.myBullet.agent != null && !this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 0f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "Shrink")
@@ -209,9 +252,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise3 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise3.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise3.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise4 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise4.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise4.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
@@ -220,6 +263,10 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "FreezeRay")
@@ -236,9 +283,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise4 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise4.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise4.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise5 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise5.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise5.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
 				}
 				this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
@@ -247,6 +294,10 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "WaterPistol")
@@ -262,9 +313,9 @@ public class BulletHitbox : MonoBehaviour
 					}
 					if (this.gc.serverPlayer)
 					{
-						Noise noise5 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-						noise5.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-						noise5.transform.Translate(Vector3.up * -0.32f, Space.Self);
+						Noise noise6 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						noise6.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+						noise6.transform.Translate(Vector3.up * -0.32f, Space.Self);
 						this.gc.tileInfo.DirtyWalls();
 					}
 				}
@@ -274,6 +325,10 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "LeafBlower")
@@ -283,15 +338,19 @@ public class BulletHitbox : MonoBehaviour
 				if (this.gc.serverPlayer)
 				{
 					agent.relationships.AddRelHate(this.myBullet.agent, 5);
-					Noise noise6 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-					noise6.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-					noise6.transform.Translate(Vector3.up * -0.32f, Space.Self);
+					Noise noise7 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+					noise7.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+					noise7.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
 				agent.movement.KnockBackBullet(this.myBullet.go, 200f, false, this.myBullet);
 				agent.justHitByAgent = this.myBullet.agent;
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
+				if (!this.myBullet.agent.inhuman && !agent.inhuman)
+				{
+					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == "Normal" || this.myBullet.bulletType == "Shotgun" || this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball")
@@ -303,9 +362,9 @@ public class BulletHitbox : MonoBehaviour
 			}
 			if (this.gc.serverPlayer)
 			{
-				Noise noise7 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-				noise7.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-				noise7.transform.Translate(Vector3.up * -0.32f, Space.Self);
+				Noise noise8 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+				noise8.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+				noise8.transform.Translate(Vector3.up * -0.32f, Space.Self);
 			}
 			if (agent.justDied && agent.tickEndDamage == 0)
 			{
@@ -436,6 +495,11 @@ public class BulletHitbox : MonoBehaviour
 									this.myBullet.BulletHitEffect(hitObject);
 									this.DestroyBullet(hitObject);
 								}
+								else if (this.myBullet.bulletType == "Taser")
+								{
+									this.myBullet.BulletHitEffect(hitObject);
+									this.DestroyBullet(hitObject);
+								}
 								else if (this.myBullet.bulletType == "Dart")
 								{
 									this.myBullet.BulletHitEffect(hitObject);
@@ -481,6 +545,14 @@ public class BulletHitbox : MonoBehaviour
 						if (!objectReal.notRealObject && !objectReal.OnFloor && (flag4 || flag5))
 						{
 							if (this.myBullet.bulletType == "Tranquilizer")
+							{
+								this.myBullet.BulletHitEffect(hitObject);
+								if (this.gc.serverPlayer)
+								{
+									objectReal.DamagedObject(null, 0f);
+								}
+							}
+							else if (this.myBullet.bulletType == "Taser")
 							{
 								this.myBullet.BulletHitEffect(hitObject);
 								if (this.gc.serverPlayer)
@@ -628,15 +700,15 @@ public class BulletHitbox : MonoBehaviour
 						bool flag6 = true;
 						if (this.myBullet.agent != null)
 						{
-							if ((this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" || this.myBullet.agent.relationships.GetRel(agent3) == "LightAligned" || this.myBullet.agent.relationships.GetRel(agent3) == "Submissive") && this.myBullet.agent.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && agent3.relationships.GetRel(this.myBullet.agent) != "Hateful")
+							if ((this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" || this.myBullet.agent.relationships.GetRel(agent3) == "Loyal" || this.myBullet.agent.relationships.GetRel(agent3) == "Submissive") && this.myBullet.agent.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && agent3.relationships.GetRel(this.myBullet.agent) != "Hateful")
 							{
 								flag6 = false;
 							}
-							else if ((agent3.relationships.GetRel(this.myBullet.agent) == "Aligned" || agent3.relationships.GetRel(this.myBullet.agent) == "LightAligned" || agent3.relationships.GetRel(this.myBullet.agent) == "Submissive") && agent3.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && this.myBullet.agent.relationships.GetRel(agent3) != "Hateful")
+							else if ((agent3.relationships.GetRel(this.myBullet.agent) == "Aligned" || agent3.relationships.GetRel(this.myBullet.agent) == "Loyal" || agent3.relationships.GetRel(this.myBullet.agent) == "Submissive") && agent3.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && this.myBullet.agent.relationships.GetRel(agent3) != "Hateful")
 							{
 								flag6 = false;
 							}
-							if (this.myBullet.agent.employer != null && (this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" || this.myBullet.agent.relationships.GetRel(agent3) == "LightAligned" || this.myBullet.agent.relationships.GetRel(agent3) == "Submissive") && this.myBullet.agent.employer.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && agent3.relationships.GetRel(this.myBullet.agent) != "Hateful")
+							if (this.myBullet.agent.employer != null && (this.myBullet.agent.relationships.GetRel(agent3) == "Aligned" || this.myBullet.agent.relationships.GetRel(agent3) == "Loyal" || this.myBullet.agent.relationships.GetRel(agent3) == "Submissive") && this.myBullet.agent.employer.statusEffects.hasTrait("DontHitAligned") && agent3.killForQuest == null && agent3.relationships.GetRel(this.myBullet.agent) != "Hateful")
 							{
 								flag6 = false;
 							}
@@ -703,6 +775,17 @@ public class BulletHitbox : MonoBehaviour
 								if (!this.myBullet.fakeDestroyed)
 								{
 									this.gc.audioHandler.Play(agent3, "TranquilizerHitAgent");
+								}
+							}
+							else if (this.myBullet.bulletType == "Taser")
+							{
+								if (!this.myBullet.doingFakeHit && !fromClient)
+								{
+									this.HitAftermath(agent3, num, flag, fromClient);
+								}
+								if (!this.myBullet.fakeDestroyed)
+								{
+									this.gc.audioHandler.Play(agent3, "TaserHitAgent");
 								}
 							}
 							else if (this.myBullet.bulletType == "Dart")
@@ -777,11 +860,11 @@ public class BulletHitbox : MonoBehaviour
 									}
 									else if (this.myBullet.bulletType == "Water")
 									{
-										this.gc.audioHandler.Play(agent3, "WaterHitShort");
+										this.gc.audioHandler.Play(agent3, "WaterHit");
 									}
 									else if (this.myBullet.bulletType == "Fireball")
 									{
-										this.gc.audioHandler.Play(agent3, "FireHit");
+										this.gc.audioHandler.Play(agent3, "FireballHitAgent");
 									}
 									else
 									{

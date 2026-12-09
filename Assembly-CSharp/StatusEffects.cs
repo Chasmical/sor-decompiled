@@ -27,6 +27,8 @@ public class StatusEffects : MonoBehaviour
 
 	private bool dontDoBloodExplosion;
 
+	private bool slaveHelmetGonnaBlow;
+
 	public bool justRevived;
 
 	private bool killProfiterActivated;
@@ -36,6 +38,8 @@ public class StatusEffects : MonoBehaviour
 	private bool removingAllStatusEffects;
 
 	private bool removingAllTraits;
+
+	private GameObject electrocutionParticles;
 
 	public bool justExitedBox;
 
@@ -125,7 +129,15 @@ public class StatusEffects : MonoBehaviour
 		{
 			return;
 		}
-		if ((this.agent.finishedLevel || this.agent.finishedLevelImmediate || this.agent.finishedLevelRealMult || this.agent.objectMultExtra.finishedLevel) && !this.agent.suicided)
+		if (this.agent.ghost && this.agent.skillPoints.justGainedLevel)
+		{
+			return;
+		}
+		if (this.agent.dead && this.agent.skillPoints.justGainedLevel && !this.agent.teleporting && !this.agent.suicided && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && !this.agent.objectMultExtra.finishedLevel)
+		{
+			return;
+		}
+		if ((this.agent.finishedLevel || this.agent.finishedLevelImmediate || this.agent.finishedLevelRealMult || this.agent.objectMultExtra.finishedLevel) && !this.agent.suicided && healthNum < 0f)
 		{
 			return;
 		}
@@ -189,12 +201,12 @@ public class StatusEffects : MonoBehaviour
 							}
 							else
 							{
-								if ((relationship.relType == "Aligned" || relationship.relType == "LightAligned") && !this.agent.dead && healthNum != -200f)
+								if ((relationship.relType == "Aligned" || relationship.relType == "Loyal") && !this.agent.dead && healthNum != -200f)
 								{
 									healthNum = (float)Mathf.Clamp((int)(healthNum / 3f), -1000, -1);
 									flag2 = true;
 								}
-								if ((relationship2.relType == "Aligned" || relationship2.relType == "LightAligned") && this.agent.justHitByAgent2.isPlayer == 0 && !this.agent.dead && healthNum != -200f && !flag2)
+								if ((relationship2.relType == "Aligned" || relationship2.relType == "Loyal") && this.agent.justHitByAgent2.isPlayer == 0 && !this.agent.dead && healthNum != -200f && !flag2)
 								{
 									healthNum = (float)Mathf.Clamp((int)(healthNum / 3f), -1000, -1);
 								}
@@ -238,10 +250,10 @@ public class StatusEffects : MonoBehaviour
 											this.agent.justHitByAgent2.relationships.SetRel(agent, "Hateful");
 										}
 									}
-									if (rel == "LightAligned")
+									if (rel == "Loyal")
 									{
 										string rel2 = agent.relationships.GetRel(this.agent.justHitByAgent2);
-										if (rel2 != "Aligned" && rel2 != "LightAligned" && agent.movement.HasLOSObject360(this.agent))
+										if (rel2 != "Aligned" && rel2 != "Loyal" && agent.movement.HasLOSObject360(this.agent))
 										{
 											agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
 											agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
@@ -267,6 +279,10 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.RemoveStatusEffect("Dizzy");
 				}
+				if (this.hasStatusEffect("Electrocuted"))
+				{
+					this.RemoveStatusEffect("Electrocuted");
+				}
 			}
 			if (healthNum != -200f && !flag)
 			{
@@ -277,6 +293,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						num3 = num2;
 					}
+					this.gc.alienFX.PlayerHurt(this.agent);
 					if (this.agent.critted && !this.agent.dead)
 					{
 						this.gc.spawnerMain.SpawnStatusText(this.agent, "PlayerHealthDownCrit", Mathf.Abs(num3).ToString(), cameFromClient);
@@ -340,11 +357,13 @@ public class StatusEffects : MonoBehaviour
 				}
 				else
 				{
+					this.gc.alienFX.GainHealth(this.agent);
 					this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUp", this.gc.nameDB.GetName("FullHealth", "StatusEffect"), cameFromClient);
 				}
 			}
 			else if (!this.agent.finishedLevel)
 			{
+				this.gc.alienFX.GainHealth(this.agent);
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "HealthUp", healthNum.ToString(), cameFromClient);
 			}
 		}
@@ -523,11 +542,14 @@ public class StatusEffects : MonoBehaviour
 				this.agent.pathing = 0;
 				this.agent.movement.PathStop();
 				this.agent.brain.active = false;
-				if (this.agent.brain.Goals.Count > 0)
+				if (this.gc.serverPlayer)
 				{
-					this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+					if (this.agent.brain.Goals.Count > 0)
+					{
+						this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+					}
+					this.agent.brain.Goals.Clear();
 				}
-				this.agent.brain.Goals.Clear();
 				this.agent.inCombat = false;
 				this.agent.inFleeCombat = false;
 				if (this.agent.isPlayer > 0)
@@ -541,10 +563,6 @@ public class StatusEffects : MonoBehaviour
 					this.agent.job = string.Empty;
 					this.agent.jobBig = string.Empty;
 					this.agent.following = null;
-					if (this.agent.employer != null)
-					{
-						Debug.LogError("ADSDASD " + this.agent.employer);
-					}
 					this.agent.SetTraversable(string.Empty);
 				}
 				if (this.agent.lightReal != null)
@@ -754,10 +772,6 @@ public class StatusEffects : MonoBehaviour
 			this.agent.job = string.Empty;
 			this.agent.jobBig = string.Empty;
 			this.agent.following = null;
-			if (this.agent.employer != null)
-			{
-				Debug.LogError("ADSDASD " + this.agent.employer);
-			}
 			this.agent.SetTraversable(string.Empty);
 			this.agent.agentHitboxScript.eyesWBGO.SetActive(true);
 			if (this.agent.lastHitByAgent != null && !this.agent.resurrect && !flag7)
@@ -766,22 +780,29 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.agent.isPlayer > 0)
 			{
-				this.SetupDeath(damagerObject, flag7);
-				if (this.gc.coopMode || this.gc.multiplayerMode || (this.gc.fourPlayerMode && !this.gc.arcadeMode))
+				if (this.agent.possessing)
 				{
-					if (this.agent.fellInHole)
-					{
-						this.RespawnAsGhost();
-					}
-					else
-					{
-						base.StartCoroutine(this.WaitForGhostRespawn());
-					}
+					this.agent.resurrect = true;
 				}
-				else if (this.gc.arcadeMode)
+				this.SetupDeath(damagerObject, flag7);
+				if (!this.agent.resurrect)
 				{
-					Debug.Log("SETUPDEATH 2" + this.agent);
-					base.StartCoroutine(this.WaitForArcadeContinue());
+					if (this.gc.coopMode || this.gc.multiplayerMode || (this.gc.fourPlayerMode && !this.gc.arcadeMode))
+					{
+						if (this.agent.fellInHole)
+						{
+							this.RespawnAsGhost();
+						}
+						else
+						{
+							base.StartCoroutine(this.WaitForGhostRespawn());
+						}
+					}
+					else if (this.gc.arcadeMode)
+					{
+						Debug.Log("SETUPDEATH 2" + this.agent);
+						base.StartCoroutine(this.WaitForArcadeContinue());
+					}
 				}
 			}
 			else
@@ -831,7 +852,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				if (flag12 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7))))
 				{
-					if (this.gc.multiplayerMode)
+					if (this.gc.multiplayerMode && !this.dontDoBloodExplosion)
 					{
 						this.agent.objectMult.Gib(0);
 					}
@@ -993,6 +1014,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.invisible = true;
 		this.agent.objectSprite.RefreshRenderer();
 		this.agent.objectMult.BecomeHidden();
+		this.gc.audioHandler.Play(this.agent, "Hide");
 		if (this.gc.loadComplete)
 		{
 			for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -1041,6 +1063,7 @@ public class StatusEffects : MonoBehaviour
 		Debug.Log("UnHide");
 		this.agent.objectMultExtra.Networkhidden = false;
 		this.agent.objectMult.BecomeNotHidden();
+		this.gc.audioHandler.Play(this.agent, "UnHide");
 		if (this.agent.hiddenInObject != null)
 		{
 			this.agent.hiddenInObject.agentHiding = null;
@@ -1106,7 +1129,16 @@ public class StatusEffects : MonoBehaviour
 			if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode || this.agent.isPlayer == 0)
 			{
 				this.agent.inventory.UnequipArmor();
-				this.agent.inventory.UnequipArmorHead();
+				bool flag = false;
+				if (this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+				{
+					base.StartCoroutine(this.UnequipSlaveHelmetLate());
+					flag = true;
+				}
+				if (!flag)
+				{
+					this.agent.inventory.UnequipArmorHead(false);
+				}
 			}
 			this.agent.inventory.UnequipWeapon(false);
 		}
@@ -1188,7 +1220,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				foreach (InvItem invItem3 in this.agent.inventory.InvItemList)
 				{
-					if (invItem3.invItemName != null && invItem3.doSpill)
+					if (invItem3.invItemName != null && invItem3.doSpill && (!(invItem3.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow))
 					{
 						Item item3 = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem3);
 						item3.SetCantPickUp(false);
@@ -1212,7 +1244,7 @@ public class StatusEffects : MonoBehaviour
 						vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.mostRecentLandPos2, null, 0.96f, 1.6f, false, false);
 					}
 					InvItem invItem4 = this.agent.inventory.InvItemList[i];
-					if (invItem4.invItemName != string.Empty && invItem4.invItemName != null && !invItem4.cantDrop)
+					if (invItem4.invItemName != string.Empty && invItem4.invItemName != null && !invItem4.CantDrop(this.agent) && (!(invItem4.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow))
 					{
 						Item item4 = this.gc.spawnerMain.SpillItem(vector, invItem4);
 						item4.SetCantPickUp(false);
@@ -1365,7 +1397,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if (num2 > 0 && this.agent.lastHitByAgent != null)
+			if (num2 > 0 && this.agent.isPlayer == 0 && this.agent.lastHitByAgent != null)
 			{
 				this.agent.lastHitByAgent.skillPoints.AddPoints("FreedSlave", num2);
 			}
@@ -1394,7 +1426,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				text2 = this.gc.nameDB.GetName(this.agent.deathKiller, "Agent");
 			}
-			bool flag = false;
+			bool flag2 = false;
 			if (this.agent.lastHitByAgent != null && this.agent.lastHitByAgent.isPlayer != 0)
 			{
 				if (this.agent.lastHitByAgent != this.agent)
@@ -1407,7 +1439,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.objectMult.SendChatAnnouncement("DiedPlayer", this.agent.lastHitByAgent.playerUniqueID, text);
 					}
-					flag = true;
+					flag2 = true;
 				}
 				else
 				{
@@ -1419,10 +1451,10 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.objectMult.SendChatAnnouncement("DiedSelf", text, string.Empty);
 					}
-					flag = true;
+					flag2 = true;
 				}
 			}
-			if (text2 != string.Empty && !flag)
+			if (text2 != string.Empty && !flag2)
 			{
 				if (this.agent.knockedOut)
 				{
@@ -1432,9 +1464,9 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.agent.objectMult.SendChatAnnouncement("DiedAgent", text2, text);
 				}
-				flag = true;
+				flag2 = true;
 			}
-			if (text2 == string.Empty && !flag)
+			if (text2 == string.Empty && !flag2)
 			{
 				if (this.agent.knockedOut)
 				{
@@ -1486,7 +1518,11 @@ public class StatusEffects : MonoBehaviour
 
 	public void NormalGib()
 	{
-		if (!this.agent.disappeared)
+		if (this.slaveHelmetGonnaBlow)
+		{
+			this.SlaveHelmetBlow();
+		}
+		else if (!this.agent.disappeared)
 		{
 			this.Disappear();
 			if (this.gc.bloodEnabled)
@@ -1515,6 +1551,10 @@ public class StatusEffects : MonoBehaviour
 					this.gc.spawnerMain.SpawnParticleEffect("BloodExplosion", this.agent.tr.position, 0f);
 					this.gc.audioHandler.Play(this.agent, "AgentGib");
 				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "CannibalFinish");
+				}
 			}
 			else
 			{
@@ -1530,7 +1570,11 @@ public class StatusEffects : MonoBehaviour
 
 	public void IceGib()
 	{
-		if (!this.agent.disappeared)
+		if (this.slaveHelmetGonnaBlow)
+		{
+			this.SlaveHelmetBlow();
+		}
+		else if (!this.agent.disappeared)
 		{
 			this.Disappear();
 			if ((!this.agent.overHole || this.agent.underWater) && this.gc.bloodEnabled)
@@ -1635,6 +1679,23 @@ public class StatusEffects : MonoBehaviour
 		yield return null;
 		this.agent.fakeDead = false;
 		yield break;
+	}
+
+	private IEnumerator UnequipSlaveHelmetLate()
+	{
+		this.slaveHelmetGonnaBlow = true;
+		yield return new WaitForSeconds(1f);
+		this.SlaveHelmetBlow();
+		yield break;
+	}
+
+	private void SlaveHelmetBlow()
+	{
+		if (this.slaveHelmetGonnaBlow)
+		{
+			this.slaveHelmetGonnaBlow = false;
+			this.agent.inventory.UnequipArmorHead(false);
+		}
 	}
 
 	public void RespawnAsGhost()
@@ -2017,7 +2078,7 @@ public class StatusEffects : MonoBehaviour
 		List<InvItem> list = new List<InvItem>();
 		foreach (InvItem invItem in this.agent.agentInvDatabase.InvItemList)
 		{
-			if (invItem.itemType == "WeaponProjectile" && invItem.invItemCount < invItem.maxAmmo && !invItem.noRefills)
+			if (invItem.itemType == "WeaponProjectile" && invItem.invItemCount < invItem.maxAmmo && !invItem.noRefills && !invItem.Categories.Contains("NotRealWeapons"))
 			{
 				list.Add(invItem);
 			}
@@ -2153,7 +2214,7 @@ public class StatusEffects : MonoBehaviour
 			num2 = 30;
 			goto IL_052E;
 		case "Electrocuted":
-			num2 = 2;
+			num2 = 4;
 			goto IL_052E;
 		case "ElectroTouch":
 			num2 = 30;
@@ -2378,6 +2439,7 @@ public class StatusEffects : MonoBehaviour
 			bool flag = true;
 			bool flag2 = false;
 			bool flag3 = false;
+			bool flag4 = false;
 			switch (statusEffectName)
 			{
 			case "AboveTheLaw":
@@ -2388,6 +2450,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Acid":
 				this.AddictCheck();
+				flag4 = true;
 				break;
 			case "AlwaysCrit":
 				this.AddictCheck();
@@ -2401,15 +2464,18 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Cyanide":
 				this.AddictCheck();
+				flag4 = true;
 				break;
 			case "DecreaseAllStats":
 				this.AddictCheck();
 				break;
 			case "Dizzy":
 				this.AddictCheck();
+				flag4 = true;
 				break;
 			case "DizzyB":
 				this.AddictCheck();
+				flag4 = true;
 				break;
 			case "Drunk":
 				this.AddictCheck();
@@ -2419,6 +2485,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Enraged":
 				this.AddictCheck();
+				flag4 = true;
 				break;
 			case "Fast":
 				this.AddictCheck();
@@ -2426,6 +2493,7 @@ public class StatusEffects : MonoBehaviour
 			case "Giant":
 				this.AddictCheck();
 				flag = false;
+				flag4 = true;
 				break;
 			case "HearingBlocked":
 				this.AddictCheck();
@@ -2441,13 +2509,16 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Invincible":
 				this.AddictCheck();
+				flag4 = true;
 				break;
 			case "Invisible":
 				this.AddictCheck();
 				flag = false;
+				flag4 = true;
 				break;
 			case "InvisibleLimited":
 				flag = false;
+				flag4 = true;
 				break;
 			case "KillerThrower":
 				this.AddictCheck();
@@ -2476,6 +2547,7 @@ public class StatusEffects : MonoBehaviour
 			case "Shrunk":
 				this.AddictCheck();
 				flag = false;
+				flag4 = true;
 				break;
 			case "Slow":
 				this.AddictCheck();
@@ -2490,6 +2562,7 @@ public class StatusEffects : MonoBehaviour
 					this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
 				}
 				flag = false;
+				flag4 = true;
 				break;
 			case "Weak":
 				this.AddictCheck();
@@ -2499,6 +2572,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					flag = false;
 				}
+				this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
 				break;
 			case "FeelingGood":
 				if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
@@ -2508,6 +2582,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "WerewolfEffect":
 				flag = false;
+				flag4 = true;
 				break;
 			}
 			num = this.GetStatusEffectTime(statusEffectName);
@@ -2520,19 +2595,19 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.CreateBuffText(statusEffectName, cameFromClient);
 			}
-			bool flag4 = false;
+			bool flag5 = false;
 			if (this.StatusEffectList != null)
 			{
 				foreach (StatusEffect statusEffect in this.StatusEffectList)
 				{
 					if (statusEffect.statusEffectName == statusEffectName)
 					{
-						flag4 = true;
+						flag5 = true;
 						statusEffect.curTime = num;
 					}
 				}
 			}
-			if (!flag4)
+			if (!flag5)
 			{
 				StatusEffect statusEffect2 = new StatusEffect();
 				statusEffect2.statusEffectName = statusEffectName;
@@ -2541,6 +2616,7 @@ public class StatusEffects : MonoBehaviour
 				statusEffect2.infiniteTime = flag2;
 				statusEffect2.keepBetweenLevels = flag;
 				statusEffect2.dontRemoveOnDeath = flag3;
+				statusEffect2.removeOnKnockout = flag4;
 				statusEffect2.causingAgent = causingAgent;
 				this.StatusEffectList.Add(statusEffect2);
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
@@ -2569,9 +2645,9 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (canContinue && this.StatusEffectList != null)
 		{
-			while ((myStatusEffect.curTime > 0 && this.hasStatusEffect(myStatusEffect.statusEffectName) && (!this.agent.disappeared || this.agent.objectMultExtra.notReadyToEnterLevel || this.agent.fellInHole || this.agent.teleporting)) || this.agent.fellInHole || this.agent.teleporting)
+			while ((myStatusEffect.curTime > 0 && this.hasStatusEffect(myStatusEffect.statusEffectName) && (!this.agent.disappeared || this.agent.objectMultExtra.notReadyToEnterLevel || this.agent.fellInHole || this.agent.teleporting)) || this.agent.fellInHole || this.agent.teleporting || this.agent.knockedOut)
 			{
-				if (!this.agent.fellInHole && !this.agent.teleporting && this.gc.loadComplete)
+				if (!this.agent.fellInHole && !this.agent.teleporting && !this.agent.knockedOut && this.gc.loadComplete)
 				{
 					if (!myStatusEffect.infiniteTime)
 					{
@@ -2621,7 +2697,14 @@ public class StatusEffects : MonoBehaviour
 					case "Tranquilized":
 						if (this.agent.tranqTime != 0 && this.agent.tranqTime != 10)
 						{
-							this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", string.Empty + (10 - this.agent.tranqTime));
+							if (this.agent.isPlayer == 0)
+							{
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", string.Empty + (10 - this.agent.tranqTime));
+							}
+							else
+							{
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSend", string.Empty + (10 - this.agent.tranqTime), this.agent.objectNetID);
+							}
 						}
 						this.agent.tranqTime++;
 						break;
@@ -2644,10 +2727,10 @@ public class StatusEffects : MonoBehaviour
 						showTextOnRemoval = false;
 						break;
 					}
-					IL_04E8:
+					IL_056F:
 					if (this.agent.tranqTime != 11 || this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
-						goto IL_06B3;
+						goto IL_073A;
 					}
 					this.agent.NetworkknockedOut = true;
 					this.gc.tileInfo.DirtyWalls();
@@ -2666,12 +2749,12 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
 						this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
-						goto IL_06B3;
+						goto IL_073A;
 					}
-					goto IL_06B3;
-					goto IL_04E8;
+					goto IL_073A;
+					goto IL_056F;
 				}
-				IL_06B3:
+				IL_073A:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -2801,7 +2884,7 @@ public class StatusEffects : MonoBehaviour
 				flag = false;
 				foreach (StatusEffect statusEffect in this.StatusEffectList)
 				{
-					if ((!(statusEffect.statusEffectName == "Resurrection") && !(statusEffect.statusEffectName == "ExtraLife") && !statusEffect.dontRemoveOnDeath) || !this.agent.dead)
+					if ((!(statusEffect.statusEffectName == "Resurrection") && !(statusEffect.statusEffectName == "ExtraLife") && !statusEffect.dontRemoveOnDeath && (statusEffect.removeOnKnockout || !this.agent.knockedOut || this.agent.isPlayer == 0)) || !this.agent.dead)
 					{
 						bool flag2 = true;
 						if (this.agent.resurrect)
@@ -2880,9 +2963,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map78 == null)
+			if (StatusEffects.<>f__switch$map79 == null)
 			{
-				StatusEffects.<>f__switch$map78 = new Dictionary<string, int>(24)
+				StatusEffects.<>f__switch$map79 = new Dictionary<string, int>(24)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -2911,7 +2994,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map78.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map79.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -3074,6 +3157,11 @@ public class StatusEffects : MonoBehaviour
 				this.CantDoAnything();
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyBStarsHigh");
 				break;
+			case "Electrocuted":
+				this.agent.electrocuted = true;
+				this.electrocutionParticles = this.agent.SpawnParticleEffect("Electrocution", new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.1f, this.agent.tr.position.z));
+				this.CantDoAnything();
+				break;
 			case "Enraged":
 			{
 				this.agent.enraged = true;
@@ -3170,7 +3258,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent3 = this.gc.agentList[k];
 					if (agent3 != this.agent && agent3.agentName == "Hobo" && agent3.isPlayer == 0)
 					{
-						agent3.relationships.SetRel(this.agent, "LightAligned");
+						agent3.relationships.SetRel(this.agent, "Loyal");
 					}
 				}
 				break;
@@ -3455,6 +3543,24 @@ public class StatusEffects : MonoBehaviour
 					this.agent.formerPossessor = null;
 				}
 				break;
+			case "Electrocuted":
+				this.agent.electrocuted = false;
+				if (this.electrocutionParticles != null)
+				{
+					this.electrocutionParticles.GetComponent<ParticleSystem>().Stop();
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+				}
+				this.gc.tileInfo.DirtyWalls();
+				this.agent.runBackToPosition = true;
+				if (this.agent.lastHitByAgent != null && this.agent.movement.HasLOSObject360(this.agent.lastHitByAgent))
+				{
+					this.agent.justHitByAgent = this.agent.lastHitByAgent;
+					this.agent.attackCooldown = 2f;
+				}
+				break;
 			case "Enraged":
 			{
 				this.agent.enraged = false;
@@ -3468,11 +3574,14 @@ public class StatusEffects : MonoBehaviour
 					this.agent.pathing = 0;
 					this.agent.movement.PathStop();
 					this.agent.brain.active = false;
-					if (this.agent.brain.Goals.Count > 0)
+					if (this.gc.serverPlayer)
 					{
-						this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+						if (this.agent.brain.Goals.Count > 0)
+						{
+							this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+						}
+						this.agent.brain.Goals.Clear();
 					}
-					this.agent.brain.Goals.Clear();
 					this.agent.mostRecentGoal = string.Empty;
 					this.agent.NetworkmostRecentGoalByte = 0;
 					Goal goal = new Goal();
@@ -3824,27 +3933,29 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			else if (effect == "Electrocuted" && !this.hasStatusEffect("Electrocuted"))
+			else if (effect == "Electrocuted")
 			{
-				this.agent.statusEffects.AddStatusEffect("Electrocuted");
 				this.agent.lastHitByAgent = causingAgent;
-				this.agent.justHitByAgent2 = causingAgent;
-				this.agent.deathMethod = "Electrocuted";
-				if (causingAgent != null)
+				if (this.agent.underWater || this.gc.tileInfo.GetTileData(this.agent.tr.position).spillWater)
 				{
-					this.agent.deathKiller = causingAgent.agentName;
+					this.agent.deathMethod = "Electrocuted";
+					if (this.agent.lastHitByAgent != null)
+					{
+						this.agent.justHitByAgent2 = this.agent.lastHitByAgent;
+						this.agent.deathKiller = this.agent.lastHitByAgent.agentName;
+					}
+					if (this.gc.challenges.Contains("LowHealth"))
+					{
+						this.agent.statusEffects.ChangeHealth(-15f);
+					}
+					else
+					{
+						this.agent.statusEffects.ChangeHealth(-30f);
+					}
 				}
-				if (this.gc.challenges.Contains("LowHealth"))
+				if (!this.hasStatusEffect("Electrocuted"))
 				{
-					this.agent.statusEffects.ChangeHealth(-10f);
-				}
-				else
-				{
-					this.agent.statusEffects.ChangeHealth(-20f);
-				}
-				if (damagerAgent != this.agent && damagerAgent != null)
-				{
-					this.agent.relationships.AddRelHate(damagerAgent, 5);
+					this.agent.statusEffects.AddStatusEffect("Electrocuted");
 				}
 			}
 			else if (effect == "Cyanide" && !this.hasStatusEffect("Cyanide"))
@@ -4213,11 +4324,14 @@ public class StatusEffects : MonoBehaviour
 			this.agent.pathing = 0;
 			this.agent.movement.PathStop();
 			this.agent.brain.active = false;
-			if (this.agent.brain.Goals.Count > 0)
+			if (this.gc.serverPlayer)
 			{
-				this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+				if (this.agent.brain.Goals.Count > 0)
+				{
+					this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+				}
+				this.agent.brain.Goals.Clear();
 			}
-			this.agent.brain.Goals.Clear();
 			this.agent.inCombat = false;
 			this.agent.inFleeCombat = false;
 		}
@@ -4234,9 +4348,20 @@ public class StatusEffects : MonoBehaviour
 			if (agent != this.agent && !agent.dead)
 			{
 				Relationship relationship = agent.relationships.RelDic[this.agent.UID];
-				if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "LightAligned" && agent.employer != this.agent)
+				if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent.employer != this.agent)
 				{
 					flag = false;
+					Debug.Log(string.Concat(new object[]
+					{
+						"Can't Go Invisible: ",
+						agent,
+						" - ",
+						relationship.HasLOS(string.Empty),
+						" - ",
+						relationship.relType,
+						" - ",
+						agent.employer
+					}));
 					if (this.agent.localPlayer)
 					{
 						this.CantGoInvisible();
@@ -4338,6 +4463,63 @@ public class StatusEffects : MonoBehaviour
 	}
 
 	public IEnumerator Arrest()
+	{
+		int myTime = 0;
+		do
+		{
+			if (myTime == 0 && this.agent.arrestingAgent != null)
+			{
+				this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, this.agent.arrestingAgent, "Normal", this.agent.arrestingAgent);
+				myTime = 5;
+			}
+			myTime--;
+			if (this.agent.arrestingAgent != null)
+			{
+				yield return new WaitForSeconds(0.1f);
+			}
+		}
+		while (this.agent.arrestingAgent != null);
+		yield break;
+	}
+
+	public void StartEnslave(Agent chosenAgent)
+	{
+		chosenAgent.StopInteraction(true);
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.agent.objectMult.SpecialAbility("StartEnslave", chosenAgent);
+		}
+		chosenAgent.interactingAgent = this.agent;
+		chosenAgent.NetworksomeoneInteracting = true;
+		this.agent.interactionHelper.interactionObject = chosenAgent.go;
+		if (this.agent.localPlayer)
+		{
+			this.agent.worldSpaceGUI.ShowObjectNameDisplay();
+			this.agent.worldSpaceGUI.objectNameDisplayText.text = chosenAgent.agentRealName;
+			this.agent.StartCoroutine(chosenAgent.Operating(this.agent, null, 2f, true, "Enslaving"));
+		}
+		if (this.gc.multiplayerMode)
+		{
+			this.agent.interactionHelper.boxCollider2D.size = new Vector2(1.7f, 1.7f);
+		}
+		chosenAgent.relationships.SetRelHate(this.agent, 15);
+		this.agent.arrestingAgent = chosenAgent;
+		chosenAgent.gettingArrestedByAgent = this.agent;
+		this.agent.pathing = 0;
+		this.agent.movement.PathStop();
+		chosenAgent.pathing = 0;
+		chosenAgent.movement.PathStop();
+		chosenAgent.playerDir = "X";
+		chosenAgent.Networksleeping = false;
+		chosenAgent.cantSleep = true;
+		chosenAgent.agentHitboxScript.UpdateAnim();
+		if (this.gc.serverPlayer)
+		{
+			chosenAgent.statusEffects.RemoveStatusEffect("Electrocuted");
+		}
+	}
+
+	public IEnumerator Enslave()
 	{
 		int myTime = 0;
 		do
@@ -4682,7 +4864,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (relationship.toldJoke == 0)
 						{
-							if (jokeLanded || relationship.relType == "Aligned" || relationship.relType == "LightAligned" || relationship.relType == "Submissive" || agent2.employer == this.agent)
+							if (jokeLanded || relationship.relType == "Aligned" || relationship.relType == "Loyal" || relationship.relType == "Submissive" || agent2.employer == this.agent)
 							{
 								relationship.toldJoke = 1;
 								int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
@@ -4695,7 +4877,7 @@ public class StatusEffects : MonoBehaviour
 								}
 								if (relationship.relType == "Annoyed")
 								{
-									agent2.relationships.SetRel(this.agent, "LightAligned");
+									agent2.relationships.SetRel(this.agent, "Loyal");
 									agent2.relationships.SetStrikes(this.agent, 0);
 								}
 								else if (relationship.relType == "Neutral")
@@ -4706,7 +4888,7 @@ public class StatusEffects : MonoBehaviour
 									}
 									else
 									{
-										agent2.relationships.SetRel(this.agent, "LightAligned");
+										agent2.relationships.SetRel(this.agent, "Loyal");
 									}
 								}
 								else if (relationship.relType == "Friendly")
@@ -4717,7 +4899,7 @@ public class StatusEffects : MonoBehaviour
 									}
 									else
 									{
-										agent2.relationships.SetRel(this.agent, "LightAligned");
+										agent2.relationships.SetRel(this.agent, "Loyal");
 									}
 								}
 							}
@@ -4755,7 +4937,7 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						else if (relationship.toldJoke == 1 || relationship.relType == "Aligned" || relationship.relType == "LightAligned" || relationship.relType == "Submissive" || agent2.employer == this.agent)
+						else if (relationship.toldJoke == 1 || relationship.relType == "Aligned" || relationship.relType == "Loyal" || relationship.relType == "Submissive" || agent2.employer == this.agent)
 						{
 							int num3 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 							agent2.SayDialogue("Laugh_" + num3);
@@ -4885,30 +5067,15 @@ public class StatusEffects : MonoBehaviour
 				if (rel == "Aligned" && agent != this.agent)
 				{
 					string rel3 = agent.relationships.GetRel(this.agent);
-					Debug.Log(string.Concat(new object[] { "ALIGNED: ", chosenAgent, " - ", agent }));
-					if (rel3 != "Aligned")
+					if (rel3 != "Aligned" && agent.relationships.RelDic[this.agent.UID].hasLOS)
 					{
-						Debug.Log(string.Concat(new object[]
-						{
-							"ALIGNED2: ",
-							this.agent,
-							" - ",
-							chosenAgent,
-							" - ",
-							agent,
-							" - ",
-							agent.relationships.RelDic[this.agent.UID].hasLOS
-						}));
-						if (agent.relationships.RelDic[this.agent.UID].hasLOS)
-						{
-							this.haters.Add(agent);
-						}
+						this.haters.Add(agent);
 					}
 				}
-				if (rel == "LightAligned" && agent != this.agent)
+				if (rel == "Loyal" && agent != this.agent)
 				{
 					string rel4 = agent.relationships.GetRel(this.agent);
-					if (rel4 != "Aligned" && rel4 != "LightAligned" && agent.relationships.RelDic[this.agent.UID].hasLOS)
+					if (rel4 != "Aligned" && rel4 != "Loyal" && agent.relationships.RelDic[this.agent.UID].hasLOS)
 					{
 						this.haters.Add(agent);
 					}
@@ -4931,7 +5098,6 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
 		}
-		Debug.Log("HATERS: " + this.haters.Count);
 		if (this.gc.serverPlayer)
 		{
 			this.Possess(chosenAgent);
@@ -4964,7 +5130,6 @@ public class StatusEffects : MonoBehaviour
 		this.RemoveTrait("NoFollowers");
 		this.agent.shirtless = false;
 		this.agent.pantsless = false;
-		this.agent.agentHitboxScript.eyesColor = Color.white;
 		if (this.agent.localPlayer)
 		{
 			this.agent.specialAbilityIndicator.Revert();
@@ -5003,24 +5168,28 @@ public class StatusEffects : MonoBehaviour
 				this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
 				this.gc.backupAgent1.relationships.CopyRelationships(this.agent);
 				this.gc.backupAgent1.healthMax = this.agent.healthMax;
+				this.gc.backupAgent1.relationships.CopySpecialInvDatabase(chosenAgent);
 			}
 			else if (this.agent.isPlayer == 2)
 			{
 				this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
 				this.gc.backupAgent2.relationships.CopyRelationships(this.agent);
 				this.gc.backupAgent2.healthMax = this.agent.healthMax;
+				this.gc.backupAgent2.relationships.CopySpecialInvDatabase(chosenAgent);
 			}
 			else if (this.agent.isPlayer == 3)
 			{
 				this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
 				this.gc.backupAgent3.relationships.CopyRelationships(this.agent);
 				this.gc.backupAgent3.healthMax = this.agent.healthMax;
+				this.gc.backupAgent3.relationships.CopySpecialInvDatabase(chosenAgent);
 			}
 			else if (this.agent.isPlayer == 4)
 			{
 				this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
 				this.gc.backupAgent4.relationships.CopyRelationships(this.agent);
 				this.gc.backupAgent4.healthMax = this.agent.healthMax;
+				this.gc.backupAgent4.relationships.CopySpecialInvDatabase(chosenAgent);
 			}
 		}
 		else if (this.agent.playerColor == 1)
@@ -5028,24 +5197,28 @@ public class StatusEffects : MonoBehaviour
 			this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
 			this.gc.backupAgent1.relationships.CopyRelationships(this.agent);
 			this.gc.backupAgent1.healthMax = this.agent.healthMax;
+			this.gc.backupAgent1.relationships.CopySpecialInvDatabase(chosenAgent);
 		}
 		else if (this.agent.playerColor == 2)
 		{
 			this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
 			this.gc.backupAgent2.relationships.CopyRelationships(this.agent);
 			this.gc.backupAgent2.healthMax = this.agent.healthMax;
+			this.gc.backupAgent2.relationships.CopySpecialInvDatabase(chosenAgent);
 		}
 		else if (this.agent.playerColor == 3)
 		{
 			this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
 			this.gc.backupAgent3.relationships.CopyRelationships(this.agent);
 			this.gc.backupAgent3.healthMax = this.agent.healthMax;
+			this.gc.backupAgent3.relationships.CopySpecialInvDatabase(chosenAgent);
 		}
 		else if (this.agent.playerColor == 4)
 		{
 			this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
 			this.gc.backupAgent4.relationships.CopyRelationships(this.agent);
 			this.gc.backupAgent4.healthMax = this.agent.healthMax;
+			this.gc.backupAgent4.relationships.CopySpecialInvDatabase(chosenAgent);
 		}
 		bool flag2 = false;
 		if (this.agent.invisible)
@@ -5132,6 +5305,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.inventory.UnequipWeapon();
 		}
+		this.agent.agentHitboxScript.eyesColor = Color.red;
 		this.agent.FindSpeed();
 	}
 
@@ -5160,10 +5334,6 @@ public class StatusEffects : MonoBehaviour
 				agent.job = string.Empty;
 				agent.jobBig = string.Empty;
 				agent.following = null;
-				if (this.agent.employer != null)
-				{
-					Debug.LogError("ADSDASD " + this.agent.employer);
-				}
 				agent.SetTraversable(string.Empty);
 				agent.killsForEmployer = 0;
 			}
@@ -5225,20 +5395,12 @@ public class StatusEffects : MonoBehaviour
 		{
 			flag = true;
 		}
-		if (this.hasStatusEffect("Giant"))
-		{
-			this.RemoveStatusEffect("Giant");
-		}
-		if (this.hasStatusEffect("Shrunk"))
-		{
-			this.RemoveStatusEffect("Shrunk");
-		}
 		this.gc.spawnerMain.TransformAgent(this.agent, "ShapeShifter", "Possessing");
 		if (flag)
 		{
 			this.agent.invisible = true;
 		}
-		this.agent.wasPossessing = false;
+		base.StartCoroutine(this.Depossess2());
 		if (agent != null)
 		{
 			agent.relationships.CopyRelationships(this.agent);
@@ -5250,21 +5412,37 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.backupAgent1.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent1);
+				}
 			}
 			else if (this.agent.isPlayer == 2)
 			{
 				this.gc.backupAgent2.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent2);
+				}
 			}
 			else if (this.agent.isPlayer == 3)
 			{
 				this.gc.backupAgent3.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent3);
+				}
 			}
 			else if (this.agent.isPlayer == 4)
 			{
 				this.gc.backupAgent4.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent4);
+				}
 			}
 		}
 		else
@@ -5277,21 +5455,37 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.backupAgent1.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent1);
+				}
 			}
 			else if (this.agent.playerColor == 2)
 			{
 				this.gc.backupAgent2.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent2);
+				}
 			}
 			else if (this.agent.playerColor == 3)
 			{
 				this.gc.backupAgent3.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent3);
+				}
 			}
 			else if (this.agent.playerColor == 4)
 			{
 				this.gc.backupAgent4.NetworkagentName = "ShapeShifter";
 				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+				if (agent != null)
+				{
+					agent.relationships.CopySpecialInvDatabase(this.gc.backupAgent4);
+				}
 			}
 		}
 		if (this.agent.localPlayer)
@@ -5339,6 +5533,14 @@ public class StatusEffects : MonoBehaviour
 		this.AddTrait("Diminutive", true);
 		this.AddTrait("Naked", true);
 		this.AddTrait("NoFollowers", true);
+		if (this.hasStatusEffect("Giant"))
+		{
+			this.RemoveStatusEffect("Giant");
+		}
+		if (this.hasStatusEffect("Shrunk"))
+		{
+			this.RemoveStatusEffect("Shrunk");
+		}
 		for (int k = 0; k < this.tempTraitList.Count; k++)
 		{
 			this.AddTrait(this.tempTraitList[k].traitName);
@@ -5361,18 +5563,21 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.gc.serverPlayer)
 		{
-			if (invItem != null)
+			if (agent != null)
 			{
-				base.StartCoroutine(this.ExchangeSlaveHelmet(agent, invItem));
-			}
-			bool flag2 = false;
-			for (int m = 0; m < this.agent.slaveOwners.Count; m++)
-			{
-				agent.slaveOwners.Add(this.agent.slaveOwners[m]);
-			}
-			if (flag2)
-			{
-				this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+				if (invItem != null)
+				{
+					base.StartCoroutine(this.ExchangeSlaveHelmet(agent, invItem));
+				}
+				bool flag2 = false;
+				for (int m = 0; m < this.agent.slaveOwners.Count; m++)
+				{
+					agent.slaveOwners.Add(this.agent.slaveOwners[m]);
+				}
+				if (flag2)
+				{
+					this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+				}
 			}
 			if (this.agent.slaveOwners.Count > 0)
 			{
@@ -5396,6 +5601,13 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.inventory.equippedSpecialAbility.invItemCount = 5;
 		this.agent.FindSpeed();
+	}
+
+	private IEnumerator Depossess2()
+	{
+		yield return null;
+		this.agent.wasPossessing = false;
+		yield break;
 	}
 
 	public void PossessClientLight(string agentType)
@@ -5454,7 +5666,7 @@ public class StatusEffects : MonoBehaviour
 		this.storedTransformHealth = this.agent.health;
 		float z = this.agent.tr.eulerAngles.z;
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
-		this.gc.audioHandler.Play(this.agent, "Possess");
+		this.gc.audioHandler.Play(this.agent, "WerewolfTransform");
 		if (this.agent.localPlayer)
 		{
 			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
@@ -5640,7 +5852,7 @@ public class StatusEffects : MonoBehaviour
 		float z = this.agent.tr.eulerAngles.z;
 		this.agent.usesNewHead = false;
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
-		this.gc.audioHandler.Play(this.agent, "Depossess");
+		this.gc.audioHandler.Play(this.agent, "WerewolfTransformBack");
 		if (this.agent.localPlayer)
 		{
 			this.agent.inventory.buffDisplay.RemoveSpecialAbility();
@@ -5719,7 +5931,6 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.AddTrait(this.tempTraitList[k].traitName);
 		}
-		this.agent.transforming = false;
 		if (!isDead)
 		{
 			if (flag)
@@ -5737,9 +5948,13 @@ public class StatusEffects : MonoBehaviour
 			}
 			base.StartCoroutine(this.WerewolfTransformBack2(z));
 		}
-		else if (flag)
+		else
 		{
-			this.agent.health = 0f;
+			if (flag)
+			{
+				this.agent.health = 0f;
+			}
+			this.agent.transforming = false;
 		}
 		this.agent.inventory.fist.hitSoundType = "Normal";
 		bool flag3 = true;
@@ -5768,11 +5983,10 @@ public class StatusEffects : MonoBehaviour
 
 	public IEnumerator WerewolfTransformBack2(float myAngle)
 	{
-		Debug.Log("DIZZYA");
 		yield return null;
+		this.agent.transforming = false;
 		if (!this.agent.finishedLevel && !this.agent.dead && this.agent.localPlayer)
 		{
-			Debug.Log("DIZZYB");
 			this.AddStatusEffect("DizzyB");
 			this.agent.inventory.equippedSpecialAbility.invItemCount = 20;
 			if (this.agent.inventory.buffDisplay != null)
@@ -5823,6 +6037,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "ChloroformHankie":
 				this.RechargeSpecialAbility(abilityName);
+				this.SpecialAbilityInterfaceCheck();
+				break;
+			case "Enslave":
 				this.SpecialAbilityInterfaceCheck();
 				break;
 			case "Handcuffs":
@@ -5881,7 +6098,7 @@ public class StatusEffects : MonoBehaviour
 									if (doAttack)
 									{
 										this.specialAttackAimObject = component;
-										this.agent.inventory.equippedSpecialAbility.invItemCount = 10;
+										this.agent.inventory.equippedSpecialAbility.invItemCount = 5;
 										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
 									}
 									return component;
@@ -5967,14 +6184,14 @@ public class StatusEffects : MonoBehaviour
 				}
 				return agent;
 			}
-			if (specialAbility == "Handcuffs")
+			if (specialAbility == "Enslave")
 			{
 				for (int k = 0; k < this.agent.interactionHelper.TriggerList.Count; k++)
 				{
 					if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
 					{
 						Agent component3 = this.agent.interactionHelper.TriggerList[k].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component3.dead && !component3.ghost && !this.agent.ghost && !component3.hologram && (!(component3.mostRecentGoal == "Battle") || !(component3.opponent == this.agent)) && component3.isPlayer == 0 && !component3.enforcer && !component3.inhuman && this.agent.movement.HasLOSObject(component3, "360", false, true))
+						if (!component3.dead && !component3.ghost && !this.agent.ghost && !component3.hologram && (!(component3.mostRecentGoal == "Battle") || !(component3.opponent == this.agent)) && component3.isPlayer == 0 && !component3.inhuman && component3.statusEffects.hasStatusEffect("Electrocuted") && this.agent.movement.HasLOSObject(component3, "360", false, true) && component3.slaveOwners.Count == 0)
 						{
 							string rel3 = component3.relationships.GetRel(this.agent);
 							float num5 = Vector2.Distance(this.agent.tr.position, component3.tr.position);
@@ -5993,33 +6210,59 @@ public class StatusEffects : MonoBehaviour
 				}
 				return agent;
 			}
-			if (specialAbility == "Possess")
+			if (specialAbility == "Handcuffs")
 			{
 				for (int l = 0; l < this.agent.interactionHelper.TriggerList.Count; l++)
 				{
 					if (this.agent.interactionHelper.TriggerList[l].CompareTag("AgentSprite"))
 					{
 						Agent component4 = this.agent.interactionHelper.TriggerList[l].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component4.dead && !component4.ghost && !this.agent.ghost && !component4.hologram && !component4.inhuman && (!component4.movement.HasLOSObjectBehind(this.agent) || component4.sleeping) && component4.isPlayer == 0 && component4.bitingAgent == null && component4.agentName != "WerewolfB" && (!(component4.mostRecentGoal == "Battle") || !(component4.opponent == this.agent)) && (this.agent.movement.HasLOSObject360IncludingObjects(component4) || component4.sleeping))
+						if (!component4.dead && !component4.ghost && !this.agent.ghost && !component4.hologram && (!(component4.mostRecentGoal == "Battle") || !(component4.opponent == this.agent)) && component4.isPlayer == 0 && !component4.enforcer && !component4.inhuman && this.agent.movement.HasLOSObject(component4, "360", false, true))
 						{
-							component4.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-							if (!this.gc.tileInfo.IsOverlapping(component4.agentHelperTr.position, "Wall") || component4.sleeping)
+							string rel4 = component4.relationships.GetRel(this.agent);
+							float num6 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
+							if (component4.go == this.agent.interactionHelper.highlightedObject && (rel4 == "Hateful" || rel4 == "Annoyed"))
 							{
-								component4.agentHelperTr.localPosition = Vector3.zero;
-								string rel4 = component4.relationships.GetRel(this.agent);
-								float num6 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
-								if (component4.go == this.agent.interactionHelper.highlightedObject && (rel4 == "Hateful" || rel4 == "Annoyed"))
+								agent = component4;
+								break;
+							}
+							if (num6 < num)
+							{
+								agent = component4;
+								num = num6;
+							}
+						}
+					}
+				}
+				return agent;
+			}
+			if (specialAbility == "Possess")
+			{
+				for (int m = 0; m < this.agent.interactionHelper.TriggerList.Count; m++)
+				{
+					if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
+					{
+						Agent component5 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<Agent>();
+						if (!component5.dead && !component5.ghost && !this.agent.ghost && !component5.hologram && !component5.inhuman && (!component5.movement.HasLOSObjectBehind(this.agent) || component5.sleeping) && component5.isPlayer == 0 && component5.bitingAgent == null && component5.agentName != "WerewolfB" && (!(component5.mostRecentGoal == "Battle") || !(component5.opponent == this.agent)) && (this.agent.movement.HasLOSObject360IncludingObjects(component5) || component5.sleeping))
+						{
+							component5.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+							if (!this.gc.tileInfo.IsOverlapping(component5.agentHelperTr.position, "Wall") || component5.sleeping)
+							{
+								component5.agentHelperTr.localPosition = Vector3.zero;
+								string rel5 = component5.relationships.GetRel(this.agent);
+								float num7 = Vector2.Distance(this.agent.tr.position, component5.tr.position);
+								if (component5.go == this.agent.interactionHelper.highlightedObject && (rel5 == "Hateful" || rel5 == "Annoyed"))
 								{
-									agent = component4;
+									agent = component5;
 									break;
 								}
-								if (num6 < num)
+								if (num7 < num)
 								{
-									agent = component4;
-									num = num6;
+									agent = component5;
+									num = num7;
 								}
 							}
-							component4.agentHelperTr.localPosition = Vector3.zero;
+							component5.agentHelperTr.localPosition = Vector3.zero;
 						}
 					}
 				}
@@ -6027,26 +6270,26 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (specialAbility == "Toss")
 			{
-				for (int m = 0; m < this.agent.interactionHelper.TriggerList.Count; m++)
+				for (int n = 0; n < this.agent.interactionHelper.TriggerList.Count; n++)
 				{
-					if (this.agent.interactionHelper.TriggerList[m].CompareTag("ObjectRealSprite"))
+					if (this.agent.interactionHelper.TriggerList[n].CompareTag("ObjectRealSprite"))
 					{
 						ObjectReal objectReal2;
-						if (this.agent.interactionHelper.TriggerList[m].name.Contains("ExtraSprite"))
+						if (this.agent.interactionHelper.TriggerList[n].name.Contains("ExtraSprite"))
 						{
-							objectReal2 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<ObjectReal>();
+							objectReal2 = this.agent.interactionHelper.TriggerList[n].transform.parent.transform.parent.GetComponent<ObjectReal>();
 						}
 						else
 						{
-							objectReal2 = this.agent.interactionHelper.TriggerList[m].transform.parent.GetComponent<ObjectReal>();
+							objectReal2 = this.agent.interactionHelper.TriggerList[n].transform.parent.GetComponent<ObjectReal>();
 						}
 						if (objectReal2.pickUppable && objectReal2.fire == null && !objectReal2.destroying && !objectReal2.tempNoInteractions && this.agent.agentSpriteTransform.localScale.x == 1f)
 						{
-							float num7 = Vector2.Distance(this.agent.tr.position, objectReal2.tr.position);
-							if (num7 < num2 && this.agent.movement.HasLOSObjectInteract(objectReal2.objectSprite.go))
+							float num8 = Vector2.Distance(this.agent.tr.position, objectReal2.tr.position);
+							if (num8 < num2 && this.agent.movement.HasLOSObjectInteract(objectReal2.objectSprite.go))
 							{
 								objectReal = objectReal2;
-								num2 = num7;
+								num2 = num8;
 							}
 						}
 					}
@@ -6143,7 +6386,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						break;
 					}
-					case "Handcuffs":
+					case "Enslave":
 					{
 						bool flag4 = false;
 						if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
@@ -6151,18 +6394,36 @@ public class StatusEffects : MonoBehaviour
 							Agent agent4 = (Agent)this.FindSpecialAbilityObject();
 							if (agent4 != null)
 							{
-								if (agent4.statusEffects.IsInnocent(this.agent))
-								{
-									this.agent.specialAbilityIndicator.ShowIndicator(agent4, "Handcuffs", "Innocent");
-								}
-								else
-								{
-									this.agent.specialAbilityIndicator.ShowIndicator(agent4, "Handcuffs", "Guilty");
-								}
+								this.agent.specialAbilityIndicator.ShowIndicator(agent4, "Enslave");
 								flag4 = true;
 							}
 						}
 						if (!flag4)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "Handcuffs":
+					{
+						bool flag5 = false;
+						if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
+						{
+							Agent agent5 = (Agent)this.FindSpecialAbilityObject();
+							if (agent5 != null)
+							{
+								if (agent5.statusEffects.IsInnocent(this.agent))
+								{
+									this.agent.specialAbilityIndicator.ShowIndicator(agent5, "Handcuffs", "Innocent");
+								}
+								else
+								{
+									this.agent.specialAbilityIndicator.ShowIndicator(agent5, "Handcuffs", "Guilty");
+								}
+								flag5 = true;
+							}
+						}
+						if (!flag5)
 						{
 							this.agent.specialAbilityIndicator.Revert();
 						}
@@ -6179,22 +6440,22 @@ public class StatusEffects : MonoBehaviour
 						}
 						else if (this.CanShowSpecialAbilityIndicator())
 						{
-							bool flag5 = true;
+							bool flag6 = true;
 							for (int i = 0; i < this.gc.agentList.Count; i++)
 							{
-								Agent agent5 = this.gc.agentList[i];
-								if (agent5 != this.agent && !agent5.dead)
+								Agent agent6 = this.gc.agentList[i];
+								if (agent6 != this.agent && !agent6.dead)
 								{
-									Relationship relationship = agent5.relationships.RelDic[this.agent.UID];
-									if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "LightAligned" && agent5.employer != this.agent)
+									Relationship relationship = agent6.relationships.RelDic[this.agent.UID];
+									if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent6.employer != this.agent)
 									{
 										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-										flag5 = false;
+										flag6 = false;
 										break;
 									}
 								}
 							}
-							if (flag5)
+							if (flag6)
 							{
 								for (int j = 0; j < this.gc.objectRealList.Count; j++)
 								{
@@ -6204,13 +6465,13 @@ public class StatusEffects : MonoBehaviour
 										if (securityCam.agentsInView.Contains(this.agent) && !securityCam.destroyed && securityCam.functional)
 										{
 											this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-											flag5 = false;
+											flag6 = false;
 											break;
 										}
 									}
 								}
 							}
-							if (flag5)
+							if (flag6)
 							{
 								this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
 							}
@@ -6218,34 +6479,15 @@ public class StatusEffects : MonoBehaviour
 						break;
 					case "Possess":
 					{
-						bool flag6 = false;
+						bool flag7 = false;
 						if (!this.agent.possessing && this.CanShowSpecialAbilityIndicator())
 						{
-							Agent agent6 = (Agent)this.FindSpecialAbilityObject();
-							if (agent6 != null)
-							{
-								flag6 = true;
-								this.agent.specialAbilityIndicator.ShowIndicator(agent6, "Possess");
-							}
-						}
-						if (!flag6)
-						{
-							this.agent.specialAbilityIndicator.Revert();
-						}
-						break;
-					}
-					case "StealingGlove":
-					{
-						bool flag7 = false;
-						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
-						{
-							Agent agent7 = this.CanSpecialAttack(false);
+							Agent agent7 = (Agent)this.FindSpecialAbilityObject();
 							if (agent7 != null)
 							{
-								this.agent.specialAbilityIndicator.ShowIndicator(agent7, "Steal");
 								flag7 = true;
+								this.agent.specialAbilityIndicator.ShowIndicator(agent7, "Possess");
 							}
-							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
 						}
 						if (!flag7)
 						{
@@ -6253,19 +6495,38 @@ public class StatusEffects : MonoBehaviour
 						}
 						break;
 					}
-					case "Toss":
+					case "StealingGlove":
 					{
 						bool flag8 = false;
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
+						{
+							Agent agent8 = this.CanSpecialAttack(false);
+							if (agent8 != null)
+							{
+								this.agent.specialAbilityIndicator.ShowIndicator(agent8, "Steal");
+								flag8 = true;
+							}
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+						}
+						if (!flag8)
+						{
+							this.agent.specialAbilityIndicator.Revert();
+						}
+						break;
+					}
+					case "Toss":
+					{
+						bool flag9 = false;
 						if (this.agent.hoistingObject == null && this.CanShowSpecialAbilityIndicator())
 						{
 							ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
 							if (objectReal != null)
 							{
-								flag8 = true;
+								flag9 = true;
 								this.agent.specialAbilityIndicator.ShowIndicator(objectReal, "Toss");
 							}
 						}
-						if (!flag8)
+						if (!flag9)
 						{
 							this.agent.specialAbilityIndicator.Revert();
 						}
@@ -6369,7 +6630,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.objectMult.chargingSpecialCharge = true;
 				this.gc.audioHandler.Play(this.agent, "ChargePrepare");
 				break;
-			case "Handcuffs":
+			case "Enslave":
 				if (this.agent.arrestingAgent == null)
 				{
 					Agent agent3 = (Agent)this.FindSpecialAbilityObject();
@@ -6377,15 +6638,52 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (agent3.gettingArrestedByAgent == null && agent3.objectMult.gettingBitByAgent == null)
 						{
+							if (this.agent.CanHaveMoreFollowers(true))
+							{
+								this.ExitBox(false);
+								this.StartEnslave(agent3);
+								if (this.gc.serverPlayer)
+								{
+									base.StartCoroutine(this.Enslave());
+								}
+								else
+								{
+									this.agent.objectMult.SpecialAbility("Enslave", agent3);
+								}
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this.agent, "CantDo");
+							}
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				break;
+			case "Handcuffs":
+				if (this.agent.arrestingAgent == null)
+				{
+					Agent agent4 = (Agent)this.FindSpecialAbilityObject();
+					if (agent4 != null)
+					{
+						if (agent4.gettingArrestedByAgent == null && agent4.objectMult.gettingBitByAgent == null)
+						{
 							this.ExitBox(false);
-							this.StartArrest(agent3);
+							this.StartArrest(agent4);
 							if (this.gc.serverPlayer)
 							{
 								base.StartCoroutine(this.Arrest());
 							}
 							else
 							{
-								this.agent.objectMult.SpecialAbility("Arrest", agent3);
+								this.agent.objectMult.SpecialAbility("Arrest", agent4);
 							}
 						}
 						else
@@ -6456,10 +6754,10 @@ public class StatusEffects : MonoBehaviour
 			case "Possess":
 				if (this.agent.isPlayer > 0)
 				{
-					Agent agent4 = (Agent)this.FindSpecialAbilityObject();
-					if (agent4 != null)
+					Agent agent5 = (Agent)this.FindSpecialAbilityObject();
+					if (agent5 != null && !this.agent.wasPossessing)
 					{
-						if (agent4.killForQuest != null || agent4.rescueForQuest != null || agent4.questGiverQuest != null || agent4.questEnderQuest != null)
+						if (agent5.killForQuest != null || agent5.rescueForQuest != null || agent5.questGiverQuest != null || agent5.questEnderQuest != null)
 						{
 							this.agent.SayDialogue("TooImportantToPossess");
 							this.gc.audioHandler.Play(this.agent, "CantDo");
@@ -6473,7 +6771,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.gc.audioHandler.Play(this.agent, "CantDo");
 						}
-						else if (agent4.gettingArrestedByAgent != null || agent4.objectMult.gettingBitByAgent != null)
+						else if (agent5.gettingArrestedByAgent != null || agent5.objectMult.gettingBitByAgent != null)
 						{
 							this.gc.audioHandler.Play(this.agent, "CantDo");
 						}
@@ -6481,12 +6779,12 @@ public class StatusEffects : MonoBehaviour
 						{
 							if (this.gc.serverPlayer)
 							{
-								this.PossessStart(agent4);
-								this.agent.objectMult.SpecialAbility("Possess", agent4, agent4.agentName);
+								this.PossessStart(agent5);
+								this.agent.objectMult.SpecialAbility("Possess", agent5, agent5.agentName);
 							}
 							else
 							{
-								this.agent.objectMult.SpecialAbility("PossessStart", agent4);
+								this.agent.objectMult.SpecialAbility("PossessStart", agent5);
 							}
 						}
 						else

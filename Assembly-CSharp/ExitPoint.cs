@@ -68,6 +68,7 @@ public class ExitPoint : ObjectReal
 				}
 				else
 				{
+					myAgent.finishedLevelImmediate = true;
 					if (myAgent.possessing)
 					{
 						if (this.gc.serverPlayer)

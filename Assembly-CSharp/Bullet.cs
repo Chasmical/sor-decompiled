@@ -489,6 +489,11 @@ public class Bullet : PlayfieldObject
 			this.damage = 0;
 			this.speed = 17;
 			break;
+		case "Taser":
+			component.SetSprite(component.GetSpriteIdByName("TaserBullet"));
+			this.damage = 0;
+			this.speed = 17;
+			break;
 		case "Dart":
 			component.SetSprite(component.GetSpriteIdByName("TranquilizerDart"));
 			this.damage = 0;
@@ -578,6 +583,9 @@ public class Bullet : PlayfieldObject
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
 		case "Tranquilizer":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
+		case "Taser":
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
 		case "Dart":
@@ -700,6 +708,11 @@ public class Bullet : PlayfieldObject
 						else if (this.bulletType == "Tranquilizer")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
+							this.gc.audioHandler.Play(this, "BulletHitWall");
+						}
+						else if (this.bulletType == "Taser")
+						{
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTaser", this.tr.position, this.tr.eulerAngles.z);
 							this.gc.audioHandler.Play(this, "BulletHitWall");
 						}
 						else if (this.bulletType == "Dart")

@@ -1579,7 +1579,7 @@ public class AgentHitbox : MonoBehaviour
 			}
 			try
 			{
-				if (this.agent.objectMult.gettingBitByAgent != null || this.agent.aboutToCombust)
+				if (this.agent.objectMult.gettingBitByAgent != null || this.agent.aboutToCombust || this.agent.electrocuted)
 				{
 					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesWideStrings[num]));
 				}
@@ -2327,7 +2327,7 @@ public class AgentHitbox : MonoBehaviour
 				if (agent.underBox || agent.invisible)
 				{
 					string rel = this.agent.relationships.GetRel(agent);
-					if (!this.agent.sleeping && (rel == "Hateful" || rel == "Annoyed" || (rel == "Neutral" && this.agent.objectMult.modProtectsProperty > 0)))
+					if (!this.agent.sleeping && !this.agent.dead && (rel == "Hateful" || rel == "Annoyed" || (rel == "Neutral" && this.agent.objectMult.modProtectsProperty > 0)))
 					{
 						agent.statusEffects.ExitBox(true);
 						this.gc.spawnerMain.SpawnNoise(agent.tr.position, 1f, null, null, agent);
@@ -2362,7 +2362,7 @@ public class AgentHitbox : MonoBehaviour
 		if (other.CompareTag("AgentSprite") && this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer)
 		{
 			Agent agent = other.GetComponent<ObjectSprite>().agent;
-			if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.sleeping && !this.agent.sleeping && !agent.objectMult.gettingBitByAgent && !this.agent.objectMult.gettingBitByAgent && !agent.gettingArrestedByAgent && !this.agent.gettingArrestedByAgent && this.agent.mostRecentGoal != "Battle" && agent.mostRecentGoal != "Battle" && this.agent.mostRecentGoal != "Flee" && agent.mostRecentGoal != "Flee" && this.agent.mostRecentGoal != "FleeDanger" && agent.mostRecentGoal != "FleeDanger" && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalName != "Guard" && this.agent.brain.Goals[0].goalName != "Guard" && agent.brain.Goals[0].goalName != "Interact" && this.agent.brain.Goals[0].goalName != "Interact")
+			if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && !agent.objectMult.gettingBitByAgent && !this.agent.objectMult.gettingBitByAgent && !agent.gettingArrestedByAgent && !this.agent.gettingArrestedByAgent && this.agent.mostRecentGoal != "Battle" && agent.mostRecentGoal != "Battle" && this.agent.mostRecentGoal != "Flee" && agent.mostRecentGoal != "Flee" && this.agent.mostRecentGoal != "FleeDanger" && agent.mostRecentGoal != "FleeDanger" && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalName != "Guard" && this.agent.brain.Goals[0].goalName != "Guard" && agent.brain.Goals[0].goalName != "Interact" && this.agent.brain.Goals[0].goalName != "Interact")
 			{
 				if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
 				{
@@ -2429,6 +2429,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.NetworkunderWater = true;
 		this.agent.depthMask.SetActive(true);
 		this.shadowGO.SetActive(false);
+		this.gc.audioHandler.Play(this.agent, "JumpIntoWater");
 		if (this.agent.dead)
 		{
 			this.agent.agentSpriteAnimator.Play("AgentSpriteFloatDead");
@@ -2459,6 +2460,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		this.agent.NetworkunderWater = false;
 		this.agent.depthMask.SetActive(false);
+		this.gc.audioHandler.Play(this.agent, "JumpOutWater");
 		if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
 		{
 			this.shadowGO.SetActive(true);

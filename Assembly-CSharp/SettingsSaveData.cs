@@ -32,6 +32,8 @@ internal class SettingsSaveData
 
 	public bool bloodEnabled;
 
+	public bool alienFXEnabled;
+
 	public string splitScreenMode;
 
 	public string splitScreenModeFourPlayer;

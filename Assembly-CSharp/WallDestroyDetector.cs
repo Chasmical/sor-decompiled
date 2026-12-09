@@ -149,6 +149,10 @@ public class WallDestroyDetector : MonoBehaviour
 							Door.freerAgent = this.agent.lastHitByAgent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, true, this.agent.lastHitByAgent);
 							this.gc.audioHandler.Play(this.agent, "WallDestroy");
+							if (tileData.wallMaterial == "Glass")
+							{
+								this.gc.audioHandler.Play(this.agent, "WindowDamage");
+							}
 							gameObject.layer = 1;
 							other.GetComponent<GraphUpdateScene>().Apply();
 							if (this.gc.serverPlayer)
@@ -188,19 +192,24 @@ public class WallDestroyDetector : MonoBehaviour
 					}
 					else if (this.agent.agentSpriteTransform.localScale.x != 3f || tileData.wallMaterial == "Steel")
 					{
-						this.wallsStop = true;
-						this.agent.go.layer = 20;
-						this.DisableIfPossible();
-						base.StartCoroutine(this.RevertWallDestroyDetector());
-						if (this.agent.chargingForward)
+						this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
+						TileData tileData2 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+						if (tileData2.wallMaterial != "Steel" && tileData2.wallMaterial != "Border")
 						{
-							this.agent.movement.StopChargingForward();
-							this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
-							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude * 30f, null);
-							this.agent.Trip(null);
-							this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
-							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
-							this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+							this.wallsStop = true;
+							this.agent.go.layer = 20;
+							this.DisableIfPossible();
+							base.StartCoroutine(this.RevertWallDestroyDetector());
+							if (this.agent.chargingForward)
+							{
+								this.agent.movement.StopChargingForward();
+								this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+								this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude * 30f, null);
+								this.agent.Trip(null);
+								this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
+								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
+								this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+							}
 						}
 					}
 				}
@@ -304,19 +313,24 @@ public class WallDestroyDetector : MonoBehaviour
 				}
 				else if (this.agent.agentSpriteTransform.localScale.x != 3f && !flag)
 				{
-					this.wallsStop = true;
-					this.agent.go.layer = 20;
-					this.DisableIfPossible();
-					base.StartCoroutine(this.RevertWallDestroyDetector());
-					if (this.agent.chargingForward)
+					this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
+					TileData tileData3 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+					if (tileData3.wallMaterial != "Steel" && tileData3.wallMaterial != "Border")
 					{
-						this.agent.movement.StopChargingForward();
-						this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
-						this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
-						this.agent.Trip(null);
-						this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
-						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
-						this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+						this.wallsStop = true;
+						this.agent.go.layer = 20;
+						this.DisableIfPossible();
+						base.StartCoroutine(this.RevertWallDestroyDetector());
+						if (this.agent.chargingForward)
+						{
+							this.agent.movement.StopChargingForward();
+							this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
+							this.agent.Trip(null);
+							this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
+							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
+							this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
+						}
 					}
 				}
 			}

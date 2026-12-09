@@ -335,6 +335,8 @@ public class GameController : MonoBehaviour
 
 	public Tutorial tutorial;
 
+	public AlienFX alienFX;
+
 	public AnalyticsFunctions analyticsFunctions;
 
 	public LevelFeelings levelFeelingsScript;
@@ -553,6 +555,8 @@ public class GameController : MonoBehaviour
 
 	public float freezeFrame = -1f;
 
+	public bool justEndedFreezeFrame;
+
 	public PlayfieldObject GetPlayfieldObject(int id)
 	{
 		return this.playfieldObjectDic[id];
@@ -609,6 +613,7 @@ public class GameController : MonoBehaviour
 		this.stats = base.GetComponent<Stats>();
 		this.cinematics = base.GetComponent<Cinematics>();
 		this.tutorial = base.GetComponent<Tutorial>();
+		this.alienFX = base.GetComponent<AlienFX>();
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
 		this.analyticsFunctions = base.GetComponent<AnalyticsFunctions>();
 		this.levelFeelingsScript = base.GetComponent<LevelFeelings>();
@@ -2298,6 +2303,10 @@ public class GameController : MonoBehaviour
 	{
 		if (!this.screenshotMode)
 		{
+			if (this.justEndedFreezeFrame)
+			{
+				this.justEndedFreezeFrame = false;
+			}
 			if (this.mainTimeScale != 0f && this.secondaryTimeScale != -1f)
 			{
 				Time.timeScale = this.secondaryTimeScale;
@@ -2326,6 +2335,7 @@ public class GameController : MonoBehaviour
 				if (this.freezeFrame < -1f)
 				{
 					this.freezeFrame = -1f;
+					this.justEndedFreezeFrame = true;
 				}
 			}
 			else if (Time.timeScale == 0f)

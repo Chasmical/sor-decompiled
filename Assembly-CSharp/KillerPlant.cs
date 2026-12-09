@@ -130,6 +130,7 @@ public class KillerPlant : ObjectReal
 		if (!this.destroyed && !this.destroying)
 		{
 			this.plantHeadSprite.SetSprite("KillerPlantHeadBite2");
+			this.gc.audioHandler.Play(this, "KillerPlantSnap");
 			base.StartCoroutine(this.JustBit());
 		}
 	}
@@ -175,7 +176,7 @@ public class KillerPlant : ObjectReal
 				{
 					agent.movement.KnockBack(base.gameObject, 100f, this);
 				}
-				this.gc.audioHandler.Play(agent, "Bite");
+				this.gc.audioHandler.Play(agent, "KillerPlantBite");
 				base.StartCoroutine(this.RecentlyHit(agent));
 			}
 		}

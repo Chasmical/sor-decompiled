@@ -1269,7 +1269,14 @@ public class Combat : NetworkBehaviour
 			this.agent.agentHitboxScript.shadowTr.localPosition = new Vector3(0f, -0.32f, 0f);
 			if (this.agent.underWater)
 			{
-				this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
+				if (this.agent.agentSpriteTransform.localScale.x > 1f)
+				{
+					this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
+				}
+				else
+				{
+					this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f, this.agent.playerIdentifierTr.position.z);
+				}
 			}
 			else
 			{

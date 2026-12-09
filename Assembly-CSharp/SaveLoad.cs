@@ -118,7 +118,11 @@ public class SaveLoad : MonoBehaviour
 		try
 		{
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+			FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+			if (!File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+			{
+				File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+			}
 			binaryFormatter.Serialize(fileStream, new SettingsSaveData
 			{
 				musicVolume = this.gc.sessionDataBig.musicVolume,
@@ -135,6 +139,7 @@ public class SaveLoad : MonoBehaviour
 				slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic,
 				autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons,
 				bloodEnabled = this.gc.sessionDataBig.bloodEnabled,
+				alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled,
 				splitScreenMode = this.gc.sessionDataBig.splitScreenMode,
 				splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer,
 				cameraSpeedKeyboard = this.gc.sessionDataBig.cameraSpeedKeyboard,
@@ -168,6 +173,7 @@ public class SaveLoad : MonoBehaviour
 				finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips
 			});
 			fileStream.Close();
+			File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameSettings.dat", Application.persistentDataPath + "/CloudData/BackupGameSettings.dat");
 		}
 		catch
 		{
@@ -190,7 +196,11 @@ public class SaveLoad : MonoBehaviour
 		try
 		{
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/TechSettings.dat");
+			FileStream fileStream = File.Create(Application.persistentDataPath + "/Temp.dat");
+			if (!File.Exists(Application.persistentDataPath + "/TechSettings.dat"))
+			{
+				File.Create(Application.persistentDataPath + "/TechSettings.dat");
+			}
 			TechSettingsSaveData techSettingsSaveData = new TechSettingsSaveData();
 			if (firstTime || this.gc.sessionDataBig.setupFirstTime)
 			{
@@ -210,6 +220,7 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.currentVersion = this.gc.version;
 			binaryFormatter.Serialize(fileStream, techSettingsSaveData);
 			fileStream.Close();
+			File.Replace(Application.persistentDataPath + "/Temp.dat", Application.persistentDataPath + "/TechSettings.dat", Application.persistentDataPath + "/BackupTechSettings.dat");
 		}
 		catch
 		{
@@ -242,6 +253,7 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.slowMotionCinematic = settingsSaveData.slowMotionCinematic;
 				this.gc.sessionDataBig.autoEquipWeapons = settingsSaveData.autoEquipWeapons;
 				this.gc.sessionDataBig.bloodEnabled = settingsSaveData.bloodEnabled;
+				this.gc.sessionDataBig.alienFXEnabled = settingsSaveData.alienFXEnabled;
 				this.gc.sessionDataBig.splitScreenMode = settingsSaveData.splitScreenMode;
 				this.gc.sessionDataBig.splitScreenModeFourPlayer = settingsSaveData.splitScreenModeFourPlayer;
 				this.gc.sessionDataBig.cameraSpeedKeyboard = settingsSaveData.cameraSpeedKeyboard;
@@ -374,6 +386,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.slowMotionCinematic = true;
 		this.gc.sessionDataBig.autoEquipWeapons = true;
 		this.gc.sessionDataBig.bloodEnabled = true;
+		this.gc.sessionDataBig.alienFXEnabled = true;
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
 		this.gc.sessionDataBig.vSyncEnabled = true;
@@ -464,6 +477,7 @@ public class SaveLoad : MonoBehaviour
 				slowMotionCinematic = true,
 				autoEquipWeapons = true,
 				bloodEnabled = true,
+				alienFXEnabled = true,
 				splitScreenMode = "FullAndSplit",
 				splitScreenModeFourPlayer = "Full",
 				cameraSpeedKeyboard = 0.1f,

@@ -1559,6 +1559,63 @@ public class PlayerControl : MonoBehaviour
 			{
 				this.pressedR = true;
 			}
+			if (this.gc.audioHandler.newCraig)
+			{
+				if (Input.GetKeyDown(KeyCode.F1))
+				{
+					this.gc.sessionDataBig.curLevel = 0;
+					this.gc.sessionDataBig.curLevelEndless = 0;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F2))
+				{
+					this.gc.sessionDataBig.curLevel = 1;
+					this.gc.sessionDataBig.curLevelEndless = 1;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F3))
+				{
+					this.gc.sessionDataBig.curLevel = 2;
+					this.gc.sessionDataBig.curLevelEndless = 2;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F4))
+				{
+					this.gc.sessionDataBig.curLevel = 3;
+					this.gc.sessionDataBig.curLevelEndless = 3;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F5))
+				{
+					this.gc.sessionDataBig.curLevel = 4;
+					this.gc.sessionDataBig.curLevelEndless = 4;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F6))
+				{
+					this.gc.sessionDataBig.curLevel = 5;
+					this.gc.sessionDataBig.curLevelEndless = 5;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F7))
+				{
+					this.gc.sessionDataBig.curLevel = 6;
+					this.gc.sessionDataBig.curLevelEndless = 6;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F8))
+				{
+					this.gc.sessionDataBig.curLevel = 7;
+					this.gc.sessionDataBig.curLevelEndless = 7;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F9))
+				{
+					this.gc.sessionDataBig.curLevel = 8;
+					this.gc.sessionDataBig.curLevelEndless = 8;
+					this.gc.loadLevel.NextLevel();
+				}
+			}
 			if (this.gc.demoMode)
 			{
 				if (Input.GetKey("m") && Input.GetKey("l") && Input.GetKey("i"))

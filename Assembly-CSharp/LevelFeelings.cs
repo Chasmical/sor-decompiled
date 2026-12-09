@@ -67,6 +67,22 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
+			if (this.gc.audioHandler.newCraig)
+			{
+				if (this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3)
+				{
+					text = "Killer";
+				}
+				else if (this.gc.sessionDataBig.curLevelEndless == 5 || this.gc.sessionDataBig.curLevelEndless == 6)
+				{
+					text = "HarmAtIntervals";
+				}
+				else if (this.gc.sessionDataBig.curLevelEndless == 8 || this.gc.sessionDataBig.curLevelEndless == 9)
+				{
+					text = "FindBombs";
+				}
+				flag = true;
+			}
 		}
 		return text;
 	}
@@ -432,6 +448,7 @@ public class LevelFeelings : MonoBehaviour
 		{
 			this.gc.spawnerMain.SpawnExplosion(this.gc.playerAgent.myQuests[0].questTarget3, this.gc.playerAgent.myQuests[0].questTarget3.tr.position, "Ridiculous");
 		}
+		this.gc.audioHandler.Play(this.gc.playerAgent, "ExplodeGiant");
 		this.PlayGiantBombAnimation();
 		this.gc.playerAgent.objectMult.SpawnScreenEffect("GiantExplosion");
 	}

@@ -341,11 +341,19 @@ public class Item : PlayfieldObject
 
 	private void Start()
 	{
+		if (!this.gc.serverPlayer)
+		{
+			this.FakeStart();
+		}
+		this.gc.spawnerMain.SetLighting(this);
+	}
+
+	public void FakeStart()
+	{
 		if (this.gc.multiplayerMode && base.CompareTag("Item"))
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		}
-		this.gc.spawnerMain.SetLighting(this);
 		if (this.itemName == "BearTrapPark" && this.lightTemp != null)
 		{
 			this.lightTemp.tr.localScale = new Vector3(2f, 2f, 1f);
@@ -422,6 +430,10 @@ public class Item : PlayfieldObject
 			}
 			if (base.CompareTag("Item"))
 			{
+				if (this.gc.serverPlayer && this.invItem != null && this.invItem.rechargeAmount > 0 && this.invItem.invItemCount > 1)
+				{
+					this.RechargeItem();
+				}
 				if (this.invItem.noShadow)
 				{
 					this.shadowTr.GetComponent<MeshRenderer>().enabled = false;
@@ -883,6 +895,7 @@ public class Item : PlayfieldObject
 				if (!agent4.dead || agent4.justDied)
 				{
 					this.invItem.addStatusEffect(agent4, this.owner);
+					this.gc.audioHandler.Play(this, "Paralyzer");
 					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 					this.DestroyMeFromClient();
 				}
@@ -1409,6 +1422,28 @@ public class Item : PlayfieldObject
 		}
 	}
 
+	public void RechargeItem()
+	{
+		base.StartCoroutine(this.RechargeItem2());
+	}
+
+	private IEnumerator RechargeItem2()
+	{
+		do
+		{
+			if (this.invItem.invItemCount > 1)
+			{
+				yield return new WaitForSeconds(1f);
+				if (this.invItem.invItemCount > 1 && !this.pickingUp && !this.destroyedForReal)
+				{
+					this.invItem.invItemCount--;
+				}
+			}
+		}
+		while (this.invItem.invItemCount > 1 && !this.pickingUp && !this.destroyedForReal);
+		yield break;
+	}
+
 	public void FallInHole(Hole myHole)
 	{
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
@@ -1682,6 +1717,7 @@ public class Item : PlayfieldObject
 			this.shadowGO.SetActive(false);
 			this.depthMask.SetActive(true);
 		}
+		this.gc.audioHandler.Play(this, "JumpIntoWater");
 		string text = this.itemName;
 		if (text != null)
 		{

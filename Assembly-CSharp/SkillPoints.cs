@@ -139,6 +139,9 @@ public class SkillPoints : MonoBehaviour
 				pointsType = "FreedPrisoners";
 			}
 			break;
+		case "Enslaved":
+			myPoints = 30;
+			break;
 		case "StealPoints":
 			if (extraNum == 1)
 			{
@@ -320,6 +323,10 @@ public class SkillPoints : MonoBehaviour
 		if (this.gc.sessionData.skillPoints[this.agent.isPlayer] >= this.findLevelThreshold(this.gc.sessionData.skillLevel[this.agent.isPlayer]))
 		{
 			this.gc.audioHandler.Play(this.agent, "LevelUp");
+			if (this.agent.isPlayer == 1)
+			{
+				this.gc.alienFX.GainLevel();
+			}
 			this.gc.sessionData.skillLevel[this.agent.isPlayer]++;
 			this.levelsGained++;
 			this.justGainedLevel = true;

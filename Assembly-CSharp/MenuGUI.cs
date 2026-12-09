@@ -2404,6 +2404,7 @@ public class MenuGUI : MonoBehaviour
 		this.curScrollBar.value = 1f;
 		this.SetScreenShakeText();
 		this.SetBloodTypeText();
+		this.SetAlienFXText();
 		this.Set2PlayerCameraText();
 		this.SetFreezeFrameText();
 		this.SetDamageNumbersText();
@@ -2457,6 +2458,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.bloodEnabled = true;
 		this.gc.sessionDataBig.bloodEnabled = this.gc.bloodEnabled;
 		this.SetBloodTypeText();
+		this.gc.sessionDataBig.alienFXEnabled = true;
+		this.SetAlienFXText();
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.Set2PlayerCameraText();
 		this.gc.freezeFramesDisabled = false;
@@ -5524,6 +5527,53 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.gc.sessionDataBig.bloodEnabled = this.gc.bloodEnabled;
 		this.SetBloodTypeText();
+	}
+
+	public void SetAlienFXText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("AlienFXButton").transform.Find("Text2").GetComponent<Text>();
+		bool alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
+		if (!alienFXEnabled)
+		{
+			if (!alienFXEnabled)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseAlienFX()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.alienFXEnabled)
+		{
+			this.gc.sessionDataBig.alienFXEnabled = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.alienFXEnabled = true;
+			this.gc.alienFX.InitializeAlienFX();
+		}
+		this.SetAlienFXText();
+	}
+
+	public void PressedDecreaseAlienFX()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.alienFXEnabled)
+		{
+			this.gc.sessionDataBig.alienFXEnabled = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.alienFXEnabled = true;
+			this.gc.alienFX.InitializeAlienFX();
+		}
+		this.SetAlienFXText();
 	}
 
 	public void Set2PlayerCameraText()
@@ -8892,6 +8942,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "BloodButton":
+			text = "AlienFXButton";
+			text2 = "Gameplay";
+			break;
+		case "AlienFXButton":
 			text = "CoopCameraButton";
 			text2 = "Gameplay";
 			break;
@@ -9637,8 +9691,12 @@ public class MenuGUI : MonoBehaviour
 			text = "FreezeFrameButton";
 			text2 = "Gameplay";
 			break;
-		case "CoopCameraButton":
+		case "AlienFXButton":
 			text = "BloodButton";
+			text2 = "Gameplay";
+			break;
+		case "CoopCameraButton":
+			text = "AlienFXButton";
 			text2 = "Gameplay";
 			break;
 		case "DamageNumbersButton":
@@ -10088,6 +10146,9 @@ public class MenuGUI : MonoBehaviour
 		case "BloodButton":
 			this.PressedDecreaseBloodType();
 			break;
+		case "AlienFXButton":
+			this.PressedDecreaseAlienFX();
+			break;
 		case "CoopCameraButton":
 			this.PressedDecrease2PlayerCamera();
 			break;
@@ -10264,6 +10325,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "BloodButton":
 			this.PressedIncreaseBloodType();
+			break;
+		case "AlienFXButton":
+			this.PressedIncreaseAlienFX();
 			break;
 		case "CoopCameraButton":
 			this.PressedIncrease2PlayerCamera();

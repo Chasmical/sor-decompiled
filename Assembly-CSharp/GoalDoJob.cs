@@ -41,6 +41,10 @@ public class GoalDoJob : Goal
 		}
 		else if (this.curJob == "GoHere")
 		{
+			if (this.agent.slaveOwners.Count > 0)
+			{
+				this.agent.SetTraversable("NoDoors");
+			}
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = this.assignedPos;
 			this.brain.AddSubgoal(this, goalPathTo);
@@ -50,7 +54,7 @@ public class GoalDoJob : Goal
 		}
 		else if (this.curJob == "Attack")
 		{
-			this.agent.relationships.SetRelHate(this.agent.assignedAgent, 5);
+			this.agent.relationships.SetRelHate(this.agent.assignedAgent, 25);
 			this.agent.SetTraversable("NoDoors");
 			if (this.agent.assignedAgent.objectAgent)
 			{
@@ -79,6 +83,10 @@ public class GoalDoJob : Goal
 		if (this.agent.pathing == 2)
 		{
 			this.brain.RemoveAllSubgoals(this);
+		}
+		else if (this.assignedPos != Vector3.zero && this.agent.blockedByDoor == null && this.agent.finalDestPosition == Vector3.zero)
+		{
+			this.agent.finalDestPosition = this.assignedPos;
 		}
 	}
 

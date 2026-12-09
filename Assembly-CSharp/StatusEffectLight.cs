@@ -18,4 +18,6 @@ public class StatusEffectLight
 	public bool keepBetweenLevels = true;
 
 	public bool dontRemoveOnDeath;
+
+	public bool removeOnKnockout;
 }

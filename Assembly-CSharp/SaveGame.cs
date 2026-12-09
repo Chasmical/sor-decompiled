@@ -200,7 +200,8 @@ public class SaveGame : MonoBehaviour
 			startTime = myStatusEffect.startTime,
 			infiniteTime = myStatusEffect.infiniteTime,
 			keepBetweenLevels = myStatusEffect.keepBetweenLevels,
-			dontRemoveOnDeath = myStatusEffect.dontRemoveOnDeath
+			dontRemoveOnDeath = myStatusEffect.dontRemoveOnDeath,
+			removeOnKnockout = myStatusEffect.removeOnKnockout
 		};
 	}
 
@@ -215,7 +216,8 @@ public class SaveGame : MonoBehaviour
 			startTime = myStatusEffect.startTime,
 			infiniteTime = myStatusEffect.infiniteTime,
 			keepBetweenLevels = myStatusEffect.keepBetweenLevels,
-			dontRemoveOnDeath = myStatusEffect.dontRemoveOnDeath
+			dontRemoveOnDeath = myStatusEffect.dontRemoveOnDeath,
+			removeOnKnockout = myStatusEffect.removeOnKnockout
 		};
 	}
 
@@ -296,7 +298,11 @@ public class SaveGame : MonoBehaviour
 				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+					if (!File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+					{
+						File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+					}
 					SaveGameData saveGameData = new SaveGameData();
 					saveGameData.randomSeedLetter = this.gc.sessionData.randomSeedLetter;
 					saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
@@ -438,6 +444,7 @@ public class SaveGame : MonoBehaviour
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 					binaryFormatter.Serialize(fileStream, saveGameData);
 					fileStream.Close();
+					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/SavedGame.dat", Application.persistentDataPath + "/CloudData/BackupSavedGame.dat");
 				}
 			}
 			catch

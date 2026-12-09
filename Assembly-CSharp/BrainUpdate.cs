@@ -402,41 +402,41 @@ public class BrainUpdate : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.slaveOwners.Count > 0)
+		}
+		if (this.agent.slaveOwners.Count > 0 && !this.agent.teleporting && !this.agent.fellInHole)
+		{
+			float num6 = 10000f;
+			for (int num7 = 0; num7 < this.agent.slaveOwners.Count; num7++)
 			{
-				float num6 = 10000f;
-				for (int num7 = 0; num7 < this.agent.slaveOwners.Count; num7++)
+				if (this.agent.tr != null && this.agent.slaveOwners[num7].tr != null)
 				{
-					if (this.agent.tr != null && this.agent.slaveOwners[num7].tr != null)
+					float num8 = Vector2.Distance(this.agent.tr.position, this.agent.slaveOwners[num7].tr.position);
+					if (num8 < num6 && !this.agent.slaveOwners[num7].teleporting)
 					{
-						float num8 = Vector2.Distance(this.agent.tr.position, this.agent.slaveOwners[num7].tr.position);
-						if (num8 < num6 && !this.agent.slaveOwners[num7].teleporting)
-						{
-							num6 = num8;
-						}
+						num6 = num8;
 					}
 				}
-				if (num6 > 17f && num6 != 10000f)
+			}
+			if (num6 > 17f && num6 != 10000f)
+			{
+				if (this.agent.inventory.FindItem("SlaveHelmet") != null)
 				{
-					if (this.agent.inventory.FindItem("SlaveHelmet") != null)
-					{
-						this.agent.DestroySlaveHelmetRemote(this.agent.inventory.FindItem("SlaveHelmet").tiedToItemCode);
-						this.agent.inventory.DestroyItem(this.agent.inventory.FindItem("SlaveHelmet"));
-					}
-					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
-					{
-						this.agent.objectMult.CallRpcChangeHealthFromServer(-200);
-					}
-					else
-					{
-						this.agent.statusEffects.ChangeHealth(-200f);
-					}
-					if (this.agent.slaveOwners.Count > 0)
-					{
-						this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Big", true);
-						this.agent.slaveOwners.Clear();
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
-					}
+					this.agent.DestroySlaveHelmetRemote(this.agent.inventory.FindItem("SlaveHelmet").tiedToItemCode);
+					this.agent.inventory.DestroyItem(this.agent.inventory.FindItem("SlaveHelmet"));
+				}
+				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+				{
+					this.agent.objectMult.CallRpcChangeHealthFromServer(-200);
+				}
+				else
+				{
+					this.agent.statusEffects.ChangeHealth(-200f);
+				}
+				if (this.agent.slaveOwners.Count > 0)
+				{
+					this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Big", true);
+					this.agent.slaveOwners.Clear();
+					this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
 				}
 			}
 		}
@@ -952,7 +952,7 @@ public class BrainUpdate : MonoBehaviour
 							}
 							num8 = num11;
 						}
-						if (this.agent.employer != null && !agent3.objectAgent)
+						if (this.agent.employer != null && !agent3.objectAgent && agent3.isPlayer == 0)
 						{
 							if (agent3.brain.Goals[0].goalName == "Flee")
 							{
@@ -1017,6 +1017,11 @@ public class BrainUpdate : MonoBehaviour
 							num2 = 100f;
 						}
 						if (!this.agent.shrunk && agent3.shrunk && (num > 0f || num2 > 0f))
+						{
+							num = 100f;
+							num2 = 0f;
+						}
+						if (this.agent.rescueForQuest != null && agent3.objectAgent)
 						{
 							num = 100f;
 							num2 = 0f;
@@ -1250,7 +1255,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					num = 30f;
 				}
-				else if ((danger.dangerType == "Minor" || danger.dangerType == "ReallyMinor") && danger.agent != null && this.agent.modToughness == 0 && this.agent.slaveOwners.Count == 0 && this.agent.relationships.GetRel(danger.agent) != "Aligned" && this.agent.relationships.GetRel(danger.agent) != "LightAligned" && this.agent.relationships.GetRel(danger.agent) != "Hateful" && this.agent.questGiverQuest == null && this.agent.questEnderQuest == null && this.agent.killForQuest == null && this.agent.rescueForQuest == null && this.brain.Goals[0].goalName != "Follow" && this.agent.employer == null)
+				else if ((danger.dangerType == "Minor" || danger.dangerType == "ReallyMinor") && danger.agent != null && this.agent.modToughness == 0 && this.agent.slaveOwners.Count == 0 && this.agent.relationships.GetRel(danger.agent) != "Aligned" && this.agent.relationships.GetRel(danger.agent) != "Loyal" && this.agent.relationships.GetRel(danger.agent) != "Hateful" && this.agent.questGiverQuest == null && this.agent.questEnderQuest == null && this.agent.killForQuest == null && this.agent.rescueForQuest == null && this.brain.Goals[0].goalName != "Follow" && this.agent.employer == null)
 				{
 					TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
 					if (tileData.chunkID == this.agent.startingChunk && tileData.owner > 0)
@@ -1810,7 +1815,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 		}
-		if (this.agent.tripped || this.agent.dizzy || this.agent.gettingArrestedByAgent != null)
+		if (this.agent.tripped || this.agent.dizzy || this.agent.electrocuted || this.agent.gettingArrestedByAgent != null || this.agent.relationships.joiningParty)
 		{
 			num = 1000000f;
 			if (num >= num3)

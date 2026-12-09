@@ -60,6 +60,7 @@ public class MineCart : ObjectReal
 		}
 		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
 		this.objectCollider.size = new Vector2(this.objectCollider.size.x, 0.42f);
+		this.gc.audioHandler.Play(this, "MineCart");
 	}
 
 	public void SetupDanger()

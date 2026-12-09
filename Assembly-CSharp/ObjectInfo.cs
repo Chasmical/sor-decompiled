@@ -268,10 +268,10 @@ public class ObjectInfo : MonoBehaviour
 						this.backgroundGo2.SetActive(true);
 						this.backgroundGo3.SetActive(false);
 					}
-					else if (relType.Contains("LightAligned"))
+					else if (relType.Contains("Loyal"))
 					{
 						this.myText2.color = Color.cyan;
-						this.myText2.text = "(" + InvInterface.lightAlignedName + ")";
+						this.myText2.text = "(" + InvInterface.loyalName + ")";
 						this.myBackgroundRect = this.backgroundRect2;
 						this.backgroundGo.SetActive(false);
 						this.backgroundGo2.SetActive(true);

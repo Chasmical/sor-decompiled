@@ -228,7 +228,7 @@ public class InvInterface : MonoBehaviour
 
 	public static string friendlyName;
 
-	public static string lightAlignedName;
+	public static string loyalName;
 
 	public static string alignedName;
 
@@ -241,6 +241,8 @@ public class InvInterface : MonoBehaviour
 	public static string innocentName;
 
 	public static string ammoName;
+
+	public static string chargeTimeName;
 
 	public static string timeName;
 
@@ -859,13 +861,14 @@ public class InvInterface : MonoBehaviour
 		InvInterface.hatefulName = this.gc.nameDB.GetName("Hateful", "Interface");
 		InvInterface.annoyedName = this.gc.nameDB.GetName("Annoyed", "Interface");
 		InvInterface.friendlyName = this.gc.nameDB.GetName("Friendly", "Interface");
-		InvInterface.lightAlignedName = this.gc.nameDB.GetName("LightAligned", "Interface");
+		InvInterface.loyalName = this.gc.nameDB.GetName("Loyal", "Interface");
 		InvInterface.alignedName = this.gc.nameDB.GetName("Aligned", "Interface");
 		InvInterface.submissiveName = this.gc.nameDB.GetName("Submissive", "Interface");
 		InvInterface.neutralName = this.gc.nameDB.GetName("Neutral", "Interface");
 		InvInterface.guiltyName = this.gc.nameDB.GetName("Guilty", "Interface");
 		InvInterface.innocentName = this.gc.nameDB.GetName("Innocent", "Interface");
 		InvInterface.ammoName = this.gc.nameDB.GetName("Ammo", "Interface");
+		InvInterface.chargeTimeName = this.gc.nameDB.GetName("ChargeTime", "Interface");
 		InvInterface.timeName = this.gc.nameDB.GetName("Time", "Interface");
 		InvInterface.secondsName = this.gc.nameDB.GetName("Seconds", "Interface");
 		InvInterface.countName = this.gc.nameDB.GetName("Count", "Interface");
@@ -1002,10 +1005,10 @@ public class InvInterface : MonoBehaviour
 					this.cursorTextString2.color = Color.cyan;
 					this.cursorTextString2.text = "\n(" + InvInterface.friendlyName + ")";
 				}
-				else if (myText2.Contains("LightAligned"))
+				else if (myText2.Contains("Loyal"))
 				{
 					this.cursorTextString2.color = Color.cyan;
-					this.cursorTextString2.text = "\n(" + InvInterface.lightAlignedName + ")";
+					this.cursorTextString2.text = "\n(" + InvInterface.loyalName + ")";
 				}
 				else if (myText2.Contains("Aligned"))
 				{
@@ -1250,24 +1253,42 @@ public class InvInterface : MonoBehaviour
 				text2.text += "\n";
 				if (invItem.itemType == "WeaponProjectile")
 				{
-					Text text3 = this.tooltipText1[num];
-					string text4 = text3.text;
-					text3.text = string.Concat(new object[]
+					if (invItem.rechargeAmount == 0)
 					{
-						text4,
-						"\n<color=cyan>",
-						InvInterface.ammoName,
-						":</color> ",
-						invItem.invItemCount,
-						"/",
-						invItem.maxAmmo
-					});
+						Text text3 = this.tooltipText1[num];
+						string text4 = text3.text;
+						text3.text = string.Concat(new object[]
+						{
+							text4,
+							"\n<color=cyan>",
+							InvInterface.ammoName,
+							":</color> ",
+							invItem.invItemCount,
+							"/",
+							invItem.maxAmmo
+						});
+					}
+					else
+					{
+						Text text5 = this.tooltipText1[num];
+						string text4 = text5.text;
+						text5.text = string.Concat(new object[]
+						{
+							text4,
+							"\n<color=cyan>",
+							InvInterface.chargeTimeName,
+							":</color> ",
+							invItem.rechargeAmount,
+							" ",
+							InvInterface.secondsName
+						});
+					}
 				}
 				else if (invItem.itemType == "WeaponMelee")
 				{
-					Text text5 = this.tooltipText1[num];
-					string text4 = text5.text;
-					text5.text = string.Concat(new object[]
+					Text text6 = this.tooltipText1[num];
+					string text4 = text6.text;
+					text6.text = string.Concat(new object[]
 					{
 						text4,
 						"\n<color=cyan>",
@@ -1276,9 +1297,9 @@ public class InvInterface : MonoBehaviour
 						invItem.invItemCount,
 						"%"
 					});
-					Text text6 = this.tooltipText1[num];
-					text4 = text6.text;
-					text6.text = string.Concat(new object[]
+					Text text7 = this.tooltipText1[num];
+					text4 = text7.text;
+					text7.text = string.Concat(new object[]
 					{
 						text4,
 						"\n<color=cyan>",
@@ -1289,9 +1310,9 @@ public class InvInterface : MonoBehaviour
 				}
 				else if (invItem.itemType == "WeaponThrown")
 				{
-					Text text7 = this.tooltipText1[num];
-					string text4 = text7.text;
-					text7.text = string.Concat(new object[]
+					Text text8 = this.tooltipText1[num];
+					string text4 = text8.text;
+					text8.text = string.Concat(new object[]
 					{
 						text4,
 						"\n<color=cyan>",
@@ -1304,58 +1325,58 @@ public class InvInterface : MonoBehaviour
 				{
 					if (invItem.invItemName == "WaterPistol")
 					{
-						Text text8 = this.tooltipText1[num];
-						text8.text = text8.text + "\n<color=cyan>" + InvInterface.contentsName + ":</color>";
+						Text text9 = this.tooltipText1[num];
+						text9.text = text9.text + "\n<color=cyan>" + InvInterface.contentsName + ":</color>";
 						int num2 = 0;
-						foreach (string text9 in invItem.contents)
+						foreach (string text10 in invItem.contents)
 						{
 							if (num2 > 0)
 							{
-								Text text10 = this.tooltipText1[num];
-								text10.text += ", ";
+								Text text11 = this.tooltipText1[num];
+								text11.text += ", ";
 							}
 							else
 							{
-								Text text11 = this.tooltipText1[num];
-								text11.text += " ";
+								Text text12 = this.tooltipText1[num];
+								text12.text += " ";
 							}
 							if (this.gc.syringesIdentified.Contains(invItem.contents[0]) || this.mainGUI.agent.statusEffects.hasTrait("IdentifyScience") || invItem.identifiedContents)
 							{
-								string name = this.gc.nameDB.GetName(text9, "StatusEffect");
-								Text text12 = this.tooltipText0[num];
-								text12.text = text12.text + " (" + name + ")";
-								Text text13 = this.tooltipText1[num];
-								text13.text += name;
+								string name = this.gc.nameDB.GetName(text10, "StatusEffect");
+								Text text13 = this.tooltipText0[num];
+								text13.text = text13.text + " (" + name + ")";
+								Text text14 = this.tooltipText1[num];
+								text14.text += name;
 							}
 							else
 							{
-								Text text14 = this.tooltipText0[num];
-								text14.text += " (????)";
-								Text text15 = this.tooltipText1[num];
-								text15.text += "????";
+								Text text15 = this.tooltipText0[num];
+								text15.text += " (????)";
+								Text text16 = this.tooltipText1[num];
+								text16.text += "????";
 							}
 							num2++;
 						}
 					}
 					else
 					{
-						Text text16 = this.tooltipText1[num];
-						text16.text = text16.text + "\n<color=cyan>" + InvInterface.addOnsName + ":</color>";
+						Text text17 = this.tooltipText1[num];
+						text17.text = text17.text + "\n<color=cyan>" + InvInterface.addOnsName + ":</color>";
 						int num3 = 0;
-						foreach (string text17 in invItem.contents)
+						foreach (string text18 in invItem.contents)
 						{
 							if (num3 > 0)
 							{
-								Text text18 = this.tooltipText1[num];
-								text18.text += ", ";
+								Text text19 = this.tooltipText1[num];
+								text19.text += ", ";
 							}
 							else
 							{
-								Text text19 = this.tooltipText1[num];
-								text19.text += " ";
+								Text text20 = this.tooltipText1[num];
+								text20.text += " ";
 							}
-							Text text20 = this.tooltipText1[num];
-							text20.text += this.gc.nameDB.GetName(text17, "Item");
+							Text text21 = this.tooltipText1[num];
+							text21.text += this.gc.nameDB.GetName(text18, "Item");
 							num3++;
 						}
 					}
@@ -1442,24 +1463,24 @@ public class InvInterface : MonoBehaviour
 			{
 				if (invItem.contents.Count > 0)
 				{
-					Text text21 = this.tooltipText1[num];
-					text21.text = text21.text + "\n\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
+					Text text22 = this.tooltipText1[num];
+					text22.text = text22.text + "\n\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
 				}
 				int num4 = 0;
-				foreach (string text22 in invItem.contents)
+				foreach (string text23 in invItem.contents)
 				{
 					if (num4 > 0)
 					{
-						Text text23 = this.tooltipText1[num];
-						text23.text += ", ";
+						Text text24 = this.tooltipText1[num];
+						text24.text += ", ";
 					}
 					else
 					{
-						Text text24 = this.tooltipText1[num];
-						text24.text += " ";
+						Text text25 = this.tooltipText1[num];
+						text25.text += " ";
 					}
-					Text text25 = this.tooltipText1[num];
-					text25.text += this.gc.nameDB.GetName(text22, "StatusEffect");
+					Text text26 = this.tooltipText1[num];
+					text26.text += this.gc.nameDB.GetName(text23, "StatusEffect");
 					num4++;
 				}
 				if (invItem.invItemCount > 0)
@@ -1536,45 +1557,45 @@ public class InvInterface : MonoBehaviour
 			{
 				if (invItem.itemType == "Consumable" || invItem.itemType == "Food")
 				{
-					Text text26 = this.tooltipText1[num];
-					text26.text += "\n";
+					Text text27 = this.tooltipText1[num];
+					text27.text += "\n";
 					int num5 = invItem.itemFunctions.DetermineHealthChange(invItem, this.mainGUI.agent);
 					if (num5 != 0 || (invItem.statusEffect != string.Empty && invItem.statusEffect != null) || invItem.invItemName == "Syringe" || invItem.invItemName == "Cocktail")
 					{
-						Text text27 = this.tooltipText1[num];
-						text27.text = text27.text + "\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
+						Text text28 = this.tooltipText1[num];
+						text28.text = text28.text + "\n<color=cyan>" + InvInterface.bonusesName + ":</color>";
 					}
-					string text28 = this.AddSyringeText(invItem, false);
-					if (text28 != string.Empty)
+					string text29 = this.AddSyringeText(invItem, false);
+					if (text29 != string.Empty)
 					{
-						Text text29 = this.tooltipText1[num];
-						text29.text = text29.text + " " + text28;
+						Text text30 = this.tooltipText1[num];
+						text30.text = text30.text + " " + text29;
 					}
 					if (num5 > 0)
 					{
-						Text text30 = this.tooltipText1[num];
-						string text4 = text30.text;
-						text30.text = string.Concat(new object[] { text4, " +", num5, " Health" });
+						Text text31 = this.tooltipText1[num];
+						string text4 = text31.text;
+						text31.text = string.Concat(new object[] { text4, " +", num5, " Health" });
 					}
 					else if (num5 < 0)
 					{
-						Text text31 = this.tooltipText1[num];
-						string text4 = text31.text;
-						text31.text = string.Concat(new object[] { text4, " -", num5, " Health" });
+						Text text32 = this.tooltipText1[num];
+						string text4 = text32.text;
+						text32.text = string.Concat(new object[] { text4, " -", num5, " Health" });
 					}
 					if (invItem.statusEffect != string.Empty && invItem.statusEffect != null)
 					{
-						Text text32 = this.tooltipText1[num];
-						text32.text = text32.text + " " + this.gc.nameDB.GetName(invItem.statusEffect, "StatusEffect");
+						Text text33 = this.tooltipText1[num];
+						text33.text = text33.text + " " + this.gc.nameDB.GetName(invItem.statusEffect, "StatusEffect");
 					}
 					if (invItem.statusEffect != null && invItem.statusEffect != string.Empty)
 					{
 						int statusEffectTime = this.mainGUI.agent.statusEffects.GetStatusEffectTime(invItem.statusEffect);
 						if (statusEffectTime == 9999)
 						{
-							Text text33 = this.tooltipText1[num];
-							string text4 = text33.text;
-							text33.text = string.Concat(new string[]
+							Text text34 = this.tooltipText1[num];
+							string text4 = text34.text;
+							text34.text = string.Concat(new string[]
 							{
 								text4,
 								"\n<color=cyan>",
@@ -1585,9 +1606,9 @@ public class InvInterface : MonoBehaviour
 						}
 						else
 						{
-							Text text34 = this.tooltipText1[num];
-							string text4 = text34.text;
-							text34.text = string.Concat(new object[]
+							Text text35 = this.tooltipText1[num];
+							string text4 = text35.text;
+							text35.text = string.Concat(new object[]
 							{
 								text4,
 								"\n<color=cyan>",
@@ -1604,9 +1625,9 @@ public class InvInterface : MonoBehaviour
 						int num6 = this.AddSyringeTime(invItem);
 						if (num6 == 9999)
 						{
-							Text text35 = this.tooltipText1[num];
-							string text4 = text35.text;
-							text35.text = string.Concat(new string[]
+							Text text36 = this.tooltipText1[num];
+							string text4 = text36.text;
+							text36.text = string.Concat(new string[]
 							{
 								text4,
 								"\n<color=cyan>",
@@ -1617,9 +1638,9 @@ public class InvInterface : MonoBehaviour
 						}
 						else if (num6 != 0)
 						{
-							Text text36 = this.tooltipText1[num];
-							string text4 = text36.text;
-							text36.text = string.Concat(new object[]
+							Text text37 = this.tooltipText1[num];
+							string text4 = text37.text;
+							text37.text = string.Concat(new object[]
 							{
 								text4,
 								"\n<color=cyan>",
@@ -1775,7 +1796,7 @@ public class InvInterface : MonoBehaviour
 				this.tooltipButtonImage2Go[num].SetActive(false);
 				this.tooltipButtonImage3Go[num].SetActive(false);
 			}
-			if (invItem.cantDrop)
+			if (invItem.CantDrop(this.mainGUI.agent))
 			{
 				this.tooltipText4[num].text = string.Empty;
 				this.tooltipButtonImage3Go[num].SetActive(false);
@@ -2215,7 +2236,7 @@ public class InvInterface : MonoBehaviour
 							bool flag2 = false;
 							if (this.mainGUI.agent.target.targetType == "AllGoHere")
 							{
-								if (((agent2.employer != null && agent2.employer == this.mainGUI.agent) || (agent2.commander != null && agent2.commander == this.mainGUI.agent)) && agent2.CanCommandStandGuard(agent2, this.mainGUI.agent))
+								if (((agent2.employer != null && agent2.employer == this.mainGUI.agent) || (agent2.commander != null && agent2.commander == this.mainGUI.agent)) && agent2.CanCommandStandGuard(agent2, this.mainGUI.agent) && this.mainGUI.agent.CanUnderstandEachOther(agent2, true))
 								{
 									flag2 = true;
 								}

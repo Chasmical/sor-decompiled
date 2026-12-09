@@ -30,12 +30,14 @@ public class FlamingBarrel : ObjectReal
 			this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect("FireBarrel", vector, 0f).GetComponent<ParticleEffect>();
 			this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
 			this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+			this.gc.audioHandler.Play(this, "FlamingBarrelCrackle");
 		}
 	}
 
 	public override void StopFireInObject()
 	{
 		base.StopFireInObject();
+		this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

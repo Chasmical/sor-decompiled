@@ -804,6 +804,10 @@ public class Explosion : PlayfieldObject
 						if (this.explosionType == "Normal")
 						{
 							this.gc.audioHandler.Play(this, "WallDestroy");
+							if (hitObject.name.Contains("Glass"))
+							{
+								this.gc.audioHandler.Play(this, "WindowDamage");
+							}
 							this.playedSound = true;
 						}
 						hitObject.layer = 1;

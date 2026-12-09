@@ -269,6 +269,7 @@ public class ItemFunctions
 		case "Cocaine":
 			item.database.SubtractFromItemCount(item, 1);
 			agent.statusEffects.AddStatusEffect(item.statusEffect);
+			this.gc.audioHandler.Play(agent, "UseCocaine");
 			this.UseItemAnim(item, agent);
 			break;
 		case "Cocktail":
@@ -387,6 +388,18 @@ public class ItemFunctions
 				if (agent.localPlayer)
 				{
 					item.database.SubtractFromItemCount(item, 1);
+					item.invItemCount--;
+					this.gc.audioHandler.Play(agent, "PourOil");
+					if (item.invItemCount <= 0)
+					{
+						this.gc.spawnerMain.SpawnStatusText(agent, "OutOfAmmo", item.invItemRealName);
+						if (!this.gc.serverPlayer && agent.isPlayer > 0)
+						{
+							agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", item.invItemRealName, agent.objectNetID);
+						}
+						this.gc.audioHandler.Play(agent, "AmmoOut");
+						agent.inventory.EquipWeapon(agent.inventory.fist);
+					}
 				}
 				if (this.gc.multiplayerMode)
 				{
@@ -543,24 +556,34 @@ public class ItemFunctions
 			break;
 		case "SlaveHelmetRemote":
 		{
+			if (item.invItemCount == 0)
+			{
+				agent.SayDialogue("NeedsRecharge");
+				this.gc.audioHandler.Play(agent, "CantDo");
+				return;
+			}
 			bool flag2 = false;
 			if (!this.gc.serverPlayer)
 			{
 				agent.objectMult.CallCmdClientUseItem(item.itemNetID, item.invItemName);
-				item.database.SubtractFromItemCount(item, 1);
+				if (!(agent.agentName == "Slavemaster") || agent.possessing)
+				{
+					item.database.SubtractFromItemCount(item, 1);
+				}
 				return;
 			}
-			if (agent.localPlayer)
+			if (agent.localPlayer && (!(agent.agentName == "Slavemaster") || agent.possessing))
 			{
 				item.database.SubtractFromItemCount(item, 1);
 			}
 			foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
 			{
-				if (keyValuePair.Value.invItem.tiedToItemCode == item.tiedToItemCode)
+				if (keyValuePair.Value.invItem.tiedToItemCode == item.tiedToItemCode && item.tiedToItemCode != 0)
 				{
-					this.gc.spawnerMain.SpawnExplosion(agent, keyValuePair.Value.tr.position, "Big", true, -1, false, true);
+					this.gc.spawnerMain.SpawnExplosion(agent, keyValuePair.Value.tr.position, "Normal", true, -1, false, true);
 					keyValuePair.Value.DestroyMe();
 					flag2 = true;
+					break;
 				}
 			}
 			if (!flag2)
@@ -568,7 +591,7 @@ public class ItemFunctions
 				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
 					InvItem invItem = this.gc.agentList[n].inventory.FindItem("SlaveHelmet");
-					if (invItem != null && invItem.tiedToItemCode == item.tiedToItemCode)
+					if (invItem != null && this.gc.agentList[n].slaveOwners.Contains(agent))
 					{
 						bool flag3 = false;
 						if (this.gc.agentList[n].inventory.equippedArmorHead != null && this.gc.agentList[n].slaveOwners.Count > 0 && this.gc.agentList[n].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
@@ -583,6 +606,7 @@ public class ItemFunctions
 								this.gc.agentList[n].statusEffects.ChangeHealth(-200f);
 							}
 							flag3 = true;
+							flag2 = true;
 						}
 						if (!flag3)
 						{
@@ -595,13 +619,31 @@ public class ItemFunctions
 							{
 								this.gc.agentList[n].statusEffects.ChangeHealth(-200f);
 							}
-							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[n].tr.position, "Big", true, -1, false, true);
+							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[n].tr.position, "Normal", true, -1, false, true);
+							flag2 = true;
 						}
 						this.gc.agentList[n].slaveOwners.Clear();
 						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[n]);
-						break;
 					}
 				}
+			}
+			if (flag2)
+			{
+				if (agent.agentName == "Slavemaster" && !agent.possessing)
+				{
+					if (item.invItemCount == 1)
+					{
+						item.invItemCount = 0;
+					}
+					else
+					{
+						item.database.SubtractFromItemCount(item, 1);
+					}
+				}
+			}
+			else
+			{
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			break;
 		}
@@ -626,7 +668,8 @@ public class ItemFunctions
 					{
 						if (invItem2.invItemName == "SlaveHelmet")
 						{
-							agent.inventory.DropItem(invItem2);
+							agent.inventory.DestroyItem(invItem2);
+							break;
 						}
 					}
 					agent.slaveOwners.Clear();
@@ -862,11 +905,11 @@ public class ItemFunctions
 					if (!agent.dead)
 					{
 						agent.statusEffects.ChangeHealth(-200f);
-						this.gc.spawnerMain.SpawnExplosion(agent.slaveOwners[0], agent.tr.position, "Big", true, -1, false, true);
+						this.gc.spawnerMain.SpawnExplosion(agent.slaveOwners[0], agent.tr.position, "Normal", true, -1, false, true);
 					}
 					else
 					{
-						this.gc.spawnerMain.SpawnExplosion(agent.slaveOwners[0], agent.tr.position, "Big", false, -1, false, true);
+						this.gc.spawnerMain.SpawnExplosion(agent.slaveOwners[0], agent.tr.position, "Normal", false, -1, false, true);
 					}
 					if (agent.isPlayer > 0 && agent.localPlayer)
 					{
@@ -1234,7 +1277,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "FoodProcessor" && !otherItem.Categories.Contains("Food") && !otherItem.questItem && otherItem.invItemName != "Money" && otherItem.invItemName != "BananaPeel" && item != otherItem && !otherItem.cantDrop && otherItem.itemValue != 0)
+			if (item.invItemName == "FoodProcessor" && !otherItem.Categories.Contains("Food") && !otherItem.questItem && otherItem.invItemName != "Money" && otherItem.invItemName != "BananaPeel" && item != otherItem && !otherItem.CantDrop(agent) && otherItem.itemValue != 0)
 			{
 				if (combineType == "Combine")
 				{
@@ -1285,14 +1328,14 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "AmmoProcessor" && item.itemType != "WeaponProjectile" && !otherItem.questItem && otherItem.invItemName != "Money" && item != otherItem && !otherItem.cantDrop && otherItem.itemValue != 0)
+			if (item.invItemName == "AmmoProcessor" && item.itemType != "WeaponProjectile" && !otherItem.questItem && otherItem.invItemName != "Money" && item != otherItem && !otherItem.CantDrop(agent) && otherItem.itemValue != 0)
 			{
 				if (combineType == "Combine")
 				{
 					bool flag2 = false;
 					foreach (InvItem invItem7 in agent.agentInvDatabase.InvItemList)
 					{
-						if (invItem7.itemType == "WeaponProjectile" && !invItem7.noRefills)
+						if (invItem7.itemType == "WeaponProjectile" && !invItem7.noRefills && !invItem7.Categories.Contains("NotRealWeapons"))
 						{
 							flag2 = true;
 							break;
@@ -1333,7 +1376,7 @@ public class ItemFunctions
 						int num2 = 0;
 						foreach (InvItem invItem9 in agent.agentInvDatabase.InvItemList)
 						{
-							if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills)
+							if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills && !invItem9.Categories.Contains("NotRealWeapons"))
 							{
 								int num3 = Mathf.Clamp((int)((float)invItem9.maxAmmo * num), 1, 1000);
 								invItem9.invItemCount += num3;
@@ -1361,7 +1404,7 @@ public class ItemFunctions
 				}
 				return true;
 			}
-			if (item.invItemName == "PortableSellOMatic" && !otherItem.questItem && otherItem.invItemName != "Money" && otherItem.itemValue != 0 && item != otherItem && !otherItem.cantDrop)
+			if (item.invItemName == "PortableSellOMatic" && !otherItem.questItem && otherItem.invItemName != "Money" && otherItem.itemValue != 0 && item != otherItem && !otherItem.CantDrop(agent))
 			{
 				if (combineType == "Combine")
 				{

@@ -139,13 +139,21 @@ public class InvItem : IComparable<InvItem>
 
 	public bool canCatchFire;
 
+	public bool rechargingItem;
+
+	public int rechargeAmount;
+
 	public int treasureVal;
 
 	public bool identifiedContents;
 
 	public bool cantDrop;
 
+	public string cantDropSpecificCharacter;
+
 	public bool characterExclusive;
+
+	public string characterExclusiveSpecificCharacter;
 
 	public string hitSoundType;
 
@@ -378,6 +386,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 10;
 			this.initCount = 1;
+			this.rewardCount = 3;
 			this.stackable = true;
 			this.statusEffect = "Nicotine";
 			this.throwDamage = 0;
@@ -851,6 +860,9 @@ public class InvItem : IComparable<InvItem>
 			this.goesInToolbar = true;
 			this.cantDrop = true;
 			this.characterExclusive = true;
+			break;
+		case "Enslave":
+			this.LoadItemSprite("Enslave");
 			break;
 		case "InvisibleLimitedItem":
 			this.LoadItemSprite("InvisibleLimitedItem");
@@ -1693,6 +1705,9 @@ public class InvItem : IComparable<InvItem>
 			this.cantBeCloned = true;
 			this.shadowOffset = 1;
 			this.goesInToolbar = true;
+			this.stackable = true;
+			this.cantDropSpecificCharacter = "Slavemaster";
+			this.characterExclusiveSpecificCharacter = "Slavemaster";
 			break;
 		case "SlaveHelmetRemover":
 			this.LoadItemSprite("SlaveHelmetRemover");
@@ -2085,6 +2100,24 @@ public class InvItem : IComparable<InvItem>
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 3;
 			break;
+		case "Taser":
+			this.LoadItemSprite("Taser");
+			this.itemType = "WeaponProjectile";
+			this.Categories.Add("Weapons");
+			this.isWeapon = true;
+			this.hierarchy = 20f;
+			this.itemValue = 70;
+			this.initCount = 1;
+			this.initCountAI = 1;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.dontAutomaticallySelect = true;
+			this.dontSelectNPC = true;
+			this.shadowOffset = 2;
+			this.rechargeAmount = 10;
+			this.cantDropSpecificCharacter = "Slavemaster";
+			this.characterExclusiveSpecificCharacter = "Slavemaster";
+			break;
 		case "TranquilizerGun":
 			this.LoadItemSprite("TranquilizerGun");
 			this.itemType = "WeaponProjectile";
@@ -2336,6 +2369,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("BananaPeel");
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 36f;
 			this.itemValue = 5;
@@ -2719,7 +2753,7 @@ public class InvItem : IComparable<InvItem>
 	{
 		string text = this.invItemRealName;
 		text += myAgent.mainGUI.invInterface.AddSyringeText(this, true);
-		if (this.invItemCount > 1 || this.itemType == "WeaponProjectile" || this.itemType == "WeaponMelee" || this.invItemName == "Money")
+		if ((this.invItemCount > 1 || this.itemType == "WeaponProjectile" || this.itemType == "WeaponMelee" || this.invItemName == "Money") && this.rechargeAmount == 0)
 		{
 			text = string.Concat(new object[] { text, " (", this.invItemCount, ")" });
 		}
@@ -2748,6 +2782,26 @@ public class InvItem : IComparable<InvItem>
 			}
 		}
 		return true;
+	}
+
+	public bool CantDrop(string agentName)
+	{
+		return this.cantDrop || this.cantDropSpecificCharacter == agentName;
+	}
+
+	public bool CantDrop(Agent myAgent)
+	{
+		return this.cantDrop || (myAgent != null && this.cantDropSpecificCharacter == myAgent.agentName && !myAgent.possessing);
+	}
+
+	public bool CharacterExclusiveSpecificCharacter(string agentName)
+	{
+		return this.characterExclusive || this.characterExclusiveSpecificCharacter == agentName;
+	}
+
+	public bool CharacterExclusiveSpecificCharacter(Agent myAgent)
+	{
+		return this.characterExclusive || (myAgent != null && this.characterExclusiveSpecificCharacter == myAgent.agentName && !myAgent.possessing);
 	}
 
 	public bool StealFromInnocent(Agent agentGettingPoints)

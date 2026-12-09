@@ -26,6 +26,10 @@ public class GoalPatrol : Goal
 		{
 			this.agent.SetTraversable("IgnoreFireSpewer");
 		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 	}
 
 	public override void Process()

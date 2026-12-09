@@ -763,7 +763,7 @@ public class QuestMarker : NetworkBehaviour
 			else if (this.nonQuestAgent)
 			{
 				Agent agent = (Agent)this.myObject;
-				if (agent.dead)
+				if (agent.dead && !agent.teleporting && !agent.resurrect)
 				{
 					if (this.gc.multiplayerMode && this.gc.serverPlayer && agent.nonQuestObjectMarker != null && !agent.nonQuestObjectMarker.controlledByServer)
 					{
@@ -777,7 +777,7 @@ public class QuestMarker : NetworkBehaviour
 				if (this.myObject.playfieldObjectType == "Agent")
 				{
 					Agent agent2 = (Agent)this.myObject;
-					if (agent2.dead && !agent2.resurrect)
+					if (agent2.dead && !agent2.teleporting && !agent2.resurrect)
 					{
 						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
 						global::UnityEngine.Object.Destroy(base.gameObject);

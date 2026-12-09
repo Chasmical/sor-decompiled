@@ -24,7 +24,7 @@ public class GoalBattle : Goal
 		bool flag = false;
 		string empty = string.Empty;
 		this.relationship = this.agent.relationships.RelDic[this.battlingAgent.UID];
-		if (!flag && Vector2.Distance(this.agent.tr.position, this.battlingAgent.tr.position) > 0.2f)
+		if (!flag)
 		{
 			if (this.agent.relationships.RelDic[this.battlingAgent.UID].hasLOS360)
 			{

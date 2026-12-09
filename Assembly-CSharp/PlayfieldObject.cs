@@ -264,6 +264,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public string operatingBarType;
 
+	private int firstTicks;
+
 	public int timeCountdownClock;
 
 	private bool tickEndShakes = true;
@@ -612,7 +614,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (!agent.dead && !testOnly)
 				{
 					agent.deathMethod = "Explosion";
-					if (agent2 != agent)
+					if (agent2 != agent && !agent2.objectAgent)
 					{
 						agent.deathKiller = agent2.agentName;
 					}
@@ -912,18 +914,18 @@ public class PlayfieldObject : NetworkBehaviour
 			if (agent2.invisible && !agent2.objectMultExtra.hidden)
 			{
 				agent2.gc.spawnerMain.SpawnDanger(agent2, "Targeted", "Spooked", agent);
-				if (agent2.relationships.GetRel(agent) != "Aligned" && agent2.relationships.GetRel(agent) != "LightAligned")
+				if (agent2.relationships.GetRel(agent) != "Aligned" && agent2.relationships.GetRel(agent) != "Loyal")
 				{
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent3 = this.gc.agentList[i];
 						if (agent3.employer == agent2)
 						{
-							if (agent3.relationships.GetRel(agent) != "Aligned" && agent3.relationships.GetRel(agent) != "LightAligned")
+							if (agent3.relationships.GetRel(agent) != "Aligned" && agent3.relationships.GetRel(agent) != "Loyal")
 							{
 								agent3.relationships.SetRelHate(agent, 5);
 							}
-							else if (agent3.relationships.GetRel(agent) == "Aligned" && agent3.relationships.GetRel(agent2) == "LightAligned")
+							else if (agent3.relationships.GetRel(agent) == "Aligned" && agent3.relationships.GetRel(agent2) == "Loyal")
 							{
 								agent3.relationships.SetRelHate(agent2, 5);
 								agent2.agentInteractions.LetGo(agent3, agent2);
@@ -1086,7 +1088,7 @@ public class PlayfieldObject : NetworkBehaviour
 							if ((agent4.brain.active || agent4.isPlayer > 0) && agent != agent4 && !agent4.dead && !agent4.ghost && agent.prisoner == agent4.prisoner && Vector2.Distance(agent.tr.position, agent4.tr.position) < agent4.LOSRange / agent.hardToSeeFromDistance)
 							{
 								string rel = agent.relationships.GetRel(agent4);
-								if (rel == "Aligned" || rel == "LightAligned")
+								if (rel == "Aligned" || rel == "Loyal")
 								{
 									agent4.relationships.AlignmentCheck(agent);
 								}
@@ -1226,7 +1228,6 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void MakeChestNonInteractable()
 	{
-		Debug.Log("NonInteract");
 		base.GetComponent<ObjectReal>().NetworknoLight = true;
 		this.NetworknoHighlighting = true;
 		base.GetComponent<ObjectReal>().objectRealRealName = this.gc.nameDB.GetName(this.objectName, "Object") + " " + this.gc.nameDB.GetName("Empty", "Object");
@@ -1324,7 +1325,7 @@ public class PlayfieldObject : NetworkBehaviour
 	public void SetupSpecialInvDatabase()
 	{
 		bool flag = true;
-		if (base.CompareTag("Agent") && (base.GetComponent<Agent>().isPlayer > 0 || base.GetComponent<Agent>().npcFromPreviousLevel > 0 || (this.gc.loadComplete && (this.gc.serverPlayer || base.GetComponent<Agent>().isPlayer != 0))))
+		if (base.CompareTag("Agent") && (base.GetComponent<Agent>().isPlayer > 0 || base.GetComponent<Agent>().npcFromPreviousLevel > 0 || (this.gc.loadComplete && (this.gc.serverPlayer || base.GetComponent<Agent>().isPlayer != 0) && this.specialInvDatabase != null)))
 		{
 			flag = false;
 		}
@@ -1447,7 +1448,7 @@ public class PlayfieldObject : NetworkBehaviour
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
 				InvItem invItem = this.gc.agentList[j].inventory.FindItem("SlaveHelmetRemote");
-				if (invItem != null && invItem.tiedToItemCode == helmetItemCode)
+				if (invItem != null && invItem.tiedToItemCode == helmetItemCode && (!(this.gc.agentList[j].agentName == "Slavemaster") || this.gc.agentList[j].possessing))
 				{
 					invItem.database.SubtractFromItemCount(invItem, 1);
 					break;
@@ -1805,6 +1806,7 @@ public class PlayfieldObject : NetworkBehaviour
 				this.objectSprite.curShader[3] = "Off";
 				this.objectSprite.curHighlight[3] = "Off";
 				this.objectSprite.RefreshRenderer();
+				this.gc.audioHandler.StopSoundsOnDeath(this);
 				if (this.gc.multiplayerMode && this.gc.serverPlayer)
 				{
 					this.objectMultPlayfield.CallRpcDestroy();
@@ -2147,6 +2149,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			global::UnityEngine.Object.Destroy(this.homeBaseMarker);
 		}
+		this.gc.audioHandler.StopSoundsOnDeath(this);
 		if (component.animator != null)
 		{
 			component.animator.Play("NoAnim", -1, 0f);
@@ -2320,7 +2323,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 0.9f;
 			}
-			else if (rel == "LightAligned")
+			else if (rel == "Loyal")
 			{
 				num *= 0.8f;
 			}
@@ -2395,8 +2398,9 @@ public class PlayfieldObject : NetworkBehaviour
 		myAgent.mainGUI.HideInventory();
 		myAgent.worldSpaceGUI.HideUseOn(myAgent);
 		myAgent.worldSpaceGUI.HideObjectButtons();
+		myAgent.gun.HideGun();
 		this.gc.tileInfo.DirtyWalls();
-		int firstTicks = 0;
+		this.firstTicks = 0;
 		do
 		{
 			yield return new WaitForFixedUpdate();
@@ -2458,6 +2462,23 @@ public class PlayfieldObject : NetworkBehaviour
 						myAgent.objectMult.CallCmdOwnCheckSlaveOwners(agent.objectNetID);
 					}
 				}
+				else if (barType == "Enslaving")
+				{
+					Agent agent2 = (Agent)this;
+					this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent3 = this.gc.agentList[i];
+						if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster")
+						{
+							string rel = agent3.relationships.GetRel(myAgent);
+							if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)
+							{
+								agent3.relationships.SetStrikes(myAgent, 2);
+							}
+						}
+					}
+				}
 				else
 				{
 					this.gc.OwnCheck(myAgent, this.go, "Normal", 0);
@@ -2466,7 +2487,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			float operatingBarLength = timeToUnlock / originalTimeToUnlock;
 			myAgent.operatingBar.dTr.localScale = new Vector3(operatingBarLength, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
-			if (firstTicks > 40 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
+			if (this.firstTicks > 40 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
 			{
 				stoppedOperating = true;
 			}
@@ -2474,7 +2495,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				stoppedOperating = true;
 			}
-			firstTicks++;
+			this.firstTicks++;
 		}
 		while (!stoppedOperating && timeToUnlock > 0f);
 		if (!stoppedOperating)
@@ -2492,8 +2513,13 @@ public class PlayfieldObject : NetworkBehaviour
 			this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
 			if (this.operatingBarType == "Arresting")
 			{
-				Agent agent2 = (Agent)this;
-				agent2.agentInteractions.CancelArrest(agent2);
+				Agent agent4 = (Agent)this;
+				agent4.agentInteractions.CancelArrest(agent4);
+			}
+			else if (this.operatingBarType == "Enslaving")
+			{
+				Agent agent5 = (Agent)this;
+				agent5.agentInteractions.CancelEnslave(agent5);
 			}
 		}
 		this.gc.audioHandler.StopOnClients(myAgent, "Operating");
@@ -2504,6 +2530,7 @@ public class PlayfieldObject : NetworkBehaviour
 			myAgent.objectMult.CallCmdStopOperating();
 		}
 		myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.HideInterfaceAnim("OperatingBar"));
+		this.firstTicks = 0;
 		yield break;
 	}
 
@@ -2637,6 +2664,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void StopInteraction(bool dontSend)
 	{
+		if (this.interactingAgent != null && this.interactingAgent.isOperating && this.interactingAgent.localPlayer && this.firstTicks <= 40)
+		{
+			return;
+		}
 		this.HideChest();
 		this.HideNPCChest();
 		this.HideUseOn();

@@ -362,6 +362,8 @@ public class Agent : PlayfieldObject
 
 	public bool dizzy;
 
+	public bool electrocuted;
+
 	public bool shapeShifter;
 
 	public bool possessing;
@@ -415,6 +417,10 @@ public class Agent : PlayfieldObject
 	public bool dontStopForDanger;
 
 	public bool spawnedInChunk;
+
+	public bool enslavedByPlayer;
+
+	public bool mutinous;
 
 	public bool onIce;
 
@@ -915,6 +921,7 @@ public class Agent : PlayfieldObject
 		this.reversePatrol = false;
 		this.confused = false;
 		this.dizzy = false;
+		this.electrocuted = false;
 		this.shapeShifter = false;
 		this.possessing = false;
 		this.transforming = false;
@@ -948,6 +955,8 @@ public class Agent : PlayfieldObject
 		this.hoistingObject = null;
 		this.isHoisting = false;
 		this.rogueVisionSeenDead = false;
+		this.dontStopForDanger = false;
+		this.spawnedInChunk = false;
 		this.NetworkunderWater = false;
 		this.lastTeleportedLocation = Vector2.zero;
 		this.lastTeleportedQuest = null;
@@ -1474,6 +1483,14 @@ public class Agent : PlayfieldObject
 			this.agentHealthBar.ChangeHealth();
 			base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
 		}
+		if (this.knockedOut && !this.arrested && !this.disappeared)
+		{
+			this.gc.spawnerMain.SpawnStateIndicator(this, "DizzyStars");
+		}
+		else if (this.sleeping)
+		{
+			this.gc.spawnerMain.SpawnStateIndicator(this, "Sleep");
+		}
 		this.currentlySettingUpStats = false;
 	}
 
@@ -1672,7 +1689,7 @@ public class Agent : PlayfieldObject
 		}
 		if (!flag)
 		{
-			if (this.gc.challenges.Contains("Sandbox") && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
+			if ((this.gc.challenges.Contains("Sandbox") || this.gc.audioHandler.newCraig) && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
 			{
 				this.inventory.AddItemPlayerStart("ItemTeleporter", 0);
 			}
@@ -2529,7 +2546,6 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(0);
 				this.SetAccuracy(1);
 				this.SetSpeed(2);
-				this.statusEffects.AddTrait("MoreFollowers");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 1;
 				this.modToughness = 0;
@@ -2549,12 +2565,30 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(0);
+				this.statusEffects.GiveSpecialAbility("Enslave");
+				if ((this.isPlayer != 0 || this.isDummy) && !this.possessing)
+				{
+					this.statusEffects.AddTrait("RandomPeopleSecretHate");
+				}
+				this.statusEffects.AddTrait("MoreFollowers");
+				this.statusEffects.AddTrait("OperateSlowly");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 1;
 				this.modToughness = 1;
 				this.modVigilant = 1;
 				this.AddJob("Purchase", 5);
 				this.AddDesire("Weapons");
+				this.inventory.AddItemPlayerStart("Taser", 0);
+				this.inventory.AddItemPlayerStart("SlaveHelmetRemote", 0);
+				this.inventory.AddItemPlayerStart("Axe", 0);
+				if (this.isPlayer != 0 && !this.possessing)
+				{
+					InvItem invItem = this.inventory.FindItem("SlaveHelmetRemote");
+					if (invItem != null)
+					{
+						invItem.invItemCount = 3;
+					}
+				}
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
 			}
 			else if (this.agentName == "Soldier")
@@ -2910,6 +2944,10 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
+		if (base.name.Contains("BackupAgent"))
+		{
+			base.SetupSpecialInvDatabase();
+		}
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
 			if (this.defaultGoal == string.Empty && this.ownerID > 0)
@@ -3114,6 +3152,10 @@ public class Agent : PlayfieldObject
 		{
 			num = 0f;
 		}
+		else if (this.electrocuted)
+		{
+			num = 0f;
+		}
 		else if (this.dizzy)
 		{
 			num *= 0.1f;
@@ -3150,6 +3192,10 @@ public class Agent : PlayfieldObject
 		if (this.statusEffects.hasTrait("OperateQuickly"))
 		{
 			timeToUnlock *= 0.4f;
+		}
+		else if (this.statusEffects.hasTrait("OperateSlowly"))
+		{
+			timeToUnlock *= 1.75f;
 		}
 		return timeToUnlock;
 	}
@@ -3263,7 +3309,7 @@ public class Agent : PlayfieldObject
 				flag2 = true;
 			}
 		}
-		if (this.gettingArrestedByAgent != null)
+		if (this.gettingArrestedByAgent != null && this.gettingArrestedByAgent.agentName == "Cop")
 		{
 			this.melee.meleeContainerMovement.RotateToObject(this.gettingArrestedByAgent.go);
 			this.melee.tr.eulerAngles = new Vector3(this.melee.tr.eulerAngles.x, this.melee.tr.eulerAngles.y, this.melee.tr.eulerAngles.z + 180f);
@@ -3377,8 +3423,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandAttack(Agent curAgent, Agent otherAgent)
 	{
 		string rel = curAgent.relationships.GetRel(otherAgent);
-		Debug.LogError(string.Concat(new object[] { "EHHH: ", curAgent.following, " - ", rel }));
-		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "LightAligned" || rel == "Submissive");
+		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "Loyal" || rel == "Submissive");
 	}
 
 	public int FindNumFollowingCanAttack(Agent myAgent)
@@ -3398,7 +3443,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandStandGuard(Agent curAgent, Agent otherAgent)
 	{
 		string rel = curAgent.relationships.GetRel(otherAgent);
-		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "LightAligned" || rel == "Submissive");
+		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "Loyal" || rel == "Submissive");
 	}
 
 	public int FindNumFollowingCanStandGuard(Agent myAgent)
@@ -3705,6 +3750,14 @@ public class Agent : PlayfieldObject
 				dialogueType = dialogueType2;
 				break;
 			}
+		}
+		if (this.slaveOwners.Count > 0 && type.Contains("Interact"))
+		{
+			type = "SlaveInteraction";
+		}
+		if (type.Contains("Teleport") && this.agentName == "WerewolfB")
+		{
+			type = "CantInteract";
 		}
 		string text = string.Empty;
 		List<string> list = new List<string>();
@@ -4019,7 +4072,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$mapF == null)
 			{
-				Agent.<>f__switch$mapF = new Dictionary<string, int>(33)
+				Agent.<>f__switch$mapF = new Dictionary<string, int>(35)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -4040,7 +4093,7 @@ public class Agent : PlayfieldObject
 					{ "AssistMe", 16 },
 					{ "HireAsProtection", 17 },
 					{ "HireUnofficially", 18 },
-					{ "PurchaseSlave", 19 },
+					{ "GetSlave", 19 },
 					{ "YoureFree", 20 },
 					{ "YouCanGo", 21 },
 					{ "OfferDrink", 22 },
@@ -4052,8 +4105,10 @@ public class Agent : PlayfieldObject
 					{ "UseAmmoStealer2", 28 },
 					{ "ArrestAgent", 29 },
 					{ "CancelArrest", 30 },
-					{ "FinishedOperatingSlave", 31 },
-					{ "TieSlaveHelmetToRemote", 32 }
+					{ "EnslaveAgent", 31 },
+					{ "CancelEnslave", 32 },
+					{ "FinishedOperatingSlave", 33 },
+					{ "TieSlaveHelmetToRemote", 34 }
 				};
 			}
 			int num;
@@ -4119,7 +4174,7 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.HireUnofficially(this, causerAgent);
 					break;
 				case 19:
-					this.agentInteractions.PurchaseSlave(this, causerAgent);
+					this.agentInteractions.GetSlave(this, causerAgent);
 					break;
 				case 20:
 					this.agentInteractions.YoureFree(this, causerAgent);
@@ -4155,9 +4210,15 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.CancelArrest(this);
 					break;
 				case 31:
-					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					this.agentInteractions.EnslaveAgent(this);
 					break;
 				case 32:
+					this.agentInteractions.CancelEnslave(this);
+					break;
+				case 33:
+					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					break;
+				case 34:
 					this.agentInteractions.TieSlaveHelmetToRemote(this, causerAgent, extraFloat);
 					break;
 				}
@@ -4166,35 +4227,37 @@ public class Agent : PlayfieldObject
 		this.noMoreObjectActions = false;
 	}
 
-	public void SpawnParticleEffect(string effectType, Vector3 particlePosition)
+	public GameObject SpawnParticleEffect(string effectType, Vector3 particlePosition)
 	{
-		this.SpawnParticleEffect(effectType, particlePosition, 0f, true);
+		return this.SpawnParticleEffect(effectType, particlePosition, 0f, true);
 	}
 
-	public void SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle)
+	public GameObject SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle)
 	{
-		this.SpawnParticleEffect(effectType, particlePosition, myAngle, true);
+		return this.SpawnParticleEffect(effectType, particlePosition, myAngle, true);
 	}
 
-	public void SpawnParticleEffect(string effectType, Vector3 particlePosition, bool doParent)
+	public GameObject SpawnParticleEffect(string effectType, Vector3 particlePosition, bool doParent)
 	{
-		this.SpawnParticleEffect(effectType, particlePosition, 0f, doParent);
+		return this.SpawnParticleEffect(effectType, particlePosition, 0f, doParent);
 	}
 
-	public void SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle, bool doParent)
+	public GameObject SpawnParticleEffect(string effectType, Vector3 particlePosition, float myAngle, bool doParent)
 	{
+		GameObject gameObject;
 		if (doParent)
 		{
-			this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle, this.tr);
+			gameObject = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle, this.tr);
 		}
 		else
 		{
-			this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle);
+			gameObject = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, myAngle);
 		}
 		if (this.gc.multiplayerMode)
 		{
 			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, myAngle, doParent);
 		}
+		return gameObject;
 	}
 
 	public void Teleport(Vector3 pos)
@@ -4212,6 +4275,7 @@ public class Agent : PlayfieldObject
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
 				this.tr.position = pos;
 				this.rb.velocity = Vector2.zero;
+				this.movement.StopChargingForward();
 				this.gc.audioHandler.Play(this, "Spawn");
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
 				this.gc.tileInfo.DirtyWalls();
@@ -4276,6 +4340,7 @@ public class Agent : PlayfieldObject
 		this.gc.audioHandler.Play(this, "Spawn");
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", pos, 0f);
 		this.rb.velocity = Vector2.zero;
+		this.movement.StopChargingForward();
 		if (this.stateIndicator != null)
 		{
 			this.stateIndicator.StateIndicatorDisappear();
@@ -5211,7 +5276,6 @@ public class Agent : PlayfieldObject
 			this.gc.finishedLevel = false;
 			this.gc.playerAgent.suicided = true;
 			this.gc.playerAgent.statusEffects.RemoveStatusEffect("Invincible", false);
-			this.gc.playerAgent.possessing = false;
 			this.gc.playerAgent.resurrect = false;
 			if (!this.gc.playerAgent.ghost)
 			{
@@ -5331,10 +5395,6 @@ public class Agent : PlayfieldObject
 
 	public void SetTraversable(string type)
 	{
-		if (this.mostRecentGoal == "DoJob")
-		{
-			Debug.Log(this + " - " + type);
-		}
 		int num = 1;
 		int num2 = 2;
 		int num3 = 4;
@@ -5360,7 +5420,7 @@ public class Agent : PlayfieldObject
 		switch (type)
 		{
 		case "Normal":
-			if (this.ownerID == 0 && this.employer == null && (this.prisoner != 0 || this.spawnedInChunk))
+			if (this.ownerID == 0 && this.employer == null && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase"))
 			{
 				num13 = num | num2 | num3 | num11;
 			}
@@ -6062,7 +6122,7 @@ public class Agent : PlayfieldObject
 			{
 				float num = 0f;
 				float num2 = 0f;
-				if (this.objectMult.chargingSpecialLunge || (this.objectMult.gettingBitByAgent != null && !this.dead) || this.aboutToCombust)
+				if (this.objectMult.chargingSpecialLunge || (this.objectMult.gettingBitByAgent != null && !this.dead) || this.aboutToCombust || this.electrocuted)
 				{
 					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);

@@ -20,6 +20,10 @@ public class GoalCuriousObject : Goal
 		{
 			this.agent.SetTraversable("IgnoreFireSpewer");
 		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 		Vector2 vector = this.gc.tileInfo.FindCuriousObjectLocation(this.playfieldObject);
 		GoalPathTo goalPathTo = new GoalPathTo();
 		goalPathTo.pathToPosition = vector;

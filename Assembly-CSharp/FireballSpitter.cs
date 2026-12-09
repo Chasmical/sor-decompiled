@@ -505,7 +505,7 @@ public class FireballSpitter : ObjectReal
 	public void SpitFireball(int bulletNetID)
 	{
 		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Fireball", this);
-		this.gc.audioHandler.Play(this, "MachineGunFire");
+		this.gc.audioHandler.Play(this, "SpitFireball");
 		float num = 0f;
 		string direction = this.direction;
 		if (direction != null)

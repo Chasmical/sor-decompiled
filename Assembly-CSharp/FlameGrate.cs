@@ -14,6 +14,8 @@ public class FlameGrate : ObjectReal
 
 	public Coroutine fireCycleCoroutine;
 
+	public bool startedFlamePitSound;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -99,6 +101,18 @@ public class FlameGrate : ObjectReal
 			else
 			{
 				this.Operate(null);
+				if (!this.startedFlamePitSound)
+				{
+					this.gc.audioHandler.Play(this, "FireConstant");
+					for (int i = 0; i < this.gc.objectRealList.Count; i++)
+					{
+						if (this.gc.objectRealList[i].objectName == "FlameGrate" && this.gc.objectRealList[i].startingChunk == this.startingChunk)
+						{
+							FlameGrate flameGrate = (FlameGrate)this.gc.objectRealList[i];
+							flameGrate.startedFlamePitSound = true;
+						}
+					}
+				}
 			}
 		}
 	}
@@ -107,7 +121,10 @@ public class FlameGrate : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			base.StopCoroutine(this.fireCycleCoroutine);
+			if (this.fireCycleCoroutine != null)
+			{
+				base.StopCoroutine(this.fireCycleCoroutine);
+			}
 			this.danger.DestroyMe(false);
 		}
 	}

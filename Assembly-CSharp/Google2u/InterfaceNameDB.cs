@@ -84,7 +84,7 @@ namespace Google2u
 			"FreedPrisoners", "FindTreasure", "StealPoints", "StealPointsNegative", "PickpocketPoints", "LockpickPoints", "DisarmDetonatorPoints", "UnlockSafePoints", "HackPoints", "RemoveWindowPoints",
 			"PoisonAirPoints", "TamperGeneratorPoints", "RemoveSlaveHelmetPoints", "NotAlertedBonus", "NoKillBonus", "CompleteMission", "CompleteMissionReduced", "TwoPlayerWinner1", "TwoPlayerWinner2", "Destruction",
 			"NoDestruction", "StoleLots", "OnlyFists", "NoGuns", "NoAngerLevel", "NoKillLevel", "Massacre", "ManySleeping", "TimeBonus", "NoDamageTaken",
-			"KilledRobot", "Hateful", "Annoyed", "Friendly", "LightAligned", "Aligned", "Submissive", "Neutral", "TwitchVote", "LevelUp",
+			"KilledRobot", "Hateful", "Annoyed", "Friendly", "Loyal", "Aligned", "Submissive", "Neutral", "TwitchVote", "LevelUp",
 			"Failed", "Canceled", "Success", "PlayerMarker", "PlayerMarker1", "PlayerMarker2", "PlayerMarker3", "PlayerMarker4", "StartingChunk", "EndingChunk",
 			"CantTeleportIndoors", "CantTeleportHatefulClose", "CantTeleportToSelf", "CantTeleportTooCloseObject", "CantTeleportNoDiscoveries", "CantTeleportDangerousLevel", "CantTeleportRescuing", "TeleportInstrKeyboard", "TeleportInstrGamepad", "OfferDrink",
 			"IncreaseVolume", "BlowUpTelevision", "RefrigeratorRun", "IncreaseSlotMachineOdds", "ReduceAmmoPrices", "IncreasePawnShopMachinePrices", "LowerCapsuleMachinePrice", "TurnCameraOff", "TurnCameraOn", "CamerasCaptureEveryone",
@@ -103,8 +103,8 @@ namespace Google2u
 			"QuestsGamepad", "QuickHealthGamepad", "InteractGamepad", "KeyboardMouse", "FreeItemsInstr", "MultMsg_AddedChallenge", "MultMsg_RemovedChallenge", "Home", "HostOnly", "CantTeleportGhost",
 			"Esc", "FilterButton", "Chat_HelpInvite", "MultMsg_ClearedAllChallenges", "MultMsg_LevelEndTimeout", "MultMsg_LevelEndTimeout2", "MultMsg_LevelEndTimeout3", "MultMsg_WaitingForCharacterSelections", "FloorUnlocked", "StartOnline",
 			"DeathMethod_Charge", "DeathMethod_ElectroTouch", "Reward", "RegionClose", "RegionFar", "RegionWorldwide", "MultMsg_WaitForFinishTimeout", "MultMsg_WaitForFinishTimeout2", "MultMsg_WaitForFinishTimeout3", "MultMsg_WaitingForTwitchVoteDisasters",
-			"MultMsg_WaitingForTwitchVoteTraits", "OfflineOnly", "MultMsg_ChoseDisaster", "DontFollowTarget", "PollutingWater", "PoisonWater", "LevelFeelingPlanetOfApes_Name", "TossCoin", "DeathMethod_Stomping", "Blahhhhhh",
-			"fsdf"
+			"MultMsg_WaitingForTwitchVoteTraits", "OfflineOnly", "MultMsg_ChoseDisaster", "DontFollowTarget", "PollutingWater", "PoisonWater", "LevelFeelingPlanetOfApes_Name", "TossCoin", "DeathMethod_Stomping", "AlienFXButton",
+			"AlienFXButton_Instr", "Enslaving", "Enslaved", "ChargeTime", "fsdf", "iuyi"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -941,7 +941,7 @@ namespace Google2u
 			Hateful,
 			Annoyed,
 			Friendly,
-			LightAligned,
+			Loyal,
 			Aligned,
 			Submissive,
 			Neutral,
@@ -1136,8 +1136,13 @@ namespace Google2u
 			LevelFeelingPlanetOfApes_Name,
 			TossCoin,
 			DeathMethod_Stomping,
-			Blahhhhhh,
-			fsdf
+			AlienFXButton,
+			AlienFXButton_Instr,
+			Enslaving,
+			Enslaved,
+			ChargeTime,
+			fsdf,
+			iuyi
 		}
 	}
 }

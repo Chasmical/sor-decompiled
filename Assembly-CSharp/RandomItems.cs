@@ -174,6 +174,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "MachineGun", 3);
 		component.CreateRandomElement(randomList, "Shotgun", 3);
 		component.CreateRandomElement(randomList, "TranquilizerGun", 3);
+		component.CreateRandomElement(randomList, "Taser", 3);
 		randomList = component.CreateRandomList("Gun3", "Items", "Item");
 		component.CreateRandomElement(randomList, "RocketLauncher", 3);
 		component.CreateRandomElement(randomList, "Flamethrower", 3);

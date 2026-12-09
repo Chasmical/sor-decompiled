@@ -149,7 +149,29 @@ public class EquippedItemSlot : MonoBehaviour
 					this.countText.text = string.Empty;
 				}
 				this.countText.enabled = true;
-				if (this.item.lowCountThreshold >= this.item.invItemCount)
+				if (this.item.rechargeAmount > 0)
+				{
+					if (this.item.invItemCount > 1)
+					{
+						this.countText.color = Color.red;
+						this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
+						if (this.item.invItemCount == this.item.rechargeAmount)
+						{
+							this.countText.text = string.Empty + (this.item.rechargeAmount - 1);
+						}
+						if (this.item.invItemCount < this.previousCount)
+						{
+							int num = int.Parse(this.countText.text);
+							num--;
+							this.countText.text = string.Empty + num;
+						}
+					}
+					else
+					{
+						this.countText.enabled = false;
+					}
+				}
+				else if (this.item.lowCountThreshold >= this.item.invItemCount)
 				{
 					if (this.slotType == "SpecialAbilitySlot" && this.item.invItemCount == 0)
 					{

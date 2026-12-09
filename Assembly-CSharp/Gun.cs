@@ -376,17 +376,24 @@ public class Gun : MonoBehaviour
 		myWeapon.invItemCount -= numBullets;
 		if (myWeapon.invItemCount <= 0)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
-			if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+			if (myWeapon.rechargeAmount > 0)
 			{
-				this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
+				this.agent.inventory.RechargeItem(myWeapon, true);
 			}
-			this.gc.audioHandler.Play(this.agent, "AmmoOut");
-			this.agent.inventory.ChooseWeapon();
-			this.agent.inventory.WaterPistolOut(myWeapon);
-			if (this.gc.levelType == "Tutorial")
+			else
 			{
-				this.gc.tutorial.OutOfBullets();
+				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
+				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+				{
+					this.agent.objectMultPlayfield.CallCmdSpawnStatusText("OutOfAmmo", myWeapon.invItemRealName, this.agent.objectNetID);
+				}
+				this.gc.audioHandler.Play(this.agent, "AmmoOut");
+				this.agent.inventory.ChooseWeapon();
+				this.agent.inventory.WaterPistolOut(myWeapon);
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.gc.tutorial.OutOfBullets();
+				}
 			}
 		}
 	}
@@ -569,7 +576,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 10, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer"))
+				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
 					this.gc.audioHandler.Play(this.agent, "PistolFire");
 				}
@@ -577,6 +584,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "PistolFire");
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "Shotgun":
@@ -592,7 +600,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 20, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer"))
+				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
 					this.gc.audioHandler.Play(this.agent, "ShotgunFire");
 				}
@@ -600,6 +608,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "ShotgunFire");
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 				break;
 			case "MachineGun":
@@ -615,7 +624,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 10, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer"))
+				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
 					this.gc.audioHandler.Play(this.agent, "MachineGunFire");
 				}
@@ -623,6 +632,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "MachineGunFire");
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "Flamethrower":
@@ -658,6 +668,7 @@ public class Gun : MonoBehaviour
 					this.gc.audioHandler.Play(this.agent, "FlamethrowerFire");
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet2));
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
@@ -697,6 +708,7 @@ public class Gun : MonoBehaviour
 					this.gc.audioHandler.Play(this.agent, "GhostGibberFire");
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet3));
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
@@ -714,7 +726,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 30, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer"))
+				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
 					this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
 				}
@@ -722,6 +734,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
 				break;
 			case "RocketLauncherInf":
@@ -737,7 +750,33 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 30, this.agent);
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
+				break;
+			case "Taser":
+				if (invItem.invItemCount > 1 && (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0)))
+				{
+					if (this.agent.localPlayer)
+					{
+						this.gc.audioHandler.Play(this.agent, "TaserFireFail");
+					}
+					return;
+				}
+				bullet = this.spawnBullet("Taser", invItem, bulletNetID);
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.39f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				this.gc.audioHandler.Play(this.agent, "TaserFire");
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "TranquilizerGun":
 				bullet = this.spawnBullet("Tranquilizer", invItem, bulletNetID);
@@ -748,6 +787,7 @@ public class Gun : MonoBehaviour
 					this.gc.ScreenBump(2f, 10, this.agent);
 				}
 				this.gc.audioHandler.Play(this.agent, "TranquilizerFire");
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "ShrinkRay":
@@ -763,7 +803,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 20, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer"))
+				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
 					this.gc.audioHandler.Play(this.agent, "ShrinkRayFire");
 				}
@@ -771,6 +811,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "ShrinkRayFire");
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 				break;
 			case "FreezeRay":
@@ -786,7 +827,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.ScreenBump(2f, 20, this.agent);
 				}
-				if (invItem.contents.Contains("Silencer"))
+				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
 					this.gc.audioHandler.Play(this.agent, "FreezeRayFire");
 				}
@@ -794,6 +835,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "FreezeRayFire");
 				}
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 				break;
 			case "WaterPistol":
@@ -809,6 +851,7 @@ public class Gun : MonoBehaviour
 					this.gc.ScreenBump(2f, 10, this.agent);
 				}
 				this.gc.audioHandler.Play(this.agent, "WaterPistolFire");
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
@@ -845,6 +888,7 @@ public class Gun : MonoBehaviour
 					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet5));
+				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}

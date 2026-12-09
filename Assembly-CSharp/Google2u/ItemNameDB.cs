@@ -26,7 +26,7 @@ namespace Google2u
 			"WerewolfLunge", "Handcuffs", "GhostBlaster", "Charge", "Bite", "Cocktail", "DrinkMixer", "PortableSellOMatic", "Joke", "InvisibleLimitedItem",
 			"Possess", "Depossessor", "Toss", "Shuriken", "PlasmaSword", "Necronomicon", "ForceField", "HiringVoucher", "CyanidePill", "KillProfiterAmmo",
 			"KillProfiterHealth", "Blindenizer", "ParalyzerTrap", "WerewolfTransform", "TwitchMystery", "AcidSpit", "Nugget", "Nuggets", "StreetCred", "StreetCreds",
-			"TopHat", "TutorialAbility", "XRaySpecs", "BearTrapPark", "Cannibalize", "Fud"
+			"TopHat", "TutorialAbility", "XRaySpecs", "BearTrapPark", "Cannibalize", "Fud", "Taser", "Enslave"
 		};
 
 		public List<ItemNameDBRow> Rows = new List<ItemNameDBRow>();
@@ -284,7 +284,9 @@ namespace Google2u
 			XRaySpecs,
 			BearTrapPark,
 			Cannibalize,
-			Fud
+			Fud,
+			Taser,
+			Enslave
 		}
 	}
 }

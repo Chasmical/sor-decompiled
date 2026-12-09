@@ -36,6 +36,8 @@ public class SpecialAbilityIndicator : MonoBehaviour
 
 	public static Sprite stealSpr;
 
+	public static Sprite enslaveSpr;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -46,6 +48,7 @@ public class SpecialAbilityIndicator : MonoBehaviour
 		SpecialAbilityIndicator.tossSpr = Resources.Load<Sprite>("Toss");
 		SpecialAbilityIndicator.possessSpr = Resources.Load<Sprite>("Possess");
 		SpecialAbilityIndicator.stealSpr = Resources.Load<Sprite>("StealingGlove");
+		SpecialAbilityIndicator.enslaveSpr = Resources.Load<Sprite>("Enslave");
 		this.animator = base.GetComponent<Animator>();
 		this.tr = base.transform;
 		this.image = base.transform.GetChild(0).GetComponent<Image>();
@@ -84,22 +87,25 @@ public class SpecialAbilityIndicator : MonoBehaviour
 			case "Steal":
 				this.image.sprite = SpecialAbilityIndicator.stealSpr;
 				break;
+			case "Enslave":
+				this.image.sprite = SpecialAbilityIndicator.enslaveSpr;
+				break;
 			}
 			if (extraInfo != null)
 			{
 				if (extraInfo == "Innocent")
 				{
 					this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
-					goto IL_01EA;
+					goto IL_020F;
 				}
 				if (extraInfo == "Guilty")
 				{
 					this.image.color = Color.white;
-					goto IL_01EA;
+					goto IL_020F;
 				}
 			}
 			this.image.color = Color.white;
-			IL_01EA:
+			IL_020F:
 			this.image.enabled = true;
 			this.playfieldObject = myObject;
 			this.animator.Play("SpecialAbilityPopup", 0, 0f);

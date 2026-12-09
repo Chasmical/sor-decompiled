@@ -360,8 +360,7 @@ public class FireHydrant : ObjectReal
 	public void BreakHydrant()
 	{
 		this.Networkstate = 1;
-		base.SetObjectSprite("FireHydrantBroken");
-		this.gc.audioHandler.Play(this, "ObjectDestroy");
+		this.gc.audioHandler.Play(this, "FireHydrantBreak");
 		if (this.gc.serverPlayer)
 		{
 			this.SetupDangerStart();
@@ -406,6 +405,7 @@ public class FireHydrant : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
+		this.gc.audioHandler.Fade(this, "WaterFire");
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		this.ChangePathing();
@@ -452,6 +452,7 @@ public class FireHydrant : ObjectReal
 		yield return new WaitForSeconds(0.15f);
 		if (this.timeSinceLastWaterSpewed > 0.1f)
 		{
+			this.gc.audioHandler.Fade(this, "WaterFire");
 		}
 		yield break;
 	}
@@ -511,6 +512,7 @@ public class FireHydrant : ObjectReal
 
 	public void SwitchOff()
 	{
+		this.gc.audioHandler.Fade(this, "WaterFire");
 		if (this.gc.serverPlayer)
 		{
 			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
@@ -575,6 +577,7 @@ public class FireHydrant : ObjectReal
 				}
 				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 				bullet.movement.MoveForwardTransform(0.16f);
+				this.gc.audioHandler.Play(this, "WaterFire");
 				base.StartCoroutine(this.StartedWater(bullet));
 			}
 			if (this.gc.serverPlayer && this.timeSinceLastPathChange <= 0f)

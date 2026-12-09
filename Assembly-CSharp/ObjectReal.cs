@@ -1593,19 +1593,19 @@ public class ObjectReal : PlayfieldObject
 		}
 		while (!this.gc.loadComplete);
 		bool doRemove = false;
-		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)))
+		if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y + 0.32f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y - 0.32f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)))
 		{
 			doRemove = true;
 		}
-		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, 0f)))
+		else if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y + 0.32f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.88f, this.tr.position.y - 0.32f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, 0f)))
 		{
 			doRemove = true;
 		}
-		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y + 0.88f, 0f)))
+		else if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.32f, this.tr.position.y + 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.32f, this.tr.position.y + 0.64f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y + 0.88f, 0f)))
 		{
 			doRemove = true;
 		}
-		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Any") && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y - 0.88f, 0f)))
+		else if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.32f, this.tr.position.y - 0.64f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.32f, this.tr.position.y - 0.64f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x, this.tr.position.y - 0.88f, 0f)))
 		{
 			doRemove = true;
 		}

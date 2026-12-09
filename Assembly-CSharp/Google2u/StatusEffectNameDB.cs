@@ -25,7 +25,7 @@ namespace Google2u
 			"Addict", "DroppedWeapon", "Withdrawal", "FeelingGood", "WerewolfEffect", "Bloodlust", "IncreaseStatEvery2Levels", "InDebt", "InDebt2", "InDebt3",
 			"CanBorrowMoney", "CantInteract", "Hypnotized", "Haterated", "TutorialAbility", "Zombify", "ZombieArmy", "EveryoneHatesZombie", "GoodHealth", "Flatulence",
 			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "KnockedOut", "KnockbackLess2",
-			"KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth"
+			"KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -272,7 +272,9 @@ namespace Google2u
 			DestructionXP,
 			Electrocuted,
 			Wet,
-			CannibalizeRestoresHealth
+			CannibalizeRestoresHealth,
+			OperateSlowly,
+			RandomPeopleSecretHate
 		}
 	}
 }

@@ -358,7 +358,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		this.mainGUI.invInterface.tooltipParentNPCChest = this.npcChest.transform.GetChild(0).transform.Find("TooltipParentNPCChest").transform.Find("TooltipParentNPCChest2");
 		this.HideObjectButtons();
 		this.HideObjectNameDisplay();
-		for (int i = 0; i < 8; i++)
+		for (int i = 0; i < 12; i++)
 		{
 			this.ObjectButtonList.Add(new ObjectButton());
 			this.ObjectButtonRealList.Add(this.objectButtons.transform.GetChild(0).transform.GetChild(i).GetComponent<Button>());

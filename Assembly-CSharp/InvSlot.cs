@@ -324,7 +324,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			if (this.slotType == "Player" || this.slotType == "Toolbar")
 			{
-				if (!invItem.cantDrop)
+				if (!invItem.CantDrop(this.agent))
 				{
 					if (this.invInterface.draggedInvItem != null)
 					{
@@ -729,14 +729,20 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					this.myImage.sprite = this.invBoxNormal;
-					this.itemText.color = this.whiteVisible;
+					if (this.itemText.color != Color.red)
+					{
+						this.itemText.color = this.whiteVisible;
+					}
 				}
 				else if (this.invInterface.draggedInvItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest" && this.agent.controllerType != "Keyboard")
 				{
 					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					this.myImage.sprite = this.invBoxCanUse;
-					this.itemText.color = this.whiteVisible;
+					if (this.itemText.color != Color.red)
+					{
+						this.itemText.color = this.whiteVisible;
+					}
 					if (this.slotType == "Player" && this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
 					{
 						this.toolbarNumTextGo.SetActive(true);
@@ -810,7 +816,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					this.myImage.sprite = this.invBoxCanUse;
-					this.itemText.color = this.whiteVisible;
+					if (this.itemText.color != Color.red)
+					{
+						this.itemText.color = this.whiteVisible;
+					}
 					if (this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
 					{
 						this.toolbarNumTextGo.SetActive(true);
@@ -1021,7 +1030,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			this.myImage.sprite = this.invBoxNormal;
-			this.itemText.color = this.whiteVisible;
+			if (this.itemText.color != Color.red)
+			{
+				this.itemText.color = this.whiteVisible;
+			}
 			if (this.slotType == "Player")
 			{
 				this.toolbarNumTextGo.SetActive(false);
@@ -1224,7 +1236,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							{
 							}
 						}
-						else if (this.curItemList[this.slotNumber].invItemName != null && !this.curItemList[this.slotNumber].cantDrop)
+						else if (this.curItemList[this.slotNumber].invItemName != null && !this.curItemList[this.slotNumber].CantDrop(this.agent))
 						{
 							this.database.DropItem(this.item);
 						}
@@ -1300,6 +1312,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public bool MoveFromChestToInventory()
 	{
+		if (this.database.hasEmptySlotForItem(this.invInterface.chestDatabase.InvItemList[this.slotNumber]))
+		{
+			this.invInterface.chestDatabase.InvItemList[this.slotNumber].equipped = false;
+		}
 		if (!this.database.AddItemAtEmptySlot(this.invInterface.chestDatabase.InvItemList[this.slotNumber], true, false))
 		{
 			if (this.item != null)
@@ -1652,9 +1668,27 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = true;
 				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
 				{
-					if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					if (this.item.rechargeAmount > 0)
+					{
+						if (this.item.invItemCount == this.item.rechargeAmount)
+						{
+							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.color = Color.red;
+						}
+						else if (this.item.invItemCount != 1)
+						{
+							this.itemText.text = (this.item.invItemCount - 1).ToString();
+							this.itemText.color = Color.red;
+						}
+						else
+						{
+							this.itemText.text = string.Empty;
+						}
+					}
+					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 					{
 						this.itemText.text = this.item.invItemCount.ToString();
+						this.itemText.color = Color.white;
 					}
 					else
 					{

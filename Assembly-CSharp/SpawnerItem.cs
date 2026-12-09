@@ -53,6 +53,7 @@ public class SpawnerItem : Spawner
 		{
 			NetworkServer.Spawn(gameObject);
 		}
+		component.FakeStart();
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}

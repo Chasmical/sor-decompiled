@@ -12,6 +12,7 @@ public class GoalSleep : Goal
 	public override void Activate()
 	{
 		base.Activate();
+		this.agent.SetTraversable("Normal");
 		if (Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) > 0.2f)
 		{
 			GoalPathTo goalPathTo = new GoalPathTo();

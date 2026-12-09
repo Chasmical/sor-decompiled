@@ -1346,11 +1346,11 @@ public class Quests : MonoBehaviour
 				{
 					return true;
 				}
-				if (agent.objectMult.modProtectsProperty == 1 && tileData.owner > 0 && rel != "Aligned" && rel != "LightAligned" && rel != "Friendly" && rel != "Submissive")
+				if (agent.objectMult.modProtectsProperty == 1 && tileData.owner > 0 && rel != "Aligned" && rel != "Loyal" && rel != "Friendly" && rel != "Submissive")
 				{
 					return true;
 				}
-				if (agent.objectMult.modProtectsProperty == 2 && tileData.owner > 0 && rel != "Aligned" && rel != "LightAligned" && rel != "Friendly" && rel != "Submissive")
+				if (agent.objectMult.modProtectsProperty == 2 && tileData.owner > 0 && rel != "Aligned" && rel != "Loyal" && rel != "Friendly" && rel != "Submissive")
 				{
 					return true;
 				}
@@ -1400,7 +1400,7 @@ public class Quests : MonoBehaviour
 				return true;
 			}
 			string rel = agent.relationships.GetRel(this.gc.playerAgent);
-			if (agent.objectMult.modProtectsProperty == 1 && rel != "Aligned" && rel != "LightAligned" && rel != "Friendly" && rel != "Submissive" && rel != "Hateful" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
+			if (agent.objectMult.modProtectsProperty == 1 && rel != "Aligned" && rel != "Loyal" && rel != "Friendly" && rel != "Submissive" && rel != "Hateful" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
 			{
 				return true;
 			}
@@ -1789,7 +1789,7 @@ public class Quests : MonoBehaviour
 			if (newQuest.questTarget1 != null && newQuest.questTarget1.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)newQuest.questTarget1;
-				if (agent != null && agent.dead && !agent.resurrect)
+				if (agent != null && agent.dead && !agent.resurrect && !agent.teleporting)
 				{
 					flag = true;
 				}
@@ -1797,7 +1797,7 @@ public class Quests : MonoBehaviour
 			if (newQuest.questTarget2 != null && newQuest.questTarget2.playfieldObjectType == "Agent")
 			{
 				Agent agent2 = (Agent)newQuest.questTarget2;
-				if (agent2 != null && agent2.dead && !agent2.resurrect)
+				if (agent2 != null && agent2.dead && !agent2.resurrect && !agent2.teleporting)
 				{
 					flag2 = true;
 				}
@@ -1805,7 +1805,7 @@ public class Quests : MonoBehaviour
 			if (newQuest.questTarget3 != null && newQuest.questTarget3.playfieldObjectType == "Agent")
 			{
 				Agent agent3 = (Agent)newQuest.questTarget3;
-				if (agent3 != null && agent3.dead && !agent3.resurrect)
+				if (agent3 != null && agent3.dead && !agent3.resurrect && !agent3.teleporting)
 				{
 					flag3 = true;
 				}
@@ -2192,8 +2192,8 @@ public class Quests : MonoBehaviour
 				{
 					if (agent.relationships.GetRel(this.gc.playerAgentList[j]) != "Aligned")
 					{
-						agent.relationships.SetRel(this.gc.playerAgentList[j], "LightAligned");
-						this.gc.playerAgentList[j].relationships.SetRel(agent, "LightAligned");
+						agent.relationships.SetRel(this.gc.playerAgentList[j], "Loyal");
+						this.gc.playerAgentList[j].relationships.SetRel(agent, "Loyal");
 					}
 				}
 				agent.relationships.JoinParty(myQuest.player);
@@ -2210,8 +2210,8 @@ public class Quests : MonoBehaviour
 				{
 					if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned")
 					{
-						agent2.relationships.SetRel(this.gc.playerAgentList[k], "LightAligned");
-						this.gc.playerAgentList[k].relationships.SetRel(agent2, "LightAligned");
+						agent2.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
+						this.gc.playerAgentList[k].relationships.SetRel(agent2, "Loyal");
 					}
 				}
 			}
@@ -2247,8 +2247,8 @@ public class Quests : MonoBehaviour
 			{
 				if (agent.relationships.GetRel(this.gc.playerAgentList[j]) != "Aligned")
 				{
-					agent.relationships.SetRel(this.gc.playerAgentList[j], "LightAligned");
-					this.gc.playerAgentList[j].relationships.SetRel(agent, "LightAligned");
+					agent.relationships.SetRel(this.gc.playerAgentList[j], "Loyal");
+					this.gc.playerAgentList[j].relationships.SetRel(agent, "Loyal");
 				}
 			}
 			agent.relationships.JoinParty(myQuest.player);
@@ -2265,8 +2265,8 @@ public class Quests : MonoBehaviour
 			{
 				if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned")
 				{
-					agent2.relationships.SetRel(this.gc.playerAgentList[k], "LightAligned");
-					this.gc.playerAgentList[k].relationships.SetRel(agent2, "LightAligned");
+					agent2.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
+					this.gc.playerAgentList[k].relationships.SetRel(agent2, "Loyal");
 				}
 			}
 		}
@@ -2397,9 +2397,9 @@ public class Quests : MonoBehaviour
 					agent.relationships.SetRel(this.gc.playerAgentList[k], "Neutral");
 					agent.relationships.SetupRelationshipOriginal(this.gc.playerAgentList[k]);
 					this.gc.playerAgentList[k].relationships.SetRel(agent, "Neutral");
-					if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned" && agent.relationships.GetRel(this.gc.playerAgentList[k]) != "LightAligned")
+					if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned" && agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Loyal")
 					{
-						agent.relationships.SetRel(this.gc.playerAgentList[k], "LightAligned");
+						agent.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
 					}
 				}
 			}
@@ -2879,7 +2879,7 @@ public class Quests : MonoBehaviour
 			case "KillAndRetrieve":
 			{
 				Agent agent = (Agent)quest.questTarget1;
-				if (agent.dead && !agent.resurrect && quest.triggerPoint == 0)
+				if (agent.dead && !agent.resurrect && !agent.teleporting && quest.triggerPoint == 0)
 				{
 					quest.triggerPoint = 1;
 					bool flag3 = false;
@@ -2972,7 +2972,7 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				if (!agent.dead || agent.resurrect)
+				if (!agent.dead || agent.teleporting || agent.resurrect)
 				{
 					if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1))
 					{
@@ -3186,7 +3186,7 @@ public class Quests : MonoBehaviour
 			case "FreeSlave":
 			{
 				Agent agent = (Agent)quest.questTarget1;
-				if (agent.dead && !agent.resurrect)
+				if (agent.dead && !agent.resurrect && !agent.teleporting)
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledSlave");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3335,7 +3335,7 @@ public class Quests : MonoBehaviour
 						agent.questObjectMarker.questMarkerText.SetText("RescueMarker3");
 					}
 				}
-				if (agent.dead && !agent.resurrect && !agent.reachedExit)
+				if (agent.dead && !agent.resurrect && !agent.teleporting && !agent.reachedExit)
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledPrisoner");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3365,7 +3365,7 @@ public class Quests : MonoBehaviour
 				{
 					this.SetQuestProgress(quest, "Accepted");
 				}
-				if (agent.dead && !agent.resurrect)
+				if (agent.dead && !agent.resurrect && !agent.teleporting)
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledEscort");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3398,7 +3398,7 @@ public class Quests : MonoBehaviour
 					}
 					this.SetQuestProgress(quest, "Completed");
 				}
-				if (agent.dead && !agent.resurrect)
+				if (agent.dead && !agent.resurrect && !agent.teleporting)
 				{
 					this.SetQuestProgress(quest, "Failed");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3427,7 +3427,7 @@ public class Quests : MonoBehaviour
 						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
 					}
 				}
-				if (agent.dead && !agent.resurrect && quest.questStatus != "Completed")
+				if (agent.dead && !agent.resurrect && !agent.teleporting && quest.questStatus != "Completed")
 				{
 					this.SetQuestProgress(quest, "Failed");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3469,23 +3469,23 @@ public class Quests : MonoBehaviour
 					Agent agent4 = this.gc.agentList[num15];
 					if (quest.chunkTarget == agent4.startingChunk)
 					{
-						if (agent4.dead && !agent4.resurrect && agent4.questTrigger == 0 && agent4.prisoner > 0 && agent4.GetComponentInChildren<QuestMarker>() != null)
+						if (agent4.dead && !agent4.resurrect && !agent4.teleporting && agent4.questTrigger == 0 && agent4.prisoner > 0 && agent4.GetComponentInChildren<QuestMarker>() != null)
 						{
 							agent4.questTrigger = 1;
 							global::UnityEngine.Object.Destroy(agent4.GetComponentInChildren<QuestMarker>().gameObject);
 						}
-						if (!agent4.dead || agent4.resurrect || agent4.prisoner <= 0)
+						if (!agent4.dead || agent4.resurrect || agent4.teleporting || agent4.prisoner <= 0)
 						{
 							if (agent4.prisoner > 0 || agent4.prisonEscape > 0)
 							{
 								flag9 = true;
 							}
 						}
-						if (agent4.prisoner > 0 && (!agent4.dead || agent4.resurrect))
+						if (agent4.prisoner > 0 && (!agent4.dead || agent4.teleporting || agent4.resurrect))
 						{
 							flag = true;
 						}
-						else if (agent4.questTrigger == 0 && (!agent4.dead || agent4.resurrect) && agent4.GetComponentInChildren<QuestMarker>() != null)
+						else if (agent4.questTrigger == 0 && (!agent4.dead || agent4.teleporting || agent4.resurrect) && agent4.GetComponentInChildren<QuestMarker>() != null)
 						{
 							agent4.questTrigger = 1;
 							global::UnityEngine.Object.Destroy(agent4.GetComponentInChildren<QuestMarker>().gameObject);
@@ -3630,15 +3630,15 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_233D:
+			IL_23C1:
 			if (quest.questGiver != null)
 			{
-				if (quest.questEnder.dead && !quest.questEnder.resurrect)
+				if (quest.questEnder.dead && !quest.questEnder.resurrect && !quest.questEnder.teleporting)
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledQuestGiver");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
 				}
-				if (quest.questGiver.dead && !quest.questGiver.resurrect && quest.questStatus == "NotAccepted")
+				if (quest.questGiver.dead && !quest.questGiver.resurrect && !quest.questGiver.teleporting && quest.questStatus == "NotAccepted")
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledQuestGiver");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3655,7 +3655,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_233D;
+			goto IL_23C1;
 		}
 	}
 

@@ -107,6 +107,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleBulletHitTranquilizerPrefab;
 
+	public GameObject particleBulletHitTaserPrefab;
+
 	public GameObject particleBulletHitShrinkRayPrefab;
 
 	public GameObject particleBulletHitFreezeRayPrefab;
@@ -115,6 +117,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleBulletTrailTranquilizerPrefab;
 
+	public GameObject particleBulletTrailTaserPrefab;
+
 	public GameObject particleBulletTrailShrinkRayPrefab;
 
 	public GameObject particleBulletTrailFreezeRayPrefab;
@@ -122,6 +126,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject particleBulletTrailGhostBlasterPrefab;
 
 	public GameObject particleBulletTrailClearPrefab;
+
+	public GameObject particleElectrocutionPrefab;
 
 	public GameObject particleExplosionPrefab;
 
@@ -328,14 +334,17 @@ public class SpawnerMain : MonoBehaviour
 		this.particleWaterExplosionPrefab.CreatePool(5);
 		this.particleBulletHitPrefab.CreatePool(10);
 		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
+		this.particleBulletHitTaserPrefab.CreatePool(10);
 		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
 		this.particleBulletHitFreezeRayPrefab.CreatePool(10);
 		this.particleBulletTrailPrefab.CreatePool(10);
 		this.particleBulletTrailTranquilizerPrefab.CreatePool(10);
+		this.particleBulletTrailTaserPrefab.CreatePool(10);
 		this.particleBulletTrailShrinkRayPrefab.CreatePool(10);
 		this.particleBulletTrailFreezeRayPrefab.CreatePool(10);
 		this.particleBulletTrailGhostBlasterPrefab.CreatePool(5);
 		this.particleBulletTrailClearPrefab.CreatePool(10);
+		this.particleElectrocutionPrefab.CreatePool(5);
 		this.particleExplosionPrefab.CreatePool(10);
 		this.particleExplosionEMPPrefab.CreatePool(10);
 		this.particleExplosionDizzyPrefab.CreatePool(10);
@@ -853,6 +862,10 @@ public class SpawnerMain : MonoBehaviour
 			{
 				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
+			else if (bulletType == "Taser")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailTaser", bulletPos, bullet.tr.eulerAngles.z);
+			}
 			else if (bulletType == "Dart")
 			{
 				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
@@ -977,6 +990,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			explosion.mustHitOnServer = true;
 		}
+		this.gc.alienFX.ExplosionHit(null);
 		this.gc.ScreenShake(0.5f, 40f, explosion.tr.position, null);
 		explosion.SetupExplosion();
 		return explosion;
@@ -1371,6 +1385,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			NetworkServer.Spawn(item2.gameObject);
 		}
+		item2.FakeStart();
 		return item2;
 	}
 
@@ -1423,6 +1438,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			NetworkServer.Spawn(item2.gameObject);
 		}
+		item2.FakeStart();
 		return item2;
 	}
 
@@ -1559,6 +1575,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			NetworkServer.Spawn(item2.gameObject);
 		}
+		item2.FakeStart();
 		return item2;
 	}
 
@@ -2282,6 +2299,12 @@ public class SpawnerMain : MonoBehaviour
 			gameObject = this.particleBulletHitTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
+		case "BulletHitTaser":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletHitTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
 		case "BulletHitShrinkRay":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
@@ -2306,6 +2329,12 @@ public class SpawnerMain : MonoBehaviour
 			gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
+		case "BulletTrailTaser":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
 		case "BulletTrailShrinkRay":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
@@ -2328,6 +2357,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailClearPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "Electrocution":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleElectrocutionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "Explosion":
@@ -2617,6 +2652,10 @@ public class SpawnerMain : MonoBehaviour
 				statusText.myText.color = Color.cyan;
 				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
+			case "BuffSend":
+				statusText.myText.color = Color.cyan;
+				statusText.animator.Play("StatusTextRise", -1, 0f);
+				break;
 			case "Debuff":
 				statusText.myText.color = Color.magenta;
 				statusText.animator.Play("StatusTextRise", -1, 0f);
@@ -2681,18 +2720,15 @@ public class SpawnerMain : MonoBehaviour
 					{
 						textType = "NPCHealthDownCrit";
 					}
-					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", agent }));
 					agent.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
 				}
 				else
 				{
-					Debug.Log(string.Concat(new object[] { "Server SpawnStatusText ", textType, " - ", myText, " - ", cameFromClient, " - ", myPlayfieldObject }));
 					myPlayfieldObject.objectMultPlayfield.CallRpcSpawnStatusText(textType, myText, cameFromClient);
 				}
 			}
-			else if (textType == "BuffSpecial" || textType == "LevelUp")
+			else if (textType == "BuffSend" || textType == "BuffSpecial" || textType == "LevelUp")
 			{
-				Debug.Log(string.Concat(new object[] { "Client SpawnStatusText ", textType, " - ", myText, " - ", myPlayfieldObject }));
 				myPlayfieldObject.objectMultPlayfield.CallCmdSpawnStatusText(textType, myText, myPlayfieldObject.objectNetID);
 			}
 		}
@@ -2833,7 +2869,7 @@ public class SpawnerMain : MonoBehaviour
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if (agent.invisible || agent.rogueVisionInvisible)
+			if (agent.invisible || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep"))
 			{
 				flag = false;
 			}

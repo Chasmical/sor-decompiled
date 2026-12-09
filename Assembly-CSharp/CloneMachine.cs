@@ -118,7 +118,10 @@ public class CloneMachine : ObjectReal
 			}
 			if (buttonText == "CloneRandomPerson")
 			{
-				this.CloneRandomPerson(this.interactingAgent);
+				if (this.interactingAgent.CanHaveMoreFollowers(true))
+				{
+					this.CloneRandomPerson(this.interactingAgent);
+				}
 				base.StopInteraction();
 				return;
 			}

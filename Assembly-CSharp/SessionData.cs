@@ -43,6 +43,10 @@ public class SessionData : MonoBehaviour
 
 	public bool[] confused;
 
+	public bool[] enslavedByPlayer;
+
+	public bool[] mutinous;
+
 	public float[] hardToSeeFromDistance;
 
 	public float[] timeSinceLastTookDrugs;
@@ -82,6 +86,8 @@ public class SessionData : MonoBehaviour
 	public string[] deathMethodObject;
 
 	public string[] deathKiller;
+
+	public string[] previousAgentName;
 
 	public int[] modMeleeSkill;
 
@@ -196,6 +202,8 @@ public class SessionData : MonoBehaviour
 			this.pantsless = new bool[30];
 			this.scary = new bool[30];
 			this.confused = new bool[30];
+			this.enslavedByPlayer = new bool[30];
+			this.mutinous = new bool[30];
 			this.timeSinceLastTookDrugs = new float[30];
 			this.hardToSeeFromDistance = new float[30];
 			this.enduranceStatDefault = new int[30];
@@ -216,6 +224,7 @@ public class SessionData : MonoBehaviour
 			this.deathMethodItem = new string[30];
 			this.deathMethodObject = new string[30];
 			this.deathKiller = new string[30];
+			this.previousAgentName = new string[30];
 			this.modMeleeSkill = new int[30];
 			this.modGunSkill = new int[30];
 			this.modToughness = new int[30];
@@ -422,6 +431,8 @@ public class SessionData : MonoBehaviour
 		this.pantsless[playerNum] = agent.pantsless;
 		this.scary[playerNum] = agent.scary;
 		this.confused[playerNum] = agent.confused;
+		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
+		this.mutinous[playerNum] = agent.mutinous;
 		this.hardToSeeFromDistance[playerNum] = agent.hardToSeeFromDistance;
 		this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
 		if ((agent.dead && (agent.isPlayer > 0 || agent.playerColor != 0)) || agent.ghost || agent.health <= 0f)
@@ -446,6 +457,7 @@ public class SessionData : MonoBehaviour
 		this.deathMethodItem[playerNum] = agent.deathMethodItem;
 		this.deathMethodObject[playerNum] = agent.deathMethodObject;
 		this.deathKiller[playerNum] = agent.deathKiller;
+		this.previousAgentName[playerNum] = agent.agentName;
 		this.modMeleeSkill[playerNum] = agent.modMeleeSkill;
 		this.modGunSkill[playerNum] = agent.modGunSkill;
 		this.modToughness[playerNum] = agent.modToughness;
@@ -724,7 +736,7 @@ public class SessionData : MonoBehaviour
 				flag = false;
 				foreach (InvItem invItem2 in myAgent.inventory.InvItemList)
 				{
-					if (invItem2.characterExclusive)
+					if (invItem2.CharacterExclusiveSpecificCharacter(this.previousAgentName[playerNum]))
 					{
 						myAgent.inventory.DestroyItem(invItem2);
 						flag = true;
@@ -739,7 +751,7 @@ public class SessionData : MonoBehaviour
 				{
 					foreach (InvItem invItem4 in myAgent.inventory.InvItemList)
 					{
-						if (!invItem4.cantDrop)
+						if (!invItem4.CantDrop(this.previousAgentName[playerNum]))
 						{
 							Item item = myAgent.inventory.DropItem(invItem4);
 							myAgent.inventory.DropItemAtStart(item);
@@ -769,8 +781,12 @@ public class SessionData : MonoBehaviour
 		this.invItemList[playerNum] = null;
 		if (this.equippedWeapon[playerNum] != null && this.equippedWeapon[playerNum].invItemName != null)
 		{
-			this.equippedWeapon[playerNum].equipped = false;
-			myAgent.inventory.EquipWeapon(this.equippedWeapon[playerNum], false);
+			InvItem invItem6 = myAgent.inventory.FindItemWithCount(this.equippedWeapon[playerNum].invItemName, this.equippedWeapon[playerNum].invItemCount);
+			if (invItem6 != null)
+			{
+				invItem6.equipped = false;
+				myAgent.inventory.EquipWeapon(invItem6, false);
+			}
 		}
 		if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.equippedSpecialAbility[playerNum] != null && this.equippedSpecialAbility[playerNum].invItemName != null)
 		{
@@ -783,21 +799,37 @@ public class SessionData : MonoBehaviour
 		}
 		if (this.equippedArmor[playerNum] != null && this.equippedArmor[playerNum].invItemName != null)
 		{
-			this.equippedArmor[playerNum].equipped = false;
-			myAgent.inventory.EquipArmor(this.equippedArmor[playerNum], false);
+			InvItem invItem7 = myAgent.inventory.FindItemWithCount(this.equippedArmor[playerNum].invItemName, this.equippedArmor[playerNum].invItemCount);
+			if (invItem7 != null)
+			{
+				invItem7.equipped = false;
+				myAgent.inventory.EquipArmor(invItem7, false);
+			}
 		}
 		if (this.equippedArmorHead[playerNum] != null && this.equippedArmorHead[playerNum].invItemName != null)
 		{
-			this.equippedArmorHead[playerNum].equipped = false;
-			if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0) || !this.equippedArmorHead[playerNum].permanentHeadPiece)
+			InvItem invItem8 = myAgent.inventory.FindItemWithCount(this.equippedArmorHead[playerNum].invItemName, this.equippedArmorHead[playerNum].invItemCount);
+			if (invItem8 != null)
 			{
-				myAgent.inventory.EquipArmorHead(this.equippedArmorHead[playerNum], false);
+				invItem8.equipped = false;
+				if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0) || !this.equippedArmorHead[playerNum].permanentHeadPiece)
+				{
+					myAgent.inventory.EquipArmorHead(invItem8, false);
+				}
 			}
 		}
 		if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.defaultArmorHead[playerNum] != null && this.defaultArmorHead[playerNum].invItemName != null)
 		{
 			myAgent.inventory.defaultArmorHead = this.defaultArmorHead[playerNum];
 			myAgent.agentHitboxScript.prevDir = "XX";
+		}
+		if (myAgent.agentName == "Slavemaster" && myAgent.isPlayer != 0)
+		{
+			InvItem invItem9 = myAgent.inventory.FindItem("SlaveHelmetRemote");
+			if (invItem9 != null)
+			{
+				invItem9.invItemCount = 3;
+			}
 		}
 		gameController = null;
 	}
@@ -983,6 +1015,8 @@ public class SessionData : MonoBehaviour
 			myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
 		}
 		myAgent.confused = this.confused[playerNum];
+		myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
+		myAgent.mutinous = this.mutinous[playerNum];
 		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 		myAgent.scary = this.scary[playerNum];
 		if (myAgent.ghost)
@@ -1101,6 +1135,7 @@ public class SessionData : MonoBehaviour
 		this.deathMethodItem[i] = string.Empty;
 		this.deathMethodObject[i] = string.Empty;
 		this.deathKiller[i] = string.Empty;
+		this.previousAgentName[i] = string.Empty;
 		this.ClearNormalData(i);
 	}
 
@@ -1134,6 +1169,8 @@ public class SessionData : MonoBehaviour
 		this.pantsless[i] = false;
 		this.scary[i] = false;
 		this.confused[i] = false;
+		this.enslavedByPlayer[i] = false;
+		this.mutinous[i] = false;
 		this.hardToSeeFromDistance[i] = 1f;
 		this.timeSinceLastTookDrugs[i] = 0f;
 		this.enduranceStatDefault[i] = 0;
@@ -1154,6 +1191,7 @@ public class SessionData : MonoBehaviour
 		this.deathMethodItem[i] = string.Empty;
 		this.deathMethodObject[i] = string.Empty;
 		this.deathKiller[i] = string.Empty;
+		this.previousAgentName[i] = string.Empty;
 		this.modMeleeSkill[i] = 0;
 		this.modGunSkill[i] = 0;
 		this.modToughness[i] = 0;

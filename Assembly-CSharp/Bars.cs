@@ -34,6 +34,11 @@ public class Bars : ObjectReal
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
 		this.gc.tileInfo.tileArray[num, num2].wallMaterial = "Bars";
 		this.alwaysVisibleRogueVision = true;
+		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "Bars");
+		if (gameObject != null && gameObject != base.gameObject)
+		{
+			base.RemoveMe();
+		}
 	}
 
 	protected override void Start()
