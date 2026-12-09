@@ -67,6 +67,10 @@ public class Gas : PlayfieldObject
 		this.NetworkparticlesFading = false;
 		this.sourceObject = null;
 		this.NetworkgasEffect = string.Empty;
+		base.NetworkstartingChunk = 0;
+		this.startingChunkReal = null;
+		this.hasStartingChunkReal = false;
+		this.neverGoAway = false;
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticles();

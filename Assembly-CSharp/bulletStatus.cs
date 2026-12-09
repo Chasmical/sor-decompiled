@@ -17,5 +17,6 @@ public enum bulletStatus
 	Water,
 	WaterPistol,
 	LeafBlower,
-	ZombieSpit
+	ZombieSpit,
+	FireExtinguisher
 }

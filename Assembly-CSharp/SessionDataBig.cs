@@ -237,6 +237,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<string> challenges = new List<string>();
 
+	public List<string> originalChallenges = new List<string>();
+
 	public List<string> loadouts1;
 
 	public List<string> loadouts2;

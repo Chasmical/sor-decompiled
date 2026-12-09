@@ -1819,14 +1819,19 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gc.serverPlayer)
 		{
+			List<string> list2 = new List<string>();
+			for (int i = 0; i < this.gc.challenges.Count; i++)
+			{
+				list2.Add(this.gc.challenges[i]);
+			}
 			bool flag;
 			do
 			{
 				flag = false;
-				for (int i = 0; i < this.gc.challenges.Count; i++)
+				for (int j = 0; j < this.gc.challenges.Count; j++)
 				{
-					string text3 = this.gc.challenges[i];
-					if (!(text3 == "RandomMutators") && !(text3 == "NoSlums") && !(text3 == "NoIndustrial") && !(text3 == "NoPark") && !(text3 == "NoDowntown") && !(text3 == "NoUptown") && !(text3 == "Endless") && !(text3 == "Sandbox") && !(text3 == "RandomLevelThemes") && !(text3 == "NewCharacterEveryLevel") && !(text3 == "LevelFeelingsEveryLevel") && !(text3 == "NoLevelFeelings") && !(text3 == "ContinuesMode") && !(text3 == "QuickGame"))
+					string text3 = this.gc.challenges[j];
+					if (!(text3 == "RandomMutators") && !(text3 == "NoSlums") && !(text3 == "NoIndustrial") && !(text3 == "NoPark") && !(text3 == "NoDowntown") && !(text3 == "NoUptown") && !(text3 == "Endless") && !(text3 == "Sandbox") && !(text3 == "RandomLevelThemes") && !(text3 == "NewCharacterEveryLevel") && !(text3 == "LevelFeelingsEveryLevel") && !(text3 == "NoLevelFeelings") && !(text3 == "ContinuesMode") && !(text3 == "QuickGame") && !this.gc.originalChallenges.Contains(text3))
 					{
 						this.gc.challenges.Remove(text3);
 						flag = true;
@@ -1845,6 +1850,7 @@ public class MenuGUI : MonoBehaviour
 				this.gc.challenges.Add(empty);
 			}
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
+			this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 			this.gc.SetDailyRunText();
 		}
 	}
@@ -4691,15 +4697,19 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.newCharacter = this.dailyRunCharacter;
 		this.gc.sessionDataBig.dailyRunInitialCharacter = this.dailyRunCharacter;
 		this.gc.challenges.Add(this.dailyRunMutator);
+		this.gc.originalChallenges.Add(this.dailyRunMutator);
 		if (this.dailyRunMutator2 != string.Empty && this.dailyRunMutator2 != null)
 		{
 			this.gc.challenges.Add(this.dailyRunMutator2);
+			this.gc.originalChallenges.Add(this.dailyRunMutator2);
 		}
 		if (this.dailyRunMutator3 != string.Empty && this.dailyRunMutator3 != null)
 		{
 			this.gc.challenges.Add(this.dailyRunMutator3);
+			this.gc.originalChallenges.Add(this.dailyRunMutator3);
 		}
 		this.gc.sessionDataBig.challenges = this.gc.challenges;
+		this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 		this.gc.SetDailyRunText();
 		this.PressedStartGame(1);
 	}

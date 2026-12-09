@@ -87,6 +87,10 @@ public class InvItem : IComparable<InvItem>
 
 	public bool rapidFire;
 
+	public bool shortRangeProjectile;
+
+	public bool longerRapidFire;
+
 	public bool noRefills;
 
 	public string itemType;
@@ -769,6 +773,14 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "Fedora":
 			this.LoadItemSprite("Fedora");
+			this.itemType = "Wearable";
+			this.isArmorHead = true;
+			this.permanentHeadPiece = true;
+			this.behindHair = false;
+			this.cantShowHair = true;
+			break;
+		case "FireHelmet":
+			this.LoadItemSprite("FireHelmet");
 			this.itemType = "Wearable";
 			this.isArmorHead = true;
 			this.permanentHeadPiece = true;
@@ -2026,7 +2038,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
-			this.hierarchy = 27f;
+			this.hierarchy = 24f;
 			this.itemValue = 200;
 			this.initCount = 3;
 			this.initCountAI = 3;
@@ -2041,17 +2053,23 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("FireExtinguisher");
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
-			this.Categories.Add("Supplies");
+			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
+			this.Categories.Add("NonStandardWeapons2");
 			this.isWeapon = true;
 			this.rapidFire = true;
-			this.hierarchy = 3f;
+			this.shortRangeProjectile = true;
+			this.longerRapidFire = true;
+			this.hierarchy = 26f;
 			this.itemValue = 50;
-			this.initCount = 60;
-			this.initCountAI = 60;
+			this.initCount = 80;
+			this.initCountAI = 80;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.dontSelectNPC = true;
 			this.shadowOffset = 2;
+			this.gunKnockback = 5;
 			break;
 		case "Flamethrower":
 			this.LoadItemSprite("Flamethrower");
@@ -2061,6 +2079,8 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
+			this.shortRangeProjectile = true;
+			this.longerRapidFire = true;
 			this.hierarchy = 25f;
 			this.itemValue = 120;
 			this.initCount = 80;
@@ -2097,7 +2117,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
-			this.hierarchy = 25f;
+			this.hierarchy = 27f;
 			this.itemValue = 120;
 			this.initCount = 200;
 			this.initCountAI = 200;
@@ -2269,7 +2289,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
-			this.hierarchy = 26f;
+			this.hierarchy = 23f;
 			this.itemValue = 80;
 			this.initCount = 10;
 			this.initCountAI = 10;

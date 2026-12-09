@@ -1162,7 +1162,7 @@ public class ItemFunctions
 		}
 		else
 		{
-			if (item.invItemName == "Silencer" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("Silencer") && item.invItemName != "TranquilizerGun" && otherItem.invItemName != "TranquilizerGun" && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && otherItem.invItemName != "Flamethrower" && otherItem.invItemName != "GhostGibber" && otherItem.invItemName != "LeafBlower")
+			if (item.invItemName == "Silencer" && otherItem.itemType == "WeaponProjectile" && !otherItem.contents.Contains("Silencer") && item.invItemName != "TranquilizerGun" && otherItem.invItemName != "TranquilizerGun" && item.invItemName != "WaterPistol" && otherItem.invItemName != "WaterPistol" && otherItem.invItemName != "OilContainer" && otherItem.invItemName != "Flamethrower" && otherItem.invItemName != "GhostGibber" && otherItem.invItemName != "LeafBlower" && otherItem.invItemName != "FireExtinguisher")
 			{
 				if (combineType == "Combine")
 				{

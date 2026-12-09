@@ -359,6 +359,7 @@ public class Window : ObjectReal
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.None;
 		this.reallyDestroyedWindow = true;
+		this.gc.playfieldObjectDic.Remove(this.windowHelper.UID);
 		this.gc.objectRealList.Remove(this.windowHelper);
 		this.gc.objectRealListActive.Remove(this.windowHelper);
 		this.gc.objectRealListAnimator.Remove(this.windowHelper);

@@ -111,7 +111,7 @@ public class FireHydrant : ObjectReal
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		while (!this.foundWall && this.stepCount < 100)
+		while (!this.foundWall && this.stepCount < 8)
 		{
 			this.stepCount++;
 			Vector2 zero = Vector2.zero;
@@ -160,48 +160,72 @@ public class FireHydrant : ObjectReal
 	{
 		if (this.myBlocker == null)
 		{
-			float num = 5f;
+			float num = 6f;
+			this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
 			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num);
 			if (this.direction == "S")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f + 0.5f);
 			}
 			else if (this.direction == "SE")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 0.64f, this.tr.position.y - num / 2f + 0.64f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 1.28f, this.tr.position.y - num / 2f + 1.28f);
+				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
 			else if (this.direction == "E")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f, this.tr.position.y);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 0.5f, this.tr.position.y);
 			}
 			else if (this.direction == "NE")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 0.64f, this.tr.position.y + num / 2f - 0.64f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 1.28f, this.tr.position.y + num / 2f - 1.28f);
+				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
 			else if (this.direction == "N")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f - 0.5f);
 			}
 			else if (this.direction == "NW")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 0.64f, this.tr.position.y + num / 2f - 0.64f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 1.28f, this.tr.position.y + num / 2f - 1.28f);
+				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
 			else if (this.direction == "W")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f, this.tr.position.y);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 0.5f, this.tr.position.y);
 			}
 			else if (this.direction == "SW")
 			{
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 0.64f, this.tr.position.y - num / 2f + 0.64f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 1.28f, this.tr.position.y - num / 2f + 1.28f);
+				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().penaltyDelta = 1000;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			this.ChangePathing();
 		}
 		else
 		{
-			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
-			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+			if (this.direction == "NW" || this.direction == "NE" || this.direction == "SW" || this.direction == "SE")
+			{
+				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position), Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+				float num2 = 0f;
+				float num3 = 0f;
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + num2, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + num3);
+			}
+			else
+			{
+				this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) + 0.5f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.25f);
+			}
+			this.pathingHelper.GetComponent<GraphUpdateScene>().penaltyDelta = 1000;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			this.ChangePathing();
 		}

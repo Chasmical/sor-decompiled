@@ -168,6 +168,8 @@ public class SaveGameData
 
 	public List<string> challenges;
 
+	public List<string> originalChallenges;
+
 	public bool coopMode;
 
 	public bool fourPlayerMode;

@@ -34,7 +34,11 @@ public class SpawnerLight : Spawner
 
 	private Color32 zooColor;
 
+	private Color32 lightBlueColor;
+
 	private Color32 homeColorUptown;
+
+	private Color32 fireStationColor;
 
 	protected override void Awake()
 	{
@@ -59,7 +63,9 @@ public class SpawnerLight : Spawner
 		this.cyanGreenColor = new Color32(0, 180, 143, 200);
 		this.poolColor = new Color32(0, 213, byte.MaxValue, 85);
 		this.zooColor = new Color32(0, byte.MaxValue, 181, 85);
+		this.lightBlueColor = new Color32(124, 151, 189, 180);
 		this.homeColorUptown = new Color32(205, 173, 219, 85);
+		this.fireStationColor = new Color32(125, 87, 248, 111);
 		if (!this.gc.serverPlayer)
 		{
 			this.spawned = true;
@@ -161,6 +167,12 @@ public class SpawnerLight : Spawner
 					break;
 				case "PrivateClubLight":
 					component.lightReal2Color = this.homeColor;
+					break;
+				case "LightBlueLight":
+					component.lightReal2Color = this.lightBlueColor;
+					break;
+				case "FireStationLight":
+					component.lightReal2Color = this.fireStationColor;
 					break;
 				}
 			}

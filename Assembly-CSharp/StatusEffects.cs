@@ -214,7 +214,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				healthNum = 0f;
 			}
-			if (this.agent.objectMultExtra.hidden)
+			if (this.agent.objectMultExtra.hidden && !this.GotStatusEffectDamage())
 			{
 				this.BecomeNotHidden();
 			}
@@ -338,7 +338,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if ((this.agent.deathMethod != "Poison" && this.agent.deathMethod != "Nicotine" && this.agent.deathMethod != "Acid" && this.agent.deathMethod != "Cyanide" && this.agent.deathMethod != "Withdrawal") || this.agent.health + healthNum <= 0f)
+			if (this.GotStatusEffectDamage() || this.agent.health + healthNum <= 0f)
 			{
 				if (this.agent.isPlayer == 0 && this.agent.interactingAgent != null)
 				{
@@ -1151,6 +1151,11 @@ public class StatusEffects : MonoBehaviour
 				this.agent.lastHitByAgent.statusEffects.ActivateBloodlust(10);
 			}
 		}
+	}
+
+	public bool GotStatusEffectDamage()
+	{
+		return !(this.agent.deathMethod != "Poison") || !(this.agent.deathMethod != "Nicotine") || !(this.agent.deathMethod != "Acid") || !(this.agent.deathMethod != "Cyanide") || !(this.agent.deathMethod != "Withdrawal");
 	}
 
 	public bool IsInnocent(Agent playerGettingPoints)
@@ -2096,6 +2101,7 @@ public class StatusEffects : MonoBehaviour
 		yield return new WaitForSeconds(1f);
 		if (!this.agent.fellInHole && !this.agent.disappeared)
 		{
+			this.agent.brainUpdate.TurnOnCollision();
 			this.gc.spawnerMain.SpawnExplosion(null, this.agent.tr.position, "Normal", false, -1, false, true);
 		}
 		yield break;
@@ -2105,6 +2111,7 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (this.slaveHelmetGonnaBlow)
 		{
+			this.agent.brainUpdate.TurnOnCollision();
 			this.slaveHelmetGonnaBlow = false;
 			this.agent.inventory.UnequipArmorHead(false);
 		}
@@ -3589,9 +3596,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map84 == null)
+			if (StatusEffects.<>f__switch$map85 == null)
 			{
-				StatusEffects.<>f__switch$map84 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map85 = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3621,7 +3628,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map84.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map85.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{

@@ -772,7 +772,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
+							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
 							{
 								base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 							}
@@ -849,10 +849,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_19C4:
+			IL_19C5:
 			num4++;
 			continue;
-			goto IL_19C4;
+			goto IL_19C5;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -1586,6 +1586,7 @@ public class ScrollingMenu : MonoBehaviour
 							spriteState.highlightedSprite = buttonHelper.solidObjectButton;
 							buttonHelper.button.spriteState = spriteState;
 							this.gc.challenges.Remove(buttonHelper.scrollingButtonType);
+							this.gc.originalChallenges.Remove(buttonHelper.scrollingButtonType);
 						}
 					}
 					if (this.gc.multiplayerMode && this.gc.serverPlayer)
@@ -1610,6 +1611,7 @@ public class ScrollingMenu : MonoBehaviour
 										spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
 										buttonHelper2.button.spriteState = spriteState2;
 										this.gc.challenges.Remove(buttonHelper2.scrollingButtonType);
+										this.gc.originalChallenges.Remove(buttonHelper2.scrollingButtonType);
 									}
 								}
 							}
@@ -1619,6 +1621,7 @@ public class ScrollingMenu : MonoBehaviour
 						spriteState3.highlightedSprite = myButton.solidObjectButtonSelected;
 						myButton.button.spriteState = spriteState3;
 						this.gc.challenges.Add(myButton.scrollingButtonType);
+						this.gc.originalChallenges.Add(myButton.scrollingButtonType);
 						if (this.gc.multiplayerMode && this.gc.serverPlayer)
 						{
 							this.agent.objectMult.SendChatAnnouncement("AddedChallenge", myButton.scrollingButtonType, string.Empty);
@@ -1631,6 +1634,7 @@ public class ScrollingMenu : MonoBehaviour
 						spriteState4.highlightedSprite = myButton.solidObjectButton;
 						myButton.button.spriteState = spriteState4;
 						this.gc.challenges.Remove(myButton.scrollingButtonType);
+						this.gc.originalChallenges.Remove(myButton.scrollingButtonType);
 						if (this.gc.multiplayerMode && this.gc.serverPlayer)
 						{
 							this.agent.objectMult.SendChatAnnouncement("RemovedChallenge", myButton.scrollingButtonType, string.Empty);
@@ -1638,6 +1642,7 @@ public class ScrollingMenu : MonoBehaviour
 					}
 				}
 				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 				this.gc.audioHandler.Play(this.gc.playerAgent, "ClickButton");
 				this.gc.SetDailyRunText();
 				this.UpdateOtherVisibleMenus(this.menuType);
@@ -1755,7 +1760,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
-							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
+							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
 							{
 								base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 							}
@@ -1800,7 +1805,7 @@ public class ScrollingMenu : MonoBehaviour
 								{
 									base.StartCoroutine(this.PersonalMenuDelay());
 								}
-								else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling() && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
+								else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
 								{
 									base.StartCoroutine(this.ShowMenuDelay("LevelFeelings", this.gc.playerAgent));
 								}

@@ -310,6 +310,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool mustDestroyNotRecycle;
 
+	public bool hasObjectAgentFire;
+
+	public Fire objectAgentFire;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -445,6 +449,8 @@ public class PlayfieldObject : NetworkBehaviour
 		this.justFinishedOperating = false;
 		this.timeCountdownClock = 0;
 		this.tickEndShakes = false;
+		this.hasObjectAgentFire = false;
+		this.objectAgentFire = null;
 	}
 
 	protected virtual void Awake()
@@ -1799,6 +1805,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.objectSprite.SetRenderer("Off");
 			this.objectSprite.RefreshRenderer();
 			myObjectReal.onCamera = false;
+			this.gc.playfieldObjectDic.Remove(myObjectReal.UID);
 			this.gc.objectRealList.Remove(myObjectReal);
 			this.gc.objectRealListActive.Remove(myObjectReal);
 			this.gc.objectRealListAnimator.Remove(myObjectReal);
@@ -1922,6 +1929,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else if (base.CompareTag("Item"))
 		{
+			this.gc.playfieldObjectDic.Remove(this.UID);
 			this.gc.itemDic.Remove(base.GetComponent<Item>().itemID);
 			this.gc.itemList.Remove((Item)this);
 		}
@@ -1953,7 +1961,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!base.CompareTag("ObjectReal"))
 			{
-				goto IL_0537;
+				goto IL_054E;
 			}
 		}
 		try
@@ -1965,7 +1973,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0537:
+		IL_054E:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2208,6 +2216,7 @@ public class PlayfieldObject : NetworkBehaviour
 		if (base.CompareTag("ObjectReal"))
 		{
 			ObjectReal component = base.GetComponent<ObjectReal>();
+			this.gc.playfieldObjectDic.Remove(component.UID);
 			this.gc.objectRealList.Remove(component);
 			this.gc.objectRealListActive.Remove(component);
 			this.gc.objectRealListAnimator.Remove(component);
@@ -2312,6 +2321,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (!this.gc.serverPlayer)
 				{
+					this.gc.playfieldObjectDic.Remove(component3.UID);
 					this.gc.agentDic.Remove(component3.agentID);
 					this.gc.agentList.Remove(component3);
 					this.gc.activeBrainAgentList.Remove(component3);
@@ -2341,6 +2351,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				component4.stateIndicator.StateIndicatorOff();
 			}
+			this.gc.playfieldObjectDic.Remove(this.UID);
 			this.gc.itemDic.Remove(component4.itemID);
 			this.gc.itemList.Remove(component4);
 		}

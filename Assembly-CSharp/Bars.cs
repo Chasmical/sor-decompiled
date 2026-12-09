@@ -64,6 +64,10 @@ public class Bars : ObjectReal
 		}
 		if (!flag)
 		{
+			if (this.direction != "E" && this.direction != "W")
+			{
+				base.StartCoroutine(this.RemoveShadowNearHole());
+			}
 			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars"))
 			{
 				base.SetObjectSprite("BarsNS20");
@@ -114,6 +118,19 @@ public class Bars : ObjectReal
 			}
 			base.AdjustZ();
 		}
+	}
+
+	private IEnumerator RemoveShadowNearHole()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, 0f)).hole && this.objectShadowCustom != null)
+		{
+			global::UnityEngine.Object.Destroy(this.objectShadowCustom.gameObject);
+		}
+		yield break;
 	}
 
 	private IEnumerator WaitForCounterAgentSpawn()

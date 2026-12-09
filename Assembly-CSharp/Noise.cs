@@ -9,6 +9,8 @@ public class Noise : PlayfieldObject
 {
 	public int noiseID;
 
+	public float standardInitialPause;
+
 	public float initialPause;
 
 	public float timeTotal;
@@ -96,6 +98,7 @@ public class Noise : PlayfieldObject
 		base.Awake();
 		this.awoken = true;
 		this.seeker = base.GetComponent<Seeker>();
+		this.standardInitialPause = 0.18f;
 		this.TempAwake();
 	}
 
@@ -131,7 +134,7 @@ public class Noise : PlayfieldObject
 		}
 		this.timeTotal = 0f;
 		this.timeLeft = 1.1f;
-		this.initialPause = 0.18f;
+		this.initialPause = this.standardInitialPause;
 		this.volume = 1f;
 		this.type = string.Empty;
 		this.type2 = string.Empty;

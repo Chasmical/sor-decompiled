@@ -823,6 +823,90 @@ public class AudioHandler : MonoBehaviour
 					}
 				}
 			}
+			else if (this.gc.challenges.Contains("QuickGame"))
+			{
+				switch (curTrack)
+				{
+				case 1:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_1"];
+					break;
+				case 2:
+					if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(true))
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_3"];
+					}
+					else
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_2"];
+					}
+					break;
+				case 3:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_1"];
+					break;
+				case 4:
+					if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(true))
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
+					}
+					else
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_2"];
+					}
+					break;
+				case 5:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_1"];
+					break;
+				case 6:
+					if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(true))
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
+					}
+					else
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_2"];
+					}
+					break;
+				case 7:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_1"];
+					break;
+				case 8:
+					if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(true))
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_3"];
+					}
+					else
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_2"];
+					}
+					break;
+				case 9:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_1"];
+					break;
+				case 10:
+					if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(true))
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_3"];
+					}
+					else
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_2"];
+					}
+					break;
+				default:
+					if (curTrack != -10)
+					{
+						if (curTrack == -9)
+						{
+							this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Home_Base_v2"];
+						}
+					}
+					else
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Intro_Loop"];
+					}
+					break;
+				}
+			}
 			else
 			{
 				switch (curTrack)
@@ -1826,6 +1910,11 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "WallDestroy":
+				num3 = 0.1f;
+				break;
+			case "WallDestroyOnClients":
+				text = "WallDestroy";
+				flag8 = true;
 				num3 = 0.1f;
 				break;
 			case "WaterHit":

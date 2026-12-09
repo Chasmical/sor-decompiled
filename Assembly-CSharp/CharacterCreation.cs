@@ -639,6 +639,8 @@ public class CharacterCreation : MonoBehaviour
 		if (this.gc.level5Ready)
 		{
 			this.bodyTypes.Add("CopBot");
+			this.bodyTypes.Add("Alien");
+			this.bodyTypes.Add("Firefighter");
 		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
@@ -680,6 +682,7 @@ public class CharacterCreation : MonoBehaviour
 		if (this.gc.level5Ready)
 		{
 			this.bodyTypes.Add("G_CopBot");
+			this.bodyTypes.Add("G_Firefighter");
 		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");
@@ -735,6 +738,7 @@ public class CharacterCreation : MonoBehaviour
 		this.hairTypes.Add("RobotHead");
 		this.hairTypes.Add("CopBotHead");
 		this.hairTypes.Add("WerewolfHead");
+		this.hairTypes.Add("AlienHead");
 		this.facialHairTypes.Add("None");
 		this.facialHairTypes.Add("Mustache");
 		this.facialHairTypes.Add("MustacheCircus");
@@ -823,6 +827,7 @@ public class CharacterCreation : MonoBehaviour
 		this.startingHeadPieces.Add("HackerGlasses");
 		this.startingHeadPieces.Add("ThiefHat");
 		this.startingHeadPieces.Add("Fedora");
+		this.startingHeadPieces.Add("FireHelmet");
 		this.startingHeadPieces.Add("Cop2Hat");
 		this.startingHeadPieces.Add("Headphones");
 	}

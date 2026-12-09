@@ -402,7 +402,6 @@ public class Item : PlayfieldObject
 			this.rb.drag = 5f;
 			this.danger = null;
 			this.hasDanger = false;
-			this.hasLightTemp = false;
 			this.turnedIntoWreckage2 = false;
 		}
 		else if (!this.gc.activePooling)
@@ -474,7 +473,10 @@ public class Item : PlayfieldObject
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		}
-		this.gc.spawnerMain.SetLighting(this);
+		if (!this.hasLightTemp)
+		{
+			this.gc.spawnerMain.SetLighting(this);
+		}
 		if (this.lightTemp != null)
 		{
 			this.hasLightTemp = true;
@@ -482,6 +484,10 @@ public class Item : PlayfieldObject
 		if (this.itemName == "BearTrapPark" && this.hasLightTemp)
 		{
 			this.lightTemp.tr.localScale = new Vector3(2f, 2f, 1f);
+		}
+		else if (this.hasLightTemp)
+		{
+			this.lightTemp.tr.localScale = Vector3.one;
 		}
 		if (!base.CompareTag("Wreckage"))
 		{
@@ -2085,6 +2091,10 @@ public class Item : PlayfieldObject
 		else if (!this.curTileData.water && this.underwater)
 		{
 			this.ExitWater();
+		}
+		else if (this.isWreckage && (this.curTileData.hole || this.curTileData.conveyorBelt))
+		{
+			this.DestroyMe();
 		}
 		if (!this.isWreckage || this.isGiblet)
 		{

@@ -61,7 +61,7 @@ public class GoalBattle : Goal
 			{
 				this.agent.CauseLockdown();
 			}
-			if ((Vector2.Distance(this.agent.tr.position, this.relationship.lastSawPosition) <= 0.4f && !this.relationship.HasLOS("360") && this.numSearches > 0 && !flag2) || (flag2 && flag))
+			if ((Vector2.Distance(this.agent.tr.position, this.relationship.lastSawPosition) <= 0.64f && !this.relationship.HasLOS("360") && this.numSearches > 0 && !flag2) || (flag2 && flag))
 			{
 				if (this.onSearch)
 				{
@@ -71,6 +71,7 @@ public class GoalBattle : Goal
 				this.brain.TerminateSubgoalType(this, "CombatEngage");
 				this.brain.RemoveSubgoalType(this, "CombatEngage");
 				int num = 0;
+				int num2 = 0;
 				Vector3 vector;
 				do
 				{
@@ -84,7 +85,16 @@ public class GoalBattle : Goal
 					}
 					num++;
 				}
-				while (Vector2.Distance(vector, vector) < 6f && num < 10);
+				while (Vector2.Distance(this.agent.tr.position, vector) < 6f && num < 10);
+				if (num == 10)
+				{
+					do
+					{
+						vector = this.gc.tileInfo.FindWanderLocation(this.agent, false);
+						num2++;
+					}
+					while (Vector2.Distance(this.agent.tr.position, vector) < 6f && num2 < 10);
+				}
 				GoalPathToLastSawAgent goalPathToLastSawAgent = new GoalPathToLastSawAgent();
 				goalPathToLastSawAgent.pathToAgent = this.battlingAgent;
 				this.brain.AddSubgoal(this, goalPathToLastSawAgent);

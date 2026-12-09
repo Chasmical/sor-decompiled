@@ -266,6 +266,8 @@ public class CloneMachine : ObjectReal
 			}
 			else if (this.gc.level5Ready)
 			{
+				list.Add("Alien");
+				list.Add("Firefighter");
 			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}

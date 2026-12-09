@@ -251,6 +251,7 @@
     <Compile Include="DartTrap.cs" />
     <Compile Include="DebugText.cs" />
     <Compile Include="Desire.cs" />
+    <Compile Include="Desk.cs" />
     <Compile Include="DetectLeaks.cs" />
     <Compile Include="DialogueBox.cs" />
     <Compile Include="DialogueType.cs" />
@@ -310,6 +311,7 @@
     <Compile Include="GoalDetails.cs" />
     <Compile Include="GoalDoJob.cs" />
     <Compile Include="GoalDoNothing.cs" />
+    <Compile Include="GoalFindFire.cs" />
     <Compile Include="GoalFlee.cs" />
     <Compile Include="GoalFleeDanger.cs" />
     <Compile Include="GoalFollow.cs" />

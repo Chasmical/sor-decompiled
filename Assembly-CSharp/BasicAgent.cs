@@ -36,7 +36,7 @@ public class BasicAgent : MonoBehaviour
 			return;
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(myPos);
-		if (tileData.dangerousToWalk || tileData.hole)
+		if ((tileData.dangerousToWalk && agentName != "Bouncer") || tileData.hole || tileData.tracks)
 		{
 			spawner.spawned = true;
 			return;
@@ -174,16 +174,16 @@ public class BasicAgent : MonoBehaviour
 		{
 		case "N":
 			text = "N";
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "S":
 			text = "S";
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "E":
 			text = "E";
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "W":
 			text = "W";
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -200,7 +200,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -217,7 +217,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -234,7 +234,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -251,7 +251,7 @@ public class BasicAgent : MonoBehaviour
 				text = "S";
 				break;
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		case "NE":
 		{
 			int num5 = global::UnityEngine.Random.Range(0, 2);
@@ -270,7 +270,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		}
 		case "NW":
 		{
@@ -290,7 +290,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		}
 		case "SE":
 		{
@@ -310,7 +310,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		}
 		case "SW":
 		{
@@ -330,7 +330,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		}
 		case "NS":
 		{
@@ -350,7 +350,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		}
 		case "EW":
 		{
@@ -370,7 +370,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "E";
 			}
-			goto IL_0B43;
+			goto IL_0B5E;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -391,7 +391,7 @@ public class BasicAgent : MonoBehaviour
 			text = "N";
 			break;
 		}
-		IL_0B43:
+		IL_0B5E:
 		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 		{
 			if (!(text == "N"))

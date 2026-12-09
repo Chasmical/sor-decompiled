@@ -15,6 +15,8 @@ public class Fireplace : ObjectReal
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.faceAwayFromWalls = true;
+		this.fireDoesntDamage = true;
+		this.ambientAudio = "FlamingBarrelCrackle";
 	}
 
 	public override void RevertAllVars()
@@ -44,27 +46,118 @@ public class Fireplace : ObjectReal
 		}
 		else
 		{
-			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.4f, base.transform.position.z);
+			if (this.gc.serverPlayer)
+			{
+				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.4f, base.transform.position.z);
+			}
 			this.objectCollider.size = new Vector2(0.64f, 0.24f);
 			this.objectCollider.offset = new Vector2(0f, 0.04f);
 		}
+		if (!this.objectMultObject.hasParticleEffect)
+		{
+			this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
+		}
+		else
+		{
+			this.CreateFireParticles();
+		}
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (!(myAction == "StartFireInObject"))
+			{
+				if (!(myAction == "StopFireInObject"))
+				{
+					if (!(myAction == "CreateFireParticles"))
+					{
+						if (myAction == "StopFireParticles")
+						{
+							if (!this.gc.serverPlayer)
+							{
+								this.StopFireParticles();
+							}
+						}
+					}
+					else if (!this.gc.serverPlayer)
+					{
+						this.CreateFireParticles();
+					}
+				}
+				else
+				{
+					this.StopFireInObject();
+				}
+			}
+			else
+			{
+				this.StartFireInObject();
+			}
+		}
+		this.noMoreObjectActions = false;
 	}
 
 	public override void StartFireInObject()
 	{
+		base.StartFireInObject();
+		if (this.gc.serverPlayer)
+		{
+			if (!this.objectMultObject.hasParticleEffect)
+			{
+				this.CreateFireParticles();
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "CreateFireParticles");
+			}
+		}
+		else
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartFireInObject");
+		}
+	}
+
+	public void CreateFireParticles()
+	{
+		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
+		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, this.tr.position.z);
 		if (this.attachedParticleEffect == null)
 		{
-			base.StartFireInObject();
-			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, this.tr.position.z);
 			this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect("FireBarrel", vector, 0f).GetComponent<ParticleEffect>();
-			this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
-			this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 		}
+		else
+		{
+			this.attachedParticleEffect.tr.position = vector;
+		}
+		this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
+		this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+		this.myParticleSystem.emission.enabled = true;
+		base.StartCoroutine(base.WaitToStartAmbientAudio());
+		this.objectMultObject.NetworkhasParticleEffect = true;
 	}
 
 	public override void StopFireInObject()
 	{
 		base.StopFireInObject();
+		if (this.gc.serverPlayer)
+		{
+			this.StopFireParticles();
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireParticles");
+		}
+		else
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopFireInObject");
+		}
+	}
+
+	public override void StopFireParticles()
+	{
+		base.StopFireParticles();
+		this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
+		if (this.lightTemp != null)
+		{
+			this.lightTemp.RecycleMe();
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -84,7 +177,7 @@ public class Fireplace : ObjectReal
 
 	public override void DestroyMe3()
 	{
-		if ((this.gc.serverPlayer || !this.objectBeingThrown) && this.attachedParticleEffect != null)
+		if ((this.gc.serverPlayer || !this.objectBeingThrown) && this.attachedParticleEffect != null && this.objectMultObject.hasParticleEffect)
 		{
 			this.gc.spawnerMain.SpawnFire(this.tossedBy, this.tr.position);
 		}

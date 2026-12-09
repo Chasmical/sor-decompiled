@@ -1,10 +1,17 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 [NetworkSettings(channel = 4, sendInterval = 0.1f)]
 public class ObjectMultObject : NetworkBehaviour
 {
+	[SyncVar]
+	public bool hasParticleEffect;
+
+	[SyncVar]
+	public bool onFire;
+
 	private GameController gc;
 
 	private PlayfieldObject playfieldObject;
@@ -28,6 +35,12 @@ public class ObjectMultObject : NetworkBehaviour
 		this.gc = GameController.gameController;
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
 		this.objectReal = base.GetComponent<ObjectReal>();
+	}
+
+	public void RevertAllVars()
+	{
+		this.NetworkhasParticleEffect = false;
+		this.NetworkonFire = false;
 	}
 
 	[ClientRpc]
@@ -132,6 +145,32 @@ public class ObjectMultObject : NetworkBehaviour
 
 	private void UNetVersion()
 	{
+	}
+
+	public bool NetworkhasParticleEffect
+	{
+		get
+		{
+			return this.hasParticleEffect;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hasParticleEffect, 1U);
+		}
+	}
+
+	public bool NetworkonFire
+	{
+		get
+		{
+			return this.onFire;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.onFire, 2U);
+		}
 	}
 
 	protected static void InvokeRpcRpcDestroyLightReal(NetworkBehaviour obj, NetworkReader reader)
@@ -313,11 +352,54 @@ public class ObjectMultObject : NetworkBehaviour
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
-		bool flag;
+		if (forceAll)
+		{
+			writer.Write(this.hasParticleEffect);
+			writer.Write(this.onFire);
+			return true;
+		}
+		bool flag = false;
+		if ((base.syncVarDirtyBits & 1U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.hasParticleEffect);
+		}
+		if ((base.syncVarDirtyBits & 2U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.onFire);
+		}
+		if (!flag)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
 		return flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
+		if (initialState)
+		{
+			this.hasParticleEffect = reader.ReadBoolean();
+			this.onFire = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			this.hasParticleEffect = reader.ReadBoolean();
+		}
+		if ((num & 2) != 0)
+		{
+			this.onFire = reader.ReadBoolean();
+		}
 	}
 }

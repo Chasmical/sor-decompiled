@@ -51,6 +51,8 @@ public class tk2dSpriteCollection : MonoBehaviour
 
 	public bool removeDuplicates = true;
 
+	public bool allowSpannedDicing;
+
 	public tk2dSpriteCollectionDefinition[] textureParams;
 
 	public tk2dSpriteCollectionData spriteCollection;

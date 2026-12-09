@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Light2D;
 using Steamworks;
 using Unity;
 using UnityEngine;
@@ -1681,9 +1682,15 @@ public class ObjectMult : NetworkBehaviour
 					break;
 				}
 			}
+			Debug.Log(string.Concat(new object[] { "CmdBulletHitFire ", bulletNetID, " - ", bullet, " - ", fireNetID, " - ", component }));
 			if (bullet != null)
 			{
 				bullet.bulletHitboxScript.HitObject(component.go, true);
+			}
+			else if (component != null)
+			{
+				component.puttingOutFire = true;
+				component.DestroyMe();
 			}
 		}
 	}
@@ -3529,7 +3536,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
-	public void SpawnFire(Fire myFire, Agent fireAgent, Vector2 firePos, GameObject burningObject, bool noObject, bool oilFire)
+	public void SpawnFire(Fire myFire, Agent fireAgent, Vector2 firePos, GameObject burningObject, bool noObject, bool oilFire, bool neverGoOut)
 	{
 		if (this.gc.multiplayerMode)
 		{
@@ -3568,7 +3575,7 @@ public class ObjectMult : NetworkBehaviour
 					}
 					if (!flag)
 					{
-						this.CallCmdSpawnFire(firePos, networkInstanceId, noObject, num, oilFire);
+						this.CallCmdSpawnFire(firePos, networkInstanceId, noObject, num, oilFire, neverGoOut);
 					}
 				}
 			}
@@ -3576,7 +3583,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdSpawnFire(Vector2 firePos, NetworkInstanceId burningObjectID, bool noObject, int fireNetID, bool oilFire)
+	public void CmdSpawnFire(Vector2 firePos, NetworkInstanceId burningObjectID, bool noObject, int fireNetID, bool oilFire, bool neverGoOut)
 	{
 		GameObject gameObject = null;
 		if (burningObjectID != NetworkInstanceId.Invalid)
@@ -3587,7 +3594,7 @@ public class ObjectMult : NetworkBehaviour
 				gameObject = gameObject2.gameObject;
 			}
 		}
-		Fire fire = this.gc.spawnerMain.SpawnFire(this.agent, gameObject, firePos, noObject, true, fireNetID, oilFire);
+		Fire fire = this.gc.spawnerMain.SpawnFire(this.agent, gameObject, firePos, noObject, true, fireNetID, oilFire, neverGoOut);
 	}
 
 	[Command]
@@ -3608,7 +3615,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (gameObject != null)
 		{
-			Fire fire = this.gc.spawnerMain.SpawnFire(this.agent, gameObject, firePos, false, true, fireNetID, false);
+			Fire fire = this.gc.spawnerMain.SpawnFire(this.agent, gameObject, firePos, false, true, fireNetID, false, false);
 		}
 	}
 
@@ -5830,6 +5837,8 @@ public class ObjectMult : NetworkBehaviour
 		this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
 		this.gc.audioHandler.Fade(this.agent, "LeafBlowerFire");
 		this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
+		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
+		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
 	}
 
 	[ClientRpc]
@@ -5843,6 +5852,8 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
 			this.gc.audioHandler.Fade(this.agent, "LeafBlowerFire");
 			this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
+			this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
+			this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
 		}
 	}
 
@@ -6090,7 +6101,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "DiedPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6112,7 +6123,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "DiedOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6130,7 +6141,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "DiedSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6148,7 +6159,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "KnockedOutAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6170,7 +6181,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "KnockedOutPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6192,7 +6203,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "KnockedOutOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6210,7 +6221,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "KnockedOutSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6228,10 +6239,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6249,7 +6260,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6263,7 +6274,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "CompletedQuest":
 			if (this.gc.multiplayerMode && myMessage3 == "Nugget")
 			{
@@ -6313,7 +6324,7 @@ public class ObjectMult : NetworkBehaviour
 					text2 = string.Concat(new object[] { text3, " (", myMessage4, ")" });
 				}
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6325,14 +6336,14 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6348,7 +6359,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6369,7 +6380,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6402,7 +6413,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6426,7 +6437,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				base.StartCoroutine(this.ExceedCheckLate());
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -6504,7 +6515,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -6520,7 +6531,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6536,7 +6547,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -6554,7 +6565,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6570,7 +6581,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -6591,7 +6602,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(this.agent);
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -6614,7 +6625,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -6631,7 +6642,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -6652,7 +6663,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6669,11 +6680,13 @@ public class ObjectMult : NetworkBehaviour
 			if (!this.gc.challenges.Contains(myMessage2))
 			{
 				this.gc.challenges.Add(myMessage2);
+				this.gc.originalChallenges.Add(myMessage2);
 				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6690,11 +6703,13 @@ public class ObjectMult : NetworkBehaviour
 			if (this.gc.challenges.Contains(myMessage2))
 			{
 				this.gc.challenges.Remove(myMessage2);
+				this.gc.originalChallenges.Remove(myMessage2);
 				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -6707,10 +6722,12 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.challenges.Clear();
+			this.gc.originalChallenges.Clear();
 			this.gc.sessionDataBig.challenges = this.gc.challenges;
+			this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 			this.gc.SetDailyRunText();
 			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "WaitingForTwitchVoteDisasters":
 			text2 = string.Concat(new string[]
 			{
@@ -6723,7 +6740,7 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "WaitingForTwitchVoteTraits":
 			text2 = string.Concat(new string[]
 			{
@@ -6736,7 +6753,7 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_1DBF;
+			goto IL_1E43;
 		case "ChoseDisaster":
 			text2 = string.Concat(new string[]
 			{
@@ -6755,10 +6772,10 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(this.agent);
-			goto IL_1DBF;
+			goto IL_1E43;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_1DBF:
+		IL_1E43:
 		Debug.Log(text2);
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
@@ -7740,17 +7757,18 @@ public class ObjectMult : NetworkBehaviour
 		}
 		Vector2[] array = new Vector2[this.gc.tileInfo.destroyedWalls.Count];
 		Vector2[] array2 = new Vector2[this.gc.tileInfo.lakeTiles.Count];
-		Vector2[] array3 = new Vector2[this.gc.tileInfo.changedLakeColorTiles.Count];
-		byte[] array4 = new byte[this.gc.tileInfo.changedLakeColor.Count];
-		Vector2[] array5 = new Vector2[this.gc.tileInfo.waterTiles.Count];
-		Vector2[] array6 = new Vector2[this.gc.tileInfo.oilTiles.Count];
-		Vector2[] array7 = new Vector2[this.gc.tileInfo.doorPositions.Count];
-		Vector2[] array8 = new Vector2[this.gc.tileInfo.windowPositionsNS.Count];
-		Vector2[] array9 = new Vector2[this.gc.tileInfo.windowPositionsEW.Count];
-		string[] array10 = new string[this.gc.tileInfo.simpleObjects.Count];
-		Vector2[] array11 = new Vector2[this.gc.tileInfo.simpleObjectPositions.Count];
-		int[] array12 = new int[this.gc.tileInfo.lightsOffList.Count];
-		string[] array13 = new string[this.gc.challenges.Count];
+		Vector2[] array3 = new Vector2[this.gc.tileInfo.lakeLightLocations.Count];
+		Vector2[] array4 = new Vector2[this.gc.tileInfo.changedLakeColorTiles.Count];
+		byte[] array5 = new byte[this.gc.tileInfo.changedLakeColor.Count];
+		Vector2[] array6 = new Vector2[this.gc.tileInfo.waterTiles.Count];
+		Vector2[] array7 = new Vector2[this.gc.tileInfo.oilTiles.Count];
+		Vector2[] array8 = new Vector2[this.gc.tileInfo.doorPositions.Count];
+		Vector2[] array9 = new Vector2[this.gc.tileInfo.windowPositionsNS.Count];
+		Vector2[] array10 = new Vector2[this.gc.tileInfo.windowPositionsEW.Count];
+		string[] array11 = new string[this.gc.tileInfo.simpleObjects.Count];
+		Vector2[] array12 = new Vector2[this.gc.tileInfo.simpleObjectPositions.Count];
+		int[] array13 = new int[this.gc.tileInfo.lightsOffList.Count];
+		string[] array14 = new string[this.gc.challenges.Count];
 		bool charactersExceed = this.gc.sessionData.charactersExceed;
 		for (int i = 0; i < this.gc.tileInfo.destroyedWalls.Count; i++)
 		{
@@ -7760,79 +7778,83 @@ public class ObjectMult : NetworkBehaviour
 		{
 			array2[j] = this.gc.tileInfo.lakeTiles[j];
 		}
-		for (int k = 0; k < this.gc.tileInfo.changedLakeColorTiles.Count; k++)
+		for (int k = 0; k < this.gc.tileInfo.lakeLightLocations.Count; k++)
 		{
-			array3[k] = this.gc.tileInfo.changedLakeColorTiles[k];
+			array3[k] = this.gc.tileInfo.lakeLightLocations[k];
 		}
-		for (int l = 0; l < this.gc.tileInfo.changedLakeColor.Count; l++)
+		for (int l = 0; l < this.gc.tileInfo.changedLakeColorTiles.Count; l++)
 		{
-			array4[l] = this.gc.tileInfo.changedLakeColor[l];
+			array4[l] = this.gc.tileInfo.changedLakeColorTiles[l];
 		}
-		for (int m = 0; m < this.gc.tileInfo.waterTiles.Count; m++)
+		for (int m = 0; m < this.gc.tileInfo.changedLakeColor.Count; m++)
 		{
-			array5[m] = this.gc.tileInfo.waterTiles[m];
+			array5[m] = this.gc.tileInfo.changedLakeColor[m];
 		}
-		for (int n = 0; n < this.gc.tileInfo.oilTiles.Count; n++)
+		for (int n = 0; n < this.gc.tileInfo.waterTiles.Count; n++)
 		{
-			array6[n] = this.gc.tileInfo.oilTiles[n];
+			array6[n] = this.gc.tileInfo.waterTiles[n];
 		}
-		for (int num2 = 0; num2 < this.gc.tileInfo.doorPositions.Count; num2++)
+		for (int num2 = 0; num2 < this.gc.tileInfo.oilTiles.Count; num2++)
 		{
-			array7[num2] = this.gc.tileInfo.doorPositions[num2];
+			array7[num2] = this.gc.tileInfo.oilTiles[num2];
 		}
-		for (int num3 = 0; num3 < this.gc.tileInfo.windowPositionsNS.Count; num3++)
+		for (int num3 = 0; num3 < this.gc.tileInfo.doorPositions.Count; num3++)
 		{
-			array8[num3] = this.gc.tileInfo.windowPositionsNS[num3];
+			array8[num3] = this.gc.tileInfo.doorPositions[num3];
 		}
-		for (int num4 = 0; num4 < this.gc.tileInfo.windowPositionsEW.Count; num4++)
+		for (int num4 = 0; num4 < this.gc.tileInfo.windowPositionsNS.Count; num4++)
 		{
-			array9[num4] = this.gc.tileInfo.windowPositionsEW[num4];
+			array9[num4] = this.gc.tileInfo.windowPositionsNS[num4];
 		}
-		for (int num5 = 0; num5 < this.gc.tileInfo.simpleObjects.Count; num5++)
+		for (int num5 = 0; num5 < this.gc.tileInfo.windowPositionsEW.Count; num5++)
 		{
-			array10[num5] = this.gc.tileInfo.simpleObjects[num5];
+			array10[num5] = this.gc.tileInfo.windowPositionsEW[num5];
 		}
-		for (int num6 = 0; num6 < this.gc.tileInfo.simpleObjectPositions.Count; num6++)
+		for (int num6 = 0; num6 < this.gc.tileInfo.simpleObjects.Count; num6++)
 		{
-			array11[num6] = this.gc.tileInfo.simpleObjectPositions[num6];
+			array11[num6] = this.gc.tileInfo.simpleObjects[num6];
 		}
-		for (int num7 = 0; num7 < this.gc.tileInfo.lightsOffList.Count; num7++)
+		for (int num7 = 0; num7 < this.gc.tileInfo.simpleObjectPositions.Count; num7++)
 		{
-			array12[num7] = this.gc.tileInfo.lightsOffList[num7];
+			array12[num7] = this.gc.tileInfo.simpleObjectPositions[num7];
 		}
-		for (int num8 = 0; num8 < this.gc.challenges.Count; num8++)
+		for (int num8 = 0; num8 < this.gc.tileInfo.lightsOffList.Count; num8++)
 		{
-			array13[num8] = this.gc.challenges[num8];
+			array13[num8] = this.gc.tileInfo.lightsOffList[num8];
 		}
-		this.CallTargetRetrieveLoadLevelStuff(conn, num, array, array2, array3, array4, array5, array6, array7, array8, array9, array10, array11, array12, array13, charactersExceed);
-		for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+		for (int num9 = 0; num9 < this.gc.challenges.Count; num9++)
 		{
-			if (this.gc.agentList[num9].slaveOwners.Count > 0)
+			array14[num9] = this.gc.challenges[num9];
+		}
+		this.CallTargetRetrieveLoadLevelStuff(conn, num, array, array2, array3, array4, array5, array6, array7, array8, array9, array10, array11, array12, array13, array14, charactersExceed);
+		for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+		{
+			if (this.gc.agentList[num10].slaveOwners.Count > 0)
 			{
-				Agent agent = this.gc.agentList[num9];
-				NetworkInstanceId[] array14 = new NetworkInstanceId[agent.slaveOwners.Count];
-				for (int num10 = 0; num10 < agent.slaveOwners.Count; num10++)
+				Agent agent = this.gc.agentList[num10];
+				NetworkInstanceId[] array15 = new NetworkInstanceId[agent.slaveOwners.Count];
+				for (int num11 = 0; num11 < agent.slaveOwners.Count; num11++)
 				{
-					array14[num10] = agent.slaveOwners[num10].objectNetID;
+					array15[num11] = agent.slaveOwners[num11].objectNetID;
 				}
-				this.CallTargetRetrieveAllSlaveOwners(base.connectionToClient, agent.objectNetID, array14);
+				this.CallTargetRetrieveAllSlaveOwners(base.connectionToClient, agent.objectNetID, array15);
 			}
 		}
 		if (this.gc.quests.unchangingQuestList.Count == 0)
 		{
 			this.CallTargetGotAllQuests(base.connectionToClient);
 		}
-		for (int num11 = 0; num11 < this.gc.quests.unchangingQuestList.Count; num11++)
+		for (int num12 = 0; num12 < this.gc.quests.unchangingQuestList.Count; num12++)
 		{
-			Quest quest = this.gc.quests.unchangingQuestList[num11];
+			Quest quest = this.gc.quests.unchangingQuestList[num12];
 			string text = string.Empty;
 			string text2 = string.Empty;
 			string text3 = string.Empty;
 			string empty = string.Empty;
 			string empty2 = string.Empty;
 			string empty3 = string.Empty;
-			int num12 = 0;
 			int num13 = 0;
+			int num14 = 0;
 			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
 			NetworkInstanceId networkInstanceId2 = NetworkInstanceId.Invalid;
 			NetworkInstanceId networkInstanceId3 = NetworkInstanceId.Invalid;
@@ -7841,12 +7863,12 @@ public class ObjectMult : NetworkBehaviour
 			if (quest.startingItem1 != null)
 			{
 				text = quest.startingItem1.invItemName;
-				num12 = quest.startingItem1.invItemCount;
+				num13 = quest.startingItem1.invItemCount;
 			}
 			if (quest.reward1 != null)
 			{
 				text2 = quest.reward1.invItemName;
-				num13 = quest.reward1.invItemCount;
+				num14 = quest.reward1.invItemCount;
 			}
 			if (quest.targetItem != null)
 			{
@@ -7872,7 +7894,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				networkInstanceId5 = quest.questTarget3.objectNetID;
 			}
-			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num12, num13, quest.chunkTarget, quest.chosenChunkID);
+			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num13, num14, quest.chunkTarget, quest.chosenChunkID);
 		}
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -7881,17 +7903,17 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[TargetRpc]
-	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed)
+	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed)
 	{
 		Debug.Log("TargetRetrieveLoadLevelStuff " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
 		}
-		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, lightsOffArray, challengesArray, charactersExceed));
+		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, lightsOffArray, challengesArray, charactersExceed));
 	}
 
-	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed)
+	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed)
 	{
 		Debug.Log(string.Concat(new object[]
 		{
@@ -7914,52 +7936,64 @@ public class ObjectMult : NetworkBehaviour
 		for (int j = 0; j < lakeArray.Length; j++)
 		{
 			string text = "Water";
-			if (this.gc.sessionDataBig.curLevel == 8 || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2))
+			if (this.gc.loadLevel.WaterToIce())
 			{
 				text = "Ice";
 			}
 			this.gc.tileInfo.CreateLakeTile(new Vector2(lakeArray[j].x * 0.64f, lakeArray[j].y * 0.64f), text);
 		}
+		for (int k = 0; k < lakeLightArray.Length; k++)
+		{
+			LightReal lightReal = this.gc.spawnerMain.SpawnLightReal(new Vector3(lakeLightArray[k].x, lakeLightArray[k].y, 0f), null, 2);
+			lightReal.name = "LakeLight";
+			lightReal.tr.localScale = new Vector3(8f, 8f, 1f);
+			lightReal.GetComponent<LightSprite>().Color = new Color32(0, 213, byte.MaxValue, 85);
+			lightReal.GetComponent<LightSprite>().Sprite = lightReal.pointLightSpecial;
+			this.gc.tileInfo.lakeLightLocations.Add(lakeLightArray[k]);
+		}
 		base.StartCoroutine(this.ChangeLakeColorClientWait2(changedLakeColorArray, changedLakeColorByteArray, true));
-		for (int k = 0; k < waterArray.Length; k++)
+		for (int l = 0; l < waterArray.Length; l++)
 		{
-			this.gc.tileInfo.SpillLiquid(new Vector2(waterArray[k].x * 0.64f, waterArray[k].y * 0.64f), "Water", false);
+			this.gc.tileInfo.SpillLiquid(new Vector2(waterArray[l].x * 0.64f, waterArray[l].y * 0.64f), "Water", false);
 		}
-		for (int l = 0; l < oilArray.Length; l++)
+		for (int m = 0; m < oilArray.Length; m++)
 		{
-			this.gc.tileInfo.SpillLiquid(new Vector2(oilArray[l].x * 0.64f, oilArray[l].y * 0.64f), "Oil", false);
+			this.gc.tileInfo.SpillLiquid(new Vector2(oilArray[m].x * 0.64f, oilArray[m].y * 0.64f), "Oil", false);
 		}
-		for (int m = 0; m < doorPositionsArray.Length; m++)
+		for (int n = 0; n < doorPositionsArray.Length; n++)
 		{
-			this.gc.loadLevel.ClearDoorWindowWalls("Door", doorPositionsArray[m].x, doorPositionsArray[m].y);
+			this.gc.loadLevel.ClearDoorWindowWalls("Door", doorPositionsArray[n].x, doorPositionsArray[n].y);
 		}
-		for (int n = 0; n < windowPositionsNSArray.Length; n++)
+		for (int num = 0; num < windowPositionsNSArray.Length; num++)
 		{
-			this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", windowPositionsNSArray[n].x, windowPositionsNSArray[n].y);
+			this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", windowPositionsNSArray[num].x, windowPositionsNSArray[num].y);
 		}
-		for (int num = 0; num < windowPositionsEWArray.Length; num++)
+		for (int num2 = 0; num2 < windowPositionsEWArray.Length; num2++)
 		{
-			this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", windowPositionsEWArray[num].x, windowPositionsEWArray[num].y);
+			this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", windowPositionsEWArray[num2].x, windowPositionsEWArray[num2].y);
 		}
-		for (int num2 = 0; num2 < simpleObjectArray.Length; num2++)
+		for (int num3 = 0; num3 < simpleObjectArray.Length; num3++)
 		{
-			this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[num2]);
+			this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[num3]);
 		}
-		for (int num3 = 0; num3 < simpleObjectPositionArray.Length; num3++)
+		for (int num4 = 0; num4 < simpleObjectPositionArray.Length; num4++)
 		{
-			this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[num3]);
+			this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[num4]);
 		}
-		for (int num4 = 0; num4 < lightsOffArray.Length; num4++)
+		for (int num5 = 0; num5 < lightsOffArray.Length; num5++)
 		{
-			this.gc.tileInfo.TurnOffLights(lightsOffArray[num4]);
+			this.gc.tileInfo.TurnOffLights(lightsOffArray[num5]);
 		}
 		this.gc.sessionDataBig.challenges.Clear();
-		for (int num5 = 0; num5 < challengesArray.Length; num5++)
+		this.gc.sessionDataBig.originalChallenges.Clear();
+		for (int num6 = 0; num6 < challengesArray.Length; num6++)
 		{
-			if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[num5]))
+			if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[num6]))
 			{
-				this.gc.challenges.Add(challengesArray[num5]);
+				this.gc.challenges.Add(challengesArray[num6]);
+				this.gc.originalChallenges.Add(challengesArray[num6]);
 				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 			}
 		}
 		this.gc.SetDailyRunText();
@@ -11529,7 +11563,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdSpawnFire called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdSpawnFire(reader.ReadVector2(), reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdSpawnFire(reader.ReadVector2(), reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdSpawnFireSimple(NetworkBehaviour obj, NetworkReader reader)
@@ -13674,7 +13708,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdFireAddTimesDamaged");
 	}
 
-	public void CallCmdSpawnFire(Vector2 firePos, NetworkInstanceId burningObjectID, bool noObject, int fireNetID, bool oilFire)
+	public void CallCmdSpawnFire(Vector2 firePos, NetworkInstanceId burningObjectID, bool noObject, int fireNetID, bool oilFire, bool neverGoOut)
 	{
 		if (!NetworkClient.active)
 		{
@@ -13683,7 +13717,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdSpawnFire(firePos, burningObjectID, noObject, fireNetID, oilFire);
+			this.CmdSpawnFire(firePos, burningObjectID, noObject, fireNetID, oilFire, neverGoOut);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -13696,6 +13730,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(noObject);
 		networkWriter.WritePackedUInt32((uint)fireNetID);
 		networkWriter.Write(oilFire);
+		networkWriter.Write(neverGoOut);
 		base.SendCommandInternal(networkWriter, 0, "CmdSpawnFire");
 	}
 
@@ -17050,7 +17085,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff called on server.");
 			return;
 		}
-		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcTargetGotAllQuests(NetworkBehaviour obj, NetworkReader reader)
@@ -19316,7 +19351,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveUsedChunks");
 	}
 
-	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed)
+	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19336,6 +19371,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)gameState);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, destroyedWallArray);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, lakeArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, lakeLightArray);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, changedLakeColorArray);
 		networkWriter.WriteBytesFull(changedLakeColorByteArray);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, waterArray);

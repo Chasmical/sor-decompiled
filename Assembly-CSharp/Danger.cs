@@ -32,6 +32,8 @@ public class Danger : MonoBehaviour
 
 	public bool destroying;
 
+	public bool destroyingLate;
+
 	public List<GameObject> objectList = new List<GameObject>();
 
 	public GameController gc;
@@ -113,8 +115,11 @@ public class Danger : MonoBehaviour
 		{
 			this.gc.dangerList.Add(this);
 		}
+		this.myCollider.enabled = true;
 		this.dangerType = string.Empty;
 		this.dangerTypeCode = dangerStatus.None;
+		this.dangerSize = string.Empty;
+		this.dangerSizeCode = dangerSizeType.None;
 		this.noFlee = false;
 		this.avoidInCombat = true;
 		this.dangerHate = 0;
@@ -129,6 +134,7 @@ public class Danger : MonoBehaviour
 		this.dangerTargets.Clear();
 		this.colliderList.Clear();
 		this.destroying = false;
+		this.destroyingLate = false;
 	}
 
 	private void OnDisable()
@@ -245,11 +251,15 @@ public class Danger : MonoBehaviour
 
 	private IEnumerator DestroyLate2()
 	{
-		yield return new WaitForSeconds(0.1f);
-		base.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-		base.GetComponent<GraphUpdateScene>().Apply();
-		this.gc.tileInfo.RefreshPenalties(this.tr.position);
-		this.DestroyMe(false);
+		if (!this.destroyingLate)
+		{
+			this.destroyingLate = true;
+			yield return new WaitForSeconds(0.1f);
+			base.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+			base.GetComponent<GraphUpdateScene>().Apply();
+			this.gc.tileInfo.RefreshPenalties(this.tr.position);
+			this.DestroyMe(false);
+		}
 		yield break;
 	}
 

@@ -157,7 +157,7 @@ public class FlameGrate : ObjectReal
 
 	public void Operate(Agent myAgent)
 	{
-		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position);
+		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position, false, true);
 		this.myFire.neverGoOut = true;
 	}
 

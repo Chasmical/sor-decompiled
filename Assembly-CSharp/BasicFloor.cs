@@ -52,7 +52,7 @@ public class BasicFloor : MonoBehaviour
 		List<TileData> list = new List<TileData>();
 		List<GameObject> list2 = new List<GameObject>();
 		List<Vector2> list3 = new List<Vector2>();
-		if (floorName == "Water" && ((!this.gc.loadLevel.quickGame && this.gc.sessionDataBig.curLevel == 8) || (this.gc.loadLevel.quickGame && this.gc.sessionDataBig.curLevel == 6) || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2)))
+		if (floorName == "Water" && this.gc.loadLevel.WaterToIce())
 		{
 			floorName = "Ice";
 		}
@@ -345,14 +345,21 @@ public class BasicFloor : MonoBehaviour
 				case "ClearFloor":
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
+				case "ClearFloor2":
+					floorMaterialType = floorMaterialType.ClearFloor;
+					break;
 				}
-				IL_0C50:
+				IL_0BF2:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
 					{
 						spawner.ownedByID = 88;
 					}
+					this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType);
+				}
+				else if (floorName == "ClearFloor2")
+				{
 					this.SetExtraFloorParams(spawner, num5, num6, floorMaterialType);
 				}
 				else if (!(floorName == "Bridge"))
@@ -386,7 +393,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0C50;
+				goto IL_0BF2;
 			}
 		}
 		spawner.spawned = true;
@@ -423,26 +430,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_1164;
+							goto IL_1128;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_1164;
+							goto IL_1128;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_1164;
+							goto IL_1128;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_1164;
+							goto IL_1128;
 						}
 					}
 					text = "S";
-					IL_1164:
+					IL_1128:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

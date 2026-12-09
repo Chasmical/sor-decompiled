@@ -84,6 +84,10 @@ public class InvItemLight
 
 	public bool rapidFire;
 
+	public bool shortRangeProjectile;
+
+	public bool longerRapidFire;
+
 	public bool noRefills;
 
 	public string itemType;

@@ -2240,6 +2240,8 @@ public class Door : ObjectReal
 		{
 			base.DestroyKeyItem("Key");
 		}
+		this.gc.playfieldObjectDic.Remove(this.doorHelper.UID);
+		this.gc.playfieldObjectDic.Remove(this.doorHelper2.UID);
 		this.gc.objectRealList.Remove(this.doorHelper);
 		this.gc.objectRealList.Remove(this.doorHelper2);
 		this.gc.objectRealListActive.Remove(this.doorHelper);

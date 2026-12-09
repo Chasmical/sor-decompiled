@@ -514,6 +514,10 @@ public class Agent : PlayfieldObject
 
 	public bool startedLocalPlayer;
 
+	public bool firefighter;
+
+	public bool onFireServer;
+
 	public Agent zombieSpiritAgent;
 
 	public bool hasProtector;
@@ -1168,6 +1172,8 @@ public class Agent : PlayfieldObject
 		this.justStartedGameClient = false;
 		this.gotAdministerTreatment = false;
 		this.startedLocalPlayer = false;
+		this.firefighter = false;
+		this.onFireServer = false;
 		this.zombieSpiritAgent = null;
 		this.hasProtector = false;
 		this.protectingAgent = null;
@@ -2277,6 +2283,7 @@ public class Agent : PlayfieldObject
 		{
 			this.normalEndurance = false;
 		}
+		this.firefighter = false;
 		if (!flag)
 		{
 			if (this.agentName == "Custom")
@@ -2346,12 +2353,15 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(2);
 				this.SetAccuracy(3);
 				this.SetSpeed(1);
-				this.statusEffects.AddTrait("MoreFollowers");
+				this.statusEffects.AddTrait("CantSpeakEnglish");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.modVigilant = 0;
 				this.AddDesire("Money");
+				this.usesNewHead = true;
+				this.preventsMindControl = true;
+				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 			}
 			else if (this.agentName == "Artist")
 			{
@@ -2757,15 +2767,17 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(2);
 				this.SetAccuracy(1);
 				this.SetSpeed(2);
-				this.statusEffects.AddTrait("Likeable");
 				this.statusEffects.AddTrait("MoreFollowers");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.modVigilant = 0;
 				this.AddDesire("Supplies");
+				this.inventory.startingHeadPiece = "FireHelmet";
 				this.inventory.AddItemPlayerStart("FireExtinguisher", 0);
 				this.inventory.AddItemPlayerStart("FireproofSuit", 0);
+				this.firefighter = true;
+				this.agentHitboxScript.legsColor = new Color32(111, 0, 0, byte.MaxValue);
 			}
 			else if (this.agentName == "Gangbanger")
 			{
@@ -3036,7 +3048,7 @@ public class Agent : PlayfieldObject
 				this.SetStrength(0);
 				this.SetEndurance(1);
 				this.SetAccuracy(1);
-				this.SetSpeed(2);
+				this.SetSpeed(1);
 				this.statusEffects.AddTrait("MoreFollowers");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 1;
@@ -4029,6 +4041,8 @@ public class Agent : PlayfieldObject
 			return goalType.Swim;
 		case "Hide":
 			return goalType.Hide;
+		case "FindFire":
+			return goalType.FindFire;
 		}
 		return goalType.None;
 	}
@@ -6463,6 +6477,8 @@ public class Agent : PlayfieldObject
 			this.gc.audioHandler.Fade(this, "GhostGibberLoop");
 			this.gc.audioHandler.Fade(this, "LeafBlowerFire");
 			this.gc.audioHandler.Fade(this, "LeafBlowerLoop");
+			this.gc.audioHandler.Fade(this, "FireExtinguisherFire");
+			this.gc.audioHandler.Fade(this, "FireExtinguisherLoop");
 		}
 		yield break;
 	}
@@ -7067,7 +7083,7 @@ public class Agent : PlayfieldObject
 				if (!agent.invisible && !agent.objectAgent && this.agentID != agent.agentID && agent.onCamera && this.curPosX - 3.2f < agent.curPosX && this.curPosX + 3.2f > agent.curPosX && this.curPosY - 3.2f < agent.curPosY && this.curPosY + 3.2f > agent.curPosY)
 				{
 					LightReal lightReal2 = agent.lightReal;
-					float num5 = Vector2.Distance(vector, lightReal2.curPosition);
+					float num5 = Vector2.Distance(vector, agent.curPosLateUpdate);
 					if (num5 < 2.56f)
 					{
 						num4++;
@@ -7166,7 +7182,11 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
 			{
-				if (this.defaultGoalCode == goalType.Swim)
+				if (this.firefighter)
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num6 | num11 | num10;
+				}
+				else if (this.defaultGoalCode == goalType.Swim)
 				{
 					num13 = num | num2 | num3 | num11 | num10;
 				}
@@ -7177,7 +7197,11 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.ownerID == 0 && this.employer == null && !this.zombified)
 			{
-				if (this.defaultGoalCode == goalType.Swim)
+				if (this.firefighter && this.mostRecentGoalCode == goalType.FindFire)
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num6 | num11;
+				}
+				else if (this.defaultGoalCode == goalType.Swim)
 				{
 					num13 = num | num2 | num3 | num10;
 				}
@@ -7709,7 +7733,7 @@ public class Agent : PlayfieldObject
 			{
 				this.tr.position = this.assignedObjectReal.tr.position;
 			}
-			if (this.gc.multiplayerMode)
+			if (this.gc.multiplayerMode && !this.hasObjectAgentFire)
 			{
 				if (this.gc.serverPlayer)
 				{

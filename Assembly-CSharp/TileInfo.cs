@@ -56,6 +56,8 @@ public class TileInfo : MonoBehaviour
 
 	public List<Vector2> lakeTiles = new List<Vector2>();
 
+	public List<Vector2> lakeLightLocations = new List<Vector2>();
+
 	public List<Vector2> changedLakeColorTiles = new List<Vector2>();
 
 	public List<byte> changedLakeColor = new List<byte>();

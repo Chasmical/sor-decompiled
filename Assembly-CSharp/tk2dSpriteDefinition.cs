@@ -31,6 +31,8 @@ public class tk2dSpriteDefinition
 
 	public int materialId;
 
+	public int[] materialIndexData;
+
 	public string sourceTextureGUID;
 
 	public bool extractRegion;

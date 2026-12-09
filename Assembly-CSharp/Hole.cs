@@ -273,6 +273,8 @@ public class Hole : PlayfieldObject
 					this.gc.audioHandler.Fade(component, "GhostGibberLoop");
 					this.gc.audioHandler.Fade(component, "LeafBlowerFire");
 					this.gc.audioHandler.Fade(component, "LeafBlowerLoop");
+					this.gc.audioHandler.Fade(component, "FireExtinguisherFire");
+					this.gc.audioHandler.Fade(component, "FireExtinguisherLoop");
 					Vector2 vector = new Vector2(0f, 0f);
 					if (this.smallHole)
 					{

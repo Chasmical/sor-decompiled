@@ -470,6 +470,7 @@ public class ObjectReal : PlayfieldObject
 			this.objectHitbox.gameObject.layer = this.originalSpriteLayer;
 			this.objectHitbox.tag = this.originalSpriteTag;
 		}
+		this.objectMultObject.RevertAllVars();
 		this.AgentCollisions = new List<Agent>();
 		this.potentialTraps = new List<ObjectReal>();
 		this.potentialTrapTypes = new List<string>();
@@ -1169,6 +1170,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 			component.emission.enabled = false;
+			if (!this.destroying && !this.destroyed)
+			{
+				this.objectMultObject.NetworkhasParticleEffect = false;
+			}
 		}
 		try
 		{
@@ -2043,15 +2048,11 @@ public class ObjectReal : PlayfieldObject
 
 	public IEnumerator HackOwnCheck()
 	{
-		do
+		if (this.interactingAgent != null)
 		{
-			if (this.interactingAgent != null)
-			{
-				this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
-			}
-			yield return new WaitForSeconds(0.4f);
+			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
 		}
-		while (this.interactingAgent != null);
+		yield return new WaitForSeconds(0.4f);
 		yield break;
 	}
 
@@ -2065,10 +2066,15 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void StopFireInObject()
 	{
+	}
+
+	public virtual void StopFireParticles()
+	{
 		if (this.attachedParticleEffect != null)
 		{
 			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 			component.emission.enabled = false;
+			this.objectMultObject.NetworkhasParticleEffect = false;
 		}
 	}
 

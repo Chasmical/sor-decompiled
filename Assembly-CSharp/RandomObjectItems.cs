@@ -17,6 +17,13 @@ public class RandomObjectItems
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
 		component.CreateRandomElement(randomList, "ItemTier2", (int)Mathf.Round((float)(10 - component.emptyStandard3) * 0.6666667f));
 		component.CreateRandomElement(randomList, "ItemTier3", (int)Mathf.Round((float)(10 - component.emptyStandard3) * 0.33333334f));
+		randomList = component.CreateRandomList("Fountain1", "Items", "Object");
+		component.CreateRandomElement(randomList, "Money", 3);
+		randomList = component.CreateRandomList("Fountain2", "Items", "Object");
+		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
+		component.CreateRandomElement(randomList, "Money", 10 - component.emptyStandard2);
+		randomList = component.CreateRandomList("Fountain3", "Items", "Object");
+		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
 		randomList = component.CreateRandomList("Refrigerator1", "Items", "Object");
 		component.CreateRandomElement(randomList, "Food", 3);
 		randomList = component.CreateRandomList("Refrigerator2", "Items", "Object");

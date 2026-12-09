@@ -1349,6 +1349,11 @@ public class Movement : MonoBehaviour
 		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherPos, this.myLayerMaskEfficient);
 	}
 
+	public bool HasLOSPosition360FourDirection(Vector3 otherPos)
+	{
+		return !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x + 0.32f, otherPos.y, 0f), this.myLayerMaskEfficient) || !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x - 0.32f, otherPos.y, 0f), this.myLayerMaskEfficient) || !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x, otherPos.y + 0.4f, 0f), this.myLayerMaskEfficient) || !Physics2D.Linecast(this.tr.position, new Vector3(otherPos.x, otherPos.y - 0.32f, 0f), this.myLayerMaskEfficient);
+	}
+
 	public bool HasShotLine(PlayfieldObject playfieldObject)
 	{
 		GameObject gameObject = playfieldObject.gameObject;

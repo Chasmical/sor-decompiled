@@ -398,6 +398,8 @@ public class GameController : MonoBehaviour
 
 	public List<string> challenges = new List<string>();
 
+	public List<string> originalChallenges = new List<string>();
+
 	public NetworkManagerExtra networkManagerExtra;
 
 	public RandomSelection randomSelection;
@@ -832,6 +834,7 @@ public class GameController : MonoBehaviour
 		this.spawnerMain = base.GetComponent<SpawnerMain>();
 		this.playerControl = base.GetComponent<PlayerControl>();
 		this.challenges = this.sessionDataBig.challenges;
+		this.originalChallenges = this.sessionDataBig.originalChallenges;
 		this.randomSelection = base.GetComponent<RandomSelection>();
 		this.chunkLoad.gc = this;
 		this.audioHandler.gc = this;
@@ -1222,6 +1225,7 @@ public class GameController : MonoBehaviour
 		this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
 		this.playerAgent.name = "TempPlayerAgent";
 		this.agentList.Remove(this.playerAgent);
+		this.playfieldObjectDic.Remove(this.playerAgent.UID);
 		this.agentDic.Remove(this.playerAgent.agentID);
 		this.agentListWithBackups.Remove(this.playerAgent);
 		this.agentDicWithBackups.Remove(this.playerAgent.agentID);

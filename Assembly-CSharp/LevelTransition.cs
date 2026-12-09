@@ -138,6 +138,13 @@ public class LevelTransition : MonoBehaviour
 			Item item = this.gc.itemList[0];
 			try
 			{
+				this.gc.playfieldObjectDic.Remove(item.UID);
+			}
+			catch
+			{
+			}
+			try
+			{
 				item.DestroyMe();
 			}
 			catch
@@ -172,6 +179,13 @@ public class LevelTransition : MonoBehaviour
 		while (this.gc.factoryItemList.Count > 0)
 		{
 			FactoryItem factoryItem = this.gc.factoryItemList[0];
+			try
+			{
+				this.gc.playfieldObjectDic.Remove(factoryItem.GetComponent<Item>().UID);
+			}
+			catch
+			{
+			}
 			try
 			{
 				factoryItem.GetComponent<Item>().DestroyMe();
@@ -564,6 +578,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.tileInfo.prisonsBroken.Clear();
 		this.gc.tileInfo.destroyedWalls.Clear();
 		this.gc.tileInfo.lakeTiles.Clear();
+		this.gc.tileInfo.lakeLightLocations.Clear();
 		this.gc.tileInfo.changedLakeColor.Clear();
 		this.gc.tileInfo.changedLakeColorTiles.Clear();
 		this.gc.tileInfo.oilTiles.Clear();

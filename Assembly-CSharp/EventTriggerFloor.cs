@@ -239,7 +239,7 @@ public class EventTriggerFloor : ObjectReal
 			playerTeamDead = true;
 			for (int i = 0; i < arenaAgentList.Count; i++)
 			{
-				if (!arenaAgentList[i].dead)
+				if (!arenaAgentList[i].dead && !arenaAgentList[i].zombified)
 				{
 					allDead = false;
 					break;

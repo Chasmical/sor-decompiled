@@ -25,6 +25,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletWaterPrefab;
 
+	public Bullet bulletFireExtinguisherPrefab;
+
 	public Bullet bulletLeafBlowerPrefab;
 
 	public Bullet bulletFirePrefab;
@@ -331,6 +333,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletNormalPrefab.CreatePool(30);
 		this.bulletShotgunPrefab.CreatePool(30);
 		this.bulletWaterPrefab.CreatePool(30);
+		this.bulletFireExtinguisherPrefab.CreatePool(30);
 		this.bulletLeafBlowerPrefab.CreatePool(30);
 		this.bulletFirePrefab.CreatePool(30);
 		this.explosionPrefab.CreatePool(10);
@@ -421,30 +424,35 @@ public class SpawnerMain : MonoBehaviour
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor)
 	{
-		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, string.Empty, null, playerColor);
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, string.Empty, null, playerColor, null);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0, null);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, string spawnType, Agent cameFromAgent)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0, null);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, ObjectReal assignedObjectReal)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, string.Empty, null, 0);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, string.Empty, null, 0, null);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, Fire assignedFire)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, string.Empty, null, 0, assignedFire);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, string.Empty, null, 0);
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, string.Empty, null, 0, null);
 	}
 
-	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor)
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire)
 	{
 		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase")
 		{
@@ -505,8 +513,12 @@ public class SpawnerMain : MonoBehaviour
 		component.StartCoroutine(component.JustSpawned());
 		if (agentType == "ObjectAgent")
 		{
-			component.assignedObjectReal = assignedObjectReal;
-			component.ownerID = assignedObjectReal.owner;
+			if (!(assignedFire != null))
+			{
+				component.assignedObjectReal = assignedObjectReal;
+				component.ownerID = assignedObjectReal.owner;
+			}
+			component.agentMouseBox.gameObject.SetActive(false);
 		}
 		if (agentType == "Hologram")
 		{
@@ -676,108 +688,100 @@ public class SpawnerMain : MonoBehaviour
 
 	private void ActionsAfterAgentSpawn(Agent myAgent, PlayfieldObject agentSource, Agent cameFromAgent, string spawnType)
 	{
-		if (spawnType != null)
+		switch (spawnType)
 		{
-			if (!(spawnType == "CloneMachine"))
+		case "CloneMachine":
+			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+			myAgent.SayDialogue("CloneMachineAgent");
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.canGoBetweenLevels = true;
+			myAgent.SetDefaultGoal("WanderFar");
+			break;
+		case "FriendPhone":
+		{
+			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+			myAgent.SayDialogue("CloneMachineAgent");
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.canGoBetweenLevels = true;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				if (!(spawnType == "FriendPhone"))
+				Agent agent = this.gc.agentList[i];
+				if (agent.opponent == cameFromAgent)
 				{
-					if (!(spawnType == "Gravestone"))
-					{
-						if (!(spawnType == "Hologram"))
-						{
-							if (!(spawnType == "Necronomicon"))
-							{
-								if (spawnType == "PoliceBox")
-								{
-									myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-									this.gc.audioHandler.Play(myAgent, "Spawn");
-									myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
-								}
-							}
-							else
-							{
-								myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-								this.gc.audioHandler.Play(myAgent, "Spawn");
-								myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
-								myAgent.canGoBetweenLevels = true;
-								for (int i = 0; i < this.gc.agentList.Count; i++)
-								{
-									Agent agent = this.gc.agentList[i];
-									if (agent.opponent == cameFromAgent)
-									{
-										myAgent.relationships.SetRelHate(agent, 5);
-									}
-								}
-							}
-						}
-						else
-						{
-							myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-							this.gc.audioHandler.Play(myAgent, "Spawn");
-							myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
-						}
-					}
-					else
-					{
-						Relationships component = myAgent.GetComponent<Relationships>();
-						if (cameFromAgent != null)
-						{
-							myAgent.relationships.SetRelHate(cameFromAgent, 5);
-						}
-						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-						this.gc.audioHandler.Play(myAgent, "Spawn");
-						myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
-						myAgent.SetDefaultGoal("Wander");
-						ObjectReal objectReal = (ObjectReal)agentSource;
-						myAgent.ownerID = objectReal.owner;
-						myAgent.NetworkstartingChunk = objectReal.startingChunk;
-						myAgent.startingChunkReal = objectReal.startingChunkReal;
-						myAgent.hasStartingChunkReal = true;
-						myAgent.NetworkstartingSector = objectReal.startingSector;
-						if (cameFromAgent != null)
-						{
-							myAgent.movement.RotateToObject(cameFromAgent);
-						}
-						myAgent.modLeashes = 1;
-						foreach (Agent agent2 in this.gc.agentList)
-						{
-							if (agent2.startingChunk == myAgent.startingChunk)
-							{
-								agent2.relationships.SetRelInitial(myAgent, "Aligned");
-								myAgent.relationships.SetRelInitial(agent2, "Aligned");
-							}
-						}
-					}
-				}
-				else
-				{
-					myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
-					myAgent.SayDialogue("CloneMachineAgent");
-					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-					this.gc.audioHandler.Play(myAgent, "Spawn");
-					myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
-					myAgent.canGoBetweenLevels = true;
-					for (int j = 0; j < this.gc.agentList.Count; j++)
-					{
-						Agent agent3 = this.gc.agentList[j];
-						if (agent3.opponent == cameFromAgent)
-						{
-							myAgent.relationships.SetRelHate(agent3, 5);
-						}
-					}
+					myAgent.relationships.SetRelHate(agent, 5);
 				}
 			}
-			else
+			break;
+		}
+		case "Gravestone":
+		{
+			Relationships component = myAgent.GetComponent<Relationships>();
+			if (cameFromAgent != null)
 			{
-				myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
-				myAgent.SayDialogue("CloneMachineAgent");
-				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-				this.gc.audioHandler.Play(myAgent, "Spawn");
-				myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
-				myAgent.canGoBetweenLevels = true;
-				myAgent.SetDefaultGoal("WanderFar");
+				myAgent.relationships.SetRelHate(cameFromAgent, 5);
 			}
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.SetDefaultGoal("Wander");
+			ObjectReal objectReal = (ObjectReal)agentSource;
+			myAgent.ownerID = objectReal.owner;
+			myAgent.NetworkstartingChunk = objectReal.startingChunk;
+			myAgent.startingChunkReal = objectReal.startingChunkReal;
+			myAgent.hasStartingChunkReal = true;
+			myAgent.NetworkstartingSector = objectReal.startingSector;
+			if (cameFromAgent != null)
+			{
+				myAgent.movement.RotateToObject(cameFromAgent);
+			}
+			myAgent.modLeashes = 1;
+			foreach (Agent agent2 in this.gc.agentList)
+			{
+				if (agent2.startingChunk == myAgent.startingChunk)
+				{
+					agent2.relationships.SetRelInitial(myAgent, "Aligned");
+					myAgent.relationships.SetRelInitial(agent2, "Aligned");
+				}
+			}
+			break;
+		}
+		case "Hologram":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			break;
+		case "Necronomicon":
+		{
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.canGoBetweenLevels = true;
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				Agent agent3 = this.gc.agentList[j];
+				if (agent3.opponent == cameFromAgent)
+				{
+					myAgent.relationships.SetRelHate(agent3, 5);
+				}
+			}
+			break;
+		}
+		case "PoliceBox":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			break;
+		case "SatelliteDish":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.canGoBetweenLevels = true;
+			myAgent.SetDefaultGoal("WanderFar");
+			break;
 		}
 	}
 
@@ -867,15 +871,18 @@ public class SpawnerMain : MonoBehaviour
 			{
 			case bulletStatus.Water:
 				bullet = this.bulletWaterPrefab.Spawn(bulletPos);
-				goto IL_009C;
+				goto IL_00B6;
 			case bulletStatus.LeafBlower:
 				bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
-				goto IL_009C;
+				goto IL_00B6;
+			case bulletStatus.FireExtinguisher:
+				bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
+				goto IL_00B6;
 			}
 			bullet = this.bulletPrefab.Spawn(bulletPos);
 			break;
 		}
-		IL_009C:
+		IL_00B6:
 		bullet.bulletType = bulletType;
 		bullet.tr.SetParent(this.bulletTransform);
 		bullet.spr.transform.localScale = Vector3.one;
@@ -1023,11 +1030,31 @@ public class SpawnerMain : MonoBehaviour
 			component2.ps.Play();
 			bullet.particleEffectGetsDeattached = true;
 		}
-		else if (bulletType == bulletStatus.Fireball)
+		else if (bulletType == bulletStatus.FireExtinguisher)
 		{
-			GameObject gameObject3 = this.SpawnParticleEffect("Flamethrower", bulletPos, bullet.tr.eulerAngles.z);
-			gameObject3.transform.SetParent(bullet.tr);
-			gameObject3.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			GameObject gameObject3 = null;
+			try
+			{
+				gameObject3 = bullet.tr.Find("P_FireExtinguisher").gameObject;
+				gameObject3.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				try
+				{
+					gameObject3 = bullet.particles;
+					gameObject3.transform.SetParent(bullet.tr);
+					gameObject3.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+					gameObject3.transform.localEulerAngles = Vector3.zero;
+				}
+				catch
+				{
+					gameObject3 = this.SpawnParticleEffect("FireExtinguisher", bulletPos, bullet.tr.eulerAngles.z);
+					gameObject3.transform.SetParent(bullet.tr);
+					gameObject3.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+					gameObject3.transform.localEulerAngles = Vector3.zero;
+				}
+			}
 			if (agent != null)
 			{
 				float x3 = agent.spr.transform.localScale.x;
@@ -1043,36 +1070,21 @@ public class SpawnerMain : MonoBehaviour
 			}
 			bullet.particles = gameObject3;
 			bullet.FloorChecks();
+			ParticleEffect component3 = bullet.particles.GetComponent<ParticleEffect>();
+			component3.hasAttachedToObject = true;
+			component3.attachedToObject = bullet;
+			component3.attachedToObjectTr = bullet.tr;
+			component3.ps.Play();
+			bullet.particleEffectGetsDeattached = true;
 		}
-		else if (bulletType == bulletStatus.LeafBlower)
+		else if (bulletType == bulletStatus.Fireball)
 		{
-			GameObject gameObject4 = null;
-			try
-			{
-				gameObject4 = bullet.tr.Find("P_LeafBlower").gameObject;
-				gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-			}
-			catch
-			{
-				try
-				{
-					gameObject4 = bullet.particles;
-					gameObject4.transform.SetParent(bullet.tr);
-					gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-					gameObject4.transform.localEulerAngles = Vector3.zero;
-				}
-				catch
-				{
-					gameObject4 = this.SpawnParticleEffect("LeafBlower", bulletPos, bullet.tr.eulerAngles.z);
-					gameObject4.transform.SetParent(bullet.tr);
-					gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-					gameObject4.transform.localEulerAngles = Vector3.zero;
-				}
-			}
+			GameObject gameObject4 = this.SpawnParticleEffect("Flamethrower", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject4.transform.SetParent(bullet.tr);
+			gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 			if (agent != null)
 			{
 				float x4 = agent.spr.transform.localScale.x;
-				gameObject4.transform.localScale = Vector3.one;
 				if (x4 != 1f && !flag2)
 				{
 					gameObject4.transform.localScale = new Vector3(x4, x4, x4);
@@ -1081,122 +1093,164 @@ public class SpawnerMain : MonoBehaviour
 				{
 					gameObject4.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
-				bullet.spr.transform.localScale *= 6f;
-				gameObject4.transform.localScale *= 3f;
 				bullet.myParticleScale = gameObject4.transform.localScale.x;
 			}
 			bullet.particles = gameObject4;
-			ParticleEffect component3 = bullet.particles.GetComponent<ParticleEffect>();
-			component3.hasAttachedToObject = true;
-			component3.attachedToObject = bullet;
-			component3.attachedToObjectTr = bullet.tr;
-			component3.ps.Play();
+			bullet.FloorChecks();
+		}
+		else if (bulletType == bulletStatus.LeafBlower)
+		{
+			GameObject gameObject5 = null;
+			try
+			{
+				gameObject5 = bullet.tr.Find("P_LeafBlower").gameObject;
+				gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				try
+				{
+					gameObject5 = bullet.particles;
+					gameObject5.transform.SetParent(bullet.tr);
+					gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+					gameObject5.transform.localEulerAngles = Vector3.zero;
+				}
+				catch
+				{
+					gameObject5 = this.SpawnParticleEffect("LeafBlower", bulletPos, bullet.tr.eulerAngles.z);
+					gameObject5.transform.SetParent(bullet.tr);
+					gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+					gameObject5.transform.localEulerAngles = Vector3.zero;
+				}
+			}
+			if (agent != null)
+			{
+				float x5 = agent.spr.transform.localScale.x;
+				gameObject5.transform.localScale = Vector3.one;
+				if (x5 != 1f && !flag2)
+				{
+					gameObject5.transform.localScale = new Vector3(x5, x5, x5);
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					gameObject5.transform.localScale = new Vector3(2f, 2f, 2f);
+				}
+				bullet.spr.transform.localScale *= 6f;
+				gameObject5.transform.localScale *= 3f;
+				bullet.myParticleScale = gameObject5.transform.localScale.x;
+			}
+			bullet.particles = gameObject5;
+			ParticleEffect component4 = bullet.particles.GetComponent<ParticleEffect>();
+			component4.hasAttachedToObject = true;
+			component4.attachedToObject = bullet;
+			component4.attachedToObjectTr = bullet.tr;
+			component4.ps.Play();
 			bullet.particleEffectGetsDeattached = true;
 		}
 		else if (bulletType == bulletStatus.GhostBlaster)
 		{
-			GameObject gameObject5 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
-			gameObject5.transform.SetParent(bullet.tr);
-			gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
-			gameObject5.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
-			gameObject5.transform.localScale = Vector3.one;
+			GameObject gameObject6 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
+			gameObject6.transform.SetParent(bullet.tr);
+			gameObject6.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			gameObject6.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
+			gameObject6.transform.localScale = Vector3.one;
 			bullet.tr.localScale = Vector3.one;
 			bullet.myParticleScale = 1f;
-			gameObject5.GetComponent<ParticleSystem>().emissionRate = 0f;
-			gameObject5.GetComponent<ParticleSystem>().shape.length = 0f;
-			bullet.particles = gameObject5;
+			gameObject6.GetComponent<ParticleSystem>().emissionRate = 0f;
+			gameObject6.GetComponent<ParticleSystem>().shape.length = 0f;
+			bullet.particles = gameObject6;
 		}
 		else
 		{
-			GameObject gameObject6 = null;
+			GameObject gameObject7 = null;
 			if (bulletType == bulletStatus.Tranquilizer)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Taser)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailTaser", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailTaser", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Dart)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.WaterPistol)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Shrink)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.FreezeRay)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Fire)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Water)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Fireball)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.ZombieSpit)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrailZombieSpit", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrailZombieSpit", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else if (bulletType == bulletStatus.Rocket)
 			{
-				gameObject6 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else
 			{
 				try
 				{
-					gameObject6 = bullet.tr.Find("P_BulletTrail").gameObject;
-					gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+					gameObject7 = bullet.tr.Find("P_BulletTrail").gameObject;
+					gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 				}
 				catch
 				{
 					try
 					{
-						gameObject6 = bullet.particles;
-						gameObject6.transform.SetParent(bullet.tr);
-						gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-						gameObject6.transform.localEulerAngles = Vector3.zero;
+						gameObject7 = bullet.particles;
+						gameObject7.transform.SetParent(bullet.tr);
+						gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+						gameObject7.transform.localEulerAngles = Vector3.zero;
 					}
 					catch
 					{
-						gameObject6 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
-						gameObject6.transform.SetParent(bullet.tr);
-						gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-						gameObject6.transform.localEulerAngles = Vector3.zero;
+						gameObject7 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+						gameObject7.transform.SetParent(bullet.tr);
+						gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+						gameObject7.transform.localEulerAngles = Vector3.zero;
 					}
 				}
 			}
 			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
 			{
-				gameObject6.transform.SetParent(bullet.tr);
-				gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-				bullet.particles = gameObject6;
-				ParticleEffect component4 = bullet.particles.GetComponent<ParticleEffect>();
-				component4.hasAttachedToObject = true;
-				component4.attachedToObject = bullet;
-				component4.attachedToObjectTr = bullet.tr;
-				component4.ps.Play();
-			}
-			else
-			{
-				bullet.particles = gameObject6;
+				gameObject7.transform.SetParent(bullet.tr);
+				gameObject7.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+				bullet.particles = gameObject7;
 				ParticleEffect component5 = bullet.particles.GetComponent<ParticleEffect>();
 				component5.hasAttachedToObject = true;
 				component5.attachedToObject = bullet;
 				component5.attachedToObjectTr = bullet.tr;
 				component5.ps.Play();
+			}
+			else
+			{
+				bullet.particles = gameObject7;
+				ParticleEffect component6 = bullet.particles.GetComponent<ParticleEffect>();
+				component6.hasAttachedToObject = true;
+				component6.attachedToObject = bullet;
+				component6.attachedToObjectTr = bullet.tr;
+				component6.ps.Play();
 				bullet.particleEffectGetsDeattached = true;
 				try
 				{
@@ -1208,19 +1262,19 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x5 = agent.spr.transform.localScale.x;
-				if (x5 != 1f && !flag2)
+				float x6 = agent.spr.transform.localScale.x;
+				if (x6 != 1f && !flag2)
 				{
-					gameObject6.transform.localScale = new Vector3(x5, x5, x5);
+					gameObject7.transform.localScale = new Vector3(x6, x6, x6);
 				}
 				else if (agent.statusEffects.hasTrait("BigBullets"))
 				{
-					gameObject6.transform.localScale = new Vector3(2f, 2f, 2f);
+					gameObject7.transform.localScale = new Vector3(2f, 2f, 2f);
 				}
 			}
-			bullet.particles = gameObject6;
+			bullet.particles = gameObject7;
 		}
-		if (bulletType != bulletStatus.LeafBlower && bulletType != bulletStatus.Water && bulletType != bulletStatus.Fire && bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
+		if (bulletType != bulletStatus.LeafBlower && bulletType != bulletStatus.Water && bulletType != bulletStatus.Fire && bulletType != bulletStatus.FireExtinguisher && bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
 		{
 			string text = string.Empty;
 			switch (bulletType)
@@ -1269,6 +1323,9 @@ public class SpawnerMain : MonoBehaviour
 				break;
 			case bulletStatus.ZombieSpit:
 				text = "ZombieSpit";
+				break;
+			case bulletStatus.FireExtinguisher:
+				text = "FireExtinguisher";
 				break;
 			}
 			this.SpawnLightTemp(bulletPos, bullet, "Bullet" + text);
@@ -1353,37 +1410,42 @@ public class SpawnerMain : MonoBehaviour
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject)
 	{
-		return this.SpawnFire(sourceObject, burningObject, Vector3.zero, false, false, -1, false);
+		return this.SpawnFire(sourceObject, burningObject, Vector3.zero, false, false, -1, false, false);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, Vector3 firePos)
 	{
-		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, false);
+		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, false, false);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, Vector3 firePos, bool oilFire)
 	{
-		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, oilFire);
+		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, oilFire, false);
+	}
+
+	public Fire SpawnFire(PlayfieldObject sourceObject, Vector3 firePos, bool oilFire, bool neverGoOut)
+	{
+		return this.SpawnFire(sourceObject, null, firePos, true, false, -1, oilFire, neverGoOut);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject)
 	{
-		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, false, -1, false);
+		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, false, -1, false, false);
 	}
 
 	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients)
 	{
-		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, spawnOnClients, -1, false);
+		return this.SpawnFire(sourceObject, burningObject, firePos, noObject, spawnOnClients, -1, false, false);
 	}
 
-	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients, int fireNetID, bool oilFire)
+	public Fire SpawnFire(PlayfieldObject sourceObject, GameObject burningObject, Vector3 firePos, bool noObject, bool spawnOnClients, int fireNetID, bool oilFire, bool neverGoOut)
 	{
 		if (!this.gc.serverPlayer && !spawnOnClients)
 		{
 			Agent agent = this.FindSourceAgent(sourceObject);
 			if (agent != null && agent.localPlayer)
 			{
-				this.gc.playerAgent.objectMult.SpawnFire(null, agent, firePos, burningObject, noObject, oilFire);
+				this.gc.playerAgent.objectMult.SpawnFire(null, agent, firePos, burningObject, noObject, oilFire, neverGoOut);
 			}
 			return null;
 		}
@@ -1487,26 +1549,88 @@ public class SpawnerMain : MonoBehaviour
 					fire2.itemFire = true;
 					fire2.go.layer = 21;
 				}
-				burningObject.transform.GetComponent<PlayfieldObject>().fire = fire2;
-				burningObject.transform.GetComponent<PlayfieldObject>().burnt = true;
+				PlayfieldObject component2 = burningObject.transform.GetComponent<PlayfieldObject>();
+				component2.fire = fire2;
+				if (component2.objectMultObject != null)
+				{
+					component2.objectMultObject.NetworkonFire = true;
+					if (component2.playfieldObjectReal.objectAgent != null)
+					{
+						component2.playfieldObjectReal.objectAgent.onFireServer = true;
+					}
+				}
+				component2.burnt = true;
 				if (burningObject.CompareTag("Agent"))
 				{
 					burningObject.GetComponent<Agent>().objectSprite.agentColorDirty = true;
 				}
 				fire2.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
 			}
+			bool flag2 = false;
+			bool flag3 = false;
 			if (burningObject != null)
 			{
 				if (burningObject.CompareTag("ObjectReal"))
 				{
-					ObjectReal component2 = burningObject.GetComponent<ObjectReal>();
-					fire2.objectReal = component2;
+					flag2 = true;
+					ObjectReal component3 = burningObject.GetComponent<ObjectReal>();
+					fire2.objectReal = component3;
+					if (fire2.objectReal.objectAgent == null)
+					{
+						fire2.objectReal.SpawnObjectAgent();
+					}
+					else
+					{
+						for (int i = 0; i < this.gc.agentList.Count; i++)
+						{
+							this.gc.agentList[i].relationships.SetRel(fire2.objectReal.objectAgent, "Neutral");
+							this.gc.agentList[i].relationships.SetRelHate(fire2.objectReal.objectAgent, 0);
+						}
+					}
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						if (this.gc.agentList[j].agentName == "Firefighter")
+						{
+							InvItem invItem = this.gc.agentList[j].inventory.FindItem("FireExtinguisher");
+							if (invItem != null && invItem.invItemCount != 0)
+							{
+								this.gc.agentList[j].brainUpdate.activeNextUpdate = true;
+								this.gc.agentList[j].relationships.SetRel(fire2.objectReal.objectAgent, "Hateful");
+								this.gc.agentList[j].relationships.SetRelHate(fire2.objectReal.objectAgent, 5);
+							}
+						}
+					}
 				}
-				if (burningObject.CompareTag("Agent"))
+				else if (burningObject.CompareTag("Agent"))
 				{
 					fire2.tr.position = new Vector3(fire2.tr.position.x, fire2.tr.position.y - 0.1f, fire2.tr.position.z);
 					burningObject.GetComponent<Agent>().objectSprite.burnt = true;
 					base.StartCoroutine(this.SetAgentColorDirtyLate(burningObject.GetComponent<Agent>()));
+				}
+				else if (burningObject.CompareTag("Item"))
+				{
+					flag3 = true;
+				}
+				else if (burningObject.CompareTag("Wall"))
+				{
+					fire2.burningObjectWallGo = burningObject;
+				}
+			}
+			if (!flag2 && !flag3 && !neverGoOut && !oilFire)
+			{
+				fire2.SpawnObjectAgent();
+				for (int k = 0; k < this.gc.agentList.Count; k++)
+				{
+					if (this.gc.agentList[k].agentName == "Firefighter")
+					{
+						InvItem invItem2 = this.gc.agentList[k].inventory.FindItem("FireExtinguisher");
+						if (invItem2 != null && invItem2.invItemCount != 0)
+						{
+							this.gc.agentList[k].brainUpdate.activeNextUpdate = true;
+							this.gc.agentList[k].relationships.SetRel(fire2.objectAgent, "Hateful");
+							this.gc.agentList[k].relationships.SetRelHate(fire2.objectAgent, 5);
+						}
+					}
 				}
 			}
 			if (sourceObject != null)
@@ -1554,6 +1678,10 @@ public class SpawnerMain : MonoBehaviour
 			{
 				fire2.oilFireTime = 2;
 			}
+			if (neverGoOut)
+			{
+				fire2.neverGoOut = true;
+			}
 			if (burningObject == null)
 			{
 				if (sourceObject != null)
@@ -1564,11 +1692,11 @@ public class SpawnerMain : MonoBehaviour
 						fire2.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 1;
 						fire2.pathingHelper.go.layer = 21;
 						fire2.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-						for (int i = 0; i < this.gc.agentList.Count; i++)
+						for (int l = 0; l < this.gc.agentList.Count; l++)
 						{
-							if (this.gc.agentList[i].pathing == 1)
+							if (this.gc.agentList[l].pathing == 1)
 							{
-								this.gc.agentList[i].pathfindingAI.rePath = true;
+								this.gc.agentList[l].pathfindingAI.rePath = true;
 							}
 						}
 					}
@@ -1594,21 +1722,21 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else if (!burningObject.CompareTag("Item"))
 			{
-				bool flag2 = true;
-				for (int j = 0; j < this.gc.dangerList.Count; j++)
+				bool flag4 = true;
+				for (int m = 0; m < this.gc.dangerList.Count; m++)
 				{
-					if (this.gc.dangerList[j].dangerType == "Fire" && this.gc.dangerList[j].dangerSize == "ChunkSize" && this.gc.dangerList[j].startingChunk == fire2.startingChunk)
+					if (this.gc.dangerList[m].dangerType == "Fire" && this.gc.dangerList[m].dangerSize == "ChunkSize" && this.gc.dangerList[m].startingChunk == fire2.startingChunk)
 					{
-						flag2 = false;
+						flag4 = false;
 						break;
 					}
 				}
 				if (fire2.startingChunkReal.description == "Factory" || fire2.startingChunkReal.description == "Hideout")
 				{
-					flag2 = false;
+					flag4 = false;
 					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
 				}
-				if (flag2)
+				if (flag4)
 				{
 					Danger danger = this.SpawnDanger(fire2, "Fire", "ChunkSize");
 					danger.tr.position = fire2.startingChunkReal.transform.position;
@@ -1625,6 +1753,7 @@ public class SpawnerMain : MonoBehaviour
 				fire2.StartCoroutine(fire2.DoOwnChecks());
 			}
 			fire2.InvokeRepeating("DoOwnChecks", -1f, 0.2f);
+			base.StartCoroutine(this.SetFireAngleLate(fire2));
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
 				NetworkServer.Spawn(fire2.gameObject);
@@ -1632,6 +1761,14 @@ public class SpawnerMain : MonoBehaviour
 			return fire2;
 		}
 		return null;
+	}
+
+	private IEnumerator SetFireAngleLate(Fire fire)
+	{
+		fire.tr.eulerAngles = Vector3.zero;
+		yield return null;
+		fire.tr.eulerAngles = Vector3.zero;
+		yield break;
 	}
 
 	private IEnumerator SetAgentColorDirtyLate(Agent myAgent)
@@ -1890,6 +2027,7 @@ public class SpawnerMain : MonoBehaviour
 		try
 		{
 			itemImage.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
+			newItem.objectSprite.sprH.SetSprite(itemImage.spriteId);
 		}
 		catch
 		{
@@ -2670,7 +2808,7 @@ public class SpawnerMain : MonoBehaviour
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "Tracks":
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 50;
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			}

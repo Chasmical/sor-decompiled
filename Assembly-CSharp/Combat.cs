@@ -450,10 +450,46 @@ public class Combat : NetworkBehaviour
 		}
 		else
 		{
-			if (opponent.objectAgent && opponent.assignedObjectReal.bulletsCanPass && this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile)
+			if (opponent.objectAgent)
 			{
-				this.agent.inventory.ChooseWeapon(true);
-				this.choseMeleeForLowObject = true;
+				bool flag2 = false;
+				if (opponent.hasObjectAgentFire)
+				{
+					InvItem invItem = this.agent.inventory.FindItem("FireExtinguisher");
+					if (invItem != null)
+					{
+						this.agent.inventory.EquipWeapon(invItem);
+					}
+				}
+				else if (opponent.hasObjectAgentFire)
+				{
+					InvItem invItem2 = this.agent.inventory.FindItem("FireExtinguisher");
+					if (invItem2 != null)
+					{
+						this.agent.inventory.EquipWeapon(invItem2);
+					}
+				}
+				else
+				{
+					if (opponent.assignedObjectReal.objectMultObject.onFire)
+					{
+						InvItem invItem3 = this.agent.inventory.FindItem("FireExtinguisher");
+						if (invItem3 != null)
+						{
+							this.agent.inventory.EquipWeapon(invItem3);
+							flag2 = true;
+						}
+					}
+					if (!flag2 && opponent.assignedObjectReal.bulletsCanPass && this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile)
+					{
+						this.agent.inventory.ChooseWeapon(true);
+						this.choseMeleeForLowObject = true;
+					}
+				}
+			}
+			else if (this.agent.inventory.equippedWeapon.dontSelectNPC)
+			{
+				this.agent.inventory.ChooseWeapon();
 			}
 			if (!this.gc.serverPlayer)
 			{
@@ -462,7 +498,7 @@ public class Combat : NetworkBehaviour
 		}
 		if (this.choseMeleeForLowObject)
 		{
-			if (!opponent.objectAgent)
+			if (!opponent.objectAgent || opponent.hasObjectAgentFire)
 			{
 				this.choseMeleeForLowObject = false;
 			}
@@ -477,7 +513,7 @@ public class Combat : NetworkBehaviour
 		}
 		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && this.canSee)
 		{
-			bool flag2 = false;
+			bool flag3 = false;
 			if ((opponent.isPlayer == 0 || opponent.outOfControl) && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent)
 			{
 				this.agent.SetFinalDestObject(opponent);
@@ -494,21 +530,21 @@ public class Combat : NetworkBehaviour
 				this.hasAvoidDanger = false;
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
-				flag2 = true;
+				flag3 = true;
 			}
-			bool flag3 = true;
+			bool flag4 = true;
 			if (this.gc.levelHasGlassWall)
 			{
 				if (this.agent.movement.HasShotLineGlassWall(opponent))
 				{
-					flag3 = false;
+					flag4 = false;
 				}
 			}
 			else
 			{
-				flag3 = false;
+				flag4 = false;
 			}
-			if (((num > this.distOffset * 3f && !this.inMeleeRange) || flag3) && !flag2)
+			if (((num > this.distOffset * 3f && !this.inMeleeRange) || flag4) && !flag3)
 			{
 				this.agent.SetFinalDestObject(opponent);
 				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
@@ -525,7 +561,7 @@ public class Combat : NetworkBehaviour
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
 			}
-			else if (((num > this.distOffset * 4f && this.inMeleeRange) || flag3) && !flag2)
+			else if (((num > this.distOffset * 4f && this.inMeleeRange) || flag4) && !flag3)
 			{
 				this.inMeleeRange = false;
 				this.agent.SetFinalDestObject(opponent);
@@ -543,7 +579,7 @@ public class Combat : NetworkBehaviour
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
 			}
-			else if (((!this.agent.movement.HasLOSCombat(opponent) && num > this.distOffset) || flag3) && !flag2)
+			else if (((!this.agent.movement.HasLOSCombat(opponent) && num > this.distOffset) || flag4) && !flag3)
 			{
 				this.inMeleeRange = false;
 				this.agent.SetFinalDestObject(opponent);
@@ -563,7 +599,7 @@ public class Combat : NetworkBehaviour
 			}
 			else
 			{
-				if (!flag2)
+				if (!flag3)
 				{
 					this.agent.movement.PathStop();
 					this.agent.pathing = 0;
@@ -605,8 +641,8 @@ public class Combat : NetworkBehaviour
 				Agent agent2 = null;
 				float num5 = 1000000f;
 				float num6 = 1000000f;
-				bool flag4 = false;
 				bool flag5 = false;
+				bool flag6 = false;
 				List<Agent> agentList = this.gc.agentList;
 				for (int k = 0; k < agentList.Count; k++)
 				{
@@ -618,19 +654,19 @@ public class Combat : NetworkBehaviour
 						{
 							agent = agent3;
 							num5 = num7;
-							flag4 = true;
+							flag5 = true;
 						}
 						else if (num7 < num6 && num7 < 2.4f && agent3.mostRecentGoalCode == goalType.Battle)
 						{
 							agent2 = agent3;
 							num6 = num7;
-							flag5 = true;
+							flag6 = true;
 						}
 					}
 				}
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
-				if (flag4)
+				if (flag5)
 				{
 					this.moveAwayFromAgent = agent;
 					this.hasMoveAwayFromAgent = true;
@@ -640,7 +676,7 @@ public class Combat : NetworkBehaviour
 					this.moveAwayFromAgent = null;
 					this.hasMoveAwayFromAgent = false;
 				}
-				if (flag5)
+				if (flag6)
 				{
 					this.moveAwayFromInCombatAgent = agent2;
 					this.hasMoveAwayFromInCombatAgent = true;
@@ -660,7 +696,7 @@ public class Combat : NetworkBehaviour
 					this.moveAwayFromInCombatAgent = null;
 					this.hasMoveAwayFromInCombatAgent = false;
 				}
-				if (flag4 && this.strafe == 0)
+				if (flag5 && this.strafe == 0)
 				{
 					this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
 				}
@@ -758,8 +794,8 @@ public class Combat : NetworkBehaviour
 				}
 				if (num < this.distOffset * 2f + num11)
 				{
-					bool flag6 = false;
-					bool flag7 = true;
+					bool flag7 = false;
+					bool flag8 = true;
 					if (opponent.isPlayer == 0 && !opponent.dead && opponent.mostRecentGoalCode == goalType.Flee)
 					{
 						if (this.agent.modMeleeSkill == 0)
@@ -774,9 +810,9 @@ public class Combat : NetworkBehaviour
 						{
 							flag = this.gc.percentChance(75);
 						}
-						flag6 = true;
+						flag7 = true;
 					}
-					if ((opponent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || opponent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || opponent.objectAgent) && !flag6)
+					if ((opponent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || opponent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || opponent.objectAgent) && !flag7)
 					{
 						if (this.meleeJustHitCloseCooldown <= 0f)
 						{
@@ -795,9 +831,9 @@ public class Combat : NetworkBehaviour
 								{
 									flag = this.gc.percentChance(80);
 								}
-								flag6 = true;
+								flag7 = true;
 							}
-							if (!flag6)
+							if (!flag7)
 							{
 								if (this.agent.modMeleeSkill == 0)
 								{
@@ -811,17 +847,17 @@ public class Combat : NetworkBehaviour
 								{
 									flag = this.gc.percentChance(40);
 								}
-								flag6 = true;
+								flag7 = true;
 							}
 						}
 						else
 						{
 							flag = false;
 							this.advanceRetreat = 0;
-							flag6 = true;
+							flag7 = true;
 						}
 					}
-					if (!flag6)
+					if (!flag7)
 					{
 						if (this.meleeJustBlockedCooldown <= 0f && this.meleeJustHitCooldown <= 0f)
 						{
@@ -839,13 +875,13 @@ public class Combat : NetworkBehaviour
 							}
 							if (opponent.isPlayer != 0 && !opponent.localPlayer)
 							{
-								flag7 = false;
+								flag8 = false;
 							}
 						}
 						else
 						{
 							flag = false;
-							flag7 = false;
+							flag8 = false;
 						}
 					}
 					if (opponent.hasGettingArrestedByAgent || opponent.hasGettingBitByAgent)
@@ -857,7 +893,7 @@ public class Combat : NetworkBehaviour
 						this.moveAwayFromAgent = null;
 						this.hasMoveAwayFromAgent = false;
 					}
-					if (((flag && !this.agent.bouncy && !this.moveAwayFromAgent) || this.agent.justKnocked > 0f || (opponent.isPlayer == 0 && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && !this.agent.bouncy)) && flag7 && this.gc.levelType != "Tutorial")
+					if (((flag && !this.agent.bouncy && !this.moveAwayFromAgent) || this.agent.justKnocked > 0f || (opponent.isPlayer == 0 && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && !this.agent.bouncy)) && flag8 && this.gc.levelType != "Tutorial")
 					{
 						this.meleeStrength = 0;
 						this.agent.melee.Attack(opponent);
@@ -868,12 +904,23 @@ public class Combat : NetworkBehaviour
 		}
 		if ((this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile || this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown) && this.canSee)
 		{
-			bool flag8 = true;
+			bool flag9 = true;
 			if (this.agent.movement.HasShotLineGlassWall(opponent))
 			{
-				flag8 = false;
+				flag9 = false;
 			}
-			if ((num > this.distOffset * 10f && !this.inGunRange) || flag8)
+			int num12 = 4;
+			int num13 = 6;
+			int num14 = 8;
+			int num15 = 10;
+			if (this.agent.inventory.equippedWeapon.shortRangeProjectile)
+			{
+				num12 = 3;
+				num13 = 4;
+				num14 = 5;
+				num15 = 7;
+			}
+			if ((num > this.distOffset * (float)num15 && !this.inGunRange) || flag9)
 			{
 				this.agent.SetFinalDestObject(opponent);
 				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
@@ -889,9 +936,12 @@ public class Combat : NetworkBehaviour
 				this.hasAvoidDanger = false;
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
-				this.ShootFar(relationship, num);
+				if (!this.agent.inventory.equippedWeapon.shortRangeProjectile)
+				{
+					this.ShootFar(relationship, num);
+				}
 			}
-			else if (num > this.distOffset * 8f && this.inGunRange)
+			else if (num > this.distOffset * (float)num14 && this.inGunRange)
 			{
 				this.NetworkinGunRange = false;
 				this.agent.SetFinalDestObject(opponent);
@@ -908,7 +958,10 @@ public class Combat : NetworkBehaviour
 				this.hasAvoidDanger = false;
 				this.hasMoveAwayFromAgent = false;
 				this.hasMoveAwayFromInCombatAgent = false;
-				this.ShootFar(relationship, num);
+				if (!this.agent.inventory.equippedWeapon.shortRangeProjectile)
+				{
+					this.ShootFar(relationship, num);
+				}
 			}
 			else
 			{
@@ -919,26 +972,26 @@ public class Combat : NetworkBehaviour
 				this.hasAvoidDanger = false;
 				if (this.agent.dangersAvoid.Count > 0)
 				{
-					bool flag9 = false;
+					bool flag10 = false;
 					Danger danger3 = null;
-					float num12 = 1000000f;
+					float num16 = 1000000f;
 					List<Danger> dangersAvoid2 = this.agent.dangersAvoid;
 					for (int l = 0; l < dangersAvoid2.Count; l++)
 					{
 						Danger danger4 = dangersAvoid2[l];
 						if (danger4.avoidInCombat)
 						{
-							float num13 = Vector2.Distance(danger4.tr.position, this.agent.curPosLateUpdate);
-							if (num13 < num12)
+							float num17 = Vector2.Distance(danger4.tr.position, this.agent.curPosLateUpdate);
+							if (num17 < num16)
 							{
 								danger3 = danger4;
-								num12 = num13;
-								flag9 = true;
+								num16 = num17;
+								flag10 = true;
 							}
 						}
 					}
 					this.avoidDanger = danger3;
-					if (flag9 && this.strafe == 0)
+					if (flag10 && this.strafe == 0)
 					{
 						this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
 					}
@@ -948,11 +1001,11 @@ public class Combat : NetworkBehaviour
 					this.avoidDanger = null;
 					this.hasAvoidDanger = false;
 				}
-				if (num >= this.distOffset * 6f)
+				if (num >= this.distOffset * (float)num13)
 				{
 					this.forwardBackChoice = 1;
 				}
-				else if (num >= this.distOffset * 4f && num < this.distOffset * 6f && this.canChangeDirection)
+				else if (num >= this.distOffset * (float)num12 && num < this.distOffset * (float)num13 && this.canChangeDirection)
 				{
 					if (this.agent.modGunSkill == 0)
 					{
@@ -967,7 +1020,7 @@ public class Combat : NetworkBehaviour
 						this.forwardBackChoice = this.gc.Choose<int>(2, 2, new int[] { 2, 1 });
 					}
 				}
-				else if (num < this.distOffset * 4f)
+				else if (num < this.distOffset * (float)num12)
 				{
 					if (this.agent.modGunSkill == 0)
 					{
@@ -994,7 +1047,7 @@ public class Combat : NetworkBehaviour
 				{
 					this.advanceRetreat = 2;
 				}
-				bool flag10 = false;
+				bool flag11 = false;
 				if (this.agent.weaponCooldown <= 0f && this.personalCooldown <= 0f && this.rapidFireTime <= 0f)
 				{
 					if (this.agent.inventory.equippedWeapon.rapidFire)
@@ -1031,11 +1084,11 @@ public class Combat : NetworkBehaviour
 					if (flag && !this.agent.bouncy)
 					{
 						PlayfieldObject playfieldObject = opponent;
-						if (opponent.objectAgent)
+						if (opponent.objectAgent && !opponent.hasObjectAgentFire)
 						{
 							playfieldObject = opponent.assignedObjectReal;
 						}
-						if (this.agent.movement.HasShotLine(playfieldObject))
+						if (this.agent.movement.HasShotLine(playfieldObject) || playfieldObject.hasObjectAgentFire)
 						{
 							if (this.agent.inventory.equippedWeapon.rapidFire)
 							{
@@ -1049,7 +1102,7 @@ public class Combat : NetworkBehaviour
 						}
 						else
 						{
-							flag10 = true;
+							flag11 = true;
 							if (this.strafe == 0)
 							{
 								this.strafe = this.gc.Choose<int>(1, 2, new int[0]);
@@ -1057,16 +1110,16 @@ public class Combat : NetworkBehaviour
 						}
 					}
 				}
-				if (!flag10)
+				if (!flag11)
 				{
 					if (this.strafe > 0 && this.canChangeDirection)
 					{
 						GameController gameController2 = this.gc;
-						int num14 = 1;
-						int num15 = 1;
+						int num18 = 1;
+						int num19 = 1;
 						int[] array2 = new int[2];
 						array2[0] = 1;
-						if (gameController2.Choose<int>(num14, num15, array2) == 0)
+						if (gameController2.Choose<int>(num18, num19, array2) == 0)
 						{
 							this.strafe = 0;
 						}
@@ -1188,11 +1241,11 @@ public class Combat : NetworkBehaviour
 					if (flag && !this.agent.bouncy)
 					{
 						PlayfieldObject playfieldObject = opponent;
-						if (opponent.objectAgent)
+						if (opponent.objectAgent && !opponent.hasObjectAgentFire)
 						{
 							playfieldObject = opponent.assignedObjectReal;
 						}
-						if (this.agent.movement.HasShotLine(playfieldObject))
+						if (this.agent.movement.HasShotLine(playfieldObject) || playfieldObject.hasObjectAgentFire)
 						{
 							if (this.agent.inventory.equippedWeapon.rapidFire)
 							{
@@ -1258,11 +1311,11 @@ public class Combat : NetworkBehaviour
 				if (flag && !this.agent.bouncy)
 				{
 					PlayfieldObject playfieldObject = opponent;
-					if (opponent.objectAgent)
+					if (opponent.objectAgent && !opponent.hasObjectAgentFire)
 					{
 						playfieldObject = opponent.assignedObjectReal;
 					}
-					if (this.agent.movement.HasShotLine(playfieldObject))
+					if (this.agent.movement.HasShotLine(playfieldObject) || playfieldObject.hasObjectAgentFire)
 					{
 						if (this.agent.inventory.equippedWeapon.rapidFire)
 						{
@@ -1298,7 +1351,7 @@ public class Combat : NetworkBehaviour
 	public void DoRapidFire()
 	{
 		this.rapidFireWeapon = this.agent.inventory.equippedWeapon;
-		if (this.rapidFireWeapon.invItemName == "Flamethrower")
+		if (this.rapidFireWeapon.longerRapidFire)
 		{
 			if (this.agent.modGunSkill == 0)
 			{

@@ -14,6 +14,7 @@ public class ExplodingBarrel : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.dontDestroyImmediateOnClient = true;
+		this.aimAtObject = true;
 	}
 
 	public override void RevertAllVars()

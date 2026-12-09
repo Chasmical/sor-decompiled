@@ -1,24 +1,14 @@
 ﻿using System;
-using System.Runtime.InteropServices;
-using UnityEngine;
 using UnityEngine.Networking;
 
 public class ATMMachine : ObjectReal
 {
-	private static int numPlays;
-
-	private static int numPlaysPossible;
-
-	[SyncVar]
-	private int advantage;
-
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		base.NetworkdamageThreshold = 30;
-		base.Networkhackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -27,9 +17,6 @@ public class ATMMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		ATMMachine.numPlays = 0;
-		ATMMachine.numPlaysPossible = 0;
-		this.Networkadvantage = 0;
 	}
 
 	protected override void Awake()
@@ -47,8 +34,7 @@ public class ATMMachine : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		ATMMachine.numPlays = 0;
-		ATMMachine.numPlaysPossible = global::UnityEngine.Random.Range(7, 11);
+		base.MinimapDisplay();
 	}
 
 	public override void Interact(Agent agent)
@@ -90,18 +76,17 @@ public class ATMMachine : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.interactingAgent.interactionHelper.interactingFar)
+		if (!this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("IncreaseSlotMachineOdds");
-		}
-		else
-		{
-			this.buttons.Add("Play5");
-			this.buttonPrices.Add(5);
-			this.buttons.Add("Play20");
-			this.buttonPrices.Add(20);
-			this.buttons.Add("Play50");
-			this.buttonPrices.Add(50);
+			if (this.interactingAgent.statusEffects.hasStatusEffect("InDebt") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt2") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
+			{
+				this.buttons.Add("PayBackDebt");
+				this.buttonPrices.Add(this.interactingAgent.CalculateDebt());
+			}
+			else
+			{
+				this.interactingAgent.SayDialogue("NoReasonToUse");
+			}
 		}
 	}
 
@@ -110,24 +95,9 @@ public class ATMMachine : ObjectReal
 		base.PressedButton(buttonText, buttonPrice);
 		if (buttonText != null)
 		{
-			if (buttonText == "Play5")
+			if (buttonText == "PayBackDebt")
 			{
-				this.Gamble(5);
-				return;
-			}
-			if (buttonText == "Play20")
-			{
-				this.Gamble(20);
-				return;
-			}
-			if (buttonText == "Play50")
-			{
-				this.Gamble(50);
-				return;
-			}
-			if (buttonText == "IncreaseSlotMachineOdds")
-			{
-				this.IncreaseSlotMachineOdds();
+				this.PayBackDebt();
 				base.StopInteraction();
 				return;
 			}
@@ -140,121 +110,54 @@ public class ATMMachine : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (!(myAction == "IncreaseSlotMachineOdds"))
+			if (myAction == "PayBackDebt2")
 			{
-				if (!(myAction == "MakeAllMachinesNonFunctional"))
-				{
-					if (myAction == "IncreaseNumPlays")
-					{
-						this.IncreaseNumPlays();
-					}
-				}
-				else
-				{
-					this.MakeAllMachinesNonFunctional();
-				}
-			}
-			else
-			{
-				this.IncreaseSlotMachineOdds();
+				this.PayBackDebt2();
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public void IncreaseSlotMachineOdds()
+	public void PayBackDebt()
 	{
-		if (this.gc.serverPlayer)
-		{
-			this.Networkadvantage = 15;
-			base.Networkhackable = false;
-		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseSlotMachineOdds");
-		}
-	}
-
-	public void IncreaseNumPlays()
-	{
-		if (this.gc.serverPlayer)
-		{
-			ATMMachine.numPlays++;
-			if (ATMMachine.numPlays >= ATMMachine.numPlaysPossible)
-			{
-				this.MakeAllMachinesNonFunctional();
-			}
-		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseNumPlays");
-		}
-	}
-
-	public void MakeAllMachinesNonFunctional()
-	{
-		if (this.gc.serverPlayer)
-		{
-			for (int i = 0; i < this.gc.objectRealList.Count; i++)
-			{
-				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "SlotMachine")
-				{
-					objectReal.MakeNonFunctional(null);
-				}
-			}
-		}
-		else
-		{
-			base.Networkfunctional = false;
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "MakeAllMachinesNonFunctional");
-		}
-	}
-
-	public void Gamble(int gambleAmt)
-	{
-		if (!base.moneySuccess(gambleAmt))
+		if (!base.moneySuccess(this.interactingAgent.CalculateDebt()))
 		{
 			base.StopInteraction();
 		}
 		else
 		{
-			this.IncreaseNumPlays();
-			this.objectInvDatabase.money.invItemCount += gambleAmt;
-			int num = 48;
-			num += this.advantage;
-			if (this.interactingAgent.inventory.HasItem("FourLeafClover"))
+			this.interactingAgent.statusEffects.RemoveStatusEffect("InDebt");
+			this.interactingAgent.statusEffects.RemoveStatusEffect("InDebt2");
+			this.interactingAgent.statusEffects.RemoveStatusEffect("InDebt3");
+			this.gc.sessionData.debtAmount[this.interactingAgent.isPlayer - 1] = 0;
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+			this.PayBackDebt2();
+		}
+	}
+
+	public void PayBackDebt2()
+	{
+		if (this.interactingAgent.gc.serverPlayer)
+		{
+			if (this.interactingAgent.gangStalking > 0)
 			{
-				num += 8;
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					if (this.gc.agentList[i].gang == this.interactingAgent.gangStalking)
+					{
+						this.gc.agentList[i].statusEffects.Vanish();
+					}
+				}
 			}
-			if (this.interactingAgent.inventory.HasItem("FiveLeafClover"))
+			if (this.interactingAgent.localPlayer)
 			{
-				num += 16;
+				this.interactingAgent.SayDialogue("PaidDebtSelf");
 			}
-			if (this.interactingAgent.inventory.HasItem("SixLeafClover"))
-			{
-				num += 24;
-			}
-			if (num > 72)
-			{
-				num = 72;
-			}
-			bool flag = this.gc.percentChance(num);
-			if (flag)
-			{
-				this.interactingAgent.inventory.AddItem("Money", gambleAmt * 2);
-				this.objectInvDatabase.SubtractFromItemCount(this.objectInvDatabase.money, gambleAmt * 2);
-				this.interactingAgent.SayDialogue("SlotMachineWon");
-				base.PlayAnim("MachineOperate", this.interactingAgent);
-				this.gc.audioHandler.Play(this, "Win");
-				base.StopInteraction();
-			}
-			else
-			{
-				this.interactingAgent.SayDialogue("SlotMachineLost");
-				this.gc.audioHandler.Play(this, "Fail");
-				base.StopInteraction();
-			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("PaidDebtSelf");
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PayBackDebt2");
 		}
 	}
 
@@ -274,56 +177,15 @@ public class ATMMachine : ObjectReal
 	{
 	}
 
-	public int Networkadvantage
-	{
-		get
-		{
-			return this.advantage;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.advantage, 1048576U);
-		}
-	}
-
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.advantage);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.advantage);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
+		bool flag2;
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.advantage = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.advantage = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

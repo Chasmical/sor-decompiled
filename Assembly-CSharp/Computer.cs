@@ -230,15 +230,28 @@ public class Computer : ObjectReal
 				break;
 			}
 		}
-		bool flag3 = false;
 		for (int m = 0; m < this.gc.objectRealList.Count; m++)
 		{
 			ObjectReal objectReal5 = this.gc.objectRealList[m];
-			if ((this.startingChunk == objectReal5.startingChunk || (this.startingSector == objectReal5.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			if (objectReal5.objectName == "SatelliteDish" && (this.startingChunk == objectReal5.startingChunk || (this.startingSector == objectReal5.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 			{
-				if (objectReal5.objectName == "LaserEmitter")
+				SatelliteDish satelliteDish = (SatelliteDish)objectReal5;
+				if (!satelliteDish.broadcasted)
 				{
-					LaserEmitter laserEmitter = (LaserEmitter)objectReal5;
+					this.buttons.Add("SatelliteBroadcast");
+				}
+				break;
+			}
+		}
+		bool flag3 = false;
+		for (int n = 0; n < this.gc.objectRealList.Count; n++)
+		{
+			ObjectReal objectReal6 = this.gc.objectRealList[n];
+			if ((this.startingChunk == objectReal6.startingChunk || (this.startingSector == objectReal6.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			{
+				if (objectReal6.objectName == "LaserEmitter")
+				{
+					LaserEmitter laserEmitter = (LaserEmitter)objectReal6;
 					if ((laserEmitter.emittingLaser || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
@@ -250,9 +263,9 @@ public class Computer : ObjectReal
 						flag3 = true;
 					}
 				}
-				else if (objectReal5.objectName == "SecurityCam")
+				else if (objectReal6.objectName == "SecurityCam")
 				{
-					if ((objectReal5.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
+					if ((objectReal6.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
 						flag3 = false;
@@ -269,12 +282,12 @@ public class Computer : ObjectReal
 		{
 			this.buttons.Add("TurnOnSecuritySystem");
 		}
-		for (int n = 0; n < this.gc.objectRealList.Count; n++)
+		for (int num = 0; num < this.gc.objectRealList.Count; num++)
 		{
-			ObjectReal objectReal6 = this.gc.objectRealList[n];
-			if (objectReal6.objectName == "Safe" && !this.justUnlockedSafe && (this.startingChunk == objectReal6.startingChunk || (this.startingSector == objectReal6.startingSector && this.startingSector != 0)))
+			ObjectReal objectReal7 = this.gc.objectRealList[num];
+			if (objectReal7.objectName == "Safe" && !this.justUnlockedSafe && (this.startingChunk == objectReal7.startingChunk || (this.startingSector == objectReal7.startingSector && this.startingSector != 0)))
 			{
-				Safe safe = (Safe)objectReal6;
+				Safe safe = (Safe)objectReal7;
 				if (safe.locked)
 				{
 					this.buttons.Add("UnlockSafe");
@@ -341,6 +354,10 @@ public class Computer : ObjectReal
 			return;
 		case "OperateCrushers":
 			this.OperateCrushers(this.interactingAgent);
+			base.RefreshButtons();
+			return;
+		case "SatelliteBroadcast":
+			this.SatelliteBroadcast(this.interactingAgent);
 			base.RefreshButtons();
 			return;
 		case "TurnOffSecuritySystem":
@@ -538,6 +555,28 @@ public class Computer : ObjectReal
 		}
 	}
 
+	public void SatelliteBroadcast(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "SatelliteDish" && (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0)))
+				{
+					SatelliteDish satelliteDish = (SatelliteDish)objectReal;
+					satelliteDish.SatelliteBroadcast();
+					break;
+				}
+			}
+			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
+		}
+	}
+
 	public void TurnOffSecuritySystem(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
@@ -621,7 +660,7 @@ public class Computer : ObjectReal
 		{
 			if (Computer.<>f__switch$map53 == null)
 			{
-				Computer.<>f__switch$map53 = new Dictionary<string, int>(10)
+				Computer.<>f__switch$map53 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -630,9 +669,10 @@ public class Computer : ObjectReal
 					{ "TurnOffGas", 4 },
 					{ "OpenTrapDoors", 5 },
 					{ "OperateCrushers", 6 },
-					{ "TurnOffSecuritySystem", 7 },
-					{ "TurnOnSecuritySystem", 8 },
-					{ "UnlockSafe", 9 }
+					{ "SatelliteBroadcast", 7 },
+					{ "TurnOffSecuritySystem", 8 },
+					{ "TurnOnSecuritySystem", 9 },
+					{ "UnlockSafe", 10 }
 				};
 			}
 			int num;
@@ -662,12 +702,15 @@ public class Computer : ObjectReal
 					this.OperateCrushers(causerAgent);
 					break;
 				case 7:
-					this.TurnOffSecuritySystem(causerAgent);
+					this.SatelliteBroadcast(causerAgent);
 					break;
 				case 8:
-					this.TurnOnSecuritySystem(causerAgent);
+					this.TurnOffSecuritySystem(causerAgent);
 					break;
 				case 9:
+					this.TurnOnSecuritySystem(causerAgent);
+					break;
+				case 10:
 					this.UnlockSafe(causerAgent);
 					break;
 				}

@@ -383,7 +383,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
-				this.AddItem("LeafBlower", 1000);
+				this.AddItem("FireExtinguisher", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -992,7 +992,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		InvItem invItem = null;
 		int num2 = 1;
-		if (this.agent.agentName == "Cop2")
+		if (this.agent.agentName == "Cop2" || this.agent.agentName == "Firefighter")
 		{
 			num2 = 2;
 		}
@@ -1003,6 +1003,10 @@ public class InvDatabase : MonoBehaviour
 			if (i == 0)
 			{
 				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+			}
+			else if (this.agent.agentName == "Firefighter")
+			{
+				text = "FireExtinguisher";
 			}
 			else
 			{
@@ -1162,6 +1166,8 @@ public class InvDatabase : MonoBehaviour
 					return "Knife";
 				case "Flamethrower":
 					return "Sledgehammer";
+				case "FireExtinguisher":
+					return "Sword";
 				case "FreezeRay":
 					return "Sword";
 				case "ShrinkRay":
@@ -2347,7 +2353,7 @@ public class InvDatabase : MonoBehaviour
 			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isWeapon)
 			{
 				this.UnequipWeapon();
-				this.WaterPistolOut(this.InvItemList[slotNum]);
+				this.SpecificWeaponsOut(this.InvItemList[slotNum]);
 			}
 			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmor)
 			{
@@ -2380,7 +2386,7 @@ public class InvDatabase : MonoBehaviour
 			if (invItem.equipped && invItem.invItemName == "WaterPistol")
 			{
 				this.UnequipWeapon();
-				this.WaterPistolOut(invItem);
+				this.SpecificWeaponsOut(invItem);
 			}
 			if (invItem.invItemCount < 1)
 			{
@@ -2406,13 +2412,44 @@ public class InvDatabase : MonoBehaviour
 		}
 	}
 
-	public void WaterPistolOut(InvItem myItem)
+	public void SpecificWeaponsOut(InvItem myItem)
 	{
-		if (myItem.invItemName == "WaterPistol")
+		string invItemName = myItem.invItemName;
+		if (invItemName != null)
 		{
-			myItem.contents.Clear();
-			myItem.itemType = "Combine";
-			myItem.isWeapon = false;
+			if (!(invItemName == "WaterPistol"))
+			{
+				if (invItemName == "FireExtinguisher")
+				{
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent = this.gc.agentList[i];
+						if (agent.objectAgent)
+						{
+							bool flag = false;
+							if (agent.hasObjectAgentFire)
+							{
+								flag = true;
+							}
+							else if (agent.assignedObjectReal.objectMultObject.onFire)
+							{
+								flag = true;
+							}
+							if (flag)
+							{
+								this.agent.relationships.SetRel(agent, "Neutral");
+								this.agent.relationships.SetRelHate(agent, 0);
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				myItem.contents.Clear();
+				myItem.itemType = "Combine";
+				myItem.isWeapon = false;
+			}
 		}
 	}
 
@@ -4503,7 +4540,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			base.StartCoroutine(this.ChooseAfterPickup(invItem));
 		}
-		if (this.gc.loadComplete && !this.justPlayedPickup && !this.agent.isDummy && !this.dontPlayPickupSound)
+		if (this.agent != null && this.gc.loadComplete && !this.justPlayedPickup && !this.agent.isDummy && !this.dontPlayPickupSound)
 		{
 			if (this.agent != null)
 			{

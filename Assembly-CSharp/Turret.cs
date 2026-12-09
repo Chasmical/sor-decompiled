@@ -15,8 +15,6 @@ public class Turret : ObjectReal
 
 	public float timeSinceLastBullet;
 
-	public float timeSinceLastFlamethrowerFire;
-
 	[SyncVar]
 	public string targets;
 
@@ -68,7 +66,6 @@ public class Turret : ObjectReal
 		this.opponent = null;
 		this.stage = 0;
 		this.timeSinceLastBullet = 0f;
-		this.timeSinceLastFlamethrowerFire = 0f;
 		this.NetworkinitialTurretRotation = 0f;
 		this.agentsWhoObjectHates = new List<Agent>();
 		this.agentsInView = new List<Agent>();

@@ -46,8 +46,7 @@ public class Campfire : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position);
-		this.myFire.neverGoOut = true;
+		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position, false, true);
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 	}
 

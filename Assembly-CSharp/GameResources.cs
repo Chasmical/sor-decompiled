@@ -192,6 +192,7 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("LockdownWall", this.objectPrefabList[105]);
 		this.objectPrefabDic.Add("ATMMachine", this.objectPrefabList[106]);
 		this.objectPrefabDic.Add("SecurityBot", this.objectPrefabList[107]);
+		this.objectPrefabDic.Add("Desk", this.objectPrefabList[108]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);
@@ -393,6 +394,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("WindowCutter", this.itemList[198]);
 		this.itemDic.Add("Wrench", this.itemList[199]);
 		this.itemDic.Add("ZombieSpit", this.itemList[200]);
+		this.itemDic.Add("FireHelmet", this.itemList[201]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);
@@ -490,6 +492,7 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("SecurityBot", this.objectList[94]);
 		this.objectDic.Add("DeportationCenter", this.objectList[95]);
 		this.objectDic.Add("ConfiscationCenter", this.objectList[96]);
+		this.objectDic.Add("Desk", this.objectList[97]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);
@@ -612,6 +615,8 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("AlienSE", this.bodyList[89]);
 		this.bodyDic.Add("CultistS", this.bodyList[90]);
 		this.bodyDic.Add("CultistSE", this.bodyList[91]);
+		this.bodyDic.Add("FirefighterS", this.bodyList[92]);
+		this.bodyDic.Add("FirefighterSE", this.bodyList[93]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
 		this.bodyGDic.Add("G_AthleteS", this.bodyGList[1]);
 		this.bodyGDic.Add("G_BartenderS", this.bodyGList[2]);
@@ -649,6 +654,7 @@ public class GameResources : MonoBehaviour
 		this.bodyGDic.Add("G_ButlerBotS", this.bodyGList[34]);
 		this.bodyGDic.Add("G_CopBotS", this.bodyGList[35]);
 		this.bodyGDic.Add("G_CultistS", this.bodyGList[36]);
+		this.bodyGDic.Add("G_FirefighterS", this.bodyGList[37]);
 		this.hairDic.Add("AfroS", this.hairList[0]);
 		this.hairDic.Add("AfroS_U", this.hairList[1]);
 		this.hairDic.Add("AssassinMaskS", this.hairList[2]);
@@ -818,6 +824,8 @@ public class GameResources : MonoBehaviour
 		}
 		this.headPiecesDic.Add("HeadphonesS", this.headPiecesList[30]);
 		this.headPiecesDic.Add("HeadphonesSE", this.headPiecesList[31]);
+		this.headPiecesDic.Add("FireHelmetS", this.headPiecesList[32]);
+		this.headPiecesDic.Add("FireHelmetSE", this.headPiecesList[33]);
 		this.headDic.Add("Head", this.headList[0]);
 		this.headDic.Add("HeadCannibal", this.headList[1]);
 		this.headDic.Add("HeadSE", this.headList[2]);

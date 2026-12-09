@@ -48,6 +48,8 @@ public class Fire : PlayfieldObject
 	[SyncVar]
 	public bool destroying;
 
+	public bool destroyingOnClient;
+
 	public int generation;
 
 	[SyncVar]
@@ -90,6 +92,16 @@ public class Fire : PlayfieldObject
 
 	public bool burningObjectWall;
 
+	public GameObject burningObjectWallGo;
+
+	public bool puttingOutFire;
+
+	public Agent objectAgent;
+
+	public bool hasObjectAgent;
+
+	public TileData curTileData;
+
 	public static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -120,6 +132,7 @@ public class Fire : PlayfieldObject
 		this.itemFire = false;
 		this.fireHasSpread = false;
 		this.Networkdestroying = false;
+		this.destroyingOnClient = false;
 		this.particles = null;
 		this.gc.firesList.Add(this);
 		this.ownCheckWallHelper = this.tr.Find("OwnCheckWallHelper").transform;
@@ -139,9 +152,17 @@ public class Fire : PlayfieldObject
 		this.burningObjectItem = false;
 		this.burningObjectObjectReal = false;
 		this.burningObjectWall = false;
+		this.burningObjectWallGo = null;
+		this.puttingOutFire = false;
+		base.NetworkstartingChunk = 0;
+		this.startingChunkReal = null;
+		this.hasStartingChunkReal = false;
+		this.objectAgent = null;
+		this.hasObjectAgent = false;
 		this.wallOwner = -1;
 		this.wallStartingChunk = -1;
 		Fire.recentlyHitAgents = new List<Agent>();
+		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticlesAndLight();
@@ -326,8 +347,38 @@ public class Fire : PlayfieldObject
 		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x - 0.64f, vector.y - 0.64f, 0f)), this);
 	}
 
+	public Agent SpawnObjectAgent()
+	{
+		if (this.gc.serverPlayer)
+		{
+			Vector3 position = this.tr.position;
+			this.objectAgent = this.gc.spawnerMain.SpawnAgent(position, this, "ObjectAgent", this);
+			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
+			this.hasObjectAgent = true;
+			this.objectAgent.hasObjectAgentFire = true;
+			this.objectAgent.onFireServer = true;
+			this.objectAgent.objectAgentFire = this;
+		}
+		return this.objectAgent;
+	}
+
+	private IEnumerator SpawnObjectAgent2(Agent objectAgent)
+	{
+		yield return null;
+		objectAgent.brainUpdate.TurnOffCollision();
+		yield break;
+	}
+
 	public override void DestroyMe()
 	{
+		if (this.destroying && this.gc.serverPlayer)
+		{
+			return;
+		}
+		if (this.destroyingOnClient && !this.gc.serverPlayer)
+		{
+			return;
+		}
 		if (this.danger != null && this.danger.dangerSize == "ChunkSize")
 		{
 			for (int i = 0; i < this.gc.firesList.Count; i++)
@@ -343,6 +394,10 @@ public class Fire : PlayfieldObject
 			}
 		}
 		this.Networkdestroying = true;
+		if (!this.gc.serverPlayer)
+		{
+			this.destroyingOnClient = true;
+		}
 		this.gc.audioHandler.Stop(this, "FirePersist");
 		if (this.burningObject != null && this.gc.serverPlayer)
 		{
@@ -354,20 +409,38 @@ public class Fire : PlayfieldObject
 			{
 				if (this.burningObjectObjectReal)
 				{
-					this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
-					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-					if (this.burningObject.transform.GetComponent<Window>() != null)
+					ObjectReal component = this.burningObject.transform.GetComponent<ObjectReal>();
+					component.destroyedByFire = this;
+					component.fire = null;
+					component.objectMultObject.NetworkonFire = false;
+					if (this.puttingOutFire)
+					{
+						component.destroyedByFire = null;
+						component.burnt = false;
+						if (component.objectAgent != null)
+						{
+							component.objectAgent.onFireServer = false;
+							for (int j = 0; j < this.gc.agentList.Count; j++)
+							{
+								if (this.gc.agentList[j].agentName == "Firefighter")
+								{
+									this.gc.agentList[j].relationships.SetRel(component.objectAgent, "Neutral");
+									this.gc.agentList[j].relationships.SetRelHate(component.objectAgent, 0);
+								}
+							}
+						}
+					}
+					else if (this.burningObject.transform.GetComponent<Window>() != null)
 					{
 						this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
 					}
-					else if (this.burningObject.transform.GetComponent<ObjectReal>().fireDoesntDestroy)
+					else if (component.fireDoesntDestroy)
 					{
-						this.burningObject.transform.GetComponent<ObjectReal>().fire = null;
-						this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = null;
+						component.destroyedByFire = null;
 					}
 					else
 					{
-						this.burningObject.transform.GetComponent<PlayfieldObject>().DestroyMe();
+						component.DestroyMe();
 					}
 				}
 				else if (this.burningObjectAgent)
@@ -378,17 +451,26 @@ public class Fire : PlayfieldObject
 				if (this.burningObjectItem)
 				{
 					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-					Item component = this.burningObject.GetComponent<Item>();
-					if (!component.fellInHole)
+					Item component2 = this.burningObject.GetComponent<Item>();
+					component2.destroyedByFire = this;
+					component2.fire = null;
+					if (!component2.fellInHole)
 					{
-						component.DestroyMe();
+						if (this.puttingOutFire)
+						{
+							component2.destroyedByFire = null;
+						}
+						else
+						{
+							component2.DestroyMe();
+						}
 					}
 				}
-				else if (this.burningObjectWall)
+				else if (this.burningObjectWall && !this.puttingOutFire)
 				{
 					Door.freerAgent = this.agent;
 					this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
-					this.gc.audioHandler.Play(this, "WallDestroy");
+					this.gc.audioHandler.Play(this, "WallDestroyOnClients");
 					this.burningObject.gameObject.layer = 1;
 					this.burningObject.GetComponent<GraphUpdateScene>().Apply();
 					this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
@@ -418,6 +500,16 @@ public class Fire : PlayfieldObject
 			{
 			}
 		}
+		if (this.objectAgent != null)
+		{
+			this.objectAgent.Networkdead = true;
+			this.objectAgent.statusEffects.Disappear();
+			this.objectAgent.onFireServer = false;
+			this.objectAgent = null;
+			this.hasObjectAgent = false;
+		}
+		this.burningObject = null;
+		this.hasBurningObject = false;
 	}
 
 	private IEnumerator ParticlesFaded()
@@ -427,6 +519,8 @@ public class Fire : PlayfieldObject
 		{
 			base.DestroyMe();
 		}
+		this.gc.firesList.Remove(this);
+		base.CancelInvoke();
 		yield break;
 	}
 

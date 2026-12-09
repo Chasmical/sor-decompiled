@@ -49,6 +49,20 @@ public class SaveGame : MonoBehaviour
 		invItem.meleeNoHit = myItem.meleeNoHit;
 		invItem.nonLethal = myItem.nonLethal;
 		invItem.rapidFire = myItem.rapidFire;
+		try
+		{
+			invItem.shortRangeProjectile = myItem.shortRangeProjectile;
+		}
+		catch
+		{
+		}
+		try
+		{
+			invItem.longerRapidFire = myItem.longerRapidFire;
+		}
+		catch
+		{
+		}
 		invItem.noRefills = myItem.noRefills;
 		invItem.itemType = myItem.itemType;
 		invItem.weaponCode = myItem.weaponCode;
@@ -175,6 +189,20 @@ public class SaveGame : MonoBehaviour
 		invItemLight.meleeNoHit = myItem.meleeNoHit;
 		invItemLight.nonLethal = myItem.nonLethal;
 		invItemLight.rapidFire = myItem.rapidFire;
+		try
+		{
+			invItemLight.shortRangeProjectile = myItem.shortRangeProjectile;
+		}
+		catch
+		{
+		}
+		try
+		{
+			invItemLight.longerRapidFire = myItem.longerRapidFire;
+		}
+		catch
+		{
+		}
 		invItemLight.noRefills = myItem.noRefills;
 		invItemLight.itemType = myItem.itemType;
 		invItemLight.weaponCode = myItem.weaponCode;
@@ -588,6 +616,7 @@ public class SaveGame : MonoBehaviour
 					saveGameData.characterStartingItems4 = this.gc.sessionDataBig.characterStartingItems4;
 					saveGameData.usedChunks = this.gc.sessionData.usedChunks;
 					saveGameData.challenges = this.gc.sessionDataBig.challenges;
+					saveGameData.originalChallenges = this.gc.sessionDataBig.originalChallenges;
 					saveGameData.coopMode = this.gc.sessionDataBig.coopMode;
 					saveGameData.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
 					saveGameData.threePlayer = this.gc.sessionDataBig.threePlayer;
@@ -820,6 +849,7 @@ public class SaveGame : MonoBehaviour
 				}
 				this.gc.sessionData.usedChunks = saveGameData.usedChunks;
 				this.gc.sessionDataBig.challenges = saveGameData.challenges;
+				this.gc.sessionDataBig.originalChallenges = saveGameData.originalChallenges;
 				this.gc.sessionDataBig.coopMode = saveGameData.coopMode;
 				this.gc.sessionDataBig.fourPlayerMode = saveGameData.fourPlayerMode;
 				this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;

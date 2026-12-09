@@ -21,7 +21,7 @@ public class PowerBox : ObjectReal
 	{
 		base.Networkinteractable = true;
 		base.Networkhackable = true;
-		base.NetworkdamageThreshold = 50;
+		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
 		this.electronic = true;
 		this.animates = true;

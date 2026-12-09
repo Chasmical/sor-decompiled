@@ -594,7 +594,7 @@ public class LaserEmitter : ObjectReal
 						this.laser.DestroyMe();
 						this.graphUpdateScene.Apply();
 					}
-					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && ((myAgent.ownerID != this.owner && myAgent.ownerID != 99) || myAgent.startingChunk != this.startingChunk) && (!(this.startingChunkRealDescription != "Arena") || !myAgent.enforcer) && !this.isOtherEmitter)
+					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && ((myAgent.ownerID != this.owner && myAgent.ownerID != 99) || myAgent.startingChunk != this.startingChunk) && (!(this.startingChunkRealDescription != "Arena") || !myAgent.enforcer || myAgent.isPlayer != 0) && !this.isOtherEmitter)
 					{
 						this.gc.audioHandler.Play(this.laser, "TripLaser");
 						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");

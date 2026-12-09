@@ -22,5 +22,9 @@ public class RandomObjects
 		component.CreateRandomElement(randomList, "SlotMachine", 6);
 		component.CreateRandomElement(randomList, "CapsuleMachine", 3);
 		component.CreateRandomElement(randomList, "LoadoutMachine", 3);
+		component.CreateRandomElement(randomList, "ATMMachine", 3);
+		randomList = component.CreateRandomList("WellFountain", "Objects", "Objects");
+		component.CreateRandomElement(randomList, "Well", 9);
+		component.CreateRandomElement(randomList, "Fountain", 9);
 	}
 }

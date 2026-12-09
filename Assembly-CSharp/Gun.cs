@@ -488,7 +488,7 @@ public class Gun : MonoBehaviour
 				}
 				this.gc.audioHandler.Play(this.agent, "AmmoOut");
 				this.agent.inventory.ChooseWeapon();
-				this.agent.inventory.WaterPistolOut(myWeapon);
+				this.agent.inventory.SpecificWeaponsOut(myWeapon);
 				if (this.gc.levelType == "Tutorial")
 				{
 					this.gc.tutorial.OutOfBullets();
@@ -816,21 +816,58 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			}
+			case "FireExtinguisher":
+			{
+				Bullet bullet3 = this.spawnBullet(bulletStatus.FireExtinguisher, invItem, bulletNetID, false);
+				bullet = bullet3;
+				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				this.SetWeaponCooldown(0.05f);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				float num2 = 1f;
+				if (this.gc.debugMode)
+				{
+					num2 *= 0.8f;
+				}
+				else
+				{
+					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "FireExtinguisherEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "FireExtinguisherFire");
+				}
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet3));
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			}
 			case "GhostBlaster":
 			{
-				Bullet bullet3 = null;
+				Bullet bullet4 = null;
 				for (int i = 0; i < this.gc.bulletList.Count; i++)
 				{
 					if (this.gc.bulletList[i].bulletType == bulletStatus.GhostBlaster && this.gc.bulletList[i].agent == this.agent)
 					{
 						this.gc.bulletList[i].timeSinceLaunch = 0f;
-						bullet3 = this.gc.bulletList[i];
+						bullet4 = this.gc.bulletList[i];
 						break;
 					}
 				}
-				if (bullet3 == null)
+				if (bullet4 == null)
 				{
-					bullet3 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
+					bullet4 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
 				}
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.05f);
@@ -851,7 +888,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "GhostGibberFire");
 				}
-				this.agent.StartCoroutine(this.agent.StartedFire(bullet3));
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet4));
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
@@ -987,9 +1024,9 @@ public class Gun : MonoBehaviour
 				break;
 			case "WaterPistol":
 			{
-				Bullet bullet4 = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false);
-				bullet = bullet4;
-				bullet4.statusEffect = invItem.contents[0];
+				Bullet bullet5 = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false);
+				bullet = bullet5;
+				bullet5.statusEffect = invItem.contents[0];
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.09f);
 				this.SubtractBullets(1, invItem);
@@ -1004,8 +1041,8 @@ public class Gun : MonoBehaviour
 			}
 			case "LeafBlower":
 			{
-				Bullet bullet5 = this.spawnBullet(bulletStatus.LeafBlower, invItem, bulletNetID, false);
-				bullet = bullet5;
+				Bullet bullet6 = this.spawnBullet(bulletStatus.LeafBlower, invItem, bulletNetID, false);
+				bullet = bullet6;
 				bullet.needsOnTriggerStay = true;
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.05f);
@@ -1035,7 +1072,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
 				}
-				this.agent.StartCoroutine(this.agent.StartedFire(bullet5));
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet6));
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
