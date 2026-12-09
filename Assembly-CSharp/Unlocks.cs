@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
@@ -23,6 +24,8 @@ public class Unlocks : MonoBehaviour
 	public int bartenderUnlockAmount;
 
 	public int slavemasterUnlockAmount;
+
+	public bool savingUnlockData;
 
 	public List<Unlock> tempUnlocks = new List<Unlock>();
 
@@ -293,12 +296,20 @@ public class Unlocks : MonoBehaviour
 
 	public void SaveUnlockData()
 	{
-		if (this.gc.debugMode)
+		if (!this.savingUnlockData && !this.gc.debugMode)
 		{
-			return;
+			this.savingUnlockData = true;
+			base.StartCoroutine(this.SaveUnlockData2());
 		}
+	}
+
+	public IEnumerator SaveUnlockData2()
+	{
+		yield return new WaitForEndOfFrame();
+		this.savingUnlockData = false;
 		try
 		{
+			bool flag = true;
 			string text = Application.persistentDataPath;
 			if (!this.gc.consoleVersion || this.gc.fakeConsole)
 			{
@@ -317,51 +328,55 @@ public class Unlocks : MonoBehaviour
 				if (!Directory.Exists(text + "/CloudData/"))
 				{
 					Debug.LogError("Could not create directory");
-					return;
+					flag = false;
 				}
 			}
-			this.gc = GameController.gameController;
-			UnlockSaveData unlockSaveData = new UnlockSaveData();
-			unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
-			unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
-			unlockSaveData.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
-			try
+			if (flag)
 			{
-				unlockSaveData.storedItem = this.gc.sessionDataBig.storedItem;
-			}
-			catch
-			{
-			}
-			unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
-			unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
-			unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
-			unlockSaveData.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
-			unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
-			unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
-			unlockSaveData.currentVersion = this.gc.version;
-			Debug.Log("SAVE UNLOCK DATA");
-			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion && !this.gc.fakeConsole)
-			{
-				this.gc.consoleFunctions.SaveData(unlockSaveData, saveSlotText + "GameUnlocks");
-			}
-			else
-			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
-				if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat"))
+				this.gc = GameController.gameController;
+				UnlockSaveData unlockSaveData = new UnlockSaveData();
+				unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
+				unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
+				unlockSaveData.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
+				try
 				{
-					File.Create(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+					unlockSaveData.storedItem = this.gc.sessionDataBig.storedItem;
 				}
-				binaryFormatter.Serialize(fileStream, unlockSaveData);
-				fileStream.Close();
-				File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
+				catch
+				{
+				}
+				unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
+				unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
+				unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
+				unlockSaveData.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
+				unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
+				unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
+				unlockSaveData.currentVersion = this.gc.version;
+				Debug.Log("SAVE UNLOCK DATA");
+				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
+				{
+					this.gc.consoleFunctions.SaveData(unlockSaveData, saveSlotText + "GameUnlocks");
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
+					if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat"))
+					{
+						File.Create(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+					}
+					binaryFormatter.Serialize(fileStream, unlockSaveData);
+					fileStream.Close();
+					File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
+				}
 			}
 		}
 		catch
 		{
 			Debug.LogError("Couldn't save unlock data!");
 		}
+		yield break;
 	}
 
 	public void SetBuildsToBeCleared()
@@ -532,9 +547,9 @@ public class Unlocks : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry)
+				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
-					Debug.LogError("Failed to Load GameUnlocks.dat, Trying Backup");
+					Debug.LogError("Failed to Load GameUnlocks, Trying Backup");
 					this.LoadUnlockData(true);
 				}
 				else

@@ -114,6 +114,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			yield return null;
 		}
+		while (this.gc.playerAgent.name == "TempPlayerAgent")
+		{
+			yield return null;
+		}
 		this.agent = this.gc.playerAgent;
 		yield break;
 	}

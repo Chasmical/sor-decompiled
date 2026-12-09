@@ -401,16 +401,24 @@ public class Updater : MonoBehaviour
 	public void UpdateInterface()
 	{
 		List<Agent> playerAgentList = this.gc.playerAgentList;
-		for (int i = 0; i < playerAgentList.Count; i++)
+		if (playerAgentList.Count == 0)
 		{
-			Agent agent = playerAgentList[i];
-			if (agent.localPlayer)
+			this.gc.worldSpaceGUI.WorldSpaceGUIUpdate();
+			this.gc.mainGUI.MainGUIUpdate();
+		}
+		else
+		{
+			for (int i = 0; i < playerAgentList.Count; i++)
 			{
-				agent.worldSpaceGUI.WorldSpaceGUIUpdate();
-				agent.mainGUI.MainGUIUpdate();
-				agent.interactionHelper.UpdateInteractionHelper();
-				agent.healthBar.UpdateHealthBar();
-				agent.skillBar.UpdateSkillBar();
+				Agent agent = playerAgentList[i];
+				if (agent.localPlayer)
+				{
+					agent.worldSpaceGUI.WorldSpaceGUIUpdate();
+					agent.mainGUI.MainGUIUpdate();
+					agent.interactionHelper.UpdateInteractionHelper();
+					agent.healthBar.UpdateHealthBar();
+					agent.skillBar.UpdateSkillBar();
+				}
 			}
 		}
 		List<WeaponSelectImage> weaponSelectImageList = this.gc.weaponSelectImageList;
@@ -613,30 +621,38 @@ public class Updater : MonoBehaviour
 		this.gc.audioHandler.AudioHandlerLateUpdate();
 		this.gc.mouseCursorSet.LateUpdatMouseCursorSet();
 		List<Agent> playerAgentList = this.gc.playerAgentList;
-		for (int i = 0; i < playerAgentList.Count; i++)
+		if (playerAgentList.Count == 0)
 		{
-			Agent agent = playerAgentList[i];
-			if (agent.localPlayer)
+			this.gc.worldSpaceGUI.WorldSpaceGUILateUpdate();
+			this.gc.mainGUI.MainGUILateUpdate();
+		}
+		else
+		{
+			for (int i = 0; i < playerAgentList.Count; i++)
 			{
-				agent.worldSpaceGUI.WorldSpaceGUILateUpdate();
-				agent.mainGUI.MainGUILateUpdate();
-				if (this.gc.loadComplete)
+				Agent agent = playerAgentList[i];
+				if (agent.localPlayer)
 				{
-					agent.inventory.buffDisplay.LateUpdateBuffDisplay();
-					agent.inventory.buffDisplay.weaponSlot.LateUpdateEquippedItemSlot();
-					agent.inventory.buffDisplay.moneySlot.LateUpdateMoneySlot();
-					int count = agent.inventory.buffDisplay.myArmors.Count;
-					if (count > 0)
+					agent.worldSpaceGUI.WorldSpaceGUILateUpdate();
+					agent.mainGUI.MainGUILateUpdate();
+					if (this.gc.loadComplete)
 					{
-						agent.inventory.buffDisplay.myArmors[0].LateUpdateEquippedItemSlot();
-					}
-					if (count > 1)
-					{
-						agent.inventory.buffDisplay.myArmors[1].LateUpdateEquippedItemSlot();
-					}
-					if (agent.inventory.buffDisplay.hasSpecialAbility)
-					{
-						agent.inventory.buffDisplay.specialAbilitySlot.LateUpdateEquippedItemSlot();
+						agent.inventory.buffDisplay.LateUpdateBuffDisplay();
+						agent.inventory.buffDisplay.weaponSlot.LateUpdateEquippedItemSlot();
+						agent.inventory.buffDisplay.moneySlot.LateUpdateMoneySlot();
+						int count = agent.inventory.buffDisplay.myArmors.Count;
+						if (count > 0)
+						{
+							agent.inventory.buffDisplay.myArmors[0].LateUpdateEquippedItemSlot();
+						}
+						if (count > 1)
+						{
+							agent.inventory.buffDisplay.myArmors[1].LateUpdateEquippedItemSlot();
+						}
+						if (agent.inventory.buffDisplay.hasSpecialAbility)
+						{
+							agent.inventory.buffDisplay.specialAbilitySlot.LateUpdateEquippedItemSlot();
+						}
 					}
 				}
 			}

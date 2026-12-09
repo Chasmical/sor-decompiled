@@ -1682,7 +1682,7 @@ public class CharacterCreation : MonoBehaviour
 		this.detailsTextAbilities.text = string.Empty;
 		this.detailsImageAbilities.gameObject.SetActive(false);
 		this.SetInstructionText();
-		this.twitchCountdownLimit = this.gc.twitchFunctions.twitchCountdownLimit;
+		this.twitchCountdownLimit = this.gc.sessionDataBig.twitchVoteDuration;
 		this.twitchButtonNum = 0;
 		this.gc.twitchFunctions.voteCount = new int[20];
 		this.timeOnMenu = 0f;
@@ -5029,9 +5029,9 @@ public class CharacterCreation : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry)
+				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
-					Debug.LogError("Failed to Load SavedGame.dat, Trying Backup");
+					Debug.LogError("Failed to Load Character Data for " + text + ", Trying Backup");
 					this.LoadCharacterLight(slotNum, true);
 				}
 				else
@@ -5119,7 +5119,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry)
+				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Character Data for " + characterName + ", Trying Backup");
 					this.LoadCharacter(characterName, true);

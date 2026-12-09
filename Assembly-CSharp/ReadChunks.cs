@@ -383,7 +383,7 @@ public class ReadChunks : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry)
+				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
 					Debug.LogError("Failed to Load Chunk, Trying Backup");
 					this.LoadChunk(true, myFileName);

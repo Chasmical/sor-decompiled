@@ -387,207 +387,6 @@ public class MenuGUI : MonoBehaviour
 
 	public Selectable prevSelected;
 
-	private IEnumerator PressedStartOfflineButton(int numPlayers)
-	{
-		Debug.LogError("OFFLINE");
-		if (!this.firstStartup && this.gc.sessionDataBig.finishedTutorial)
-		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		}
-		if (numPlayers == 2 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit" || this.gc.sessionDataBig.splitScreenMode == "Split") && !this.okWithNoSplitScreen)
-		{
-			this.yesNoType = "CantDoSplitScreen";
-			this.OpenYesNoScreen();
-		}
-		else if (numPlayers >= 3 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split" && !this.okWithNoSplitScreen)
-		{
-			this.yesNoType = "CantDoSplitScreen";
-			this.OpenYesNoScreen();
-		}
-		else
-		{
-			if (numPlayers == 1)
-			{
-				this.coopMode = false;
-				this.fourPlayerMode = false;
-			}
-			else if (numPlayers == 2)
-			{
-				this.coopMode = true;
-				this.fourPlayerMode = false;
-			}
-			else if (numPlayers > 2)
-			{
-				this.coopMode = false;
-				this.fourPlayerMode = true;
-			}
-			this.gc.sessionDataBig.startedGame = true;
-			this.gc.sessionDataBig.coopMode = this.coopMode;
-			this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
-			if (!this.gc.sessionDataBig.restoringGame)
-			{
-				if (!this.gc.sessionDataBig.dailyRun)
-				{
-					this.gc.sessionDataBig.newCharacter = string.Empty;
-				}
-				this.gc.sessionDataBig.newCharacter2 = string.Empty;
-				this.gc.sessionDataBig.customData1 = null;
-				this.gc.sessionDataBig.customData2 = null;
-				this.gc.sessionDataBig.customData3 = null;
-				this.gc.sessionDataBig.customData4 = null;
-			}
-			if (numPlayers == 3)
-			{
-				this.gc.sessionDataBig.threePlayer = true;
-			}
-			this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
-			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-			if (numPlayers == -1)
-			{
-				this.gc.sessionDataBig.restoringGame = true;
-				this.gc.saveGame.Load(false, false);
-				if (this.gc.consoleVersion)
-				{
-					while (!this.gc.saveGame.loadedGame)
-					{
-						yield return null;
-					}
-				}
-				this.gc.saveGame.loadedGame = false;
-				this.gc.sessionDataBig.nextLevelType = "Normal";
-				this.gc.sessionData.gotData = true;
-				this.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
-				this.gc.loadLevel.IncreaseLevel();
-				this.gc.proTip.myText.text = this.gc.nameDB.GetName("StartingGame", "Interface");
-			}
-			else if (this.gc.sessionDataBig.dailyRun)
-			{
-				this.gc.sessionDataBig.nextLevelType = "Normal";
-				this.gc.levelType = "Normal";
-				this.gc.sessionDataBig.curLevel = 1;
-				Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
-				this.gc.sessionDataBig.curLevelEndless = 1;
-				this.gc.saveGame.Invalidate(false);
-				this.gc.proTip.myText.text = this.gc.nameDB.GetName("StartingGame", "Interface");
-			}
-			else
-			{
-				this.gc.levelType = "HomeBase";
-				this.gc.sessionDataBig.curLevel = 0;
-				this.gc.sessionDataBig.nextLevelType = "HomeBase";
-				if (this.charSelectType == "Tutorial")
-				{
-					this.gc.sessionDataBig.mustSelectCharacter = false;
-					this.gc.sessionDataBig.nextLevelType = "Tutorial";
-					this.gc.proTip.myText.text = string.Empty;
-				}
-				else if (this.charSelectType == "HomeBase")
-				{
-					this.gc.sessionDataBig.mustSelectCharacter = false;
-					this.gc.proTip.myText.text = string.Empty;
-				}
-				else
-				{
-					this.gc.sessionDataBig.mustSelectCharacter = true;
-					this.gc.proTip.myText.text = string.Empty;
-				}
-				this.gc.sessionDataBig.newCharacter = "Hobo";
-				this.gc.sessionDataBig.newCharacter2 = "Soldier";
-				this.gc.sessionDataBig.newCharacter3 = "Gangbanger";
-				this.gc.sessionDataBig.newCharacter4 = "Thief";
-				this.gc.saveGame.Invalidate(false);
-			}
-			this.gc.sessionDataBig.player2Controller = "Gamepad";
-			this.gc.sessionDataBig.generatingFloorText = string.Empty;
-			this.gc.sessionDataBig.ResetCharacterLooks();
-			if (NetworkManagerExtra.networkManagerExtra != null)
-			{
-				global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
-				NetworkManagerExtra.networkManagerExtra = null;
-			}
-			if (this.resumingMultGame)
-			{
-				this.gc.sessionDataBig.restoringGame = true;
-				this.gc.saveGame.Load(false, true);
-				this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
-				this.gc.sessionDataBig.generatingFloorText = string.Empty;
-				if (this.gc.consoleVersion)
-				{
-					while (!this.gc.saveGame.loadedGame)
-					{
-						yield return null;
-					}
-				}
-				this.gc.saveGame.loadedGame = false;
-				this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
-				this.gc.sessionDataBig.nextLevelType = "Normal";
-				this.gc.sessionData.gotData = true;
-				this.gc.loadLevel.IncreaseLevel();
-			}
-			this.gc.saveLoad.SaveSettings();
-			if (this.gc.sessionDataBig.dailyRun)
-			{
-				this.CloseDailyRunScreen();
-				this.CloseGameStartMenu();
-				this.CloseMainMenu();
-			}
-			else
-			{
-				this.CloseCharSelect();
-				this.CloseGameStartMenu();
-				this.CloseMainMenu();
-			}
-			this.onMenu = false;
-			this.titleScreen = false;
-			if (this.fourPlayerMode && (this.gc.sessionDataBig.restoringGame || (this.gc.levelType == "HomeBase" && !this.gc.sessionDataBig.mustSelectCharacter && !this.gc.alphasMode && !this.gc.demoMode)))
-			{
-				this.gc.sessionData.fourPlayerActive[0] = true;
-				this.gc.sessionData.fourPlayerActive[1] = true;
-				this.gc.sessionData.fourPlayerActive[2] = true;
-				if (!this.gc.sessionDataBig.threePlayer)
-				{
-					this.gc.sessionData.fourPlayerActive[3] = true;
-				}
-			}
-			this.gc.proTip.gameObject.SetActive(true);
-			this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
-			this.gc.proTip.loadTotal = 8f;
-			this.gc.proTip.loadAmount = 1f;
-			Debug.Log("25%");
-			this.gc.proTip.IncreaseLoadAmount();
-			this.resumeGame.GetComponent<Button>().interactable = true;
-			Color myColor = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
-			this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(myColor.r, myColor.g, myColor.b, 1f);
-			this.resumeGame.SetActive(true);
-			this.gc.SetControllersAndLighting();
-			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
-			Debug.Log("STARTING GAME");
-			this.gc.sessionDataBig.startedFirstGame = true;
-			base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
-			base.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
-			if (!this.gc.freeVersion && !this.gc.demoMode)
-			{
-				this.nuggetSlot.SetActive(true);
-				this.mutatorList.gameObject.SetActive(true);
-			}
-			this.gc.SetVersionText();
-			this.gc.offlineGameStarting = true;
-			GameObject player = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
-			this.gc.CreateMultPlayerAgent(player, 1);
-			this.gc.StartCoroutine(this.PressedStartOfflineButton2());
-		}
-		yield break;
-	}
-
-	private IEnumerator PressedStartOfflineButton2()
-	{
-		yield return null;
-		this.gc.offlineGameStarting = false;
-		this.blackScreen.GetComponent<CanvasGroup>().alpha = 0f;
-		this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
-		yield break;
-	}
-
 	public void RealAwake()
 	{
 		if (this.awoken)
@@ -639,6 +438,7 @@ public class MenuGUI : MonoBehaviour
 			this.scrollHelperN = this.gc.menuGUI.transform.Find("ScrollHelperN").transform;
 			this.logoMenu = base.transform.Find("GameLogo").GetComponent<LogoMenu>();
 			this.logoMenu.finishedAnimation = true;
+			this.firstSaveNotification = base.transform.Find("FirstSaveNotification").gameObject;
 		}
 		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
 		this.settingsGraphicsContent = this.settingsGraphics.transform.Find("ScrollView").transform.Find("Content").gameObject;
@@ -652,7 +452,6 @@ public class MenuGUI : MonoBehaviour
 		this.settingsTwitchContent = this.settingsTwitch.transform.Find("ScrollView").transform.Find("Content").gameObject;
 		this.yesNoScreen = base.transform.Find("YesNoScreen").gameObject;
 		this.notification = base.transform.Find("Notification").gameObject;
-		this.firstSaveNotification = base.transform.Find("FirstSaveNotification").gameObject;
 		this.firstControllerSelect = base.transform.Find("FirstControllerSelect").gameObject;
 		this.controlSetup = base.transform.Find("ControlSetup").gameObject;
 		this.controlSetupContent = this.controlSetup.transform.Find("ScrollView").transform.Find("Content").gameObject;
@@ -1869,7 +1668,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.debugMode && this.gc.sessionDataBig.startedGame)
 			{
-				this.SetSplitScreen();
+				this.SetSplitScreen(false);
 			}
 			if (!this.gc.multiplayerMode)
 			{
@@ -2038,25 +1837,41 @@ public class MenuGUI : MonoBehaviour
 		yield break;
 	}
 
-	private void SetSplitScreen()
+	private void SetSplitScreen(bool startingGame)
 	{
-		if (this.gc.splitScreen)
+		if (startingGame)
 		{
-			this.gc.cameraScript.gameObject.SetActive(true);
-		}
-		if (this.gc.cameraScript.originalCamera.aspect < 1.7f || this.gc.cameraScript.originalCamera.aspect > 1.8f)
-		{
-			this.gc.splitScreenMode = "Full";
-			this.gc.splitScreenModeFourPlayer = "Full";
+			if (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f)
+			{
+				this.gc.splitScreenMode = "Full";
+				this.gc.splitScreenModeFourPlayer = "Full";
+			}
+			else
+			{
+				this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+				this.gc.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
+			}
 		}
 		else
 		{
-			this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
-			this.gc.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
-		}
-		if (this.gc.splitScreen)
-		{
-			this.gc.cameraScript.gameObject.SetActive(false);
+			if (this.gc.splitScreen)
+			{
+				this.gc.cameraScript.gameObject.SetActive(true);
+			}
+			if (this.gc.cameraScript.originalCamera.aspect < 1.7f || this.gc.cameraScript.originalCamera.aspect > 1.8f)
+			{
+				this.gc.splitScreenMode = "Full";
+				this.gc.splitScreenModeFourPlayer = "Full";
+			}
+			else
+			{
+				this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+				this.gc.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
+			}
+			if (this.gc.splitScreen)
+			{
+				this.gc.cameraScript.gameObject.SetActive(false);
+			}
 		}
 	}
 
@@ -3664,6 +3479,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.twitchOAuth = string.Empty;
 		this.gc.sessionDataBig.twitchVoteDuration = 30;
 		this.SetTwitchVoteDurationText();
+		Debug.LogError("HERE1");
 		this.gc.sessionDataBig.twitchTraits = true;
 		this.SetTwitchTraitsText();
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
@@ -4793,7 +4609,7 @@ public class MenuGUI : MonoBehaviour
 						this.PressedFirstControllerSelectGamepad();
 					}
 				}
-				else if (((Input.GetButtonDown("Menu") && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UICancel") || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UICancel")) || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UICancel")) || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UICancel"))) && this.gc.playerAgent.controllerType == "Gamepad" && !this.controlMapperWindowWasJustOpen && !this.controlMapper2WindowWasJustOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ")) && this.gc.playerAgent.controllerType == "Keyboard" && !this.settings.activeSelf)) && !this.stoppedModifyingTwitchField && !this.accessingVirtualKeyboard)
+				else if (((Input.GetButtonDown("Menu") && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UICancel") || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UICancel")) || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UICancel")) || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UICancel"))) && this.gc.playerAgent.controllerType == "Gamepad" && !this.controlMapperWindowWasJustOpen && !this.controlMapper2WindowWasJustOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ")) && this.gc.playerAgent.controllerType == "Keyboard" && !this.settings.activeSelf)) && !this.stoppedModifyingTwitchField && !this.accessingVirtualKeyboard && !this.blackScreenCanvasGroup.blocksRaycasts)
 				{
 					if (Time.timeScale == 0f || this.gc.multiplayerMode || !this.gc.sessionDataBig.startedGame)
 					{
@@ -8935,18 +8751,21 @@ public class MenuGUI : MonoBehaviour
 
 	public void MousedOverInstructionText(string type)
 	{
-		if (this.instructionText)
+		if (this.gc.mainGUI.openedCharacterCreation)
+		{
+			if (this.gc.mainGUI.characterCreationScript.selectedSpace == "Attributes" && type != "MenuSelector")
+			{
+				this.gc.mainGUI.characterCreationScript.detailsTitleAttributes.text = this.gc.nameDB.GetName(type, "Interface");
+				this.gc.mainGUI.characterCreationScript.detailsTextAttributes.text = this.gc.nameDB.GetName(type + "_D", "Interface");
+			}
+		}
+		else if (this.instructionText)
 		{
 			this.instructionText.text = this.gc.nameDB.GetName(type + "_Instr", "Interface");
 			if (this.instructionText.text.Contains("E_"))
 			{
 				this.instructionText.text = string.Empty;
 			}
-		}
-		else if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterCreationScript.selectedSpace == "Attributes" && type != "MenuSelector")
-		{
-			this.gc.mainGUI.characterCreationScript.detailsTitleAttributes.text = this.gc.nameDB.GetName(type, "Interface");
-			this.gc.mainGUI.characterCreationScript.detailsTextAttributes.text = this.gc.nameDB.GetName(type + "_D", "Interface");
 		}
 	}
 
@@ -9668,6 +9487,11 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedStartGame(int numPlayers)
 	{
+		if (this.gc.noSceneChangeMainMenu)
+		{
+			base.StartCoroutine(this.PressedStartOfflineButton(numPlayers));
+			return;
+		}
 		if (!this.firstStartup && this.gc.sessionDataBig.finishedTutorial)
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
@@ -9824,6 +9648,11 @@ public class MenuGUI : MonoBehaviour
 	public void RestoreGame()
 	{
 		this.gc.sessionDataBig.restoringGame = true;
+		if (this.gc.noSceneChangeMainMenu)
+		{
+			base.StartCoroutine(this.PressedStartOfflineButton(-1));
+			return;
+		}
 		this.gc.saveGame.Load(false, false);
 		this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
 		this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
@@ -9851,6 +9680,195 @@ public class MenuGUI : MonoBehaviour
 			NetworkManagerExtra.networkManagerExtra = null;
 		}
 		this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+		yield break;
+	}
+
+	private IEnumerator PressedStartOfflineButton(int numPlayers)
+	{
+		if (!this.firstStartup && this.gc.sessionDataBig.finishedTutorial)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		}
+		if (numPlayers == 2 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit" || this.gc.sessionDataBig.splitScreenMode == "Split") && !this.okWithNoSplitScreen)
+		{
+			this.yesNoType = "CantDoSplitScreen";
+			this.OpenYesNoScreen();
+		}
+		else if (numPlayers >= 3 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split" && !this.okWithNoSplitScreen)
+		{
+			this.yesNoType = "CantDoSplitScreen";
+			this.OpenYesNoScreen();
+		}
+		else
+		{
+			if (numPlayers == 1)
+			{
+				this.coopMode = false;
+				this.fourPlayerMode = false;
+			}
+			else if (numPlayers == 2)
+			{
+				this.coopMode = true;
+				this.fourPlayerMode = false;
+			}
+			else if (numPlayers > 2)
+			{
+				this.coopMode = false;
+				this.fourPlayerMode = true;
+			}
+			this.gc.sessionDataBig.startedGame = true;
+			this.gc.sessionDataBig.coopMode = this.coopMode;
+			this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
+			if (!this.gc.sessionDataBig.restoringGame)
+			{
+				if (!this.gc.sessionDataBig.dailyRun)
+				{
+					this.gc.sessionDataBig.newCharacter = string.Empty;
+				}
+				this.gc.sessionDataBig.newCharacter2 = string.Empty;
+				this.gc.sessionDataBig.customData1 = null;
+				this.gc.sessionDataBig.customData2 = null;
+				this.gc.sessionDataBig.customData3 = null;
+				this.gc.sessionDataBig.customData4 = null;
+			}
+			if (numPlayers == 3)
+			{
+				this.gc.sessionDataBig.threePlayer = true;
+			}
+			this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+			yield return null;
+			if (numPlayers == -1)
+			{
+				this.gc.sessionDataBig.restoringGame = true;
+				this.gc.saveGame.Load(false, false);
+				if (this.gc.consoleVersion)
+				{
+					while (!this.gc.saveGame.loadedGame)
+					{
+						yield return null;
+					}
+				}
+				this.gc.saveGame.loadedGame = false;
+				this.gc.sessionDataBig.nextLevelType = "Normal";
+				this.gc.sessionData.gotData = true;
+				this.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
+				this.gc.loadLevel.IncreaseLevel();
+				this.gc.proTip.myText.text = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
+				this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
+				this.gc.proTip.SetActualText();
+			}
+			else if (this.gc.sessionDataBig.dailyRun)
+			{
+				this.gc.sessionDataBig.nextLevelType = "Normal";
+				this.gc.levelType = "Normal";
+				this.gc.sessionDataBig.curLevel = 1;
+				Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
+				this.gc.sessionDataBig.curLevelEndless = 1;
+				this.gc.saveGame.Invalidate(false);
+				this.gc.proTip.myText.text = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
+				this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
+				this.gc.proTip.SetActualText();
+			}
+			else
+			{
+				this.gc.levelType = "HomeBase";
+				this.gc.sessionDataBig.curLevel = 0;
+				this.gc.sessionDataBig.nextLevelType = "HomeBase";
+				if (this.charSelectType == "Tutorial")
+				{
+					this.gc.sessionDataBig.mustSelectCharacter = false;
+					this.gc.sessionDataBig.nextLevelType = "Tutorial";
+					this.gc.proTip.myText.text = string.Empty;
+				}
+				else if (this.charSelectType == "HomeBase")
+				{
+					this.gc.sessionDataBig.mustSelectCharacter = false;
+					this.gc.proTip.myText.text = string.Empty;
+				}
+				else
+				{
+					this.gc.sessionDataBig.mustSelectCharacter = true;
+					this.gc.proTip.myText.text = string.Empty;
+				}
+				this.gc.sessionDataBig.newCharacter = "Hobo";
+				this.gc.sessionDataBig.newCharacter2 = "Soldier";
+				this.gc.sessionDataBig.newCharacter3 = "Gangbanger";
+				this.gc.sessionDataBig.newCharacter4 = "Thief";
+				this.gc.saveGame.Invalidate(false);
+				this.gc.sessionDataBig.generatingFloorText = string.Empty;
+			}
+			this.gc.sessionDataBig.player2Controller = "Gamepad";
+			this.gc.sessionDataBig.ResetCharacterLooks();
+			if (NetworkManagerExtra.networkManagerExtra != null)
+			{
+				global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
+				NetworkManagerExtra.networkManagerExtra = null;
+			}
+			this.gc.saveLoad.SaveSettings();
+			if (this.gc.sessionDataBig.dailyRun)
+			{
+				this.CloseDailyRunScreen();
+				this.CloseGameStartMenu();
+				this.CloseMainMenu();
+			}
+			else
+			{
+				this.CloseCharSelect();
+				this.CloseGameStartMenu();
+				this.CloseMainMenu();
+			}
+			this.onMenu = false;
+			this.titleScreen = false;
+			if (this.fourPlayerMode && (this.gc.sessionDataBig.restoringGame || (this.gc.levelType == "HomeBase" && !this.gc.sessionDataBig.mustSelectCharacter && !this.gc.alphasMode && !this.gc.demoMode)))
+			{
+				this.gc.sessionData.fourPlayerActive[0] = true;
+				this.gc.sessionData.fourPlayerActive[1] = true;
+				this.gc.sessionData.fourPlayerActive[2] = true;
+				if (!this.gc.sessionDataBig.threePlayer)
+				{
+					this.gc.sessionData.fourPlayerActive[3] = true;
+				}
+			}
+			this.gc.proTip.gameObject.SetActive(true);
+			this.gc.proTip.loadTotal = 8f;
+			this.gc.proTip.loadAmount = 1f;
+			Debug.Log("25%");
+			this.gc.proTip.IncreaseLoadAmount();
+			this.resumeGame.GetComponent<Button>().interactable = true;
+			Color myColor = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
+			this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(myColor.r, myColor.g, myColor.b, 1f);
+			this.resumeGame.SetActive(true);
+			this.gc.SetControllersAndLighting();
+			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("STARTING GAME");
+			this.gc.sessionDataBig.startedFirstGame = true;
+			base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
+			base.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
+			if (!this.gc.freeVersion && !this.gc.demoMode)
+			{
+				this.nuggetSlot.SetActive(true);
+				this.mutatorList.gameObject.SetActive(true);
+			}
+			this.gc.SetVersionText();
+			if ((this.coopMode || this.fourPlayerMode) && !this.gc.debugMode)
+			{
+				this.SetSplitScreen(true);
+			}
+			this.gc.offlineGameStarting = true;
+			GameObject player = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+			this.gc.CreateMultPlayerAgent(player, 1);
+			this.gc.StartCoroutine(this.PressedStartOfflineButton2());
+		}
+		yield break;
+	}
+
+	private IEnumerator PressedStartOfflineButton2()
+	{
+		yield return null;
+		this.gc.offlineGameStarting = false;
+		this.blackScreen.GetComponent<CanvasGroup>().alpha = 0f;
+		this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
 		yield break;
 	}
 
@@ -10356,7 +10374,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void GamepadNavigation()
 	{
-		if (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard || !this.logoMenu.finishedAnimation)
+		if (!this.gc.demoMode && (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard || !this.logoMenu.finishedAnimation))
 		{
 			return;
 		}

@@ -18,6 +18,10 @@ public class SaveLoad : MonoBehaviour
 
 	public int couldNotCreateFile;
 
+	public bool savingSettings;
+
+	public bool savingTechSettings;
+
 	public bool loadedSettings;
 
 	public bool loadedTechSettings;
@@ -149,118 +153,130 @@ public class SaveLoad : MonoBehaviour
 
 	public void SaveSettings()
 	{
-		this.gc = GameController.gameController;
-		if (this.gc.debugMode)
+		if (!this.savingSettings && !this.gc.debugMode)
 		{
-			return;
+			this.savingSettings = true;
+			base.StartCoroutine(this.SaveSettings2());
 		}
-		string text = Application.persistentDataPath;
+	}
+
+	public IEnumerator SaveSettings2()
+	{
+		yield return new WaitForEndOfFrame();
+		this.savingSettings = false;
+		bool canContinue = true;
+		this.gc = GameController.gameController;
+		string myDataPath = Application.persistentDataPath;
 		if (!this.gc.consoleVersion || this.gc.fakeConsole)
 		{
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				myDataPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
 				{
 					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
 				}
 			}
-			if (!Directory.Exists(text + "/CloudData/"))
+			if (!Directory.Exists(myDataPath + "/CloudData/"))
 			{
-				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/");
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(myDataPath + "/CloudData/");
 			}
-			if (!Directory.Exists(text + "/CloudData/"))
+			if (!Directory.Exists(myDataPath + "/CloudData/"))
 			{
 				Debug.LogError("Could not create directory");
-				return;
+				canContinue = false;
 			}
 		}
-		try
+		if (canContinue)
 		{
-			SettingsSaveData settingsSaveData = new SettingsSaveData();
-			settingsSaveData.musicVolume = this.gc.sessionDataBig.musicVolume;
-			settingsSaveData.SFXVolume = this.gc.sessionDataBig.SFXVolume;
-			settingsSaveData.gameLanguage = this.gc.sessionDataBig.gameLanguage;
-			settingsSaveData.screenShakeDisabled = this.gc.sessionDataBig.screenShakeDisabled;
-			settingsSaveData.freezeFramesDisabled = this.gc.sessionDataBig.freezeFramesDisabled;
-			settingsSaveData.damageNumbersDisabled = this.gc.sessionDataBig.damageNumbersDisabled;
-			settingsSaveData.objectGlowDisabled = this.gc.sessionDataBig.objectGlowDisabled;
-			settingsSaveData.autoSortInventory = this.gc.sessionDataBig.autoSortInventory;
-			settingsSaveData.autoAim = this.gc.sessionDataBig.autoAim;
-			settingsSaveData.pvp = this.gc.sessionDataBig.pvp;
-			settingsSaveData.trackpadMode = this.gc.sessionDataBig.trackpadMode;
-			settingsSaveData.showPlayerIdentifier = this.gc.sessionDataBig.showPlayerIdentifier;
-			settingsSaveData.timerOn = this.gc.sessionDataBig.timerOn;
-			settingsSaveData.multLANPlayerName = this.gc.sessionDataBig.multLANPlayerName;
-			settingsSaveData.multLANLevelSetting = this.gc.sessionDataBig.multLANLevelSetting;
-			settingsSaveData.multInternetLevelSetting = this.gc.sessionDataBig.multInternetLevelSetting;
-			settingsSaveData.multHostPort = this.gc.sessionDataBig.multHostPort;
-			settingsSaveData.multIPAddress = this.gc.sessionDataBig.multIPAddress;
-			settingsSaveData.multClientPort = this.gc.sessionDataBig.multClientPort;
-			settingsSaveData.multGameTitle = this.gc.sessionDataBig.multGameTitle;
-			settingsSaveData.multPassword = this.gc.sessionDataBig.multPassword;
-			settingsSaveData.multPlayerLimit = this.gc.sessionDataBig.multPlayerLimit;
-			settingsSaveData.multFilter = this.gc.sessionDataBig.multFilter;
-			settingsSaveData.slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus;
-			settingsSaveData.slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
-			settingsSaveData.autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
-			settingsSaveData.bloodEnabled = this.gc.sessionDataBig.bloodEnabled;
-			settingsSaveData.alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
-			settingsSaveData.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
-			settingsSaveData.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
-			settingsSaveData.cameraSpeedKeyboard = this.gc.sessionDataBig.cameraSpeedKeyboard;
-			settingsSaveData.cameraSpeedG1 = this.gc.sessionDataBig.cameraSpeedG1;
-			settingsSaveData.cameraSpeedG2 = this.gc.sessionDataBig.cameraSpeedG2;
-			settingsSaveData.cameraSpeedG3 = this.gc.sessionDataBig.cameraSpeedG3;
-			settingsSaveData.cameraSpeedG4 = this.gc.sessionDataBig.cameraSpeedG4;
-			settingsSaveData.vibrationG1 = this.gc.sessionDataBig.vibrationG1;
-			settingsSaveData.vibrationG2 = this.gc.sessionDataBig.vibrationG2;
-			settingsSaveData.vibrationG3 = this.gc.sessionDataBig.vibrationG3;
-			settingsSaveData.vibrationG4 = this.gc.sessionDataBig.vibrationG4;
-			settingsSaveData.buttonImagesG1 = this.gc.sessionDataBig.buttonImagesG1;
-			settingsSaveData.buttonImagesG2 = this.gc.sessionDataBig.buttonImagesG2;
-			settingsSaveData.buttonImagesG3 = this.gc.sessionDataBig.buttonImagesG3;
-			settingsSaveData.buttonImagesG4 = this.gc.sessionDataBig.buttonImagesG4;
-			settingsSaveData.swapMouseButtons = this.gc.sessionDataBig.swapMouseButtons;
-			settingsSaveData.minimapSetting = this.gc.sessionDataBig.minimapSetting;
-			settingsSaveData.twitchOn = this.gc.sessionDataBig.twitchOn;
-			settingsSaveData.twitchName = this.gc.sessionDataBig.twitchName;
-			settingsSaveData.twitchChannel = this.gc.sessionDataBig.twitchChannel;
-			settingsSaveData.twitchOAuth = this.gc.sessionDataBig.twitchOAuth;
-			settingsSaveData.twitchVoteDuration = this.gc.sessionDataBig.twitchVoteDuration;
-			settingsSaveData.twitchTraits = this.gc.sessionDataBig.twitchTraits;
-			settingsSaveData.twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
-			settingsSaveData.twitchRewards = this.gc.sessionDataBig.twitchRewards;
-			settingsSaveData.fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
-			settingsSaveData.specialCharacterSizeFitting = this.gc.sessionDataBig.specialCharacterSizeFitting;
-			settingsSaveData.usePolishCharacters = this.gc.sessionDataBig.usePolishCharacters;
-			settingsSaveData.regionSetting = this.gc.sessionDataBig.regionSetting;
-			settingsSaveData.joystickAssignments = this.gc.sessionDataBig.joystickAssignments;
-			settingsSaveData.proTips = this.gc.sessionDataBig.proTips;
-			settingsSaveData.earlyProTips = this.gc.sessionDataBig.earlyProTips;
-			settingsSaveData.finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips;
-			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.consoleVersion && !this.gc.fakeConsole)
+			try
 			{
-				this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
-			}
-			else
-			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
-				if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameSettings.dat"))
+				SettingsSaveData settingsSaveData = new SettingsSaveData();
+				settingsSaveData.musicVolume = this.gc.sessionDataBig.musicVolume;
+				settingsSaveData.SFXVolume = this.gc.sessionDataBig.SFXVolume;
+				settingsSaveData.gameLanguage = this.gc.sessionDataBig.gameLanguage;
+				settingsSaveData.screenShakeDisabled = this.gc.sessionDataBig.screenShakeDisabled;
+				settingsSaveData.freezeFramesDisabled = this.gc.sessionDataBig.freezeFramesDisabled;
+				settingsSaveData.damageNumbersDisabled = this.gc.sessionDataBig.damageNumbersDisabled;
+				settingsSaveData.objectGlowDisabled = this.gc.sessionDataBig.objectGlowDisabled;
+				settingsSaveData.autoSortInventory = this.gc.sessionDataBig.autoSortInventory;
+				settingsSaveData.autoAim = this.gc.sessionDataBig.autoAim;
+				settingsSaveData.pvp = this.gc.sessionDataBig.pvp;
+				settingsSaveData.trackpadMode = this.gc.sessionDataBig.trackpadMode;
+				settingsSaveData.showPlayerIdentifier = this.gc.sessionDataBig.showPlayerIdentifier;
+				settingsSaveData.timerOn = this.gc.sessionDataBig.timerOn;
+				settingsSaveData.multLANPlayerName = this.gc.sessionDataBig.multLANPlayerName;
+				settingsSaveData.multLANLevelSetting = this.gc.sessionDataBig.multLANLevelSetting;
+				settingsSaveData.multInternetLevelSetting = this.gc.sessionDataBig.multInternetLevelSetting;
+				settingsSaveData.multHostPort = this.gc.sessionDataBig.multHostPort;
+				settingsSaveData.multIPAddress = this.gc.sessionDataBig.multIPAddress;
+				settingsSaveData.multClientPort = this.gc.sessionDataBig.multClientPort;
+				settingsSaveData.multGameTitle = this.gc.sessionDataBig.multGameTitle;
+				settingsSaveData.multPassword = this.gc.sessionDataBig.multPassword;
+				settingsSaveData.multPlayerLimit = this.gc.sessionDataBig.multPlayerLimit;
+				settingsSaveData.multFilter = this.gc.sessionDataBig.multFilter;
+				settingsSaveData.slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus;
+				settingsSaveData.slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
+				settingsSaveData.autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
+				settingsSaveData.bloodEnabled = this.gc.sessionDataBig.bloodEnabled;
+				settingsSaveData.alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
+				settingsSaveData.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+				settingsSaveData.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
+				settingsSaveData.cameraSpeedKeyboard = this.gc.sessionDataBig.cameraSpeedKeyboard;
+				settingsSaveData.cameraSpeedG1 = this.gc.sessionDataBig.cameraSpeedG1;
+				settingsSaveData.cameraSpeedG2 = this.gc.sessionDataBig.cameraSpeedG2;
+				settingsSaveData.cameraSpeedG3 = this.gc.sessionDataBig.cameraSpeedG3;
+				settingsSaveData.cameraSpeedG4 = this.gc.sessionDataBig.cameraSpeedG4;
+				settingsSaveData.vibrationG1 = this.gc.sessionDataBig.vibrationG1;
+				settingsSaveData.vibrationG2 = this.gc.sessionDataBig.vibrationG2;
+				settingsSaveData.vibrationG3 = this.gc.sessionDataBig.vibrationG3;
+				settingsSaveData.vibrationG4 = this.gc.sessionDataBig.vibrationG4;
+				settingsSaveData.buttonImagesG1 = this.gc.sessionDataBig.buttonImagesG1;
+				settingsSaveData.buttonImagesG2 = this.gc.sessionDataBig.buttonImagesG2;
+				settingsSaveData.buttonImagesG3 = this.gc.sessionDataBig.buttonImagesG3;
+				settingsSaveData.buttonImagesG4 = this.gc.sessionDataBig.buttonImagesG4;
+				settingsSaveData.swapMouseButtons = this.gc.sessionDataBig.swapMouseButtons;
+				settingsSaveData.minimapSetting = this.gc.sessionDataBig.minimapSetting;
+				settingsSaveData.twitchOn = this.gc.sessionDataBig.twitchOn;
+				settingsSaveData.twitchName = this.gc.sessionDataBig.twitchName;
+				settingsSaveData.twitchChannel = this.gc.sessionDataBig.twitchChannel;
+				settingsSaveData.twitchOAuth = this.gc.sessionDataBig.twitchOAuth;
+				settingsSaveData.twitchVoteDuration = this.gc.sessionDataBig.twitchVoteDuration;
+				settingsSaveData.twitchTraits = this.gc.sessionDataBig.twitchTraits;
+				settingsSaveData.twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
+				settingsSaveData.twitchRewards = this.gc.sessionDataBig.twitchRewards;
+				settingsSaveData.fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
+				settingsSaveData.specialCharacterSizeFitting = this.gc.sessionDataBig.specialCharacterSizeFitting;
+				settingsSaveData.usePolishCharacters = this.gc.sessionDataBig.usePolishCharacters;
+				settingsSaveData.regionSetting = this.gc.sessionDataBig.regionSetting;
+				settingsSaveData.joystickAssignments = this.gc.sessionDataBig.joystickAssignments;
+				settingsSaveData.proTips = this.gc.sessionDataBig.proTips;
+				settingsSaveData.earlyProTips = this.gc.sessionDataBig.earlyProTips;
+				settingsSaveData.finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips;
+				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
-					File.Create(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
+					this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 				}
-				binaryFormatter.Serialize(fileStream, settingsSaveData);
-				fileStream.Close();
-				File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameSettings.dat", text + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(myDataPath + "/CloudData/Temp.dat");
+					if (!File.Exists(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat"))
+					{
+						File.Create(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat");
+					}
+					binaryFormatter.Serialize(fileStream, settingsSaveData);
+					fileStream.Close();
+					File.Replace(myDataPath + "/CloudData/Temp.dat", myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat", myDataPath + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
+				}
+			}
+			catch
+			{
+				Debug.LogError("Couldn't save settings data!");
 			}
 		}
-		catch
-		{
-			Debug.LogError("Couldn't save settings data!");
-		}
+		yield break;
 	}
 
 	public void SaveTechSettings()
@@ -270,11 +286,18 @@ public class SaveLoad : MonoBehaviour
 
 	public void SaveTechSettings(bool firstTime)
 	{
-		this.gc = GameController.gameController;
-		if (this.gc.debugMode)
+		if (!this.savingTechSettings && !this.gc.debugMode)
 		{
-			return;
+			this.savingTechSettings = true;
+			base.StartCoroutine(this.SaveTechSettings2(firstTime));
 		}
+	}
+
+	public IEnumerator SaveTechSettings2(bool firstTime)
+	{
+		yield return new WaitForEndOfFrame();
+		this.savingTechSettings = false;
+		this.gc = GameController.gameController;
 		try
 		{
 			TechSettingsSaveData techSettingsSaveData = new TechSettingsSaveData();
@@ -321,6 +344,7 @@ public class SaveLoad : MonoBehaviour
 		{
 			Debug.LogError("Couldn't save tech settings data!");
 		}
+		yield break;
 	}
 
 	public void LoadSettings(bool secondTry)
@@ -453,15 +477,20 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry)
+				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
-					Debug.LogError("Failed to Load GameSettings.dat, Trying Backup");
+					Debug.LogError("Failed to Load GameSettings, Trying Backup");
 					this.LoadSettings(true);
+				}
+				else if (!this.gc.consoleVersion && !this.gc.fakeConsole)
+				{
+					Debug.LogError("Failed to Load GameSettings, Creating New One");
+					this.CreateSettingsFile();
 				}
 				else
 				{
-					Debug.LogError("Failed to Load GameSettings.dat, Creating New One");
-					this.CreateSettingsFile();
+					Debug.LogError("Failed to Load GameSettings, loading default settings");
+					this.LoadNormalSettingsNoFile();
 				}
 			}
 		}
@@ -593,19 +622,24 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				if (!secondTry)
+				if (!secondTry && (!this.gc.consoleVersion || this.gc.fakeConsole))
 				{
-					Debug.LogError("Failed to Load TechSettings.dat, Trying Backup");
+					Debug.LogError("Failed to Load TechSettings, Trying Backup");
 					this.LoadTechSettings(true);
+				}
+				else if (!this.gc.consoleVersion)
+				{
+					Debug.LogError("Failed to Load TechSettings, Creating New One");
+					this.CreateTechSettingsFile();
 				}
 				else
 				{
-					Debug.LogError("Failed to Load TechSettings.dat, Creating New One");
-					this.CreateTechSettingsFile();
+					Debug.LogError("Failed to Load TechSettings, loading default settings");
+					this.LoadTechSettingsNoFile();
 				}
 			}
 		}
-		else if (this.couldNotCreateFile < 5)
+		else if (this.couldNotCreateFile < 5 && (!this.gc.consoleVersion || this.gc.fakeConsole))
 		{
 			this.CreateTechSettingsFile();
 		}
@@ -669,6 +703,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.twitchChannel = string.Empty;
 		this.gc.sessionDataBig.twitchOAuth = string.Empty;
 		this.gc.sessionDataBig.twitchVoteDuration = 30;
+		Debug.LogError("HERE2");
 		this.gc.sessionDataBig.twitchTraits = true;
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
 		this.gc.sessionDataBig.twitchRewards = true;
@@ -686,6 +721,97 @@ public class SaveLoad : MonoBehaviour
 			}
 			num++;
 		}
+		this.gc.sessionDataBig.joystickAssignments = new List<int>();
+		this.gc.sessionDataBig.joystickAssignments.Add(0);
+		this.gc.sessionDataBig.joystickAssignments.Add(0);
+		this.gc.sessionDataBig.joystickAssignments.Add(1);
+		this.gc.sessionDataBig.joystickAssignments.Add(2);
+		this.gc.sessionDataBig.joystickAssignments.Add(3);
+		this.gc.sessionDataBig.proTips = new List<string>();
+		this.gc.sessionDataBig.earlyProTips = new List<string>();
+		this.gc.sessionDataBig.finishedEarlyProTips = false;
+	}
+
+	public void LoadTechSettingsNoFile()
+	{
+		this.gc = GameController.gameController;
+		this.gc.sessionDataBig.lightingType = "Full";
+		this.gc.sessionDataBig.vSyncEnabled = true;
+		this.gc.sessionDataBig.monitorNum = 0;
+		Resolution[] resolutions = Screen.resolutions;
+		int num = 0;
+		foreach (Resolution resolution in resolutions)
+		{
+			if (resolution.width == Screen.width && resolution.height == Screen.height)
+			{
+				this.gc.sessionDataBig.resNum = num;
+			}
+			num++;
+		}
+		this.gc.sessionDataBig.fullScreen = true;
+		this.gc.sessionDataBig.saveSlot = 1;
+	}
+
+	public void LoadNormalSettingsNoFile()
+	{
+		this.gc.sessionDataBig.musicVolume = 60;
+		this.gc.sessionDataBig.SFXVolume = 70;
+		this.gc.sessionDataBig.gameLanguage = string.Empty;
+		this.gc.sessionDataBig.screenShakeDisabled = false;
+		this.gc.sessionDataBig.freezeFramesDisabled = false;
+		this.gc.sessionDataBig.damageNumbersDisabled = false;
+		this.gc.sessionDataBig.objectGlowDisabled = false;
+		this.gc.sessionDataBig.autoSortInventory = true;
+		this.gc.sessionDataBig.autoAim = "On";
+		this.gc.sessionDataBig.pvp = true;
+		this.gc.sessionDataBig.trackpadMode = false;
+		this.gc.sessionDataBig.showPlayerIdentifier = false;
+		this.gc.sessionDataBig.timerOn = false;
+		this.gc.sessionDataBig.multLANPlayerName = string.Empty;
+		this.gc.sessionDataBig.multLANLevelSetting = "NewGame";
+		this.gc.sessionDataBig.multInternetLevelSetting = "NewGame";
+		this.gc.sessionDataBig.multHostPort = "7777";
+		this.gc.sessionDataBig.multIPAddress = this.FindIPAddress();
+		this.gc.sessionDataBig.multClientPort = "7777";
+		this.gc.sessionDataBig.multGameTitle = string.Empty;
+		this.gc.sessionDataBig.multPassword = string.Empty;
+		this.gc.sessionDataBig.multPlayerLimit = 4;
+		this.gc.sessionDataBig.multFilter = "None";
+		this.gc.sessionDataBig.slowMotionMenus = true;
+		this.gc.sessionDataBig.slowMotionCinematic = true;
+		this.gc.sessionDataBig.autoEquipWeapons = true;
+		this.gc.sessionDataBig.bloodEnabled = true;
+		this.gc.sessionDataBig.alienFXEnabled = true;
+		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
+		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
+		this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
+		this.gc.sessionDataBig.cameraSpeedG1 = 0.025f;
+		this.gc.sessionDataBig.cameraSpeedG2 = 0.025f;
+		this.gc.sessionDataBig.cameraSpeedG3 = 0.025f;
+		this.gc.sessionDataBig.cameraSpeedG4 = 0.025f;
+		this.gc.sessionDataBig.vibrationG1 = 100;
+		this.gc.sessionDataBig.vibrationG2 = 100;
+		this.gc.sessionDataBig.vibrationG3 = 100;
+		this.gc.sessionDataBig.vibrationG4 = 100;
+		this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
+		this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
+		this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
+		this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
+		this.gc.sessionDataBig.swapMouseButtons = false;
+		this.gc.sessionDataBig.minimapSetting = "AlwaysOn";
+		this.gc.sessionDataBig.twitchOn = false;
+		this.gc.sessionDataBig.twitchName = string.Empty;
+		this.gc.sessionDataBig.twitchChannel = string.Empty;
+		this.gc.sessionDataBig.twitchOAuth = string.Empty;
+		this.gc.sessionDataBig.twitchVoteDuration = 30;
+		Debug.LogError("HERE3");
+		this.gc.sessionDataBig.twitchTraits = true;
+		this.gc.sessionDataBig.twitchLevelFeelings = true;
+		this.gc.sessionDataBig.twitchRewards = true;
+		this.gc.sessionDataBig.fanTranslationsOn = false;
+		this.gc.sessionDataBig.specialCharacterSizeFitting = false;
+		this.gc.sessionDataBig.usePolishCharacters = false;
+		this.gc.sessionDataBig.regionSetting = "Far";
 		this.gc.sessionDataBig.joystickAssignments = new List<int>();
 		this.gc.sessionDataBig.joystickAssignments.Add(0);
 		this.gc.sessionDataBig.joystickAssignments.Add(0);
@@ -780,6 +906,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.twitchChannel = string.Empty;
 			settingsSaveData.twitchOAuth = string.Empty;
 			settingsSaveData.twitchVoteDuration = 30;
+			Debug.LogError("HERE4");
 			settingsSaveData.twitchTraits = true;
 			settingsSaveData.twitchLevelFeelings = true;
 			settingsSaveData.twitchRewards = true;

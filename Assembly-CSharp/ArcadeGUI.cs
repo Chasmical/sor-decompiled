@@ -306,8 +306,8 @@ public class ArcadeGUI : MonoBehaviour
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		this.gc.audioHandler.Play(this.agent, "Spawn");
 		this.agent.mainGUI.HideEverything();
-		this.agent.mainGUI.HideToolbarAndOtherInfo();
 		this.CloseCharacterSelect();
+		this.agent.mainGUI.HideToolbarAndOtherInfo();
 		this.CloseContinue();
 		this.OpenPressStart();
 		this.RemovePlayer();

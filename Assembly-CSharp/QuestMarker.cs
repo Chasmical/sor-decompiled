@@ -417,6 +417,14 @@ public class QuestMarker : NetworkBehaviour
 		{
 			yield return null;
 		}
+		while (this.gc.playerAgent.name == "TempPlayerAgent")
+		{
+			yield return null;
+		}
+		while (!this.gc.playerAgent.setupStats)
+		{
+			yield return null;
+		}
 		if (this.gc.playerAgent.statusEffects.hasTrait("MapFilled"))
 		{
 			this.playerSeen = true;

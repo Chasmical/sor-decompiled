@@ -637,7 +637,7 @@ public class ScrollingMenu : MonoBehaviour
 		this.detailsText.text = string.Empty;
 		this.detailsImage.gameObject.SetActive(false);
 		this.SetInstructionText();
-		this.twitchCountdownLimit = this.gc.twitchFunctions.twitchCountdownLimit;
+		this.twitchCountdownLimit = this.gc.sessionDataBig.twitchVoteDuration;
 		this.twitchButtonNum = 0;
 		this.gc.twitchFunctions.voteCount = new int[20];
 		this.timeOnMenu = 0f;

@@ -209,119 +209,7 @@ public class ProTip : MonoBehaviour
 	public IEnumerator SetProTipLevelEnd()
 	{
 		Debug.Log("SetProTipLevelEnd");
-		base.gameObject.SetActive(true);
-		this.protipOnScreen = true;
-		string generatingFloorText;
-		string proTipText;
-		if (this.gc.sessionDataBig.nextLevelType == "HomeBase")
-		{
-			if (this.gc.demoMode)
-			{
-				generatingFloorText = "Get Psyched!";
-			}
-			else if (this.gc.loadLevel.switchLevelMessage == "CoopMode")
-			{
-				generatingFloorText = this.gc.nameDB.GetName("GeneratingHomeCoop", "Interface");
-			}
-			else if (this.gc.loadLevel.switchLevelMessage == "NoCoop")
-			{
-				generatingFloorText = this.gc.nameDB.GetName("GeneratingHomeNoCoop", "Interface");
-			}
-			else if (this.gc.loadLevel.switchLevelMessage == "SwitchedToKeyboard")
-			{
-				generatingFloorText = this.gc.nameDB.GetName("GeneratingHomeKeyboard", "Interface");
-			}
-			else if (this.gc.loadLevel.switchLevelMessage == "SwitchedToGamepad")
-			{
-				generatingFloorText = this.gc.nameDB.GetName("GeneratingHomeGamepad", "Interface");
-			}
-			else if (this.gc.levelType == "Tutorial")
-			{
-				generatingFloorText = this.gc.nameDB.GetName("GeneratingHomeFromTutorial", "Interface");
-			}
-			else
-			{
-				generatingFloorText = this.gc.nameDB.GetName("GeneratingHome", "Interface");
-			}
-			proTipText = string.Empty;
-		}
-		else if (this.gc.sessionDataBig.nextLevelType == "Attract")
-		{
-			generatingFloorText = "Get Psyched!";
-			proTipText = string.Empty;
-		}
-		else if (this.gc.sessionDataBig.nextLevelType == "Tutorial")
-		{
-			generatingFloorText = string.Empty;
-			proTipText = string.Empty;
-		}
-		else if (!this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
-		{
-			generatingFloorText = string.Empty;
-			proTipText = string.Empty;
-		}
-		else
-		{
-			if (this.gc.noSceneChanges)
-			{
-				this.SetupProtips();
-			}
-			int num = global::UnityEngine.Random.Range(0, this.proTips.Count);
-			this.gc.findFloorName();
-			generatingFloorText = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
-			string name = this.gc.nameDB.GetName("Protip", "Interface");
-			if (this.gc.floorNameNum != "0")
-			{
-				generatingFloorText = generatingFloorText + " " + this.gc.floorNameNum;
-			}
-			if (this.gc.debugMode)
-			{
-				proTipText = " ";
-			}
-			else
-			{
-				try
-				{
-					proTipText = name + ": " + this.gc.nameDB.GetName(this.proTips[num], "Dialogue");
-				}
-				catch
-				{
-					proTipText = " ";
-					this.proTips.Clear();
-				}
-			}
-			try
-			{
-				this.proTips.Remove(this.proTips[num]);
-			}
-			catch
-			{
-			}
-			if (this.proTips.Count == 0 && !this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.demoMode && !this.gc.debugMode)
-			{
-				this.gc.sessionDataBig.finishedEarlyProTips = true;
-			}
-		}
-		this.myText.text = generatingFloorText;
-		if (this.gc.sessionDataBig.nextLevelType != "HomeBase" && this.gc.sessionDataBig.nextLevelType != "Tutorial")
-		{
-			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
-			{
-				Text text = this.myText;
-				text.text += "\n";
-			}
-			Text text2 = this.myText;
-			text2.text += "\n0%";
-		}
-		Text text3 = this.myText;
-		text3.text = text3.text + "\n\n" + proTipText;
-		this.gc.sessionDataBig.generatingFloorText = generatingFloorText;
-		this.gc.sessionDataBig.proTipText = proTipText;
-		base.GetComponent<Canvas>().sortingOrder = 9;
-		if (this.gc.multiplayerMode)
-		{
-			this.SetupEscText();
-		}
+		this.SetActualText();
 		Resources.UnloadUnusedAssets();
 		yield return null;
 		if (!this.gc.multiplayerMode)
@@ -350,6 +238,123 @@ public class ProTip : MonoBehaviour
 			}
 		}
 		yield break;
+	}
+
+	public void SetActualText()
+	{
+		base.gameObject.SetActive(true);
+		this.protipOnScreen = true;
+		string text;
+		string text2;
+		if (this.gc.sessionDataBig.nextLevelType == "HomeBase")
+		{
+			if (this.gc.demoMode)
+			{
+				text = "Get Psyched!";
+			}
+			else if (this.gc.loadLevel.switchLevelMessage == "CoopMode")
+			{
+				text = this.gc.nameDB.GetName("GeneratingHomeCoop", "Interface");
+			}
+			else if (this.gc.loadLevel.switchLevelMessage == "NoCoop")
+			{
+				text = this.gc.nameDB.GetName("GeneratingHomeNoCoop", "Interface");
+			}
+			else if (this.gc.loadLevel.switchLevelMessage == "SwitchedToKeyboard")
+			{
+				text = this.gc.nameDB.GetName("GeneratingHomeKeyboard", "Interface");
+			}
+			else if (this.gc.loadLevel.switchLevelMessage == "SwitchedToGamepad")
+			{
+				text = this.gc.nameDB.GetName("GeneratingHomeGamepad", "Interface");
+			}
+			else if (this.gc.levelType == "Tutorial")
+			{
+				text = this.gc.nameDB.GetName("GeneratingHomeFromTutorial", "Interface");
+			}
+			else
+			{
+				text = this.gc.nameDB.GetName("GeneratingHome", "Interface");
+			}
+			text2 = string.Empty;
+		}
+		else if (this.gc.sessionDataBig.nextLevelType == "Attract")
+		{
+			text = "Get Psyched!";
+			text2 = string.Empty;
+		}
+		else if (this.gc.sessionDataBig.nextLevelType == "Tutorial")
+		{
+			text = string.Empty;
+			text2 = string.Empty;
+		}
+		else if (!this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
+		{
+			text = string.Empty;
+			text2 = string.Empty;
+		}
+		else
+		{
+			if (this.gc.noSceneChanges)
+			{
+				this.SetupProtips();
+			}
+			int num = global::UnityEngine.Random.Range(0, this.proTips.Count);
+			this.gc.findFloorName();
+			text = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
+			string name = this.gc.nameDB.GetName("Protip", "Interface");
+			if (this.gc.floorNameNum != "0")
+			{
+				text = text + " " + this.gc.floorNameNum;
+			}
+			if (this.gc.debugMode)
+			{
+				text2 = " ";
+			}
+			else
+			{
+				try
+				{
+					text2 = name + ": " + this.gc.nameDB.GetName(this.proTips[num], "Dialogue");
+				}
+				catch
+				{
+					text2 = " ";
+					this.proTips.Clear();
+				}
+			}
+			try
+			{
+				this.proTips.Remove(this.proTips[num]);
+			}
+			catch
+			{
+			}
+			if (this.proTips.Count == 0 && !this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.demoMode && !this.gc.debugMode)
+			{
+				this.gc.sessionDataBig.finishedEarlyProTips = true;
+			}
+		}
+		this.myText.text = text;
+		if (this.gc.sessionDataBig.nextLevelType != "HomeBase" && this.gc.sessionDataBig.nextLevelType != "Tutorial")
+		{
+			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
+			{
+				Text text3 = this.myText;
+				text3.text += "\n";
+			}
+			Text text4 = this.myText;
+			text4.text += "\n0%";
+		}
+		Text text5 = this.myText;
+		text5.text = text5.text + "\n\n" + text2;
+		this.gc.sessionDataBig.generatingFloorText = text;
+		this.gc.sessionDataBig.proTipText = text2;
+		base.GetComponent<Canvas>().sortingOrder = 9;
+		if (this.gc.multiplayerMode)
+		{
+			this.SetupEscText();
+		}
 	}
 
 	private IEnumerator QuitLate()

@@ -99,6 +99,8 @@ public class StatsScreen : MonoBehaviour
 
 	public bool wasShowingStats;
 
+	public bool didSetFourPlayerVals;
+
 	private float MinScroll = 177f;
 
 	private float MaxScroll;
@@ -134,8 +136,22 @@ public class StatsScreen : MonoBehaviour
 
 	private void Start()
 	{
-		if (this.gc.fourPlayerMode)
+		this.SetFourPlayerVals();
+		if (this.gc.changeFont)
 		{
+			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text in componentsInChildren)
+			{
+				this.gc.SetFont(text);
+			}
+		}
+	}
+
+	public void SetFourPlayerVals()
+	{
+		if (this.gc.fourPlayerMode && !this.didSetFourPlayerVals)
+		{
+			this.didSetFourPlayerVals = true;
 			Transform transform = this.tr.Find("ScrollViewStatsScreen").transform.Find("Content").transform;
 			this.ContentRef = transform.GetComponent<RectTransform>();
 			this.TransRef = this.myScrollbar.GetComponent<RectTransform>();
@@ -158,14 +174,6 @@ public class StatsScreen : MonoBehaviour
 			this.backgroundImage.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
 			this.panelEdges.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
 			this.instructionText.rectTransform.localPosition = new Vector2(this.instructionText.rectTransform.localPosition.x, -80f);
-		}
-		if (this.gc.changeFont)
-		{
-			Text[] componentsInChildren = this.tr.GetComponentsInChildren<Text>(true);
-			foreach (Text text in componentsInChildren)
-			{
-				this.gc.SetFont(text);
-			}
 		}
 	}
 
@@ -1014,7 +1022,7 @@ public class StatsScreen : MonoBehaviour
 		{
 			return;
 		}
-		if (!this.dontChangeStats && this.gc.gameEventsStarted)
+		if (!this.dontChangeStats && this.gc.gameEventsStarted && this.gc.loadComplete)
 		{
 			this.ShowStats();
 			this.wasShowingStats = true;

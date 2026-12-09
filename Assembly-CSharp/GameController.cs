@@ -84,13 +84,13 @@ public class GameController : MonoBehaviour
 
 	public int levelShape;
 
-	public bool holeLevel;
-
 	public string levelFeeling;
 
 	public bool level6Ready;
 
 	public bool basicSpawns;
+
+	public bool noSceneChangeMainMenu;
 
 	public int __________________;
 
@@ -119,6 +119,8 @@ public class GameController : MonoBehaviour
 	public bool player2Joy;
 
 	public bool scaledDown;
+
+	public bool holeLevel;
 
 	public bool allChunks;
 
@@ -1285,6 +1287,10 @@ public class GameController : MonoBehaviour
 				yield return null;
 			}
 		}
+		if (this.consoleVersion)
+		{
+			yield return null;
+		}
 		this.saveLoad.loadedSettings = false;
 		this.saveLoad.loadedTechSettings = false;
 		this.sessionDataBig.RealAwake();
@@ -2264,6 +2270,13 @@ public class GameController : MonoBehaviour
 				this.playerAgent4.mainGUI.characterSelectScript.RealStartB();
 			}
 			this.playerAgent.mainGUI.characterSelectScript.RealStartB();
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent.mainGUI.statsScreenScript.SetFourPlayerVals();
+				this.playerAgent2.mainGUI.statsScreenScript.SetFourPlayerVals();
+				this.playerAgent3.mainGUI.statsScreenScript.SetFourPlayerVals();
+				this.playerAgent4.mainGUI.statsScreenScript.SetFourPlayerVals();
+			}
 			this.mainGUI.questSheetScript.StartRealB();
 			this.stats.RealStart();
 			for (int i = 0; i < this.mainGUI.invInterface.Slots.Count; i++)

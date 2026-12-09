@@ -389,13 +389,20 @@ public class Fire : PlayfieldObject
 
 	public override void DestroyMe()
 	{
-		if (this.destroying && this.gc.serverPlayer)
+		if (!this.gc.levelTransitioning)
 		{
-			return;
+			if (this.destroying && this.gc.serverPlayer)
+			{
+				return;
+			}
+			if (this.destroyingOnClient && !this.gc.serverPlayer)
+			{
+				return;
+			}
 		}
-		if (this.destroyingOnClient && !this.gc.serverPlayer)
+		else
 		{
-			return;
+			base.StopAllCoroutines();
 		}
 		if (this.danger != null && this.danger.dangerSize == "ChunkSize")
 		{

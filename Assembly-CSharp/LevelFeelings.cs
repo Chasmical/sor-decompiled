@@ -139,6 +139,10 @@ public class LevelFeelings : MonoBehaviour
 				{
 					flag = false;
 				}
+				if (this.gc.demoMode)
+				{
+					flag = false;
+				}
 			}
 			if (text == "Lockdown")
 			{

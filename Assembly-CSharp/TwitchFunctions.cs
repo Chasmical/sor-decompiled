@@ -21,8 +21,6 @@ public class TwitchFunctions : MonoBehaviour
 
 	public Image twitchBackground;
 
-	public int twitchCountdownLimit;
-
 	public int timerCount;
 
 	public List<string> voterList1 = new List<string>();
@@ -50,14 +48,6 @@ public class TwitchFunctions : MonoBehaviour
 		this.twitchCountText = this.twitchVote.transform.Find("TwitchCountText").GetComponent<Text>();
 		this.twitchVoteText = this.twitchVote.transform.Find("TwitchVoteText").GetComponent<Text>();
 		this.twitchBackground = this.twitchVote.transform.Find("Image").GetComponent<Image>();
-		if (this.gc.debugMode)
-		{
-			this.twitchCountdownLimit = 10;
-		}
-		else
-		{
-			this.twitchCountdownLimit = this.gc.sessionDataBig.twitchVoteDuration;
-		}
 		if (TwitchChatClient.singleton != null && (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && this.gc.debugMode)
 		{
 			TwitchChatClient.singleton.AddChatListener(new ChatMessageNotificationDelegate(this.OnChatMessage));
@@ -91,7 +81,14 @@ public class TwitchFunctions : MonoBehaviour
 		if (!this.justStartedNewVote)
 		{
 			this.numOptions = myOptions;
-			this.timerCount = this.twitchCountdownLimit;
+			if (this.gc.debugMode)
+			{
+				this.timerCount = 10;
+			}
+			else
+			{
+				this.timerCount = this.gc.sessionDataBig.twitchVoteDuration;
+			}
 			this.twitchVote.SetActive(true);
 			this.twitchBackground.gameObject.SetActive(true);
 			base.StartCoroutine(this.ChangeTimer2());

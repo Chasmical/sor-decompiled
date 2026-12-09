@@ -3776,7 +3776,7 @@ public class PlayerControl : MonoBehaviour
 
 	public bool pressButtonDown(string buttonName, Agent myAgent)
 	{
-		return (!this.cantPressButtons || this.gc.mainGUI.openedScrollingMenu || myAgent.mainGUI.openedScrollingMenuPersonal) && this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(buttonName);
+		return (!this.cantPressButtons || this.gc.mainGUI.openedScrollingMenu || myAgent.mainGUI.openedScrollingMenuPersonal) && myAgent.isPlayer != 0 && this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(buttonName);
 	}
 
 	public bool mouseButtonDown(int buttonNum)
