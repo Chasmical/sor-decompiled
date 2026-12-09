@@ -2048,7 +2048,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.interactingAgent != null)
 		{
-			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+			this.gc.OwnCheck(this.interactingAgent, this.go, "Operating", 0);
 		}
 		yield return new WaitForSeconds(0.4f);
 		yield break;

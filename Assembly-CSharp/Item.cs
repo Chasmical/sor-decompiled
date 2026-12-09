@@ -166,6 +166,8 @@ public class Item : PlayfieldObject
 
 	public ItemHitboxStay itemHitboxStay;
 
+	public int timeInWall;
+
 	private bool cantExitWater;
 
 	public virtual void UseItem()
@@ -415,6 +417,7 @@ public class Item : PlayfieldObject
 			this.hasDanger = false;
 			this.turnedIntoWreckage2 = false;
 			this.canCleanUp = false;
+			this.timeInWall = 0;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -847,11 +850,6 @@ public class Item : PlayfieldObject
 			base.Networkinteractable = false;
 			this.SetCantPickUp(true);
 			this.objectSprite.dangerous = true;
-			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
-			this.hasDanger = true;
-			this.danger.noFlee = true;
-			this.dangerPenaltyAmount = 100000;
-			this.danger.avoidInCombat = true;
 			break;
 		case "Grenade":
 			this.timer = 1f;
@@ -1064,6 +1062,10 @@ public class Item : PlayfieldObject
 					this.invItem.addStatusEffect(agent4, this.owner);
 					this.gc.audioHandler.Play(this, "Paralyzer");
 					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
+					if (this.owner != null && agent4.movement.HasLOSAgent360(this.owner))
+					{
+						agent4.relationships.AddRelHate(this.owner, 5);
+					}
 					this.DestroyMeFromClient();
 				}
 			}
@@ -1281,6 +1283,7 @@ public class Item : PlayfieldObject
 			{
 				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Huge", false, -1, false, true);
 				explosion.agent = this.owner;
+				explosion.realSource = this;
 				this.DestroyMeFromClient();
 				return true;
 			}
@@ -1296,6 +1299,7 @@ public class Item : PlayfieldObject
 					explosion5 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, false);
 				}
 				explosion5.agent = this.owner;
+				explosion5.realSource = this;
 				this.DestroyMeFromClient();
 				this.DestroyMe();
 				return true;
@@ -2122,6 +2126,25 @@ public class Item : PlayfieldObject
 		else if (this.isWreckage && (this.curTileData.hole || this.curTileData.conveyorBelt))
 		{
 			this.DestroyMe();
+		}
+		else if (this.gc.serverPlayer && !this.isWreckage && (this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Glass))
+		{
+			this.timeInWall++;
+			if ((float)this.timeInWall >= 5f * (1f / Time.timeScale))
+			{
+				Vector3 position = this.tr.position;
+				this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 1f, 3f, true, false);
+				if (this.tr.position == position)
+				{
+					this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 1f, 6f, true, false);
+				}
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
+				this.gc.audioHandler.Play(this, "Spawn");
+			}
+		}
+		else
+		{
+			this.timeInWall = 0;
 		}
 		if (!this.isWreckage || this.isGiblet)
 		{

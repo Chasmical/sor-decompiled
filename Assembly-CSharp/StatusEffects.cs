@@ -1549,7 +1549,9 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.hoistingObject.tr.position = this.agent.tr.position;
 			this.agent.hoistingObject.DestroyMe();
-			this.agent.inventory.equippedWeapon = this.agent.inventory.fist;
+			this.agent.inventory.DontPlayPickupSounds(true);
+			this.agent.inventory.EquipWeapon(this.agent.inventory.fist);
+			this.agent.inventory.DontPlayPickupSounds(false);
 			this.agent.hoistingObject = null;
 			this.agent.isHoisting = false;
 		}
@@ -3087,11 +3089,9 @@ public class StatusEffects : MonoBehaviour
 				this.AddictCheck();
 				break;
 			case "Dizzy":
-				this.AddictCheck();
 				flag4 = true;
 				break;
 			case "DizzyB":
-				this.AddictCheck();
 				flag4 = true;
 				break;
 			case "Drunk":
@@ -3389,35 +3389,40 @@ public class StatusEffects : MonoBehaviour
 						break;
 					}
 					IL_06C6:
-					if (this.agent.tranqTime != 11 || this.agent.statusEffects.hasStatusEffect("Invincible"))
+					if (this.agent.tranqTime != 11)
 					{
-						goto IL_08B3;
+						goto IL_08D9;
 					}
-					this.agent.NetworkknockedOut = true;
-					this.gc.tileInfo.DirtyWalls();
-					this.agent.lastHitByAgent = this.agent.tranqer;
-					this.agent.justHitByAgent2 = this.agent.tranqer;
-					this.agent.healthBeforeKnockout = this.agent.health;
-					this.agent.deathMethod = "Tranquilized";
-					if (this.agent.tranqer != null)
+					if (!this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
-						this.agent.deathKiller = this.agent.tranqer.agentName;
+						this.agent.NetworkknockedOut = true;
+						this.gc.tileInfo.DirtyWalls();
+						this.agent.lastHitByAgent = this.agent.tranqer;
+						this.agent.justHitByAgent2 = this.agent.tranqer;
+						this.agent.healthBeforeKnockout = this.agent.health;
+						this.agent.deathMethod = "Tranquilized";
+						if (this.agent.tranqer != null)
+						{
+							this.agent.deathKiller = this.agent.tranqer.agentName;
+						}
+						this.ChangeHealth(-200f);
+						this.agent.tranqTime = 0;
+						string rel = this.agent.relationships.GetRel(this.agent.tranqer);
+						if (rel != "Aligned" && rel != "Submissive")
+						{
+							this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
+							this.agent.Networkdead = false;
+							this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
+							this.agent.Networkdead = true;
+						}
+						goto IL_08D9;
 					}
-					this.ChangeHealth(-200f);
 					this.agent.tranqTime = 0;
-					string rel = this.agent.relationships.GetRel(this.agent.tranqer);
-					if (rel != "Aligned" && rel != "Submissive")
-					{
-						this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
-						this.agent.Networkdead = false;
-						this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
-						this.agent.Networkdead = true;
-						goto IL_08B3;
-					}
-					goto IL_08B3;
+					this.RemoveStatusEffect("Tranquilized");
+					goto IL_08D9;
 					goto IL_06C6;
 				}
-				IL_08B3:
+				IL_08D9:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -3894,6 +3899,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.objectSprite.frozen = true;
 				this.agent.objectSprite.agentColorDirty = true;
 				this.CantDoAnything();
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 				this.agent.Say(string.Empty, true);
 				break;
 			case "Giant":
@@ -5339,7 +5345,7 @@ public class StatusEffects : MonoBehaviour
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified && !agent.objectMultExtra.hidden && !agent.sawBiteList.Contains(myBitingAgent))
+					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified && !agent.objectMultExtra.hidden && !agent.sawBiteList.Contains(myBitingAgent) && !agent.statusEffects.hasSpecialAbility("Bite"))
 					{
 						string rel = agent.relationships.GetRel(this.agent);
 						if (rel == "Neutral" || rel == "Friendly")

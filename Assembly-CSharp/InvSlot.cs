@@ -2333,6 +2333,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						{
 						}
 						int num6 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)((float)this.item.itemValue - num5), "AmmoDispenser"), 0, 9999);
+						if (num6 == 0 && this.item.invItemCount != this.item.maxAmmo)
+						{
+							num6 = 1;
+						}
 						if (this.previousPrice != num6)
 						{
 							this.toolbarNumText.text = "$" + num6;

@@ -1811,7 +1811,7 @@ public class TileInfo : MonoBehaviour
 			for (int j = 0; j < this.gc.firesList.Count; j++)
 			{
 				Fire fire = this.gc.firesList[j];
-				if (fire.burningObject == gameObject && !fire.destroying)
+				if ((fire.burningObject == gameObject || (fire.curTileData.posX == tileData.posX && fire.curTileData.posY == tileData.posY)) && !fire.destroying)
 				{
 					fire.timeLeft = 0f;
 					fire.DestroyMe();
@@ -2872,6 +2872,10 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
+			else if (this.IsOverlapping(vector, "Danger2"))
+			{
+				flag = true;
+			}
 			if (!flag)
 			{
 				return vector;
@@ -3053,6 +3057,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (this.IsOverlapping(vector, "Anything") && accountForObstacles)
+			{
+				flag = true;
+			}
+			else if (this.IsOverlapping(vector, "Danger2") && accountForObstacles)
 			{
 				flag = true;
 			}

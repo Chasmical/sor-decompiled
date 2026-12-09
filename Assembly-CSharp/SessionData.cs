@@ -788,124 +788,208 @@ public class SessionData : MonoBehaviour
 		Debug.Log(string.Concat(new object[] { "RetrieveInventory3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
 		GameController gameController = GameController.gameController;
 		List<InvItem> list = new List<InvItem>();
-		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
+		try
 		{
-			foreach (InvItem invItem in myAgent.inventory.InvItemList)
+			if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
-				if (invItem.justAddedForNewCharacterEveryLevel)
+				foreach (InvItem invItem in myAgent.inventory.InvItemList)
 				{
-					list.Add(invItem);
-				}
-			}
-		}
-		myAgent.inventory.InvItemList.Clear();
-		myAgent.inventory.InvItemList = this.invItemList[playerNum];
-		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
-		{
-			bool flag = false;
-			int num = 0;
-			do
-			{
-				num++;
-				flag = false;
-				foreach (InvItem invItem2 in myAgent.inventory.InvItemList)
-				{
-					if (invItem2.CharacterExclusiveSpecificCharacter(this.previousAgentName[playerNum]))
+					if (invItem.justAddedForNewCharacterEveryLevel)
 					{
-						myAgent.inventory.DestroyItem(invItem2);
-						flag = true;
-						break;
+						list.Add(invItem);
 					}
 				}
 			}
-			while (flag && num < 20);
-			foreach (InvItem invItem3 in list)
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 1");
+		}
+		try
+		{
+			myAgent.inventory.InvItemList.Clear();
+			myAgent.inventory.InvItemList = this.invItemList[playerNum];
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 2");
+		}
+		try
+		{
+			if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
-				if (!myAgent.inventory.hasEmptySlot())
+				bool flag = false;
+				int num = 0;
+				do
 				{
-					foreach (InvItem invItem4 in myAgent.inventory.InvItemList)
+					num++;
+					flag = false;
+					foreach (InvItem invItem2 in myAgent.inventory.InvItemList)
 					{
-						if (!invItem4.CantDrop(this.previousAgentName[playerNum]))
+						if (invItem2.CharacterExclusiveSpecificCharacter(this.previousAgentName[playerNum]))
 						{
-							Item item = myAgent.inventory.DropItem(invItem4);
-							myAgent.inventory.DropItemAtStart(item);
+							myAgent.inventory.DestroyItem(invItem2);
+							flag = true;
 							break;
 						}
 					}
 				}
-				myAgent.inventory.AddItem(invItem3);
-				invItem3.justAddedForNewCharacterEveryLevel = false;
-			}
-		}
-		if (this.invItemList[playerNum] == null)
-		{
-			Debug.LogError("Couldn't retrieve inventory for player " + playerNum);
-			return;
-		}
-		foreach (InvItem invItem5 in this.invItemList[playerNum])
-		{
-			invItem5.agent = myAgent;
-			invItem5.database = myAgent.inventory;
-			invItem5.invInterface = myAgent.mainGUI.invInterface;
-			if (invItem5.invItemName == "Money")
-			{
-				myAgent.inventory.money = invItem5;
-			}
-		}
-		this.invItemList[playerNum] = null;
-		if (this.equippedWeapon[playerNum] != null && this.equippedWeapon[playerNum].invItemName != null)
-		{
-			InvItem invItem6 = myAgent.inventory.FindItemWithCount(this.equippedWeapon[playerNum].invItemName, this.equippedWeapon[playerNum].invItemCount);
-			if (invItem6 != null)
-			{
-				invItem6.equipped = false;
-				myAgent.inventory.EquipWeapon(invItem6, false);
-			}
-		}
-		if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.equippedSpecialAbility[playerNum] != null && this.equippedSpecialAbility[playerNum].invItemName != null)
-		{
-			this.equippedSpecialAbility[playerNum].equipped = false;
-			myAgent.statusEffects.GiveSpecialAbility(this.equippedSpecialAbility[playerNum].invItemName);
-			if (myAgent.isPlayer > 0 && myAgent.localPlayer)
-			{
-				myAgent.inventory.buffDisplay.AddSpecialAbility();
-			}
-		}
-		if (this.equippedArmor[playerNum] != null && this.equippedArmor[playerNum].invItemName != null)
-		{
-			InvItem invItem7 = myAgent.inventory.FindItemWithCount(this.equippedArmor[playerNum].invItemName, this.equippedArmor[playerNum].invItemCount);
-			if (invItem7 != null)
-			{
-				invItem7.equipped = false;
-				myAgent.inventory.EquipArmor(invItem7, false);
-			}
-		}
-		if (this.equippedArmorHead[playerNum] != null && this.equippedArmorHead[playerNum].invItemName != null)
-		{
-			InvItem invItem8 = myAgent.inventory.FindItemWithCount(this.equippedArmorHead[playerNum].invItemName, this.equippedArmorHead[playerNum].invItemCount);
-			if (invItem8 != null)
-			{
-				invItem8.equipped = false;
-				if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0) || !this.equippedArmorHead[playerNum].permanentHeadPiece)
+				while (flag && num < 20);
+				foreach (InvItem invItem3 in list)
 				{
-					myAgent.inventory.EquipArmorHead(invItem8, false);
+					if (!myAgent.inventory.hasEmptySlot())
+					{
+						foreach (InvItem invItem4 in myAgent.inventory.InvItemList)
+						{
+							if (!invItem4.CantDrop(this.previousAgentName[playerNum]))
+							{
+								Item item = myAgent.inventory.DropItem(invItem4);
+								myAgent.inventory.DropItemAtStart(item);
+								break;
+							}
+						}
+					}
+					myAgent.inventory.AddItem(invItem3);
+					invItem3.justAddedForNewCharacterEveryLevel = false;
 				}
 			}
 		}
-		if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.defaultArmorHead[playerNum] != null && this.defaultArmorHead[playerNum].invItemName != null)
+		catch
 		{
-			myAgent.inventory.defaultArmorHead = this.defaultArmorHead[playerNum];
-			myAgent.agentHitboxScript.prevDir = "XX";
+			Debug.LogError("FAILED RETRIEVEINVENTORY 3");
 		}
-		if ((myAgent.agentName == "Slavemaster" || myAgent.statusEffects.hasSpecialAbility("Enslave")) && myAgent.isPlayer != 0)
+		try
 		{
-			InvItem invItem9 = myAgent.inventory.FindItem("SlaveHelmetRemote");
-			if (invItem9 != null)
+			if (this.invItemList[playerNum] == null)
 			{
-				invItem9.invItemCount = 3;
+				Debug.LogError("Couldn't retrieve inventory for player " + playerNum);
+				return;
 			}
 		}
-		myAgent.inventory.RechargeItemsFully();
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 4");
+		}
+		try
+		{
+			foreach (InvItem invItem5 in this.invItemList[playerNum])
+			{
+				invItem5.agent = myAgent;
+				invItem5.database = myAgent.inventory;
+				invItem5.invInterface = myAgent.mainGUI.invInterface;
+				if (invItem5.invItemName == "Money")
+				{
+					myAgent.inventory.money = invItem5;
+				}
+			}
+			this.invItemList[playerNum] = null;
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 5");
+		}
+		try
+		{
+			if (this.equippedWeapon[playerNum] != null && this.equippedWeapon[playerNum].invItemName != null)
+			{
+				InvItem invItem6 = myAgent.inventory.FindItemWithCount(this.equippedWeapon[playerNum].invItemName, this.equippedWeapon[playerNum].invItemCount);
+				if (invItem6 != null)
+				{
+					invItem6.equipped = false;
+					myAgent.inventory.EquipWeapon(invItem6, false);
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 6");
+		}
+		try
+		{
+			if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.equippedSpecialAbility[playerNum] != null && this.equippedSpecialAbility[playerNum].invItemName != null)
+			{
+				this.equippedSpecialAbility[playerNum].equipped = false;
+				myAgent.statusEffects.GiveSpecialAbility(this.equippedSpecialAbility[playerNum].invItemName);
+				if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+				{
+					myAgent.inventory.buffDisplay.AddSpecialAbility();
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 7");
+		}
+		try
+		{
+			if (this.equippedArmor[playerNum] != null && this.equippedArmor[playerNum].invItemName != null)
+			{
+				InvItem invItem7 = myAgent.inventory.FindItemWithCount(this.equippedArmor[playerNum].invItemName, this.equippedArmor[playerNum].invItemCount);
+				if (invItem7 != null)
+				{
+					invItem7.equipped = false;
+					myAgent.inventory.EquipArmor(invItem7, false);
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 8");
+		}
+		try
+		{
+			if (this.equippedArmorHead[playerNum] != null && this.equippedArmorHead[playerNum].invItemName != null)
+			{
+				InvItem invItem8 = myAgent.inventory.FindItemWithCount(this.equippedArmorHead[playerNum].invItemName, this.equippedArmorHead[playerNum].invItemCount);
+				if (invItem8 != null)
+				{
+					invItem8.equipped = false;
+					if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0) || !this.equippedArmorHead[playerNum].permanentHeadPiece)
+					{
+						myAgent.inventory.EquipArmorHead(invItem8, false);
+					}
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 9");
+		}
+		try
+		{
+			if ((!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0)) && this.defaultArmorHead[playerNum] != null && this.defaultArmorHead[playerNum].invItemName != null)
+			{
+				myAgent.inventory.defaultArmorHead = this.defaultArmorHead[playerNum];
+				myAgent.agentHitboxScript.prevDir = "XX";
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 10");
+		}
+		try
+		{
+			if ((myAgent.agentName == "Slavemaster" || myAgent.statusEffects.hasSpecialAbility("Enslave")) && myAgent.isPlayer != 0)
+			{
+				InvItem invItem9 = myAgent.inventory.FindItem("SlaveHelmetRemote");
+				if (invItem9 != null)
+				{
+					invItem9.invItemCount = 3;
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 11");
+		}
+		try
+		{
+			myAgent.inventory.RechargeItemsFully();
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 12");
+		}
 		gameController = null;
 	}
 
@@ -1055,121 +1139,170 @@ public class SessionData : MonoBehaviour
 		{
 			yield return null;
 		}
-		if (gc.multiplayerMode && playerNum > 0)
+		try
 		{
-			for (int i = 0; i < gc.playerAgentList.Count; i++)
+			if (gc.multiplayerMode && playerNum > 0)
 			{
-				if (gc.playerAgentList[i].playerColor == playerNum)
+				for (int i = 0; i < gc.playerAgentList.Count; i++)
 				{
-					myAgent = gc.playerAgentList[i];
-					break;
+					if (gc.playerAgentList[i].playerColor == playerNum)
+					{
+						myAgent = gc.playerAgentList[i];
+						break;
+					}
+				}
+			}
+			else
+			{
+				for (int j = 0; j < gc.playerAgentList.Count; j++)
+				{
+					if (gc.playerAgentList[j].isPlayer == playerNum)
+					{
+						myAgent = gc.playerAgentList[j];
+						break;
+					}
 				}
 			}
 		}
-		else
+		catch
 		{
-			for (int j = 0; j < gc.playerAgentList.Count; j++)
-			{
-				if (gc.playerAgentList[j].isPlayer == playerNum)
-				{
-					myAgent = gc.playerAgentList[j];
-					break;
-				}
-			}
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 1");
 		}
 		if (myAgent == null)
 		{
 			myAgent = npcAgent;
 		}
-		myAgent.ghost = this.ghost[playerNum];
-		if (!gc.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
+		try
 		{
-			myAgent.zombified = this.zombified[playerNum];
-			myAgent.loud = this.loud[playerNum];
-			myAgent.shapeShifter = this.shapeShifter[playerNum];
-			myAgent.inhuman = this.inhuman[playerNum];
-			myAgent.enforcer = this.enforcer[playerNum];
-			myAgent.shirtless = this.shirtless[playerNum];
-			myAgent.pantsless = this.pantsless[playerNum];
-			myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
-			try
+			myAgent.ghost = this.ghost[playerNum];
+			if (!gc.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 			{
-				myAgent.upperCrusty = this.upperCrusty[playerNum];
-			}
-			catch
-			{
-			}
-		}
-		else
-		{
-			try
-			{
-				bool flag = false;
-				for (int k = 0; k < myAgent.statusEffects.TraitList.Count; k++)
-				{
-					Trait trait = myAgent.statusEffects.TraitList[k];
-					if (trait.traitName == "UpperCrusty" && trait.addedInGame)
-					{
-						flag = true;
-					}
-				}
-				if (flag)
+				myAgent.zombified = this.zombified[playerNum];
+				myAgent.loud = this.loud[playerNum];
+				myAgent.shapeShifter = this.shapeShifter[playerNum];
+				myAgent.inhuman = this.inhuman[playerNum];
+				myAgent.enforcer = this.enforcer[playerNum];
+				myAgent.shirtless = this.shirtless[playerNum];
+				myAgent.pantsless = this.pantsless[playerNum];
+				myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
+				try
 				{
 					myAgent.upperCrusty = this.upperCrusty[playerNum];
 				}
-			}
-			catch
-			{
-			}
-		}
-		myAgent.confused = this.confused[playerNum];
-		myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
-		myAgent.mutinous = this.mutinous[playerNum];
-		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
-		myAgent.scary = this.scary[playerNum];
-		if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
-		{
-			gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
-		}
-		if (myAgent.ghost)
-		{
-			base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
-		}
-		if (myAgent.statusEffects.hasTrait("Diminutive"))
-		{
-			myAgent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, myAgent.agentSpriteTransform.localScale.z);
-		}
-		if (myAgent.isPlayer > 0 || myAgent.playerColor != 0)
-		{
-			if (myAgent.localPlayer)
-			{
-				foreach (Trait trait2 in myAgent.statusEffects.TraitList)
+				catch
 				{
-					if (!myAgent.statusEffects.hasStatusEffect(trait2.traitName) && trait2.addedInGame && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(trait2.traitName))
+				}
+			}
+			else
+			{
+				try
+				{
+					bool flag = false;
+					for (int k = 0; k < myAgent.statusEffects.TraitList.Count; k++)
 					{
-						myAgent.statusEffects.myTraitDisplay.AddDisplayPiece(null, trait2);
+						Trait trait = myAgent.statusEffects.TraitList[k];
+						if (trait.traitName == "UpperCrusty" && trait.addedInGame)
+						{
+							flag = true;
+						}
+					}
+					if (flag)
+					{
+						myAgent.upperCrusty = this.upperCrusty[playerNum];
 					}
 				}
-				foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)
+				catch
 				{
-					if (statusEffect.statusEffectName != "Ghost" && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(statusEffect.statusEffectName))
-					{
-						myAgent.statusEffects.myStatusEffectDisplay.AddDisplayPiece(statusEffect, null);
-					}
 				}
-				myAgent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
-				myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
 			}
-			if (myAgent.statusEffects.hasStatusEffect("InDebt"))
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 2");
+		}
+		try
+		{
+			myAgent.confused = this.confused[playerNum];
+			myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
+			myAgent.mutinous = this.mutinous[playerNum];
+			myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
+			myAgent.scary = this.scary[playerNum];
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 3");
+		}
+		try
+		{
+			if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
 			{
-				myAgent.statusEffects.RemoveStatusEffect("InDebt");
-				myAgent.statusEffects.AddStatusEffect("InDebt2");
+				gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
 			}
-			else if (myAgent.statusEffects.hasStatusEffect("InDebt2"))
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 4");
+		}
+		try
+		{
+			if (myAgent.ghost)
 			{
-				myAgent.statusEffects.RemoveStatusEffect("InDebt2");
-				myAgent.statusEffects.AddStatusEffect("InDebt3");
+				base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
 			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 5");
+		}
+		try
+		{
+			if (myAgent.statusEffects.hasTrait("Diminutive"))
+			{
+				myAgent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, myAgent.agentSpriteTransform.localScale.z);
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 6");
+		}
+		try
+		{
+			if (myAgent.isPlayer > 0 || myAgent.playerColor != 0)
+			{
+				if (myAgent.localPlayer)
+				{
+					foreach (Trait trait2 in myAgent.statusEffects.TraitList)
+					{
+						if (!myAgent.statusEffects.hasStatusEffect(trait2.traitName) && trait2.addedInGame && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(trait2.traitName))
+						{
+							myAgent.statusEffects.myTraitDisplay.AddDisplayPiece(null, trait2);
+						}
+					}
+					foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)
+					{
+						if (statusEffect.statusEffectName != "Ghost" && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(statusEffect.statusEffectName))
+						{
+							myAgent.statusEffects.myStatusEffectDisplay.AddDisplayPiece(statusEffect, null);
+						}
+					}
+					myAgent.statusEffects.myStatusEffectDisplay.RefreshStatusEffectText();
+					myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+				}
+				if (myAgent.statusEffects.hasStatusEffect("InDebt"))
+				{
+					myAgent.statusEffects.RemoveStatusEffect("InDebt");
+					myAgent.statusEffects.AddStatusEffect("InDebt2");
+				}
+				else if (myAgent.statusEffects.hasStatusEffect("InDebt2"))
+				{
+					myAgent.statusEffects.RemoveStatusEffect("InDebt2");
+					myAgent.statusEffects.AddStatusEffect("InDebt3");
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 7");
 		}
 		Debug.Log(string.Concat(new object[] { "RetrievedAllData: ", myAgent, " - ", myAgent.playerUniqueID }));
 		myAgent.retrievedAllData = true;

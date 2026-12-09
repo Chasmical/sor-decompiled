@@ -366,7 +366,7 @@ public class LevelFeelings : MonoBehaviour
 			for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 			{
 				Agent agent7 = this.gc.agentList[num9];
-				if (agent7.isPlayer == 0 && !agent7.QuestInvolvementFull() && agent7.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent7.tr.position).prison == 0 && !agent7.ghost && agent7.gang == 0 && agent7.agentName != "UpperCruster" && agent7.agentName != "ButlerBot" && agent7.agentName != "CopBot" && agent7.agentName != "Alien" && !agent7.enforcer && (!(agent7.agentName == "Slavemaster") || (!(agent7.agentName == "Slavemaster") && !agent7.statusEffects.hasSpecialAbility("Enslave") && !(agent7.agentName == "Slave"))))
+				if (agent7.isPlayer == 0 && !agent7.QuestInvolvementFull() && agent7.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent7.tr.position).prison == 0 && !agent7.ghost && agent7.gang == 0 && agent7.agentName != "UpperCruster" && agent7.agentName != "ButlerBot" && agent7.agentName != "CopBot" && agent7.agentName != "Alien" && !agent7.enforcer && !agent7.arenaBattler && (!(agent7.agentName == "Slavemaster") || (!(agent7.agentName == "Slavemaster") && !agent7.statusEffects.hasSpecialAbility("Enslave") && !(agent7.agentName == "Slave"))))
 				{
 					bool flag = true;
 					for (int num10 = 0; num10 < this.gc.playerAgentList.Count; num10++)

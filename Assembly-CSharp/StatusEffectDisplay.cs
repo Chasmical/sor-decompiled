@@ -195,7 +195,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		{
 			for (int i = 0; i < this.textPieces.Count; i++)
 			{
-				if (myStatusEffect.statusEffectName == this.textPieces[i].statusEffect.statusEffectName)
+				if (myStatusEffect.statusEffectName == this.textPieces[i].statusEffect.statusEffectName && !this.textPieces[i].isDone)
 				{
 					return;
 				}
@@ -205,7 +205,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		{
 			for (int j = 0; j < this.textPieces.Count; j++)
 			{
-				if (myTrait.traitName == this.textPieces[j].trait.traitName)
+				if (myTrait.traitName == this.textPieces[j].trait.traitName && !this.textPieces[j].isDone)
 				{
 					return;
 				}

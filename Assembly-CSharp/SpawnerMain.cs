@@ -742,7 +742,7 @@ public class SpawnerMain : MonoBehaviour
 		case "Gravestone":
 		{
 			Relationships component = myAgent.GetComponent<Relationships>();
-			if (cameFromAgent != null)
+			if (cameFromAgent != null && !cameFromAgent.statusEffects.hasTrait("NoOwnCheckOnBreak"))
 			{
 				myAgent.relationships.SetRelHate(cameFromAgent, 5);
 			}

@@ -357,7 +357,7 @@ public class AlarmButton : ObjectReal
 					}
 				}
 			}
-			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze")
+			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot")
 			{
 				for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
 				{

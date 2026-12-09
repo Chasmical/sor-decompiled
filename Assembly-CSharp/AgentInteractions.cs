@@ -2632,6 +2632,7 @@ public class AgentInteractions
 		}
 		else
 		{
+			interactingAgent.statusEffects.AddTrait("UpperCrusty");
 			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "BecomeUpperCruster");
 		}
 	}

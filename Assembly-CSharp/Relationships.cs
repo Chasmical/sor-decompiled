@@ -1719,7 +1719,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag2 = true;
 			}
-			if (flag2 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (flag2 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				otherAgent.relationships.SetSecretHate(this.agent);
 				otherAgent.choseSecretHate = true;
@@ -3214,7 +3214,7 @@ public class Relationships : MonoBehaviour
 					flag = false;
 				}
 			}
-			if (otherAgent.statusEffects.hasTrait("NoOwnCheckOnBreak") && objectReal.objectName != "Door")
+			if (otherAgent.statusEffects.hasTrait("NoOwnCheckOnBreak") && ownCheckType != "Operating")
 			{
 				flag = false;
 			}
@@ -3592,7 +3592,7 @@ public class Relationships : MonoBehaviour
 			{
 				float num = Vector2.Distance(criminal.curPosition, this.agent.curPosition);
 				float num2 = Vector2.Distance(noisePos, this.agent.curPosition);
-				if (num < noiseDist && num2 < noiseDist && this.agent.movement.HasLOSObject360(criminal))
+				if (num < noiseDist && (num2 < noiseDist || noisePos == Vector2.zero) && this.agent.movement.HasLOSObject360(criminal))
 				{
 					flag = true;
 				}

@@ -252,6 +252,10 @@ public class Quests : MonoBehaviour
 														flag9 = false;
 													}
 												}
+												if (agent2.zombified)
+												{
+													flag9 = false;
+												}
 												if (flag9 && this.gc.levelFeeling != "Ooze")
 												{
 													agent2.potentialQuestTypes.Add("Rescue");
@@ -290,6 +294,10 @@ public class Quests : MonoBehaviour
 													{
 														flag11 = false;
 													}
+												}
+												if (agent2.zombified)
+												{
+													flag11 = false;
 												}
 												if (flag11 && this.gc.levelFeeling != "Ooze")
 												{
@@ -817,10 +825,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1BD8:
+					IL_1BF4:
 					num++;
 					continue;
-					goto IL_1BD8;
+					goto IL_1BF4;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -1636,6 +1644,7 @@ public class Quests : MonoBehaviour
 				return true;
 			}
 			string rel = agent.relationships.GetRel(this.gc.playerAgent);
+			Relationship relationship = agent.relationships.GetRelationship(this.gc.playerAgent);
 			if (agent.objectMult.modProtectsProperty == 1 && rel != "Aligned" && rel != "Loyal" && rel != "Friendly" && rel != "Submissive" && rel != "Hateful" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
 			{
 				return true;
@@ -1645,6 +1654,10 @@ public class Quests : MonoBehaviour
 				return true;
 			}
 			if (rel == "Hateful" && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
+			{
+				return true;
+			}
+			if (relationship.secretHate && (questerType == "QuestGiver" || questerType == "QuestEnder" || questerType == "OTHER FRIENDLIES"))
 			{
 				return true;
 			}

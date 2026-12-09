@@ -837,6 +837,10 @@ public class PlayfieldObject : NetworkBehaviour
 			if (component4.agent != null)
 			{
 				flag2 = true;
+				if (flag && component4.realSource != null && component4.realSource.isItem && !agent.movement.HasLOSAgent360(component4.agent))
+				{
+					flag4 = false;
+				}
 			}
 			num = (float)component4.damage;
 			text = "Explosion";
@@ -955,6 +959,10 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					agent2 = item.owner;
 					flag2 = true;
+					if (flag && !agent.movement.HasLOSAgent360(item.owner))
+					{
+						flag4 = false;
+					}
 				}
 				num = (float)item.invItem.touchDamage;
 			}
@@ -2744,6 +2752,10 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		float num = (float)moneyAmt;
 		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
+		if (myItem.itemType == "WeaponThrown")
+		{
+			num *= (float)myItem.invItemCount;
+		}
 		return this.determineMoneyCost((int)num, transactionType);
 	}
 
@@ -3123,7 +3135,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					else
 					{
-						this.gc.OwnCheck(myAgent, this.go, "Normal", 0);
+						this.gc.OwnCheck(myAgent, this.go, "Operating", 0);
 					}
 					timeToOwnCheck = 0.1f;
 				}
