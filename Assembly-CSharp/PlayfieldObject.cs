@@ -652,6 +652,7 @@ public class PlayfieldObject : NetworkBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
+		bool flag4 = true;
 		if (this.playfieldObjectType == "Agent" && !generic)
 		{
 			agent = (Agent)this;
@@ -665,9 +666,9 @@ public class PlayfieldObject : NetworkBehaviour
 		Agent agent2 = null;
 		float num = 0f;
 		string text = string.Empty;
-		bool flag4 = false;
+		bool flag5 = false;
 		Item item = null;
-		bool flag5 = true;
+		bool flag6 = true;
 		if (damagerObject.CompareTag("Agent"))
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
@@ -748,7 +749,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (component2.bulletType == bulletStatus.Shotgun && (this.tickEndObject == null || this.tickEndObject.bulletType == bulletStatus.Shotgun))
 			{
-				flag4 = true;
+				flag5 = true;
 			}
 			if (flag)
 			{
@@ -867,6 +868,10 @@ public class PlayfieldObject : NetworkBehaviour
 			if (component5.agent != null)
 			{
 				flag2 = true;
+				if (flag && !agent.movement.HasLOSAgent360(component5.agent))
+				{
+					flag4 = false;
+				}
 			}
 			num = (float)component5.damage;
 			text = "Fire";
@@ -987,16 +992,16 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		bool flag6 = false;
+		bool flag7 = false;
 		if (flag2)
 		{
 			if (agent2.isPlayer != 0 && !agent2.localPlayer)
 			{
-				flag6 = true;
+				flag7 = true;
 			}
 			if (flag && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
 			{
-				flag5 = false;
+				flag6 = false;
 			}
 		}
 		if (text == "Melee")
@@ -1043,7 +1048,7 @@ public class PlayfieldObject : NetworkBehaviour
 					num *= 1.4f;
 				}
 			}
-			if (!flag6 && flag5)
+			if (!flag7 && flag6)
 			{
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
@@ -1065,7 +1070,7 @@ public class PlayfieldObject : NetworkBehaviour
 			if (flag)
 			{
 				float num3 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag6 && flag5)
+				if (!agent.dead && !testOnly && !flag7 && flag6)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}
@@ -1096,12 +1101,12 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
 				{
-					bool flag7 = false;
+					bool flag8 = false;
 					if (flag && agent.dead)
 					{
-						flag7 = true;
+						flag8 = true;
 					}
-					if (!flag6 && !flag7)
+					if (!flag7 && !flag8)
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -1223,7 +1228,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 2f;
 			}
-			if (flag2 && flag5)
+			if (flag2 && flag6)
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
 				{
@@ -1265,7 +1270,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			if (agent.inventory.equippedArmor != null && !testOnly && flag5)
+			if (agent.inventory.equippedArmor != null && !testOnly && flag6)
 			{
 				InvItem equippedArmor2 = agent.inventory.equippedArmor;
 				if (equippedArmor2.armorDepletionType == "Everything")
@@ -1281,7 +1286,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.inventory.DepleteArmor("Normal", (int)(num * 2f));
 				}
 			}
-			if (agent.inventory.equippedArmorHead != null && !testOnly && flag5)
+			if (agent.inventory.equippedArmorHead != null && !testOnly && flag6)
 			{
 				InvItem equippedArmorHead2 = agent.inventory.equippedArmorHead;
 				if (equippedArmorHead2.armorDepletionType == "Everything")
@@ -1315,26 +1320,26 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if ((float)num7 < agent.health)
 			{
-				bool flag8 = false;
+				bool flag9 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				relStatus relStatus = relStatus.Neutral;
-				bool flag9 = false;
+				bool flag10 = false;
 				if (relationship != null)
 				{
 					relStatus = relationship.relTypeCode;
-					flag9 = relationship.sawBecomeHidden;
+					flag10 = relationship.sawBecomeHidden;
 				}
-				if (!agent2.invisible || flag9)
+				if ((!agent2.invisible || flag10) && flag4)
 				{
 					if (relStatus != relStatus.Hostile && relStatus != relStatus.Aligned)
 					{
-						flag8 = true;
+						flag9 = true;
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num7, 5, 200));
 					}
-					if (flag8)
+					if (flag9)
 					{
 						List<Agent> agentList2 = this.gc.agentList;
 						for (int j = 0; j < agentList2.Count; j++)
@@ -1408,7 +1413,7 @@ public class PlayfieldObject : NetworkBehaviour
 				objectReal.damagedAmount = num7;
 			}
 		}
-		if (!flag4 || flag3 || fromClient)
+		if (!flag5 || flag3 || fromClient)
 		{
 			return num7;
 		}
@@ -3560,11 +3565,6 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					this.gc.ScreenShake(0.2f, 80f, Vector2.zero, agent);
 					this.gc.FreezeFrames(1);
-				}
-				else
-				{
-					this.gc.ScreenShake(0.1f, 80f, Vector2.zero, agent);
-					this.gc.FreezeFrames(0);
 				}
 			}
 			if (!this.tickEndDamageFromClient && !myAgent.statusEffects.hasTrait("KnockbackLess2"))

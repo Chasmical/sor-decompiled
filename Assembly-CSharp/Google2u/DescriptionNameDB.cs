@@ -54,7 +54,8 @@ namespace Google2u
 			"Randomize", "HatesBlahds", "HatesCrepes", "UpperCrusty", "Slavemaster_Chinese", "Cop_Chinese", "Cannibal_Chinese", "Zombie_Chinese", "Gangbanger_Chinese", "GangbangerB_Chinese",
 			"Businessman_Chinese", "PoliceBaton_Chinese", "Cocaine_Chinese", "Steroids_Chinese", "IdentifyWand_Chinese", "Cannibalize_Chinese", "Enslave_Chinese", "ZombieSpit_Chinese", "Zombify_Chinese", "Addict_Chinese",
 			"Withdrawal_Chinese", "Nicotine_Chinese", "AboveTheLaw_Chinese", "SlaveHelmetRemote_Chinese", "LevelFeelingZombies1_Chinese", "LevelFeelingZombies2_Chinese", "FeelingGood_Chinese", "CanBorrowMoney_Chinese", "Handcuffs_Chinese", "TheLaw_Chinese",
-			"SlaveHelmet_Chinese", "HonorAmongThieves", "NiceSmelling"
+			"SlaveHelmet_Chinese", "HonorAmongThieves", "NiceSmelling", "LevelFeelingOoze1", "LevelFeelingOoze2", "LevelFeelingOoze_Desc", "LevelFeelingBounty1", "LevelFeelingBounty2", "LevelFeelingBounty_Desc", "LevelFeelingStatusEffectChange1",
+			"LevelFeelingStatusEffectChange2", "LevelFeelingStatusEffectChange_Desc"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -589,7 +590,16 @@ namespace Google2u
 			TheLaw_Chinese,
 			SlaveHelmet_Chinese,
 			HonorAmongThieves,
-			NiceSmelling
+			NiceSmelling,
+			LevelFeelingOoze1,
+			LevelFeelingOoze2,
+			LevelFeelingOoze_Desc,
+			LevelFeelingBounty1,
+			LevelFeelingBounty2,
+			LevelFeelingBounty_Desc,
+			LevelFeelingStatusEffectChange1,
+			LevelFeelingStatusEffectChange2,
+			LevelFeelingStatusEffectChange_Desc
 		}
 	}
 }

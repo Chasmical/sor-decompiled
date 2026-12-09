@@ -86,6 +86,8 @@ public class Item : PlayfieldObject
 
 	public bool wasAirborne;
 
+	public bool canCleanUp;
+
 	public tk2dSprite itemImage;
 
 	public tk2dSprite itemImageReal;
@@ -412,6 +414,7 @@ public class Item : PlayfieldObject
 			this.danger = null;
 			this.hasDanger = false;
 			this.turnedIntoWreckage2 = false;
+			this.canCleanUp = false;
 		}
 		else if (!this.gc.activePooling)
 		{

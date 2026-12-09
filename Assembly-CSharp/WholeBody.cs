@@ -53,4 +53,10 @@ public class WholeBody : MonoBehaviour
 	{
 		this.agent.agentHitboxScript.wholeBodyAnim.enabled = false;
 	}
+
+	public void EndFall()
+	{
+		this.agent.agentHitboxScript.wholeBodyAnim.enabled = false;
+		this.agent.agentHitboxScript.wholeBodyGo.SetActive(false);
+	}
 }

@@ -435,6 +435,11 @@ public class Hole : PlayfieldObject
 				myAgent.statusEffects.ChangeHealth(-200f);
 			}
 			myAgent.fakeDead = false;
+			if (myAgent.butlerBot)
+			{
+				this.gc.butlerBotList.Remove(myAgent);
+				this.gc.spawnerMain.SpawnButlerBot();
+			}
 			for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
 			{
 				InvItem invItem = myAgent.inventory.InvItemList[i];

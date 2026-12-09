@@ -502,9 +502,13 @@ public class Agent : PlayfieldObject
 
 	public bool didStartReal;
 
+	public bool wanderRepath;
+
 	public bool killerRobot;
 
 	public bool copBot;
+
+	public bool butlerBot;
 
 	public bool hasDangerMajorMinor;
 
@@ -519,6 +523,20 @@ public class Agent : PlayfieldObject
 	public bool onFireServer;
 
 	public bool initializingForPool;
+
+	public bool retreatedIndoors;
+
+	public bool retreatedDesperate;
+
+	public bool warZoneAgent;
+
+	public bool dontChangeRelationships;
+
+	public bool bountyHunter;
+
+	public bool bountyHunterProjectileWeapon;
+
+	public string previousStatusEffectChange;
 
 	public Agent zombieSpiritAgent;
 
@@ -806,6 +824,8 @@ public class Agent : PlayfieldObject
 
 	public int swimWaterID;
 
+	public float oozeTime;
+
 	public int pathing;
 
 	public bool turning;
@@ -837,6 +857,8 @@ public class Agent : PlayfieldObject
 	public goalType defaultGoalCode;
 
 	public Noise mostRecentNoise;
+
+	public PlayfieldObject mostRecentCleaningFocus;
 
 	public int AISpeedOffset;
 
@@ -1170,6 +1192,7 @@ public class Agent : PlayfieldObject
 		this.lightingTypeMedNon = false;
 		this.killerRobot = false;
 		this.copBot = false;
+		this.butlerBot = false;
 		this.hasDangerMajorMinor = false;
 		this.justStartedGameClient = false;
 		this.gotAdministerTreatment = false;
@@ -1177,6 +1200,13 @@ public class Agent : PlayfieldObject
 		this.firefighter = false;
 		this.onFireServer = false;
 		this.initializingForPool = false;
+		this.retreatedIndoors = false;
+		this.retreatedDesperate = false;
+		this.warZoneAgent = false;
+		this.dontChangeRelationships = false;
+		this.bountyHunter = false;
+		this.bountyHunterProjectileWeapon = false;
+		this.previousStatusEffectChange = string.Empty;
 		this.zombieSpiritAgent = null;
 		this.hasProtector = false;
 		this.protectingAgent = null;
@@ -1312,6 +1342,7 @@ public class Agent : PlayfieldObject
 		this.sitAndListenToJoke = false;
 		this.guardingSomething = false;
 		this.didStartReal = false;
+		this.wanderRepath = false;
 		this.curPosition = Vector2.zero;
 		this.curPosX = 0f;
 		this.curPosY = 0f;
@@ -1338,6 +1369,7 @@ public class Agent : PlayfieldObject
 		this.cantShowHealthBar = 1f;
 		this.swimWater = null;
 		this.swimWaterID = 0;
+		this.oozeTime = 0f;
 		this.pathing = 0;
 		this.turning = false;
 		this.curQuest = null;
@@ -1359,6 +1391,7 @@ public class Agent : PlayfieldObject
 		this.defaultGoal = string.Empty;
 		this.defaultGoalCode = goalType.None;
 		this.mostRecentNoise = null;
+		this.mostRecentCleaningFocus = null;
 		this.AISpeedOffset = 0;
 		this.hue = 0;
 		this.enduranceStatDefault = 0;
@@ -2535,9 +2568,10 @@ public class Agent : PlayfieldObject
 			else if (this.agentName == "ButlerBot")
 			{
 				this.SetStrength(0);
-				this.SetEndurance(0);
+				this.SetEndurance(90);
 				this.SetAccuracy(0);
-				this.SetSpeed(0);
+				this.SetSpeed(3);
+				this.statusEffects.AddTrait("KnockbackLess");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
@@ -2545,12 +2579,18 @@ public class Agent : PlayfieldObject
 				this.moneyTier = 0;
 				this.preventsMindControl = true;
 				this.preventStatusEffects = true;
+				this.butlerBot = true;
 				base.Networkhackable = true;
+				if (this.defaultGoal == string.Empty)
+				{
+					this.SetDefaultGoal("RobotClean");
+				}
 				this.AddDesire("Supplies");
 				this.AddDesire("Technology");
-				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
+				this.agentHitboxScript.legsColor = new Color32(64, 87, 111, byte.MaxValue);
 				this.inhuman = true;
 				this.usesNewHead = true;
+				this.dontChangeRelationships = true;
 			}
 			else if (this.agentName == "Cannibal")
 			{
@@ -4050,6 +4090,8 @@ public class Agent : PlayfieldObject
 			return goalType.DoNothing;
 		case "RobotFollow":
 			return goalType.RobotFollow;
+		case "RobotClean":
+			return goalType.RobotClean;
 		case "Idle":
 			return goalType.Idle;
 		case "Cinematic":
@@ -5922,7 +5964,7 @@ public class Agent : PlayfieldObject
 				{
 					for (int k = 0; k < this.gc.agentList.Count; k++)
 					{
-						if (this.gc.agentList[k].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[k].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[k].mostRecentGoal == "Battle" || this.gc.agentList[k].mostRecentGoal == "Flee" || this.gc.agentList[k].mostRecentGoal == "FleeDanger" || this.gc.agentList[k].mostRecentGoal == "Follow" || this.gc.agentList[k].mostRecentGoal == "DoJob" || this.gc.agentList[k].mostRecentGoal == "NoiseReact" || this.gc.agentList[k].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[k].mostRecentGoal == "Investigate" || this.gc.agentList[k].mostRecentGoal == "Trip" || this.gc.agentList[k].mostRecentGoal == "RobotFollow"))
+						if (this.gc.agentList[k].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[k].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[k].mostRecentGoal == "Battle" || this.gc.agentList[k].mostRecentGoal == "Flee" || this.gc.agentList[k].mostRecentGoal == "FleeDanger" || this.gc.agentList[k].mostRecentGoal == "Follow" || this.gc.agentList[k].mostRecentGoal == "DoJob" || this.gc.agentList[k].mostRecentGoal == "NoiseReact" || this.gc.agentList[k].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[k].mostRecentGoal == "Investigate" || this.gc.agentList[k].mostRecentGoal == "Trip" || this.gc.agentList[k].mostRecentGoal == "RobotFollow" || this.gc.agentList[k].mostRecentGoal == "RobotClean"))
 						{
 							if (sayDialogue)
 							{
@@ -6595,6 +6637,11 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public bool QuestInvolvementFull()
+	{
+		return this.questGiverQuest != null || this.questEnderQuest != null || this.rescueForQuest != null || this.killForQuest != null;
+	}
+
 	public void Trip(Item causerObject)
 	{
 		this.statusEffects.ExitBox(false);
@@ -7083,7 +7130,7 @@ public class Agent : PlayfieldObject
 
 	public void SetLightBrightness()
 	{
-		if (this.brain.active && !this.isDummy && this.onCamera)
+		if ((this.brain.active || this.dead) && !this.isDummy && this.onCamera)
 		{
 			Color32 color = this.lightReal.fancyLight.Color;
 			int num = 96;
@@ -7158,6 +7205,59 @@ public class Agent : PlayfieldObject
 		this.agentInteractions.FinishedOperating(this);
 	}
 
+	public void RetreatIndoors()
+	{
+		Vector3 vector = this.startingPosition;
+		base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 0);
+		if (this.startingPosition == Vector2.zero)
+		{
+			base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 1);
+		}
+		if (this.startingPosition == Vector2.zero)
+		{
+			base.NetworkstartingPosition = this.gc.tileInfo.FindSafeIndoorChunk(this, 2);
+			if (this.startingPosition != Vector2.zero)
+			{
+				this.retreatedDesperate = true;
+			}
+		}
+		if (this.startingPosition == Vector2.zero)
+		{
+			this.SetDefaultGoal("WanderFar");
+			this.retreatedIndoors = true;
+		}
+		else
+		{
+			base.NetworkstartingChunk = this.gc.tileInfo.GetTileData(this.startingPosition).chunkID;
+			this.SetDefaultGoal("WanderInOwnedProperty");
+			this.spawnedInChunk = true;
+			this.retreatedIndoors = true;
+			if (this.ownerID != 0 && this.startingChunkRealDescription == "HedgeMaze" && !this.gc.tileInfo.IsIndoors(vector, false))
+			{
+				this.ownerID = 0;
+				if (this.mostRecentGoalCode == goalType.WanderInOwnedProperty)
+				{
+					this.pathing = 2;
+				}
+			}
+			if (this.gang != 0)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.gang == this.gang)
+					{
+						agent.NetworkstartingChunk = this.startingChunk;
+						agent.NetworkstartingPosition = this.startingPosition;
+						agent.SetDefaultGoal("WanderInOwnedProperty");
+						agent.spawnedInChunk = true;
+						agent.retreatedIndoors = true;
+					}
+				}
+			}
+		}
+	}
+
 	public void SetRunBackToPosition(bool runBack)
 	{
 		if (runBack)
@@ -7221,9 +7321,13 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
 			{
-				if (this.firefighter)
+				if (this.firefighter || this.retreatedDesperate)
 				{
 					num13 = num | num2 | num3 | num9 | num5 | num6 | num11 | num10;
+				}
+				else if (this.retreatedIndoors)
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num11 | num10;
 				}
 				else if (this.defaultGoalCode == goalType.Swim)
 				{
@@ -7420,6 +7524,18 @@ public class Agent : PlayfieldObject
 		this.objectRealCheckList.Add(myObjectReal);
 	}
 
+	public void DestroyLate()
+	{
+		base.StartCoroutine(this.DestroyLate2());
+	}
+
+	private IEnumerator DestroyLate2()
+	{
+		yield return new WaitForSeconds(1.5f);
+		this.DestroyMe();
+		yield break;
+	}
+
 	public void AgentUpdate()
 	{
 		if (this.gc.multiplayerMode)
@@ -7476,6 +7592,50 @@ public class Agent : PlayfieldObject
 		if (this.justKnocked > 0f)
 		{
 			this.justKnocked -= Time.deltaTime;
+		}
+		if (this.curTileData.spillOoze)
+		{
+			if (!this.ghost && !this.disappeared && !this.preventStatusEffects && !this.jumped && (this.isPlayer == 0 || this.localPlayer))
+			{
+				this.oozeTime += Time.deltaTime;
+				if (this.isPlayer == 0 && this.gc.serverPlayer)
+				{
+					this.tempRun = true;
+					if (this.startingChunk == 0 || !this.gc.tileInfo.IsIndoors(this.startingPosition, false))
+					{
+						this.RetreatIndoors();
+					}
+				}
+				if (this.oozeTime > 1f)
+				{
+					this.lastHitByAgent = null;
+					this.justHitByAgent2 = null;
+					this.deathMethod = "Ooze";
+					this.deathKiller = "Nature";
+					this.statusEffects.ChangeHealth(-3f);
+					this.gc.audioHandler.Play(this, "WithdrawalDamage");
+					this.oozeTime = 0f;
+				}
+			}
+		}
+		else
+		{
+			if (this.retreatedIndoors)
+			{
+				if (this.gc.tileInfo.IsIndoors(this.curPosition, false))
+				{
+					this.tempRun = false;
+				}
+				else
+				{
+					this.tempRun = true;
+				}
+			}
+			if (this.oozeTime > 0f)
+			{
+				this.tempRun = false;
+			}
+			this.oozeTime = 0f;
 		}
 		if (this.inCombatRecentlyTime > 0f)
 		{

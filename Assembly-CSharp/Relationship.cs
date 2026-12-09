@@ -100,7 +100,14 @@ public class Relationship
 
 	public void SetRelType(string myRelType)
 	{
-		this.relType = myRelType;
+		if (this.agent.dontChangeRelationships || this.thisAgent.dontChangeRelationships)
+		{
+			this.relType = "Neutral";
+		}
+		else
+		{
+			this.relType = myRelType;
+		}
 		string text = this.relType;
 		switch (text)
 		{
@@ -167,7 +174,14 @@ public class Relationship
 
 	public void SetInitialRelType(string myRelType)
 	{
-		this.initialRelType = myRelType;
+		if (this.agent.dontChangeRelationships)
+		{
+			this.relType = "Neutral";
+		}
+		else
+		{
+			this.initialRelType = myRelType;
+		}
 		string text = this.initialRelType;
 		switch (text)
 		{

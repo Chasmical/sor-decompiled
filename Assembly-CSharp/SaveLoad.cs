@@ -210,6 +210,8 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
 			settingsSaveData.twitchRewards = this.gc.sessionDataBig.twitchRewards;
 			settingsSaveData.fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
+			settingsSaveData.specialCharacterSizeFitting = this.gc.sessionDataBig.specialCharacterSizeFitting;
+			settingsSaveData.usePolishCharacters = this.gc.sessionDataBig.usePolishCharacters;
 			settingsSaveData.regionSetting = this.gc.sessionDataBig.regionSetting;
 			settingsSaveData.joystickAssignments = this.gc.sessionDataBig.joystickAssignments;
 			settingsSaveData.proTips = this.gc.sessionDataBig.proTips;
@@ -374,6 +376,8 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.twitchLevelFeelings = settingsSaveData.twitchLevelFeelings;
 				this.gc.sessionDataBig.twitchRewards = settingsSaveData.twitchRewards;
 				this.gc.sessionDataBig.fanTranslationsOn = settingsSaveData.fanTranslationsOn;
+				this.gc.sessionDataBig.specialCharacterSizeFitting = settingsSaveData.specialCharacterSizeFitting;
+				this.gc.sessionDataBig.usePolishCharacters = settingsSaveData.usePolishCharacters;
 				this.gc.sessionDataBig.regionSetting = settingsSaveData.regionSetting;
 				this.gc.sessionDataBig.joystickAssignments = settingsSaveData.joystickAssignments;
 				this.gc.sessionDataBig.proTips = settingsSaveData.proTips;
@@ -552,6 +556,8 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
 		this.gc.sessionDataBig.twitchRewards = true;
 		this.gc.sessionDataBig.fanTranslationsOn = false;
+		this.gc.sessionDataBig.specialCharacterSizeFitting = false;
+		this.gc.sessionDataBig.usePolishCharacters = false;
 		this.gc.sessionDataBig.regionSetting = "Far";
 		Resolution[] resolutions = Screen.resolutions;
 		int num = 0;
@@ -648,6 +654,8 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.twitchLevelFeelings = true;
 			settingsSaveData.twitchRewards = true;
 			settingsSaveData.fanTranslationsOn = false;
+			settingsSaveData.specialCharacterSizeFitting = false;
+			settingsSaveData.usePolishCharacters = false;
 			settingsSaveData.regionSetting = "Far";
 			settingsSaveData.joystickAssignments = new List<int>();
 			settingsSaveData.joystickAssignments.Add(0);

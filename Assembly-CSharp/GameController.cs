@@ -116,6 +116,8 @@ public class GameController : MonoBehaviour
 
 	public bool SFXOn;
 
+	public string originalLevelFeeling;
+
 	public bool scaledDown;
 
 	public bool allChunks;
@@ -147,6 +149,8 @@ public class GameController : MonoBehaviour
 	public Font accentFont;
 
 	public Font russianFont;
+
+	public Font polishFont;
 
 	public RandomSelection rnd;
 
@@ -273,6 +277,8 @@ public class GameController : MonoBehaviour
 	public List<int> activeBrainAgentListIDs = new List<int>();
 
 	public List<Agent> lastSawAgentList = new List<Agent>();
+
+	public List<Agent> butlerBotList = new List<Agent>();
 
 	public Dictionary<int, Bullet> bulletDic = new Dictionary<int, Bullet>();
 
@@ -602,7 +608,7 @@ public class GameController : MonoBehaviour
 
 	public bool lockdown;
 
-	public bool justDidLockdown;
+	public bool wanderersNeedRepath;
 
 	public bool justEndedLockdown;
 
@@ -956,6 +962,10 @@ public class GameController : MonoBehaviour
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
 		this.operatingBarNest = GameObject.Find("OperatingBarNest");
 		this.playerIndicatorNest = GameObject.Find("PlayerIndicatorNest");
+		if (this.debugMode)
+		{
+			this.originalLevelFeeling = this.levelFeeling;
+		}
 		if (this.sessionDataBig.cheatMode)
 		{
 			this.debugControls = true;
@@ -2402,6 +2412,10 @@ public class GameController : MonoBehaviour
 		{
 			myText.font = this.russianFont;
 		}
+		else if (this.sessionDataBig.usePolishCharacters)
+		{
+			myText.font = this.polishFont;
+		}
 		else
 		{
 			myText.font = this.russianFont;
@@ -3100,7 +3114,7 @@ public class GameController : MonoBehaviour
 				}
 			}
 		}
-		else
+		else if (myPos == Vector2.zero || Vector2.Distance(this.playerAgent.tr.position, myPos) < 13.44f)
 		{
 			this.cameraScript.StartScreenShake(time, offset);
 		}

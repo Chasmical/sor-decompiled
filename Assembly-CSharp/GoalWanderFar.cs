@@ -25,14 +25,25 @@ public class GoalWanderFar : Goal
 		{
 			if (this.agent.gang != 0)
 			{
+				bool flag2 = false;
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (agent.gang == this.agent.gang && !agent.dead && agent != this.agent && Vector2.Distance(agent.tr.position, this.agent.tr.position) > 1.92f)
+					if (agent.gang == this.agent.gang && !agent.dead && agent != this.agent)
 					{
-						flag = false;
-						break;
+						if (agent.wanderFarDest != Vector3.zero)
+						{
+							flag2 = true;
+						}
+						if (Vector2.Distance(agent.tr.position, this.agent.tr.position) > 1.92f)
+						{
+							flag = false;
+						}
 					}
+				}
+				if (!flag2)
+				{
+					flag = true;
 				}
 			}
 			if (flag)
@@ -40,6 +51,28 @@ public class GoalWanderFar : Goal
 				if (this.agent.enraged)
 				{
 					vector = this.gc.tileInfo.FindRandLocation(this.agent, true);
+				}
+				else if (this.agent.warZoneAgent)
+				{
+					int num = 0;
+					bool flag3 = false;
+					do
+					{
+						vector = this.gc.tileInfo.FindRandLocation(this.agent, false);
+						if (this.agent.agentName == "Soldier")
+						{
+							if (Vector2.Distance(this.gc.elevatorUp.curPosition, vector) > 30f)
+							{
+								flag3 = true;
+							}
+						}
+						else if (Vector2.Distance(this.gc.elevatorDown.curPosition, vector) > 30f)
+						{
+							flag3 = true;
+						}
+						num++;
+					}
+					while (!flag3 && num < 10);
 				}
 				else
 				{
@@ -78,7 +111,7 @@ public class GoalWanderFar : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.pathing == 2 || this.gc.justDidLockdown)
+		if (this.agent.pathing == 2 || this.agent.wanderRepath || this.gc.wanderersNeedRepath)
 		{
 			this.brain.RemoveAllSubgoals(this);
 			Vector3 vector = Vector3.zero;

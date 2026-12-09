@@ -51,7 +51,7 @@ public class Manhole : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.levelTheme != 3 && !this.gc.challenges.Contains("MixedUpLevels") && this.gc.serverPlayer)
+		if (this.gc.levelTheme != 3 && !this.gc.challenges.Contains("MixedUpLevels") && this.gc.levelFeeling != "WarZone" && this.gc.serverPlayer)
 		{
 			base.NetworkobjectName = "Manhole";
 			base.RemoveMe();
@@ -67,6 +67,10 @@ public class Manhole : ObjectReal
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.futureHole = true;
+		if (this.gc.serverPlayer && this.gc.levelFeeling == "WarZone")
+		{
+			base.StartCoroutine(this.HoleAppearAfterLoad());
+		}
 	}
 
 	private IEnumerator SetLightingLater()
@@ -93,6 +97,16 @@ public class Manhole : ObjectReal
 		}
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		yield break;
+	}
+
+	private IEnumerator HoleAppearAfterLoad()
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		this.HoleAppear();
 		yield break;
 	}
 

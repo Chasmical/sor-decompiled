@@ -383,7 +383,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
-				this.AddItem("FireExtinguisher", 1000);
+				this.AddItem("Duster", 100);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -1002,7 +1002,18 @@ public class InvDatabase : MonoBehaviour
 			string text;
 			if (i == 0)
 			{
-				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+				if (this.agent.warZoneAgent)
+				{
+					text = this.rnd.RandomSelect(this.agent.agentName + "WeaponWarZone", "AgentWeapons");
+				}
+				else if (this.agent.bountyHunter)
+				{
+					text = this.rnd.RandomSelect("BountyHunterWeapon" + num, "AgentWeapons");
+				}
+				else
+				{
+					text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
+				}
 			}
 			else if (this.agent.agentName == "Firefighter")
 			{
@@ -1041,6 +1052,10 @@ public class InvDatabase : MonoBehaviour
 						num3 = invItem.initCount;
 					}
 					else if (this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") && !invItem.Categories.Contains("NonStandardWeapons") && !invItem.Categories.Contains("NonStandardWeapons2"))
+					{
+						num3 = invItem.initCount;
+					}
+					else if (this.agent.warZoneAgent)
 					{
 						num3 = invItem.initCount;
 					}

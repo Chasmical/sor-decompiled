@@ -228,6 +228,14 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpillLiquidLate());
 			break;
 		}
+		case "Ooze":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.radius = 1.28f;
+			GameObject gameObject8 = this.gc.spawnerMain.SpawnParticleEffect("OozeExplosion", this.tr.position, 0f);
+			break;
+		}
 		}
 		if (this.immediateHit)
 		{
@@ -275,7 +283,7 @@ public class Explosion : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.agent);
 			}
-			else if (this.explosionType == "Water" || this.explosionType == "Slime")
+			else if (this.explosionType == "Water" || this.explosionType == "Slime" || this.explosionType == "Ooze")
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, null, null, this.agent);
 			}
@@ -290,7 +298,7 @@ public class Explosion : PlayfieldObject
 	public IEnumerator PlaySoundAfterTick()
 	{
 		yield return null;
-		if (this.explosionType != "Water" && this.explosionType != "Slime")
+		if (this.explosionType != "Water" && this.explosionType != "Slime" && this.explosionType != "Ooze")
 		{
 			yield return null;
 			yield return null;
@@ -309,6 +317,10 @@ public class Explosion : PlayfieldObject
 			this.gc.audioHandler.Play(this, "ExplodeWater");
 		}
 		else if (this.explosionType == "Slime")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeSlime");
+		}
+		else if (this.explosionType == "Ooze")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeSlime");
 		}

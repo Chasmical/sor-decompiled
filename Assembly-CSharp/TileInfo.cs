@@ -66,6 +66,8 @@ public class TileInfo : MonoBehaviour
 
 	public List<Vector2> waterTiles = new List<Vector2>();
 
+	public List<Vector2> oozeTiles = new List<Vector2>();
+
 	public List<Vector2> doorPositions = new List<Vector2>();
 
 	public List<Vector2> windowPositionsNS = new List<Vector2>();
@@ -79,6 +81,8 @@ public class TileInfo : MonoBehaviour
 	public List<TileData> conveyorBeltList = new List<TileData>();
 
 	public List<string> doorLightObstacles;
+
+	public List<OozeEdge> oozeEdges = new List<OozeEdge>();
 
 	public int conveyorBeltPosition;
 
@@ -1870,6 +1874,41 @@ public class TileInfo : MonoBehaviour
 					this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
 				}
 			}
+			if (this.gc.serverPlayer && this.gc.levelFeeling == "Ooze")
+			{
+				if (this.GetTileData(new Vector3(x + 0.64f, y)).spillOoze)
+				{
+					OozeEdge oozeEdge = new OozeEdge();
+					oozeEdge.oozeEdgePosition = new Vector2(x + 0.64f, y);
+					oozeEdge.oozeEdgeTime = 0;
+					oozeEdge.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					this.oozeEdges.Add(oozeEdge);
+				}
+				if (this.GetTileData(new Vector3(x - 0.64f, y)).spillOoze)
+				{
+					OozeEdge oozeEdge2 = new OozeEdge();
+					oozeEdge2.oozeEdgePosition = new Vector2(x - 0.64f, y);
+					oozeEdge2.oozeEdgeTime = 0;
+					oozeEdge2.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					this.oozeEdges.Add(oozeEdge2);
+				}
+				if (this.GetTileData(new Vector3(x, y + 0.64f)).spillOoze)
+				{
+					OozeEdge oozeEdge3 = new OozeEdge();
+					oozeEdge3.oozeEdgePosition = new Vector2(x, y + 0.64f);
+					oozeEdge3.oozeEdgeTime = 0;
+					oozeEdge3.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					this.oozeEdges.Add(oozeEdge3);
+				}
+				if (this.GetTileData(new Vector3(x, y - 0.64f)).spillOoze)
+				{
+					OozeEdge oozeEdge4 = new OozeEdge();
+					oozeEdge4.oozeEdgePosition = new Vector2(x, y - 0.64f);
+					oozeEdge4.oozeEdgeTime = 0;
+					oozeEdge4.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					this.oozeEdges.Add(oozeEdge4);
+				}
+			}
 		}
 		if (!this.gc.serverPlayer && objectPos != Vector3.zero && !flag)
 		{
@@ -3155,10 +3194,20 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindWanderLocation(Agent searcher, bool wanderInOwnedProperty)
 	{
-		return this.FindWanderLocation(searcher, false, wanderInOwnedProperty);
+		return this.FindWanderLocation(searcher, false, wanderInOwnedProperty, Vector2.zero);
+	}
+
+	public Vector2 FindWanderLocation(Agent searcher, bool wanderInOwnedProperty, Vector2 customPosition)
+	{
+		return this.FindWanderLocation(searcher, false, wanderInOwnedProperty, customPosition);
 	}
 
 	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool wanderInOwnedProperty)
+	{
+		return this.FindWanderLocation(searcher, mustStayIndoors, wanderInOwnedProperty, Vector2.zero);
+	}
+
+	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool wanderInOwnedProperty, Vector2 customPosition)
 	{
 		searcher.SetFinalDestObject(null);
 		bool flag = false;
@@ -3181,15 +3230,20 @@ public class TileInfo : MonoBehaviour
 		{
 			flag4 = true;
 		}
+		Vector2 vector = searcher.startingPosition;
+		if (customPosition != Vector2.zero)
+		{
+			vector = customPosition;
+		}
 		for (int i = 0; i < 50; i++)
 		{
-			float num = Mathf.Clamp(searcher.startingPosition.x - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			float num2 = Mathf.Clamp(searcher.startingPosition.x + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			float num3 = Mathf.Clamp(searcher.startingPosition.y - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			float num4 = Mathf.Clamp(searcher.startingPosition.y + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			float num = Mathf.Clamp(vector.x - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num2 = Mathf.Clamp(vector.x + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num3 = Mathf.Clamp(vector.y - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num4 = Mathf.Clamp(vector.y + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			Vector2 vector2 = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag5 = false;
-			TileData tileData = this.GetTileData(vector);
+			TileData tileData = this.GetTileData(vector2);
 			if (tileData.hole)
 			{
 				flag5 = true;
@@ -3202,7 +3256,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag5 = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
 			{
 				flag5 = true;
 			}
@@ -3230,7 +3284,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag5 = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk && !wanderInOwnedProperty)
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
 			{
 				flag5 = true;
 			}
@@ -3250,29 +3304,29 @@ public class TileInfo : MonoBehaviour
 			{
 				flag5 = true;
 			}
-			else if (this.IsOverlapping(vector, "Anything") && !flag3)
+			else if (this.IsOverlapping(vector2, "Anything") && !flag3)
 			{
 				flag5 = true;
 			}
 			else if (flag)
 			{
-				GameObject gameObject = this.IsOverlapping(vector, "Danger");
+				GameObject gameObject = this.IsOverlapping(vector2, "Danger");
 				if (gameObject != null && gameObject.GetComponent<Danger>().dangerType == "Minor")
 				{
 					flag5 = true;
 				}
 			}
-			if (!flag5 && !flag2 && !flag3 && searcher.movement.HasLOSPosition360(vector))
+			if (!flag5 && !flag2 && !flag3 && !searcher.retreatedIndoors && searcher.movement.HasLOSPosition360(vector2))
 			{
 				flag5 = true;
 			}
-			if (flag4 && !this.IsIndoors(vector))
+			if (flag4 && !this.IsIndoors(vector2))
 			{
 				flag5 = true;
 			}
 			if (!flag5)
 			{
-				return vector;
+				return vector2;
 			}
 		}
 		return searcher.tr.position;
@@ -3290,6 +3344,11 @@ public class TileInfo : MonoBehaviour
 			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
+			if (tileData.spillOoze && !searcher.preventStatusEffects)
+			{
+				searcher.RetreatIndoors();
+				return searcher.curPosition;
+			}
 			if (tileData.hole)
 			{
 				flag = true;
@@ -3302,7 +3361,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
 			{
 				flag = true;
 			}
@@ -3546,6 +3605,76 @@ public class TileInfo : MonoBehaviour
 			}
 		}
 		return this.FindRandLocation(searcher);
+	}
+
+	public Vector2 FindSafeIndoorChunk(Agent searcher, int thisTry)
+	{
+		for (int i = 0; i < 100; i++)
+		{
+			float num;
+			float num2;
+			float num3;
+			float num4;
+			if (thisTry == 0)
+			{
+				num = Mathf.Clamp(searcher.startingPosition.x - 20f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+				num2 = Mathf.Clamp(searcher.startingPosition.x + 20f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+				num3 = Mathf.Clamp(searcher.startingPosition.y - 20f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+				num4 = Mathf.Clamp(searcher.startingPosition.y + 20f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			}
+			else
+			{
+				num = 1.28f;
+				num2 = this.gc.loadLevel.levelSizePixels - 1.28f;
+				num3 = 1.28f;
+				num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
+			}
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			Agent agent = null;
+			if (this.IsIndoors(vector, false) && !this.DifferentLockdownZones(tileData, searcher.curTileData))
+			{
+				int num5 = 0;
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					Agent agent2 = this.gc.agentList[j];
+					if (agent2.startingChunk == tileData.chunkID && agent2.ownerID != 0 && !agent2.dead)
+					{
+						if (agent2.objectMult.modProtectsProperty == 0 || thisTry >= 2)
+						{
+							flag = true;
+							agent = agent2;
+							break;
+						}
+						relStatus relCode = agent2.relationships.GetRelCode(searcher);
+						if (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Friendly)
+						{
+							flag = true;
+							agent = agent2;
+							break;
+						}
+						num5++;
+					}
+				}
+				if (num5 == 0)
+				{
+					for (int k = 0; k < this.gc.loadLevel.levelChunks.Count; k++)
+					{
+						Chunk chunk = this.gc.loadLevel.levelChunks[k];
+						if (chunk.chunkID == tileData.chunkID)
+						{
+							return chunk.transform.position;
+						}
+					}
+				}
+			}
+			if (flag)
+			{
+				return agent.startingPosition;
+			}
+		}
+		return Vector2.zero;
 	}
 
 	public void DirtyWalls()
@@ -3849,11 +3978,12 @@ public class TileInfo : MonoBehaviour
 		{
 			zero = new Vector2(pos.x + 0.64f, pos.y - 0.64f);
 		}
-		if (liquidType == "Water" && !this.GetTileData(zero).spillOil)
+		TileData tileData = this.GetTileData(zero);
+		if (liquidType == "Water" && !tileData.spillOil && !tileData.spillOoze)
 		{
 			this.ExpandLiquid(zero, liquidType, expandLevel + 1);
 		}
-		else if (liquidType == "Oil")
+		else if (liquidType == "Oil" && !tileData.spillOoze)
 		{
 			this.ExpandLiquid(zero, liquidType, expandLevel + 1);
 		}
@@ -3919,7 +4049,7 @@ public class TileInfo : MonoBehaviour
 		}
 		if (liquidType == "Water")
 		{
-			if (tileData.spillWater || tileData.spillOil)
+			if (tileData.spillWater || tileData.spillOil || tileData.spillOoze)
 			{
 				return false;
 			}
@@ -3932,13 +4062,14 @@ public class TileInfo : MonoBehaviour
 		}
 		else if (liquidType == "Oil")
 		{
-			if (tileData.spillOil)
+			if (tileData.spillOil || tileData.spillOoze)
 			{
 				return false;
 			}
 			if (tileData.spillWater)
 			{
 				tileData.spillWater = false;
+				this.waterTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
 			}
 			tileData.spillOil = true;
 			this.oilTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
@@ -4025,47 +4156,68 @@ public class TileInfo : MonoBehaviour
 		{
 			this.tilemapLiquid.ClearTile(tileData.posX, tileData.posY, 0);
 		}
-		else if ((liquidType == "Water" && tileData.spillWater) || (liquidType == "Oil" && tileData.spillWater))
+		else if (liquidType == "Ooze" && tileData.spillOoze)
 		{
-			int num = 576;
-			if (tileData2.spillWater)
+			int num = 1304;
+			if (tileData2.spillOoze)
 			{
 				num++;
 			}
-			if (tileData5.spillWater)
+			if (tileData5.spillOoze)
 			{
 				num += 2;
 			}
-			if (tileData3.spillWater)
+			if (tileData3.spillOoze)
 			{
 				num += 4;
 			}
-			if (tileData4.spillWater)
+			if (tileData4.spillOoze)
 			{
 				num += 8;
 			}
 			this.tilemapLiquid.SetTile(tileData.posX, tileData.posY, 0, num);
 		}
-		if ((liquidType == "Oil" && tileData.spillOil) || (liquidType == "Water" && tileData.spillOil))
+		else if ((liquidType == "Water" && tileData.spillWater) || (liquidType == "Oil" && tileData.spillWater) || (liquidType == "Ooze" && tileData.spillWater))
 		{
-			int num2 = 592;
-			if (tileData2.spillOil)
+			int num2 = 576;
+			if (tileData2.spillWater)
 			{
 				num2++;
 			}
-			if (tileData5.spillOil)
+			if (tileData5.spillWater)
 			{
 				num2 += 2;
 			}
-			if (tileData3.spillOil)
+			if (tileData3.spillWater)
 			{
 				num2 += 4;
 			}
-			if (tileData4.spillOil)
+			if (tileData4.spillWater)
 			{
 				num2 += 8;
 			}
 			this.tilemapLiquid.SetTile(tileData.posX, tileData.posY, 0, num2);
+		}
+		if ((liquidType == "Oil" && tileData.spillOil) || (liquidType == "Water" && tileData.spillOil) || (liquidType == "Ooze" && tileData.spillOil))
+		{
+			int num3 = 592;
+			if (tileData2.spillOil)
+			{
+				num3++;
+			}
+			if (tileData5.spillOil)
+			{
+				num3 += 2;
+			}
+			if (tileData3.spillOil)
+			{
+				num3 += 4;
+			}
+			if (tileData4.spillOil)
+			{
+				num3 += 8;
+			}
+			this.tilemapLiquid.SetTile(tileData.posX, tileData.posY, 0, num3);
 		}
 	}
 
@@ -4078,6 +4230,173 @@ public class TileInfo : MonoBehaviour
 			return true;
 		}
 		return false;
+	}
+
+	public void ExpandOoze()
+	{
+		List<Vector2> list = new List<Vector2>();
+		List<Vector2> list2 = new List<Vector2>();
+		List<Vector2> list3 = new List<Vector2>();
+		Vector2 oozeEdgePosition = this.oozeEdges[global::UnityEngine.Random.Range(0, this.oozeEdges.Count)].oozeEdgePosition;
+		list.Add(oozeEdgePosition);
+		for (int i = 0; i < this.oozeEdges.Count; i++)
+		{
+			this.oozeEdges[i].oozeEdgeTime++;
+			if (this.oozeEdges[i].oozeEdgeTime >= this.oozeEdges[i].oozeEdgeTimeLimit)
+			{
+				list.Add(this.oozeEdges[i].oozeEdgePosition);
+			}
+		}
+		for (int j = 0; j < list.Count; j++)
+		{
+			Vector2 vector = list[j];
+			Vector2 vector2 = new Vector2(vector.x + 0.64f, vector.y);
+			if (this.SpillOoze(vector2))
+			{
+				list2.Add(vector2);
+			}
+			vector2 = new Vector2(vector.x - 0.64f, vector.y);
+			if (this.SpillOoze(vector2))
+			{
+				list2.Add(vector2);
+			}
+			vector2 = new Vector2(vector.x, vector.y + 0.64f);
+			if (this.SpillOoze(vector2))
+			{
+				list2.Add(vector2);
+			}
+			vector2 = new Vector2(vector.x, vector.y - 0.64f);
+			if (this.SpillOoze(vector2))
+			{
+				list2.Add(vector2);
+			}
+			list3.Add(vector);
+		}
+		for (int k = 0; k < list2.Count; k++)
+		{
+			OozeEdge oozeEdge = new OozeEdge();
+			oozeEdge.oozeEdgePosition = list2[k];
+			oozeEdge.oozeEdgeTime = 0;
+			oozeEdge.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+			this.oozeEdges.Add(oozeEdge);
+		}
+		for (int l = 0; l < list3.Count; l++)
+		{
+			for (int m = 0; m < this.oozeEdges.Count; m++)
+			{
+				if (list3[l] == this.oozeEdges[m].oozeEdgePosition)
+				{
+					this.oozeEdges.Remove(this.oozeEdges[m]);
+					break;
+				}
+			}
+		}
+		for (int n = 0; n < this.gc.agentList.Count; n++)
+		{
+			Agent agent = this.gc.agentList[n];
+			if (agent.mostRecentGoalCode == goalType.WanderFar && !agent.dead && this.GetTileData(agent.wanderFarDest).spillOoze)
+			{
+				this.DoWandererRepathSpecific(agent);
+			}
+		}
+		this.tilemapLiquid.Build();
+	}
+
+	public bool SpillOoze(Vector2 pos)
+	{
+		TileData tileData = this.GetTileData(pos);
+		if (tileData.hole || tileData.water || tileData.conveyorBelt || (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall && !tileData.lockdownWall && tileData.wallMaterial != wallMaterialType.Bars && tileData.wallMaterial != wallMaterialType.BarbedWire))
+		{
+			return false;
+		}
+		GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
+		if (gameObject != null)
+		{
+			if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Door")
+			{
+				Door component = gameObject.transform.parent.GetComponent<Door>();
+				if (!component.open && !component.destroyed)
+				{
+					return false;
+				}
+			}
+			else if (gameObject.transform.parent.GetComponent<ObjectReal>().objectName == "Window" && !gameObject.transform.parent.GetComponent<Window>().hitWindowOnce)
+			{
+				return false;
+			}
+		}
+		if (tileData.spillOoze)
+		{
+			return false;
+		}
+		if ((tileData.floorMaterial != floorMaterialType.None && tileData.floorMaterial != floorMaterialType.ClearFloor && tileData.floorMaterial != floorMaterialType.CityParkFloor && tileData.floorMaterial != floorMaterialType.DirtFloor) || (tileData.floorMaterial3 != floorMaterialType.None && tileData.floorMaterial3 != floorMaterialType.ClearFloor && tileData.floorMaterial3 != floorMaterialType.CityParkFloor && tileData.floorMaterial3 != floorMaterialType.DirtFloor) || (tileData.floorMaterial4 != floorMaterialType.None && tileData.floorMaterial != floorMaterialType.ClearFloor && tileData.floorMaterial4 != floorMaterialType.CityParkFloor && tileData.floorMaterial4 != floorMaterialType.DirtFloor))
+		{
+			return false;
+		}
+		if (tileData.spillWater)
+		{
+			tileData.spillWater = false;
+			this.waterTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
+		}
+		if (tileData.spillOil)
+		{
+			tileData.spillOil = false;
+			this.oilTiles.Remove(new Vector2((float)tileData.posX, (float)tileData.posY));
+		}
+		tileData.spillOoze = true;
+		tileData.dangerousToWalk = true;
+		this.oozeTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.CallRpcSpillOoze(pos);
+		}
+		this.UpdateLiquid(pos, "Ooze");
+		this.UpdateLiquid(new Vector3(pos.x, pos.y + 0.64f, 0f), "Ooze");
+		this.UpdateLiquid(new Vector3(pos.x, pos.y - 0.64f, 0f), "Ooze");
+		this.UpdateLiquid(new Vector3(pos.x + 0.64f, pos.y, 0f), "Ooze");
+		this.UpdateLiquid(new Vector3(pos.x - 0.64f, pos.y, 0f), "Ooze");
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (!agent.brain.active && agent.curTileData.posX == tileData.posX && agent.curTileData.posY == tileData.posY)
+				{
+					agent.brainUpdate.activeNextUpdate = true;
+				}
+			}
+		}
+		if (!this.gc.serverPlayer)
+		{
+			this.tilemapLiquid.Build();
+		}
+		return true;
+	}
+
+	public void DoWandererRepath()
+	{
+		base.StartCoroutine(this.DoWandererRepath2());
+	}
+
+	private IEnumerator DoWandererRepath2()
+	{
+		this.gc.wanderersNeedRepath = true;
+		yield return new WaitForSeconds(0.4f);
+		this.gc.wanderersNeedRepath = false;
+		yield break;
+	}
+
+	public void DoWandererRepathSpecific(Agent myAgent)
+	{
+		base.StartCoroutine(this.DoWandererRepathSpecific2(myAgent));
+	}
+
+	private IEnumerator DoWandererRepathSpecific2(Agent myAgent)
+	{
+		myAgent.wanderRepath = true;
+		yield return new WaitForSeconds(0.4f);
+		myAgent.wanderRepath = false;
+		yield break;
 	}
 
 	public void PlaceTracks()

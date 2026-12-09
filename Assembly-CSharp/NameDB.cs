@@ -61,14 +61,16 @@ public class NameDB : MonoBehaviour
 			{
 				this.gc.sessionDataBig.specialCharacterSizeFitting = true;
 			}
-			else
+			string name2 = this.gc.nameDB.GetName("PolishCharacters", "Interface");
+			if (name2 == "True" || name2 == "true" || name2 == "TRUE")
 			{
-				this.gc.sessionDataBig.specialCharacterSizeFitting = false;
+				this.gc.sessionDataBig.usePolishCharacters = true;
 			}
 		}
 		else
 		{
 			this.gc.sessionDataBig.specialCharacterSizeFitting = false;
+			this.gc.sessionDataBig.usePolishCharacters = false;
 		}
 	}
 

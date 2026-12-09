@@ -194,7 +194,7 @@ public class Television : ObjectReal
 			{
 				flag = true;
 			}
-			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this.interactingAgent, this.tr.position, "Normal", false, -1, false, flag);
+			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(null, this.tr.position, "Normal", false, -1, false, flag);
 			explosion.realSource = this;
 		}
 		else

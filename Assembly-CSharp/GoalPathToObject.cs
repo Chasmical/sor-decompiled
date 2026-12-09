@@ -28,13 +28,20 @@ public class GoalPathToObject : Goal
 		{
 			this.agent.pathing = 1;
 		}
-		if (Vector2.Distance(this.agent.tr.position, this.pathToObject.tr.position) <= 0.96f)
+		if (this.pathToObject != null)
+		{
+			if (Vector2.Distance(this.agent.tr.position, this.pathToObject.tr.position) <= 0.96f)
+			{
+				base.SetGoalState("Completed");
+			}
+			else if (this.agent.pathing == 2)
+			{
+				base.SetGoalState("Failed");
+			}
+		}
+		else
 		{
 			base.SetGoalState("Completed");
-		}
-		else if (this.agent.pathing == 2)
-		{
-			base.SetGoalState("Failed");
 		}
 	}
 

@@ -2439,6 +2439,21 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 0;
 			this.stackable = true;
 			break;
+		case "Duster":
+			this.LoadItemSprite("Duster");
+			this.itemType = "WeaponMelee";
+			this.weaponCode = weaponType.WeaponMelee;
+			this.Categories.Add("Weapons");
+			this.isWeapon = true;
+			this.hierarchy = 11f;
+			this.itemValue = 80;
+			this.initCount = 100;
+			this.stackable = true;
+			this.meleeDamage = 15;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.hitSoundType = "Normal";
+			break;
 		case "Fist":
 			this.LoadItemSprite("Fist");
 			this.itemType = "WeaponMelee";

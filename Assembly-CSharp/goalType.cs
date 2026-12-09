@@ -34,5 +34,6 @@ public enum goalType
 	IceSkate,
 	Swim,
 	Hide,
-	FindFire
+	FindFire,
+	RobotClean
 }

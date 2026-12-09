@@ -28,7 +28,7 @@ public class GoalWander : Goal
 			this.agent.relationships.StopMugging();
 		}
 		GoalPathTo goalPathTo = new GoalPathTo();
-		if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "CopBot")
+		if ((this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "CopBot") && !this.agent.retreatedIndoors)
 		{
 			if (this.agent.guardingSomething)
 			{
@@ -64,7 +64,7 @@ public class GoalWander : Goal
 			this.agent.SetRunBackToPosition(false);
 			this.agent.goBackToPosition = false;
 		}
-		if (this.agent.pathing == 2 || this.gc.justDidLockdown)
+		if (this.agent.pathing == 2 || this.gc.wanderersNeedRepath)
 		{
 			this.brain.RemoveAllSubgoals(this);
 		}

@@ -301,6 +301,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 skinCopBot;
 
+	public static Color32 skinButlerBot;
+
 	public static Color32 skinWerewolf;
 
 	public static Color32 skinAlien;
@@ -378,6 +380,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinGorilla = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinRobot = new Color32(23, 76, 90, byte.MaxValue);
 			AgentHitbox.skinCopBot = new Color32(64, 87, 111, byte.MaxValue);
+			AgentHitbox.skinButlerBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinAlien = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinZombie1 = new Color32(60, 195, 73, byte.MaxValue);
@@ -1324,6 +1327,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.skinColorChoice = "CopBotSkin";
 			}
+			else if (agentName == "ButlerBot")
+			{
+				this.skinColorChoice = "ButlerBotSkin";
+			}
 			else if (agentName == "Alien")
 			{
 				this.skinColorChoice = "AlienSkin";
@@ -1388,6 +1395,9 @@ public class AgentHitbox : MonoBehaviour
 			break;
 		case "CopBotSkin":
 			color = AgentHitbox.skinCopBot;
+			break;
+		case "ButlerBotSkin":
+			color = AgentHitbox.skinButlerBot;
 			break;
 		case "AlienSkin":
 			color = AgentHitbox.skinAlien;
@@ -1483,7 +1493,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetUsesNewHead()
 	{
-		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "CopBotHead" || this.hairType == "AlienHead")
+		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead" || this.hairType == "AlienHead")
 		{
 			this.agent.usesNewHead = true;
 		}

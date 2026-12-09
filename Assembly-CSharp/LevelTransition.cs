@@ -97,6 +97,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.activeBrainAgentList.Clear();
 		this.gc.activeBrainAgentListIDs.Clear();
 		this.gc.agentFixedUpdateList.Clear();
+		this.gc.butlerBotList.Clear();
 		if (this.gc.dummyAgent != null)
 		{
 			global::UnityEngine.Object.Destroy(this.gc.dummyAgent.gameObject);
@@ -583,6 +584,8 @@ public class LevelTransition : MonoBehaviour
 		this.gc.tileInfo.changedLakeColorTiles.Clear();
 		this.gc.tileInfo.oilTiles.Clear();
 		this.gc.tileInfo.waterTiles.Clear();
+		this.gc.tileInfo.oozeTiles.Clear();
+		this.gc.tileInfo.oozeEdges.Clear();
 		this.gc.tileInfo.doorPositions.Clear();
 		this.gc.tileInfo.windowPositionsEW.Clear();
 		this.gc.tileInfo.windowPositionsNS.Clear();
@@ -734,7 +737,14 @@ public class LevelTransition : MonoBehaviour
 		this.gc.finishedLevelPlayer = null;
 		this.gc.timeSinceLoad = 0f;
 		this.gc.clientLevelChange = false;
-		this.gc.levelFeeling = string.Empty;
+		if (this.gc.debugMode && this.gc.originalLevelFeeling != string.Empty && this.gc.originalLevelFeeling != null)
+		{
+			this.gc.levelFeeling = this.gc.originalLevelFeeling;
+		}
+		else
+		{
+			this.gc.levelFeeling = string.Empty;
+		}
 		this.gc.waitingForHostToSelect = false;
 		this.gc.justFinishedTutorial = false;
 		this.gc.tutorialSeeDoctor = false;
@@ -742,7 +752,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.hideCursor = false;
 		this.gc.levelHasGlassWall = false;
 		this.gc.lockdown = false;
-		this.gc.justDidLockdown = false;
+		this.gc.wanderersNeedRepath = false;
 		this.gc.justEndedLockdown = false;
 		this.gc.stopThreeDSounds = false;
 		this.gc.proTip.loadAmount = 1f;

@@ -216,7 +216,9 @@ public class PoliceBox : ObjectReal
 			agent.investigation = 1;
 			agent.relationships.SetRelHate(criminal, 5);
 			criminal.relationships.SetRelHate(agent, 5);
+			agent.inventory.DontPlayPickupSounds(true);
 			agent.inventory.AddRandWeapon();
+			agent.inventory.DontPlayPickupSounds(false);
 		}
 		else if (causerAgent != null && causerAgent.isPlayer != 0)
 		{
@@ -226,7 +228,9 @@ public class PoliceBox : ObjectReal
 			causerAgent.hasProtector = true;
 			agent.SetDefaultGoal("Investigate");
 			agent.investigation = 5;
+			agent.inventory.DontPlayPickupSounds(true);
 			agent.inventory.AddRandWeapon();
+			agent.inventory.DontPlayPickupSounds(false);
 		}
 	}
 

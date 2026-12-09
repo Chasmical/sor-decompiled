@@ -366,7 +366,7 @@ public class Combat : NetworkBehaviour
 				{
 					this.CombatEngage();
 				}
-				else if (this.agent.inFleeCombat && this.agent.opponent.agentName != "Robot")
+				else if (this.agent.inFleeCombat && !this.agent.opponent.killerRobot)
 				{
 					this.FleeCombatEngage();
 				}

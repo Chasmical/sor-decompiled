@@ -1038,7 +1038,7 @@ public class SessionData : MonoBehaviour
 		}
 		foreach (StatusEffect statusEffect2 in this.statusEffectList[playerNum])
 		{
-			myAgent.StartCoroutine(myAgent.statusEffects.UpdateStatusEffect(statusEffect2));
+			myAgent.StartCoroutine(myAgent.statusEffects.UpdateStatusEffect(statusEffect2, true));
 		}
 		base.StartCoroutine(this.RetrieveStatusEffects4(playerNum, npcAgent));
 		this.statusEffectList[playerNum] = null;

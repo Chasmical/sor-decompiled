@@ -34,7 +34,7 @@ public class GoalFindFire : Goal
 		{
 			this.brain.RemoveAllSubgoals(this);
 		}
-		if (this.agent.pathing == 2 || this.gc.justDidLockdown)
+		if (this.agent.pathing == 2 || this.gc.wanderersNeedRepath)
 		{
 			this.brain.RemoveAllSubgoals(this);
 		}

@@ -2783,6 +2783,16 @@ public class CharacterSelect : MonoBehaviour
 				this.agent.agentHitboxScript.hasSetup = false;
 				this.agent.agentHitboxScript.StartSetup2();
 				this.agent.agentHitboxScript.prevDir = string.Empty;
+				if (!this.gc.serverPlayer && this.gc.levelFeeling == "Ooze")
+				{
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						if (this.gc.playerAgentList[j].playerColor == 1)
+						{
+							this.agent.tr.position = this.agent.FindTeleportLocation(this.gc.playerAgentList[j].tr.position);
+						}
+					}
+				}
 				this.gc.mainGUI.curtains.SetActive(true);
 				this.gc.mainGUI.fader.SetActive(true);
 				this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;

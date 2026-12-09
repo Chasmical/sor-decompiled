@@ -57,7 +57,7 @@ public class GoalInvestigate : Goal
 		if (this.agent.pathing == 1 && this.agent.investigation == 1)
 		{
 			float num = Vector2.Distance(this.agent.tr.position, this.investigatePosition);
-			if (num <= 1f && this.agent.movement.HasLOSPositionNormal(this.investigatePosition))
+			if (num <= 1f)
 			{
 				this.brain.TerminateSubgoalType(this, "PathTo");
 				this.brain.RemoveSubgoalType(this, "PathTo");
@@ -74,7 +74,7 @@ public class GoalInvestigate : Goal
 		}
 		if (this.agent.investigation == 2 && (Vector2.Distance(this.agent.tr.position, this.searchPosition) <= 0.64f || this.searchPosition == Vector3.zero) && this.numSearches > 0)
 		{
-			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent, false);
+			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent, false, this.investigatePosition);
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = vector;
 			this.brain.AddSubgoal(this, goalPathTo);
@@ -125,6 +125,7 @@ public class GoalInvestigate : Goal
 				this.agent.protectingAgent.hasProtector = false;
 			}
 			this.agent.fakeDead = true;
+			this.agent.DestroyLate();
 		}
 	}
 

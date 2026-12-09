@@ -13,6 +13,11 @@ public class RandomScenarios
 		component.CreateRandomElement(randomList, "DropBombs", 1);
 		component.CreateRandomElement(randomList, "FindBombs", 1);
 		component.CreateRandomElement(randomList, "Zombies", 1);
+		component.CreateRandomElement(randomList, "Ooze", 1);
+		component.CreateRandomElement(randomList, "WarZone", 1);
+		component.CreateRandomElement(randomList, "Bounty", 1);
+		component.CreateRandomElement(randomList, "Lockdown", 1);
+		component.CreateRandomElement(randomList, "StatusEffectChange", 1);
 		randomList = component.CreateRandomList("StoreClosed", "Scenarios", string.Empty);
 		component.CreateRandomElement(randomList, "Open", 8);
 		randomList = component.CreateRandomList("AlleyAgents", "Scenarios", string.Empty);

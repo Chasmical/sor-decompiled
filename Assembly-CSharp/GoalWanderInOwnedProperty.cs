@@ -28,7 +28,7 @@ public class GoalWanderInOwnedProperty : Goal
 			this.agent.relationships.StopMugging();
 		}
 		GoalPathTo goalPathTo = new GoalPathTo();
-		if (this.agent.agentName == "Cop")
+		if (this.agent.agentName == "Cop" && !this.agent.retreatedIndoors)
 		{
 			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocationCop(this.agent, false);
 		}

@@ -335,6 +335,8 @@
     <Compile Include="GoalPatrol.cs" />
     <Compile Include="GoalPause.cs" />
     <Compile Include="GoalPickUp.cs" />
+    <Compile Include="GoalRobotClean.cs" />
+    <Compile Include="GoalRobotCleanObject.cs" />
     <Compile Include="GoalRobotFollow.cs" />
     <Compile Include="GoalRotate.cs" />
     <Compile Include="GoalRotate180.cs" />
@@ -515,6 +517,7 @@
     <Compile Include="ObjectSprite.cs" />
     <Compile Include="OneOfEachTracker.cs" />
     <Compile Include="OnScreenLog.cs" />
+    <Compile Include="OozeEdge.cs" />
     <Compile Include="OperatingBar.cs" />
     <Compile Include="OverHoleProtector.cs" />
     <Compile Include="ParticleEffect.cs" />

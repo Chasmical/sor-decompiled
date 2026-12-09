@@ -395,6 +395,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("Wrench", this.itemList[199]);
 		this.itemDic.Add("ZombieSpit", this.itemList[200]);
 		this.itemDic.Add("FireHelmet", this.itemList[201]);
+		this.itemDic.Add("Duster", this.itemList[202]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);

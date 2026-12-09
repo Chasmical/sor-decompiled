@@ -112,6 +112,8 @@ public class TileData
 
 	public bool spillOil;
 
+	public bool spillOoze;
+
 	public bool groundFire;
 
 	public int lockdownZone;

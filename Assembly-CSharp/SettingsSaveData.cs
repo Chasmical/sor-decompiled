@@ -92,6 +92,10 @@ public class SettingsSaveData
 
 	public bool fanTranslationsOn;
 
+	public bool specialCharacterSizeFitting;
+
+	public bool usePolishCharacters;
+
 	public string regionSetting;
 
 	public List<int> joystickAssignments = new List<int>();

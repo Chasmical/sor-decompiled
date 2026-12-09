@@ -359,6 +359,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool specialCharacterSizeFitting;
 
+	public bool usePolishCharacters;
+
 	public bool trackpadMode;
 
 	public bool showPlayerIdentifier;

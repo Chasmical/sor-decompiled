@@ -97,6 +97,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject statusEffectDisplayPiecePrefab;
 
+	public GameObject pathingHelperTilePrefab;
+
 	public GameObject particleAirParticlesPrefab;
 
 	public GameObject particleBloodExplosionPrefab;
@@ -118,6 +120,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject particleBloodTrailPrefab;
 
 	public GameObject particleSlimeExplosionPrefab;
+
+	public GameObject particleOozeExplosionPrefab;
 
 	public GameObject particleWaterExplosionPrefab;
 
@@ -309,6 +313,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public tk2dSpriteCollectionData itemSprites;
 
+	private List<GameObject> pathingHelpers = new List<GameObject>();
+
 	public Material normalObjectShaderMaterial;
 
 	public Material litObjectShaderMaterial;
@@ -371,6 +377,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleBloodHitYellowLargePrefab.CreatePool(30);
 		this.particleBloodTrailPrefab.CreatePool(10);
 		this.particleSlimeExplosionPrefab.CreatePool(5);
+		this.particleOozeExplosionPrefab.CreatePool(1);
 		this.particleWaterExplosionPrefab.CreatePool(5);
 		this.particleBulletHitPrefab.CreatePool(30);
 		this.particleBulletHitTranquilizerPrefab.CreatePool(10);
@@ -495,7 +502,7 @@ public class SpawnerMain : MonoBehaviour
 			component.NetworkplayerColor = playerColor;
 		}
 		component.mult_NotPlayer = false;
-		component.NetworkstartingChunk = -1;
+		component.NetworkstartingChunk = 0;
 		component.NetworkstartingPosition = component.tr.position;
 		component.startingChunkReal = null;
 		component.hasStartingChunkReal = false;
@@ -700,6 +707,11 @@ public class SpawnerMain : MonoBehaviour
 	{
 		switch (spawnType)
 		{
+		case "ButlerBot":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			break;
 		case "CloneMachine":
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SayDialogue("CloneMachineAgent");
@@ -785,6 +797,11 @@ public class SpawnerMain : MonoBehaviour
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 			break;
+		case "WarZoneHero":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			break;
 		case "SatelliteDish":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
@@ -793,6 +810,17 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.SetDefaultGoal("WanderFar");
 			break;
 		}
+	}
+
+	public void SpawnButlerBot()
+	{
+		Vector3 vector = new Vector3(this.gc.elevatorDown.tr.position.x, this.gc.elevatorDown.tr.position.y - 0.64f, this.gc.elevatorDown.tr.position.z);
+		Agent agent = this.SpawnAgent(vector, null, "ButlerBot", "ButlerBot", null);
+		this.gc.butlerBotList.Add(agent);
+		agent.inventory.DontPlayPickupSounds(true);
+		agent.inventory.AddRandWeapon();
+		agent.inventory.DontPlayPickupSounds(false);
+		agent.brainUpdate.activeNextUpdate = true;
 	}
 
 	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType)
@@ -810,7 +838,7 @@ public class SpawnerMain : MonoBehaviour
 		ObjectReal component = gameObject.GetComponent<ObjectReal>();
 		gameObject.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
 		component.NetworkobjectName = objectType;
-		component.NetworkstartingChunk = -1;
+		component.NetworkstartingChunk = 0;
 		component.NetworkstartingPosition = component.tr.position;
 		component.startingChunkReal = null;
 		component.hasStartingChunkReal = false;
@@ -2879,6 +2907,21 @@ public class SpawnerMain : MonoBehaviour
 		yield break;
 	}
 
+	public void SpawnPathingHelperTile(Vector3 spawnPosition)
+	{
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.pathingHelperTilePrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+		gameObject.transform.SetParent(this.gc.dangersNest.transform);
+		this.pathingHelpers.Add(gameObject);
+		if (this.pathingHelpers.Count >= 50)
+		{
+			for (int i = 0; i < this.pathingHelpers.Count; i++)
+			{
+				this.pathingHelpers[i].GetComponent<GraphUpdateScene>().Apply();
+			}
+			this.pathingHelpers.Clear();
+		}
+	}
+
 	public LightReal SpawnLightReal(Vector3 lightPos, PlayfieldObject playfieldObject, int lightRange)
 	{
 		Vector3 vector = new Vector3(lightPos.x, lightPos.y, -0.5f);
@@ -3257,6 +3300,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleSlimeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "OozeExplosion":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleOozeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "WaterSpray":

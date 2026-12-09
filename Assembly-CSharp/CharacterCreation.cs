@@ -638,6 +638,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.gc.level5Ready)
 		{
+			this.bodyTypes.Add("ButlerBot");
 			this.bodyTypes.Add("CopBot");
 			this.bodyTypes.Add("Alien");
 			this.bodyTypes.Add("Firefighter");
@@ -737,6 +738,7 @@ public class CharacterCreation : MonoBehaviour
 		this.hairTypes.Add("GorillaHead");
 		this.hairTypes.Add("RobotHead");
 		this.hairTypes.Add("CopBotHead");
+		this.hairTypes.Add("ButlerBotHead");
 		this.hairTypes.Add("WerewolfHead");
 		this.hairTypes.Add("AlienHead");
 		this.facialHairTypes.Add("None");

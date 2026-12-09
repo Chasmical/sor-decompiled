@@ -279,9 +279,23 @@ public class ProTip : MonoBehaviour
 			}
 			else
 			{
-				proTipText = name + ": " + this.gc.nameDB.GetName(this.proTips[num], "Dialogue");
+				try
+				{
+					proTipText = name + ": " + this.gc.nameDB.GetName(this.proTips[num], "Dialogue");
+				}
+				catch
+				{
+					proTipText = " ";
+					this.proTips.Clear();
+				}
 			}
-			this.proTips.Remove(this.proTips[num]);
+			try
+			{
+				this.proTips.Remove(this.proTips[num]);
+			}
+			catch
+			{
+			}
 			if (this.proTips.Count == 0 && !this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.demoMode && !this.gc.debugMode)
 			{
 				this.gc.sessionDataBig.finishedEarlyProTips = true;

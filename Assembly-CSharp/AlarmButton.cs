@@ -351,13 +351,13 @@ public class AlarmButton : ObjectReal
 							if (this.gc.agentList[i].pathing == 1)
 							{
 								this.gc.agentList[i].pathfindingAI.rePath = true;
-								base.StartCoroutine(this.JustDidLockdown());
+								this.gc.tileInfo.DoWandererRepath();
 							}
 						}
 					}
 				}
 			}
-			if (!this.noLockdown)
+			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze")
 			{
 				for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
 				{
@@ -391,14 +391,6 @@ public class AlarmButton : ObjectReal
 				}
 			}
 		}
-	}
-
-	private IEnumerator JustDidLockdown()
-	{
-		this.gc.justDidLockdown = true;
-		yield return new WaitForSeconds(0.4f);
-		this.gc.justDidLockdown = false;
-		yield break;
 	}
 
 	private IEnumerator EndLockdownCoroutine()
@@ -467,7 +459,7 @@ public class AlarmButton : ObjectReal
 					if (this.gc.agentList[i].pathing == 1)
 					{
 						this.gc.agentList[i].pathfindingAI.rePath = true;
-						base.StartCoroutine(this.JustDidLockdown());
+						this.gc.tileInfo.DoWandererRepath();
 					}
 				}
 			}

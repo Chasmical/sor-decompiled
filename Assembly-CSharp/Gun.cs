@@ -418,7 +418,7 @@ public class Gun : MonoBehaviour
 			float num6 = bullet.tr.eulerAngles.z;
 			float num7 = (float)((4 - (num4 + 1 + num5)) * 4);
 			num6 += global::UnityEngine.Random.Range(-num7, num7);
-			if (this.agent.agentName == "Robot")
+			if (this.agent.killerRobot)
 			{
 				num6 = bullet.tr.rotation.z;
 			}
