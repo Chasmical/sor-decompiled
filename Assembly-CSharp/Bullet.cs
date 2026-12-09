@@ -652,6 +652,10 @@ public class Bullet : PlayfieldObject
 			this.RayHit(window);
 		}
 		this.stoppingPointDistance = num3;
+		if (vector3 == Vector2.zero)
+		{
+			vector3 = -Vector2.one;
+		}
 		return vector3;
 	}
 

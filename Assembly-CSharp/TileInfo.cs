@@ -2083,6 +2083,10 @@ public class TileInfo : MonoBehaviour
 			this.BuildWallObject(this.endOfFrameSetupTiles[i]);
 		}
 		this.endOfFrameSetupTiles.Clear();
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
+		{
+			this.gc.objectRealList[j].particleStoppingPoint = Vector3.zero;
+		}
 		this.endOfFrameBuild = false;
 		yield break;
 	}

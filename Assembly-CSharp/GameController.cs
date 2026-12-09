@@ -150,6 +150,12 @@ public class GameController : MonoBehaviour
 
 	public bool wasLevelEditing;
 
+	public bool pixelPerfectCanvases;
+
+	public bool outOfFocus;
+
+	public bool didSetSoundEffectVol;
+
 	public int originalLevelTheme;
 
 	public MainGUI mainGUIPrefab;
@@ -1147,6 +1153,39 @@ public class GameController : MonoBehaviour
 		catch
 		{
 		}
+		if (!this.consoleVersion)
+		{
+			this.pixelPerfectCanvases = true;
+		}
+		if (!this.pixelPerfectCanvases)
+		{
+			this.mainGUI.GetComponent<Canvas>().pixelPerfect = false;
+			if (this.mainGUI2 != null)
+			{
+				this.mainGUI2.GetComponent<Canvas>().pixelPerfect = false;
+			}
+			if (this.mainGUI3 != null)
+			{
+				this.mainGUI3.GetComponent<Canvas>().pixelPerfect = false;
+			}
+			if (this.mainGUI4 != null)
+			{
+				this.mainGUI4.GetComponent<Canvas>().pixelPerfect = false;
+			}
+			this.nonClickableGUI.GetComponent<Canvas>().pixelPerfect = false;
+			if (this.nonClickableGUI2 != null)
+			{
+				this.nonClickableGUI2.GetComponent<Canvas>().pixelPerfect = false;
+			}
+			if (this.nonClickableGUI3 != null)
+			{
+				this.nonClickableGUI3.GetComponent<Canvas>().pixelPerfect = false;
+			}
+			if (this.nonClickableGUI4 != null)
+			{
+				this.nonClickableGUI4.GetComponent<Canvas>().pixelPerfect = false;
+			}
+		}
 		this.worldSpaceGUIMainTr = GameObject.Find("WorldSpaceGUIMain").transform;
 		this.worldSpaceGUIP1Tr = GameObject.Find("WorldSpaceGUIP1").transform;
 		this.worldSpaceGUIP2Tr = GameObject.Find("WorldSpaceGUIP2").transform;
@@ -1572,6 +1611,7 @@ public class GameController : MonoBehaviour
 				QualitySettings.vSyncCount = 0;
 			}
 		}
+		this.didSetSoundEffectVol = true;
 		if (this.debugMode)
 		{
 			QualitySettings.vSyncCount = 0;

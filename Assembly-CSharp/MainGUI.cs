@@ -1186,46 +1186,32 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowToolbar()
 	{
-		if (this.uiAnims)
+		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(true);
+		if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
 		{
-			this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
-			this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
-			this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
-			this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(true);
-			this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(true);
-			if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
-			{
-				this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(true);
-				this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(true);
-			}
-			this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(true);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(true);
 		}
-		else
-		{
-			this.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
-		}
+		this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 	}
 
 	public void HideToolbar()
 	{
-		if (this.uiAnims)
+		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(false);
+		if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
 		{
-			this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(false);
-			this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(false);
-			this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(false);
-			this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(false);
-			this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(false);
-			if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
-			{
-				this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(false);
-				this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(false);
-			}
-			this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(false);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(false);
 		}
-		else
-		{
-			this.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
-		}
+		this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
 	}
 
 	public void ShowToolbarAndOtherInfo()

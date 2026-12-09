@@ -396,7 +396,7 @@ public class Fire : PlayfieldObject
 		{
 			gameObject = gameObject.transform.parent.gameObject;
 			ObjectReal component = gameObject.GetComponent<ObjectReal>();
-			if (component.spr.GetComponent<MeshRenderer>().enabled && !component.destroyed && !component.destroying && component.fire == null && component.destroyedByFire == null && !component.fireProof)
+			if (component.owner == this.gc.tileInfo.GetTileData(this.tr.position).owner && component.spr.GetComponent<MeshRenderer>().enabled && !component.destroyed && !component.destroying && component.fire == null && component.destroyedByFire == null && !component.fireProof)
 			{
 				Fire fire = this.gc.spawnerMain.SpawnFire(this, gameObject);
 				if (fire != null)

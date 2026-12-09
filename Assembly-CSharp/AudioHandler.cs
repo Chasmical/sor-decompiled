@@ -1156,6 +1156,10 @@ public class AudioHandler : MonoBehaviour
 		}
 		this.gc.musicPlayer.loop = true;
 		this.gc.musicPlayer.Play();
+		if (this.gc.outOfFocus)
+		{
+			this.gc.musicPlayer.Pause();
+		}
 		this.SetMusicVol();
 		if (!this.gc.demoMode)
 		{

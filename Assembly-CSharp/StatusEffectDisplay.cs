@@ -485,18 +485,33 @@ public class StatusEffectDisplay : MonoBehaviour
 			}
 			if (this.agent.mainGUI.openedInventory && !flag && !this.gc.fourPlayerMode)
 			{
-				if (base.name == "TraitDisplay")
+				if (this.agent.mainGUI.uiAnims)
 				{
-					this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, this.modPosition, 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					if (base.name == "TraitDisplay")
+					{
+						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, this.modPosition, 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					}
+					else if (this.agent.controllerType != "Keyboard" && this.textPieces.Count > 1)
+					{
+						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, this.modPosition, 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					}
+				}
+				else if (base.name == "TraitDisplay")
+				{
+					this.tr.localPosition = this.modPosition;
 				}
 				else if (this.agent.controllerType != "Keyboard" && this.textPieces.Count > 1)
 				{
-					this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, this.modPosition, 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					this.tr.localPosition = this.modPosition;
 				}
+			}
+			else if (this.agent.mainGUI.uiAnims)
+			{
+				this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, this.originalPosition, 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
 			}
 			else
 			{
-				this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, this.originalPosition, 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+				this.tr.localPosition = this.originalPosition;
 			}
 			if (this.agent.mainGUI.openedCharacterSheet || this.agent.mainGUI.openedBigImage)
 			{
@@ -510,11 +525,25 @@ public class StatusEffectDisplay : MonoBehaviour
 			{
 				if (!this.textPieces[i].isDone)
 				{
-					this.textPieces[i].tr.localPosition = Vector3.Lerp(this.textPieces[i].tr.localPosition, new Vector3(this.pieceXPosition2, this.pieceYPosition + (float)(i + 1) * -this.pieceYSeparation, 0f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					if (this.agent.mainGUI.uiAnims)
+					{
+						this.textPieces[i].tr.localPosition = Vector3.Lerp(this.textPieces[i].tr.localPosition, new Vector3(this.pieceXPosition2, this.pieceYPosition + (float)(i + 1) * -this.pieceYSeparation, 0f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					}
+					else
+					{
+						this.textPieces[i].tr.localPosition = new Vector3(this.pieceXPosition2, this.pieceYPosition + (float)(i + 1) * -this.pieceYSeparation, 0f);
+					}
 				}
 				else
 				{
-					this.textPieces[i].tr.localPosition = Vector3.Lerp(this.textPieces[i].tr.localPosition, new Vector3(this.pieceXPosition, this.pieceYPosition + (float)(i + 1) * -this.pieceYSeparation, 0f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					if (this.agent.mainGUI.uiAnims)
+					{
+						this.textPieces[i].tr.localPosition = Vector3.Lerp(this.textPieces[i].tr.localPosition, new Vector3(this.pieceXPosition, this.pieceYPosition + (float)(i + 1) * -this.pieceYSeparation, 0f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					}
+					else
+					{
+						this.textPieces[i].tr.localPosition = new Vector3(this.pieceXPosition, this.pieceYPosition + (float)(i + 1) * -this.pieceYSeparation, 0f);
+					}
 					if ((this.agent.isPlayer == 1 || this.agent.isPlayer == 3) && this.textPieces[i].tr.localPosition.x < this.pieceXPosition + 20f)
 					{
 						this.DestroyDisplayPiece(this.textPieces[i]);

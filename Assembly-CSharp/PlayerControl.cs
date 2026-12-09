@@ -4498,21 +4498,29 @@ public class PlayerControl : MonoBehaviour
 
 	private void OnApplicationFocus(bool focusStatus)
 	{
-		if (!focusStatus)
+		if (this.gc != null && this.gc.didSetSoundEffectVol && !focusStatus)
 		{
 			this.StopVibration();
 			Debug.Log("Window Lose Focus");
+			this.gc.outOfFocus = true;
 			this.gc.musicPlayer.Pause();
-			this.soundEffectVol = this.gc.SFXVolume;
-			this.gc.SFXVolume = 0f;
-			this.gc.audioHandler.ChangeAllSoundVolumes();
+			if (this.gc.SFXVolume != 0f)
+			{
+				this.soundEffectVol = this.gc.SFXVolume;
+				this.gc.SFXVolume = 0f;
+				this.gc.audioHandler.ChangeAllSoundVolumes();
+			}
 		}
-		else
+		if (focusStatus)
 		{
 			Debug.Log("Window Gain Focus");
+			this.gc.outOfFocus = false;
 			this.gc.musicPlayer.UnPause();
-			this.gc.SFXVolume = this.soundEffectVol;
-			this.gc.audioHandler.ChangeAllSoundVolumes();
+			if (this.soundEffectVol != 0f)
+			{
+				this.gc.SFXVolume = this.soundEffectVol;
+				this.gc.audioHandler.ChangeAllSoundVolumes();
+			}
 		}
 		if (this.gc != null && this.gc.playerAgent != null)
 		{

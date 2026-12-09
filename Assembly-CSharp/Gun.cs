@@ -1517,6 +1517,44 @@ public class Gun : MonoBehaviour
 
 	public void TargetObject()
 	{
+		if (this.agent.localPlayer && this.mainGUI.showingTarget)
+		{
+			try
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"TargetObject: ",
+					this.agent,
+					" - ",
+					this.mainGUI.overInterface,
+					" - ",
+					this.worldSpaceGUI.overInterface,
+					" - ",
+					this.worldSpaceGUI.openedObjectButtons,
+					" - ",
+					this.worldSpaceGUI.preventClicks,
+					" - ",
+					this.mainGUI.showingInterface,
+					" - ",
+					this.mainGUI.preventClicks,
+					" - ",
+					this.agent.weaponCooldown,
+					" - ",
+					this.agent.melee.meshRendererMelee.enabled,
+					" - ",
+					this.agent.isOperating,
+					" - ",
+					this.agent.target.playfieldObject,
+					" - ",
+					this.mainGUI.targetObject,
+					" - ",
+					this.mainGUI.targetItem
+				}));
+			}
+			catch
+			{
+			}
+		}
 		if (this.mainGUI.showingTarget && !this.mainGUI.overInterface && !this.worldSpaceGUI.overInterface && !this.worldSpaceGUI.openedObjectButtons && !this.worldSpaceGUI.preventClicks && !this.mainGUI.showingInterface && !this.mainGUI.preventClicks && !this.agent.dead && this.agent.weaponCooldown <= 0f && !this.gc.mainGUI.menuGUI.onMenu && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled && !this.agent.isOperating)
 		{
 			if (this.agent.target != null)
