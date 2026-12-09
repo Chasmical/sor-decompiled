@@ -1091,7 +1091,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.agent.category3
 		}));
 		int num3 = this.gc.sessionData.skillLevel[this.agent.isPlayer];
-		bool flag = true;
+		bool flag = false;
 		if (num3 % 3 == 0)
 		{
 			flag = true;
@@ -1122,32 +1122,27 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					string specialAbility = this.agent.specialAbility;
 					List<Unlock> list2 = new List<Unlock>();
-					do
+					list2.Clear();
+					int num4 = this.FindTraitTier();
+					for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
 					{
-						list2.Clear();
-						int num4 = this.FindTraitTier();
-						for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
+						Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
+						if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num4 && unlock2.specialAbilities[0] == specialAbility)
 						{
-							Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
-							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num4 && unlock2.specialAbilities[0] == specialAbility)
+							list2.Add(unlock2);
+						}
+						if (unlock2.leadingTraits.Count > 0 && unlock2.cost3 == num4)
+						{
+							for (int j = 0; j < unlock2.leadingTraits.Count; j++)
 							{
-								list2.Add(unlock2);
-							}
-							if (unlock2.leadingTraits.Count > 0 && unlock2.cost3 == num4)
-							{
-								for (int j = 0; j < unlock2.leadingTraits.Count; j++)
+								string text = unlock2.leadingTraits[j];
+								if (this.agent.statusEffects.hasTrait(text))
 								{
-									string text = unlock2.leadingTraits[j];
-									if (this.agent.statusEffects.hasTrait(text))
-									{
-										list2.Add(unlock2);
-									}
+									list2.Add(unlock2);
 								}
 							}
 						}
-						num2++;
 					}
-					while (num2 < 500 && list2.Count == 0);
 					if (list2.Count == 0)
 					{
 						num2 = 0;
@@ -1179,6 +1174,10 @@ public class ScrollingMenu : MonoBehaviour
 							num++;
 						}
 						while (!this.TraitOK(unlock) && num < 500);
+						if (num >= 500)
+						{
+							unlock = null;
+						}
 					}
 					Debug.Log("1: " + unlock);
 				}
@@ -1204,12 +1203,19 @@ public class ScrollingMenu : MonoBehaviour
 						num2++;
 					}
 					while (num2 < 500 && list3.Count == 0);
-					do
+					if (list3.Count > 0)
 					{
-						unlock = list3[global::UnityEngine.Random.Range(0, list3.Count)];
-						num++;
+						do
+						{
+							unlock = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+							num++;
+						}
+						while (!this.TraitOK(unlock) && num < 500);
 					}
-					while (!this.TraitOK(unlock) && num < 500);
+					if (num >= 500)
+					{
+						unlock = null;
+					}
 					Debug.Log("2: " + unlock);
 				}
 			}
@@ -1257,6 +1263,10 @@ public class ScrollingMenu : MonoBehaviour
 						num++;
 					}
 					while (!this.TraitOK(unlock) && num < 500);
+					if (num >= 500)
+					{
+						unlock = null;
+					}
 				}
 				Debug.Log("4: " + unlock);
 			}
@@ -1289,6 +1299,10 @@ public class ScrollingMenu : MonoBehaviour
 						num++;
 					}
 					while (!this.TraitOK(unlock) && num < 500);
+					if (num >= 500)
+					{
+						unlock = null;
+					}
 				}
 				Debug.Log("5: " + unlock);
 			}
@@ -1317,6 +1331,10 @@ public class ScrollingMenu : MonoBehaviour
 						num++;
 					}
 					while (!this.TraitOK(unlock) && num < 500);
+					if (num >= 500)
+					{
+						unlock = null;
+					}
 				}
 				Debug.Log("6: " + unlock);
 			}
@@ -1373,6 +1391,10 @@ public class ScrollingMenu : MonoBehaviour
 							num++;
 						}
 						while (!this.TraitOK(unlock) && num < 500);
+						if (num >= 500)
+						{
+							unlock = null;
+						}
 					}
 					Debug.Log("8: " + unlock);
 				}

@@ -990,6 +990,14 @@ public class Relationships : MonoBehaviour
 		this.agent.objectMult.NetworkmustBeInnocent = otherAgent.objectMult.mustBeInnocent;
 		this.agent.objectMult.Networkrioter = otherAgent.objectMult.rioter;
 		this.agent.swimWaterID = otherAgent.swimWaterID;
+		this.agent.strengthStatMod = otherAgent.strengthStatMod;
+		this.agent.speedStatMod = otherAgent.speedStatMod;
+		this.agent.enduranceStatMod = otherAgent.enduranceStatMod;
+		this.agent.accuracyStatMod = otherAgent.accuracyStatMod;
+		this.agent.SetStrength(this.agent.strengthStatMod);
+		this.agent.SetSpeed(this.agent.speedStatMod);
+		this.agent.SetEndurance(this.agent.enduranceStatMod);
+		this.agent.SetAccuracy(this.agent.accuracyStatMod);
 		this.CopyLooks(otherAgent);
 		this.agent.agentHitboxScript.hasSetup = true;
 		if (changeHealth)
@@ -1643,19 +1651,19 @@ public class Relationships : MonoBehaviour
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
-		if ((this.agent.agentName == "Shopkeeper" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
+		if ((this.agent.agentName == "Shopkeeper" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && (otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "OfficeDrone" && this.agent.ownerID != 0 && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "OfficeDrone" && this.agent.ownerID != 0 && (otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "Clerk" && this.agent.ownerID != otherAgent.ownerID && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && this.agent.startingChunkRealDescription != "DeportationCenter" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Clerk" && this.agent.ownerID != otherAgent.ownerID && (otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && this.agent.startingChunkRealDescription != "DeportationCenter" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "Scientist" && (otherAgent.agentName == "Gorilla" || otherAgent.statusEffects.hasTrait("HatesScientist")) && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Scientist" && otherAgent.statusEffects.hasTrait("HatesScientist") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1669,7 +1677,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			if ((otherAgent.agentName == "Scientist" || otherAgent.statusEffects.hasTrait("HatesGorilla")) && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
+			if (otherAgent.statusEffects.hasTrait("HatesGorilla") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1740,7 +1748,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.agentName == "GangbangerB" || otherAgent.statusEffects.hasTrait("HatesCrepes"))
+			if (otherAgent.statusEffects.hasTrait("HatesCrepes"))
 			{
 				if (!otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 				{
@@ -1769,7 +1777,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.agentName == "Gangbanger" || otherAgent.statusEffects.hasTrait("HatesBlahds"))
+			if (otherAgent.statusEffects.hasTrait("HatesBlahds"))
 			{
 				if (!otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 				{
@@ -1839,7 +1847,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.statusEffects.hasTrait("CannibalsNeutral"))
+			if (otherAgent.statusEffects.hasTrait("CannibalsNeutral"))
 			{
 				this.SetRelHate(otherAgent, 0);
 				this.SetRelInitial(otherAgent, "Neutral", true);
@@ -1867,7 +1875,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
-		if ((this.agent.agentName == "ShapeShifter" || this.agent.agentName == "Alien" || this.agent.statusEffects.hasTrait("Naked")) && otherAgent.enforcer && !this.agent.statusEffects.hasTrait("Likeable") && !this.agent.statusEffects.hasTrait("Likeable2") && !this.agent.transforming && (this.agent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+		if (this.agent.statusEffects.hasTrait("Naked") && otherAgent.enforcer && !this.agent.statusEffects.hasTrait("Likeable") && !this.agent.statusEffects.hasTrait("Likeable2") && !this.agent.transforming && (this.agent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");

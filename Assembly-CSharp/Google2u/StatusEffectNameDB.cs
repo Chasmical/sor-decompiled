@@ -38,8 +38,8 @@ namespace Google2u
 			"BumpsDontEndCamouflage", "FailedAttacksDontEndCamouflage", "FasterCharge", "ChargeMorePowerful", "ChargeNoTrip", "ChargeNoHealthLoss", "CannibalizeFaster", "CannibalizeMoreHealth", "CannibalizeNoAnnoy", "JokesNeverCauseHate",
 			"JokesMoreSuccessful", "JokesAlwaysSuccessful", "LessArrestXPLoss", "NoArrestXPLoss", "FasterLunge", "HackImmediate", "HackingMakesNoSound", "HacksBlowUpObjects", "PossessShorterCooldown", "NoDepossessHealthLoss",
 			"NoPossessHate", "SlavesDontMutiny", "BiggerSlaveHelmetExplosions", "LegalEnslavement", "AgentsDontSeePickpocket", "BiteFaster", "BiteGainMoreHealth", "BiteNoAnnoy", "BiteFullHealth", "WerewolfLastLonger",
-			"WerewolfShorterCooldown", "WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown", "EnduranceTrait", "SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalizeFaster_Chinese",
-			"CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese"
+			"WerewolfShorterCooldown", "WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown", "ZombiesFaster", "ZombiesStronger", "EnduranceTrait", "SpeedTrait", "AccuracyTrait",
+			"StrengthTrait", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -417,6 +417,8 @@ namespace Google2u
 			FasterZombieSpitCharge,
 			NoZombieSpitHealthLoss,
 			NoChloroformCooldown,
+			ZombiesFaster,
+			ZombiesStronger,
 			EnduranceTrait,
 			SpeedTrait,
 			AccuracyTrait,

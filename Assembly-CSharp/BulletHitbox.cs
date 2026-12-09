@@ -649,7 +649,7 @@ public class BulletHitbox : MonoBehaviour
 							if (!window.hitWindowOnce)
 							{
 								bool flag4 = true;
-								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects"))
+								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
 								{
 									flag4 = false;
 								}
@@ -903,7 +903,7 @@ public class BulletHitbox : MonoBehaviour
 								this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.myBullet.tr.position, this.myBullet.tr.eulerAngles.z);
 							}
 							bool flag8 = true;
-							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects"))
+							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
 							{
 								flag8 = false;
 							}
@@ -1174,7 +1174,7 @@ public class BulletHitbox : MonoBehaviour
 							if (this.myBullet.bulletType != bulletStatus.Fire && (!agent3.dead || this.myBullet.bulletType != bulletStatus.FireExtinguisher) && this.myBullet.bulletType != bulletStatus.ResearchGun)
 							{
 								bool flag12 = true;
-								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects"))
+								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
 								{
 									flag12 = false;
 								}

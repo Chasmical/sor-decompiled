@@ -67,7 +67,7 @@ namespace Google2u
 			"ChargeNoHealthLoss", "CannibalizeFaster", "CannibalizeMoreHealth", "CannibalizeNoAnnoy", "JokesNeverCauseHate", "JokesMoreSuccessful", "JokesAlwaysSuccessful", "LessArrestXPLoss", "NoArrestXPLoss", "FasterLunge",
 			"HackImmediate", "HackingMakesNoSound", "HacksBlowUpObjects", "PossessShorterCooldown", "NoDepossessHealthLoss", "NoPossessHate", "SlavesDontMutiny", "BiggerSlaveHelmetExplosions", "LegalEnslavement", "AgentsDontSeePickpocket",
 			"BiteFaster", "BiteGainMoreHealth", "BiteNoAnnoy", "BiteFullHealth", "WerewolfLastLonger", "WerewolfShorterCooldown", "WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown",
-			"EnduranceTrait", "SpeedTrait", "AccuracyTrait", "StrengthTrait"
+			"ZombiesFaster", "ZombiesStronger", "EnduranceTrait", "SpeedTrait", "AccuracyTrait", "StrengthTrait"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -730,6 +730,8 @@ namespace Google2u
 			FasterZombieSpitCharge,
 			NoZombieSpitHealthLoss,
 			NoChloroformCooldown,
+			ZombiesFaster,
+			ZombiesStronger,
 			EnduranceTrait,
 			SpeedTrait,
 			AccuracyTrait,

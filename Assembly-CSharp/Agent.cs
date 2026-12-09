@@ -5288,7 +5288,7 @@ public class Agent : PlayfieldObject
 					list3[2] = num2;
 				}
 			}
-			Debug.LogError(string.Concat(new object[]
+			Debug.Log(string.Concat(new object[]
 			{
 				this,
 				" - ",
@@ -5296,7 +5296,7 @@ public class Agent : PlayfieldObject
 				" - ",
 				list3[0]
 			}));
-			Debug.LogError(string.Concat(new object[]
+			Debug.Log(string.Concat(new object[]
 			{
 				this,
 				" - ",
@@ -5304,7 +5304,7 @@ public class Agent : PlayfieldObject
 				" - ",
 				list3[1]
 			}));
-			Debug.LogError(string.Concat(new object[]
+			Debug.Log(string.Concat(new object[]
 			{
 				this,
 				" - ",
