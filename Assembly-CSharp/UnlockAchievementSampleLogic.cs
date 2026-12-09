@@ -9,7 +9,7 @@ public class UnlockAchievementSampleLogic : MonoBehaviour
 
 	public void UnlockAchievement()
 	{
-		XboxSdk.Helpers.UnlockAchievement("1");
+		Gdk.Helpers.UnlockAchievement("1");
 		this.output.text = "Unlocking achievement...";
 	}
 }

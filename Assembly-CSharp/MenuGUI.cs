@@ -8714,6 +8714,20 @@ public class MenuGUI : MonoBehaviour
 		this.SetFullScreenText();
 	}
 
+	public void PressedDecreaseFullScreen()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.sessionDataBig.fullScreen)
+		{
+			this.gc.sessionDataBig.fullScreen = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.fullScreen = true;
+		}
+		this.SetFullScreenText();
+	}
+
 	public void SetMusicVolText()
 	{
 		this.settingsAudioContent.transform.Find("MusicVolumeButton").transform.Find("Text2").GetComponent<Text>().text = string.Concat(this.musicVol);
@@ -14015,7 +14029,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDiscordButton()
 	{
-		Application.OpenURL("http://discord.gg/012u7sRDXlogIFqlb");
+		Application.OpenURL("https://discord.gg/ucsAHt62eB");
 	}
 
 	public void PressedTroubleshootingButton()
@@ -18921,7 +18935,7 @@ public class MenuGUI : MonoBehaviour
 						{
 							return;
 						}
-						this.PressedIncreaseFullScreen();
+						this.PressedDecreaseFullScreen();
 						return;
 					}
 					else

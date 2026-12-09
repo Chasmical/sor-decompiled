@@ -64,6 +64,8 @@ public class Bullet : PlayfieldObject
 
 	public bool alteredSpeed;
 
+	public int bulletsSpent;
+
 	private bool exploding;
 
 	private string substance;
@@ -285,6 +287,7 @@ public class Bullet : PlayfieldObject
 		this.didSetParticleStoppingPoint = false;
 		this.moreAccuracy = 0;
 		this.alteredSpeed = false;
+		this.bulletsSpent = 0;
 	}
 
 	private void OnDisable()
@@ -418,21 +421,26 @@ public class Bullet : PlayfieldObject
 					{
 						if (this.bulletType == bulletStatus.GhostBlaster)
 						{
-							if (!((Window)objectReal).hitWindowOnce)
+							Window window2 = (Window)objectReal;
+							if (!window2.hitWindowOnce && !window2.destroyed)
 							{
 								flag2 = true;
 							}
 						}
 						else
 						{
-							Window window2 = (Window)objectReal;
-							if (!window2.hitWindowOnce)
+							Window window3 = (Window)objectReal;
+							if (!window3.hitWindowOnce)
 							{
-								window = window2;
+								window = window3;
 								flag2 = true;
 							}
 						}
 					}
+				}
+				else if (this.bulletType == bulletStatus.GhostBlaster && (objectReal.objectName == "Door" || objectReal.objectName == "Window") && objectReal.destroyed)
+				{
+					flag2 = false;
 				}
 				if (flag2 && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
 				{
@@ -1622,6 +1630,7 @@ public class Bullet : PlayfieldObject
 				agent.statusEffects.BecomeNotHidden();
 			}
 			bool flag = false;
+			bool flag2 = false;
 			if (agent.ghost || agent.statusEffects.hasSpecialAbility("WerewolfTransform") || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater)
 			{
 				int num = this.damage;
@@ -1632,12 +1641,14 @@ public class Bullet : PlayfieldObject
 				}
 				agent.Damage(this);
 				this.damage = num;
+				flag2 = true;
 			}
 			else if (agent.curTileData.spillWater)
 			{
 				this.damage = 1;
 				agent.Damage(this);
 				flag = true;
+				flag2 = true;
 			}
 			else
 			{
@@ -1646,7 +1657,15 @@ public class Bullet : PlayfieldObject
 			if (flag)
 			{
 				agent.movement.KnockBackBullet(this.go, 15f, false, this);
-				agent.relationships.AddRelHate(this.agent, 5);
+				Relationship relationship = agent.relationships.GetRelationship(this.agent);
+				if (!this.agent.invisible)
+				{
+					relationship.waterHitNumberOfTimes++;
+				}
+				if (relationship.waterHitNumberOfTimes > 10 || flag2)
+				{
+					agent.relationships.AddRelHate(this.agent, 5);
+				}
 				agent.SetJustHitByAgent(this.agent);
 				agent.justHitByAgent2 = this.agent;
 				agent.lastHitByAgent = this.agent;
@@ -1889,14 +1908,15 @@ public class Bullet : PlayfieldObject
 							this.timeToSendAimPoint = 0f;
 						}
 					}
-					if (this.stoppingPointObject != null && flag2)
-					{
-						this.RayHit(this.stoppingPointObject);
-					}
 					if (this.timeSinceLaunch >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
 					{
 						this.bulletFireStopped = true;
 						this.agent.objectMult.StopHoldAttack();
+						flag2 = false;
+						if (this.bulletsSpent == 1 && this.agent.inventory.equippedWeapon.invItemName == "GhostBlaster" && this.agent.inventory.equippedWeapon.invItemCount > 0)
+						{
+							this.agent.gun.SubtractBullets(1, this.agent.inventory.equippedWeapon);
+						}
 						this.DestroyMe();
 					}
 					if (this.agent.gun.stopHoldAttack)
@@ -1907,7 +1927,16 @@ public class Bullet : PlayfieldObject
 						this.bulletFireStopped = true;
 						this.timeSinceLaunch = 0f;
 						this.timeToSendAimPoint = 0f;
+						flag2 = false;
+						if (this.bulletsSpent == 1 && this.agent.inventory.equippedWeapon.invItemName == "GhostBlaster" && this.agent.inventory.equippedWeapon.invItemCount > 0)
+						{
+							this.agent.gun.SubtractBullets(1, this.agent.inventory.equippedWeapon);
+						}
 						this.DestroyMe();
+					}
+					if (this.stoppingPointObject != null && flag2)
+					{
+						this.RayHit(this.stoppingPointObject);
 					}
 				}
 				catch

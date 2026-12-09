@@ -500,6 +500,11 @@ public class ScrollingMenu : MonoBehaviour
 		return true;
 	}
 
+	public bool CanHaveSpecialAbility(Unlock myUnlock)
+	{
+		return (!(myUnlock.unlockName == "LessArrestXPLoss") && !(myUnlock.unlockName == "NoArrestXPLoss")) || this.agent.statusEffects.hasTrait("TheLaw");
+	}
+
 	public bool HasNoCancellations(Unlock myUnlock)
 	{
 		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
@@ -1863,7 +1868,7 @@ public class ScrollingMenu : MonoBehaviour
 						for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
 						{
 							Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
-							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num4 && unlock2.specialAbilities[0] == specialAbility && !this.agent.oma.superSpecialAbility && this.TraitOK(unlock2))
+							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num4 && unlock2.specialAbilities[0] == specialAbility && !this.agent.oma.superSpecialAbility && this.TraitOK(unlock2) && this.CanHaveSpecialAbility(unlock2))
 							{
 								list2.Add(unlock2);
 								flag2 = true;
@@ -4261,7 +4266,7 @@ public class ScrollingMenu : MonoBehaviour
 								}
 							}
 						}
-						if (unlock3.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock3.unlockName) && !unlock3.cantSwap && !unlock3.removal && flag4)
+						if (unlock3.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock3.unlockName) && !unlock3.cantSwap && !unlock3.removal && flag4 && this.CanHaveSpecialAbility(unlock3))
 						{
 							list.Add(unlock3);
 						}
@@ -4284,7 +4289,7 @@ public class ScrollingMenu : MonoBehaviour
 								}
 							}
 						}
-						if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && this.HasNoCancellations(unlock4) && unlock4.recommendations.Count == 0 && !unlock4.cantSwap && !unlock4.removal && flag5)
+						if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && this.HasNoCancellations(unlock4) && unlock4.recommendations.Count == 0 && !unlock4.cantSwap && !unlock4.removal && flag5 && this.CanHaveSpecialAbility(unlock4))
 						{
 							list.Add(unlock4);
 						}
@@ -4307,7 +4312,7 @@ public class ScrollingMenu : MonoBehaviour
 								}
 							}
 						}
-						if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5) && this.HasNoCancellations(unlock5) && !unlock5.cantSwap && !unlock5.removal && flag6)
+						if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5) && this.HasNoCancellations(unlock5) && !unlock5.cantSwap && !unlock5.removal && flag6 && this.CanHaveSpecialAbility(unlock5))
 						{
 							list.Add(unlock5);
 						}

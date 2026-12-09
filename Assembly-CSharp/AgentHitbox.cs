@@ -3922,6 +3922,10 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if (!this.touchRecentlyHitAgents.Contains(agent) && !fromClient)
 					{
+						if (this.agent.zombified && agent.isPlayer == 0 && !agent.oma.bodyGuarded)
+						{
+							agent.zombieWhenDead = true;
+						}
 						if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 						{
 							agent.Damage(this.agent, false);

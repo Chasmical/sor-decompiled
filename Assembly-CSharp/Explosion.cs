@@ -1464,7 +1464,7 @@ public class Explosion : PlayfieldObject
 						}
 						else if (this.explosionType == "MindControl")
 						{
-							if (this.agent != agent2 && !fromClient)
+							if (this.agent != agent2 && !fromClient && this.agent.DontHitAlignedCheck(agent2))
 							{
 								agent2.relationships.MindControl(this.agent);
 								if (!this.playedMindControlSuccess)

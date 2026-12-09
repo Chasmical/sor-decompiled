@@ -282,7 +282,7 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
 					}
 				}
-				if (agent.damagedAmount > 0)
+				if (agent.damagedAmount > 0 || (!this.myMelee.agent.localPlayer && !agent.mechEmpty))
 				{
 					if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 					{
@@ -674,6 +674,10 @@ public class MeleeHitbox : MonoBehaviour
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
 						}
 						this.myMelee.agent.inventory.DontPlayPickupSounds(false);
+						if (otherAgent.isPlayer == 0)
+						{
+							otherAgent.didPickpocket = true;
+						}
 						if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned" && otherAgent.isPlayer == 0 && otherAgent.pickpocketedTimes < 3)
 						{
 							otherAgent.pickpocketedTimes++;
@@ -696,6 +700,10 @@ public class MeleeHitbox : MonoBehaviour
 				}
 				else
 				{
+					if (otherAgent.isPlayer == 0)
+					{
+						otherAgent.didPickpocket = true;
+					}
 					otherAgent.inventory.MoneyCheck();
 					this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", "Empty", "Item");
 					if (this.myMelee.agent.isPlayer == 0)

@@ -4969,6 +4969,7 @@ public class AgentInteractions
 				agent.assignedPos = agent2.tr.position;
 				agent.relationships.GetRelationship(agent2).lastSawPosition = agent2.tr.position;
 				agent.assignedAgent = agent2;
+				agent2.attackTarget = true;
 				agent.assignedObject = null;
 				agent.gc.audioHandler.Play(agent, "AgentOK");
 				agent.opponent = null;
@@ -7077,7 +7078,11 @@ public class AgentInteractions
 			return;
 		}
 		numFollowing = agent.FindNumFollowing(interactingAgent);
-		if (interactingAgent.slaveOwners.Contains(agent))
+		if (agent2.rescueForQuest != null || (!agent2.gc.serverPlayer && agent2.oma.rescuingForQuest))
+		{
+			canFollow = true;
+		}
+		else if (interactingAgent.slaveOwners.Contains(agent))
 		{
 			canFollow = true;
 		}

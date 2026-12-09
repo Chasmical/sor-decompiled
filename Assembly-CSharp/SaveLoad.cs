@@ -383,6 +383,7 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.monitorNum = this.gc.sessionDataBig.monitorNum;
 			techSettingsSaveData.resNum = this.gc.sessionDataBig.resNum;
 			techSettingsSaveData.fullScreen = this.gc.sessionDataBig.fullScreen;
+			techSettingsSaveData.fullScreenMode = this.gc.sessionDataBig.fullScreenMode;
 			techSettingsSaveData.player1Controller = this.gc.sessionDataBig.player1Controller;
 			techSettingsSaveData.player2Controller = this.gc.sessionDataBig.player2Controller;
 			techSettingsSaveData.player1Keyboard = this.gc.sessionDataBig.player1Keyboard;
@@ -761,6 +762,21 @@ public class SaveLoad : MonoBehaviour
 				}
 				this.gc.sessionDataBig.monitorNum = techSettingsSaveData.monitorNum;
 				this.gc.sessionDataBig.fullScreen = techSettingsSaveData.fullScreen;
+				try
+				{
+					this.gc.sessionDataBig.fullScreenMode = techSettingsSaveData.fullScreenMode;
+				}
+				catch
+				{
+					if (this.gc.sessionDataBig.fullScreen)
+					{
+						this.gc.sessionDataBig.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
+					}
+					else
+					{
+						this.gc.sessionDataBig.fullScreenMode = FullScreenMode.Windowed;
+					}
+				}
 				Resolution[] resolutions = Screen.resolutions;
 				int num = 0;
 				foreach (Resolution resolution in resolutions)
@@ -953,6 +969,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.swapMouseButtons = false;
 		this.gc.sessionDataBig.minimapSetting = "AlwaysOn";
 		this.gc.sessionDataBig.fullScreen = true;
+		this.gc.sessionDataBig.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
 		this.gc.sessionDataBig.twitchOn = false;
 		this.gc.sessionDataBig.twitchName = "";
 		this.gc.sessionDataBig.twitchChannel = "";
@@ -1020,6 +1037,7 @@ public class SaveLoad : MonoBehaviour
 			num++;
 		}
 		this.gc.sessionDataBig.fullScreen = true;
+		this.gc.sessionDataBig.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
 		this.gc.sessionDataBig.saveSlot = 1;
 	}
 
@@ -1291,6 +1309,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			techSettingsSaveData.monitorNum = 0;
 			techSettingsSaveData.fullScreen = true;
+			techSettingsSaveData.fullScreenMode = FullScreenMode.ExclusiveFullScreen;
 			Resolution[] resolutions = Screen.resolutions;
 			int num = 0;
 			foreach (Resolution resolution in resolutions)

@@ -749,16 +749,30 @@ public class Crusher : ObjectReal
 				if ((this.state == 1 || (this.state == 2 && this.stateTime < 0.1f)) && this.myBlocker != null)
 				{
 					Agent agent = (Agent)collidingObject;
-					if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+					if (agent.oma.mindControlled)
 					{
-						return;
+						if (agent.mindControlAgent != null && !agent.mindControlAgent.localPlayer)
+						{
+							return;
+						}
 					}
-					if (!this.gc.serverPlayer && !agent.localPlayer)
+					else
 					{
-						return;
+						if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+						{
+							return;
+						}
+						if (!this.gc.serverPlayer && !agent.localPlayer)
+						{
+							return;
+						}
 					}
 					if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.hologram && agent.movement.HasLOSObject360(this) && this.gc.tileInfo.IsIndoors(agent.tr.position))
 					{
+						if (!this.gc.serverPlayer && agent.oma.mindControlled)
+						{
+							agent.justHitByAgentClientMindControl = this.gc.playerAgent;
+						}
 						this.gc.audioHandler.Play(this, "PushTrapHit");
 						agent.Damage(this);
 						this.myCollisionObjects.Add(collidingObject);

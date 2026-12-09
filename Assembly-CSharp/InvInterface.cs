@@ -1348,7 +1348,7 @@ public class InvInterface : MonoBehaviour
 						text4.text = text4.text + InvInterface.guiltyName + ")";
 					}
 				}
-				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent2.pickpocketedTimes > 0 && agent2.isPlayer == 0 && agent2.objectMultAgent.emptyInventoryPickpocket)
+				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent2.didPickpocket && agent2.isPlayer == 0 && agent2.objectMultAgent.emptyInventoryPickpocket)
 				{
 					if (flag5)
 					{

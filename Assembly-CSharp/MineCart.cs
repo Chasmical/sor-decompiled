@@ -344,13 +344,23 @@ public class MineCart : ObjectReal
 			else if (collidingObject.CompareTag("Agent"))
 			{
 				Agent agent = (Agent)collidingObject;
-				if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+				if (agent.oma.mindControlled)
 				{
-					return;
+					if (agent.mindControlAgent != null && !agent.mindControlAgent.localPlayer)
+					{
+						return;
+					}
 				}
-				if (!this.gc.serverPlayer && !agent.localPlayer)
+				else
 				{
-					return;
+					if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+					{
+						return;
+					}
+					if (!this.gc.serverPlayer && !agent.localPlayer)
+					{
+						return;
+					}
 				}
 				if (this.gc.recentlyHitAgents.Contains(agent))
 				{
@@ -361,7 +371,7 @@ public class MineCart : ObjectReal
 					bool flag3 = false;
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, agent.tr.position) < 13.44f)
+						if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, agent.tr.position) < 13.44f || agent.oma.mindControlled)
 						{
 							flag3 = true;
 							break;
@@ -369,6 +379,10 @@ public class MineCart : ObjectReal
 					}
 					if (flag3)
 					{
+						if (!this.gc.serverPlayer && agent.oma.mindControlled)
+						{
+							agent.justHitByAgentClientMindControl = this.gc.playerAgent;
+						}
 						agent.Damage(this);
 						agent.movement.KnockBack(base.gameObject, 200f, this);
 						this.gc.audioHandler.Play(agent, "TrainHitAgent");

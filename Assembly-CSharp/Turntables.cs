@@ -351,7 +351,7 @@ public class Turntables : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0)
+				if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0 && !agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					relStatus relCode = agent.relationships.GetRelCode(this.interactingAgent);
 					if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
@@ -416,7 +416,7 @@ public class Turntables : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
+				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0 && !agent2.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 					agent2.SayDialogue("HateMusic_" + num, true);
@@ -478,7 +478,7 @@ public class Turntables : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
+				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0 && !agent2.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 					agent2.SayDialogue("ReallyHateMusic_" + num, true);
@@ -582,7 +582,7 @@ public class Turntables : ObjectReal
 		for (int k = 0; k < this.gc.agentList.Count; k++)
 		{
 			Agent agent2 = this.gc.agentList[k];
-			if (agent2.startingChunk == base.startingChunk && agent2.prisoner == 0 && agent2.isPlayer == 0)
+			if (agent2.startingChunk == base.startingChunk && agent2.prisoner == 0 && agent2.isPlayer == 0 && !agent2.statusEffects.hasStatusEffect("HearingBlocked"))
 			{
 				if (agent2.isMayor)
 				{

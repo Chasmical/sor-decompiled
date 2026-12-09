@@ -1162,13 +1162,23 @@ public class ObjectReal : PlayfieldObject
 			Agent component = collider2D.GetComponent<Agent>();
 			if (this.gc.multiplayerMode)
 			{
-				if (this.gc.serverPlayer && component.isPlayer != 0 && !component.localPlayer)
+				if (component.oma.mindControlled)
 				{
-					return;
+					if (component.mindControlAgent != null && !component.mindControlAgent.localPlayer)
+					{
+						return;
+					}
 				}
-				if (!this.gc.serverPlayer && !component.localPlayer)
+				else
 				{
-					return;
+					if (this.gc.serverPlayer && component.isPlayer != 0 && !component.localPlayer)
+					{
+						return;
+					}
+					if (!this.gc.serverPlayer && !component.localPlayer)
+					{
+						return;
+					}
 				}
 			}
 			if (!this.AgentCollisions.Contains(component) && (!this.OnFloor || (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped)))

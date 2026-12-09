@@ -70,6 +70,8 @@ public class Relationship
 
 	public bool mechHate;
 
+	public bool justWentHostileLOS;
+
 	public bool didCologne;
 
 	public int hitNumberOfTimes;
@@ -135,6 +137,7 @@ public class Relationship
 		this.sawBecomeHidden = false;
 		this.secretHate = false;
 		this.mechHate = false;
+		this.justWentHostileLOS = false;
 		this.didCologne = false;
 		this.hitNumberOfTimes = 0;
 		this.hitNumberOfTimesInCombat = 0;

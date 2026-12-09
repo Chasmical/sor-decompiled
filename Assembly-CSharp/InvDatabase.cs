@@ -3466,9 +3466,9 @@ public class InvDatabase : MonoBehaviour
 						flag2 = true;
 					}
 				}
-				else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
+				else if (invItem2.isArmorHead && invItem2.equipped)
 				{
-					if (playerStealing)
+					if (invItem2.invItemName != "SlaveHelmet" && invItem2.invItemName != "GasMask" && playerStealing)
 					{
 						flag3 = true;
 					}

@@ -850,12 +850,28 @@ public class PlayerControl : MonoBehaviour
 		this.buttonRB = this.buttonClear;
 		this.buttonLT = this.buttonClear;
 		this.buttonRT = this.buttonClear;
-		if (this.gc.switchVersion || this.gc.sessionDataBig.buttonImagesG1 == "NintendoSwitch")
+		if (this.gc.switchVersion)
 		{
 			this.buttonA = this.gr.gamepadButtons[14];
 			this.buttonB = this.gr.gamepadButtons[15];
 			this.buttonX = this.gr.gamepadButtons[16];
 			this.buttonY = this.gr.gamepadButtons[17];
+			this.buttonDPad = this.gr.gamepadButtons[38];
+			this.buttonAnalogL = this.gr.gamepadButtons[6];
+			this.buttonAnalogR = this.gr.gamepadButtons[7];
+			this.buttonStart = this.gr.gamepadButtons[19];
+			this.buttonBack = this.gr.gamepadButtons[18];
+			this.buttonLB = this.gr.gamepadButtons[20];
+			this.buttonRB = this.gr.gamepadButtons[21];
+			this.buttonLT = this.gr.gamepadButtons[22];
+			this.buttonRT = this.gr.gamepadButtons[23];
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "NintendoSwitch")
+		{
+			this.buttonA = this.gr.gamepadButtons[15];
+			this.buttonB = this.gr.gamepadButtons[14];
+			this.buttonX = this.gr.gamepadButtons[17];
+			this.buttonY = this.gr.gamepadButtons[16];
 			this.buttonDPad = this.gr.gamepadButtons[38];
 			this.buttonAnalogL = this.gr.gamepadButtons[6];
 			this.buttonAnalogR = this.gr.gamepadButtons[7];

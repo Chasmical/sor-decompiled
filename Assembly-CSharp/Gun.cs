@@ -332,7 +332,7 @@ public class Gun : MonoBehaviour
 					int num6 = (num4 + 1 + num5) * 25;
 					if (this.gc.percentChance(num6) && i == 0)
 					{
-						playfieldObject = this.agent.movement.FindAimTarget(specialAbility);
+						playfieldObject = this.agent.movement.FindAimTarget(specialAbility, bulletType);
 					}
 					flag2 = true;
 				}
@@ -409,7 +409,7 @@ public class Gun : MonoBehaviour
 					playfieldObject = null;
 					if (this.gc.percentChance(num7) && i == 0)
 					{
-						playfieldObject = this.agent.movement.FindAimTarget(specialAbility);
+						playfieldObject = this.agent.movement.FindAimTarget(specialAbility, bulletType);
 					}
 					if (playfieldObject != null)
 					{
@@ -473,7 +473,7 @@ public class Gun : MonoBehaviour
 						int num9 = (num4 + 1 + num5) * 25;
 						if (this.gc.percentChance(num9) && i == 0)
 						{
-							playfieldObject = this.agent.movement.FindAimTarget(specialAbility);
+							playfieldObject = this.agent.movement.FindAimTarget(specialAbility, bulletType);
 						}
 						if (playfieldObject != null)
 						{
@@ -588,14 +588,14 @@ public class Gun : MonoBehaviour
 							Bullet bullet2 = enumerator.Current;
 							bullet2.bulletCollider.CollideWithWall(gameObject.GetComponent<BoxCollider2D>());
 						}
-						goto IL_0BDA;
+						goto IL_0BDD;
 					}
 				}
 				bullet.bulletCollider.myBullet = bullet;
 				bullet.bulletCollider.CollideWithWall(gameObject.GetComponent<BoxCollider2D>());
 			}
 		}
-		IL_0BDA:
+		IL_0BDD:
 		this.timeSinceLastBulletSpawn = 0f;
 		return bullet;
 	}
@@ -1537,6 +1537,7 @@ public class Gun : MonoBehaviour
 								bullet6 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
 								this.stopHoldAttack = false;
 							}
+							bullet6.bulletsSpent++;
 							if (this.gc.serverPlayer)
 							{
 								this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");

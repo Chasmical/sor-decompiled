@@ -226,21 +226,35 @@ public class Ending : MonoBehaviour
 				j++;
 			}
 		}
+		for (int k = 0; k < this.gc.agentList.Count; k++)
+		{
+			Agent agent2 = this.gc.agentList[k];
+			try
+			{
+				if (agent2.oma.bodyGuarded && agent2.nonQuestObjectMarker != null)
+				{
+					agent2.nonQuestObjectMarker.DestroyMe();
+				}
+			}
+			catch
+			{
+			}
+		}
 		if (this.gc.serverPlayer)
 		{
 			if (this.gc.multiplayerMode)
 			{
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 				{
-					if (this.gc.playerAgentList[k] != this.winnerAgent)
+					if (this.gc.playerAgentList[l] != this.winnerAgent)
 					{
-						this.gc.playerAgentList[k].objectMultAgent.netAgent = this.winnerAgent;
+						this.gc.playerAgentList[l].objectMultAgent.netAgent = this.winnerAgent;
 					}
 				}
 			}
-			for (int l = 0; l < this.gc.objectRealList.Count; l++)
+			for (int m = 0; m < this.gc.objectRealList.Count; m++)
 			{
-				ObjectReal objectReal = this.gc.objectRealList[l];
+				ObjectReal objectReal = this.gc.objectRealList[m];
 				if (objectReal.objectName == "SecurityCam" || objectReal.objectName == "LaserEmitter" || objectReal.objectName == "FireSpewer")
 				{
 					if (!objectReal.destroyed && objectReal.functional)
@@ -265,9 +279,9 @@ public class Ending : MonoBehaviour
 				}
 				this.gc.firesList.Remove(fire);
 			}
-			for (int m = 0; m < this.gc.itemList.Count; m++)
+			for (int n = 0; n < this.gc.itemList.Count; n++)
 			{
-				Item item = this.gc.itemList[m];
+				Item item = this.gc.itemList[n];
 				if (item.stateIndicator != null)
 				{
 					item.stateIndicator.StateIndicatorOff();
@@ -277,35 +291,35 @@ public class Ending : MonoBehaviour
 				item.objectSprite.dangerous = false;
 			}
 		}
-		for (int n = 0; n < this.gc.agentList.Count; n++)
+		for (int num = 0; num < this.gc.agentList.Count; num++)
 		{
-			if (this.gc.agentList[n].interactingAgent != null)
+			if (this.gc.agentList[num].interactingAgent != null)
 			{
-				Agent interactingAgent = this.gc.agentList[n].interactingAgent;
+				Agent interactingAgent = this.gc.agentList[num].interactingAgent;
 				if (interactingAgent.localPlayer)
 				{
-					this.gc.agentList[n].StopInteraction();
+					this.gc.agentList[num].StopInteraction();
 					interactingAgent.mainGUI.invInterface.justPressedInteract = false;
 				}
 			}
-			this.gc.agentList[n].oma.mindControlled = false;
-			if (this.gc.agentList[n].dizzy)
+			this.gc.agentList[num].oma.mindControlled = false;
+			if (this.gc.agentList[num].dizzy)
 			{
-				this.gc.agentList[n].statusEffects.RemoveStatusEffect("Dizzy");
+				this.gc.agentList[num].statusEffects.RemoveStatusEffect("Dizzy");
 			}
-			if (this.gc.agentList[n].frozen)
+			if (this.gc.agentList[num].frozen)
 			{
-				this.gc.agentList[n].statusEffects.RemoveStatusEffect("Frozen");
+				this.gc.agentList[num].statusEffects.RemoveStatusEffect("Frozen");
 			}
 		}
-		for (int num = 0; num < this.gc.objectRealList.Count; num++)
+		for (int num2 = 0; num2 < this.gc.objectRealList.Count; num2++)
 		{
-			if (this.gc.objectRealList[num].interactingAgent != null)
+			if (this.gc.objectRealList[num2].interactingAgent != null)
 			{
-				Agent interactingAgent2 = this.gc.objectRealList[num].interactingAgent;
+				Agent interactingAgent2 = this.gc.objectRealList[num2].interactingAgent;
 				if (interactingAgent2.localPlayer)
 				{
-					this.gc.objectRealList[num].StopInteraction();
+					this.gc.objectRealList[num2].StopInteraction();
 					interactingAgent2.mainGUI.invInterface.justPressedInteract = false;
 				}
 			}
@@ -328,13 +342,13 @@ public class Ending : MonoBehaviour
 		this.gc.cinematics.StartCinematic();
 		this.gc.cinematics.currentCinematic = "Ending";
 		this.gc.cinematics.HideInterface();
-		for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
+		for (int num3 = 0; num3 < this.gc.playerAgentList.Count; num3++)
 		{
-			if (this.gc.playerAgentList[num2].localPlayer)
+			if (this.gc.playerAgentList[num3].localPlayer)
 			{
-				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveSpecialAbility();
-				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveArmor("Armor");
-				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveArmor("ArmorHead");
+				this.gc.playerAgentList[num3].inventory.buffDisplay.RemoveSpecialAbility();
+				this.gc.playerAgentList[num3].inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgentList[num3].inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 		}
 		Debug.Log(string.Concat(new object[] { "EndingCinematicStart 2 ", myWinnerAgent, " - ", myWinnerAgent.agentName }));

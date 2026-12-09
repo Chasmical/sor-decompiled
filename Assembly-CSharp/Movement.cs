@@ -459,14 +459,14 @@ public class Movement : MonoBehaviour
 		zero = Vector2.zero;
 	}
 
-	public PlayfieldObject FindAimTarget(bool mustUseProjectile)
+	public PlayfieldObject FindAimTarget(bool mustUseProjectileSpecialAbility, bulletStatus bulletType)
 	{
 		List<PlayfieldObject> list = new List<PlayfieldObject>();
 		float num = 45f;
 		float num2 = 0f;
 		Vector3 vector = Vector3.zero;
 		bool flag = false;
-		if (this.agent.agentInvDatabase.equippedWeapon.itemType != "WeaponProjectile" && !mustUseProjectile)
+		if (this.agent.agentInvDatabase.equippedWeapon.itemType != "WeaponProjectile" && !mustUseProjectileSpecialAbility)
 		{
 			flag = true;
 			num2 = 4f;
@@ -587,7 +587,7 @@ public class Movement : MonoBehaviour
 				}
 			}
 		}
-		if (!this.agent.agentInvDatabase.equippedWeapon.doesNoDamage)
+		if ((!this.agent.agentInvDatabase.equippedWeapon.doesNoDamage && !mustUseProjectileSpecialAbility) || bulletType == bulletStatus.Laser)
 		{
 			List<ObjectReal> objectRealList = this.gc.objectRealList;
 			for (int l = 0; l < objectRealList.Count; l++)

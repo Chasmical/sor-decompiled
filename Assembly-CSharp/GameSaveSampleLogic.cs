@@ -21,23 +21,30 @@ public class GameSaveSampleLogic : MonoBehaviour
 	public void Save()
 	{
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		FileStream fileStream = File.Create(Application.persistentDataPath + "gamesave.bin");
-		binaryFormatter.Serialize(fileStream, this.playerSaveData);
 		using (MemoryStream memoryStream = new MemoryStream())
 		{
 			binaryFormatter.Serialize(memoryStream, this.playerSaveData);
+			Gdk.Helpers.Save(memoryStream.ToArray());
+			this.output.text = string.Concat(new object[]
+			{
+				"\n Saved game data:\n Name: ",
+				this.playerSaveData.name,
+				"\n Level: ",
+				this.playerSaveData.level
+			});
 		}
 	}
 
 	public void Load()
 	{
-		XboxSdk.Helpers.OnGameSaveLoaded += this.OnGameSaveLoaded;
+		Gdk.Helpers.OnGameSaveLoaded += this.OnGameSaveLoaded;
+		Gdk.Helpers.LoadSaveData();
 	}
 
-	private void OnGameSaveLoaded(object sender, byte[] saveData)
+	private void OnGameSaveLoaded(object sender, GameSaveLoadedArgs saveData)
 	{
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		using (MemoryStream memoryStream = new MemoryStream(saveData))
+		using (MemoryStream memoryStream = new MemoryStream(saveData.Data))
 		{
 			object obj = binaryFormatter.Deserialize(memoryStream);
 			this.playerSaveData = obj as GameSaveSampleLogic.PlayerSaveData;

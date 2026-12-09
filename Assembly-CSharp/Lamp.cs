@@ -99,6 +99,7 @@ public class Lamp : ObjectReal
 	{
 		if (!this.destroying)
 		{
+			bool flag = false;
 			if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 			{
 				this.canSpill = true;
@@ -107,6 +108,7 @@ public class Lamp : ObjectReal
 					InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
 					if (invItem != null)
 					{
+						flag = true;
 						this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
 						if (!this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 						{
@@ -125,7 +127,7 @@ public class Lamp : ObjectReal
 				if (!this.objectInvDatabase.isEmpty())
 				{
 					InvItem invItem2 = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
-					if (invItem2 != null)
+					if (invItem2 != null && !flag)
 					{
 						this.lastHitByAgent.inventory.SubtractFromItemCount(invItem2, 1);
 					}

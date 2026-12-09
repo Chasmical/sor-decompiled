@@ -5433,9 +5433,20 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				this.gc.audioHandler.Play(myAgent, "Operating");
 			}
-			if (barType == "Grilling" || (barType == "Hacking" && myAgent.agentName == "Hacker" && myAgent.oma.superSpecialAbility) || myAgent.statusEffects.hasTrait("OperateSecretly"))
+			if (barType == "Grilling" || myAgent.statusEffects.hasTrait("OperateSecretly"))
 			{
 				doOwnCheck = false;
+			}
+			else if (barType == "Hacking")
+			{
+				if (myAgent.agentName == "Hacker" && myAgent.oma.superSpecialAbility)
+				{
+					doOwnCheck = false;
+				}
+				else if (this.isAgent && this.playfieldObjectAgent.killerRobot)
+				{
+					doOwnCheck = false;
+				}
 			}
 			myAgent.isOperating = true;
 			if (!this.gc.serverPlayer)

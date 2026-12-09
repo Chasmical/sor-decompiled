@@ -447,13 +447,16 @@ public class Window : ObjectReal
 		}
 		float num = 15f;
 		myAgent.deathMethod = "BrokenGlass";
-		if (this.gc.challenges.Contains("LowHealth"))
+		if (!myAgent.possessing)
 		{
-			num = 7f;
-		}
-		if (myAgent.health <= num)
-		{
-			num = myAgent.health - 1f;
+			if (this.gc.challenges.Contains("LowHealth"))
+			{
+				num = 7f;
+			}
+			if (myAgent.health <= num)
+			{
+				num = myAgent.health - 1f;
+			}
 		}
 		myAgent.statusEffects.ChangeHealth(-num);
 		this.gc.spawnerMain.SpawnNoise(myAgent.tr.position, 0.2f, null, null, myAgent);

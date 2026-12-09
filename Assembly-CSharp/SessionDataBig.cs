@@ -176,6 +176,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool fullScreen;
 
+	public FullScreenMode fullScreenMode;
+
 	public string minimapSetting;
 
 	public bool twitchOn;
@@ -696,6 +698,11 @@ public class SessionDataBig : MonoBehaviour
 		}
 		agent.agentHitboxScript.hasSetup = true;
 		agent.inventory.ChooseWeapon();
+		if (agent.agentName == "Custom")
+		{
+			agent.inventory.ChooseArmor();
+			agent.inventory.ChooseArmorHead();
+		}
 	}
 
 	public string GetSaveSlotText()

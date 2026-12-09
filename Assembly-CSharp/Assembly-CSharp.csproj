@@ -548,10 +548,17 @@
     <Compile Include="MenuGUI.cs" />
     <Compile Include="MenuLayout.cs" />
     <Compile Include="MenuStack.cs" />
+    <Compile Include="Microsoft\Xbox\ErrorEventArgs.cs" />
+    <Compile Include="Microsoft\Xbox\GameSaveLoadedArgs.cs" />
+    <Compile Include="Microsoft\Xbox\Gdk.cs" />
+    <Compile Include="Microsoft\Xbox\GetAssociatedProductsCallback.cs" />
+    <Compile Include="Microsoft\Xbox\HR.cs" />
     <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\GameSaveStatus.cs" />
     <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\StorageContainerInfo.cs" />
     <Compile Include="Microsoft\Xbox\Services\ConnectedStorage\StorageContainerQueryResult.cs" />
+    <Compile Include="Microsoft\Xbox\ShowPurchaseUICallback.cs" />
     <Compile Include="Microsoft\Xbox\XboxSdk.cs" />
+    <Compile Include="Microsoft\Xbox\XGameSaveWrapper.cs" />
     <Compile Include="Mine.cs" />
     <Compile Include="MineCart.cs" />
     <Compile Include="Minimap.cs" />
@@ -732,6 +739,7 @@
     <Compile Include="Rewired\UI\ControlMapper\Window.cs" />
     <Compile Include="Rewired\Utils\ExternalTools.cs" />
     <Compile Include="Safe.cs" />
+    <Compile Include="SampleInGamePurchasableItem.cs" />
     <Compile Include="SatelliteDish.cs" />
     <Compile Include="SaveCharacterData.cs" />
     <Compile Include="SaveConfigs.cs" />
@@ -798,6 +806,7 @@
     <Compile Include="SteamGog.cs" />
     <Compile Include="SteamManager.cs" />
     <Compile Include="SteamScript.cs" />
+    <Compile Include="StoreSampleLogic.cs" />
     <Compile Include="Stove.cs" />
     <Compile Include="StreamingGen.cs" />
     <Compile Include="StreamingTileArray.cs" />

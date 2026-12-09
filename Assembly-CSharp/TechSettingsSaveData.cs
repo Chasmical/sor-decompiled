@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class TechSettingsSaveData
@@ -16,6 +17,8 @@ public class TechSettingsSaveData
 	public int resNum;
 
 	public bool fullScreen;
+
+	public FullScreenMode fullScreenMode;
 
 	public string player1Controller;
 

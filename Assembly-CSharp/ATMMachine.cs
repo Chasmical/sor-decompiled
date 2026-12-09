@@ -698,6 +698,14 @@ public class ATMMachine : ObjectReal
 					this.specialInvDatabase.DestroyItem(this.specialInvDatabase.InvItemList[0]);
 				}
 			}
+			if (item.rechargeAmount != 0)
+			{
+				item.invItemCount = 1;
+			}
+			if (item.rechargeAmountInverse != 0)
+			{
+				item.invItemCount = item.rechargeAmountInverse;
+			}
 			this.specialInvDatabase.AddItem(item);
 			int num2 = 0;
 			while (num2 < this.specialInvDatabase.InvItemList.Count && !(this.specialInvDatabase.InvItemList[num2].invItemName == item.invItemName))

@@ -181,16 +181,30 @@ public class BarbedWire : ObjectReal
 			{
 				return;
 			}
-			if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+			if (agent.oma.mindControlled)
 			{
-				return;
+				if (agent.mindControlAgent != null && !agent.mindControlAgent.localPlayer)
+				{
+					return;
+				}
 			}
-			if (!this.gc.serverPlayer && !agent.localPlayer)
+			else
 			{
-				return;
+				if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
+				{
+					return;
+				}
+				if (!this.gc.serverPlayer && !agent.localPlayer)
+				{
+					return;
+				}
 			}
 			if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.dead && !agent.hologram && (agent.isPlayer != 0 || agent.bouncy || agent.oma.mindControlled || agent.confused))
 			{
+				if (!this.gc.serverPlayer && agent.oma.mindControlled)
+				{
+					agent.justHitByAgentClientMindControl = this.gc.playerAgent;
+				}
 				agent.Damage(this);
 				if (!agent.bouncy)
 				{

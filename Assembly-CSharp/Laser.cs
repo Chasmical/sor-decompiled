@@ -302,7 +302,7 @@ public class Laser : ObjectReal
 					return;
 				}
 			}
-			if (!component.ghost && !component.objectAgent && !component.hologram && !component.statusEffects.hasTrait("IgnoreLasers") && !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
+			if (!component.ghost && !component.objectAgent && !component.hologram && !component.statusEffects.hasTrait("IgnoreLasers") && !component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.shrunk)
 			{
 				this.laserEmitter.TripLaser(component, false);
 				return;
@@ -324,15 +324,15 @@ public class Laser : ObjectReal
 					{
 						this.laserEmitter.TripLaser(component2.owner, true);
 					}
-					goto IL_0155;
+					goto IL_0160;
 				}
 				catch
 				{
-					goto IL_0155;
+					goto IL_0160;
 				}
 			}
 			this.laserEmitter.TripLaser(other.GetComponent<Item>().owner, true);
-			IL_0155:
+			IL_0160:
 			if (this.gc.levelType == "Tutorial")
 			{
 				this.gc.tutorial.ThrowItemAtTarget();
@@ -354,7 +354,7 @@ public class Laser : ObjectReal
 					return;
 				}
 			}
-			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && !agent.statusEffects.hasTrait("DontTriggerFloorHazards") && agent.movement.HasLOSObject360(this))
+			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && !agent.statusEffects.hasTrait("DontTriggerFloorHazards") && !agent.shrunk && agent.movement.HasLOSObject360(this))
 			{
 				this.laserEmitter.TripLaser(agent, false);
 			}

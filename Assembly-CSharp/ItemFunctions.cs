@@ -1774,9 +1774,10 @@ public class ItemFunctions
 							agent.statusEffects.DepossessStart(item, false);
 							agent.objectMult.SpecialAbility("Depossess", null);
 						}
-						else
+						else if (!agent.possessingChanging)
 						{
 							agent.objectMult.SpecialAbility("DepossessStart", null);
+							agent.possessingChanging = true;
 						}
 					}
 				}

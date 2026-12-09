@@ -38,11 +38,12 @@ namespace Google2u
 			"FlamePit", "Water", "Ice", "ArenaFloor", "BrickIndoor", "ClearFloor", "ClearFloor2", "ChestGood", "ImportantObject", "ImportantObjectNoChests",
 			"VendingMachine", "EventTriggerFloor", "MovieScreen", "ExplodingSlimeBarrel", "Grate", "Lake", "LockdownWall", "OilSpill", "Tracks", "Tracks1",
 			"Tracks2", "Tracks3", "Tracks4", "Tracks5", "Tracks6", "Tracks7", "Tracks8", "Tracks9", "Empty11", "Empty12",
-			"Empty22", "Randomized11", "Randomized12", "Randomized22", "Generic", "MayorHouse", "PodiumPark", "Pit", "BarLight", "BarMoodLight",
-			"DanceFloorLight", "CasinoLight", "ShadyInteriorLight", "ShadyInteriorLightLevel3", "HomeLightVaried", "PrisonLight", "ArenaLight", "PoliceStationLight", "CaveLight", "MilitaryOutpostLight",
-			"DefaultLight", "RedLight", "WhiteLight", "PinkLight", "PinkWhiteLight", "BlueLight", "PurpleLight", "CyanLight", "GreenLight", "CyanGreenLight",
-			"LabLight", "HomeLight", "KitchenLight", "OfficeLight", "HospitalLight", "BankLight", "GraveyardLight", "FarmLight", "PoolLight", "ZooLight",
-			"PrivateClubLight", "LightBlueLight", "FireStationLight", "ArenaRingLight", "LakeLight", "MallLight", "TVStationLight", "testobject"
+			"Empty22", "Empty55", "Empty51", "Randomized11", "Randomized12", "Randomized22", "Randomized55", "Randomized51", "Generic", "MayorHouse",
+			"PodiumPark", "Pit", "BarLight", "BarMoodLight", "DanceFloorLight", "CasinoLight", "ShadyInteriorLight", "ShadyInteriorLightLevel3", "HomeLightVaried", "PrisonLight",
+			"ArenaLight", "PoliceStationLight", "CaveLight", "MilitaryOutpostLight", "DefaultLight", "RedLight", "WhiteLight", "PinkLight", "PinkWhiteLight", "BlueLight",
+			"PurpleLight", "CyanLight", "GreenLight", "CyanGreenLight", "LabLight", "HomeLight", "KitchenLight", "OfficeLight", "HospitalLight", "BankLight",
+			"GraveyardLight", "FarmLight", "PoolLight", "ZooLight", "PrivateClubLight", "LightBlueLight", "FireStationLight", "ArenaRingLight", "LakeLight", "MallLight",
+			"TVStationLight", "testobject"
 		};
 
 		public List<ObjectNameDBRow> Rows = new List<ObjectNameDBRow>();
@@ -416,9 +417,13 @@ namespace Google2u
 			Empty11,
 			Empty12,
 			Empty22,
+			Empty55,
+			Empty51,
 			Randomized11,
 			Randomized12,
 			Randomized22,
+			Randomized55,
+			Randomized51,
 			Generic,
 			MayorHouse,
 			PodiumPark,

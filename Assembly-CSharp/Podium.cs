@@ -132,9 +132,10 @@ public class Podium : ObjectReal
 					speechAgent.statusEffects.DepossessStart(speechAgent.inventory.FindItem("Depossessor"), false);
 					speechAgent.objectMult.SpecialAbility("Depossess", null);
 				}
-				else
+				else if (!speechAgent.possessingChanging)
 				{
 					speechAgent.objectMult.SpecialAbility("DepossessStart", null);
+					speechAgent.possessingChanging = true;
 				}
 			}
 			this.gc.ending.StartCinematics(speechAgent);

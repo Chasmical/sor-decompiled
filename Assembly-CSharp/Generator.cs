@@ -210,11 +210,11 @@ public class Generator : ObjectReal
 		if (damageAmount >= 15f && !this.startedFlashing)
 		{
 			this.savedDamagerObject = damagerObject;
+			this.countdownCauser = damagerObject;
 			base.StartCoroutine(this.AboutToExplode());
 		}
 		if (damageAmount >= (float)base.damageThreshold)
 		{
-			this.savedDamagerObject = damagerObject;
 			this.DestroyMe(damagerObject);
 		}
 	}
@@ -223,7 +223,14 @@ public class Generator : ObjectReal
 	{
 		if (!this.destroying)
 		{
-			this.savedDamagerObject = damagerObject;
+			if (this.countdownCauser != null)
+			{
+				this.savedDamagerObject = this.countdownCauser;
+			}
+			else
+			{
+				this.savedDamagerObject = damagerObject;
+			}
 			base.DestroyMe(damagerObject);
 		}
 	}

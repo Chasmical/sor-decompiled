@@ -7368,6 +7368,10 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					networkInstanceId = this.agent.justHitByAgent2.objectNetID;
 				}
+				else if (this.agent.justHitByAgentClientMindControl != null)
+				{
+					networkInstanceId = this.agent.justHitByAgentClientMindControl.objectNetID;
+				}
 				this.gc.playerAgent.objectMult.CallCmdChangeHealthNPC(this.agent.objectNetID, (int)healthNum, text, (int)finalHealthNum, b, networkInstanceId, this.agent.deathMethod);
 				return;
 			}
@@ -7399,7 +7403,7 @@ public class ObjectMult : ObjectMultPlayfield
 				component.SetJustHitByAgent(component2);
 				component.justHitByAgent2 = component2;
 				component.lastHitByAgent = component2;
-				if (((damagerObjectName == "Melee" && component2.zombified) || damagerObjectName == "ZombieSpit") && component.isPlayer == 0 && !component.oma.bodyGuarded)
+				if (((damagerObjectName == "Melee" && component2.zombified) || (damagerObjectName == "" && component2.zombified && !component.shrunk) || damagerObjectName == "ZombieSpit") && component.isPlayer == 0 && !component.oma.bodyGuarded)
 				{
 					component.zombieWhenDead = true;
 				}
@@ -14898,9 +14902,10 @@ public class ObjectMult : ObjectMultPlayfield
 							agent2.statusEffects.DepossessStart(agent2.inventory.FindItem("Depossessor"), false);
 							agent2.objectMult.SpecialAbility("Depossess", null);
 						}
-						else
+						else if (!agent2.possessingChanging)
 						{
 							agent2.objectMult.SpecialAbility("DepossessStart", null);
+							agent2.possessingChanging = true;
 						}
 					}
 					if (agent2.agentName == "MechFilled")

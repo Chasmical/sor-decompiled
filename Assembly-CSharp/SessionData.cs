@@ -673,6 +673,10 @@ public class SessionData : MonoBehaviour
 			this.lastName[playerNum] = agent.lastName;
 			this.ghost[playerNum] = agent.ghost;
 			this.zombified[playerNum] = agent.zombified;
+			if (agent.zombified && agent.agentName == "Custom")
+			{
+				agent.customZombified = true;
+			}
 			this.loud[playerNum] = agent.loud;
 			this.shapeShifter[playerNum] = agent.shapeShifter;
 			try
@@ -1998,6 +2002,7 @@ public class SessionData : MonoBehaviour
 			if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
 			{
 				myAgent.StartCoroutine(myAgent.SpawnDangerMajorMinorLate());
+				myAgent.hasDangerMajorMinor = true;
 			}
 		}
 		catch

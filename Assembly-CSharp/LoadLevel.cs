@@ -3434,7 +3434,7 @@ public class LoadLevel : MonoBehaviour
 			for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 			{
 				Agent agent3 = this.gc.agentList[num7];
-				if (agent3.important)
+				if (agent3.important && !agent3.ghost)
 				{
 					this.gc.importantObjectList.Add(agent3);
 					agent3.startingChunkReal.importantObjects.Add(agent3);

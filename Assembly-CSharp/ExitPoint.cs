@@ -150,9 +150,10 @@ public class ExitPoint : ObjectReal
 							myAgent.statusEffects.DepossessStart(myAgent.inventory.FindItem("Depossessor"), false);
 							myAgent.objectMult.SpecialAbility("Depossess", null);
 						}
-						else
+						else if (!myAgent.possessingChanging)
 						{
 							myAgent.objectMult.SpecialAbility("DepossessStart", null);
+							myAgent.possessingChanging = true;
 						}
 					}
 					if (myAgent.agentName == "MechFilled")

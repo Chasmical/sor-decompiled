@@ -101,6 +101,8 @@ public class Agent : PlayfieldObject
 
 	public bool zombified;
 
+	public bool customZombified;
+
 	public string mostRecentGoal;
 
 	public int previousMostRecentGoalByte;
@@ -382,6 +384,8 @@ public class Agent : PlayfieldObject
 	public bool wasPossessed2;
 
 	public bool possessingAndDestroying;
+
+	public bool possessingChanging;
 
 	public bool inhuman;
 
@@ -721,6 +725,8 @@ public class Agent : PlayfieldObject
 
 	public bool modifiedChestStreaming;
 
+	public bool attackTarget;
+
 	public int doorStuck;
 
 	public int deliveriesMade;
@@ -734,6 +740,8 @@ public class Agent : PlayfieldObject
 	public float courierPackageDamage;
 
 	public int pickpocketedTimes;
+
+	public bool didPickpocket;
 
 	public int justPlayedJumpIntoWater;
 
@@ -1047,6 +1055,8 @@ public class Agent : PlayfieldObject
 
 	public Agent recentMindControlAgent;
 
+	public Agent recentMindControlAgentInHole;
+
 	public bool bloodyMessed;
 
 	public Vector3 wanderFarDest;
@@ -1062,6 +1072,8 @@ public class Agent : PlayfieldObject
 	public Agent justHitByAgent2;
 
 	public bool justHitByAgent3;
+
+	public Agent justHitByAgentClientMindControl;
 
 	public Agent lastHitByAgent;
 
@@ -1852,6 +1864,7 @@ public class Agent : PlayfieldObject
 		{
 			this.zombified = false;
 		}
+		this.customZombified = false;
 		if (this.disappeared)
 		{
 			this.disappeared = false;
@@ -2043,6 +2056,7 @@ public class Agent : PlayfieldObject
 		this.wasPossessed = false;
 		this.wasPossessed2 = false;
 		this.possessingAndDestroying = false;
+		this.possessingChanging = false;
 		this.inhuman = false;
 		this.beast = false;
 		this.enforcer = false;
@@ -2185,11 +2199,13 @@ public class Agent : PlayfieldObject
 		this.gdkPlayer = false;
 		this.walkingToPlayerFirstTime = false;
 		this.modifiedChestStreaming = false;
+		this.attackTarget = false;
 		this.doorStuck = 0;
 		this.deliveriesMade = 0;
 		this.laserAmmo = -1;
 		this.previousIdentifierAgentID = 0;
 		this.previousIdentifierTime = 0f;
+		this.didPickpocket = false;
 		this.courierPackageDamage = 0f;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
@@ -2368,6 +2384,7 @@ public class Agent : PlayfieldObject
 		this.previousOpponent = null;
 		this.mindControlAgent = null;
 		this.recentMindControlAgent = null;
+		this.recentMindControlAgentInHole = null;
 		this.hasPreviousOpponent = false;
 		this.bloodyMessed = false;
 		this.wanderFarDest = Vector3.zero;
@@ -2377,6 +2394,7 @@ public class Agent : PlayfieldObject
 		this.justHitByAgent = this.gc.dummyAgent;
 		this.justHitByAgent2 = null;
 		this.justHitByAgent3 = false;
+		this.justHitByAgentClientMindControl = null;
 		this.hasJustHitByAgent = false;
 		this.lastHitByAgent = null;
 		this.killedByAgent = null;
@@ -5051,7 +5069,7 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(90);
 				this.SetAccuracy(90);
 				this.SetSpeed(90);
-				this.statusEffects.AddTrait("KnockbackLess");
+				this.statusEffects.AddTrait("KnockbackLess2");
 				this.statusEffects.AddTrait("Electronic");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
@@ -7405,7 +7423,7 @@ public class Agent : PlayfieldObject
 			}
 			else if (num3 == 3)
 			{
-				PlayfieldObject playfieldObject = this.movement.FindAimTarget(false);
+				PlayfieldObject playfieldObject = this.movement.FindAimTarget(false, bulletStatus.None);
 				if (this.isPlayer > 0 && this.localPlayer)
 				{
 					if (this.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
@@ -7643,7 +7661,7 @@ public class Agent : PlayfieldObject
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.hasFollowing && agent.following == myAgent)
+			if (agent.hasFollowing && agent.following == myAgent && agent.challengedToFightAgent != myAgent)
 			{
 				num++;
 			}
@@ -12672,6 +12690,18 @@ public class Agent : PlayfieldObject
 						this.objectMult.SpecialAbility("MechTransformBackStartDead", null);
 					}
 				}
+				this.curPosLateUpdate = this.tr.position;
+				this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this, this.curPosLateUpdate);
+				if (this.curTileData.ice)
+				{
+					this.onIce = true;
+					this.movement.SetPhysics("Ice");
+				}
+				else if ((!this.curTileData.ice || this.ghost) && this.onIce)
+				{
+					this.onIce = false;
+					this.movement.SetPhysics("Normal");
+				}
 				if (canTakeHealth)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
@@ -12765,6 +12795,18 @@ public class Agent : PlayfieldObject
 			else
 			{
 				this.tr.position = this.mostRecentLandPos2;
+			}
+			this.curPosLateUpdate = this.tr.position;
+			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this, this.curPosLateUpdate);
+			if (this.curTileData.ice)
+			{
+				this.onIce = true;
+				this.movement.SetPhysics("Ice");
+			}
+			else if ((!this.curTileData.ice || this.ghost) && this.onIce)
+			{
+				this.onIce = false;
+				this.movement.SetPhysics("Normal");
 			}
 			if (canTakeHealth)
 			{

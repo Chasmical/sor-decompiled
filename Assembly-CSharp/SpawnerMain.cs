@@ -1080,6 +1080,18 @@ public class SpawnerMain : MonoBehaviour
 			component2.recyclingAgent = false;
 			component2.RecycleStart();
 		}
+		try
+		{
+			TileData tileData3 = this.gc.tileInfo.GetTileData(component2.tr.position);
+			if (!tileData3.prisonOpened)
+			{
+				component2.prisoner = tileData3.prison;
+			}
+		}
+		catch
+		{
+			Debug.LogError("PrisonOpened Error: " + component2);
+		}
 		return component2;
 	}
 

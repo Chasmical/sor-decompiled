@@ -2424,6 +2424,8 @@ public class Unlocks : MonoBehaviour
 			unlock24.onlyInCharacterCreation = true;
 			unlock24.categories.Add("Negative");
 			unlock24.categories.Add("Social");
+			unlock24.cantLose = true;
+			unlock24.cantSwap = true;
 			unlock24.dcUnlock = true;
 			unlock23 = new Unlock("StompLessDamage", "Trait", false, 0, 0, num13);
 			unlock24 = this.AddUnlock(unlock23);

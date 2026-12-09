@@ -134,6 +134,14 @@ public class WallDestroyDetector : MonoBehaviour
 		}
 		if (this.gc.loadComplete && !this.agent.ghost)
 		{
+			if (other.CompareTag("ExtraCollider"))
+			{
+				other = other.gameObject.transform.parent.GetComponent<Collider2D>();
+				if (other == null)
+				{
+					return;
+				}
+			}
 			bool flag = false;
 			if (this.agent.oma.mindControlled && this.agent.mindControlAgent != null && (this.agent.mindControlAgent.statusEffects.hasTrait("MindControlledWalkThroughWalls") || (this.agent.mindControlAgent.oma.superSpecialAbility && this.agent.mindControlAgent.agentName == "Alien")))
 			{
@@ -192,7 +200,14 @@ public class WallDestroyDetector : MonoBehaviour
 						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || flag || isSmallerDetector)
 						{
 							GameObject gameObject = other.gameObject;
-							Door.freerAgent = this.agent.lastHitByAgent;
+							if (this.agent.chargingForward)
+							{
+								Door.freerAgent = this.agent;
+							}
+							else
+							{
+								Door.freerAgent = this.agent.lastHitByAgent;
+							}
 							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, Vector3.zero, true, this.agent.lastHitByAgent, false, true, false, this.agent, false);
 							if (this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward && !flag && !isRaycast)
 							{
