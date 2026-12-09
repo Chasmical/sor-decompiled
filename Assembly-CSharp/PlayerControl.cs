@@ -968,7 +968,7 @@ public class PlayerControl : MonoBehaviour
 				this.gc.sessionDataBig.player1Controller = "Gamepad";
 			}
 		}
-		if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.menuGUI.titleScreen)
+		if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.menuGUI.titleScreen || !this.gc.coopMode)
 		{
 			bool flag = false;
 			if (usingFix)
@@ -1136,7 +1136,6 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
 				}
-				Debug.Log(this.gc.sessionDataBig.joystickAssignments[0]);
 				ReInput.userDataStore.Load();
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -1225,6 +1224,20 @@ public class PlayerControl : MonoBehaviour
 			}
 			else
 			{
+				this.rewiredPlayer[0].controllers.ClearAllControllers();
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[1])
+				{
+					this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
+				}
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[2])
+				{
+					this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
+				}
+				if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[3])
+				{
+					this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
+				}
+				ReInput.userDataStore.Load();
 				if (usingFix)
 				{
 					Debug.Log("F25");

@@ -366,11 +366,22 @@ public class SessionDataBig : MonoBehaviour
 			if (this.joystickAssignments == null)
 			{
 				this.joystickAssignments = new List<int>();
-				this.joystickAssignments.Add(0);
-				this.joystickAssignments.Add(1);
-				this.joystickAssignments.Add(2);
-				this.joystickAssignments.Add(3);
-				this.joystickAssignments.Add(4);
+				if (this.player1Controller == "Keyboard")
+				{
+					this.joystickAssignments.Add(0);
+					this.joystickAssignments.Add(0);
+					this.joystickAssignments.Add(1);
+					this.joystickAssignments.Add(2);
+					this.joystickAssignments.Add(3);
+				}
+				else
+				{
+					this.joystickAssignments.Add(0);
+					this.joystickAssignments.Add(1);
+					this.joystickAssignments.Add(2);
+					this.joystickAssignments.Add(3);
+					this.joystickAssignments.Add(5);
+				}
 			}
 			this.chunkList = new List<GameObject>();
 			if (GameController.gameController.debugMode)

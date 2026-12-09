@@ -3033,6 +3033,10 @@ public class InvInterface : MonoBehaviour
 			{
 				this.ShowCursorText(this.gc.nameDB.GetName("Drop", "Interface"));
 				this.cursorTextHolder.position = new Vector3(this.mousePosition.x + 25f, this.mousePosition.y, 15f);
+				if (this.gc.playerControl.mouseButtonDown(0))
+				{
+					this.ThrowDraggedItem();
+				}
 			}
 			else
 			{

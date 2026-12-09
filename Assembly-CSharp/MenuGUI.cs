@@ -2704,6 +2704,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void CloseControlSetup()
 	{
+		this.SetJoystickAssignments();
 		this.gc.saveLoad.SaveSettings();
 		this.gc.saveLoad.SaveTechSettings();
 		this.controlSetup.SetActive(false);
@@ -2731,6 +2732,35 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.settingsContent.transform.FindChild("ControlSetupButton").GetComponent<Selectable>();
 		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
 		this.gc.proTip.SetProTipEscText();
+	}
+
+	public void SetJoystickAssignments()
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			if (this.gc.playerControl.rewiredPlayer[i].controllers.Joysticks.Count > 0)
+			{
+				for (int j = 0; j < ReInput.controllers.Joysticks.Count; j++)
+				{
+					if (this.gc.playerControl.rewiredPlayer[i].controllers.Joysticks[0] == ReInput.controllers.Joysticks[j])
+					{
+						this.gc.sessionDataBig.joystickAssignments[i] = j;
+					}
+				}
+			}
+		}
+		List<int> list = new List<int>();
+		for (int k = 0; k < 4; k++)
+		{
+			if (list.Contains(this.gc.sessionDataBig.joystickAssignments[k]) && (!(this.player1Controller == "Keyboard") || k != 1))
+			{
+				this.gc.sessionDataBig.joystickAssignments[k] = 5;
+			}
+			else
+			{
+				list.Add(this.gc.sessionDataBig.joystickAssignments[k]);
+			}
+		}
 	}
 
 	public void ResetDefaultsControlSetup()
@@ -3410,31 +3440,7 @@ public class MenuGUI : MonoBehaviour
 						this.controlMapperJustClosed2 = true;
 						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
 						this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
-						for (int i = 0; i < 4; i++)
-						{
-							if (this.gc.playerControl.rewiredPlayer[i].controllers.Joysticks.Count > 0)
-							{
-								for (int j = 0; j < ReInput.controllers.Joysticks.Count; j++)
-								{
-									if (this.gc.playerControl.rewiredPlayer[i].controllers.Joysticks[0] == ReInput.controllers.Joysticks[j])
-									{
-										this.gc.sessionDataBig.joystickAssignments[i] = j;
-									}
-								}
-							}
-						}
-						List<int> list = new List<int>();
-						for (int k = 0; k < 4; k++)
-						{
-							if (list.Contains(this.gc.sessionDataBig.joystickAssignments[k]))
-							{
-								this.gc.sessionDataBig.joystickAssignments[k] = 5;
-							}
-							else
-							{
-								list.Add(this.gc.sessionDataBig.joystickAssignments[k]);
-							}
-						}
+						this.SetJoystickAssignments();
 					}
 					this.controlMapperWasJustOpen2 = false;
 				}
@@ -7738,6 +7744,21 @@ public class MenuGUI : MonoBehaviour
 				{
 					disposable.Dispose();
 				}
+			}
+			if (this.player1Controller == "Keyboard")
+			{
+				this.gc.sessionDataBig.joystickAssignments[4] = this.gc.sessionDataBig.joystickAssignments[3];
+				this.gc.sessionDataBig.joystickAssignments[3] = this.gc.sessionDataBig.joystickAssignments[2];
+				this.gc.sessionDataBig.joystickAssignments[2] = this.gc.sessionDataBig.joystickAssignments[1];
+				this.gc.sessionDataBig.joystickAssignments[1] = this.gc.sessionDataBig.joystickAssignments[0];
+				this.gc.sessionDataBig.joystickAssignments[0] = 0;
+			}
+			else
+			{
+				this.gc.sessionDataBig.joystickAssignments[0] = this.gc.sessionDataBig.joystickAssignments[1];
+				this.gc.sessionDataBig.joystickAssignments[1] = this.gc.sessionDataBig.joystickAssignments[2];
+				this.gc.sessionDataBig.joystickAssignments[2] = this.gc.sessionDataBig.joystickAssignments[3];
+				this.gc.sessionDataBig.joystickAssignments[3] = this.gc.sessionDataBig.joystickAssignments[4];
 			}
 			this.gc.playerControl.SetInGameControllers();
 			this.SetInstructionText();

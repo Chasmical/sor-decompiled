@@ -416,10 +416,10 @@ public class SaveLoad : MonoBehaviour
 		}
 		this.gc.sessionDataBig.joystickAssignments = new List<int>();
 		this.gc.sessionDataBig.joystickAssignments.Add(0);
+		this.gc.sessionDataBig.joystickAssignments.Add(0);
 		this.gc.sessionDataBig.joystickAssignments.Add(1);
 		this.gc.sessionDataBig.joystickAssignments.Add(2);
 		this.gc.sessionDataBig.joystickAssignments.Add(3);
-		this.gc.sessionDataBig.joystickAssignments.Add(4);
 		this.gc.sessionDataBig.proTips = new List<string>();
 		this.gc.sessionDataBig.earlyProTips = new List<string>();
 		this.gc.sessionDataBig.finishedEarlyProTips = false;
@@ -492,7 +492,7 @@ public class SaveLoad : MonoBehaviour
 				fanTranslationsOn = false,
 				regionSetting = "Far",
 				joystickAssignments = new List<int>(),
-				joystickAssignments = { 0, 1, 2, 3, 4 }
+				joystickAssignments = { 0, 0, 1, 2, 3 }
 			});
 			Debug.Log("CreateSettings 3");
 			fileStream.Close();
