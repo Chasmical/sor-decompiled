@@ -702,8 +702,6 @@ public class Unlocks : MonoBehaviour
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("Sandbox", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
-		unlock = new Unlock("CreateAMutator", "Challenge", true);
-		unlock2 = this.AddUnlock(unlock);
 		this.AddUnlock("Assassin", "Agent", false);
 		this.AddUnlock("Athlete", "Agent", false);
 		this.AddUnlock("Bartender", "Agent", false);

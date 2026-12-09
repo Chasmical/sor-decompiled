@@ -1425,6 +1425,11 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
+			else if (otherAgent.agentName == "CopBot")
+			{
+				this.SetRelInitial(otherAgent, "Aligned");
+				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+			}
 			else if (this.gc.levelFeeling == "Lockdown" && otherAgent.isPlayer != 0 && !otherAgent.enforcer)
 			{
 				this.SetRelInitial(otherAgent, "Hateful");

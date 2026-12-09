@@ -1197,7 +1197,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			return true;
 		}
-		if (this.agent.objectMult.rioter || this.agent.zombified)
+		if (this.agent.objectMult.rioter || this.agent.zombified || this.agent.noEnforcerAlert)
 		{
 			return false;
 		}
@@ -1301,6 +1301,10 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.fire.DestroyMe();
 		}
+		if (this.agent.warZoneAgent)
+		{
+			base.StartCoroutine(this.DestroySoon());
+		}
 		if (!noDead)
 		{
 			this.agent.Networkdead = true;
@@ -1313,6 +1317,13 @@ public class StatusEffects : MonoBehaviour
 				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
 		}
+	}
+
+	public IEnumerator DestroySoon()
+	{
+		yield return new WaitForSeconds(0.2f);
+		this.agent.DestroyMe();
+		yield break;
 	}
 
 	public IEnumerator RemoveFromTriggerListAgain(Agent myPlayerAgent)

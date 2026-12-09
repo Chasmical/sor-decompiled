@@ -869,7 +869,7 @@ public class StatsScreen : MonoBehaviour
 				this.gc.mainGUI.HideStatsScreen();
 				this.gc.mainGUI.ShowScrollingMenu("Traits", null, this.gc.playerAgent);
 			}
-			else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
+			else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer)
 			{
 				this.gc.mainGUI.HideStatsScreen();
 				this.gc.mainGUI.ShowScrollingMenu("LevelFeelings", null, this.gc.playerAgent);
@@ -956,7 +956,7 @@ public class StatsScreen : MonoBehaviour
 			yield return null;
 		}
 		while (totalLevelsGained > 0 || onScrollingMenu);
-		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && this.gc.serverPlayer)
+		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer)
 		{
 			yield return new WaitForSeconds(0.5f);
 			this.gc.mainGUI.HideStatsScreen();

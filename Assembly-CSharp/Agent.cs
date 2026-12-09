@@ -550,6 +550,8 @@ public class Agent : PlayfieldObject
 
 	public bool alwaysActiveWanderFar;
 
+	public bool noEnforcerAlert;
+
 	public string bigQuest;
 
 	public int bigQuestObjectCountTemp;
@@ -1235,6 +1237,7 @@ public class Agent : PlayfieldObject
 		this.setUpBigQuestDetails = false;
 		this.justEndedTeleport = false;
 		this.alwaysActiveWanderFar = false;
+		this.noEnforcerAlert = false;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;

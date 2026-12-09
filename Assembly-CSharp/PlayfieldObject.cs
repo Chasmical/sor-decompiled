@@ -1410,7 +1410,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
 			}
-			if (agent.isPlayer == 0 && !agent.hasEmployer && !agent.zombified)
+			if (agent.isPlayer == 0 && !agent.hasEmployer && !agent.zombified && !agent.noEnforcerAlert)
 			{
 				agent2.objectMult.NetworkhasAttacked = true;
 			}

@@ -1274,6 +1274,7 @@ public class GameController : MonoBehaviour
 		if (this.multiplayerMode)
 		{
 			base.StartCoroutine(this.WaitForRealStart());
+			this.RealStart();
 		}
 		else
 		{
@@ -3125,7 +3126,7 @@ public class GameController : MonoBehaviour
 		{
 			return;
 		}
-		if (victim.zombified)
+		if (victim.zombified || victim.noEnforcerAlert)
 		{
 			return;
 		}

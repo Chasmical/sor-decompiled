@@ -83,6 +83,10 @@ public class LevelFeelings : MonoBehaviour
 			text = this.gc.rnd.RandomSelect("LevelFeelings", "Scenarios");
 			DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
 			flag = true;
+			if (this.gc.challenges.Contains("NoD_" + text))
+			{
+				flag = false;
+			}
 			if (this.gc.SpecialDate("HalloweenWeek") && (this.gc.sessionDataBig.specialLevelFeeling < 2 || this.gc.sessionDataBig.dailyRun) && (this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3))
 			{
 				text = "Zombies";
@@ -158,6 +162,19 @@ public class LevelFeelings : MonoBehaviour
 		return text;
 	}
 
+	public bool CanceledAllLevelFeelings()
+	{
+		int num = 0;
+		for (int i = 0; i < this.gc.challenges.Count; i++)
+		{
+			if (this.gc.challenges[i].Contains("NoD_"))
+			{
+				num++;
+			}
+		}
+		return num == this.gc.rnd.randomListTableStatic["LevelFeelings"].elementList.Count;
+	}
+
 	public bool DoesNextLevelHaveFeeling(bool alreadyNextLevel)
 	{
 		int num;
@@ -209,7 +226,7 @@ public class LevelFeelings : MonoBehaviour
 
 	public void StartLevelFeelings()
 	{
-		if (this.gc.challenges.Contains("NoLevelFeelings"))
+		if (this.gc.challenges.Contains("NoLevelFeelings") || this.CanceledAllLevelFeelings())
 		{
 			return;
 		}
@@ -684,6 +701,7 @@ public class LevelFeelings : MonoBehaviour
 			int soldierCount = 0;
 			int opponentCount = 0;
 			int deadList = 0;
+			int itemList = 0;
 			int soldiersNearElevator = 0;
 			int opponentsNearElevator = 0;
 			bool requiredQuestsExist = false;
@@ -720,7 +738,15 @@ public class LevelFeelings : MonoBehaviour
 					deadList++;
 				}
 			}
-			if ((deadList >= 20 && butlerBots == 0) || (deadList >= 30 && butlerBots == 1))
+			for (int l = 0; l < this.gc.itemList.Count; l++)
+			{
+				Item item = this.gc.itemList[l];
+				if (item.timeSinceSpawn > 3f && !item.fellInHole && !item.pickingUp && !item.destroyedForReal && !item.invItem.questItem && item.invItem.invItemName != "Key" && item.invItem.invItemName != "SafeCombination" && !this.gc.tileInfo.IsIndoors(item.curPosition, false) && item.canCleanUp)
+				{
+					itemList++;
+				}
+			}
+			if (((deadList >= 20 || itemList > 20) && butlerBots == 0) || ((deadList >= 30 || itemList >= 30) && butlerBots == 1) || ((deadList >= 40 || itemList >= 40) && butlerBots == 2) || ((deadList >= 50 || itemList >= 50) && butlerBots == 3))
 			{
 				this.gc.spawnerMain.SpawnButlerBot();
 				butlerBots++;
@@ -752,18 +778,18 @@ public class LevelFeelings : MonoBehaviour
 				if (soldierCount < 20)
 				{
 					Agent.gangCount++;
-					for (int l = 0; l < numSoldiers; l++)
+					for (int m = 0; m < numSoldiers; m++)
 					{
 						Vector3 vector = elevatorPos;
-						if (l == 0)
+						if (m == 0)
 						{
 							vector = elevatorPos;
 						}
-						if (l == 1)
+						if (m == 1)
 						{
 							vector = elevatorPos1_2;
 						}
-						if (l == 2)
+						if (m == 2)
 						{
 							vector = elevatorPos1_3;
 						}
@@ -771,14 +797,14 @@ public class LevelFeelings : MonoBehaviour
 						agent2.warZoneAgent = true;
 						agent2.SetDefaultGoal("WanderFar");
 						agent2.gang = Agent.gangCount;
-						for (int m = 0; m < this.gc.agentList.Count; m++)
+						for (int n = 0; n < this.gc.agentList.Count; n++)
 						{
-							if (this.gc.agentList[m].gang == agent2.gang)
+							if (this.gc.agentList[n].gang == agent2.gang)
 							{
-								this.gc.agentList[m].gangMembers.Add(agent2);
-								if (!agent2.gangMembers.Contains(this.gc.agentList[m]))
+								this.gc.agentList[n].gangMembers.Add(agent2);
+								if (!agent2.gangMembers.Contains(this.gc.agentList[n]))
 								{
-									agent2.gangMembers.Add(this.gc.agentList[m]);
+									agent2.gangMembers.Add(this.gc.agentList[n]);
 								}
 							}
 						}
@@ -795,23 +821,24 @@ public class LevelFeelings : MonoBehaviour
 				agentType = "Cannibal";
 				investigatePos = Vector3.zero;
 				Agent.gangCount++;
-				for (int n = 0; n < numOpponents; n++)
+				for (int num = 0; num < numOpponents; num++)
 				{
 					Manhole manhole = manholeList[global::UnityEngine.Random.Range(0, manholeList.Count)];
 					Vector3 vector2 = manhole.curPosition;
 					Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector2, null, agentType, "WarZoneOpponent", null);
 					agent3.warZoneAgent = true;
 					agent3.objectMult.Networkrioter = true;
+					agent3.noEnforcerAlert = true;
 					agent3.SetDefaultGoal("WanderFar");
 					agent3.gang = Agent.gangCount;
-					for (int num = 0; num < this.gc.agentList.Count; num++)
+					for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 					{
-						if (this.gc.agentList[num].gang == agent3.gang)
+						if (this.gc.agentList[num2].gang == agent3.gang)
 						{
-							this.gc.agentList[num].gangMembers.Add(agent3);
-							if (!agent3.gangMembers.Contains(this.gc.agentList[num]))
+							this.gc.agentList[num2].gangMembers.Add(agent3);
+							if (!agent3.gangMembers.Contains(this.gc.agentList[num2]))
 							{
-								agent3.gangMembers.Add(this.gc.agentList[num]);
+								agent3.gangMembers.Add(this.gc.agentList[num2]);
 							}
 						}
 					}

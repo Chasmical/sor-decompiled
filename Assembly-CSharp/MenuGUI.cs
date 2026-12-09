@@ -1831,7 +1831,7 @@ public class MenuGUI : MonoBehaviour
 				for (int j = 0; j < this.gc.challenges.Count; j++)
 				{
 					string text3 = this.gc.challenges[j];
-					if (!(text3 == "RandomMutators") && !(text3 == "NoSlums") && !(text3 == "NoIndustrial") && !(text3 == "NoPark") && !(text3 == "NoDowntown") && !(text3 == "NoUptown") && !(text3 == "Endless") && !(text3 == "Sandbox") && !(text3 == "RandomLevelThemes") && !(text3 == "NewCharacterEveryLevel") && !(text3 == "LevelFeelingsEveryLevel") && !(text3 == "NoLevelFeelings") && !(text3 == "ContinuesMode") && !(text3 == "QuickGame") && !this.gc.originalChallenges.Contains(text3))
+					if (!(text3 == "RandomMutators") && !(text3 == "NoSlums") && !(text3 == "NoIndustrial") && !(text3 == "NoPark") && !(text3 == "NoDowntown") && !(text3 == "NoUptown") && !(text3 == "Endless") && !(text3 == "Sandbox") && !(text3 == "RandomLevelThemes") && !(text3 == "NewCharacterEveryLevel") && !(text3 == "LevelFeelingsEveryLevel") && !(text3 == "NoLevelFeelings") && !(text3 == "ContinuesMode") && !(text3 == "QuickGame") && !text3.Contains("NoD_") && !this.gc.originalChallenges.Contains(text3))
 					{
 						this.gc.challenges.Remove(text3);
 						flag = true;

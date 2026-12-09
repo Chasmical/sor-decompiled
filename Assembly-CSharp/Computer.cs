@@ -662,7 +662,7 @@ public class Computer : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
-			this.gc.quests.AddBigQuestPoints(this.interactingAgent, "InstallMalware");
+			this.gc.quests.AddBigQuestPoints(causerAgent, "InstallMalware");
 			bool flag = false;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
