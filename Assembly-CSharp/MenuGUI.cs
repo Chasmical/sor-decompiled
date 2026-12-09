@@ -7126,7 +7126,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			text3 = string.Empty;
 		}
-		if ((!this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUNetMatchmaking) && !this.gc.consoleVersion)
+		if (!this.gc.sessionDataBig.usingSteam && !this.gc.consoleVersion && !this.gc.usingUNetMatchmaking)
 		{
 			if (text2.Length > 20)
 			{
@@ -7736,7 +7736,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentPassword = myMatchPassword;
-		if ((!this.gc.sessionDataBig.usingSteam || this.gc.usingUWP || this.gc.usingUNetMatchmaking) && !this.gc.consoleVersion)
+		if (!this.gc.sessionDataBig.usingSteam && !this.gc.consoleVersion && !this.gc.usingUNetMatchmaking)
 		{
 			if (text.Length > 20)
 			{
