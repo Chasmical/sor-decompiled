@@ -165,6 +165,7 @@ public class Refrigerator : ObjectReal
 			this.go.layer = 23;
 			this.noBrokenSprite = true;
 			this.Networkrunning = true;
+			this.collidersDontDisappear = true;
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRunClients");
 		}
 		else
@@ -188,6 +189,7 @@ public class Refrigerator : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		this.Networkrunning = true;
+		this.collidersDontDisappear = true;
 		this.SimulateRb(true, true);
 	}
 

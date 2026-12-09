@@ -1719,6 +1719,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.gc.finishedLevel = true;
 		}
+		this.gc.playerControl.cantPressButtons = true;
 		this.ShowStatsScreen();
 		yield break;
 	}

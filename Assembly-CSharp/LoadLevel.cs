@@ -412,6 +412,7 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.sessionDataBig.dailyRun)
 			{
 				this.randomSeedNum = this.gc.sessionDataBig.dailyRunSeed.GetHashCode();
+				this.randomSeedLetter = this.gc.sessionDataBig.dailyRunSeed;
 				Debug.Log("Letter Seed: " + this.gc.sessionDataBig.dailyRunSeed);
 				Debug.Log("Num Seed: " + this.randomSeedNum);
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
@@ -419,6 +420,7 @@ public class LoadLevel : MonoBehaviour
 			else if (this.gc.sessionDataBig.userSetSeed != string.Empty && this.gc.sessionDataBig.userSetSeed != null)
 			{
 				this.randomSeedNum = this.gc.sessionDataBig.userSetSeed.GetHashCode();
+				this.randomSeedLetter = this.gc.sessionDataBig.userSetSeed;
 				Debug.Log("Letter Seed: " + this.gc.sessionDataBig.userSetSeed);
 				Debug.Log("Num Seed: " + this.randomSeedNum);
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
@@ -432,6 +434,7 @@ public class LoadLevel : MonoBehaviour
 			else if (this.gc.seedString != string.Empty)
 			{
 				this.randomSeedNum = this.gc.seedString.GetHashCode();
+				this.randomSeedLetter = this.gc.seedString;
 				Debug.Log("Letter Seed: " + this.gc.seedString);
 				Debug.Log("Num Seed: " + this.randomSeedNum);
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
@@ -697,6 +700,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("3");
 				}
 				this.SetLevelTheme();
+				global::UnityEngine.Random.InitState(this.randomSeedNum);
 				this.CreateInitialMap();
 				this.FillMapChunks();
 				if (this.gc.debugMode)
@@ -824,6 +828,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.SetLevelTheme();
+		global::UnityEngine.Random.InitState(this.randomSeedNum);
 		this.gc.findFloorName();
 		Debug.Log("RANDOM NUMBER 1.4: " + global::UnityEngine.Random.Range(0, 1000));
 		for (int num7 = 0; num7 < this.levelSizeAxis; num7++)

@@ -1016,7 +1016,10 @@ public class QuestNotification : MonoBehaviour
 		else
 		{
 			this.messageOnScreen = false;
-			this.gc.playerControl.cantPressButtons = false;
+			if (!this.gc.finishedLevel)
+			{
+				this.gc.playerControl.cantPressButtons = false;
+			}
 			if (Time.timeScale == 0f && !this.showingLevelFeeling)
 			{
 				if (this.gc.mainGUI.CanSpeedUp())
