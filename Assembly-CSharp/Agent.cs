@@ -2851,7 +2851,7 @@ public class Agent : PlayfieldObject
 			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
 			{
 				ObjectReal value = keyValuePair.Value;
-				if (value.objectName == "Bed" && this.gc.levelType != "HomeBase" && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f)
+				if (value.objectName == "Bed" && this.gc.levelType != "HomeBase" && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f && this.movement.HasLOSObject360(value))
 				{
 					string text3 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
 					if (text3 == "Sleep")

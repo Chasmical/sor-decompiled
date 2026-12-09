@@ -37,7 +37,7 @@ public class GoalPathToLastSawAgent : Goal
 		{
 			this.agent.pathing = 1;
 		}
-		if (Vector2.Distance(this.agent.tr.position, this.rel.lastSawPosition) <= 0.48f)
+		if (Vector2.Distance(this.agent.tr.position, this.rel.lastSawPosition) <= 0.96f)
 		{
 			this.goalState = "Completed";
 		}

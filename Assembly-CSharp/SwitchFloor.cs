@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Pathfinding;
@@ -49,6 +50,18 @@ public class SwitchFloor : ObjectReal
 		{
 			this.spawnChanceSpecial = true;
 		}
+		base.StartCoroutine(this.WaitForLoadComplete());
+	}
+
+	private IEnumerator WaitForLoadComplete()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		yield break;
 	}
 
 	protected override void Start()

@@ -958,7 +958,6 @@ public class StatusEffects : MonoBehaviour
 
 	public void BecomeHidden(ObjectReal hiddenInObject)
 	{
-		Debug.Log("BecomeHidden " + this.agent);
 		this.agent.objectMultExtra.Networkhidden = true;
 		if (hiddenInObject != null)
 		{

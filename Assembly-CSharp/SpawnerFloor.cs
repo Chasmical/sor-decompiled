@@ -18,7 +18,7 @@ public class SpawnerFloor : Spawner
 
 	public override void spawn(string floorName)
 	{
-		if (this.gc.levelTheme == 2 && floorName == "FirePit")
+		if (this.gc.levelTheme == 2 && floorName == "FlamePit")
 		{
 			floorName = "Hole";
 		}

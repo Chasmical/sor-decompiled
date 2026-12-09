@@ -24,7 +24,6 @@ public class Fireplace : ObjectReal
 		if (this.direction != "S")
 		{
 			base.RemoveMe();
-			Debug.Log("REMOVED");
 		}
 		else
 		{

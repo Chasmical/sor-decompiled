@@ -31,7 +31,7 @@ public class GoalWalkToExit : Goal
 		{
 			this.agent.pathing = 1;
 		}
-		if (Vector2.Distance(this.agent.tr.position, this.myFinalDestPosition) <= 0.48f)
+		if (Vector2.Distance(this.agent.tr.position, this.myFinalDestPosition) <= 0.64f)
 		{
 			this.goalState = "Completed";
 			this.agent.reachedExit = true;

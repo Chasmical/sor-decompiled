@@ -1967,7 +1967,7 @@ public class LoadLevel : MonoBehaviour
 									{
 										flag7 = false;
 									}
-									if (this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite", 0.64f))
+									if (this.gc.tileInfo.IsOverlapping(zero3, "ObjectRealSprite", 0.64f))
 									{
 										flag7 = false;
 									}
@@ -2094,7 +2094,7 @@ public class LoadLevel : MonoBehaviour
 									{
 										flag9 = false;
 									}
-									if (this.gc.tileInfo.IsOverlapping(zero4, "ObjectRealSprite", 0.64f))
+									if (this.gc.tileInfo.IsOverlapping(zero5, "ObjectRealSprite", 0.64f))
 									{
 										flag9 = false;
 									}

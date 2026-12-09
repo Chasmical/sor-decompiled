@@ -408,6 +408,9 @@ public class GoalNoiseReact : Goal
 				GoalPathToLastSawAgent goalPathToLastSawAgent = new GoalPathToLastSawAgent();
 				goalPathToLastSawAgent.pathToAgent = this.noise.searchAgentSource;
 				this.brain.AddSubgoal(this, goalPathToLastSawAgent);
+				GoalRotateToPosition goalRotateToPosition = new GoalRotateToPosition();
+				goalRotateToPosition.pos = vector;
+				this.brain.AddSubgoal(this, goalRotateToPosition);
 				GoalPause goalPause = new GoalPause();
 				goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 0.8f);
 				this.brain.AddSubgoal(this, goalPause);
@@ -415,7 +418,7 @@ public class GoalNoiseReact : Goal
 				this.crimeInvestigation = 2;
 				this.onSearch = true;
 			}
-			if (Vector2.Distance(this.agent.tr.position, relationship.lastSawPosition) <= 0.48f && !relationship.HasLOS("360") && this.numSearches > 0)
+			if (Vector2.Distance(this.agent.tr.position, relationship.lastSawPosition) <= 0.96f && !relationship.HasLOS("360") && this.numSearches > 0)
 			{
 				if (this.onSearch)
 				{

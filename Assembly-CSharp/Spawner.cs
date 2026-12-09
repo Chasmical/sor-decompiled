@@ -354,7 +354,6 @@ public class Spawner : MonoBehaviour
 		else if (this.gc.levelTheme == 2 && base.name == "ShadyInteriorLight")
 		{
 			Chunk component4 = base.transform.parent.GetComponent<Chunk>();
-			Debug.Log("SHADY1 " + component4.description);
 			if (component4.description == "Hideout" || component4.description == "Factory")
 			{
 				this.type = "ShadyInteriorLightLevel3";
