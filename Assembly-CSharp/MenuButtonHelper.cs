@@ -317,7 +317,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		}
 		else if (base.name == "KoreanButton")
 		{
-			this.myText.text = "한국어 (Soon!)";
+			this.myText.text = "한국어";
 		}
 		else if (base.name == "ResumeHostMatchButton")
 		{

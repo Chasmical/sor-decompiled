@@ -163,7 +163,7 @@ public class ProTip : MonoBehaviour
 		{
 			this.loadAmount += 1f;
 			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
-			if (this.gc.sessionDataBig.gameLanguage == "schinese")
+			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana")
 			{
 				Text text = this.myText;
 				text.text += "\n";
@@ -258,7 +258,7 @@ public class ProTip : MonoBehaviour
 		this.myText.text = generatingFloorText;
 		if (this.gc.sessionDataBig.nextLevelType != "HomeBase" && this.gc.sessionDataBig.nextLevelType != "Tutorial")
 		{
-			if (this.gc.sessionDataBig.gameLanguage == "schinese")
+			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana")
 			{
 				Text text = this.myText;
 				text.text += "\n";

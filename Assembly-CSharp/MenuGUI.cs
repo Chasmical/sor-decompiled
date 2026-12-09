@@ -515,7 +515,7 @@ public class MenuGUI : MonoBehaviour
 			this.multiplayerSettings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
 			this.firstControllerSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
-			if (this.gc.sessionDataBig.gameLanguage == "schinese")
+			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana")
 			{
 				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
 				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";

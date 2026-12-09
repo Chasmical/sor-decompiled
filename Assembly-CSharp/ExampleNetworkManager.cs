@@ -60,7 +60,7 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 			}
-			this.StartHostAll("Hello World", (!base.customConfig) ? this.matchSize : ((uint)(base.maxConnections + 1)), true, string.Empty, 0, 0, null);
+			this.StartHostAll("Hello World", 6U, true, string.Empty, 0, 0, null);
 		}
 		if (GUI.Button(new Rect(10f, 110f, 150f, 100f), "Join"))
 		{
