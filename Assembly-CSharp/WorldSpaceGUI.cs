@@ -608,7 +608,7 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void SetStartingInfo()
 	{
-		if (!this.gc.sessionData.gotData)
+		if (!this.gc.sessionData.gotData || this.gc.arcadeMode)
 		{
 			base.StartCoroutine(this.SetStartingInfo2());
 		}

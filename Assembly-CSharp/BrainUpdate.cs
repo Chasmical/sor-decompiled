@@ -3563,10 +3563,21 @@ public class BrainUpdate : MonoBehaviour
 						}
 					}
 				}
-				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB" && this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB")
 				{
-					this.agent.statusEffects.WerewolfTransformStart();
-					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+					if (this.agent.inventory.equippedSpecialAbility != null)
+					{
+						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+						{
+							this.agent.statusEffects.WerewolfTransformStart();
+							this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+						}
+					}
+					else
+					{
+						this.agent.statusEffects.WerewolfTransformStart();
+						this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+					}
 				}
 				this.CancelSearchStaticStateIndicator();
 				this.SwitchGoal(new GoalBattle

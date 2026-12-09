@@ -99,7 +99,7 @@ public class ExitPoint : ObjectReal
 		{
 			if (this.DetermineIfCanExit())
 			{
-				if (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6 && !this.gc.menuGUI.endedGame)
+				if (((this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6) || (this.gc.arcadeMode && this.gc.sessionDataBig.curLevel == 15)) && !this.gc.menuGUI.endedGame)
 				{
 					if (this.gc.serverPlayer)
 					{

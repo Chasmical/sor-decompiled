@@ -980,38 +980,61 @@ public class LevelFeelings : MonoBehaviour
 					agent3.inventory.AddRandWeapon();
 					agent3.inventory.DontPlayPickupSounds(false);
 					agent3.brainUpdate.activeNextUpdate = true;
-					Vector2 zero = Vector2.zero;
-					switch (global::UnityEngine.Random.Range(0, 8))
+					if (agent3.AgentOnCamera() || this.gc.multiplayerMode)
 					{
-					case 0:
-						zero = new Vector2(manhole.curPosition.x + 3f, manhole.curPosition.y);
-						break;
-					case 1:
-						zero = new Vector2(manhole.curPosition.x - 3f, manhole.curPosition.y);
-						break;
-					case 2:
-						zero = new Vector2(manhole.curPosition.x, manhole.curPosition.y + 3f);
-						break;
-					case 3:
-						zero = new Vector2(manhole.curPosition.x, manhole.curPosition.y - 3f);
-						break;
-					case 4:
-						zero = new Vector2(manhole.curPosition.x + 1.5f, manhole.curPosition.y + 1.5f);
-						break;
-					case 5:
-						zero = new Vector2(manhole.curPosition.x - 1.5f, manhole.curPosition.y - 1.5f);
-						break;
-					case 6:
-						zero = new Vector2(manhole.curPosition.x + 1.5f, manhole.curPosition.y - 1.5f);
-						break;
-					case 7:
-						zero = new Vector2(manhole.curPosition.x - 1.5f, manhole.curPosition.y + 1.5f);
-						break;
+						Vector2 zero = Vector2.zero;
+						switch (global::UnityEngine.Random.Range(0, 8))
+						{
+						case 0:
+							zero = new Vector2(manhole.curPosition.x + 3f, manhole.curPosition.y);
+							break;
+						case 1:
+							zero = new Vector2(manhole.curPosition.x - 3f, manhole.curPosition.y);
+							break;
+						case 2:
+							zero = new Vector2(manhole.curPosition.x, manhole.curPosition.y + 3f);
+							break;
+						case 3:
+							zero = new Vector2(manhole.curPosition.x, manhole.curPosition.y - 3f);
+							break;
+						case 4:
+							zero = new Vector2(manhole.curPosition.x + 1.5f, manhole.curPosition.y + 1.5f);
+							break;
+						case 5:
+							zero = new Vector2(manhole.curPosition.x - 1.5f, manhole.curPosition.y - 1.5f);
+							break;
+						case 6:
+							zero = new Vector2(manhole.curPosition.x + 1.5f, manhole.curPosition.y - 1.5f);
+							break;
+						case 7:
+							zero = new Vector2(manhole.curPosition.x - 1.5f, manhole.curPosition.y + 1.5f);
+							break;
+						}
+						agent3.jumpDirection = zero - manhole.curPosition;
+						agent3.jumpSpeed = 8f;
+						agent3.pathing = 1;
+						agent3.Jump();
 					}
-					agent3.jumpDirection = zero - manhole.curPosition;
-					agent3.jumpSpeed = 8f;
-					agent3.pathing = 1;
-					agent3.Jump();
+					else
+					{
+						Vector2 zero2 = Vector2.zero;
+						switch (global::UnityEngine.Random.Range(0, 4))
+						{
+						case 0:
+							zero2 = new Vector2(manhole.curPosition.x + 0.64f, manhole.curPosition.y);
+							break;
+						case 1:
+							zero2 = new Vector2(manhole.curPosition.x - 0.64f, manhole.curPosition.y);
+							break;
+						case 2:
+							zero2 = new Vector2(manhole.curPosition.x, manhole.curPosition.y + 0.64f);
+							break;
+						case 3:
+							zero2 = new Vector2(manhole.curPosition.x, manhole.curPosition.y - 0.64f);
+							break;
+						}
+						agent3.tr.position = zero2;
+					}
 				}
 			}
 			yield return new WaitForSeconds((float)global::UnityEngine.Random.Range(6, 8));

@@ -92,8 +92,6 @@ public class GameController : MonoBehaviour
 
 	public bool noSceneChangeReturn;
 
-	public bool testMe;
-
 	public bool testMe2;
 
 	public bool levelEditing;
@@ -127,6 +125,8 @@ public class GameController : MonoBehaviour
 	public bool agentPools;
 
 	public bool basicSpawns;
+
+	public bool testMe;
 
 	public bool oneTimeVersion;
 
@@ -956,6 +956,15 @@ public class GameController : MonoBehaviour
 				this.debugMode = true;
 				this.debugControls = true;
 			}
+		}
+		if (this.arcadeMode)
+		{
+			this.demoMode = true;
+			this.alphasMode = true;
+			this.fourPlayerMode = true;
+			this.unlockAtStart = true;
+			this.noSceneChanges = false;
+			this.noSceneChangeMainMenu = false;
 		}
 		if (GameObject.Find("ChunkLoad") == null)
 		{
@@ -3262,7 +3271,7 @@ public class GameController : MonoBehaviour
 			}
 			this.menuGUI.mutatorList.text = string.Empty;
 		}
-		if (this.sessionDataBig.startedGame)
+		if (this.sessionDataBig.startedGame && !this.demoMode)
 		{
 			this.dailyRunText.gameObject.SetActive(true);
 			this.dailyRunText.GetComponent<Canvas>().sortingOrder = 15;

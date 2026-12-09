@@ -21,7 +21,7 @@ public class PlayfieldObjectInteractions
 				if (otherObject.CompareTag("Agent"))
 				{
 					Agent agent2 = (Agent)otherObject;
-					if (agent != agent2 && !agent2.invisible && !agent2.ghost && agent.commander != agent2 && !agent2.rogueVisionInvisible)
+					if (agent != agent2 && !agent2.invisible && !agent2.ghost && !agent2.hologram && agent.commander != agent2 && !agent2.rogueVisionInvisible)
 					{
 						Relationship relationship = agent.relationships.GetRelationship(agent2);
 						if (agent.commander.target.targetType == "HackSomething")

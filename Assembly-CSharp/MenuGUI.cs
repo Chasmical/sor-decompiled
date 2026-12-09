@@ -1028,7 +1028,7 @@ public class MenuGUI : MonoBehaviour
 			this.settingsLanguagesContent.transform.Find("FanTranslationsInstructions").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition = new Vector2(this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.x, this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.y + 80f);
 		}
-		else
+		else if (!this.gc.demoMode)
 		{
 			this.controlSetupContent.transform.Find("ButtonImagesG2Button").gameObject.SetActive(false);
 			this.controlSetupContent.transform.Find("ButtonImagesG3Button").gameObject.SetActive(false);
@@ -1139,9 +1139,9 @@ public class MenuGUI : MonoBehaviour
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
 			this.soundtrackButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
 			this.pressInteractConsole.transform.Find("PressInteractConsoleText").GetComponent<Text>().text = this.gc.nameDB.GetName("StatsInstr1", "Interface");
+			this.controlSetup.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("ControlSetup", "Interface") + " -";
 		}
 		this.settings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
-		this.controlSetup.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("ControlSetup", "Interface") + " -";
 		this.settingsGraphics.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
 		this.settingsAudio.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Audio", "Interface") + " -";
 		this.settingsGameplay.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
@@ -1419,7 +1419,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			base.GetComponent<CanvasGroup>().alpha = 0f;
 		}
-		this.firstUserSelect.SetActive(false);
+		if (!this.gc.demoMode)
+		{
+			this.firstUserSelect.SetActive(false);
+		}
 		if (this.gc.mainGUI.invInterface != null && !this.titleScreen)
 		{
 			this.gc.mainGUI.invInterface.HideCursorText();
@@ -1449,18 +1452,24 @@ public class MenuGUI : MonoBehaviour
 		}
 		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.nonClickableGUI2 != null)
 		{
-			this.gc.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 0f;
-			this.gc.mainGUI2.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
-			this.gc.coopMinimapSpot.GetComponent<CanvasGroup>().alpha = 0f;
-			if (this.gc.fourPlayerMode)
+			try
 			{
-				this.gc.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 0f;
-				this.gc.mainGUI3.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
-				if (!this.gc.sessionDataBig.threePlayer)
+				this.gc.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 0f;
+				this.gc.mainGUI2.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+				this.gc.coopMinimapSpot.GetComponent<CanvasGroup>().alpha = 0f;
+				if (this.gc.fourPlayerMode)
 				{
-					this.gc.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 0f;
-					this.gc.mainGUI4.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+					this.gc.nonClickableGUI3.GetComponent<CanvasGroup>().alpha = 0f;
+					this.gc.mainGUI3.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.nonClickableGUI4.GetComponent<CanvasGroup>().alpha = 0f;
+						this.gc.mainGUI4.toolbar.GetComponent<CanvasGroup>().alpha = 0f;
+					}
 				}
+			}
+			catch
+			{
 			}
 		}
 		if (this.gc.versionText.gameObject.activeSelf)
