@@ -151,6 +151,23 @@ public class Laser : ObjectReal
 			yield return new WaitForSeconds(1f);
 		}
 		this.graphUpdateScene.Apply();
+		Debug.LogError("LASER APPLY");
+		int num;
+		for (int i = 0; i < 5000; i = num + 1)
+		{
+			yield return new WaitForSeconds(1f);
+			this.graphUpdateScene.Apply();
+			Debug.LogError(string.Concat(new string[]
+			{
+				"LASER APPLY ",
+				this.graphUpdateScene.modifyTag.ToString(),
+				" - ",
+				this.graphUpdateScene.setTag.ToString(),
+				" - ",
+				this.graphUpdateScene.tag
+			}));
+			num = i;
+		}
 		yield break;
 	}
 
