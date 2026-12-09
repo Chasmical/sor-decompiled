@@ -5544,7 +5544,7 @@ public class Agent : PlayfieldObject
 			this.onCamera = true;
 			return true;
 		}
-		if ((!this.brain.active && !this.dead) || this.objectAgent)
+		if ((!this.brain.active && !this.dead && !this.frozen) || this.objectAgent)
 		{
 			this.onCamera = false;
 			return false;
