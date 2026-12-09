@@ -15478,7 +15478,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		list2.Add("Destroy");
 		list2.Add("DestroyAll");
 		list2.Add("DestroyAndRetrieve");
-		list2.Add("Escort");
 		list2.Add("FreeSlave");
 		list2.Add("Kill");
 		list2.Add("KillAll");

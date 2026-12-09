@@ -489,9 +489,9 @@ public class LoadLevel : MonoBehaviour
 			string text4 = string.Empty;
 			List<string> list = new List<string>();
 			List<string> list2 = new List<string>();
-			if (this.gc.playerAgent.oma.serverVersion.Contains("Cpk_"))
+			if (this.gc.playerAgent.oma.serverVersion.Contains("Cpk^"))
 			{
-				string[] array = text.Split(new char[] { '_' });
+				string[] array = text.Split(new char[] { '^' });
 				text = array[0];
 				try
 				{
@@ -526,9 +526,9 @@ public class LoadLevel : MonoBehaviour
 				{
 				}
 			}
-			else if (this.gc.playerAgent.oma.serverVersion.Contains("_"))
+			else if (this.gc.playerAgent.oma.serverVersion.Contains("^"))
 			{
-				string[] array2 = text.Split(new char[] { '_' });
+				string[] array2 = text.Split(new char[] { '^' });
 				text = array2[0];
 				try
 				{

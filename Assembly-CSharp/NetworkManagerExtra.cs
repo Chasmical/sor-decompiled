@@ -729,25 +729,25 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				objectMultAgent.NetworkserverVersion = string.Concat(new object[]
 				{
 					text,
-					"_Cmp_",
+					"^Cmp^",
 					this.gc.loadLevel.customCampaign.campaignName,
-					"_",
+					"^",
 					this.gc.loadLevel.customCampaign.versionNum
 				});
 			}
 			else if (this.gc.sessionDataBig.useCustomLevelChunks)
 			{
 				ObjectMultAgent objectMultAgent2 = oma;
-				objectMultAgent2.NetworkserverVersion = objectMultAgent2.serverVersion + "_Cpk_";
+				objectMultAgent2.NetworkserverVersion = objectMultAgent2.serverVersion + "^Cpk^";
 				if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
 				{
 					ObjectMultAgent objectMultAgent3 = oma;
-					objectMultAgent3.NetworkserverVersion = objectMultAgent3.serverVersion + "Y_";
+					objectMultAgent3.NetworkserverVersion = objectMultAgent3.serverVersion + "Y^";
 				}
 				else
 				{
 					ObjectMultAgent objectMultAgent4 = oma;
-					objectMultAgent4.NetworkserverVersion = objectMultAgent4.serverVersion + "N_";
+					objectMultAgent4.NetworkserverVersion = objectMultAgent4.serverVersion + "N^";
 				}
 				for (int m = 0; m < this.gc.loadLevel.chunkPacks.Count; m++)
 				{
@@ -755,11 +755,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					if (m != 0)
 					{
 						ObjectMultAgent objectMultAgent5 = oma;
-						objectMultAgent5.NetworkserverVersion = objectMultAgent5.serverVersion + "_";
+						objectMultAgent5.NetworkserverVersion = objectMultAgent5.serverVersion + "^";
 					}
 					ObjectMultAgent objectMultAgent6 = oma;
 					string text = objectMultAgent6.serverVersion;
-					objectMultAgent6.NetworkserverVersion = string.Concat(new object[] { text, chunkPackData.chunkPackName, "_", chunkPackData.versionNum });
+					objectMultAgent6.NetworkserverVersion = string.Concat(new object[] { text, chunkPackData.chunkPackName, "^", chunkPackData.versionNum });
 				}
 			}
 			oma.pvp = this.gc.sessionDataBig.pvp;
@@ -1867,32 +1867,32 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			this.SetLobbyData("customContent", string.Concat(new object[]
 			{
-				"Cmp_",
+				"Cmp^",
 				this.gc.loadLevel.customCampaign.campaignName,
-				"_",
+				"^",
 				this.gc.loadLevel.customCampaign.versionNum
 			}));
 		}
 		else if (this.gc.sessionDataBig.useCustomLevelChunks)
 		{
-			string text = "Cpk_";
+			string text = "Cpk^";
 			if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
 			{
-				text += "Y_";
+				text += "Y^";
 			}
 			else
 			{
-				text += "N_";
+				text += "N^";
 			}
 			for (int i = 0; i < this.gc.loadLevel.chunkPacks.Count; i++)
 			{
 				ChunkPackData chunkPackData = this.gc.loadLevel.chunkPacks[i];
 				if (i != 0)
 				{
-					text += "_";
+					text += "^";
 				}
 				string text2 = text;
-				text = string.Concat(new object[] { text2, chunkPackData.chunkPackName, "_", chunkPackData.versionNum });
+				text = string.Concat(new object[] { text2, chunkPackData.chunkPackName, "^", chunkPackData.versionNum });
 			}
 			this.SetLobbyData("customContent", text);
 		}

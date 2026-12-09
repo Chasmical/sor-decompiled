@@ -7389,7 +7389,7 @@ public class MenuGUI : MonoBehaviour
 			string text2 = string.Empty;
 			string text3 = string.Empty;
 			string text4 = string.Empty;
-			string[] array = myCustomContent.Split(new char[] { '_' });
+			string[] array = myCustomContent.Split(new char[] { '^' });
 			text2 = array[0];
 			try
 			{
@@ -7430,7 +7430,6 @@ public class MenuGUI : MonoBehaviour
 						this.OpenNotification(text3 + " v" + text4);
 						return;
 					}
-					Debug.LogError("CHECK: " + flag);
 				}
 				else if (text2 == "Cpk")
 				{
