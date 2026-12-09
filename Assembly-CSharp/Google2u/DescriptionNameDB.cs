@@ -50,8 +50,8 @@ namespace Google2u
 			"LevelFeelingZombies_Desc", "LevelFeelingGiants_Desc", "LevelFeelingWarZone_Desc", "LevelFeelingLockdown_Desc", "LevelFeelingAliens_Desc", "LevelFeelingHaunted_Desc", "LevelFeelingPowerOutage_Desc", "LevelFeelingFumigation_Desc", "LevelFeelingTraps_Desc", "LevelFeelingHitSquads_Desc",
 			"LevelFeelingCrimeWave_Desc", "LevelFeelingEscort_Desc", "TwitchMystery", "InDebt", "InDebt2", "InDebt3", "CanBorrowMoney", "CantInteract", "Nugget", "KnockbackLess2",
 			"KnockWeapons", "DestructionXP", "Fud", "LevelFeelingPlanetOfApes1", "LevelFeelingPlanetOfApes2", "LevelFeelingPlanetOfApes_Desc", "Electrocuted", "Wet", "Cannibalize", "CannibalizeRestoresHealth",
-			"Cannibal", "StrengthSmall", "Taser", "Enslave", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpit", "DontHitOwnKind", "FleshFeast", "fdf",
-			"uyuiuiu"
+			"Cannibal", "StrengthSmall", "Taser", "Enslave", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpit", "DontHitOwnKind", "FleshFeast", "ClearAllTraits",
+			"ClearAllItems", "Randomize", "fdf", "uyuiuiu"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -553,6 +553,9 @@ namespace Google2u
 			ZombieSpit,
 			DontHitOwnKind,
 			FleshFeast,
+			ClearAllTraits,
+			ClearAllItems,
+			Randomize,
 			fdf,
 			uyuiuiu
 		}

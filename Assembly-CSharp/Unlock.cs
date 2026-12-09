@@ -18,6 +18,8 @@ public class Unlock : IComparable<Unlock>
 
 	public static int traitCount;
 
+	public static int abilityCount;
+
 	public static int itemCount;
 
 	public static int loadoutCount;
@@ -93,6 +95,10 @@ public class Unlock : IComparable<Unlock>
 			this.unlockDescriptionType = "Description";
 			break;
 		case "Loadout":
+			this.unlockNameType = "Item";
+			this.unlockDescriptionType = "Description";
+			break;
+		case "Ability":
 			this.unlockNameType = "Item";
 			this.unlockDescriptionType = "Description";
 			break;

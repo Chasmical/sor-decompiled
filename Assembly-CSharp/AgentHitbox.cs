@@ -1111,6 +1111,10 @@ public class AgentHitbox : MonoBehaviour
 				text = "NW";
 				break;
 			}
+			if (this.agent.agentName == "Custom")
+			{
+				Debug.LogError("CUSTOM SETBODYSTRINGS");
+			}
 			if (this.agent.agentName == "Zombie")
 			{
 				if (this.agent.agentOriginalName == string.Empty || this.agent.agentOriginalName == null || this.agent.agentOriginalName.Contains("Playerr"))
@@ -1446,6 +1450,46 @@ public class AgentHitbox : MonoBehaviour
 			break;
 		case "Pink":
 			this.hairColor = AgentHitbox.pink;
+			break;
+		}
+	}
+
+	public void GetLegsColorFromString(string legsColorChoice)
+	{
+		switch (legsColorChoice)
+		{
+		case "White":
+			this.legsColor = AgentHitbox.white;
+			break;
+		case "Black":
+			this.legsColor = AgentHitbox.black;
+			break;
+		case "Grey":
+			this.legsColor = AgentHitbox.grey;
+			break;
+		case "Brown":
+			this.legsColor = AgentHitbox.brown;
+			break;
+		case "Blonde":
+			this.legsColor = AgentHitbox.blonde;
+			break;
+		case "Orange":
+			this.legsColor = AgentHitbox.orange;
+			break;
+		case "Red":
+			this.legsColor = AgentHitbox.red;
+			break;
+		case "Green":
+			this.legsColor = AgentHitbox.green;
+			break;
+		case "Blue":
+			this.legsColor = AgentHitbox.blue;
+			break;
+		case "Purple":
+			this.legsColor = AgentHitbox.purple;
+			break;
+		case "Pink":
+			this.legsColor = AgentHitbox.pink;
 			break;
 		}
 	}

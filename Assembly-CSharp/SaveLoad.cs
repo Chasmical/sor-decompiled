@@ -99,6 +99,38 @@ public class SaveLoad : MonoBehaviour
 		this.controlsToBeCleared.Add("Alpha 20d");
 		this.controlsToBeCleared.Add("Alpha 20e");
 		this.controlsToBeCleared.Add("Alpha 20f");
+		this.controlsToBeCleared.Add("Alpha 20g");
+		this.controlsToBeCleared.Add("Alpha 20h");
+		this.controlsToBeCleared.Add("Alpha 20i");
+		this.controlsToBeCleared.Add("Alpha 21");
+		this.controlsToBeCleared.Add("Alpha 21b");
+		this.controlsToBeCleared.Add("Alpha 22f");
+		this.controlsToBeCleared.Add("Alpha 23");
+		this.controlsToBeCleared.Add("Alpha 23b");
+		this.controlsToBeCleared.Add("Alpha 23c");
+		this.controlsToBeCleared.Add("Alpha 23d");
+		this.controlsToBeCleared.Add("Alpha 23e");
+		this.controlsToBeCleared.Add("Alpha 23f");
+		this.controlsToBeCleared.Add("Alpha 24");
+		this.controlsToBeCleared.Add("Alpha 24b");
+		this.controlsToBeCleared.Add("Alpha 24c");
+		this.controlsToBeCleared.Add("Alpha 25");
+		this.controlsToBeCleared.Add("Alpha 25b");
+		this.controlsToBeCleared.Add("Alpha 25c");
+		this.controlsToBeCleared.Add("Alpha 26");
+		this.controlsToBeCleared.Add("Alpha 27");
+		this.controlsToBeCleared.Add("Alpha 28");
+		this.controlsToBeCleared.Add("Alpha 28b");
+		this.controlsToBeCleared.Add("Alpha 28c");
+		this.controlsToBeCleared.Add("Alpha 28d");
+		this.controlsToBeCleared.Add("Alpha 29");
+		this.controlsToBeCleared.Add("Alpha 29b");
+		this.controlsToBeCleared.Add("Alpha 29c");
+		this.controlsToBeCleared.Add("Alpha 29d");
+		this.controlsToBeCleared.Add("Alpha 29e");
+		this.controlsToBeCleared.Add("Alpha 29f");
+		this.controlsToBeCleared.Add("Alpha 29f1");
+		this.controlsToBeCleared.Add("Alpha 29f2");
 	}
 
 	public void SaveSettings()

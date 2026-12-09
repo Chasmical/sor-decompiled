@@ -562,6 +562,20 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Worker_Q", "BigQuest", true);
 		this.AddUnlock("Wrestler_Q", "BigQuest", true);
 		this.AddUnlock("Zombie_Q", "BigQuest", true);
+		this.AddUnlock("Bite", "Ability", true);
+		this.AddUnlock("Cannibalize", "Ability", true);
+		this.AddUnlock("Charge", "Ability", true);
+		this.AddUnlock("ChloroformHankie", "Ability", true);
+		this.AddUnlock("Enslave", "Ability", true);
+		this.AddUnlock("Handcuffs", "Ability", true);
+		this.AddUnlock("InvisibleLimitedItem", "Ability", true);
+		this.AddUnlock("Joke", "Ability", true);
+		this.AddUnlock("Laptop", "Ability", true);
+		this.AddUnlock("Lunge", "Ability", true);
+		this.AddUnlock("StealingGlove", "Ability", true);
+		this.AddUnlock("Toss", "Ability", true);
+		this.AddUnlock("WerewolfTransform", "Ability", true);
+		this.AddUnlock("ZombieSpit", "Ability", true);
 		int num = 2;
 		int num2 = 5;
 		int num3 = 7;
@@ -840,6 +854,7 @@ public class Unlocks : MonoBehaviour
 		GameController.gameController.sessionDataBig.challengeUnlocks.Clear();
 		GameController.gameController.sessionDataBig.floorUnlocks.Clear();
 		GameController.gameController.sessionDataBig.traitUnlocks.Clear();
+		GameController.gameController.sessionDataBig.abilityUnlocks.Clear();
 		GameController.gameController.sessionDataBig.itemUnlocks.Clear();
 		GameController.gameController.sessionDataBig.loadoutUnlocks.Clear();
 		GameController.gameController.sessionDataBig.achievementUnlocks.Clear();
@@ -850,6 +865,7 @@ public class Unlocks : MonoBehaviour
 		Unlock.challengeCount = 0;
 		Unlock.floorCount = 0;
 		Unlock.traitCount = 0;
+		Unlock.abilityCount = 0;
 		Unlock.itemCount = 0;
 		Unlock.loadoutCount = 0;
 		Unlock.achievementCount = 0;
@@ -885,6 +901,10 @@ public class Unlocks : MonoBehaviour
 			case "Trait":
 				GameController.gameController.sessionDataBig.traitUnlocks.Add(unlock7);
 				Unlock.traitCount++;
+				break;
+			case "Ability":
+				GameController.gameController.sessionDataBig.abilityUnlocks.Add(unlock7);
+				Unlock.abilityCount++;
 				break;
 			case "Item":
 				GameController.gameController.sessionDataBig.itemUnlocks.Add(unlock7);

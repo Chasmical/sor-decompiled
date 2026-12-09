@@ -1740,7 +1740,14 @@ public class Agent : PlayfieldObject
 		}
 		if (!flag)
 		{
-			if (this.agentName == "Actor")
+			if (this.agentName == "Custom")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(0);
+				this.SetAccuracy(0);
+				this.SetSpeed(0);
+			}
+			else if (this.agentName == "Actor")
 			{
 				this.SetStrength(1);
 				this.SetEndurance(1);

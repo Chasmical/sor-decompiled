@@ -231,7 +231,7 @@ public class Quests : MonoBehaviour
 												bool flag7 = true;
 												for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) == "Aligned")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) == "Aligned" || ((this.gc.playerAgentList[k].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[k].agentName == agent2.agentName))
 													{
 														flag7 = false;
 													}
@@ -268,7 +268,7 @@ public class Quests : MonoBehaviour
 												bool flag9 = true;
 												for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[m]) == "Aligned")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[m]) == "Aligned" || ((this.gc.playerAgentList[m].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[m].agentName == agent2.agentName))
 													{
 														flag9 = false;
 													}
@@ -303,7 +303,7 @@ public class Quests : MonoBehaviour
 												bool flag11 = true;
 												for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Aligned")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Aligned" || ((this.gc.playerAgentList[n].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[n].agentName == agent2.agentName))
 													{
 														flag11 = false;
 													}
@@ -335,7 +335,7 @@ public class Quests : MonoBehaviour
 															bool flag12 = true;
 															for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
 															{
-																if (agent2.relationships.GetRel(this.gc.playerAgentList[num7]) == "Aligned")
+																if (agent2.relationships.GetRel(this.gc.playerAgentList[num7]) == "Aligned" || ((this.gc.playerAgentList[num7].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num7].agentName == agent2.agentName))
 																{
 																	flag12 = false;
 																}
@@ -782,10 +782,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_188F:
+					IL_1A17:
 					num++;
 					continue;
-					goto IL_188F;
+					goto IL_1A17;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -1309,7 +1309,7 @@ public class Quests : MonoBehaviour
 				{
 					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 					{
-						if (agent2.relationships.GetRel(this.gc.playerAgentList[j]) == "Aligned")
+						if (agent2.relationships.GetRel(this.gc.playerAgentList[j]) == "Aligned" || ((this.gc.playerAgentList[j].statusEffects.hasStatusEffect("DontHitOwnKind") || agent.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[j].agentName == agent.agentName))
 						{
 							return true;
 						}

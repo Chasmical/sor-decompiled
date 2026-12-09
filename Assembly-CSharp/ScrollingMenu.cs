@@ -1212,8 +1212,8 @@ public class ScrollingMenu : MonoBehaviour
 			}
 		}
 		this.instructionTextImage2.sprite = this.gc.playerControl.buttonA;
-		this.instructionTextImage3.sprite = this.gc.playerControl.buttonRB;
-		this.instructionTextImage4.sprite = this.gc.playerControl.buttonLB;
+		this.instructionTextImage3.sprite = this.gc.playerControl.buttonRT;
+		this.instructionTextImage4.sprite = this.gc.playerControl.buttonLT;
 		if (this.isPersonal)
 		{
 			this.instructionTextImage5.sprite = this.gc.playerControl.buttonDPad;

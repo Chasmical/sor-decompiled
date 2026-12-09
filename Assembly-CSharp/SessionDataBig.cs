@@ -261,6 +261,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<Unlock> traitUnlocks;
 
+	public List<Unlock> abilityUnlocks;
+
 	public List<HighScore> highScores;
 
 	public List<int> joystickAssignments;
@@ -366,6 +368,7 @@ public class SessionDataBig : MonoBehaviour
 			this.loadoutUnlocks = new List<Unlock>();
 			this.achievementUnlocks = new List<Unlock>();
 			this.traitUnlocks = new List<Unlock>();
+			this.abilityUnlocks = new List<Unlock>();
 			this.highScores = new List<HighScore>();
 			if (this.joystickAssignments == null || GameController.gameController.debugMode)
 			{

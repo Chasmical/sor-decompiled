@@ -40,6 +40,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public GameObject scrollingMenuPersonal;
 
+	public GameObject characterCreation;
+
 	public GameObject dialogueBox;
 
 	public GameObject statsScreen;
@@ -73,6 +75,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public ScrollingMenu scrollingMenuScript;
 
 	public ScrollingMenu scrollingMenuPersonalScript;
+
+	public CharacterCreation characterCreationScript;
 
 	public DialogueBox dialogueBoxScript;
 
@@ -138,6 +142,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool openedScrollingMenuPersonal;
 
+	public bool openedCharacterCreation;
+
 	public bool openedDialogueBox;
 
 	public bool openedMinimap;
@@ -163,6 +169,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public bool justClosedScrollingMenu;
 
 	public bool justClosedScrollingMenuPersonal;
+
+	public bool justClosedCharacterCreation;
 
 	public bool justClosedDialogueBox;
 
@@ -321,6 +329,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterSelect = GameObject.Find("CharacterSelectMenu").gameObject;
 		this.scrollingMenu = GameObject.Find("ScrollingMenu").gameObject;
 		this.scrollingMenuPersonal = base.transform.Find("ScrollingMenuPersonal").gameObject;
+		this.characterCreation = base.transform.Find("CharacterCreation").gameObject;
 		if (base.name == "MainGUI")
 		{
 			this.dialogueBox = GameObject.Find("DialogueBox").gameObject;
@@ -336,6 +345,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterSelectScript = this.characterSelect.GetComponent<CharacterSelect>();
 		this.scrollingMenuScript = this.scrollingMenu.GetComponent<ScrollingMenu>();
 		this.scrollingMenuPersonalScript = this.scrollingMenuPersonal.GetComponent<ScrollingMenu>();
+		this.characterCreationScript = this.characterCreation.GetComponent<CharacterCreation>();
 		if (base.name == "MainGUI")
 		{
 			this.dialogueBoxScript = this.dialogueBox.GetComponent<DialogueBox>();
@@ -449,6 +459,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.HideCharacterSelect();
 		this.HideScrollingMenu();
 		this.HideScrollingMenuPersonal();
+		this.HideCharacterCreation();
 		this.HideDialogueBox();
 		if (this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
 		{
@@ -518,6 +529,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.HideCharacterSelect();
 		this.HideScrollingMenu();
 		this.HideScrollingMenuPersonal();
+		this.HideCharacterCreation();
 	}
 
 	public void ToggleInventory()
@@ -1894,6 +1906,73 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 	}
 
+	public void ShowCharacterCreation(PlayfieldObject otherObject, Agent myAgent)
+	{
+		this.gc.audioHandler.Play(this.agent, "ShowInterface");
+		this.HideEverything();
+		this.characterCreation.SetActive(true);
+		this.characterCreationScript.agent = this.agent;
+		this.characterCreationScript.otherObject = otherObject;
+		this.characterCreationScript.agent = myAgent;
+		this.openedCharacterCreation = true;
+		this.gc.mainGUI.openedCharacterCreation = true;
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.gc.mainGUI2.openedCharacterCreation = true;
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI3.openedCharacterCreation = true;
+				this.gc.mainGUI4.openedCharacterCreation = true;
+			}
+		}
+		this.curSelectedChild = 0;
+		this.characterSelectScript.characterSelectSelectables1.GetComponent<CanvasGroup>().blocksRaycasts = true;
+		this.characterCreationScript.OpenCharacterCreation();
+		base.StartCoroutine(this.ShowInterfaceAnim("CharacterCreation"));
+		base.StartCoroutine(this.characterCreationScript.ScrollingMenuCoroutine());
+		this.HideExtraInfoAndMinimap();
+	}
+
+	public void HideCharacterCreation()
+	{
+		if (this.openedCharacterCreation && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
+		{
+			this.gc.audioHandler.Play(this.agent, "HideInterface");
+		}
+		if (this.characterCreationScript.otherObject != null)
+		{
+			try
+			{
+				this.characterCreationScript.otherObject.StopInteraction();
+				this.characterCreationScript.otherObject = null;
+			}
+			catch
+			{
+			}
+		}
+		this.gc.mainGUI.openedCharacterCreation = false;
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.gc.mainGUI2.openedCharacterCreation = false;
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI3.openedCharacterCreation = false;
+				this.gc.mainGUI4.openedCharacterCreation = false;
+			}
+		}
+		if (!this.justClosedCharacterCreation)
+		{
+			this.justClosedCharacterCreation = true;
+			this.characterCreationScript.CloseCharacterCreation();
+			base.StartCoroutine(this.HideInterfaceAnim("CharacterCreation"));
+			base.StartCoroutine(this.ReturnFromTimescaleZero());
+			if (!this.gc.finishedLevel)
+			{
+				this.gc.playerControl.cantPressButtons = false;
+			}
+		}
+	}
+
 	public void ShowDialogueBox()
 	{
 		if (this.openedDialogueBox)
@@ -1984,6 +2063,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			return this.scrollingMenu.gameObject;
 		case "ScrollingMenuPersonal":
 			return this.scrollingMenuPersonal.gameObject;
+		case "CharacterCreation":
+			return this.characterCreation.gameObject;
 		case "DialogueBox":
 			return this.dialogueBox.gameObject;
 		case "Minimap":
@@ -2030,6 +2111,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			return this.openedScrollingMenu;
 		case "ScrollingMenuPersonal":
 			return this.openedScrollingMenuPersonal;
+		case "CharacterCreation":
+			return this.openedCharacterCreation;
 		case "DialogueBox":
 			return this.openedDialogueBox;
 		case "Minimap":
@@ -2107,6 +2190,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			break;
 		case "ScrollingMenuPersonal":
 			this.scrollingMenuPersonal.SetActive(active);
+			break;
+		case "CharacterCreation":
+			this.characterCreation.SetActive(active);
 			break;
 		case "DialogueBox":
 			this.dialogueBox.SetActive(active);
@@ -3048,7 +3134,58 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				return this.scrollingMenuPersonalScript.content.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 			}
-			if (this.curSelected.name.Contains("Selectable"))
+			if (this.openedCharacterCreation)
+			{
+				if (this.characterCreationScript.selectedSpace == "Traits")
+				{
+					int num8 = (int)this.characterCreationScript.numButtonsTraits;
+					if (this.characterCreationScript.canPressButtons)
+					{
+						if (dir == "N")
+						{
+							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num8 - 1);
+						}
+						if (dir == "S")
+						{
+							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num8 - 1);
+						}
+					}
+					return this.characterCreationScript.contentTraits.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
+				}
+				if (this.characterCreationScript.selectedSpace == "Items")
+				{
+					int num8 = (int)this.characterCreationScript.numButtonsItems;
+					if (this.characterCreationScript.canPressButtons)
+					{
+						if (dir == "N")
+						{
+							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num8 - 1);
+						}
+						if (dir == "S")
+						{
+							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num8 - 1);
+						}
+					}
+					return this.characterCreationScript.contentItems.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
+				}
+				if (this.characterCreationScript.selectedSpace == "Abilities")
+				{
+					int num8 = (int)this.characterCreationScript.numButtonsAbilities;
+					if (this.characterCreationScript.canPressButtons)
+					{
+						if (dir == "N")
+						{
+							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num8 - 1);
+						}
+						if (dir == "S")
+						{
+							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num8 - 1);
+						}
+					}
+					return this.characterCreationScript.contentAbilities.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
+				}
+			}
+			else if (this.curSelected.name.Contains("Selectable"))
 			{
 				if (dir == "N")
 				{
@@ -3250,28 +3387,28 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			else if (this.curSelected.GetComponent<InvSlot>().slotType == "CharacterSelect")
 			{
-				int num8 = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
+				int num9 = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
 				if (this.agent.isPlayer == 2 && this.gc.playerAgent.controllerType == "Keyboard" && this.gc.coopMode)
 				{
-					num8 += 10;
+					num9 += 10;
 				}
 				this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-				num2 = num8 + 8;
+				num2 = num9 + 8;
 				if (num2 > 110)
 				{
 					num2 -= 8;
 				}
-				num = num8 - 8;
+				num = num9 - 8;
 				if (num < 63)
 				{
 					num += 8;
 				}
-				num3 = num8 + 1;
+				num3 = num9 + 1;
 				if (num3 == 71 || num3 == 79 || num3 == 87 || num3 == 95 || num3 == 103 || num3 == 111)
 				{
 					num3--;
 				}
-				num4 = num8 - 1;
+				num4 = num9 - 1;
 				if (num4 == 62 || num4 == 70 || num4 == 78 || num4 == 86 || num4 == 94 || num4 == 102)
 				{
 					num4++;
@@ -3314,16 +3451,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 						{
-							int num9 = slotNumber3 + 5;
-							if (num9 == 20 || num9 == 21)
+							int num10 = slotNumber3 + 5;
+							if (num10 == 20 || num10 == 21)
 							{
 								num2 = 35;
 							}
-							else if (num9 == 22)
+							else if (num10 == 22)
 							{
 								num2 = 36;
 							}
-							else if (num9 == 23 || num9 == 24)
+							else if (num10 == 23 || num10 == 24)
 							{
 								num2 = 37;
 							}
@@ -3334,8 +3471,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						}
 						else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 						{
-							int num10 = slotNumber3 + 5;
-							if (num10 >= 25 && num10 < 30 && dir == "N")
+							int num11 = slotNumber3 + 5;
+							if (num11 >= 25 && num11 < 30 && dir == "N")
 							{
 								this.invInterface.ShowTooltip(Vector3.zero, this.invInterface.Slots[this.invInterface.firstChestSlot]);
 								return this.agent.worldSpaceGUI.takeAllButton.GetComponent<Selectable>();
@@ -3410,22 +3547,22 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 				}
 			}
-			int num11 = 0;
+			int num12 = 0;
 			if (dir == "N")
 			{
-				return this.invInterface.Slots[num + num11].GetComponent<Selectable>();
+				return this.invInterface.Slots[num + num12].GetComponent<Selectable>();
 			}
 			if (dir == "S")
 			{
-				return this.invInterface.Slots[num2 + num11].GetComponent<Selectable>();
+				return this.invInterface.Slots[num2 + num12].GetComponent<Selectable>();
 			}
 			if (dir == "E")
 			{
-				return this.invInterface.Slots[num3 + num11].GetComponent<Selectable>();
+				return this.invInterface.Slots[num3 + num12].GetComponent<Selectable>();
 			}
 			if (dir == "W")
 			{
-				return this.invInterface.Slots[num4 + num11].GetComponent<Selectable>();
+				return this.invInterface.Slots[num4 + num12].GetComponent<Selectable>();
 			}
 		}
 		else if (this.curSelected.name == "TakeAllButton")
@@ -4169,7 +4306,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else if ((this.openedQuestSheet && this.alreadyPressing && !this.alreadyPressing2) || (!this.alreadyPressing && !this.alreadyPressing2))
 				{
-					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
 						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
@@ -4203,7 +4340,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else if ((this.openedQuestSheet && this.alreadyPressing && !this.alreadyPressing2) || (!this.alreadyPressing && !this.alreadyPressing2))
 				{
-					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
 						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
@@ -4420,7 +4557,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.scrollingMenuPersonalScript.DoDetailsScroll(1f);
 			}
 		}
-		if (!this.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && (!this.openedScrollingMenu || !(this.scrollingMenuScript.agent == this.agent)) && (!this.openedScrollingMenuPersonal || !(this.scrollingMenuPersonalScript.agent == this.agent)) && (!this.openedCharacterSelect || this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+		if (!this.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && (!this.openedScrollingMenu || !(this.scrollingMenuScript.agent == this.agent)) && (!this.openedCharacterCreation || !(this.characterCreationScript.agent == this.agent)) && (!this.openedScrollingMenuPersonal || !(this.scrollingMenuPersonalScript.agent == this.agent)) && (!this.openedCharacterSelect || this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 		{
 			string analogNEWS2 = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
 			if (analogNEWS2 == "N" || analogNEWS2 == "S" || analogNEWS2 == "E" || analogNEWS2 == "W")
@@ -4503,7 +4640,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			return;
 		}
-		if (this.openedInventory || this.openedCharacterSheet || this.openedStatsScreen || this.openedQuestSheet || this.openedBigImage || this.openedBigMessage || this.openedCharacterSelect || this.openedScrollingMenu || this.openedScrollingMenuPersonal || this.agent.worldSpaceGUI.openedChest || this.agent.worldSpaceGUI.openedNPCChest || this.agent.worldSpaceGUI.openedUseOn || this.agent.worldSpaceGUI.openedObjectButtons)
+		if (this.openedInventory || this.openedCharacterSheet || this.openedStatsScreen || this.openedQuestSheet || this.openedBigImage || this.openedBigMessage || this.openedCharacterSelect || this.openedScrollingMenu || this.openedScrollingMenuPersonal || this.openedCharacterCreation || this.agent.worldSpaceGUI.openedChest || this.agent.worldSpaceGUI.openedNPCChest || this.agent.worldSpaceGUI.openedUseOn || this.agent.worldSpaceGUI.openedObjectButtons)
 		{
 			this.showingInterface = true;
 		}
@@ -4544,6 +4681,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.justClosedCharacterSelect = false;
 		this.justClosedScrollingMenu = false;
 		this.justClosedScrollingMenuPersonal = false;
+		this.justClosedCharacterCreation = false;
 		this.justClosedDialogueBox = false;
 		this.justClosedMinimap = false;
 		this.justOpenedUseOn = false;

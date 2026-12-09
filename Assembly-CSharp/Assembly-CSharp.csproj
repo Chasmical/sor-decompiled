@@ -129,6 +129,7 @@
     <Compile Include="CapsuleMachine.cs" />
     <Compile Include="Chair.cs" />
     <Compile Include="ChallengeSetter.cs" />
+    <Compile Include="CharacterCreation.cs" />
     <Compile Include="CharacterSelect.cs" />
     <Compile Include="CharacterSheet.cs" />
     <Compile Include="Chatlog.cs" />

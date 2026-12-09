@@ -44,6 +44,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public ScrollingMenu scrollingMenu;
 
+	public CharacterCreation characterCreation;
+
 	public int scrollingButtonNum;
 
 	public string scrollingButtonType;
@@ -194,7 +196,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		{
 			this.agent = this.worldSpaceGUI.agent;
 		}
-		if (!base.name.Contains("Scrolling") && (this.gc.coopMode || this.gc.fourPlayerMode))
+		if (!base.name.Contains("Scrolling") && !base.name.Contains("CharacterCreation") && (this.gc.coopMode || this.gc.fourPlayerMode))
 		{
 			if (this.agent.isPlayer == 2)
 			{
@@ -253,9 +255,24 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public void PressedScrollingMenuButton()
 	{
-		if (this.scrollingMenu.timeOnMenu > 0.75f && this.scrollingMenu.canPressButtons)
+		if (this.scrollingMenu != null)
 		{
-			this.scrollingMenu.PushedButton(this);
+			if (this.scrollingMenu.timeOnMenu > 0.75f && this.scrollingMenu.canPressButtons)
+			{
+				this.scrollingMenu.PushedButton(this);
+			}
+		}
+		else
+		{
+			this.PressedCharacterCreationButton();
+		}
+	}
+
+	public void PressedCharacterCreationButton()
+	{
+		if (this.characterCreation.timeOnMenu > 0.75f && this.characterCreation.canPressButtons)
+		{
+			this.characterCreation.PushedButton(this);
 		}
 	}
 
@@ -342,6 +359,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		if (this.scrollingMenu != null)
 		{
 			this.scrollingMenu.ShowDetails(this);
+		}
+		else if (this.characterCreation != null)
+		{
+			this.characterCreation.ShowDetails(this);
 		}
 		else if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.interactionHelper.interactionObjectReal.buttonsHaveTooltips)
 		{
@@ -430,9 +451,16 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 						this.PushButton();
 					}
 				}
-				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard" && this.scrollingMenu != null && this.button.interactable)
+				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
 				{
-					this.PressedScrollingMenuButton();
+					if (this.scrollingMenu != null && this.button.interactable)
+					{
+						this.PressedScrollingMenuButton();
+					}
+					else if (this.characterCreation != null && this.button.interactable)
+					{
+						this.PressedCharacterCreationButton();
+					}
 				}
 			}
 			else if (this.scrollingHighlighted)
@@ -482,7 +510,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public void UpdateButtonSize()
 	{
-		if (this.scrollingMenu == null && !this.isItemButton && base.name != "QuestActionButton")
+		if (this.scrollingMenu == null && this.characterCreation == null && !this.isItemButton && base.name != "QuestActionButton")
 		{
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
