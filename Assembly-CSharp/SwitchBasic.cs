@@ -81,9 +81,19 @@ public class SwitchBasic : ObjectReal
 
 	private IEnumerator DecideCountdown()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		if (!this.setCountdown)
 		{

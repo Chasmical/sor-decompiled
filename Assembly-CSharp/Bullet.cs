@@ -415,14 +415,18 @@ public class Bullet : PlayfieldObject
 					{
 						if (this.bulletType == bulletStatus.GhostBlaster)
 						{
-							flag2 = true;
-						}
-						else
-						{
 							Window window2 = (Window)objectReal;
 							if (!window2.hitWindowOnce)
 							{
-								window = window2;
+								flag2 = true;
+							}
+						}
+						else
+						{
+							Window window3 = (Window)objectReal;
+							if (!window3.hitWindowOnce)
+							{
+								window = window3;
 								flag2 = true;
 							}
 						}

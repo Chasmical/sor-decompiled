@@ -117,9 +117,19 @@ public class Computer : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		if (base.functional)
 		{
@@ -150,9 +160,19 @@ public class Computer : ObjectReal
 
 	private IEnumerator DetermineIfCanPoison()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		if ((base.startingChunkRealDescription == "Hideout" || base.startingChunkRealDescription == "Factory") && this.gc.watersList.Count > 0 && this.gc.levelTheme == 2)
 		{

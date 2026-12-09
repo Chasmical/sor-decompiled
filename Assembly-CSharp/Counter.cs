@@ -57,9 +57,19 @@ public class Counter : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -149,9 +159,19 @@ public class Counter : ObjectReal
 
 	private IEnumerator SetCounterDelay()
 	{
-		while (!this.gc.loadLevel.startedSetupMore4)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore4)
+			{
+				yield return null;
+			}
 		}
 		this.SetCounterSprite();
 		yield break;

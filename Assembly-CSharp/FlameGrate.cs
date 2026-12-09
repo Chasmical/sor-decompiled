@@ -67,9 +67,19 @@ public class FlameGrate : ObjectReal
 
 	private IEnumerator WaitForLoadCompleteEarly()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -92,9 +102,19 @@ public class FlameGrate : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		myTileData.incinerator = true;

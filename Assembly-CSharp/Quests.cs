@@ -3695,7 +3695,7 @@ public class Quests : MonoBehaviour
 			case "Kill":
 			{
 				Agent agent = (Agent)quest.questTarget1;
-				if (agent.dead && (!agent.resurrect || agent.zombified) && !agent.teleporting)
+				if ((agent.dead && (!agent.resurrect || agent.zombified) && !agent.teleporting) || agent.zombified)
 				{
 					this.SetQuestProgress(quest, "Completed");
 					if (agent.lastHitByAgent != null)
@@ -5155,7 +5155,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_3AC8:
+			IL_3AD4:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -5194,7 +5194,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_3AC8;
+			goto IL_3AD4;
 		}
 	}
 
@@ -8075,7 +8075,7 @@ public class Quests : MonoBehaviour
 							for (int num65 = 0; num65 < agent21.inventory.InvItemList.Count; num65++)
 							{
 								InvItem invItem = agent21.inventory.InvItemList[num65];
-								if ((invItem.itemType == "Food" || invItem.itemType == "Consumable" || invItem.itemType == "Wearable" || invItem.itemType == "Tool" || invItem.itemType == "Combine" || invItem.itemType == "WeaponMelee" || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponThrown") && invItem.invItemName != "Key" && invItem.invItemName != "KeyCard" && invItem.invItemName != "SafeCombination" && invItem.invItemName != "SlaveHelmet" && invItem.invItemName != "Syringe" && !invItem.questItem && (!this.gc.challenges.Contains("RocketLaunchers") || !(invItem.invItemName == "RocketLauncher")))
+								if ((invItem.itemType == "Food" || invItem.itemType == "Consumable" || invItem.itemType == "Wearable" || invItem.itemType == "Tool" || invItem.itemType == "Combine" || invItem.itemType == "WeaponMelee" || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponThrown") && invItem.invItemName != "Key" && invItem.invItemName != "KeyCard" && invItem.invItemName != "SafeCombination" && invItem.invItemName != "SlaveHelmet" && invItem.invItemName != "Syringe" && !invItem.questItem && invItem.doSpill && (!this.gc.challenges.Contains("RocketLaunchers") || !(invItem.invItemName == "RocketLauncher")))
 								{
 									if (!list17.Contains(invItem.invItemName))
 									{

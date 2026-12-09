@@ -93,6 +93,10 @@ public class BasicLight : MonoBehaviour
 				return;
 			}
 		}
+		if (this.gc.streamingWorld)
+		{
+			myPos = new Vector2(myPos.x - 0.64f, myPos.y - 0.64f);
+		}
 		Chunk startingChunkReal = spawner.startingChunkReal;
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.5f);
 		if ((this.gc.lightingType == "Med" && spawner.onlyFull) || (this.gc.lightingType == "Full" && spawner.onlyMed))

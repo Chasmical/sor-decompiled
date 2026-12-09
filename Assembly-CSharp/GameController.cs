@@ -99,8 +99,6 @@ public class GameController : MonoBehaviour
 
 	public bool dcContent;
 
-	public bool dcContentReady;
-
 	public bool streamingWorld;
 
 	public int __________________;
@@ -134,6 +132,8 @@ public class GameController : MonoBehaviour
 	public bool agentPools;
 
 	public bool releaseReady;
+
+	public bool dcContentReady;
 
 	public bool basicSpawns;
 
@@ -625,6 +625,8 @@ public class GameController : MonoBehaviour
 
 	public Movie movie;
 
+	public StreamingWorld streamingWorldController;
+
 	public LevelFeelings levelFeelingsScript;
 
 	public TwitchFunctions twitchFunctions;
@@ -768,6 +770,8 @@ public class GameController : MonoBehaviour
 	public GameObject objectNameDisplayGO3;
 
 	public GameObject objectNameDisplayGO4;
+
+	public Transform ambientTr;
 
 	public bool serverPlayer;
 
@@ -978,9 +982,10 @@ public class GameController : MonoBehaviour
 			this.gameResources.RealAwake();
 			this.gameResources.SetupDics();
 		}
-		if (this.streamingWorld)
+		this.streamingWorldController = this.scriptObject.GetComponent<StreamingWorld>();
+		if (!this.streamingWorld)
 		{
-			this.scriptObject.AddComponent<StreamingWorld>();
+			this.streamingWorldController.enabled = false;
 		}
 		if (this.basicSpawns || this.levelEditing)
 		{
@@ -1195,6 +1200,7 @@ public class GameController : MonoBehaviour
 		this.mouseCursorSet = this.scriptObject.GetComponent<MouseCursorSet>();
 		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
 		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
+		this.ambientTr = GameObject.Find("Ambient").transform;
 		this.timer = this.mainGUI.transform.Find("Timer").GetComponent<Timer>();
 		this.questNotification = GameObject.Find("QuestNotification").GetComponent<QuestNotification>();
 		this.stats = this.scriptObject.GetComponent<Stats>();
@@ -1394,6 +1400,11 @@ public class GameController : MonoBehaviour
 		}
 		this.nameDB.RealAwake();
 		this.ChangeFontProtip();
+		if (this.sessionDataBig.dcContent)
+		{
+			this.dcContent = true;
+			this.dcContentReady = true;
+		}
 		if (!this.sessionDataBig.loaded && !this.debugMode && !this.levelEditing && !this.wasLevelEditing)
 		{
 			if (this.usingMyDocuments && (!this.consoleVersion || this.fakeConsole))
@@ -1646,8 +1657,29 @@ public class GameController : MonoBehaviour
 		}
 		this.saveLoad.loadedSettings = false;
 		this.saveLoad.loadedTechSettings = false;
+		if (!this.sessionDataBig.loaded)
+		{
+			if (!this.consoleVersion)
+			{
+				if (this.steamGog.DlcInstalled("CharacterPack"))
+				{
+					this.dcContent = true;
+					this.dcContentReady = true;
+					this.sessionDataBig.dcContent = true;
+				}
+			}
+		}
 		this.sessionDataBig.RealAwake();
 		this.sessionData.RealAwake();
+		if (this.usingGog && this.menuGUI.firstStartup)
+		{
+			int waitTime = 0;
+			while (!this.steamGog.Initialized() && waitTime < 50)
+			{
+				waitTime++;
+				yield return new WaitForSeconds(0.1f);
+			}
+		}
 		if (this.doLoadUnlockData && !this.debugMode)
 		{
 			this.unlocks.LoadUnlockData(false);
@@ -1666,15 +1698,6 @@ public class GameController : MonoBehaviour
 			while (!this.sessionDataBig.loadedUnlockData && this.doLoadUnlockData)
 			{
 				yield return null;
-			}
-		}
-		if (this.usingGog && this.menuGUI.firstStartup)
-		{
-			int waitTime = 0;
-			while (!this.steamGog.Initialized() && waitTime < 50)
-			{
-				waitTime++;
-				yield return new WaitForSeconds(0.1f);
 			}
 		}
 		this.Awake3();

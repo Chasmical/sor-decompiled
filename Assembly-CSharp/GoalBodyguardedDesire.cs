@@ -83,7 +83,6 @@ public class GoalBodyguardedDesire : Goal
 				}
 				else
 				{
-					Debug.LogError("D");
 					float num2 = Vector2.Distance(this.agent.tr.position, this.agent.assignedObject.tr.position);
 					if (num2 <= 0.8f && this.agent.movement.HasLOSPosition360(this.agent.assignedObject.tr.position))
 					{

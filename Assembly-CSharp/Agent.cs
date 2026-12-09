@@ -723,6 +723,12 @@ public class Agent : PlayfieldObject
 
 	public bool bodyguardedSecondWarning;
 
+	public int bodyguardedNeedNumber;
+
+	public int bodyguardedNeedsTotal;
+
+	public List<string> bodyguardedCompleted = new List<string>();
+
 	public float distanceFromMayor = 99f;
 
 	public int clientTeamSize;
@@ -1947,6 +1953,9 @@ public class Agent : PlayfieldObject
 		this.bodyguardedFilledNeed = false;
 		this.bodyguardedWantsRevenge = false;
 		this.bodyguardedSecondWarning = false;
+		this.bodyguardedNeedNumber = 0;
+		this.bodyguardedNeedsTotal = 0;
+		this.bodyguardedCompleted.Clear();
 		this.availableBackupAgent = true;
 		this.distanceFromMayor = 99f;
 		this.clientTeamSize = 0;
@@ -11106,6 +11115,20 @@ public class Agent : PlayfieldObject
 		this.fellInHoleWhileDead = false;
 	}
 
+	public void ResetBodyguarded()
+	{
+		if (this.bodyguardedNeedNumber < this.bodyguardedNeedsTotal)
+		{
+			this.bodyguardedNeedTime = 0f;
+			this.bodyguardedAnnoyThresholdTime = 0f;
+			this.bodyguardedNeed = string.Empty;
+			this.bodyguardedFilledNeed = false;
+			this.bodyguardedWantsRevenge = false;
+			this.bodyguardedSecondWarning = false;
+			this.bodyguardedNeedNumber = 0;
+		}
+	}
+
 	public IEnumerator JobTransition()
 	{
 		this.jobTransitioning = true;
@@ -11417,7 +11440,16 @@ public class Agent : PlayfieldObject
 					this.bodyguardedFilledNeed = true;
 					this.bodyguardedNeed = string.Empty;
 					this.bodyguardedNeedTime = (float)global::UnityEngine.Random.Range(30, 75);
+					if (this.bodyguardedNeedNumber > 0)
+					{
+						this.bodyguardedNeedTime += 20f;
+					}
 				}
+				if (this.bodyguardedNeedsTotal == 0)
+				{
+					this.bodyguardedNeedsTotal = global::UnityEngine.Random.Range(1, 4);
+				}
+				this.bodyguardedNeedNumber++;
 			}
 			else if (this.bodyguardedNeedTime > 0f)
 			{
@@ -11462,6 +11494,10 @@ public class Agent : PlayfieldObject
 							{
 								this.bodyguardedNeed = string.Empty;
 							}
+							if (this.bodyguardedCompleted.Contains(this.bodyguardedNeed))
+							{
+								this.bodyguardedNeed = string.Empty;
+							}
 						}
 						else if (this.bodyguardedNeed == "GetSupplies" || this.bodyguardedNeed == "GetDrugs" || this.bodyguardedNeed == "GetDrink")
 						{
@@ -11500,6 +11536,10 @@ public class Agent : PlayfieldObject
 							{
 								this.bodyguardedNeed = string.Empty;
 							}
+							if (this.bodyguardedCompleted.Contains(this.bodyguardedNeed))
+							{
+								this.bodyguardedNeed = string.Empty;
+							}
 						}
 					}
 					while (this.bodyguardedNeed == string.Empty && num3 < 50);
@@ -11509,6 +11549,7 @@ public class Agent : PlayfieldObject
 						this.gc.audioHandler.Play(this, "AgentAnnoyed");
 						this.bodyguardedFilledNeed = false;
 						this.bodyguardedAnnoyThresholdTime = (float)global::UnityEngine.Random.Range(-45, -60);
+						this.bodyguardedCompleted.Add(this.bodyguardedNeed);
 					}
 				}
 			}
@@ -12849,6 +12890,10 @@ public class Agent : PlayfieldObject
 		if (!this.objectAgent && (this.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !flag && (this.brain.active || !this.gc.serverPlayer))
 		{
 			this.SetImageAngle();
+		}
+		if (this.gc.streamingWorld && this.isPlayer == 1)
+		{
+			this.gc.ambientTr.position = this.curPosition;
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.isPlayer == 0)
 		{

@@ -43,9 +43,19 @@ public class Speaker : ObjectReal
 
 	private IEnumerator StartSpeakerPlayLate()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		if (base.startingChunkRealDescription != "MayorHouse")
 		{

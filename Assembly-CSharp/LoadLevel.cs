@@ -105,11 +105,11 @@ public class LoadLevel : MonoBehaviour
 
 	public List<ChunkPackData> chunkPacks = new List<ChunkPackData>();
 
-	private float tileSize = 0.64f;
+	public float tileSize = 0.64f;
 
-	private float halfTileSize = 0.32f;
+	public float halfTileSize = 0.32f;
 
-	private float chunkSize = 10.24f;
+	public float chunkSize = 10.24f;
 
 	public float halfChunkSize = 5.12f;
 
@@ -2080,8 +2080,8 @@ public class LoadLevel : MonoBehaviour
 		Debug.Log("RANDOM NUMBER 6: " + global::UnityEngine.Random.Range(0, 1000));
 		if (this.gc.serverPlayer)
 		{
-			this.tileInfo.SetupWallTiles();
-			this.tileInfo.SetupFloorTiles();
+			this.tileInfo.SetupWallTiles(false);
+			this.tileInfo.SetupFloorTiles(false);
 			GameObject[] chunkHelpers = GameObject.FindGameObjectsWithTag("ChunkHelper");
 			foreach (GameObject gameObject3 in chunkHelpers)
 			{
@@ -2100,7 +2100,7 @@ public class LoadLevel : MonoBehaviour
 				for (int j2 = 0; j2 < this.gc.tileInfo.tileArray.GetLength(1); j2++)
 				{
 					TileData myTileData = this.gc.tileInfo.tileArray[i4, j2];
-					this.gc.tileInfo.BuildWallObject(myTileData);
+					this.gc.tileInfo.BuildWallObject(myTileData, null);
 					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 					{
 						yield return null;
@@ -2642,6 +2642,9 @@ public class LoadLevel : MonoBehaviour
 	{
 		TileInfo tileInfo = this.gc.tileInfo;
 		tileInfo.DestroyWallTileAtPosition(xPosition, yPosition, false, null);
+		if (this.gc.streamingWorld)
+		{
+		}
 		TileData tileData = tileInfo.GetTileData(new Vector2(xPosition, yPosition));
 		if (tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearDoor == 0)
 		{
@@ -2742,8 +2745,8 @@ public class LoadLevel : MonoBehaviour
 		float chunkStartTime = Time.realtimeSinceStartup;
 		if (!this.gc.serverPlayer)
 		{
-			this.tileInfo.SetupWallTiles();
-			this.tileInfo.SetupFloorTiles();
+			this.tileInfo.SetupWallTiles(false);
+			this.tileInfo.SetupFloorTiles(false);
 			GameObject[] chunkHelpers = GameObject.FindGameObjectsWithTag("ChunkHelper");
 			foreach (GameObject gameObject in chunkHelpers)
 			{
@@ -2762,7 +2765,7 @@ public class LoadLevel : MonoBehaviour
 				for (int j = 0; j < this.gc.tileInfo.tileArray.GetLength(1); j++)
 				{
 					TileData myTileData = this.gc.tileInfo.tileArray[i, j];
-					this.gc.tileInfo.BuildWallObject(myTileData);
+					this.gc.tileInfo.BuildWallObject(myTileData, null);
 					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 					{
 						yield return null;
@@ -3111,6 +3114,10 @@ public class LoadLevel : MonoBehaviour
 							}
 						}
 					}
+				}
+				else if (myAgent.isPlayer > 0 && this.gc.staticChunk == "Streaming")
+				{
+					myAgent.tr.position = new Vector2(48f, 48f);
 				}
 				else if (myAgent.isPlayer > 0 && this.gc.staticChunk != string.Empty)
 				{
@@ -6494,10 +6501,10 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (!this.gc.serverPlayer)
 		{
-			this.tileInfo.SetupFloorTiles();
+			this.tileInfo.SetupFloorTiles(false);
 		}
-		this.gc.tileInfo.SetupOrganicTiles();
-		this.gc.tileInfo.SetupOrganicTiles2();
+		this.gc.tileInfo.SetupOrganicTiles(false);
+		this.gc.tileInfo.SetupOrganicTiles2(false);
 		this.tilemapFloors4.Build();
 		this.minimap.UpdateMiniMap();
 		base.Invoke("SetupMore4", 0.1f);
@@ -6946,7 +6953,10 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.playerAgent.objectMult.SetNewCharacterEveryLevel();
 		}
-		this.gc.edgeColliders.SetActive(true);
+		if (!this.gc.streamingWorld)
+		{
+			this.gc.edgeColliders.SetActive(true);
+		}
 		this.gc.loadCompleteEarly = true;
 		Debug.Log("SETUPMORE4_13 " + this.gc.mainGUI.doingInitialCharacterSelect);
 		if (!this.gc.mainGUI.doingInitialCharacterSelect)

@@ -1946,9 +1946,19 @@ public class ObjectReal : PlayfieldObject
 
 	public IEnumerator FindTraps()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
@@ -2047,24 +2057,59 @@ public class ObjectReal : PlayfieldObject
 			{
 				this.shiftAmountEW = 0.12f;
 			}
+			if (this.gc.streamingWorld)
+			{
+				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
+			}
 			int num;
 			int num2;
 			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-			if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
+			if (this.gc.streamingWorld)
 			{
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
+				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
+				this.gc.tileInfo.tileArray = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray.tileArray;
+				num = this.gc.tileInfo.CorrectTile(num);
+				num2 = this.gc.tileInfo.CorrectTile(num2);
 			}
-			if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
+			try
 			{
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+				if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
+				{
+					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
+				}
 			}
-			if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
+			catch
 			{
-				base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 			}
-			if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
+			try
 			{
-				base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+				if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
+				{
+					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+				}
+			}
+			catch
+			{
+			}
+			try
+			{
+				if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
+				{
+					base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+				}
+			}
+			catch
+			{
+			}
+			try
+			{
+				if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
+				{
+					base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+				}
+			}
+			catch
+			{
 			}
 			this.AdjustZ();
 		}
@@ -2090,9 +2135,20 @@ public class ObjectReal : PlayfieldObject
 			{
 				this.shiftAmountEW = 0.12f;
 			}
+			if (this.gc.streamingWorld)
+			{
+				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
+			}
 			int num;
 			int num2;
 			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+			if (this.gc.streamingWorld)
+			{
+				this.gc.tileInfo.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
+				this.gc.tileInfo.tileArray = this.gc.streamingWorldController.curStreamingTilemaps.streamingTileArray.tileArray;
+				num = this.gc.tileInfo.CorrectTile(num);
+				num2 = this.gc.tileInfo.CorrectTile(num2);
+			}
 			if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
 			{
 				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
@@ -2145,9 +2201,19 @@ public class ObjectReal : PlayfieldObject
 		yield return null;
 		if (!this.gc.serverPlayer || this.customShadowLate)
 		{
-			while (!this.gc.loadComplete)
+			if (this.gc.streamingWorld)
 			{
-				yield return null;
+				while (!this.startingChunkReal.streamingLoaded || !this.gc.loadComplete)
+				{
+					yield return null;
+				}
+			}
+			else
+			{
+				while (!this.gc.loadComplete)
+				{
+					yield return null;
+				}
 			}
 			yield return null;
 		}
@@ -2345,22 +2411,42 @@ public class ObjectReal : PlayfieldObject
 
 	protected IEnumerator RemoveAtStartOfLevel()
 	{
-		do
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadComplete);
+		else
+		{
+			do
+			{
+				yield return null;
+			}
+			while (!this.gc.loadComplete);
+		}
 		this.RemoveMe();
 		yield break;
 	}
 
 	protected IEnumerator RemoveIfChunkHasQuest()
 	{
-		do
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadComplete);
+		else
+		{
+			do
+			{
+				yield return null;
+			}
+			while (!this.gc.loadComplete);
+		}
 		foreach (Quest quest in this.gc.quests.mainQuestList)
 		{
 			if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
@@ -2382,11 +2468,21 @@ public class ObjectReal : PlayfieldObject
 
 	protected IEnumerator RemoveUseObjectIfNoQuest()
 	{
-		do
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadComplete);
+		else
+		{
+			do
+			{
+				yield return null;
+			}
+			while (!this.gc.loadComplete);
+		}
 		if (this.useForQuest == null && this.gc.serverPlayer)
 		{
 			this.RemoveMe();
@@ -2396,11 +2492,21 @@ public class ObjectReal : PlayfieldObject
 
 	protected IEnumerator RemoveDestroyObjectIfNoQuest()
 	{
-		do
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadComplete);
+		else
+		{
+			do
+			{
+				yield return null;
+			}
+			while (!this.gc.loadComplete);
+		}
 		if (this.destroyForQuest == null && this.gc.serverPlayer)
 		{
 			this.RemoveMe();
@@ -2410,11 +2516,21 @@ public class ObjectReal : PlayfieldObject
 
 	protected IEnumerator RemoveIfNextToObject()
 	{
-		do
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadComplete);
+		else
+		{
+			do
+			{
+				yield return null;
+			}
+			while (!this.gc.loadComplete);
+		}
 		bool doRemove = false;
 		if ((this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y + 0.32f), "ObjectReal", "Any") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.88f, this.tr.position.y - 0.32f), "ObjectReal", "Any")) && !this.gc.tileInfo.IsIndoors(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)))
 		{
@@ -2445,9 +2561,19 @@ public class ObjectReal : PlayfieldObject
 
 	public IEnumerator SpawnObjectAgentAtStart()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -2566,9 +2692,19 @@ public class ObjectReal : PlayfieldObject
 
 	private IEnumerator SetTileOwner2()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		this.curTileData.owner = this.owner;
 		yield break;
@@ -2881,7 +3017,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (buttonText == "CollectPart")
 				{
-					base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Collecting"));
+					base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
 					this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
 					this.gc.audioHandler.Play(this, "Hack");
 					this.SpawnParticleEffect("Hack", this.tr.position);

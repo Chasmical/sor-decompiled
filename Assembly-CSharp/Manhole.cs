@@ -117,9 +117,19 @@ public class Manhole : ObjectReal
 
 	private IEnumerator WaitForLoadCompleteEarly()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
@@ -128,9 +138,19 @@ public class Manhole : ObjectReal
 
 	private IEnumerator HoleAppearAfterLoad()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		this.HoleAppear();
 		yield break;

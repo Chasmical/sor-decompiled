@@ -158,9 +158,19 @@ public class LaserEmitter : ObjectReal
 
 	private IEnumerator SetupLaserEmitterLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		bool canSetup = true;
 		if (this.gc.serverPlayer && this.startingChunkReal != null && this.gc.levelTheme == 5 && this.extraVar == 1 && this.startingChunkReal.shape != 21)
@@ -413,9 +423,19 @@ public class LaserEmitter : ObjectReal
 
 	private IEnumerator SetupPosDelay()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		this.SetupPos();
 		yield break;

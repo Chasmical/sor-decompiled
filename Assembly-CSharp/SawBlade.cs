@@ -173,9 +173,19 @@ public class SawBlade : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		this.startedLate = true;
 		if (this.gc.serverPlayer)

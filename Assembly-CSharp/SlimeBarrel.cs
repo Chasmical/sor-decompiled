@@ -70,9 +70,19 @@ public class SlimeBarrel : ObjectReal
 
 	private IEnumerator WaitToStart()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		if (!this.gc.serverPlayer && !this.gc.clientControlling && this.showingSlimePuddle)
 		{

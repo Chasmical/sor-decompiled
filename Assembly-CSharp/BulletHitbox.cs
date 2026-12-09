@@ -581,7 +581,11 @@ public class BulletHitbox : MonoBehaviour
 			{
 				if (flag)
 				{
-					if ((this.gc.serverPlayer || agent.localPlayer) && agent.isPlayer == 0 && !agent.zombified && !fromClient)
+					if (agent.agentName == "Alien" && this.myBullet.agent != null)
+					{
+						agent.statusEffects.CreateBuffText("NoEffect", agent.objectMult.IsFromClient());
+					}
+					else if ((this.gc.serverPlayer || agent.localPlayer) && agent.isPlayer == 0 && !agent.zombified && !fromClient)
 					{
 						agent.statusEffects.AddStatusEffect("ZombieSpirit", true, this.myBullet.agent);
 						agent.zombieWhenDead = true;

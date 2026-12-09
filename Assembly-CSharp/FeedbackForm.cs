@@ -93,6 +93,11 @@ public class FeedbackForm : MonoBehaviour
 			{
 				steamName = this.gc.steamGog.GetPersonaName();
 			}
+			string playerName = string.Empty;
+			if (this.gc.playerAgent != null)
+			{
+				playerName = " - " + this.gc.playerAgent.agentName;
+			}
 			string mutatorsLog = string.Empty;
 			if (this.gc.sessionDataBig.challenges.Count != 0)
 			{
@@ -103,6 +108,24 @@ public class FeedbackForm : MonoBehaviour
 					if (j < this.gc.sessionDataBig.challenges.Count - 1)
 					{
 						mutatorsLog += ", ";
+					}
+				}
+			}
+			string campaign = string.Empty;
+			if (this.gc.loadLevel.customCampaign != null)
+			{
+				campaign = " - Campaign: " + this.gc.loadLevel.customCampaign.campaignName;
+			}
+			string chunkPacksLog = string.Empty;
+			if (this.gc.loadLevel.chunkPacks.Count != 0)
+			{
+				chunkPacksLog = " - Chunk Packs: ";
+				for (int k = 0; k < this.gc.loadLevel.chunkPacks.Count; k++)
+				{
+					chunkPacksLog += this.gc.loadLevel.chunkPacks[k].chunkPackName;
+					if (k < this.gc.loadLevel.chunkPacks.Count - 1)
+					{
+						chunkPacksLog += ", ";
 					}
 				}
 			}
@@ -153,7 +176,10 @@ public class FeedbackForm : MonoBehaviour
 					this.gc.loadLevel.randomSeedLetter,
 					" - Level ",
 					this.gc.sessionDataBig.curLevelEndless,
+					playerName,
 					mutatorsLog,
+					campaign,
+					chunkPacksLog,
 					"\n",
 					isMultiplayer,
 					"\n\n",

@@ -65,13 +65,23 @@ public class SlimePuddle : ObjectReal
 
 	private IEnumerator WaitForLoadCompleteEarly()
 	{
-		if (this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadCompleteEarly)
+		else
 		{
-			yield return null;
+			if (this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 11;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();

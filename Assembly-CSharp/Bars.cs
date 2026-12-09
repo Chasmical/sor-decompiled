@@ -63,9 +63,19 @@ public class Bars : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore4)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore4)
+			{
+				yield return null;
+			}
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Bars;
@@ -141,9 +151,19 @@ public class Bars : ObjectReal
 
 	private IEnumerator RemoveShadowNearHole()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, 0f)).hole && this.objectShadowCustom != null)
 		{

@@ -2075,7 +2075,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			return;
 		}
-		if (!this.agent.dead && (this.prevDir != this.agent.playerDir || (this.mustRefresh && !this.agent.onCameraOnce2)))
+		if (!this.agent.dead && (this.prevDir != this.agent.playerDir || this.mustRefresh))
 		{
 			this.prevDir = this.agent.playerDir;
 			if (this.facialHairType == "None")

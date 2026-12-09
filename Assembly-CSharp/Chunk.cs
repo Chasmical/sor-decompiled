@@ -89,6 +89,12 @@ public class Chunk : MonoBehaviour
 
 	public List<SaveCharacterData> customCharacterList;
 
+	public List<GameObject> wallsListReal;
+
+	public bool streamingLoaded;
+
+	public bool streamingLoaded2;
+
 	private void Start()
 	{
 	}

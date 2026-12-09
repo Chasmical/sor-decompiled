@@ -66,9 +66,19 @@ public class SlotMachine : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless);
 		SlotMachine.numPlaysPossible = global::UnityEngine.Random.Range(7, 11);

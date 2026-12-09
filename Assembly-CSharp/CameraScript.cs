@@ -2202,7 +2202,7 @@ public class CameraScript : MonoBehaviour
 		{
 			this.fastLerpTime -= Time.deltaTime;
 		}
-		if (this.containerTr.position.x < -30f || this.containerTr.position.x > 130f || this.containerTr.position.y < -30f || this.containerTr.position.y > 130f)
+		if ((this.containerTr.position.x < -30f || this.containerTr.position.x > 130f || this.containerTr.position.y < -30f || this.containerTr.position.y > 130f) && !this.gc.streamingWorld)
 		{
 			this.containerTr.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
 			this.cameraHelper.transform.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);

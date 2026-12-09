@@ -47,6 +47,86 @@ public class SteamGog : MonoBehaviour
 		return false;
 	}
 
+	public bool DlcInstalled(string dlcType)
+	{
+		if (dlcType == "CharacterPack")
+		{
+			if (this.Initialized())
+			{
+				Debug.Log("Loading DLC");
+				if (this.gc.usingGalaxy && this.gc.usingGog)
+				{
+					Debug.Log("Attempting to load DLC by checking GoG");
+					try
+					{
+						if (GalaxyInstance.Apps().IsDlcInstalled(1138017190UL))
+						{
+							Debug.Log("Loaded Character Pack DLC (GoG)");
+							return true;
+						}
+					}
+					catch (GalaxyInstance.Error error)
+					{
+						Debug.LogError(string.Concat(new object[] { "Error: Failed to check for DLC - ", dlcType, " - ", error }));
+					}
+				}
+				if (this.gc.sessionDataBig.usingSteamReal)
+				{
+					Debug.Log("Attempting to load DLC by checking Steam");
+					if (SteamApps.BIsDlcInstalled((AppId_t)1285810U))
+					{
+						Debug.Log("Loaded Character Pack DLC (Steam)");
+						return true;
+					}
+				}
+			}
+			bool flag = File.Exists(Path.GetFullPath(".") + "/Character Pack/CharacterPack.dat");
+			Debug.Log(string.Concat(new object[]
+			{
+				"Checking folder for DLC: ",
+				Path.GetFullPath("."),
+				"/Character Pack/: ",
+				flag
+			}));
+			if (flag)
+			{
+				Debug.Log("Loaded Character Pack DLC (Folder)");
+				return true;
+			}
+			if (this.gc.macVersion)
+			{
+				flag = File.Exists(Path.GetFullPath(".") + "/StreetsOfRogueMac.app/Character Pack/CharacterPack.dat");
+				Debug.Log(string.Concat(new object[]
+				{
+					"Checking folder for DLC (Mac Special Folder 1): ",
+					Path.GetFullPath("."),
+					"/StreetsOfRogueMac.app/Character Pack/: ",
+					flag
+				}));
+				if (flag)
+				{
+					Debug.Log("Loaded Character Pack DLC (Folder)");
+					return true;
+				}
+				flag = File.Exists(Path.GetFullPath(".") + "/Streets of Rogue.app/Character Pack/CharacterPack.dat");
+				Debug.Log(string.Concat(new object[]
+				{
+					"Checking folder for DLC (Mac Special Folder 2): ",
+					Path.GetFullPath("."),
+					"/Streets of Rogue.app/Character Pack/: ",
+					flag
+				}));
+				if (flag)
+				{
+					Debug.Log("Loaded Character Pack DLC (Folder)");
+					return true;
+				}
+			}
+			Debug.Log("Character Pack DLC not found");
+		}
+		return false;
+	}
+
 	public bool LoggedOn()
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)

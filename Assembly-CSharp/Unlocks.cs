@@ -2313,6 +2313,7 @@ public class Unlocks : MonoBehaviour
 			unlock10.prerequisites.Add("Alien");
 			unlock10.cancellations.Add("CantUseGuns");
 			unlock10.cancellations.Add("CantUseWeapons");
+			unlock10.cancellations.Add("CantUseWeapons2");
 			unlock10.categories.Add("Negative");
 			unlock10.categories.Add("Melee");
 			unlock10.categories.Add("Guns");
@@ -2740,6 +2741,10 @@ public class Unlocks : MonoBehaviour
 		unlock10.cancellations.Add("Toss");
 		unlock10.cancellations.Add("CantUseGuns");
 		unlock10.cancellations.Add("CantUseWeapons");
+		if (this.gc.dcContent)
+		{
+			unlock10.cancellations.Add("AttacksOneDamage");
+		}
 		unlock10.onlyInCharacterCreation = true;
 		unlock10.categories.Add("Negative");
 		unlock10.categories.Add("Melee");
@@ -3518,7 +3523,7 @@ public class Unlocks : MonoBehaviour
 			{
 				if (unlock.unlockType == "Agent" || unlock.unlockType == "Floor")
 				{
-					if (unlock.unlockName != "Cop2" && unlock.unlockName != "Doctor" && unlock.unlockName != "Gangbanger" && unlock.unlockName != "Hacker" && unlock.unlockName != "Hobo" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Soldier" && unlock.unlockName != "Thief" && unlock.unlockName != "Floor1" && unlock.unlockName != "Guard2")
+					if (unlock.unlockName != "Cop2" && unlock.unlockName != "Doctor" && unlock.unlockName != "Gangbanger" && unlock.unlockName != "Hacker" && unlock.unlockName != "Hobo" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Soldier" && unlock.unlockName != "Thief" && unlock.unlockName != "Floor1" && unlock.unlockName != "Guard2" && unlock.unlockName != "Bouncer" && unlock.unlockName != "Courier" && unlock.unlockName != "Guard" && unlock.unlockName != "Demolitionist" && unlock.unlockName != "MechPilot" && unlock.unlockName != "Alien")
 					{
 						this.SetAchievement(unlock.unlockType + "_" + unlock.unlockName);
 					}
@@ -3794,21 +3799,6 @@ public class Unlocks : MonoBehaviour
 				this.gc.nameDB.GetName("Robot", "Agent")
 			});
 			break;
-		case "Bouncer":
-		{
-			text = this.gc.nameDB.GetName("Bribe", "Interface") + "\n" + this.gc.nameDB.GetName("Bouncer", "Agent") + " x5";
-			string text2 = text;
-			text = string.Concat(new object[]
-			{
-				text2,
-				"\n\n<color=cyan>",
-				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-				"</color>\n",
-				myUnlock.progressCount,
-				" / 5"
-			});
-			break;
-		}
 		case "Scientist":
 		{
 			text = this.gc.nameDB.GetName("Poison", "Unlock") + "\n" + this.gc.nameDB.GetName("AirConditioner", "Object") + " x5";

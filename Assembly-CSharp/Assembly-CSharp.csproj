@@ -806,6 +806,8 @@
     <Compile Include="SteamManager.cs" />
     <Compile Include="SteamScript.cs" />
     <Compile Include="Stove.cs" />
+    <Compile Include="StreamingTileArray.cs" />
+    <Compile Include="StreamingTilemaps.cs" />
     <Compile Include="StreamingWorld.cs" />
     <Compile Include="SwitchBasic.cs" />
     <Compile Include="SwitchFloor.cs" />

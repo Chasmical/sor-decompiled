@@ -118,9 +118,19 @@ public class MineCart : ObjectReal
 
 	private IEnumerator RecalibratePositionAfterLoad()
 	{
-		while (!this.gc.loadCompleteReally)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteReally)
+			{
+				yield return null;
+			}
 		}
 		this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "RecalibratePosition");
 		yield break;

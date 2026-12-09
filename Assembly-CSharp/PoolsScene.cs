@@ -499,6 +499,8 @@ public class PoolsScene : MonoBehaviour
 
 	public bool poolLoaded;
 
+	private Vector2 lightObstaclePosition;
+
 	private Transform tr;
 
 	private Transform wallsPoolTr;
@@ -603,6 +605,7 @@ public class PoolsScene : MonoBehaviour
 		this.wallSteelFrontInitial = 500;
 		this.wallGlassInitial = 500;
 		this.wallGlassFrontInitial = 500;
+		this.lightObstaclePosition = new Vector2(0f, 0.56f);
 		if (this.gc.loadPoolsScene)
 		{
 			if (PoolsScene.poolsScene != this && PoolsScene.poolsScene != null)
@@ -2055,7 +2058,6 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetPool()
 	{
-		Vector2 vector = new Vector2(0f, 0.56f);
 		if (this.gc.levelEditing)
 		{
 			IEnumerator enumerator = this.wallsPoolTr.GetEnumerator();
@@ -2089,11 +2091,404 @@ public class PoolsScene : MonoBehaviour
 				if (!this.gc.consoleVersion && !this.NLWalls)
 				{
 					this.wallLightObstacleList[i][j].sprite = this.LightObstacle;
-					this.wallLightObstacleList[i][j].transform.localPosition = vector;
+					this.wallLightObstacleList[i][j].transform.localPosition = this.lightObstaclePosition;
 				}
 			}
 			this.wallIterator[i] = 0;
 		}
+	}
+
+	public void ResetPoolChunk(List<GameObject> wallsListChunk)
+	{
+		for (int i = 0; i < wallsListChunk.Count; i++)
+		{
+			this.ResetWall(wallsListChunk[i]);
+		}
+	}
+
+	public void ResetWall(GameObject myWall)
+	{
+		int num = 0;
+		int num2 = 0;
+		Vector2 size = myWall.GetComponent<BoxCollider2D>().size;
+		Vector2 offset = myWall.GetComponent<BoxCollider2D>().offset;
+		if (size == this.wallSize[0])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 0;
+		}
+		else if (size == this.wallSize[3])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 3;
+		}
+		else if (size == this.wallSize[5])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 5;
+		}
+		else if (size == this.wallSize[2])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 2;
+		}
+		else if (size == this.wallSize[1])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 1;
+		}
+		else if (size == this.wallSize[7])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 7;
+		}
+		else if (size == this.wallSize[4])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 4;
+		}
+		else if (size == this.wallSize[6])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 6;
+		}
+		else if (size == this.wallSize[8])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 8;
+		}
+		else if (size == this.wallSize[9])
+		{
+			if (offset == this.wallOffset[0])
+			{
+				num2 = 1;
+			}
+			else if (offset == this.wallOffset[1])
+			{
+				num2 = 2;
+			}
+			else if (offset == this.wallOffset[2])
+			{
+				num2 = 3;
+			}
+			else if (offset == this.wallOffset[3])
+			{
+				num2 = 4;
+			}
+			else if (offset == this.wallOffset[4])
+			{
+				num2 = 5;
+			}
+			else if (offset == this.wallOffset[5])
+			{
+				num2 = 6;
+			}
+			else if (offset == this.wallOffset[6])
+			{
+				num2 = 7;
+			}
+			else if (offset == this.wallOffset[7])
+			{
+				num2 = 8;
+			}
+			num = 9;
+		}
+		num = num * 10 + num2;
+		this.wallList[num].Remove(myWall);
+		this.wallList[num].Insert(this.wallList[num].Count, myWall);
+		if (!this.gc.consoleVersion && !this.NLWalls)
+		{
+			this.wallLightObstacleList[num].Remove(myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			this.wallLightObstacleList[num].Insert(this.wallLightObstacleList[num].Count, myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+		}
+		myWall.GetComponent<GraphUpdateScene>().Apply();
+		myWall.SetActive(false);
+		if (!this.gc.consoleVersion && !this.NLWalls)
+		{
+			SpriteRenderer component = myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>();
+			component.sprite = this.LightObstacle;
+			component.transform.localPosition = this.lightObstaclePosition;
+		}
+		this.wallIterator[num]--;
 	}
 
 	public bool CanPoolObject(string objectRealName)
@@ -2251,6 +2646,40 @@ public class PoolsScene : MonoBehaviour
 				}
 			}
 			value.objectIterator = 0;
+		}
+	}
+
+	public void ResetPoolObjectRealChunk(int chunkID)
+	{
+		Dictionary<string, ObjectRealPool> dictionary = this.objectRealPoolDic;
+		if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+		{
+			dictionary = this.objectRealLocalPoolDic;
+		}
+		foreach (KeyValuePair<string, ObjectRealPool> keyValuePair in dictionary)
+		{
+			ObjectRealPool value = keyValuePair.Value;
+			int objectIterator = value.objectIterator;
+			for (int i = 0; i < value.objectRealList.Count; i++)
+			{
+				try
+				{
+					if (value.objectRealList[i].startingChunk == chunkID)
+					{
+						this.ResetObjectReal(value.objectRealList[i], value);
+					}
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Error in ResetObjectRealChunk: ",
+						value.objectRealList[i],
+						" - ",
+						keyValuePair.Key
+					}));
+				}
+			}
 		}
 	}
 
@@ -2708,6 +3137,40 @@ public class PoolsScene : MonoBehaviour
 			}
 		}
 		this.objectAgentIterator = 0;
+	}
+
+	public void ResetPoolAgentChunk(int chunkID)
+	{
+		int num = this.agentIterator;
+		for (int i = 0; i < this.agentList.Count; i++)
+		{
+			try
+			{
+				if (this.agentList[i].startingChunk == chunkID)
+				{
+					this.ResetAgent(this.agentList[i]);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error in ResetPoolAgentChunk: " + this.agentList[i]);
+			}
+		}
+		num = this.objectAgentIterator;
+		for (int j = 0; j < this.objectAgentList.Count; j++)
+		{
+			try
+			{
+				if (this.objectAgentList[j].startingChunk == chunkID)
+				{
+					this.ResetAgent(this.objectAgentList[j]);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error in ResetPoolAgentChunk2: " + this.objectAgentList[j]);
+			}
+		}
 	}
 
 	public void ResetLocalPoolAgent()

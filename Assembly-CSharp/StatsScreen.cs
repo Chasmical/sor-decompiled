@@ -674,7 +674,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent2 = this.gc.agentList[i];
-			if (agent2.isPlayer == 0 && !agent2.inhuman && agent2.prisoner == 0 && agent2.agentName != "ShapeShifter" && agent2.agentName != "Alien" && !agent2.ghost && !agent2.warZoneAgent && !agent2.objectAgent)
+			if (agent2.isPlayer == 0 && !agent2.inhuman && agent2.prisoner == 0 && agent2.agentName != "ShapeShifter" && agent2.agentName != "Alien" && !agent2.ghost && !agent2.warZoneAgent && !agent2.objectAgent && agent2.npcFromPreviousLevel == 0)
 			{
 				Relationship relationship = agent2.relationships.GetRelationship(agent);
 				relStatus relTypeCode = relationship.relTypeCode;

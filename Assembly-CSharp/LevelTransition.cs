@@ -998,6 +998,10 @@ public class LevelTransition : MonoBehaviour
 		{
 		}
 		this.gc.tileInfo.tileArray = new TileData[this.gc.loadLevel.levelSizeAxis * 16, this.gc.loadLevel.levelSizeAxis * 16];
+		if (this.gc.streamingWorld)
+		{
+			this.gc.tileInfo.tilemapWalls = this.gc.tileInfo.tilemapWallsOriginal;
+		}
 		for (int num26 = 0; num26 < this.gc.loadLevel.levelSizeAxis * 16; num26++)
 		{
 			for (int num27 = 0; num27 < this.gc.loadLevel.levelSizeAxis * 16; num27++)
@@ -1201,7 +1205,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_32CD;
+					goto IL_32FD;
 				}
 			}
 			try
@@ -1225,7 +1229,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_32CD:
+			IL_32FD:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -1396,6 +1400,10 @@ public class LevelTransition : MonoBehaviour
 		this.gc.ending.endingState = 0;
 		this.gc.tutorial.enabled = false;
 		this.gc.ending.badEnding = false;
+		if (this.gc.streamingWorld)
+		{
+			this.gc.streamingWorldController.RevertAllVars();
+		}
 		this.gc.spawnerMain.StopAllCoroutines();
 		this.gc.rnd.loadedRandomness = false;
 		this.gc.rnd.loadedRandomnessEarly = false;

@@ -4893,7 +4893,7 @@ public class Relationships : MonoBehaviour
 				}
 				if (!flag)
 				{
-					this.agent.mindControlAgent.statusEffects.RemoveStatusEffect("MindControlling");
+					this.agent.mindControlAgent.statusEffects.RemoveStatusEffect("MindControlling", true, false);
 				}
 			}
 			this.agent.mindControlAgent = null;

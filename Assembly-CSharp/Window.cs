@@ -420,9 +420,19 @@ public class Window : ObjectReal
 
 	public IEnumerator SetWindowAsWall()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Window;

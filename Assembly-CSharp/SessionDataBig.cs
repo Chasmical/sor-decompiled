@@ -220,6 +220,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool copiedWorkshopItems;
 
+	public bool dcContent;
+
 	public ControllerScheme player1Keyboard;
 
 	public ControllerScheme player1Gamepad;

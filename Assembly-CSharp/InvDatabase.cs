@@ -5096,7 +5096,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void PlayerFullResponse(Agent myAgent)
 	{
-		if (myAgent.localPlayer)
+		if ((myAgent.localPlayer && myAgent.isPlayer != 0) || myAgent.isPlayer == 0)
 		{
 			myAgent.SayDialogue("InventoryFull");
 			this.gc.audioHandler.Play(myAgent, "CantDo");

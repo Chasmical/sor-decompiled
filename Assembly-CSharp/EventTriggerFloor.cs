@@ -443,9 +443,19 @@ public class EventTriggerFloor : ObjectReal
 
 	private IEnumerator SetArenaWallsInitialState()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		if (this.triggerState == "FightStarted")
 		{

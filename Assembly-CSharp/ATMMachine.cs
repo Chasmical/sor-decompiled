@@ -97,9 +97,19 @@ public class ATMMachine : ObjectReal
 
 	private IEnumerator FillWhenPossible()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		yield return null;
 		this.specialInvDatabase.FillSpecialInv();
@@ -719,7 +729,7 @@ public class ATMMachine : ObjectReal
 							flag = true;
 							break;
 						}
-						if ((agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || flag2) && (agent.hasStartingChunkReal || agent.ownerID != 0))
+						if ((agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || flag2) && (agent.hasStartingChunkReal || agent.ownerID != 0) && agent.defaultGoalCode != goalType.WanderFar)
 						{
 							relStatus relCode = agent.relationships.GetRelCode(myPlayer);
 							bool flag3 = true;
@@ -781,7 +791,19 @@ public class ATMMachine : ObjectReal
 				}
 				return agent2;
 			}
-			this.gc.audioHandler.Play(myPlayer, "CantDo");
+			bool flag5 = true;
+			for (int k = 0; k < this.gc.soundHelperList.Count; k++)
+			{
+				if (this.gc.soundHelperList[k].clipName == "BuyItem")
+				{
+					flag5 = false;
+					break;
+				}
+			}
+			if (flag5)
+			{
+				this.gc.audioHandler.Play(myPlayer, "CantDo");
+			}
 			myPlayer.SayDialogue("NoDeliveryNoAgentsNeed");
 		}
 		return null;

@@ -34,6 +34,10 @@ public class BasicPatrolPoint : MonoBehaviour
 			spawner.spawned = true;
 			return;
 		}
+		if (this.gc.streamingWorld)
+		{
+			myPos = new Vector2(myPos.x - 0.64f, myPos.y - 0.64f);
+		}
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.patrolPointPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.patrolPointsNest.transform);
 		PatrolPoint component = gameObject.GetComponent<PatrolPoint>();

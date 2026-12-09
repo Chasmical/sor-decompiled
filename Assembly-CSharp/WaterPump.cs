@@ -62,9 +62,19 @@ public class WaterPump : ObjectReal
 
 	private IEnumerator RemoveIfNearPoisonLake()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		bool removing = false;
 		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -118,9 +128,19 @@ public class WaterPump : ObjectReal
 
 	private IEnumerator FindPools()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		for (int i = 0; i < this.gc.watersList.Count; i++)
 		{

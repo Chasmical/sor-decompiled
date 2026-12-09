@@ -617,6 +617,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.relationships.SetRel(this.agent.employer, "Aligned");
 			this.agent.SayDialogue("BodyguardedSorryMutiny", true);
 			this.agent.bodyguardedWantsRevenge = false;
+			this.agent.ResetBodyguarded();
 		}
 		if (this.agent.health <= this.agent.healthMax * 0.4f && this.agent.health > 0f && this.agent.isPlayer == 0 && this.gc.serverPlayer && this.agent.CanShakeDown() && this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer))
 		{
@@ -816,7 +817,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (!this.agent.resurrect)
 			{
-				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman && !this.agent.FellInHole())
+				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman && this.agent.agentName != "Alien" && !this.agent.FellInHole())
 				{
 					if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.zombified)
 					{
@@ -1266,6 +1267,8 @@ public class StatusEffects : MonoBehaviour
 							Debug.LogError(string.Concat(new object[]
 							{
 								"Agent killForQuest playerTally Error: ",
+								this.agent,
+								" - ",
 								this.agent.killForQuest,
 								" - ",
 								this.agent.justHitByAgent2
@@ -1278,34 +1281,55 @@ public class StatusEffects : MonoBehaviour
 						{
 							flag19 = true;
 						}
-						if (this.agent.justHitByAgent2.employer != null && !flag19)
+						if (!flag19)
 						{
-							this.agent.justHitByAgent2.killsForEmployer++;
-							this.gc.stats.AddToStat(this.agent.justHitByAgent2.employer, "IndirectlyKilled", 1);
-							if (this.KillerIsRival())
+							Agent agent9 = null;
+							Agent agent10 = null;
+							if (this.agent.justHitByAgent2.mindControlAgent != null)
 							{
-								if (this.agent.killedByAgent.employer != null && !this.agent.playersReceivedPoints.Contains(this.agent.killedByAgent.employer))
+								agent9 = this.agent.justHitByAgent2.mindControlAgent;
+								if (this.agent.killedByAgent != null && this.agent.killedByAgent.mindControlAgent != null)
 								{
-									this.agent.killedByAgent.employer.skillPoints.AddPoints("IndirectlyKillRival");
-									this.agent.playersReceivedPoints.Add(this.agent.killedByAgent.employer);
+									agent10 = this.agent.killedByAgent.mindControlAgent;
 								}
 							}
-							else if (flag18)
+							else if (this.agent.justHitByAgent2.employer != null)
 							{
-								if (!this.agent.playersReceivedPoints.Contains(this.agent.justHitByAgent2.employer))
+								this.agent.justHitByAgent2.killsForEmployer++;
+								agent9 = this.agent.justHitByAgent2.employer;
+								if (this.agent.killedByAgent != null && this.agent.killedByAgent.employer != null)
 								{
-									this.agent.justHitByAgent2.employer.skillPoints.AddPoints("IndirectlyKillInnocent");
-									this.agent.playersReceivedPoints.Add(this.agent.justHitByAgent2.employer);
+									agent10 = this.agent.killedByAgent.employer;
 								}
 							}
-							else if (!this.agent.playersReceivedPoints.Contains(this.agent.justHitByAgent2.employer))
+							if (agent9 != null)
 							{
-								this.agent.justHitByAgent2.employer.skillPoints.AddPoints("IndirectlyKill");
-								this.agent.playersReceivedPoints.Add(this.agent.justHitByAgent2.employer);
-							}
-							if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
-							{
-								this.agent.startingChunkReal.finalQuest.killedOnQuest[this.agent.justHitByAgent2.employer.isPlayer] = true;
+								this.gc.stats.AddToStat(agent9, "IndirectlyKilled", 1);
+								if (this.KillerIsRival())
+								{
+									if (agent10 != null && !this.agent.playersReceivedPoints.Contains(agent10))
+									{
+										agent10.skillPoints.AddPoints("IndirectlyKillRival");
+										this.agent.playersReceivedPoints.Add(agent10);
+									}
+								}
+								else if (flag18)
+								{
+									if (!this.agent.playersReceivedPoints.Contains(agent9))
+									{
+										agent9.skillPoints.AddPoints("IndirectlyKillInnocent");
+										this.agent.playersReceivedPoints.Add(agent9);
+									}
+								}
+								else if (!this.agent.playersReceivedPoints.Contains(agent9))
+								{
+									agent9.skillPoints.AddPoints("IndirectlyKill");
+									this.agent.playersReceivedPoints.Add(agent9);
+								}
+								if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
+								{
+									this.agent.startingChunkReal.finalQuest.killedOnQuest[agent9.isPlayer] = true;
+								}
 							}
 						}
 						this.ActivateKillProfiter();
@@ -1476,7 +1500,7 @@ public class StatusEffects : MonoBehaviour
 			else
 			{
 				this.agent.Say(string.Empty, true);
-				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman && !this.agent.FellInHole() && !this.agent.burnt)
+				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman && this.agent.agentName != "Alien" && !this.agent.FellInHole() && !this.agent.burnt)
 				{
 					if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.zombified)
 					{
@@ -3942,6 +3966,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.relationships.SetRel(this.agent.employer, "Aligned");
 			this.agent.SayDialogue("BodyguardedSorryMutiny", true);
 			this.agent.bodyguardedWantsRevenge = false;
+			this.agent.ResetBodyguarded();
 		}
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
 		this.agent.agentHitboxScript.MustRefresh();

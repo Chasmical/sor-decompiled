@@ -63,9 +63,19 @@ public class Shelf : ObjectReal
 
 	private IEnumerator SetShelfDelay()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		this.SetShelfSprite();
 		yield break;
@@ -73,9 +83,19 @@ public class Shelf : ObjectReal
 
 	private IEnumerator SetShelfDelayClient()
 	{
-		while (!this.gc.loadLevel.startedSetupMore4)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore4)
+			{
+				yield return null;
+			}
 		}
 		this.SetShelfSprite();
 		yield break;

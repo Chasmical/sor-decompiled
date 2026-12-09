@@ -116,9 +116,19 @@ public class GasVent : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		if (this.gc.serverPlayer && !this.fumigationSelected && this.gc.levelTheme == 1 && (this.startingChunkReal.description == "Hideout" || this.startingChunkReal.description == "Factory"))
 		{
@@ -205,11 +215,21 @@ public class GasVent : ObjectReal
 
 	protected IEnumerator RemoveIfNoAirConditioner()
 	{
-		do
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
 		}
-		while (!this.gc.loadComplete);
+		else
+		{
+			do
+			{
+				yield return null;
+			}
+			while (!this.gc.loadComplete);
+		}
 		bool mustRemove = true;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{

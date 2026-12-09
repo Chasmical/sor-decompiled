@@ -278,6 +278,7 @@ public class GoalDetails : MonoBehaviour
 										this.gc.audioHandler.Play(this.agent, "UseDrink");
 										this.goalTimer = 2f;
 										this.goalTimer2 = 9999f;
+										this.agent.ResetBodyguarded();
 									}
 								}
 							}
@@ -287,6 +288,7 @@ public class GoalDetails : MonoBehaviour
 								this.gc.audioHandler.Play(this.agent, "UseSyringe");
 								this.goalTimer = 2f;
 								this.goalTimer2 = 9999f;
+								this.agent.ResetBodyguarded();
 							}
 						}
 						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
@@ -295,6 +297,7 @@ public class GoalDetails : MonoBehaviour
 							this.gc.audioHandler.Play(this.agent, "SelectItem");
 							this.goalTimer = 2f;
 							this.goalTimer2 = 9999f;
+							this.agent.ResetBodyguarded();
 						}
 					}
 					else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
@@ -303,6 +306,7 @@ public class GoalDetails : MonoBehaviour
 						this.agent.isOperating = true;
 						this.goalTimer = 2f;
 						this.goalTimer2 = 9999f;
+						this.agent.ResetBodyguarded();
 					}
 				}
 				else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
@@ -311,6 +315,7 @@ public class GoalDetails : MonoBehaviour
 					this.gc.audioHandler.Play(this.agent, "PourOil");
 					this.goalTimer = 2f;
 					this.goalTimer2 = 9999f;
+					this.agent.ResetBodyguarded();
 				}
 			}
 		}

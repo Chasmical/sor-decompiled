@@ -39,6 +39,10 @@ public class BasicWall : MonoBehaviour
 
 	public void Spawn(SpawnerBasic spawner, string wallName, Vector2 myPos, Vector2 myScale)
 	{
+		if (this.gc.streamingWorld)
+		{
+			this.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
+		}
 		Chunk startingChunkReal = spawner.startingChunkReal;
 		bool flag = true;
 		if (spawner.extraVar == 1 && this.gc.percentChance(50))
@@ -123,6 +127,11 @@ public class BasicWall : MonoBehaviour
 					int num13;
 					int num14;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(num11, num12), out num13, out num14);
+					if (this.gc.streamingWorld)
+					{
+						num13--;
+						num14--;
+					}
 					if (num13 > 159 || num14 > 159)
 					{
 						Debug.LogError(this + " (Wall) out of bounds in " + spawner.startingChunkReal);
@@ -134,7 +143,7 @@ public class BasicWall : MonoBehaviour
 					TileData tileData = this.tileInfo.tileArray[num13, num14];
 					if (wallName == null)
 					{
-						goto IL_08C9;
+						goto IL_0910;
 					}
 					if (BasicWall.<>f__switch$mapBE == null)
 					{
@@ -158,7 +167,7 @@ public class BasicWall : MonoBehaviour
 					int num17;
 					if (!BasicWall.<>f__switch$mapBE.TryGetValue(wallName, out num17))
 					{
-						goto IL_08C9;
+						goto IL_0910;
 					}
 					switch (num17)
 					{
@@ -351,17 +360,17 @@ public class BasicWall : MonoBehaviour
 						}
 						break;
 					case 10:
-						goto IL_08C9;
+						goto IL_0910;
 					default:
-						goto IL_08C9;
+						goto IL_0910;
 					}
-					IL_08DF:
+					IL_0926:
 					num6++;
 					num12 += 0.64f;
 					continue;
-					IL_08C9:
+					IL_0910:
 					this.tilemapWalls.SetTile(num13, num14, 0, 0);
-					goto IL_08DF;
+					goto IL_0926;
 				}
 				num5++;
 				num6 = 0;

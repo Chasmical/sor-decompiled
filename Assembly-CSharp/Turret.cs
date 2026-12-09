@@ -206,9 +206,19 @@ public class Turret : ObjectReal
 
 	private IEnumerator SetClientRotation()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, this.initialTurretRotation);
 		yield break;

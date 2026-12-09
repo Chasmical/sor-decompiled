@@ -6762,6 +6762,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (this.gc.wasLevelEditing)
 			{
+				this.CloseMainMenu();
 				this.gc.levelEditor.ReturnToLevelEditor();
 			}
 			else if (!this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.finishedLevel && !this.gc.levelEditing)

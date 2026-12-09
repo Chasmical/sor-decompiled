@@ -219,9 +219,19 @@ public class Crusher : ObjectReal
 
 	private IEnumerator StartLate()
 	{
-		while (!this.gc.loadLevel.startedSetupMore)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadLevel.startedSetupMore)
+			{
+				yield return null;
+			}
 		}
 		if (!this.gc.serverPlayer)
 		{
@@ -402,9 +412,19 @@ public class Crusher : ObjectReal
 
 	private IEnumerator FindBlockerAfterStart()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		this.myBlocker = this.gc.tileInfo.IsOverlapping(this.blockerPos, "Wall");
 		yield break;

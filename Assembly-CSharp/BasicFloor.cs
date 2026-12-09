@@ -39,6 +39,13 @@ public class BasicFloor : MonoBehaviour
 
 	public void Spawn(SpawnerBasic spawner, string floorName, Vector2 myPos, Vector2 myScale)
 	{
+		if (this.gc.streamingWorld)
+		{
+			this.tilemapFloors = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors;
+			this.tilemapFloors2 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors2;
+			this.tilemapFloors3 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors3;
+			this.tilemapFloors4 = this.gc.streamingWorldController.curStreamingTilemaps.tilemapFloors4;
+		}
 		if (this.gc.levelTheme == 2 && floorName == "FlamePit")
 		{
 			floorName = "Hole";
@@ -65,6 +72,11 @@ public class BasicFloor : MonoBehaviour
 				num7 = Mathf.Round(num7 * 100f) / 100f;
 				num8 = Mathf.Round(num8 * 100f) / 100f;
 				this.tilemapFloors.GetTileAtPosition(new Vector2(num7, num8), out num5, out num6);
+				if (this.gc.streamingWorld)
+				{
+					num5--;
+					num6--;
+				}
 				if (num5 > 159 || num6 > 159)
 				{
 					Debug.LogError(this + " (Floor) out of bounds in " + spawner.startingChunkReal);
@@ -381,7 +393,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0D74:
+				IL_0E0C:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -425,7 +437,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0D74;
+				goto IL_0E0C;
 			}
 		}
 		spawner.spawned = true;
@@ -457,26 +469,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_11F8;
+							goto IL_1290;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_11F8;
+							goto IL_1290;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_11F8;
+							goto IL_1290;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_11F8;
+							goto IL_1290;
 						}
 					}
 					text = "S";
-					IL_11F8:
+					IL_1290:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

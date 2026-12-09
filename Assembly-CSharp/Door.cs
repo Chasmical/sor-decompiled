@@ -423,15 +423,25 @@ public class Door : ObjectReal
 
 	private IEnumerator WaitToStart()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
-		}
-		if (!this.gc.serverPlayer)
-		{
-			while (!this.gc.loadComplete)
+			while (!this.startingChunkReal.streamingLoaded)
 			{
 				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
+			if (!this.gc.serverPlayer)
+			{
+				while (!this.gc.loadComplete)
+				{
+					yield return null;
+				}
 			}
 		}
 		if (!this.gc.serverPlayer && !this.gc.clientControlling)
@@ -703,9 +713,19 @@ public class Door : ObjectReal
 
 	private IEnumerator GraphUpdateLate()
 	{
-		while (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
 		}
 		this.graphUpdateScene.Apply();
 		if (this.openAfterLoad)
@@ -736,9 +756,19 @@ public class Door : ObjectReal
 
 	public IEnumerator HardIfBars()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y), "ObjectReal", "Bars"))
 		{
@@ -804,9 +834,19 @@ public class Door : ObjectReal
 
 	public IEnumerator SetDoorAsWall()
 	{
-		while (!this.gc.loadCompleteEarly)
+		if (this.gc.streamingWorld)
 		{
-			yield return null;
+			while (!this.startingChunkReal.streamingLoaded)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Door;

@@ -1944,6 +1944,25 @@ public class ItemFunctions
 						{
 							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", true, -1, false, true);
 						}
+						if (agent.statusEffects.hasTrait("Invincible"))
+						{
+							foreach (Agent agent4 in agent.slaveOwners)
+							{
+								if (agent4.isPlayer == 0)
+								{
+									agent4.gc.spawnerMain.SpawnDanger(agent4, "Targeted", "Huge", agent);
+									agent4.relationships.SetRel(agent, "Hateful");
+									agent4.relationships.SetRelHate(agent, 5);
+									agent.relationships.SetRel(agent4, "Neutral");
+								}
+								else
+								{
+									agent.relationships.SetRel(agent4, "Hateful");
+									agent.relationships.SetRelHate(agent4, 5);
+								}
+							}
+							agent.agentInteractions.FreeSlave(agent);
+						}
 					}
 					else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
 					{
