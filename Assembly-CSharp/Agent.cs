@@ -11176,7 +11176,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return this.oma.modProtectsProperty == 2 || (this.oma.modProtectsProperty == 1 && (otherAgent.ownersNotHostile || flag)) || (this.curTileData.prison > 0 && (!this.curTileData.panicRoom || otherAgent.mostRecentGoalCode == goalType.Follow) && base.startingChunk != otherAgent.startingChunk && ((!this.ownersNotHostile && !flag) || otherAgent.startingChunk == 0));
+		return this.oma.modProtectsProperty == 2 || (this.oma.modProtectsProperty == 1 && (otherAgent.ownersNotHostile || flag)) || (this.curTileData.prison > 0 && (!this.curTileData.panicRoom || otherAgent.mostRecentGoalCode == goalType.Follow) && base.startingChunk != otherAgent.startingChunk && ((!this.ownersNotHostile && !flag) || otherAgent.startingChunk == 0) && !this.guardingMayor && !this.isMayor);
 	}
 
 	public bool DontHitAlignedCheck(Agent otherAgent)
@@ -11751,7 +11751,7 @@ public class Agent : PlayfieldObject
 						this.wontFlee = true;
 						this.bodyguardedWantsRevenge = true;
 					}
-					else if (this.bodyguardedNeedTime < this.bodyguardedAnnoyThresholdTime / 2f && !this.bodyguardedSecondWarning)
+					else if (this.bodyguardedNeedTime < this.bodyguardedAnnoyThresholdTime / 2f && !this.bodyguardedSecondWarning && this.bodyguardedNeed != string.Empty)
 					{
 						this.SayDialogue("BodyguardedNeed" + this.bodyguardedNeed + "2");
 						this.gc.audioHandler.Play(this, "AgentAnnoyed");

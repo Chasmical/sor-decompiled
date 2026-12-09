@@ -312,6 +312,7 @@ public class SteamGog : MonoBehaviour
 		{
 			try
 			{
+				GalaxyInstance.Matchmaking().AddRequestLobbyListResultCountFilter(250U);
 				if (this.lobbyListKeyFilter != string.Empty && this.lobbyListKeyFilter != null && this.lobbyListValueFilter != string.Empty && this.lobbyListValueFilter != null)
 				{
 					GalaxyInstance.Matchmaking().AddRequestLobbyListStringFilter(this.lobbyListKeyFilter, this.lobbyListValueFilter, LobbyComparisonType.LOBBY_COMPARISON_TYPE_EQUAL);

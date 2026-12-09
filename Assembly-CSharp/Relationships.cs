@@ -2337,7 +2337,7 @@ public class Relationships : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && !otherAgent.zombified && !otherAgent.ghost)
+		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && !otherAgent.zombified && !otherAgent.mechEmpty && !otherAgent.butlerBot && !otherAgent.ghost)
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 			otherAgent.relationships.SetRelHate(this.agent, 5);

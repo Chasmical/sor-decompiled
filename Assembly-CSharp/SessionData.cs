@@ -738,11 +738,6 @@ public class SessionData : MonoBehaviour
 			}
 			try
 			{
-				this.bodyguardedWantsRevenge[playerNum] = agent.bodyguardedWantsRevenge;
-				if (agent.oma.bodyGuarded && !agent.bodyguardedFilledNeed)
-				{
-					this.bodyguardedWantsRevenge[playerNum] = true;
-				}
 			}
 			catch
 			{

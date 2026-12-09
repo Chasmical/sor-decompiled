@@ -7028,7 +7028,7 @@ public class Quests : MonoBehaviour
 								List<Agent> list = new List<Agent>();
 								if (this.gc.serverPlayer)
 								{
-									if (!this.gc.loadLevel.LevelContainsMayor())
+									if (!this.gc.loadLevel.LevelContainsMayor() && (!(this.gc.levelFeeling == "WarZone") || this.gc.levelTheme != 2) && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "Ooze")
 									{
 										for (int l = 0; l < this.gc.agentList.Count; l++)
 										{
@@ -7042,7 +7042,7 @@ public class Quests : MonoBehaviour
 												}
 											}
 										}
-										if (list.Count > 0)
+										if (list.Count > 0 && (list.Count >= 3 || this.gc.loadCompleteReally || this.gc.levelTheme == 2) && (list.Count >= 2 || this.gc.loadCompleteReally || this.gc.levelTheme != 2))
 										{
 											global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + agent.isPlayer);
 											int num2 = global::UnityEngine.Random.Range(0, list.Count);
@@ -7080,7 +7080,7 @@ public class Quests : MonoBehaviour
 											}
 											Debug.Log("Guard Target: " + agent3);
 										}
-										else
+										else if (this.gc.loadCompleteReally)
 										{
 											Debug.Log("Guard Target Fail");
 											for (int num3 = 0; num3 < this.gc.playerAgentList.Count; num3++)

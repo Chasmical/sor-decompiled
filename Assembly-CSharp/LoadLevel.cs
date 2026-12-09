@@ -7009,7 +7009,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 						{
-							if (agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Aligned" && agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Loyal" && (!agent5.zombified || this.gc.challenges.Contains("ZombiesWelcome")) && !agent5.ghost)
+							if (agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Aligned" && agent5.relationships.GetRel(this.gc.playerAgentList[n]) != "Loyal" && (!agent5.zombified || this.gc.challenges.Contains("ZombiesWelcome")) && !agent5.ghost && !agent5.mechEmpty && !agent5.butlerBot)
 							{
 								agent5.relationships.SetRel(this.gc.playerAgentList[n], "Hateful");
 								agent5.relationships.SetRelHate(this.gc.playerAgentList[n], 5);

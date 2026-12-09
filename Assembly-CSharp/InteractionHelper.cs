@@ -318,7 +318,7 @@ public class InteractionHelper : MonoBehaviour
 							{
 								if ((gameObject.CompareTag("AgentSprite") || flag2) && agent != null)
 								{
-									if (agent.dead && (!agent.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard") || agent.resurrect))
+									if (agent.dead && (!agent.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard")))
 									{
 										flag4 = false;
 									}
@@ -462,7 +462,7 @@ public class InteractionHelper : MonoBehaviour
 								{
 									agent2 = gameObject2.GetComponent<ObjectSprite>().agent;
 								}
-								if (!agent2.dead || !agent2.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard") || agent2.resurrect)
+								if (!agent2.dead || !agent2.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard"))
 								{
 									if (agent2.brain.Goals.Count > 0 || agent2.oma.mindControlled)
 									{
@@ -796,7 +796,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return true;
 		}
-		if (otherAgent.oma.bodyGuarded && this.agent.statusEffects.hasTrait("Bodyguard") && otherAgent.dead && !otherAgent.resurrect)
+		if (otherAgent.oma.bodyGuarded && this.agent.statusEffects.hasTrait("Bodyguard") && otherAgent.dead)
 		{
 			return true;
 		}
@@ -862,7 +862,7 @@ public class InteractionHelper : MonoBehaviour
 			else if (myObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)myObject;
-				if ((!agent.dead || (agent.oma.bodyGuarded && this.agent.statusEffects.hasTrait("Bodyguard") && !agent.resurrect)) && agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
+				if ((!agent.dead || (agent.oma.bodyGuarded && this.agent.statusEffects.hasTrait("Bodyguard"))) && agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
 				{
 					this.agent.objectMult.InteractSuccess(agent);
 					agent.interactingAgent = this.agent;

@@ -1061,7 +1061,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						agent3.melee.meleeHitbox.objectList.Add(base.gameObject);
 						agent3.melee.meleeHitbox.objectList.Add(this.myMelee.agent.sprTr.gameObject);
-						if (this.myMelee.agent.zombified && agent3.isPlayer == 0)
+						if (this.myMelee.agent.zombified && agent3.isPlayer == 0 && !agent3.oma.bodyGuarded)
 						{
 							agent3.zombieWhenDead = true;
 						}
@@ -1407,7 +1407,7 @@ public class MeleeHitbox : MonoBehaviour
 							agent4.deathKiller = this.myMelee.agent.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
-								if (this.myMelee.agent.zombified && agent4.isPlayer == 0)
+								if (this.myMelee.agent.zombified && agent4.isPlayer == 0 && !agent4.oma.bodyGuarded)
 								{
 									agent4.zombieWhenDead = true;
 								}
@@ -1425,7 +1425,7 @@ public class MeleeHitbox : MonoBehaviour
 							this.myMelee.agent.deathKiller = agent4.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
-								if (agent4.zombified && this.myMelee.agent.isPlayer == 0)
+								if (agent4.zombified && this.myMelee.agent.isPlayer == 0 && !this.myMelee.agent.oma.bodyGuarded)
 								{
 									this.myMelee.agent.zombieWhenDead = true;
 								}

@@ -6293,7 +6293,7 @@ public class ObjectMult : ObjectMultPlayfield
 				component.SetJustHitByAgent(component2);
 				component.justHitByAgent2 = component2;
 				component.lastHitByAgent = component2;
-				if (((damagerObjectName == "Melee" && component2.zombified) || damagerObjectName == "ZombieSpit") && component.isPlayer == 0)
+				if (((damagerObjectName == "Melee" && component2.zombified) || damagerObjectName == "ZombieSpit") && component.isPlayer == 0 && !component.oma.bodyGuarded)
 				{
 					component.zombieWhenDead = true;
 				}
@@ -6677,7 +6677,7 @@ public class ObjectMult : ObjectMultPlayfield
 				component2.justHitByAgent2 = component;
 				component2.lastHitByAgent = component;
 				component2.statusEffects.AddStatusEffect(statusEffectName, showText, component, NetworkInstanceId.Invalid, dontPrevent, specificTime);
-				if (statusEffectName == "ZombieSpirit")
+				if (statusEffectName == "ZombieSpirit" && !component2.oma.bodyGuarded)
 				{
 					component2.zombieWhenDead = true;
 				}
@@ -14044,9 +14044,13 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				bodyguardedAgent.SayDialogue("InteractB");
 			}
-			else
+			else if (bodyguardedAgent.bodyguardedNeed != string.Empty)
 			{
 				bodyguardedAgent.SayDialogue("BodyguardedNeed" + bodyguardedAgent.bodyguardedNeed);
+			}
+			else
+			{
+				bodyguardedAgent.SayDialogue("InteractB");
 			}
 		}
 		else if (this.gc.serverPlayer)
@@ -14087,9 +14091,13 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						agent.SayDialogue("InteractB");
 					}
-					else
+					else if (bodyguardedNeed != string.Empty)
 					{
 						agent.SayDialogue("BodyguardedNeed" + bodyguardedNeed);
+					}
+					else
+					{
+						agent.SayDialogue("InteractB");
 					}
 					break;
 				}

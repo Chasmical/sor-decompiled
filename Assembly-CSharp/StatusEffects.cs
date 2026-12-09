@@ -8309,7 +8309,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							myBitingAgent.statusEffects.ChangeHealth(-3f);
 						}
-						if (this.agent.zombified && myBitingAgent.isPlayer == 0)
+						if (this.agent.zombified && myBitingAgent.isPlayer == 0 && !myBitingAgent.oma.bodyGuarded)
 						{
 							myBitingAgent.zombieWhenDead = true;
 						}
@@ -8382,7 +8382,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 					}
 				}
-				goto IL_1144;
+				goto IL_1159;
 			}
 			if (!(myBitingAgent != null))
 			{
@@ -8401,7 +8401,7 @@ public class StatusEffects : MonoBehaviour
 			myTime--;
 			if (myBitingAgent.health <= 0f || !(this.agent.bitingAgent == myBitingAgent) || (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0 && !this.agent.oma.superSpecialAbility && !this.hasTrait("BiteFullHealth")) || (this.agent.dead || (this.agent.isPlayer == 0 && numBites > npcBiteLimit)) || myBitingAgent.oma.finishedLevel || myBitingAgent.disappeared || Vector2.Distance(this.agent.tr.position, agentPosition) >= maxDist || Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) >= maxDist || this.agent.statusEffects.hasStatusEffect("Electrocuted") || this.agent.statusEffects.hasStatusEffect("Frozen") || this.agent.statusEffects.hasStatusEffect("Dizzy") || this.agent.statusEffects.hasStatusEffect("DizzyB"))
 			{
-				goto IL_1144;
+				goto IL_1159;
 			}
 		}
 		yield return new WaitForSeconds(0.1f);
@@ -8413,7 +8413,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
 		}
-		IL_1144:
+		IL_1159:
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)

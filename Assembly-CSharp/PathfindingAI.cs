@@ -54,6 +54,10 @@ public class PathfindingAI : MonoBehaviour
 
 	private int effectTime;
 
+	private bool findingCourierPath;
+
+	private Vector3 curMyPos;
+
 	private bool hasThisPosition;
 
 	public float pickNextWaypointDist = 0.32f;
@@ -87,6 +91,7 @@ public class PathfindingAI : MonoBehaviour
 		this.previousRot_z = 0f;
 		this.previousOnCamera = false;
 		this.mustChangeDirection = false;
+		this.findingCourierPath = false;
 		this.currentWaypoint = 0;
 		this.lastFoundWaypointTime = -9999f;
 		this.lastFoundWaypointPosition = Vector2.zero;
@@ -138,10 +143,12 @@ public class PathfindingAI : MonoBehaviour
 
 	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist, int myEffectTime)
 	{
+		this.findingCourierPath = true;
 		this.pathDistAgent = otherAgent;
 		this.curSpecialFindDist = specialFindDist;
 		this.effectTime = myEffectTime;
 		this.agent.SetTraversable("AttackFlee");
+		this.curMyPos = myPos;
 		this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
 	}
 
@@ -150,6 +157,15 @@ public class PathfindingAI : MonoBehaviour
 		if (p.error)
 		{
 			Debug.LogError("OnPathCompleteFindDist Error");
+			float num = Vector3.Distance(this.tr.position, this.curMyPos);
+			if (this.curSpecialFindDist == "AtDeliveryAgent")
+			{
+				this.agent.agentInteractions.FoundCourierPackageDistance(num, this.pathDistAgent, false, this.effectTime);
+			}
+			else if (this.curSpecialFindDist == "AtATM")
+			{
+				this.agent.agentInteractions.FoundCourierPackageDistance(num, this.pathDistAgent, true, this.effectTime);
+			}
 		}
 		else if (this.curSpecialFindDist == "AtDeliveryAgent")
 		{
@@ -159,6 +175,7 @@ public class PathfindingAI : MonoBehaviour
 		{
 			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true, this.effectTime);
 		}
+		this.findingCourierPath = false;
 	}
 
 	public void OnPathComplete(Path p)
@@ -179,7 +196,7 @@ public class PathfindingAI : MonoBehaviour
 
 	public void UpdateTargetPosition()
 	{
-		if (this.agent.brain.active)
+		if (this.agent.brain.active && !this.findingCourierPath)
 		{
 			if (this.agent.hasFinalDestPosition)
 			{

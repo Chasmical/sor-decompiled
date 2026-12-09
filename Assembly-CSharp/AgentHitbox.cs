@@ -3538,7 +3538,7 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if ((!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost && this.agent.DontHitAlignedCheck(agent))
 					{
-						if (this.agent.zombified && agent.isPlayer == 0)
+						if (this.agent.zombified && agent.isPlayer == 0 && !agent.oma.bodyGuarded)
 						{
 							agent.zombieWhenDead = true;
 						}
