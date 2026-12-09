@@ -1105,9 +1105,15 @@ public class GameController : MonoBehaviour
 		{
 			this.sessionDataBig.multCampaignData = null;
 		}
-		if (this.sessionDataBig.multChunkPackData != null && (this.sessionDataBig.multChunkPackData.chunkPackName == string.Empty || this.sessionDataBig.multChunkPackData.chunkPackName == null))
+		if (this.sessionDataBig.multChunkPackData != null)
 		{
-			this.sessionDataBig.multChunkPackData = null;
+			for (int j = 0; j < this.sessionDataBig.multChunkPackData.Count; j++)
+			{
+				if (this.sessionDataBig.multChunkPackData[j] != null && (this.sessionDataBig.multChunkPackData[j].chunkPackName == string.Empty || this.sessionDataBig.multChunkPackData[j].chunkPackName == null))
+				{
+					this.sessionDataBig.multChunkPackData[j] = null;
+				}
+			}
 		}
 		if (!this.debugMode)
 		{
@@ -1448,6 +1454,27 @@ public class GameController : MonoBehaviour
 				if (!Directory.Exists(text4 + text2 + "CloudData/MutatorConfigs/"))
 				{
 					Directory.CreateDirectory(text4 + text2 + "CloudData/MutatorConfigs/");
+				}
+				string text5 = Application.persistentDataPath;
+				if (this.usingMyDocuments && !this.macVersion && !this.linuxVersion)
+				{
+					text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.dataFolder;
+				}
+				DirectoryInfo directoryInfo = new DirectoryInfo(text5 + "/CloudData/Characters/");
+				FileInfo[] files = directoryInfo.GetFiles();
+				int num = files.Length;
+				for (int k = 0; k < num; k++)
+				{
+					string text6 = files[k].Name.ToString();
+					if (text6.Contains(".dat"))
+					{
+						string text7 = text6.Replace(".dat", string.Empty);
+						if (!Directory.Exists(text5 + "/CloudData/Characters/" + text7 + "/"))
+						{
+							Directory.CreateDirectory(text5 + "/CloudData/Characters/" + text7 + "/");
+							File.Copy(text5 + "/CloudData/Characters/" + text6, string.Concat(new string[] { text5, "/CloudData/Characters/", text7, "/", text6 }));
+						}
+					}
 				}
 			}
 			this.saveLoad.SetBuildsToBeCleared();
@@ -4068,7 +4095,28 @@ public class GameController : MonoBehaviour
 			}
 			if (this.sessionDataBig.challenges.Contains("NoSlums") || this.sessionDataBig.challenges.Contains("NoIndustrial") || this.sessionDataBig.challenges.Contains("NoPark") || this.sessionDataBig.challenges.Contains("NoDowntown") || this.sessionDataBig.challenges.Contains("NoUptown") || this.sessionDataBig.challenges.Contains("RandomLevelThemes") || this.customCampaign || this.customLevel)
 			{
-				this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
+				if (this.loadLevel.customLevel != null)
+				{
+					if (this.loadLevel.customLevel.levelTitle != string.Empty)
+					{
+						this.floorName = this.loadLevel.customLevel.levelTitle;
+					}
+					else
+					{
+						this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
+					}
+				}
+				else
+				{
+					string text = this.floorName;
+					this.floorName = string.Concat(new object[]
+					{
+						text,
+						" (",
+						this.sessionDataBig.curLevelEndless,
+						")"
+					});
+				}
 			}
 			else if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless"))
 			{

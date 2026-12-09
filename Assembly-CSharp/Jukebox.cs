@@ -83,7 +83,7 @@ public class Jukebox : ObjectReal
 		else
 		{
 			base.InteractFar(agent);
-			if (!base.isBroken())
+			if (!base.isBroken() && !this.tempNoOperating)
 			{
 				base.HackObject(agent);
 			}

@@ -104,7 +104,7 @@ public class ATMMachine : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		if (!base.isBroken())
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
 			base.HackObject(agent);
 		}
@@ -258,9 +258,9 @@ public class ATMMachine : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (ATMMachine.<>f__switch$map84 == null)
+			if (ATMMachine.<>f__switch$map8A == null)
 			{
-				ATMMachine.<>f__switch$map84 = new Dictionary<string, int>(8)
+				ATMMachine.<>f__switch$map8A = new Dictionary<string, int>(8)
 				{
 					{ "PayBackDebt2", 0 },
 					{ "FundResearch2", 1 },
@@ -273,7 +273,7 @@ public class ATMMachine : ObjectReal
 				};
 			}
 			int num;
-			if (ATMMachine.<>f__switch$map84.TryGetValue(myAction, out num))
+			if (ATMMachine.<>f__switch$map8A.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

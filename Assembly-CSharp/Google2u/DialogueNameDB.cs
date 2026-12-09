@@ -113,9 +113,9 @@ namespace Google2u
 			"NA_CantUseMonkeyBarrel", "NA_CantUseExplosiveStimulator", "NA_CantUseExplosiveStimulator2", "NA_CantUseFireworks", "NA_CantUseWalkieTalkie", "NA_HealedBlood", "NA_GaveBloodBag", "NA_NeedDoctorForBloodBag", "NA_CantUseBooUrn", "NA_CantUseBooUrn2",
 			"NA_CantSetConfig", "Doctor_GaveEnoughBlood", "NA_CantUseResurrectionShampoo", "NA_GorillaCrowdWin1", "Gorilla_Win5", "Gorilla_Win8", "NA_GorillaCrowdWin2", "Gorilla_Win6", "NA_GorillaCrowdWin3", "Gorilla_Win7",
 			"CopBotsDeployed", "NA_CantHear", "ButlerBot_Interact_1", "NEEDSTRANSLATION", "NA_ThreatenedShakedown", "NA_SubmitShakedowner", "NA_ThreatenedShakedownLowCash", "Mafia_InteractHB_1", "Mafia_Win1", "Mafia_Win2",
-			"Mafia_Win3", "Mafia_Win4", "NA_MafiaCrowdWin1", "Mafia_Win5", "NA_OnlyChargeGivesHealth_F", "NA_ElevatorWontGoUpBodyguard_F", "Musician_InteractB_1_F", "RobotPlayer_InteractHB_1_F", "Bouncer_InteractHB_1_F", "Courier_InteractHB_1_F",
-			"NA_DeliverySuccess_F", "NA_DeliveryFail_F", "NA_NoDeliveryATMDestroyed_F", "NA_NoDeliveryATMReady_F", "NA_DeliveriesDone_F", "NA_DeliveriesDone2_F", "NA_DeliverySuccessNext_F", "NA_PackageNotForYou_F", "N_CopBotAnnoyed", "N_CopBotAnnoyed2",
-			"NA_CantUseWalkieTalkie_Chinese"
+			"Mafia_Win3", "Mafia_Win4", "NA_MafiaCrowdWin1", "Mafia_Win5", "RobotPlayer_InteractHB_1", "NA_CantTeleportCustom", "NA_OnlyChargeGivesHealth", "Doctor_CantHealElectronic", "RobotPlayer_Win1", "RobotPlayer_Win2",
+			"NA_RobotPlayerCrowdWin1", "RobotPlayer_Win3", "NA_RobotPlayerCrowdWin2", "RobotPlayer_Win4", "RobotPlayer_Win5", "NA_ElevatorWontGoUpBodyguard_F", "Musician_InteractB_1_F", "Bouncer_InteractHB_1_F", "Courier_InteractHB_1_F", "NA_DeliverySuccess_F",
+			"NA_DeliveryFail_F", "NA_NoDeliveryATMDestroyed_F", "NA_NoDeliveryATMReady_F", "NA_DeliveriesDone_F", "NA_DeliveriesDone2_F", "NA_DeliverySuccessNext_F", "NA_PackageNotForYou_F", "N_CopBotAnnoyed", "N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1242,10 +1242,19 @@ namespace Google2u
 			Mafia_Win4,
 			NA_MafiaCrowdWin1,
 			Mafia_Win5,
-			NA_OnlyChargeGivesHealth_F,
+			RobotPlayer_InteractHB_1,
+			NA_CantTeleportCustom,
+			NA_OnlyChargeGivesHealth,
+			Doctor_CantHealElectronic,
+			RobotPlayer_Win1,
+			RobotPlayer_Win2,
+			NA_RobotPlayerCrowdWin1,
+			RobotPlayer_Win3,
+			NA_RobotPlayerCrowdWin2,
+			RobotPlayer_Win4,
+			RobotPlayer_Win5,
 			NA_ElevatorWontGoUpBodyguard_F,
 			Musician_InteractB_1_F,
-			RobotPlayer_InteractHB_1_F,
 			Bouncer_InteractHB_1_F,
 			Courier_InteractHB_1_F,
 			NA_DeliverySuccess_F,

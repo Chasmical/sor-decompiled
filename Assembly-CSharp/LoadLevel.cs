@@ -101,7 +101,7 @@ public class LoadLevel : MonoBehaviour
 
 	public CampaignData customCampaign;
 
-	public ChunkPackData chunkPack;
+	public List<ChunkPackData> chunkPacks = new List<ChunkPackData>();
 
 	private float tileSize = 0.64f;
 
@@ -249,6 +249,10 @@ public class LoadLevel : MonoBehaviour
 
 	public bool mustDepleteContinue;
 
+	public bool dontUseOnlyChunkPackChunks;
+
+	public bool doReturnToLevelEditor;
+
 	public bool revertBackToBasicSpawns;
 
 	public List<Door> doorsMakeHard = new List<Door>();
@@ -314,7 +318,6 @@ public class LoadLevel : MonoBehaviour
 		this.gc.selectedTimeScale = 1f;
 		this.gc.mainTimeScale = this.gc.selectedTimeScale;
 		this.customCampaign = null;
-		this.chunkPack = null;
 	}
 
 	private void Start()
@@ -375,26 +378,57 @@ public class LoadLevel : MonoBehaviour
 	public void LoadChunkListBasic()
 	{
 		this.chunkListBasic = new List<ChunkData>();
-		if (!this.gc.wasLevelEditingChunk)
+		if (this.gc.sessionDataBig.useOnlyChunkPackChunks && !this.dontUseOnlyChunkPackChunks)
 		{
-			foreach (ChunkData chunkData in this.gc.chunkLoadBasic.chunkListBasic)
+			if (!this.gc.wasLevelEditingChunk)
 			{
-				this.chunkListBasic.Add(chunkData);
+				foreach (ChunkData chunkData in this.gc.chunkLoadBasic.chunkListBasic)
+				{
+					if (chunkData.shape == 10 || chunkData.shape == 11 || chunkData.shape == 21)
+					{
+						this.chunkListBasic.Add(chunkData);
+					}
+				}
 			}
 		}
-		foreach (ChunkData chunkData2 in this.gc.chunkLoadBasic.chunkListBasic2)
+		else
 		{
-			this.chunkListBasic.Add(chunkData2);
-		}
-		foreach (ChunkData chunkData3 in this.gc.chunkLoadBasic.chunkListBasicTemp)
-		{
-			this.chunkListBasic.Add(chunkData3);
+			if (!this.gc.wasLevelEditingChunk)
+			{
+				foreach (ChunkData chunkData2 in this.gc.chunkLoadBasic.chunkListBasic)
+				{
+					this.chunkListBasic.Add(chunkData2);
+				}
+			}
+			foreach (ChunkData chunkData3 in this.gc.chunkLoadBasic.chunkListBasic2)
+			{
+				this.chunkListBasic.Add(chunkData3);
+			}
+			foreach (ChunkData chunkData4 in this.gc.chunkLoadBasic.chunkListBasicTemp)
+			{
+				this.chunkListBasic.Add(chunkData4);
+			}
 		}
 		if (this.gc.sessionDataBig.useCustomLevelChunks)
 		{
-			foreach (ChunkData chunkData4 in this.chunkPack.chunkList)
+			foreach (ChunkPackData chunkPackData in this.chunkPacks)
 			{
-				this.chunkListBasic.Add(chunkData4);
+				foreach (ChunkData chunkData5 in chunkPackData.chunkList)
+				{
+					bool flag = true;
+					foreach (ChunkData chunkData6 in this.chunkListBasic)
+					{
+						if (chunkData6.chunkName == chunkData5.chunkName)
+						{
+							flag = false;
+							break;
+						}
+					}
+					if (flag)
+					{
+						this.chunkListBasic.Add(chunkData5);
+					}
+				}
 			}
 		}
 	}
@@ -449,7 +483,9 @@ public class LoadLevel : MonoBehaviour
 			string text2 = string.Empty;
 			string text3 = string.Empty;
 			string text4 = string.Empty;
-			if (this.gc.playerAgent.oma.serverVersion.Contains("_"))
+			List<string> list = new List<string>();
+			List<string> list2 = new List<string>();
+			if (this.gc.playerAgent.oma.serverVersion.Contains("Cpk_"))
 			{
 				string[] array = text.Split(new char[] { '_' });
 				text = array[0];
@@ -462,14 +498,51 @@ public class LoadLevel : MonoBehaviour
 				}
 				try
 				{
-					text3 = array[2];
+					if (array[2] == "Y")
+					{
+						this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+					}
+					else
+					{
+						this.gc.sessionDataBig.useOnlyChunkPackChunks = false;
+					}
 				}
 				catch
 				{
 				}
 				try
 				{
-					text4 = array[3];
+					for (int i = 3; i < 999; i += 2)
+					{
+						list.Add(array[i]);
+						list2.Add(array[i + 1]);
+					}
+				}
+				catch
+				{
+				}
+			}
+			else if (this.gc.playerAgent.oma.serverVersion.Contains("_"))
+			{
+				string[] array2 = text.Split(new char[] { '_' });
+				text = array2[0];
+				try
+				{
+					text2 = array2[1];
+				}
+				catch
+				{
+				}
+				try
+				{
+					text3 = array2[2];
+				}
+				catch
+				{
+				}
+				try
+				{
+					text4 = array2[3];
 				}
 				catch
 				{
@@ -480,130 +553,155 @@ public class LoadLevel : MonoBehaviour
 				this.QuitToMainMenu("WrongVersion");
 				return;
 			}
-			if (text3 != string.Empty)
+			if (text2 == "Cmp")
 			{
-				if (text2 == "Cmp")
+				List<string> fullCampaignFileList = this.gc.menuGUI.GetFullCampaignFileList();
+				bool flag = false;
+				for (int j = 0; j < fullCampaignFileList.Count; j++)
 				{
-					List<string> fullCampaignFileList = this.gc.menuGUI.GetFullCampaignFileList();
-					bool flag = false;
-					for (int i = 0; i < fullCampaignFileList.Count; i++)
+					bool flag2 = false;
+					if (fullCampaignFileList[j].Contains("_xxD"))
 					{
-						bool flag2 = false;
-						if (fullCampaignFileList[i].Contains("_xxD"))
+						fullCampaignFileList[j] = fullCampaignFileList[j].Replace("_xxD", string.Empty);
+						flag2 = true;
+					}
+					if (text3 == fullCampaignFileList[j])
+					{
+						this.customCampaign = this.gc.menuGUI.LoadFileCampaign(fullCampaignFileList[j], flag2);
+						if (text4 == this.customCampaign.versionNum.ToString())
 						{
-							fullCampaignFileList[i] = fullCampaignFileList[i].Replace("_xxD", string.Empty);
-							flag2 = true;
-						}
-						if (text3 == fullCampaignFileList[i])
-						{
-							this.customCampaign = this.gc.menuGUI.LoadFileCampaign(fullCampaignFileList[i], flag2);
-							if (text4 == this.customCampaign.versionNum.ToString())
+							flag = true;
+							this.gc.customCampaign = true;
+							if (!this.gc.serverPlayer)
 							{
-								flag = true;
-								this.gc.customCampaign = true;
-								if (!this.gc.serverPlayer)
+								SaveCharacterData saveCharacterData = null;
+								if (this.gc.playerAgent.playerColor == 2)
 								{
-									SaveCharacterData saveCharacterData = null;
-									if (this.gc.playerAgent.playerColor == 2)
+									saveCharacterData = this.customCampaign.customCharacterData2;
+								}
+								else if (this.gc.playerAgent.playerColor == 3)
+								{
+									saveCharacterData = this.customCampaign.customCharacterData3;
+								}
+								else if (this.gc.playerAgent.playerColor == 4)
+								{
+									saveCharacterData = this.customCampaign.customCharacterData4;
+								}
+								if (saveCharacterData != null)
+								{
+									if (!this.gc.clientRestoringCharacter)
 									{
-										saveCharacterData = this.customCampaign.customCharacterData2;
-									}
-									else if (this.gc.playerAgent.playerColor == 3)
-									{
-										saveCharacterData = this.customCampaign.customCharacterData3;
-									}
-									else if (this.gc.playerAgent.playerColor == 4)
-									{
-										saveCharacterData = this.customCampaign.customCharacterData4;
-									}
-									if (saveCharacterData != null)
-									{
-										if (!this.gc.clientRestoringCharacter)
+										if (this.gc.playerAgent.playerColor == 2)
 										{
-											if (this.gc.playerAgent.playerColor == 2)
-											{
-												this.gc.sessionDataBig.newCharacter = "Custom";
-												this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
-												this.gc.sessionDataBig.customData1 = saveCharacterData;
-											}
-											else if (this.gc.playerAgent.playerColor == 3)
-											{
-												this.gc.sessionDataBig.newCharacter = "Custom";
-												this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
-												this.gc.sessionDataBig.customData1 = saveCharacterData;
-											}
-											else if (this.gc.playerAgent.playerColor == 4)
-											{
-												this.gc.sessionDataBig.newCharacter = "Custom";
-												this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
-												this.gc.sessionDataBig.customData1 = saveCharacterData;
-											}
-											this.gc.mainGUI.doingInitialCharacterSelect = false;
+											this.gc.sessionDataBig.newCharacter = "Custom";
+											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
+											this.gc.sessionDataBig.customData1 = saveCharacterData;
 										}
-									}
-									else if (!(this.customCampaign.character == "None") && !(this.customCampaign.character == string.Empty) && this.customCampaign.character != null && !(this.customCampaign.character == "PlayerChooses"))
-									{
-										if (!this.gc.clientRestoringCharacter)
+										else if (this.gc.playerAgent.playerColor == 3)
 										{
-											if (this.gc.playerAgent.playerColor == 2)
-											{
-												this.gc.sessionDataBig.newCharacter = this.customCampaign.character2;
-												this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character2;
-											}
-											if (this.gc.playerAgent.playerColor == 3)
-											{
-												this.gc.sessionDataBig.newCharacter = this.customCampaign.character3;
-												this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character3;
-											}
-											if (this.gc.playerAgent.playerColor == 4)
-											{
-												this.gc.sessionDataBig.newCharacter = this.customCampaign.character4;
-												this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character4;
-											}
-											this.gc.mainGUI.doingInitialCharacterSelect = false;
+											this.gc.sessionDataBig.newCharacter = "Custom";
+											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
+											this.gc.sessionDataBig.customData1 = saveCharacterData;
 										}
+										else if (this.gc.playerAgent.playerColor == 4)
+										{
+											this.gc.sessionDataBig.newCharacter = "Custom";
+											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = "Custom";
+											this.gc.sessionDataBig.customData1 = saveCharacterData;
+										}
+										this.gc.mainGUI.doingInitialCharacterSelect = false;
 									}
 								}
-								break;
+								else if (!(this.customCampaign.character == "None") && !(this.customCampaign.character == string.Empty) && this.customCampaign.character != null && !(this.customCampaign.character == "PlayerChooses"))
+								{
+									if (!this.gc.clientRestoringCharacter)
+									{
+										if (this.gc.playerAgent.playerColor == 2)
+										{
+											this.gc.sessionDataBig.newCharacter = this.customCampaign.character2;
+											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character2;
+										}
+										if (this.gc.playerAgent.playerColor == 3)
+										{
+											this.gc.sessionDataBig.newCharacter = this.customCampaign.character3;
+											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character3;
+										}
+										if (this.gc.playerAgent.playerColor == 4)
+										{
+											this.gc.sessionDataBig.newCharacter = this.customCampaign.character4;
+											this.gc.networkManagerExtra.nextCharacter[this.gc.playerAgent.playerColor - 1] = this.customCampaign.character4;
+										}
+										this.gc.mainGUI.doingInitialCharacterSelect = false;
+									}
+								}
 							}
+							break;
 						}
 					}
-					if (!flag)
-					{
-						this.QuitToMainMenu("WrongCustomContent");
-						return;
-					}
 				}
-				else if (text2 == "Cpk")
+				if (!flag)
 				{
-					List<string> fullChunkPackFileList = this.gc.menuGUI.GetFullChunkPackFileList();
-					bool flag3 = false;
-					for (int j = 0; j < fullChunkPackFileList.Count; j++)
+					this.QuitToMainMenu("WrongCustomContent");
+					return;
+				}
+				if (this.customCampaign != null)
+				{
+					try
 					{
-						bool flag4 = false;
-						if (fullChunkPackFileList[j].Contains("_xxD"))
+						if (this.customCampaign.chunkPackToCampaignList.Count != 0)
 						{
-							fullChunkPackFileList[j] = fullChunkPackFileList[j].Replace("_xxD", string.Empty);
-							flag4 = true;
-						}
-						if (text3 == fullChunkPackFileList[j])
-						{
-							this.chunkPack = this.gc.menuGUI.LoadFileChunkPack(fullChunkPackFileList[j], flag4);
-							if (text4 == this.chunkPack.versionNum.ToString())
+							this.chunkPacks = this.customCampaign.chunkPackToCampaignList;
+							if (this.customCampaign.useOnlyChunkPacks)
 							{
-								flag3 = true;
-								this.gc.sessionDataBig.useCustomLevelChunks = true;
-								this.LoadChunkListBasic();
+								this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+							}
+							this.gc.sessionDataBig.useCustomLevelChunks = true;
+							this.LoadChunkListBasic();
+						}
+					}
+					catch
+					{
+					}
+				}
+			}
+			else if (text2 == "Cpk")
+			{
+				List<string> fullChunkPackFileList = this.gc.menuGUI.GetFullChunkPackFileList();
+				bool flag3 = true;
+				for (int k = 0; k < list.Count; k++)
+				{
+					bool flag4 = false;
+					for (int l = 0; l < fullChunkPackFileList.Count; l++)
+					{
+						bool flag5 = false;
+						if (fullChunkPackFileList[l].Contains("_xxD"))
+						{
+							fullChunkPackFileList[l] = fullChunkPackFileList[l].Replace("_xxD", string.Empty);
+							flag5 = true;
+						}
+						if (list[k] == fullChunkPackFileList[l])
+						{
+							ChunkPackData chunkPackData = this.gc.menuGUI.LoadFileChunkPack(fullChunkPackFileList[l], flag5);
+							this.chunkPacks.Add(chunkPackData);
+							if (list2[k] == chunkPackData.versionNum.ToString())
+							{
+								flag4 = true;
 								break;
 							}
 						}
 					}
-					if (!flag3)
+					if (!flag4)
 					{
-						this.QuitToMainMenu("WrongCustomContent");
-						return;
+						flag3 = false;
 					}
 				}
+				if (!flag3)
+				{
+					this.QuitToMainMenu("WrongCustomContent");
+					return;
+				}
+				this.gc.sessionDataBig.useCustomLevelChunks = true;
+				this.LoadChunkListBasic();
 			}
 			if (this.gc.playerAgent.oma.serverInitiallyFull)
 			{
@@ -7497,7 +7595,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			yield return null;
 		}
-		while (!this.gc.loadComplete && !this.gc.challenges.Contains("RogueVision"));
+		while (!this.gc.loadComplete && (!this.gc.challenges.Contains("RogueVision") || !this.gc.serverPlayer));
 		if (this.gc.challenges.Contains("RogueVision") && this.gc.lightingType == "Full")
 		{
 			if (this.gc.levelType != "HomeBase")
@@ -9573,6 +9671,25 @@ public class LoadLevel : MonoBehaviour
 		while (!this.allChunksFilled)
 		{
 			triesCount++;
+			if (triesCount > 50 && this.gc.sessionDataBig.useOnlyChunkPackChunks)
+			{
+				this.dontUseOnlyChunkPackChunks = true;
+				if (this.gc.wasLevelEditing)
+				{
+					this.allChunksFilled = true;
+					this.doReturnToLevelEditor = true;
+					break;
+				}
+				if (this.gc.multiplayerMode)
+				{
+					this.QuitToMainMenu("NotEnoughChunkPackMult");
+				}
+				else
+				{
+					this.QuitToMainMenu("NotEnoughChunkPack");
+				}
+				this.LoadChunkListBasic();
+			}
 			this.allChunksFilled = true;
 			for (int i = 0; i < this.levelSizeAxis; i++)
 			{
@@ -10535,6 +10652,24 @@ public class LoadLevel : MonoBehaviour
 							int num16 = 0;
 							while (!flag2)
 							{
+								if (num16 > 50 && this.gc.sessionDataBig.useOnlyChunkPackChunks)
+								{
+									this.dontUseOnlyChunkPackChunks = true;
+									if (this.gc.wasLevelEditing)
+									{
+										this.allChunksFilled = true;
+										this.doReturnToLevelEditor = true;
+										break;
+									}
+									if (this.gc.multiplayerMode)
+									{
+										this.QuitToMainMenu("NotEnoughChunkPackMult");
+									}
+									else
+									{
+										this.QuitToMainMenu("NotEnoughChunkPack");
+									}
+								}
 								if (mapChunk2.customLevelChunk)
 								{
 									bool flag4 = false;
@@ -11359,6 +11494,11 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
+		}
+		if (this.doReturnToLevelEditor)
+		{
+			base.StopAllCoroutines();
+			this.gc.levelEditor.ReturnToLevelEditor();
 		}
 		yield break;
 	}
@@ -12797,6 +12937,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.levelEditing = false;
 		this.gc.sessionDataBig.quitToMainMenuReason = quitReason;
 		this.gc.sessionDataBig.useCustomLevelChunks = false;
+		this.gc.sessionDataBig.useOnlyChunkPackChunks = false;
 		if (!this.gc.sessionDataBig.finishedTutorial)
 		{
 			this.gc.sessionDataBig.finishedTutorial = true;

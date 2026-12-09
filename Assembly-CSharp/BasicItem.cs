@@ -36,7 +36,15 @@ public class BasicItem : MonoBehaviour
 			return;
 		}
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.8f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
+		GameObject gameObject;
+		if (this.gc.objectPools)
+		{
+			gameObject = this.gc.spawnerMain.SpawnItem(vector, itemName).gameObject;
+		}
+		else
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
+		}
 		Item component = gameObject.GetComponent<Item>();
 		tk2dSprite component2 = gameObject.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		gameObject.name = string.Concat(new object[] { itemName, " (", component.UID, ")" });
@@ -65,7 +73,7 @@ public class BasicItem : MonoBehaviour
 		{
 			component.tr.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && !this.gc.objectPools)
 		{
 			NetworkServer.Spawn(gameObject);
 		}

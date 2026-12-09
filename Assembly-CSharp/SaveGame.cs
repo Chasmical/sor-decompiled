@@ -1252,11 +1252,15 @@ public class SaveGame : MonoBehaviour
 						{
 						}
 					}
+					saveGameData.chunkPackNames = new List<string>();
 					if (this.gc.sessionDataBig.useCustomLevelChunks)
 					{
 						try
 						{
-							saveGameData.chunkPackName = this.gc.loadLevel.chunkPack.chunkPackName;
+							for (int num6 = 0; num6 < this.gc.loadLevel.chunkPacks.Count; num6++)
+							{
+								saveGameData.chunkPackNames.Add(this.gc.loadLevel.chunkPacks[num6].chunkPackName);
+							}
 						}
 						catch
 						{
@@ -1266,11 +1270,18 @@ public class SaveGame : MonoBehaviour
 					{
 						try
 						{
-							saveGameData.chunkPackName = string.Empty;
+							saveGameData.chunkPackNames.Clear();
 						}
 						catch
 						{
 						}
+					}
+					try
+					{
+						saveGameData.useOnlyChunkPackChunks = this.gc.sessionDataBig.useOnlyChunkPackChunks;
+					}
+					catch
+					{
 					}
 					saveGameData.continues = this.gc.sessionData.continues;
 					string text3 = "SavedGame";
@@ -1836,10 +1847,17 @@ public class SaveGame : MonoBehaviour
 						{
 							text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 						}
-						if (File.Exists(string.Concat(new string[] { text5, "/Campaigns/", saveGameData.campaignName, "/", saveGameData.campaignName, ".dat" })))
+						string text6 = "/Campaigns/";
+						string text7 = string.Concat(new string[] { text5, text6, saveGameData.campaignName, "/", saveGameData.campaignName, ".dat" });
+						if (!File.Exists(text7))
+						{
+							text6 = "/CampaignDownloads/";
+							text7 = string.Concat(new string[] { text5, text6, saveGameData.campaignName, "/", saveGameData.campaignName, ".dat" });
+						}
+						if (File.Exists(text7))
 						{
 							BinaryFormatter binaryFormatter2 = new BinaryFormatter();
-							FileStream fileStream2 = File.Open(string.Concat(new string[] { text5, "/Campaigns/", saveGameData.campaignName, "/", saveGameData.campaignName, ".dat" }), FileMode.Open);
+							FileStream fileStream2 = File.Open(text7, FileMode.Open);
 							CampaignData campaignData = (CampaignData)binaryFormatter2.Deserialize(fileStream2);
 							fileStream2.Close();
 							this.gc.loadLevel.customCampaign = campaignData;
@@ -1847,7 +1865,22 @@ public class SaveGame : MonoBehaviour
 							{
 								this.gc.sessionDataBig.multCampaignData = campaignData;
 							}
-							Debug.LogError(string.Concat(new object[]
+							try
+							{
+								if (campaignData.chunkPackToCampaignList.Count > 0)
+								{
+									this.gc.sessionDataBig.useCustomLevelChunks = true;
+									if (campaignData.useOnlyChunkPacks)
+									{
+										this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+									}
+									this.gc.loadLevel.chunkPacks = campaignData.chunkPackToCampaignList;
+								}
+							}
+							catch
+							{
+							}
+							Debug.Log(string.Concat(new object[]
 							{
 								"LOADED CUSTOM CAMPAIGN: ",
 								this.gc.loadLevel.customCampaign.campaignName,
@@ -1859,37 +1892,56 @@ public class SaveGame : MonoBehaviour
 				}
 				catch
 				{
+					Debug.LogError("Couldn't load custom campaign");
+				}
+				foreach (string text8 in saveGameData.chunkPackNames)
+				{
+					try
+					{
+						if (text8 != string.Empty && text8 != null)
+						{
+							this.gc.sessionDataBig.useCustomLevelChunks = true;
+							string text9 = Application.persistentDataPath;
+							if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+							{
+								text9 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+							}
+							string text10 = "/ChunkPacks/";
+							string text11 = string.Concat(new string[] { text9, text10, text8, "/", text8, ".dat" });
+							if (!File.Exists(text11))
+							{
+								text10 = "/ChunkPackDownloads/";
+								text11 = string.Concat(new string[] { text9, text10, text8, "/", text8, ".dat" });
+							}
+							if (File.Exists(text11))
+							{
+								BinaryFormatter binaryFormatter3 = new BinaryFormatter();
+								FileStream fileStream3 = File.Open(text11, FileMode.Open);
+								ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter3.Deserialize(fileStream3);
+								fileStream3.Close();
+								this.gc.loadLevel.chunkPacks.Add(chunkPackData);
+								if (isMultiplayer)
+								{
+									this.gc.sessionDataBig.multChunkPackData.Add(chunkPackData);
+								}
+								Debug.Log(string.Concat(new object[]
+								{
+									"LOADED CHUNK PACK: ",
+									chunkPackData.chunkPackName,
+									" - ",
+									chunkPackData.chunkList.Count
+								}));
+							}
+						}
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load ChunkPack");
+					}
 				}
 				try
 				{
-					if (saveGameData.chunkPackName != string.Empty && saveGameData.chunkPackName != null)
-					{
-						this.gc.sessionDataBig.useCustomLevelChunks = true;
-						string text6 = Application.persistentDataPath;
-						if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
-						{
-							text6 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-						}
-						if (File.Exists(text6 + "/ChunkPacks/" + saveGameData.chunkPackName + ".dat"))
-						{
-							BinaryFormatter binaryFormatter3 = new BinaryFormatter();
-							FileStream fileStream3 = File.Open(text6 + "/ChunkPacks/" + saveGameData.chunkPackName + ".dat", FileMode.Open);
-							ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter3.Deserialize(fileStream3);
-							fileStream3.Close();
-							this.gc.loadLevel.chunkPack = chunkPackData;
-							if (isMultiplayer)
-							{
-								this.gc.sessionDataBig.multChunkPackData = chunkPackData;
-							}
-							Debug.LogError(string.Concat(new object[]
-							{
-								"LOADED CHUNK PACK: ",
-								this.gc.loadLevel.chunkPack.chunkPackName,
-								" - ",
-								this.gc.loadLevel.chunkPack.chunkList.Count
-							}));
-						}
-					}
+					this.gc.sessionDataBig.useOnlyChunkPackChunks = saveGameData.useOnlyChunkPackChunks;
 				}
 				catch
 				{

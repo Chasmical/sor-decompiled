@@ -97,7 +97,7 @@ public class PowerBox : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		if (!base.isBroken())
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
 			base.HackObject(agent);
 		}
@@ -244,6 +244,10 @@ public class PowerBox : ObjectReal
 						conveyorBelt.TurnOff();
 					}
 				}
+			}
+			if (this.nonQuestObjectMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
 			}
 		}
 	}

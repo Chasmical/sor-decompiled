@@ -31,7 +31,7 @@ public class GoalFlee : Goal
 				{
 					float num2 = Vector2.Distance(this.agent.tr.position, this.gc.objectRealList[i].tr.position);
 					AlarmButton alarmButton2 = (AlarmButton)this.gc.objectRealList[i];
-					if (num2 < num && num2 < 20f && !alarmButton2.switchOn && alarmButton2.prisonObject == this.agent.prisoner)
+					if (num2 < num && num2 < 20f && !alarmButton2.switchOn && alarmButton2.prisonObject == this.agent.prisoner && alarmButton2.functional)
 					{
 						num = num2;
 						alarmButton = alarmButton2;

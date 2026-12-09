@@ -2991,6 +2991,10 @@ public class BrainUpdate : MonoBehaviour
 					{
 						flag17 = false;
 					}
+					if (this.agent.arenaBattler)
+					{
+						flag17 = false;
+					}
 					if (noise3.type == "Flee" && this.agent.zombified)
 					{
 						flag17 = false;

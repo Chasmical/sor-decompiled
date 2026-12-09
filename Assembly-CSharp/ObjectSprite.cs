@@ -551,7 +551,7 @@ public class ObjectSprite : MonoBehaviour
 
 	public void MouseOrTargetOver(Agent myAgent)
 	{
-		if (this.gc.loadComplete)
+		if (this.gc.loadComplete && !this.gc.menuGUI.onMenu)
 		{
 			MainGUI mainGUI = this.mainGUI;
 			WorldSpaceGUI worldSpaceGUI = this.worldSpaceGUI;

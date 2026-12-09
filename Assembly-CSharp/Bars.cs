@@ -98,7 +98,7 @@ public class Bars : ObjectReal
 				this.objectCollider.size = new Vector2(0.64f, 0.2f);
 				this.objectCollider.offset = new Vector2(0f, 0.02f);
 			}
-			else if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+			else if (this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall") || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
 			{
 				base.SetObjectSprite("BarsNS20");
 				this.objectCollider.offset = new Vector2(0f, 0f);

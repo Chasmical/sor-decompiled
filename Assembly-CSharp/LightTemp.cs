@@ -214,6 +214,16 @@ public class LightTemp : MonoBehaviour
 			}
 			this.animator.Play("Explosion");
 			break;
+		case "PowerSap":
+			this.myLight.intensity = 2f;
+			this.tr.GetChild(0).GetComponent<Light>().intensity = this.myLight.intensity;
+			if (flag)
+			{
+				this.wallsBlock = true;
+				this.fancyLight.animatedLight = true;
+			}
+			this.animator.Play("PowerSap");
+			break;
 		case "GunFlash":
 			if (flag)
 			{

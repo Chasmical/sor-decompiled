@@ -67,6 +67,7 @@ public class AlarmButton : ObjectReal
 		this.pickUppable = false;
 		base.hackable = true;
 		this.noStrikesIfDestroyed = true;
+		this.electronic = true;
 		AlarmButton.lockdownTimer = 7.5f;
 		AlarmButton.lockdownTimerBig = 40f;
 		AlarmButton.lockdownTimerCooldown = 0f;
@@ -145,7 +146,7 @@ public class AlarmButton : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		if (!base.isBroken())
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
 			base.HackObject(agent);
 		}
@@ -637,7 +638,7 @@ public class AlarmButton : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer && !this.hackExploding)
+		if (this.gc.serverPlayer && !this.hackExploding && base.functional)
 		{
 			this.gc.audioHandler.Play(this, "AlarmButton");
 			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);

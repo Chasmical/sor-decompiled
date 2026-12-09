@@ -77,7 +77,7 @@ public class TrapDoor : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		if (!base.isBroken())
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
 			base.HackObject(agent);
 		}

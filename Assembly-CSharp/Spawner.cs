@@ -82,6 +82,12 @@ public class Spawner : MonoBehaviour
 
 	public int extraVar;
 
+	public string extraVarString;
+
+	public string extraVarString2;
+
+	public string extraVarString3;
+
 	public int multipleInChunk;
 
 	public string multipleInScene = string.Empty;

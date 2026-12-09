@@ -4089,7 +4089,7 @@ public class SpawnerMain : MonoBehaviour
 				playfieldObject.hasDanger = true;
 			}
 			danger2.agent = this.FindSourceAgent(playfieldObject);
-			if (playfieldObject.hazardType == "NoFlee")
+			if (playfieldObject.hazardType == "NoFlee" && dangerType != "Haunting")
 			{
 				danger2.noFlee = true;
 			}
@@ -4464,7 +4464,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(lightPos.x, lightPos.y, -0.5f);
 			LightTemp lightTemp;
-			if (lightType == "Explosion" || lightType.Contains("Bullet") || lightType == "GunFlash" || lightType == "Lamp" || lightType == "Fire")
+			if (lightType == "Explosion" || lightType.Contains("Bullet") || lightType == "GunFlash" || lightType == "Lamp" || lightType == "Fire" || lightType == "PowerSap")
 			{
 				lightTemp = this.lightTemp2Prefab.Spawn(vector);
 			}

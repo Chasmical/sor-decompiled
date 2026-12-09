@@ -871,7 +871,7 @@ public class Door : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		if (!base.isBroken())
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
 			base.HackObject(agent);
 		}
@@ -1127,9 +1127,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map89 == null)
+			if (Door.<>f__switch$map8F == null)
 			{
-				Door.<>f__switch$map89 = new Dictionary<string, int>(12)
+				Door.<>f__switch$map8F = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -1146,7 +1146,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map89.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map8F.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -2537,9 +2537,17 @@ public class Door : ObjectReal
 							flag = true;
 						}
 					}
-					if (agent.brain.Goals[0].goalName == "Patrol" && !agent.runBackToPosition && !agent.goBackToPosition)
+					if (agent.brain.Goals[0].goalCode == goalType.Patrol && !agent.runBackToPosition && !agent.goBackToPosition)
 					{
-						flag = false;
+						bool flag2 = false;
+						if (agent.hasStartingChunkReal && agent.startingChunkReal.userCreated)
+						{
+							flag2 = true;
+						}
+						if (!flag2)
+						{
+							flag = false;
+						}
 					}
 					if (this.hasDetonator && !agent.answeringDoor && agent.mostRecentGoal != "FleeDanger")
 					{
@@ -2561,16 +2569,16 @@ public class Door : ObjectReal
 				}
 				else if ((agent.isPlayer == 0 || agent.outOfControl) && this.doorCooldown <= 0f && !this.open && this.locked)
 				{
-					bool flag2 = false;
+					bool flag3 = false;
 					if (base.owner == agent.ownerID && base.startingChunk == agent.startingChunk && this.prisonWallDown)
 					{
-						flag2 = true;
+						flag3 = true;
 					}
 					else if (base.owner == agent.ownerID && base.startingChunk == agent.startingChunk && ((agent.prisoner == 0 && base.prisonObject == 0) || (agent.prisoner == 0 && this.graphUpdateScene.setTag == 4) || (base.prisonObject != 0 && base.prisonObject == agent.prisoner && agent.mostRecentGoal == "FleeDanger")))
 					{
-						flag2 = true;
+						flag3 = true;
 					}
-					if (!flag2 && base.prisonObject == 0)
+					if (!flag3 && base.prisonObject == 0)
 					{
 						float num = 0.08f;
 						if (agent.shrunk)
@@ -2587,23 +2595,23 @@ public class Door : ObjectReal
 							Collider2D collider2D = this.hitsAlloc[i];
 							if (collider2D.CompareTag("DoorHelper"))
 							{
-								flag2 = true;
+								flag3 = true;
 							}
 						}
 					}
 					if (this.hasDetonator && !agent.answeringDoor && agent.mostRecentGoal != "FleeDanger")
 					{
-						flag2 = false;
+						flag3 = false;
 					}
 					if (this.doorType == "DoorAutomatic" || this.doorType == "DoorPanicRoom")
 					{
-						flag2 = false;
+						flag3 = false;
 					}
 					if (this.gc.levelType == "Tutorial")
 					{
-						flag2 = false;
+						flag3 = false;
 					}
-					if (flag2)
+					if (flag3)
 					{
 						this.OpenDoor(agent);
 						this.doorCooldown = 0.25f;

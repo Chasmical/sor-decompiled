@@ -46,6 +46,12 @@ public class LevelEditorTile
 
 	public int extraVar;
 
+	public string extraVarString;
+
+	public string extraVarString2;
+
+	public string extraVarString3;
+
 	public int multipleInChunk;
 
 	public int prison;
@@ -57,6 +63,8 @@ public class LevelEditorTile
 	public int patrolNum;
 
 	public int pointNum;
+
+	public int objectCount;
 
 	public string oneOfEachScene;
 

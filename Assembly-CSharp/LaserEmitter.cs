@@ -384,6 +384,14 @@ public class LaserEmitter : ObjectReal
 			{
 				this.securityType = "MetalDetector";
 			}
+			else if (this.extraVar == 2)
+			{
+				this.securityType = "Explosive";
+			}
+			else if (this.extraVar == 3)
+			{
+				this.securityType = "Noise";
+			}
 			if (this.securityType == string.Empty || this.securityType == null)
 			{
 				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);

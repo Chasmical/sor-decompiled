@@ -3060,187 +3060,243 @@ public class Quests : MonoBehaviour
 	{
 		Debug.Log(string.Concat(new object[] { "Complete Quest: ", myQuest.questType, " - ", myQuest.questGiver, " - ", myAgent }));
 		int num = 0;
-		if (myAgent == null)
+		try
 		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			if (myAgent == null)
 			{
-				if (myQuest.player == this.gc.playerAgentList[i])
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					myAgent = this.gc.playerAgentList[i];
+					if (myQuest.player == this.gc.playerAgentList[i])
+					{
+						myAgent = this.gc.playerAgentList[i];
+					}
 				}
 			}
-		}
-		if (myAgent != null && myQuest.questEnder != null)
-		{
-			if (myQuest.questEnder.relationships.GetRel(myAgent) != "Aligned" && myQuest.questEnder.relationships.GetRel(myAgent) != "Loyal")
+			if (myAgent != null && myQuest.questEnder != null)
 			{
-				myQuest.questEnder.relationships.SetRel(myAgent, "Friendly");
+				if (myQuest.questEnder.relationships.GetRel(myAgent) != "Aligned" && myQuest.questEnder.relationships.GetRel(myAgent) != "Loyal")
+				{
+					myQuest.questEnder.relationships.SetRel(myAgent, "Friendly");
+				}
+				myQuest.questEnder.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(myQuest.questEnder, myAgent);
 			}
-			myQuest.questEnder.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(myQuest.questEnder, myAgent);
+		}
+		catch
+		{
+			Debug.LogError("Complete Quest Error 1");
 		}
 		bool flag = this.AgentHasSpaceForReward(myAgent, myQuest);
 		if (num != -99)
 		{
-			if (myQuest.questType == "Retrieve" || myQuest.questType == "Deliver" || myQuest.questType == "KillAndRetrieve" || myQuest.questType == "RetrieveDontKill" || myQuest.questType == "DestroyAndRetrieve")
+			try
 			{
-				bool flag2 = false;
-				bool flag3 = false;
-				int num2 = 0;
-				foreach (InvItem invItem in myAgent.inventory.InvItemList)
+				if (myQuest.questType == "Retrieve" || myQuest.questType == "Deliver" || myQuest.questType == "KillAndRetrieve" || myQuest.questType == "RetrieveDontKill" || myQuest.questType == "DestroyAndRetrieve")
 				{
-					if (invItem.invItemName == myQuest.questTargetName1 && !flag2)
+					bool flag2 = false;
+					bool flag3 = false;
+					int num2 = 0;
+					foreach (InvItem invItem in myAgent.inventory.InvItemList)
 					{
-						flag2 = true;
-						myAgent.inventory.SubtractFromItemCount(num2, 1, false);
-						myAgent.objectMult.DestroyInvItemByName(invItem);
+						if (invItem.invItemName == myQuest.questTargetName1 && !flag2)
+						{
+							flag2 = true;
+							myAgent.inventory.SubtractFromItemCount(num2, 1, false);
+							myAgent.objectMult.DestroyInvItemByName(invItem);
+						}
+						if (invItem.invItemName == myQuest.questTargetName2 && !flag3)
+						{
+							flag3 = true;
+							myAgent.inventory.SubtractFromItemCount(num2, 1, false);
+							myAgent.objectMult.DestroyInvItemByName(invItem);
+						}
+						num2++;
 					}
-					if (invItem.invItemName == myQuest.questTargetName2 && !flag3)
-					{
-						flag3 = true;
-						myAgent.inventory.SubtractFromItemCount(num2, 1, false);
-						myAgent.objectMult.DestroyInvItemByName(invItem);
-					}
-					num2++;
 				}
 			}
-			if (myQuest.questType == "FindBombs")
+			catch
 			{
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				Debug.LogError("Complete Quest Error 2");
+			}
+			try
+			{
+				if (myQuest.questType == "FindBombs")
 				{
-					foreach (InvItem invItem2 in this.gc.playerAgentList[j].inventory.InvItemList)
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 					{
-						if (invItem2.invItemName == myQuest.questTargetName1)
+						foreach (InvItem invItem2 in this.gc.playerAgentList[j].inventory.InvItemList)
 						{
-							this.gc.playerAgentList[j].inventory.DestroyItem(invItem2);
-							this.gc.playerAgentList[j].objectMult.DestroyInvItemByName(invItem2);
+							if (invItem2.invItemName == myQuest.questTargetName1)
+							{
+								this.gc.playerAgentList[j].inventory.DestroyItem(invItem2);
+								this.gc.playerAgentList[j].objectMult.DestroyInvItemByName(invItem2);
+							}
+						}
+					}
+					this.gc.clock.StopClock();
+					this.gc.audioHandler.Stop(this.gc.playerAgent, "ExplodeGiant");
+					this.gc.levelFeelingsScript.EndLevelFeeling();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Complete Quest Error 3");
+			}
+			try
+			{
+				if (myQuest.questType == "Rescue" || myQuest.questType == "Escort")
+				{
+					Agent agent = (Agent)myQuest.questTarget1;
+					agent.relationships.LeaveParty(myAgent);
+					agent.job = string.Empty;
+					agent.jobCode = jobType.None;
+					agent.jobBig = string.Empty;
+					agent.jobBigCode = jobType.None;
+					agent.SetFollowing(null);
+					agent.SetEmployer(null);
+					agent.SetTraversable(string.Empty);
+					agent.prisonEscape = 0;
+					agent.SetDefaultGoal("Idle");
+					agent.startingPosition = agent.tr.position;
+					agent.startingAngle = (int)agent.tr.eulerAngles.z;
+					agent.settingNewHealth = true;
+					if (!this.gc.challenges.Contains("HalfHealth"))
+					{
+						agent.halfEndurance = false;
+					}
+					agent.halfEndurancePlus = false;
+					agent.halfEndurancePlus2 = false;
+					agent.halfEndurancePlus3 = false;
+					agent.SetEndurance(agent.enduranceStatMod);
+					agent.StartCoroutine(agent.SetHealthDelay(agent.healthMax));
+					agent.oma.rescuingForQuest = false;
+					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+					{
+						agent.relationships.SetRel(this.gc.playerAgentList[k], "Neutral");
+						agent.relationships.SetupRelationshipOriginal(this.gc.playerAgentList[k]);
+						this.gc.playerAgentList[k].relationships.SetRel(agent, "Neutral");
+						if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned" && agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Loyal")
+						{
+							agent.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
 						}
 					}
 				}
-				this.gc.clock.StopClock();
-				this.gc.audioHandler.Stop(this.gc.playerAgent, "ExplodeGiant");
-				this.gc.levelFeelingsScript.EndLevelFeeling();
 			}
-			if (myQuest.questType == "Rescue" || myQuest.questType == "Escort")
+			catch
 			{
-				Agent agent = (Agent)myQuest.questTarget1;
-				agent.relationships.LeaveParty(myAgent);
-				agent.job = string.Empty;
-				agent.jobCode = jobType.None;
-				agent.jobBig = string.Empty;
-				agent.jobBigCode = jobType.None;
-				agent.SetFollowing(null);
-				agent.SetEmployer(null);
-				agent.SetTraversable(string.Empty);
-				agent.prisonEscape = 0;
-				agent.SetDefaultGoal("Idle");
-				agent.startingPosition = agent.tr.position;
-				agent.startingAngle = (int)agent.tr.eulerAngles.z;
-				agent.settingNewHealth = true;
-				if (!this.gc.challenges.Contains("HalfHealth"))
-				{
-					agent.halfEndurance = false;
-				}
-				agent.halfEndurancePlus = false;
-				agent.halfEndurancePlus2 = false;
-				agent.halfEndurancePlus3 = false;
-				agent.SetEndurance(agent.enduranceStatMod);
-				agent.StartCoroutine(agent.SetHealthDelay(agent.healthMax));
-				agent.oma.rescuingForQuest = false;
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
-				{
-					agent.relationships.SetRel(this.gc.playerAgentList[k], "Neutral");
-					agent.relationships.SetupRelationshipOriginal(this.gc.playerAgentList[k]);
-					this.gc.playerAgentList[k].relationships.SetRel(agent, "Neutral");
-					if (agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Aligned" && agent.relationships.GetRel(this.gc.playerAgentList[k]) != "Loyal")
-					{
-						agent.relationships.SetRel(this.gc.playerAgentList[k], "Loyal");
-					}
-				}
+				Debug.LogError("Complete Quest Error 4");
 			}
-			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && (myAgent.dead || myAgent.ghost))
+			try
 			{
-				List<Agent> list = new List<Agent>();
-				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && (myAgent.dead || myAgent.ghost))
 				{
-					if (!this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
+					List<Agent> list = new List<Agent>();
+					for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 					{
-						list.Add(this.gc.playerAgentList[l]);
-					}
-				}
-				if (list.Count > 0)
-				{
-					int num3 = global::UnityEngine.Random.RandomRange(0, list.Count);
-					myAgent = list[num3];
-				}
-			}
-			if (myQuest.reward1 != null)
-			{
-				if (myQuest.reward1.invItemName != "TwitchMystery")
-				{
-					myAgent.inventory.dontPlayPickupSound = true;
-					if (!flag)
-					{
-						if (myQuest.reward1 != null)
+						if (!this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
 						{
-							myAgent.inventory.DropNewItem(myQuest.reward1);
-						}
-						if (myQuest.reward2 != null)
-						{
-							myAgent.inventory.DropNewItem(myQuest.reward2);
+							list.Add(this.gc.playerAgentList[l]);
 						}
 					}
-					else
+					if (list.Count > 0)
 					{
-						if (myQuest.reward1 != null)
+						int num3 = global::UnityEngine.Random.RandomRange(0, list.Count);
+						myAgent = list[num3];
+					}
+				}
+			}
+			catch
+			{
+				Debug.LogError("Complete Quest Error 5");
+			}
+			try
+			{
+				if (myQuest.reward1 != null)
+				{
+					if (myQuest.reward1.invItemName != "TwitchMystery")
+					{
+						myAgent.inventory.dontPlayPickupSound = true;
+						if (!flag)
 						{
-							myAgent.inventory.AddItem(myQuest.reward1.invItemName, myQuest.reward1.invItemCount);
+							if (myQuest.reward1 != null)
+							{
+								myAgent.inventory.DropNewItem(myQuest.reward1);
+							}
+							if (myQuest.reward2 != null)
+							{
+								myAgent.inventory.DropNewItem(myQuest.reward2);
+							}
 						}
-						if (myQuest.reward2 != null)
+						else
 						{
-							myAgent.inventory.AddItem(myQuest.reward2.invItemName, myQuest.reward2.invItemCount);
+							if (myQuest.reward1 != null)
+							{
+								myAgent.inventory.AddItem(myQuest.reward1.invItemName, myQuest.reward1.invItemCount);
+							}
+							if (myQuest.reward2 != null)
+							{
+								myAgent.inventory.AddItem(myQuest.reward2.invItemName, myQuest.reward2.invItemCount);
+							}
+						}
+					}
+					else if ((this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
+					{
+						base.StartCoroutine(this.GetTwitchReward(myAgent, myQuest));
+					}
+				}
+			}
+			catch
+			{
+				Debug.LogError("Complete Quest Error 6");
+			}
+			try
+			{
+				if (myQuest.hasQuestGiver)
+				{
+					myAgent.missionElectionBonus = true;
+					if (this.gc.serverPlayer && !myAgent.localPlayer)
+					{
+						myAgent.objectMult.CallRpcGiveMissionElectionBonus();
+					}
+				}
+				base.StartCoroutine(this.SkillPointsLate(myAgent, myQuest, true));
+				if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
+				{
+					for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+					{
+						if (this.gc.playerAgentList[m] != myAgent)
+						{
+							base.StartCoroutine(this.SkillPointsLate(this.gc.playerAgentList[m], myQuest, false));
 						}
 					}
 				}
-				else if ((this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
-				{
-					base.StartCoroutine(this.GetTwitchReward(myAgent, myQuest));
-				}
 			}
-			if (myQuest.hasQuestGiver)
+			catch
 			{
-				myAgent.missionElectionBonus = true;
-				if (this.gc.serverPlayer && !myAgent.localPlayer)
-				{
-					myAgent.objectMult.CallRpcGiveMissionElectionBonus();
-				}
-			}
-			base.StartCoroutine(this.SkillPointsLate(myAgent, myQuest, true));
-			if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
-			{
-				for (int m = 0; m < this.gc.playerAgentList.Count; m++)
-				{
-					if (this.gc.playerAgentList[m] != myAgent)
-					{
-						base.StartCoroutine(this.SkillPointsLate(this.gc.playerAgentList[m], myQuest, false));
-					}
-				}
+				Debug.LogError("Complete Quest Error 7");
 			}
 			base.StartCoroutine(this.gc.mainGUI.questNotification.MissionComplete(myQuest.reward1, myQuest.reward2, myAgent, myQuest));
-			if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime"))
+			try
 			{
-				this.gc.clock.AddMoreTime(60, true, myAgent);
+				if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime"))
+				{
+					this.gc.clock.AddMoreTime(60, true, myAgent);
+				}
+				myQuest.questStatus = "Done";
+				myQuest.questStatusCode = questStatusType.Done;
+				this.RemoveQuest(myAgent, myQuest);
+				if (myQuest.questGiver != null)
+				{
+					myQuest.questGiver.questGiverQuest = null;
+					myQuest.questEnder.questEnderQuest = null;
+				}
+				if (!this.gc.multiplayerMode)
+				{
+					this.gc.playerAgent.mainGUI.HideQuestSheet();
+				}
 			}
-			myQuest.questStatus = "Done";
-			myQuest.questStatusCode = questStatusType.Done;
-			this.RemoveQuest(myAgent, myQuest);
-			if (myQuest.questGiver != null)
+			catch
 			{
-				myQuest.questGiver.questGiverQuest = null;
-				myQuest.questEnder.questEnderQuest = null;
-			}
-			if (!this.gc.multiplayerMode)
-			{
-				this.gc.playerAgent.mainGUI.HideQuestSheet();
+				Debug.LogError("Complete Quest Error 8");
 			}
 		}
 	}

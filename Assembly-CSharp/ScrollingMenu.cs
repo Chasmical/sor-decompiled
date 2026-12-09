@@ -5148,7 +5148,7 @@ public class ScrollingMenu : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs")
+		if ((this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs") && (this.gc.playerAgent.mainGUI.openedScrollingMenu || this.gc.playerAgent.mainGUI.openedScrollingMenuPersonal))
 		{
 			if (this.gc.playerControl.pressButtonDown("UIExtra2", this.gc.playerAgent) && this.gc.playerAgent.controllerType != "Keyboard")
 			{

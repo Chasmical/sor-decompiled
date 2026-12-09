@@ -16,7 +16,7 @@ namespace Google2u
 			"SecretAgent", "Slavemaster", "Soldier", "Spy", "Thief", "Vampire", "Vigilante", "Werewolf", "WerewolfB", "Worker",
 			"Wrestler", "Zombie", "Mafia", "UpperCruster", "Slave_Chinese", "FormerSlave_Chinese", "Slavemaster_Chinese", "Cop_Chinese", "Cop2_Chinese", "Cannibal_Chinese",
 			"Zombie_Chinese", "Gangbanger_Chinese", "GangbangerB_Chinese", "DrugDealer_Chinese", "Clerk", "CopBot", "Nature", "Self", "ButlerBot", "Mayor",
-			"Guard2", "Dealer", "Gangbanger_N", "GangbangerB_N", "CopBot_Chinese", "NEEDSTRANSLATION", "RobotPlayer_F", "Courier_F", "BlueCollars", "BusinessOwners",
+			"Guard2", "Dealer", "Gangbanger_N", "GangbangerB_N", "CopBot_Chinese", "NEEDSTRANSLATION", "RobotPlayer", "Courier_F", "BlueCollars", "BusinessOwners",
 			"Creatures", "Entertainers", "Fighters", "GangbangerType", "GuardType", "SlumsAgent", "ParkAgent", "ParkHomeAgent", "UptownHomeAgent", "CaveAgent",
 			"DowntownAgent", "UptownAgent", "HideoutAgent", "HideoutAgentIndustrial", "Hooligans", "HooligansNoGangbangers", "LawWorkers", "LabSpecimens", "WhiteCollars", "Kidnapped",
 			"ArenaBattler", "PlayerChooses", "None", "WallSpawnSometimes"
@@ -178,7 +178,7 @@ namespace Google2u
 			GangbangerB_N,
 			CopBot_Chinese,
 			NEEDSTRANSLATION,
-			RobotPlayer_F,
+			RobotPlayer,
 			Courier_F,
 			BlueCollars,
 			BusinessOwners,

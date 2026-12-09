@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Steamworks;
 
 [Serializable]
 public class SaveCharacterData
@@ -45,4 +46,6 @@ public class SaveCharacterData
 	public string startingHeadPiece;
 
 	public bool exceededPoints;
+
+	public PublishedFileId_t publishedFileID;
 }

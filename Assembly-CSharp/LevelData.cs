@@ -6,6 +6,8 @@ public class LevelData
 {
 	public string levelName;
 
+	public string levelTitle;
+
 	public List<ChunkData> chunkList = new List<ChunkData>();
 
 	public List<LevelEditorTileChunk> chunkTiles = new List<LevelEditorTileChunk>();
@@ -23,6 +25,8 @@ public class LevelData
 	public bool randomizeLevelContent;
 
 	public bool randomizeQuests;
+
+	public bool allowTeleport;
 
 	public int levelTheme;
 }

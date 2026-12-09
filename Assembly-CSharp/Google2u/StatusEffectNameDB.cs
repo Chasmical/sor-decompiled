@@ -42,8 +42,8 @@ namespace Google2u
 			"FireproofSkin2", "FightsFires", "StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull",
 			"TranqDartsWorkFaster", "StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait",
 			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "NEEDSTRANSLATION", "BlockDebuffs", "Revenue", "OweCops1", "OweCops2", "MustPayCops",
-			"Shakedowner", "Shakedowner2", "Mugger", "Mugger2", "MoreHealthFromPowerSap_F", "MoreDamagePowerSap_F", "Rechargeable_F", "Rechargeable2_F", "Electronic_F", "Bodyguard_F",
-			"RollerSkates_F", "DeliverPackage_F"
+			"Shakedowner", "Shakedowner2", "Mugger", "Mugger2", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
+			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard_F", "RollerSkates_F", "DeliverPackage_F"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -460,11 +460,15 @@ namespace Google2u
 			Shakedowner2,
 			Mugger,
 			Mugger2,
-			MoreHealthFromPowerSap_F,
-			MoreDamagePowerSap_F,
-			Rechargeable_F,
-			Rechargeable2_F,
-			Electronic_F,
+			MoreHealthFromPowerSap,
+			MoreDamagePowerSap,
+			Rechargeable,
+			Rechargeable2,
+			Electronic,
+			ChargeLevel1,
+			ChargeLevel2,
+			ChargeLevel3,
+			ChargeLevel4,
 			Bodyguard_F,
 			RollerSkates_F,
 			DeliverPackage_F

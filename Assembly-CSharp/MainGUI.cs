@@ -2705,6 +2705,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterCreationScript.CloseSavePrompt();
 			return;
 		}
+		if (this.characterCreationScript.selectedSpace == "WorkshopSubmitPrompt")
+		{
+			this.characterCreationScript.CloseWorkshopSubmitPrompt();
+			return;
+		}
 		if (this.characterCreationScript.selectedSpace == "ClearCharacterPrompt")
 		{
 			this.characterCreationScript.CloseClearCharacterPrompt();
@@ -2720,9 +2725,26 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterCreationScript.CloseNotification();
 			return;
 		}
-		if (this.characterCreationScript.showingCharacterCreation)
+		if (this.characterCreationScript.showingCharacterCreation && !this.characterCreationScript.submittedWorkshopContent)
 		{
-			this.characterCreationScript.OpenCancelPrompt();
+			if (!this.characterCreationScript.submittingWorkshopContent)
+			{
+				if (this.characterCreationScript.workshopSubmission.activeSelf)
+				{
+					if (this.characterCreationScript.workshopSubmitPrompt.gameObject.activeSelf)
+					{
+						this.characterCreationScript.CloseWorkshopSubmitPrompt();
+					}
+					else
+					{
+						this.characterCreationScript.CloseWorkshopSubmission();
+					}
+				}
+				else
+				{
+					this.characterCreationScript.OpenCancelPrompt();
+				}
+			}
 			return;
 		}
 		if (this.openedCharacterCreation && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("OpenMenu"))

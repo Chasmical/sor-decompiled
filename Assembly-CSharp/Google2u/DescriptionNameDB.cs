@@ -72,9 +72,9 @@ namespace Google2u
 			"ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "MonkeyBarrel", "AmmoCapacityMod", "RateOfFireMod",
 			"BodySwapper", "ExplosiveStimulator", "Fireworks", "WalkieTalkie", "MemoryEraser", "GrenadeWarp", "BloodBag", "RubberBulletsMod", "Antidote", "BooUrn",
 			"Revolver", "BlockDebuffs", "NEEDSTRANSLATION", "Mafia", "Revenue", "OweCops1", "OweCops2", "MustPayCops", "Shakedowner", "Shakedowner2",
-			"Mugger", "Mugger2", "PowerSap_F", "MoreHealthFromPowerSap_F", "MoreDamagePowerSap_F", "Rechargeable_F", "Rechargeable2_F", "Electronic_F", "Bodyguard_F", "BodyguardTether_F",
-			"BloodTransfusionKit_F", "ProtectiveShell_F", "RollerSkates_F", "DeliverPackage_F", "DeliveryApp_F", "CourierPackage", "CourierPackageBroken_F", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese",
-			"CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
+			"Mugger", "Mugger2", "RobotPlayer", "PowerSap", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
+			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard_F", "BodyguardTether_F", "BloodTransfusionKit_F", "ProtectiveShell_F", "RollerSkates_F", "DeliverPackage_F", "DeliveryApp_F",
+			"CourierPackage", "CourierPackageBroken_F", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -789,12 +789,17 @@ namespace Google2u
 			Shakedowner2,
 			Mugger,
 			Mugger2,
-			PowerSap_F,
-			MoreHealthFromPowerSap_F,
-			MoreDamagePowerSap_F,
-			Rechargeable_F,
-			Rechargeable2_F,
-			Electronic_F,
+			RobotPlayer,
+			PowerSap,
+			MoreHealthFromPowerSap,
+			MoreDamagePowerSap,
+			Rechargeable,
+			Rechargeable2,
+			Electronic,
+			ChargeLevel1,
+			ChargeLevel2,
+			ChargeLevel3,
+			ChargeLevel4,
 			Bodyguard_F,
 			BodyguardTether_F,
 			BloodTransfusionKit_F,

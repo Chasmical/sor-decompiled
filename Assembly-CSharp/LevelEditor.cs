@@ -51,6 +51,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public tk2dTileMap tilemapPatrolPoint;
 
+	public tk2dTileMap tilemapItem;
+
 	public tk2dTileMap tilemapLight;
 
 	public tk2dTileMap tilemapObject;
@@ -72,6 +74,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public GameObject tilemapWallRenderData;
 
 	public GameObject tilemapPatrolPointRenderData;
+
+	public GameObject tilemapItemRenderData;
 
 	public GameObject tilemapLightRenderData;
 
@@ -103,6 +107,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public List<LevelEditorTile> patrolPointTiles = new List<LevelEditorTile>();
 
+	public List<LevelEditorTile> itemTiles = new List<LevelEditorTile>();
+
 	public List<LevelEditorTile> chunkTiles = new List<LevelEditorTile>();
 
 	public List<ChunkData> chunkDataLevelList = new List<ChunkData>();
@@ -125,11 +131,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public bool curRandomizeQuests;
 
+	public bool curAllowTeleport;
+
 	public int curLevelTheme;
 
 	public List<string> curLevelNameList = new List<string>();
 
 	public List<LevelData> curLevelList = new List<LevelData>();
+
+	public List<ChunkPackData> curChunkPackToCampaignList = new List<ChunkPackData>();
 
 	public List<string> curCampaignMutatorList = new List<string>();
 
@@ -159,11 +169,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public int curVersionNum;
 
+	public bool curUseOnlyChunkPacks;
+
 	public string testingCharacter;
 
 	public SaveCharacterData testingCustomCharacterData;
 
 	public string chunkName;
+
+	public string levelTitle;
 
 	public int chunkShape;
 
@@ -179,7 +193,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public bool holdingRightMouse;
 
+	public bool usingSquare;
+
 	public bool deselecting;
+
+	public bool clickedOverInterface;
 
 	public string mode;
 
@@ -223,6 +241,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private GameObject patrolPointsButton;
 
+	private GameObject itemsButton;
+
 	private GameObject chunksButton;
 
 	private GameObject levelsButton;
@@ -249,6 +269,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private GameObject patrolPointInterface;
 
+	private GameObject itemInterface;
+
 	private GameObject chunkInterface;
 
 	private GameObject chunkEditingButtons;
@@ -267,6 +289,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private List<GameObject> questSelectionBoxes;
 
+	private RectTransform squareSelect;
+
+	private RectTransform squareSelect2;
+
 	private GameObject initialSelection;
 
 	private InputField chunkShapeField;
@@ -277,9 +303,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private InputField chunkNameField;
 
+	private InputField levelTitleField;
+
 	private GameObject notification;
 
 	private Text notificationText;
+
+	private GameObject longDescription;
+
+	private Text longDescriptionText;
 
 	private GameObject helpScreen;
 
@@ -399,6 +431,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private InputField extraVarObject;
 
+	private InputField extraVarStringObject;
+
+	private InputField extraVarString2Object;
+
+	private InputField extraVarString3Object;
+
 	private InputField directionObject;
 
 	private InputField oneOfEachSceneObject;
@@ -416,6 +454,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	private InputField ownerIDAgent;
 
 	private InputField extraVarAgent;
+
+	private InputField extraVarStringAgent;
+
+	private InputField extraVarString2Agent;
+
+	private InputField extraVarString3Agent;
 
 	private InputField defaultGoalAgent;
 
@@ -451,6 +495,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private InputField pointNumPatrolPoint;
 
+	private InputField tileNameItem;
+
+	private InputField spawnChanceItem;
+
+	private InputField ownedByIDItem;
+
+	private InputField objectCountItem;
+
 	private InputField tileNameChunk;
 
 	private InputField tileNameChunkSelect;
@@ -485,9 +537,17 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private string curNotificationType;
 
+	private Vector3 squareSelectStart;
+
+	private Vector3 squareSelectEnd;
+
 	public int previousMouseTileX;
 
 	public int previousMouseTileY;
+
+	public float previousMousePosX;
+
+	public float previousMousePosY;
 
 	private void Awake()
 	{
@@ -523,6 +583,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.tilemapFloor3 = this.levelEditorTileMaps.transform.Find("LevelEditorFloor3Tiles").GetComponent<tk2dTileMap>();
 			this.tilemapWall = this.levelEditorTileMaps.transform.Find("LevelEditorWallTiles").GetComponent<tk2dTileMap>();
 			this.tilemapPatrolPoint = this.levelEditorTileMaps.transform.Find("LevelEditorPatrolPointTiles").GetComponent<tk2dTileMap>();
+			this.tilemapItem = this.levelEditorTileMaps.transform.Find("LevelEditorItemTiles").GetComponent<tk2dTileMap>();
 			this.tilemapLight = this.levelEditorTileMaps.transform.Find("LevelEditorLightTiles").GetComponent<tk2dTileMap>();
 			this.tilemapObject = this.levelEditorTileMaps.transform.Find("LevelEditorObjectTiles").GetComponent<tk2dTileMap>();
 			this.tilemapAgent = this.levelEditorTileMaps.transform.Find("LevelEditorAgentTiles").GetComponent<tk2dTileMap>();
@@ -534,6 +595,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.tilemapFloor3RenderData = this.levelEditorTileMaps.transform.Find("LevelEditorFloor3Tiles Render Data").gameObject;
 			this.tilemapWallRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorWallTiles Render Data").gameObject;
 			this.tilemapPatrolPointRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorPatrolPointTiles Render Data").gameObject;
+			this.tilemapItemRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorItemTiles Render Data").gameObject;
 			this.tilemapLightRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorLightTiles Render Data").gameObject;
 			this.tilemapObjectRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorObjectTiles Render Data").gameObject;
 			this.tilemapAgentRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorAgentTiles Render Data").gameObject;
@@ -555,6 +617,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.agentsButton = this.chunkEditingButtons.transform.Find("AgentsButton").gameObject;
 			this.lightsButton = this.chunkEditingButtons.transform.Find("LightsButton").gameObject;
 			this.patrolPointsButton = this.chunkEditingButtons.transform.Find("PatrolPointsButton").gameObject;
+			this.itemsButton = this.chunkEditingButtons.transform.Find("ItemsButton").gameObject;
 			this.chunksButton = this.objectTypeButtons.transform.Find("ModeButtons").transform.Find("ChunksButton").gameObject;
 			this.levelsButton = this.objectTypeButtons.transform.Find("ModeButtons").transform.Find("LevelsButton").gameObject;
 			this.campaignsButton = this.objectTypeButtons.transform.Find("ModeButtons").transform.Find("CampaignsButton").gameObject;
@@ -568,6 +631,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.agentInterface = this.levelEditorInterfaces.transform.Find("LevelEditorAgentInterface").gameObject;
 			this.lightInterface = this.levelEditorInterfaces.transform.Find("LevelEditorLightInterface").gameObject;
 			this.patrolPointInterface = this.levelEditorInterfaces.transform.Find("LevelEditorPatrolPointInterface").gameObject;
+			this.itemInterface = this.levelEditorInterfaces.transform.Find("LevelEditorItemInterface").gameObject;
 			this.chunkInterface = this.levelEditorInterfaces.transform.Find("LevelEditorChunkInterface").gameObject;
 			this.chunkSelectionBox = base.transform.Find("ChunkSelectionBox").gameObject;
 			this.chunkSelectionBox.SetActive(true);
@@ -576,6 +640,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.chunkSelectionBox.transform.SetParent(this.gc.worldSpaceGUI.transform);
 			this.chunkSelectionBox2.transform.SetParent(this.gc.worldSpaceGUI.transform);
 			this.questSelectionBoxes = new List<GameObject>();
+			this.squareSelect = GameObject.Find("OverlayGUI").transform.Find("SquareSelect").GetComponent<RectTransform>();
+			this.squareSelect2 = GameObject.Find("OverlayGUI").transform.Find("SquareSelect2").GetComponent<RectTransform>();
 			this.modeText = base.transform.Find("OtherText").transform.Find("ModeText").GetComponent<Text>();
 			this.drawSelectButton = base.transform.Find("OtherText").transform.Find("DrawSelectButton").gameObject;
 			this.interfaceTypeText = base.transform.Find("OtherText").transform.Find("InterfaceTypeText").GetComponent<Text>();
@@ -599,6 +665,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.inputFieldList.Add(this.chunkDescriptionField);
 			this.inputFieldList.Add(this.chunkSpecialTypeField);
 			this.inputFieldList.Add(this.chunkNameField);
+			this.levelTitleField = base.transform.Find("ObjectTypeButtons").transform.Find("LevelEditingButtons").transform.Find("LevelTitle").GetComponent<InputField>();
+			this.inputFieldList.Add(this.levelTitleField);
 			this.yesNoSelection = base.transform.Find("YesNoLevelEditor").gameObject;
 			this.extraBackground = base.transform.Find("ExtraBackground").gameObject;
 			this.notification = base.transform.Find("NotificationLevelEditor").gameObject;
@@ -606,6 +674,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.helpScreen = base.transform.Find("HelpScreenLevelEditor").gameObject;
 			this.helpScreenText = this.helpScreen.transform.Find("ScrollView").transform.Find("HelpScreenText").GetComponent<Text>();
 			this.scrollBarHelp = this.helpScreen.transform.Find("Scrollbar").GetComponent<Scrollbar>();
+			this.longDescription = base.transform.Find("LongDescriptionLevelEditor").gameObject;
+			this.longDescriptionText = this.longDescription.transform.Find("LongDescriptionText").GetComponent<Text>();
 			this.workshopSubmission = base.transform.Find("WorkshopSubmission").gameObject;
 			this.workshopSubmissionOverlay = base.transform.Find("WorkshopSubmissionOverlay").gameObject;
 			this.loadMenu = base.transform.Find("LevelEditorLoadChunk").gameObject;
@@ -655,6 +725,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.importantObject = this.objectInterface.transform.Find("ImportantObject").GetComponent<InputField>();
 			this.ownedByIDObject = this.objectInterface.transform.Find("OwnedByIDObject").GetComponent<InputField>();
 			this.extraVarObject = this.objectInterface.transform.Find("ExtraVarObject").GetComponent<InputField>();
+			this.extraVarStringObject = this.objectInterface.transform.Find("ExtraVarStringObject").GetComponent<InputField>();
+			this.extraVarString2Object = this.objectInterface.transform.Find("ExtraVarString2Object").GetComponent<InputField>();
+			this.extraVarString3Object = this.objectInterface.transform.Find("ExtraVarString3Object").GetComponent<InputField>();
 			this.directionObject = this.objectInterface.transform.Find("DirectionObject").GetComponent<InputField>();
 			this.oneOfEachSceneObject = this.objectInterface.transform.Find("OneOfEachSceneObject").GetComponent<InputField>();
 			this.inputFieldList.Add(this.tileNameObject);
@@ -662,6 +735,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.inputFieldList.Add(this.importantObject);
 			this.inputFieldList.Add(this.ownedByIDObject);
 			this.inputFieldList.Add(this.extraVarObject);
+			this.inputFieldList.Add(this.extraVarStringObject);
+			this.inputFieldList.Add(this.extraVarString2Object);
+			this.inputFieldList.Add(this.extraVarString3Object);
 			this.inputFieldList.Add(this.directionObject);
 			this.inputFieldList.Add(this.oneOfEachSceneObject);
 			this.tileNameAgent = this.agentInterface.transform.Find("TileNameAgent").GetComponent<InputField>();
@@ -671,6 +747,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.importantAgent = this.agentInterface.transform.Find("ImportantAgent").GetComponent<InputField>();
 			this.ownerIDAgent = this.agentInterface.transform.Find("OwnerIDAgent").GetComponent<InputField>();
 			this.extraVarAgent = this.agentInterface.transform.Find("ExtraVarAgent").GetComponent<InputField>();
+			this.extraVarStringAgent = this.agentInterface.transform.Find("ItemsAgent").GetComponent<InputField>();
+			this.extraVarString2Agent = this.agentInterface.transform.Find("ItemsAgent2").GetComponent<InputField>();
+			this.extraVarString3Agent = this.agentInterface.transform.Find("ItemsAgent3").GetComponent<InputField>();
 			this.defaultGoalAgent = this.agentInterface.transform.Find("DefaultGoalAgent").GetComponent<InputField>();
 			this.protectsPropertyAgent = this.agentInterface.transform.Find("ProtectsPropertyAgent").GetComponent<InputField>();
 			this.patrolNumAgent = this.agentInterface.transform.Find("PatrolNumAgent").GetComponent<InputField>();
@@ -684,6 +763,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.inputFieldList.Add(this.importantAgent);
 			this.inputFieldList.Add(this.ownerIDAgent);
 			this.inputFieldList.Add(this.extraVarAgent);
+			this.inputFieldList.Add(this.extraVarStringAgent);
+			this.inputFieldList.Add(this.extraVarString2Agent);
+			this.inputFieldList.Add(this.extraVarString3Agent);
 			this.inputFieldList.Add(this.defaultGoalAgent);
 			this.inputFieldList.Add(this.protectsPropertyAgent);
 			this.inputFieldList.Add(this.patrolNumAgent);
@@ -712,6 +794,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.inputFieldList.Add(this.spawnChancePatrolPoint);
 			this.inputFieldList.Add(this.patrolNumPatrolPoint);
 			this.inputFieldList.Add(this.pointNumPatrolPoint);
+			this.tileNameItem = this.itemInterface.transform.Find("TileNameItem").GetComponent<InputField>();
+			this.spawnChanceItem = this.itemInterface.transform.Find("SpawnChanceItem").GetComponent<InputField>();
+			this.ownedByIDItem = this.itemInterface.transform.Find("OwnedByIDItem").GetComponent<InputField>();
+			this.objectCountItem = this.itemInterface.transform.Find("ObjectCountItem").GetComponent<InputField>();
+			this.inputFieldList.Add(this.tileNameItem);
+			this.inputFieldList.Add(this.spawnChanceItem);
+			this.inputFieldList.Add(this.ownedByIDItem);
+			this.inputFieldList.Add(this.objectCountItem);
 			this.tileNameChunk = this.chunkInterface.transform.Find("TileNameChunk").GetComponent<InputField>();
 			this.tileNameChunkSelect = this.chunkInterface.transform.Find("TileNameChunkSelect").GetComponent<InputField>();
 			this.rotationChunk = this.chunkInterface.transform.Find("RotationChunk").GetComponent<InputField>();
@@ -759,6 +849,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.agentTiles.Clear();
 		this.lightTiles.Clear();
 		this.patrolPointTiles.Clear();
+		this.itemTiles.Clear();
 		this.chunkTiles.Clear();
 		this.CreateTileLayer("Walls");
 		this.CreateTileLayer("Floors");
@@ -768,6 +859,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.CreateTileLayer("Agents");
 		this.CreateTileLayer("Lights");
 		this.CreateTileLayer("PatrolPoints");
+		this.CreateTileLayer("Items");
 		this.CreateTileLayer("Level");
 		this.ClearAllTiles();
 		this.ShowAllLayers();
@@ -876,7 +968,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			num = 32;
 			num2 = 32;
 		}
-		if (tileLayerName == "Objects" || tileLayerName == "Agents")
+		if (tileLayerName == "Objects" || tileLayerName == "Agents" || tileLayerName == "Items")
 		{
 			gameObject = this.levelEditorTileAgentObject;
 		}
@@ -937,6 +1029,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					levelEditorTile.tileMap = this.tilemapPatrolPoint;
 					levelEditorTile.spriteCollectionData = this.interfaceSprites;
 					break;
+				case "Items":
+					this.itemTiles.Add(levelEditorTile);
+					levelEditorTile.tileMap = this.tilemapItem;
+					levelEditorTile.spriteCollectionData = this.itemSprites;
+					break;
 				case "Level":
 					this.chunkTiles.Add(levelEditorTile);
 					break;
@@ -972,12 +1069,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			levelEditorTile.ownerID = 0;
 			levelEditorTile.ownedByID = 0;
 			levelEditorTile.extraVar = 0;
+			levelEditorTile.extraVarString = string.Empty;
+			levelEditorTile.extraVarString2 = string.Empty;
+			levelEditorTile.extraVarString3 = string.Empty;
 			levelEditorTile.multipleInChunk = 0;
 			levelEditorTile.prison = 0;
 			levelEditorTile.floorLayer = 0;
 			levelEditorTile.protectsProperty = 0;
 			levelEditorTile.patrolNum = 0;
 			levelEditorTile.pointNum = 0;
+			levelEditorTile.objectCount = 0;
 			levelEditorTile.oneOfEachScene = string.Empty;
 			levelEditorTile.direction = string.Empty;
 			levelEditorTile.defaultGoal = string.Empty;
@@ -1060,6 +1161,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			for (int l = 0; l < 320; l++)
 			{
 				this.tilemapPatrolPoint.ClearTile(k, l, 0);
+				this.tilemapItem.ClearTile(k, l, 0);
 				this.tilemapLight.ClearTile(k, l, 0);
 				this.tilemapObject.ClearTile(k, l, 0);
 				this.tilemapAgent.ClearTile(k, l, 0);
@@ -1073,6 +1175,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.tilemapFloor3.Build();
 		this.tilemapWall.Build();
 		this.tilemapPatrolPoint.Build();
+		this.tilemapItem.Build();
 		this.tilemapLight.Build();
 		this.tilemapObject.Build();
 		this.tilemapAgent.Build();
@@ -1222,6 +1325,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.agentInterface.SetActive(false);
 		this.lightInterface.SetActive(false);
 		this.patrolPointInterface.SetActive(false);
+		this.itemInterface.SetActive(false);
 		this.chunkInterface.SetActive(false);
 		Color blue = Color.blue;
 		this.wallsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = blue;
@@ -1232,6 +1336,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.agentsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = blue;
 		this.lightsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = blue;
 		this.patrolPointsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = blue;
+		this.itemsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = blue;
 		this.chunkSelectionBox.SetActive(false);
 		this.chunkSelectionBox2.SetActive(false);
 	}
@@ -1383,6 +1488,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.patrolPointsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = Color.white;
 	}
 
+	public void PressedItemsButton()
+	{
+		this.currentInterface = "Items";
+		this.currentLayer = "Items";
+		this.DeactivateInterfaces();
+		this.ClearSelections(true);
+		this.itemInterface.SetActive(true);
+		this.itemsButton.transform.Find("ButtonEdges").GetComponent<Image>().color = Color.white;
+	}
+
 	public void PressedChunksButton()
 	{
 		if (this.levelMode || this.campaignMode || this.chunkPacksMode)
@@ -1404,8 +1519,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.campaignEditingButtons.SetActive(false);
 		this.chunkPackEditingButtons.SetActive(false);
 		this.DeactivateLoadMenu();
+		this.chunkSelectionBox.transform.localScale = new Vector2(16f, 16f);
+		this.chunkSelectionBox.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
+		this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 16f);
+		this.chunkSelectionBox2.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
 		this.chunkName = string.Empty;
 		this.chunkNameField.text = string.Empty;
+		this.levelTitle = string.Empty;
+		this.levelTitleField.text = string.Empty;
 		this.chunkDescription = string.Empty;
 		this.chunkDescriptionField.text = "None";
 		this.SetNameText(this.chunkDescriptionField, "None", "Interface");
@@ -1452,8 +1573,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.campaignEditingButtons.SetActive(false);
 		this.chunkPackEditingButtons.SetActive(false);
 		this.DeactivateLoadMenu();
+		this.chunkSelectionBox.transform.localScale = new Vector2(16f, 16f);
+		this.chunkSelectionBox.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
+		this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 16f);
+		this.chunkSelectionBox2.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
 		this.chunkName = string.Empty;
 		this.chunkNameField.text = string.Empty;
+		this.levelTitle = string.Empty;
+		this.levelTitleField.text = string.Empty;
 		this.chunkDescription = string.Empty;
 		this.chunkDescriptionField.text = string.Empty;
 		this.SetNameText(this.chunkDescriptionField, string.Empty, "Object");
@@ -1486,6 +1613,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.curLevelDifficulty = 0;
 		this.curRandomizeLevelContent = false;
 		this.curRandomizeQuests = false;
+		this.curAllowTeleport = false;
 		this.curLevelTheme = 0;
 		this.loadedChunkData = null;
 		this.chunkIDCount = 0;
@@ -1568,12 +1696,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.DeactivateLoadMenu();
 		this.chunkName = string.Empty;
 		this.chunkNameField.text = string.Empty;
+		this.levelTitle = string.Empty;
+		this.levelTitleField.text = string.Empty;
 		this.chunkDescription = string.Empty;
 		this.chunkDescriptionField.text = string.Empty;
 		this.SetNameText(this.chunkDescriptionField, string.Empty, "Object");
 		this.chunkSpecialTypeField.text = "0";
 		this.SetNameText(this.chunkSpecialTypeField, "0", "Interface");
 		this.modeText.text = string.Empty;
+		this.curUseOnlyChunkPacks = false;
 		this.chunkDescriptionField.gameObject.SetActive(false);
 		this.chunkSpecialTypeField.gameObject.SetActive(false);
 		this.helpButtonChunk.SetActive(false);
@@ -1585,6 +1716,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.curLevelNameList.Add("None");
 		}
 		this.curLevelList.Clear();
+		this.curChunkPackToCampaignList.Clear();
 		this.curCampaignMutatorList.Clear();
 		this.curCampaignCharacter = string.Empty;
 		this.curCampaignCharacter2 = string.Empty;
@@ -1628,6 +1760,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.DeactivateLoadMenu();
 		this.chunkName = string.Empty;
 		this.chunkNameField.text = string.Empty;
+		this.levelTitle = string.Empty;
+		this.levelTitleField.text = string.Empty;
 		this.chunkDescription = string.Empty;
 		this.chunkDescriptionField.text = string.Empty;
 		this.SetNameText(this.chunkDescriptionField, string.Empty, "Object");
@@ -1654,6 +1788,515 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.staticChunkDifficultyButton.gameObject.SetActive(false);
 		this.lightingButton.transform.localPosition = new Vector3(-154.5f, 1010.7f, 0f);
 		this.helpScreenButtonPlay.transform.localPosition = new Vector3(-154.5f, 970.7f, 0f);
+	}
+
+	public void PressedRefreshChunksInLevels()
+	{
+		this.OpenYesNoSelection("RefreshChunksInLevelsYesNo");
+	}
+
+	public void RefreshChunksInLevels()
+	{
+		if (this.CheckCanSave())
+		{
+			ChunkData chunkData = this.SaveChunkData(false, false);
+			string text = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text + "/Levels/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Levels/");
+			}
+			if (!Directory.Exists(text + "/Levels/"))
+			{
+				Debug.LogError("Could not create directory");
+				return;
+			}
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Levels/");
+			FileInfo[] files = directoryInfo2.GetFiles();
+			this.numButtonsLoad = (float)files.Length;
+			List<LevelData> list = new List<LevelData>();
+			List<string> list2 = new List<string>();
+			List<string> list3 = new List<string>();
+			List<LevelData> list4 = new List<LevelData>();
+			int num = 0;
+			while ((float)num < this.numButtonsLoad)
+			{
+				string text2 = files[num].Name.ToString();
+				if (!text2.Contains("Backup") && File.Exists(text + "/Levels/" + text2))
+				{
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(text + "/Levels/" + text2, FileMode.Open);
+						LevelData levelData = (LevelData)binaryFormatter.Deserialize(fileStream);
+						for (int i = 0; i < levelData.chunkList.Count; i++)
+						{
+							if (levelData.chunkList[i].chunkName == this.chunkNameField.text)
+							{
+								list2.Add(text + "/Levels/" + text2);
+								list4.Add(levelData);
+								break;
+							}
+						}
+						fileStream.Close();
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load level data: " + text2);
+					}
+				}
+				num++;
+			}
+			for (int j = 0; j < list2.Count; j++)
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					FileStream fileStream2 = File.Create(list2[j]);
+					for (int k = 0; k < list4[j].chunkList.Count; k++)
+					{
+						if (list4[j].chunkList[k].chunkName == this.chunkNameField.text)
+						{
+							list4[j].chunkList[k] = chunkData;
+						}
+					}
+					binaryFormatter2.Serialize(fileStream2, list4[j]);
+					fileStream2.Close();
+					Debug.Log("SET: " + list4[j].levelName);
+					if (!list3.Contains(list4[j].levelName))
+					{
+						list3.Add(list4[j].levelName);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't refresh: " + list2[j]);
+				}
+			}
+			string text3 = string.Empty;
+			text3 += "\n";
+			for (int l = 0; l < list3.Count; l++)
+			{
+				string text4 = list3[l];
+				text3 = text3 + text4 + ".dat";
+				if (l != list3.Count - 1)
+				{
+					text3 += ", ";
+				}
+			}
+			this.OpenNotification("RefreshedChunksInLevels", text3);
+		}
+	}
+
+	public void PressedRefreshChunksInCampaigns()
+	{
+		this.OpenYesNoSelection("RefreshChunksInCampaignsYesNo");
+	}
+
+	public void RefreshChunksInCampaigns()
+	{
+		if (this.CheckCanSave())
+		{
+			ChunkData chunkData = this.SaveChunkData(false, false);
+			List<CampaignData> list = new List<CampaignData>();
+			List<string> list2 = new List<string>();
+			List<string> list3 = new List<string>();
+			List<CampaignData> list4 = new List<CampaignData>();
+			string text = "/Campaigns/";
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text2 + text))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text2 + text);
+			}
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text2 + text);
+			DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+			this.numButtonsLoad = (float)directories.Length;
+			List<string> list5 = new List<string>();
+			int num = 0;
+			while ((float)num < this.numButtonsLoad)
+			{
+				string text3 = directories[num].Name.ToString();
+				if (!text3.Contains("Backup") && Directory.Exists(text2 + text + text3) && File.Exists(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" })))
+				{
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }), FileMode.Open);
+						CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
+						for (int i = 0; i < campaignData.levelList.Count; i++)
+						{
+							LevelData levelData = campaignData.levelList[i];
+							for (int j = 0; j < levelData.chunkList.Count; j++)
+							{
+								if (levelData.chunkList[j].chunkName == this.chunkNameField.text)
+								{
+									list2.Add(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }));
+									list4.Add(campaignData);
+									break;
+								}
+							}
+						}
+						fileStream.Close();
+						list5.Add(text3);
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load campaign data: " + text3);
+					}
+				}
+				num++;
+			}
+			for (int k = 0; k < list2.Count; k++)
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					Debug.LogError(list2[k]);
+					FileStream fileStream2 = File.Create(list2[k]);
+					for (int l = 0; l < list4[k].levelList.Count; l++)
+					{
+						LevelData levelData2 = list4[k].levelList[l];
+						for (int m = 0; m < levelData2.chunkList.Count; m++)
+						{
+							if (levelData2.chunkList[m].chunkName == this.chunkNameField.text)
+							{
+								levelData2.chunkList[m] = chunkData;
+							}
+						}
+					}
+					binaryFormatter2.Serialize(fileStream2, list4[k]);
+					fileStream2.Close();
+					Debug.Log("SET: " + list4[k].campaignName);
+					if (!list3.Contains(list4[k].campaignName))
+					{
+						list3.Add(list4[k].campaignName);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't refresh: " + list2[k]);
+				}
+			}
+			string text4 = string.Empty;
+			text4 += "\n";
+			for (int n = 0; n < list3.Count; n++)
+			{
+				string text5 = list3[n];
+				text4 = text4 + text5 + ".dat";
+				if (n != list3.Count - 1)
+				{
+					text4 += ", ";
+				}
+			}
+			this.OpenNotification("RefreshedChunksInCampaigns", text4);
+		}
+	}
+
+	public void PressedRefreshChunksInChunkPacks()
+	{
+		this.OpenYesNoSelection("RefreshChunksInChunkPacksYesNo");
+	}
+
+	public void RefreshChunksInChunkPacks()
+	{
+		if (this.CheckCanSave())
+		{
+			ChunkData chunkData = this.SaveChunkData(false, false);
+			List<ChunkPackData> list = new List<ChunkPackData>();
+			List<string> list2 = new List<string>();
+			List<string> list3 = new List<string>();
+			List<ChunkPackData> list4 = new List<ChunkPackData>();
+			string text = "/ChunkPacks/";
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text2 + text))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text2 + text);
+			}
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text2 + text);
+			DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+			this.numButtonsLoad = (float)directories.Length;
+			List<string> list5 = new List<string>();
+			int num = 0;
+			while ((float)num < this.numButtonsLoad)
+			{
+				string text3 = directories[num].Name.ToString();
+				if (!text3.Contains("Backup") && Directory.Exists(text2 + text + text3) && File.Exists(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" })))
+				{
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }), FileMode.Open);
+						ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
+						for (int i = 0; i < chunkPackData.chunkList.Count; i++)
+						{
+							if (chunkPackData.chunkList[i].chunkName == this.chunkNameField.text)
+							{
+								list2.Add(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }));
+								list4.Add(chunkPackData);
+								break;
+							}
+						}
+						fileStream.Close();
+						list5.Add(text3);
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load chunk pack data: " + text3);
+					}
+				}
+				num++;
+			}
+			for (int j = 0; j < list2.Count; j++)
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					Debug.LogError(list2[j]);
+					FileStream fileStream2 = File.Create(list2[j]);
+					for (int k = 0; k < list4[j].chunkList.Count; k++)
+					{
+						if (list4[j].chunkList[k].chunkName == this.chunkNameField.text)
+						{
+							list4[j].chunkList[k] = chunkData;
+						}
+					}
+					binaryFormatter2.Serialize(fileStream2, list4[j]);
+					fileStream2.Close();
+					Debug.Log("SET: " + list4[j].chunkPackName);
+					if (!list3.Contains(list4[j].chunkPackName))
+					{
+						list3.Add(list4[j].chunkPackName);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't refresh: " + list2[j]);
+				}
+			}
+			string text4 = string.Empty;
+			text4 += "\n";
+			for (int l = 0; l < list3.Count; l++)
+			{
+				string text5 = list3[l];
+				text4 = text4 + text5 + ".dat";
+				if (l != list3.Count - 1)
+				{
+					text4 += ", ";
+				}
+			}
+			this.OpenNotification("RefreshedChunksInChunkPacks", text4);
+		}
+	}
+
+	public void PressedRefreshLevelsInCampaigns()
+	{
+		this.OpenYesNoSelection("RefreshLevelsInCampaignsYesNo");
+	}
+
+	public void RefreshLevelsInCampaigns()
+	{
+		if (this.CheckCanSave())
+		{
+			LevelData levelData = this.SaveLevel(false);
+			List<CampaignData> list = new List<CampaignData>();
+			List<string> list2 = new List<string>();
+			List<string> list3 = new List<string>();
+			List<CampaignData> list4 = new List<CampaignData>();
+			string text = "/Campaigns/";
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text2 + text))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text2 + text);
+			}
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text2 + text);
+			DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+			this.numButtonsLoad = (float)directories.Length;
+			List<string> list5 = new List<string>();
+			int num = 0;
+			while ((float)num < this.numButtonsLoad)
+			{
+				string text3 = directories[num].Name.ToString();
+				if (!text3.Contains("Backup") && Directory.Exists(text2 + text + text3) && File.Exists(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" })))
+				{
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }), FileMode.Open);
+						CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
+						for (int i = 0; i < campaignData.levelList.Count; i++)
+						{
+							if (campaignData.levelList[i].levelName == this.chunkNameField.text)
+							{
+								list2.Add(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }));
+								list4.Add(campaignData);
+								break;
+							}
+						}
+						fileStream.Close();
+						list5.Add(text3);
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load campaign data: " + text3);
+					}
+				}
+				num++;
+			}
+			for (int j = 0; j < list2.Count; j++)
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					Debug.LogError(list2[j]);
+					FileStream fileStream2 = File.Create(list2[j]);
+					for (int k = 0; k < list4[j].levelList.Count; k++)
+					{
+						if (list4[j].levelList[k].levelName == this.chunkNameField.text)
+						{
+							list4[j].levelList[k] = levelData;
+						}
+					}
+					binaryFormatter2.Serialize(fileStream2, list4[j]);
+					fileStream2.Close();
+					Debug.Log("SET: " + list4[j].campaignName);
+					if (!list3.Contains(list4[j].campaignName))
+					{
+						list3.Add(list4[j].campaignName);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't refresh: " + list2[j]);
+				}
+			}
+			string text4 = string.Empty;
+			text4 += "\n";
+			for (int l = 0; l < list3.Count; l++)
+			{
+				string text5 = list3[l];
+				text4 = text4 + text5 + ".dat";
+				if (l != list3.Count - 1)
+				{
+					text4 += ", ";
+				}
+			}
+			this.OpenNotification("RefreshedLevelsInCampaigns", text4);
+		}
+	}
+
+	public void PressedRefreshChunkPacksInCampaigns()
+	{
+		this.OpenYesNoSelection("RefreshChunkPacksInCampaignsYesNo");
+	}
+
+	public void RefreshChunkPacksInCampaigns()
+	{
+		if (this.CheckCanSave())
+		{
+			ChunkPackData chunkPackData = this.SaveChunkPack(false);
+			List<CampaignData> list = new List<CampaignData>();
+			List<string> list2 = new List<string>();
+			List<string> list3 = new List<string>();
+			List<CampaignData> list4 = new List<CampaignData>();
+			string text = "/Campaigns/";
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text2 + text))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text2 + text);
+			}
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text2 + text);
+			DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+			this.numButtonsLoad = (float)directories.Length;
+			List<string> list5 = new List<string>();
+			int num = 0;
+			while ((float)num < this.numButtonsLoad)
+			{
+				string text3 = directories[num].Name.ToString();
+				if (!text3.Contains("Backup") && Directory.Exists(text2 + text + text3) && File.Exists(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" })))
+				{
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }), FileMode.Open);
+						CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
+						for (int i = 0; i < campaignData.chunkPackToCampaignList.Count; i++)
+						{
+							if (campaignData.chunkPackToCampaignList[i].chunkPackName == this.chunkNameField.text)
+							{
+								list2.Add(string.Concat(new string[] { text2, text, text3, "/", text3, ".dat" }));
+								list4.Add(campaignData);
+								break;
+							}
+						}
+						fileStream.Close();
+						list5.Add(text3);
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load campaign data: " + text3);
+					}
+				}
+				num++;
+			}
+			for (int j = 0; j < list2.Count; j++)
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+					Debug.LogError(list2[j]);
+					FileStream fileStream2 = File.Create(list2[j]);
+					for (int k = 0; k < list4[j].chunkPackToCampaignList.Count; k++)
+					{
+						if (list4[j].chunkPackToCampaignList[k].chunkPackName == this.chunkNameField.text)
+						{
+							list4[j].chunkPackToCampaignList[k] = chunkPackData;
+						}
+					}
+					binaryFormatter2.Serialize(fileStream2, list4[j]);
+					fileStream2.Close();
+					Debug.Log("SET: " + list4[j].campaignName);
+					if (!list3.Contains(list4[j].campaignName))
+					{
+						list3.Add(list4[j].campaignName);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't refresh: " + list2[j]);
+				}
+			}
+			string text4 = string.Empty;
+			text4 += "\n";
+			for (int l = 0; l < list3.Count; l++)
+			{
+				string text5 = list3[l];
+				text4 = text4 + text5 + ".dat";
+				if (l != list3.Count - 1)
+				{
+					text4 += ", ";
+				}
+			}
+			this.OpenNotification("RefreshedChunkPacksInCampaigns", text4);
+		}
 	}
 
 	public void PressedRefreshChunks()
@@ -1920,6 +2563,81 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.OpenNotification("RefreshedLevels", text3);
 	}
 
+	public void PressedRefreshChunkPacks()
+	{
+		this.OpenYesNoSelection("RefreshChunkPacksYesNo");
+	}
+
+	public void RefreshChunkPacks()
+	{
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		if (!Directory.Exists(text + "/ChunkPacks/"))
+		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/ChunkPacks/");
+		}
+		if (!Directory.Exists(text + "/ChunkPacks/"))
+		{
+			Debug.LogError("Could not create directory");
+			return;
+		}
+		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/ChunkPacks/");
+		DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+		this.numButtonsLoad = (float)directories.Length;
+		List<ChunkPackData> list = new List<ChunkPackData>();
+		int num = 0;
+		while ((float)num < this.numButtonsLoad)
+		{
+			string text2 = directories[num].Name.ToString();
+			if (!text2.Contains("Backup") && File.Exists(string.Concat(new string[] { text, "/ChunkPacks/", text2, "/", text2, ".dat" })))
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(string.Concat(new string[] { text, "/ChunkPacks/", text2, "/", text2, ".dat" }), FileMode.Open);
+					list.Add((ChunkPackData)binaryFormatter.Deserialize(fileStream));
+					fileStream.Close();
+				}
+				catch
+				{
+					Debug.LogError("Couldn't load chunk pack data: " + text2);
+				}
+			}
+			num++;
+		}
+		List<string> list2 = new List<string>();
+		for (int i = 0; i < this.curChunkPackToCampaignList.Count; i++)
+		{
+			foreach (ChunkPackData chunkPackData in list)
+			{
+				if (this.curChunkPackToCampaignList[i].chunkPackName == chunkPackData.chunkPackName)
+				{
+					this.curChunkPackToCampaignList[i] = chunkPackData;
+					Debug.Log("SET: " + this.curChunkPackToCampaignList[i].chunkPackName);
+					if (!list2.Contains(this.curChunkPackToCampaignList[i].chunkPackName))
+					{
+						list2.Add(this.curChunkPackToCampaignList[i].chunkPackName);
+					}
+				}
+			}
+		}
+		string text3 = string.Empty;
+		text3 += "\n";
+		for (int j = 0; j < list2.Count; j++)
+		{
+			string text4 = list2[j];
+			text3 = text3 + text4 + ".dat";
+			if (j != list2.Count - 1)
+			{
+				text3 += ", ";
+			}
+		}
+		this.OpenNotification("RefreshedChunkPacks", text3);
+	}
+
 	public void PressedRefreshCustomCharacters()
 	{
 		this.OpenYesNoSelection("RefreshCustomCharactersYesNo");
@@ -1942,19 +2660,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			return;
 		}
 		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/Characters/");
-		FileInfo[] files = directoryInfo2.GetFiles();
-		this.numButtonsLoad = (float)files.Length;
+		DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+		this.numButtonsLoad = (float)directories.Length;
 		List<SaveCharacterData> list = new List<SaveCharacterData>();
 		int num = 0;
 		while ((float)num < this.numButtonsLoad)
 		{
-			string text2 = files[num].Name.ToString();
-			if (!text2.Contains("Backup") && File.Exists(text + "/CloudData/Characters/" + text2))
+			string text2 = directories[num].Name.ToString();
+			if (!text2.Contains("Backup") && File.Exists(string.Concat(new string[] { text, "/CloudData/Characters/", text2, "/", text2, ".dat" })))
 			{
 				try
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text + "/CloudData/Characters/" + text2, FileMode.Open);
+					FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/Characters/", text2, "/", text2, ".dat" }), FileMode.Open);
 					list.Add((SaveCharacterData)binaryFormatter.Deserialize(fileStream));
 					fileStream.Close();
 				}
@@ -2262,6 +2980,104 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		yield break;
 	}
 
+	public void PressedExtractChunkPacks()
+	{
+		this.OpenYesNoSelection("ExtractChunkPacksYesNo");
+	}
+
+	public void ExtractChunkPacks()
+	{
+		List<ChunkPackData> list = this.curChunkPackToCampaignList;
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		if (!Directory.Exists(text + "/ChunkPacks/"))
+		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/ChunkPacks/");
+		}
+		if (!Directory.Exists(text + "/ChunkPacks/"))
+		{
+			Debug.LogError("Could not create directory");
+			return;
+		}
+		base.StartCoroutine(this.ExtractChunkPacks2(list, text));
+	}
+
+	private IEnumerator ExtractChunkPacks2(List<ChunkPackData> myChunkPackList, string myDataPath)
+	{
+		this.extraBackground.SetActive(true);
+		yield return null;
+		List<string> extractedFiles = new List<string>();
+		bool refusedExtract = false;
+		foreach (ChunkPackData myChunkPack in myChunkPackList)
+		{
+			BinaryFormatter bf = new BinaryFormatter();
+			FileStream file = null;
+			bool doProceed = true;
+			if (!File.Exists(string.Concat(new string[] { myDataPath, "/ChunkPacks/", myChunkPack.chunkPackName, "/", myChunkPack.chunkPackName, ".dat" })))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(myDataPath + "/ChunkPacks/" + myChunkPack.chunkPackName + "/");
+				file = File.Create(string.Concat(new string[] { myDataPath, "/ChunkPacks/", myChunkPack.chunkPackName, "/", myChunkPack.chunkPackName, ".dat" }));
+			}
+			else
+			{
+				this.extraBackground.SetActive(false);
+				this.OpenYesNoSelection("OverwriteFile", myChunkPack.chunkPackName);
+				while (this.yesNoSelection.activeSelf)
+				{
+					yield return null;
+				}
+				this.extraBackground.SetActive(true);
+				if (this.recentYesNoChoice)
+				{
+					file = File.Create(string.Concat(new string[] { myDataPath, "/ChunkPacks/", myChunkPack.chunkPackName, "/", myChunkPack.chunkPackName, ".dat" }));
+				}
+				else
+				{
+					refusedExtract = true;
+					doProceed = false;
+				}
+				yield return null;
+			}
+			if (doProceed)
+			{
+				bf.Serialize(file, myChunkPack);
+				file.Close();
+				extractedFiles.Add(myChunkPack.chunkPackName);
+			}
+		}
+		this.extraBackground.SetActive(false);
+		if (extractedFiles.Count == 0)
+		{
+			if (refusedExtract)
+			{
+				this.OpenNotification("ExtractedNoChunkPacks");
+			}
+			else
+			{
+				this.OpenNotification("NoChunkPacksToExtract");
+			}
+		}
+		else
+		{
+			string text = string.Empty;
+			text += "\n";
+			for (int i = 0; i < extractedFiles.Count; i++)
+			{
+				string text2 = extractedFiles[i];
+				text = text + text2 + ".dat";
+				if (i != extractedFiles.Count - 1)
+				{
+					text += ", ";
+				}
+			}
+			this.OpenNotification("ExtractedChunkPacks", text);
+		}
+		yield break;
+	}
+
 	public void PressedExtractCustomCharacters()
 	{
 		this.OpenYesNoSelection("ExtractCustomCharactersYesNo");
@@ -2314,9 +3130,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			BinaryFormatter bf = new BinaryFormatter();
 			FileStream file = null;
 			bool doProceed = true;
-			if (!File.Exists(myDataPath + "/CloudData/Characters/" + myCustomCharacter.characterName + ".dat"))
+			if (!File.Exists(string.Concat(new string[] { myDataPath, "/CloudData/Characters/", myCustomCharacter.characterName, "/", myCustomCharacter.characterName, ".dat" })))
 			{
-				file = File.Create(myDataPath + "/CloudData/Characters/" + myCustomCharacter.characterName + ".dat");
+				file = File.Create(string.Concat(new string[] { myDataPath, "/CloudData/Characters/", myCustomCharacter.characterName, "/", myCustomCharacter.characterName, ".dat" }));
 			}
 			else
 			{
@@ -2329,7 +3145,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.extraBackground.SetActive(true);
 				if (this.recentYesNoChoice)
 				{
-					file = File.Create(myDataPath + "/CloudData/Characters/" + myCustomCharacter.characterName + ".dat");
+					file = File.Create(string.Concat(new string[] { myDataPath, "/CloudData/Characters/", myCustomCharacter.characterName, "/", myCustomCharacter.characterName, ".dat" }));
 				}
 				else
 				{
@@ -2410,28 +3226,29 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		int num5 = 0;
 		int num6 = 0;
 		int num7 = 0;
+		string text2 = string.Empty;
+		string text3 = string.Empty;
+		string text4 = string.Empty;
 		int num8 = 0;
 		int num9 = 0;
 		int num10 = 0;
 		int num11 = 0;
 		int num12 = 0;
 		int num13 = 0;
-		string text2 = string.Empty;
-		string text3 = string.Empty;
-		string text4 = string.Empty;
 		int num14 = 0;
+		string text5 = string.Empty;
+		string text6 = string.Empty;
+		string text7 = string.Empty;
 		int num15 = 0;
 		int num16 = 0;
 		int num17 = 0;
 		int num18 = 0;
+		int num19 = 0;
 		string empty = string.Empty;
 		string empty2 = string.Empty;
-		int num19 = 0;
 		int num20 = 0;
 		int num21 = 0;
-		string text5 = string.Empty;
-		string text6 = string.Empty;
-		string text7 = string.Empty;
+		int num22 = 0;
 		string text8 = string.Empty;
 		string text9 = string.Empty;
 		string text10 = string.Empty;
@@ -2458,6 +3275,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string text31 = string.Empty;
 		string text32 = string.Empty;
 		string text33 = string.Empty;
+		string text34 = string.Empty;
+		string text35 = string.Empty;
+		string text36 = string.Empty;
+		string text37 = string.Empty;
+		string text38 = string.Empty;
+		string text39 = string.Empty;
+		string text40 = string.Empty;
 		this.tilemapSelectionBox.Build();
 		if (this.selectedTiles.Count == 0)
 		{
@@ -2465,81 +3289,93 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				return;
 			}
-			string text34 = this.currentInterface;
-			switch (text34)
+			string text41 = this.currentInterface;
+			switch (text41)
 			{
 			case "Walls":
-				text6 = string.Empty;
-				text7 = "100";
-				text10 = "0";
-				text12 = "0";
-				text14 = "0";
+				text9 = string.Empty;
+				text10 = "100";
+				text13 = "0";
+				text15 = "0";
+				text20 = "0";
 				break;
 			case "Floors":
-				text6 = string.Empty;
-				text7 = "100";
-				text10 = "1";
-				text12 = "0";
-				text14 = "0";
+				text9 = string.Empty;
+				text10 = "100";
+				text13 = "1";
 				text15 = "0";
+				text20 = "0";
+				text21 = "0";
 				if (this.currentLayer == "Floors2")
 				{
-					text16 = "1";
+					text22 = "1";
 				}
 				else if (this.currentLayer == "Floors3")
 				{
-					text16 = "2";
+					text22 = "2";
 				}
 				else
 				{
-					text16 = "0";
+					text22 = "0";
 				}
 				break;
 			case "Objects":
-				text6 = string.Empty;
-				text7 = "100";
+				text9 = string.Empty;
+				text10 = "100";
+				text19 = "0";
 				text13 = "0";
-				text10 = "0";
-				text12 = "0";
-				text20 = string.Empty;
-				text21 = string.Empty;
+				text15 = "0";
+				text16 = string.Empty;
+				text17 = string.Empty;
+				text18 = string.Empty;
+				text27 = string.Empty;
+				text28 = string.Empty;
 				break;
 			case "Agents":
-				text6 = string.Empty;
-				text7 = "100";
-				text8 = "0";
-				text9 = "0";
-				text13 = "0";
+				text9 = string.Empty;
+				text10 = "100";
 				text11 = "0";
 				text12 = "0";
-				text22 = string.Empty;
-				text17 = "0";
-				text18 = "0";
-				text21 = string.Empty;
-				text28 = string.Empty;
+				text19 = "0";
+				text14 = "0";
+				text15 = "0";
+				text16 = string.Empty;
+				text17 = string.Empty;
+				text18 = string.Empty;
 				text29 = string.Empty;
+				text23 = "0";
+				text24 = "0";
+				text28 = string.Empty;
+				text35 = string.Empty;
+				text36 = string.Empty;
 				break;
 			case "Lights":
-				text6 = string.Empty;
-				text7 = "100";
-				text23 = "2";
-				text24 = "0";
-				text25 = "0";
-				text26 = "0";
-				text27 = "0";
-				break;
-			case "PatrolPoints":
-				text6 = "PatrolPoint";
-				text7 = "100";
-				text18 = "1";
-				text19 = "1";
-				break;
-			case "Level":
-				text6 = string.Empty;
-				text30 = "0";
+				text9 = string.Empty;
+				text10 = "100";
+				text30 = "2";
 				text31 = "0";
 				text32 = "0";
-				text33 = string.Empty;
+				text33 = "0";
+				text34 = "0";
+				break;
+			case "PatrolPoints":
+				text9 = string.Empty;
+				text10 = "100";
+				text24 = "1";
+				text25 = "1";
+				break;
+			case "Items":
+				text9 = string.Empty;
+				text10 = "100";
+				text13 = "0";
+				text26 = "1";
+				break;
+			case "Level":
+				text9 = string.Empty;
+				text37 = "0";
+				text38 = "0";
+				text39 = "0";
+				text40 = string.Empty;
 				break;
 			}
 		}
@@ -2558,94 +3394,110 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					num5 = levelEditorTile.ownedByID;
 					num6 = levelEditorTile.ownerID;
 					num7 = levelEditorTile.extraVar;
+					text2 = levelEditorTile.extraVarString;
+					text3 = levelEditorTile.extraVarString2;
+					text4 = levelEditorTile.extraVarString3;
 					num8 = levelEditorTile.multipleInChunk;
 					num9 = levelEditorTile.prison;
 					num10 = levelEditorTile.floorLayer;
 					num11 = levelEditorTile.protectsProperty;
 					num12 = levelEditorTile.patrolNum;
 					num13 = levelEditorTile.pointNum;
-					text2 = levelEditorTile.oneOfEachScene;
-					text3 = levelEditorTile.direction;
-					text4 = levelEditorTile.defaultGoal;
-					num14 = levelEditorTile.lightSize;
-					num15 = levelEditorTile.lightSizeMedX;
-					num16 = levelEditorTile.lightSizeMedY;
-					num17 = levelEditorTile.onlyFull;
-					num18 = levelEditorTile.onlyMed;
-					num19 = levelEditorTile.rotation;
-					num20 = levelEditorTile.directionX;
-					num21 = levelEditorTile.directionY;
-					text5 = levelEditorTile.specificQuest;
-					string text35 = this.currentInterface;
-					switch (text35)
+					num14 = levelEditorTile.objectCount;
+					text5 = levelEditorTile.oneOfEachScene;
+					text6 = levelEditorTile.direction;
+					text7 = levelEditorTile.defaultGoal;
+					num15 = levelEditorTile.lightSize;
+					num16 = levelEditorTile.lightSizeMedX;
+					num17 = levelEditorTile.lightSizeMedY;
+					num18 = levelEditorTile.onlyFull;
+					num19 = levelEditorTile.onlyMed;
+					num20 = levelEditorTile.rotation;
+					num21 = levelEditorTile.directionX;
+					num22 = levelEditorTile.directionY;
+					text8 = levelEditorTile.specificQuest;
+					string text42 = this.currentInterface;
+					switch (text42)
 					{
 					case "Walls":
-						text6 = text;
-						text7 = num.ToString();
-						text10 = num5.ToString();
-						text12 = num7.ToString();
-						text14 = num8.ToString();
+						text9 = text;
+						text10 = num.ToString();
+						text13 = num5.ToString();
+						text15 = num7.ToString();
+						text20 = num8.ToString();
 						break;
 					case "Floors":
-						text6 = text;
-						text7 = num.ToString();
-						text10 = num5.ToString();
-						if (text10 == "0")
+						text9 = text;
+						text10 = num.ToString();
+						text13 = num5.ToString();
+						if (text13 == "0")
 						{
-							text10 = "1";
+							text13 = "1";
 						}
-						text12 = num7.ToString();
-						text14 = num8.ToString();
-						text15 = num9.ToString();
-						text16 = num10.ToString();
+						text15 = num7.ToString();
+						text20 = num8.ToString();
+						text21 = num9.ToString();
+						text22 = num10.ToString();
 						break;
 					case "Objects":
-						text6 = text;
-						text7 = num.ToString();
-						text13 = num4.ToString();
-						text10 = num5.ToString();
-						text12 = num7.ToString();
-						text20 = text2;
-						text21 = text3;
+						text9 = text;
+						text10 = num.ToString();
+						text19 = num4.ToString();
+						text13 = num5.ToString();
+						text15 = num7.ToString();
+						text16 = text2.ToString();
+						text17 = text3.ToString();
+						text18 = text4.ToString();
+						text27 = text5;
+						text28 = text6;
 						break;
 					case "Agents":
-						text6 = text;
-						text7 = num.ToString();
-						text8 = num2.ToString();
-						text9 = num3.ToString();
-						text13 = num4.ToString();
-						text11 = num6.ToString();
-						text12 = num7.ToString();
-						text22 = text4;
-						text17 = num11.ToString();
-						text18 = num12.ToString();
-						text21 = text3;
+						text9 = text;
+						text10 = num.ToString();
+						text11 = num2.ToString();
+						text12 = num3.ToString();
+						text19 = num4.ToString();
+						text14 = num6.ToString();
+						text15 = num7.ToString();
+						text16 = text2.ToString();
+						text17 = text3.ToString();
+						text18 = text4.ToString();
+						text29 = text7;
+						text23 = num11.ToString();
+						text24 = num12.ToString();
+						text28 = text6;
 						break;
 					case "Lights":
-						text6 = text;
-						text7 = num.ToString();
-						text23 = num14.ToString();
-						if (text23 == "0")
+						text9 = text;
+						text10 = num.ToString();
+						text30 = num15.ToString();
+						if (text30 == "0")
 						{
-							text23 = "2";
+							text30 = "2";
 						}
-						text24 = num15.ToString();
-						text25 = num16.ToString();
-						text26 = num17.ToString();
-						text27 = num18.ToString();
+						text31 = num16.ToString();
+						text32 = num17.ToString();
+						text33 = num18.ToString();
+						text34 = num19.ToString();
 						break;
 					case "PatrolPoints":
-						text6 = text;
-						text7 = num.ToString();
-						text18 = num12.ToString();
-						text19 = num13.ToString();
+						text9 = text;
+						text10 = num.ToString();
+						text24 = num12.ToString();
+						text25 = num13.ToString();
+						break;
+					case "Items":
+						text9 = text;
+						text10 = num.ToString();
+						text13 = num5.ToString();
+						text26 = num14.ToString();
 						break;
 					case "Level":
-						text6 = text;
-						text30 = num19.ToString();
-						text31 = num20.ToString();
-						text32 = num21.ToString();
-						text33 = text5;
+						text9 = text;
+						text37 = num20.ToString();
+						text38 = num21.ToString();
+						text39 = num22.ToString();
+						text40 = text8;
 						break;
 					}
 				}
@@ -2653,197 +3505,247 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				{
 					if (levelEditorTile.tileName != text)
 					{
-						text6 = string.Empty;
+						text9 = string.Empty;
 					}
 					if (levelEditorTile.spawnChance != num)
 					{
-						text7 = string.Empty;
+						text10 = string.Empty;
 					}
 					if (levelEditorTile.spawnChance2 != num2)
 					{
-						text8 = string.Empty;
+						text11 = string.Empty;
 					}
 					if (levelEditorTile.spawnChance3 != num3)
 					{
-						text9 = string.Empty;
+						text12 = string.Empty;
 					}
 					if (levelEditorTile.important != num4)
 					{
-						text13 = string.Empty;
+						text19 = string.Empty;
 					}
 					if (levelEditorTile.ownedByID != num5)
 					{
-						text10 = string.Empty;
+						text13 = string.Empty;
 					}
 					if (levelEditorTile.ownerID != num6)
 					{
-						text11 = string.Empty;
+						text14 = string.Empty;
 					}
 					if (levelEditorTile.extraVar != num7)
 					{
-						text12 = string.Empty;
-					}
-					if (levelEditorTile.multipleInChunk != num8)
-					{
-						text14 = string.Empty;
-					}
-					if (levelEditorTile.prison != num9)
-					{
 						text15 = string.Empty;
 					}
-					if (levelEditorTile.floorLayer != num10)
+					if (levelEditorTile.extraVarString != text2)
 					{
 						text16 = string.Empty;
 					}
-					if (levelEditorTile.protectsProperty != num11)
+					if (levelEditorTile.extraVarString2 != text3)
 					{
 						text17 = string.Empty;
 					}
-					if (levelEditorTile.patrolNum != num12)
+					if (levelEditorTile.extraVarString3 != text4)
 					{
 						text18 = string.Empty;
 					}
-					if (levelEditorTile.pointNum != num13)
-					{
-						text19 = string.Empty;
-					}
-					if (levelEditorTile.oneOfEachScene != text2)
+					if (levelEditorTile.multipleInChunk != num8)
 					{
 						text20 = string.Empty;
 					}
-					if (levelEditorTile.direction != text3)
+					if (levelEditorTile.prison != num9)
 					{
 						text21 = string.Empty;
 					}
-					if (levelEditorTile.defaultGoal != text4)
+					if (levelEditorTile.floorLayer != num10)
 					{
 						text22 = string.Empty;
 					}
-					if (levelEditorTile.lightSize != num14)
+					if (levelEditorTile.protectsProperty != num11)
 					{
 						text23 = string.Empty;
 					}
-					if (levelEditorTile.lightSizeMedX != num15)
+					if (levelEditorTile.patrolNum != num12)
 					{
 						text24 = string.Empty;
 					}
-					if (levelEditorTile.lightSizeMedY != num16)
+					if (levelEditorTile.pointNum != num13)
 					{
 						text25 = string.Empty;
 					}
-					if (levelEditorTile.onlyFull != num17)
+					if (levelEditorTile.objectCount != num14)
 					{
 						text26 = string.Empty;
 					}
-					if (levelEditorTile.onlyMed != num18)
+					if (levelEditorTile.oneOfEachScene != text5)
 					{
 						text27 = string.Empty;
 					}
-					if (levelEditorTile.rotation != num19)
-					{
-						text30 = string.Empty;
-					}
-					if (levelEditorTile.directionX != num20)
-					{
-						text31 = string.Empty;
-					}
-					if (levelEditorTile.directionY != num21)
-					{
-						text32 = string.Empty;
-					}
-					if (levelEditorTile.specificQuest != text5)
-					{
-						text33 = string.Empty;
-					}
-					if (levelEditorTile.scenarioChunk != empty)
+					if (levelEditorTile.direction != text6)
 					{
 						text28 = string.Empty;
 					}
-					if (levelEditorTile.scenarioChoice != empty2)
+					if (levelEditorTile.defaultGoal != text7)
 					{
 						text29 = string.Empty;
+					}
+					if (levelEditorTile.lightSize != num15)
+					{
+						text30 = string.Empty;
+					}
+					if (levelEditorTile.lightSizeMedX != num16)
+					{
+						text31 = string.Empty;
+					}
+					if (levelEditorTile.lightSizeMedY != num17)
+					{
+						text32 = string.Empty;
+					}
+					if (levelEditorTile.onlyFull != num18)
+					{
+						text33 = string.Empty;
+					}
+					if (levelEditorTile.onlyMed != num19)
+					{
+						text34 = string.Empty;
+					}
+					if (levelEditorTile.rotation != num20)
+					{
+						text37 = string.Empty;
+					}
+					if (levelEditorTile.directionX != num21)
+					{
+						text38 = string.Empty;
+					}
+					if (levelEditorTile.directionY != num22)
+					{
+						text39 = string.Empty;
+					}
+					if (levelEditorTile.specificQuest != text8)
+					{
+						text40 = string.Empty;
+					}
+					if (levelEditorTile.scenarioChunk != empty)
+					{
+						text35 = string.Empty;
+					}
+					if (levelEditorTile.scenarioChoice != empty2)
+					{
+						text36 = string.Empty;
 					}
 				}
 			}
 		}
-		string text36 = this.currentInterface;
-		switch (text36)
+		string text43 = this.currentInterface;
+		switch (text43)
 		{
 		case "Walls":
-			this.tileNameWall.text = text6;
-			this.SetNameText(this.tileNameWall, text6, "Object");
-			this.spawnChanceWall.text = text7;
-			this.ownedByIDWall.text = text10;
-			this.extraVarWall.text = text12;
-			this.SetCheckbox(this.extraVarWall, text12);
-			this.multipleInChunkWall.text = text14;
+			this.tileNameWall.text = text9;
+			this.SetNameText(this.tileNameWall, text9, "Object");
+			this.spawnChanceWall.text = text10;
+			this.ownedByIDWall.text = text13;
+			this.extraVarWall.text = text15;
+			this.SetCheckbox(this.extraVarWall, text15);
+			this.multipleInChunkWall.text = text20;
 			break;
 		case "Floors":
-			this.tileNameFloor.text = text6;
-			this.SetNameText(this.tileNameFloor, text6, "Object");
-			this.spawnChanceFloor.text = text7;
-			this.ownedByIDFloor.text = text10;
-			this.extraVarFloor.text = text12;
-			this.multipleInChunkFloor.text = text14;
-			this.prisonFloor.text = text15;
-			this.layerFloor.text = text16;
+			this.tileNameFloor.text = text9;
+			this.SetNameText(this.tileNameFloor, text9, "Object");
+			this.spawnChanceFloor.text = text10;
+			this.ownedByIDFloor.text = text13;
+			this.extraVarFloor.text = text15;
+			this.multipleInChunkFloor.text = text20;
+			this.prisonFloor.text = text21;
+			this.layerFloor.text = text22;
 			break;
 		case "Objects":
-			this.tileNameObject.text = text6;
-			this.SetNameText(this.tileNameObject, text6, "Object");
-			this.spawnChanceObject.text = text7;
-			this.importantObject.text = text13;
-			this.SetCheckbox(this.importantObject, text13);
-			this.ownedByIDObject.text = text10;
-			this.extraVarObject.text = text12;
-			if (text6 == "Door" || text6 == "FlameGrate" || text6 == "LaserEmitter" || text6 == "Elevator")
+			this.tileNameObject.text = text9;
+			this.SetNameText(this.tileNameObject, text9, "Object");
+			this.spawnChanceObject.text = text10;
+			this.importantObject.text = text19;
+			this.SetCheckbox(this.importantObject, text19);
+			this.ownedByIDObject.text = text13;
+			this.extraVarObject.text = text15;
+			if (text9 == "Door" || text9 == "FlameGrate" || text9 == "LaserEmitter" || text9 == "Elevator")
 			{
 				this.extraVarObject.gameObject.SetActive(true);
-				this.SetNameText(this.extraVarObject, text12, "Interface");
+				this.SetNameText(this.extraVarObject, text15, "Interface");
+			}
+			else if (text9 == "ChestBasic" || text9 == "Safe")
+			{
+				this.extraVarStringObject.gameObject.SetActive(true);
+				this.extraVarString2Object.gameObject.SetActive(true);
+				this.extraVarString3Object.gameObject.SetActive(true);
+				this.SetNameText(this.extraVarStringObject, text16, "Interface");
+				this.SetNameText(this.extraVarString2Object, text17, "Interface");
+				this.SetNameText(this.extraVarString3Object, text18, "Interface");
+			}
+			else if (text9 == "Sign")
+			{
+				this.extraVarStringObject.gameObject.SetActive(true);
+				if (text16 == string.Empty)
+				{
+					this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = string.Empty;
+				}
+				else
+				{
+					this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
+				}
 			}
 			else
 			{
 				this.extraVarObject.gameObject.SetActive(false);
+				this.extraVarStringObject.gameObject.SetActive(false);
+				this.extraVarString2Object.gameObject.SetActive(false);
+				this.extraVarString3Object.gameObject.SetActive(false);
 			}
-			this.oneOfEachSceneObject.text = text20;
-			this.directionObject.text = text21;
-			this.SetNameText(this.directionObject, text21, "Interface");
+			this.oneOfEachSceneObject.text = text27;
+			this.directionObject.text = text28;
+			this.SetNameText(this.directionObject, text28, "Interface");
 			break;
 		case "Agents":
-			this.tileNameAgent.text = text6;
-			this.SetNameText(this.tileNameAgent, text6, "Agent");
-			this.spawnChanceAgent.text = text7;
-			this.spawnChance2Agent.text = text8;
-			this.spawnChance3Agent.text = text9;
-			this.importantAgent.text = text13;
-			this.SetCheckbox(this.importantAgent, text13);
-			this.ownerIDAgent.text = text11;
-			this.extraVarAgent.text = text12;
-			this.defaultGoalAgent.text = text22;
-			this.SetNameText(this.defaultGoalAgent, text22, "Interface");
-			this.protectsPropertyAgent.text = text17;
-			this.SetNameText(this.protectsPropertyAgent, text17, "Interface");
-			this.patrolNumAgent.text = text18;
-			this.directionAgent.text = text21;
-			this.SetNameText(this.directionAgent, text21, "Interface");
+			this.tileNameAgent.text = text9;
+			this.SetNameText(this.tileNameAgent, text9, "Agent");
+			this.spawnChanceAgent.text = text10;
+			this.spawnChance2Agent.text = text11;
+			this.spawnChance3Agent.text = text12;
+			this.importantAgent.text = text19;
+			this.SetCheckbox(this.importantAgent, text19);
+			this.ownerIDAgent.text = text14;
+			this.extraVarAgent.text = text15;
+			this.SetNameText(this.extraVarStringAgent, text16, "Item");
+			this.SetNameText(this.extraVarString2Agent, text17, "Item");
+			this.SetNameText(this.extraVarString3Agent, text18, "Item");
+			this.defaultGoalAgent.text = text29;
+			this.SetNameText(this.defaultGoalAgent, text29, "Interface");
+			this.protectsPropertyAgent.text = text23;
+			this.SetNameText(this.protectsPropertyAgent, text23, "Interface");
+			this.patrolNumAgent.text = text24;
+			this.directionAgent.text = text28;
+			this.SetNameText(this.directionAgent, text28, "Interface");
 			break;
 		case "Lights":
-			this.tileNameLight.text = text6;
-			this.SetNameText(this.tileNameLight, text6, "Object");
-			this.spawnChanceLight.text = text7;
-			this.lightSizeLight.text = text23;
-			this.lightSizeMedXLight.text = text24;
-			this.lightSizeMedYLight.text = text25;
-			this.onlyFullLight.text = text26;
-			this.SetCheckbox(this.onlyFullLight, text26);
-			this.onlyMedLight.text = text27;
-			this.SetCheckbox(this.onlyMedLight, text27);
+			this.tileNameLight.text = text9;
+			this.SetNameText(this.tileNameLight, text9, "Object");
+			this.spawnChanceLight.text = text10;
+			this.lightSizeLight.text = text30;
+			this.lightSizeMedXLight.text = text31;
+			this.lightSizeMedYLight.text = text32;
+			this.onlyFullLight.text = text33;
+			this.SetCheckbox(this.onlyFullLight, text33);
+			this.onlyMedLight.text = text34;
+			this.SetCheckbox(this.onlyMedLight, text34);
 			break;
 		case "PatrolPoints":
-			this.tileNamePatrolPoint.text = text6;
-			this.spawnChancePatrolPoint.text = text7;
-			this.patrolNumPatrolPoint.text = text18;
-			this.pointNumPatrolPoint.text = text19;
+			this.tileNamePatrolPoint.text = text9;
+			this.spawnChancePatrolPoint.text = text10;
+			this.patrolNumPatrolPoint.text = text24;
+			this.pointNumPatrolPoint.text = text25;
+			break;
+		case "Items":
+			this.tileNameItem.text = text9;
+			this.SetNameText(this.tileNameItem, text9, "Item");
+			this.spawnChanceItem.text = text10;
+			this.ownedByIDItem.text = text13;
+			this.objectCountItem.text = text26;
 			break;
 		case "Level":
 		{
@@ -2860,30 +3762,30 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.tileNameChunkSelect.text = string.Empty;
 				this.specificQuestChunk.text = "None";
 				this.SetNameText(this.specificQuestChunk, "None", "Interface");
-				string text37 = string.Empty;
-				if (text6 != string.Empty && text6 != null)
+				string text44 = string.Empty;
+				if (text9 != string.Empty && text9 != null)
 				{
-					text37 = this.gc.nameDB.GetName(text6, "Object");
+					text44 = this.gc.nameDB.GetName(text9, "Object");
 				}
-				if (text37.Contains("E_"))
+				if (text44.Contains("E_"))
 				{
-					text37 = text6;
+					text44 = text9;
 				}
-				this.SetNameText(this.tileNameChunkSelect, text37, "Interface");
-				this.tileNameChunk.text = text6;
-				this.SetNameText(this.tileNameChunk, text6, "Interface");
-				this.rotationChunk.text = text30;
-				this.SetCheckbox(this.rotationChunk, text30);
-				this.directionXChunk.text = text31;
-				this.SetCheckbox(this.directionXChunk, text31);
-				this.directionYChunk.text = text32;
-				this.SetCheckbox(this.directionYChunk, text32);
-				if (text5 == string.Empty)
+				this.SetNameText(this.tileNameChunkSelect, text44, "Interface");
+				this.tileNameChunk.text = text9;
+				this.SetNameText(this.tileNameChunk, text9, "Interface");
+				this.rotationChunk.text = text37;
+				this.SetCheckbox(this.rotationChunk, text37);
+				this.directionXChunk.text = text38;
+				this.SetCheckbox(this.directionXChunk, text38);
+				this.directionYChunk.text = text39;
+				this.SetCheckbox(this.directionYChunk, text39);
+				if (text8 == string.Empty)
 				{
-					text33 = "None";
+					text40 = "None";
 				}
-				this.specificQuestChunk.text = text33;
-				this.SetNameText(this.specificQuestChunk, text33, "Interface");
+				this.specificQuestChunk.text = text40;
+				this.SetNameText(this.specificQuestChunk, text40, "Interface");
 			}
 			else
 			{
@@ -2913,7 +3815,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 				else
 				{
-					int num23 = 0;
+					int num24 = 0;
 					List<ChunkData> list = new List<ChunkData>();
 					for (int l = 0; l < this.chunkLoadBasic.chunkListBasic.Count; l++)
 					{
@@ -2927,52 +3829,52 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					{
 						if (list[n].description == chunkData.description && list[n].shape == chunkData.shape)
 						{
-							num23++;
+							num24++;
 							if (list[n].chunkName == chunkData.chunkName)
 							{
 								break;
 							}
 						}
 					}
-					string text38 = this.gc.nameDB.GetName(chunkData.description, "Object") + "_";
+					string text45 = this.gc.nameDB.GetName(chunkData.description, "Object") + "_";
 					if (chunkData.shape != 5 && chunkData.shape != 6)
 					{
 						if (chunkData.shape > 0)
 						{
-							text38 = text38 + "1x1 (" + this.gc.nameDB.GetName("ChunkType" + chunkData.shape, "Interface") + ")_";
+							text45 = text45 + "1x1 (" + this.gc.nameDB.GetName("ChunkType" + chunkData.shape, "Interface") + ")_";
 						}
 						else
 						{
-							text38 += "1x1_";
+							text45 += "1x1_";
 						}
 					}
 					else if (chunkData.shape == 5)
 					{
-						text38 += "1x2_";
+						text45 += "1x2_";
 					}
 					else if (chunkData.shape == 6)
 					{
-						text38 += "2x2_";
+						text45 += "2x2_";
 					}
-					text38 += num23;
+					text45 += num24;
 					if (chunkData.shape == 10)
 					{
-						text38 = this.gc.nameDB.GetName("LevelStart", "Interface");
+						text45 = this.gc.nameDB.GetName("LevelStart", "Interface");
 					}
 					else if (chunkData.shape == 11)
 					{
-						text38 = this.gc.nameDB.GetName("LevelEnd", "Interface");
+						text45 = this.gc.nameDB.GetName("LevelEnd", "Interface");
 					}
 					this.tileNameChunkSelect.text = this.selectedTiles[0].tileName;
-					this.SetNameText(this.tileNameChunkSelect, text38, "Interface");
+					this.SetNameText(this.tileNameChunkSelect, text45, "Interface");
 				}
 				this.specificQuestChunk.text = this.selectedTiles[0].specificQuest;
-				string text39 = this.selectedTiles[0].specificQuest;
-				if (text39 == string.Empty)
+				string text46 = this.selectedTiles[0].specificQuest;
+				if (text46 == string.Empty)
 				{
-					text39 = "None";
+					text46 = "None";
 				}
-				this.SetNameText(this.specificQuestChunk, text39, "Interface");
+				this.SetNameText(this.specificQuestChunk, text46, "Interface");
 			}
 			break;
 		}
@@ -3152,16 +4054,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 									if (tileNameText == "0")
 									{
 										text = this.gc.nameDB.GetName("LevelStart", "Interface");
-										goto IL_0714;
+										goto IL_0774;
 									}
 									if (tileNameText == "1")
 									{
 										text = this.gc.nameDB.GetName("LevelEnd", "Interface");
-										goto IL_0714;
+										goto IL_0774;
 									}
 								}
 								text = "-";
-								IL_0714:;
+								IL_0774:;
 							}
 						}
 						else
@@ -3171,16 +4073,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								if (tileNameText == "0")
 								{
 									text = this.gc.nameDB.GetName("Normal", "Interface");
-									goto IL_0699;
+									goto IL_06F9;
 								}
 								if (tileNameText == "1")
 								{
 									text = this.gc.nameDB.GetName("WeaponDetector", "Interface");
-									goto IL_0699;
+									goto IL_06F9;
+								}
+								if (tileNameText == "2")
+								{
+									text = this.gc.nameDB.GetName("Explosive", "Interface");
+									goto IL_06F9;
+								}
+								if (tileNameText == "3")
+								{
+									text = this.gc.nameDB.GetName("Alarm", "Interface");
+									goto IL_06F9;
 								}
 							}
 							text = "-";
-							IL_0699:;
+							IL_06F9:;
 						}
 					}
 					else
@@ -3254,6 +4166,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.chunkName = this.chunkNameField.text;
 	}
 
+	public void SetLevelTitle()
+	{
+		this.levelTitle = this.levelTitleField.text;
+	}
+
 	public void SetChunkDescription()
 	{
 		this.chunkDescription = this.chunkDescriptionField.text;
@@ -3283,6 +4200,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "PatrolPoints":
 			text = this.tileNamePatrolPoint.text;
 			break;
+		case "Items":
+			text = this.tileNameItem.text;
+			break;
 		case "Level":
 			text = this.tileNameChunkSelect.text;
 			break;
@@ -3306,7 +4226,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.SetTileImage(levelEditorTile2);
 			levelEditorTile = levelEditorTile2;
 		}
-		if (levelEditorTile != null && !this.levelMode)
+		if (levelEditorTile != null && !this.levelMode && !this.usingSquare)
 		{
 			levelEditorTile.tileMap.Build();
 		}
@@ -3318,53 +4238,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string text = string.Empty;
 		InputField inputField = null;
 		string text2 = this.currentInterface;
-		if (text2 != null)
+		switch (text2)
 		{
-			if (!(text2 == "Walls"))
-			{
-				if (!(text2 == "Floors"))
-				{
-					if (!(text2 == "Objects"))
-					{
-						if (!(text2 == "Agents"))
-						{
-							if (!(text2 == "Lights"))
-							{
-								if (text2 == "PatrolPoints")
-								{
-									inputField = this.spawnChancePatrolPoint;
-									text = this.spawnChancePatrolPoint.text;
-								}
-							}
-							else
-							{
-								inputField = this.spawnChanceLight;
-								text = this.spawnChanceLight.text;
-							}
-						}
-						else
-						{
-							inputField = this.spawnChanceAgent;
-							text = this.spawnChanceAgent.text;
-						}
-					}
-					else
-					{
-						inputField = this.spawnChanceObject;
-						text = this.spawnChanceObject.text;
-					}
-				}
-				else
-				{
-					inputField = this.spawnChanceFloor;
-					text = this.spawnChanceFloor.text;
-				}
-			}
-			else
-			{
-				inputField = this.spawnChanceWall;
-				text = this.spawnChanceWall.text;
-			}
+		case "Walls":
+			inputField = this.spawnChanceWall;
+			text = this.spawnChanceWall.text;
+			break;
+		case "Floors":
+			inputField = this.spawnChanceFloor;
+			text = this.spawnChanceFloor.text;
+			break;
+		case "Objects":
+			inputField = this.spawnChanceObject;
+			text = this.spawnChanceObject.text;
+			break;
+		case "Agents":
+			inputField = this.spawnChanceAgent;
+			text = this.spawnChanceAgent.text;
+			break;
+		case "Lights":
+			inputField = this.spawnChanceLight;
+			text = this.spawnChanceLight.text;
+			break;
+		case "PatrolPoints":
+			inputField = this.spawnChancePatrolPoint;
+			text = this.spawnChancePatrolPoint.text;
+			break;
+		case "Items":
+			inputField = this.spawnChanceItem;
+			text = this.spawnChanceItem.text;
+			break;
 		}
 		if (text != string.Empty)
 		{
@@ -3480,7 +4383,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				if (!(text2 == "Floors"))
 				{
-					if (text2 == "Objects")
+					if (!(text2 == "Objects"))
+					{
+						if (text2 == "Items")
+						{
+							inputField = this.ownedByIDItem;
+							text = this.ownedByIDItem.text;
+						}
+					}
+					else
 					{
 						inputField = this.ownedByIDObject;
 						text = this.ownedByIDObject.text;
@@ -3606,6 +4517,108 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				levelEditorTile.extraVar = num;
 			}
+		}
+	}
+
+	public void SetExtraVarString()
+	{
+		string text = string.Empty;
+		string text2 = string.Empty;
+		if (text2 == "None" && this.currentInterface == "Objects")
+		{
+			text2 = string.Empty;
+		}
+		else if (text2 == "Randomized" && this.currentInterface == "Agents")
+		{
+			text2 = string.Empty;
+		}
+		string text3 = this.currentInterface;
+		if (text3 != null)
+		{
+			if (!(text3 == "Objects"))
+			{
+				if (text3 == "Agents")
+				{
+					text2 = this.extraVarStringAgent.text;
+				}
+			}
+			else
+			{
+				text2 = this.extraVarStringObject.text;
+			}
+		}
+		text = text2;
+		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+		{
+			levelEditorTile.extraVarString = text;
+		}
+	}
+
+	public void SetExtraVarString2()
+	{
+		string text = string.Empty;
+		string text2 = string.Empty;
+		if (text2 == "None" && this.currentInterface == "Objects")
+		{
+			text2 = string.Empty;
+		}
+		else if (text2 == "Randomized" && this.currentInterface == "Agents")
+		{
+			text2 = string.Empty;
+		}
+		string text3 = this.currentInterface;
+		if (text3 != null)
+		{
+			if (!(text3 == "Objects"))
+			{
+				if (text3 == "Agents")
+				{
+					text2 = this.extraVarString2Agent.text;
+				}
+			}
+			else
+			{
+				text2 = this.extraVarString2Object.text;
+			}
+		}
+		text = text2;
+		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+		{
+			levelEditorTile.extraVarString2 = text;
+		}
+	}
+
+	public void SetExtraVarString3()
+	{
+		string text = string.Empty;
+		string text2 = string.Empty;
+		if (text2 == "None" && this.currentInterface == "Objects")
+		{
+			text2 = string.Empty;
+		}
+		else if (text2 == "Randomized" && this.currentInterface == "Agents")
+		{
+			text2 = string.Empty;
+		}
+		string text3 = this.currentInterface;
+		if (text3 != null)
+		{
+			if (!(text3 == "Objects"))
+			{
+				if (text3 == "Agents")
+				{
+					text2 = this.extraVarString3Agent.text;
+				}
+			}
+			else
+			{
+				text2 = this.extraVarString3Object.text;
+			}
+		}
+		text = text2;
+		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+		{
+			levelEditorTile.extraVarString3 = text;
 		}
 	}
 
@@ -3889,6 +4902,39 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
 			{
 				levelEditorTile.pointNum = num;
+			}
+		}
+	}
+
+	public void SetObjectCountNum()
+	{
+		int num = 0;
+		string text = string.Empty;
+		string text2 = this.currentInterface;
+		if (text2 != null)
+		{
+			if (text2 == "Items")
+			{
+				text = this.objectCountItem.text;
+			}
+		}
+		if (text != string.Empty)
+		{
+			try
+			{
+				num = int.Parse(text);
+			}
+			catch
+			{
+			}
+			if (num < 1)
+			{
+				num = 1;
+				this.objectCountItem.text = "1";
+			}
+			foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
+			{
+				levelEditorTile.objectCount = num;
 			}
 		}
 	}
@@ -4196,24 +5242,28 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (num3 != 5 && num3 != 6)
 				{
 					gameObject.transform.localScale = new Vector2(16f, 16f);
+					gameObject.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
 					gameObject.transform.position = new Vector2(5f + (float)num * 10.2f, 5f + (float)num2 * 10.2f);
 				}
 				else if (num3 == 5)
 				{
 					if (rotation == 0)
 					{
-						gameObject.transform.localScale = new Vector2(16f, 32f);
+						gameObject.transform.localScale = new Vector2(16f, 16f);
+						gameObject.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 1.28f);
 						gameObject.transform.position = new Vector2(5f + (float)num * 10.2f, 10.2f + (float)num2 * 10.2f);
 					}
 					else
 					{
-						gameObject.transform.localScale = new Vector2(32f, 16f);
+						gameObject.transform.localScale = new Vector2(16f, 16f);
+						gameObject.GetComponent<SpriteRenderer>().size = new Vector2(1.28f, 0.64f);
 						gameObject.transform.position = new Vector2(10.2f + (float)num * 10.2f, 5f + (float)num2 * 10.2f);
 					}
 				}
 				else if (num3 == 6)
 				{
-					gameObject.transform.localScale = new Vector2(32f, 32f);
+					gameObject.transform.localScale = new Vector2(16f, 16f);
+					gameObject.GetComponent<SpriteRenderer>().size = new Vector2(1.28f, 1.28f);
 					gameObject.transform.position = new Vector2(10.2f + (float)num * 10.2f, 10.2f + (float)num2 * 10.2f);
 				}
 			}
@@ -4231,7 +5281,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public bool CompareTiles(LevelEditorTile tile1, LevelEditorTile tile2)
 	{
-		return tile1.tileFilled == tile2.tileFilled && tile1.tileType == tile2.tileType && tile1.tileName == tile2.tileName && tile1.spawnChance == tile2.spawnChance && tile1.spawnChance2 == tile2.spawnChance2 && tile1.spawnChance3 == tile2.spawnChance3 && tile1.important == tile2.important && tile1.ownedByID == tile2.ownedByID && tile1.ownerID == tile2.ownerID && tile1.extraVar == tile2.extraVar && tile1.multipleInChunk == tile2.multipleInChunk && tile1.prison == tile2.prison && tile1.floorLayer == tile2.floorLayer && tile1.protectsProperty == tile2.protectsProperty && tile1.patrolNum == tile2.patrolNum && tile1.pointNum == tile2.pointNum && tile1.oneOfEachScene == tile2.oneOfEachScene && tile1.direction == tile2.direction && tile1.defaultGoal == tile2.defaultGoal && tile1.lightSize == tile2.lightSize && tile1.lightSizeMedX == tile2.lightSizeMedX && tile1.lightSizeMedY == tile2.lightSizeMedY && tile1.onlyFull == tile2.onlyFull && tile1.onlyMed == tile2.onlyMed && tile1.rotation == tile2.rotation && tile1.directionX == tile2.directionX && tile1.directionY == tile2.directionY && tile1.specificQuest == tile2.specificQuest && tile1.scenarioChunk == tile2.scenarioChunk && tile1.scenarioChoice == tile2.scenarioChoice;
+		return tile1.tileFilled == tile2.tileFilled && tile1.tileType == tile2.tileType && tile1.tileName == tile2.tileName && tile1.spawnChance == tile2.spawnChance && tile1.spawnChance2 == tile2.spawnChance2 && tile1.spawnChance3 == tile2.spawnChance3 && tile1.important == tile2.important && tile1.ownedByID == tile2.ownedByID && tile1.ownerID == tile2.ownerID && tile1.extraVar == tile2.extraVar && tile1.extraVarString == tile2.extraVarString && tile1.extraVarString2 == tile2.extraVarString2 && tile1.extraVarString3 == tile2.extraVarString3 && tile1.multipleInChunk == tile2.multipleInChunk && tile1.prison == tile2.prison && tile1.floorLayer == tile2.floorLayer && tile1.protectsProperty == tile2.protectsProperty && tile1.patrolNum == tile2.patrolNum && tile1.pointNum == tile2.pointNum && tile1.objectCount == tile2.objectCount && tile1.oneOfEachScene == tile2.oneOfEachScene && tile1.direction == tile2.direction && tile1.defaultGoal == tile2.defaultGoal && tile1.lightSize == tile2.lightSize && tile1.lightSizeMedX == tile2.lightSizeMedX && tile1.lightSizeMedY == tile2.lightSizeMedY && tile1.onlyFull == tile2.onlyFull && tile1.onlyMed == tile2.onlyMed && tile1.rotation == tile2.rotation && tile1.directionX == tile2.directionX && tile1.directionY == tile2.directionY && tile1.specificQuest == tile2.specificQuest && tile1.scenarioChunk == tile2.scenarioChunk && tile1.scenarioChoice == tile2.scenarioChoice;
 	}
 
 	public void SaveFilesToPrefab()
@@ -4375,7 +5425,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		else if (this.chunkPacksMode)
 		{
-			this.SaveChunkPack();
+			this.SaveChunkPack(true);
 		}
 		else
 		{
@@ -4458,6 +5508,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		campaignData.levelNameList = list;
 		campaignData.levelList = this.curLevelList;
+		try
+		{
+			campaignData.chunkPackToCampaignList = this.curChunkPackToCampaignList;
+		}
+		catch
+		{
+		}
 		campaignData.mutatorList = this.curCampaignMutatorList;
 		campaignData.character = this.curCampaignCharacter;
 		campaignData.character2 = this.curCampaignCharacter2;
@@ -4469,6 +5526,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		campaignData.customCharacterData4 = this.curCustomCharacterData4;
 		campaignData.publishedFileID = this.curPublishedFileID;
 		campaignData.publishedFileName = this.curPublishedFileName;
+		try
+		{
+			campaignData.useOnlyChunkPacks = this.curUseOnlyChunkPacks;
+		}
+		catch
+		{
+		}
 		if (saveToFile)
 		{
 			this.curVersionNum++;
@@ -4515,7 +5579,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
-	public void SaveLevel(bool saveToFile)
+	public LevelData SaveLevel(bool saveToFile)
 	{
 		Debug.Log("CHUNKS:");
 		for (int i = 0; i < this.chunkDataLevelList.Count; i++)
@@ -4539,6 +5603,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		LevelData levelData = new LevelData();
 		levelData.levelName = this.chunkNameField.text;
+		levelData.levelTitle = this.levelTitleField.text;
 		if (levelData.levelName == string.Empty)
 		{
 			levelData.levelName = "TestData";
@@ -4587,6 +5652,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		levelData.levelDifficulty = this.curLevelDifficulty;
 		levelData.randomizeLevelContent = this.curRandomizeLevelContent;
 		levelData.randomizeQuests = this.curRandomizeQuests;
+		levelData.allowTeleport = this.curAllowTeleport;
 		levelData.levelMusic = this.curLevelMusic;
 		levelData.levelTheme = this.curLevelTheme;
 		if (saveToFile)
@@ -4603,7 +5669,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (!Directory.Exists(text + "/Levels/"))
 			{
 				Debug.LogError("Could not create directory");
-				return;
+				return null;
 			}
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream;
@@ -4622,9 +5688,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.gc.loadLevel.customLevel = levelData;
 		}
+		return levelData;
 	}
 
-	public void SaveChunkData(bool saveToFile, bool saveToPrefab)
+	public ChunkData SaveChunkData(bool saveToFile, bool saveToPrefab)
 	{
 		ChunkData chunkData = new ChunkData();
 		chunkData.chunkName = this.chunkName;
@@ -4851,7 +5918,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (!Directory.Exists(text + "/Chunks/"))
 			{
 				Debug.LogError("Could not create directory");
-				return;
+				return null;
 			}
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream;
@@ -4866,9 +5933,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			binaryFormatter.Serialize(fileStream, chunkData);
 			fileStream.Close();
 		}
+		return chunkData;
 	}
 
-	public void SaveChunkPack()
+	public ChunkPackData SaveChunkPack(bool saveToFile)
 	{
 		ChunkPackData chunkPackData = new ChunkPackData();
 		chunkPackData.chunkPackName = this.chunkNameField.text;
@@ -4882,41 +5950,45 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		chunkPackData.publishedFileName = this.curPublishedFileName;
 		this.curVersionNum++;
 		chunkPackData.versionNum = this.curVersionNum;
-		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		if (saveToFile)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-		}
-		if (!Directory.Exists(text + "/ChunkPacks/"))
-		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/ChunkPacks/");
-		}
-		if (!Directory.Exists(text + "/ChunkPacks/"))
-		{
-			Debug.LogError("Could not create directory");
-			return;
-		}
-		if (!Directory.Exists(text + "/ChunkPacks/" + chunkPackData.chunkPackName + "/"))
-		{
-			DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/ChunkPacks/" + chunkPackData.chunkPackName + "/");
-			if (!Directory.Exists(text + "/ChunkPacks/" + chunkPackData.chunkPackName + "/"))
+			string text = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text + "/ChunkPacks/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/ChunkPacks/");
+			}
+			if (!Directory.Exists(text + "/ChunkPacks/"))
 			{
 				Debug.LogError("Could not create directory");
-				return;
+				return null;
 			}
+			if (!Directory.Exists(text + "/ChunkPacks/" + chunkPackData.chunkPackName + "/"))
+			{
+				DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/ChunkPacks/" + chunkPackData.chunkPackName + "/");
+				if (!Directory.Exists(text + "/ChunkPacks/" + chunkPackData.chunkPackName + "/"))
+				{
+					Debug.LogError("Could not create directory");
+					return null;
+				}
+			}
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream;
+			if (!File.Exists(string.Concat(new string[] { text, "/ChunkPacks/", chunkPackData.chunkPackName, "/", chunkPackData.chunkPackName, ".dat" })))
+			{
+				fileStream = File.Create(string.Concat(new string[] { text, "/ChunkPacks/", chunkPackData.chunkPackName, "/", chunkPackData.chunkPackName, ".dat" }));
+			}
+			else
+			{
+				fileStream = File.Create(string.Concat(new string[] { text, "/ChunkPacks/", chunkPackData.chunkPackName, "/", chunkPackData.chunkPackName, ".dat" }));
+			}
+			binaryFormatter.Serialize(fileStream, chunkPackData);
+			fileStream.Close();
 		}
-		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		FileStream fileStream;
-		if (!File.Exists(string.Concat(new string[] { text, "/ChunkPacks/", chunkPackData.chunkPackName, "/", chunkPackData.chunkPackName, ".dat" })))
-		{
-			fileStream = File.Create(string.Concat(new string[] { text, "/ChunkPacks/", chunkPackData.chunkPackName, "/", chunkPackData.chunkPackName, ".dat" }));
-		}
-		else
-		{
-			fileStream = File.Create(string.Concat(new string[] { text, "/ChunkPacks/", chunkPackData.chunkPackName, "/", chunkPackData.chunkPackName, ".dat" }));
-		}
-		binaryFormatter.Serialize(fileStream, chunkPackData);
-		fileStream.Close();
+		return chunkPackData;
 	}
 
 	public SpawnerBasic FillSpawner(SpawnerBasic mySpawner, LevelEditorTile myTile)
@@ -4942,12 +6014,28 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		mySpawner.ownerID = myTile.ownerID;
 		mySpawner.ownedByID = myTile.ownedByID;
 		mySpawner.extraVar = myTile.extraVar;
+		try
+		{
+			mySpawner.extraVarString = myTile.extraVarString;
+			mySpawner.extraVarString2 = myTile.extraVarString2;
+			mySpawner.extraVarString3 = myTile.extraVarString3;
+		}
+		catch
+		{
+		}
 		mySpawner.multipleInChunk = myTile.multipleInChunk;
 		mySpawner.prison = myTile.prison;
 		mySpawner.floorLayer = myTile.floorLayer;
 		mySpawner.protectsProperty = myTile.protectsProperty;
 		mySpawner.patrolNum = myTile.patrolNum;
 		mySpawner.pointNum = myTile.pointNum;
+		try
+		{
+			mySpawner.itemCount = myTile.objectCount;
+		}
+		catch
+		{
+		}
 		mySpawner.oneOfEachScene = myTile.oneOfEachScene;
 		mySpawner.direction = myTile.direction;
 		mySpawner.defaultGoal = myTile.defaultGoal;
@@ -4971,47 +6059,29 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			mySpawner.onlyMed = false;
 		}
 		string tileType = myTile.tileType;
-		if (tileType != null)
+		switch (tileType)
 		{
-			if (!(tileType == "Walls"))
-			{
-				if (!(tileType == "Floors"))
-				{
-					if (!(tileType == "Objects"))
-					{
-						if (!(tileType == "Agents"))
-						{
-							if (!(tileType == "Lights"))
-							{
-								if (tileType == "PatrolPoints")
-								{
-									mySpawner.spawnerType = "PatrolPoint";
-								}
-							}
-							else
-							{
-								mySpawner.spawnerType = "Light";
-							}
-						}
-						else
-						{
-							mySpawner.spawnerType = "Agent";
-						}
-					}
-					else
-					{
-						mySpawner.spawnerType = "Object";
-					}
-				}
-				else
-				{
-					mySpawner.spawnerType = "Floor";
-				}
-			}
-			else
-			{
-				mySpawner.spawnerType = "Wall";
-			}
+		case "Walls":
+			mySpawner.spawnerType = "Wall";
+			break;
+		case "Floors":
+			mySpawner.spawnerType = "Floor";
+			break;
+		case "Objects":
+			mySpawner.spawnerType = "Object";
+			break;
+		case "Agents":
+			mySpawner.spawnerType = "Agent";
+			break;
+		case "Lights":
+			mySpawner.spawnerType = "Light";
+			break;
+		case "PatrolPoints":
+			mySpawner.spawnerType = "PatrolPoint";
+			break;
+		case "Items":
+			mySpawner.spawnerType = "Item";
+			break;
 		}
 		return mySpawner;
 	}
@@ -5108,6 +6178,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		this.scrollingMenuType = "LoadAgent";
 		this.CreateAgentList();
+	}
+
+	public void PressedLoadItems()
+	{
+		this.scrollingMenuType = "LoadItem";
+		this.CreateItemList();
 	}
 
 	public void PressedLoadWalls()
@@ -5244,6 +6320,18 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.CreateRandomizeQuestsList();
 	}
 
+	public void PressedAllowTeleport()
+	{
+		this.scrollingMenuType = "LoadAllowTeleport";
+		this.CreateAllowTeleportList();
+	}
+
+	public void PressedUseOnlyChunkPacks()
+	{
+		this.scrollingMenuType = "LoadUseOnlyChunkPacks";
+		this.CreateUseOnlyChunkPacksList();
+	}
+
 	public void PressedLoadMutatorsLevel()
 	{
 		this.scrollingMenuType = "LoadMutatorsLevel";
@@ -5335,6 +6423,77 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
+	public void PressedLoadExtraVarStringList()
+	{
+		string text = this.tileNameObject.text;
+		if (text != null)
+		{
+			if (text == "ChestBasic")
+			{
+				this.scrollingMenuType = "LoadExtraVarsStringChest";
+				this.CreateExtraVarsStringChestList();
+				return;
+			}
+			if (text == "Safe")
+			{
+				this.scrollingMenuType = "LoadExtraVarsStringChest";
+				this.CreateExtraVarsStringChestList();
+				return;
+			}
+			if (text == "Sign")
+			{
+				this.OpenLongDescription("Sign");
+				return;
+			}
+		}
+		this.scrollingMenuType = "LoadExtraVarsStringAgentItems";
+		this.CreateExtraVarsStringChestList();
+	}
+
+	public void PressedLoadExtraVarString2List()
+	{
+		string text = this.tileNameObject.text;
+		if (text != null)
+		{
+			if (text == "ChestBasic")
+			{
+				this.scrollingMenuType = "LoadExtraVarsString2Chest";
+				this.CreateExtraVarsStringChestList();
+				return;
+			}
+			if (text == "Safe")
+			{
+				this.scrollingMenuType = "LoadExtraVarsString2Chest";
+				this.CreateExtraVarsStringChestList();
+				return;
+			}
+		}
+		this.scrollingMenuType = "LoadExtraVarsStringAgentItems2";
+		this.CreateExtraVarsStringChestList();
+	}
+
+	public void PressedLoadExtraVarString3List()
+	{
+		string text = this.tileNameObject.text;
+		if (text != null)
+		{
+			if (text == "ChestBasic")
+			{
+				this.scrollingMenuType = "LoadExtraVarsString3Chest";
+				this.CreateExtraVarsStringChestList();
+				return;
+			}
+			if (text == "Safe")
+			{
+				this.scrollingMenuType = "LoadExtraVarsString3Chest";
+				this.CreateExtraVarsStringChestList();
+				return;
+			}
+		}
+		this.scrollingMenuType = "LoadExtraVarsStringAgentItems3";
+		this.CreateExtraVarsStringChestList();
+	}
+
 	public void PressedLoadProtectsProperty()
 	{
 		this.scrollingMenuType = "LoadProtectsProperty";
@@ -5370,6 +6529,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.DeactivateLoadMenu();
 		}
+	}
+
+	public void PressedLoadChunkPacksToCampaign()
+	{
+		this.scrollingMenuType = "LoadChunkPacksToCampaign";
+		this.OpenLoadChunkPack();
 	}
 
 	public void PressedExtraLoad()
@@ -5486,15 +6651,41 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.extraVarObject.text = "0";
 				this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			}
+			else if (myButtonHelper.scrollingButtonType == "ChestBasic" || myButtonHelper.scrollingButtonType == "Safe")
+			{
+				this.extraVarStringObject.gameObject.SetActive(true);
+				this.extraVarStringObject.text = string.Empty;
+				this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
+				this.extraVarString2Object.gameObject.SetActive(true);
+				this.extraVarString2Object.text = string.Empty;
+				this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Interface");
+				this.extraVarString3Object.gameObject.SetActive(true);
+				this.extraVarString3Object.text = string.Empty;
+				this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Interface");
+			}
+			else if (myButtonHelper.scrollingButtonType == "Sign")
+			{
+				this.extraVarStringObject.gameObject.SetActive(true);
+				this.extraVarStringObject.text = string.Empty;
+				this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
+			}
 			else
 			{
 				this.extraVarObject.gameObject.SetActive(false);
+				this.extraVarStringObject.gameObject.SetActive(false);
+				this.extraVarString2Object.gameObject.SetActive(false);
+				this.extraVarString3Object.gameObject.SetActive(false);
 			}
 			this.DeactivateLoadMenu();
 			break;
 		case "LoadAgent":
 			this.tileNameAgent.text = myButtonHelper.scrollingButtonType;
 			this.SetNameText(this.tileNameAgent, myButtonHelper.scrollingButtonType, "Agent");
+			this.DeactivateLoadMenu();
+			break;
+		case "LoadItem":
+			this.tileNameItem.text = myButtonHelper.scrollingButtonType;
+			this.SetNameText(this.tileNameItem, myButtonHelper.scrollingButtonType, "Item");
 			this.DeactivateLoadMenu();
 			break;
 		case "LoadWall":
@@ -5526,36 +6717,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					if (scrollingButtonType == "North")
 					{
 						this.directionObject.text = "N";
-						goto IL_0624;
+						goto IL_0871;
 					}
 					if (scrollingButtonType == "South")
 					{
 						this.directionObject.text = "S";
-						goto IL_0624;
+						goto IL_0871;
 					}
 					if (scrollingButtonType == "East")
 					{
 						this.directionObject.text = "E";
-						goto IL_0624;
+						goto IL_0871;
 					}
 					if (scrollingButtonType == "West")
 					{
 						this.directionObject.text = "W";
-						goto IL_0624;
+						goto IL_0871;
 					}
 					if (scrollingButtonType == string.Empty)
 					{
 						this.directionObject.text = "None";
-						goto IL_0624;
+						goto IL_0871;
 					}
 					if (scrollingButtonType == "None")
 					{
 						this.directionObject.text = "None";
-						goto IL_0624;
+						goto IL_0871;
 					}
 				}
 				this.directionObject.text = string.Empty;
-				IL_0624:
+				IL_0871:
 				this.SetNameText(this.directionObject, this.directionObject.text, "Interface");
 				this.DeactivateLoadMenu();
 			}
@@ -5567,36 +6758,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					if (scrollingButtonType2 == "North")
 					{
 						this.directionAgent.text = "N";
-						goto IL_0758;
+						goto IL_09A5;
 					}
 					if (scrollingButtonType2 == "South")
 					{
 						this.directionAgent.text = "S";
-						goto IL_0758;
+						goto IL_09A5;
 					}
 					if (scrollingButtonType2 == "East")
 					{
 						this.directionAgent.text = "E";
-						goto IL_0758;
+						goto IL_09A5;
 					}
 					if (scrollingButtonType2 == "West")
 					{
 						this.directionAgent.text = "W";
-						goto IL_0758;
+						goto IL_09A5;
 					}
 					if (scrollingButtonType2 == string.Empty)
 					{
 						this.directionObject.text = "None";
-						goto IL_0758;
+						goto IL_09A5;
 					}
 					if (scrollingButtonType2 == "None")
 					{
 						this.directionAgent.text = "None";
-						goto IL_0758;
+						goto IL_09A5;
 					}
 				}
 				this.directionAgent.text = string.Empty;
-				IL_0758:
+				IL_09A5:
 				this.SetNameText(this.directionAgent, this.directionAgent.text, "Interface");
 				this.DeactivateLoadMenu();
 			}
@@ -5608,37 +6799,37 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 			case "Normal":
 				this.extraVarObject.text = "0";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "LockedMaterialRandom":
 				this.extraVarObject.text = "1";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "LockedNormal":
 				this.extraVarObject.text = "8";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "LockedSteel":
 				this.extraVarObject.text = "7";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "DoorNoEntry":
 				this.extraVarObject.text = "2";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "LockDetonatorNoRandom":
 				this.extraVarObject.text = "3";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "DetonatorRandom":
 				this.extraVarObject.text = "4";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "LockDetonator":
 				this.extraVarObject.text = "5";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "Arena":
 				this.extraVarObject.text = "9";
-				goto IL_0950;
+				goto IL_0B9D;
 			case "PanicRoom":
 				this.extraVarObject.text = "10";
-				goto IL_0950;
+				goto IL_0B9D;
 			}
 			this.extraVarObject.text = "0";
-			IL_0950:
+			IL_0B9D:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -5651,16 +6842,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType4 == "Intermittent")
 				{
 					this.extraVarObject.text = "0";
-					goto IL_09EC;
+					goto IL_0C39;
 				}
 				if (scrollingButtonType4 == "Constant")
 				{
 					this.extraVarObject.text = "1";
-					goto IL_09EC;
+					goto IL_0C39;
 				}
 			}
 			this.extraVarObject.text = "0";
-			IL_09EC:
+			IL_0C39:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -5673,16 +6864,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType5 == "Normal")
 				{
 					this.extraVarObject.text = "0";
-					goto IL_0A88;
+					goto IL_0D21;
 				}
 				if (scrollingButtonType5 == "WeaponDetector")
 				{
 					this.extraVarObject.text = "1";
-					goto IL_0A88;
+					goto IL_0D21;
+				}
+				if (scrollingButtonType5 == "Explosive")
+				{
+					this.extraVarObject.text = "2";
+					goto IL_0D21;
+				}
+				if (scrollingButtonType5 == "Alarm")
+				{
+					this.extraVarObject.text = "3";
+					goto IL_0D21;
 				}
 			}
 			this.extraVarObject.text = "0";
-			IL_0A88:
+			IL_0D21:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -5695,17 +6896,89 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType6 == "LevelStart")
 				{
 					this.extraVarObject.text = "0";
-					goto IL_0B24;
+					goto IL_0DBD;
 				}
 				if (scrollingButtonType6 == "LevelEnd")
 				{
 					this.extraVarObject.text = "1";
-					goto IL_0B24;
+					goto IL_0DBD;
 				}
 			}
 			this.extraVarObject.text = "0";
-			IL_0B24:
+			IL_0DBD:
 			this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
+			this.DeactivateLoadMenu();
+			break;
+		}
+		case "LoadExtraVarsStringChest":
+		{
+			string text2 = myButtonHelper.scrollingButtonType;
+			if (text2 == "None")
+			{
+				text2 = string.Empty;
+			}
+			this.extraVarStringObject.text = text2;
+			this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Item");
+			this.DeactivateLoadMenu();
+			break;
+		}
+		case "LoadExtraVarsString2Chest":
+		{
+			string text2 = myButtonHelper.scrollingButtonType;
+			if (text2 == "None")
+			{
+				text2 = string.Empty;
+			}
+			this.extraVarString2Object.text = text2;
+			this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Item");
+			this.DeactivateLoadMenu();
+			break;
+		}
+		case "LoadExtraVarsString3Chest":
+		{
+			string text2 = myButtonHelper.scrollingButtonType;
+			if (text2 == "None")
+			{
+				text2 = string.Empty;
+			}
+			this.extraVarString3Object.text = text2;
+			this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Item");
+			this.DeactivateLoadMenu();
+			break;
+		}
+		case "LoadExtraVarsStringAgentItems":
+		{
+			string text2 = myButtonHelper.scrollingButtonType;
+			if (text2 == "Randomized")
+			{
+				text2 = string.Empty;
+			}
+			this.extraVarStringAgent.text = text2;
+			this.SetNameText(this.extraVarStringAgent, this.extraVarStringAgent.text, "Item");
+			this.DeactivateLoadMenu();
+			break;
+		}
+		case "LoadExtraVarsStringAgentItems2":
+		{
+			string text2 = myButtonHelper.scrollingButtonType;
+			if (text2 == "Randomized")
+			{
+				text2 = string.Empty;
+			}
+			this.extraVarString2Agent.text = text2;
+			this.SetNameText(this.extraVarString2Agent, this.extraVarString2Agent.text, "Item");
+			this.DeactivateLoadMenu();
+			break;
+		}
+		case "LoadExtraVarsStringAgentItems3":
+		{
+			string text2 = myButtonHelper.scrollingButtonType;
+			if (text2 == "Randomized")
+			{
+				text2 = string.Empty;
+			}
+			this.extraVarString3Agent.text = text2;
+			this.SetNameText(this.extraVarString3Agent, this.extraVarString3Agent.text, "Item");
 			this.DeactivateLoadMenu();
 			break;
 		}
@@ -5717,21 +6990,21 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				if (scrollingButtonType7 == "None")
 				{
 					this.protectsPropertyAgent.text = "0";
-					goto IL_0BE6;
+					goto IL_1077;
 				}
 				if (scrollingButtonType7 == "Hostile")
 				{
 					this.protectsPropertyAgent.text = "1";
-					goto IL_0BE6;
+					goto IL_1077;
 				}
 				if (scrollingButtonType7 == "Annoyed")
 				{
 					this.protectsPropertyAgent.text = "2";
-					goto IL_0BE6;
+					goto IL_1077;
 				}
 			}
 			this.protectsPropertyAgent.text = "0";
-			IL_0BE6:
+			IL_1077:
 			this.SetNameText(this.protectsPropertyAgent, this.protectsPropertyAgent.text, "Interface");
 			this.DeactivateLoadMenu();
 			break;
@@ -5795,23 +7068,23 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.tileNameChunk.text = myButtonHelper.scrollingButtonType;
 			this.SetNameText(this.tileNameChunk, myButtonHelper.myText.text, "Interface");
-			string text2 = Application.persistentDataPath;
+			string text3 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 			{
-				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
-			if (!File.Exists(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+			if (!File.Exists(text3 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
 			{
-				text2 = text2.Replace("_", " ");
-				if (!File.Exists(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+				text3 = text3.Replace("_", " ");
+				if (!File.Exists(text3 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
 				{
-					text2 = text2.Replace(" ", "_");
+					text3 = text3.Replace(" ", "_");
 				}
 			}
-			if (File.Exists(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+			if (File.Exists(text3 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat", FileMode.Open);
+				FileStream fileStream = File.Open(text3 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat", FileMode.Open);
 				ChunkData chunkData4 = (ChunkData)binaryFormatter.Deserialize(fileStream);
 				this.chunkShapelevelMode = chunkData4.shape;
 				this.loadedChunkData = chunkData4;
@@ -5836,9 +7109,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (myButtonHelper.scrollingButtonType == "None" || (myButtonHelper.scrollingButtonType != this.curLevelNameList[this.curStackNum] && this.curLevelNameList[this.curStackNum] != "None"))
 			{
 				int num2 = 0;
-				foreach (string text3 in this.curLevelNameList)
+				foreach (string text4 in this.curLevelNameList)
 				{
-					if (text3 == this.curLevelNameList[this.curStackNum])
+					if (text4 == this.curLevelNameList[this.curStackNum])
 					{
 						num2++;
 					}
@@ -5876,14 +7149,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadChunkPackDownloads":
 			this.OpenYesNoSelection("LoadChunkPackDownloads", myButtonHelper);
 			break;
-		case "LoadChunkPackChunks":
+		case "LoadChunkPacksToCampaign":
 			if (!myButtonHelper.scrollingHighlighted)
 			{
 				myButtonHelper.scrollingHighlighted = true;
 				SpriteState spriteState = default(SpriteState);
 				spriteState.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
 				myButtonHelper.button.spriteState = spriteState;
-				this.curChunkPackList.Add(myButtonHelper.chunkData);
+				ChunkPackData chunkPackData = this.gc.menuGUI.LoadFileChunkPack(myButtonHelper.scrollingButtonType, false);
+				this.LoadChunkPack(chunkPackData.chunkPackName, true);
 				ButtonData buttonData = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
 				buttonData.scrollingHighlighted = true;
 				buttonData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
@@ -5894,19 +7168,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				SpriteState spriteState2 = default(SpriteState);
 				spriteState2.highlightedSprite = myButtonHelper.solidObjectButton;
 				myButtonHelper.button.spriteState = spriteState2;
-				this.curChunkPackList.Remove(myButtonHelper.chunkData);
+				for (int j = 0; j < this.curChunkPackToCampaignList.Count; j++)
+				{
+					if (this.curChunkPackToCampaignList[j].chunkPackName == myButtonHelper.scrollingButtonType)
+					{
+						this.curChunkPackToCampaignList.Remove(this.curChunkPackToCampaignList[j]);
+						break;
+					}
+				}
 				ButtonData buttonData2 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
 				buttonData2.scrollingHighlighted = false;
 			}
 			break;
-		case "LoadLevelFeatures":
+		case "LoadChunkPackChunks":
 			if (!myButtonHelper.scrollingHighlighted)
 			{
 				myButtonHelper.scrollingHighlighted = true;
 				SpriteState spriteState3 = default(SpriteState);
 				spriteState3.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
 				myButtonHelper.button.spriteState = spriteState3;
-				this.curLevelFeatures.Add(myButtonHelper.scrollingButtonType);
+				this.curChunkPackList.Add(myButtonHelper.chunkData);
 				ButtonData buttonData3 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
 				buttonData3.scrollingHighlighted = true;
 				buttonData3.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
@@ -5917,9 +7198,40 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				SpriteState spriteState4 = default(SpriteState);
 				spriteState4.highlightedSprite = myButtonHelper.solidObjectButton;
 				myButtonHelper.button.spriteState = spriteState4;
-				this.curLevelFeatures.Remove(myButtonHelper.scrollingButtonType);
+				for (int k = 0; k < this.curChunkPackList.Count; k++)
+				{
+					if (this.curChunkPackList[k].chunkName == myButtonHelper.chunkData.chunkName)
+					{
+						this.curChunkPackList.Remove(this.curChunkPackList[k]);
+						break;
+					}
+				}
+				this.curChunkPackList.Remove(myButtonHelper.chunkData);
 				ButtonData buttonData4 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
 				buttonData4.scrollingHighlighted = false;
+			}
+			break;
+		case "LoadLevelFeatures":
+			if (!myButtonHelper.scrollingHighlighted)
+			{
+				myButtonHelper.scrollingHighlighted = true;
+				SpriteState spriteState5 = default(SpriteState);
+				spriteState5.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+				myButtonHelper.button.spriteState = spriteState5;
+				this.curLevelFeatures.Add(myButtonHelper.scrollingButtonType);
+				ButtonData buttonData5 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData5.scrollingHighlighted = true;
+				buttonData5.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted = false;
+				SpriteState spriteState6 = default(SpriteState);
+				spriteState6.highlightedSprite = myButtonHelper.solidObjectButton;
+				myButtonHelper.button.spriteState = spriteState6;
+				this.curLevelFeatures.Remove(myButtonHelper.scrollingButtonType);
+				ButtonData buttonData6 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData6.scrollingHighlighted = false;
 			}
 			break;
 		case "LoadLevelThemes":
@@ -6026,13 +7338,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (!myButtonHelper.scrollingHighlighted)
 			{
 				myButtonHelper.scrollingHighlighted = true;
-				SpriteState spriteState5 = default(SpriteState);
-				spriteState5.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-				myButtonHelper.button.spriteState = spriteState5;
-				this.curCampaignMutatorList.Add(myButtonHelper.scrollingButtonType);
-				ButtonData buttonData5 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-				buttonData5.scrollingHighlighted = true;
-				buttonData5.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				SpriteState spriteState7 = default(SpriteState);
+				spriteState7.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+				myButtonHelper.button.spriteState = spriteState7;
+				ButtonData buttonData7 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData7.scrollingHighlighted = true;
+				buttonData7.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 				this.curLevelMusic = myButtonHelper.scrollingButtonType;
 				this.DeactivateLoadMenu();
 				this.CreateMusicList();
@@ -6040,12 +7351,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			else
 			{
 				myButtonHelper.scrollingHighlighted = false;
-				SpriteState spriteState6 = default(SpriteState);
-				spriteState6.highlightedSprite = myButtonHelper.solidObjectButton;
-				myButtonHelper.button.spriteState = spriteState6;
-				this.curCampaignMutatorList.Remove(myButtonHelper.scrollingButtonType);
-				ButtonData buttonData6 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-				buttonData6.scrollingHighlighted = false;
+				SpriteState spriteState8 = default(SpriteState);
+				spriteState8.highlightedSprite = myButtonHelper.solidObjectButton;
+				myButtonHelper.button.spriteState = spriteState8;
+				ButtonData buttonData8 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData8.scrollingHighlighted = false;
 				this.curLevelMusic = "None";
 				this.gc.audioHandler.MusicStop();
 			}
@@ -6053,8 +7363,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadDifficulty":
 			if (myButtonHelper.scrollingButtonType.Contains("Difficulty"))
 			{
-				string text4 = myButtonHelper.scrollingButtonType.Replace("Difficulty", string.Empty);
-				this.curLevelDifficulty = int.Parse(text4);
+				string text5 = myButtonHelper.scrollingButtonType.Replace("Difficulty", string.Empty);
+				this.curLevelDifficulty = int.Parse(text5);
 			}
 			else
 			{
@@ -6084,37 +7394,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			this.DeactivateLoadMenu();
 			break;
-		case "LoadMutatorsLevel":
-			if (!myButtonHelper.scrollingHighlighted)
+		case "LoadAllowTeleport":
+			if (myButtonHelper.scrollingButtonType == "YesButton")
 			{
-				myButtonHelper.scrollingHighlighted = true;
-				SpriteState spriteState7 = default(SpriteState);
-				spriteState7.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-				myButtonHelper.button.spriteState = spriteState7;
-				this.curLevelMutators.Add(myButtonHelper.scrollingButtonType);
-				ButtonData buttonData7 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-				buttonData7.scrollingHighlighted = true;
-				buttonData7.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				this.curAllowTeleport = false;
 			}
 			else
 			{
-				myButtonHelper.scrollingHighlighted = false;
-				SpriteState spriteState8 = default(SpriteState);
-				spriteState8.highlightedSprite = myButtonHelper.solidObjectButton;
-				myButtonHelper.button.spriteState = spriteState8;
-				this.curLevelMutators.Remove(myButtonHelper.scrollingButtonType);
-				ButtonData buttonData8 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-				buttonData8.scrollingHighlighted = false;
+				this.curAllowTeleport = true;
 			}
+			this.DeactivateLoadMenu();
 			break;
-		case "LoadMutatorsCampaign":
+		case "LoadUseOnlyChunkPacks":
+			if (myButtonHelper.scrollingButtonType == "YesButton")
+			{
+				this.curUseOnlyChunkPacks = true;
+			}
+			else
+			{
+				this.curUseOnlyChunkPacks = false;
+			}
+			this.DeactivateLoadMenu();
+			break;
+		case "LoadMutatorsLevel":
 			if (!myButtonHelper.scrollingHighlighted)
 			{
 				myButtonHelper.scrollingHighlighted = true;
 				SpriteState spriteState9 = default(SpriteState);
 				spriteState9.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
 				myButtonHelper.button.spriteState = spriteState9;
-				this.curCampaignMutatorList.Add(myButtonHelper.scrollingButtonType);
+				this.curLevelMutators.Add(myButtonHelper.scrollingButtonType);
 				ButtonData buttonData9 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
 				buttonData9.scrollingHighlighted = true;
 				buttonData9.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
@@ -6125,20 +7434,43 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				SpriteState spriteState10 = default(SpriteState);
 				spriteState10.highlightedSprite = myButtonHelper.solidObjectButton;
 				myButtonHelper.button.spriteState = spriteState10;
-				this.curCampaignMutatorList.Remove(myButtonHelper.scrollingButtonType);
+				this.curLevelMutators.Remove(myButtonHelper.scrollingButtonType);
 				ButtonData buttonData10 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
 				buttonData10.scrollingHighlighted = false;
+			}
+			break;
+		case "LoadMutatorsCampaign":
+			if (!myButtonHelper.scrollingHighlighted)
+			{
+				myButtonHelper.scrollingHighlighted = true;
+				SpriteState spriteState11 = default(SpriteState);
+				spriteState11.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+				myButtonHelper.button.spriteState = spriteState11;
+				this.curCampaignMutatorList.Add(myButtonHelper.scrollingButtonType);
+				ButtonData buttonData11 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData11.scrollingHighlighted = true;
+				buttonData11.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted = false;
+				SpriteState spriteState12 = default(SpriteState);
+				spriteState12.highlightedSprite = myButtonHelper.solidObjectButton;
+				myButtonHelper.button.spriteState = spriteState12;
+				this.curCampaignMutatorList.Remove(myButtonHelper.scrollingButtonType);
+				ButtonData buttonData12 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData12.scrollingHighlighted = false;
 			}
 			break;
 		case "LoadCharactersCampaign":
 		{
 			this.curCampaignCharacter = myButtonHelper.scrollingButtonType;
 			this.curCustomCharacterData = null;
-			for (int j = 0; j < this.customCharacterList.Count; j++)
+			for (int l = 0; l < this.customCharacterList.Count; l++)
 			{
-				if (this.customCharacterList[j].characterName == this.curCampaignCharacter)
+				if (this.customCharacterList[l].characterName == this.curCampaignCharacter)
 				{
-					this.curCustomCharacterData = this.customCharacterList[j];
+					this.curCustomCharacterData = this.customCharacterList[l];
 				}
 			}
 			this.DeactivateLoadMenu();
@@ -6148,11 +7480,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.curCampaignCharacter2 = myButtonHelper.scrollingButtonType;
 			this.curCustomCharacterData2 = null;
-			for (int k = 0; k < this.customCharacterList.Count; k++)
+			for (int m = 0; m < this.customCharacterList.Count; m++)
 			{
-				if (this.customCharacterList[k].characterName == this.curCampaignCharacter2)
+				if (this.customCharacterList[m].characterName == this.curCampaignCharacter2)
 				{
-					this.curCustomCharacterData2 = this.customCharacterList[k];
+					this.curCustomCharacterData2 = this.customCharacterList[m];
 				}
 			}
 			this.DeactivateLoadMenu();
@@ -6162,11 +7494,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.curCampaignCharacter3 = myButtonHelper.scrollingButtonType;
 			this.curCustomCharacterData3 = null;
-			for (int l = 0; l < this.customCharacterList.Count; l++)
+			for (int n = 0; n < this.customCharacterList.Count; n++)
 			{
-				if (this.customCharacterList[l].characterName == this.curCampaignCharacter3)
+				if (this.customCharacterList[n].characterName == this.curCampaignCharacter3)
 				{
-					this.curCustomCharacterData3 = this.customCharacterList[l];
+					this.curCustomCharacterData3 = this.customCharacterList[n];
 				}
 			}
 			this.DeactivateLoadMenu();
@@ -6176,11 +7508,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.curCampaignCharacter4 = myButtonHelper.scrollingButtonType;
 			this.curCustomCharacterData4 = null;
-			for (int m = 0; m < this.customCharacterList.Count; m++)
+			for (int num3 = 0; num3 < this.customCharacterList.Count; num3++)
 			{
-				if (this.customCharacterList[m].characterName == this.curCampaignCharacter4)
+				if (this.customCharacterList[num3].characterName == this.curCampaignCharacter4)
 				{
-					this.curCustomCharacterData4 = this.customCharacterList[m];
+					this.curCustomCharacterData4 = this.customCharacterList[num3];
 				}
 			}
 			this.DeactivateLoadMenu();
@@ -6190,11 +7522,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.testingCharacter = myButtonHelper.scrollingButtonType;
 			this.testingCustomCharacterData = null;
-			for (int n = 0; n < this.customCharacterList.Count; n++)
+			for (int num4 = 0; num4 < this.customCharacterList.Count; num4++)
 			{
-				if (this.customCharacterList[n].characterName == this.testingCharacter)
+				if (this.customCharacterList[num4].characterName == this.testingCharacter)
 				{
-					this.testingCustomCharacterData = this.customCharacterList[n];
+					this.testingCustomCharacterData = this.customCharacterList[num4];
 				}
 			}
 			this.DeactivateLoadMenu();
@@ -6214,13 +7546,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			break;
 		case "LoadChunkSpecialType":
 		{
-			int num3 = 0;
+			int num5 = 0;
 			if (myButtonHelper.scrollingButtonType != "None")
 			{
-				string text5 = myButtonHelper.scrollingButtonType.Replace("ChunkType", string.Empty);
-				num3 = int.Parse(text5);
+				string text6 = myButtonHelper.scrollingButtonType.Replace("ChunkType", string.Empty);
+				num5 = int.Parse(text6);
 			}
-			this.chunkShape = num3;
+			this.chunkShape = num5;
 			this.chunkSpecialTypeField.text = this.chunkShape.ToString();
 			this.SetNameText(this.chunkSpecialTypeField, this.chunkShape.ToString(), "Interface");
 			this.DeactivateLoadMenu();
@@ -6330,6 +7662,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.detailsTextDescriptionLoad.text = string.Empty;
 			break;
 		case "LoadChunkPackDownloads":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextDescriptionLoad.text = string.Empty;
+			break;
+		case "LoadChunkPacksToCampaign":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextDescriptionLoad.text = string.Empty;
 			break;
@@ -6580,6 +7916,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 			}
 			break;
+		case "LoadItem":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
 		case "LoadWall":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			try
@@ -6756,6 +8098,60 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextDescriptionLoad.text = string.Empty;
 			break;
+		case "LoadExtraVarsStringChest":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
+		case "LoadExtraVarsString2Chest":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
+		case "LoadExtraVarsString3Chest":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
+		case "LoadExtraVarsStringAgentItems":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+			}
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
+		case "LoadExtraVarsStringAgentItems2":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+			}
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
+		case "LoadExtraVarsStringAgentItems3":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			this.detailsTextImageLoad.enabled = true;
+			try
+			{
+				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+			}
+			catch
+			{
+			}
+			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+			break;
 		case "LoadProtectsProperty":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			this.detailsTextDescriptionLoad.text = string.Empty;
@@ -6819,6 +8215,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			break;
 		case "LoadRandomizeQuests":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			break;
+		case "LoadAllowTeleport":
+			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			break;
+		case "LoadUseOnlyChunkPacks":
 			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 			break;
 		case "LoadMutatorsLevel":
@@ -6938,7 +8340,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			flag = true;
 		}
 		ChunkPackData chunkPackData = this.gc.menuGUI.LoadFileChunkPack(myButtonHelper.scrollingButtonType, flag);
-		this.LoadChunkPack(chunkPackData.chunkPackName);
+		this.LoadChunkPack(chunkPackData.chunkPackName, false);
 		this.DeactivateLoadMenu();
 	}
 
@@ -7134,6 +8536,36 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "LoadExtraVarsElevator":
 			num = 41;
 			break;
+		case "LoadAllowTeleport":
+			num = 42;
+			break;
+		case "LoadExtraVarsStringChest":
+			num = 43;
+			break;
+		case "LoadExtraVarsString2Chest":
+			num = 44;
+			break;
+		case "LoadExtraVarsString3Chest":
+			num = 45;
+			break;
+		case "LoadExtraVarsStringAgentItems":
+			num = 46;
+			break;
+		case "LoadExtraVarsStringAgentItems2":
+			num = 47;
+			break;
+		case "LoadExtraVarsStringAgentItems3":
+			num = 48;
+			break;
+		case "LoadChunkPacksToCampaign":
+			num = 49;
+			break;
+		case "LoadUseOnlyChunkPacks":
+			num = 50;
+			break;
+		case "LoadItem":
+			num = 51;
+			break;
 		}
 		return num;
 	}
@@ -7254,10 +8686,22 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			buttonData2.scrollingHighlighted3 = false;
 			buttonData2.highlightedSprite = this.gc.mainGUI.characterCreationScript.solidObjectButton;
 			buttonData2.interactable = true;
+			if (this.scrollingMenuType == "LoadChunkPacksToCampaign")
+			{
+				for (int j = 0; j < this.curChunkPackToCampaignList.Count; j++)
+				{
+					if (this.curChunkPackToCampaignList[j].chunkPackName == buttonData2.scrollingButtonType)
+					{
+						buttonData2.scrollingHighlighted = true;
+						buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+						break;
+					}
+				}
+			}
 		}
-		for (int j = 0; j < this.buttonsDataLoad.Count; j++)
+		for (int k = 0; k < this.buttonsDataLoad.Count; k++)
 		{
-			this.buttonsDataLoad[j].scrollingButtonNum = j;
+			this.buttonsDataLoad[k].scrollingButtonNum = k;
 		}
 		this.scrollerControllerLoad.RefreshMenuData(true);
 		this.scrollBarLoad.value = 1f;
@@ -7801,6 +9245,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			else
 			{
 				this.chunkNameField.text = levelData.levelName;
+				try
+				{
+					this.levelTitleField.text = levelData.levelTitle;
+				}
+				catch
+				{
+				}
 				this.chunkTiles.Clear();
 				foreach (LevelEditorTileChunk levelEditorTileChunk in levelData.chunkTiles)
 				{
@@ -7834,6 +9285,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.curLevelDifficulty = levelData.levelDifficulty;
 				this.curRandomizeLevelContent = levelData.randomizeLevelContent;
 				this.curRandomizeQuests = levelData.randomizeQuests;
+				try
+				{
+					this.curAllowTeleport = levelData.allowTeleport;
+				}
+				catch
+				{
+				}
 				this.curLevelTheme = levelData.levelTheme;
 				this.chunkIDCount = 0;
 				foreach (LevelEditorTile levelEditorTile2 in this.chunkTiles)
@@ -7884,6 +9342,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								if (chunkData.chunkName == levelEditorTile2.tileName && levelEditorTile2.chunkMainTile)
 								{
 									Debug.Log(string.Concat(new object[] { "LOAD: ", chunkData.chunkName, " - ", levelEditorTile2.posX, " - ", levelEditorTile2.posY }));
+									this.chunkShapelevelMode = 0;
+									this.loadedChunkData = null;
+									this.tileNameChunk.text = string.Empty;
 									this.LoadChunkData(chunkData, (int)levelEditorTile2.posX, (int)levelEditorTile2.posY, false, levelEditorTile2);
 									break;
 								}
@@ -7928,9 +9389,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		if (File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
 		{
+			CampaignData campaignData = null;
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream = File.Open(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" }), FileMode.Open);
-			CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
+			campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
 			this.chunkNameField.text = campaignData.campaignName;
 			this.curLevelNameList = campaignData.levelNameList;
@@ -7939,6 +9401,17 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.curLevelNameList.Add("None");
 			}
 			this.curLevelList = campaignData.levelList;
+			try
+			{
+				this.curChunkPackToCampaignList = campaignData.chunkPackToCampaignList;
+			}
+			catch
+			{
+			}
+			if (this.curChunkPackToCampaignList == null)
+			{
+				this.curChunkPackToCampaignList = new List<ChunkPackData>();
+			}
 			this.curCampaignMutatorList = campaignData.mutatorList;
 			this.curCampaignCharacter = campaignData.character;
 			this.curCampaignCharacter2 = campaignData.character2;
@@ -7948,6 +9421,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.curCustomCharacterData2 = campaignData.customCharacterData2;
 			this.curCustomCharacterData3 = campaignData.customCharacterData3;
 			this.curCustomCharacterData4 = campaignData.customCharacterData4;
+			try
+			{
+				this.curUseOnlyChunkPacks = campaignData.useOnlyChunkPacks;
+			}
+			catch
+			{
+			}
 			if (flag)
 			{
 				this.curPublishedFileID = PublishedFileId_t.Invalid;
@@ -7962,7 +9442,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
-	public void LoadChunkPack(string myFileName)
+	public void LoadChunkPack(string myFileName, bool lightLoad)
 	{
 		string text = Application.persistentDataPath;
 		string text2 = "/ChunkPacks/";
@@ -7991,18 +9471,25 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			FileStream fileStream = File.Open(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" }), FileMode.Open);
 			ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
-			this.chunkNameField.text = chunkPackData.chunkPackName;
-			this.curChunkPackList = chunkPackData.chunkList;
-			this.curVersionNum = chunkPackData.versionNum;
-			if (flag)
+			if (lightLoad)
 			{
-				this.curPublishedFileID = PublishedFileId_t.Invalid;
-				this.curPublishedFileName = string.Empty;
+				this.curChunkPackToCampaignList.Add(chunkPackData);
 			}
 			else
 			{
-				this.curPublishedFileID = chunkPackData.publishedFileID;
-				this.curPublishedFileName = chunkPackData.publishedFileName;
+				this.chunkNameField.text = chunkPackData.chunkPackName;
+				this.curChunkPackList = chunkPackData.chunkList;
+				this.curVersionNum = chunkPackData.versionNum;
+				if (flag)
+				{
+					this.curPublishedFileID = PublishedFileId_t.Invalid;
+					this.curPublishedFileName = string.Empty;
+				}
+				else
+				{
+					this.curPublishedFileID = chunkPackData.publishedFileID;
+					this.curPublishedFileName = chunkPackData.publishedFileName;
+				}
 			}
 		}
 	}
@@ -8017,6 +9504,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.ClearTileRange(this.agentTiles, true, xPos, yPos, myShape, myRotation, reallyClearing);
 		this.ClearTileRange(this.lightTiles, true, xPos, yPos, myShape, myRotation, reallyClearing);
 		this.ClearTileRange(this.patrolPointTiles, true, xPos, yPos, myShape, myRotation, reallyClearing);
+		this.ClearTileRange(this.itemTiles, true, xPos, yPos, myShape, myRotation, reallyClearing);
 	}
 
 	public void ClearTileRange(List<LevelEditorTile> tileList, bool inBetweenTiles, int xPos, int yPos, int myShape, int myRotation, bool reallyClearing)
@@ -8091,6 +9579,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.tilemapFloor3.Build();
 		this.tilemapWall.Build();
 		this.tilemapPatrolPoint.Build();
+		this.tilemapItem.Build();
 		this.tilemapLight.Build();
 		this.tilemapObject.Build();
 		this.tilemapAgent.Build();
@@ -8367,84 +9856,66 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			SpawnerBasic spawnerBasic3 = data.spawnerList[k];
 			List<LevelEditorTile> list2 = new List<LevelEditorTile>();
 			string spawnerType = spawnerBasic3.spawnerType;
-			if (spawnerType != null)
+			switch (spawnerType)
 			{
-				if (!(spawnerType == "Wall"))
+			case "Wall":
+				list2 = this.wallTiles;
+				break;
+			case "Floor":
+				if (spawnerBasic3.floorLayer == 0)
 				{
-					if (!(spawnerType == "Floor"))
-					{
-						if (!(spawnerType == "Object"))
-						{
-							if (!(spawnerType == "Agent"))
-							{
-								if (!(spawnerType == "Light"))
-								{
-									if (spawnerType == "PatrolPoint")
-									{
-										list2 = this.patrolPointTiles;
-									}
-								}
-								else
-								{
-									list2 = this.lightTiles;
-								}
-							}
-							else
-							{
-								list2 = this.agentTiles;
-							}
-						}
-						else
-						{
-							list2 = this.objectTiles;
-						}
-					}
-					else
-					{
-						if (spawnerBasic3.floorLayer == 0)
-						{
-							list2 = this.floorTiles;
-						}
-						if (list.Count > 0 && spawnerBasic3.floorLayer == list[0])
-						{
-							list2 = this.floorTiles2;
-						}
-						if (list.Count > 1 && spawnerBasic3.floorLayer != 0 && spawnerBasic3.floorLayer != list[0])
-						{
-							list2 = this.floorTiles3;
-						}
-					}
+					list2 = this.floorTiles;
 				}
-				else
+				if (list.Count > 0 && spawnerBasic3.floorLayer == list[0])
 				{
-					list2 = this.wallTiles;
+					list2 = this.floorTiles2;
 				}
+				if (list.Count > 1 && spawnerBasic3.floorLayer != 0 && spawnerBasic3.floorLayer != list[0])
+				{
+					list2 = this.floorTiles3;
+				}
+				break;
+			case "Object":
+				list2 = this.objectTiles;
+				break;
+			case "Agent":
+				list2 = this.agentTiles;
+				break;
+			case "Light":
+				list2 = this.lightTiles;
+				break;
+			case "PatrolPoint":
+				list2 = this.patrolPointTiles;
+				break;
+			case "Item":
+				list2 = this.itemTiles;
+				break;
 			}
-			int num4 = 480;
-			int num5 = 15;
-			int num6 = 0;
+			int num5 = 480;
+			int num6 = 15;
 			int num7 = 0;
-			int num8 = 480;
-			int num9 = 15;
-			int num10 = 0;
+			int num8 = 0;
+			int num9 = 480;
+			int num10 = 15;
 			int num11 = 0;
+			int num12 = 0;
 			if (this.chunkShape == 5)
 			{
-				num8 *= 2;
 				num9 *= 2;
-				num10 = -1;
-				num11 = 1;
+				num10 *= 2;
+				num11 = -1;
+				num12 = 1;
 			}
 			else if (this.chunkShape == 6)
 			{
-				num4 *= 2;
 				num5 *= 2;
-				num6 = -1;
-				num7 = 1;
-				num8 *= 2;
+				num6 *= 2;
+				num7 = -1;
+				num8 = 1;
 				num9 *= 2;
-				num10 = -1;
-				num11 = 1;
+				num10 *= 2;
+				num11 = -1;
+				num12 = 1;
 			}
 			if (spawnerBasic3.spawnerType == "Wall" || spawnerBasic3.spawnerType == "Floor")
 			{
@@ -8452,8 +9923,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				bool flag2 = true;
 				if (flag2)
 				{
-					spawnerBasic3.simplePosX = (spawnerBasic3.myPosX + (float)num4) / (float)(num4 * 2) * (float)num5 + (float)num7;
-					spawnerBasic3.simplePosY = (spawnerBasic3.myPosY + (float)num8) / (float)(num8 * 2) * (float)num9 + (float)num11;
+					spawnerBasic3.simplePosX = (spawnerBasic3.myPosX + (float)num5) / (float)(num5 * 2) * (float)num6 + (float)num8;
+					spawnerBasic3.simplePosY = (spawnerBasic3.myPosY + (float)num9) / (float)(num9 * 2) * (float)num10 + (float)num12;
 				}
 				if (flag)
 				{
@@ -8548,21 +10019,21 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						spawnerBasic3.bottomPos += 16 * yPos;
 					}
 				}
-				int num12 = 16;
+				int num13 = 16;
 				if (this.levelMode)
 				{
-					num12 = 160;
+					num13 = 160;
 				}
 				else if (this.chunkShape == 6)
 				{
-					num12 = 32;
+					num13 = 32;
 				}
 				for (int l = spawnerBasic3.leftPos; l <= spawnerBasic3.rightPos; l++)
 				{
 					for (int m = spawnerBasic3.topPos; m <= spawnerBasic3.bottomPos; m++)
 					{
-						int num13 = Mathf.Clamp(l + m * num12, 0, list2.Count - 1);
-						list2[num13] = this.FillTile(list2[num13], spawnerBasic3);
+						int num14 = Mathf.Clamp(l + m * num13, 0, list2.Count - 1);
+						list2[num14] = this.FillTile(list2[num14], spawnerBasic3);
 					}
 				}
 			}
@@ -8571,8 +10042,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				bool flag3 = true;
 				if (flag3)
 				{
-					spawnerBasic3.simplePosX = Mathf.Round((spawnerBasic3.myPosX + (float)num4) / (float)(num4 * 2) * (float)num5 * 2f + (float)num6 + (float)(num7 * 2));
-					spawnerBasic3.simplePosY = Mathf.Round((spawnerBasic3.myPosY + (float)num8) / (float)(num8 * 2) * (float)num9 * 2f + (float)num10 + (float)(num11 * 2));
+					spawnerBasic3.simplePosX = Mathf.Round((spawnerBasic3.myPosX + (float)num5) / (float)(num5 * 2) * (float)num6 * 2f + (float)num7 + (float)(num8 * 2));
+					spawnerBasic3.simplePosY = Mathf.Round((spawnerBasic3.myPosY + (float)num9) / (float)(num9 * 2) * (float)num10 * 2f + (float)num11 + (float)(num12 * 2));
 				}
 				if (this.levelMode)
 				{
@@ -8628,16 +10099,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					spawnerBasic3.simplePosX += (float)(32 * xPos);
 					spawnerBasic3.simplePosY += (float)(32 * yPos);
 				}
-				int num14 = 32;
+				int num15 = 32;
 				if (this.levelMode)
 				{
-					num14 = 320;
+					num15 = 320;
 				}
 				else if (this.chunkShape == 6)
 				{
-					num14 = 64;
+					num15 = 64;
 				}
-				list2[(int)spawnerBasic3.simplePosX + (int)spawnerBasic3.simplePosY * num14] = this.FillTile(list2[(int)spawnerBasic3.simplePosX + (int)spawnerBasic3.simplePosY * num14], spawnerBasic3);
+				list2[(int)spawnerBasic3.simplePosX + (int)spawnerBasic3.simplePosY * num15] = this.FillTile(list2[(int)spawnerBasic3.simplePosX + (int)spawnerBasic3.simplePosY * num15], spawnerBasic3);
 			}
 		}
 		if (this.levelMode)
@@ -8831,6 +10302,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		myTile.tileName = mySpawner.spawnerName;
 		myTile.extraVar = mySpawner.extraVar;
+		try
+		{
+			myTile.extraVarString = mySpawner.extraVarString;
+			myTile.extraVarString2 = mySpawner.extraVarString2;
+			myTile.extraVarString3 = mySpawner.extraVarString3;
+		}
+		catch
+		{
+		}
 		if (!this.levelMode)
 		{
 			myTile.spawnChance = mySpawner.spawnChance;
@@ -8858,6 +10338,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			myTile.protectsProperty = mySpawner.protectsProperty;
 			myTile.patrolNum = mySpawner.patrolNum;
 			myTile.pointNum = mySpawner.pointNum;
+			try
+			{
+				myTile.objectCount = mySpawner.itemCount;
+			}
+			catch
+			{
+			}
 			myTile.oneOfEachScene = mySpawner.oneOfEachScene;
 			myTile.direction = mySpawner.direction;
 			myTile.defaultGoal = mySpawner.defaultGoal;
@@ -8904,47 +10391,29 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			myTile.scenarioChoice = mySpawner.scenarioChoice;
 		}
 		string spawnerType = mySpawner.spawnerType;
-		if (spawnerType != null)
+		switch (spawnerType)
 		{
-			if (!(spawnerType == "Walls"))
-			{
-				if (!(spawnerType == "Floors"))
-				{
-					if (!(spawnerType == "Objects"))
-					{
-						if (!(spawnerType == "Agents"))
-						{
-							if (!(spawnerType == "Lights"))
-							{
-								if (spawnerType == "PatrolPoints")
-								{
-									myTile.tileType = "PatrolPoint";
-								}
-							}
-							else
-							{
-								myTile.tileType = "Light";
-							}
-						}
-						else
-						{
-							myTile.tileType = "Agent";
-						}
-					}
-					else
-					{
-						myTile.tileType = "Object";
-					}
-				}
-				else
-				{
-					myTile.tileType = "Floor";
-				}
-			}
-			else
-			{
-				myTile.tileType = "Wall";
-			}
+		case "Walls":
+			myTile.tileType = "Wall";
+			break;
+		case "Floors":
+			myTile.tileType = "Floor";
+			break;
+		case "Objects":
+			myTile.tileType = "Object";
+			break;
+		case "Agents":
+			myTile.tileType = "Agent";
+			break;
+		case "Lights":
+			myTile.tileType = "Light";
+			break;
+		case "PatrolPoints":
+			myTile.tileType = "PatrolPoint";
+			break;
+		case "Items":
+			myTile.tileType = "Item";
+			break;
 		}
 		myTile.tileFilled = true;
 		this.SetTileImage(myTile);
@@ -9032,7 +10501,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			else if (this.chunkPacksMode)
 			{
-				this.SaveChunkPack();
+				this.SaveChunkPack(true);
 			}
 			this.SubmitWorkshopContent2();
 		}
@@ -9314,341 +10783,367 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		else
 		{
 			string text28 = this.currentInterface;
-			if (text28 != null)
+			switch (text28)
 			{
-				if (!(text28 == "Walls"))
+			case "Walls":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Walls", "Interface") + "</color>";
+				Text text29 = this.helpScreenText;
+				string text2 = text29.text;
+				text29.text = string.Concat(new string[]
 				{
-					if (!(text28 == "Floors"))
-					{
-						if (!(text28 == "Objects"))
-						{
-							if (!(text28 == "Agents"))
-							{
-								if (!(text28 == "Lights"))
-								{
-									if (text28 == "PatrolPoints")
-									{
-										this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("PatrolPoints", "Interface") + "</color>";
-										Text text29 = this.helpScreenText;
-										string text2 = text29.text;
-										text29.text = string.Concat(new string[]
-										{
-											text2,
-											"\n\n<color=yellow>",
-											this.gc.nameDB.GetName("SpawnChance", "Interface"),
-											":</color> ",
-											this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-										});
-										Text text30 = this.helpScreenText;
-										text2 = text30.text;
-										text30.text = string.Concat(new string[]
-										{
-											text2,
-											"\n\n<color=yellow>",
-											this.gc.nameDB.GetName("PatrolNum", "Interface"),
-											":</color> ",
-											this.gc.nameDB.GetName("Help_PatrolID2", "Interface")
-										});
-										Text text31 = this.helpScreenText;
-										text2 = text31.text;
-										text31.text = string.Concat(new string[]
-										{
-											text2,
-											"\n\n<color=yellow>",
-											this.gc.nameDB.GetName("PointNum", "Interface"),
-											":</color> ",
-											this.gc.nameDB.GetName("Help_PatrolPoint", "Interface")
-										});
-									}
-								}
-								else
-								{
-									this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Lights", "Interface") + "</color>";
-									Text text32 = this.helpScreenText;
-									string text2 = text32.text;
-									text32.text = string.Concat(new string[]
-									{
-										text2,
-										"\n\n<color=yellow>",
-										this.gc.nameDB.GetName("SpawnChance", "Interface"),
-										":</color> ",
-										this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-									});
-									Text text33 = this.helpScreenText;
-									text2 = text33.text;
-									text33.text = string.Concat(new string[]
-									{
-										text2,
-										"\n\n<color=yellow>",
-										this.gc.nameDB.GetName("LightSize", "Interface"),
-										":</color> ",
-										this.gc.nameDB.GetName("Help_LightSize", "Interface")
-									});
-									Text text34 = this.helpScreenText;
-									text2 = text34.text;
-									text34.text = string.Concat(new string[]
-									{
-										text2,
-										"\n\n<color=yellow>",
-										this.gc.nameDB.GetName("LightSizeMedX", "Interface"),
-										", ",
-										this.gc.nameDB.GetName("LightSizeMedY", "Interface"),
-										":</color> ",
-										this.gc.nameDB.GetName("Help_LightSizeXY", "Interface")
-									});
-									Text text35 = this.helpScreenText;
-									text2 = text35.text;
-									text35.text = string.Concat(new string[]
-									{
-										text2,
-										"\n\n<color=yellow>",
-										this.gc.nameDB.GetName("OnlyFull", "Interface"),
-										":</color> ",
-										this.gc.nameDB.GetName("Help_OnlyFull", "Interface")
-									});
-									Text text36 = this.helpScreenText;
-									text2 = text36.text;
-									text36.text = string.Concat(new string[]
-									{
-										text2,
-										"\n\n<color=yellow>",
-										this.gc.nameDB.GetName("OnlyMed", "Interface"),
-										":</color> ",
-										this.gc.nameDB.GetName("Help_OnlyMed", "Interface")
-									});
-								}
-							}
-							else
-							{
-								this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("NPCs", "Interface") + "</color>";
-								Text text37 = this.helpScreenText;
-								string text2 = text37.text;
-								text37.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("SpawnChance", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_SpawnChanceAgent", "Interface")
-								});
-								Text text38 = this.helpScreenText;
-								text2 = text38.text;
-								text38.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("Important", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_Important", "Interface")
-								});
-								Text text39 = this.helpScreenText;
-								text2 = text39.text;
-								text39.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("OwnerID", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_OwnerID", "Interface")
-								});
-								Text text40 = this.helpScreenText;
-								text2 = text40.text;
-								text40.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("DefaultGoal", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_DefaultGoal", "Interface")
-								});
-								Text text41 = this.helpScreenText;
-								text2 = text41.text;
-								text41.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("ProtectsProperty", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_ProtectsProperty", "Interface")
-								});
-								Text text42 = this.helpScreenText;
-								text2 = text42.text;
-								text42.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("PatrolNum", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_PatrolID", "Interface")
-								});
-								Text text43 = this.helpScreenText;
-								text2 = text43.text;
-								text43.text = string.Concat(new string[]
-								{
-									text2,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("Direction", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_Direction", "Interface")
-								});
-							}
-						}
-						else
-						{
-							this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Objects", "Interface") + "</color>";
-							Text text44 = this.helpScreenText;
-							string text2 = text44.text;
-							text44.text = string.Concat(new string[]
-							{
-								text2,
-								"\n\n<color=yellow>",
-								this.gc.nameDB.GetName("SpawnChance", "Interface"),
-								":</color> ",
-								this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-							});
-							Text text45 = this.helpScreenText;
-							text2 = text45.text;
-							text45.text = string.Concat(new string[]
-							{
-								text2,
-								"\n\n<color=yellow>",
-								this.gc.nameDB.GetName("Important", "Interface"),
-								":</color> ",
-								this.gc.nameDB.GetName("Help_Important", "Interface")
-							});
-							Text text46 = this.helpScreenText;
-							text2 = text46.text;
-							text46.text = string.Concat(new string[]
-							{
-								text2,
-								"\n\n<color=yellow>",
-								this.gc.nameDB.GetName("OwnedByID", "Interface"),
-								":</color> ",
-								this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
-							});
-							Text text47 = this.helpScreenText;
-							text2 = text47.text;
-							text47.text = string.Concat(new string[]
-							{
-								text2,
-								"\n\n<color=yellow>",
-								this.gc.nameDB.GetName("Direction", "Interface"),
-								":</color> ",
-								this.gc.nameDB.GetName("Help_Direction", "Interface")
-							});
-							Text text48 = this.helpScreenText;
-							text48.text = text48.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
-							Text text49 = this.helpScreenText;
-							text49.text = text49.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip1", "Interface");
-							Text text50 = this.helpScreenText;
-							text50.text = text50.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip2", "Interface");
-						}
-					}
-					else
-					{
-						this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Floors", "Interface") + "</color>";
-						Text text51 = this.helpScreenText;
-						string text2 = text51.text;
-						text51.text = string.Concat(new string[]
-						{
-							text2,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("SpawnChance", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-						});
-						Text text52 = this.helpScreenText;
-						text2 = text52.text;
-						text52.text = string.Concat(new string[]
-						{
-							text2,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("OwnedByID", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
-						});
-						Text text53 = this.helpScreenText;
-						text2 = text53.text;
-						text53.text = string.Concat(new string[]
-						{
-							text2,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
-						});
-						Text text54 = this.helpScreenText;
-						text2 = text54.text;
-						text54.text = string.Concat(new string[]
-						{
-							text2,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("PrisonID", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_PrisonID", "Interface")
-						});
-						Text text55 = this.helpScreenText;
-						text2 = text55.text;
-						text55.text = string.Concat(new string[]
-						{
-							text2,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("Layer", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_Layer", "Interface")
-						});
-						Text text56 = this.helpScreenText;
-						text56.text = text56.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
-						Text text57 = this.helpScreenText;
-						text57.text = text57.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip1", "Interface");
-						Text text58 = this.helpScreenText;
-						text58.text = text58.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip2", "Interface");
-					}
-				}
-				else
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+				});
+				Text text30 = this.helpScreenText;
+				text2 = text30.text;
+				text30.text = string.Concat(new string[]
 				{
-					this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Walls", "Interface") + "</color>";
-					Text text59 = this.helpScreenText;
-					string text2 = text59.text;
-					text59.text = string.Concat(new string[]
-					{
-						text2,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("SpawnChance", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-					});
-					Text text60 = this.helpScreenText;
-					text2 = text60.text;
-					text60.text = string.Concat(new string[]
-					{
-						text2,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("OwnedByID", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
-					});
-					Text text61 = this.helpScreenText;
-					text2 = text61.text;
-					text61.text = string.Concat(new string[]
-					{
-						text2,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("WallSpawnSometimes", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_WallSpawnSometimes", "Interface")
-					});
-					Text text62 = this.helpScreenText;
-					text2 = text62.text;
-					text62.text = string.Concat(new string[]
-					{
-						text2,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
-					});
-				}
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OwnedByID", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
+				});
+				Text text31 = this.helpScreenText;
+				text2 = text31.text;
+				text31.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("WallSpawnSometimes", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_WallSpawnSometimes", "Interface")
+				});
+				Text text32 = this.helpScreenText;
+				text2 = text32.text;
+				text32.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
+				});
+				break;
+			}
+			case "Floors":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Floors", "Interface") + "</color>";
+				Text text33 = this.helpScreenText;
+				string text2 = text33.text;
+				text33.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+				});
+				Text text34 = this.helpScreenText;
+				text2 = text34.text;
+				text34.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OwnedByID", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
+				});
+				Text text35 = this.helpScreenText;
+				text2 = text35.text;
+				text35.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
+				});
+				Text text36 = this.helpScreenText;
+				text2 = text36.text;
+				text36.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("PrisonID", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_PrisonID", "Interface")
+				});
+				Text text37 = this.helpScreenText;
+				text2 = text37.text;
+				text37.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("Layer", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_Layer", "Interface")
+				});
+				Text text38 = this.helpScreenText;
+				text38.text = text38.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
+				Text text39 = this.helpScreenText;
+				text39.text = text39.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip1", "Interface");
+				Text text40 = this.helpScreenText;
+				text40.text = text40.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip2", "Interface");
+				break;
+			}
+			case "Objects":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Objects", "Interface") + "</color>";
+				Text text41 = this.helpScreenText;
+				string text2 = text41.text;
+				text41.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+				});
+				Text text42 = this.helpScreenText;
+				text2 = text42.text;
+				text42.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("Important", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_Important", "Interface")
+				});
+				Text text43 = this.helpScreenText;
+				text2 = text43.text;
+				text43.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OwnedByID", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
+				});
+				Text text44 = this.helpScreenText;
+				text2 = text44.text;
+				text44.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("Direction", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_Direction", "Interface")
+				});
+				Text text45 = this.helpScreenText;
+				text45.text = text45.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
+				Text text46 = this.helpScreenText;
+				text46.text = text46.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip1", "Interface");
+				Text text47 = this.helpScreenText;
+				text47.text = text47.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip2", "Interface");
+				break;
+			}
+			case "Agents":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("NPCs", "Interface") + "</color>";
+				Text text48 = this.helpScreenText;
+				string text2 = text48.text;
+				text48.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChanceAgent", "Interface")
+				});
+				Text text49 = this.helpScreenText;
+				text2 = text49.text;
+				text49.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("Important", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_Important", "Interface")
+				});
+				Text text50 = this.helpScreenText;
+				text2 = text50.text;
+				text50.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OwnerID", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OwnerID", "Interface")
+				});
+				Text text51 = this.helpScreenText;
+				text2 = text51.text;
+				text51.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("DefaultGoal", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_DefaultGoal", "Interface")
+				});
+				Text text52 = this.helpScreenText;
+				text2 = text52.text;
+				text52.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("ProtectsProperty", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_ProtectsProperty", "Interface")
+				});
+				Text text53 = this.helpScreenText;
+				text2 = text53.text;
+				text53.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("PatrolNum", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_PatrolID", "Interface")
+				});
+				Text text54 = this.helpScreenText;
+				text2 = text54.text;
+				text54.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("Direction", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_Direction", "Interface")
+				});
+				break;
+			}
+			case "Lights":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Lights", "Interface") + "</color>";
+				Text text55 = this.helpScreenText;
+				string text2 = text55.text;
+				text55.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+				});
+				Text text56 = this.helpScreenText;
+				text2 = text56.text;
+				text56.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("LightSize", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_LightSize", "Interface")
+				});
+				Text text57 = this.helpScreenText;
+				text2 = text57.text;
+				text57.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("LightSizeMedX", "Interface"),
+					", ",
+					this.gc.nameDB.GetName("LightSizeMedY", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_LightSizeXY", "Interface")
+				});
+				Text text58 = this.helpScreenText;
+				text2 = text58.text;
+				text58.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OnlyFull", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OnlyFull", "Interface")
+				});
+				Text text59 = this.helpScreenText;
+				text2 = text59.text;
+				text59.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OnlyMed", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OnlyMed", "Interface")
+				});
+				break;
+			}
+			case "PatrolPoints":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("PatrolPoints", "Interface") + "</color>";
+				Text text60 = this.helpScreenText;
+				string text2 = text60.text;
+				text60.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+				});
+				Text text61 = this.helpScreenText;
+				text2 = text61.text;
+				text61.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("PatrolNum", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_PatrolID2", "Interface")
+				});
+				Text text62 = this.helpScreenText;
+				text2 = text62.text;
+				text62.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("PointNum", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_PatrolPoint", "Interface")
+				});
+				break;
+			}
+			case "Items":
+			{
+				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Items", "Interface") + "</color>";
+				Text text63 = this.helpScreenText;
+				string text2 = text63.text;
+				text63.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("SpawnChance", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+				});
+				Text text64 = this.helpScreenText;
+				text2 = text64.text;
+				text64.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("OwnedByID", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
+				});
+				Text text65 = this.helpScreenText;
+				text2 = text65.text;
+				text65.text = string.Concat(new string[]
+				{
+					text2,
+					"\n\n<color=yellow>",
+					this.gc.nameDB.GetName("ItemCount", "Interface"),
+					":</color> ",
+					this.gc.nameDB.GetName("Help_ItemCount", "Interface")
+				});
+				break;
+			}
 			}
 		}
 		this.scrollBarHelp.value = 1f;
@@ -9657,6 +11152,31 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void CloseHelpScreen()
 	{
 		this.helpScreen.SetActive(false);
+	}
+
+	public void PressedLongDescriptionOK()
+	{
+		this.CloseLongDescription();
+	}
+
+	public void OpenLongDescription(string descriptionType)
+	{
+		this.longDescription.SetActive(true);
+	}
+
+	public void CloseLongDescription()
+	{
+		string text = this.longDescription.transform.Find("LongDescriptionField").GetComponent<InputField>().text;
+		this.extraVarStringObject.text = text;
+		if (this.extraVarStringObject.text == string.Empty)
+		{
+			this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = string.Empty;
+		}
+		else
+		{
+			this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
+		}
+		this.longDescription.SetActive(false);
 	}
 
 	public void OpenNotification(string notificationType)
@@ -9700,16 +11220,52 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text5.text += myInfo;
 			break;
 		}
-		case "RefreshedCustomCharacters":
+		case "RefreshedChunkPacks":
 		{
 			Text text6 = this.notificationText;
 			text6.text += myInfo;
 			break;
 		}
-		case "NeedElevator":
+		case "RefreshedChunksInLevels":
 		{
 			Text text7 = this.notificationText;
-			text7.text = text7.text + " " + this.gc.nameDB.GetName("LevelStart", "Interface");
+			text7.text += myInfo;
+			break;
+		}
+		case "RefreshedChunksInCampaigns":
+		{
+			Text text8 = this.notificationText;
+			text8.text += myInfo;
+			break;
+		}
+		case "RefreshedChunksInChunkPacks":
+		{
+			Text text9 = this.notificationText;
+			text9.text += myInfo;
+			break;
+		}
+		case "RefreshedLevelsInCampaigns":
+		{
+			Text text10 = this.notificationText;
+			text10.text += myInfo;
+			break;
+		}
+		case "RefreshedChunkPacksInCampaigns":
+		{
+			Text text11 = this.notificationText;
+			text11.text += myInfo;
+			break;
+		}
+		case "RefreshedCustomCharacters":
+		{
+			Text text12 = this.notificationText;
+			text12.text += myInfo;
+			break;
+		}
+		case "NeedElevator":
+		{
+			Text text13 = this.notificationText;
+			text13.text = text13.text + " " + this.gc.nameDB.GetName("LevelStart", "Interface");
 			break;
 		}
 		}
@@ -9720,7 +11276,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void PressedNotificationOK()
 	{
 		this.CloseNotification();
-		if (this.curNotificationType == "RefreshedChunks" || this.curNotificationType == "RefreshedLevels" || this.curNotificationType == "RefreshedCustomCharacters")
+		if (this.curNotificationType == "RefreshedChunks" || this.curNotificationType == "RefreshedLevels" || this.curNotificationType == "RefreshedChunkPacks" || this.curNotificationType == "RefreshedCustomCharacters")
 		{
 			this.PressedSave();
 		}
@@ -9811,7 +11367,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			Text text13 = component;
 			text13.text = text13.text + "\n" + text12 + "/Levels/";
 		}
-		else if (myType == "ExtractCustomCharactersYesNo")
+		else if (myType == "ExtractChunkPacksYesNo")
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text14 = Application.persistentDataPath;
@@ -9820,9 +11376,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				text14 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			Text text15 = component;
-			text15.text = text15.text + "\n" + text14 + "/CloudData/Characters/";
+			text15.text = text15.text + "\n" + text14 + "/ChunkPacks/";
 		}
-		else if (myType == "ExtractChunksPackYesNo")
+		else if (myType == "ExtractCustomCharactersYesNo")
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
 			string text16 = Application.persistentDataPath;
@@ -9831,20 +11387,31 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				text16 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
 			Text text17 = component;
-			text17.text = text17.text + "\n" + text16 + "/ChunkPacks/";
+			text17.text = text17.text + "\n" + text16 + "/CloudData/Characters/";
 		}
-		else if (myType == "RefreshChunksYesNo" || myType == "RefreshLevelsYesNo" || myType == "RefreshCustomCharactersYesNo" || myType == "RefreshChunksPackYesNo")
+		else if (myType == "ExtractChunksPackYesNo")
+		{
+			component.text = this.gc.nameDB.GetName(myType, "Interface") + " ";
+			string text18 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text18 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			Text text19 = component;
+			text19.text = text19.text + "\n" + text18 + "/ChunkPacks/";
+		}
+		else if (myType == "RefreshChunksYesNo" || myType == "RefreshLevelsYesNo" || myType == "RefreshCustomCharactersYesNo" || myType == "RefreshChunksPackYesNo" || myType == "RefreshChunksInLevelsYesNo" || myType == "RefreshChunksInCampaignsYesNo" || myType == "RefreshChunksInChunkPacksYesNo" || myType == "RefreshLevelsInCampaignsYesNo" || myType == "RefreshChunkPacksInCampaignsYesNo" || myType == "RefreshChunkPacksYesNo")
 		{
 			component.text = this.gc.nameDB.GetName(myType, "Interface");
 		}
 		else if (myType == "SubmitWorkshopContent")
 		{
-			Text text18 = component;
-			text18.text = text18.text + "\n\n" + this.gc.nameDB.GetName("SubmitWorkshopContentWarning1", "Interface");
+			Text text20 = component;
+			text20.text = text20.text + "\n\n" + this.gc.nameDB.GetName("SubmitWorkshopContentWarning1", "Interface");
 			if (this.curPublishedFileID != PublishedFileId_t.Invalid && this.workshopSubmission.transform.Find("WorkshopPublishAsNew").transform.Find("Checkbox").GetComponent<Toggle>().isOn)
 			{
-				Text text19 = component;
-				text19.text = text19.text + "\n\n" + this.gc.nameDB.GetName("SubmitWorkshopContentWarning2", "Interface");
+				Text text21 = component;
+				text21.text = text21.text + "\n\n" + this.gc.nameDB.GetName("SubmitWorkshopContentWarning2", "Interface");
 			}
 		}
 		this.yesNoType = myType;
@@ -9879,6 +11446,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
 			break;
 		case "LoadChunkPackDownloads":
+			this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
+			break;
+		case "LoadChunkPacksToCampaign":
 			this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
 			break;
 		case "LoadChunkFromPrefab":
@@ -9924,17 +11494,38 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "ExtractLevelsYesNo":
 			this.ExtractLevels();
 			break;
+		case "ExtractChunkPacksYesNo":
+			this.ExtractChunkPacks();
+			break;
 		case "ExtractCustomCharactersYesNo":
 			this.ExtractCustomCharacters();
 			break;
 		case "RefreshChunksYesNo":
 			this.RefreshChunks();
 			break;
+		case "RefreshChunksInLevelsYesNo":
+			this.RefreshChunksInLevels();
+			break;
+		case "RefreshChunksInCampaignsYesNo":
+			this.RefreshChunksInCampaigns();
+			break;
+		case "RefreshLevelsInCampaignsYesNo":
+			this.RefreshLevelsInCampaigns();
+			break;
+		case "RefreshChunkPacksInCampaignsYesNo":
+			this.RefreshChunkPacksInCampaigns();
+			break;
+		case "RefreshChunksInChunkPacksYesNo":
+			this.RefreshChunksInChunkPacks();
+			break;
 		case "RefreshChunksPackYesNo":
 			this.RefreshChunksPack();
 			break;
 		case "RefreshLevelsYesNo":
 			this.RefreshLevels();
+			break;
+		case "RefreshChunkPacksYesNo":
+			this.RefreshChunkPacks();
 			break;
 		case "RefreshCustomCharactersYesNo":
 			this.RefreshCustomCharacters();
@@ -10017,6 +11608,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "PatrolPoints":
 			list = this.patrolPointTiles;
 			break;
+		case "Items":
+			list = this.itemTiles;
+			break;
 		case "Level":
 			list = this.chunkTiles;
 			break;
@@ -10046,6 +11640,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.tilemapFloor3RenderData.SetActive(false);
 		this.tilemapWallRenderData.SetActive(false);
 		this.tilemapPatrolPointRenderData.SetActive(false);
+		this.tilemapItemRenderData.SetActive(false);
 		this.tilemapLightRenderData.SetActive(false);
 		this.tilemapObjectRenderData.SetActive(false);
 		this.tilemapAgentRenderData.SetActive(false);
@@ -10076,6 +11671,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "PatrolPoints":
 			this.tilemapPatrolPointRenderData.SetActive(true);
 			break;
+		case "Items":
+			this.tilemapItemRenderData.SetActive(true);
+			break;
 		}
 	}
 
@@ -10087,6 +11685,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.tilemapFloor3RenderData.SetActive(true);
 		this.tilemapWallRenderData.SetActive(true);
 		this.tilemapPatrolPointRenderData.SetActive(true);
+		this.tilemapItemRenderData.SetActive(true);
 		this.tilemapLightRenderData.SetActive(true);
 		this.tilemapObjectRenderData.SetActive(true);
 		this.tilemapAgentRenderData.SetActive(true);
@@ -10180,6 +11779,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void PressedPlayButton()
 	{
+		this.gc.loadLevel.chunkPacks.Clear();
+		this.gc.sessionDataBig.useOnlyChunkPackChunks = false;
+		this.gc.sessionDataBig.useCustomLevelChunks = false;
 		if (this.campaignMode)
 		{
 			if (!this.CanSaveCampaign())
@@ -10193,6 +11795,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.gc.customCampaign = true;
 			this.gc.staticChunk = string.Empty;
 			this.SaveCampaign(false);
+			for (int i = 0; i < this.curChunkPackToCampaignList.Count; i++)
+			{
+				this.gc.loadLevel.chunkPacks.Add(this.curChunkPackToCampaignList[i]);
+			}
+			this.gc.sessionDataBig.useOnlyChunkPackChunks = this.curUseOnlyChunkPacks;
+			if (this.curChunkPackToCampaignList.Count > 0)
+			{
+				this.gc.sessionDataBig.useCustomLevelChunks = true;
+			}
 		}
 		else if (this.levelMode)
 		{
@@ -10251,6 +11862,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.tilemapFloor3RenderData.SetActive(false);
 		this.tilemapWallRenderData.SetActive(false);
 		this.tilemapPatrolPointRenderData.SetActive(false);
+		this.tilemapItemRenderData.SetActive(false);
 		this.tilemapLightRenderData.SetActive(false);
 		this.tilemapObjectRenderData.SetActive(false);
 		this.tilemapAgentRenderData.SetActive(false);
@@ -10263,6 +11875,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.gc.cameraScript.lightingSystem.enabled = true;
 		this.loadingBlocker.SetActive(true);
 		this.holdingLeftMouse = false;
+		this.clickedOverInterface = false;
+		this.usingSquare = false;
 		this.holdingRightMouse = false;
 		this.gc.loadLevel.RestartGame(1);
 		base.gameObject.SetActive(false);
@@ -10289,6 +11903,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.tilemapFloor3RenderData.SetActive(true);
 		this.tilemapWallRenderData.SetActive(true);
 		this.tilemapPatrolPointRenderData.SetActive(true);
+		this.tilemapItemRenderData.SetActive(true);
 		this.tilemapLightRenderData.SetActive(true);
 		this.tilemapObjectRenderData.SetActive(true);
 		this.tilemapAgentRenderData.SetActive(true);
@@ -10374,8 +11989,23 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			return;
 		}
+		if (this.overInterface)
+		{
+			this.clickedOverInterface = true;
+		}
+		if ((this.currentInterface == "Walls" || this.currentInterface == "Floors" || this.mode == "Select") && (!(this.mode == "Select") || buttonNum != 1) && !this.levelMode && !this.campaignMode && !this.chunkPacksMode)
+		{
+			this.squareSelectStart = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+			return;
+		}
 		LevelEditorTile levelEditorTile = this.GetTile();
-		if (levelEditorTile != null)
+		Vector3 vector = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+		if (vector.x < -0.64f || vector.y < -0.64f)
+		{
+			this.chunkSelectionBox.SetActive(false);
+			levelEditorTile = null;
+		}
+		if (levelEditorTile != null || (this.mode == "Select" && buttonNum == 1))
 		{
 			if (this.levelMode && (!(this.mode == "Draw") || buttonNum != 0))
 			{
@@ -10420,6 +12050,31 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
+	public void HeldMouseButton(int buttonNum)
+	{
+		if ((this.currentInterface == "Walls" || this.currentInterface == "Floors" || this.mode == "Select") && (!(this.mode == "Select") || buttonNum != 1) && !this.clickedOverInterface && !this.levelMode && !this.campaignMode && !this.chunkPacksMode)
+		{
+			RectTransform rectTransform = this.squareSelect;
+			if (this.mode != "Select")
+			{
+				rectTransform = this.squareSelect2;
+			}
+			if (!rectTransform.gameObject.activeInHierarchy)
+			{
+				rectTransform.gameObject.SetActive(true);
+			}
+			this.squareSelectEnd = Input.mousePosition;
+			Vector3 vector = Camera.main.WorldToScreenPoint(this.squareSelectStart);
+			vector.z = 0f;
+			Vector3 vector2 = (vector + this.squareSelectEnd) / 2f;
+			rectTransform.position = vector2;
+			float num = Mathf.Abs(vector.x - this.squareSelectEnd.x);
+			float num2 = Mathf.Abs(vector.y - this.squareSelectEnd.y);
+			rectTransform.sizeDelta = new Vector2(num, num2);
+			return;
+		}
+	}
+
 	public void ReleasedMouseButton(int buttonNum)
 	{
 		if (buttonNum == 0)
@@ -10430,23 +12085,168 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.holdingRightMouse = false;
 		}
+		if ((this.currentInterface == "Walls" || this.currentInterface == "Floors" || this.mode == "Select") && (!(this.mode == "Select") || buttonNum != 1) && !this.clickedOverInterface && !this.levelMode && !this.campaignMode && !this.chunkPacksMode)
+		{
+			if (this.mode == "Select")
+			{
+				this.squareSelect.gameObject.SetActive(false);
+			}
+			else
+			{
+				this.squareSelect2.gameObject.SetActive(false);
+			}
+			TileData tileData = this.gc.tileInfo.GetTileData(this.squareSelectStart);
+			TileData tileData2 = this.gc.tileInfo.GetTileData(Camera.main.ScreenToWorldPoint(Input.mousePosition));
+			int num = tileData.posX;
+			int num2 = tileData2.posX;
+			if (this.squareSelectStart.x < -0.32f)
+			{
+				num = -1;
+			}
+			if (Camera.main.ScreenToWorldPoint(Input.mousePosition).x < -0.32f)
+			{
+				num2 = -1;
+			}
+			if (tileData.posX >= tileData2.posX)
+			{
+				num = tileData2.posX;
+				num2 = tileData.posX;
+				if (this.squareSelectStart.x < -0.32f)
+				{
+					num2 = -1;
+				}
+				if (Camera.main.ScreenToWorldPoint(Input.mousePosition).x < -0.32f)
+				{
+					num = -1;
+				}
+			}
+			int num3 = tileData.posY;
+			int num4 = tileData2.posY;
+			if (this.squareSelectStart.y < -0.32f)
+			{
+				num3 = -1;
+			}
+			if (Camera.main.ScreenToWorldPoint(Input.mousePosition).y < -0.32f)
+			{
+				num4 = -1;
+			}
+			if (tileData.posY >= tileData2.posY)
+			{
+				num3 = tileData2.posY;
+				num4 = tileData.posY;
+				if (this.squareSelectStart.y < -0.32f)
+				{
+					num4 = -1;
+				}
+				if (Camera.main.ScreenToWorldPoint(Input.mousePosition).y < -0.32f)
+				{
+					num3 = -1;
+				}
+			}
+			if (num == num2 && num3 == num4)
+			{
+				LevelEditorTile tile = this.GetTile();
+				this.LeftClickAction(tile);
+			}
+			if (this.currentInterface != "Walls" && this.currentInterface != "Floors")
+			{
+				num *= 2;
+				num3 *= 2;
+				num2 *= 2;
+				num4 *= 2;
+				num2++;
+				num4++;
+			}
+			List<TileData> list = new List<TileData>();
+			List<Vector2> list2 = new List<Vector2>();
+			for (int i = num; i <= num2; i++)
+			{
+				for (int j = num3; j <= num4; j++)
+				{
+					try
+					{
+						list.Add(this.gc.tileInfo.tileArray[i, j]);
+						list2.Add(new Vector2((float)i, (float)j));
+					}
+					catch
+					{
+					}
+				}
+			}
+			this.usingSquare = true;
+			tk2dTileMap tk2dTileMap = null;
+			string text = this.currentLayer;
+			switch (text)
+			{
+			case "Walls":
+				tk2dTileMap = this.tilemapWall;
+				break;
+			case "Floors":
+				tk2dTileMap = this.tilemapFloor;
+				break;
+			case "Floors2":
+				tk2dTileMap = this.tilemapFloor2;
+				break;
+			case "Floors3":
+				tk2dTileMap = this.tilemapFloor3;
+				break;
+			case "Objects":
+				tk2dTileMap = this.tilemapObject;
+				break;
+			case "Agents":
+				tk2dTileMap = this.tilemapAgent;
+				break;
+			case "Lights":
+				tk2dTileMap = this.tilemapLight;
+				break;
+			case "PatrolPoints":
+				tk2dTileMap = this.tilemapPatrolPoint;
+				break;
+			case "Items":
+				tk2dTileMap = this.tilemapItem;
+				break;
+			}
+			for (int k = 0; k < list2.Count; k++)
+			{
+				Vector3 tilePosition = tk2dTileMap.GetTilePosition((int)list2[k].x, (int)list2[k].y);
+				tilePosition = new Vector3(tilePosition.x + 0.1f, tilePosition.y + 0.1f);
+				LevelEditorTile tile2 = this.GetTile(tilePosition, true);
+				if (buttonNum == 0)
+				{
+					this.LeftClickAction(tile2);
+				}
+				else if (buttonNum == 1)
+				{
+					this.RightClickAction(tile2);
+				}
+			}
+			tk2dTileMap.Build();
+			this.usingSquare = false;
+		}
+		this.clickedOverInterface = false;
 	}
 
 	public void EnteredTile()
 	{
-		LevelEditorTile tile = this.GetTile();
-		if (!this.levelMode && !this.campaignMode && !this.chunkPacksMode)
+		LevelEditorTile levelEditorTile = this.GetTile();
+		Vector3 vector = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+		if (vector.x < -0.64f || vector.y < -0.64f)
+		{
+			this.chunkSelectionBox.SetActive(false);
+			levelEditorTile = null;
+		}
+		if (!this.levelMode && !this.campaignMode && !this.chunkPacksMode && levelEditorTile != null)
 		{
 			if (this.holdingLeftMouse)
 			{
 				if (this.currentInterface == "Walls" || this.currentInterface == "Floors" || this.mode == "Select")
 				{
-					this.LeftClickAction(tile);
+					this.LeftClickAction(levelEditorTile);
 				}
 			}
 			else if (this.holdingRightMouse)
 			{
-				this.RightClickAction(tile);
+				this.RightClickAction(levelEditorTile);
 			}
 		}
 	}
@@ -10476,32 +12276,44 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		if (num != 5 && num != 6)
 		{
 			this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 16f);
+			this.chunkSelectionBox2.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
 			this.chunkSelectionBox2.transform.position = new Vector2(5f + (float)num3 * 10.2f, 5f + (float)num4 * 10.2f);
 		}
 		else if (num == 5)
 		{
 			if (num2 == 0)
 			{
-				this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 32f);
+				this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 16f);
+				this.chunkSelectionBox2.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 1.28f);
 				this.chunkSelectionBox2.transform.position = new Vector2(5f + (float)num3 * 10.2f, 10.2f + (float)num4 * 10.2f);
 			}
 			else
 			{
-				this.chunkSelectionBox2.transform.localScale = new Vector2(32f, 16f);
+				this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 16f);
+				this.chunkSelectionBox2.GetComponent<SpriteRenderer>().size = new Vector2(1.28f, 0.64f);
 				this.chunkSelectionBox2.transform.position = new Vector2(10.2f + (float)num3 * 10.2f, 5f + (float)num4 * 10.2f);
 			}
 		}
 		else if (num == 6)
 		{
-			this.chunkSelectionBox2.transform.localScale = new Vector2(32f, 32f);
+			this.chunkSelectionBox2.transform.localScale = new Vector2(16f, 16f);
+			this.chunkSelectionBox2.GetComponent<SpriteRenderer>().size = new Vector2(1.28f, 1.28f);
 			this.chunkSelectionBox2.transform.position = new Vector2(10.2f + (float)num3 * 10.2f, 10.2f + (float)num4 * 10.2f);
 		}
 	}
 
 	public LevelEditorTile GetTile()
 	{
+		return this.GetTile(new Vector3(-1f, -1f, -1f), false);
+	}
+
+	public LevelEditorTile GetTile(Vector3 mousePos, bool hasPos)
+	{
 		LevelEditorTile levelEditorTile = null;
-		Vector3 vector = this.gc.cameraScript.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+		if (!hasPos)
+		{
+			mousePos = this.gc.cameraScript.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+		}
 		int num = 0;
 		int num2 = 0;
 		int num3 = 0;
@@ -10523,9 +12335,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				num3 = 31;
 				num4 = 31;
 			}
-			num = (int)Mathf.Clamp((vector.x + 0.32f) / 0.64f, 0f, (float)num3);
-			num2 = (int)Mathf.Clamp((vector.y + 0.32f) / 0.64f, 0f, (float)num4);
-			if (!this.overInterface)
+			num = (int)((mousePos.x + 0.32f) / 0.64f);
+			num2 = (int)((mousePos.y + 0.32f) / 0.64f);
+			if (num < 0 || num > num3 || num2 < 0 || num2 > num4)
+			{
+				this.chunkSelectionBox.SetActive(false);
+				return null;
+			}
+			if (!this.overInterface && !this.usingSquare)
 			{
 				this.chunkSelectionBox.SetActive(true);
 				this.chunkSelectionBox.transform.localScale = new Vector2(1f, 1f);
@@ -10549,9 +12366,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				num3 = 62;
 				num4 = 62;
 			}
-			num = (int)Mathf.Clamp((vector.x + 0.16f) / 0.32f, 0f, (float)num3);
-			num2 = (int)Mathf.Clamp((vector.y + 0.16f) / 0.32f, 0f, (float)num4);
-			if (!this.overInterface)
+			num = (int)((mousePos.x + 0.16f) / 0.32f);
+			num2 = (int)((mousePos.y + 0.16f) / 0.32f);
+			if (num < 0 || num > num3 || num2 < 0 || num2 > num4)
+			{
+				this.chunkSelectionBox.SetActive(false);
+				return null;
+			}
+			if (!this.overInterface && !this.usingSquare)
 			{
 				this.chunkSelectionBox.SetActive(true);
 				this.chunkSelectionBox.transform.localScale = new Vector2(1f, 1f);
@@ -10570,51 +12392,75 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			if ((num5 != 5 && num5 != 6) || this.mode == "Select")
 			{
-				num = (int)Mathf.Clamp((vector.x + 0.32f) / 0.64f / 16f, 0f, (float)num3);
-				num2 = (int)Mathf.Clamp((vector.y + 0.32f) / 0.64f / 16f, 0f, (float)num4);
+				num = (int)((mousePos.x + 0.32f) / 0.64f / 16f);
+				num2 = (int)((mousePos.y + 0.32f) / 0.64f / 16f);
+				if (num < 0 || num > num3 || num2 < 0 || num2 > num4)
+				{
+					this.chunkSelectionBox.SetActive(false);
+					return null;
+				}
 			}
 			else if (num5 == 5)
 			{
 				if (num6 == 0)
 				{
-					num = (int)Mathf.Clamp((vector.x + 0.32f) / 0.64f / 16f, 0f, (float)num3);
-					num2 = (int)Mathf.Clamp((vector.y + 0.32f) / 0.64f / 16f, 0f, (float)(num4 - 1));
+					num = (int)((mousePos.x + 0.32f) / 0.64f / 16f);
+					num2 = (int)((mousePos.y + 0.32f) / 0.64f / 16f);
+					if (num < 0 || num > num3 || num2 < 0 || num2 > num4 - 1)
+					{
+						this.chunkSelectionBox.SetActive(false);
+						return null;
+					}
 				}
 				else
 				{
-					num = (int)Mathf.Clamp((vector.x + 0.32f) / 0.64f / 16f, 0f, (float)(num3 - 1));
-					num2 = (int)Mathf.Clamp((vector.y + 0.32f) / 0.64f / 16f, 0f, (float)num4);
+					num = (int)((mousePos.x + 0.32f) / 0.64f / 16f);
+					num2 = (int)((mousePos.y + 0.32f) / 0.64f / 16f);
+					if (num < 0 || num > num3 - 1 || num2 < 0 || num2 > num4)
+					{
+						this.chunkSelectionBox.SetActive(false);
+						return null;
+					}
 				}
 			}
 			else if (num5 == 6)
 			{
-				num = (int)Mathf.Clamp((vector.x + 0.32f) / 0.64f / 16f, 0f, (float)(num3 - 1));
-				num2 = (int)Mathf.Clamp((vector.y + 0.32f) / 0.64f / 16f, 0f, (float)(num4 - 1));
+				num = (int)((mousePos.x + 0.32f) / 0.64f / 16f);
+				num2 = (int)((mousePos.y + 0.32f) / 0.64f / 16f);
+				if (num < 0 || num > num3 - 1 || num2 < 0 || num2 > num4 - 1)
+				{
+					this.chunkSelectionBox.SetActive(false);
+					return null;
+				}
 			}
-			if (!this.overInterface)
+			if (!this.overInterface && !this.usingSquare)
 			{
 				this.chunkSelectionBox.SetActive(true);
 				if ((num5 != 5 && num5 != 6) || this.mode == "Select")
 				{
 					this.chunkSelectionBox.transform.localScale = new Vector2(16f, 16f);
+					this.chunkSelectionBox.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 0.64f);
 					this.chunkSelectionBox.transform.position = new Vector2(5f + (float)num * 10.2f, 5f + (float)num2 * 10.2f);
 				}
 				else if (num5 == 5)
 				{
 					if (num6 == 0)
 					{
-						this.chunkSelectionBox.transform.localScale = new Vector2(16f, 32f);
+						this.chunkSelectionBox.transform.localScale = new Vector2(16f, 16f);
+						this.chunkSelectionBox.GetComponent<SpriteRenderer>().size = new Vector2(0.64f, 1.28f);
 						this.chunkSelectionBox.transform.position = new Vector2(5f + (float)num * 10.2f, 10.2f + (float)num2 * 10.2f);
 					}
 					else
 					{
-						this.chunkSelectionBox.transform.localScale = new Vector2(32f, 16f);
+						this.chunkSelectionBox.transform.localScale = new Vector2(16f, 16f);
+						this.chunkSelectionBox.GetComponent<SpriteRenderer>().size = new Vector2(1.28f, 0.64f);
 						this.chunkSelectionBox.transform.position = new Vector2(10.2f + (float)num * 10.2f, 5f + (float)num2 * 10.2f);
 					}
 				}
 				else if (num5 == 6)
 				{
-					this.chunkSelectionBox.transform.localScale = new Vector2(32f, 32f);
+					this.chunkSelectionBox.transform.localScale = new Vector2(16f, 16f);
+					this.chunkSelectionBox.GetComponent<SpriteRenderer>().size = new Vector2(1.28f, 1.28f);
 					this.chunkSelectionBox.transform.position = new Vector2(10.2f + (float)num * 10.2f, 10.2f + (float)num2 * 10.2f);
 				}
 			}
@@ -10646,6 +12492,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			break;
 		case "PatrolPoints":
 			list = this.patrolPointTiles;
+			break;
+		case "Items":
+			list = this.itemTiles;
 			break;
 		case "Level":
 			list = this.chunkTiles;
@@ -10801,24 +12650,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 											" - Rotation: ",
 											this.chunkTiles[l].rotation
 										}));
-										int num4 = 0;
-										for (int m = 0; m < this.chunkDataLevelList.Count; m++)
-										{
-											if (this.chunkDataLevelList[m].chunkName == this.chunkTiles[l].tileName)
-											{
-												num4++;
-											}
-										}
-										if (num4 <= 1)
-										{
-											for (int n = 0; n < this.chunkDataLevelList.Count; n++)
-											{
-												if (this.chunkDataLevelList[n].chunkName == this.chunkTiles[l].tileName)
-												{
-													this.chunkDataLevelList.RemoveAt(n);
-												}
-											}
-										}
 									}
 									else
 									{
@@ -10838,6 +12669,33 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 									this.chunkTiles[l].tileFilled = false;
 								}
 							}
+							bool flag2;
+							do
+							{
+								flag2 = false;
+								for (int m = 0; m < this.chunkDataLevelList.Count; m++)
+								{
+									if (this.chunkDataLevelList[m].chunkName != this.loadedChunkData.chunkName)
+									{
+										int num4 = 0;
+										for (int n = 0; n < this.chunkTiles.Count; n++)
+										{
+											if (this.chunkTiles[n].tileName == this.chunkDataLevelList[m].chunkName)
+											{
+												num4++;
+												break;
+											}
+										}
+										if (num4 == 0)
+										{
+											this.chunkDataLevelList.RemoveAt(m);
+											flag2 = true;
+											break;
+										}
+									}
+								}
+							}
+							while (flag2);
 							myTile.chunkMainTile = true;
 							myTile.chunkShape = this.chunkShapelevelMode;
 							this.chunkIDCount++;
@@ -10858,7 +12716,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 									list[num5].posY
 								}));
 							}
-							bool flag2 = true;
+							bool flag3 = true;
 							Debug.Log(string.Concat(new object[] { "Placing at: ", myTile.posX, ", ", myTile.posY }));
 							if (this.tileNameChunk.text == "Randomized11" || this.tileNameChunk.text == "Empty11" || this.tileNameChunk.text == "Randomized12" || this.tileNameChunk.text == "Empty12" || this.tileNameChunk.text == "Randomized22" || this.tileNameChunk.text == "Empty22")
 							{
@@ -10871,11 +12729,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								{
 									if (this.chunkDataLevelList[num6].chunkName == this.loadedChunkData.chunkName)
 									{
-										flag2 = false;
+										flag3 = false;
 										break;
 									}
 								}
-								if (flag2)
+								if (flag3)
 								{
 									this.chunkDataLevelList.Add(this.loadedChunkData);
 								}
@@ -10895,6 +12753,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					this.SetOwnedByID();
 					this.SetOwnerID();
 					this.SetExtraVar();
+					this.SetExtraVarString();
+					this.SetExtraVarString2();
+					this.SetExtraVarString3();
 					this.SetImportant();
 					this.SetDirection();
 					this.SetOneOfEachScene();
@@ -10903,6 +12764,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					this.SetFloorLayer();
 					this.SetPatrolNum();
 					this.SetPointNum();
+					this.SetObjectCountNum();
 					this.SetDefaultGoal();
 					this.SetProtectsProperty();
 					this.SetLightSize();
@@ -10914,7 +12776,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 			}
 		}
-		else if (this.mode == "Select" && !this.campaignMode && !this.chunkPacksMode)
+		else if (this.mode == "Select" && !this.campaignMode && !this.chunkPacksMode && (!this.usingSquare || !(this.mode != "Select")))
 		{
 			if (!this.selectedTiles.Contains(myTile) && !this.deselecting)
 			{
@@ -11012,14 +12874,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		if (flag)
 		{
 			int num = 0;
-			for (int j = 0; j < this.chunkDataLevelList.Count; j++)
+			for (int j = 0; j < this.chunkTiles.Count; j++)
 			{
-				if (this.chunkDataLevelList[j].chunkName == tileName)
+				if (this.chunkTiles[j].tileName == tileName && this.chunkTiles[j].chunkMainTile)
 				{
 					num++;
 				}
 			}
-			if (num <= 1)
+			if (num <= 0)
 			{
 				for (int k = 0; k < this.chunkDataLevelList.Count; k++)
 				{
@@ -11101,9 +12963,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string tileType = myTile.tileType;
 		if (tileType != null)
 		{
-			if (LevelEditor.<>f__switch$map50 == null)
+			if (LevelEditor.<>f__switch$map56 == null)
 			{
-				LevelEditor.<>f__switch$map50 = new Dictionary<string, int>(7)
+				LevelEditor.<>f__switch$map56 = new Dictionary<string, int>(8)
 				{
 					{ "Walls", 0 },
 					{ "Floors", 1 },
@@ -11111,11 +12973,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					{ "Agents", 3 },
 					{ "Lights", 4 },
 					{ "PatrolPoints", 5 },
-					{ "Level", 6 }
+					{ "Items", 6 },
+					{ "Level", 7 }
 				};
 			}
 			int num;
-			if (LevelEditor.<>f__switch$map50.TryGetValue(tileType, out num))
+			if (LevelEditor.<>f__switch$map56.TryGetValue(tileType, out num))
 			{
 				switch (num)
 				{
@@ -11127,73 +12990,73 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					{
 					case "WallNormal":
 						text = "WallTileMap1-Alt-Large-Desat/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsNormal":
 						text = "Extras/2";
-						goto IL_0379;
+						goto IL_0389;
 					case "Normal":
 						text = "WallTileMap1-Alt-Large-Desat/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallWood":
 						text = "NewWallsWood/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsWood":
 						text = "NewWallsWood/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "Wood":
 						text = "NewWallsWood/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallSteel":
 						text = "WallTilesSteel/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsSteel":
 						text = "WallTilesSteel/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "Steel":
 						text = "WallTilesSteel/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallBorder":
 						text = "NewWallsBorder/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsBorder":
 						text = "NewWallsBorder/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "Border":
 						text = "NewWallsBorder/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallGlass":
 						text = "WallsGlass/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsGlass":
 						text = "WallsGlass/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "Glass":
 						text = "WallsGlass/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "Hedge":
 						text = "WallsHedge/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "Cave":
 						text = "WallsCave/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsWeak":
 						text = "Extras/3";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsStrong":
 						text = "Extras/4";
-						goto IL_0379;
+						goto IL_0389;
 					case "WallsHideout":
 						text = "Extras/2";
-						goto IL_0379;
+						goto IL_0389;
 					case "Bars":
 						text = "Extras/1";
-						goto IL_0379;
+						goto IL_0389;
 					case "BarbedWire":
 						text = "Extras/0";
-						goto IL_0379;
+						goto IL_0389;
 					}
 					text = "WallsNormalDowntown/0";
-					IL_0379:
+					IL_0389:
 					break;
 				}
 				case 1:
@@ -11204,90 +13067,90 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					{
 					case "Normal":
 						text = "T_WoodFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "SpawnerFloor":
 						text = "T_WoodFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "MetalFloor":
 						text = "T_MetalFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "GreyTile":
-						goto IL_06E0;
+						goto IL_06F0;
 					case "OfficeFloor":
 						text = "T_OfficeFloor2/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "CasinoFloor":
 						text = "T_OfficeFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "HideoutFloor":
 						text = "T_HideoutFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "BankFloor":
 						text = "T_HideoutFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "HospitalFloor":
 						text = "T_Hospital_Floor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "ArmoryFloor":
 						text = "T_HideoutFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "PoliceStationFloor":
 						text = "T_HideoutFloor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "FactoryFloor":
 						text = "T_Factory_Floor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "DrugDenFloor":
 						text = "T_DrugDen_Floor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "PrisonFloor":
 						text = "T_Prison_Floor/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "WoodSlats":
 						text = "WoodSlats/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "Bridge":
-						goto IL_06E0;
+						goto IL_06F0;
 					case "Hole":
 						text = "T_Hole1/2";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "FlamePit":
 						text = "T_Industrial/2";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "ConveyorBelt":
 						text = "T_ConveyorBelt/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "Water":
 						text = "T_Lake/16";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "Ice":
 						text = "T_IceLake/15";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "ArenaFloor":
 						text = "Extras/2";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "ClearFloor":
 						text = "Extras/2";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "ClearFloor2":
 						text = "Extras/2";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "Rug":
 						text = "Extras/0";
-						goto IL_06E0;
+						goto IL_06F0;
 					case "Disposal":
 						text = "Extras/1";
-						goto IL_06E0;
+						goto IL_06F0;
 
 						text = "GreyTile/1";
-						goto IL_06E0;
+						goto IL_06F0;
 					}
 					text = "T_" + myTile.tileName + "/1";
 					if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0)
 					{
 						text = "GreyTile/1";
 					}
-					IL_06E0:
+					IL_06F0:
 					break;
 				}
 				case 2:
@@ -11400,8 +13263,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					break;
 				}
 				case 6:
-					return;
+				{
+					tk2dSpriteCollectionData tk2dSpriteCollectionData = this.itemSprites;
+					text = myTile.tileName;
+					break;
+				}
 				case 7:
+					return;
+				case 8:
 					return;
 				default:
 					return;
@@ -11418,7 +13287,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			return;
 		}
-		if (this.loadMenu.activeSelf || this.helpScreen.activeSelf || this.initialSelection.activeSelf || this.workshopSubmission.activeSelf || this.gc.menuGUI.onMenu)
+		if (this.loadMenu.activeSelf || this.helpScreen.activeSelf || this.initialSelection.activeSelf || this.workshopSubmission.activeSelf || this.gc.menuGUI.onMenu || this.longDescription.activeSelf)
 		{
 			return;
 		}
@@ -11451,10 +13320,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			num = (int)((vector.x + 0.16f) / 0.32f);
 			num2 = (int)((vector.y + 0.16f) / 0.32f);
 		}
-		if (num != this.previousMouseTileX || num2 != this.previousMouseTileY)
+		if (num != this.previousMouseTileX || num2 != this.previousMouseTileY || (vector.x >= -0.64f && this.previousMousePosX < -0.64f) || (vector.y >= -0.64f && this.previousMousePosY < -0.64f))
 		{
 			this.previousMouseTileX = num;
 			this.previousMouseTileY = num2;
+			this.previousMousePosX = vector.x;
+			this.previousMousePosY = vector.y;
 			this.EnteredTile();
 		}
 	}
@@ -11482,6 +13353,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.gc.mainGUI.invInterface.HideCursorText();
 			this.gc.cameraScript.lightingSystem.enabled = false;
 			this.holdingLeftMouse = false;
+			this.clickedOverInterface = false;
+			this.usingSquare = false;
 		}
 		if (Input.GetKeyDown(KeyCode.Escape))
 		{
@@ -11492,6 +13365,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			else if (this.notification.activeSelf)
 			{
 				this.CloseNotification();
+			}
+			else if (this.longDescription.activeSelf)
+			{
+				this.CloseLongDescription();
 			}
 			else if (this.yesNoSelection.activeSelf)
 			{
@@ -11510,7 +13387,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.gc.mainGUI.ShowMainMenu();
 			}
 		}
-		if (!this.loadMenu.activeSelf && !this.initialSelection.activeSelf && !this.workshopSubmission.activeSelf && !this.gc.menuGUI.onMenu)
+		if (!this.loadMenu.activeSelf && !this.initialSelection.activeSelf && !this.workshopSubmission.activeSelf && !this.gc.menuGUI.onMenu && !this.longDescription.activeSelf)
 		{
 			if (Input.GetMouseButtonDown(0) && !this.InputFieldFocused())
 			{
@@ -11527,6 +13404,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (Input.GetMouseButtonUp(1))
 			{
 				this.ReleasedMouseButton(1);
+			}
+			if (Input.GetMouseButton(0))
+			{
+				this.HeldMouseButton(0);
+			}
+			if (Input.GetMouseButton(1))
+			{
+				this.HeldMouseButton(1);
 			}
 			if (Input.GetKeyDown(KeyCode.Space) && !this.InputFieldFocused())
 			{
@@ -11623,6 +13508,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		list2.Add("Cop");
 		list2.Add("Cop2");
 		list2.Add("CopBot");
+		list2.Add("RobotPlayer");
 		list2.Add("Doctor");
 		list2.Add("DrugDealer");
 		list2.Add("Firefighter");
@@ -11656,6 +13542,20 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.ActivateLoadMenu();
 		this.numButtonsLoad = (float)(list.Count + list2.Count);
 		this.OpenObjectLoad(list, list2);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateItemList()
+	{
+		List<string> list = new List<string>();
+		foreach (Unlock unlock in this.gc.sessionDataBig.freeItemUnlocks)
+		{
+			list.Add(unlock.unlockName);
+		}
+		list.Add("Money");
+		this.ActivateLoadMenu();
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
 		base.StartCoroutine(this.SetScrollBarPlacement());
 	}
 
@@ -11784,7 +13684,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.loadMenuExtraButton.SetActive(false);
 		}
-		if (this.scrollingMenuType == "LoadLevelFeatures" || this.scrollingMenuType == "LoadMutatorsLevel" || this.scrollingMenuType == "LoadMutatorsCampaign" || this.scrollingMenuType == "LoadCampaignStack" || this.scrollingMenuType == "LoadMusic" || this.scrollingMenuType == "LoadChunkPackChunks")
+		if (this.scrollingMenuType == "LoadLevelFeatures" || this.scrollingMenuType == "LoadMutatorsLevel" || this.scrollingMenuType == "LoadMutatorsCampaign" || this.scrollingMenuType == "LoadCampaignStack" || this.scrollingMenuType == "LoadMusic" || this.scrollingMenuType == "LoadChunkPackChunks" || this.scrollingMenuType == "LoadChunkPacksToCampaign")
 		{
 			this.loadMenuCancelButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Done", "Interface");
 		}
@@ -11853,6 +13753,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text9.text = text9.text + "\n" + text + "/ChunkPackDownloads/";
 			break;
 		}
+		case "LoadChunkPacksToCampaign":
+		{
+			this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
+			Text text10 = this.loadInstructions;
+			text10.text = text10.text + "\n" + text + "/ChunkPacks/";
+			break;
+		}
 		case "LoadChunksPrefab":
 			this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadPrefab", "Interface");
 			break;
@@ -11879,6 +13786,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			break;
 		case "LoadRandomizeQuests":
 			this.loadInstructions.text = this.gc.nameDB.GetName("Help_RandomizeQuests", "Interface");
+			break;
+		case "LoadAllowTeleport":
+			this.loadInstructions.text = this.gc.nameDB.GetName("Help_AllowTeleport", "Interface");
+			break;
+		case "LoadUseOnlyChunkPacks":
+			this.loadInstructions.text = this.gc.nameDB.GetName("Help_UseOnlyChunkPacks", "Interface");
 			break;
 		case "LoadChunkPackChunks":
 			this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkPackChunks", "Interface");
@@ -12010,6 +13923,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					buttonData2.buttonText = buttonData2.scrollingButtonType;
 				}
 				break;
+			case "LoadItem":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
 			case "LoadObject":
 				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
 				if (buttonData2.buttonText.Contains("E_"))
@@ -12068,6 +13988,48 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				break;
 			case "LoadExtraVarsElevator":
 				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
+			case "LoadExtraVarsStringChest":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
+			case "LoadExtraVarsString2Chest":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
+			case "LoadExtraVarsString3Chest":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
+			case "LoadExtraVarsStringAgentItems":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
+			case "LoadExtraVarsStringAgentItems2":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+				if (buttonData2.buttonText.Contains("E_"))
+				{
+					buttonData2.buttonText = buttonData2.scrollingButtonType;
+				}
+				break;
+			case "LoadExtraVarsStringAgentItems3":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
 				if (buttonData2.buttonText.Contains("E_"))
 				{
 					buttonData2.buttonText = buttonData2.scrollingButtonType;
@@ -12273,6 +14235,22 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 				}
 				break;
+			case "LoadAllowTeleport":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+				if ((!this.curAllowTeleport && buttonData2.scrollingButtonType == "YesButton") || (this.curAllowTeleport && buttonData2.scrollingButtonType == "NoButton"))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadUseOnlyChunkPacks":
+				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+				if ((this.curUseOnlyChunkPacks && buttonData2.scrollingButtonType == "YesButton") || (!this.curUseOnlyChunkPacks && buttonData2.scrollingButtonType == "NoButton"))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
 			case "LoadLevelFeatures":
 				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
 				if (buttonData2.buttonText.Contains("E_"))
@@ -12447,7 +14425,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				break;
 			}
 		}
-		if (this.scrollingMenuType != "LoadLevelThemes" && this.scrollingMenuType != "LoadLevelThemesChunk" && this.scrollingMenuType != "LoadMusic" && this.scrollingMenuType != "LoadDifficulty" && this.scrollingMenuType != "LoadCampaignStack" && this.scrollingMenuType != "LoadDirection" && this.scrollingMenuType != "LoadProtectsProperty" && this.scrollingMenuType != "LoadRandomizeLevelContent" && this.scrollingMenuType != "LoadRandomizeQuests" && this.scrollingMenuType != "LoadExtraVarsDoor" && this.scrollingMenuType != "LoadExtraVarsLaserEmitter" && this.scrollingMenuType != "LoadExtraVarsElevator" && this.scrollingMenuType != "LoadExtraVarsFlameGrate")
+		if (this.scrollingMenuType != "LoadLevelThemes" && this.scrollingMenuType != "LoadLevelThemesChunk" && this.scrollingMenuType != "LoadMusic" && this.scrollingMenuType != "LoadDifficulty" && this.scrollingMenuType != "LoadCampaignStack" && this.scrollingMenuType != "LoadDirection" && this.scrollingMenuType != "LoadProtectsProperty" && this.scrollingMenuType != "LoadRandomizeLevelContent" && this.scrollingMenuType != "LoadRandomizeQuests" && this.scrollingMenuType != "LoadExtraVarsDoor" && this.scrollingMenuType != "LoadExtraVarsLaserEmitter" && this.scrollingMenuType != "LoadExtraVarsElevator" && this.scrollingMenuType != "LoadExtraVarsFlameGrate" && this.scrollingMenuType != "LoadAllowTeleport" && this.scrollingMenuType != "LoadUseOnlyChunkPacks")
 		{
 			this.buttonsDataLoad.Sort();
 			list.Sort();
@@ -12852,19 +14830,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/Characters/");
 		}
 		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/Characters/");
-		FileInfo[] files = directoryInfo2.GetFiles();
-		this.numButtonsLoad = (float)files.Length;
+		DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+		this.numButtonsLoad = (float)directories.Length;
 		List<SaveCharacterData> list3 = new List<SaveCharacterData>();
 		int num = 0;
 		while ((float)num < this.numButtonsLoad)
 		{
-			string text2 = files[num].Name.ToString();
-			if (!text2.Contains("Backup") && File.Exists(text + "/CloudData/Characters/" + text2))
+			string text2 = directories[num].Name.ToString();
+			if (!text2.Contains("Backup") && File.Exists(string.Concat(new string[] { text, "/CloudData/Characters/", text2, "/", text2, ".dat" })))
 			{
 				try
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text + "/CloudData/Characters/" + text2, FileMode.Open);
+					FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/Characters/", text2, "/", text2, ".dat" }), FileMode.Open);
 					list3.Add((SaveCharacterData)binaryFormatter.Deserialize(fileStream));
 					fileStream.Close();
 				}
@@ -12964,6 +14942,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		List<string> list = new List<string>();
 		list.Add("Normal");
 		list.Add("WeaponDetector");
+		list.Add("Explosive");
+		list.Add("Alarm");
 		this.ActivateLoadMenu();
 		this.numButtonsLoad = (float)list.Count;
 		this.OpenObjectLoad(list);
@@ -12978,6 +14958,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.ActivateLoadMenu();
 		this.numButtonsLoad = (float)list.Count;
 		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateExtraVarsStringChestList()
+	{
+		List<string> list = new List<string>();
+		List<string> list2 = new List<string>();
+		list.Add("None");
+		if (this.currentInterface == "Agents")
+		{
+			list.Add("Randomized");
+		}
+		foreach (Unlock unlock in this.gc.sessionDataBig.freeItemUnlocks)
+		{
+			list2.Add(unlock.unlockName);
+		}
+		list2.Add("Money");
+		this.ActivateLoadMenu();
+		this.numButtonsLoad = (float)(list.Count + list2.Count);
+		this.OpenObjectLoad(list, list2);
 		base.StartCoroutine(this.SetScrollBarPlacement());
 	}
 
@@ -13137,6 +15137,28 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	}
 
 	public void CreateRandomizeQuestsList()
+	{
+		List<string> list = new List<string>();
+		list.Add("NoButton");
+		list.Add("YesButton");
+		this.ActivateLoadMenu();
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateAllowTeleportList()
+	{
+		List<string> list = new List<string>();
+		list.Add("NoButton");
+		list.Add("YesButton");
+		this.ActivateLoadMenu();
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateUseOnlyChunkPacksList()
 	{
 		List<string> list = new List<string>();
 		list.Add("NoButton");

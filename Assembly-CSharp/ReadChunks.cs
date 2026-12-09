@@ -190,6 +190,15 @@ public class ReadChunks : MonoBehaviour
 		spawnerBasic.ownerID = component.ownerID;
 		spawnerBasic.ownedByID = component.ownedByID;
 		spawnerBasic.extraVar = component.extraVar;
+		try
+		{
+			spawnerBasic.extraVarString = component.extraVarString;
+			spawnerBasic.extraVarString2 = component.extraVarString2;
+			spawnerBasic.extraVarString3 = component.extraVarString3;
+		}
+		catch
+		{
+		}
 		spawnerBasic.multipleInChunk = component.multipleInChunk;
 		spawnerBasic.multipleInScene = component.multipleInScene;
 		spawnerBasic.oneOfEachChunk = component.oneOfEachChunk;
@@ -281,6 +290,15 @@ public class ReadChunks : MonoBehaviour
 		newSpawner.ownerID = originalSpawner.ownerID;
 		newSpawner.ownedByID = originalSpawner.ownedByID;
 		newSpawner.extraVar = originalSpawner.extraVar;
+		try
+		{
+			newSpawner.extraVarString = originalSpawner.extraVarString;
+			newSpawner.extraVarString2 = originalSpawner.extraVarString2;
+			newSpawner.extraVarString3 = originalSpawner.extraVarString3;
+		}
+		catch
+		{
+		}
 		newSpawner.spawned = originalSpawner.spawned;
 		newSpawner.chunkN = originalSpawner.chunkN;
 		newSpawner.chunkS = originalSpawner.chunkS;

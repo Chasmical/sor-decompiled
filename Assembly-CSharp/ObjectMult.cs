@@ -704,6 +704,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcFellInHoleReturnNPC;
 
+	private static int kCmdCmdFreeSlave;
+
 	private static int kCmdCmdRetrieveUsedChunks;
 
 	private static int kTargetRpcTargetRetrieveUsedChunks;
@@ -2973,7 +2975,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcInteractFar(NetworkInstanceId myNetID)
+	public void RpcInteractFar(NetworkInstanceId myNetID, bool tempNoOperating)
 	{
 		if (this.agent.localPlayer && !this.gc.serverPlayer)
 		{
@@ -2984,6 +2986,10 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					ObjectReal component = gameObject.GetComponent<ObjectReal>();
 					component.hiredHackerHacking = true;
+					if (tempNoOperating)
+					{
+						component.TempNoOperating();
+					}
 					component.InteractFar(this.agent);
 					component.FinishedOperating();
 				}
@@ -7770,6 +7776,44 @@ public class ObjectMult : ObjectMultPlayfield
 		if (!this.gc.serverPlayer)
 		{
 			this.agent.FellInHoleReturnNPC();
+		}
+	}
+
+	[Command]
+	public void CmdFreeSlave(NetworkInstanceId myAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Debug.Log("CmdFreeSlave " + component);
+			if (component != null && this.agent != null && component.relationships.GetRel(this.agent) != "Aligned" && component.isPlayer == 0)
+			{
+				component.relationships.SetRel(this.agent, "Friendly");
+			}
+			foreach (Agent agent in component.slaveOwners)
+			{
+				if (agent.movement.HasLOSObjectNormal(this.agent))
+				{
+					agent.relationships.SetRel(this.agent, "Hateful");
+					agent.relationships.SetRelHate(this.agent, 5);
+				}
+				agent.gc.spawnerMain.SpawnDanger(agent, "Targeted", "Huge", component);
+				agent.relationships.SetRel(component, "Hateful");
+				agent.relationships.SetRelHate(component, 5);
+				component.relationships.SetRel(agent, "Neutral");
+			}
+			component.agentInteractions.FreeSlave(component);
+			foreach (InvItem invItem in component.inventory.InvItemList)
+			{
+				if (invItem.invItemName == "SlaveHelmet")
+				{
+					component.inventory.DestroyItem(invItem);
+					break;
+				}
+			}
+			this.gc.audioHandler.Play(component, "Hack");
+			this.gc.spawnerMain.SpawnParticleEffect("Hack", component.tr.position, 0f);
 		}
 	}
 
@@ -16662,6 +16706,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdFellInHole();
 	}
 
+	protected static void InvokeCmdCmdFreeSlave(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdFreeSlave called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdFreeSlave(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdRetrieveUsedChunks(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -20042,6 +20096,27 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdFellInHole");
 	}
 
+	public void CallCmdFreeSlave(NetworkInstanceId myAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdFreeSlave called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdFreeSlave(myAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdFreeSlave);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdFreeSlave");
+	}
+
 	public void CallCmdRetrieveUsedChunks()
 	{
 		if (!NetworkClient.active)
@@ -21469,7 +21544,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcInteractFar called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcInteractFar(reader.ReadNetworkId());
+		((ObjectMult)obj).RpcInteractFar(reader.ReadNetworkId(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcObjectActionAll(NetworkBehaviour obj, NetworkReader reader)
@@ -23511,7 +23586,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractFail");
 	}
 
-	public void CallRpcInteractFar(NetworkInstanceId myNetID)
+	public void CallRpcInteractFar(NetworkInstanceId myNetID, bool tempNoOperating)
 	{
 		if (!NetworkServer.active)
 		{
@@ -23524,6 +23599,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractFar);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myNetID);
+		networkWriter.Write(tempNoOperating);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractFar");
 	}
 
@@ -26589,6 +26665,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdResurrect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdResurrect));
 		ObjectMult.kCmdCmdFellInHole = 638720947;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFellInHole, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFellInHole));
+		ObjectMult.kCmdCmdFreeSlave = -1183555556;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFreeSlave, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFreeSlave));
 		ObjectMult.kCmdCmdRetrieveUsedChunks = -411742994;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveUsedChunks, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveUsedChunks));
 		ObjectMult.kCmdCmdDestroyWall = 1015818741;

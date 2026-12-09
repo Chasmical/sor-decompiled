@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Text.RegularExpressions;
+using Steamworks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -42,6 +43,8 @@ public class CharacterCreation : MonoBehaviour
 	public Transform loadMenu;
 
 	public Transform savePrompt;
+
+	public Transform workshopSubmitPrompt;
 
 	public Transform clearCharacterPrompt;
 
@@ -183,6 +186,10 @@ public class CharacterCreation : MonoBehaviour
 
 	public Text sortByText;
 
+	public GameObject workshopSubmission;
+
+	public GameObject workshopSubmissionOverlay;
+
 	public GameObject controlInstructions;
 
 	public MenuButtonHelper saveCharacterButton;
@@ -192,6 +199,8 @@ public class CharacterCreation : MonoBehaviour
 	public MenuButtonHelper sortByButton;
 
 	public MenuButtonHelper clearCharacterButton;
+
+	public MenuButtonHelper workshopSubmitButton;
 
 	public MenuButtonHelper cancelButton;
 
@@ -529,6 +538,20 @@ public class CharacterCreation : MonoBehaviour
 
 	public string curDeleting;
 
+	public bool submittingWorkshopContent;
+
+	public bool submittedWorkshopContent;
+
+	public bool failedWorkshopContent;
+
+	private string workshopTitle;
+
+	private string workshopDescription;
+
+	private string curPublishedFileName;
+
+	public PublishedFileId_t curPublishedFileID;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -540,6 +563,7 @@ public class CharacterCreation : MonoBehaviour
 		this.menuSelectorText = this.menuSelector.Find("Text2").GetComponent<Text>();
 		this.attributesMenu = this.tr.Find("Attributes");
 		this.savePrompt = this.tr.Find("SavePrompt");
+		this.workshopSubmitPrompt = this.tr.Find("WorkshopSubmitPrompt");
 		this.clearCharacterPrompt = this.tr.Find("ClearCharacterPrompt");
 		this.cancelPrompt = this.tr.Find("CancelPrompt");
 		this.notification = this.tr.Find("Notification");
@@ -572,6 +596,11 @@ public class CharacterCreation : MonoBehaviour
 		this.sortByButton = this.tr.Find("SortByButton").GetComponent<MenuButtonHelper>();
 		this.sortByText = this.tr.Find("SortByText").GetComponent<Text>();
 		this.clearCharacterButton = this.tr.Find("ClearCharacterButton").GetComponent<MenuButtonHelper>();
+		this.workshopSubmitButton = this.tr.Find("BasicDetails").transform.Find("WorkshopSubmit").GetComponent<MenuButtonHelper>();
+		if (this.gc.consoleVersion || !this.gc.allowLevelEditor)
+		{
+			this.workshopSubmitButton.gameObject.SetActive(false);
+		}
 		this.cancelButton = this.tr.Find("Cancel").GetComponent<MenuButtonHelper>();
 		this.cancelButton2 = this.loadMenu.Find("Cancel").GetComponent<MenuButtonHelper>();
 		this.loadButton = this.tr.Find("LoadCharacterButton").GetComponent<MenuButtonHelper>();
@@ -638,6 +667,8 @@ public class CharacterCreation : MonoBehaviour
 		this.detailsTitleBigQuests = this.detailsBigQuests.transform.Find("DetailsTitle").GetComponent<Text>();
 		this.detailsTextBigQuests = this.detailsBigQuests.transform.Find("DetailsText").GetComponent<Text>();
 		this.detailsImageBigQuests = this.detailsBigQuests.transform.Find("DetailsImage").GetComponent<Image>();
+		this.workshopSubmission = base.transform.Find("WorkshopSubmission").gameObject;
+		this.workshopSubmissionOverlay = base.transform.Find("WorkshopSubmissionOverlay").gameObject;
 		this.instructionText = this.tr.Find("InstructionText").transform;
 		this.instructionTextMain = this.tr.Find("InstructionTextMain").GetComponent<Text>();
 		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
@@ -702,6 +733,7 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("Clerk");
 		this.bodyTypes.Add("ButlerBot");
 		this.bodyTypes.Add("CopBot");
+		this.bodyTypes.Add("RobotPlayer");
 		this.bodyTypes.Add("Alien");
 		this.bodyTypes.Add("Firefighter");
 		this.bodyTypes.Add("Mayor");
@@ -795,6 +827,7 @@ public class CharacterCreation : MonoBehaviour
 		this.hairTypes.Add("GorillaHead");
 		this.hairTypes.Add("RobotHead");
 		this.hairTypes.Add("CopBotHead");
+		this.hairTypes.Add("RobotPlayerHead");
 		this.hairTypes.Add("ButlerBotHead");
 		this.hairTypes.Add("WerewolfHead");
 		this.hairTypes.Add("AlienHead");
@@ -918,6 +951,7 @@ public class CharacterCreation : MonoBehaviour
 		this.basicDetails.gameObject.SetActive(false);
 		this.appearance.gameObject.SetActive(false);
 		this.savePrompt.gameObject.SetActive(false);
+		this.workshopSubmitPrompt.gameObject.SetActive(false);
 		this.clearCharacterPrompt.gameObject.SetActive(false);
 		this.cancelPrompt.gameObject.SetActive(false);
 		this.notification.gameObject.SetActive(false);
@@ -929,6 +963,7 @@ public class CharacterCreation : MonoBehaviour
 		this.abilitiesMenu.gameObject.SetActive(false);
 		this.bigQuestsMenu.gameObject.SetActive(false);
 		this.usingEfficientScroller = true;
+		this.curPublishedFileID = PublishedFileId_t.Invalid;
 	}
 
 	private IEnumerator JustOpenedYield()
@@ -1670,6 +1705,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.justOpened = true;
 		this.showingCharacterCreation = true;
+		this.curPublishedFileID = PublishedFileId_t.Invalid;
 		if (resetting)
 		{
 			this.loadedCharacter = true;
@@ -1687,6 +1723,7 @@ public class CharacterCreation : MonoBehaviour
 			this.basicDetails.gameObject.SetActive(true);
 			this.appearance.gameObject.SetActive(false);
 			this.savePrompt.gameObject.SetActive(false);
+			this.workshopSubmitPrompt.gameObject.SetActive(false);
 			this.clearCharacterPrompt.gameObject.SetActive(false);
 			this.cancelPrompt.gameObject.SetActive(false);
 			this.notification.gameObject.SetActive(false);
@@ -1713,6 +1750,7 @@ public class CharacterCreation : MonoBehaviour
 			this.basicDetails.gameObject.SetActive(true);
 			this.appearance.gameObject.SetActive(false);
 			this.savePrompt.gameObject.SetActive(false);
+			this.workshopSubmitPrompt.gameObject.SetActive(false);
 			this.clearCharacterPrompt.gameObject.SetActive(false);
 			this.cancelPrompt.gameObject.SetActive(false);
 			this.notification.gameObject.SetActive(false);
@@ -2785,6 +2823,7 @@ public class CharacterCreation : MonoBehaviour
 		this.basicDetails.gameObject.SetActive(false);
 		this.appearance.gameObject.SetActive(false);
 		this.savePrompt.gameObject.SetActive(false);
+		this.workshopSubmitPrompt.gameObject.SetActive(false);
 		this.clearCharacterPrompt.gameObject.SetActive(false);
 		this.cancelPrompt.gameObject.SetActive(false);
 		this.notification.gameObject.SetActive(false);
@@ -2811,6 +2850,10 @@ public class CharacterCreation : MonoBehaviour
 		if (this.selectedSpace == "SavePrompt")
 		{
 			this.gc.mainGUI.characterCreationScript.CloseSavePrompt();
+		}
+		if (this.selectedSpace == "WorkshopSubmitPrompt")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseWorkshopSubmitPrompt();
 		}
 		if (this.selectedSpace == "ClearCharacterPrompt")
 		{
@@ -4956,12 +4999,12 @@ public class CharacterCreation : MonoBehaviour
 		color4 = color3;
 	}
 
-	public void PressedSave()
+	public bool CheckCanSave()
 	{
 		bool flag = true;
 		this.nameChosen = this.characterNameField.text;
 		this.descriptionChosen = this.descriptionField.text;
-		if (this.selectedSpace == "Notification" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "ClearCharacterPrompt")
+		if (this.selectedSpace == "Notification" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "ClearCharacterPrompt" || this.selectedSpace == "WorkshopSubmitPrompt")
 		{
 			flag = false;
 		}
@@ -4986,7 +5029,12 @@ public class CharacterCreation : MonoBehaviour
 				}
 			}
 		}
-		if (flag)
+		return flag;
+	}
+
+	public void PressedSave()
+	{
+		if (this.CheckCanSave())
 		{
 			this.OpenSavePrompt();
 		}
@@ -4994,7 +5042,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void PressedLoad()
 	{
-		if (this.selectedSpace == "Notification" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "ClearCharacterPrompt" || this.gc.consoleVersion)
+		if (this.selectedSpace == "Notification" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "ClearCharacterPrompt" || this.selectedSpace == "WorkshopSubmitPrompt" || this.gc.consoleVersion)
 		{
 			return;
 		}
@@ -5291,19 +5339,19 @@ public class CharacterCreation : MonoBehaviour
 				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/Characters/");
 			}
 			DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/Characters/");
-			FileInfo[] files = directoryInfo2.GetFiles();
-			this.numButtonsLoad = (float)files.Length;
+			DirectoryInfo[] directories = directoryInfo2.GetDirectories();
+			this.numButtonsLoad = (float)directories.Length;
 			List<SaveCharacterData> list = new List<SaveCharacterData>();
 			int num = 0;
 			while ((float)num < this.numButtonsLoad)
 			{
-				string text2 = files[num].Name.ToString();
-				if (File.Exists(text + "/CloudData/Characters/" + text2))
+				string text2 = directories[num].Name.ToString();
+				if (File.Exists(string.Concat(new string[] { text, "/CloudData/Characters/", text2, "/", text2, ".dat" })))
 				{
 					try
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Open(text + "/CloudData/Characters/" + text2, FileMode.Open);
+						FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/Characters/", text2, "/", text2, ".dat" }), FileMode.Open);
 						list.Add((SaveCharacterData)binaryFormatter.Deserialize(fileStream));
 						fileStream.Close();
 					}
@@ -5542,7 +5590,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text2 = "/CloudData/Characters/" + this.characterName + ".dat";
+		string text2 = string.Concat(new object[] { "/CloudData/Characters/", this.characterName, "/", this.characterName, ".dat" });
 		this.openLoadCount++;
 		ButtonData component = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(buttonNum).GetComponent<ButtonData>();
 		if (this.openLoadCount == this.buttonsDataLoad.Count)
@@ -5555,7 +5603,7 @@ public class CharacterCreation : MonoBehaviour
 			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(text + "/CloudData/Characters/" + component.scrollingButtonType + ".dat", FileMode.Open);
+				FileStream fileStream = File.Open(string.Concat(new string[] { text, "/CloudData/Characters/", component.scrollingButtonType, "/", component.scrollingButtonType, ".dat" }), FileMode.Open);
 				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
@@ -5707,6 +5755,24 @@ public class CharacterCreation : MonoBehaviour
 		}
 		this.gc.menuGUI.curSelected = this.previousCurSelectedMenuGUI;
 		base.StartCoroutine(this.CantPressButtons());
+		if (this.submittingWorkshopContent)
+		{
+			if (this.failedWorkshopContent)
+			{
+				this.failedWorkshopContent = false;
+				this.submittingWorkshopContent = false;
+				this.submittedWorkshopContent = true;
+				this.CloseWorkshopSubmission();
+				this.CloseCharacterCreation();
+			}
+			else
+			{
+				this.submittingWorkshopContent = false;
+				this.submittedWorkshopContent = true;
+				this.CloseWorkshopSubmission();
+				this.CloseCharacterCreation();
+			}
+		}
 	}
 
 	public void DoSave()
@@ -5894,6 +5960,10 @@ public class CharacterCreation : MonoBehaviour
 				{
 					DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/CloudData/Characters/");
 				}
+				if (!Directory.Exists(text + "/CloudData/Characters/" + this.nameChosen + "/"))
+				{
+					DirectoryInfo directoryInfo3 = Directory.CreateDirectory(text + "/CloudData/Characters/" + this.nameChosen + "/");
+				}
 				if (!Directory.Exists(text + "/CloudData/Characters/"))
 				{
 					Debug.LogError("Could not create directory");
@@ -5901,70 +5971,85 @@ public class CharacterCreation : MonoBehaviour
 					return;
 				}
 			}
-			SaveCharacterData saveCharacterData = new SaveCharacterData();
-			saveCharacterData.characterName = this.nameChosen;
-			saveCharacterData.characterDescription = this.descriptionChosen;
-			saveCharacterData.bodyType = this.bodyType;
-			saveCharacterData.bodyColorName = this.bodyColor;
-			saveCharacterData.hairType = this.hairType;
-			saveCharacterData.hairColorName = this.hairColor;
-			saveCharacterData.facialHair = this.facialHair;
-			saveCharacterData.skinColorName = this.skinColor;
-			saveCharacterData.legsColorName = this.legsColor;
-			saveCharacterData.eyesType = this.eyesType;
-			saveCharacterData.eyesColorName = this.eyesColor;
-			saveCharacterData.startingHeadPiece = this.startingHeadPiece;
-			saveCharacterData.endurance = this.endurance;
-			saveCharacterData.strength = this.strength;
-			saveCharacterData.accuracy = this.accuracy;
-			saveCharacterData.speed = this.speed;
-			foreach (Unlock unlock in this.traitsChosen)
+			if (!Directory.Exists(text + "/CloudData/Characters/" + this.nameChosen + "/"))
 			{
-				saveCharacterData.traits.Add(unlock.unlockName);
-			}
-			foreach (Unlock unlock2 in this.itemsChosen)
-			{
-				saveCharacterData.items.Add(unlock2.unlockName);
-			}
-			saveCharacterData.specialAbility = this.abilityChosen;
-			saveCharacterData.bigQuest = this.bigQuestChosen;
-			if (this.usedPoints > this.totalPoints || this.itemCount > this.itemLimit || this.traitCount > this.traitLimit)
-			{
-				saveCharacterData.exceededPoints = true;
+				Debug.LogError("Could not create directory");
+				this.OpenNotification("CantCreateCharacterFile");
 			}
 			else
 			{
-				saveCharacterData.exceededPoints = false;
-			}
-			if (this.gc.consoleVersion && !this.gc.fakeConsole)
-			{
-				this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
-			}
-			else
-			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream;
-				if (!File.Exists(text + "/CloudData/Characters/" + this.nameChosen + ".dat"))
+				SaveCharacterData saveCharacterData = new SaveCharacterData();
+				saveCharacterData.characterName = this.nameChosen;
+				saveCharacterData.characterDescription = this.descriptionChosen;
+				saveCharacterData.bodyType = this.bodyType;
+				saveCharacterData.bodyColorName = this.bodyColor;
+				saveCharacterData.hairType = this.hairType;
+				saveCharacterData.hairColorName = this.hairColor;
+				saveCharacterData.facialHair = this.facialHair;
+				saveCharacterData.skinColorName = this.skinColor;
+				saveCharacterData.legsColorName = this.legsColor;
+				saveCharacterData.eyesType = this.eyesType;
+				saveCharacterData.eyesColorName = this.eyesColor;
+				saveCharacterData.startingHeadPiece = this.startingHeadPiece;
+				saveCharacterData.endurance = this.endurance;
+				saveCharacterData.strength = this.strength;
+				saveCharacterData.accuracy = this.accuracy;
+				saveCharacterData.speed = this.speed;
+				try
 				{
-					flag = true;
-					fileStream = File.Create(text + "/CloudData/Characters/" + this.nameChosen + ".dat");
+					saveCharacterData.publishedFileID = this.curPublishedFileID;
+				}
+				catch
+				{
+				}
+				foreach (Unlock unlock in this.traitsChosen)
+				{
+					saveCharacterData.traits.Add(unlock.unlockName);
+				}
+				foreach (Unlock unlock2 in this.itemsChosen)
+				{
+					saveCharacterData.items.Add(unlock2.unlockName);
+				}
+				saveCharacterData.specialAbility = this.abilityChosen;
+				saveCharacterData.bigQuest = this.bigQuestChosen;
+				if (this.usedPoints > this.totalPoints || this.itemCount > this.itemLimit || this.traitCount > this.traitLimit)
+				{
+					saveCharacterData.exceededPoints = true;
 				}
 				else
 				{
-					fileStream = File.Create(text + "/CloudData/Characters/Temp.dat");
+					saveCharacterData.exceededPoints = false;
 				}
-				binaryFormatter.Serialize(fileStream, saveCharacterData);
-				fileStream.Close();
-				if (!flag)
+				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
-					File.Replace(text + "/CloudData/Characters/Temp.dat", text + "/CloudData/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
-					base.StartCoroutine(this.BackupCharacter(text, this.nameChosen, saveCharacterData));
+					this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
 				}
-				this.gc.steamGog.CloudSave(text + "/CloudData/Characters/" + this.nameChosen + ".dat");
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream;
+					if (!File.Exists(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" })))
+					{
+						flag = true;
+						fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
+					}
+					else
+					{
+						fileStream = File.Create(text + "/CloudData/Characters/" + this.nameChosen + "/Temp.dat");
+					}
+					binaryFormatter.Serialize(fileStream, saveCharacterData);
+					fileStream.Close();
+					if (!flag)
+					{
+						File.Replace(text + "/CloudData/Characters/" + this.nameChosen + "/Temp.dat", string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }), text + "/BackupData/Backup" + this.nameChosen + ".dat");
+						base.StartCoroutine(this.BackupCharacter(text, this.nameChosen, saveCharacterData));
+					}
+					this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
+				}
+				this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
+				this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
+				this.gc.unlocks.SaveUnlockData(true);
 			}
-			this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
-			this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
-			this.gc.unlocks.SaveUnlockData(true);
 		}
 		catch
 		{
@@ -5993,7 +6078,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text3 = "/CloudData/Characters/" + text + ".dat";
+		string text3 = string.Concat(new string[] { "/CloudData/Characters/", text, "/", text, ".dat" });
 		if (secondTry)
 		{
 			text3 = "/BackupData/Backup" + text + "2.dat";
@@ -6021,7 +6106,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text3 = "/CloudData/Characters/" + text + ".dat";
+		string text3 = string.Concat(new string[] { "/CloudData/Characters/", text, "/", text, ".dat" });
 		if (secondTry)
 		{
 			text3 = "/BackupData/Backup" + text + "2.dat";
@@ -6074,7 +6159,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text2 = "/CloudData/Characters/" + characterName + ".dat";
+		string text2 = string.Concat(new string[] { "/CloudData/Characters/", characterName, "/", characterName, ".dat" });
 		if (secondTry)
 		{
 			text2 = "/BackupData/Backup" + characterName + "2.dat";
@@ -6111,7 +6196,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text2 = "/CloudData/Characters/" + characterName + ".dat";
+		string text2 = string.Concat(new string[] { "/CloudData/Characters/", characterName, "/", characterName, ".dat" });
 		if (secondTry)
 		{
 			text2 = "/BackupData/Backup" + characterName + "2.dat";
@@ -6166,6 +6251,13 @@ public class CharacterCreation : MonoBehaviour
 			this.strength = saveCharacterData.strength;
 			this.accuracy = saveCharacterData.accuracy;
 			this.speed = saveCharacterData.speed;
+			try
+			{
+				this.curPublishedFileID = saveCharacterData.publishedFileID;
+			}
+			catch
+			{
+			}
 			this.traitsChosen.Clear();
 			this.itemsChosen.Clear();
 			foreach (string text3 in saveCharacterData.traits)
@@ -6325,6 +6417,12 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
+		string[] files = Directory.GetFiles(text2 + "/CloudData/Characters/" + text + "/");
+		for (int i = 0; i < files.Length; i++)
+		{
+			File.Delete(files[i]);
+		}
+		Directory.Delete(text2 + "/CloudData/Characters/" + text + "/");
 		File.Delete(text2 + "/CloudData/Characters/" + text + ".dat");
 	}
 
@@ -6356,13 +6454,236 @@ public class CharacterCreation : MonoBehaviour
 		}
 	}
 
+	public void OpenWorkshopSubmission()
+	{
+		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
+		{
+			if (this.CheckCanSave())
+			{
+				this.submittedWorkshopContent = false;
+				this.workshopSubmission.SetActive(true);
+				this.workshopSubmission.transform.Find("WorkshopPublishAsNew").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("WorkshopPublishAsNew", "Interface");
+				this.workshopSubmission.transform.Find("WorkshopTosButton").transform.Find("TextInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("WorkshopTosAgreement", "Interface");
+				this.workshopSubmission.transform.Find("WorkshopTosButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("WorkshopTos", "Interface");
+				this.workshopSubmission.transform.Find("WorkshopSubmitButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("UISubmit", "Interface");
+				this.workshopSubmission.transform.Find("WorkshopCancelButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Cancel", "Interface");
+				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+				Toggle component = this.workshopSubmission.transform.Find("WorkshopPublishAsNew").transform.Find("Checkbox").GetComponent<Toggle>();
+				this.workshopSubmission.transform.Find("WorkshopContentName").GetComponent<InputField>().text = this.curPublishedFileName;
+				string name = this.gc.nameDB.GetName("WorkshopContentImage", "Interface");
+				string text = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				}
+				string text2 = text + "/CloudData/Characters/" + this.characterNameField.text + "/";
+				this.workshopSubmission.transform.Find("WorkshopContentImage").transform.Find("Text").GetComponent<Text>().text = name + "\n" + text2;
+				if (this.curPublishedFileID == PublishedFileId_t.Invalid)
+				{
+					component.isOn = true;
+					component.interactable = false;
+				}
+				else
+				{
+					component.isOn = false;
+					component.interactable = true;
+				}
+			}
+		}
+		else
+		{
+			this.OpenNotification("NotLoggedIntoSteam");
+		}
+	}
+
+	public void PressedCloseWorkshopSubmission()
+	{
+		this.CloseWorkshopSubmission();
+	}
+
+	public void CloseWorkshopSubmission()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.workshopSubmission.SetActive(false);
+	}
+
+	public void PressSubmitWorkshopContent()
+	{
+		this.OpenWorkshopSubmitPrompt();
+	}
+
+	public void OpenWorkshopSubmitPrompt()
+	{
+		if (this.cantPressButtons)
+		{
+			return;
+		}
+		string text = this.gc.nameDB.GetName("AreYouSure", "Interface");
+		text = text + "\n" + this.gc.nameDB.GetName("SubmitWorkshopContentWarning1", "Interface");
+		if (this.curPublishedFileID != PublishedFileId_t.Invalid && this.workshopSubmission.transform.Find("WorkshopPublishAsNew").transform.Find("Checkbox").GetComponent<Toggle>().isOn)
+		{
+			text = text + "\n" + this.gc.nameDB.GetName("SubmitWorkshopContentWarning2", "Interface");
+		}
+		base.transform.Find("WorkshopSubmissionOverlay").transform.Find("WorkshopSubmissionOverlayText").GetComponent<Text>().text = this.gc.nameDB.GetName("SubmittingToWorkshop", "Interface");
+		this.workshopSubmitPrompt.transform.Find("Text").GetComponent<Text>().text = text;
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.workshopSubmitPrompt.gameObject.SetActive(true);
+		this.previousSelectedSpace = this.selectedSpace;
+		this.previousCurSelectedMainGUI = this.agent.mainGUI.curSelected;
+		this.previousCurSelectedMenuGUI = this.gc.menuGUI.curSelected;
+		this.selectedSpace = "WorkshopSubmitPrompt";
+		if (this.agent.controllerType == "Gamepad")
+		{
+			this.agent.mainGUI.curSelected = null;
+		}
+		this.gc.menuGUI.curSelected = this.workshopSubmitPrompt.Find("NoButton").GetComponent<Selectable>();
+		base.StartCoroutine(this.CantPressButtons());
+	}
+
+	public void CloseWorkshopSubmitPrompt()
+	{
+		if (this.cantPressButtons)
+		{
+			return;
+		}
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.workshopSubmitPrompt.gameObject.SetActive(false);
+		this.selectedSpace = this.previousSelectedSpace;
+		if (this.agent.controllerType == "Gamepad")
+		{
+			this.agent.mainGUI.curSelected = this.previousCurSelectedMainGUI;
+		}
+		this.gc.menuGUI.curSelected = this.previousCurSelectedMenuGUI;
+		IEnumerator enumerator = this.workshopSubmitPrompt.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		base.StartCoroutine(this.CantPressButtons());
+	}
+
+	public void PressSubmitWorkshopTosButton()
+	{
+		Application.OpenURL("http://steamcommunity.com/sharedfiles/workshoplegalagreement");
+	}
+
+	public void SubmitWorkshopContent()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.workshopTitle = this.characterNameField.text;
+		this.workshopDescription = this.workshopSubmission.transform.Find("WorkshopContentDescription").GetComponent<InputField>().text;
+		bool isOn = this.workshopSubmission.transform.Find("WorkshopPublishAsNew").transform.Find("Checkbox").GetComponent<Toggle>().isOn;
+		if (this.workshopTitle == string.Empty || this.workshopTitle == null)
+		{
+			this.OpenNotification("NeedWorkshopContentName");
+			return;
+		}
+		this.curPublishedFileName = this.workshopTitle;
+		base.StartCoroutine(this.SubmitWorkshopContentWait());
+		if (this.curPublishedFileID == PublishedFileId_t.Invalid || isOn)
+		{
+			Debug.Log("CREATE NEW ITEM ID");
+			this.gc.steamGog.CreateItem();
+		}
+		else
+		{
+			Debug.Log("HAS EXISTING ITEM ID");
+			this.gc.steamGog.myFileId = this.curPublishedFileID;
+			this.SaveCharacter();
+			this.agent.mainGUI.characterSelectScript.AddCustomCharacter(this.slotNumber);
+			this.SubmitWorkshopContent2();
+		}
+		this.CloseWorkshopSubmitPrompt();
+	}
+
+	private IEnumerator SubmitWorkshopContentWait()
+	{
+		this.submittingWorkshopContent = true;
+		this.workshopSubmissionOverlay.SetActive(true);
+		while (this.submittingWorkshopContent)
+		{
+			yield return null;
+		}
+		this.workshopSubmissionOverlay.SetActive(false);
+		yield break;
+	}
+
+	public void SubmitWorkshopContent2()
+	{
+		this.gc.steamGog.StartItemUpdate();
+	}
+
+	public void SubmitWorkshopContent3()
+	{
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		string text2 = text + "/CloudData/Characters/" + this.characterNameField.text + "/";
+		if (!Directory.Exists(text + "/CloudData/Characters/" + this.characterNameField.text + "/"))
+		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/Characters/" + this.characterNameField.text + "/");
+		}
+		this.gc.steamGog.SetItemTitle(this.workshopTitle);
+		DirectoryInfo directoryInfo2 = new DirectoryInfo(text2);
+		FileInfo[] files = directoryInfo2.GetFiles();
+		float num = (float)files.Length;
+		List<ChunkData> list = new List<ChunkData>();
+		int num2 = 0;
+		while ((float)num2 < num)
+		{
+			string text3 = files[num2].Name.ToString();
+			string extension = files[num2].Extension;
+			if (extension.ToLower() == ".png" || extension.ToLower() == ".jpg" || extension.ToLower() == ".gif")
+			{
+				Debug.Log("Set Preview Image: " + text2 + text3);
+				this.gc.steamGog.SetItemPreview(text2 + text3);
+				break;
+			}
+			num2++;
+		}
+		this.gc.steamGog.SetItemContent(text2);
+		this.gc.steamGog.SetItemTags("Character");
+		this.gc.steamGog.SubmitItemUpdate();
+	}
+
+	public void FinishedWorkshopSubmit()
+	{
+		this.OpenNotification("WorkshopSucceed");
+		this.gc.unlocks.DoUnlockEarly("CreateCustomCharacter", "Extra");
+		this.gc.steamGog.OpenWorkshopItemPage();
+	}
+
+	public void WorkshopFail(string failReason)
+	{
+		this.failedWorkshopContent = true;
+		this.OpenNotification(failReason);
+	}
+
 	private void Update()
 	{
 		if (!this.canvas.enabled)
 		{
 			return;
 		}
-		if (this.selectedSpace == "Appearance" || this.selectedSpace == "Attributes" || this.selectedSpace == "BasicDetails" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "Notification" || this.selectedSpace == "ClearCharacterPrompt")
+		if (this.selectedSpace == "Appearance" || this.selectedSpace == "Attributes" || this.selectedSpace == "BasicDetails" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "Notification" || this.selectedSpace == "ClearCharacterPrompt" || this.selectedSpace == "WorkshopSubmitPrompt")
 		{
 			this.gc.menuGUI.GamepadNavigation();
 		}

@@ -49,7 +49,12 @@ public class WaterPump : ObjectReal
 		{
 			base.StartCoroutine(this.RemoveIfNearPoisonLake());
 		}
-		if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
+		bool flag = false;
+		if (this.startingChunkReal != null && this.startingChunkReal.userCreated)
+		{
+			flag = true;
+		}
+		if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || flag)
 		{
 			base.StartCoroutine(this.FindPools());
 		}
@@ -119,7 +124,7 @@ public class WaterPump : ObjectReal
 		}
 		for (int i = 0; i < this.gc.watersList.Count; i++)
 		{
-			if (this.gc.watersList[i].startingChunk == base.startingChunk)
+			if (this.gc.watersList[i].startingChunk == base.startingChunk || this.gc.wasLevelEditingChunk)
 			{
 				this.lakeList.Add(this.gc.watersList[i]);
 				this.gc.watersList[i].waterPump = this;

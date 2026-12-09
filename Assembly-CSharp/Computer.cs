@@ -182,7 +182,7 @@ public class Computer : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		if (!base.isBroken())
+		if (!base.isBroken() && !this.tempNoOperating)
 		{
 			base.HackObject(agent);
 		}
@@ -865,9 +865,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map86 == null)
+			if (Computer.<>f__switch$map8C == null)
 			{
-				Computer.<>f__switch$map86 = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map8C = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -886,7 +886,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map86.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map8C.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

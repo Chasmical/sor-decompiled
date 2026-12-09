@@ -262,7 +262,9 @@ public class SaveGameData
 
 	public string campaignName;
 
-	public string chunkPackName;
+	public List<string> chunkPackNames;
+
+	public bool useOnlyChunkPackChunks;
 
 	public List<string> loadoutsForMachine1;
 

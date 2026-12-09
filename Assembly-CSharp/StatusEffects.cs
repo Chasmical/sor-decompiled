@@ -2256,7 +2256,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 						string text = this.gc.rnd.RandomSelect("MoneySpillChance", "Items");
-						if (text == "No")
+						if (text == "No" && !(this.agent.extraVarString == "Money") && !(this.agent.extraVarString2 == "Money") && !(this.agent.extraVarString3 == "Money"))
 						{
 							flag2 = false;
 						}
@@ -5342,9 +5342,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.dontHate = false;
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapCB == null)
+			if (StatusEffects.<>f__switch$mapD1 == null)
 			{
-				StatusEffects.<>f__switch$mapCB = new Dictionary<string, int>(35)
+				StatusEffects.<>f__switch$mapD1 = new Dictionary<string, int>(35)
 				{
 					{ "Accurate", 0 },
 					{ "AlwaysCrit", 1 },
@@ -5384,7 +5384,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapCB.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapD1.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -9512,27 +9512,27 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.hasStatusEffect("Withdrawal"))
 			{
-				this.RemoveStatusEffect("Withdrawal");
+				this.RemoveStatusEffect("Withdrawal", false);
 			}
 			if (this.hasStatusEffect("FeelingGood"))
 			{
-				this.RemoveStatusEffect("FeelingGood");
+				this.RemoveStatusEffect("FeelingGood", false);
 			}
 			if (this.hasStatusEffect("ChargeLevel4"))
 			{
-				this.RemoveStatusEffect("ChargeLevel4");
+				this.RemoveStatusEffect("ChargeLevel4", false);
 			}
 			if (this.hasStatusEffect("ChargeLevel3"))
 			{
-				this.RemoveStatusEffect("ChargeLevel3");
+				this.RemoveStatusEffect("ChargeLevel3", false);
 			}
 			if (this.hasStatusEffect("ChargeLevel2"))
 			{
-				this.RemoveStatusEffect("ChargeLevel2");
+				this.RemoveStatusEffect("ChargeLevel2", false);
 			}
 			if (this.hasStatusEffect("ChargeLevel1"))
 			{
-				this.RemoveStatusEffect("ChargeLevel1");
+				this.RemoveStatusEffect("ChargeLevel1", false);
 			}
 			if (this.hasTrait("UpperCrusty"))
 			{
@@ -11586,7 +11586,7 @@ public class StatusEffects : MonoBehaviour
 			case "PowerSap":
 				if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
 				{
-					this.agent.inventory.equippedSpecialAbility.invItemCount = 10;
+					this.agent.inventory.equippedSpecialAbility.invItemCount = 8;
 					this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
 					this.gc.spawnerMain.SpawnExplosion(this.agent, this.agent.tr.position, "PowerSap");
 				}

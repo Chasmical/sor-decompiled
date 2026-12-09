@@ -81,6 +81,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public bool isCharacterCreation;
 
+	public bool isChunkPack;
+
 	public bool downloadsDir;
 
 	public CampaignData campaignData;
@@ -611,6 +613,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.image.color = new Color32(197, 0, 94, byte.MaxValue);
 		}
+		else if (this.isChunkPack)
+		{
+			if (this.gc.menuGUI.selectedChunkPacks.Contains(base.transform.Find("ChunkPackName").GetComponent<Text>().text))
+			{
+				this.image.color = new Color32(80, 76, 224, (byte)this.gc.menuGUI.selectionBoxBrightness);
+			}
+			else
+			{
+				this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
+			}
+		}
 		else
 		{
 			this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
@@ -655,6 +668,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					{
 						this.image.color = new Color32(197, 0, 94, byte.MaxValue);
 					}
+					else if (this.isChunkPack)
+					{
+						if (this.gc.menuGUI.selectedChunkPacks.Contains(base.transform.Find("ChunkPackName").GetComponent<Text>().text))
+						{
+							this.image.color = new Color32(80, 76, 224, (byte)this.gc.menuGUI.selectionBoxBrightness);
+						}
+						else
+						{
+							this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
+						}
+					}
 					else
 					{
 						this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
@@ -674,6 +698,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					{
 						this.image.color = new Color32(197, 0, 94, byte.MaxValue);
 					}
+					else if (this.isChunkPack)
+					{
+						if (this.gc.menuGUI.selectedChunkPacks.Contains(base.transform.Find("ChunkPackName").GetComponent<Text>().text))
+						{
+							this.image.color = new Color32(80, 76, 224, (byte)this.gc.menuGUI.selectionBoxBrightness);
+						}
+						else
+						{
+							this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
+						}
+					}
 					else
 					{
 						this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
@@ -684,6 +719,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					if (this.isRed)
 					{
 						this.image.color = new Color32(135, 0, 64, byte.MaxValue);
+					}
+					else if (this.isChunkPack)
+					{
+						if (this.gc.menuGUI.selectedChunkPacks.Contains(base.transform.Find("ChunkPackName").GetComponent<Text>().text))
+						{
+							this.image.color = new Color32(60, 56, 204, 170);
+						}
+						else
+						{
+							this.image.color = new Color32(1, 0, 30, 0);
+						}
 					}
 					else
 					{
@@ -697,6 +743,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 				{
 					this.image.color = new Color32(197, 0, 94, byte.MaxValue);
 				}
+				else if (this.isChunkPack)
+				{
+					if (this.gc.menuGUI.selectedChunkPacks.Contains(base.transform.Find("ChunkPackName").GetComponent<Text>().text))
+					{
+						this.image.color = new Color32(80, 76, 224, (byte)this.gc.menuGUI.selectionBoxBrightness);
+					}
+					else
+					{
+						this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
+					}
+				}
 				else
 				{
 					this.image.color = new Color32(60, 56, 204, (byte)this.gc.menuGUI.selectionBoxBrightness);
@@ -707,6 +764,17 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 				if (this.isRed)
 				{
 					this.image.color = new Color32(135, 0, 64, byte.MaxValue);
+				}
+				else if (this.isChunkPack)
+				{
+					if (this.gc.menuGUI.selectedChunkPacks.Contains(base.transform.Find("ChunkPackName").GetComponent<Text>().text))
+					{
+						this.image.color = new Color32(60, 56, 204, 170);
+					}
+					else
+					{
+						this.image.color = new Color32(1, 0, 30, 0);
+					}
 				}
 				else
 				{

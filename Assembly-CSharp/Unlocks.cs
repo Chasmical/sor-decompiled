@@ -144,9 +144,9 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("Agent_Slavemaster");
 		this.ClearAchievementLight("Agent_Firefighter");
 		this.ClearAchievementLight("Agent_Mafia");
+		this.ClearAchievementLight("Agent_RobotPlayer");
 		if (this.gc.newChars)
 		{
-			this.ClearAchievementLight("Agent_RobotPlayer");
 			this.ClearAchievementLight("Agent_Bouncer");
 			this.ClearAchievementLight("Agent_Courier");
 		}
@@ -1407,10 +1407,10 @@ public class Unlocks : MonoBehaviour
 		unlock3 = new Unlock("Mafia", "Agent", false, 0, 0, 0);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.recommendations.Add("Shakedowner");
+		unlock3 = new Unlock("RobotPlayer", "Agent", false, 0, 0, 0);
+		unlock4 = this.AddUnlock(unlock3);
 		if (this.gc.newChars)
 		{
-			unlock3 = new Unlock("RobotPlayer", "Agent", false, 0, 0, 0);
-			unlock4 = this.AddUnlock(unlock3);
 			unlock3 = new Unlock("Bouncer", "Agent", false, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
 			unlock4.recommendations.Add("Bodyguard");
@@ -1444,9 +1444,9 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Zombie_BQ", "BigQuest", false);
 		this.AddUnlock("Firefighter_BQ", "BigQuest", false);
 		this.AddUnlock("Mafia_BQ", "BigQuest", false);
+		this.AddUnlock("RobotPlayer_BQ", "BigQuest", false);
 		if (this.gc.newChars)
 		{
-			this.AddUnlock("RobotPlayer_BQ", "BigQuest", false);
 			this.AddUnlock("Bouncer_BQ", "BigQuest", false);
 			this.AddUnlock("Courier_BQ", "BigQuest", false);
 		}
@@ -1486,11 +1486,13 @@ public class Unlocks : MonoBehaviour
 		Unlock unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Vampire");
 		unlock6.cancellations.Add("CannibalizeRestoresHealth");
+		unlock6.cancellations.Add("Electronic");
 		unlock5 = new Unlock("Cannibalize", "Ability", false, 0, 0, num17);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Cannibal");
 		unlock6.cancellations.Add("BloodRestoresHealth");
 		unlock6.cancellations.Add("Bloodlust");
+		unlock6.cancellations.Add("Electronic");
 		unlock5 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Athlete");
@@ -1535,13 +1537,13 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("ZombieSpit", "Ability", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Zombie");
+		unlock5 = new Unlock("PowerSap", "Ability", true, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("RobotPlayer");
+		unlock6.recommendations.Add("Rechargeable");
+		unlock6.recommendations.Add("Electronic");
 		if (this.gc.newChars)
 		{
-			unlock5 = new Unlock("PowerSap", "Ability", true, 0, 0, num13);
-			unlock6 = this.AddUnlock(unlock5);
-			unlock6.prerequisites.Add("RobotPlayer");
-			unlock6.recommendations.Add("Rechargeable");
-			unlock6.recommendations.Add("Electronic");
 			unlock5 = new Unlock("ProtectiveShell", "Ability", true, 0, 0, num13);
 			unlock6 = this.AddUnlock(unlock5);
 			unlock6.prerequisites.Add("Bouncer");
@@ -2107,42 +2109,49 @@ public class Unlocks : MonoBehaviour
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.cantLose = true;
 		unlock8.cantSwap = true;
+		unlock7 = new Unlock("Rechargeable", "Trait", false, 0, 0, num12);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("RobotPlayer");
+		unlock8.categories.Add("Melee");
+		unlock8.categories.Add("Guns");
+		unlock8.categories.Add("Movement");
+		unlock8.cancellations.Add("Addict");
+		unlock8.recommendations.Add("PowerSap");
+		unlock8.onlyInCharacterCreation = true;
+		unlock8.upgrade = "Rechargeable2";
+		unlock7 = new Unlock("Rechargeable2", "Trait", false, 0, 0, num15);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("RobotPlayer");
+		unlock8.categories.Add("Melee");
+		unlock8.categories.Add("Guns");
+		unlock8.categories.Add("Movement");
+		unlock8.cancellations.Add("Addict");
+		unlock8.recommendations.Add("PowerSap");
+		unlock8.isUpgrade = true;
+		unlock8.unavailable = true;
+		unlock7 = new Unlock("Electronic", "Trait", false, 0, 0, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("RobotPlayer");
+		unlock8.categories.Add("Defense");
+		unlock8.recommendations.Add("PowerSap");
+		unlock8.cancellations.Add("BloodRestoresHealth");
+		unlock8.cancellations.Add("CannibalizeRestoresHealth");
+		unlock8.cancellations.Add("BananaLover");
+		unlock8.cancellations.Add("Bite");
+		unlock8.cancellations.Add("Cannibalize");
+		unlock8.onlyInCharacterCreation = true;
+		unlock8.cantLose = true;
+		unlock8.cantSwap = true;
+		unlock7 = new Unlock("MoreHealthFromPowerSap", "Trait", false, 0, 0, num14);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.specialAbilities.Add("PowerSap");
+		unlock8.unavailable = true;
+		unlock7 = new Unlock("MoreDamagePowerSap", "Trait", false, 0, 0, num13);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.specialAbilities.Add("PowerSap");
+		unlock8.unavailable = true;
 		if (this.gc.newChars)
 		{
-			unlock7 = new Unlock("Rechargeable", "Trait", false, 0, 0, num12);
-			unlock8 = this.AddUnlock(unlock7);
-			unlock8.prerequisites.Add("RobotPlayer");
-			unlock8.categories.Add("Melee");
-			unlock8.categories.Add("Guns");
-			unlock8.categories.Add("Movement");
-			unlock8.recommendations.Add("PowerSap");
-			unlock8.onlyInCharacterCreation = true;
-			unlock8.upgrade = "Rechargeable2";
-			unlock7 = new Unlock("Rechargeable2", "Trait", false, 0, 0, num15);
-			unlock8 = this.AddUnlock(unlock7);
-			unlock8.prerequisites.Add("RobotPlayer");
-			unlock8.categories.Add("Melee");
-			unlock8.categories.Add("Guns");
-			unlock8.categories.Add("Movement");
-			unlock8.recommendations.Add("PowerSap");
-			unlock8.isUpgrade = true;
-			unlock8.unavailable = true;
-			unlock7 = new Unlock("Electronic", "Trait", false, 0, 0, num21);
-			unlock8 = this.AddUnlock(unlock7);
-			unlock8.prerequisites.Add("RobotPlayer");
-			unlock8.categories.Add("Defense");
-			unlock8.recommendations.Add("PowerSap");
-			unlock8.onlyInCharacterCreation = true;
-			unlock8.cantLose = true;
-			unlock8.cantSwap = true;
-			unlock7 = new Unlock("MoreHealthFromPowerSap", "Trait", false, 0, 0, num14);
-			unlock8 = this.AddUnlock(unlock7);
-			unlock8.specialAbilities.Add("PowerSap");
-			unlock8.unavailable = true;
-			unlock7 = new Unlock("MoreDamagePowerSap", "Trait", false, 0, 0, num13);
-			unlock8 = this.AddUnlock(unlock7);
-			unlock8.specialAbilities.Add("PowerSap");
-			unlock8.unavailable = true;
 			unlock7 = new Unlock("Bodyguard", "Trait", false, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Bouncer");
@@ -2330,6 +2339,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("BloodRestoresHealth");
 		unlock8.cancellations.Add("BloodyMess");
 		unlock8.cancellations.Add("BananaLover");
+		unlock8.cancellations.Add("Electronic");
 		unlock8.recommendations.Add("Cannibalize");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
@@ -2380,6 +2390,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("Gorilla");
 		unlock8.cancellations.Add("BloodRestoresHealth");
 		unlock8.cancellations.Add("CannibalizeRestoresHealth");
+		unlock8.cancellations.Add("Electronic");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Defense");
 		unlock8.categories.Add("Trade");
@@ -2429,6 +2440,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("Cannibalize");
 		unlock8.cancellations.Add("CannibalizeRestoresHealth");
 		unlock8.cancellations.Add("BananaLover");
+		unlock8.cancellations.Add("Electronic");
 		unlock8.recommendations.Add("Bite");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
@@ -2573,6 +2585,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Defense");
+		unlock8.cancellations.Add("Rechargeable");
 		unlock8.cantLose = true;
 		unlock8.cantSwap = true;
 		unlock7 = new Unlock("WerewolfAwareness", "Trait", false, 0, 0, num11);
@@ -3490,6 +3503,16 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "Mafia":
 			text = this.gc.nameDB.GetName("HireMafiaElection", "Unlock");
+			break;
+		case "RobotPlayer":
+			text = string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("VerbHackingTool", "Interface"),
+				" ",
+				this.gc.nameDB.GetName("CopBot", "Agent"),
+				"/",
+				this.gc.nameDB.GetName("Robot", "Agent")
+			});
 			break;
 		case "Bouncer":
 		{

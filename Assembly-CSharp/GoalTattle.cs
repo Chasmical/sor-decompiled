@@ -38,7 +38,7 @@ public class GoalTattle : Goal
 				this.agent.TattleOnAgent(this.fleeingAgent);
 			}
 		}
-		else if (this.alarmButton.destroyed)
+		else if (this.alarmButton.destroyed || !this.alarmButton.functional)
 		{
 			base.SetGoalState("Failed");
 		}

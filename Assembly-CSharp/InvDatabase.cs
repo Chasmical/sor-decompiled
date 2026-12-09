@@ -699,31 +699,49 @@ public class InvDatabase : MonoBehaviour
 			num3 = int.Parse(this.rnd.RandomSelect("AgentSecondItemChance", "Others"));
 			num2 = int.Parse(this.rnd.RandomSelect("AgentThirdItemChance", "Others"));
 		}
-		this.AddRandWeapon();
-		num++;
-		if ((num3 == 0 && num < 3) || this.agent.agentName == "Ghost" || this.agent.agentName == "Robot")
+		if ((this.agent.extraVarString == string.Empty || this.agent.extraVarString == "Randomized") && (this.agent.extraVarString2 == string.Empty || this.agent.extraVarString2 == "Randomized") && (this.agent.extraVarString3 == string.Empty || this.agent.extraVarString3 == "Randomized"))
 		{
-			this.AddRandItem("1");
+			this.AddRandWeapon();
 			num++;
-			if ((num2 == 0 && num < 3) || this.agent.agentName == "Robot")
+			if ((num3 == 0 && num < 3) || this.agent.agentName == "Ghost" || this.agent.agentName == "Robot")
 			{
-				this.AddRandItem("2");
+				this.AddRandItem("1");
 				num++;
+				if ((num2 == 0 && num < 3) || this.agent.agentName == "Robot")
+				{
+					this.AddRandItem("2");
+					num++;
+				}
+				if (this.agent.agentName == "Robot")
+				{
+					this.AddRandItem("3");
+					num++;
+				}
 			}
-			if (this.agent.agentName == "Robot")
+			int num4 = this.FindMoneyAmt(false);
+			if ((num4 != 0 && num < 3 && this.agent.agentName != "Robot") || this.agent.agentName == "Ghost")
 			{
-				this.AddRandItem("3");
-				num++;
+				this.AddItem("Money", num4);
+			}
+			if (this.startingHeadPiece != string.Empty)
+			{
+				this.AddStartingHeadPiece(this.startingHeadPiece);
 			}
 		}
-		int num4 = this.FindMoneyAmt(false);
-		if ((num4 != 0 && num < 3 && this.agent.agentName != "Robot") || this.agent.agentName == "Ghost")
+		else
 		{
-			this.AddItem("Money", num4);
-		}
-		if (this.startingHeadPiece != string.Empty)
-		{
-			this.AddStartingHeadPiece(this.startingHeadPiece);
+			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != "Randomized")
+			{
+				this.AddItemReal(this.agent.extraVarString);
+			}
+			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != "Randomized")
+			{
+				this.AddItemReal(this.agent.extraVarString2);
+			}
+			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != "Randomized")
+			{
+				this.AddItemReal(this.agent.extraVarString3);
+			}
 		}
 	}
 
@@ -797,29 +815,60 @@ public class InvDatabase : MonoBehaviour
 			{
 				flag3 = true;
 			}
-			if (!afterQuestAssigned && !flag3)
+			if (component.extraVarString == string.Empty && component.extraVarString2 == string.Empty && component.extraVarString3 == string.Empty)
 			{
-				invItem = this.AddRandItem("1");
-				if (component.owner > 0 && invItem != null)
+				if (!afterQuestAssigned && !flag3)
 				{
-					invItem.stealable = true;
+					invItem = this.AddRandItem("1");
+					if (component.owner > 0 && invItem != null)
+					{
+						invItem.stealable = true;
+					}
+					if (num == 0 && invItem != null)
+					{
+						invItem2 = this.AddRandItem("2");
+						if (component.owner > 0 && invItem2 != null)
+						{
+							invItem2.stealable = true;
+						}
+						if (num2 == 0 && invItem2 != null)
+						{
+							invItem3 = this.AddRandItem("3");
+							if (component.owner > 0 && invItem3 != null)
+							{
+								invItem3.stealable = true;
+							}
+							flag2 = true;
+						}
+					}
 				}
-				if (num == 0 && invItem != null)
+			}
+			else
+			{
+				if (component.extraVarString != string.Empty)
 				{
-					invItem2 = this.AddRandItem("2");
-					if (component.owner > 0 && invItem2 != null)
+					invItem = this.AddItemReal(component.extraVarString);
+					if (component.owner > 0)
+					{
+						invItem.stealable = true;
+					}
+				}
+				if (component.extraVarString2 != string.Empty)
+				{
+					invItem2 = this.AddItemReal(component.extraVarString2);
+					if (component.owner > 0)
 					{
 						invItem2.stealable = true;
 					}
-					if (num2 == 0 && invItem2 != null)
+				}
+				if (component.extraVarString3 != string.Empty)
+				{
+					invItem3 = this.AddItemReal(component.extraVarString3);
+					if (component.owner > 0)
 					{
-						invItem3 = this.AddRandItem("3");
-						if (component.owner > 0 && invItem3 != null)
-						{
-							invItem3.stealable = true;
-						}
-						flag2 = true;
+						invItem3.stealable = true;
 					}
+					flag2 = true;
 				}
 			}
 			int num3 = global::UnityEngine.Random.Range(2, 999999);
@@ -1171,31 +1220,40 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (text2 != "Empty" && text2 != string.Empty)
 		{
-			InvItem invItem2 = this.AddItem(text2, 1);
-			int num2;
-			if (invItem2.itemType == "WeaponMelee" && base.CompareTag("Agent"))
+			return this.AddItemReal(text2);
+		}
+		return null;
+	}
+
+	private InvItem AddItemReal(string randItem)
+	{
+		InvItem invItem = this.AddItem(randItem, 1);
+		int num;
+		if (invItem.invItemName == "Money")
+		{
+			num = this.FindMoneyAmt(false);
+		}
+		else if (invItem.itemType == "WeaponMelee" && base.CompareTag("Agent"))
+		{
+			if (this.gc.challenges.Contains("InfiniteMeleeDurability"))
 			{
-				if (this.gc.challenges.Contains("InfiniteMeleeDurability"))
-				{
-					num2 = 100;
-				}
-				else
-				{
-					num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
-				}
-			}
-			else if (invItem2.itemType == "WeaponMelee" && base.CompareTag("SpecialInvDatabase") && this.agent != null)
-			{
-				num2 = 200;
+				num = 100;
 			}
 			else
 			{
-				num2 = invItem2.initCount;
+				num = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
 			}
-			invItem2.invItemCount = num2;
-			return invItem2;
 		}
-		return null;
+		else if (invItem.itemType == "WeaponMelee" && base.CompareTag("SpecialInvDatabase") && this.agent != null)
+		{
+			num = 200;
+		}
+		else
+		{
+			num = invItem.initCount;
+		}
+		invItem.invItemCount = num;
+		return invItem;
 	}
 
 	public InvItem AddRandWeapon()
@@ -3105,6 +3163,10 @@ public class InvDatabase : MonoBehaviour
 			else if (this.agent.statusEffects.hasTrait("MeleeLastLonger"))
 			{
 				num *= 0.6f;
+			}
+			if (this.agent.statusEffects.hasStatusEffect("Giant"))
+			{
+				num /= 4f;
 			}
 			amount = (int)num;
 			this.gc.mainGUI.invInterface.DirtySlots();

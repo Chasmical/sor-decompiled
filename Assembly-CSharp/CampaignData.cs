@@ -17,7 +17,11 @@ public class CampaignData
 
 	public List<LevelData> levelList = new List<LevelData>();
 
+	public List<ChunkPackData> chunkPackToCampaignList = new List<ChunkPackData>();
+
 	public List<string> mutatorList = new List<string>();
+
+	public bool useOnlyChunkPacks;
 
 	public string character;
 

@@ -1715,7 +1715,10 @@ public class TileInfo : MonoBehaviour
 					{
 						objectReal.lastHitByAgent = lastHitByAgent;
 					}
-					window.SpecialWindowDestroy(null);
+					if (!window.specialDestroying)
+					{
+						window.SpecialWindowDestroy(null);
+					}
 					break;
 				}
 			}

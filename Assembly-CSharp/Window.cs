@@ -16,6 +16,8 @@ public class Window : ObjectReal
 
 	public bool tempNoNoise;
 
+	public bool specialDestroying;
+
 	public bool broken
 	{
 		get
@@ -103,6 +105,7 @@ public class Window : ObjectReal
 		this.windowMeleeCanPass = false;
 		this.reallyDestroyedWindow = false;
 		this.tempNoNoise = false;
+		this.specialDestroying = false;
 		if (this.windowHelper != null)
 		{
 			this.windowHelper.name = "WindowHelper";
@@ -534,6 +537,7 @@ public class Window : ObjectReal
 
 	public void SpecialWindowDestroy(PlayfieldObject damagerObject)
 	{
+		this.specialDestroying = true;
 		Door.freerAgent = this.lastHitByAgent;
 		if (!this.dontPlayMultAudio)
 		{

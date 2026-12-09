@@ -832,6 +832,29 @@ public class Ending : MonoBehaviour
 				this.winnerAgent.SayDialogue(false, "Win5");
 				yield return new WaitForSeconds(dialogTime2);
 				break;
+			case "RobotPlayer":
+				this.winnerAgent.SayDialogue(false, "Win1");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win2");
+				yield return new WaitForSeconds(dialogTime2);
+				this.FindRandomCrowdPeople(3);
+				if (this.randomCrowdPerson1 != null)
+				{
+					this.randomCrowdPerson1.SayDialogue(false, "RobotPlayerCrowdWin1");
+				}
+				yield return new WaitForSeconds(dialogTime2);
+				this.winnerAgent.SayDialogue(false, "Win3");
+				yield return new WaitForSeconds(dialogTime2);
+				if (this.randomCrowdPerson1 != null)
+				{
+					this.randomCrowdPerson1.SayDialogue(false, "RobotPlayerCrowdWin2");
+				}
+				yield return new WaitForSeconds(dialogTime2);
+				this.winnerAgent.SayDialogue(false, "Win4");
+				yield return new WaitForSeconds(dialogTime);
+				this.winnerAgent.SayDialogue(false, "Win5");
+				yield return new WaitForSeconds(dialogTime2);
+				break;
 			case "Scientist":
 				this.winnerAgent.SayDialogue(false, "Win1");
 				yield return new WaitForSeconds(dialogTime);

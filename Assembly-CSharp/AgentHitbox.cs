@@ -303,6 +303,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 skinRobot;
 
+	public static Color32 skinRobotPlayer;
+
 	public static Color32 skinCopBot;
 
 	public static Color32 skinButlerBot;
@@ -399,6 +401,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinBlack = new Color32(128, 80, 7, byte.MaxValue);
 			AgentHitbox.skinGorilla = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinRobot = new Color32(23, 76, 90, byte.MaxValue);
+			AgentHitbox.skinRobotPlayer = new Color32(100, 150, 150, byte.MaxValue);
 			AgentHitbox.skinCopBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinButlerBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
@@ -1476,7 +1479,7 @@ public class AgentHitbox : MonoBehaviour
 			color = AgentHitbox.skinRobot;
 			break;
 		case "RobotPlayerSkin":
-			color = AgentHitbox.skinCopBot;
+			color = AgentHitbox.skinRobotPlayer;
 			break;
 		case "CopBotSkin":
 			color = AgentHitbox.skinCopBot;

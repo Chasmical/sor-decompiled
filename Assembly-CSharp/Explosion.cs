@@ -306,7 +306,7 @@ public class Explosion : PlayfieldObject
 			this.circleCollider2D.radius = 1.92f;
 			GameObject gameObject10 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionPowerSap", this.tr.position, 0f);
 			gameObject10.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
 			this.gc.FreezeFrames(1);
 			break;
 		}
@@ -871,7 +871,7 @@ public class Explosion : PlayfieldObject
 								}
 								else
 								{
-									this.agent.statusEffects.ChangeHealth(20f);
+									this.agent.statusEffects.ChangeHealth(25f);
 								}
 							}
 						}
@@ -1162,84 +1162,154 @@ public class Explosion : PlayfieldObject
 						}
 						else if (this.explosionType == "PowerSap")
 						{
-							if (this.agent != agent3)
+							if (this.agent != agent3 && !fromClient)
 							{
-								if (agent3.underWater)
+								if (agent3.slaveOwners.Count > 0)
 								{
-									this.damage = 200;
-								}
-								else if (agent3.curTileData.spillWater)
-								{
-									this.damage = 15;
-								}
-								else
-								{
-									this.damage = 5;
-								}
-								if ((agent3.killerRobot || agent3.copBot || agent3.electronic) && this.damage != 200)
-								{
-									if (agent3.killerRobot)
-									{
-										agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
-									}
-									if (agent3.killerRobot)
-									{
-										this.damage = 100;
-									}
-									else
-									{
-										this.damage = 30;
-									}
-								}
-								if ((this.agent.statusEffects.hasTrait("MoreDamagePowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility)) && this.damage != 200)
-								{
-									this.damage *= 3;
-								}
-								agent3.Damage(this, fromClient);
-								if (this.damage != 200)
-								{
-									if (agent3.hitByRocket == Vector3.zero)
-									{
-										if (!fromClient)
-										{
-											agent3.movement.KnockBack(base.gameObject, 150f, this);
-										}
-									}
-									else
-									{
-										if (!fromClient)
-										{
-											agent3.movement.KnockBackRocket(agent3.hitByRocket, 150f, this);
-										}
-										agent3.hitByRocket = Vector3.zero;
-									}
 									if (this.gc.serverPlayer)
 									{
-										if (this.gc.percentChance(25))
+										if (agent3 != null && this.agent != null && agent3.relationships.GetRel(this.agent) != "Aligned" && agent3.isPlayer == 0)
 										{
-											if (!this.agent.invisible)
+											agent3.relationships.SetRel(this.agent, "Friendly");
+										}
+										foreach (Agent agent5 in agent3.slaveOwners)
+										{
+											if (agent5.movement.HasLOSObjectNormal(this.agent))
 											{
-												agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+												agent5.relationships.SetRel(this.agent, "Hateful");
+												agent5.relationships.SetRelHate(this.agent, 5);
 											}
-											else
+											agent5.gc.spawnerMain.SpawnDanger(agent5, "Targeted", "Huge", agent3);
+											agent5.relationships.SetRel(agent3, "Hateful");
+											agent5.relationships.SetRelHate(agent3, 5);
+											agent3.relationships.SetRel(agent5, "Neutral");
+										}
+										agent3.agentInteractions.FreeSlave(agent3);
+										foreach (InvItem invItem2 in agent3.inventory.InvItemList)
+										{
+											if (invItem2.invItemName == "SlaveHelmet")
 											{
-												agent3.statusEffects.AddStatusEffect("Dizzy", null, this.agent);
+												agent3.inventory.DestroyItem(invItem2);
+												break;
 											}
 										}
+										this.gc.audioHandler.Play(agent3, "Hack");
+										this.gc.spawnerMain.SpawnParticleEffect("Hack", agent3.tr.position, 0f);
 									}
-									else if (this.gc.percentChance(25))
+									else if (this.agent.isPlayer != 0)
 									{
-										if (!this.agent.invisible)
+										this.agent.objectMult.CallCmdFreeSlave(agent3.objectNetID);
+									}
+									if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
+									{
+										this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
+									}
+									if (this.agent.electronic)
+									{
+										if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
 										{
-											this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", this.agent.objectNetID, true, false, -1);
+											this.agent.statusEffects.ChangeHealth(40f);
 										}
 										else
 										{
-											this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", NetworkInstanceId.Invalid, true, false, -1);
+											this.agent.statusEffects.ChangeHealth(25f);
 										}
 									}
 								}
-								this.damage = 0;
+								else
+								{
+									if (agent3.underWater)
+									{
+										this.damage = 200;
+									}
+									else if (agent3.curTileData.spillWater)
+									{
+										this.damage = 15;
+									}
+									else
+									{
+										this.damage = 8;
+									}
+									if ((agent3.killerRobot || agent3.copBot || agent3.electronic) && this.damage != 200)
+									{
+										if (agent3.killerRobot)
+										{
+											agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+										}
+										if (agent3.killerRobot)
+										{
+											this.damage = 100;
+										}
+										else
+										{
+											this.damage = 30;
+										}
+										if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
+										{
+											this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
+										}
+										if (this.agent.electronic)
+										{
+											if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+											{
+												this.agent.statusEffects.ChangeHealth(40f);
+											}
+											else
+											{
+												this.agent.statusEffects.ChangeHealth(25f);
+											}
+										}
+									}
+									if ((this.agent.statusEffects.hasTrait("MoreDamagePowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility)) && this.damage != 200)
+									{
+										this.damage *= 3;
+									}
+									agent3.Damage(this, fromClient);
+									if (this.damage != 200)
+									{
+										if (agent3.hitByRocket == Vector3.zero)
+										{
+											if (!fromClient)
+											{
+												agent3.movement.KnockBack(base.gameObject, 150f, this);
+											}
+										}
+										else
+										{
+											if (!fromClient)
+											{
+												agent3.movement.KnockBackRocket(agent3.hitByRocket, 150f, this);
+											}
+											agent3.hitByRocket = Vector3.zero;
+										}
+										if (this.gc.serverPlayer)
+										{
+											if (this.gc.percentChance(25))
+											{
+												if (!this.agent.invisible)
+												{
+													agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+												}
+												else
+												{
+													agent3.statusEffects.AddStatusEffect("Dizzy", null, this.agent);
+												}
+											}
+										}
+										else if (this.gc.percentChance(25))
+										{
+											if (!this.agent.invisible)
+											{
+												this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", this.agent.objectNetID, true, false, -1);
+											}
+											else
+											{
+												this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", NetworkInstanceId.Invalid, true, false, -1);
+											}
+										}
+									}
+									this.damage = 0;
+								}
 							}
 						}
 						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect)

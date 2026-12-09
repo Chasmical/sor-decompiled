@@ -350,6 +350,14 @@ public class MenuGUI : MonoBehaviour
 
 	private bool customContentFromMultiplayer;
 
+	public List<string> selectedChunkPacks = new List<string>();
+
+	public List<ChunkPackData> selectedChunkPacksReal = new List<ChunkPackData>();
+
+	public bool chunkPackMode;
+
+	public bool chunkPackModeMult;
+
 	private bool findingExternalIP;
 
 	public List<GameObject> matchesGo = new List<GameObject>();
@@ -372,7 +380,7 @@ public class MenuGUI : MonoBehaviour
 
 	private CampaignData curCampaignData;
 
-	private ChunkPackData curChunkPackData;
+	private List<ChunkPackData> curChunkPackData = new List<ChunkPackData>();
 
 	public Selectable previousCurSelected;
 
@@ -1911,6 +1919,19 @@ public class MenuGUI : MonoBehaviour
 				this.notificationType = "DifferentVersions";
 				this.OpenNotification();
 			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "NotEnoughChunkPack")
+			{
+				this.OpenGameStartMenu();
+				this.notificationType = "NotEnoughChunkPack";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "NotEnoughChunkPackMult")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.notificationType = "NotEnoughChunkPack";
+				this.OpenNotification();
+			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "WrongCustomContent")
 			{
 				if (this.gc.sessionDataBig.multGameType == "Internet")
@@ -2928,6 +2949,7 @@ public class MenuGUI : MonoBehaviour
 			gameObject.GetComponent<RectTransform>().anchorMin = new Vector2(0.5f, 1f);
 			gameObject.GetComponent<RectTransform>().localPosition = new Vector2(-20f, (float)(j * -60 + this.matchListingYOffset));
 			gameObject.name = "ChunkPackListing" + j;
+			gameObject.GetComponent<MenuButtonHelper>().isChunkPack = true;
 			if (fullChunkPackFileList[j].Contains("_xxD"))
 			{
 				fullChunkPackFileList[j] = fullChunkPackFileList[j].Replace("_xxD", string.Empty);
@@ -2941,6 +2963,18 @@ public class MenuGUI : MonoBehaviour
 			this.matchesGo.Add(gameObject);
 			this.chunkPackHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
 			component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60 + 10));
+		}
+		if (this.customContentFromMultiplayer)
+		{
+			this.chunkPackMenuContent.transform.Find("StartChunkPackGame").gameObject.SetActive(false);
+			this.chunkPackMenuContent.transform.Find("ChunkPackModeButton").localPosition = new Vector2(0f, 25f);
+			this.chunkPackMenuContent.transform.Find("GoBackChunkPackMenu").localPosition = new Vector2(0f, -25f);
+		}
+		else
+		{
+			this.chunkPackMenuContent.transform.Find("StartChunkPackGame").gameObject.SetActive(true);
+			this.chunkPackMenuContent.transform.Find("ChunkPackModeButton").localPosition = new Vector2(0f, 0f);
+			this.chunkPackMenuContent.transform.Find("GoBackChunkPackMenu").localPosition = new Vector2(0f, -50f);
 		}
 		this.chunkPackMenu.transform.Find("ChunkPackMenuInstructions").GetComponent<Text>().text = string.Concat(new string[]
 		{
@@ -2961,7 +2995,12 @@ public class MenuGUI : MonoBehaviour
 			this.chunkPackBrowser.transform.Find("ChunkPackBrowserMessage").GetComponent<Text>().text = this.gc.nameDB.GetName("NoChunkPacks", "Interface");
 			this.curSelected = this.chunkPackMenuContent.transform.Find("GoBackChunkPackMenu").GetComponent<Selectable>();
 		}
+		this.SetChunkPackModeText();
 		base.StartCoroutine(this.SetChunkPackListingScrolling(true));
+		if (this.customContentFromMultiplayer && this.gc.sessionDataBig.multChunkPackData != null)
+		{
+			this.selectedChunkPacksReal = this.gc.sessionDataBig.multChunkPackData;
+		}
 	}
 
 	public void CloseChunkPackMenu()
@@ -2992,10 +3031,17 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.chunkPackHelpers.Clear();
+		this.selectedChunkPacks.Clear();
+		this.selectedChunkPacksReal.Clear();
+		this.chunkPackMode = false;
 		if (this.gameStartMenuContent != null)
 		{
 			this.curSelected = this.customContentMenuContent.transform.Find("LoadChunkPackButton").GetComponent<Selectable>();
 			this.instructionText = this.customContentMenu.transform.Find("InstructionText").GetComponent<Text>();
+		}
+		if (this.customContentFromMultiplayer && this.gc.sessionDataBig.multChunkPackData != null && this.gc.sessionDataBig.multChunkPackData.Count > 0)
+		{
+			this.CloseCustomContentMenu();
 		}
 	}
 
@@ -3166,8 +3212,25 @@ public class MenuGUI : MonoBehaviour
 			}
 			else if (this.gc.sessionDataBig.multChunkPackData != null)
 			{
-				base.transform.Find("MultCustomContentText").GetComponent<Text>().text = this.gc.nameDB.GetName("MultChunkPack", "Interface") + ":\n" + this.gc.sessionDataBig.multChunkPackData.chunkPackName;
-				this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("RemoveCustomContent", "Interface");
+				if (this.gc.sessionDataBig.multChunkPackData.Count > 0)
+				{
+					string text = this.gc.nameDB.GetName("MultChunkPack", "Interface") + ":\n";
+					for (int i = 0; i < this.gc.sessionDataBig.multChunkPackData.Count; i++)
+					{
+						if (i != 0)
+						{
+							text += "\n";
+						}
+						text += this.gc.sessionDataBig.multChunkPackData[i].chunkPackName;
+					}
+					base.transform.Find("MultCustomContentText").GetComponent<Text>().text = text;
+					this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("RemoveCustomContent", "Interface");
+				}
+				else
+				{
+					base.transform.Find("MultCustomContentText").GetComponent<Text>().text = string.Empty;
+					this.multiplayerMenuContent.transform.Find("MultCustomContentMenuButton").GetComponent<MenuButtonHelper>().myText.text = this.gc.nameDB.GetName("MultCustomContentMenuButton", "Interface");
+				}
 			}
 			else
 			{
@@ -4923,12 +4986,12 @@ public class MenuGUI : MonoBehaviour
 		this.OpenCharSelect(menuType, myCampaignData, null);
 	}
 
-	public void OpenCharSelect(string menuType, ChunkPackData myChunkPackData)
+	public void OpenCharSelect(string menuType, List<ChunkPackData> myChunkPackData)
 	{
 		this.OpenCharSelect(menuType, null, myChunkPackData);
 	}
 
-	public void OpenCharSelect(string menuType, CampaignData myCampaignData, ChunkPackData myChunkPackData)
+	public void OpenCharSelect(string menuType, CampaignData myCampaignData, List<ChunkPackData> myChunkPackData)
 	{
 		this.characterSelect.SetActive(true);
 		this.charSelectType = menuType;
@@ -5001,7 +5064,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.curSelected = this.previousCurSelected;
 		this.curCampaignData = null;
-		this.curChunkPackData = null;
+		if (this.curChunkPackData != null)
+		{
+			this.curChunkPackData.Clear();
+		}
 	}
 
 	public void OpenFeedbackForm()
@@ -6218,6 +6284,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.sessionDataBig.multCampaignData = null;
 				this.gc.sessionDataBig.multChunkPackData = null;
+				this.chunkPackModeMult = false;
 				this.SetMultCustomContentText();
 			}
 			else
@@ -6307,19 +6374,68 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedLoadChunkPackReal(ChunkPackData myChunkPack)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		List<ChunkPackData> list = new List<ChunkPackData>();
+		list.Add(myChunkPack);
 		if (this.customContentFromMultiplayer)
 		{
+			bool flag = false;
+			for (int i = 0; i < this.selectedChunkPacksReal.Count; i++)
+			{
+				if (this.selectedChunkPacksReal[i].chunkPackName == myChunkPack.chunkPackName && this.selectedChunkPacksReal[i].versionNum == myChunkPack.versionNum)
+				{
+					flag = true;
+					this.selectedChunkPacks.Remove(this.selectedChunkPacksReal[i].chunkPackName);
+					this.selectedChunkPacksReal.Remove(this.selectedChunkPacksReal[i]);
+				}
+			}
+			if (!flag)
+			{
+				this.selectedChunkPacks.Add(myChunkPack.chunkPackName);
+				this.selectedChunkPacksReal.Add(myChunkPack);
+			}
 			this.gc.sessionDataBig.multCampaignData = null;
-			this.gc.sessionDataBig.multChunkPackData = myChunkPack;
+			if (this.gc.sessionDataBig.multChunkPackData == null)
+			{
+				this.gc.sessionDataBig.multChunkPackData = new List<ChunkPackData>();
+			}
+			if (this.gc.sessionDataBig.multChunkPackData != null)
+			{
+				this.gc.sessionDataBig.multChunkPackData.Clear();
+				if (this.selectedChunkPacksReal != null)
+				{
+					for (int j = 0; j < this.selectedChunkPacksReal.Count; j++)
+					{
+						this.gc.sessionDataBig.multChunkPackData.Add(this.selectedChunkPacksReal[j]);
+					}
+				}
+			}
 			this.SetMultCustomContentText();
-			this.CloseChunkPackMenu();
-			this.CloseCustomContentMenu();
 		}
 		else
 		{
-			this.OpenCharSelect("QuickStartCustomChunks", myChunkPack);
+			bool flag2 = false;
+			for (int k = 0; k < this.selectedChunkPacksReal.Count; k++)
+			{
+				if (this.selectedChunkPacksReal[k].chunkPackName == myChunkPack.chunkPackName && this.selectedChunkPacksReal[k].versionNum == myChunkPack.versionNum)
+				{
+					flag2 = true;
+					this.selectedChunkPacks.Remove(this.selectedChunkPacksReal[k].chunkPackName);
+					this.selectedChunkPacksReal.Remove(this.selectedChunkPacksReal[k]);
+				}
+			}
+			if (!flag2)
+			{
+				this.selectedChunkPacks.Add(myChunkPack.chunkPackName);
+				this.selectedChunkPacksReal.Add(myChunkPack);
+			}
 		}
+	}
+
+	public void PressedStartChunkPackGame()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenCharSelect("QuickStartCustomChunks", this.selectedChunkPacksReal);
 	}
 
 	public void PressedQuickStartCustom()
@@ -6971,12 +7087,12 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.networkManagerExtra.colorsAvailable[k] = true;
 		}
+		bool flag = false;
 		if (this.gc.sessionDataBig.multCampaignData != null)
 		{
 			this.gc.customLevel = true;
 			this.gc.customCampaign = true;
 			this.gc.loadLevel.customCampaign = this.gc.sessionDataBig.multCampaignData;
-			bool flag;
 			if (this.gc.sessionDataBig.multCampaignData.customCharacterData != null)
 			{
 				if (!this.gc.sessionDataBig.restoringGame)
@@ -7005,13 +7121,39 @@ public class MenuGUI : MonoBehaviour
 				}
 				flag = true;
 			}
+			try
+			{
+				if (this.gc.sessionDataBig.multCampaignData.chunkPackToCampaignList.Count > 0)
+				{
+					this.gc.sessionDataBig.useCustomLevelChunks = true;
+					if (this.gc.sessionDataBig.multCampaignData.useOnlyChunkPacks)
+					{
+						this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+					}
+					for (int l = 0; l < this.gc.sessionDataBig.multCampaignData.chunkPackToCampaignList.Count; l++)
+					{
+						this.gc.loadLevel.chunkPacks.Add(this.gc.sessionDataBig.multCampaignData.chunkPackToCampaignList[l]);
+					}
+					this.gc.loadLevel.LoadChunkListBasic();
+				}
+			}
+			catch
+			{
+			}
 			this.gc.usingCustomCampaignCharacters = flag;
 			this.gc.sessionDataBig.multChunkPackData = null;
 		}
 		else if (this.gc.sessionDataBig.multChunkPackData != null)
 		{
 			this.gc.sessionDataBig.useCustomLevelChunks = true;
-			this.gc.loadLevel.chunkPack = this.gc.sessionDataBig.multChunkPackData;
+			if (this.chunkPackModeMult)
+			{
+				this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+			}
+			for (int m = 0; m < this.gc.sessionDataBig.multChunkPackData.Count; m++)
+			{
+				this.gc.loadLevel.chunkPacks.Add(this.gc.sessionDataBig.multChunkPackData[m]);
+			}
 			this.gc.loadLevel.LoadChunkListBasic();
 			this.gc.sessionDataBig.multCampaignData = null;
 		}
@@ -7212,17 +7354,51 @@ public class MenuGUI : MonoBehaviour
 				}
 				else if (text2 == "Cpk")
 				{
-					List<string> fullChunkPackFileList = this.gc.menuGUI.GetFullChunkPackFileList();
-					bool flag2 = false;
-					for (int j = 0; j < fullChunkPackFileList.Count; j++)
+					List<string> list = new List<string>();
+					List<string> list2 = new List<string>();
+					if (array[1] == "Y")
 					{
-						if (fullChunkPackFileList[j].Contains("_xxD"))
+						this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+					}
+					else
+					{
+						this.gc.sessionDataBig.useOnlyChunkPackChunks = false;
+					}
+					try
+					{
+						for (int j = 2; j < 999; j += 2)
 						{
-							fullChunkPackFileList[j] = fullChunkPackFileList[j].Replace("_xxD", string.Empty);
+							list.Add(array[j]);
+							list2.Add(array[j + 1]);
 						}
-						if (text3 == fullChunkPackFileList[j])
+					}
+					catch
+					{
+					}
+					List<string> fullChunkPackFileList = this.gc.menuGUI.GetFullChunkPackFileList();
+					bool flag2 = true;
+					string text5 = string.Empty;
+					string text6 = string.Empty;
+					for (int k = 0; k < list.Count; k++)
+					{
+						bool flag3 = false;
+						for (int l = 0; l < fullChunkPackFileList.Count; l++)
 						{
-							flag2 = true;
+							if (fullChunkPackFileList[l].Contains("_xxD"))
+							{
+								fullChunkPackFileList[l] = fullChunkPackFileList[l].Replace("_xxD", string.Empty);
+							}
+							if (list[k] == fullChunkPackFileList[l])
+							{
+								flag3 = true;
+								break;
+							}
+						}
+						if (!flag3)
+						{
+							flag2 = false;
+							text5 = list[k];
+							text6 = list2[k];
 							break;
 						}
 					}
@@ -7230,7 +7406,7 @@ public class MenuGUI : MonoBehaviour
 					{
 						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 						this.notificationType = "DifferentCustomContent";
-						this.OpenNotification(text3 + " v" + text4);
+						this.OpenNotification(text5 + " v" + text6);
 						return;
 					}
 					Debug.LogError("CHECK2: " + flag2);
@@ -9693,6 +9869,55 @@ public class MenuGUI : MonoBehaviour
 		yield break;
 	}
 
+	public void SetChunkPackModeText()
+	{
+		Text component = this.chunkPackMenuContent.transform.Find("ChunkPackModeButton").transform.Find("Text2").GetComponent<Text>();
+		if (this.customContentFromMultiplayer)
+		{
+			if (this.chunkPackModeMult)
+			{
+				component.text = this.gc.nameDB.GetName("On", "Interface");
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else if (this.chunkPackMode)
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+	}
+
+	public void PressedIncreaseChunkPackMode()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.customContentFromMultiplayer)
+		{
+			if (this.chunkPackModeMult)
+			{
+				this.chunkPackModeMult = false;
+			}
+			else
+			{
+				this.chunkPackModeMult = true;
+			}
+		}
+		else if (this.chunkPackMode)
+		{
+			this.chunkPackMode = false;
+		}
+		else
+		{
+			this.chunkPackMode = true;
+		}
+		this.SetChunkPackModeText();
+	}
+
 	public void SetTrackpadModeText()
 	{
 		Text component = this.controlSetupContent.transform.Find("TrackpadModeButton").transform.Find("Text2").GetComponent<Text>();
@@ -12042,12 +12267,38 @@ public class MenuGUI : MonoBehaviour
 					}
 				}
 				this.gc.usingCustomCampaignCharacters = usingCustomCampaignCharacters;
+				try
+				{
+					if (this.curCampaignData.chunkPackToCampaignList.Count > 0)
+					{
+						this.gc.sessionDataBig.useCustomLevelChunks = true;
+						if (this.curCampaignData.useOnlyChunkPacks)
+						{
+							this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+						}
+						for (int i = 0; i < this.curCampaignData.chunkPackToCampaignList.Count; i++)
+						{
+							this.gc.loadLevel.chunkPacks.Add(this.curCampaignData.chunkPackToCampaignList[i]);
+						}
+						this.gc.loadLevel.LoadChunkListBasic();
+					}
+				}
+				catch
+				{
+				}
 				this.curCampaignData = null;
 			}
 			if (this.charSelectType != string.Empty && this.charSelectType != null && this.charSelectType.Contains("CustomChunks"))
 			{
 				this.gc.sessionDataBig.useCustomLevelChunks = true;
-				this.gc.loadLevel.chunkPack = this.curChunkPackData;
+				if (this.chunkPackMode)
+				{
+					this.gc.sessionDataBig.useOnlyChunkPackChunks = true;
+				}
+				for (int j = 0; j < this.curChunkPackData.Count; j++)
+				{
+					this.gc.loadLevel.chunkPacks.Add(this.curChunkPackData[j]);
+				}
 				this.gc.loadLevel.LoadChunkListBasic();
 			}
 			this.gc.sessionDataBig.startedGame = true;
@@ -12707,6 +12958,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.mainGUI.characterCreationScript.CloseSavePrompt();
 			}
+			else if (this.gc.mainGUI.characterCreationScript.workshopSubmitPrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.CloseWorkshopSubmitPrompt();
+			}
 			else if (this.gc.mainGUI.characterCreationScript.clearCharacterPrompt.gameObject.activeSelf)
 			{
 				this.gc.mainGUI.characterCreationScript.CloseClearCharacterPrompt();
@@ -13169,7 +13424,14 @@ public class MenuGUI : MonoBehaviour
 				{
 					if (k == this.chunkPackHelpers.Count - 1)
 					{
-						text = "GoBackChunkPackMenu";
+						if (this.customContentFromMultiplayer)
+						{
+							text = "ChunkPackModeButton";
+						}
+						else
+						{
+							text = "StartChunkPackGame";
+						}
 						text2 = "ChunkPackListings";
 						break;
 					}
@@ -14101,6 +14363,14 @@ public class MenuGUI : MonoBehaviour
 			text = "CampaignBrowserTop";
 			text2 = "CampaignListings";
 			break;
+		case "StartChunkPackGame":
+			text = "ChunkPackModeButton";
+			text2 = "ChunkPackListings";
+			break;
+		case "ChunkPackModeButton":
+			text = "GoBackChunkPackMenu";
+			text2 = "ChunkPackListings";
+			break;
 		case "GoBackChunkPackMenu":
 			text = "ChunkPackBrowserTop";
 			text2 = "ChunkPackListings";
@@ -14145,7 +14415,14 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.chunkPackHelpers.Count == 0)
 				{
-					text = "GoBackChunkPackMenu";
+					if (this.customContentFromMultiplayer)
+					{
+						text = "GoBackChunkPackMenu";
+					}
+					else
+					{
+						text = "StartChunkPackGame";
+					}
 				}
 				else
 				{
@@ -15281,8 +15558,37 @@ public class MenuGUI : MonoBehaviour
 			text = "CampaignBrowserBottom";
 			text2 = "CampaignListings";
 			break;
+		case "StartChunkPackGame":
+			if (this.chunkPackHelpers.Count == 0)
+			{
+				text = "GoBackChunkPackMenu";
+			}
+			else
+			{
+				text = "ChunkPackBrowserBottom";
+			}
+			text2 = "ChunkPackListings";
+			break;
+		case "ChunkPackModeButton":
+			if (this.customContentFromMultiplayer)
+			{
+				text = "ChunkPackBrowserBottom";
+			}
+			else
+			{
+				text = "StartChunkPackGame";
+			}
+			text2 = "ChunkPackListings";
+			break;
 		case "GoBackChunkPackMenu":
-			text = "ChunkPackBrowserBottom";
+			if (this.customContentFromMultiplayer)
+			{
+				text = "ChunkPackModeButton";
+			}
+			else
+			{
+				text = "ChunkPackModeButton";
+			}
 			text2 = "ChunkPackListings";
 			break;
 		}
@@ -15609,6 +15915,9 @@ public class MenuGUI : MonoBehaviour
 		case "TrackpadModeButton":
 			this.PressedIncreaseTrackpadMode();
 			break;
+		case "ChunkPackModeButton":
+			this.PressedIncreaseChunkPackMode();
+			break;
 		case "CameraSpeedKeyboardButton":
 			this.PressedDecreaseCameraSpeedKeyboard();
 			break;
@@ -15885,6 +16194,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "TrackpadModeButton":
 			this.PressedIncreaseTrackpadMode();
+			break;
+		case "ChunkPackModeButton":
+			this.PressedIncreaseChunkPackMode();
 			break;
 		case "CameraSpeedKeyboardButton":
 			this.PressedIncreaseCameraSpeedKeyboard();
@@ -16398,6 +16710,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "GoBackCampaignMenu":
 			this.PressedCloseCampaignMenu();
+			break;
+		case "StartChunkPackGame":
+			this.PressedStartChunkPackGame();
 			break;
 		case "GoBackChunkPackMenu":
 			this.PressedCloseChunkPackMenu();

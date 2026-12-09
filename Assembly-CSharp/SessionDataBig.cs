@@ -434,9 +434,11 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool useCustomLevelChunks;
 
+	public bool useOnlyChunkPackChunks;
+
 	public CampaignData multCampaignData;
 
-	public ChunkPackData multChunkPackData;
+	public List<ChunkPackData> multChunkPackData = new List<ChunkPackData>();
 
 	public bool demoAllMusic;
 

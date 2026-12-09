@@ -2,6 +2,8 @@
 
 public class Sign : ObjectReal
 {
+	public bool isUserCreated;
+
 	public int signLocation
 	{
 		get
@@ -29,6 +31,12 @@ public class Sign : ObjectReal
 		{
 			this.dontSpawn = false;
 		}
+		this.isUserCreated = false;
+		if (this.startingChunkReal != null && this.startingChunkReal.userCreated)
+		{
+			this.dontSpawn = false;
+			this.isUserCreated = true;
+		}
 		this.pickUppable = true;
 		this.customShadow = true;
 	}
@@ -54,9 +62,14 @@ public class Sign : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.startingChunkReal != null && this.startingChunkReal.userCreated)
+		{
+			this.dontSpawn = false;
+			this.isUserCreated = true;
+		}
 		if (this.gc.serverPlayer)
 		{
-			if (base.startingChunkRealDescription == "OfficeBuilding")
+			if (base.startingChunkRealDescription == "OfficeBuilding" && !this.isUserCreated)
 			{
 				this.signLocation = 2;
 			}
@@ -80,7 +93,11 @@ public class Sign : ObjectReal
 		base.Interact(agent);
 		string text = string.Empty;
 		bool flag = this.gc.challenges.Contains("QuickGame");
-		if (this.signLocation == 0)
+		if (this.isUserCreated && this.extraVarString != string.Empty)
+		{
+			text = this.extraVarString;
+		}
+		else if (this.signLocation == 0)
 		{
 			if (this.gc.levelTheme == 5)
 			{

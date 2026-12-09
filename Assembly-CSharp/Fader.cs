@@ -91,8 +91,9 @@ public class Fader : MonoBehaviour
 	public void FadedOut()
 	{
 		Debug.Log("FadedOut");
-		if (!this.recentlyFadedOut)
+		if (!this.recentlyFadedOut || this.gc.loadLevel.doReturnToLevelEditor)
 		{
+			this.gc.loadLevel.doReturnToLevelEditor = false;
 			base.StartCoroutine(this.RecentlyFadedOut());
 			this.AddLetterboxSides();
 			this.gc.audioHandler.StopAllSounds();

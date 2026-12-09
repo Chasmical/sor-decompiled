@@ -228,7 +228,10 @@ public class Turret : ObjectReal
 	public override void InteractFar(Agent agent)
 	{
 		base.InteractFar(agent);
-		base.HackObject(agent);
+		if (!this.tempNoOperating)
+		{
+			base.HackObject(agent);
+		}
 	}
 
 	public override void FinishedOperating()

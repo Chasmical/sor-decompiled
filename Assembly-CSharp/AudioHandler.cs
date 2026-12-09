@@ -925,7 +925,7 @@ public class AudioHandler : MonoBehaviour
 			{
 				try
 				{
-					if (this.gc.loadLevel.customLevel.levelMusic != string.Empty && this.gc.loadLevel.customLevel.levelMusic != "None")
+					if (this.gc.loadLevel.customLevel.levelMusic != string.Empty && this.gc.loadLevel.customLevel.levelMusic != "None" && this.gc.loadLevel.customLevel.levelMusic != null)
 					{
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic[this.gc.loadLevel.customLevel.levelMusic];
 					}

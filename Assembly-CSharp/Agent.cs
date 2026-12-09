@@ -4359,11 +4359,15 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("RocketLauncher", 0);
 				this.inventory.AddItemPlayerStart("Sledgehammer", 0);
 				this.inventory.AddItemPlayerStart("Beer", 5);
-				this.agentHitboxScript.legsColor = new Color32(64, 87, 111, byte.MaxValue);
+				this.agentHitboxScript.legsColor = new Color32(100, 150, 150, byte.MaxValue);
 				this.inhuman = true;
 				this.usesNewHead = true;
 				this.wontFlee = true;
 				this.cantChallengeToFight = true;
+				this.agentCategories.Add("Defense");
+				this.agentCategories.Add("Guns");
+				this.agentCategories.Add("Melee");
+				this.setInitialCategories = true;
 			}
 			else if (this.agentName == "Scientist")
 			{
@@ -8158,6 +8162,14 @@ public class Agent : PlayfieldObject
 		if (this.dead || this.FellInHole() || this.gc.mainGUI.menuGUI.onMenu || this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1] != 0 || this.gc.playerControl.cantPressGameplayButtonsPB[this.isPlayer - 1] != 0)
 		{
 			text = "CantTeleportWhileIncapacitated";
+		}
+		if (this.gc.customLevel && this.gc.loadLevel.customLevel.allowTeleport)
+		{
+			if (sayDialogue)
+			{
+				this.SayDialogue("CantTeleportCustom");
+			}
+			text = "CantTeleportCustom";
 		}
 		if (!this.statusEffects.hasTrait("TeleportAnytime"))
 		{

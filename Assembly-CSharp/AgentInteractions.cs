@@ -2547,6 +2547,11 @@ public class AgentInteractions
 				agent.SayDialogue("CantHealVampire");
 				agent.StopInteraction();
 			}
+			if (interactingAgent.electronic)
+			{
+				agent.SayDialogue("CantHealElectronic");
+				agent.StopInteraction();
+			}
 			else if (interactingAgent.health == interactingAgent.healthMax)
 			{
 				agent.SayDialogue("CantHeal");
@@ -2568,7 +2573,12 @@ public class AgentInteractions
 		case "UseBloodBag":
 			if (interactingAgent.inventory.HasItem("BloodBag"))
 			{
-				if (interactingAgent.health == interactingAgent.healthMax)
+				if (interactingAgent.electronic)
+				{
+					agent.SayDialogue("CantHealElectronic");
+					agent.StopInteraction();
+				}
+				else if (interactingAgent.health == interactingAgent.healthMax)
 				{
 					agent.SayDialogue("CantHeal");
 					agent.StopInteraction();
@@ -6446,6 +6456,7 @@ public class AgentInteractions
 	{
 		if (causerAgent.interactionHelper.interactingFar)
 		{
+			agent.gc.unlocks.DoUnlock("RobotPlayer", "Agent");
 			agent.DetermineButtons();
 			agent.ShowObjectButtons();
 		}
@@ -6455,6 +6466,7 @@ public class AgentInteractions
 	{
 		if (causerAgent.interactionHelper.interactingFar)
 		{
+			agent.gc.unlocks.DoUnlock("RobotPlayer", "Agent");
 			agent.DetermineButtons();
 			agent.ShowObjectButtons();
 		}

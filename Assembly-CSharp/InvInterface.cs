@@ -1302,7 +1302,7 @@ public class InvInterface : MonoBehaviour
 			if (myPlayfieldObject != null && myPlayfieldObject.playfieldObjectType == "Agent")
 			{
 				Agent agent2 = (Agent)myPlayfieldObject;
-				if (agent2.statusEffects.StatusEffectList.Count > 0)
+				if (agent2.statusEffects.StatusEffectList.Count > 0 && (agent2.isPlayer == 0 || !agent2.localPlayer))
 				{
 					this.cursorTextCanvas4.enabled = true;
 					this.cursorTextString4.color = Color.magenta;

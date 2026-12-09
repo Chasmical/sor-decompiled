@@ -188,7 +188,12 @@ public class ItemFunctions
 			}
 			break;
 		case "BloodBag":
-			if (!agent.statusEffects.hasTrait("BloodRestoresHealth"))
+			if (agent.electronic)
+			{
+				agent.SayDialogue("OnlyChargeGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
+			}
+			else if (!agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("NeedDoctorForBloodBag");
 				this.gc.audioHandler.Play(agent, "CantDo");
@@ -533,10 +538,20 @@ public class ItemFunctions
 			this.UseItemAnim(item, agent);
 			break;
 		case "CyanidePill":
-			agent.SayDialogue("WontEatCyanide");
-			if (agent.isPlayer != 0 && agent.localPlayer)
+			if (!agent.preventStatusEffects)
 			{
-				this.gc.audioHandler.Play(agent, "CantDo");
+				agent.SayDialogue("WontEatCyanide");
+				if (agent.isPlayer != 0 && agent.localPlayer)
+				{
+					this.gc.audioHandler.Play(agent, "CantDo");
+				}
+			}
+			else
+			{
+				item.database.SubtractFromItemCount(item, 1);
+				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent, false);
+				this.gc.audioHandler.Play(agent, "UseFood");
+				this.UseItemAnim(item, agent);
 			}
 			break;
 		case "Antidote":
@@ -1370,7 +1385,10 @@ public class ItemFunctions
 			{
 				item.database.SubtractFromItemCount(item, 1);
 				item.addStatusEffectFromContents(agent);
-				agent.statusEffects.IdentifySyringe(item.contents[0]);
+				if (!agent.preventStatusEffects)
+				{
+					agent.statusEffects.IdentifySyringe(item.contents[0]);
+				}
 				this.gc.audioHandler.Play(agent, "UseSyringe");
 				this.UseItemAnim(item, agent);
 			}

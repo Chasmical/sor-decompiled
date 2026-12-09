@@ -413,9 +413,13 @@ public class SteamGog : MonoBehaviour
 			SteamAPICall_t steamAPICall_t = SteamUGC.CreateItem(appId_t, EWorkshopFileType.k_EWorkshopFileTypeFirst);
 			this.Callresult_createItemResult.Set(steamAPICall_t, null);
 		}
-		else
+		else if (this.gc.levelEditing)
 		{
 			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
+		}
+		else
+		{
+			this.gc.mainGUI.characterCreationScript.WorkshopFail("NotLoggedIntoSteam");
 		}
 	}
 
@@ -428,27 +432,51 @@ public class SteamGog : MonoBehaviour
 			if (result.m_bUserNeedsToAcceptWorkshopLegalAgreement)
 			{
 				Debug.LogError("m_bUserNeedsToAcceptWorkshopLegalAgreement FALSE");
-				this.gc.levelEditor.WorkshopFail("NeedWorkshopAgreeTos");
+				if (this.gc.levelEditing)
+				{
+					this.gc.levelEditor.WorkshopFail("NeedWorkshopAgreeTos");
+				}
+				else
+				{
+					this.gc.mainGUI.characterCreationScript.WorkshopFail("NeedWorkshopAgreeTos");
+				}
 			}
 			else
 			{
 				Debug.LogError("m_bUserNeedsToAcceptWorkshopLegalAgreement TRUE");
-				this.gc.levelEditor.curPublishedFileID = this.myFileId;
-				if (this.gc.levelEditor.campaignMode)
+				if (this.gc.levelEditing)
 				{
-					this.gc.levelEditor.SaveCampaign(true);
+					this.gc.levelEditor.curPublishedFileID = this.myFileId;
+					if (this.gc.levelEditor.campaignMode)
+					{
+						this.gc.levelEditor.SaveCampaign(true);
+					}
+					else if (this.gc.levelEditor.chunkPacksMode)
+					{
+						this.gc.levelEditor.SaveChunkPack(true);
+					}
+					this.gc.levelEditor.SubmitWorkshopContent2();
 				}
-				else if (this.gc.levelEditor.chunkPacksMode)
+				else
 				{
-					this.gc.levelEditor.SaveChunkPack();
+					this.gc.mainGUI.characterCreationScript.curPublishedFileID = this.myFileId;
+					this.gc.mainGUI.characterCreationScript.SaveCharacter();
+					this.gc.mainGUI.characterSelectScript.AddCustomCharacter(this.gc.mainGUI.characterCreationScript.slotNumber);
+					this.gc.mainGUI.characterCreationScript.SubmitWorkshopContent2();
 				}
-				this.gc.levelEditor.SubmitWorkshopContent2();
 			}
 		}
 		else
 		{
 			Debug.LogError("Item created -- failure ...");
-			this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+			if (this.gc.levelEditing)
+			{
+				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+			}
+			else
+			{
+				this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
+			}
 		}
 	}
 
@@ -462,16 +490,31 @@ public class SteamGog : MonoBehaviour
 				{
 					m_AppId = 512900U
 				}, this.myFileId);
-				this.gc.levelEditor.SubmitWorkshopContent3();
+				if (this.gc.levelEditing)
+				{
+					this.gc.levelEditor.SubmitWorkshopContent3();
+				}
+				else
+				{
+					this.gc.mainGUI.characterCreationScript.SubmitWorkshopContent3();
+				}
 			}
-			else
+			else if (this.gc.levelEditing)
 			{
 				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
 			}
+			else
+			{
+				this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
+			}
+		}
+		else if (this.gc.levelEditing)
+		{
+			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
 		}
 		else
 		{
-			this.gc.levelEditor.WorkshopFail("NotLoggedIntoSteam");
+			this.gc.mainGUI.characterCreationScript.WorkshopFail("NotLoggedIntoSteam");
 		}
 	}
 
@@ -489,12 +532,26 @@ public class SteamGog : MonoBehaviour
 		if (result.m_eResult == EResult.k_EResultOK)
 		{
 			Debug.LogError("Item submitted -- SUCCESS!");
-			this.gc.levelEditor.FinishedWorkshopSubmit();
+			if (this.gc.levelEditing)
+			{
+				this.gc.levelEditor.FinishedWorkshopSubmit();
+			}
+			else
+			{
+				this.gc.mainGUI.characterCreationScript.FinishedWorkshopSubmit();
+			}
 		}
 		else
 		{
 			Debug.LogError("Item submitted -- failure ...");
-			this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+			if (this.gc.levelEditing)
+			{
+				this.gc.levelEditor.WorkshopFail("GenericWorkshopFail");
+			}
+			else
+			{
+				this.gc.mainGUI.characterCreationScript.WorkshopFail("GenericWorkshopFail");
+			}
 		}
 	}
 
@@ -626,7 +683,16 @@ public class SteamGog : MonoBehaviour
 									{
 										fileStream = fileInfo.OpenRead();
 										text4 = "/ChunkPackDownloads/";
-										ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
+										try
+										{
+											ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
+										}
+										catch
+										{
+											fileStream = fileInfo.OpenRead();
+											text4 = "/CloudData/Characters/";
+											SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+										}
 									}
 									catch
 									{

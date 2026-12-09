@@ -209,11 +209,11 @@ public class GoalDetails : MonoBehaviour
 						}
 						else if (this.agent.assignedObject != null)
 						{
-							this.agent.employer.objectMult.CallRpcInteractFar(this.agent.assignedObject.objectNetID);
+							this.agent.employer.objectMult.CallRpcInteractFar(this.agent.assignedObject.objectNetID, true);
 						}
 						else
 						{
-							this.agent.employer.objectMult.CallRpcInteractFar(this.agent.assignedAgent.objectNetID);
+							this.agent.employer.objectMult.CallRpcInteractFar(this.agent.assignedAgent.objectNetID, false);
 						}
 						this.goalTimer = -9999f;
 					}

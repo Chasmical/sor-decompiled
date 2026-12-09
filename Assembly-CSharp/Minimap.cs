@@ -491,8 +491,6 @@ public class Minimap : MonoBehaviour
 				}
 				else
 				{
-					bool flag = false;
-					bool flag2 = false;
 					if (this.loadLevel.mapChunkArray[k, l].special == "LevelStart")
 					{
 						this.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 24 + 12), (float)(240 - l * 24 - 12));
@@ -501,7 +499,6 @@ public class Minimap : MonoBehaviour
 						{
 							this.startingChunk.gameObject.SetActive(true);
 							this.minimapBig.startingChunk.gameObject.SetActive(true);
-							flag = true;
 						}
 					}
 					if (this.loadLevel.mapChunkArray[k, l].special == "LevelEnd")
@@ -512,41 +509,58 @@ public class Minimap : MonoBehaviour
 						{
 							this.endingChunk.gameObject.SetActive(true);
 							this.minimapBig.endingChunk.gameObject.SetActive(true);
-							flag2 = true;
-						}
-					}
-					if (!flag && this.gc.startingPoint != null)
-					{
-						float num = 1.5f;
-						float num2 = 5f;
-						this.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * num, this.gc.startingPoint.tr.position.y / 0.64f * num);
-						this.minimapBig.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * num2, this.gc.startingPoint.tr.position.y / 0.64f * num2);
-						if (!this.startingChunk.gameObject.activeSelf)
-						{
-							this.startingChunk.gameObject.SetActive(true);
-							this.minimapBig.startingChunk.gameObject.SetActive(true);
-						}
-					}
-					if (!flag2 && this.gc.exitPoint != null)
-					{
-						float num3 = 1.5f;
-						float num4 = 5f;
-						this.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * num3, this.gc.exitPoint.tr.position.y / 0.64f * num3);
-						this.minimapBig.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * num4, this.gc.exitPoint.tr.position.y / 0.64f * num4);
-						if (!this.endingChunk.gameObject.activeSelf)
-						{
-							this.endingChunk.gameObject.SetActive(true);
-							this.minimapBig.endingChunk.gameObject.SetActive(true);
 						}
 					}
 				}
 			}
 		}
+		base.StartCoroutine(this.SetStartingChunkLate());
+		base.StartCoroutine(this.SetEndingChunkLate());
 		if (this.gc.loadLevel.LevelContainsMayor())
 		{
 			this.endingChunk.gameObject.SetActive(false);
 			this.minimapBig.endingChunk.gameObject.SetActive(false);
 		}
+	}
+
+	private IEnumerator SetStartingChunkLate()
+	{
+		int myNum = 0;
+		while (this.gc.startingPoint == null)
+		{
+			myNum++;
+			yield return null;
+		}
+		float markerOffset = 1.5f;
+		float markerOffsetBig = 5f;
+		this.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * markerOffset, this.gc.startingPoint.tr.position.y / 0.64f * markerOffset);
+		this.minimapBig.startingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.startingPoint.tr.position.x / 0.64f * markerOffsetBig, this.gc.startingPoint.tr.position.y / 0.64f * markerOffsetBig);
+		if (!this.startingChunk.gameObject.activeSelf)
+		{
+			this.startingChunk.gameObject.SetActive(true);
+			this.minimapBig.startingChunk.gameObject.SetActive(true);
+		}
+		yield break;
+	}
+
+	private IEnumerator SetEndingChunkLate()
+	{
+		int myNum = 0;
+		while (this.gc.exitPoint == null)
+		{
+			myNum++;
+			yield return null;
+		}
+		float markerOffset = 1.5f;
+		float markerOffsetBig = 5f;
+		this.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * markerOffset, this.gc.exitPoint.tr.position.y / 0.64f * markerOffset);
+		this.minimapBig.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * markerOffsetBig, this.gc.exitPoint.tr.position.y / 0.64f * markerOffsetBig);
+		if (!this.endingChunk.gameObject.activeSelf)
+		{
+			this.endingChunk.gameObject.SetActive(true);
+			this.minimapBig.endingChunk.gameObject.SetActive(true);
+		}
+		yield break;
 	}
 
 	public void UpdateMiniMapTileLight(int x, int y)

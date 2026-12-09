@@ -738,15 +738,29 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			else if (this.gc.sessionDataBig.useCustomLevelChunks)
 			{
 				ObjectMultAgent objectMultAgent2 = oma;
-				string text = objectMultAgent2.serverVersion;
-				objectMultAgent2.NetworkserverVersion = string.Concat(new object[]
+				objectMultAgent2.NetworkserverVersion = objectMultAgent2.serverVersion + "_Cpk_";
+				if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
 				{
-					text,
-					"_Cpk_",
-					this.gc.loadLevel.chunkPack.chunkPackName,
-					"_",
-					this.gc.loadLevel.chunkPack.versionNum
-				});
+					ObjectMultAgent objectMultAgent3 = oma;
+					objectMultAgent3.NetworkserverVersion = objectMultAgent3.serverVersion + "Y_";
+				}
+				else
+				{
+					ObjectMultAgent objectMultAgent4 = oma;
+					objectMultAgent4.NetworkserverVersion = objectMultAgent4.serverVersion + "N_";
+				}
+				for (int m = 0; m < this.gc.loadLevel.chunkPacks.Count; m++)
+				{
+					ChunkPackData chunkPackData = this.gc.loadLevel.chunkPacks[m];
+					if (m != 0)
+					{
+						ObjectMultAgent objectMultAgent5 = oma;
+						objectMultAgent5.NetworkserverVersion = objectMultAgent5.serverVersion + "_";
+					}
+					ObjectMultAgent objectMultAgent6 = oma;
+					string text = objectMultAgent6.serverVersion;
+					objectMultAgent6.NetworkserverVersion = string.Concat(new object[] { text, chunkPackData.chunkPackName, "_", chunkPackData.versionNum });
+				}
 			}
 			oma.pvp = this.gc.sessionDataBig.pvp;
 			oma.notReadyToEnterLevel = true;
@@ -790,11 +804,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			List<NetworkConnection> clearConnections = new List<NetworkConnection>();
 			try
 			{
-				for (int m = 0; m < NetworkServer.connections.Count; m++)
+				for (int n = 0; n < NetworkServer.connections.Count; n++)
 				{
-					if (!this.networkConnectionList.Contains(NetworkServer.connections[m]))
+					if (!this.networkConnectionList.Contains(NetworkServer.connections[n]))
 					{
-						clearConnections.Add(NetworkServer.connections[m]);
+						clearConnections.Add(NetworkServer.connections[n]);
 					}
 				}
 			}
@@ -802,15 +816,15 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				Debug.LogError("ClearConnection List Error:");
 			}
-			for (int n = 0; n < clearConnections.Count; n++)
+			for (int num2 = 0; num2 < clearConnections.Count; num2++)
 			{
 				try
 				{
-					Debug.LogError("ClearConnection Disconnect: " + clearConnections[n].hostId);
+					Debug.LogError("ClearConnection Disconnect: " + clearConnections[num2].hostId);
 				}
 				catch
 				{
-					Debug.LogError("ClearConnection Disconnect Error: " + n);
+					Debug.LogError("ClearConnection Disconnect Error: " + num2);
 				}
 			}
 			if (verifyPlayer)
@@ -1861,13 +1875,26 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else if (this.gc.sessionDataBig.useCustomLevelChunks)
 		{
-			this.SetLobbyData("customContent", string.Concat(new object[]
+			string text = "Cpk_";
+			if (this.gc.sessionDataBig.useOnlyChunkPackChunks)
 			{
-				"Cpk_",
-				this.gc.loadLevel.chunkPack.chunkPackName,
-				"_",
-				this.gc.loadLevel.chunkPack.versionNum
-			}));
+				text += "Y_";
+			}
+			else
+			{
+				text += "N_";
+			}
+			for (int i = 0; i < this.gc.loadLevel.chunkPacks.Count; i++)
+			{
+				ChunkPackData chunkPackData = this.gc.loadLevel.chunkPacks[i];
+				if (i != 0)
+				{
+					text += "_";
+				}
+				string text2 = text;
+				text = string.Concat(new object[] { text2, chunkPackData.chunkPackName, "_", chunkPackData.versionNum });
+			}
+			this.SetLobbyData("customContent", text);
 		}
 		Debug.Log("MATCHID: " + this.matchID);
 		this.SetLobbyData("matchID", this.currentCreatedMatchInfo.networkId.ToString());

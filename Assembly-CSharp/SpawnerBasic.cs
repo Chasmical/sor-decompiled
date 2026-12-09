@@ -83,6 +83,12 @@ public class SpawnerBasic
 
 	public int extraVar;
 
+	public string extraVarString;
+
+	public string extraVarString2;
+
+	public string extraVarString3;
+
 	public bool spawned;
 
 	public bool chunkN;
