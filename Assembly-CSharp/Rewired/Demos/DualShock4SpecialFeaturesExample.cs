@@ -140,7 +140,7 @@ namespace Rewired.Demos
 			IDualShock4Extension firstDS = this.GetFirstDS4(this.player);
 			if (firstDS != null)
 			{
-				Color color = new Color(global::UnityEngine.Random.Range(0f, 1f), global::UnityEngine.Random.Range(0f, 1f), global::UnityEngine.Random.Range(0f, 1f), 1f);
+				Color color = new Color(Random.Range(0f, 1f), Random.Range(0f, 1f), Random.Range(0f, 1f), 1f);
 				firstDS.SetLightColor(color);
 				this.lightObject.GetComponent<MeshRenderer>().material.color = color;
 			}

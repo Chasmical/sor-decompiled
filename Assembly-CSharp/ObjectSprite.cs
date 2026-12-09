@@ -448,8 +448,8 @@ public class ObjectSprite : MonoBehaviour
 			if (!this.gc.spawnerMain.setItemMaterials)
 			{
 				this.gc.spawnerMain.itemOff = this.gc.spawnerMain.itemsMaterial;
-				this.gc.spawnerMain.itemOff.shader = this.playFieldObject.defaultShader;
-				this.gc.spawnerMain.itemLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.itemOff);
+				this.gc.spawnerMain.itemOff.shader = this.gc.unlitShader;
+				this.gc.spawnerMain.itemLightUp = Object.Instantiate<Material>(this.gc.spawnerMain.itemOff);
 				this.gc.spawnerMain.itemLightUp.shader = this.gc.lightUpShader;
 				this.gc.spawnerMain.setItemMaterials = true;
 			}
@@ -460,7 +460,7 @@ public class ObjectSprite : MonoBehaviour
 			{
 				this.gc.spawnerMain.objectOff = this.gc.spawnerMain.objectRealsMaterial;
 				this.gc.spawnerMain.objectOff.shader = this.playFieldObject.defaultShader;
-				this.gc.spawnerMain.objectLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.objectOff);
+				this.gc.spawnerMain.objectLightUp = Object.Instantiate<Material>(this.gc.spawnerMain.objectOff);
 				this.gc.spawnerMain.objectLightUp.shader = this.gc.lightUpShader;
 				if (this.gc.spawnerMain.objectOff != null)
 				{
@@ -504,19 +504,16 @@ public class ObjectSprite : MonoBehaviour
 
 	public void AnimationEvent(string eventName)
 	{
-		if (eventName != null)
+		if (eventName == "PlantSnapClose")
 		{
-			if (eventName == "PlantSnapClose")
-			{
-				this.objectReal.GetComponent<KillerPlant>().Bite();
-				return;
-			}
-			if (!(eventName == "PlantStopSnap"))
-			{
-				return;
-			}
-			this.objectReal.GetComponent<KillerPlant>().StopSnap();
+			this.objectReal.GetComponent<KillerPlant>().Bite();
+			return;
 		}
+		if (!(eventName == "PlantStopSnap"))
+		{
+			return;
+		}
+		this.objectReal.GetComponent<KillerPlant>().StopSnap();
 	}
 
 	public void CursorHighlight(MainGUI myMainGUI, bool highlightOn)
@@ -1247,165 +1244,162 @@ public class ObjectSprite : MonoBehaviour
 			else
 			{
 				string name = tk2dSprite.name;
-				if (name != null)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+				if (num <= 2865582955U)
 				{
-					uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
-					if (num <= 2865582955U)
+					if (num <= 1424250329U)
 					{
-						if (num <= 1424250329U)
+						if (num != 1116344469U)
 						{
-							if (num != 1116344469U)
+							if (num == 1424250329U)
 							{
-								if (num == 1424250329U)
+								if (name == "Hair")
 								{
-									if (name == "Hair")
+									tk2dSprite.color = this.agentHitbox.hairColor;
+									if (this.agent.zombified && (this.agent.agentOriginalName == "Gorilla" || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0)))
 									{
-										tk2dSprite.color = this.agentHitbox.hairColor;
-										if (this.agent.zombified && (this.agent.agentOriginalName == "Gorilla" || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0)))
-										{
-											tk2dSprite.color = this.agentHitbox.skinColor;
-											goto IL_06B7;
-										}
-										goto IL_06B7;
+										tk2dSprite.color = this.agentHitbox.skinColor;
+										goto IL_06B0;
 									}
+									goto IL_06B0;
 								}
-							}
-							else if (name == "Body")
-							{
-								if (this.agent.shirtless)
-								{
-									tk2dSprite.color = this.agentHitbox.skinColor;
-									goto IL_06B7;
-								}
-								tk2dSprite.color = this.agentHitbox.bodyColor;
-								goto IL_06B7;
 							}
 						}
-						else if (num != 1570943852U)
+						else if (name == "Body")
 						{
-							if (num != 1621276709U)
+							if (this.agent.shirtless)
 							{
-								if (num == 2865582955U)
-								{
-									if (name == "Eyes")
-									{
-										if (this.agent.usesNewHead)
-										{
-											tk2dSprite.color = AgentHitbox.skinClear;
-											goto IL_06B7;
-										}
-										tk2dSprite.color = this.agentHitbox.eyesColor;
-										goto IL_06B7;
-									}
-								}
-							}
-							else if (name == "Arm2")
-							{
-								if (this.agent.hasSpecialAbilityArm2 || this.agent.mechEmpty)
-								{
-									tk2dSprite.color = Color.white;
-									goto IL_06B7;
-								}
-								if (this.agent.gun.meshRenderer.enabled && j <= 11)
-								{
-									tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
-									goto IL_06B7;
-								}
-								if (this.agent.mechEmpty || this.agent.mechFilled)
-								{
-									tk2dSprite.color = AgentHitbox.skinMech;
-									goto IL_06B7;
-								}
 								tk2dSprite.color = this.agentHitbox.skinColor;
-								goto IL_06B7;
+								goto IL_06B0;
+							}
+							tk2dSprite.color = this.agentHitbox.bodyColor;
+							goto IL_06B0;
+						}
+					}
+					else if (num != 1570943852U)
+					{
+						if (num != 1621276709U)
+						{
+							if (num == 2865582955U)
+							{
+								if (name == "Eyes")
+								{
+									if (this.agent.usesNewHead)
+									{
+										tk2dSprite.color = AgentHitbox.skinClear;
+										goto IL_06B0;
+									}
+									tk2dSprite.color = this.agentHitbox.eyesColor;
+									goto IL_06B0;
+								}
 							}
 						}
-						else if (name == "Arm1")
+						else if (name == "Arm2")
 						{
-							if (this.agent.gun.meshRenderer.enabled && j <= 11 && !this.agent.mechEmpty && !this.agent.mechFilled)
+							if (this.agent.hasSpecialAbilityArm2 || this.agent.mechEmpty)
+							{
+								tk2dSprite.color = Color.white;
+								goto IL_06B0;
+							}
+							if (this.agent.gun.meshRenderer.enabled && j <= 11)
 							{
 								tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
-								goto IL_06B7;
+								goto IL_06B0;
 							}
 							if (this.agent.mechEmpty || this.agent.mechFilled)
 							{
 								tk2dSprite.color = AgentHitbox.skinMech;
-								goto IL_06B7;
+								goto IL_06B0;
 							}
 							tk2dSprite.color = this.agentHitbox.skinColor;
-							goto IL_06B7;
+							goto IL_06B0;
 						}
 					}
-					else if (num <= 3444500064U)
+					else if (name == "Arm1")
 					{
-						if (num != 2996251363U)
+						if (this.agent.gun.meshRenderer.enabled && j <= 11 && !this.agent.mechEmpty && !this.agent.mechFilled)
 						{
-							if (num != 3248520825U)
-							{
-								if (num == 3444500064U)
-								{
-									if (name == "Footwear2")
-									{
-										tk2dSprite.color = this.agentHitbox.footwearColor;
-										goto IL_06B7;
-									}
-								}
-							}
-							else if (name == "FacialHair")
-							{
-								tk2dSprite.color = this.agentHitbox.facialHairColor;
-								goto IL_06B7;
-							}
+							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
+							goto IL_06B0;
 						}
-						else if (name == "Head")
+						if (this.agent.mechEmpty || this.agent.mechFilled)
 						{
-							if (this.agent.usesNewHead)
-							{
-								tk2dSprite.color = AgentHitbox.skinClear;
-								goto IL_06B7;
-							}
-							tk2dSprite.color = this.agentHitbox.skinColor;
-							goto IL_06B7;
+							tk2dSprite.color = AgentHitbox.skinMech;
+							goto IL_06B0;
 						}
+						tk2dSprite.color = this.agentHitbox.skinColor;
+						goto IL_06B0;
 					}
-					else if (num != 3494832921U)
+				}
+				else if (num <= 3444500064U)
+				{
+					if (num != 2996251363U)
 					{
-						if (num != 3665422463U)
+						if (num != 3248520825U)
 						{
-							if (num == 3682200082U)
+							if (num == 3444500064U)
 							{
-								if (name == "Leg1")
+								if (name == "Footwear2")
 								{
-									if (this.agent.pantsless)
-									{
-										tk2dSprite.color = this.agentHitbox.skinColor;
-										goto IL_06B7;
-									}
-									tk2dSprite.color = this.agentHitbox.legsColor;
-									goto IL_06B7;
+									tk2dSprite.color = this.agentHitbox.footwearColor;
+									goto IL_06B0;
 								}
 							}
 						}
-						else if (name == "Leg2")
+						else if (name == "FacialHair")
 						{
-							if (this.agent.pantsless)
-							{
-								tk2dSprite.color = this.agentHitbox.skinColor;
-								goto IL_06B7;
-							}
-							tk2dSprite.color = this.agentHitbox.legsColor;
-							goto IL_06B7;
+							tk2dSprite.color = this.agentHitbox.facialHairColor;
+							goto IL_06B0;
 						}
 					}
-					else if (name == "Footwear1")
+					else if (name == "Head")
 					{
-						tk2dSprite.color = this.agentHitbox.footwearColor;
-						goto IL_06B7;
+						if (this.agent.usesNewHead)
+						{
+							tk2dSprite.color = AgentHitbox.skinClear;
+							goto IL_06B0;
+						}
+						tk2dSprite.color = this.agentHitbox.skinColor;
+						goto IL_06B0;
 					}
+				}
+				else if (num != 3494832921U)
+				{
+					if (num != 3665422463U)
+					{
+						if (num == 3682200082U)
+						{
+							if (name == "Leg1")
+							{
+								if (this.agent.pantsless)
+								{
+									tk2dSprite.color = this.agentHitbox.skinColor;
+									goto IL_06B0;
+								}
+								tk2dSprite.color = this.agentHitbox.legsColor;
+								goto IL_06B0;
+							}
+						}
+					}
+					else if (name == "Leg2")
+					{
+						if (this.agent.pantsless)
+						{
+							tk2dSprite.color = this.agentHitbox.skinColor;
+							goto IL_06B0;
+						}
+						tk2dSprite.color = this.agentHitbox.legsColor;
+						goto IL_06B0;
+					}
+				}
+				else if (name == "Footwear1")
+				{
+					tk2dSprite.color = this.agentHitbox.footwearColor;
+					goto IL_06B0;
 				}
 				tk2dSprite.color = this.playFieldObject.gc.normalColor;
 			}
-			IL_06B7:
+			IL_06B0:
 			agentSpriteRendererListH[j].enabled = false;
 			this.agentHitbox.agentSpriteRendererList[j].sharedMaterial = this.agentHitbox.offMaterials[j];
 			this.curShader[agentNum] = "Off";
@@ -1597,7 +1591,7 @@ public class ObjectSprite : MonoBehaviour
 				this.player4Highlight = true;
 			}
 		}
-		if (this.flashTime <= 0f && renderType != null)
+		if (this.flashTime <= 0f)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(renderType);
 			if (num <= 2304141939U)
@@ -2127,130 +2121,127 @@ public class ObjectSprite : MonoBehaviour
 		if (flag)
 		{
 			string text = this.curShader[agentNum];
-			if (text != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 2304141939U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-				if (num <= 2304141939U)
+				if (num <= 1430331081U)
 				{
-					if (num <= 1430331081U)
+					if (num != 231126186U)
 					{
-						if (num != 231126186U)
+						if (num != 1430331081U)
 						{
-							if (num != 1430331081U)
-							{
-								return;
-							}
-							if (!(text == "Flash"))
-							{
-								return;
-							}
-							this.SetRenderer("Flash", agentNum);
 							return;
 						}
-						else
+						if (!(text == "Flash"))
 						{
-							if (!(text == "Off"))
-							{
-								return;
-							}
-							this.SetRenderer("Off", agentNum);
 							return;
 						}
-					}
-					else if (num != 1490954098U)
-					{
-						if (num != 1583058952U)
-						{
-							if (num != 2304141939U)
-							{
-								return;
-							}
-							if (!(text == "UseWithItemB"))
-							{
-								return;
-							}
-							this.SetRenderer("UseWithItemB", agentNum);
-							return;
-						}
-						else
-						{
-							if (!(text == "FlashRepeatedly"))
-							{
-								return;
-							}
-							this.SetRenderer("FlashRepeatedly", agentNum);
-							return;
-						}
+						this.SetRenderer("Flash", agentNum);
+						return;
 					}
 					else
 					{
-						if (!(text == "Normal"))
+						if (!(text == "Off"))
 						{
 							return;
 						}
-						this.SetRenderer("Normal", agentNum);
-						this.curHighlight[agentNum] = "Normal";
+						this.SetRenderer("Off", agentNum);
 						return;
 					}
 				}
-				else if (num <= 3109467651U)
+				else if (num != 1490954098U)
 				{
-					if (num != 2596344995U)
+					if (num != 1583058952U)
 					{
-						if (num != 3109467651U)
+						if (num != 2304141939U)
 						{
 							return;
 						}
-						if (!(text == "UseWithItem2"))
+						if (!(text == "UseWithItemB"))
 						{
 							return;
 						}
-						this.SetRenderer("UseWithItem2", agentNum);
+						this.SetRenderer("UseWithItemB", agentNum);
 						return;
 					}
 					else
 					{
-						if (!(text == "Frozen"))
+						if (!(text == "FlashRepeatedly"))
 						{
 							return;
 						}
-						this.SetRenderer("Frozen", agentNum);
-					}
-				}
-				else if (num != 3366780899U)
-				{
-					if (num != 3414855460U)
-					{
-						if (num != 3421510547U)
-						{
-							return;
-						}
-						if (!(text == "Dangerous"))
-						{
-							return;
-						}
-						this.SetRenderer("Dangerous", agentNum);
-						return;
-					}
-					else
-					{
-						if (!(text == "Burnt"))
-						{
-							return;
-						}
-						this.SetRenderer("Burnt", agentNum);
+						this.SetRenderer("FlashRepeatedly", agentNum);
 						return;
 					}
 				}
 				else
 				{
-					if (!(text == "UseWithItem"))
+					if (!(text == "Normal"))
 					{
 						return;
 					}
-					this.SetRenderer("UseWithItem", agentNum);
+					this.SetRenderer("Normal", agentNum);
+					this.curHighlight[agentNum] = "Normal";
 					return;
 				}
+			}
+			else if (num <= 3109467651U)
+			{
+				if (num != 2596344995U)
+				{
+					if (num != 3109467651U)
+					{
+						return;
+					}
+					if (!(text == "UseWithItem2"))
+					{
+						return;
+					}
+					this.SetRenderer("UseWithItem2", agentNum);
+					return;
+				}
+				else
+				{
+					if (!(text == "Frozen"))
+					{
+						return;
+					}
+					this.SetRenderer("Frozen", agentNum);
+				}
+			}
+			else if (num != 3366780899U)
+			{
+				if (num != 3414855460U)
+				{
+					if (num != 3421510547U)
+					{
+						return;
+					}
+					if (!(text == "Dangerous"))
+					{
+						return;
+					}
+					this.SetRenderer("Dangerous", agentNum);
+					return;
+				}
+				else
+				{
+					if (!(text == "Burnt"))
+					{
+						return;
+					}
+					this.SetRenderer("Burnt", agentNum);
+					return;
+				}
+			}
+			else
+			{
+				if (!(text == "UseWithItem"))
+				{
+					return;
+				}
+				this.SetRenderer("UseWithItem", agentNum);
+				return;
 			}
 		}
 	}

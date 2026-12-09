@@ -283,62 +283,59 @@ public class SecurityCam : ObjectReal
 			}
 			base.StartCoroutine(this.MyUpdate());
 			string direction = base.direction;
-			if (direction != null)
+			if (!(direction == "N"))
 			{
-				if (!(direction == "N"))
+				if (!(direction == "S"))
 				{
-					if (!(direction == "S"))
+					if (!(direction == "E"))
 					{
-						if (!(direction == "E"))
+						if (direction == "W")
 						{
-							if (direction == "W")
-							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
-								this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
-							}
-						}
-						else
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
+							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
 						}
 					}
 					else
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-						if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
-							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
-						}
-						else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
-							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
-						}
-						else
-						{
-							this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.14f, this.tr.position.z);
-						}
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
 					}
 				}
 				else
 				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
 					if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
-						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 					}
 					else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
-						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 					}
 					else
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.14f, this.tr.position.z);
 					}
+				}
+			}
+			else
+			{
+				this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+					this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+				}
+				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
+				{
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+					this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
+				}
+				else
+				{
+					this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
 				}
 			}
 			if (this.gc.serverPlayer)
@@ -485,120 +482,117 @@ public class SecurityCam : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+		if (num <= 2432075221U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
-			if (num <= 2432075221U)
+			if (num <= 1088811380U)
 			{
-				if (num <= 1088811380U)
+				if (num != 1015817219U)
 				{
-					if (num != 1015817219U)
+					if (num == 1088811380U)
 					{
-						if (num == 1088811380U)
+						if (buttonText == "TurnCameraOn")
 						{
-							if (buttonText == "TurnCameraOn")
-							{
-								this.MakeFunctional();
-								if (!this.gc.serverPlayer)
-								{
-									this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOn");
-								}
-								base.RefreshButtons();
-								return;
-							}
-						}
-					}
-					else if (buttonText == "AttemptTurnOffSecurityCam")
-					{
-						base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "TurningOffSecurityCam"));
-						return;
-					}
-				}
-				else if (num != 1273434318U)
-				{
-					if (num == 2432075221U)
-					{
-						if (buttonText == "CamerasCaptureAllies")
-						{
-							this.targets = "Allies";
+							this.MakeFunctional();
 							if (!this.gc.serverPlayer)
 							{
-								this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureAllies");
+								this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOn");
 							}
 							base.RefreshButtons();
 							return;
 						}
 					}
 				}
-				else if (buttonText == "TurnCameraOff")
+				else if (buttonText == "AttemptTurnOffSecurityCam")
 				{
-					if (this.gc.serverPlayer)
-					{
-						this.MakeNonFunctional(null);
-					}
-					else
-					{
-						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOff");
-					}
-					base.RefreshButtons();
+					base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "TurningOffSecurityCam"));
 					return;
 				}
 			}
-			else if (num <= 3210127206U)
+			else if (num != 1273434318U)
 			{
-				if (num != 3195530763U)
+				if (num == 2432075221U)
 				{
-					if (num == 3210127206U)
+					if (buttonText == "CamerasCaptureAllies")
 					{
-						if (buttonText == "CamerasCaptureNonOwners")
-						{
-							this.targets = "NonOwners";
-							if (!this.gc.serverPlayer)
-							{
-								this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureNonOwners");
-							}
-							base.RefreshButtons();
-							return;
-						}
-					}
-				}
-				else if (buttonText == "CamerasCaptureOwners")
-				{
-					this.targets = "Owners";
-					if (!this.gc.serverPlayer)
-					{
-						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureOwners");
-					}
-					base.RefreshButtons();
-					return;
-				}
-			}
-			else if (num != 3867826337U)
-			{
-				if (num == 4233918426U)
-				{
-					if (buttonText == "CamerasCaptureEveryone")
-					{
-						this.targets = "Everyone";
+						this.targets = "Allies";
 						if (!this.gc.serverPlayer)
 						{
-							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEveryone");
+							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureAllies");
 						}
 						base.RefreshButtons();
 						return;
 					}
 				}
 			}
-			else if (buttonText == "CamerasCaptureEnemies")
+			else if (buttonText == "TurnCameraOff")
 			{
-				this.targets = "Enemies";
-				if (!this.gc.serverPlayer)
+				if (this.gc.serverPlayer)
 				{
-					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEnemies");
+					this.MakeNonFunctional(null);
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurnCameraOff");
 				}
 				base.RefreshButtons();
 				return;
 			}
+		}
+		else if (num <= 3210127206U)
+		{
+			if (num != 3195530763U)
+			{
+				if (num == 3210127206U)
+				{
+					if (buttonText == "CamerasCaptureNonOwners")
+					{
+						this.targets = "NonOwners";
+						if (!this.gc.serverPlayer)
+						{
+							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureNonOwners");
+						}
+						base.RefreshButtons();
+						return;
+					}
+				}
+			}
+			else if (buttonText == "CamerasCaptureOwners")
+			{
+				this.targets = "Owners";
+				if (!this.gc.serverPlayer)
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureOwners");
+				}
+				base.RefreshButtons();
+				return;
+			}
+		}
+		else if (num != 3867826337U)
+		{
+			if (num == 4233918426U)
+			{
+				if (buttonText == "CamerasCaptureEveryone")
+				{
+					this.targets = "Everyone";
+					if (!this.gc.serverPlayer)
+					{
+						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEveryone");
+					}
+					base.RefreshButtons();
+					return;
+				}
+			}
+		}
+		else if (buttonText == "CamerasCaptureEnemies")
+		{
+			this.targets = "Enemies";
+			if (!this.gc.serverPlayer)
+			{
+				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEnemies");
+			}
+			base.RefreshButtons();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -606,7 +600,7 @@ public class SecurityCam : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
 			if (num <= 2384530611U)

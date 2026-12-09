@@ -1,0 +1,28 @@
+﻿using System;
+
+namespace Epic.OnlineServices.Auth
+{
+	public struct QueryIdTokenCallbackInfo : ICallbackInfo
+	{
+		public Result ResultCode { readonly get; set; }
+
+		public object ClientData { readonly get; set; }
+
+		public EpicAccountId LocalUserId { readonly get; set; }
+
+		public EpicAccountId TargetAccountId { readonly get; set; }
+
+		public Result? GetResultCode()
+		{
+			return new Result?(this.ResultCode);
+		}
+
+		internal void Set(ref QueryIdTokenCallbackInfoInternal other)
+		{
+			this.ResultCode = other.ResultCode;
+			this.ClientData = other.ClientData;
+			this.LocalUserId = other.LocalUserId;
+			this.TargetAccountId = other.TargetAccountId;
+		}
+	}
+}

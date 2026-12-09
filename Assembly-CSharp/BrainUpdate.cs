@@ -322,31 +322,24 @@ public class BrainUpdate : MonoBehaviour
 				}
 				if (flag)
 				{
-					float num2 = 1f;
-					if (this.agent.networkTransform.sendInterval != num2)
+					float num2 = 0.2f;
+					if (this.agent.networkRigidbody.syncInterval != num2)
 					{
-						this.agent.networkTransform.sendInterval = num2;
+						this.agent.networkRigidbody.syncInterval = num2;
 					}
 				}
 				else
 				{
-					float num3 = 0.125f;
-					if (this.agent.networkTransform.sendInterval != num3)
+					float num3 = 0f;
+					if (this.agent.networkRigidbody.syncInterval != num3)
 					{
-						this.agent.networkTransform.sendInterval = num3;
+						this.agent.networkRigidbody.syncInterval = num3;
 					}
 				}
 			}
-			if (this.gc.multiplayerMode && this.agent != this.gc.playerAgent && this.gc.playerAgent != null && this.agent.networkTransform != null)
+			if (this.gc.multiplayerMode && this.agent != this.gc.playerAgent && this.gc.playerAgent != null && this.agent.networkTransform != null && (!this.gc.serverPlayer || this.agent.isPlayer == 0 || this.agent.localPlayer))
 			{
-				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
-				{
-					this.agent.networkTransform.interpolateMovement = Mathf.Clamp(1f - (float)this.agent.clientPing / 1000f * 2f, 0.2f, 1f);
-				}
-				else if (!this.gc.serverPlayer)
-				{
-					this.agent.networkTransform.interpolateMovement = Mathf.Clamp(1f - (float)this.gc.playerAgent.clientPing / 1000f * 2f, 0.2f, 1f);
-				}
+				bool serverPlayer = this.gc.serverPlayer;
 			}
 			if (!this.agent.overHole && !this.agent.overWall && !this.agent.overDanger)
 			{
@@ -858,7 +851,7 @@ public class BrainUpdate : MonoBehaviour
 						this.agent.zombieWhenDead = false;
 						if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 						{
-							this.agent.objectMult.CallRpcChangeHealthFromServer(-200);
+							this.agent.objectMult.RpcChangeHealthFromServer(-200);
 						}
 						else
 						{
@@ -3004,7 +2997,7 @@ public class BrainUpdate : MonoBehaviour
 						if (list2.Count > 0)
 						{
 							flag12 = true;
-							this.agent.curArsonTarget = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+							this.agent.curArsonTarget = list2[Random.Range(0, list2.Count)];
 							this.agent.arsonTargets.Add(this.agent.curArsonTarget);
 							if (this.agent.curArsonTarget.objectAgent == null)
 							{
@@ -4440,345 +4433,342 @@ public class BrainUpdate : MonoBehaviour
 		this.brain.Goals.Insert(0, newGoal);
 		this.agent.mostRecentGoal = newGoal.goalName;
 		string mostRecentGoal = this.agent.mostRecentGoal;
-		if (mostRecentGoal != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(mostRecentGoal);
+		if (num <= 1907784964U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(mostRecentGoal);
-			if (num <= 1907784964U)
+			if (num <= 1148330256U)
 			{
-				if (num <= 1148330256U)
+				if (num <= 506378735U)
 				{
-					if (num <= 506378735U)
+					if (num <= 345883730U)
 					{
-						if (num <= 345883730U)
+						if (num != 218537937U)
 						{
-							if (num != 218537937U)
+							if (num == 345883730U)
 							{
-								if (num == 345883730U)
+								if (mostRecentGoal == "IceSkate")
 								{
-									if (mostRecentGoal == "IceSkate")
-									{
-										this.agent.mostRecentGoalCode = goalType.IceSkate;
-										goto IL_084D;
-									}
-								}
-							}
-							else if (mostRecentGoal == "WaitForDangerEnd")
-							{
-								this.agent.mostRecentGoalCode = goalType.WaitForDangerEnd;
-								goto IL_084D;
-							}
-						}
-						else if (num != 498879471U)
-						{
-							if (num == 506378735U)
-							{
-								if (mostRecentGoal == "Interact")
-								{
-									this.agent.mostRecentGoalCode = goalType.Interact;
-									goto IL_084D;
+									this.agent.mostRecentGoalCode = goalType.IceSkate;
+									goto IL_0847;
 								}
 							}
 						}
-						else if (mostRecentGoal == "Bite")
+						else if (mostRecentGoal == "WaitForDangerEnd")
 						{
-							this.agent.mostRecentGoalCode = goalType.Bite;
-							goto IL_084D;
+							this.agent.mostRecentGoalCode = goalType.WaitForDangerEnd;
+							goto IL_0847;
 						}
 					}
-					else if (num <= 687721318U)
+					else if (num != 498879471U)
 					{
-						if (num != 683420671U)
+						if (num == 506378735U)
 						{
-							if (num == 687721318U)
+							if (mostRecentGoal == "Interact")
 							{
-								if (mostRecentGoal == "Joke")
-								{
-									this.agent.mostRecentGoalCode = goalType.Joke;
-									goto IL_084D;
-								}
+								this.agent.mostRecentGoalCode = goalType.Interact;
+								goto IL_0847;
 							}
 						}
-						else if (mostRecentGoal == "Sit")
-						{
-							this.agent.mostRecentGoalCode = goalType.Sit;
-							goto IL_084D;
-						}
 					}
-					else if (num != 799419560U)
+					else if (mostRecentGoal == "Bite")
 					{
-						if (num != 1019379486U)
-						{
-							if (num == 1148330256U)
-							{
-								if (mostRecentGoal == "NoiseReact")
-								{
-									this.agent.mostRecentGoalCode = goalType.NoiseReact;
-									goto IL_084D;
-								}
-							}
-						}
-						else if (mostRecentGoal == "FindFire")
-						{
-							this.agent.mostRecentGoalCode = goalType.FindFire;
-							goto IL_084D;
-						}
-					}
-					else if (mostRecentGoal == "Sleep")
-					{
-						this.agent.mostRecentGoalCode = goalType.Sleep;
-						goto IL_084D;
+						this.agent.mostRecentGoalCode = goalType.Bite;
+						goto IL_0847;
 					}
 				}
-				else if (num <= 1611542561U)
+				else if (num <= 687721318U)
 				{
-					if (num <= 1323004386U)
+					if (num != 683420671U)
 					{
-						if (num != 1168775091U)
+						if (num == 687721318U)
 						{
-							if (num == 1323004386U)
+							if (mostRecentGoal == "Joke")
 							{
-								if (mostRecentGoal == "RobotFollow")
-								{
-									this.agent.mostRecentGoalCode = goalType.RobotFollow;
-									goto IL_084D;
-								}
-							}
-						}
-						else if (mostRecentGoal == "Idle")
-						{
-							this.agent.mostRecentGoalCode = goalType.Idle;
-							goto IL_084D;
-						}
-					}
-					else if (num != 1328214101U)
-					{
-						if (num == 1611542561U)
-						{
-							if (mostRecentGoal == "Flee")
-							{
-								this.agent.mostRecentGoalCode = goalType.Flee;
-								goto IL_084D;
+								this.agent.mostRecentGoalCode = goalType.Joke;
+								goto IL_0847;
 							}
 						}
 					}
-					else if (mostRecentGoal == "WanderInOwnedProperty")
+					else if (mostRecentGoal == "Sit")
 					{
-						this.agent.mostRecentGoalCode = goalType.WanderInOwnedProperty;
-						goto IL_084D;
+						this.agent.mostRecentGoalCode = goalType.Sit;
+						goto IL_0847;
 					}
 				}
-				else if (num <= 1733076351U)
+				else if (num != 799419560U)
 				{
-					if (num != 1728706612U)
+					if (num != 1019379486U)
 					{
-						if (num == 1733076351U)
+						if (num == 1148330256U)
 						{
-							if (mostRecentGoal == "ListenToJokeNPC")
+							if (mostRecentGoal == "NoiseReact")
 							{
-								this.agent.mostRecentGoalCode = goalType.ListenToJokeNPC;
-								goto IL_084D;
+								this.agent.mostRecentGoalCode = goalType.NoiseReact;
+								goto IL_0847;
 							}
 						}
 					}
-					else if (mostRecentGoal == "Wander")
+					else if (mostRecentGoal == "FindFire")
 					{
-						this.agent.mostRecentGoalCode = goalType.Wander;
-						goto IL_084D;
+						this.agent.mostRecentGoalCode = goalType.FindFire;
+						goto IL_0847;
 					}
 				}
-				else if (num != 1777000705U)
+				else if (mostRecentGoal == "Sleep")
 				{
-					if (num != 1899504005U)
-					{
-						if (num == 1907784964U)
-						{
-							if (mostRecentGoal == "RobotClean")
-							{
-								this.agent.mostRecentGoalCode = goalType.RobotClean;
-								goto IL_084D;
-							}
-						}
-					}
-					else if (mostRecentGoal == "GoGet")
-					{
-						this.agent.mostRecentGoalCode = goalType.GoGet;
-						goto IL_084D;
-					}
-				}
-				else if (mostRecentGoal == "Tattle")
-				{
-					this.agent.mostRecentGoalCode = goalType.Tattle;
-					goto IL_084D;
+					this.agent.mostRecentGoalCode = goalType.Sleep;
+					goto IL_0847;
 				}
 			}
-			else if (num <= 2895700795U)
+			else if (num <= 1611542561U)
 			{
-				if (num <= 2115708535U)
+				if (num <= 1323004386U)
 				{
-					if (num <= 2061591163U)
+					if (num != 1168775091U)
 					{
-						if (num != 2051115897U)
+						if (num == 1323004386U)
 						{
-							if (num == 2061591163U)
+							if (mostRecentGoal == "RobotFollow")
 							{
-								if (mostRecentGoal == "Cannibalize")
-								{
-									this.agent.mostRecentGoalCode = goalType.Cannibalize;
-									goto IL_084D;
-								}
-							}
-						}
-						else if (mostRecentGoal == "WalkToExit")
-						{
-							this.agent.mostRecentGoalCode = goalType.WalkToExit;
-							goto IL_084D;
-						}
-					}
-					else if (num != 2093736698U)
-					{
-						if (num == 2115708535U)
-						{
-							if (mostRecentGoal == "DoJob")
-							{
-								this.agent.mostRecentGoalCode = goalType.DoJob;
-								goto IL_084D;
+								this.agent.mostRecentGoalCode = goalType.RobotFollow;
+								goto IL_0847;
 							}
 						}
 					}
-					else if (mostRecentGoal == "FleeDanger")
+					else if (mostRecentGoal == "Idle")
 					{
-						this.agent.mostRecentGoalCode = goalType.FleeDanger;
-						goto IL_084D;
+						this.agent.mostRecentGoalCode = goalType.Idle;
+						goto IL_0847;
 					}
 				}
-				else if (num <= 2508183895U)
+				else if (num != 1328214101U)
 				{
-					if (num != 2326625680U)
+					if (num == 1611542561U)
 					{
-						if (num == 2508183895U)
+						if (mostRecentGoal == "Flee")
 						{
-							if (mostRecentGoal == "Battle")
-							{
-								this.agent.mostRecentGoalCode = goalType.Battle;
-								goto IL_084D;
-							}
+							this.agent.mostRecentGoalCode = goalType.Flee;
+							goto IL_0847;
 						}
 					}
-					else if (mostRecentGoal == "Follow")
-					{
-						this.agent.mostRecentGoalCode = goalType.Follow;
-						goto IL_084D;
-					}
 				}
-				else if (num != 2710493437U)
+				else if (mostRecentGoal == "WanderInOwnedProperty")
 				{
-					if (num != 2781077588U)
-					{
-						if (num == 2895700795U)
-						{
-							if (mostRecentGoal == "Patrol")
-							{
-								this.agent.mostRecentGoalCode = goalType.Patrol;
-								goto IL_084D;
-							}
-						}
-					}
-					else if (mostRecentGoal == "Investigate")
-					{
-						this.agent.mostRecentGoalCode = goalType.Investigate;
-						goto IL_084D;
-					}
-				}
-				else if (mostRecentGoal == "CommitArson")
-				{
-					this.agent.mostRecentGoalCode = goalType.CommitArson;
-					goto IL_084D;
+					this.agent.mostRecentGoalCode = goalType.WanderInOwnedProperty;
+					goto IL_0847;
 				}
 			}
-			else if (num <= 3515770382U)
+			else if (num <= 1733076351U)
 			{
-				if (num <= 3226267150U)
+				if (num != 1728706612U)
 				{
-					if (num != 3040901632U)
+					if (num == 1733076351U)
 					{
-						if (num == 3226267150U)
+						if (mostRecentGoal == "ListenToJokeNPC")
 						{
-							if (mostRecentGoal == "Cinematic")
-							{
-								this.agent.mostRecentGoalCode = goalType.Cinematic;
-								goto IL_084D;
-							}
-						}
-					}
-					else if (mostRecentGoal == "Steal")
-					{
-						this.agent.mostRecentGoalCode = goalType.Steal;
-						goto IL_084D;
-					}
-				}
-				else if (num != 3390024508U)
-				{
-					if (num == 3515770382U)
-					{
-						if (mostRecentGoal == "Guard")
-						{
-							this.agent.mostRecentGoalCode = goalType.Guard;
-							goto IL_084D;
+							this.agent.mostRecentGoalCode = goalType.ListenToJokeNPC;
+							goto IL_0847;
 						}
 					}
 				}
-				else if (mostRecentGoal == "Dance")
+				else if (mostRecentGoal == "Wander")
 				{
-					this.agent.mostRecentGoalCode = goalType.Dance;
-					goto IL_084D;
+					this.agent.mostRecentGoalCode = goalType.Wander;
+					goto IL_0847;
 				}
 			}
-			else if (num <= 4060504109U)
+			else if (num != 1777000705U)
 			{
-				if (num != 3743428946U)
+				if (num != 1899504005U)
 				{
-					if (num == 4060504109U)
+					if (num == 1907784964U)
 					{
-						if (mostRecentGoal == "Swim")
+						if (mostRecentGoal == "RobotClean")
 						{
-							this.agent.mostRecentGoalCode = goalType.Swim;
-							goto IL_084D;
+							this.agent.mostRecentGoalCode = goalType.RobotClean;
+							goto IL_0847;
 						}
 					}
 				}
-				else if (mostRecentGoal == "CuriousObject")
+				else if (mostRecentGoal == "GoGet")
 				{
-					this.agent.mostRecentGoalCode = goalType.CuriousObject;
-					goto IL_084D;
+					this.agent.mostRecentGoalCode = goalType.GoGet;
+					goto IL_0847;
 				}
 			}
-			else if (num != 4062457541U)
+			else if (mostRecentGoal == "Tattle")
 			{
-				if (num != 4067749446U)
-				{
-					if (num == 4126991905U)
-					{
-						if (mostRecentGoal == "DoNothing")
-						{
-							this.agent.mostRecentGoalCode = goalType.DoNothing;
-							goto IL_084D;
-						}
-					}
-				}
-				else if (mostRecentGoal == "GetElectionResults")
-				{
-					this.agent.mostRecentGoalCode = goalType.GetElectionResults;
-					goto IL_084D;
-				}
-			}
-			else if (mostRecentGoal == "WanderFar")
-			{
-				this.agent.mostRecentGoalCode = goalType.WanderFar;
-				goto IL_084D;
+				this.agent.mostRecentGoalCode = goalType.Tattle;
+				goto IL_0847;
 			}
 		}
+		else if (num <= 2895700795U)
+		{
+			if (num <= 2115708535U)
+			{
+				if (num <= 2061591163U)
+				{
+					if (num != 2051115897U)
+					{
+						if (num == 2061591163U)
+						{
+							if (mostRecentGoal == "Cannibalize")
+							{
+								this.agent.mostRecentGoalCode = goalType.Cannibalize;
+								goto IL_0847;
+							}
+						}
+					}
+					else if (mostRecentGoal == "WalkToExit")
+					{
+						this.agent.mostRecentGoalCode = goalType.WalkToExit;
+						goto IL_0847;
+					}
+				}
+				else if (num != 2093736698U)
+				{
+					if (num == 2115708535U)
+					{
+						if (mostRecentGoal == "DoJob")
+						{
+							this.agent.mostRecentGoalCode = goalType.DoJob;
+							goto IL_0847;
+						}
+					}
+				}
+				else if (mostRecentGoal == "FleeDanger")
+				{
+					this.agent.mostRecentGoalCode = goalType.FleeDanger;
+					goto IL_0847;
+				}
+			}
+			else if (num <= 2508183895U)
+			{
+				if (num != 2326625680U)
+				{
+					if (num == 2508183895U)
+					{
+						if (mostRecentGoal == "Battle")
+						{
+							this.agent.mostRecentGoalCode = goalType.Battle;
+							goto IL_0847;
+						}
+					}
+				}
+				else if (mostRecentGoal == "Follow")
+				{
+					this.agent.mostRecentGoalCode = goalType.Follow;
+					goto IL_0847;
+				}
+			}
+			else if (num != 2710493437U)
+			{
+				if (num != 2781077588U)
+				{
+					if (num == 2895700795U)
+					{
+						if (mostRecentGoal == "Patrol")
+						{
+							this.agent.mostRecentGoalCode = goalType.Patrol;
+							goto IL_0847;
+						}
+					}
+				}
+				else if (mostRecentGoal == "Investigate")
+				{
+					this.agent.mostRecentGoalCode = goalType.Investigate;
+					goto IL_0847;
+				}
+			}
+			else if (mostRecentGoal == "CommitArson")
+			{
+				this.agent.mostRecentGoalCode = goalType.CommitArson;
+				goto IL_0847;
+			}
+		}
+		else if (num <= 3515770382U)
+		{
+			if (num <= 3226267150U)
+			{
+				if (num != 3040901632U)
+				{
+					if (num == 3226267150U)
+					{
+						if (mostRecentGoal == "Cinematic")
+						{
+							this.agent.mostRecentGoalCode = goalType.Cinematic;
+							goto IL_0847;
+						}
+					}
+				}
+				else if (mostRecentGoal == "Steal")
+				{
+					this.agent.mostRecentGoalCode = goalType.Steal;
+					goto IL_0847;
+				}
+			}
+			else if (num != 3390024508U)
+			{
+				if (num == 3515770382U)
+				{
+					if (mostRecentGoal == "Guard")
+					{
+						this.agent.mostRecentGoalCode = goalType.Guard;
+						goto IL_0847;
+					}
+				}
+			}
+			else if (mostRecentGoal == "Dance")
+			{
+				this.agent.mostRecentGoalCode = goalType.Dance;
+				goto IL_0847;
+			}
+		}
+		else if (num <= 4060504109U)
+		{
+			if (num != 3743428946U)
+			{
+				if (num == 4060504109U)
+				{
+					if (mostRecentGoal == "Swim")
+					{
+						this.agent.mostRecentGoalCode = goalType.Swim;
+						goto IL_0847;
+					}
+				}
+			}
+			else if (mostRecentGoal == "CuriousObject")
+			{
+				this.agent.mostRecentGoalCode = goalType.CuriousObject;
+				goto IL_0847;
+			}
+		}
+		else if (num != 4062457541U)
+		{
+			if (num != 4067749446U)
+			{
+				if (num == 4126991905U)
+				{
+					if (mostRecentGoal == "DoNothing")
+					{
+						this.agent.mostRecentGoalCode = goalType.DoNothing;
+						goto IL_0847;
+					}
+				}
+			}
+			else if (mostRecentGoal == "GetElectionResults")
+			{
+				this.agent.mostRecentGoalCode = goalType.GetElectionResults;
+				goto IL_0847;
+			}
+		}
+		else if (mostRecentGoal == "WanderFar")
+		{
+			this.agent.mostRecentGoalCode = goalType.WanderFar;
+			goto IL_0847;
+		}
 		this.agent.mostRecentGoalCode = goalType.None;
-		IL_084D:
+		IL_0847:
 		if (this.agent.mostRecentGoalCode == goalType.Battle || this.agent.mostRecentGoalCode == goalType.Flee || this.agent.mostRecentGoalCode == goalType.DoJob || this.agent.mostRecentGoalCode == goalType.RobotFollow)
 		{
 			this.agent.relationships.lastSawGoalSpecial = true;
@@ -4812,353 +4802,350 @@ public class BrainUpdate : MonoBehaviour
 	public void SendMostRecentGoalByte()
 	{
 		string mostRecentGoal = this.agent.mostRecentGoal;
-		if (mostRecentGoal != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(mostRecentGoal);
+		if (num <= 1907784964U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(mostRecentGoal);
-			if (num <= 1907784964U)
+			if (num <= 1148330256U)
 			{
-				if (num <= 1148330256U)
+				if (num <= 506378735U)
 				{
-					if (num <= 506378735U)
+					if (num <= 345883730U)
 					{
-						if (num <= 345883730U)
+						if (num != 218537937U)
 						{
-							if (num != 218537937U)
+							if (num == 345883730U)
 							{
-								if (num == 345883730U)
+								if (mostRecentGoal == "IceSkate")
 								{
-									if (mostRecentGoal == "IceSkate")
-									{
-										this.agent.mostRecentGoalByte = 28;
-										return;
-									}
-								}
-							}
-							else if (mostRecentGoal == "WaitForDangerEnd")
-							{
-								this.agent.mostRecentGoalByte = 9;
-								return;
-							}
-						}
-						else if (num != 498879471U)
-						{
-							if (num == 506378735U)
-							{
-								if (mostRecentGoal == "Interact")
-								{
-									this.agent.mostRecentGoalByte = 5;
+									this.agent.mostRecentGoalByte = 28;
 									return;
 								}
 							}
 						}
-						else if (mostRecentGoal == "Bite")
+						else if (mostRecentGoal == "WaitForDangerEnd")
 						{
-							this.agent.mostRecentGoalByte = 32;
+							this.agent.mostRecentGoalByte = 9;
 							return;
 						}
 					}
-					else if (num <= 687721318U)
+					else if (num != 498879471U)
 					{
-						if (num != 683420671U)
+						if (num == 506378735U)
 						{
-							if (num == 687721318U)
+							if (mostRecentGoal == "Interact")
 							{
-								if (mostRecentGoal == "Joke")
-								{
-									this.agent.mostRecentGoalByte = 24;
-									return;
-								}
-							}
-						}
-						else if (mostRecentGoal == "Sit")
-						{
-							this.agent.mostRecentGoalByte = 26;
-							return;
-						}
-					}
-					else if (num != 799419560U)
-					{
-						if (num != 1019379486U)
-						{
-							if (num == 1148330256U)
-							{
-								if (mostRecentGoal == "NoiseReact")
-								{
-									this.agent.mostRecentGoalByte = 8;
-									return;
-								}
-							}
-						}
-						else if (mostRecentGoal == "FindFire")
-						{
-							this.agent.mostRecentGoalByte = 30;
-							return;
-						}
-					}
-					else if (mostRecentGoal == "Sleep")
-					{
-						this.agent.mostRecentGoalByte = 16;
-						return;
-					}
-				}
-				else if (num <= 1611542561U)
-				{
-					if (num <= 1323004386U)
-					{
-						if (num != 1168775091U)
-						{
-							if (num == 1323004386U)
-							{
-								if (mostRecentGoal == "RobotFollow")
-								{
-									this.agent.mostRecentGoalByte = 18;
-									return;
-								}
-							}
-						}
-						else if (mostRecentGoal == "Idle")
-						{
-							this.agent.mostRecentGoalByte = 19;
-							return;
-						}
-					}
-					else if (num != 1328214101U)
-					{
-						if (num == 1611542561U)
-						{
-							if (mostRecentGoal == "Flee")
-							{
-								this.agent.mostRecentGoalByte = 2;
+								this.agent.mostRecentGoalByte = 5;
 								return;
 							}
 						}
 					}
-					else if (mostRecentGoal == "WanderInOwnedProperty")
+					else if (mostRecentGoal == "Bite")
 					{
-						this.agent.mostRecentGoalByte = 21;
+						this.agent.mostRecentGoalByte = 32;
 						return;
 					}
 				}
-				else if (num <= 1733076351U)
+				else if (num <= 687721318U)
 				{
-					if (num != 1728706612U)
+					if (num != 683420671U)
 					{
-						if (num == 1733076351U)
+						if (num == 687721318U)
 						{
-							if (mostRecentGoal == "ListenToJokeNPC")
+							if (mostRecentGoal == "Joke")
 							{
-								this.agent.mostRecentGoalByte = 25;
+								this.agent.mostRecentGoalByte = 24;
 								return;
 							}
 						}
 					}
-					else if (mostRecentGoal == "Wander")
+					else if (mostRecentGoal == "Sit")
 					{
-						this.agent.mostRecentGoalByte = 14;
+						this.agent.mostRecentGoalByte = 26;
 						return;
 					}
 				}
-				else if (num != 1777000705U)
+				else if (num != 799419560U)
 				{
-					if (num != 1899504005U)
+					if (num != 1019379486U)
 					{
-						if (num == 1907784964U)
+						if (num == 1148330256U)
 						{
-							if (mostRecentGoal == "RobotClean")
+							if (mostRecentGoal == "NoiseReact")
 							{
-								this.agent.mostRecentGoalByte = 31;
+								this.agent.mostRecentGoalByte = 8;
 								return;
 							}
 						}
 					}
-					else if (mostRecentGoal == "GoGet")
+					else if (mostRecentGoal == "FindFire")
 					{
-						this.agent.mostRecentGoalByte = 34;
+						this.agent.mostRecentGoalByte = 30;
 						return;
 					}
 				}
-				else if (mostRecentGoal == "Tattle")
+				else if (mostRecentGoal == "Sleep")
 				{
-					this.agent.mostRecentGoalByte = 22;
+					this.agent.mostRecentGoalByte = 16;
 					return;
 				}
 			}
-			else if (num <= 2781077588U)
+			else if (num <= 1611542561U)
 			{
-				if (num <= 2115708535U)
+				if (num <= 1323004386U)
 				{
-					if (num <= 2061591163U)
+					if (num != 1168775091U)
 					{
-						if (num != 2051115897U)
+						if (num == 1323004386U)
 						{
-							if (num == 2061591163U)
+							if (mostRecentGoal == "RobotFollow")
 							{
-								if (mostRecentGoal == "Cannibalize")
-								{
-									this.agent.mostRecentGoalByte = 33;
-									return;
-								}
-							}
-						}
-						else if (mostRecentGoal == "WalkToExit")
-						{
-							this.agent.mostRecentGoalByte = 6;
-							return;
-						}
-					}
-					else if (num != 2093736698U)
-					{
-						if (num == 2115708535U)
-						{
-							if (mostRecentGoal == "DoJob")
-							{
-								this.agent.mostRecentGoalByte = 7;
+								this.agent.mostRecentGoalByte = 18;
 								return;
 							}
 						}
 					}
-					else if (mostRecentGoal == "FleeDanger")
+					else if (mostRecentGoal == "Idle")
 					{
-						this.agent.mostRecentGoalByte = 3;
+						this.agent.mostRecentGoalByte = 19;
 						return;
 					}
 				}
-				else if (num <= 2326625680U)
+				else if (num != 1328214101U)
 				{
-					if (num != 2166136261U)
+					if (num == 1611542561U)
 					{
-						if (num == 2326625680U)
+						if (mostRecentGoal == "Flee")
 						{
-							if (mostRecentGoal == "Follow")
-							{
-								this.agent.mostRecentGoalByte = 4;
-								return;
-							}
-						}
-					}
-					else if (mostRecentGoal != null)
-					{
-						if (mostRecentGoal.Length == 0)
-						{
-							this.agent.mostRecentGoalByte = 0;
+							this.agent.mostRecentGoalByte = 2;
 							return;
 						}
 					}
 				}
-				else if (num != 2508183895U)
+				else if (mostRecentGoal == "WanderInOwnedProperty")
 				{
-					if (num != 2710493437U)
-					{
-						if (num == 2781077588U)
-						{
-							if (mostRecentGoal == "Investigate")
-							{
-								this.agent.mostRecentGoalByte = 13;
-								return;
-							}
-						}
-					}
-					else if (mostRecentGoal == "CommitArson")
-					{
-						this.agent.mostRecentGoalByte = 36;
-						return;
-					}
-				}
-				else if (mostRecentGoal == "Battle")
-				{
-					this.agent.mostRecentGoalByte = 1;
+					this.agent.mostRecentGoalByte = 21;
 					return;
 				}
 			}
-			else if (num <= 3515770382U)
+			else if (num <= 1733076351U)
 			{
-				if (num <= 3040901632U)
+				if (num != 1728706612U)
 				{
-					if (num != 2895700795U)
+					if (num == 1733076351U)
 					{
-						if (num == 3040901632U)
+						if (mostRecentGoal == "ListenToJokeNPC")
 						{
-							if (mostRecentGoal == "Steal")
-							{
-								this.agent.mostRecentGoalByte = 27;
-								return;
-							}
-						}
-					}
-					else if (mostRecentGoal == "Patrol")
-					{
-						this.agent.mostRecentGoalByte = 11;
-						return;
-					}
-				}
-				else if (num != 3226267150U)
-				{
-					if (num != 3390024508U)
-					{
-						if (num == 3515770382U)
-						{
-							if (mostRecentGoal == "Guard")
-							{
-								this.agent.mostRecentGoalByte = 10;
-								return;
-							}
-						}
-					}
-					else if (mostRecentGoal == "Dance")
-					{
-						this.agent.mostRecentGoalByte = 23;
-						return;
-					}
-				}
-				else if (mostRecentGoal == "Cinematic")
-				{
-					this.agent.mostRecentGoalByte = 20;
-					return;
-				}
-			}
-			else if (num <= 4060504109U)
-			{
-				if (num != 3743428946U)
-				{
-					if (num == 4060504109U)
-					{
-						if (mostRecentGoal == "Swim")
-						{
-							this.agent.mostRecentGoalByte = 29;
+							this.agent.mostRecentGoalByte = 25;
 							return;
 						}
 					}
 				}
-				else if (mostRecentGoal == "CuriousObject")
+				else if (mostRecentGoal == "Wander")
 				{
-					this.agent.mostRecentGoalByte = 12;
+					this.agent.mostRecentGoalByte = 14;
 					return;
 				}
 			}
-			else if (num != 4062457541U)
+			else if (num != 1777000705U)
 			{
-				if (num != 4067749446U)
+				if (num != 1899504005U)
 				{
-					if (num == 4126991905U)
+					if (num == 1907784964U)
 					{
-						if (mostRecentGoal == "DoNothing")
+						if (mostRecentGoal == "RobotClean")
 						{
-							this.agent.mostRecentGoalByte = 17;
+							this.agent.mostRecentGoalByte = 31;
 							return;
 						}
 					}
 				}
-				else if (mostRecentGoal == "GetElectionResults")
+				else if (mostRecentGoal == "GoGet")
 				{
-					this.agent.mostRecentGoalByte = 35;
+					this.agent.mostRecentGoalByte = 34;
 					return;
 				}
 			}
-			else if (mostRecentGoal == "WanderFar")
+			else if (mostRecentGoal == "Tattle")
 			{
-				this.agent.mostRecentGoalByte = 15;
+				this.agent.mostRecentGoalByte = 22;
 				return;
 			}
+		}
+		else if (num <= 2781077588U)
+		{
+			if (num <= 2115708535U)
+			{
+				if (num <= 2061591163U)
+				{
+					if (num != 2051115897U)
+					{
+						if (num == 2061591163U)
+						{
+							if (mostRecentGoal == "Cannibalize")
+							{
+								this.agent.mostRecentGoalByte = 33;
+								return;
+							}
+						}
+					}
+					else if (mostRecentGoal == "WalkToExit")
+					{
+						this.agent.mostRecentGoalByte = 6;
+						return;
+					}
+				}
+				else if (num != 2093736698U)
+				{
+					if (num == 2115708535U)
+					{
+						if (mostRecentGoal == "DoJob")
+						{
+							this.agent.mostRecentGoalByte = 7;
+							return;
+						}
+					}
+				}
+				else if (mostRecentGoal == "FleeDanger")
+				{
+					this.agent.mostRecentGoalByte = 3;
+					return;
+				}
+			}
+			else if (num <= 2326625680U)
+			{
+				if (num != 2166136261U)
+				{
+					if (num == 2326625680U)
+					{
+						if (mostRecentGoal == "Follow")
+						{
+							this.agent.mostRecentGoalByte = 4;
+							return;
+						}
+					}
+				}
+				else if (mostRecentGoal != null)
+				{
+					if (mostRecentGoal.Length == 0)
+					{
+						this.agent.mostRecentGoalByte = 0;
+						return;
+					}
+				}
+			}
+			else if (num != 2508183895U)
+			{
+				if (num != 2710493437U)
+				{
+					if (num == 2781077588U)
+					{
+						if (mostRecentGoal == "Investigate")
+						{
+							this.agent.mostRecentGoalByte = 13;
+							return;
+						}
+					}
+				}
+				else if (mostRecentGoal == "CommitArson")
+				{
+					this.agent.mostRecentGoalByte = 36;
+					return;
+				}
+			}
+			else if (mostRecentGoal == "Battle")
+			{
+				this.agent.mostRecentGoalByte = 1;
+				return;
+			}
+		}
+		else if (num <= 3515770382U)
+		{
+			if (num <= 3040901632U)
+			{
+				if (num != 2895700795U)
+				{
+					if (num == 3040901632U)
+					{
+						if (mostRecentGoal == "Steal")
+						{
+							this.agent.mostRecentGoalByte = 27;
+							return;
+						}
+					}
+				}
+				else if (mostRecentGoal == "Patrol")
+				{
+					this.agent.mostRecentGoalByte = 11;
+					return;
+				}
+			}
+			else if (num != 3226267150U)
+			{
+				if (num != 3390024508U)
+				{
+					if (num == 3515770382U)
+					{
+						if (mostRecentGoal == "Guard")
+						{
+							this.agent.mostRecentGoalByte = 10;
+							return;
+						}
+					}
+				}
+				else if (mostRecentGoal == "Dance")
+				{
+					this.agent.mostRecentGoalByte = 23;
+					return;
+				}
+			}
+			else if (mostRecentGoal == "Cinematic")
+			{
+				this.agent.mostRecentGoalByte = 20;
+				return;
+			}
+		}
+		else if (num <= 4060504109U)
+		{
+			if (num != 3743428946U)
+			{
+				if (num == 4060504109U)
+				{
+					if (mostRecentGoal == "Swim")
+					{
+						this.agent.mostRecentGoalByte = 29;
+						return;
+					}
+				}
+			}
+			else if (mostRecentGoal == "CuriousObject")
+			{
+				this.agent.mostRecentGoalByte = 12;
+				return;
+			}
+		}
+		else if (num != 4062457541U)
+		{
+			if (num != 4067749446U)
+			{
+				if (num == 4126991905U)
+				{
+					if (mostRecentGoal == "DoNothing")
+					{
+						this.agent.mostRecentGoalByte = 17;
+						return;
+					}
+				}
+			}
+			else if (mostRecentGoal == "GetElectionResults")
+			{
+				this.agent.mostRecentGoalByte = 35;
+				return;
+			}
+		}
+		else if (mostRecentGoal == "WanderFar")
+		{
+			this.agent.mostRecentGoalByte = 15;
+			return;
 		}
 		this.agent.mostRecentGoalByte = 0;
 	}

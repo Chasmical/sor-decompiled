@@ -35,7 +35,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				if (null != Triangles.meshes[i])
 				{
-					global::UnityEngine.Object.DestroyImmediate(Triangles.meshes[i]);
+					Object.DestroyImmediate(Triangles.meshes[i]);
 					Triangles.meshes[i] = null;
 				}
 			}

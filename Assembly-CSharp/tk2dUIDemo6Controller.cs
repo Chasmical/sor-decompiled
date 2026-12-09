@@ -43,7 +43,7 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 		float num = 0f;
 		for (int i = 0; i < this.maxVisibleItems; i++)
 		{
-			tk2dUILayout tk2dUILayout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			tk2dUILayout tk2dUILayout = Object.Instantiate<tk2dUILayout>(this.prefabItem);
 			tk2dUILayout.transform.parent = this.scrollableArea.contentContainer.transform;
 			tk2dUILayout.transform.localPosition = new Vector3(num, 0f, 0f);
 			base.DoSetActive(tk2dUILayout.transform, false);
@@ -79,13 +79,13 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 					"Oleald", "Digikiki", "Nocobot", "Morath", "Toximble", "Rodrup", "Chillaid", "Brewtine", "Surogou", "Winooze",
 					"Hendassa", "Ekcle", "Noelind", "Animepolis", "Tupress", "Jeren", "Yoffa", "Acaer"
 				};
-				string text = string.Format("[{0}] {1} {2}", i, array[global::UnityEngine.Random.Range(0, array.Length)], array2[global::UnityEngine.Random.Range(0, array2.Length)]);
-				Color color = new Color32((byte)global::UnityEngine.Random.Range(192, 255), (byte)global::UnityEngine.Random.Range(192, 255), (byte)global::UnityEngine.Random.Range(192, 255), byte.MaxValue);
+				string text = string.Format("[{0}] {1} {2}", i, array[Random.Range(0, array.Length)], array2[Random.Range(0, array2.Length)]);
+				Color color = new Color32((byte)Random.Range(192, 255), (byte)Random.Range(192, 255), (byte)Random.Range(192, 255), byte.MaxValue);
 				tk2dUIDemo6Controller.ItemDef itemDef = new tk2dUIDemo6Controller.ItemDef();
 				itemDef.name = text;
 				itemDef.color = color;
-				itemDef.time = global::UnityEngine.Random.Range(10, 1000);
-				itemDef.score = itemDef.time * global::UnityEngine.Random.Range(0, 30) / 60;
+				itemDef.time = Random.Range(10, 1000);
+				itemDef.score = itemDef.time * Random.Range(0, 30) / 60;
 				this.allItems.Add(itemDef);
 			}
 		}
@@ -184,7 +184,7 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 
 	private void AddMoreItems()
 	{
-		this.SetItemCount(this.allItems.Count + global::UnityEngine.Random.Range(this.numToAdd / 10, this.numToAdd));
+		this.SetItemCount(this.allItems.Count + Random.Range(this.numToAdd / 10, this.numToAdd));
 		this.numToAdd *= 2;
 	}
 

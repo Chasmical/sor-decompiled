@@ -62,7 +62,7 @@ public class tk2dUIMask : MonoBehaviour
 	{
 		if (this.ThisMeshFilter.sharedMesh != null)
 		{
-			global::UnityEngine.Object.Destroy(this.ThisMeshFilter.sharedMesh);
+			Object.Destroy(this.ThisMeshFilter.sharedMesh);
 		}
 	}
 
@@ -158,7 +158,7 @@ public class tk2dUIMask : MonoBehaviour
 		}
 		if (this.ThisBoxCollider != null)
 		{
-			global::UnityEngine.Object.Destroy(this.ThisBoxCollider);
+			Object.Destroy(this.ThisBoxCollider);
 		}
 	}
 

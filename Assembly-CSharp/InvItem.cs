@@ -433,488 +433,240 @@ public class InvItem : IComparable<InvItem>
 		}
 		else if (!this.gc.serverPlayer && this.itemNetID == 0)
 		{
-			this.itemNetID = global::UnityEngine.Random.Range(10000, 100000);
+			this.itemNetID = Random.Range(10000, 100000);
 		}
 		string text = this.invItemName;
-		if (text != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+		if (num <= 2124422114U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num <= 2124422114U)
+			if (num <= 895910569U)
 			{
-				if (num <= 895910569U)
+				if (num <= 383921422U)
 				{
-					if (num <= 383921422U)
+					if (num <= 143905976U)
 					{
-						if (num <= 143905976U)
+						if (num <= 65411720U)
 						{
-							if (num <= 65411720U)
+							if (num <= 23461952U)
 							{
-								if (num <= 23461952U)
+								if (num != 4674389U)
 								{
-									if (num != 4674389U)
+									if (num != 21515129U)
 									{
-										if (num != 21515129U)
+										if (num != 23461952U)
 										{
-											if (num != 23461952U)
-											{
-												goto IL_8C14;
-											}
-											if (!(text == "Fud"))
-											{
-												goto IL_8C14;
-											}
-											this.LoadItemSprite("Fud");
-											this.itemType = "Food";
-											this.Categories.Add("Food");
-											this.hierarchy = 0f;
-											this.itemValue = 7;
-											this.stackable = true;
-											this.throwDamage = 0;
-											this.healthChange = 5;
-											this.shadowOffset = -1;
-											this.rewardCount = 3;
-											goto IL_8C14;
+											goto IL_8C0E;
 										}
-										else
+										if (!(text == "Fud"))
 										{
-											if (!(text == "MeleeDurabilityDoubler"))
-											{
-												goto IL_8C14;
-											}
-											this.LoadItemSprite("MeleeDurabilityDoubler");
-											this.itemType = "Combine";
-											this.Categories.Add("Technology");
-											this.Categories.Add("MeleeAccessory");
-											this.Categories.Add("Melee");
-											this.hierarchy = 0f;
-											this.itemValue = 50;
-											this.initCount = 1;
-											this.rewardCount = 2;
-											this.stackable = true;
-											this.throwDamage = 0;
-											this.shadowOffset = 0;
-											goto IL_8C14;
+											goto IL_8C0E;
 										}
-									}
-									else
-									{
-										if (!(text == "SkeletonKey"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("SkeletonKey");
-										this.itemType = "Tool";
-										this.Categories.Add("NonUsableTool");
-										this.Categories.Add("Stealth");
-										this.canBeUsedOnDoor = true;
+										this.LoadItemSprite("Fud");
+										this.itemType = "Food";
+										this.Categories.Add("Food");
 										this.hierarchy = 0f;
-										this.itemValue = 150;
-										this.stackable = false;
-										this.throwDamage = 0;
-										this.shadowOffset = 1;
-										this.notInLoadoutMachine = true;
-										goto IL_8C14;
-									}
-								}
-								else if (num <= 39253367U)
-								{
-									if (num != 34199230U)
-									{
-										if (num != 39253367U)
-										{
-											goto IL_8C14;
-										}
-										if (!(text == "Blindenizer"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("Blindenizer");
-										this.itemType = "Tool";
-										this.Categories.Add("Technology");
-										this.Categories.Add("Usable");
-										this.Categories.Add("Stealth");
-										this.hierarchy = 0f;
-										this.itemValue = 40;
-										this.initCount = 1;
-										this.rewardCount = 1;
+										this.itemValue = 7;
 										this.stackable = true;
 										this.throwDamage = 0;
-										this.shadowOffset = 0;
-										this.goesInToolbar = true;
-										goto IL_8C14;
+										this.healthChange = 5;
+										this.shadowOffset = -1;
+										this.rewardCount = 3;
+										goto IL_8C0E;
 									}
 									else
 									{
-										if (!(text == "DrinkMixer"))
+										if (!(text == "MeleeDurabilityDoubler"))
 										{
-											goto IL_8C14;
+											goto IL_8C0E;
 										}
-										this.LoadItemSprite("DrinkMixer");
+										this.LoadItemSprite("MeleeDurabilityDoubler");
 										this.itemType = "Combine";
 										this.Categories.Add("Technology");
-										this.Categories.Add("Social");
+										this.Categories.Add("MeleeAccessory");
+										this.Categories.Add("Melee");
 										this.hierarchy = 0f;
-										this.itemValue = 100;
-										this.initCount = 1;
-										this.rewardCount = 1;
-										this.stackable = false;
-										this.throwDamage = 0;
-										this.shadowOffset = 0;
-										this.notInLoadoutMachine = true;
-										this.cantDropSpecificCharacter = "Bartender";
-										this.characterExclusiveSpecificCharacter = "Bartender";
-										goto IL_8C14;
-									}
-								}
-								else if (num != 60431836U)
-								{
-									if (num != 65411720U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "BraceletStrength"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("BraceletStrength");
-									this.itemType = "Wearable";
-									this.Categories.Add("Weapons");
-									this.Categories.Add("Melee");
-									this.isArmor = true;
-									this.hierarchy = 10f;
-									this.itemValue = 70;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.initCount = 100;
-									this.shadowOffset = 1;
-									this.armorDepletionType = "MeleeAttack";
-									if (!this.contents.Contains("StrengthSmall"))
-									{
-										this.contents.Add("StrengthSmall");
-										goto IL_8C14;
-									}
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "SafeCrackingTool"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("SafeCrackingTool");
-									this.itemType = "Tool";
-									this.Categories.Add("Supplies");
-									this.Categories.Add("NonUsableTool");
-									this.Categories.Add("Stealth");
-									this.canBeUsedOnSafe = true;
-									this.hierarchy = 0f;
-									this.itemValue = 200;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.shadowOffset = 3;
-									this.notInLoadoutMachine = true;
-									goto IL_8C14;
-								}
-							}
-							else if (num <= 93289241U)
-							{
-								if (num != 70835745U)
-								{
-									if (num != 72888551U)
-									{
-										if (num != 93289241U)
-										{
-											goto IL_8C14;
-										}
-										if (!(text == "Necronomicon"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("Necronomicon");
-										this.itemType = "Tool";
-										this.Categories.Add("Weird");
-										this.Categories.Add("Usable");
-										this.Categories.Add("Social");
-										this.itemValue = 40;
+										this.itemValue = 50;
 										this.initCount = 1;
 										this.rewardCount = 2;
 										this.stackable = true;
+										this.throwDamage = 0;
 										this.shadowOffset = 0;
-										this.goesInToolbar = true;
-										goto IL_8C14;
-									}
-									else
-									{
-										if (!(text == "Sunglasses"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("Sunglasses");
-										this.itemType = "Wearable";
-										this.isArmorHead = true;
-										this.permanentHeadPiece = true;
-										this.behindHair = true;
-										this.cantShowHair = false;
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
 								}
 								else
 								{
-									if (!(text == "AmmoProcessor"))
+									if (!(text == "SkeletonKey"))
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									this.LoadItemSprite("AmmoProcessor");
-									this.itemType = "Combine";
-									this.Categories.Add("Technology");
-									this.Categories.Add("GunAccessory");
-									this.Categories.Add("Guns");
+									this.LoadItemSprite("SkeletonKey");
+									this.itemType = "Tool";
+									this.Categories.Add("NonUsableTool");
+									this.Categories.Add("Stealth");
+									this.canBeUsedOnDoor = true;
 									this.hierarchy = 0f;
-									this.itemValue = 4;
+									this.itemValue = 150;
+									this.stackable = false;
 									this.throwDamage = 0;
-									this.shadowOffset = 0;
+									this.shadowOffset = 1;
 									this.notInLoadoutMachine = true;
-									this.hasCharges = true;
-									this.stackable = true;
-									this.initCount = 20;
-									this.rewardCount = 20;
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
 							}
-							else if (num <= 119705372U)
+							else if (num <= 39253367U)
 							{
-								if (num != 99416484U)
+								if (num != 34199230U)
 								{
-									if (num != 119705372U)
+									if (num != 39253367U)
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									if (!(text == "ExplosiveStimulator"))
+									if (!(text == "Blindenizer"))
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									this.LoadItemSprite("ExplosiveStimulator");
+									this.LoadItemSprite("Blindenizer");
 									this.itemType = "Tool";
 									this.Categories.Add("Technology");
 									this.Categories.Add("Usable");
+									this.Categories.Add("Stealth");
 									this.hierarchy = 0f;
-									this.itemValue = 50;
+									this.itemValue = 40;
 									this.initCount = 1;
-									this.rewardCount = 2;
+									this.rewardCount = 1;
 									this.stackable = true;
 									this.throwDamage = 0;
 									this.shadowOffset = 0;
 									this.goesInToolbar = true;
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
 								else
 								{
-									if (!(text == "BearTrap"))
+									if (!(text == "DrinkMixer"))
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									this.LoadItemSprite("BearTrap");
-									this.itemType = "WeaponThrown";
-									this.weaponCode = weaponType.WeaponThrown;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.hierarchy = 35f;
-									this.itemValue = 20;
-									this.initCount = 3;
-									this.rewardCount = 5;
-									this.stackable = true;
+									this.LoadItemSprite("DrinkMixer");
+									this.itemType = "Combine";
+									this.Categories.Add("Technology");
+									this.Categories.Add("Social");
+									this.hierarchy = 0f;
+									this.itemValue = 100;
+									this.initCount = 1;
+									this.rewardCount = 1;
+									this.stackable = false;
 									this.throwDamage = 0;
-									this.throwDistance = 4;
-									this.touchDamage = 15;
-									this.noSoundOnAgentHit = true;
-									this.specialDamage = true;
-									this.statusEffect = "Slow";
-									this.dontAutomaticallySelect = true;
-									this.thiefCantSteal = true;
-									this.shadowOffset = 2;
-									goto IL_8C14;
+									this.shadowOffset = 0;
+									this.notInLoadoutMachine = true;
+									this.cantDropSpecificCharacter = "Bartender";
+									this.characterExclusiveSpecificCharacter = "Bartender";
+									goto IL_8C0E;
 								}
 							}
-							else if (num != 141218842U)
+							else if (num != 60431836U)
 							{
-								if (num != 143905976U)
+								if (num != 65411720U)
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								if (!(text == "Wreckage"))
+								if (!(text == "BraceletStrength"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("Wreckage1");
-								this.itemType = "NonItem";
+								this.LoadItemSprite("BraceletStrength");
+								this.itemType = "Wearable";
+								this.Categories.Add("Weapons");
+								this.Categories.Add("Melee");
+								this.isArmor = true;
+								this.hierarchy = 10f;
+								this.itemValue = 70;
+								this.stackable = false;
 								this.throwDamage = 0;
-								goto IL_8C14;
+								this.initCount = 100;
+								this.shadowOffset = 1;
+								this.armorDepletionType = "MeleeAttack";
+								if (!this.contents.Contains("StrengthSmall"))
+								{
+									this.contents.Add("StrengthSmall");
+									goto IL_8C0E;
+								}
+								goto IL_8C0E;
 							}
 							else
 							{
-								if (!(text == "BFG"))
+								if (!(text == "SafeCrackingTool"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("BFG");
-								this.itemType = "WeaponProjectile";
-								this.weaponCode = weaponType.WeaponProjectile;
-								this.Categories.Add("Weapons");
-								this.Categories.Add("NonStandardWeapons");
-								this.isWeapon = true;
-								this.hierarchy = 24f;
+								this.LoadItemSprite("SafeCrackingTool");
+								this.itemType = "Tool";
+								this.Categories.Add("Supplies");
+								this.Categories.Add("NonUsableTool");
+								this.Categories.Add("Stealth");
+								this.canBeUsedOnSafe = true;
+								this.hierarchy = 0f;
 								this.itemValue = 200;
-								this.initCount = 3;
-								this.initCountAI = 3;
-								this.stackable = true;
+								this.stackable = false;
 								this.throwDamage = 0;
-								this.dontAutomaticallySelect = true;
-								this.thiefCantSteal = true;
-								this.shadowOffset = 2;
-								this.gunKnockback = 30;
-								goto IL_8C14;
+								this.shadowOffset = 3;
+								this.notInLoadoutMachine = true;
+								goto IL_8C0E;
 							}
 						}
-						else if (num <= 230871147U)
+						else if (num <= 93289241U)
 						{
-							if (num <= 160423167U)
+							if (num != 70835745U)
 							{
-								if (num != 154522027U)
+								if (num != 72888551U)
 								{
-									if (num != 154965655U)
+									if (num != 93289241U)
 									{
-										if (num != 160423167U)
-										{
-											goto IL_8C14;
-										}
-										if (!(text == "FirstAidKit"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("FirstAidKit");
-										this.itemType = "Consumable";
-										this.Categories.Add("Supplies");
-										this.Categories.Add("Health");
-										this.hierarchy = 0f;
-										this.itemValue = 50;
-										this.stackable = true;
-										this.throwDamage = 0;
-										this.healthChange = 40;
-										this.shadowOffset = 0;
-										this.rewardCount = 3;
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									else
+									if (!(text == "Necronomicon"))
 									{
-										if (!(text == "Beer"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("Beer");
-										this.itemType = "Food";
-										this.Categories.Add("Alcohol");
-										this.hierarchy = 0f;
-										this.itemValue = 10;
-										this.stackable = true;
-										this.canRepeatInShop = true;
-										this.nonStackableInShop = true;
-										this.throwDamage = 0;
-										this.healthChange = 10;
-										this.shadowOffset = 2;
-										this.rewardCount = 3;
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-								}
-								else
-								{
-									if (!(text == "BulletproofVest"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("BulletproofVest");
-									this.itemType = "Wearable";
-									this.Categories.Add("Weapons");
-									this.Categories.Add("GunAccessory");
-									this.isArmor = true;
-									this.hierarchy = 15f;
-									this.itemValue = 100;
-									this.initCount = 100;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.armorDepletionType = "Bullet";
-									this.shadowOffset = 1;
-									if (!this.contents.Contains("ResistBullets"))
-									{
-										this.contents.Add("ResistBullets");
-										goto IL_8C14;
-									}
-									goto IL_8C14;
-								}
-							}
-							else if (num <= 222467740U)
-							{
-								if (num != 213595888U)
-								{
-									if (num != 222467740U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "MonkeyBarrel"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("MonkeyBarrel");
+									this.LoadItemSprite("Necronomicon");
 									this.itemType = "Tool";
-									this.Categories.Add("Technology");
+									this.Categories.Add("Weird");
 									this.Categories.Add("Usable");
+									this.Categories.Add("Social");
 									this.itemValue = 40;
 									this.initCount = 1;
 									this.rewardCount = 2;
 									this.stackable = true;
-									this.throwDamage = 0;
-									this.shadowOffset = -1;
+									this.shadowOffset = 0;
 									this.goesInToolbar = true;
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
 								else
 								{
-									if (!(text == "ChloroformHankie"))
+									if (!(text == "Sunglasses"))
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									this.LoadItemSprite("ChloroformHankie");
-									this.itemType = "WeaponMelee";
-									this.weaponCode = weaponType.WeaponMelee;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.hierarchy = 0f;
-									this.itemValue = 100;
-									this.meleeDamage = 5;
-									this.throwDamage = 0;
-									this.shadowOffset = 0;
-									this.nonLethal = true;
-									this.specialMeleeTexture = true;
-									this.hitSoundType = "Normal";
-									this.meleeNoHit = true;
-									this.lowCountThreshold = 100;
-									this.initCount = 0;
-									this.stackable = true;
-									goto IL_8C14;
+									this.LoadItemSprite("Sunglasses");
+									this.itemType = "Wearable";
+									this.isArmorHead = true;
+									this.permanentHeadPiece = true;
+									this.behindHair = true;
+									this.cantShowHair = false;
+									goto IL_8C0E;
 								}
 							}
-							else if (num != 225907190U)
+							else
 							{
-								if (num != 230871147U)
+								if (!(text == "AmmoProcessor"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								if (!(text == "FoodProcessor"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("FoodProcessor");
+								this.LoadItemSprite("AmmoProcessor");
 								this.itemType = "Combine";
 								this.Categories.Add("Technology");
+								this.Categories.Add("GunAccessory");
+								this.Categories.Add("Guns");
 								this.hierarchy = 0f;
 								this.itemValue = 4;
 								this.throwDamage = 0;
@@ -924,1172 +676,326 @@ public class InvItem : IComparable<InvItem>
 								this.stackable = true;
 								this.initCount = 20;
 								this.rewardCount = 20;
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							else
+						}
+						else if (num <= 119705372U)
+						{
+							if (num != 99416484U)
 							{
-								if (!(text == "Syringe"))
+								if (num != 119705372U)
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
+								if (!(text == "ExplosiveStimulator"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("ExplosiveStimulator");
+								this.itemType = "Tool";
+								this.Categories.Add("Technology");
+								this.Categories.Add("Usable");
 								this.hierarchy = 0f;
 								this.itemValue = 50;
 								this.initCount = 1;
-								this.stackable = false;
-								this.stackableContents = true;
-								this.specialDamage = true;
+								this.rewardCount = 2;
+								this.stackable = true;
 								this.throwDamage = 0;
-								this.shadowOffset = 1;
+								this.shadowOffset = 0;
 								this.goesInToolbar = true;
-								this.cantStoreInATMMachine = true;
-								if (!notNew)
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "BearTrap"))
 								{
-									try
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("BearTrap");
+								this.itemType = "WeaponThrown";
+								this.weaponCode = weaponType.WeaponThrown;
+								this.Categories.Add("Weapons");
+								this.isWeapon = true;
+								this.hierarchy = 35f;
+								this.itemValue = 20;
+								this.initCount = 3;
+								this.rewardCount = 5;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.throwDistance = 4;
+								this.touchDamage = 15;
+								this.noSoundOnAgentHit = true;
+								this.specialDamage = true;
+								this.statusEffect = "Slow";
+								this.dontAutomaticallySelect = true;
+								this.thiefCantSteal = true;
+								this.shadowOffset = 2;
+								goto IL_8C0E;
+							}
+						}
+						else if (num != 141218842U)
+						{
+							if (num != 143905976U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Wreckage"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Wreckage1");
+							this.itemType = "NonItem";
+							this.throwDamage = 0;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "BFG"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("BFG");
+							this.itemType = "WeaponProjectile";
+							this.weaponCode = weaponType.WeaponProjectile;
+							this.Categories.Add("Weapons");
+							this.Categories.Add("NonStandardWeapons");
+							this.isWeapon = true;
+							this.hierarchy = 24f;
+							this.itemValue = 200;
+							this.initCount = 3;
+							this.initCountAI = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.dontAutomaticallySelect = true;
+							this.thiefCantSteal = true;
+							this.shadowOffset = 2;
+							this.gunKnockback = 30;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 230871147U)
+					{
+						if (num <= 160423167U)
+						{
+							if (num != 154522027U)
+							{
+								if (num != 154965655U)
+								{
+									if (num != 160423167U)
 									{
-										this.contents.Add(this.rnd.RandomSelect("SyringeContents", "StatusEffects"));
+										goto IL_8C0E;
 									}
-									catch
+									if (!(text == "FirstAidKit"))
 									{
-										string text2 = this.gc.Choose<string>("Poisoned", "RegenerateHealth", new string[] { "Slow", "Fast", "Strength", "Weak", "Acid", "Invincible", "Invisible", "Confused" });
-										this.contents.Add(text2);
+										goto IL_8C0E;
 									}
-									using (List<SyringeReference>.Enumerator enumerator = this.gc.syringeReferences.GetEnumerator())
+									this.LoadItemSprite("FirstAidKit");
+									this.itemType = "Consumable";
+									this.Categories.Add("Supplies");
+									this.Categories.Add("Health");
+									this.hierarchy = 0f;
+									this.itemValue = 50;
+									this.stackable = true;
+									this.throwDamage = 0;
+									this.healthChange = 40;
+									this.shadowOffset = 0;
+									this.rewardCount = 3;
+									goto IL_8C0E;
+								}
+								else
+								{
+									if (!(text == "Beer"))
 									{
-										while (enumerator.MoveNext())
-										{
-											SyringeReference syringeReference = enumerator.Current;
-											if (syringeReference.myEffect == this.contents[0])
-											{
-												this.LoadItemSprite("Syringe" + syringeReference.myColor);
-											}
-										}
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
+									this.LoadItemSprite("Beer");
+									this.itemType = "Food";
+									this.Categories.Add("Alcohol");
+									this.hierarchy = 0f;
+									this.itemValue = 10;
+									this.stackable = true;
+									this.canRepeatInShop = true;
+									this.nonStackableInShop = true;
+									this.throwDamage = 0;
+									this.healthChange = 10;
+									this.shadowOffset = 2;
+									this.rewardCount = 3;
+									goto IL_8C0E;
+								}
+							}
+							else
+							{
+								if (!(text == "BulletproofVest"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("BulletproofVest");
+								this.itemType = "Wearable";
+								this.Categories.Add("Weapons");
+								this.Categories.Add("GunAccessory");
+								this.isArmor = true;
+								this.hierarchy = 15f;
+								this.itemValue = 100;
+								this.initCount = 100;
+								this.stackable = false;
+								this.throwDamage = 0;
+								this.armorDepletionType = "Bullet";
+								this.shadowOffset = 1;
+								if (!this.contents.Contains("ResistBullets"))
+								{
+									this.contents.Add("ResistBullets");
+									goto IL_8C0E;
+								}
+								goto IL_8C0E;
+							}
+						}
+						else if (num <= 222467740U)
+						{
+							if (num != 213595888U)
+							{
+								if (num != 222467740U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "MonkeyBarrel"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("MonkeyBarrel");
+								this.itemType = "Tool";
+								this.Categories.Add("Technology");
+								this.Categories.Add("Usable");
+								this.itemValue = 40;
+								this.initCount = 1;
+								this.rewardCount = 2;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.shadowOffset = -1;
+								this.goesInToolbar = true;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "ChloroformHankie"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("ChloroformHankie");
+								this.itemType = "WeaponMelee";
+								this.weaponCode = weaponType.WeaponMelee;
+								this.Categories.Add("Weapons");
+								this.isWeapon = true;
+								this.hierarchy = 0f;
+								this.itemValue = 100;
+								this.meleeDamage = 5;
+								this.throwDamage = 0;
+								this.shadowOffset = 0;
+								this.nonLethal = true;
+								this.specialMeleeTexture = true;
+								this.hitSoundType = "Normal";
+								this.meleeNoHit = true;
+								this.lowCountThreshold = 100;
+								this.initCount = 0;
+								this.stackable = true;
+								goto IL_8C0E;
+							}
+						}
+						else if (num != 225907190U)
+						{
+							if (num != 230871147U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "FoodProcessor"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("FoodProcessor");
+							this.itemType = "Combine";
+							this.Categories.Add("Technology");
+							this.hierarchy = 0f;
+							this.itemValue = 4;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.notInLoadoutMachine = true;
+							this.hasCharges = true;
+							this.stackable = true;
+							this.initCount = 20;
+							this.rewardCount = 20;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Syringe"))
+							{
+								goto IL_8C0E;
+							}
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.initCount = 1;
+							this.stackable = false;
+							this.stackableContents = true;
+							this.specialDamage = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 1;
+							this.goesInToolbar = true;
+							this.cantStoreInATMMachine = true;
+							if (!notNew)
+							{
+								try
+								{
+									this.contents.Add(this.rnd.RandomSelect("SyringeContents", "StatusEffects"));
+								}
+								catch
+								{
+									string text2 = this.gc.Choose<string>("Poisoned", "RegenerateHealth", new string[] { "Slow", "Fast", "Strength", "Weak", "Acid", "Invincible", "Invisible", "Confused" });
+									this.contents.Add(text2);
 								}
 								using (List<SyringeReference>.Enumerator enumerator = this.gc.syringeReferences.GetEnumerator())
 								{
 									while (enumerator.MoveNext())
 									{
-										SyringeReference syringeReference2 = enumerator.Current;
-										if (syringeReference2.myEffect == this.contents[0])
+										SyringeReference syringeReference = enumerator.Current;
+										if (syringeReference.myEffect == this.contents[0])
 										{
-											this.LoadItemSprite("Syringe" + syringeReference2.myColor);
+											this.LoadItemSprite("Syringe" + syringeReference.myColor);
 										}
 									}
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								goto IL_3294;
 							}
-						}
-						else if (num <= 316350917U)
-						{
-							if (num <= 264454281U)
+							using (List<SyringeReference>.Enumerator enumerator = this.gc.syringeReferences.GetEnumerator())
 							{
-								if (num != 263192768U)
+								while (enumerator.MoveNext())
 								{
-									if (num != 264454281U)
+									SyringeReference syringeReference2 = enumerator.Current;
+									if (syringeReference2.myEffect == this.contents[0])
 									{
-										goto IL_8C14;
+										this.LoadItemSprite("Syringe" + syringeReference2.myColor);
 									}
-									if (!(text == "Sledgehammer"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Sledgehammer");
-									this.itemType = "WeaponMelee";
-									this.weaponCode = weaponType.WeaponMelee;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.hierarchy = 11f;
-									this.itemValue = 80;
-									this.initCount = 100;
-									this.rewardCount = 200;
-									this.stackable = true;
-									this.meleeDamage = 15;
-									this.throwDamage = 0;
-									this.shadowOffset = 0;
-									this.hitSoundType = "Normal";
-									goto IL_8C14;
 								}
-								else
-								{
-									if (!(text == "KillProfiter"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("KillProfiter");
-									this.itemType = "Tool";
-									this.Categories.Add("Passive");
-									this.Categories.Add("Melee");
-									this.Categories.Add("Guns");
-									this.hierarchy = 0f;
-									this.itemValue = 100;
-									this.initCount = 1;
-									this.rewardCount = 1;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.shadowOffset = 0;
-									this.notInLoadoutMachine = true;
-									goto IL_8C14;
-								}
+								goto IL_8C0E;
 							}
-							else if (num != 289441015U)
-							{
-								if (num != 316350917U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Haterator"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Haterator");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.Categories.Add("Stealth");
-								this.Categories.Add("Social");
-								this.hierarchy = 0f;
-								this.itemValue = 40;
-								this.initCount = 1;
-								this.rewardCount = 2;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "BombTrigger"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("BombTrigger");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.hierarchy = 0f;
-								this.itemValue = 0;
-								this.initCount = 1;
-								this.rewardCount = 2;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.goesInToolbar = true;
-								this.cantDropSpecificCharacter = "Demolitionist";
-								this.characterExclusiveSpecificCharacter = "Demolitionist";
-								this.cantStoreInATMMachine = true;
-								this.notInLoadoutMachine = true;
-								this.cantBeCloned = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 363923116U)
-						{
-							if (num != 339788125U)
-							{
-								if (num != 363923116U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "ArmorDurabilityDoubler"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("ArmorDurabilityDoubler");
-								this.itemType = "Combine";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Defense");
-								this.hierarchy = 0f;
-								this.itemValue = 100;
-								this.initCount = 1;
-								this.rewardCount = 1;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Note"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Note");
-								this.itemType = "Readable";
-								this.hierarchy = 0f;
-								this.itemValue = 5;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 375072429U)
-						{
-							if (num != 383921422U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "FreezeRay"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("FreezeRay");
-							this.itemType = "WeaponProjectile";
-							this.weaponCode = weaponType.WeaponProjectile;
-							this.Categories.Add("Weapons");
-							this.Categories.Add("NonStandardWeapons");
-							this.Categories.Add("NPCsCantPickUp");
-							this.isWeapon = true;
-							this.hierarchy = 24.5f;
-							this.itemValue = 100;
-							this.initCount = 10;
-							this.initCountAI = 6;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.dontAutomaticallySelect = true;
-							this.shadowOffset = 2;
-							this.gunKnockback = 15;
-							this.thiefCantSteal = true;
-							this.doesNoDamage = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "WaterCannon"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("WaterCannon");
-							this.itemType = "WeaponProjectile";
-							this.weaponCode = weaponType.WeaponProjectile;
-							this.Categories.Add("Weapons");
-							this.Categories.Add("NonViolent");
-							this.Categories.Add("NonStandardWeapons2");
-							this.Categories.Add("NPCsCantPickUp");
-							this.isWeapon = true;
-							this.rapidFire = true;
-							this.shortRangeProjectile = true;
-							this.longerRapidFire = true;
-							this.hierarchy = 26f;
-							this.itemValue = 50;
-							this.initCount = 250;
-							this.initCountAI = 250;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.dontAutomaticallySelect = true;
-							this.dontSelectNPC = true;
-							this.shadowOffset = 2;
-							this.gunKnockback = 5;
-							this.doesNoDamage = true;
-							this.specialMeleeTexture = true;
-							goto IL_8C14;
+							goto IL_328E;
 						}
 					}
-					else if (num <= 587132852U)
+					else if (num <= 316350917U)
 					{
-						if (num <= 470250717U)
+						if (num <= 264454281U)
 						{
-							if (num <= 411749147U)
+							if (num != 263192768U)
 							{
-								if (num != 387437508U)
+								if (num != 264454281U)
 								{
-									if (num != 393202694U)
-									{
-										if (num != 411749147U)
-										{
-											goto IL_8C14;
-										}
-										if (!(text == "TwitchMystery"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("TwitchMystery");
-										goto IL_8C14;
-									}
-									else
-									{
-										if (!(text == "BananaPeel"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("BananaPeel");
-										this.itemType = "WeaponThrown";
-										this.weaponCode = weaponType.WeaponThrown;
-										this.Categories.Add("Weapons");
-										this.Categories.Add("NonViolent");
-										this.isWeapon = true;
-										this.hierarchy = 36f;
-										this.itemValue = 5;
-										this.initCount = 1;
-										this.rewardCount = 3;
-										this.stackable = true;
-										this.throwDamage = 0;
-										this.throwDistance = 4;
-										this.specialDamage = true;
-										this.otherDamage = 5;
-										this.noSoundOnAgentHit = true;
-										this.dontAutomaticallySelect = true;
-										this.shadowOffset = 1;
-										goto IL_8C14;
-									}
+									goto IL_8C0E;
 								}
-								else
+								if (!(text == "Sledgehammer"))
 								{
-									if (!(text == "HardDrive"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("HardDrive");
-									this.questItem = true;
-									this.shadowOffset = 1;
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-							}
-							else if (num <= 436851568U)
-							{
-								if (num != 414363203U)
-								{
-									if (num != 436851568U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "SoldierHelmet"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("SoldierHelmet");
-									this.itemType = "Wearable";
-									this.Categories.Add("Weapons");
-									this.Categories.Add("Supplies");
-									this.isArmorHead = true;
-									this.behindHair = false;
-									this.cantShowHair = true;
-									this.hierarchy = 9f;
-									this.itemValue = 80;
-									this.initCount = 100;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.shadowOffset = 5;
-									this.armorDepletionType = "Everything";
-									if (!this.contents.Contains("ResistDamageSmall"))
-									{
-										this.contents.Add("ResistDamageSmall");
-										goto IL_8C14;
-									}
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "Nugget"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Nugget");
-									this.itemType = "Nugget";
-									this.Categories.Add("Nugget");
-									this.Categories.Add("Passive");
-									this.hierarchy = 0f;
-									this.itemValue = 1;
-									this.initCount = 1;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.cantBeCloned = true;
-									this.shadowOffset = 4;
-									goto IL_8C14;
-								}
-							}
-							else if (num != 459617651U)
-							{
-								if (num != 470250717U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "GrenadeEMP"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("GrenadeEMP");
-								this.itemType = "WeaponThrown";
-								this.weaponCode = weaponType.WeaponThrown;
-								this.Categories.Add("Weapons");
-								this.Categories.Add("NonViolent");
-								this.Categories.Add("Stealth");
-								this.isWeapon = true;
-								this.hierarchy = 32f;
-								this.itemValue = 15;
-								this.initCount = 2;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.incendiaryDamage = true;
-								this.throwDamage = 0;
-								this.throwDistance = 6;
-								this.dontAutomaticallySelect = true;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "TutorialAbility"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("TutorialAbility");
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 498879471U)
-						{
-							if (num != 476257929U)
-							{
-								if (num != 480463716U)
-								{
-									if (num != 498879471U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "Bite"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Bite");
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "ElectroPill"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("ElectroPill");
-									this.itemType = "Consumable";
-									this.Categories.Add("Drugs");
-									this.Categories.Add("Melee");
-									this.hierarchy = 0f;
-									this.itemValue = 60;
-									this.initCount = 1;
-									this.rewardCount = 1;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.shadowOffset = 4;
-									this.statusEffect = "ElectroTouch";
-									this.goesInToolbar = true;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "AmmoCapacityMod"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("AmmoCapacityMod");
-								this.itemType = "Combine";
-								this.Categories.Add("Weapons");
-								this.Categories.Add("GunAccessory");
-								this.Categories.Add("Guns");
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 1;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 557795617U)
-						{
-							if (num != 545708802U)
-							{
-								if (num != 557795617U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "RocketLauncher"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("RocketLauncher");
-								this.itemType = "WeaponProjectile";
-								this.weaponCode = weaponType.WeaponProjectile;
-								this.Categories.Add("Weapons");
-								this.Categories.Add("NonStandardWeapons");
-								this.isWeapon = true;
-								this.hierarchy = 23f;
-								if (this.gc.challenges.Contains("RocketLaunchers"))
-								{
-									this.itemValue = 20;
-								}
-								else
-								{
-									this.itemValue = 140;
-								}
-								this.initCount = 8;
-								this.initCountAI = 5;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.dontAutomaticallySelect = true;
-								this.thiefCantSteal = true;
-								this.shadowOffset = 3;
-								this.gunKnockback = 60;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "MindControl"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("MindControl");
-								this.lowCountThreshold = 100;
-								this.initCount = 0;
-								this.stackable = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 574889604U)
-						{
-							if (num != 587132852U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "MoodRing"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("MoodRing");
-							this.itemType = "Wearable";
-							this.Categories.Add("Weird");
-							this.isArmor = true;
-							this.hierarchy = 1f;
-							this.itemValue = 10;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 4;
-							this.initCount = 1;
-							this.noCountText = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "MayorHat"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("MayorHat");
-							this.itemType = "Wearable";
-							this.isArmorHead = true;
-							this.behindHair = false;
-							this.cantShowHair = true;
-							this.hierarchy = 9f;
-							this.itemValue = 1200;
-							this.initCount = 1;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 3;
-							this.questItem = true;
-							this.questItemCanBuy = true;
-							this.noCountText = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 776091476U)
-					{
-						if (num <= 687721318U)
-						{
-							if (num != 626195061U)
-							{
-								if (num != 626861853U)
-								{
-									if (num != 687721318U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "Joke"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Joke");
-									this.lowCountThreshold = 100;
-									this.initCount = 0;
-									this.stackable = true;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "WarpZoner"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("WarpZoner");
-									this.itemType = "Tool";
-									this.Categories.Add("Technology");
-									this.Categories.Add("Usable");
-									this.hierarchy = 0f;
-									this.itemValue = 200;
-									this.initCount = 1;
-									this.rewardCount = 1;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.cantBeCloned = true;
-									this.shadowOffset = 2;
-									this.goesInToolbar = true;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "Shotgun"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Shotgun");
-								this.itemType = "WeaponProjectile";
-								this.weaponCode = weaponType.WeaponProjectile;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 21f;
-								this.itemValue = 70;
-								this.initCount = 12;
-								this.initCountAI = 8;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 3;
-								this.gunKnockback = 60;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 731742070U)
-						{
-							if (num != 703467827U)
-							{
-								if (num != 731742070U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Pistol"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Pistol");
-								this.itemType = "WeaponProjectile";
-								this.weaponCode = weaponType.WeaponProjectile;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 20f;
-								this.itemValue = 70;
-								this.initCount = 30;
-								this.initCountAI = 18;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "IncriminatingPhoto"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("IncriminatingPhoto");
-								this.questItem = true;
-								this.shadowOffset = 1;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 735694647U)
-						{
-							if (num != 776091476U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "TimeBomb"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("TimeBomb");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Bomb");
-							this.itemValue = 100;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							this.incendiaryDamage = true;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "Fist"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Fist");
-							this.itemType = "WeaponMelee";
-							this.weaponCode = weaponType.WeaponMelee;
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 1f;
-							this.itemValue = 0;
-							this.stackable = false;
-							this.meleeDamage = 5;
-							this.throwDamage = 0;
-							this.hitSoundType = "Normal";
-							this.noCountText = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 826438737U)
-					{
-						if (num <= 792042037U)
-						{
-							if (num != 790870769U)
-							{
-								if (num != 792042037U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Whiskey"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Whiskey");
-								this.itemType = "Food";
-								this.Categories.Add("Alcohol");
-								this.hierarchy = 0f;
-								this.itemValue = 20;
-								this.stackable = true;
-								this.nonStackableInShop = true;
-								this.canRepeatInShop = true;
-								this.specialDamage = true;
-								this.throwDamage = 0;
-								this.healthChange = 15;
-								this.shadowOffset = 3;
-								this.rewardCount = 3;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "CodPiece"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("CodPiece");
-								this.itemType = "Wearable";
-								this.Categories.Add("Weapons");
-								this.Categories.Add("Sex");
-								this.isArmor = true;
-								this.hierarchy = 10f;
-								this.itemValue = 40;
-								this.initCount = 50;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 1;
-								this.armorDepletionType = "Everything";
-								if (!this.contents.Contains("ResistDamageSmall"))
-								{
-									this.contents.Add("ResistDamageSmall");
-									goto IL_8C14;
-								}
-								goto IL_8C14;
-							}
-						}
-						else if (num != 825575139U)
-						{
-							if (num != 826438737U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "StickyMine"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "WeaponThrown";
-							this.weaponCode = weaponType.WeaponThrown;
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 33f;
-							this.itemValue = 50;
-							this.initCount = 1;
-							this.rewardCount = 3;
-							this.stackable = true;
-							this.incendiaryDamage = true;
-							this.dontAutomaticallySelect = true;
-							this.throwDamage = 0;
-							this.throwDistance = 4;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "HearingBlocker"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("HearingBlocker");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Stealth");
-							this.hierarchy = 0f;
-							this.itemValue = 40;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 835154271U)
-					{
-						if (num != 834273808U)
-						{
-							if (num != 835154271U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "QuickEscapeTeleporter"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("QuickEscapeTeleporter");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Passive");
-							this.Categories.Add("Movement");
-							this.Categories.Add("Defense");
-							this.hierarchy = 0f;
-							this.itemValue = 30;
-							this.initCount = 1;
-							this.rewardCount = 3;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "AugmentationCanister"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("AugmentationCanister");
-							this.itemType = "Tool";
-							this.Categories.Add("Supplies");
-							this.hierarchy = 0f;
-							this.itemValue = 150;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 849300266U)
-					{
-						if (num != 895910569U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "CourierPackageBroken"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("CourierPackageBroken");
-						this.questItem = true;
-						this.shadowOffset = 0;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "GasMask"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("GasMask");
-						this.itemType = "Wearable";
-						this.Categories.Add("Weapons");
-						this.Categories.Add("Supplies");
-						this.isArmorHead = true;
-						this.behindHair = false;
-						this.cantShowHairAtAll = true;
-						this.hierarchy = 7f;
-						this.itemValue = 70;
-						this.initCount = 75;
-						this.stackable = false;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						this.doSpill = false;
-						if (!this.contents.Contains("ResistGas"))
-						{
-							this.contents.Add("ResistGas");
-						}
-						if (!this.contents.Contains("ResistDamageSmall"))
-						{
-							this.contents.Add("ResistDamageSmall");
-						}
-						this.armorDepletionType = "Everything";
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 1440042383U)
-				{
-					if (num <= 1073878550U)
-					{
-						if (num <= 971298057U)
-						{
-							if (num <= 913360285U)
-							{
-								if (num != 897408417U)
-								{
-									if (num != 902964658U)
-									{
-										if (num != 913360285U)
-										{
-											goto IL_8C14;
-										}
-										if (!(text == "Grenade"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("Grenade");
-										this.itemType = "WeaponThrown";
-										this.weaponCode = weaponType.WeaponThrown;
-										this.Categories.Add("Weapons");
-										this.isWeapon = true;
-										this.hierarchy = 31f;
-										this.itemValue = 20;
-										this.initCount = 2;
-										this.rewardCount = 3;
-										this.stackable = true;
-										this.incendiaryDamage = true;
-										this.throwDamage = 0;
-										this.throwDistance = 6;
-										this.dontAutomaticallySelect = true;
-										this.shadowOffset = 2;
-										goto IL_8C14;
-									}
-									else
-									{
-										if (!(text == "PropertyDeed"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("PropertyDeed");
-										this.itemType = "Tool";
-										this.Categories.Add("Passive");
-										this.hierarchy = 0f;
-										this.itemValue = 150;
-										this.stackable = false;
-										this.throwDamage = 0;
-										this.cantBeCloned = true;
-										this.shadowOffset = 0;
-										this.destroyAtLevelEnd = true;
-										goto IL_8C14;
-									}
-								}
-								else
-								{
-									if (!(text == "Enslave"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Enslave");
-									goto IL_8C14;
-								}
-							}
-							else if (num <= 950799972U)
-							{
-								if (num != 932707788U)
-								{
-									if (num != 950799972U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "Taser"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Taser");
-									this.itemType = "WeaponProjectile";
-									this.weaponCode = weaponType.WeaponProjectile;
-									this.Categories.Add("Weapons");
-									this.Categories.Add("NonViolent");
-									this.Categories.Add("NPCsCantPickUp");
-									this.isWeapon = true;
-									this.hierarchy = 19f;
-									this.itemValue = 70;
-									this.initCount = 1;
-									this.initCountAI = 1;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.dontAutomaticallySelect = true;
-									this.dontSelectNPC = true;
-									this.shadowOffset = 2;
-									this.rechargeAmount = 10;
-									this.noRefills = true;
-									this.cantDropSpecificCharacter = "Slavemaster";
-									this.characterExclusiveSpecificCharacter = "Slavemaster";
-									this.notInLoadoutMachine = true;
-									this.doesNoDamage = true;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "RocketLauncherInf"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("RocketLauncher");
-									this.itemType = "WeaponProjectile";
-									this.weaponCode = weaponType.WeaponProjectile;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.hierarchy = 100f;
-									this.itemValue = 120;
-									this.initCount = 10000;
-									this.initCountAI = 10000;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.dontAutomaticallySelect = true;
-									this.thiefCantSteal = true;
-									this.shadowOffset = 3;
-									this.doSpill = false;
-									goto IL_8C14;
-								}
-							}
-							else if (num != 967257098U)
-							{
-								if (num != 971298057U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "HardHat"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("HardHat");
-								this.itemType = "Wearable";
-								this.Categories.Add("Weapons");
-								this.Categories.Add("Supplies");
-								this.isArmorHead = true;
-								this.behindHair = false;
-								this.cantShowHair = true;
-								this.hierarchy = 8f;
-								this.itemValue = 60;
-								this.initCount = 75;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 4;
-								this.chanceToWear = 40;
-								this.armorDepletionType = "Everything";
-								if (!this.contents.Contains("ResistDamageSmall"))
-								{
-									this.contents.Add("ResistDamageSmall");
-									goto IL_8C14;
-								}
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Saw"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("NoImage");
-								this.itemType = "Tool";
-								this.Categories.Add("Supplies");
-								this.hierarchy = 0f;
-								this.itemValue = 40;
-								this.stackable = false;
-								this.throwDamage = 0;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 1019508931U)
-						{
-							if (num != 1009727958U)
-							{
-								if (num != 1011320423U)
-								{
-									if (num != 1019508931U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "Cocktail"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Cocktail");
-									this.itemType = "Consumable";
-									this.Categories.Add("Drugs");
-									this.Categories.Add("Social");
-									this.hierarchy = 0f;
-									this.itemValue = 40;
-									this.initCount = 1;
-									this.stackable = false;
-									this.specialDamage = true;
-									this.throwDamage = 0;
-									this.shadowOffset = 1;
-									this.goesInToolbar = true;
-									if (notNew)
-									{
-										goto IL_8C14;
-									}
-									try
-									{
-										this.contents.Add(this.rnd.RandomSelect("CocktailContents", "StatusEffects"));
-										goto IL_8C14;
-									}
-									catch
-									{
-										string text3 = this.gc.Choose<string>("RegenerateHealth", "Fast", new string[] { "Strength", "Invincible", "Invisible", "Giant", "Resurrection", "AlwaysCrit", "Accurate" });
-										this.contents.Add(text3);
-										goto IL_8C14;
-									}
-								}
-								else
-								{
-									if (!(text == "Crowbar"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Crowbar");
-									this.itemType = "WeaponMelee";
-									this.weaponCode = weaponType.WeaponMelee;
-									this.Categories.Add("Supplies");
-									this.Categories.Add("Weapons");
-									this.canBeUsedOnDoor = true;
-									this.isWeapon = true;
-									this.hierarchy = 12f;
-									this.hierarchy2 = 3f;
-									this.itemValue = 40;
-									this.initCount = 100;
-									this.rewardCount = 200;
-									this.stackable = true;
-									this.meleeDamage = 8;
-									this.throwDamage = 0;
-									this.shadowOffset = 2;
-									this.hitSoundType = "Normal";
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "Duster"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Duster");
+								this.LoadItemSprite("Sledgehammer");
 								this.itemType = "WeaponMelee";
 								this.weaponCode = weaponType.WeaponMelee;
 								this.Categories.Add("Weapons");
@@ -2097,30 +1003,24 @@ public class InvItem : IComparable<InvItem>
 								this.hierarchy = 11f;
 								this.itemValue = 80;
 								this.initCount = 100;
+								this.rewardCount = 200;
 								this.stackable = true;
 								this.meleeDamage = 15;
 								this.throwDamage = 0;
 								this.shadowOffset = 0;
 								this.hitSoundType = "Normal";
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-						}
-						else if (num <= 1041406606U)
-						{
-							if (num != 1035032414U)
+							else
 							{
-								if (num != 1041406606U)
+								if (!(text == "KillProfiter"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								if (!(text == "KillProfiterAmmo"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("KillProfiterAmmo");
+								this.LoadItemSprite("KillProfiter");
 								this.itemType = "Tool";
 								this.Categories.Add("Passive");
-								this.Categories.Add("GunAccessory");
+								this.Categories.Add("Melee");
 								this.Categories.Add("Guns");
 								this.hierarchy = 0f;
 								this.itemValue = 100;
@@ -2130,110 +1030,842 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 0;
 								this.notInLoadoutMachine = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "MagicLamp"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("MagicLamp");
-								this.itemType = "Tool";
-								this.Categories.Add("Weird");
-								this.Categories.Add("Usable");
-								this.hierarchy = 0f;
-								this.itemValue = 100;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 1;
-								this.goesInToolbar = true;
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
 						}
-						else if (num != 1066316929U)
+						else if (num != 289441015U)
 						{
-							if (num != 1073878550U)
+							if (num != 316350917U)
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							if (!(text == "OilContainer"))
+							if (!(text == "Haterator"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("OilContainer");
-							this.itemType = "WeaponProjectile";
-							this.weaponCode = weaponType.WeaponProjectile;
-							this.Categories.Add("Weapons");
-							this.Categories.Add("NotRealWeapons");
-							this.isWeapon = true;
-							this.rapidFire = true;
-							this.hierarchy = 50f;
-							this.itemValue = 70;
-							this.initCount = 50;
+							this.LoadItemSprite("Haterator");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.Categories.Add("Stealth");
+							this.Categories.Add("Social");
+							this.hierarchy = 0f;
+							this.itemValue = 40;
+							this.initCount = 1;
+							this.rewardCount = 2;
 							this.stackable = true;
-							this.dontAutomaticallySelect = true;
-							this.dontSelectNPC = true;
 							this.throwDamage = 0;
-							this.shadowOffset = 1;
-							this.cantDropSpecificCharacter = "MechFilled";
-							this.characterExclusiveSpecificCharacter = "MechFilled";
-							goto IL_8C14;
+							this.shadowOffset = 0;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
 						}
 						else
 						{
-							if (!(text == "Condom"))
+							if (!(text == "BombTrigger"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "Wearable";
-							this.Categories.Add("Sex");
-							this.isArmor = true;
-							this.hierarchy = 3f;
+							this.LoadItemSprite("BombTrigger");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.hierarchy = 0f;
+							this.itemValue = 0;
+							this.initCount = 1;
+							this.rewardCount = 2;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.goesInToolbar = true;
+							this.cantDropSpecificCharacter = "Demolitionist";
+							this.characterExclusiveSpecificCharacter = "Demolitionist";
+							this.cantStoreInATMMachine = true;
+							this.notInLoadoutMachine = true;
+							this.cantBeCloned = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 363923116U)
+					{
+						if (num != 339788125U)
+						{
+							if (num != 363923116U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "ArmorDurabilityDoubler"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("ArmorDurabilityDoubler");
+							this.itemType = "Combine";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Defense");
+							this.hierarchy = 0f;
+							this.itemValue = 100;
+							this.initCount = 1;
+							this.rewardCount = 1;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Note"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Note");
+							this.itemType = "Readable";
+							this.hierarchy = 0f;
 							this.itemValue = 5;
 							this.stackable = false;
 							this.throwDamage = 0;
-							this.armorDepletionType = "Everything";
-							goto IL_8C14;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
 						}
 					}
-					else if (num <= 1157051642U)
+					else if (num != 375072429U)
 					{
-						if (num <= 1127129708U)
+						if (num != 383921422U)
 						{
-							if (num != 1088492695U)
+							goto IL_8C0E;
+						}
+						if (!(text == "FreezeRay"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("FreezeRay");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Weapons");
+						this.Categories.Add("NonStandardWeapons");
+						this.Categories.Add("NPCsCantPickUp");
+						this.isWeapon = true;
+						this.hierarchy = 24.5f;
+						this.itemValue = 100;
+						this.initCount = 10;
+						this.initCountAI = 6;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.dontAutomaticallySelect = true;
+						this.shadowOffset = 2;
+						this.gunKnockback = 15;
+						this.thiefCantSteal = true;
+						this.doesNoDamage = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "WaterCannon"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("WaterCannon");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Weapons");
+						this.Categories.Add("NonViolent");
+						this.Categories.Add("NonStandardWeapons2");
+						this.Categories.Add("NPCsCantPickUp");
+						this.isWeapon = true;
+						this.rapidFire = true;
+						this.shortRangeProjectile = true;
+						this.longerRapidFire = true;
+						this.hierarchy = 26f;
+						this.itemValue = 50;
+						this.initCount = 250;
+						this.initCountAI = 250;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.dontAutomaticallySelect = true;
+						this.dontSelectNPC = true;
+						this.shadowOffset = 2;
+						this.gunKnockback = 5;
+						this.doesNoDamage = true;
+						this.specialMeleeTexture = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 587132852U)
+				{
+					if (num <= 470250717U)
+					{
+						if (num <= 411749147U)
+						{
+							if (num != 387437508U)
 							{
-								if (num != 1092807015U)
+								if (num != 393202694U)
 								{
-									if (num != 1127129708U)
+									if (num != 411749147U)
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									if (!(text == "CourierPackage"))
+									if (!(text == "TwitchMystery"))
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									this.LoadItemSprite("CourierPackage");
-									this.questItem = true;
-									this.shadowOffset = 0;
-									goto IL_8C14;
+									this.LoadItemSprite("TwitchMystery");
+									goto IL_8C0E;
 								}
 								else
 								{
-									if (!(text == "GrenadeWarp"))
+									if (!(text == "BananaPeel"))
 									{
-										goto IL_8C14;
+										goto IL_8C0E;
 									}
-									this.LoadItemSprite("GrenadeWarp");
+									this.LoadItemSprite("BananaPeel");
 									this.itemType = "WeaponThrown";
 									this.weaponCode = weaponType.WeaponThrown;
 									this.Categories.Add("Weapons");
 									this.Categories.Add("NonViolent");
-									this.Categories.Add("Stealth");
 									this.isWeapon = true;
-									this.hierarchy = 32.6f;
-									this.itemValue = 25;
+									this.hierarchy = 36f;
+									this.itemValue = 5;
+									this.initCount = 1;
+									this.rewardCount = 3;
+									this.stackable = true;
+									this.throwDamage = 0;
+									this.throwDistance = 4;
+									this.specialDamage = true;
+									this.otherDamage = 5;
+									this.noSoundOnAgentHit = true;
+									this.dontAutomaticallySelect = true;
+									this.shadowOffset = 1;
+									goto IL_8C0E;
+								}
+							}
+							else
+							{
+								if (!(text == "HardDrive"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("HardDrive");
+								this.questItem = true;
+								this.shadowOffset = 1;
+								goto IL_8C0E;
+							}
+						}
+						else if (num <= 436851568U)
+						{
+							if (num != 414363203U)
+							{
+								if (num != 436851568U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "SoldierHelmet"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("SoldierHelmet");
+								this.itemType = "Wearable";
+								this.Categories.Add("Weapons");
+								this.Categories.Add("Supplies");
+								this.isArmorHead = true;
+								this.behindHair = false;
+								this.cantShowHair = true;
+								this.hierarchy = 9f;
+								this.itemValue = 80;
+								this.initCount = 100;
+								this.stackable = false;
+								this.throwDamage = 0;
+								this.shadowOffset = 5;
+								this.armorDepletionType = "Everything";
+								if (!this.contents.Contains("ResistDamageSmall"))
+								{
+									this.contents.Add("ResistDamageSmall");
+									goto IL_8C0E;
+								}
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "Nugget"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Nugget");
+								this.itemType = "Nugget";
+								this.Categories.Add("Nugget");
+								this.Categories.Add("Passive");
+								this.hierarchy = 0f;
+								this.itemValue = 1;
+								this.initCount = 1;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.cantBeCloned = true;
+								this.shadowOffset = 4;
+								goto IL_8C0E;
+							}
+						}
+						else if (num != 459617651U)
+						{
+							if (num != 470250717U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "GrenadeEMP"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("GrenadeEMP");
+							this.itemType = "WeaponThrown";
+							this.weaponCode = weaponType.WeaponThrown;
+							this.Categories.Add("Weapons");
+							this.Categories.Add("NonViolent");
+							this.Categories.Add("Stealth");
+							this.isWeapon = true;
+							this.hierarchy = 32f;
+							this.itemValue = 15;
+							this.initCount = 2;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.incendiaryDamage = true;
+							this.throwDamage = 0;
+							this.throwDistance = 6;
+							this.dontAutomaticallySelect = true;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "TutorialAbility"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("TutorialAbility");
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 498879471U)
+					{
+						if (num != 476257929U)
+						{
+							if (num != 480463716U)
+							{
+								if (num != 498879471U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "Bite"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Bite");
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "ElectroPill"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("ElectroPill");
+								this.itemType = "Consumable";
+								this.Categories.Add("Drugs");
+								this.Categories.Add("Melee");
+								this.hierarchy = 0f;
+								this.itemValue = 60;
+								this.initCount = 1;
+								this.rewardCount = 1;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.shadowOffset = 4;
+								this.statusEffect = "ElectroTouch";
+								this.goesInToolbar = true;
+								goto IL_8C0E;
+							}
+						}
+						else
+						{
+							if (!(text == "AmmoCapacityMod"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("AmmoCapacityMod");
+							this.itemType = "Combine";
+							this.Categories.Add("Weapons");
+							this.Categories.Add("GunAccessory");
+							this.Categories.Add("Guns");
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 1;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 557795617U)
+					{
+						if (num != 545708802U)
+						{
+							if (num != 557795617U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "RocketLauncher"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("RocketLauncher");
+							this.itemType = "WeaponProjectile";
+							this.weaponCode = weaponType.WeaponProjectile;
+							this.Categories.Add("Weapons");
+							this.Categories.Add("NonStandardWeapons");
+							this.isWeapon = true;
+							this.hierarchy = 23f;
+							if (this.gc.challenges.Contains("RocketLaunchers"))
+							{
+								this.itemValue = 20;
+							}
+							else
+							{
+								this.itemValue = 140;
+							}
+							this.initCount = 8;
+							this.initCountAI = 5;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.dontAutomaticallySelect = true;
+							this.thiefCantSteal = true;
+							this.shadowOffset = 3;
+							this.gunKnockback = 60;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "MindControl"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("MindControl");
+							this.lowCountThreshold = 100;
+							this.initCount = 0;
+							this.stackable = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 574889604U)
+					{
+						if (num != 587132852U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "MoodRing"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("MoodRing");
+						this.itemType = "Wearable";
+						this.Categories.Add("Weird");
+						this.isArmor = true;
+						this.hierarchy = 1f;
+						this.itemValue = 10;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 4;
+						this.initCount = 1;
+						this.noCountText = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "MayorHat"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("MayorHat");
+						this.itemType = "Wearable";
+						this.isArmorHead = true;
+						this.behindHair = false;
+						this.cantShowHair = true;
+						this.hierarchy = 9f;
+						this.itemValue = 1200;
+						this.initCount = 1;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 3;
+						this.questItem = true;
+						this.questItemCanBuy = true;
+						this.noCountText = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 776091476U)
+				{
+					if (num <= 687721318U)
+					{
+						if (num != 626195061U)
+						{
+							if (num != 626861853U)
+							{
+								if (num != 687721318U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "Joke"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Joke");
+								this.lowCountThreshold = 100;
+								this.initCount = 0;
+								this.stackable = true;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "WarpZoner"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("WarpZoner");
+								this.itemType = "Tool";
+								this.Categories.Add("Technology");
+								this.Categories.Add("Usable");
+								this.hierarchy = 0f;
+								this.itemValue = 200;
+								this.initCount = 1;
+								this.rewardCount = 1;
+								this.stackable = false;
+								this.throwDamage = 0;
+								this.cantBeCloned = true;
+								this.shadowOffset = 2;
+								this.goesInToolbar = true;
+								goto IL_8C0E;
+							}
+						}
+						else
+						{
+							if (!(text == "Shotgun"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Shotgun");
+							this.itemType = "WeaponProjectile";
+							this.weaponCode = weaponType.WeaponProjectile;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.hierarchy = 21f;
+							this.itemValue = 70;
+							this.initCount = 12;
+							this.initCountAI = 8;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 3;
+							this.gunKnockback = 60;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 731742070U)
+					{
+						if (num != 703467827U)
+						{
+							if (num != 731742070U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Pistol"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Pistol");
+							this.itemType = "WeaponProjectile";
+							this.weaponCode = weaponType.WeaponProjectile;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.hierarchy = 20f;
+							this.itemValue = 70;
+							this.initCount = 30;
+							this.initCountAI = 18;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "IncriminatingPhoto"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("IncriminatingPhoto");
+							this.questItem = true;
+							this.shadowOffset = 1;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 735694647U)
+					{
+						if (num != 776091476U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "TimeBomb"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("TimeBomb");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Bomb");
+						this.itemValue = 100;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						this.incendiaryDamage = true;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "Fist"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Fist");
+						this.itemType = "WeaponMelee";
+						this.weaponCode = weaponType.WeaponMelee;
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 1f;
+						this.itemValue = 0;
+						this.stackable = false;
+						this.meleeDamage = 5;
+						this.throwDamage = 0;
+						this.hitSoundType = "Normal";
+						this.noCountText = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 826438737U)
+				{
+					if (num <= 792042037U)
+					{
+						if (num != 790870769U)
+						{
+							if (num != 792042037U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Whiskey"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Whiskey");
+							this.itemType = "Food";
+							this.Categories.Add("Alcohol");
+							this.hierarchy = 0f;
+							this.itemValue = 20;
+							this.stackable = true;
+							this.nonStackableInShop = true;
+							this.canRepeatInShop = true;
+							this.specialDamage = true;
+							this.throwDamage = 0;
+							this.healthChange = 15;
+							this.shadowOffset = 3;
+							this.rewardCount = 3;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "CodPiece"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("CodPiece");
+							this.itemType = "Wearable";
+							this.Categories.Add("Weapons");
+							this.Categories.Add("Sex");
+							this.isArmor = true;
+							this.hierarchy = 10f;
+							this.itemValue = 40;
+							this.initCount = 50;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 1;
+							this.armorDepletionType = "Everything";
+							if (!this.contents.Contains("ResistDamageSmall"))
+							{
+								this.contents.Add("ResistDamageSmall");
+								goto IL_8C0E;
+							}
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 825575139U)
+					{
+						if (num != 826438737U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "StickyMine"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "WeaponThrown";
+						this.weaponCode = weaponType.WeaponThrown;
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 33f;
+						this.itemValue = 50;
+						this.initCount = 1;
+						this.rewardCount = 3;
+						this.stackable = true;
+						this.incendiaryDamage = true;
+						this.dontAutomaticallySelect = true;
+						this.throwDamage = 0;
+						this.throwDistance = 4;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "HearingBlocker"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("HearingBlocker");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Stealth");
+						this.hierarchy = 0f;
+						this.itemValue = 40;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 835154271U)
+				{
+					if (num != 834273808U)
+					{
+						if (num != 835154271U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "QuickEscapeTeleporter"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("QuickEscapeTeleporter");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Passive");
+						this.Categories.Add("Movement");
+						this.Categories.Add("Defense");
+						this.hierarchy = 0f;
+						this.itemValue = 30;
+						this.initCount = 1;
+						this.rewardCount = 3;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "AugmentationCanister"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("AugmentationCanister");
+						this.itemType = "Tool";
+						this.Categories.Add("Supplies");
+						this.hierarchy = 0f;
+						this.itemValue = 150;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 849300266U)
+				{
+					if (num != 895910569U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "CourierPackageBroken"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("CourierPackageBroken");
+					this.questItem = true;
+					this.shadowOffset = 0;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "GasMask"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("GasMask");
+					this.itemType = "Wearable";
+					this.Categories.Add("Weapons");
+					this.Categories.Add("Supplies");
+					this.isArmorHead = true;
+					this.behindHair = false;
+					this.cantShowHairAtAll = true;
+					this.hierarchy = 7f;
+					this.itemValue = 70;
+					this.initCount = 75;
+					this.stackable = false;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.doSpill = false;
+					if (!this.contents.Contains("ResistGas"))
+					{
+						this.contents.Add("ResistGas");
+					}
+					if (!this.contents.Contains("ResistDamageSmall"))
+					{
+						this.contents.Add("ResistDamageSmall");
+					}
+					this.armorDepletionType = "Everything";
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 1440042383U)
+			{
+				if (num <= 1073878550U)
+				{
+					if (num <= 971298057U)
+					{
+						if (num <= 913360285U)
+						{
+							if (num != 897408417U)
+							{
+								if (num != 902964658U)
+								{
+									if (num != 913360285U)
+									{
+										goto IL_8C0E;
+									}
+									if (!(text == "Grenade"))
+									{
+										goto IL_8C0E;
+									}
+									this.LoadItemSprite("Grenade");
+									this.itemType = "WeaponThrown";
+									this.weaponCode = weaponType.WeaponThrown;
+									this.Categories.Add("Weapons");
+									this.isWeapon = true;
+									this.hierarchy = 31f;
+									this.itemValue = 20;
 									this.initCount = 2;
 									this.rewardCount = 3;
 									this.stackable = true;
@@ -2242,127 +1874,1651 @@ public class InvItem : IComparable<InvItem>
 									this.throwDistance = 6;
 									this.dontAutomaticallySelect = true;
 									this.shadowOffset = 2;
-									goto IL_8C14;
+									goto IL_8C0E;
+								}
+								else
+								{
+									if (!(text == "PropertyDeed"))
+									{
+										goto IL_8C0E;
+									}
+									this.LoadItemSprite("PropertyDeed");
+									this.itemType = "Tool";
+									this.Categories.Add("Passive");
+									this.hierarchy = 0f;
+									this.itemValue = 150;
+									this.stackable = false;
+									this.throwDamage = 0;
+									this.cantBeCloned = true;
+									this.shadowOffset = 0;
+									this.destroyAtLevelEnd = true;
+									goto IL_8C0E;
 								}
 							}
 							else
 							{
-								if (!(text == "MiniFridge"))
+								if (!(text == "Enslave"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("MiniFridge");
-								this.itemType = "Tool";
-								this.Categories.Add("Supplies");
-								this.Categories.Add("Food");
-								this.Categories.Add("Passive");
-								this.Categories.Add("Defense");
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.notInLoadoutMachine = true;
-								goto IL_8C14;
+								this.LoadItemSprite("Enslave");
+								goto IL_8C0E;
 							}
 						}
-						else if (num <= 1150718760U)
+						else if (num <= 950799972U)
 						{
-							if (num != 1132362106U)
+							if (num != 932707788U)
 							{
-								if (num != 1150718760U)
+								if (num != 950799972U)
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								if (!(text == "Newspaper"))
+								if (!(text == "Taser"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("Note");
-								this.itemType = "Readable";
-								this.hierarchy = 0f;
-								this.itemValue = 10;
-								this.stackable = false;
+								this.LoadItemSprite("Taser");
+								this.itemType = "WeaponProjectile";
+								this.weaponCode = weaponType.WeaponProjectile;
+								this.Categories.Add("Weapons");
+								this.Categories.Add("NonViolent");
+								this.Categories.Add("NPCsCantPickUp");
+								this.isWeapon = true;
+								this.hierarchy = 19f;
+								this.itemValue = 70;
+								this.initCount = 1;
+								this.initCountAI = 1;
+								this.stackable = true;
 								this.throwDamage = 0;
+								this.dontAutomaticallySelect = true;
+								this.dontSelectNPC = true;
 								this.shadowOffset = 2;
-								goto IL_8C14;
+								this.rechargeAmount = 10;
+								this.noRefills = true;
+								this.cantDropSpecificCharacter = "Slavemaster";
+								this.characterExclusiveSpecificCharacter = "Slavemaster";
+								this.notInLoadoutMachine = true;
+								this.doesNoDamage = true;
+								goto IL_8C0E;
 							}
 							else
 							{
-								if (!(text == "Knife"))
+								if (!(text == "RocketLauncherInf"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("Knife");
-								this.itemType = "WeaponMelee";
-								this.weaponCode = weaponType.WeaponMelee;
+								this.LoadItemSprite("RocketLauncher");
+								this.itemType = "WeaponProjectile";
+								this.weaponCode = weaponType.WeaponProjectile;
 								this.Categories.Add("Weapons");
 								this.isWeapon = true;
-								this.hierarchy = 4.5f;
-								this.itemValue = 30;
+								this.hierarchy = 100f;
+								this.itemValue = 120;
+								this.initCount = 10000;
+								this.initCountAI = 10000;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.dontAutomaticallySelect = true;
+								this.thiefCantSteal = true;
+								this.shadowOffset = 3;
+								this.doSpill = false;
+								goto IL_8C0E;
+							}
+						}
+						else if (num != 967257098U)
+						{
+							if (num != 971298057U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "HardHat"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("HardHat");
+							this.itemType = "Wearable";
+							this.Categories.Add("Weapons");
+							this.Categories.Add("Supplies");
+							this.isArmorHead = true;
+							this.behindHair = false;
+							this.cantShowHair = true;
+							this.hierarchy = 8f;
+							this.itemValue = 60;
+							this.initCount = 75;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 4;
+							this.chanceToWear = 40;
+							this.armorDepletionType = "Everything";
+							if (!this.contents.Contains("ResistDamageSmall"))
+							{
+								this.contents.Add("ResistDamageSmall");
+								goto IL_8C0E;
+							}
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Saw"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("NoImage");
+							this.itemType = "Tool";
+							this.Categories.Add("Supplies");
+							this.hierarchy = 0f;
+							this.itemValue = 40;
+							this.stackable = false;
+							this.throwDamage = 0;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 1019508931U)
+					{
+						if (num != 1009727958U)
+						{
+							if (num != 1011320423U)
+							{
+								if (num != 1019508931U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "Cocktail"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Cocktail");
+								this.itemType = "Consumable";
+								this.Categories.Add("Drugs");
+								this.Categories.Add("Social");
+								this.hierarchy = 0f;
+								this.itemValue = 40;
+								this.initCount = 1;
+								this.stackable = false;
+								this.specialDamage = true;
+								this.throwDamage = 0;
+								this.shadowOffset = 1;
+								this.goesInToolbar = true;
+								if (notNew)
+								{
+									goto IL_8C0E;
+								}
+								try
+								{
+									this.contents.Add(this.rnd.RandomSelect("CocktailContents", "StatusEffects"));
+									goto IL_8C0E;
+								}
+								catch
+								{
+									string text3 = this.gc.Choose<string>("RegenerateHealth", "Fast", new string[] { "Strength", "Invincible", "Invisible", "Giant", "Resurrection", "AlwaysCrit", "Accurate" });
+									this.contents.Add(text3);
+									goto IL_8C0E;
+								}
+							}
+							else
+							{
+								if (!(text == "Crowbar"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Crowbar");
+								this.itemType = "WeaponMelee";
+								this.weaponCode = weaponType.WeaponMelee;
+								this.Categories.Add("Supplies");
+								this.Categories.Add("Weapons");
+								this.canBeUsedOnDoor = true;
+								this.isWeapon = true;
+								this.hierarchy = 12f;
+								this.hierarchy2 = 3f;
+								this.itemValue = 40;
 								this.initCount = 100;
 								this.rewardCount = 200;
 								this.stackable = true;
 								this.meleeDamage = 8;
 								this.throwDamage = 0;
 								this.shadowOffset = 2;
-								this.hitSoundType = "Cut";
-								goto IL_8C14;
+								this.hitSoundType = "Normal";
+								goto IL_8C0E;
 							}
-						}
-						else if (num != 1151856721U)
-						{
-							if (num != 1157051642U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "Silencer"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Silencer");
-							this.itemType = "Combine";
-							this.Categories.Add("Weapons");
-							this.Categories.Add("GunAccessory");
-							this.Categories.Add("Stealth");
-							this.Categories.Add("Guns");
-							this.hierarchy = 0f;
-							this.itemValue = 50;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 4;
-							goto IL_8C14;
 						}
 						else
 						{
-							if (!(text == "Map"))
+							if (!(text == "Duster"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("Note");
-							this.itemType = "Readable";
+							this.LoadItemSprite("Duster");
+							this.itemType = "WeaponMelee";
+							this.weaponCode = weaponType.WeaponMelee;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.hierarchy = 11f;
+							this.itemValue = 80;
+							this.initCount = 100;
+							this.stackable = true;
+							this.meleeDamage = 15;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.hitSoundType = "Normal";
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 1041406606U)
+					{
+						if (num != 1035032414U)
+						{
+							if (num != 1041406606U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "KillProfiterAmmo"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("KillProfiterAmmo");
+							this.itemType = "Tool";
+							this.Categories.Add("Passive");
+							this.Categories.Add("GunAccessory");
+							this.Categories.Add("Guns");
+							this.hierarchy = 0f;
+							this.itemValue = 100;
+							this.initCount = 1;
+							this.rewardCount = 1;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.notInLoadoutMachine = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "MagicLamp"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("MagicLamp");
+							this.itemType = "Tool";
+							this.Categories.Add("Weird");
+							this.Categories.Add("Usable");
+							this.hierarchy = 0f;
+							this.itemValue = 100;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 1;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 1066316929U)
+					{
+						if (num != 1073878550U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "OilContainer"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("OilContainer");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Weapons");
+						this.Categories.Add("NotRealWeapons");
+						this.isWeapon = true;
+						this.rapidFire = true;
+						this.hierarchy = 50f;
+						this.itemValue = 70;
+						this.initCount = 50;
+						this.stackable = true;
+						this.dontAutomaticallySelect = true;
+						this.dontSelectNPC = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 1;
+						this.cantDropSpecificCharacter = "MechFilled";
+						this.characterExclusiveSpecificCharacter = "MechFilled";
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "Condom"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "Wearable";
+						this.Categories.Add("Sex");
+						this.isArmor = true;
+						this.hierarchy = 3f;
+						this.itemValue = 5;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.armorDepletionType = "Everything";
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 1157051642U)
+				{
+					if (num <= 1127129708U)
+					{
+						if (num != 1088492695U)
+						{
+							if (num != 1092807015U)
+							{
+								if (num != 1127129708U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "CourierPackage"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("CourierPackage");
+								this.questItem = true;
+								this.shadowOffset = 0;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "GrenadeWarp"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("GrenadeWarp");
+								this.itemType = "WeaponThrown";
+								this.weaponCode = weaponType.WeaponThrown;
+								this.Categories.Add("Weapons");
+								this.Categories.Add("NonViolent");
+								this.Categories.Add("Stealth");
+								this.isWeapon = true;
+								this.hierarchy = 32.6f;
+								this.itemValue = 25;
+								this.initCount = 2;
+								this.rewardCount = 3;
+								this.stackable = true;
+								this.incendiaryDamage = true;
+								this.throwDamage = 0;
+								this.throwDistance = 6;
+								this.dontAutomaticallySelect = true;
+								this.shadowOffset = 2;
+								goto IL_8C0E;
+							}
+						}
+						else
+						{
+							if (!(text == "MiniFridge"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("MiniFridge");
+							this.itemType = "Tool";
+							this.Categories.Add("Supplies");
+							this.Categories.Add("Food");
+							this.Categories.Add("Passive");
+							this.Categories.Add("Defense");
 							this.hierarchy = 0f;
 							this.itemValue = 50;
 							this.stackable = false;
 							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							goto IL_8C14;
+							this.notInLoadoutMachine = true;
+							goto IL_8C0E;
 						}
 					}
-					else if (num <= 1357986150U)
+					else if (num <= 1150718760U)
 					{
-						if (num <= 1183256710U)
+						if (num != 1132362106U)
 						{
-							if (num != 1182752160U)
+							if (num != 1150718760U)
 							{
-								if (num != 1183256710U)
+								goto IL_8C0E;
+							}
+							if (!(text == "Newspaper"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Note");
+							this.itemType = "Readable";
+							this.hierarchy = 0f;
+							this.itemValue = 10;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Knife"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Knife");
+							this.itemType = "WeaponMelee";
+							this.weaponCode = weaponType.WeaponMelee;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.hierarchy = 4.5f;
+							this.itemValue = 30;
+							this.initCount = 100;
+							this.rewardCount = 200;
+							this.stackable = true;
+							this.meleeDamage = 8;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							this.hitSoundType = "Cut";
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 1151856721U)
+					{
+						if (num != 1157051642U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "Silencer"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Silencer");
+						this.itemType = "Combine";
+						this.Categories.Add("Weapons");
+						this.Categories.Add("GunAccessory");
+						this.Categories.Add("Stealth");
+						this.Categories.Add("Guns");
+						this.hierarchy = 0f;
+						this.itemValue = 50;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 4;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "Map"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Note");
+						this.itemType = "Readable";
+						this.hierarchy = 0f;
+						this.itemValue = 50;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 1357986150U)
+				{
+					if (num <= 1183256710U)
+					{
+						if (num != 1182752160U)
+						{
+							if (num != 1183256710U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "LaserGun"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("LaserGun");
+							this.itemType = "WeaponProjectile";
+							this.weaponCode = weaponType.WeaponProjectile;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.rapidFire = true;
+							this.hierarchy = 22f;
+							this.itemValue = 110;
+							this.initCount = 15;
+							this.initCountAI = 15;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							this.gunKnockback = 15;
+							this.rechargeAmountInverse = this.initCount;
+							this.cantDropSpecificCharacter = "MechFilled";
+							this.characterExclusiveSpecificCharacter = "MechFilled";
+							this.Categories.Add("NPCsCantPickUp");
+							this.dontAutomaticallySelect = true;
+							this.dontSelectNPC = true;
+							this.specialMeleeTexture = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Steroids"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Steroids");
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.Categories.Add("Melee");
+							this.hierarchy = 0f;
+							this.itemValue = 40;
+							this.initCount = 1;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.statusEffect = "Strength";
+							this.shadowOffset = 4;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 1249126044U)
+					{
+						if (num != 1357986150U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "KillProfiterHealth"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("KillProfiterHealth");
+						this.itemType = "Tool";
+						this.Categories.Add("Passive");
+						this.Categories.Add("Defense");
+						this.hierarchy = 0f;
+						this.itemValue = 70;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.notInLoadoutMachine = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "RagePoison"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("RagePoison");
+						this.itemType = "Consumable";
+						this.Categories.Add("Drugs");
+						this.Categories.Add("Stealth");
+						this.hierarchy = 0f;
+						this.itemValue = 75;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.specialDamage = true;
+						this.statusEffect = "Enraged";
+						this.shadowOffset = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 1379998224U)
+				{
+					if (num != 1367205466U)
+					{
+						if (num != 1379998224U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "Flask"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Flask");
+						this.itemType = "Consumable";
+						this.Categories.Add("Technology");
+						this.hierarchy = 0f;
+						this.itemValue = 5;
+						this.stackable = false;
+						this.specialDamage = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "BooUrn"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("BooUrn");
+						this.itemType = "Tool";
+						this.Categories.Add("Weird");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Social");
+						this.itemValue = 40;
+						this.initCount = 1;
+						this.rewardCount = 2;
+						this.stackable = true;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 1382629684U)
+				{
+					if (num != 1440042383U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "Translator"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Translator");
+					this.itemType = "Tool";
+					this.Categories.Add("Technology");
+					this.Categories.Add("Passive");
+					this.Categories.Add("Social");
+					this.hierarchy = 0f;
+					this.itemValue = 50;
+					this.stackable = false;
+					this.throwDamage = 0;
+					this.shadowOffset = 1;
+					this.notInLoadoutMachine = true;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Jackhammer"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Jackhammer");
+					this.itemType = "WeaponMelee";
+					this.weaponCode = weaponType.WeaponMelee;
+					this.Categories.Add("Supplies");
+					this.Categories.Add("Weapons");
+					this.isWeapon = true;
+					this.hierarchy = 15f;
+					this.itemValue = 5;
+					this.initCount = 100;
+					this.rewardCount = 200;
+					this.stackable = true;
+					this.meleeDamage = 10;
+					this.throwDamage = 0;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 1854382392U)
+			{
+				if (num <= 1573811405U)
+				{
+					if (num <= 1505613683U)
+					{
+						if (num != 1467680172U)
+						{
+							if (num != 1489977050U)
+							{
+								if (num != 1505613683U)
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								if (!(text == "LaserGun"))
+								if (!(text == "Lockpick"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("LaserGun");
+								this.LoadItemSprite("Lockpick");
+								this.itemType = "Tool";
+								this.Categories.Add("Supplies");
+								this.Categories.Add("NonUsableTool");
+								this.Categories.Add("Stealth");
+								this.canBeUsedOnDoor = true;
+								this.hierarchy = 0f;
+								this.itemValue = 20;
+								this.initCount = 1;
+								this.rewardCount = 3;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.shadowOffset = 1;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "FreeItemVoucher"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("FreeItemVoucher");
+								this.itemType = "Tool";
+								this.Categories.Add("NonUsableTool");
+								this.Categories.Add("Trade");
+								this.hierarchy = 0f;
+								this.itemValue = 50;
+								this.initCount = 1;
+								this.rewardCount = 1;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.shadowOffset = 2;
+								this.notInLoadoutMachine = true;
+								goto IL_8C0E;
+							}
+						}
+						else
+						{
+							if (!(text == "HamSandwich"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("HamSandwich");
+							this.itemType = "Food";
+							this.Categories.Add("Food");
+							this.hierarchy = 0f;
+							this.itemValue = 15;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.healthChange = 10;
+							this.shadowOffset = 3;
+							this.rewardCount = 3;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 1538296615U)
+					{
+						if (num != 1513912567U)
+						{
+							if (num != 1538296615U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "ResurrectionShampoo"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("ResurrectionShampoo");
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.Categories.Add("Defense");
+							this.hierarchy = 0f;
+							this.itemValue = 200;
+							this.initCount = 1;
+							this.rewardCount = 1;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.specialDamage = true;
+							this.statusEffect = "Resurrection";
+							this.shadowOffset = 0;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "DoorDetonator"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("DoorDetonator");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("NonUsableTool");
+							this.canBeUsedOnDoor = true;
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.initCount = 1;
+							this.rewardCount = 2;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 1555684646U)
+					{
+						if (num != 1573811405U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "BodyVanisher"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("BodyVanisher");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.hierarchy = 0f;
+						this.itemValue = 20;
+						this.initCount = 1;
+						this.rewardCount = 5;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "MacguffinMuffin"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("MacguffinMuffin");
+						this.questItem = true;
+						this.shadowOffset = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 1681508420U)
+				{
+					if (num <= 1624700090U)
+					{
+						if (num != 1580320738U)
+						{
+							if (num != 1624700090U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Stomp"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Stomp");
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "LaserBlazer"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("LaserBlazer");
+							this.itemType = "Wearable";
+							this.Categories.Add("Weapons");
+							this.isArmor = true;
+							this.hierarchy = 7f;
+							this.itemValue = 70;
+							this.initCount = 100;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 1;
+							if (!this.contents.Contains("IgnoreLasers"))
+							{
+								this.contents.Add("IgnoreLasers");
+								goto IL_8C0E;
+							}
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 1669810232U)
+					{
+						if (num != 1681508420U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "Fedora"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Fedora");
+						this.itemType = "Wearable";
+						this.isArmorHead = true;
+						this.permanentHeadPiece = true;
+						this.behindHair = false;
+						this.cantShowHair = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "AccuracyMod"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("AccuracyMod");
+						this.itemType = "Combine";
+						this.Categories.Add("Weapons");
+						this.Categories.Add("GunAccessory");
+						this.Categories.Add("Guns");
+						this.hierarchy = 0f;
+						this.itemValue = 50;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = -1;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 1834400925U)
+				{
+					if (num != 1741773036U)
+					{
+						if (num != 1834400925U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "BloodTransfusionKit"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("BloodTransfusionKit");
+						this.itemType = "Tool";
+						this.Categories.Add("Passive");
+						this.hierarchy = 0f;
+						this.itemValue = 0;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.notInLoadoutMachine = true;
+						this.cantDrop = true;
+						this.characterExclusive = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "Lunge"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Lunge");
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 1853870174U)
+				{
+					if (num != 1854382392U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "BaconCheeseburger"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("BaconCheeseburger");
+					this.itemType = "Food";
+					this.Categories.Add("Food");
+					this.hierarchy = 0f;
+					this.itemValue = 25;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.healthChange = 20;
+					this.shadowOffset = 1;
+					this.rewardCount = 3;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Giantizer"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Giantizer");
+					this.itemType = "Consumable";
+					this.Categories.Add("Drugs");
+					this.hierarchy = 0f;
+					this.itemValue = 100;
+					this.initCount = 1;
+					this.rewardCount = 1;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.statusEffect = "Giant";
+					this.shadowOffset = 2;
+					this.goesInToolbar = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 2015328655U)
+			{
+				if (num <= 1884395074U)
+				{
+					if (num != 1859950373U)
+					{
+						if (num != 1865482087U)
+						{
+							if (num != 1884395074U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Giblet"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Giblet1");
+							this.itemType = "NonItem";
+							this.throwDamage = 0;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Shrinker"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Shrinker");
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.initCount = 1;
+							this.rewardCount = 1;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.statusEffect = "Shrunk";
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+					}
+					else
+					{
+						if (!(text == "Blowtorch"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "WeaponMelee";
+						this.weaponCode = weaponType.WeaponMelee;
+						this.Categories.Add("Supplies");
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 2f;
+						this.itemValue = 5;
+						this.initCount = 100;
+						this.rewardCount = 200;
+						this.stackable = true;
+						this.meleeDamage = 10;
+						this.throwDamage = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 1933255657U)
+				{
+					if (num != 1892656820U)
+					{
+						if (num != 1933255657U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "Handcuffs"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Handcuffs");
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "ShrinkRay"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("ShrinkRay");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Weapons");
+						this.Categories.Add("NonStandardWeapons");
+						this.Categories.Add("NPCsCantPickUp");
+						this.isWeapon = true;
+						this.hierarchy = 24f;
+						this.itemValue = 100;
+						this.initCount = 8;
+						this.initCountAI = 6;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.dontAutomaticallySelect = true;
+						this.thiefCantSteal = true;
+						this.shadowOffset = 2;
+						this.gunKnockback = 15;
+						this.doesNoDamage = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 1982138149U)
+				{
+					if (num != 2015328655U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "PowerDrill"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("PowerDrill");
+					this.itemType = "WeaponMelee";
+					this.weaponCode = weaponType.WeaponMelee;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("Supplies");
+					this.isWeapon = true;
+					this.hierarchy = 10f;
+					this.itemValue = 100;
+					this.initCount = 100;
+					this.rewardCount = 200;
+					this.stackable = true;
+					this.meleeDamage = 15;
+					this.throwDamage = 0;
+					this.shadowOffset = 4;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Fireworks"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Fireworks");
+					this.itemType = "Tool";
+					this.Categories.Add("Technology");
+					this.Categories.Add("Usable");
+					this.itemValue = 70;
+					this.initCount = 1;
+					this.rewardCount = 1;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.goesInToolbar = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 2061591163U)
+			{
+				if (num <= 2056724609U)
+				{
+					if (num != 2037134567U)
+					{
+						if (num != 2056724609U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "ZombieSpit"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("ZombieSpit");
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "PoliceBaton"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("PoliceBaton");
+						this.itemType = "WeaponMelee";
+						this.weaponCode = weaponType.WeaponMelee;
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 4f;
+						this.itemValue = 30;
+						this.initCount = 100;
+						this.rewardCount = 200;
+						this.stackable = true;
+						this.meleeDamage = 8;
+						this.throwDamage = 0;
+						this.shadowOffset = 1;
+						this.hitSoundType = "Normal";
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 2060602153U)
+				{
+					if (num != 2061591163U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "Cannibalize"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Cannibalize");
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "TossItem"))
+					{
+						goto IL_8C0E;
+					}
+					this.itemType = "WeaponThrown";
+					this.weaponCode = weaponType.WeaponThrown;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonViolent");
+					this.isWeapon = true;
+					this.specialDamage = true;
+					this.initCount = 1;
+					this.throwDamage = 14;
+					this.throwDistance = 8;
+					this.shadowOffset = 0;
+					this.specialDamage = true;
+					this.noCountText = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 2100596263U)
+			{
+				if (num != 2082964528U)
+				{
+					if (num != 2100596263U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "IdentifyWand"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("IdentifyWand");
+					this.itemType = "Combine";
+					this.Categories.Add("Technology");
+					this.hierarchy = 0f;
+					this.itemValue = 20;
+					this.initCount = 1;
+					this.rewardCount = 3;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Cigarettes"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Cigarettes");
+					this.itemType = "Consumable";
+					this.Categories.Add("Drugs");
+					this.hierarchy = 0f;
+					this.itemValue = 15;
+					this.initCount = 1;
+					this.rewardCount = 3;
+					this.stackable = true;
+					this.statusEffect = "Nicotine";
+					this.throwDamage = 0;
+					this.shadowOffset = 2;
+					goto IL_8C0E;
+				}
+			}
+			else if (num != 2112484714U)
+			{
+				if (num != 2124422114U)
+				{
+					goto IL_8C0E;
+				}
+				if (!(text == "Cop2Hat"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("Cop2Hat");
+				this.itemType = "Wearable";
+				this.isArmorHead = true;
+				this.permanentHeadPiece = true;
+				this.behindHair = false;
+				this.cantShowHair = true;
+				goto IL_8C0E;
+			}
+			else
+			{
+				if (!(text == "LeafBlower"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("LeafBlower");
+				this.itemType = "WeaponProjectile";
+				this.weaponCode = weaponType.WeaponProjectile;
+				this.Categories.Add("Weapons");
+				this.Categories.Add("NonViolent");
+				this.Categories.Add("NonStandardWeapons2");
+				this.Categories.Add("NPCsCantPickUp");
+				this.isWeapon = true;
+				this.rapidFire = true;
+				this.hierarchy = 29f;
+				this.itemValue = 70;
+				this.initCount = 200;
+				this.initCountAI = 200;
+				this.stackable = true;
+				this.throwDamage = 0;
+				this.dontAutomaticallySelect = true;
+				this.shadowOffset = 3;
+				this.gunKnockback = 10;
+				this.doesNoDamage = true;
+				goto IL_8C0E;
+			}
+		}
+		else if (num <= 3228626509U)
+		{
+			if (num <= 2790560561U)
+			{
+				if (num <= 2391385820U)
+				{
+					if (num <= 2277523453U)
+					{
+						if (num <= 2166574870U)
+						{
+							if (num != 2140929127U)
+							{
+								if (num != 2158446915U)
+								{
+									if (num != 2166574870U)
+									{
+										goto IL_8C0E;
+									}
+									if (!(text == "WalkieTalkie"))
+									{
+										goto IL_8C0E;
+									}
+									this.LoadItemSprite("WalkieTalkie");
+									this.itemType = "Tool";
+									this.Categories.Add("Technology");
+									this.Categories.Add("Usable");
+									this.Categories.Add("Stealth");
+									this.Categories.Add("Social");
+									this.hierarchy = 0f;
+									this.itemValue = 40;
+									this.initCount = 1;
+									this.rewardCount = 2;
+									this.stackable = true;
+									this.throwDamage = 0;
+									this.shadowOffset = 0;
+									this.goesInToolbar = true;
+									goto IL_8C0E;
+								}
+								else
+								{
+									if (!(text == "Hypnotizer2"))
+									{
+										goto IL_8C0E;
+									}
+									this.LoadItemSprite("Hypnotizer2");
+									this.itemType = "Tool";
+									this.Categories.Add("Technology");
+									this.Categories.Add("Usable");
+									this.Categories.Add("Social");
+									this.hierarchy = 0f;
+									this.itemValue = 50;
+									this.initCount = 1;
+									this.rewardCount = 2;
+									this.stackable = true;
+									this.throwDamage = 0;
+									this.shadowOffset = 0;
+									this.goesInToolbar = true;
+									goto IL_8C0E;
+								}
+							}
+							else
+							{
+								if (!(text == "BloodBag"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("BloodBag");
+								this.itemType = "Consumable";
+								this.Categories.Add("Supplies");
+								this.Categories.Add("Health");
+								this.hierarchy = 0f;
+								this.itemValue = 20;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.healthChange = 20;
+								this.shadowOffset = 1;
+								this.rewardCount = 3;
+								goto IL_8C0E;
+							}
+						}
+						else if (num <= 2216646413U)
+						{
+							if (num != 2181158260U)
+							{
+								if (num != 2216646413U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "SlaveHelmetRemover"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("SlaveHelmetRemover");
+								this.itemType = "Tool";
+								this.Categories.Add("Technology");
+								this.Categories.Add("Usable");
+								this.Categories.Add("NonUsableTool");
+								this.Categories.Add("Social");
+								this.hierarchy = 0f;
+								this.itemValue = 50;
+								this.initCount = 1;
+								this.rewardCount = 1;
+								this.stackable = false;
+								this.throwDamage = 0;
+								this.shadowOffset = 1;
+								this.notInLoadoutMachine = true;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "RemoteControl"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("RemoteControl");
+								this.itemType = "Tool";
+								this.Categories.Add("Technology");
+								this.Categories.Add("Usable");
+								this.hierarchy = 0f;
+								this.itemValue = 150;
+								this.stackable = false;
+								this.throwDamage = 0;
+								this.shadowOffset = 1;
+								goto IL_8C0E;
+							}
+						}
+						else if (num != 2244479931U)
+						{
+							if (num != 2277523453U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "BodySwapper"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("BodySwapper");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.Categories.Add("Stealth");
+							this.Categories.Add("Social");
+							this.hierarchy = 0f;
+							this.itemValue = 40;
+							this.initCount = 1;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Cocaine"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Cocaine");
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.Categories.Add("Movement");
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.initCount = 1;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.statusEffect = "Fast";
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 2310789897U)
+					{
+						if (num != 2288292173U)
+						{
+							if (num != 2309156678U)
+							{
+								if (num != 2310789897U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "Blueprints"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Blueprints");
+								this.questItem = true;
+								this.shadowOffset = 1;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "Headphones"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Headphones");
+								this.itemType = "Wearable";
+								this.isArmorHead = true;
+								this.permanentHeadPiece = true;
+								this.behindHair = false;
+								this.cantShowHair = false;
+								goto IL_8C0E;
+							}
+						}
+						else
+						{
+							if (!(text == "Laptop"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Laptop");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.canBeUsedOnComputer = true;
+							this.hierarchy = 0f;
+							this.initCount = 1;
+							this.itemValue = 250;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 2330986522U)
+					{
+						if (num != 2312878903U)
+						{
+							if (num != 2330986522U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "CardboardBox"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("CardboardBox");
+							this.itemType = "Tool";
+							this.Categories.Add("Supplies");
+							this.Categories.Add("Usable");
+							this.Categories.Add("Stealth");
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.initCount = 1;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Boombox"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Boombox");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.Categories.Add("Stealth");
+							this.specialDamage = true;
+							this.hierarchy = 0f;
+							this.itemValue = 30;
+							this.initCount = 1;
+							this.rewardCount = 1;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 2349274910U)
+					{
+						if (num != 2391385820U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "ProtectiveShell"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("ProtectiveShell");
+						this.initCount = 50;
+						this.lowCountThreshold = 15;
+						this.stackable = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "CigaretteLighter"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("CigaretteLighter");
+						this.itemType = "Tool";
+						this.Categories.Add("Supplies");
+						this.Categories.Add("Usable");
+						this.hierarchy = 0f;
+						this.itemValue = 10;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 3;
+						this.goesInToolbar = true;
+						this.notInLoadoutMachine = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 2602159992U)
+				{
+					if (num <= 2472490016U)
+					{
+						if (num != 2419898797U)
+						{
+							if (num != 2423464380U)
+							{
+								if (num != 2472490016U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "KnockerMelee"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("NoImage");
+								this.itemType = "WeaponMelee";
+								this.weaponCode = weaponType.WeaponMelee;
+								this.Categories.Add("Weapons");
+								this.isWeapon = true;
+								this.hierarchy = 4f;
+								this.itemValue = 5;
+								this.stackable = true;
+								this.meleeDamage = 0;
+								this.throwDamage = 0;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "MachineGun"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("MachineGun");
 								this.itemType = "WeaponProjectile";
 								this.weaponCode = weaponType.WeaponProjectile;
 								this.Categories.Add("Weapons");
@@ -2370,609 +3526,108 @@ public class InvItem : IComparable<InvItem>
 								this.rapidFire = true;
 								this.hierarchy = 22f;
 								this.itemValue = 110;
-								this.initCount = 15;
-								this.initCountAI = 15;
+								this.initCount = 50;
+								this.initCountAI = 30;
 								this.stackable = true;
 								this.throwDamage = 0;
 								this.shadowOffset = 2;
 								this.gunKnockback = 15;
-								this.rechargeAmountInverse = this.initCount;
-								this.cantDropSpecificCharacter = "MechFilled";
-								this.characterExclusiveSpecificCharacter = "MechFilled";
-								this.Categories.Add("NPCsCantPickUp");
-								this.dontAutomaticallySelect = true;
-								this.dontSelectNPC = true;
-								this.specialMeleeTexture = true;
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							else
-							{
-								if (!(text == "Steroids"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Steroids");
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
-								this.Categories.Add("Melee");
-								this.hierarchy = 0f;
-								this.itemValue = 40;
-								this.initCount = 1;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.statusEffect = "Strength";
-								this.shadowOffset = 4;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 1249126044U)
-						{
-							if (num != 1357986150U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "KillProfiterHealth"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("KillProfiterHealth");
-							this.itemType = "Tool";
-							this.Categories.Add("Passive");
-							this.Categories.Add("Defense");
-							this.hierarchy = 0f;
-							this.itemValue = 70;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.notInLoadoutMachine = true;
-							goto IL_8C14;
 						}
 						else
 						{
-							if (!(text == "RagePoison"))
+							if (!(text == "Will"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("RagePoison");
-							this.itemType = "Consumable";
-							this.Categories.Add("Drugs");
-							this.Categories.Add("Stealth");
-							this.hierarchy = 0f;
-							this.itemValue = 75;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.specialDamage = true;
-							this.statusEffect = "Enraged";
-							this.shadowOffset = 0;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 1379998224U)
-					{
-						if (num != 1367205466U)
-						{
-							if (num != 1379998224U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "Flask"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Flask");
-							this.itemType = "Consumable";
-							this.Categories.Add("Technology");
-							this.hierarchy = 0f;
-							this.itemValue = 5;
-							this.stackable = false;
-							this.specialDamage = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "BooUrn"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("BooUrn");
-							this.itemType = "Tool";
-							this.Categories.Add("Weird");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Social");
-							this.itemValue = 40;
-							this.initCount = 1;
-							this.rewardCount = 2;
-							this.stackable = true;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 1382629684U)
-					{
-						if (num != 1440042383U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "Translator"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Translator");
-						this.itemType = "Tool";
-						this.Categories.Add("Technology");
-						this.Categories.Add("Passive");
-						this.Categories.Add("Social");
-						this.hierarchy = 0f;
-						this.itemValue = 50;
-						this.stackable = false;
-						this.throwDamage = 0;
-						this.shadowOffset = 1;
-						this.notInLoadoutMachine = true;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Jackhammer"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Jackhammer");
-						this.itemType = "WeaponMelee";
-						this.weaponCode = weaponType.WeaponMelee;
-						this.Categories.Add("Supplies");
-						this.Categories.Add("Weapons");
-						this.isWeapon = true;
-						this.hierarchy = 15f;
-						this.itemValue = 5;
-						this.initCount = 100;
-						this.rewardCount = 200;
-						this.stackable = true;
-						this.meleeDamage = 10;
-						this.throwDamage = 0;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 1854382392U)
-				{
-					if (num <= 1573811405U)
-					{
-						if (num <= 1505613683U)
-						{
-							if (num != 1467680172U)
-							{
-								if (num != 1489977050U)
-								{
-									if (num != 1505613683U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "Lockpick"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Lockpick");
-									this.itemType = "Tool";
-									this.Categories.Add("Supplies");
-									this.Categories.Add("NonUsableTool");
-									this.Categories.Add("Stealth");
-									this.canBeUsedOnDoor = true;
-									this.hierarchy = 0f;
-									this.itemValue = 20;
-									this.initCount = 1;
-									this.rewardCount = 3;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.shadowOffset = 1;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "FreeItemVoucher"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("FreeItemVoucher");
-									this.itemType = "Tool";
-									this.Categories.Add("NonUsableTool");
-									this.Categories.Add("Trade");
-									this.hierarchy = 0f;
-									this.itemValue = 50;
-									this.initCount = 1;
-									this.rewardCount = 1;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.shadowOffset = 2;
-									this.notInLoadoutMachine = true;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "HamSandwich"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("HamSandwich");
-								this.itemType = "Food";
-								this.Categories.Add("Food");
-								this.hierarchy = 0f;
-								this.itemValue = 15;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.healthChange = 10;
-								this.shadowOffset = 3;
-								this.rewardCount = 3;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 1538296615U)
-						{
-							if (num != 1513912567U)
-							{
-								if (num != 1538296615U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "ResurrectionShampoo"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("ResurrectionShampoo");
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
-								this.Categories.Add("Defense");
-								this.hierarchy = 0f;
-								this.itemValue = 200;
-								this.initCount = 1;
-								this.rewardCount = 1;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.specialDamage = true;
-								this.statusEffect = "Resurrection";
-								this.shadowOffset = 0;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "DoorDetonator"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("DoorDetonator");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("NonUsableTool");
-								this.canBeUsedOnDoor = true;
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.initCount = 1;
-								this.rewardCount = 2;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 1555684646U)
-						{
-							if (num != 1573811405U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "BodyVanisher"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("BodyVanisher");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.hierarchy = 0f;
-							this.itemValue = 20;
-							this.initCount = 1;
-							this.rewardCount = 5;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "MacguffinMuffin"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("MacguffinMuffin");
+							this.LoadItemSprite("Will");
 							this.questItem = true;
 							this.shadowOffset = 0;
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
 					}
-					else if (num <= 1681508420U)
+					else if (num <= 2586784559U)
 					{
-						if (num <= 1624700090U)
+						if (num != 2534471568U)
 						{
-							if (num != 1580320738U)
+							if (num != 2586784559U)
 							{
-								if (num != 1624700090U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Stomp"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Stomp");
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							else
+							if (!(text == "SafeCombination"))
 							{
-								if (!(text == "LaserBlazer"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("LaserBlazer");
-								this.itemType = "Wearable";
-								this.Categories.Add("Weapons");
-								this.isArmor = true;
-								this.hierarchy = 7f;
-								this.itemValue = 70;
-								this.initCount = 100;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 1;
-								if (!this.contents.Contains("IgnoreLasers"))
-								{
-									this.contents.Add("IgnoreLasers");
-									goto IL_8C14;
-								}
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-						}
-						else if (num != 1669810232U)
-						{
-							if (num != 1681508420U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "Fedora"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Fedora");
-							this.itemType = "Wearable";
-							this.isArmorHead = true;
-							this.permanentHeadPiece = true;
-							this.behindHair = false;
-							this.cantShowHair = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "AccuracyMod"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("AccuracyMod");
-							this.itemType = "Combine";
-							this.Categories.Add("Weapons");
-							this.Categories.Add("GunAccessory");
-							this.Categories.Add("Guns");
-							this.hierarchy = 0f;
-							this.itemValue = 50;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = -1;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 1834400925U)
-					{
-						if (num != 1741773036U)
-						{
-							if (num != 1834400925U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "BloodTransfusionKit"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("BloodTransfusionKit");
+							this.LoadItemSprite("Note");
 							this.itemType = "Tool";
-							this.Categories.Add("Passive");
+							this.Categories.Add("NonUsableTool");
+							this.canBeUsedOnSafe = true;
+							this.isSafeCombination = true;
 							this.hierarchy = 0f;
 							this.itemValue = 0;
 							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.notInLoadoutMachine = true;
-							this.cantDrop = true;
-							this.characterExclusive = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "Lunge"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Lunge");
-							goto IL_8C14;
-						}
-					}
-					else if (num != 1853870174U)
-					{
-						if (num != 1854382392U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "BaconCheeseburger"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("BaconCheeseburger");
-						this.itemType = "Food";
-						this.Categories.Add("Food");
-						this.hierarchy = 0f;
-						this.itemValue = 25;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.healthChange = 20;
-						this.shadowOffset = 1;
-						this.rewardCount = 3;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Giantizer"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Giantizer");
-						this.itemType = "Consumable";
-						this.Categories.Add("Drugs");
-						this.hierarchy = 0f;
-						this.itemValue = 100;
-						this.initCount = 1;
-						this.rewardCount = 1;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.statusEffect = "Giant";
-						this.shadowOffset = 2;
-						this.goesInToolbar = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 2015328655U)
-				{
-					if (num <= 1884395074U)
-					{
-						if (num != 1859950373U)
-						{
-							if (num != 1865482087U)
-							{
-								if (num != 1884395074U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Giblet"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Giblet1");
-								this.itemType = "NonItem";
-								this.throwDamage = 0;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Shrinker"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Shrinker");
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.initCount = 1;
-								this.rewardCount = 1;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.statusEffect = "Shrunk";
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-						}
-						else
-						{
-							if (!(text == "Blowtorch"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "WeaponMelee";
-							this.weaponCode = weaponType.WeaponMelee;
-							this.Categories.Add("Supplies");
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 2f;
-							this.itemValue = 5;
-							this.initCount = 100;
-							this.rewardCount = 200;
+							this.rewardCount = 2;
 							this.stackable = true;
-							this.meleeDamage = 10;
 							this.throwDamage = 0;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 1933255657U)
-					{
-						if (num != 1892656820U)
-						{
-							if (num != 1933255657U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "Handcuffs"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Handcuffs");
-							goto IL_8C14;
+							this.cantBeCloned = true;
+							this.shadowOffset = 2;
+							this.destroyAtLevelEnd = true;
+							goto IL_8C0E;
 						}
 						else
 						{
-							if (!(text == "ShrinkRay"))
+							if (!(text == "SniperRifle"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("ShrinkRay");
+							this.LoadItemSprite("SniperRifle");
 							this.itemType = "WeaponProjectile";
 							this.weaponCode = weaponType.WeaponProjectile;
 							this.Categories.Add("Weapons");
-							this.Categories.Add("NonStandardWeapons");
-							this.Categories.Add("NPCsCantPickUp");
 							this.isWeapon = true;
-							this.hierarchy = 24f;
-							this.itemValue = 100;
-							this.initCount = 8;
-							this.initCountAI = 6;
+							this.hierarchy = 23f;
+							this.itemValue = 80;
+							this.initCount = 10;
+							this.initCountAI = 10;
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.dontAutomaticallySelect = true;
 							this.thiefCantSteal = true;
-							this.shadowOffset = 2;
-							this.gunKnockback = 15;
-							this.doesNoDamage = true;
-							goto IL_8C14;
+							this.shadowOffset = 3;
+							goto IL_8C0E;
 						}
 					}
-					else if (num != 1982138149U)
+					else if (num != 2587637399U)
 					{
-						if (num != 2015328655U)
+						if (num != 2602159992U)
 						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-						if (!(text == "PowerDrill"))
+						if (!(text == "FiveLeafClover"))
 						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-						this.LoadItemSprite("PowerDrill");
+						this.LoadItemSprite("FiveLeafClover");
+						this.itemType = "Tool";
+						this.Categories.Add("Passive");
+						this.hierarchy = 0f;
+						this.itemValue = 140;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.notInLoadoutMachine = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "Chainsaw"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Chainsaw");
 						this.itemType = "WeaponMelee";
 						this.weaponCode = weaponType.WeaponMelee;
 						this.Categories.Add("Weapons");
@@ -2986,1113 +3641,1245 @@ public class InvItem : IComparable<InvItem>
 						this.meleeDamage = 15;
 						this.throwDamage = 0;
 						this.shadowOffset = 4;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Fireworks"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Fireworks");
-						this.itemType = "Tool";
-						this.Categories.Add("Technology");
-						this.Categories.Add("Usable");
-						this.itemValue = 70;
-						this.initCount = 1;
-						this.rewardCount = 1;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						this.goesInToolbar = true;
-						goto IL_8C14;
+						this.hitSoundType = "Cut";
+						goto IL_8C0E;
 					}
 				}
-				else if (num <= 2061591163U)
+				else if (num <= 2703190414U)
 				{
-					if (num <= 2056724609U)
+					if (num <= 2665595067U)
 					{
-						if (num != 2037134567U)
+						if (num != 2652616719U)
 						{
-							if (num != 2056724609U)
+							if (num != 2665595067U)
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							if (!(text == "ZombieSpit"))
+							if (!(text == "Axe"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("ZombieSpit");
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "PoliceBaton"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("PoliceBaton");
+							this.LoadItemSprite("Axe");
 							this.itemType = "WeaponMelee";
 							this.weaponCode = weaponType.WeaponMelee;
 							this.Categories.Add("Weapons");
 							this.isWeapon = true;
-							this.hierarchy = 4f;
-							this.itemValue = 30;
+							this.hierarchy = 6f;
+							this.itemValue = 70;
 							this.initCount = 100;
 							this.rewardCount = 200;
 							this.stackable = true;
-							this.meleeDamage = 8;
-							this.throwDamage = 0;
-							this.shadowOffset = 1;
-							this.hitSoundType = "Normal";
-							goto IL_8C14;
-						}
-					}
-					else if (num != 2060602153U)
-					{
-						if (num != 2061591163U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "Cannibalize"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Cannibalize");
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "TossItem"))
-						{
-							goto IL_8C14;
-						}
-						this.itemType = "WeaponThrown";
-						this.weaponCode = weaponType.WeaponThrown;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonViolent");
-						this.isWeapon = true;
-						this.specialDamage = true;
-						this.initCount = 1;
-						this.throwDamage = 14;
-						this.throwDistance = 8;
-						this.shadowOffset = 0;
-						this.specialDamage = true;
-						this.noCountText = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 2100596263U)
-				{
-					if (num != 2082964528U)
-					{
-						if (num != 2100596263U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "IdentifyWand"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("IdentifyWand");
-						this.itemType = "Combine";
-						this.Categories.Add("Technology");
-						this.hierarchy = 0f;
-						this.itemValue = 20;
-						this.initCount = 1;
-						this.rewardCount = 3;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Cigarettes"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Cigarettes");
-						this.itemType = "Consumable";
-						this.Categories.Add("Drugs");
-						this.hierarchy = 0f;
-						this.itemValue = 15;
-						this.initCount = 1;
-						this.rewardCount = 3;
-						this.stackable = true;
-						this.statusEffect = "Nicotine";
-						this.throwDamage = 0;
-						this.shadowOffset = 2;
-						goto IL_8C14;
-					}
-				}
-				else if (num != 2112484714U)
-				{
-					if (num != 2124422114U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "Cop2Hat"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("Cop2Hat");
-					this.itemType = "Wearable";
-					this.isArmorHead = true;
-					this.permanentHeadPiece = true;
-					this.behindHair = false;
-					this.cantShowHair = true;
-					goto IL_8C14;
-				}
-				else
-				{
-					if (!(text == "LeafBlower"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("LeafBlower");
-					this.itemType = "WeaponProjectile";
-					this.weaponCode = weaponType.WeaponProjectile;
-					this.Categories.Add("Weapons");
-					this.Categories.Add("NonViolent");
-					this.Categories.Add("NonStandardWeapons2");
-					this.Categories.Add("NPCsCantPickUp");
-					this.isWeapon = true;
-					this.rapidFire = true;
-					this.hierarchy = 29f;
-					this.itemValue = 70;
-					this.initCount = 200;
-					this.initCountAI = 200;
-					this.stackable = true;
-					this.throwDamage = 0;
-					this.dontAutomaticallySelect = true;
-					this.shadowOffset = 3;
-					this.gunKnockback = 10;
-					this.doesNoDamage = true;
-					goto IL_8C14;
-				}
-			}
-			else if (num <= 3228626509U)
-			{
-				if (num <= 2790560561U)
-				{
-					if (num <= 2391385820U)
-					{
-						if (num <= 2277523453U)
-						{
-							if (num <= 2166574870U)
-							{
-								if (num != 2140929127U)
-								{
-									if (num != 2158446915U)
-									{
-										if (num != 2166574870U)
-										{
-											goto IL_8C14;
-										}
-										if (!(text == "WalkieTalkie"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("WalkieTalkie");
-										this.itemType = "Tool";
-										this.Categories.Add("Technology");
-										this.Categories.Add("Usable");
-										this.Categories.Add("Stealth");
-										this.Categories.Add("Social");
-										this.hierarchy = 0f;
-										this.itemValue = 40;
-										this.initCount = 1;
-										this.rewardCount = 2;
-										this.stackable = true;
-										this.throwDamage = 0;
-										this.shadowOffset = 0;
-										this.goesInToolbar = true;
-										goto IL_8C14;
-									}
-									else
-									{
-										if (!(text == "Hypnotizer2"))
-										{
-											goto IL_8C14;
-										}
-										this.LoadItemSprite("Hypnotizer2");
-										this.itemType = "Tool";
-										this.Categories.Add("Technology");
-										this.Categories.Add("Usable");
-										this.Categories.Add("Social");
-										this.hierarchy = 0f;
-										this.itemValue = 50;
-										this.initCount = 1;
-										this.rewardCount = 2;
-										this.stackable = true;
-										this.throwDamage = 0;
-										this.shadowOffset = 0;
-										this.goesInToolbar = true;
-										goto IL_8C14;
-									}
-								}
-								else
-								{
-									if (!(text == "BloodBag"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("BloodBag");
-									this.itemType = "Consumable";
-									this.Categories.Add("Supplies");
-									this.Categories.Add("Health");
-									this.hierarchy = 0f;
-									this.itemValue = 20;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.healthChange = 20;
-									this.shadowOffset = 1;
-									this.rewardCount = 3;
-									goto IL_8C14;
-								}
-							}
-							else if (num <= 2216646413U)
-							{
-								if (num != 2181158260U)
-								{
-									if (num != 2216646413U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "SlaveHelmetRemover"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("SlaveHelmetRemover");
-									this.itemType = "Tool";
-									this.Categories.Add("Technology");
-									this.Categories.Add("Usable");
-									this.Categories.Add("NonUsableTool");
-									this.Categories.Add("Social");
-									this.hierarchy = 0f;
-									this.itemValue = 50;
-									this.initCount = 1;
-									this.rewardCount = 1;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.shadowOffset = 1;
-									this.notInLoadoutMachine = true;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "RemoteControl"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("RemoteControl");
-									this.itemType = "Tool";
-									this.Categories.Add("Technology");
-									this.Categories.Add("Usable");
-									this.hierarchy = 0f;
-									this.itemValue = 150;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.shadowOffset = 1;
-									goto IL_8C14;
-								}
-							}
-							else if (num != 2244479931U)
-							{
-								if (num != 2277523453U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "BodySwapper"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("BodySwapper");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.Categories.Add("Stealth");
-								this.Categories.Add("Social");
-								this.hierarchy = 0f;
-								this.itemValue = 40;
-								this.initCount = 1;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Cocaine"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Cocaine");
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
-								this.Categories.Add("Movement");
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.initCount = 1;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.statusEffect = "Fast";
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 2310789897U)
-						{
-							if (num != 2288292173U)
-							{
-								if (num != 2309156678U)
-								{
-									if (num != 2310789897U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "Blueprints"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Blueprints");
-									this.questItem = true;
-									this.shadowOffset = 1;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "Headphones"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Headphones");
-									this.itemType = "Wearable";
-									this.isArmorHead = true;
-									this.permanentHeadPiece = true;
-									this.behindHair = false;
-									this.cantShowHair = false;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "Laptop"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Laptop");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.canBeUsedOnComputer = true;
-								this.hierarchy = 0f;
-								this.initCount = 1;
-								this.itemValue = 250;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 2330986522U)
-						{
-							if (num != 2312878903U)
-							{
-								if (num != 2330986522U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "CardboardBox"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("CardboardBox");
-								this.itemType = "Tool";
-								this.Categories.Add("Supplies");
-								this.Categories.Add("Usable");
-								this.Categories.Add("Stealth");
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.initCount = 1;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Boombox"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Boombox");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.Categories.Add("Stealth");
-								this.specialDamage = true;
-								this.hierarchy = 0f;
-								this.itemValue = 30;
-								this.initCount = 1;
-								this.rewardCount = 1;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 2349274910U)
-						{
-							if (num != 2391385820U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "ProtectiveShell"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("ProtectiveShell");
-							this.initCount = 50;
-							this.lowCountThreshold = 15;
-							this.stackable = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "CigaretteLighter"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("CigaretteLighter");
-							this.itemType = "Tool";
-							this.Categories.Add("Supplies");
-							this.Categories.Add("Usable");
-							this.hierarchy = 0f;
-							this.itemValue = 10;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 3;
-							this.goesInToolbar = true;
-							this.notInLoadoutMachine = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 2602159992U)
-					{
-						if (num <= 2472490016U)
-						{
-							if (num != 2419898797U)
-							{
-								if (num != 2423464380U)
-								{
-									if (num != 2472490016U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "KnockerMelee"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("NoImage");
-									this.itemType = "WeaponMelee";
-									this.weaponCode = weaponType.WeaponMelee;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.hierarchy = 4f;
-									this.itemValue = 5;
-									this.stackable = true;
-									this.meleeDamage = 0;
-									this.throwDamage = 0;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "MachineGun"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("MachineGun");
-									this.itemType = "WeaponProjectile";
-									this.weaponCode = weaponType.WeaponProjectile;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.rapidFire = true;
-									this.hierarchy = 22f;
-									this.itemValue = 110;
-									this.initCount = 50;
-									this.initCountAI = 30;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.shadowOffset = 2;
-									this.gunKnockback = 15;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "Will"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Will");
-								this.questItem = true;
-								this.shadowOffset = 0;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 2586784559U)
-						{
-							if (num != 2534471568U)
-							{
-								if (num != 2586784559U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "SafeCombination"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Note");
-								this.itemType = "Tool";
-								this.Categories.Add("NonUsableTool");
-								this.canBeUsedOnSafe = true;
-								this.isSafeCombination = true;
-								this.hierarchy = 0f;
-								this.itemValue = 0;
-								this.initCount = 1;
-								this.rewardCount = 2;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.cantBeCloned = true;
-								this.shadowOffset = 2;
-								this.destroyAtLevelEnd = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "SniperRifle"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("SniperRifle");
-								this.itemType = "WeaponProjectile";
-								this.weaponCode = weaponType.WeaponProjectile;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 23f;
-								this.itemValue = 80;
-								this.initCount = 10;
-								this.initCountAI = 10;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.dontAutomaticallySelect = true;
-								this.thiefCantSteal = true;
-								this.shadowOffset = 3;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 2587637399U)
-						{
-							if (num != 2602159992U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "FiveLeafClover"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("FiveLeafClover");
-							this.itemType = "Tool";
-							this.Categories.Add("Passive");
-							this.hierarchy = 0f;
-							this.itemValue = 140;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = false;
+							this.meleeDamage = 11;
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
-							this.notInLoadoutMachine = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "Chainsaw"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Chainsaw");
-							this.itemType = "WeaponMelee";
-							this.weaponCode = weaponType.WeaponMelee;
-							this.Categories.Add("Weapons");
-							this.Categories.Add("Supplies");
-							this.isWeapon = true;
-							this.hierarchy = 10f;
-							this.itemValue = 100;
-							this.initCount = 100;
-							this.rewardCount = 200;
-							this.stackable = true;
-							this.meleeDamage = 15;
-							this.throwDamage = 0;
-							this.shadowOffset = 4;
 							this.hitSoundType = "Cut";
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 2703190414U)
-					{
-						if (num <= 2665595067U)
-						{
-							if (num != 2652616719U)
-							{
-								if (num != 2665595067U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Axe"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Axe");
-								this.itemType = "WeaponMelee";
-								this.weaponCode = weaponType.WeaponMelee;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 6f;
-								this.itemValue = 70;
-								this.initCount = 100;
-								this.rewardCount = 200;
-								this.stackable = true;
-								this.meleeDamage = 11;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.hitSoundType = "Cut";
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "LandMine"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("LandMine");
-								this.itemType = "WeaponThrown";
-								this.weaponCode = weaponType.WeaponThrown;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 35f;
-								this.itemValue = 30;
-								this.initCount = 2;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.throwDistance = 4;
-								this.incendiaryDamage = true;
-								this.dontAutomaticallySelect = true;
-								this.thiefCantSteal = true;
-								this.shadowOffset = 3;
-								this.reactOnTouch = true;
-								this.specialDamage = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 2696602498U)
-						{
-							if (num != 2703190414U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "PowerSap"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("PowerSap");
-							this.lowCountThreshold = 100;
-							this.initCount = 0;
-							this.stackable = true;
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
 						else
 						{
-							if (!(text == "VoodooDoll"))
+							if (!(text == "LandMine"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("VoodooDoll");
-							this.itemType = "Tool";
-							this.Categories.Add("Weird");
-							this.hierarchy = 0f;
-							this.itemValue = 5;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 1;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 2734490073U)
-					{
-						if (num != 2721012369U)
-						{
-							if (num != 2734490073U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "HologramItem"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("HologramItem");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Stealth");
-							this.hierarchy = 0f;
-							this.itemValue = 30;
-							this.initCount = 1;
-							this.rewardCount = 2;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "HatRed"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("HatRed");
-							this.itemType = "Wearable";
-							this.isArmorHead = true;
-							this.permanentHeadPiece = true;
-							this.behindHair = false;
-							this.cantShowHair = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 2776971666U)
-					{
-						if (num != 2790560561U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "SafeBuster"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("SafeBuster");
-						this.itemType = "Tool";
-						this.Categories.Add("Supplies");
-						this.Categories.Add("NonUsableTool");
-						this.Categories.Add("Stealth");
-						this.canBeUsedOnSafe = true;
-						this.hierarchy = 0f;
-						this.itemValue = 30;
-						this.initCount = 1;
-						this.rewardCount = 3;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "CopHat"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("CopHat");
-						this.itemType = "Wearable";
-						this.isArmorHead = true;
-						this.permanentHeadPiece = true;
-						this.behindHair = false;
-						this.cantShowHair = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3034593030U)
-				{
-					if (num <= 2897010148U)
-					{
-						if (num <= 2826409085U)
-						{
-							if (num != 2805208460U)
-							{
-								if (num != 2815692846U)
-								{
-									if (num != 2826409085U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "CubeOfLampey"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("CubeOfLampey");
-									this.itemType = "Tool";
-									this.Categories.Add("Passive");
-									this.Categories.Add("Trade");
-									this.hierarchy = 0f;
-									this.itemValue = 4;
-									this.stackable = false;
-									this.throwDamage = 0;
-									this.shadowOffset = 1;
-									this.cantBeCloned = true;
-									this.notInLoadoutMachine = true;
-									this.hasCharges = true;
-									this.stackable = true;
-									this.initCount = 10;
-									this.rewardCount = 10;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "Matches"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Matches");
-									this.itemType = "Tool";
-									this.Categories.Add("Supplies");
-									this.hierarchy = 0f;
-									this.itemValue = 10;
-									this.initCount = 10;
-									this.stackable = true;
-									this.throwDamage = 0;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "PlasmaSword"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("PlasmaSword");
-								this.itemType = "WeaponMelee";
-								this.weaponCode = weaponType.WeaponMelee;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 9f;
-								this.itemValue = 60;
-								this.initCount = 100;
-								this.rewardCount = 200;
-								this.stackable = true;
-								this.meleeDamage = 13;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.hitSoundType = "Cut";
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 2828311116U)
-						{
-							if (num != 2827290715U)
-							{
-								if (num != 2828311116U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "ThiefHat"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("ThiefHat");
-								this.itemType = "Wearable";
-								this.isArmorHead = true;
-								this.permanentHeadPiece = true;
-								this.behindHair = false;
-								this.cantShowHair = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "BombMaker"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("BombMaker");
-								this.itemType = "Combine";
-								this.Categories.Add("Technology");
-								this.Categories.Add("GunAccessory");
-								this.Categories.Add("Guns");
-								this.hierarchy = 0f;
-								this.itemValue = 4;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.notInLoadoutMachine = true;
-								this.hasCharges = true;
-								this.stackable = true;
-								this.initCount = 0;
-								this.rewardCount = 0;
-								this.cantDropSpecificCharacter = "Demolitionist";
-								this.characterExclusiveSpecificCharacter = "Demolitionist";
-								this.cantStoreInATMMachine = true;
-								this.cantBeCloned = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 2859225292U)
-						{
-							if (num != 2897010148U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "MindReaderDevice"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.hierarchy = 0f;
-							this.itemValue = 100;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "BearTrapPark"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("BearTrapPark");
+							this.LoadItemSprite("LandMine");
 							this.itemType = "WeaponThrown";
 							this.weaponCode = weaponType.WeaponThrown;
 							this.Categories.Add("Weapons");
 							this.isWeapon = true;
 							this.hierarchy = 35f;
 							this.itemValue = 30;
-							this.initCount = 1;
-							this.rewardCount = 5;
+							this.initCount = 2;
+							this.rewardCount = 3;
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.throwDistance = 4;
-							this.touchDamage = 15;
-							this.noSoundOnAgentHit = true;
-							this.specialDamage = true;
-							this.statusEffect = "Slow";
+							this.incendiaryDamage = true;
 							this.dontAutomaticallySelect = true;
-							this.shadowOffset = 2;
-							this.dontFlash = true;
-							this.noShadow = true;
-							goto IL_8C14;
+							this.thiefCantSteal = true;
+							this.shadowOffset = 3;
+							this.reactOnTouch = true;
+							this.specialDamage = true;
+							goto IL_8C0E;
 						}
 					}
-					else if (num <= 2976751635U)
+					else if (num != 2696602498U)
 					{
-						if (num <= 2949065301U)
+						if (num != 2703190414U)
 						{
-							if (num != 2905088039U)
+							goto IL_8C0E;
+						}
+						if (!(text == "PowerSap"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("PowerSap");
+						this.lowCountThreshold = 100;
+						this.initCount = 0;
+						this.stackable = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "VoodooDoll"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("VoodooDoll");
+						this.itemType = "Tool";
+						this.Categories.Add("Weird");
+						this.hierarchy = 0f;
+						this.itemValue = 5;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 1;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 2734490073U)
+				{
+					if (num != 2721012369U)
+					{
+						if (num != 2734490073U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "HologramItem"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("HologramItem");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Stealth");
+						this.hierarchy = 0f;
+						this.itemValue = 30;
+						this.initCount = 1;
+						this.rewardCount = 2;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "HatRed"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("HatRed");
+						this.itemType = "Wearable";
+						this.isArmorHead = true;
+						this.permanentHeadPiece = true;
+						this.behindHair = false;
+						this.cantShowHair = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 2776971666U)
+				{
+					if (num != 2790560561U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "SafeBuster"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("SafeBuster");
+					this.itemType = "Tool";
+					this.Categories.Add("Supplies");
+					this.Categories.Add("NonUsableTool");
+					this.Categories.Add("Stealth");
+					this.canBeUsedOnSafe = true;
+					this.hierarchy = 0f;
+					this.itemValue = 30;
+					this.initCount = 1;
+					this.rewardCount = 3;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "CopHat"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("CopHat");
+					this.itemType = "Wearable";
+					this.isArmorHead = true;
+					this.permanentHeadPiece = true;
+					this.behindHair = false;
+					this.cantShowHair = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3034593030U)
+			{
+				if (num <= 2897010148U)
+				{
+					if (num <= 2826409085U)
+					{
+						if (num != 2805208460U)
+						{
+							if (num != 2815692846U)
 							{
-								if (num != 2949065301U)
+								if (num != 2826409085U)
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								if (!(text == "Tooth"))
+								if (!(text == "CubeOfLampey"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("Tooth");
-								this.questItem = true;
+								this.LoadItemSprite("CubeOfLampey");
+								this.itemType = "Tool";
+								this.Categories.Add("Passive");
+								this.Categories.Add("Trade");
+								this.hierarchy = 0f;
+								this.itemValue = 4;
+								this.stackable = false;
+								this.throwDamage = 0;
 								this.shadowOffset = 1;
-								goto IL_8C14;
+								this.cantBeCloned = true;
+								this.notInLoadoutMachine = true;
+								this.hasCharges = true;
+								this.stackable = true;
+								this.initCount = 10;
+								this.rewardCount = 10;
+								goto IL_8C0E;
 							}
 							else
 							{
-								if (!(text == "HotFud"))
+								if (!(text == "Matches"))
 								{
-									goto IL_8C14;
+									goto IL_8C0E;
 								}
-								this.LoadItemSprite("HotFud");
-								this.itemType = "Food";
-								this.Categories.Add("Food");
+								this.LoadItemSprite("Matches");
+								this.itemType = "Tool";
+								this.Categories.Add("Supplies");
 								this.hierarchy = 0f;
-								this.itemValue = 15;
+								this.itemValue = 10;
+								this.initCount = 10;
 								this.stackable = true;
 								this.throwDamage = 0;
-								this.healthChange = 15;
-								this.shadowOffset = -1;
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-						}
-						else if (num != 2968063842U)
-						{
-							if (num != 2976751635U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "VisionDetector"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.hierarchy = 0f;
-							this.itemValue = 5;
-							this.stackable = false;
-							this.throwDamage = 0;
-							goto IL_8C14;
 						}
 						else
 						{
-							if (!(text == "FactoryObject"))
+							if (!(text == "PlasmaSword"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite(this.gc.Choose<string>("Giblet1", "Giblet2", new string[] { "Giblet3", "Giblet4", "Giblet5" }));
-							this.itemType = "NonItem";
-							this.noShadow = true;
-							this.canCatchFire = true;
+							this.LoadItemSprite("PlasmaSword");
+							this.itemType = "WeaponMelee";
+							this.weaponCode = weaponType.WeaponMelee;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.hierarchy = 9f;
+							this.itemValue = 60;
+							this.initCount = 100;
+							this.rewardCount = 200;
+							this.stackable = true;
+							this.meleeDamage = 13;
 							this.throwDamage = 0;
-							goto IL_8C14;
+							this.shadowOffset = 0;
+							this.hitSoundType = "Cut";
+							goto IL_8C0E;
 						}
 					}
-					else if (num <= 3008056303U)
+					else if (num <= 2828311116U)
 					{
-						if (num != 3004663970U)
+						if (num != 2827290715U)
 						{
-							if (num != 3008056303U)
+							if (num != 2828311116U)
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							if (!(text == "Money"))
+							if (!(text == "ThiefHat"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("Money");
-							this.itemType = "Money";
-							this.Categories.Add("Money");
-							this.Categories.Add("Passive");
-							this.hierarchy = 0f;
-							this.itemValue = 1;
-							this.initCount = 300;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.cantBeCloned = true;
-							this.shadowOffset = 4;
-							goto IL_8C14;
+							this.LoadItemSprite("ThiefHat");
+							this.itemType = "Wearable";
+							this.isArmorHead = true;
+							this.permanentHeadPiece = true;
+							this.behindHair = false;
+							this.cantShowHair = true;
+							goto IL_8C0E;
 						}
 						else
 						{
-							if (!(text == "KeyCard"))
+							if (!(text == "BombMaker"))
 							{
-								goto IL_8C14;
+								goto IL_8C0E;
 							}
-							this.LoadItemSprite("KeyCard");
+							this.LoadItemSprite("BombMaker");
+							this.itemType = "Combine";
+							this.Categories.Add("Technology");
+							this.Categories.Add("GunAccessory");
+							this.Categories.Add("Guns");
+							this.hierarchy = 0f;
+							this.itemValue = 4;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.notInLoadoutMachine = true;
+							this.hasCharges = true;
+							this.stackable = true;
+							this.initCount = 0;
+							this.rewardCount = 0;
+							this.cantDropSpecificCharacter = "Demolitionist";
+							this.characterExclusiveSpecificCharacter = "Demolitionist";
+							this.cantStoreInATMMachine = true;
+							this.cantBeCloned = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 2859225292U)
+					{
+						if (num != 2897010148U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "MindReaderDevice"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.hierarchy = 0f;
+						this.itemValue = 100;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "BearTrapPark"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("BearTrapPark");
+						this.itemType = "WeaponThrown";
+						this.weaponCode = weaponType.WeaponThrown;
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 35f;
+						this.itemValue = 30;
+						this.initCount = 1;
+						this.rewardCount = 5;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.throwDistance = 4;
+						this.touchDamage = 15;
+						this.noSoundOnAgentHit = true;
+						this.specialDamage = true;
+						this.statusEffect = "Slow";
+						this.dontAutomaticallySelect = true;
+						this.shadowOffset = 2;
+						this.dontFlash = true;
+						this.noShadow = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 2976751635U)
+				{
+					if (num <= 2949065301U)
+					{
+						if (num != 2905088039U)
+						{
+							if (num != 2949065301U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Tooth"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Tooth");
+							this.questItem = true;
+							this.shadowOffset = 1;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "HotFud"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("HotFud");
+							this.itemType = "Food";
+							this.Categories.Add("Food");
+							this.hierarchy = 0f;
+							this.itemValue = 15;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.healthChange = 15;
+							this.shadowOffset = -1;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 2968063842U)
+					{
+						if (num != 2976751635U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "VisionDetector"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.hierarchy = 0f;
+						this.itemValue = 5;
+						this.stackable = false;
+						this.throwDamage = 0;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "FactoryObject"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite(this.gc.Choose<string>("Giblet1", "Giblet2", new string[] { "Giblet3", "Giblet4", "Giblet5" }));
+						this.itemType = "NonItem";
+						this.noShadow = true;
+						this.canCatchFire = true;
+						this.throwDamage = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 3008056303U)
+				{
+					if (num != 3004663970U)
+					{
+						if (num != 3008056303U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "Money"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Money");
+						this.itemType = "Money";
+						this.Categories.Add("Money");
+						this.Categories.Add("Passive");
+						this.hierarchy = 0f;
+						this.itemValue = 1;
+						this.initCount = 300;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.cantBeCloned = true;
+						this.shadowOffset = 4;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "KeyCard"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("KeyCard");
+						this.itemType = "Tool";
+						this.Categories.Add("NonUsableTool");
+						this.isKey = true;
+						this.hierarchy = 0f;
+						this.itemValue = 0;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.cantBeCloned = true;
+						this.shadowOffset = 3;
+						this.destroyAtLevelEnd = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3033830214U)
+				{
+					if (num != 3034593030U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "Shuriken"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Shuriken");
+					this.itemType = "WeaponThrown";
+					this.weaponCode = weaponType.WeaponThrown;
+					this.Categories.Add("Weapons");
+					this.isWeapon = true;
+					this.hierarchy = 18f;
+					this.itemValue = 5;
+					this.initCount = 10;
+					this.rewardCount = 15;
+					this.stackable = true;
+					this.throwDamage = 10;
+					this.throwDistance = 8;
+					this.throwExtraDist = true;
+					this.noSoundOnAgentHit = true;
+					this.dontAutomaticallySelect = true;
+					this.specialDamage = true;
+					this.shadowOffset = 2;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "ResearchGun"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("ResearchGun");
+					this.itemType = "WeaponProjectile";
+					this.weaponCode = weaponType.WeaponProjectile;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonViolent");
+					this.Categories.Add("NonStandardWeapons2");
+					this.Categories.Add("NotRealWeapons");
+					this.isWeapon = true;
+					this.rapidFire = true;
+					this.hierarchy = 30.5f;
+					this.itemValue = 0;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.dontAutomaticallySelect = true;
+					this.shadowOffset = 3;
+					this.gunKnockback = 0;
+					this.noRefills = true;
+					this.cantDropSpecificCharacter = "Scientist";
+					this.characterExclusiveSpecificCharacter = "Scientist";
+					this.notInLoadoutMachine = true;
+					this.noCountText = true;
+					this.doesNoDamage = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3125253844U)
+			{
+				if (num <= 3062481857U)
+				{
+					if (num != 3042427187U)
+					{
+						if (num != 3057370298U)
+						{
+							if (num != 3062481857U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "Rag"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Rag");
+							this.itemType = "Junk";
+							this.Categories.Add("Supplies");
+							this.hierarchy = 0f;
+							this.itemValue = 5;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "MayorBadge"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("MayorBadge");
+							this.itemType = "Wearable";
+							this.isArmor = true;
+							this.hierarchy = 1f;
+							this.itemValue = 0;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.noCountText = true;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+					}
+					else
+					{
+						if (!(text == "GuidedMissileLauncher"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Weapons");
+						this.Categories.Add("NonStandardWeapons");
+						this.isWeapon = true;
+						this.hierarchy = 24f;
+						this.itemValue = 180;
+						this.initCount = 5;
+						this.initCountAI = 5;
+						this.stackable = true;
+						this.dontAutomaticallySelect = true;
+						this.thiefCantSteal = true;
+						this.throwDamage = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 3077019482U)
+				{
+					if (num != 3076743958U)
+					{
+						if (num != 3077019482U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "HackingTool"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("HackingTool");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Stealth");
+						this.canBeUsedOnComputer = true;
+						this.hierarchy = 0f;
+						this.itemValue = 30;
+						this.initCount = 1;
+						this.rewardCount = 2;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "Shovel"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Shovel");
+						this.itemType = "WeaponMelee";
+						this.weaponCode = weaponType.WeaponMelee;
+						this.Categories.Add("Supplies");
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 14f;
+						this.itemValue = 40;
+						this.initCount = 100;
+						this.rewardCount = 200;
+						this.stackable = true;
+						this.meleeDamage = 8;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.hitSoundType = "Normal";
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3121637132U)
+				{
+					if (num != 3125253844U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "Rock"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Rock");
+					this.itemType = "WeaponThrown";
+					this.weaponCode = weaponType.WeaponThrown;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonViolent");
+					this.isWeapon = true;
+					this.hierarchy = 40f;
+					this.itemValue = 5;
+					this.initCount = 1;
+					this.rewardCount = 10;
+					this.stackable = true;
+					if (this.gc.levelType == "Tutorial")
+					{
+						this.throwDamage = 0;
+					}
+					else
+					{
+						this.throwDamage = 5;
+					}
+					this.throwDistance = 8;
+					this.throwExtraDist = true;
+					this.dontAutomaticallySelect = true;
+					this.specialDamage = true;
+					this.shadowOffset = 4;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "RubberBulletsMod"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("RubberBulletsMod");
+					this.itemType = "Combine";
+					this.Categories.Add("Weapons");
+					this.Categories.Add("GunAccessory");
+					this.Categories.Add("Guns");
+					this.hierarchy = 0f;
+					this.itemValue = 50;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 2;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3175587640U)
+			{
+				if (num <= 3159617975U)
+				{
+					if (num != 3156467214U)
+					{
+						if (num != 3159617975U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "FriendPhone"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("FriendPhone");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Social");
+						this.hierarchy = 0f;
+						this.itemValue = 50;
+						this.initCount = 1;
+						this.rewardCount = 2;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "WallBypasser"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("WallBypasser");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("Stealth");
+						this.hierarchy = 0f;
+						this.itemValue = 40;
+						this.initCount = 1;
+						this.rewardCount = 4;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3161177015U)
+				{
+					if (num != 3175587640U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "FlamingSword"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Sword");
+					this.itemType = "WeaponMelee";
+					this.weaponCode = weaponType.WeaponMelee;
+					this.Categories.Add("Weapons");
+					this.isWeapon = true;
+					this.hierarchy = 9f;
+					this.itemValue = 100;
+					this.initCount = 100;
+					this.rewardCount = 200;
+					this.stackable = true;
+					this.meleeDamage = 15;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.hitSoundType = "Cut";
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "PortableSellOMatic"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("PortableSellOMatic");
+					this.itemType = "Combine";
+					this.Categories.Add("Technology");
+					this.Categories.Add("Trade");
+					this.hierarchy = 0f;
+					this.itemValue = 100;
+					this.initCount = 1;
+					this.rewardCount = 1;
+					this.stackable = false;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.notInLoadoutMachine = true;
+					this.cantDropSpecificCharacter = "Shopkeeper";
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3200209426U)
+			{
+				if (num != 3185139607U)
+				{
+					if (num != 3200209426U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "Toss"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Toss");
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "WaterPistol"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("WaterPistol");
+					this.weaponCode = weaponType.WeaponProjectile;
+					this.itemType = "Combine";
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonStandardWeapons2");
+					this.Categories.Add("NPCsCantPickUp");
+					this.isWeapon = false;
+					this.hierarchy = 30f;
+					this.itemValue = 100;
+					this.initCount = 0;
+					this.maxAmmo = 5;
+					this.initCountAI = 5;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.dontAutomaticallySelect = true;
+					this.shadowOffset = 2;
+					this.weaponToBeLoaded = true;
+					this.cantBeCloned = true;
+					this.noRefills = true;
+					this.notInLoadoutMachine = true;
+					this.doesNoDamage = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num != 3208608406U)
+			{
+				if (num != 3228626509U)
+				{
+					goto IL_8C0E;
+				}
+				if (!(text == "Rope"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("NoImage");
+				this.itemType = "Tool";
+				this.Categories.Add("Supplies");
+				this.hierarchy = 0f;
+				this.itemValue = 5;
+				this.stackable = false;
+				this.throwDamage = 0;
+				goto IL_8C0E;
+			}
+			else
+			{
+				if (!(text == "BodyguardTether"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("BodyguardTether");
+				this.itemType = "Tool";
+				this.Categories.Add("Passive");
+				this.hierarchy = 0f;
+				this.itemValue = 0;
+				this.initCount = 1;
+				this.rewardCount = 1;
+				this.stackable = false;
+				this.throwDamage = 0;
+				this.shadowOffset = 0;
+				this.notInLoadoutMachine = true;
+				this.cantDrop = true;
+				this.characterExclusive = true;
+				this.equipped = true;
+				goto IL_8C0E;
+			}
+		}
+		else if (num <= 3694390630U)
+		{
+			if (num <= 3428428504U)
+			{
+				if (num <= 3336821872U)
+				{
+					if (num <= 3293489385U)
+					{
+						if (num != 3236626567U)
+						{
+							if (num != 3292238774U)
+							{
+								if (num != 3293489385U)
+								{
+									goto IL_8C0E;
+								}
+								if (!(text == "InvisibleLimitedItem"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("InvisibleLimitedItem");
+								this.lowCountThreshold = 100;
+								this.initCount = 0;
+								this.stackable = true;
+								goto IL_8C0E;
+							}
+							else
+							{
+								if (!(text == "Revolver"))
+								{
+									goto IL_8C0E;
+								}
+								this.LoadItemSprite("Revolver");
+								this.itemType = "WeaponProjectile";
+								this.weaponCode = weaponType.WeaponProjectile;
+								this.Categories.Add("Weapons");
+								this.isWeapon = true;
+								this.hierarchy = 21.5f;
+								this.itemValue = 90;
+								this.initCount = 10;
+								this.initCountAI = 6;
+								this.stackable = true;
+								this.throwDamage = 0;
+								this.shadowOffset = 2;
+								this.gunKnockback = 30;
+								goto IL_8C0E;
+							}
+						}
+						else
+						{
+							if (!(text == "MechTransformItem"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("MechTransformItem");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.hierarchy = 0f;
+							this.itemValue = 0;
+							this.initCount = 1;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.goesInToolbar = true;
+							this.cantDrop = true;
+							this.characterExclusive = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num <= 3329130761U)
+					{
+						if (num != 3317523543U)
+						{
+							if (num != 3329130761U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "StealingGlove"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("StealingGlove");
+							this.itemType = "WeaponMelee";
+							this.weaponCode = weaponType.WeaponMelee;
+							this.Categories.Add("Weapons");
+							this.isWeapon = true;
+							this.hierarchy = 0f;
+							this.itemValue = 100;
+							this.initCount = 100;
+							this.meleeDamage = 5;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.nonLethal = true;
+							this.specialMeleeTexture = true;
+							this.hitSoundType = "Normal";
+							this.meleeNoHit = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Antidote"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Antidote");
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.Categories.Add("Movement");
+							this.hierarchy = 0f;
+							this.itemValue = 50;
+							this.initCount = 1;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.statusEffect = "BlockDebuffs";
+							this.shadowOffset = 1;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else if (num != 3331684164U)
+					{
+						if (num != 3336821872U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "Banana"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Banana");
+						this.itemType = "Food";
+						this.Categories.Add("Food");
+						this.hierarchy = 0f;
+						this.itemValue = 15;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.healthChange = 10;
+						this.shadowOffset = 1;
+						this.rewardCount = 3;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "CritterUpper"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("CritterUpper");
+						this.itemType = "Consumable";
+						this.Categories.Add("Drugs");
+						this.Categories.Add("Melee");
+						this.hierarchy = 0f;
+						this.itemValue = 50;
+						this.initCount = 1;
+						this.rewardCount = 1;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						this.statusEffect = "AlwaysCrit";
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 3380562620U)
+				{
+					if (num != 3371870767U)
+					{
+						if (num != 3372478829U)
+						{
+							if (num != 3380562620U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "GrenadeKnocker"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("GrenadeKnocker");
+							this.itemType = "WeaponThrown";
+							this.weaponCode = weaponType.WeaponThrown;
+							this.Categories.Add("Weapons");
+							this.Categories.Add("NonViolent");
+							this.isWeapon = true;
+							this.hierarchy = 28f;
+							this.itemValue = 20;
+							this.initCount = 2;
+							this.rewardCount = 6;
+							this.stackable = true;
+							this.incendiaryDamage = true;
+							this.throwDamage = 0;
+							this.throwDistance = 6;
+							this.dontAutomaticallySelect = true;
+							this.shadowOffset = 2;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "SignedBaseball"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("SignedBaseball");
+							this.questItem = true;
+							this.shadowOffset = 1;
+							goto IL_8C0E;
+						}
+					}
+					else
+					{
+						if (!(text == "Flamethrower"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("Flamethrower");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Weapons");
+						this.Categories.Add("NonStandardWeapons");
+						this.isWeapon = true;
+						this.rapidFire = true;
+						this.shortRangeProjectile = true;
+						this.longerRapidFire = true;
+						this.hierarchy = 25f;
+						this.itemValue = 120;
+						this.initCount = 100;
+						this.initCountAI = 60;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.dontAutomaticallySelect = true;
+						this.shadowOffset = 2;
+						this.gunKnockback = 5;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 3402792544U)
+				{
+					if (num != 3390878709U)
+					{
+						if (num != 3402792544U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "GrapplingHook"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("GrapplingHook");
+						this.itemType = "WeaponProjectile";
+						this.weaponCode = weaponType.WeaponProjectile;
+						this.Categories.Add("Supplies");
+						this.isWeapon = true;
+						this.hierarchy = 1f;
+						this.itemValue = 5;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "AmmoStealer"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("AmmoStealer");
+						this.itemType = "Tool";
+						this.Categories.Add("Technology");
+						this.Categories.Add("Usable");
+						this.Categories.Add("GunAccessory");
+						this.Categories.Add("Guns");
+						this.hierarchy = 0f;
+						this.itemValue = 35;
+						this.initCount = 1;
+						this.rewardCount = 2;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 0;
+						this.goesInToolbar = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3421664472U)
+				{
+					if (num != 3428428504U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "MechTransform"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("MechTransform");
+					this.lowCountThreshold = 100;
+					this.initCount = 0;
+					this.stackable = true;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "ForceField"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("ForceField");
+					this.itemType = "Tool";
+					this.Categories.Add("Technology");
+					this.Categories.Add("Usable");
+					this.itemValue = 50;
+					this.initCount = 1;
+					this.rewardCount = 2;
+					this.stackable = true;
+					this.shadowOffset = 0;
+					this.goesInToolbar = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3523006162U)
+			{
+				if (num <= 3458444609U)
+				{
+					if (num != 3440297014U)
+					{
+						if (num != 3441084684U)
+						{
+							if (num != 3458444609U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "CyanidePill"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("CyanidePill");
+							this.itemType = "Consumable";
+							this.Categories.Add("Drugs");
+							this.Categories.Add("Stealth");
+							this.hierarchy = 0f;
+							this.itemValue = 150;
+							this.initCount = 1;
+							this.rewardCount = 2;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.statusEffect = "Cyanide";
+							this.shadowOffset = 4;
+							this.goesInToolbar = false;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Key"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Key");
 							this.itemType = "Tool";
 							this.Categories.Add("NonUsableTool");
 							this.isKey = true;
@@ -4101,890 +4888,381 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.cantBeCloned = true;
-							this.shadowOffset = 3;
+							this.shadowOffset = 1;
 							this.destroyAtLevelEnd = true;
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-					}
-					else if (num != 3033830214U)
-					{
-						if (num != 3034593030U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "Shuriken"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Shuriken");
-						this.itemType = "WeaponThrown";
-						this.weaponCode = weaponType.WeaponThrown;
-						this.Categories.Add("Weapons");
-						this.isWeapon = true;
-						this.hierarchy = 18f;
-						this.itemValue = 5;
-						this.initCount = 10;
-						this.rewardCount = 15;
-						this.stackable = true;
-						this.throwDamage = 10;
-						this.throwDistance = 8;
-						this.throwExtraDist = true;
-						this.noSoundOnAgentHit = true;
-						this.dontAutomaticallySelect = true;
-						this.specialDamage = true;
-						this.shadowOffset = 2;
-						goto IL_8C14;
 					}
 					else
 					{
-						if (!(text == "ResearchGun"))
+						if (!(text == "Sword"))
 						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("ResearchGun");
-						this.itemType = "WeaponProjectile";
-						this.weaponCode = weaponType.WeaponProjectile;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonViolent");
-						this.Categories.Add("NonStandardWeapons2");
-						this.Categories.Add("NotRealWeapons");
-						this.isWeapon = true;
-						this.rapidFire = true;
-						this.hierarchy = 30.5f;
-						this.itemValue = 0;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.dontAutomaticallySelect = true;
-						this.shadowOffset = 3;
-						this.gunKnockback = 0;
-						this.noRefills = true;
-						this.cantDropSpecificCharacter = "Scientist";
-						this.characterExclusiveSpecificCharacter = "Scientist";
-						this.notInLoadoutMachine = true;
-						this.noCountText = true;
-						this.doesNoDamage = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3125253844U)
-				{
-					if (num <= 3062481857U)
-					{
-						if (num != 3042427187U)
-						{
-							if (num != 3057370298U)
-							{
-								if (num != 3062481857U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "Rag"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Rag");
-								this.itemType = "Junk";
-								this.Categories.Add("Supplies");
-								this.hierarchy = 0f;
-								this.itemValue = 5;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "MayorBadge"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("MayorBadge");
-								this.itemType = "Wearable";
-								this.isArmor = true;
-								this.hierarchy = 1f;
-								this.itemValue = 0;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.noCountText = true;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-						}
-						else
-						{
-							if (!(text == "GuidedMissileLauncher"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "WeaponProjectile";
-							this.weaponCode = weaponType.WeaponProjectile;
-							this.Categories.Add("Weapons");
-							this.Categories.Add("NonStandardWeapons");
-							this.isWeapon = true;
-							this.hierarchy = 24f;
-							this.itemValue = 180;
-							this.initCount = 5;
-							this.initCountAI = 5;
-							this.stackable = true;
-							this.dontAutomaticallySelect = true;
-							this.thiefCantSteal = true;
-							this.throwDamage = 0;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 3077019482U)
-					{
-						if (num != 3076743958U)
-						{
-							if (num != 3077019482U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "HackingTool"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("HackingTool");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Stealth");
-							this.canBeUsedOnComputer = true;
-							this.hierarchy = 0f;
-							this.itemValue = 30;
-							this.initCount = 1;
-							this.rewardCount = 2;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "Shovel"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Shovel");
-							this.itemType = "WeaponMelee";
-							this.weaponCode = weaponType.WeaponMelee;
-							this.Categories.Add("Supplies");
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 14f;
-							this.itemValue = 40;
-							this.initCount = 100;
-							this.rewardCount = 200;
-							this.stackable = true;
-							this.meleeDamage = 8;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.hitSoundType = "Normal";
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3121637132U)
-					{
-						if (num != 3125253844U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "Rock"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Rock");
-						this.itemType = "WeaponThrown";
-						this.weaponCode = weaponType.WeaponThrown;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonViolent");
-						this.isWeapon = true;
-						this.hierarchy = 40f;
-						this.itemValue = 5;
-						this.initCount = 1;
-						this.rewardCount = 10;
-						this.stackable = true;
-						if (this.gc.levelType == "Tutorial")
-						{
-							this.throwDamage = 0;
-						}
-						else
-						{
-							this.throwDamage = 5;
-						}
-						this.throwDistance = 8;
-						this.throwExtraDist = true;
-						this.dontAutomaticallySelect = true;
-						this.specialDamage = true;
-						this.shadowOffset = 4;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "RubberBulletsMod"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("RubberBulletsMod");
-						this.itemType = "Combine";
-						this.Categories.Add("Weapons");
-						this.Categories.Add("GunAccessory");
-						this.Categories.Add("Guns");
-						this.hierarchy = 0f;
-						this.itemValue = 50;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 2;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3175587640U)
-				{
-					if (num <= 3159617975U)
-					{
-						if (num != 3156467214U)
-						{
-							if (num != 3159617975U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "FriendPhone"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("FriendPhone");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Social");
-							this.hierarchy = 0f;
-							this.itemValue = 50;
-							this.initCount = 1;
-							this.rewardCount = 2;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "WallBypasser"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("WallBypasser");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Stealth");
-							this.hierarchy = 0f;
-							this.itemValue = 40;
-							this.initCount = 1;
-							this.rewardCount = 4;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3161177015U)
-					{
-						if (num != 3175587640U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "FlamingSword"))
-						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
 						this.LoadItemSprite("Sword");
 						this.itemType = "WeaponMelee";
 						this.weaponCode = weaponType.WeaponMelee;
 						this.Categories.Add("Weapons");
 						this.isWeapon = true;
-						this.hierarchy = 9f;
-						this.itemValue = 100;
+						this.hierarchy = 8f;
+						this.itemValue = 60;
 						this.initCount = 100;
 						this.rewardCount = 200;
 						this.stackable = true;
-						this.meleeDamage = 15;
+						this.meleeDamage = 11;
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.hitSoundType = "Cut";
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "PortableSellOMatic"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("PortableSellOMatic");
-						this.itemType = "Combine";
-						this.Categories.Add("Technology");
-						this.Categories.Add("Trade");
-						this.hierarchy = 0f;
-						this.itemValue = 100;
-						this.initCount = 1;
-						this.rewardCount = 1;
-						this.stackable = false;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						this.notInLoadoutMachine = true;
-						this.cantDropSpecificCharacter = "Shopkeeper";
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
 				}
-				else if (num <= 3200209426U)
+				else if (num <= 3477275435U)
 				{
-					if (num != 3185139607U)
+					if (num != 3474116847U)
 					{
-						if (num != 3200209426U)
+						if (num != 3477275435U)
 						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-						if (!(text == "Toss"))
+						if (!(text == "RemoteBomb"))
 						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-						this.LoadItemSprite("Toss");
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "WaterPistol"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("WaterPistol");
-						this.weaponCode = weaponType.WeaponProjectile;
-						this.itemType = "Combine";
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonStandardWeapons2");
-						this.Categories.Add("NPCsCantPickUp");
-						this.isWeapon = false;
-						this.hierarchy = 30f;
-						this.itemValue = 100;
-						this.initCount = 0;
-						this.maxAmmo = 5;
-						this.initCountAI = 5;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.dontAutomaticallySelect = true;
-						this.shadowOffset = 2;
-						this.weaponToBeLoaded = true;
-						this.cantBeCloned = true;
-						this.noRefills = true;
-						this.notInLoadoutMachine = true;
-						this.doesNoDamage = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num != 3208608406U)
-				{
-					if (num != 3228626509U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "Rope"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("NoImage");
-					this.itemType = "Tool";
-					this.Categories.Add("Supplies");
-					this.hierarchy = 0f;
-					this.itemValue = 5;
-					this.stackable = false;
-					this.throwDamage = 0;
-					goto IL_8C14;
-				}
-				else
-				{
-					if (!(text == "BodyguardTether"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("BodyguardTether");
-					this.itemType = "Tool";
-					this.Categories.Add("Passive");
-					this.hierarchy = 0f;
-					this.itemValue = 0;
-					this.initCount = 1;
-					this.rewardCount = 1;
-					this.stackable = false;
-					this.throwDamage = 0;
-					this.shadowOffset = 0;
-					this.notInLoadoutMachine = true;
-					this.cantDrop = true;
-					this.characterExclusive = true;
-					this.equipped = true;
-					goto IL_8C14;
-				}
-			}
-			else if (num <= 3694390630U)
-			{
-				if (num <= 3428428504U)
-				{
-					if (num <= 3336821872U)
-					{
-						if (num <= 3293489385U)
-						{
-							if (num != 3236626567U)
-							{
-								if (num != 3292238774U)
-								{
-									if (num != 3293489385U)
-									{
-										goto IL_8C14;
-									}
-									if (!(text == "InvisibleLimitedItem"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("InvisibleLimitedItem");
-									this.lowCountThreshold = 100;
-									this.initCount = 0;
-									this.stackable = true;
-									goto IL_8C14;
-								}
-								else
-								{
-									if (!(text == "Revolver"))
-									{
-										goto IL_8C14;
-									}
-									this.LoadItemSprite("Revolver");
-									this.itemType = "WeaponProjectile";
-									this.weaponCode = weaponType.WeaponProjectile;
-									this.Categories.Add("Weapons");
-									this.isWeapon = true;
-									this.hierarchy = 21.5f;
-									this.itemValue = 90;
-									this.initCount = 10;
-									this.initCountAI = 6;
-									this.stackable = true;
-									this.throwDamage = 0;
-									this.shadowOffset = 2;
-									this.gunKnockback = 30;
-									goto IL_8C14;
-								}
-							}
-							else
-							{
-								if (!(text == "MechTransformItem"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("MechTransformItem");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.hierarchy = 0f;
-								this.itemValue = 0;
-								this.initCount = 1;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.goesInToolbar = true;
-								this.cantDrop = true;
-								this.characterExclusive = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num <= 3329130761U)
-						{
-							if (num != 3317523543U)
-							{
-								if (num != 3329130761U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "StealingGlove"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("StealingGlove");
-								this.itemType = "WeaponMelee";
-								this.weaponCode = weaponType.WeaponMelee;
-								this.Categories.Add("Weapons");
-								this.isWeapon = true;
-								this.hierarchy = 0f;
-								this.itemValue = 100;
-								this.initCount = 100;
-								this.meleeDamage = 5;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.nonLethal = true;
-								this.specialMeleeTexture = true;
-								this.hitSoundType = "Normal";
-								this.meleeNoHit = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Antidote"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Antidote");
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
-								this.Categories.Add("Movement");
-								this.hierarchy = 0f;
-								this.itemValue = 50;
-								this.initCount = 1;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.statusEffect = "BlockDebuffs";
-								this.shadowOffset = 1;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-						}
-						else if (num != 3331684164U)
-						{
-							if (num != 3336821872U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "Banana"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Banana");
-							this.itemType = "Food";
-							this.Categories.Add("Food");
-							this.hierarchy = 0f;
-							this.itemValue = 15;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.healthChange = 10;
-							this.shadowOffset = 1;
-							this.rewardCount = 3;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "CritterUpper"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("CritterUpper");
-							this.itemType = "Consumable";
-							this.Categories.Add("Drugs");
-							this.Categories.Add("Melee");
-							this.hierarchy = 0f;
-							this.itemValue = 50;
-							this.initCount = 1;
-							this.rewardCount = 1;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							this.statusEffect = "AlwaysCrit";
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 3380562620U)
-					{
-						if (num != 3371870767U)
-						{
-							if (num != 3372478829U)
-							{
-								if (num != 3380562620U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "GrenadeKnocker"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("GrenadeKnocker");
-								this.itemType = "WeaponThrown";
-								this.weaponCode = weaponType.WeaponThrown;
-								this.Categories.Add("Weapons");
-								this.Categories.Add("NonViolent");
-								this.isWeapon = true;
-								this.hierarchy = 28f;
-								this.itemValue = 20;
-								this.initCount = 2;
-								this.rewardCount = 6;
-								this.stackable = true;
-								this.incendiaryDamage = true;
-								this.throwDamage = 0;
-								this.throwDistance = 6;
-								this.dontAutomaticallySelect = true;
-								this.shadowOffset = 2;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "SignedBaseball"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("SignedBaseball");
-								this.questItem = true;
-								this.shadowOffset = 1;
-								goto IL_8C14;
-							}
-						}
-						else
-						{
-							if (!(text == "Flamethrower"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Flamethrower");
-							this.itemType = "WeaponProjectile";
-							this.weaponCode = weaponType.WeaponProjectile;
-							this.Categories.Add("Weapons");
-							this.Categories.Add("NonStandardWeapons");
-							this.isWeapon = true;
-							this.rapidFire = true;
-							this.shortRangeProjectile = true;
-							this.longerRapidFire = true;
-							this.hierarchy = 25f;
-							this.itemValue = 120;
-							this.initCount = 100;
-							this.initCountAI = 60;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.dontAutomaticallySelect = true;
-							this.shadowOffset = 2;
-							this.gunKnockback = 5;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 3402792544U)
-					{
-						if (num != 3390878709U)
-						{
-							if (num != 3402792544U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "GrapplingHook"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("GrapplingHook");
-							this.itemType = "WeaponProjectile";
-							this.weaponCode = weaponType.WeaponProjectile;
-							this.Categories.Add("Supplies");
-							this.isWeapon = true;
-							this.hierarchy = 1f;
-							this.itemValue = 5;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "AmmoStealer"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("AmmoStealer");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("GunAccessory");
-							this.Categories.Add("Guns");
-							this.hierarchy = 0f;
-							this.itemValue = 35;
-							this.initCount = 1;
-							this.rewardCount = 2;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.goesInToolbar = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3421664472U)
-					{
-						if (num != 3428428504U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "MechTransform"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("MechTransform");
-						this.lowCountThreshold = 100;
-						this.initCount = 0;
-						this.stackable = true;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "ForceField"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("ForceField");
+						this.LoadItemSprite("RemoteBomb");
 						this.itemType = "Tool";
 						this.Categories.Add("Technology");
 						this.Categories.Add("Usable");
-						this.itemValue = 50;
-						this.initCount = 1;
-						this.rewardCount = 2;
+						this.Categories.Add("Bomb");
+						this.itemValue = 20;
+						this.initCount = 3;
+						this.rewardCount = 3;
 						this.stackable = true;
-						this.shadowOffset = 0;
+						this.throwDamage = 0;
+						this.shadowOffset = 1;
+						this.incendiaryDamage = true;
 						this.goesInToolbar = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3523006162U)
-				{
-					if (num <= 3458444609U)
-					{
-						if (num != 3440297014U)
-						{
-							if (num != 3441084684U)
-							{
-								if (num != 3458444609U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "CyanidePill"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("CyanidePill");
-								this.itemType = "Consumable";
-								this.Categories.Add("Drugs");
-								this.Categories.Add("Stealth");
-								this.hierarchy = 0f;
-								this.itemValue = 150;
-								this.initCount = 1;
-								this.rewardCount = 2;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.statusEffect = "Cyanide";
-								this.shadowOffset = 4;
-								this.goesInToolbar = false;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Key"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Key");
-								this.itemType = "Tool";
-								this.Categories.Add("NonUsableTool");
-								this.isKey = true;
-								this.hierarchy = 0f;
-								this.itemValue = 0;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.cantBeCloned = true;
-								this.shadowOffset = 1;
-								this.destroyAtLevelEnd = true;
-								goto IL_8C14;
-							}
-						}
-						else
-						{
-							if (!(text == "Sword"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Sword");
-							this.itemType = "WeaponMelee";
-							this.weaponCode = weaponType.WeaponMelee;
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 8f;
-							this.itemValue = 60;
-							this.initCount = 100;
-							this.rewardCount = 200;
-							this.stackable = true;
-							this.meleeDamage = 11;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.hitSoundType = "Cut";
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 3477275435U)
-					{
-						if (num != 3474116847U)
-						{
-							if (num != 3477275435U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "RemoteBomb"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("RemoteBomb");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.Categories.Add("Bomb");
-							this.itemValue = 20;
-							this.initCount = 3;
-							this.rewardCount = 3;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 1;
-							this.incendiaryDamage = true;
-							this.goesInToolbar = true;
-							this.cantStoreInATMMachine = true;
-							this.reactOnTouch = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "Possess"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("Possess");
-							this.lowCountThreshold = 100;
-							this.initCount = 0;
-							this.stackable = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3479447095U)
-					{
-						if (num != 3523006162U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "HatBlue"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("HatBlue");
-						this.itemType = "Wearable";
-						this.isArmorHead = true;
-						this.permanentHeadPiece = true;
-						this.behindHair = false;
-						this.cantShowHair = true;
-						goto IL_8C14;
+						this.cantStoreInATMMachine = true;
+						this.reactOnTouch = true;
+						goto IL_8C0E;
 					}
 					else
 					{
-						if (!(text == "Depossessor"))
+						if (!(text == "Possess"))
 						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-						this.LoadItemSprite("Depossessor");
+						this.LoadItemSprite("Possess");
+						this.lowCountThreshold = 100;
+						this.initCount = 0;
+						this.stackable = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3479447095U)
+				{
+					if (num != 3523006162U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "HatBlue"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("HatBlue");
+					this.itemType = "Wearable";
+					this.isArmorHead = true;
+					this.permanentHeadPiece = true;
+					this.behindHair = false;
+					this.cantShowHair = true;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Depossessor"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Depossessor");
+					this.itemType = "Tool";
+					this.Categories.Add("Technology");
+					this.Categories.Add("Usable");
+					this.hierarchy = 0f;
+					this.itemValue = 0;
+					this.initCount = 1;
+					this.stackable = false;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.goesInToolbar = true;
+					this.cantDrop = true;
+					this.characterExclusive = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3602518627U)
+			{
+				if (num <= 3590182600U)
+				{
+					if (num != 3537700832U)
+					{
+						if (num != 3590182600U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "FireproofSuit"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("FireproofSuit");
+						this.itemType = "Wearable";
+						this.Categories.Add("Weapons");
+						this.isArmor = true;
+						this.hierarchy = 7f;
+						this.itemValue = 70;
+						this.initCount = 100;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.shadowOffset = 1;
+						this.armorDepletionType = "FireAndEverything";
+						if (!this.contents.Contains("ResistFire"))
+						{
+							this.contents.Add("ResistFire");
+						}
+						if (!this.contents.Contains("ResistDamageSmall"))
+						{
+							this.contents.Add("ResistDamageSmall");
+							goto IL_8C0E;
+						}
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "DartPoison"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("WaterPistol");
+						this.itemType = "WeaponThrown";
+						this.weaponCode = weaponType.WeaponThrown;
+						this.Categories.Add("Weapons");
+						this.isWeapon = true;
+						this.hierarchy = 38f;
+						this.itemValue = 20;
+						this.initCount = 1;
+						this.stackable = true;
+						this.throwDamage = 0;
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3596542910U)
+				{
+					if (num != 3602518627U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "Briefcase"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Briefcase");
+					this.questItem = true;
+					this.shadowOffset = 1;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "WindowCutter"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("WindowCutter");
+					this.itemType = "Tool";
+					this.Categories.Add("Supplies");
+					this.Categories.Add("NonUsableTool");
+					this.Categories.Add("Stealth");
+					this.canBeUsedOnWindow = true;
+					this.hierarchy = 0f;
+					this.itemValue = 30;
+					this.initCount = 1;
+					this.rewardCount = 3;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3656869589U)
+			{
+				if (num != 3633522595U)
+				{
+					if (num != 3656869589U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "KillerThrower"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("KillerThrower");
+					this.itemType = "Consumable";
+					this.Categories.Add("Drugs");
+					this.hierarchy = 0f;
+					this.itemValue = 50;
+					this.initCount = 1;
+					this.rewardCount = 1;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.statusEffect = "KillerThrower";
+					this.shadowOffset = 3;
+					this.goesInToolbar = true;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Hypnotizer"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Hypnotizer");
+					this.itemType = "Tool";
+					this.Categories.Add("Technology");
+					this.Categories.Add("Usable");
+					this.Categories.Add("Social");
+					this.hierarchy = 0f;
+					this.itemValue = 30;
+					this.initCount = 1;
+					this.rewardCount = 3;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.goesInToolbar = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num != 3674808079U)
+			{
+				if (num != 3694390630U)
+				{
+					goto IL_8C0E;
+				}
+				if (!(text == "MayorEvidence"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("MayorEvidence");
+				this.questItem = true;
+				this.shadowOffset = 0;
+				goto IL_8C0E;
+			}
+			else
+			{
+				if (!(text == "MolotovCocktail"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("MolotovCocktail");
+				this.itemType = "WeaponThrown";
+				this.weaponCode = weaponType.WeaponThrown;
+				this.Categories.Add("Weapons");
+				this.isWeapon = true;
+				this.hierarchy = 34f;
+				this.itemValue = 20;
+				this.initCount = 3;
+				this.rewardCount = 5;
+				this.stackable = true;
+				this.incendiaryDamage = true;
+				this.dontAutomaticallySelect = true;
+				this.thiefCantSteal = true;
+				this.throwDamage = 0;
+				this.throwDistance = 6;
+				goto IL_8C0E;
+			}
+		}
+		else if (num <= 4015435100U)
+		{
+			if (num <= 3857915237U)
+			{
+				if (num <= 3734750536U)
+				{
+					if (num != 3727194806U)
+					{
+						if (num != 3732063721U)
+						{
+							if (num != 3734750536U)
+							{
+								goto IL_8C0E;
+							}
+							if (!(text == "FourLeafClover"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("FourLeafClover");
+							this.itemType = "Tool";
+							this.Categories.Add("Passive");
+							this.hierarchy = 0f;
+							this.itemValue = 80;
+							this.initCount = 1;
+							this.rewardCount = 1;
+							this.stackable = false;
+							this.throwDamage = 0;
+							this.shadowOffset = 0;
+							this.notInLoadoutMachine = true;
+							goto IL_8C0E;
+						}
+						else
+						{
+							if (!(text == "Teleporter"))
+							{
+								goto IL_8C0E;
+							}
+							this.LoadItemSprite("Teleporter");
+							this.itemType = "Tool";
+							this.Categories.Add("Technology");
+							this.Categories.Add("Usable");
+							this.hierarchy = 0f;
+							this.itemValue = 15;
+							this.initCount = 1;
+							this.rewardCount = 3;
+							this.stackable = true;
+							this.throwDamage = 0;
+							this.shadowOffset = 2;
+							this.goesInToolbar = true;
+							goto IL_8C0E;
+						}
+					}
+					else
+					{
+						if (!(text == "HiringVoucher"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("HiringVoucher");
+						this.itemType = "Tool";
+						this.Categories.Add("NonUsableTool");
+						this.Categories.Add("Trade");
+						this.hierarchy = 0f;
+						this.itemValue = 30;
+						this.initCount = 1;
+						this.rewardCount = 2;
+						this.stackable = true;
+						this.throwDamage = 0;
+						this.shadowOffset = 2;
+						this.notInLoadoutMachine = true;
+						goto IL_8C0E;
+					}
+				}
+				else if (num <= 3824579394U)
+				{
+					if (num != 3777641808U)
+					{
+						if (num != 3824579394U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "ItemTeleporter"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("ItemTeleporter");
 						this.itemType = "Tool";
 						this.Categories.Add("Technology");
 						this.Categories.Add("Usable");
@@ -4992,862 +5270,581 @@ public class InvItem : IComparable<InvItem>
 						this.itemValue = 0;
 						this.initCount = 1;
 						this.stackable = false;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
 						this.goesInToolbar = true;
+						this.shadowOffset = 0;
 						this.cantDrop = true;
-						this.characterExclusive = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3602518627U)
-				{
-					if (num <= 3590182600U)
-					{
-						if (num != 3537700832U)
-						{
-							if (num != 3590182600U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "FireproofSuit"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("FireproofSuit");
-							this.itemType = "Wearable";
-							this.Categories.Add("Weapons");
-							this.isArmor = true;
-							this.hierarchy = 7f;
-							this.itemValue = 70;
-							this.initCount = 100;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.shadowOffset = 1;
-							this.armorDepletionType = "FireAndEverything";
-							if (!this.contents.Contains("ResistFire"))
-							{
-								this.contents.Add("ResistFire");
-							}
-							if (!this.contents.Contains("ResistDamageSmall"))
-							{
-								this.contents.Add("ResistDamageSmall");
-								goto IL_8C14;
-							}
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "DartPoison"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("WaterPistol");
-							this.itemType = "WeaponThrown";
-							this.weaponCode = weaponType.WeaponThrown;
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 38f;
-							this.itemValue = 20;
-							this.initCount = 1;
-							this.stackable = true;
-							this.throwDamage = 0;
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3596542910U)
-					{
-						if (num != 3602518627U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "Briefcase"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Briefcase");
-						this.questItem = true;
-						this.shadowOffset = 1;
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
 					else
 					{
-						if (!(text == "WindowCutter"))
+						if (!(text == "BaseballBat"))
 						{
-							goto IL_8C14;
+							goto IL_8C0E;
 						}
-						this.LoadItemSprite("WindowCutter");
-						this.itemType = "Tool";
-						this.Categories.Add("Supplies");
-						this.Categories.Add("NonUsableTool");
-						this.Categories.Add("Stealth");
-						this.canBeUsedOnWindow = true;
-						this.hierarchy = 0f;
-						this.itemValue = 30;
-						this.initCount = 1;
-						this.rewardCount = 3;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3656869589U)
-				{
-					if (num != 3633522595U)
-					{
-						if (num != 3656869589U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "KillerThrower"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("KillerThrower");
-						this.itemType = "Consumable";
-						this.Categories.Add("Drugs");
-						this.hierarchy = 0f;
-						this.itemValue = 50;
-						this.initCount = 1;
-						this.rewardCount = 1;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.statusEffect = "KillerThrower";
-						this.shadowOffset = 3;
-						this.goesInToolbar = true;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Hypnotizer"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Hypnotizer");
-						this.itemType = "Tool";
-						this.Categories.Add("Technology");
-						this.Categories.Add("Usable");
-						this.Categories.Add("Social");
-						this.hierarchy = 0f;
-						this.itemValue = 30;
-						this.initCount = 1;
-						this.rewardCount = 3;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						this.goesInToolbar = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num != 3674808079U)
-				{
-					if (num != 3694390630U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "MayorEvidence"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("MayorEvidence");
-					this.questItem = true;
-					this.shadowOffset = 0;
-					goto IL_8C14;
-				}
-				else
-				{
-					if (!(text == "MolotovCocktail"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("MolotovCocktail");
-					this.itemType = "WeaponThrown";
-					this.weaponCode = weaponType.WeaponThrown;
-					this.Categories.Add("Weapons");
-					this.isWeapon = true;
-					this.hierarchy = 34f;
-					this.itemValue = 20;
-					this.initCount = 3;
-					this.rewardCount = 5;
-					this.stackable = true;
-					this.incendiaryDamage = true;
-					this.dontAutomaticallySelect = true;
-					this.thiefCantSteal = true;
-					this.throwDamage = 0;
-					this.throwDistance = 6;
-					goto IL_8C14;
-				}
-			}
-			else if (num <= 4015435100U)
-			{
-				if (num <= 3857915237U)
-				{
-					if (num <= 3734750536U)
-					{
-						if (num != 3727194806U)
-						{
-							if (num != 3732063721U)
-							{
-								if (num != 3734750536U)
-								{
-									goto IL_8C14;
-								}
-								if (!(text == "FourLeafClover"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("FourLeafClover");
-								this.itemType = "Tool";
-								this.Categories.Add("Passive");
-								this.hierarchy = 0f;
-								this.itemValue = 80;
-								this.initCount = 1;
-								this.rewardCount = 1;
-								this.stackable = false;
-								this.throwDamage = 0;
-								this.shadowOffset = 0;
-								this.notInLoadoutMachine = true;
-								goto IL_8C14;
-							}
-							else
-							{
-								if (!(text == "Teleporter"))
-								{
-									goto IL_8C14;
-								}
-								this.LoadItemSprite("Teleporter");
-								this.itemType = "Tool";
-								this.Categories.Add("Technology");
-								this.Categories.Add("Usable");
-								this.hierarchy = 0f;
-								this.itemValue = 15;
-								this.initCount = 1;
-								this.rewardCount = 3;
-								this.stackable = true;
-								this.throwDamage = 0;
-								this.shadowOffset = 2;
-								this.goesInToolbar = true;
-								goto IL_8C14;
-							}
-						}
-						else
-						{
-							if (!(text == "HiringVoucher"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("HiringVoucher");
-							this.itemType = "Tool";
-							this.Categories.Add("NonUsableTool");
-							this.Categories.Add("Trade");
-							this.hierarchy = 0f;
-							this.itemValue = 30;
-							this.initCount = 1;
-							this.rewardCount = 2;
-							this.stackable = true;
-							this.throwDamage = 0;
-							this.shadowOffset = 2;
-							this.notInLoadoutMachine = true;
-							goto IL_8C14;
-						}
-					}
-					else if (num <= 3824579394U)
-					{
-						if (num != 3777641808U)
-						{
-							if (num != 3824579394U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "ItemTeleporter"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("ItemTeleporter");
-							this.itemType = "Tool";
-							this.Categories.Add("Technology");
-							this.Categories.Add("Usable");
-							this.hierarchy = 0f;
-							this.itemValue = 0;
-							this.initCount = 1;
-							this.stackable = false;
-							this.goesInToolbar = true;
-							this.shadowOffset = 0;
-							this.cantDrop = true;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "BaseballBat"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("BaseballBat");
-							this.itemType = "WeaponMelee";
-							this.weaponCode = weaponType.WeaponMelee;
-							this.Categories.Add("Weapons");
-							this.isWeapon = true;
-							this.hierarchy = 5f;
-							this.itemValue = 50;
-							this.initCount = 100;
-							this.rewardCount = 200;
-							this.stackable = true;
-							this.meleeDamage = 8;
-							this.throwDamage = 0;
-							this.shadowOffset = 0;
-							this.hitSoundType = "Normal";
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3851879866U)
-					{
-						if (num != 3857915237U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "BigBomb"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("BigBomb");
-						this.questItem = true;
-						this.shadowOffset = 2;
-						this.stackable = true;
-						this.canHaveStartingOwner = false;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "ParalyzerTrap"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("ParalyzerTrap");
-						this.itemType = "WeaponThrown";
-						this.weaponCode = weaponType.WeaponThrown;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonViolent");
-						this.isWeapon = true;
-						this.hierarchy = 35f;
-						this.itemValue = 20;
-						this.initCount = 3;
-						this.rewardCount = 5;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.throwDistance = 4;
-						this.touchDamage = 0;
-						this.noSoundOnAgentHit = true;
-						this.specialDamage = true;
-						this.statusEffect = "Paralyzed";
-						this.dontAutomaticallySelect = true;
-						this.shadowOffset = 1;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 3939699458U)
-				{
-					if (num <= 3871876529U)
-					{
-						if (num != 3863828683U)
-						{
-							if (num != 3871876529U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "HackerGlasses"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("HackerGlasses");
-							this.itemType = "Wearable";
-							this.isArmorHead = true;
-							this.permanentHeadPiece = true;
-							this.behindHair = true;
-							this.cantShowHair = false;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "WerewolfLunge"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("WerewolfLunge");
-							goto IL_8C14;
-						}
-					}
-					else if (num != 3899362068U)
-					{
-						if (num != 3939699458U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "RateOfFireMod"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("RateOfFireMod");
-						this.itemType = "Combine";
-						this.Categories.Add("Weapons");
-						this.Categories.Add("GunAccessory");
-						this.Categories.Add("Guns");
-						this.hierarchy = 0f;
-						this.itemValue = 50;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.shadowOffset = 1;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Wrench"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Wrench");
+						this.LoadItemSprite("BaseballBat");
 						this.itemType = "WeaponMelee";
 						this.weaponCode = weaponType.WeaponMelee;
-						this.Categories.Add("Supplies");
 						this.Categories.Add("Weapons");
 						this.isWeapon = true;
-						this.hierarchy = 13f;
-						this.hierarchy2 = 2f;
-						this.itemValue = 40;
+						this.hierarchy = 5f;
+						this.itemValue = 50;
 						this.initCount = 100;
 						this.rewardCount = 200;
 						this.stackable = true;
 						this.meleeDamage = 8;
 						this.throwDamage = 0;
-						this.shadowOffset = 1;
+						this.shadowOffset = 0;
 						this.hitSoundType = "Normal";
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
 				}
-				else if (num <= 3958428252U)
+				else if (num != 3851879866U)
 				{
-					if (num != 3956415794U)
+					if (num != 3857915237U)
 					{
-						if (num != 3958428252U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "CircuitBoard"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("CircuitBoard");
-						this.questItem = true;
-						this.shadowOffset = 0;
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
-					else
+					if (!(text == "BigBomb"))
 					{
-						if (!(text == "FireExtinguisher"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("FireExtinguisher");
-						this.itemType = "WeaponProjectile";
-						this.weaponCode = weaponType.WeaponProjectile;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonViolent");
-						this.Categories.Add("NonStandardWeapons2");
-						this.Categories.Add("NPCsCantPickUp");
-						this.isWeapon = true;
-						this.rapidFire = true;
-						this.shortRangeProjectile = true;
-						this.longerRapidFire = true;
-						this.hierarchy = 26f;
-						this.itemValue = 50;
-						this.initCount = 80;
-						this.initCountAI = 80;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.dontAutomaticallySelect = true;
-						this.dontSelectNPC = true;
-						this.shadowOffset = 2;
-						this.gunKnockback = 5;
-						this.doesNoDamage = true;
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
-				}
-				else if (num != 3985696913U)
-				{
-					if (num != 4015435100U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "DeliveryApp"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("DeliveryApp");
-					this.itemType = "Tool";
-					this.Categories.Add("Technology");
-					this.Categories.Add("Usable");
-					this.hierarchy = 0f;
-					this.itemValue = 0;
-					this.initCount = 1;
-					this.stackable = false;
-					this.throwDamage = 0;
-					this.shadowOffset = 0;
-					this.goesInToolbar = true;
-					this.cantDrop = true;
-					this.characterExclusive = true;
-					goto IL_8C14;
-				}
-				else
-				{
-					if (!(text == "Charge"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("Charge");
-					goto IL_8C14;
-				}
-			}
-			else if (num <= 4106657569U)
-			{
-				if (num <= 4056824405U)
-				{
-					if (num != 4020828622U)
-					{
-						if (num != 4038978055U)
-						{
-							if (num != 4056824405U)
-							{
-								goto IL_8C14;
-							}
-							if (!(text == "SlaveHelmet"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("SlaveHelmet");
-							this.itemType = "Wearable";
-							this.Categories.Add("Weapons");
-							this.Categories.Add("Supplies");
-							this.isArmorHead = true;
-							this.behindHair = false;
-							this.cantShowHair = false;
-							this.hierarchy = 0f;
-							this.itemValue = 0;
-							this.initCount = 100;
-							this.stackable = false;
-							this.throwDamage = 0;
-							this.dontAutomaticallySelect = true;
-							this.shadowOffset = 8;
-							goto IL_8C14;
-						}
-						else
-						{
-							if (!(text == "ZombieReanimator"))
-							{
-								goto IL_8C14;
-							}
-							this.LoadItemSprite("NoImage");
-							this.itemType = "Tool";
-							this.Categories.Add("Weird");
-							this.hierarchy = 0f;
-							this.itemValue = 5;
-							this.stackable = false;
-							this.throwDamage = 0;
-							goto IL_8C14;
-						}
-					}
-					else
-					{
-						if (!(text == "DoctorHeadLamp"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("DoctorHeadLamp");
-						this.itemType = "Wearable";
-						this.isArmorHead = true;
-						this.permanentHeadPiece = true;
-						this.behindHair = false;
-						this.cantShowHair = false;
-						goto IL_8C14;
-					}
-				}
-				else if (num <= 4072388139U)
-				{
-					if (num != 4061797906U)
-					{
-						if (num != 4072388139U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "TranquilizerGun"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("TranquilizerGun");
-						this.itemType = "WeaponProjectile";
-						this.weaponCode = weaponType.WeaponProjectile;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonViolent");
-						this.Categories.Add("NonStandardWeapons2");
-						this.Categories.Add("NPCsCantPickUp");
-						this.isWeapon = true;
-						this.hierarchy = 19.5f;
-						this.itemValue = 120;
-						this.initCount = 8;
-						this.initCountAI = 8;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.dontAutomaticallySelect = true;
-						this.thiefCantSteal = true;
-						this.shadowOffset = 2;
-						this.doesNoDamage = true;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "SixLeafClover"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("SixLeafClover");
-						this.itemType = "Tool";
-						this.Categories.Add("Passive");
-						this.hierarchy = 0f;
-						this.itemValue = 200;
-						this.initCount = 1;
-						this.rewardCount = 1;
-						this.stackable = false;
-						this.throwDamage = 0;
-						this.shadowOffset = 0;
-						this.notInLoadoutMachine = true;
-						goto IL_8C14;
-					}
-				}
-				else if (num != 4093727948U)
-				{
-					if (num != 4106657569U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "TripMine"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("NoImage");
-					this.itemType = "WeaponThrown";
-					this.weaponCode = weaponType.WeaponThrown;
-					this.Categories.Add("Weapons");
-					this.isWeapon = true;
-					this.hierarchy = 34f;
-					this.itemValue = 50;
-					this.initCount = 1;
-					this.rewardCount = 3;
+					this.LoadItemSprite("BigBomb");
+					this.questItem = true;
+					this.shadowOffset = 2;
 					this.stackable = true;
-					this.throwDamage = 0;
-					this.dontAutomaticallySelect = true;
-					this.shadowOffset = 5;
-					this.throwDistance = 4;
-					goto IL_8C14;
+					this.canHaveStartingOwner = false;
+					goto IL_8C0E;
 				}
 				else
 				{
-					if (!(text == "FireHelmet"))
+					if (!(text == "ParalyzerTrap"))
 					{
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
-					this.LoadItemSprite("FireHelmet");
-					this.itemType = "Wearable";
-					this.isArmorHead = true;
-					this.permanentHeadPiece = true;
-					this.behindHair = false;
-					this.cantShowHair = true;
-					goto IL_8C14;
-				}
-			}
-			else if (num <= 4211117059U)
-			{
-				if (num <= 4171928941U)
-				{
-					if (num != 4160798276U)
-					{
-						if (num != 4171928941U)
-						{
-							goto IL_8C14;
-						}
-						if (!(text == "GhostBlaster"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("GhostBlaster");
-						this.itemType = "WeaponProjectile";
-						this.weaponCode = weaponType.WeaponProjectile;
-						this.Categories.Add("Weapons");
-						this.Categories.Add("NonStandardWeapons");
-						this.Categories.Add("NPCsCantPickUp");
-						this.isWeapon = true;
-						this.rapidFire = true;
-						this.hierarchy = 27f;
-						this.itemValue = 120;
-						this.initCount = 250;
-						this.initCountAI = 250;
-						this.stackable = true;
-						this.throwDamage = 0;
-						this.dontAutomaticallySelect = true;
-						this.shadowOffset = 2;
-						this.doesNoDamage = true;
-						goto IL_8C14;
-					}
-					else
-					{
-						if (!(text == "Evidence"))
-						{
-							goto IL_8C14;
-						}
-						this.LoadItemSprite("Evidence");
-						this.questItem = true;
-						this.shadowOffset = 2;
-						goto IL_8C14;
-					}
-				}
-				else if (num != 4201059059U)
-				{
-					if (num != 4211117059U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "SlaveHelmetRemote"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("RemoteControl");
-					this.itemType = "Tool";
-					this.Categories.Add("Technology");
-					this.Categories.Add("Usable");
-					this.hierarchy = 0f;
-					this.itemValue = 0;
-					this.stackable = false;
-					this.throwDamage = 0;
-					this.shadowOffset = 1;
-					this.goesInToolbar = true;
-					this.stackable = true;
-					this.hasCharges = true;
-					this.cantDropSpecificCharacter = "Slavemaster";
-					this.characterExclusiveSpecificCharacter = "Slavemaster";
-					this.notInLoadoutMachine = true;
-					goto IL_8C14;
-				}
-				else
-				{
-					if (!(text == "BalletShoes"))
-					{
-						goto IL_8C14;
-					}
-					goto IL_3294;
-				}
-			}
-			else if (num <= 4247431801U)
-			{
-				if (num != 4245105032U)
-				{
-					if (num != 4247431801U)
-					{
-						goto IL_8C14;
-					}
-					if (!(text == "GrenadeDizzy"))
-					{
-						goto IL_8C14;
-					}
-					this.LoadItemSprite("GrenadeDizzy");
+					this.LoadItemSprite("ParalyzerTrap");
 					this.itemType = "WeaponThrown";
 					this.weaponCode = weaponType.WeaponThrown;
 					this.Categories.Add("Weapons");
 					this.Categories.Add("NonViolent");
 					this.isWeapon = true;
-					this.hierarchy = 32.3f;
-					this.itemValue = 15;
-					this.initCount = 5;
-					this.rewardCount = 6;
+					this.hierarchy = 35f;
+					this.itemValue = 20;
+					this.initCount = 3;
+					this.rewardCount = 5;
 					this.stackable = true;
-					this.incendiaryDamage = true;
 					this.throwDamage = 0;
-					this.throwDistance = 6;
+					this.throwDistance = 4;
+					this.touchDamage = 0;
+					this.noSoundOnAgentHit = true;
+					this.specialDamage = true;
+					this.statusEffect = "Paralyzed";
 					this.dontAutomaticallySelect = true;
-					this.shadowOffset = 2;
-					goto IL_8C14;
+					this.shadowOffset = 1;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 3939699458U)
+			{
+				if (num <= 3871876529U)
+				{
+					if (num != 3863828683U)
+					{
+						if (num != 3871876529U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "HackerGlasses"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("HackerGlasses");
+						this.itemType = "Wearable";
+						this.isArmorHead = true;
+						this.permanentHeadPiece = true;
+						this.behindHair = true;
+						this.cantShowHair = false;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "WerewolfLunge"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("WerewolfLunge");
+						goto IL_8C0E;
+					}
+				}
+				else if (num != 3899362068U)
+				{
+					if (num != 3939699458U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "RateOfFireMod"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("RateOfFireMod");
+					this.itemType = "Combine";
+					this.Categories.Add("Weapons");
+					this.Categories.Add("GunAccessory");
+					this.Categories.Add("Guns");
+					this.hierarchy = 0f;
+					this.itemValue = 50;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.shadowOffset = 1;
+					goto IL_8C0E;
 				}
 				else
 				{
-					if (!(text == "WerewolfTransform"))
+					if (!(text == "Wrench"))
 					{
-						goto IL_8C14;
+						goto IL_8C0E;
 					}
-					this.LoadItemSprite("WerewolfTransform");
-					this.lowCountThreshold = 100;
-					this.initCount = 0;
+					this.LoadItemSprite("Wrench");
+					this.itemType = "WeaponMelee";
+					this.weaponCode = weaponType.WeaponMelee;
+					this.Categories.Add("Supplies");
+					this.Categories.Add("Weapons");
+					this.isWeapon = true;
+					this.hierarchy = 13f;
+					this.hierarchy2 = 2f;
+					this.itemValue = 40;
+					this.initCount = 100;
+					this.rewardCount = 200;
 					this.stackable = true;
-					goto IL_8C14;
+					this.meleeDamage = 8;
+					this.throwDamage = 0;
+					this.shadowOffset = 1;
+					this.hitSoundType = "Normal";
+					goto IL_8C0E;
 				}
 			}
-			else if (num != 4261922234U)
+			else if (num <= 3958428252U)
 			{
-				if (num != 4274689386U)
+				if (num != 3956415794U)
 				{
-					goto IL_8C14;
+					if (num != 3958428252U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "CircuitBoard"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("CircuitBoard");
+					this.questItem = true;
+					this.shadowOffset = 0;
+					goto IL_8C0E;
 				}
-				if (!(text == "Cologne"))
+				else
 				{
-					goto IL_8C14;
+					if (!(text == "FireExtinguisher"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("FireExtinguisher");
+					this.itemType = "WeaponProjectile";
+					this.weaponCode = weaponType.WeaponProjectile;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonViolent");
+					this.Categories.Add("NonStandardWeapons2");
+					this.Categories.Add("NPCsCantPickUp");
+					this.isWeapon = true;
+					this.rapidFire = true;
+					this.shortRangeProjectile = true;
+					this.longerRapidFire = true;
+					this.hierarchy = 26f;
+					this.itemValue = 50;
+					this.initCount = 80;
+					this.initCountAI = 80;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.dontAutomaticallySelect = true;
+					this.dontSelectNPC = true;
+					this.shadowOffset = 2;
+					this.gunKnockback = 5;
+					this.doesNoDamage = true;
+					goto IL_8C0E;
 				}
 			}
-			else
+			else if (num != 3985696913U)
 			{
-				if (!(text == "MemoryEraser"))
+				if (num != 4015435100U)
 				{
-					goto IL_8C14;
+					goto IL_8C0E;
 				}
-				this.LoadItemSprite("MemoryEraser");
+				if (!(text == "DeliveryApp"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("DeliveryApp");
 				this.itemType = "Tool";
 				this.Categories.Add("Technology");
 				this.Categories.Add("Usable");
-				this.Categories.Add("Social");
 				this.hierarchy = 0f;
-				this.itemValue = 40;
+				this.itemValue = 0;
 				this.initCount = 1;
-				this.rewardCount = 1;
-				this.stackable = true;
+				this.stackable = false;
 				this.throwDamage = 0;
 				this.shadowOffset = 0;
 				this.goesInToolbar = true;
-				goto IL_8C14;
+				this.cantDrop = true;
+				this.characterExclusive = true;
+				goto IL_8C0E;
 			}
-			this.LoadItemSprite("Cologne");
-			this.itemType = "Consumable";
-			this.Categories.Add("Drugs");
+			else
+			{
+				if (!(text == "Charge"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("Charge");
+				goto IL_8C0E;
+			}
+		}
+		else if (num <= 4106657569U)
+		{
+			if (num <= 4056824405U)
+			{
+				if (num != 4020828622U)
+				{
+					if (num != 4038978055U)
+					{
+						if (num != 4056824405U)
+						{
+							goto IL_8C0E;
+						}
+						if (!(text == "SlaveHelmet"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("SlaveHelmet");
+						this.itemType = "Wearable";
+						this.Categories.Add("Weapons");
+						this.Categories.Add("Supplies");
+						this.isArmorHead = true;
+						this.behindHair = false;
+						this.cantShowHair = false;
+						this.hierarchy = 0f;
+						this.itemValue = 0;
+						this.initCount = 100;
+						this.stackable = false;
+						this.throwDamage = 0;
+						this.dontAutomaticallySelect = true;
+						this.shadowOffset = 8;
+						goto IL_8C0E;
+					}
+					else
+					{
+						if (!(text == "ZombieReanimator"))
+						{
+							goto IL_8C0E;
+						}
+						this.LoadItemSprite("NoImage");
+						this.itemType = "Tool";
+						this.Categories.Add("Weird");
+						this.hierarchy = 0f;
+						this.itemValue = 5;
+						this.stackable = false;
+						this.throwDamage = 0;
+						goto IL_8C0E;
+					}
+				}
+				else
+				{
+					if (!(text == "DoctorHeadLamp"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("DoctorHeadLamp");
+					this.itemType = "Wearable";
+					this.isArmorHead = true;
+					this.permanentHeadPiece = true;
+					this.behindHair = false;
+					this.cantShowHair = false;
+					goto IL_8C0E;
+				}
+			}
+			else if (num <= 4072388139U)
+			{
+				if (num != 4061797906U)
+				{
+					if (num != 4072388139U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "TranquilizerGun"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("TranquilizerGun");
+					this.itemType = "WeaponProjectile";
+					this.weaponCode = weaponType.WeaponProjectile;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonViolent");
+					this.Categories.Add("NonStandardWeapons2");
+					this.Categories.Add("NPCsCantPickUp");
+					this.isWeapon = true;
+					this.hierarchy = 19.5f;
+					this.itemValue = 120;
+					this.initCount = 8;
+					this.initCountAI = 8;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.dontAutomaticallySelect = true;
+					this.thiefCantSteal = true;
+					this.shadowOffset = 2;
+					this.doesNoDamage = true;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "SixLeafClover"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("SixLeafClover");
+					this.itemType = "Tool";
+					this.Categories.Add("Passive");
+					this.hierarchy = 0f;
+					this.itemValue = 200;
+					this.initCount = 1;
+					this.rewardCount = 1;
+					this.stackable = false;
+					this.throwDamage = 0;
+					this.shadowOffset = 0;
+					this.notInLoadoutMachine = true;
+					goto IL_8C0E;
+				}
+			}
+			else if (num != 4093727948U)
+			{
+				if (num != 4106657569U)
+				{
+					goto IL_8C0E;
+				}
+				if (!(text == "TripMine"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("NoImage");
+				this.itemType = "WeaponThrown";
+				this.weaponCode = weaponType.WeaponThrown;
+				this.Categories.Add("Weapons");
+				this.isWeapon = true;
+				this.hierarchy = 34f;
+				this.itemValue = 50;
+				this.initCount = 1;
+				this.rewardCount = 3;
+				this.stackable = true;
+				this.throwDamage = 0;
+				this.dontAutomaticallySelect = true;
+				this.shadowOffset = 5;
+				this.throwDistance = 4;
+				goto IL_8C0E;
+			}
+			else
+			{
+				if (!(text == "FireHelmet"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("FireHelmet");
+				this.itemType = "Wearable";
+				this.isArmorHead = true;
+				this.permanentHeadPiece = true;
+				this.behindHair = false;
+				this.cantShowHair = true;
+				goto IL_8C0E;
+			}
+		}
+		else if (num <= 4211117059U)
+		{
+			if (num <= 4171928941U)
+			{
+				if (num != 4160798276U)
+				{
+					if (num != 4171928941U)
+					{
+						goto IL_8C0E;
+					}
+					if (!(text == "GhostBlaster"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("GhostBlaster");
+					this.itemType = "WeaponProjectile";
+					this.weaponCode = weaponType.WeaponProjectile;
+					this.Categories.Add("Weapons");
+					this.Categories.Add("NonStandardWeapons");
+					this.Categories.Add("NPCsCantPickUp");
+					this.isWeapon = true;
+					this.rapidFire = true;
+					this.hierarchy = 27f;
+					this.itemValue = 120;
+					this.initCount = 250;
+					this.initCountAI = 250;
+					this.stackable = true;
+					this.throwDamage = 0;
+					this.dontAutomaticallySelect = true;
+					this.shadowOffset = 2;
+					this.doesNoDamage = true;
+					goto IL_8C0E;
+				}
+				else
+				{
+					if (!(text == "Evidence"))
+					{
+						goto IL_8C0E;
+					}
+					this.LoadItemSprite("Evidence");
+					this.questItem = true;
+					this.shadowOffset = 2;
+					goto IL_8C0E;
+				}
+			}
+			else if (num != 4201059059U)
+			{
+				if (num != 4211117059U)
+				{
+					goto IL_8C0E;
+				}
+				if (!(text == "SlaveHelmetRemote"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("RemoteControl");
+				this.itemType = "Tool";
+				this.Categories.Add("Technology");
+				this.Categories.Add("Usable");
+				this.hierarchy = 0f;
+				this.itemValue = 0;
+				this.stackable = false;
+				this.throwDamage = 0;
+				this.shadowOffset = 1;
+				this.goesInToolbar = true;
+				this.stackable = true;
+				this.hasCharges = true;
+				this.cantDropSpecificCharacter = "Slavemaster";
+				this.characterExclusiveSpecificCharacter = "Slavemaster";
+				this.notInLoadoutMachine = true;
+				goto IL_8C0E;
+			}
+			else
+			{
+				if (!(text == "BalletShoes"))
+				{
+					goto IL_8C0E;
+				}
+				goto IL_328E;
+			}
+		}
+		else if (num <= 4247431801U)
+		{
+			if (num != 4245105032U)
+			{
+				if (num != 4247431801U)
+				{
+					goto IL_8C0E;
+				}
+				if (!(text == "GrenadeDizzy"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("GrenadeDizzy");
+				this.itemType = "WeaponThrown";
+				this.weaponCode = weaponType.WeaponThrown;
+				this.Categories.Add("Weapons");
+				this.Categories.Add("NonViolent");
+				this.isWeapon = true;
+				this.hierarchy = 32.3f;
+				this.itemValue = 15;
+				this.initCount = 5;
+				this.rewardCount = 6;
+				this.stackable = true;
+				this.incendiaryDamage = true;
+				this.throwDamage = 0;
+				this.throwDistance = 6;
+				this.dontAutomaticallySelect = true;
+				this.shadowOffset = 2;
+				goto IL_8C0E;
+			}
+			else
+			{
+				if (!(text == "WerewolfTransform"))
+				{
+					goto IL_8C0E;
+				}
+				this.LoadItemSprite("WerewolfTransform");
+				this.lowCountThreshold = 100;
+				this.initCount = 0;
+				this.stackable = true;
+				goto IL_8C0E;
+			}
+		}
+		else if (num != 4261922234U)
+		{
+			if (num != 4274689386U)
+			{
+				goto IL_8C0E;
+			}
+			if (!(text == "Cologne"))
+			{
+				goto IL_8C0E;
+			}
+		}
+		else
+		{
+			if (!(text == "MemoryEraser"))
+			{
+				goto IL_8C0E;
+			}
+			this.LoadItemSprite("MemoryEraser");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
 			this.Categories.Add("Social");
 			this.hierarchy = 0f;
-			this.itemValue = 100;
+			this.itemValue = 40;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.statusEffect = "NiceSmelling";
+			this.shadowOffset = 0;
 			this.goesInToolbar = true;
-			goto IL_8C14;
-			IL_3294:
-			this.LoadItemSprite("NoImage");
-			this.itemType = "Wearable";
-			this.Categories.Add("Weapons");
-			this.isArmor = true;
-			this.hierarchy = 5f;
-			this.itemValue = 5;
-			this.stackable = false;
-			this.throwDamage = 0;
-			this.speedMod = 1;
-			if (!this.contents.Contains("SpeedPlus1"))
-			{
-				this.contents.Add("SpeedPlus1");
-			}
+			goto IL_8C0E;
 		}
-		IL_8C14:
+		this.LoadItemSprite("Cologne");
+		this.itemType = "Consumable";
+		this.Categories.Add("Drugs");
+		this.Categories.Add("Social");
+		this.hierarchy = 0f;
+		this.itemValue = 100;
+		this.initCount = 1;
+		this.rewardCount = 1;
+		this.stackable = true;
+		this.throwDamage = 0;
+		this.statusEffect = "NiceSmelling";
+		this.goesInToolbar = true;
+		goto IL_8C0E;
+		IL_328E:
+		this.LoadItemSprite("NoImage");
+		this.itemType = "Wearable";
+		this.Categories.Add("Weapons");
+		this.isArmor = true;
+		this.hierarchy = 5f;
+		this.itemValue = 5;
+		this.stackable = false;
+		this.throwDamage = 0;
+		this.speedMod = 1;
+		if (!this.contents.Contains("SpeedPlus1"))
+		{
+			this.contents.Add("SpeedPlus1");
+		}
+		IL_8C0E:
 		if (this.weaponCode == weaponType.WeaponProjectile)
 		{
 			if (this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") && !this.Categories.Contains("NonStandardWeapons") && !this.Categories.Contains("NonStandardWeapons2"))

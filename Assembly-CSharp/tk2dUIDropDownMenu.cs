@@ -204,7 +204,7 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 
 	private tk2dUIDropDownItem CreateAnotherDropDownItem()
 	{
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.dropDownItemTemplate.gameObject);
+		GameObject gameObject = Object.Instantiate<GameObject>(this.dropDownItemTemplate.gameObject);
 		gameObject.name = "DropDownItem";
 		gameObject.transform.parent = base.transform;
 		gameObject.transform.localPosition = this.dropDownItemTemplate.transform.localPosition;

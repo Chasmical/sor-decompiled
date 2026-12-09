@@ -113,7 +113,7 @@ public class Crate : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null && buttonText == "UseCrowbar")
+		if (buttonText == "UseCrowbar")
 		{
 			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Opening"));
 			return;
@@ -123,8 +123,7 @@ public class Crate : ObjectReal
 
 	public override void FinishedOperating()
 	{
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null && invItemName == "Crowbar")
+		if (this.operatingItem.invItemName == "Crowbar")
 		{
 			this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
 			this.UnlockCrate();
@@ -144,7 +143,7 @@ public class Crate : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "Unlock")
+		if (!this.noMoreObjectActions && myAction == "Unlock")
 		{
 			this.UnlockCrate();
 		}
@@ -185,15 +184,15 @@ public class Crate : ObjectReal
 				int count = list.Count;
 				if (this.gc.streamingWorld)
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 				}
 				else
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				}
 				while (list.Count > count - 3)
 				{
-					int num = global::UnityEngine.Random.Range(0, list.Count);
+					int num = Random.Range(0, list.Count);
 					list2.Add(list[num]);
 					list.RemoveAt(num);
 				}
@@ -203,74 +202,71 @@ public class Crate : ObjectReal
 					invItem.invItemName = list2[i];
 					invItem.SetupDetails(false);
 					string text = list2[i];
-					if (text != null)
+					uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num2 <= 557795617U)
 					{
-						uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
-						if (num2 <= 557795617U)
+						if (num2 <= 160423167U)
 						{
-							if (num2 <= 160423167U)
+							if (num2 != 154522027U)
 							{
-								if (num2 != 154522027U)
+								if (num2 == 160423167U)
 								{
-									if (num2 == 160423167U)
+									if (text == "FirstAidKit")
 									{
-										if (text == "FirstAidKit")
-										{
-											invItem.invItemCount = 1;
-										}
-									}
-								}
-								else if (text == "BulletproofVest")
-								{
-									invItem.invItemCount = invItem.initCount;
-								}
-							}
-							else if (num2 != 264454281U)
-							{
-								if (num2 == 557795617U)
-								{
-									if (text == "RocketLauncher")
-									{
-										invItem.invItemCount = invItem.initCount;
+										invItem.invItemCount = 1;
 									}
 								}
 							}
-							else if (text == "Sledgehammer")
+							else if (text == "BulletproofVest")
 							{
 								invItem.invItemCount = invItem.initCount;
 							}
 						}
-						else if (num2 <= 913360285U)
+						else if (num2 != 264454281U)
 						{
-							if (num2 != 776091476U)
+							if (num2 == 557795617U)
 							{
-								if (num2 == 913360285U)
+								if (text == "RocketLauncher")
 								{
-									if (text == "Grenade")
-									{
-										invItem.invItemCount = 8;
-									}
+									invItem.invItemCount = invItem.initCount;
 								}
 							}
-							else if (text == "TimeBomb")
-							{
-								invItem.invItemCount = 1;
-							}
 						}
-						else if (num2 != 2423464380U)
+						else if (text == "Sledgehammer")
 						{
-							if (num2 == 2652616719U)
+							invItem.invItemCount = invItem.initCount;
+						}
+					}
+					else if (num2 <= 913360285U)
+					{
+						if (num2 != 776091476U)
+						{
+							if (num2 == 913360285U)
 							{
-								if (text == "LandMine")
+								if (text == "Grenade")
 								{
 									invItem.invItemCount = 8;
 								}
 							}
 						}
-						else if (text == "MachineGun")
+						else if (text == "TimeBomb")
 						{
-							invItem.invItemCount = invItem.initCount;
+							invItem.invItemCount = 1;
 						}
+					}
+					else if (num2 != 2423464380U)
+					{
+						if (num2 == 2652616719U)
+						{
+							if (text == "LandMine")
+							{
+								invItem.invItemCount = 8;
+							}
+						}
+					}
+					else if (text == "MachineGun")
+					{
+						invItem.invItemCount = invItem.initCount;
 					}
 					this.objectInvDatabase.AddItem(invItem);
 				}
@@ -289,11 +285,11 @@ public class Crate : ObjectReal
 			{
 				if (this.gc.streamingWorld)
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 				}
 				else
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				}
 				string text2 = this.gc.Choose<string>("Syringe", "Syringe", new string[] { "Syringe", "Syringe", "Syringe", "Syringe", "Syringe", "Syringe", "Giantizer", "Shrinker", "RagePoison", "ElectroPill" });
 				InvItem invItem3 = new InvItem();

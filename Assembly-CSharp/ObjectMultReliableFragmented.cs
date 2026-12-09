@@ -1,7 +1,6 @@
 ﻿using System;
-using UnityEngine.Networking;
+using Mirror;
 
-[NetworkSettings(channel = 2, sendInterval = 0.1f)]
 public class ObjectMultReliableFragmented : NetworkBehaviour
 {
 	private GameController gc;
@@ -17,32 +16,15 @@ public class ObjectMultReliableFragmented : NetworkBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.syncInterval = 0f;
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
 		this.agent = base.GetComponent<Agent>();
 		this.objectReal = base.GetComponent<ObjectReal>();
 		this.item = base.GetComponent<Item>();
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
-	}
-
-	public override int GetNetworkChannel()
-	{
-		return 2;
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag;
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-	}
-
-	public override void PreStartClient()
-	{
+		return true;
 	}
 }

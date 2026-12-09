@@ -956,7 +956,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 		{
 			flag = false;
 		}
-		if (flag && myButton != null)
+		if (flag)
 		{
 			if (myButton == "Inventory")
 			{
@@ -1163,11 +1163,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 						Debug.Log("CmdStopInteract " + ((this != null) ? this.ToString() : null));
 						if (component.simpleObject)
 						{
-							this.agent.objectMult.CallCmdStopInteractSimpleObject(component.tr.position);
+							this.agent.objectMult.CmdStopInteractSimpleObject(component.tr.position);
 						}
 						else
 						{
-							this.agent.objectMult.CallCmdStopInteract(component.objectNetID);
+							this.agent.objectMult.CmdStopInteract(component.objectNetID);
 						}
 					}
 				}
@@ -1589,7 +1589,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 		this.HideExtraInfoAndMinimap();
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
 		{
-			this.agent.objectMult.CallCmdOpenQuestSheet();
+			this.agent.objectMult.CmdOpenQuestSheet();
 		}
 		this.gc.mainGUI.invInterface.DirtySlots();
 	}
@@ -2513,7 +2513,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 					this.doingInitialCharacterSelect = false;
 					if (!this.gc.serverPlayer)
 					{
-						this.gc.playerAgent.objectMult.CallCmdCheckIfOnHomeBaseCharacterSelect();
+						this.gc.playerAgent.objectMult.CmdCheckIfOnHomeBaseCharacterSelect();
 					}
 				}
 			}
@@ -3051,751 +3051,742 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 
 	public GameObject GetInterfaceGO(string interfaceType)
 	{
-		if (interfaceType != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
+		if (num <= 1510512515U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
-			if (num <= 1510512515U)
+			if (num <= 894680804U)
 			{
-				if (num <= 894680804U)
+				if (num <= 154659949U)
 				{
-					if (num <= 154659949U)
+					if (num != 60315517U)
 					{
-						if (num != 60315517U)
+						if (num == 154659949U)
 						{
-							if (num == 154659949U)
+							if (interfaceType == "OperatingBar")
 							{
-								if (interfaceType == "OperatingBar")
-								{
-									return this.agent.operatingBar.go;
-								}
+								return this.agent.operatingBar.go;
 							}
 						}
-						else if (interfaceType == "UseOn")
-						{
-							return this.agent.worldSpaceGUI.useOn;
-						}
 					}
-					else if (num != 356643921U)
+					else if (interfaceType == "UseOn")
 					{
-						if (num != 426897295U)
-						{
-							if (num == 894680804U)
-							{
-								if (interfaceType == "Minimap")
-								{
-									return this.gc.minimap.gameObject;
-								}
-							}
-						}
-						else if (interfaceType == "ItemButtons")
-						{
-							return this.invInterface.itemButtons.gameObject;
-						}
-					}
-					else if (interfaceType == "CreditsList")
-					{
-						return this.creditsList.gameObject;
+						return this.agent.worldSpaceGUI.useOn;
 					}
 				}
-				else if (num <= 1124016704U)
+				else if (num != 356643921U)
 				{
-					if (num != 903452078U)
+					if (num != 426897295U)
 					{
-						if (num != 1040536566U)
+						if (num == 894680804U)
 						{
-							if (num == 1124016704U)
+							if (interfaceType == "Minimap")
 							{
-								if (interfaceType == "QuestSheet")
-								{
-									return this.questSheet.gameObject;
-								}
-							}
-						}
-						else if (interfaceType == "Chest")
-						{
-							return this.agent.worldSpaceGUI.chest;
-						}
-					}
-					else if (interfaceType == "SetSeed")
-					{
-						return this.setSeed.gameObject;
-					}
-				}
-				else if (num != 1435393912U)
-				{
-					if (num != 1498389726U)
-					{
-						if (num == 1510512515U)
-						{
-							if (interfaceType == "ScrollingMenu")
-							{
-								return this.scrollingMenu.gameObject;
+								return this.gc.minimap.gameObject;
 							}
 						}
 					}
-					else if (interfaceType == "BigImage")
+					else if (interfaceType == "ItemButtons")
 					{
-						return this.bigImage.gameObject;
+						return this.invInterface.itemButtons.gameObject;
 					}
 				}
-				else if (interfaceType == "CharacterSelect")
+				else if (interfaceType == "CreditsList")
 				{
-					return this.characterSelect.gameObject;
+					return this.creditsList.gameObject;
 				}
 			}
-			else if (num <= 2851696708U)
+			else if (num <= 1124016704U)
 			{
-				if (num <= 1920345875U)
+				if (num != 903452078U)
 				{
-					if (num != 1904280917U)
+					if (num != 1040536566U)
 					{
-						if (num == 1920345875U)
+						if (num == 1124016704U)
 						{
-							if (interfaceType == "ScrollingMenuPersonal")
+							if (interfaceType == "QuestSheet")
 							{
-								return this.scrollingMenuPersonal.gameObject;
+								return this.questSheet.gameObject;
 							}
 						}
 					}
-					else if (interfaceType == "NPCChest")
+					else if (interfaceType == "Chest")
 					{
-						return this.agent.worldSpaceGUI.npcChest;
+						return this.agent.worldSpaceGUI.chest;
 					}
 				}
-				else if (num != 2171697849U)
+				else if (interfaceType == "SetSeed")
 				{
-					if (num != 2514093331U)
-					{
-						if (num == 2851696708U)
-						{
-							if (interfaceType == "ArcadeGUI")
-							{
-								return this.arcadeGUI.gameObject;
-							}
-						}
-					}
-					else if (interfaceType == "CharacterSheet")
-					{
-						return this.characterSheet.gameObject;
-					}
-				}
-				else if (interfaceType == "CharacterCreation")
-				{
-					return this.characterCreation.gameObject;
+					return this.setSeed.gameObject;
 				}
 			}
-			else if (num <= 3526775240U)
+			else if (num != 1435393912U)
 			{
-				if (num != 3024060244U)
+				if (num != 1498389726U)
 				{
-					if (num != 3369262303U)
+					if (num == 1510512515U)
 					{
-						if (num == 3526775240U)
+						if (interfaceType == "ScrollingMenu")
 						{
-							if (interfaceType == "StatsScreen")
-							{
-								return this.statsScreen.gameObject;
-							}
-						}
-					}
-					else if (interfaceType == "Inventory")
-					{
-						return this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
-					}
-				}
-				else if (interfaceType == "DialogueBox")
-				{
-					return this.dialogueBox.gameObject;
-				}
-			}
-			else if (num != 3561368323U)
-			{
-				if (num != 3669106585U)
-				{
-					if (num == 4272569488U)
-					{
-						if (interfaceType == "BigMessage")
-						{
-							return this.bigMessage.gameObject;
+							return this.scrollingMenu.gameObject;
 						}
 					}
 				}
-				else if (interfaceType == "ObjectNameDisplay")
+				else if (interfaceType == "BigImage")
 				{
-					return this.agent.worldSpaceGUI.objectNameDisplay;
+					return this.bigImage.gameObject;
 				}
 			}
-			else if (interfaceType == "ObjectButtons")
+			else if (interfaceType == "CharacterSelect")
 			{
-				return this.agent.worldSpaceGUI.objectButtons;
+				return this.characterSelect.gameObject;
 			}
+		}
+		else if (num <= 2851696708U)
+		{
+			if (num <= 1920345875U)
+			{
+				if (num != 1904280917U)
+				{
+					if (num == 1920345875U)
+					{
+						if (interfaceType == "ScrollingMenuPersonal")
+						{
+							return this.scrollingMenuPersonal.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "NPCChest")
+				{
+					return this.agent.worldSpaceGUI.npcChest;
+				}
+			}
+			else if (num != 2171697849U)
+			{
+				if (num != 2514093331U)
+				{
+					if (num == 2851696708U)
+					{
+						if (interfaceType == "ArcadeGUI")
+						{
+							return this.arcadeGUI.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "CharacterSheet")
+				{
+					return this.characterSheet.gameObject;
+				}
+			}
+			else if (interfaceType == "CharacterCreation")
+			{
+				return this.characterCreation.gameObject;
+			}
+		}
+		else if (num <= 3526775240U)
+		{
+			if (num != 3024060244U)
+			{
+				if (num != 3369262303U)
+				{
+					if (num == 3526775240U)
+					{
+						if (interfaceType == "StatsScreen")
+						{
+							return this.statsScreen.gameObject;
+						}
+					}
+				}
+				else if (interfaceType == "Inventory")
+				{
+					return this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
+				}
+			}
+			else if (interfaceType == "DialogueBox")
+			{
+				return this.dialogueBox.gameObject;
+			}
+		}
+		else if (num != 3561368323U)
+		{
+			if (num != 3669106585U)
+			{
+				if (num == 4272569488U)
+				{
+					if (interfaceType == "BigMessage")
+					{
+						return this.bigMessage.gameObject;
+					}
+				}
+			}
+			else if (interfaceType == "ObjectNameDisplay")
+			{
+				return this.agent.worldSpaceGUI.objectNameDisplay;
+			}
+		}
+		else if (interfaceType == "ObjectButtons")
+		{
+			return this.agent.worldSpaceGUI.objectButtons;
 		}
 		return null;
 	}
 
 	public bool IsInterfaceOpened(string interfaceType)
 	{
-		if (interfaceType != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
+		if (num <= 1510512515U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
-			if (num <= 1510512515U)
+			if (num <= 894680804U)
 			{
-				if (num <= 894680804U)
+				if (num <= 154659949U)
 				{
-					if (num <= 154659949U)
+					if (num != 60315517U)
 					{
-						if (num != 60315517U)
+						if (num == 154659949U)
 						{
-							if (num == 154659949U)
+							if (interfaceType == "OperatingBar")
 							{
-								if (interfaceType == "OperatingBar")
-								{
-									return this.openedOperatingBar;
-								}
+								return this.openedOperatingBar;
 							}
 						}
-						else if (interfaceType == "UseOn")
-						{
-							return this.agent.worldSpaceGUI.openedUseOn;
-						}
 					}
-					else if (num != 356643921U)
+					else if (interfaceType == "UseOn")
 					{
-						if (num != 426897295U)
-						{
-							if (num == 894680804U)
-							{
-								if (interfaceType == "Minimap")
-								{
-									return this.openedMinimap;
-								}
-							}
-						}
-						else if (interfaceType == "ItemButtons")
-						{
-							return this.openedItemButtons;
-						}
-					}
-					else if (interfaceType == "CreditsList")
-					{
-						return this.openedCreditsList;
+						return this.agent.worldSpaceGUI.openedUseOn;
 					}
 				}
-				else if (num <= 1124016704U)
+				else if (num != 356643921U)
 				{
-					if (num != 903452078U)
+					if (num != 426897295U)
 					{
-						if (num != 1040536566U)
+						if (num == 894680804U)
 						{
-							if (num == 1124016704U)
+							if (interfaceType == "Minimap")
 							{
-								if (interfaceType == "QuestSheet")
-								{
-									return this.openedQuestSheet;
-								}
-							}
-						}
-						else if (interfaceType == "Chest")
-						{
-							return this.agent.worldSpaceGUI.openedChest;
-						}
-					}
-					else if (interfaceType == "SetSeed")
-					{
-						return this.openedSetSeed;
-					}
-				}
-				else if (num != 1435393912U)
-				{
-					if (num != 1498389726U)
-					{
-						if (num == 1510512515U)
-						{
-							if (interfaceType == "ScrollingMenu")
-							{
-								return this.openedScrollingMenu;
+								return this.openedMinimap;
 							}
 						}
 					}
-					else if (interfaceType == "BigImage")
+					else if (interfaceType == "ItemButtons")
 					{
-						return this.openedBigImage;
+						return this.openedItemButtons;
 					}
 				}
-				else if (interfaceType == "CharacterSelect")
+				else if (interfaceType == "CreditsList")
 				{
-					return this.openedCharacterSelect;
+					return this.openedCreditsList;
 				}
 			}
-			else if (num <= 2851696708U)
+			else if (num <= 1124016704U)
 			{
-				if (num <= 1920345875U)
+				if (num != 903452078U)
 				{
-					if (num != 1904280917U)
+					if (num != 1040536566U)
 					{
-						if (num == 1920345875U)
+						if (num == 1124016704U)
 						{
-							if (interfaceType == "ScrollingMenuPersonal")
+							if (interfaceType == "QuestSheet")
 							{
-								return this.openedScrollingMenuPersonal;
+								return this.openedQuestSheet;
 							}
 						}
 					}
-					else if (interfaceType == "NPCChest")
+					else if (interfaceType == "Chest")
 					{
-						return this.agent.worldSpaceGUI.openedNPCChest;
+						return this.agent.worldSpaceGUI.openedChest;
 					}
 				}
-				else if (num != 2171697849U)
+				else if (interfaceType == "SetSeed")
 				{
-					if (num != 2514093331U)
-					{
-						if (num == 2851696708U)
-						{
-							if (interfaceType == "ArcadeGUI")
-							{
-								return this.openedArcadeGUI;
-							}
-						}
-					}
-					else if (interfaceType == "CharacterSheet")
-					{
-						return this.openedCharacterSheet;
-					}
-				}
-				else if (interfaceType == "CharacterCreation")
-				{
-					return this.openedCharacterCreation;
+					return this.openedSetSeed;
 				}
 			}
-			else if (num <= 3526775240U)
+			else if (num != 1435393912U)
 			{
-				if (num != 3024060244U)
+				if (num != 1498389726U)
 				{
-					if (num != 3369262303U)
+					if (num == 1510512515U)
 					{
-						if (num == 3526775240U)
+						if (interfaceType == "ScrollingMenu")
 						{
-							if (interfaceType == "StatsScreen")
-							{
-								return this.openedStatsScreen;
-							}
-						}
-					}
-					else if (interfaceType == "Inventory")
-					{
-						return this.openedInventory;
-					}
-				}
-				else if (interfaceType == "DialogueBox")
-				{
-					return this.openedDialogueBox;
-				}
-			}
-			else if (num != 3561368323U)
-			{
-				if (num != 3669106585U)
-				{
-					if (num == 4272569488U)
-					{
-						if (interfaceType == "BigMessage")
-						{
-							return this.openedBigMessage;
+							return this.openedScrollingMenu;
 						}
 					}
 				}
-				else if (interfaceType == "ObjectNameDisplay")
+				else if (interfaceType == "BigImage")
 				{
-					return this.agent.worldSpaceGUI.openedObjectNameDisplay;
+					return this.openedBigImage;
 				}
 			}
-			else if (interfaceType == "ObjectButtons")
+			else if (interfaceType == "CharacterSelect")
 			{
-				return this.agent.worldSpaceGUI.openedObjectButtons;
+				return this.openedCharacterSelect;
 			}
+		}
+		else if (num <= 2851696708U)
+		{
+			if (num <= 1920345875U)
+			{
+				if (num != 1904280917U)
+				{
+					if (num == 1920345875U)
+					{
+						if (interfaceType == "ScrollingMenuPersonal")
+						{
+							return this.openedScrollingMenuPersonal;
+						}
+					}
+				}
+				else if (interfaceType == "NPCChest")
+				{
+					return this.agent.worldSpaceGUI.openedNPCChest;
+				}
+			}
+			else if (num != 2171697849U)
+			{
+				if (num != 2514093331U)
+				{
+					if (num == 2851696708U)
+					{
+						if (interfaceType == "ArcadeGUI")
+						{
+							return this.openedArcadeGUI;
+						}
+					}
+				}
+				else if (interfaceType == "CharacterSheet")
+				{
+					return this.openedCharacterSheet;
+				}
+			}
+			else if (interfaceType == "CharacterCreation")
+			{
+				return this.openedCharacterCreation;
+			}
+		}
+		else if (num <= 3526775240U)
+		{
+			if (num != 3024060244U)
+			{
+				if (num != 3369262303U)
+				{
+					if (num == 3526775240U)
+					{
+						if (interfaceType == "StatsScreen")
+						{
+							return this.openedStatsScreen;
+						}
+					}
+				}
+				else if (interfaceType == "Inventory")
+				{
+					return this.openedInventory;
+				}
+			}
+			else if (interfaceType == "DialogueBox")
+			{
+				return this.openedDialogueBox;
+			}
+		}
+		else if (num != 3561368323U)
+		{
+			if (num != 3669106585U)
+			{
+				if (num == 4272569488U)
+				{
+					if (interfaceType == "BigMessage")
+					{
+						return this.openedBigMessage;
+					}
+				}
+			}
+			else if (interfaceType == "ObjectNameDisplay")
+			{
+				return this.agent.worldSpaceGUI.openedObjectNameDisplay;
+			}
+		}
+		else if (interfaceType == "ObjectButtons")
+		{
+			return this.agent.worldSpaceGUI.openedObjectButtons;
 		}
 		return false;
 	}
 
 	public void SetInterfaceActive(string interfaceType, bool active)
 	{
-		if (interfaceType != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
+		if (num <= 1510512515U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(interfaceType);
-			if (num <= 1510512515U)
+			if (num <= 894680804U)
 			{
-				if (num <= 894680804U)
+				if (num <= 154659949U)
 				{
-					if (num <= 154659949U)
+					if (num != 60315517U)
 					{
-						if (num != 60315517U)
+						if (num != 154659949U)
 						{
-							if (num != 154659949U)
-							{
-								return;
-							}
-							if (!(interfaceType == "OperatingBar"))
-							{
-								return;
-							}
-							this.agent.operatingBar.go.GetComponent<Canvas>().enabled = active;
 							return;
 						}
-						else
+						if (!(interfaceType == "OperatingBar"))
 						{
-							if (!(interfaceType == "UseOn"))
-							{
-								return;
-							}
-							this.agent.worldSpaceGUI.useOn.SetActive(active);
 							return;
 						}
-					}
-					else if (num != 356643921U)
-					{
-						if (num != 426897295U)
-						{
-							if (num != 894680804U)
-							{
-								return;
-							}
-							if (!(interfaceType == "Minimap"))
-							{
-								return;
-							}
-							this.gc.minimap.GetComponent<Canvas>().enabled = active;
-							if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-							{
-								this.gc.minimap.GetComponent<GraphicRaycaster>().enabled = active;
-								return;
-							}
-							return;
-						}
-						else
-						{
-							if (!(interfaceType == "ItemButtons"))
-							{
-								return;
-							}
-							this.invInterface.itemButtons.SetActive(active);
-							if (active)
-							{
-								return;
-							}
-							using (IEnumerator enumerator = this.invInterface.itemButtons.transform.GetEnumerator())
-							{
-								while (enumerator.MoveNext())
-								{
-									object obj = enumerator.Current;
-									((Transform)obj).gameObject.GetComponent<Canvas>().enabled = false;
-								}
-								return;
-							}
-						}
+						this.agent.operatingBar.go.GetComponent<Canvas>().enabled = active;
+						return;
 					}
 					else
 					{
-						if (!(interfaceType == "CreditsList"))
+						if (!(interfaceType == "UseOn"))
 						{
 							return;
 						}
-						this.creditsList.GetComponent<Canvas>().enabled = active;
+						this.agent.worldSpaceGUI.useOn.SetActive(active);
 						return;
 					}
 				}
-				else if (num <= 1124016704U)
+				else if (num != 356643921U)
 				{
-					if (num != 903452078U)
+					if (num != 426897295U)
 					{
-						if (num != 1040536566U)
+						if (num != 894680804U)
 						{
-							if (num != 1124016704U)
-							{
-								return;
-							}
-							if (!(interfaceType == "QuestSheet"))
-							{
-								return;
-							}
-							this.questSheetScript.canvas.enabled = active;
-							this.questSheetScript.canvasEnabled = active;
-							if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-							{
-								this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = active;
-								return;
-							}
 							return;
 						}
-						else
+						if (!(interfaceType == "Minimap"))
 						{
-							if (!(interfaceType == "Chest"))
-							{
-								return;
-							}
-							this.agent.worldSpaceGUI.chest.GetComponent<Canvas>().enabled = active;
-							if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-							{
-								this.agent.worldSpaceGUI.chest.GetComponent<GraphicRaycaster>().enabled = active;
-								return;
-							}
 							return;
 						}
+						this.gc.minimap.GetComponent<Canvas>().enabled = active;
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+						{
+							this.gc.minimap.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
+						}
+						return;
 					}
 					else
 					{
-						if (!(interfaceType == "SetSeed"))
+						if (!(interfaceType == "ItemButtons"))
 						{
 							return;
 						}
-						this.setSeed.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.setSeed.GetComponent<GraphicRaycaster>().enabled = active;
-							return;
-						}
-						return;
-					}
-				}
-				else if (num != 1435393912U)
-				{
-					if (num != 1498389726U)
-					{
-						if (num != 1510512515U)
+						this.invInterface.itemButtons.SetActive(active);
+						if (active)
 						{
 							return;
 						}
-						if (!(interfaceType == "ScrollingMenu"))
+						using (IEnumerator enumerator = this.invInterface.itemButtons.transform.GetEnumerator())
 						{
+							while (enumerator.MoveNext())
+							{
+								object obj = enumerator.Current;
+								((Transform)obj).gameObject.GetComponent<Canvas>().enabled = false;
+							}
 							return;
 						}
-						this.scrollingMenu.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.scrollingMenu.GetComponent<GraphicRaycaster>().enabled = active;
-						}
-						this.scrollingMenuScript.scrollView.enabled = active;
-						return;
-					}
-					else if (!(interfaceType == "BigImage"))
-					{
-						return;
 					}
 				}
 				else
 				{
-					if (!(interfaceType == "CharacterSelect"))
+					if (!(interfaceType == "CreditsList"))
 					{
 						return;
 					}
-					this.characterSelectScript.canvas.enabled = active;
-					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-					{
-						this.characterSelect.GetComponent<GraphicRaycaster>().enabled = active;
-						return;
-					}
-					return;
-				}
-				this.bigImage.GetComponent<Canvas>().enabled = active;
-				if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-				{
-					this.bigImage.GetComponent<GraphicRaycaster>().enabled = active;
+					this.creditsList.GetComponent<Canvas>().enabled = active;
 					return;
 				}
 			}
-			else if (num <= 2851696708U)
+			else if (num <= 1124016704U)
 			{
-				if (num <= 1920345875U)
+				if (num != 903452078U)
 				{
-					if (num != 1904280917U)
+					if (num != 1040536566U)
 					{
-						if (num != 1920345875U)
+						if (num != 1124016704U)
 						{
 							return;
 						}
-						if (!(interfaceType == "ScrollingMenuPersonal"))
+						if (!(interfaceType == "QuestSheet"))
 						{
 							return;
 						}
-						this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = active;
+						this.questSheetScript.canvas.enabled = active;
+						this.questSheetScript.canvasEnabled = active;
 						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 						{
-							this.scrollingMenuPersonal.GetComponent<GraphicRaycaster>().enabled = active;
+							this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
 						}
-						this.scrollingMenuPersonalScript.scrollView.enabled = active;
-						this.scrollingMenuPersonalScript.scrollViewDetails.enabled = active;
 						return;
 					}
 					else
 					{
-						if (!(interfaceType == "NPCChest"))
+						if (!(interfaceType == "Chest"))
 						{
 							return;
 						}
-						this.agent.worldSpaceGUI.npcChest.GetComponent<Canvas>().enabled = active;
+						this.agent.worldSpaceGUI.chest.GetComponent<Canvas>().enabled = active;
 						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 						{
-							this.agent.worldSpaceGUI.npcChest.GetComponent<GraphicRaycaster>().enabled = active;
+							this.agent.worldSpaceGUI.chest.GetComponent<GraphicRaycaster>().enabled = active;
 							return;
 						}
-					}
-				}
-				else if (num != 2171697849U)
-				{
-					if (num != 2514093331U)
-					{
-						if (num != 2851696708U)
-						{
-							return;
-						}
-						if (!(interfaceType == "ArcadeGUI"))
-						{
-							return;
-						}
-						this.arcadeGUI.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = active;
-							return;
-						}
-					}
-					else
-					{
-						if (!(interfaceType == "CharacterSheet"))
-						{
-							return;
-						}
-						this.characterSheet.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.characterSheet.GetComponent<GraphicRaycaster>().enabled = active;
-						}
-						this.characterSheetScript.scrollRect.enabled = active;
-						if (this.characterSheetScript.statsScreen != null)
-						{
-							this.characterSheetScript.statsScreen.scrollRect.enabled = active;
-							return;
-						}
+						return;
 					}
 				}
 				else
 				{
-					if (!(interfaceType == "CharacterCreation"))
+					if (!(interfaceType == "SetSeed"))
 					{
 						return;
 					}
-					this.characterCreation.GetComponent<Canvas>().enabled = active;
-					this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
-					this.characterCreationScript.scrollViewLoad.enabled = active;
-					this.characterCreationScript.scrollViewTraits.enabled = active;
-					this.characterCreationScript.scrollViewItems.enabled = active;
-					this.characterCreationScript.scrollViewAbilities.enabled = active;
-					this.characterCreationScript.scrollViewBigQuests.enabled = active;
+					this.setSeed.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.setSeed.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
+					}
+					return;
+				}
+			}
+			else if (num != 1435393912U)
+			{
+				if (num != 1498389726U)
+				{
+					if (num != 1510512515U)
+					{
+						return;
+					}
+					if (!(interfaceType == "ScrollingMenu"))
+					{
+						return;
+					}
+					this.scrollingMenu.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.scrollingMenu.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.scrollingMenuScript.scrollView.enabled = active;
+					return;
+				}
+				else if (!(interfaceType == "BigImage"))
+				{
 					return;
 				}
 			}
 			else
 			{
-				if (num > 3526775240U)
+				if (!(interfaceType == "CharacterSelect"))
 				{
-					if (num != 3561368323U)
-					{
-						if (num != 3669106585U)
-						{
-							if (num != 4272569488U)
-							{
-								return;
-							}
-							if (!(interfaceType == "BigMessage"))
-							{
-								return;
-							}
-							this.bigMessage.GetComponent<Canvas>().enabled = active;
-							if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-							{
-								this.bigMessage.GetComponent<GraphicRaycaster>().enabled = active;
-								return;
-							}
-							return;
-						}
-						else if (!(interfaceType == "ObjectNameDisplay"))
-						{
-							return;
-						}
-					}
-					else
-					{
-						if (!(interfaceType == "ObjectButtons"))
-						{
-							return;
-						}
-						this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = active;
-						}
-						if (active)
-						{
-							return;
-						}
-						using (IEnumerator enumerator = this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetEnumerator())
-						{
-							while (enumerator.MoveNext())
-							{
-								object obj2 = enumerator.Current;
-								((Transform)obj2).gameObject.SetActive(false);
-							}
-							return;
-						}
-					}
-					this.agent.worldSpaceGUI.objectNameDisplay.GetComponent<Canvas>().enabled = active;
 					return;
 				}
-				if (num != 3024060244U)
+				this.characterSelectScript.canvas.enabled = active;
+				if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 				{
-					if (num != 3369262303U)
+					this.characterSelect.GetComponent<GraphicRaycaster>().enabled = active;
+					return;
+				}
+				return;
+			}
+			this.bigImage.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.bigImage.GetComponent<GraphicRaycaster>().enabled = active;
+				return;
+			}
+		}
+		else if (num <= 2851696708U)
+		{
+			if (num <= 1920345875U)
+			{
+				if (num != 1904280917U)
+				{
+					if (num != 1920345875U)
 					{
-						if (num != 3526775240U)
-						{
-							return;
-						}
-						if (!(interfaceType == "StatsScreen"))
-						{
-							return;
-						}
-						this.statsScreen.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.statsScreen.GetComponent<GraphicRaycaster>().enabled = active;
-						}
-						this.statsScreenScript.scrollRect.enabled = active;
 						return;
 					}
-					else
+					if (!(interfaceType == "ScrollingMenuPersonal"))
 					{
-						if (!(interfaceType == "Inventory"))
-						{
-							return;
-						}
-						this.invContent.GetComponent<Canvas>().enabled = active;
-						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
-						{
-							this.invContent.GetComponent<GraphicRaycaster>().enabled = active;
-							return;
-						}
+						return;
+					}
+					this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.scrollingMenuPersonal.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.scrollingMenuPersonalScript.scrollView.enabled = active;
+					this.scrollingMenuPersonalScript.scrollViewDetails.enabled = active;
+					return;
+				}
+				else
+				{
+					if (!(interfaceType == "NPCChest"))
+					{
+						return;
+					}
+					this.agent.worldSpaceGUI.npcChest.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.agent.worldSpaceGUI.npcChest.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
+					}
+				}
+			}
+			else if (num != 2171697849U)
+			{
+				if (num != 2514093331U)
+				{
+					if (num != 2851696708U)
+					{
+						return;
+					}
+					if (!(interfaceType == "ArcadeGUI"))
+					{
+						return;
+					}
+					this.arcadeGUI.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
 					}
 				}
 				else
 				{
-					if (!(interfaceType == "DialogueBox"))
+					if (!(interfaceType == "CharacterSheet"))
 					{
 						return;
 					}
-					this.dialogueBox.GetComponent<Canvas>().enabled = active;
+					this.characterSheet.GetComponent<Canvas>().enabled = active;
 					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 					{
-						this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = active;
+						this.characterSheet.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.characterSheetScript.scrollRect.enabled = active;
+					if (this.characterSheetScript.statsScreen != null)
+					{
+						this.characterSheetScript.statsScreen.scrollRect.enabled = active;
 						return;
 					}
+				}
+			}
+			else
+			{
+				if (!(interfaceType == "CharacterCreation"))
+				{
+					return;
+				}
+				this.characterCreation.GetComponent<Canvas>().enabled = active;
+				this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
+				this.characterCreationScript.scrollViewLoad.enabled = active;
+				this.characterCreationScript.scrollViewTraits.enabled = active;
+				this.characterCreationScript.scrollViewItems.enabled = active;
+				this.characterCreationScript.scrollViewAbilities.enabled = active;
+				this.characterCreationScript.scrollViewBigQuests.enabled = active;
+				return;
+			}
+		}
+		else
+		{
+			if (num > 3526775240U)
+			{
+				if (num != 3561368323U)
+				{
+					if (num != 3669106585U)
+					{
+						if (num != 4272569488U)
+						{
+							return;
+						}
+						if (!(interfaceType == "BigMessage"))
+						{
+							return;
+						}
+						this.bigMessage.GetComponent<Canvas>().enabled = active;
+						if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+						{
+							this.bigMessage.GetComponent<GraphicRaycaster>().enabled = active;
+							return;
+						}
+						return;
+					}
+					else if (!(interfaceType == "ObjectNameDisplay"))
+					{
+						return;
+					}
+				}
+				else
+				{
+					if (!(interfaceType == "ObjectButtons"))
+					{
+						return;
+					}
+					this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					if (active)
+					{
+						return;
+					}
+					using (IEnumerator enumerator = this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetEnumerator())
+					{
+						while (enumerator.MoveNext())
+						{
+							object obj2 = enumerator.Current;
+							((Transform)obj2).gameObject.SetActive(false);
+						}
+						return;
+					}
+				}
+				this.agent.worldSpaceGUI.objectNameDisplay.GetComponent<Canvas>().enabled = active;
+				return;
+			}
+			if (num != 3024060244U)
+			{
+				if (num != 3369262303U)
+				{
+					if (num != 3526775240U)
+					{
+						return;
+					}
+					if (!(interfaceType == "StatsScreen"))
+					{
+						return;
+					}
+					this.statsScreen.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.statsScreen.GetComponent<GraphicRaycaster>().enabled = active;
+					}
+					this.statsScreenScript.scrollRect.enabled = active;
+					return;
+				}
+				else
+				{
+					if (!(interfaceType == "Inventory"))
+					{
+						return;
+					}
+					this.invContent.GetComponent<Canvas>().enabled = active;
+					if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+					{
+						this.invContent.GetComponent<GraphicRaycaster>().enabled = active;
+						return;
+					}
+				}
+			}
+			else
+			{
+				if (!(interfaceType == "DialogueBox"))
+				{
+					return;
+				}
+				this.dialogueBox.GetComponent<Canvas>().enabled = active;
+				if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+				{
+					this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = active;
+					return;
 				}
 			}
 		}
@@ -5687,268 +5678,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 		Transform transform2 = GameObject.Find("QuestSlot2").transform;
 		Transform transform3 = GameObject.Find("QuestSlot3").transform;
 		Transform transform4 = GameObject.Find("QuestSlot4").transform;
-		if (name != null)
+		if (!(name == "QuestSlot1"))
 		{
-			if (!(name == "QuestSlot1"))
+			if (!(name == "QuestSlot2"))
 			{
-				if (!(name == "QuestSlot2"))
+				if (!(name == "QuestSlot3"))
 				{
-					if (!(name == "QuestSlot3"))
-					{
-						if (name == "QuestSlot4")
-						{
-							string text = this.curSelected.name;
-							if (text != null)
-							{
-								if (!(text == "QuestInstructionItem1"))
-								{
-									if (!(text == "QuestInstructionItem2"))
-									{
-										if (!(text == "QuestReward1"))
-										{
-											if (text == "QuestReward2")
-											{
-												if (myDir != null)
-												{
-													if (!(myDir == "N"))
-													{
-														if (!(myDir == "S") && !(myDir == "E"))
-														{
-															if (myDir == "W")
-															{
-																this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
-															}
-														}
-													}
-													else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
-													}
-													else
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
-												}
-											}
-										}
-										else if (myDir != null)
-										{
-											if (!(myDir == "N"))
-											{
-												if (!(myDir == "S"))
-												{
-													if (!(myDir == "E"))
-													{
-														if (myDir == "W")
-														{
-															this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-														}
-													}
-													else
-													{
-														this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
-													}
-												}
-											}
-											else
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-									}
-									else if (myDir != null && !(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
-											{
-												if (myDir == "W")
-												{
-													this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-										}
-										else if (transform4.Find("QuestReward2").gameObject.activeSelf)
-										{
-											this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
-										}
-										else
-										{
-											this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
-										}
-									}
-								}
-								else if (myDir != null && !(myDir == "N"))
-								{
-									if (!(myDir == "S"))
-									{
-										if (!(myDir == "E"))
-										{
-											if (myDir == "W")
-											{
-												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-										else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
-										{
-											this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
-										}
-									}
-									else
-									{
-										this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
-									}
-								}
-							}
-						}
-					}
-					else
+					if (name == "QuestSlot4")
 					{
 						string text = this.curSelected.name;
-						if (text != null)
-						{
-							if (!(text == "QuestInstructionItem1"))
-							{
-								if (!(text == "QuestInstructionItem2"))
-								{
-									if (!(text == "QuestReward1"))
-									{
-										if (text == "QuestReward2")
-										{
-											if (myDir != null)
-											{
-												if (!(myDir == "N"))
-												{
-													if (!(myDir == "S"))
-													{
-														if (!(myDir == "E"))
-														{
-															if (myDir == "W")
-															{
-																this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
-															}
-														}
-														else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-														{
-															this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-														}
-													}
-												}
-												else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
-												}
-												else
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-										}
-									}
-									else if (myDir != null)
-									{
-										if (!(myDir == "N"))
-										{
-											if (!(myDir == "S"))
-											{
-												if (!(myDir == "E"))
-												{
-													if (!(myDir == "W"))
-													{
-													}
-												}
-												else if (transform3.Find("QuestReward2").gameObject.activeSelf)
-												{
-													this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
-												}
-												else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-												{
-													this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-										}
-										else
-										{
-											this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
-											{
-												if (myDir == "W")
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-										else if (transform3.Find("QuestReward2").gameObject.activeSelf)
-										{
-											this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
-										}
-										else
-										{
-											this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
-										}
-									}
-									else if (transform2.Find("QuestReward2").gameObject.activeSelf)
-									{
-										this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
-									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-									}
-								}
-							}
-							else if (myDir != null)
-							{
-								if (!(myDir == "N"))
-								{
-									if (!(myDir == "S"))
-									{
-										if (!(myDir == "E"))
-										{
-											if (!(myDir == "W"))
-											{
-											}
-										}
-										else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
-										{
-											this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
-										}
-										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-										{
-											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-									else
-									{
-										this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
-									}
-								}
-								else
-								{
-									this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-								}
-							}
-						}
-					}
-				}
-				else
-				{
-					string text = this.curSelected.name;
-					if (text != null)
-					{
 						if (!(text == "QuestInstructionItem1"))
 						{
 							if (!(text == "QuestInstructionItem2"))
@@ -5957,79 +5695,27 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 								{
 									if (text == "QuestReward2")
 									{
-										if (myDir != null)
+										if (!(myDir == "N"))
 										{
-											if (!(myDir == "N"))
+											if (!(myDir == "S") && !(myDir == "E"))
 											{
-												if (!(myDir == "S"))
+												if (myDir == "W")
 												{
-													if (!(myDir == "E"))
-													{
-														if (myDir == "W")
-														{
-															this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-														}
-													}
-													else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-													{
-														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
+													this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 												}
-												else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
-												}
-												else
-												{
-													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-											else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
-											{
-												this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
-											}
-											else
-											{
-												this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
+										else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
 										{
-											if (!(myDir == "E"))
-											{
-												if (!(myDir == "W"))
-												{
-												}
-											}
-											else if (transform2.Find("QuestReward2").gameObject.activeSelf)
-											{
-												this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
-											}
-											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
+											this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
 										}
 										else
 										{
-											this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
-									}
 								}
-							}
-							else if (myDir != null)
-							{
-								if (!(myDir == "N"))
+								else if (!(myDir == "N"))
 								{
 									if (!(myDir == "S"))
 									{
@@ -6037,178 +5723,43 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 										{
 											if (myDir == "W")
 											{
-												this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
-										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+										else
 										{
-											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
 										}
 									}
-									else if (transform2.Find("QuestReward2").gameObject.activeSelf)
-									{
-										this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
-									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-									}
-								}
-								else if (transform.Find("QuestReward2").gameObject.activeSelf)
-								{
-									this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
 								}
 								else
 								{
-									this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 								}
 							}
-						}
-						else if (myDir != null)
-						{
-							if (!(myDir == "N"))
+							else if (!(myDir == "N"))
 							{
 								if (!(myDir == "S"))
 								{
 									if (!(myDir == "E"))
 									{
-										if (!(myDir == "W"))
-										{
-										}
-									}
-									else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
-									{
-										this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
-									}
-									else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-									{
-										this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-									}
-								}
-								else
-								{
-									this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
-								}
-							}
-							else
-							{
-								this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
-							}
-						}
-					}
-				}
-			}
-			else
-			{
-				string text = this.curSelected.name;
-				if (text != null)
-				{
-					if (!(text == "QuestInstructionItem1"))
-					{
-						if (!(text == "QuestInstructionItem2"))
-						{
-							if (!(text == "QuestReward1"))
-							{
-								if (!(text == "QuestReward2"))
-								{
-									if (text == "FakeSlot")
-									{
-										if (myDir != null)
-										{
-											if (!(myDir == "N"))
-											{
-												if (!(myDir == "S"))
-												{
-													if (!(myDir == "E"))
-													{
-														if (myDir == "W")
-														{
-															this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-														}
-													}
-													else
-													{
-														this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-													}
-												}
-												else
-												{
-													this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-												}
-											}
-											else
-											{
-												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-									}
-								}
-								else if (myDir != null)
-								{
-									if (!(myDir == "N"))
-									{
-										if (!(myDir == "S"))
-										{
-											if (!(myDir == "E"))
-											{
-												if (myDir == "W")
-												{
-													this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
-												}
-											}
-											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
-											{
-												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
-											}
-										}
-										else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
-										{
-											this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
-										}
-										else
-										{
-											this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
-										}
-									}
-									else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
-									{
-										this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
-									}
-								}
-							}
-							else if (myDir != null)
-							{
-								if (!(myDir == "N"))
-								{
-									if (!(myDir == "S"))
-									{
-										if (!(myDir == "E"))
-										{
-											if (!(myDir == "W"))
-											{
-											}
-										}
-										else if (transform.Find("QuestReward2").gameObject.activeSelf)
-										{
-											this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
-										}
-										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+										if (myDir == "W")
 										{
 											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else
-									{
-										this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
-									}
+								}
+								else if (transform4.Find("QuestReward2").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
 								}
 								else
 								{
-									this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 								}
 							}
 						}
-						else if (myDir != null && !(myDir == "N"))
+						else if (!(myDir == "N"))
 						{
 							if (!(myDir == "S"))
 							{
@@ -6219,22 +5770,116 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 										this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
 								}
+								else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
+								}
+							}
+							else
+							{
+								this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
+							}
+						}
+					}
+				}
+				else
+				{
+					string text = this.curSelected.name;
+					if (!(text == "QuestInstructionItem1"))
+					{
+						if (!(text == "QuestInstructionItem2"))
+						{
+							if (!(text == "QuestReward1"))
+							{
+								if (text == "QuestReward2")
+								{
+									if (!(myDir == "N"))
+									{
+										if (!(myDir == "S"))
+										{
+											if (!(myDir == "E"))
+											{
+												if (myDir == "W")
+												{
+													this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
+												}
+											}
+											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+											{
+												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+											}
+										}
+									}
+									else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
+									}
+									else
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+							}
+							else if (!(myDir == "N"))
+							{
+								if (!(myDir == "S"))
+								{
+									if (!(myDir == "E"))
+									{
+										if (!(myDir == "W"))
+										{
+										}
+									}
+									else if (transform3.Find("QuestReward2").gameObject.activeSelf)
+									{
+										this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
+									}
+									else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+									{
+										this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+							}
+							else
+							{
+								this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (!(myDir == "N"))
+						{
+							if (!(myDir == "S"))
+							{
+								if (!(myDir == "E"))
+								{
+									if (myDir == "W")
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
 								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 								{
 									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 								}
 							}
-							else if (transform.Find("QuestReward2").gameObject.activeSelf)
+							else if (transform3.Find("QuestReward2").gameObject.activeSelf)
 							{
-								this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+								this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
 							}
 							else
 							{
-								this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+								this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
 							}
 						}
+						else if (transform2.Find("QuestReward2").gameObject.activeSelf)
+						{
+							this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+						}
 					}
-					else if (myDir != null && !(myDir == "N"))
+					else if (!(myDir == "N"))
 					{
 						if (!(myDir == "S"))
 						{
@@ -6244,9 +5889,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 								{
 								}
 							}
-							else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
+							else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
 							{
-								this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
+								this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
 							}
 							else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 							{
@@ -6255,9 +5900,301 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 						}
 						else
 						{
-							this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+							this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
 						}
 					}
+					else
+					{
+						this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+			}
+			else
+			{
+				string text = this.curSelected.name;
+				if (!(text == "QuestInstructionItem1"))
+				{
+					if (!(text == "QuestInstructionItem2"))
+					{
+						if (!(text == "QuestReward1"))
+						{
+							if (text == "QuestReward2")
+							{
+								if (!(myDir == "N"))
+								{
+									if (!(myDir == "S"))
+									{
+										if (!(myDir == "E"))
+										{
+											if (myDir == "W")
+											{
+												this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+											}
+										}
+										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+										{
+											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+										}
+									}
+									else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
+									}
+									else
+									{
+										this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+								else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+								{
+									this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
+								}
+								else
+								{
+									this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+						}
+						else if (!(myDir == "N"))
+						{
+							if (!(myDir == "S"))
+							{
+								if (!(myDir == "E"))
+								{
+									if (!(myDir == "W"))
+									{
+									}
+								}
+								else if (transform2.Find("QuestReward2").gameObject.activeSelf)
+								{
+									this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
+								}
+								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else
+							{
+								this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else if (!(myDir == "N"))
+					{
+						if (!(myDir == "S"))
+						{
+							if (!(myDir == "E"))
+							{
+								if (myDir == "W")
+								{
+									this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+							{
+								this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform2.Find("QuestReward2").gameObject.activeSelf)
+						{
+							this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+						}
+					}
+					else if (transform.Find("QuestReward2").gameObject.activeSelf)
+					{
+						this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+					}
+					else
+					{
+						this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+				else if (!(myDir == "N"))
+				{
+					if (!(myDir == "S"))
+					{
+						if (!(myDir == "E"))
+						{
+							if (!(myDir == "W"))
+							{
+							}
+						}
+						else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+						{
+							this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
+						}
+						else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+						{
+							this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+				else
+				{
+					this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+				}
+			}
+		}
+		else
+		{
+			string text = this.curSelected.name;
+			if (!(text == "QuestInstructionItem1"))
+			{
+				if (!(text == "QuestInstructionItem2"))
+				{
+					if (!(text == "QuestReward1"))
+					{
+						if (!(text == "QuestReward2"))
+						{
+							if (text == "FakeSlot")
+							{
+								if (!(myDir == "N"))
+								{
+									if (!(myDir == "S"))
+									{
+										if (!(myDir == "E"))
+										{
+											if (myDir == "W")
+											{
+												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+											}
+										}
+										else
+										{
+											this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+										}
+									}
+									else
+									{
+										this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+									}
+								}
+								else
+								{
+									this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+						}
+						else if (!(myDir == "N"))
+						{
+							if (!(myDir == "S"))
+							{
+								if (!(myDir == "E"))
+								{
+									if (myDir == "W")
+									{
+										this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+									}
+								}
+								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+								{
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+								}
+							}
+							else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
+							{
+								this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
+							}
+							else
+							{
+								this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
+						{
+							this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
+						}
+					}
+					else if (!(myDir == "N"))
+					{
+						if (!(myDir == "S"))
+						{
+							if (!(myDir == "E"))
+							{
+								if (!(myDir == "W"))
+								{
+								}
+							}
+							else if (transform.Find("QuestReward2").gameObject.activeSelf)
+							{
+								this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+							}
+							else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+							{
+								this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else
+						{
+							this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else
+					{
+						this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+					}
+				}
+				else if (!(myDir == "N"))
+				{
+					if (!(myDir == "S"))
+					{
+						if (!(myDir == "E"))
+						{
+							if (myDir == "W")
+							{
+								this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
+							}
+						}
+						else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+						{
+							this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+						}
+					}
+					else if (transform.Find("QuestReward2").gameObject.activeSelf)
+					{
+						this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
+					}
+					else
+					{
+						this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
+					}
+				}
+			}
+			else if (!(myDir == "N"))
+			{
+				if (!(myDir == "S"))
+				{
+					if (!(myDir == "E"))
+					{
+						if (!(myDir == "W"))
+						{
+						}
+					}
+					else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
+					{
+						this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
+					}
+					else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
+					{
+						this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
+					}
+				}
+				else
+				{
+					this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 				}
 			}
 		}
@@ -6681,74 +6618,71 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 		if (this.openedCharacterCreation)
 		{
 			string selectedSpace = this.characterCreationScript.selectedSpace;
-			if (selectedSpace != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(selectedSpace);
+			if (num <= 1429762865U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(selectedSpace);
-				if (num <= 1429762865U)
+				if (num == 822184863U)
 				{
-					if (num == 822184863U)
-					{
-						selectedSpace == "Appearance";
-						return;
-					}
-					if (num != 1410078509U)
-					{
-						if (num != 1429762865U)
-						{
-							return;
-						}
-						if (!(selectedSpace == "BigQuest"))
-						{
-							return;
-						}
-						this.characterCreationScript.curSelectedBigQuests = this.curSelected;
-					}
-					else
-					{
-						if (!(selectedSpace == "Abilities"))
-						{
-							return;
-						}
-						this.characterCreationScript.curSelectedAbilities = this.curSelected;
-						return;
-					}
-				}
-				else if (num <= 3430864052U)
-				{
-					if (num == 2176831917U)
-					{
-						selectedSpace == "BasicDetails";
-						return;
-					}
-					if (num != 3430864052U)
-					{
-						return;
-					}
-					selectedSpace == "Attributes";
+					selectedSpace == "Appearance";
 					return;
 				}
-				else if (num != 3505326888U)
+				if (num != 1410078509U)
 				{
-					if (num != 3761649711U)
+					if (num != 1429762865U)
 					{
 						return;
 					}
-					if (!(selectedSpace == "Items"))
+					if (!(selectedSpace == "BigQuest"))
 					{
 						return;
 					}
-					this.characterCreationScript.curSelectedItems = this.curSelected;
-					return;
+					this.characterCreationScript.curSelectedBigQuests = this.curSelected;
 				}
 				else
 				{
-					if (!(selectedSpace == "Traits"))
+					if (!(selectedSpace == "Abilities"))
 					{
 						return;
 					}
-					this.characterCreationScript.curSelectedTraits = this.curSelected;
+					this.characterCreationScript.curSelectedAbilities = this.curSelected;
 					return;
 				}
+			}
+			else if (num <= 3430864052U)
+			{
+				if (num == 2176831917U)
+				{
+					selectedSpace == "BasicDetails";
+					return;
+				}
+				if (num != 3430864052U)
+				{
+					return;
+				}
+				selectedSpace == "Attributes";
+				return;
+			}
+			else if (num != 3505326888U)
+			{
+				if (num != 3761649711U)
+				{
+					return;
+				}
+				if (!(selectedSpace == "Items"))
+				{
+					return;
+				}
+				this.characterCreationScript.curSelectedItems = this.curSelected;
+				return;
+			}
+			else
+			{
+				if (!(selectedSpace == "Traits"))
+				{
+					return;
+				}
+				this.characterCreationScript.curSelectedTraits = this.curSelected;
+				return;
 			}
 		}
 	}

@@ -147,7 +147,7 @@ public class GoalGetElectionResults : Goal
 								}
 								else
 								{
-									this.agent.assignedEventTrigger2.triggerAgent.objectMult.CallRpcUnlock("WinElection", "Extra");
+									this.agent.assignedEventTrigger2.triggerAgent.objectMult.RpcUnlock("WinElection", "Extra");
 								}
 							}
 							else

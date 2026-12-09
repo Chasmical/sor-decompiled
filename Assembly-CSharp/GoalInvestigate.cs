@@ -31,7 +31,7 @@ public class GoalInvestigate : Goal
 			goalRotateToPosition.pos = this.investigatePosition;
 			this.brain.AddSubgoal(this, goalRotateToPosition);
 			GoalPause goalPause = new GoalPause();
-			goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 1.5f);
+			goalPause.pauseTime = Random.Range(0.5f, 1.5f);
 			this.brain.AddSubgoal(this, goalPause);
 		}
 		else if (this.agent.investigation == 2)
@@ -92,7 +92,7 @@ public class GoalInvestigate : Goal
 			goalPathTo.pathToPosition = vector;
 			this.brain.AddSubgoal(this, goalPathTo);
 			GoalPause goalPause = new GoalPause();
-			goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 0.8f);
+			goalPause.pauseTime = Random.Range(0.5f, 0.8f);
 			this.brain.AddSubgoal(this, goalPause);
 			this.searchPosition = vector;
 			if (!this.agent.guardSequence)

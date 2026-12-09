@@ -140,7 +140,7 @@ namespace Light2D
 
 		public static GameObject Instantiate(GameObject prefab)
 		{
-			return global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+			return Object.Instantiate<GameObject>(prefab);
 		}
 
 		public static T Instantiate<T>(GameObject prefab) where T : Component
@@ -150,7 +150,7 @@ namespace Light2D
 
 		public static T Instantiate<T>(GameObject prefab, Vector3 position, Quaternion rotation) where T : Component
 		{
-			return global::UnityEngine.Object.Instantiate<GameObject>(prefab, position, rotation).GetComponent<T>();
+			return Object.Instantiate<GameObject>(prefab, position, rotation).GetComponent<T>();
 		}
 
 		public static float ClampAngle(float angle)
@@ -191,7 +191,7 @@ namespace Light2D
 			return lhs.x * rhs.y - lhs.y * rhs.x;
 		}
 
-		public static void Destroy(global::UnityEngine.Object obj)
+		public static void Destroy(Object obj)
 		{
 			if (obj == null)
 			{
@@ -201,18 +201,18 @@ namespace Light2D
 			{
 				((GameObject)obj).transform.parent = null;
 			}
-			global::UnityEngine.Object.Destroy(obj);
+			Object.Destroy(obj);
 		}
 
 		public static T RandomElement<T>(this IList<T> coll)
 		{
-			int num = global::UnityEngine.Random.Range(0, coll.Count);
+			int num = Random.Range(0, coll.Count);
 			return coll[num];
 		}
 
 		public static T RandomElement<T>(this T[] coll)
 		{
-			int num = global::UnityEngine.Random.Range(0, coll.Length);
+			int num = Random.Range(0, coll.Length);
 			return coll[num];
 		}
 
@@ -253,7 +253,7 @@ namespace Light2D
 			Debug.Log(stringBuilder.ToString());
 		}
 
-		public static void Log(global::UnityEngine.Object context, params object[] vals)
+		public static void Log(Object context, params object[] vals)
 		{
 			StringBuilder stringBuilder = new StringBuilder();
 			for (int i = 0; i < vals.Length; i++)

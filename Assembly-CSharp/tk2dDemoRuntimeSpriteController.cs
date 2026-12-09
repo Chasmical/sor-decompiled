@@ -20,7 +20,7 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 	{
 		if (this.destroyOnStart != null)
 		{
-			global::UnityEngine.Object.Destroy(this.destroyOnStart);
+			Object.Destroy(this.destroyOnStart);
 		}
 	}
 
@@ -32,11 +32,11 @@ public class tk2dDemoRuntimeSpriteController : MonoBehaviour
 	{
 		if (this.spriteInstance != null)
 		{
-			global::UnityEngine.Object.Destroy(this.spriteInstance.gameObject);
+			Object.Destroy(this.spriteInstance.gameObject);
 		}
 		if (this.spriteCollectionInstance != null)
 		{
-			global::UnityEngine.Object.Destroy(this.spriteCollectionInstance.gameObject);
+			Object.Destroy(this.spriteCollectionInstance.gameObject);
 		}
 	}
 

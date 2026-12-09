@@ -89,7 +89,7 @@ public class BuffDisplay : MonoBehaviour
 		if (this.specialAbilitySlot == null)
 		{
 			Vector2 vector = new Vector2(100f, 100f);
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
+			GameObject gameObject = Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
 			gameObject.name = "SpecialAbilitySlot";
 			this.mySpecialAbilitySlot = gameObject;
 			this.specialAbilitySlot = this.mySpecialAbilitySlot.GetComponent<EquippedItemSlot>();
@@ -108,7 +108,7 @@ public class BuffDisplay : MonoBehaviour
 		this.slotsFilled--;
 		this.hasSpecialAbility = false;
 		this.myBuffs.Remove(this.mySpecialAbilitySlot);
-		global::UnityEngine.Object.Destroy(this.mySpecialAbilitySlot);
+		Object.Destroy(this.mySpecialAbilitySlot);
 		this.specialAbilitySlot = null;
 	}
 
@@ -147,22 +147,19 @@ public class BuffDisplay : MonoBehaviour
 	public void AddArmor2(string armorType)
 	{
 		Vector2 vector = new Vector2(100f, 100f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
-		if (armorType != null)
+		GameObject gameObject = Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
+		if (!(armorType == "Armor"))
 		{
-			if (!(armorType == "Armor"))
+			if (armorType == "ArmorHead")
 			{
-				if (armorType == "ArmorHead")
-				{
-					gameObject.name = "ArmorHeadSlot";
-					this.myArmorHeadSlot = gameObject;
-				}
+				gameObject.name = "ArmorHeadSlot";
+				this.myArmorHeadSlot = gameObject;
 			}
-			else
-			{
-				gameObject.name = "ArmorSlot";
-				this.myArmorSlot = gameObject;
-			}
+		}
+		else
+		{
+			gameObject.name = "ArmorSlot";
+			this.myArmorSlot = gameObject;
 		}
 		this.myArmors.Add(gameObject.GetComponent<EquippedItemSlot>());
 		gameObject.transform.SetParent(base.transform);
@@ -173,26 +170,23 @@ public class BuffDisplay : MonoBehaviour
 
 	public void RemoveArmor(string armorType)
 	{
-		if (armorType != null)
+		if (!(armorType == "Armor"))
 		{
-			if (!(armorType == "Armor"))
+			if (armorType == "ArmorHead")
 			{
-				if (armorType == "ArmorHead")
+				if (this.myArmorHeadSlot != null)
 				{
-					if (this.myArmorHeadSlot != null)
-					{
-						this.myBuffs.Remove(this.myArmorHeadSlot);
-						this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
-						global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
-					}
+					this.myBuffs.Remove(this.myArmorHeadSlot);
+					this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
+					Object.Destroy(this.myArmorHeadSlot);
 				}
 			}
-			else if (this.myArmorSlot != null)
-			{
-				this.myBuffs.Remove(this.myArmorSlot);
-				this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
-				global::UnityEngine.Object.Destroy(this.myArmorSlot);
-			}
+		}
+		else if (this.myArmorSlot != null)
+		{
+			this.myBuffs.Remove(this.myArmorSlot);
+			this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
+			Object.Destroy(this.myArmorSlot);
 		}
 		this.slotsFilled++;
 	}

@@ -128,7 +128,7 @@ public class LogoMenu : MonoBehaviour
 			{
 				if (Time.timeScale != 0f)
 				{
-					this.tr.localPosition = new Vector3(global::UnityEngine.Random.Range(0f, shakeTime * 30f), 0f + global::UnityEngine.Random.Range(0f, shakeTime * 20f), 0f);
+					this.tr.localPosition = new Vector3(Random.Range(0f, shakeTime * 30f), 0f + Random.Range(0f, shakeTime * 20f), 0f);
 					shakeTime -= Time.deltaTime * decreaseFactor;
 				}
 				yield return null;

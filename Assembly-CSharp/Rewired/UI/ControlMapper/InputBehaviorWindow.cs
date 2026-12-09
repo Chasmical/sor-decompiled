@@ -210,7 +210,7 @@ namespace Rewired.UI.ControlMapper
 
 		private UIControlSet CreateControlSet()
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.uiControlSetPrefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(this.uiControlSetPrefab);
 			gameObject.transform.SetParent(this.spawnTransform, false);
 			return gameObject.GetComponent<UIControlSet>();
 		}

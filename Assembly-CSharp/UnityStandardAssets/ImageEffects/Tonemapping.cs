@@ -83,17 +83,17 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.rt)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.rt);
+				Object.DestroyImmediate(this.rt);
 				this.rt = null;
 			}
 			if (this.tonemapMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.tonemapMaterial);
+				Object.DestroyImmediate(this.tonemapMaterial);
 				this.tonemapMaterial = null;
 			}
 			if (this.curveTex)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.curveTex);
+				Object.DestroyImmediate(this.curveTex);
 				this.curveTex = null;
 			}
 		}

@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using Mirror;
+using Mirror.RemoteCalls;
 using UnityEngine;
-using UnityEngine.Networking;
 
-[NetworkSettings(channel = 1)]
 public class ObjectMultUnreliable : NetworkBehaviour
 {
 	private GameController gc;
@@ -36,8 +36,6 @@ public class ObjectMultUnreliable : NetworkBehaviour
 
 	[SyncVar]
 	private Vector2 _lastPosition;
-
-	private static int kCmdCmdSendPosition = 2090361251;
 
 	private void Awake()
 	{
@@ -75,7 +73,7 @@ public class ObjectMultUnreliable : NetworkBehaviour
 			}
 			if (this.IsPositionChanged())
 			{
-				this.CallCmdSendPosition(base.transform.position);
+				this.CmdSendPosition(base.transform.position);
 				this.Network_lastPosition = base.transform.position;
 			}
 		}
@@ -89,7 +87,10 @@ public class ObjectMultUnreliable : NetworkBehaviour
 	[Command(channel = 1)]
 	private void CmdSendPosition(Vector3 pos)
 	{
-		this.Network_lastPosition = pos;
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		networkWriterPooled.WriteVector3(pos);
+		base.SendCommandInternal("System.Void ObjectMultUnreliable::CmdSendPosition(UnityEngine.Vector3)", -610688565, networkWriterPooled, 1, true);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	private bool IsPositionChanged()
@@ -97,13 +98,9 @@ public class ObjectMultUnreliable : NetworkBehaviour
 		return Vector3.Distance(base.transform.position, this._lastPosition) > this._posThreshold;
 	}
 
-	public override float GetNetworkSendInterval()
+	public override bool Weaved()
 	{
-		return this.sendInterval;
-	}
-
-	private void UNetVersion()
-	{
+		return true;
 	}
 
 	public Vector2 NetworkmultPos
@@ -115,7 +112,7 @@ public class ObjectMultUnreliable : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this.multPos, 1U);
+			base.GeneratedSyncVarSetter<Vector2>(value, ref this.multPos, 1UL, null);
 		}
 	}
 
@@ -128,106 +125,67 @@ public class ObjectMultUnreliable : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this._lastPosition, 2U);
+			base.GeneratedSyncVarSetter<Vector2>(value, ref this._lastPosition, 2UL, null);
 		}
 	}
 
-	protected static void InvokeCmdCmdSendPosition(NetworkBehaviour obj, NetworkReader reader)
+	protected void UserCode_CmdSendPosition__Vector3(Vector3 pos)
+	{
+		this.Network_lastPosition = pos;
+	}
+
+	protected static void InvokeUserCode_CmdSendPosition__Vector3(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkServer.active)
 		{
 			Debug.LogError("Command CmdSendPosition called on client.");
 			return;
 		}
-		((ObjectMultUnreliable)obj).CmdSendPosition(reader.ReadVector3());
-	}
-
-	public void CallCmdSendPosition(Vector3 pos)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("Command function CmdSendPosition called on server.");
-			return;
-		}
-		if (base.isServer)
-		{
-			this.CmdSendPosition(pos);
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)5));
-		networkWriter.WritePackedUInt32((uint)ObjectMultUnreliable.kCmdCmdSendPosition);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.Write(pos);
-		base.SendCommandInternal(networkWriter, 1, "CmdSendPosition");
-	}
-
-	public override int GetNetworkChannel()
-	{
-		return 1;
+		((ObjectMultUnreliable)obj).UserCode_CmdSendPosition__Vector3(reader.ReadVector3());
 	}
 
 	static ObjectMultUnreliable()
 	{
-		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultUnreliable), ObjectMultUnreliable.kCmdCmdSendPosition, new NetworkBehaviour.CmdDelegate(ObjectMultUnreliable.InvokeCmdCmdSendPosition));
-		NetworkCRC.RegisterBehaviour("ObjectMultUnreliable", 1);
+		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMultUnreliable), "System.Void ObjectMultUnreliable::CmdSendPosition(UnityEngine.Vector3)", new RemoteCallDelegate(ObjectMultUnreliable.InvokeUserCode_CmdSendPosition__Vector3), true);
 	}
 
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	public override void SerializeSyncVars(NetworkWriter writer, bool forceAll)
 	{
+		base.SerializeSyncVars(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.multPos);
-			writer.Write(this._lastPosition);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.multPos);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this._lastPosition);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		if (initialState)
-		{
-			this.multPos = reader.ReadVector2();
-			this._lastPosition = reader.ReadVector2();
+			writer.WriteVector2(this.multPos);
+			writer.WriteVector2(this._lastPosition);
 			return;
 		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
+		writer.WriteVarULong(this.syncVarDirtyBits);
+		if ((this.syncVarDirtyBits & 1UL) != 0UL)
 		{
-			this.multPos = reader.ReadVector2();
+			writer.WriteVector2(this.multPos);
 		}
-		if ((num & 2) != 0)
+		if ((this.syncVarDirtyBits & 2UL) != 0UL)
 		{
-			this._lastPosition = reader.ReadVector2();
+			writer.WriteVector2(this._lastPosition);
 		}
 	}
 
-	public override void PreStartClient()
+	public override void DeserializeSyncVars(NetworkReader reader, bool initialState)
 	{
+		base.DeserializeSyncVars(reader, initialState);
+		if (initialState)
+		{
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.multPos, null, reader.ReadVector2());
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this._lastPosition, null, reader.ReadVector2());
+			return;
+		}
+		long num = (long)reader.ReadVarULong();
+		if ((num & 1L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.multPos, null, reader.ReadVector2());
+		}
+		if ((num & 2L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this._lastPosition, null, reader.ReadVector2());
+		}
 	}
 }

@@ -105,7 +105,7 @@ public class BasicLight : MonoBehaviour
 		if (this.gc.lightingType == "Med" && spawner.lightSizeMedX != 0 && spawner.lightSizeMedY != 0)
 		{
 			string text = "N";
-			if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
+			if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -133,7 +133,7 @@ public class BasicLight : MonoBehaviour
 					text = "N";
 				}
 			}
-			if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text != null)
+			if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -161,7 +161,7 @@ public class BasicLight : MonoBehaviour
 					text = "S";
 				}
 			}
-			if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text != null)
+			if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -203,7 +203,7 @@ public class BasicLight : MonoBehaviour
 			{
 				if (this.gc.streamingWorldController.lightReal2Iterator >= this.gc.streamingWorldController.lightReal2Count)
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
 					this.gc.streamingWorldController.lightReal2List.Add(gameObject);
 					this.gc.streamingWorldController.lightReal2Count++;
 				}
@@ -217,7 +217,7 @@ public class BasicLight : MonoBehaviour
 			}
 			else
 			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				gameObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
 			}
 			LightReal component = gameObject.GetComponent<LightReal>();
 			this.gc.spawnerMain.SetLightRealDetails(component, gameObject, spawner.startingChunk, startingChunkReal, spawner.lightSize, spawner.lightSizeMedX, spawner.lightSizeMedY, lightRealName);

@@ -14,7 +14,7 @@ public class tk2dUIAudioManager : MonoBehaviour
 		{
 			if (tk2dUIAudioManager.instance == null)
 			{
-				tk2dUIAudioManager.instance = global::UnityEngine.Object.FindObjectOfType(typeof(tk2dUIAudioManager)) as tk2dUIAudioManager;
+				tk2dUIAudioManager.instance = Object.FindObjectOfType(typeof(tk2dUIAudioManager)) as tk2dUIAudioManager;
 				if (tk2dUIAudioManager.instance == null)
 				{
 					tk2dUIAudioManager.instance = new GameObject("tk2dUIAudioManager").AddComponent<tk2dUIAudioManager>();
@@ -32,7 +32,7 @@ public class tk2dUIAudioManager : MonoBehaviour
 		}
 		else if (tk2dUIAudioManager.instance != this)
 		{
-			global::UnityEngine.Object.Destroy(this);
+			Object.Destroy(this);
 			return;
 		}
 		this.Setup();

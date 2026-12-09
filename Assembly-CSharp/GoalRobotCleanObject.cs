@@ -23,7 +23,7 @@ public class GoalRobotCleanObject : Goal
 		this.gc.spawnerMain.SpawnParticleEffect("WallDestroyed", this.cleaningObject.tr.position, 0f);
 		if (this.gc.multiplayerMode)
 		{
-			this.gc.playerAgent.objectMult.CallRpcSpawnParticleEffect("WallDestroyed", this.cleaningObject.tr.position);
+			this.gc.playerAgent.objectMult.RpcSpawnParticleEffect("WallDestroyed", this.cleaningObject.tr.position);
 		}
 		if (this.cleaningObject.isAgent)
 		{

@@ -105,7 +105,7 @@ public class tk2dFontData : MonoBehaviour
 		{
 			if (!this.spriteCollection)
 			{
-				this.materialInst = global::UnityEngine.Object.Instantiate<Material>(this.material);
+				this.materialInst = Object.Instantiate<Material>(this.material);
 				this.materialInst.hideFlags = HideFlags.DontSave;
 				return;
 			}
@@ -143,7 +143,7 @@ public class tk2dFontData : MonoBehaviour
 	{
 		if (this.needMaterialInstance && this.spriteCollection == null)
 		{
-			global::UnityEngine.Object.DestroyImmediate(this.materialInst);
+			Object.DestroyImmediate(this.materialInst);
 		}
 	}
 

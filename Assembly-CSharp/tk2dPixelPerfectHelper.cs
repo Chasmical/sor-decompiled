@@ -27,7 +27,7 @@ public class tk2dPixelPerfectHelper : MonoBehaviour
 		{
 			if (tk2dPixelPerfectHelper._inst == null)
 			{
-				tk2dPixelPerfectHelper._inst = global::UnityEngine.Object.FindObjectOfType(typeof(tk2dPixelPerfectHelper)) as tk2dPixelPerfectHelper;
+				tk2dPixelPerfectHelper._inst = Object.FindObjectOfType(typeof(tk2dPixelPerfectHelper)) as tk2dPixelPerfectHelper;
 				if (tk2dPixelPerfectHelper._inst == null)
 				{
 					return null;

@@ -6,9 +6,9 @@ public class DetectLeaks : MonoBehaviour
 {
 	private void OnGUI()
 	{
-		global::UnityEngine.Object[] array = global::UnityEngine.Object.FindObjectsOfType(typeof(global::UnityEngine.Object));
+		Object[] array = Object.FindObjectsOfType(typeof(Object));
 		Dictionary<string, int> dictionary = new Dictionary<string, int>();
-		global::UnityEngine.Object[] array2 = array;
+		Object[] array2 = array;
 		for (int i = 0; i < array2.Length; i++)
 		{
 			string text = array2[i].GetType().ToString();

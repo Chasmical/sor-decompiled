@@ -9,7 +9,7 @@ using UnityEngine.Serialization;
 
 namespace Rewired.Integration.UnityUI
 {
-	[AddComponentMenu("Event/Rewired Standalone Input Module")]
+	[AddComponentMenu("Rewired/Rewired Standalone Input Module")]
 	public sealed class RewiredStandaloneInputModule : RewiredPointerInputModule
 	{
 		private const string DEFAULT_ACTION_MOVE_HORIZONTAL = "UIHorizontal";
@@ -104,6 +104,14 @@ namespace Rewired.Integration.UnityUI
 		[Tooltip("Allows touch input to be used to select elements.")]
 		private bool m_allowTouchInput = true;
 
+		[SerializeField]
+		[Tooltip("Deselects the current selection on mouse/touch click when the pointer is not over a selectable object.")]
+		private bool m_deselectIfBackgroundClicked = true;
+
+		[SerializeField]
+		[Tooltip("Deselects the current selection on mouse/touch click before selecting the next object.")]
+		private bool m_deselectBeforeSelecting = true;
+
 		[FormerlySerializedAs("m_AllowActivationOnMobileDevice")]
 		[SerializeField]
 		[Tooltip("Forces the module to always be active.")]
@@ -118,7 +126,7 @@ namespace Rewired.Integration.UnityUI
 		private bool isTouchSupported;
 
 		[NonSerialized]
-		private float m_PrevActionTime;
+		private double m_PrevActionTime;
 
 		[NonSerialized]
 		private Vector2 m_LastMoveVector;
@@ -267,6 +275,30 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
+		public bool deselectIfBackgroundClicked
+		{
+			get
+			{
+				return this.m_deselectIfBackgroundClicked;
+			}
+			set
+			{
+				this.m_deselectIfBackgroundClicked = value;
+			}
+		}
+
+		private bool deselectBeforeSelecting
+		{
+			get
+			{
+				return this.m_deselectBeforeSelecting;
+			}
+			set
+			{
+				this.m_deselectBeforeSelecting = value;
+			}
+		}
+
 		public bool SetActionsById
 		{
 			get
@@ -376,7 +408,7 @@ namespace Rewired.Integration.UnityUI
 		{
 			get
 			{
-				return this.isTouchSupported && this.m_allowTouchInput;
+				return this.m_allowTouchInput;
 			}
 		}
 
@@ -517,11 +549,6 @@ namespace Rewired.Integration.UnityUI
 		{
 			base.Awake();
 			this.isTouchSupported = base.defaultTouchInputSource.touchSupported;
-			TouchInputModule component = base.GetComponent<TouchInputModule>();
-			if (component != null)
-			{
-				component.enabled = false;
-			}
 			ReInput.InitializedEvent += this.OnRewiredInitialized;
 			this.InitializeRewired();
 		}
@@ -630,6 +657,10 @@ namespace Rewired.Integration.UnityUI
 			{
 				return;
 			}
+			if (!base.enabled || !base.gameObject.activeInHierarchy)
+			{
+				return;
+			}
 			bool flag = this.SendUpdateEventToSelectedObject();
 			if (base.eventSystem.sendNavigationEvents)
 			{
@@ -688,7 +719,7 @@ namespace Rewired.Integration.UnityUI
 				pointerEvent.useDragThreshold = true;
 				pointerEvent.pressPosition = pointerEvent.position;
 				pointerEvent.pointerPressRaycast = pointerEvent.pointerCurrentRaycast;
-				base.DeselectIfSelectionChanged(gameObject, pointerEvent);
+				this.HandleMouseTouchDeselectionOnSelectionChanged(gameObject, pointerEvent);
 				if (pointerEvent.pointerEnter != gameObject)
 				{
 					base.HandlePointerExitAndEnter(pointerEvent, gameObject);
@@ -699,10 +730,10 @@ namespace Rewired.Integration.UnityUI
 				{
 					gameObject2 = ExecuteEvents.GetEventHandler<IPointerClickHandler>(gameObject);
 				}
-				float unscaledTime = Time.unscaledTime;
+				double unscaledTime = ReInput.time.unscaledTime;
 				if (gameObject2 == pointerEvent.lastPress)
 				{
-					if (unscaledTime - pointerEvent.clickTime < 0.3f)
+					if (unscaledTime - (double)pointerEvent.clickTime < 0.30000001192092896)
 					{
 						int num = pointerEvent.clickCount + 1;
 						pointerEvent.clickCount = num;
@@ -711,7 +742,7 @@ namespace Rewired.Integration.UnityUI
 					{
 						pointerEvent.clickCount = 1;
 					}
-					pointerEvent.clickTime = unscaledTime;
+					pointerEvent.clickTime = (float)unscaledTime;
 				}
 				else
 				{
@@ -719,7 +750,7 @@ namespace Rewired.Integration.UnityUI
 				}
 				pointerEvent.pointerPress = gameObject2;
 				pointerEvent.rawPointerPress = gameObject;
-				pointerEvent.clickTime = unscaledTime;
+				pointerEvent.clickTime = (float)unscaledTime;
 				pointerEvent.pointerDrag = ExecuteEvents.GetEventHandler<IDragHandler>(gameObject);
 				if (pointerEvent.pointerDrag != null)
 				{
@@ -795,65 +826,59 @@ namespace Rewired.Integration.UnityUI
 				return Vector2.zero;
 			}
 			Vector2 zero = Vector2.zero;
-			bool flag = false;
-			bool flag2 = false;
 			for (int i = 0; i < this.playerIds.Length; i++)
 			{
 				Player player = ReInput.players.GetPlayer(this.playerIds[i]);
 				if (player != null && (!this.usePlayingPlayersOnly || player.isPlaying))
 				{
+					float num = this.GetAxis(player, this.horizontalActionId);
+					float num2 = this.GetAxis(player, this.verticalActionId);
+					if (Mathf.Approximately(num, 0f))
+					{
+						num = 0f;
+					}
+					if (Mathf.Approximately(num2, 0f))
+					{
+						num2 = 0f;
+					}
 					if (this.moveOneElementPerAxisPress)
 					{
-						float num = 0f;
-						if (this.GetButtonDown(player, this.horizontalActionId))
+						if (this.GetButtonDown(player, this.horizontalActionId) && num > 0f)
 						{
-							num = 1f;
+							zero.x += 1f;
 						}
-						else if (this.GetNegativeButtonDown(player, this.horizontalActionId))
+						if (this.GetNegativeButtonDown(player, this.horizontalActionId) && num < 0f)
 						{
-							num = -1f;
+							zero.x -= 1f;
 						}
-						float num2 = 0f;
-						if (this.GetButtonDown(player, this.verticalActionId))
+						if (this.GetButtonDown(player, this.verticalActionId) && num2 > 0f)
 						{
-							num2 = 1f;
+							zero.y += 1f;
 						}
-						else if (this.GetNegativeButtonDown(player, this.verticalActionId))
+						if (this.GetNegativeButtonDown(player, this.verticalActionId) && num2 < 0f)
 						{
-							num2 = -1f;
+							zero.y -= 1f;
 						}
-						zero.x += num;
-						zero.y += num2;
 					}
 					else
 					{
-						zero.x += this.GetAxis(player, this.horizontalActionId);
-						zero.y += this.GetAxis(player, this.verticalActionId);
+						if (this.GetButton(player, this.horizontalActionId) && num > 0f)
+						{
+							zero.x += 1f;
+						}
+						if (this.GetNegativeButton(player, this.horizontalActionId) && num < 0f)
+						{
+							zero.x -= 1f;
+						}
+						if (this.GetButton(player, this.verticalActionId) && num2 > 0f)
+						{
+							zero.y += 1f;
+						}
+						if (this.GetNegativeButton(player, this.verticalActionId) && num2 < 0f)
+						{
+							zero.y -= 1f;
+						}
 					}
-					flag |= this.GetButtonDown(player, this.horizontalActionId) || this.GetNegativeButtonDown(player, this.horizontalActionId);
-					flag2 |= this.GetButtonDown(player, this.verticalActionId) || this.GetNegativeButtonDown(player, this.verticalActionId);
-				}
-			}
-			if (flag)
-			{
-				if (zero.x < 0f)
-				{
-					zero.x = -1f;
-				}
-				if (zero.x > 0f)
-				{
-					zero.x = 1f;
-				}
-			}
-			if (flag2)
-			{
-				if (zero.y < 0f)
-				{
-					zero.y = -1f;
-				}
-				if (zero.y > 0f)
-				{
-					zero.y = 1f;
 				}
 			}
 			return zero;
@@ -865,7 +890,7 @@ namespace Rewired.Integration.UnityUI
 			{
 				return false;
 			}
-			float unscaledTime = Time.unscaledTime;
+			double unscaledTime = ReInput.time.unscaledTime;
 			Vector2 rawMoveVector = this.GetRawMoveVector();
 			if (Mathf.Approximately(rawMoveVector.x, 0f) && Mathf.Approximately(rawMoveVector.y, 0f))
 			{
@@ -875,12 +900,12 @@ namespace Rewired.Integration.UnityUI
 			bool flag = Vector2.Dot(rawMoveVector, this.m_LastMoveVector) > 0f;
 			bool flag2;
 			bool flag3;
-			this.CheckButtonOrKeyMovement(unscaledTime, out flag2, out flag3);
+			this.CheckButtonOrKeyMovement(out flag2, out flag3);
 			AxisEventData axisEventData = null;
 			bool flag4 = flag2 || flag3;
 			if (flag4)
 			{
-				axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0.6f);
+				axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0f);
 				MoveDirection moveDir = axisEventData.moveDir;
 				flag4 = ((moveDir == MoveDirection.Up || moveDir == MoveDirection.Down) && flag3) || ((moveDir == MoveDirection.Left || moveDir == MoveDirection.Right) && flag2);
 			}
@@ -890,16 +915,16 @@ namespace Rewired.Integration.UnityUI
 				{
 					if (flag && this.m_ConsecutiveMoveCount == 1)
 					{
-						flag4 = unscaledTime > this.m_PrevActionTime + this.m_RepeatDelay;
+						flag4 = unscaledTime > this.m_PrevActionTime + (double)this.m_RepeatDelay;
 					}
 					else
 					{
-						flag4 = unscaledTime > this.m_PrevActionTime + 1f / this.m_InputActionsPerSecond;
+						flag4 = unscaledTime > this.m_PrevActionTime + (double)(1f / this.m_InputActionsPerSecond);
 					}
 				}
 				else
 				{
-					flag4 = unscaledTime > this.m_PrevActionTime + 1f / this.m_InputActionsPerSecond;
+					flag4 = unscaledTime > this.m_PrevActionTime + (double)(1f / this.m_InputActionsPerSecond);
 				}
 			}
 			if (!flag4)
@@ -908,7 +933,7 @@ namespace Rewired.Integration.UnityUI
 			}
 			if (axisEventData == null)
 			{
-				axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0.6f);
+				axisEventData = this.GetAxisEventData(rawMoveVector.x, rawMoveVector.y, 0f);
 			}
 			if (axisEventData.moveDir != MoveDirection.None)
 			{
@@ -931,7 +956,7 @@ namespace Rewired.Integration.UnityUI
 			return axisEventData.used;
 		}
 
-		private void CheckButtonOrKeyMovement(float time, out bool downHorizontal, out bool downVertical)
+		private void CheckButtonOrKeyMovement(out bool downHorizontal, out bool downVertical)
 		{
 			downHorizontal = false;
 			downVertical = false;
@@ -978,6 +1003,10 @@ namespace Rewired.Integration.UnityUI
 			this.ProcessMousePress(mousePointerEventData.GetButtonState(2).eventData);
 			this.ProcessDrag(mousePointerEventData.GetButtonState(2).eventData.buttonData);
 			IMouseInputSource mouseInputSource = base.GetMouseInputSource(playerId, pointerIndex);
+			if (mouseInputSource == null)
+			{
+				return;
+			}
 			for (int i = 3; i < mouseInputSource.buttonCount; i++)
 			{
 				this.ProcessMousePress(mousePointerEventData.GetButtonState(i).eventData);
@@ -1003,6 +1032,10 @@ namespace Rewired.Integration.UnityUI
 		private void ProcessMousePress(RewiredPointerInputModule.MouseButtonEventData data)
 		{
 			PlayerPointerEventData buttonData = data.buttonData;
+			if (base.GetMouseInputSource(buttonData.playerId, buttonData.inputSourceIndex) == null)
+			{
+				return;
+			}
 			GameObject gameObject = buttonData.pointerCurrentRaycast.gameObject;
 			if (data.PressedThisFrame())
 			{
@@ -1012,16 +1045,16 @@ namespace Rewired.Integration.UnityUI
 				buttonData.useDragThreshold = true;
 				buttonData.pressPosition = buttonData.position;
 				buttonData.pointerPressRaycast = buttonData.pointerCurrentRaycast;
-				base.DeselectIfSelectionChanged(gameObject, buttonData);
+				this.HandleMouseTouchDeselectionOnSelectionChanged(gameObject, buttonData);
 				GameObject gameObject2 = ExecuteEvents.ExecuteHierarchy<IPointerDownHandler>(gameObject, buttonData, ExecuteEvents.pointerDownHandler);
 				if (gameObject2 == null)
 				{
 					gameObject2 = ExecuteEvents.GetEventHandler<IPointerClickHandler>(gameObject);
 				}
-				float unscaledTime = Time.unscaledTime;
+				double unscaledTime = ReInput.time.unscaledTime;
 				if (gameObject2 == buttonData.lastPress)
 				{
-					if (unscaledTime - buttonData.clickTime < 0.3f)
+					if (unscaledTime - (double)buttonData.clickTime < 0.30000001192092896)
 					{
 						PlayerPointerEventData playerPointerEventData = buttonData;
 						int num = playerPointerEventData.clickCount + 1;
@@ -1031,7 +1064,7 @@ namespace Rewired.Integration.UnityUI
 					{
 						buttonData.clickCount = 1;
 					}
-					buttonData.clickTime = unscaledTime;
+					buttonData.clickTime = (float)unscaledTime;
 				}
 				else
 				{
@@ -1039,7 +1072,7 @@ namespace Rewired.Integration.UnityUI
 				}
 				buttonData.pointerPress = gameObject2;
 				buttonData.rawPointerPress = gameObject;
-				buttonData.clickTime = unscaledTime;
+				buttonData.clickTime = (float)unscaledTime;
 				buttonData.pointerDrag = ExecuteEvents.GetEventHandler<IDragHandler>(gameObject);
 				if (buttonData.pointerDrag != null)
 				{
@@ -1075,6 +1108,28 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
+		private void HandleMouseTouchDeselectionOnSelectionChanged(GameObject currentOverGo, BaseEventData pointerEvent)
+		{
+			if (this.m_deselectIfBackgroundClicked && this.m_deselectBeforeSelecting)
+			{
+				base.DeselectIfSelectionChanged(currentOverGo, pointerEvent);
+				return;
+			}
+			GameObject eventHandler = ExecuteEvents.GetEventHandler<ISelectHandler>(currentOverGo);
+			if (this.m_deselectIfBackgroundClicked)
+			{
+				if (eventHandler != base.eventSystem.currentSelectedGameObject && eventHandler != null)
+				{
+					base.eventSystem.SetSelectedGameObject(null, pointerEvent);
+					return;
+				}
+			}
+			else if (this.m_deselectBeforeSelecting && eventHandler != null && eventHandler != base.eventSystem.currentSelectedGameObject)
+			{
+				base.eventSystem.SetSelectedGameObject(null, pointerEvent);
+			}
+		}
+
 		private void OnApplicationFocus(bool hasFocus)
 		{
 			this.m_HasFocus = hasFocus;
@@ -1089,6 +1144,8 @@ namespace Rewired.Integration.UnityUI
 		{
 			base.OnDestroy();
 			ReInput.InitializedEvent -= this.OnRewiredInitialized;
+			ReInput.ShutDownEvent -= this.OnRewiredShutDown;
+			ReInput.EditorRecompileEvent -= this.OnEditorRecompile;
 		}
 
 		protected override bool IsDefaultPlayer(int playerId)
@@ -1227,9 +1284,19 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
+		private bool GetButton(Player player, int actionId)
+		{
+			return actionId >= 0 && player.GetButton(actionId);
+		}
+
 		private bool GetButtonDown(Player player, int actionId)
 		{
 			return actionId >= 0 && player.GetButtonDown(actionId);
+		}
+
+		private bool GetNegativeButton(Player player, int actionId)
+		{
+			return actionId >= 0 && player.GetNegativeButton(actionId);
 		}
 
 		private bool GetNegativeButtonDown(Player player, int actionId)

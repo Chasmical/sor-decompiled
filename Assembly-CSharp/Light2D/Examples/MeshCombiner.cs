@@ -44,7 +44,7 @@ namespace Light2D.Examples
 				gameObject.transform.localScale = Vector3.one;
 				gameObject.layer = grouping.Key.Layer;
 				MeshRenderer meshRenderer = gameObject.AddComponent<MeshRenderer>();
-				meshRenderer.material = global::UnityEngine.Object.Instantiate<Material>(grouping.Key.Material);
+				meshRenderer.material = Object.Instantiate<Material>(grouping.Key.Material);
 				meshRenderer.sortingOrder = grouping.Key.SortingOrder;
 				Mesh mesh = grouping.First<Renderer>().GetComponent<MeshFilter>().mesh;
 				bool flag = mesh.uv != null && mesh.uv.Length != 0;
@@ -83,12 +83,12 @@ namespace Light2D.Examples
 					{
 						list6.AddRange(mesh2.colors);
 					}
-					global::UnityEngine.Object.Destroy(renderer);
-					global::UnityEngine.Object.Destroy(filter);
+					Object.Destroy(renderer);
+					Object.Destroy(filter);
 					CustomSprite component = renderer.GetComponent<CustomSprite>();
 					if (component != null)
 					{
-						global::UnityEngine.Object.Destroy(component);
+						Object.Destroy(component);
 					}
 				}
 				Mesh mesh3 = (gameObject.AddComponent<MeshFilter>().mesh = new Mesh());

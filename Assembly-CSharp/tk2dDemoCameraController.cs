@@ -58,7 +58,7 @@ public class tk2dDemoCameraController : MonoBehaviour
 		Transform[] array = this.rotatingObjects;
 		for (int i = 0; i < array.Length; i++)
 		{
-			array[i].Rotate(global::UnityEngine.Random.insideUnitSphere, Time.deltaTime * 360f);
+			array[i].Rotate(Random.insideUnitSphere, Time.deltaTime * 360f);
 		}
 	}
 }

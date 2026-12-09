@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Fire : PlayfieldObject
 {
@@ -97,7 +97,7 @@ public class Fire : PlayfieldObject
 
 	public static List<Agent> AgentCollisions = new List<Agent>();
 
-	public NetworkInstanceId burningObjectID
+	public uint burningObjectID
 	{
 		get
 		{
@@ -184,7 +184,7 @@ public class Fire : PlayfieldObject
 		this.timesDamaged = 0;
 		this.objectList.Clear();
 		this.burningObject = null;
-		this.burningObjectID = NetworkInstanceId.Invalid;
+		this.burningObjectID = 0U;
 		this.hasBurningObject = false;
 		this.itemFire = false;
 		this.fireHasSpread = false;
@@ -255,9 +255,9 @@ public class Fire : PlayfieldObject
 	private IEnumerator SetBurningObject()
 	{
 		yield return null;
-		if (this.burningObjectID != NetworkInstanceId.Invalid)
+		if (this.burningObjectID != 0U)
 		{
-			this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
+			this.burningObject = this.gc.GetObjectFromNetID(this.burningObjectID);
 			if (this.burningObject != null)
 			{
 				this.hasBurningObject = true;
@@ -623,7 +623,7 @@ public class Fire : PlayfieldObject
 							}
 							else if (this.gc.serverPlayer)
 							{
-								this.agent.objectMult.CallRpcAddToStatInt("Destruction", 1);
+								this.agent.objectMult.RpcAddToStatInt("Destruction", 1);
 							}
 						}
 						if (this.gc.serverPlayer && this.agent.arsonist)
@@ -746,7 +746,7 @@ public class Fire : PlayfieldObject
 						this.DestroyMe();
 						if (!this.gc.serverPlayer)
 						{
-							component.objectMult.CallCmdDestroyFire(this.objectNetID, true);
+							component.objectMult.CmdDestroyFire(this.objectNetID, true);
 						}
 					}
 					else
@@ -819,7 +819,7 @@ public class Fire : PlayfieldObject
 		}
 		else
 		{
-			myAgent.objectMult.CallCmdFireAddTimesDamaged(this.objectNetID, myTimesDamaged);
+			myAgent.objectMult.CmdFireAddTimesDamaged(this.objectNetID, myTimesDamaged);
 		}
 	}
 
@@ -898,7 +898,7 @@ public class Fire : PlayfieldObject
 						this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 					}
 					this.gc.firesList.Remove(this);
-					global::UnityEngine.Object.Destroy(base.gameObject);
+					Object.Destroy(base.gameObject);
 					return;
 				}
 			}
@@ -922,7 +922,7 @@ public class Fire : PlayfieldObject
 					this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 				}
 				this.gc.firesList.Remove(this);
-				global::UnityEngine.Object.Destroy(base.gameObject);
+				Object.Destroy(base.gameObject);
 				return;
 			}
 		}

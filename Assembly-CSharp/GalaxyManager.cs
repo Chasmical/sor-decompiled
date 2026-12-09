@@ -58,10 +58,10 @@ public class GalaxyManager : MonoBehaviour
 		if (GalaxyManager.Instance == null)
 		{
 			GalaxyManager.Instance = this;
-			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			Object.DontDestroyOnLoad(base.gameObject);
 			return;
 		}
-		global::UnityEngine.Object.Destroy(this);
+		Object.Destroy(this);
 	}
 
 	private void OnEnable()
@@ -91,7 +91,7 @@ public class GalaxyManager : MonoBehaviour
 	{
 		GalaxyInstance.Shutdown(true);
 		GalaxyManager.Instance = null;
-		global::UnityEngine.Object.Destroy(this);
+		Object.Destroy(this);
 	}
 
 	private void ListenersInit()

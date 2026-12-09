@@ -50,7 +50,7 @@ namespace Rewired.Demos
 
 		private void Awake()
 		{
-			this.pointer = global::UnityEngine.Object.Instantiate<GameObject>(this.pointerPrefab);
+			this.pointer = Object.Instantiate<GameObject>(this.pointerPrefab);
 			this.pointer.transform.localScale = new Vector3(this.spriteScale, this.spriteScale, this.spriteScale);
 			if (this.hideHardwarePointer)
 			{
@@ -92,13 +92,22 @@ namespace Rewired.Demos
 			}
 		}
 
+		private void OnDestroy()
+		{
+			if (!ReInput.isReady)
+			{
+				return;
+			}
+			this.mouse.ScreenPositionChangedEvent -= this.OnScreenPositionChanged;
+		}
+
 		private void CreateClickEffect(Color color)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.clickEffectPrefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(this.clickEffectPrefab);
 			gameObject.transform.localScale = new Vector3(this.spriteScale, this.spriteScale, this.spriteScale);
 			gameObject.transform.position = Camera.main.ScreenToWorldPoint(new Vector3(this.mouse.screenPosition.x, this.mouse.screenPosition.y, this.distanceFromCamera));
 			gameObject.GetComponentInChildren<SpriteRenderer>().color = color;
-			global::UnityEngine.Object.Destroy(gameObject, 0.5f);
+			Object.Destroy(gameObject, 0.5f);
 		}
 
 		private void OnScreenPositionChanged(Vector2 position)

@@ -9,6 +9,7 @@ public class StartingPoint : ObjectReal
 		base.interactable = false;
 		this.gc.startingPoint = this;
 		this.notRealObject = true;
+		this.innerHelperObject = true;
 		base.damageAccumulates = false;
 		base.damageThreshold = 30;
 		this.dontRecycleOrDestroy = true;

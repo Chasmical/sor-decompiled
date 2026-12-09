@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Rewired.UI.ControlMapper
 {
-	public class LanguageData : ScriptableObject
+	[Serializable]
+	public class LanguageData : LanguageDataBase
 	{
 		[SerializeField]
 		private string _yes = "Yes";
@@ -189,13 +190,16 @@ namespace Rewired.UI.ControlMapper
 		private string _calibrateWindow_calibrateButtonLabel = "Calibrate";
 
 		[SerializeField]
+		private LanguageData.ModifierKeys _modifierKeys;
+
+		[SerializeField]
 		private LanguageData.CustomEntry[] _customEntries;
 
 		private bool _initialized;
 
 		private Dictionary<string, string> customDict;
 
-		public void Initialize()
+		public override void Initialize()
 		{
 			if (this._initialized)
 			{
@@ -205,7 +209,7 @@ namespace Rewired.UI.ControlMapper
 			this._initialized = true;
 		}
 
-		public string GetCustomEntry(string key)
+		public override string GetCustomEntry(string key)
 		{
 			if (string.IsNullOrEmpty(key))
 			{
@@ -219,12 +223,12 @@ namespace Rewired.UI.ControlMapper
 			return text;
 		}
 
-		public bool ContainsCustomEntryKey(string key)
+		public override bool ContainsCustomEntryKey(string key)
 		{
 			return !string.IsNullOrEmpty(key) && this.customDict.ContainsKey(key);
 		}
 
-		public string yes
+		public override string yes
 		{
 			get
 			{
@@ -232,7 +236,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string no
+		public override string no
 		{
 			get
 			{
@@ -240,7 +244,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string add
+		public override string add
 		{
 			get
 			{
@@ -248,7 +252,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string replace
+		public override string replace
 		{
 			get
 			{
@@ -256,7 +260,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string remove
+		public override string remove
 		{
 			get
 			{
@@ -264,7 +268,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string swap
+		public override string swap
 		{
 			get
 			{
@@ -272,7 +276,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string cancel
+		public override string cancel
 		{
 			get
 			{
@@ -280,7 +284,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string none
+		public override string none
 		{
 			get
 			{
@@ -288,7 +292,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string okay
+		public override string okay
 		{
 			get
 			{
@@ -296,7 +300,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string done
+		public override string done
 		{
 			get
 			{
@@ -304,7 +308,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string default_
+		public override string default_
 		{
 			get
 			{
@@ -312,7 +316,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string assignControllerWindowTitle
+		public override string assignControllerWindowTitle
 		{
 			get
 			{
@@ -320,7 +324,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string assignControllerWindowMessage
+		public override string assignControllerWindowMessage
 		{
 			get
 			{
@@ -328,7 +332,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string controllerAssignmentConflictWindowTitle
+		public override string controllerAssignmentConflictWindowTitle
 		{
 			get
 			{
@@ -336,7 +340,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string elementAssignmentPrePollingWindowMessage
+		public override string elementAssignmentPrePollingWindowMessage
 		{
 			get
 			{
@@ -344,7 +348,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string elementAssignmentConflictWindowMessage
+		public override string elementAssignmentConflictWindowMessage
 		{
 			get
 			{
@@ -352,7 +356,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string mouseAssignmentConflictWindowTitle
+		public override string mouseAssignmentConflictWindowTitle
 		{
 			get
 			{
@@ -360,7 +364,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateControllerWindowTitle
+		public override string calibrateControllerWindowTitle
 		{
 			get
 			{
@@ -368,7 +372,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateAxisStep1WindowTitle
+		public override string calibrateAxisStep1WindowTitle
 		{
 			get
 			{
@@ -376,7 +380,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateAxisStep2WindowTitle
+		public override string calibrateAxisStep2WindowTitle
 		{
 			get
 			{
@@ -384,7 +388,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string inputBehaviorSettingsWindowTitle
+		public override string inputBehaviorSettingsWindowTitle
 		{
 			get
 			{
@@ -392,7 +396,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string restoreDefaultsWindowTitle
+		public override string restoreDefaultsWindowTitle
 		{
 			get
 			{
@@ -400,7 +404,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string actionColumnLabel
+		public override string actionColumnLabel
 		{
 			get
 			{
@@ -408,7 +412,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string keyboardColumnLabel
+		public override string keyboardColumnLabel
 		{
 			get
 			{
@@ -416,7 +420,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string mouseColumnLabel
+		public override string mouseColumnLabel
 		{
 			get
 			{
@@ -424,7 +428,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string controllerColumnLabel
+		public override string controllerColumnLabel
 		{
 			get
 			{
@@ -432,7 +436,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string removeControllerButtonLabel
+		public override string removeControllerButtonLabel
 		{
 			get
 			{
@@ -440,7 +444,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateControllerButtonLabel
+		public override string calibrateControllerButtonLabel
 		{
 			get
 			{
@@ -448,7 +452,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string assignControllerButtonLabel
+		public override string assignControllerButtonLabel
 		{
 			get
 			{
@@ -456,7 +460,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string inputBehaviorSettingsButtonLabel
+		public override string inputBehaviorSettingsButtonLabel
 		{
 			get
 			{
@@ -464,7 +468,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string doneButtonLabel
+		public override string doneButtonLabel
 		{
 			get
 			{
@@ -472,7 +476,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string restoreDefaultsButtonLabel
+		public override string restoreDefaultsButtonLabel
 		{
 			get
 			{
@@ -480,7 +484,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string controllerSettingsGroupLabel
+		public override string controllerSettingsGroupLabel
 		{
 			get
 			{
@@ -488,7 +492,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string playersGroupLabel
+		public override string playersGroupLabel
 		{
 			get
 			{
@@ -496,7 +500,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string assignedControllersGroupLabel
+		public override string assignedControllersGroupLabel
 		{
 			get
 			{
@@ -504,7 +508,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string settingsGroupLabel
+		public override string settingsGroupLabel
 		{
 			get
 			{
@@ -512,7 +516,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string mapCategoriesGroupLabel
+		public override string mapCategoriesGroupLabel
 		{
 			get
 			{
@@ -520,7 +524,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string restoreDefaultsWindowMessage
+		public override string restoreDefaultsWindowMessage
 		{
 			get
 			{
@@ -532,7 +536,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateWindow_deadZoneSliderLabel
+		public override string calibrateWindow_deadZoneSliderLabel
 		{
 			get
 			{
@@ -540,7 +544,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateWindow_zeroSliderLabel
+		public override string calibrateWindow_zeroSliderLabel
 		{
 			get
 			{
@@ -548,7 +552,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateWindow_sensitivitySliderLabel
+		public override string calibrateWindow_sensitivitySliderLabel
 		{
 			get
 			{
@@ -556,7 +560,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateWindow_invertToggleLabel
+		public override string calibrateWindow_invertToggleLabel
 		{
 			get
 			{
@@ -564,7 +568,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string calibrateWindow_calibrateButtonLabel
+		public override string calibrateWindow_calibrateButtonLabel
 		{
 			get
 			{
@@ -572,42 +576,42 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string GetControllerAssignmentConflictWindowMessage(string joystickName, string otherPlayerName, string currentPlayerName)
+		public override string GetControllerAssignmentConflictWindowMessage(string joystickName, string otherPlayerName, string currentPlayerName)
 		{
 			return string.Format(this._controllerAssignmentConflictWindowMessage, joystickName, otherPlayerName, currentPlayerName);
 		}
 
-		public string GetJoystickElementAssignmentPollingWindowMessage(string actionName)
+		public override string GetJoystickElementAssignmentPollingWindowMessage(string actionName)
 		{
 			return string.Format(this._joystickElementAssignmentPollingWindowMessage, actionName);
 		}
 
-		public string GetJoystickElementAssignmentPollingWindowMessage_FullAxisFieldOnly(string actionName)
+		public override string GetJoystickElementAssignmentPollingWindowMessage_FullAxisFieldOnly(string actionName)
 		{
 			return string.Format(this._joystickElementAssignmentPollingWindowMessage_fullAxisFieldOnly, actionName);
 		}
 
-		public string GetKeyboardElementAssignmentPollingWindowMessage(string actionName)
+		public override string GetKeyboardElementAssignmentPollingWindowMessage(string actionName)
 		{
 			return string.Format(this._keyboardElementAssignmentPollingWindowMessage, actionName);
 		}
 
-		public string GetMouseElementAssignmentPollingWindowMessage(string actionName)
+		public override string GetMouseElementAssignmentPollingWindowMessage(string actionName)
 		{
 			return string.Format(this._mouseElementAssignmentPollingWindowMessage, actionName);
 		}
 
-		public string GetMouseElementAssignmentPollingWindowMessage_FullAxisFieldOnly(string actionName)
+		public override string GetMouseElementAssignmentPollingWindowMessage_FullAxisFieldOnly(string actionName)
 		{
 			return string.Format(this._mouseElementAssignmentPollingWindowMessage_fullAxisFieldOnly, actionName);
 		}
 
-		public string GetElementAlreadyInUseBlocked(string elementName)
+		public override string GetElementAlreadyInUseBlocked(string elementName)
 		{
 			return string.Format(this._elementAlreadyInUseBlocked, elementName);
 		}
 
-		public string GetElementAlreadyInUseCanReplace(string elementName, bool allowConflicts)
+		public override string GetElementAlreadyInUseCanReplace(string elementName, bool allowConflicts)
 		{
 			if (!allowConflicts)
 			{
@@ -616,23 +620,210 @@ namespace Rewired.UI.ControlMapper
 			return string.Format(this._elementAlreadyInUseCanReplace_conflictAllowed, elementName);
 		}
 
-		public string GetMouseAssignmentConflictWindowMessage(string otherPlayerName, string thisPlayerName)
+		public override string GetMouseAssignmentConflictWindowMessage(string otherPlayerName, string thisPlayerName)
 		{
 			return string.Format(this._mouseAssignmentConflictWindowMessage, otherPlayerName, thisPlayerName);
 		}
 
-		public string GetCalibrateAxisStep1WindowMessage(string axisName)
+		public override string GetCalibrateAxisStep1WindowMessage(string axisName)
 		{
 			return string.Format(this._calibrateAxisStep1WindowMessage, axisName);
 		}
 
-		public string GetCalibrateAxisStep2WindowMessage(string axisName)
+		public override string GetCalibrateAxisStep2WindowMessage(string axisName)
 		{
 			return string.Format(this._calibrateAxisStep2WindowMessage, axisName);
 		}
 
+		public override string GetPlayerName(int playerId)
+		{
+			Player player = ReInput.players.GetPlayer(playerId);
+			if (player == null)
+			{
+				throw new ArgumentException("Invalid player id: " + playerId.ToString());
+			}
+			return player.descriptiveName;
+		}
+
+		public override string GetControllerName(Controller controller)
+		{
+			if (controller == null)
+			{
+				throw new ArgumentNullException("controller");
+			}
+			return controller.name;
+		}
+
+		public override string GetElementIdentifierName(ActionElementMap actionElementMap)
+		{
+			if (actionElementMap == null)
+			{
+				throw new ArgumentNullException("actionElementMap");
+			}
+			if (base.isLocalizationSystemEnabled)
+			{
+				return actionElementMap.elementIdentifierName;
+			}
+			if (actionElementMap.controllerMap.controllerType == ControllerType.Keyboard)
+			{
+				return this.GetElementIdentifierName(actionElementMap.keyCode, actionElementMap.modifierKeyFlags);
+			}
+			return this.GetElementIdentifierName(actionElementMap.controllerMap.controller, actionElementMap.elementIdentifierId, actionElementMap.axisRange);
+		}
+
+		public override string GetElementIdentifierName(Controller controller, int elementIdentifierId, AxisRange axisRange)
+		{
+			if (controller == null)
+			{
+				throw new ArgumentNullException("controller");
+			}
+			ControllerElementIdentifier elementIdentifierById = controller.GetElementIdentifierById(elementIdentifierId);
+			if (elementIdentifierById == null)
+			{
+				throw new ArgumentException("Invalid element identifier id: " + elementIdentifierId.ToString());
+			}
+			Controller.Element elementById = controller.GetElementById(elementIdentifierId);
+			if (elementById == null)
+			{
+				return string.Empty;
+			}
+			return elementIdentifierById.GetDisplayName(elementById.type, axisRange);
+		}
+
+		public override string GetElementIdentifierName(KeyCode keyCode, ModifierKeyFlags modifierKeyFlags)
+		{
+			if (base.isLocalizationSystemEnabled)
+			{
+				return Keyboard.GetKeyName(keyCode, modifierKeyFlags);
+			}
+			if (modifierKeyFlags != ModifierKeyFlags.None)
+			{
+				return string.Format("{0}{1}{2}", this.ModifierKeyFlagsToString(modifierKeyFlags), this._modifierKeys.separator, Keyboard.GetKeyName(keyCode));
+			}
+			return Keyboard.GetKeyName(keyCode);
+		}
+
+		public override string GetActionName(int actionId)
+		{
+			InputAction action = ReInput.mapping.GetAction(actionId);
+			if (action == null)
+			{
+				throw new ArgumentException("Invalid action id: " + actionId.ToString());
+			}
+			return action.descriptiveName;
+		}
+
+		public override string GetActionName(int actionId, AxisRange axisRange)
+		{
+			InputAction action = ReInput.mapping.GetAction(actionId);
+			if (action == null)
+			{
+				throw new ArgumentException("Invalid action id: " + actionId.ToString());
+			}
+			if (base.isLocalizationSystemEnabled)
+			{
+				return action.GetDisplayName(axisRange);
+			}
+			switch (axisRange)
+			{
+			case AxisRange.Full:
+				return action.descriptiveName;
+			case AxisRange.Positive:
+				if (string.IsNullOrEmpty(action.positiveDescriptiveName))
+				{
+					return action.descriptiveName + " +";
+				}
+				return action.positiveDescriptiveName;
+			case AxisRange.Negative:
+				if (string.IsNullOrEmpty(action.negativeDescriptiveName))
+				{
+					return action.descriptiveName + " -";
+				}
+				return action.negativeDescriptiveName;
+			default:
+				throw new NotImplementedException();
+			}
+		}
+
+		public override string GetMapCategoryName(int id)
+		{
+			InputMapCategory mapCategory = ReInput.mapping.GetMapCategory(id);
+			if (mapCategory == null)
+			{
+				throw new ArgumentException("Invalid map category id: " + id.ToString());
+			}
+			return mapCategory.descriptiveName;
+		}
+
+		public override string GetActionCategoryName(int id)
+		{
+			InputCategory actionCategory = ReInput.mapping.GetActionCategory(id);
+			if (actionCategory == null)
+			{
+				throw new ArgumentException("Invalid action category id: " + id.ToString());
+			}
+			return actionCategory.descriptiveName;
+		}
+
+		public override string GetLayoutName(ControllerType controllerType, int id)
+		{
+			InputLayout layout = ReInput.mapping.GetLayout(controllerType, id);
+			if (layout == null)
+			{
+				throw new ArgumentException("Invalid " + controllerType.ToString() + " layout id: " + id.ToString());
+			}
+			return layout.descriptiveName;
+		}
+
+		public override string ModifierKeyFlagsToString(ModifierKeyFlags flags)
+		{
+			if (base.isLocalizationSystemEnabled)
+			{
+				return Keyboard.ModifierKeyFlagsToString(flags);
+			}
+			int num = 0;
+			string text = string.Empty;
+			if (Keyboard.ModifierKeyFlagsContain(flags, ModifierKey.Control))
+			{
+				text += this._modifierKeys.control;
+				num++;
+			}
+			if (Keyboard.ModifierKeyFlagsContain(flags, ModifierKey.Command))
+			{
+				if (num > 0 && !string.IsNullOrEmpty(this._modifierKeys.separator))
+				{
+					text += this._modifierKeys.separator;
+				}
+				text += this._modifierKeys.command;
+				num++;
+			}
+			if (Keyboard.ModifierKeyFlagsContain(flags, ModifierKey.Alt))
+			{
+				if (num > 0 && !string.IsNullOrEmpty(this._modifierKeys.separator))
+				{
+					text += this._modifierKeys.separator;
+				}
+				text += this._modifierKeys.alt;
+				num++;
+			}
+			if (num >= 3)
+			{
+				return text;
+			}
+			if (Keyboard.ModifierKeyFlagsContain(flags, ModifierKey.Shift))
+			{
+				if (num > 0 && !string.IsNullOrEmpty(this._modifierKeys.separator))
+				{
+					text += this._modifierKeys.separator;
+				}
+				text += this._modifierKeys.shift;
+				num++;
+			}
+			return text;
+		}
+
 		[Serializable]
-		private class CustomEntry
+		protected class CustomEntry
 		{
 			public string key;
 
@@ -671,6 +862,20 @@ namespace Rewired.UI.ControlMapper
 				}
 				return dictionary;
 			}
+		}
+
+		[Serializable]
+		protected class ModifierKeys
+		{
+			public string control = "Control";
+
+			public string alt = "Alt";
+
+			public string shift = "Shift";
+
+			public string command = "Command";
+
+			public string separator = " + ";
 		}
 	}
 }

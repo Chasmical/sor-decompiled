@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Rewired.Glyphs;
+using Rewired.Glyphs.UnityUI;
 using Rewired.Integration.UnityUI;
 using Rewired.Utils;
 using UnityEngine;
@@ -167,10 +169,19 @@ namespace Rewired.UI.ControlMapper
 				{
 					this.OnAxisSelected(index, button);
 				});
-				Text componentInSelfOrChildren = UnityTools.GetComponentInSelfOrChildren<Text>(gameObject);
+				UnityUIControllerElementGlyph componentInSelfOrChildren = UnityTools.GetComponentInSelfOrChildren<UnityUIControllerElementGlyph>(gameObject);
 				if (componentInSelfOrChildren != null)
 				{
-					componentInSelfOrChildren.text = joystick.AxisElementIdentifiers[i].name;
+					componentInSelfOrChildren.allowedTypes = (ControlMapper.current.showGlyphs ? ControllerElementGlyphBase.AllowedTypes.All : ControllerElementGlyphBase.AllowedTypes.Text);
+					componentInSelfOrChildren.controllerElementIdentifier = joystick.AxisElementIdentifiers[i];
+				}
+				else
+				{
+					Text componentInSelfOrChildren2 = UnityTools.GetComponentInSelfOrChildren<Text>(gameObject);
+					if (componentInSelfOrChildren2 != null)
+					{
+						componentInSelfOrChildren2.text = ControlMapper.GetLanguage().GetElementIdentifierName(joystick, joystick.AxisElementIdentifiers[i].id, AxisRange.Full);
+					}
 				}
 				if (num == 0f)
 				{
@@ -380,11 +391,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			this.axisCalibration.sensitivity = Mathf.Clamp(value, this.minSensitivity, float.PositiveInfinity);
-			if (value < this.minSensitivity)
-			{
-				this.sensitivitySlider.value = this.minSensitivity;
-			}
+			this.SetSensitivity(this.axisCalibration, value);
 		}
 
 		public void OnSensitivityCancel(float value)
@@ -444,7 +451,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			this.deadzoneSlider.value = this.axisCalibration.deadZone;
 			this.zeroSlider.value = this.axisCalibration.calibratedZero;
-			this.sensitivitySlider.value = this.axisCalibration.sensitivity;
+			this.sensitivitySlider.value = this.GetSliderSensitivity(this.axisCalibration);
 			this.invertToggle.isOn = this.axisCalibration.invert;
 		}
 
@@ -588,6 +595,55 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			value = inputBehavior.buttonDeadZone + 0.1f;
+		}
+
+		private float GetSliderSensitivity(AxisCalibration axisCalibration)
+		{
+			if (axisCalibration.sensitivityType == AxisSensitivityType.Multiplier)
+			{
+				return axisCalibration.sensitivity;
+			}
+			if (axisCalibration.sensitivityType == AxisSensitivityType.Power)
+			{
+				return CalibrationWindow.ProcessPowerValue(axisCalibration.sensitivity, 0f, this.sensitivitySlider.maxValue);
+			}
+			return axisCalibration.sensitivity;
+		}
+
+		public void SetSensitivity(AxisCalibration axisCalibration, float sliderValue)
+		{
+			if (axisCalibration.sensitivityType == AxisSensitivityType.Multiplier)
+			{
+				axisCalibration.sensitivity = Mathf.Clamp(sliderValue, this.minSensitivity, float.PositiveInfinity);
+				if (sliderValue < this.minSensitivity)
+				{
+					this.sensitivitySlider.value = this.minSensitivity;
+					return;
+				}
+			}
+			else
+			{
+				if (axisCalibration.sensitivityType == AxisSensitivityType.Power)
+				{
+					axisCalibration.sensitivity = CalibrationWindow.ProcessPowerValue(sliderValue, 0f, this.sensitivitySlider.maxValue);
+					return;
+				}
+				axisCalibration.sensitivity = sliderValue;
+			}
+		}
+
+		private static float ProcessPowerValue(float value, float minValue, float maxValue)
+		{
+			value = Mathf.Clamp(value, minValue, maxValue);
+			if (value > 1f)
+			{
+				value = MathTools.ValueInNewRange(value, 1f, maxValue, 1f, 0f);
+			}
+			else if (value < 1f)
+			{
+				value = MathTools.ValueInNewRange(value, 0f, 1f, maxValue, 1f);
+			}
+			return value;
 		}
 
 		public enum ButtonIdentifier

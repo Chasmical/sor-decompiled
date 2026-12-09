@@ -111,7 +111,7 @@ public class Bush : ObjectReal
 		this.gc.objectRealListUpdate.Remove(this);
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallRpcStopBushShaking(this.tr.position);
+			this.gc.playerAgent.objectMult.RpcStopBushShaking(this.tr.position);
 		}
 	}
 
@@ -161,8 +161,8 @@ public class Bush : ObjectReal
 				float num2 = 0f;
 				if (!base.destroyed && Time.timeScale != 0f)
 				{
-					num = global::UnityEngine.Random.Range(-0.08f, 0.08f);
-					num2 = global::UnityEngine.Random.Range(-0.08f, 0.08f);
+					num = Random.Range(-0.08f, 0.08f);
+					num2 = Random.Range(-0.08f, 0.08f);
 				}
 				Vector3 vector = new Vector3(this.curPosition.x + num, this.curPosition.y + num2, this.tr.position.z);
 				this.realSpriteTr.position = vector;
@@ -171,7 +171,7 @@ public class Bush : ObjectReal
 				{
 					this.shakeOn = false;
 					this.shakeTime = 0f;
-					this.waitTime = global::UnityEngine.Random.Range(2f, 2.5f);
+					this.waitTime = Random.Range(2f, 2.5f);
 					return;
 				}
 			}
@@ -182,7 +182,7 @@ public class Bush : ObjectReal
 				{
 					this.shakeOn = true;
 					this.shakeTime = 0f;
-					this.waitTime = global::UnityEngine.Random.Range(0.75f, 1.25f);
+					this.waitTime = Random.Range(0.75f, 1.25f);
 				}
 			}
 		}

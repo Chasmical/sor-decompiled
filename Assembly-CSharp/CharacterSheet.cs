@@ -109,11 +109,11 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
 		if (this.myStatsScreen != null)
 		{
-			global::UnityEngine.Object.Destroy(this.myStatsScreen);
+			Object.Destroy(this.myStatsScreen);
 		}
-		this.myStatsScreen = global::UnityEngine.Object.Instantiate<GameObject>(this.statsScreenGO, base.transform.position, base.transform.rotation, base.transform);
-		global::UnityEngine.Object.Destroy(this.myStatsScreen.GetComponent<GraphicRaycaster>());
-		global::UnityEngine.Object.Destroy(this.myStatsScreen.GetComponent<Canvas>());
+		this.myStatsScreen = Object.Instantiate<GameObject>(this.statsScreenGO, base.transform.position, base.transform.rotation, base.transform);
+		Object.Destroy(this.myStatsScreen.GetComponent<GraphicRaycaster>());
+		Object.Destroy(this.myStatsScreen.GetComponent<Canvas>());
 		this.statsScreen = this.myStatsScreen.GetComponent<StatsScreen>();
 		this.statsScreen.agent = this.agent;
 		this.statsScreen.transform.localScale = Vector3.one;

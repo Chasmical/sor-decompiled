@@ -13,6 +13,7 @@ public class ExitPoint : ObjectReal
 		this.gc.exitPoint = this;
 		base.GetComponent<BoxCollider2D>().enabled = false;
 		this.notRealObject = true;
+		this.innerHelperObject = true;
 		this.dontRecycleOrDestroy = true;
 	}
 
@@ -137,7 +138,7 @@ public class ExitPoint : ObjectReal
 						this.gc.playerAgent.Suicide();
 						return;
 					}
-					this.gc.playerAgent.objectMult.CallCmdDemoOver();
+					this.gc.playerAgent.objectMult.CmdDemoOver();
 					return;
 				}
 				else if (!this.gc.menuGUI.endedGame)
@@ -482,12 +483,13 @@ public class ExitPoint : ObjectReal
 		}
 		if (!this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallCmdSwitchCameraForNetworkVisibility(this.gc.cameraScript.playerAgent.playerColor);
+			this.gc.playerAgent.objectMult.CmdSwitchCameraForNetworkVisibility(this.gc.cameraScript.playerAgent.playerColor);
 		}
 	}
 
 	private IEnumerator ExitTutorialDelayed()
 	{
+		this.gc.unlocks.DoUnlock("CompleteTutorial", "Extra");
 		yield return new WaitForSeconds(1f);
 		this.gc.sessionDataBig.justFinishedTutorial = true;
 		if (!this.gc.playerAgent.gc.sessionDataBig.finishedTutorial)

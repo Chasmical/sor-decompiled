@@ -1081,7 +1081,7 @@ public class InteractionHelper : MonoBehaviour
 						if (this.agent.inventory.hasEmptySlotForItem(item.invItem))
 						{
 							Debug.Log("CmdInteract Item");
-							this.agent.objectMult.CallCmdInteract(component2.objectNetID);
+							this.agent.objectMult.CmdInteract(component2.objectNetID);
 						}
 						else
 						{
@@ -1208,11 +1208,11 @@ public class InteractionHelper : MonoBehaviour
 								this.interactingLimbo = 0.1f;
 								if (playfieldObject.simpleObject)
 								{
-									this.agent.objectMult.CallCmdInteractSimpleObject(playfieldObject.tr.position);
+									this.agent.objectMult.CmdInteractSimpleObject(playfieldObject.tr.position);
 								}
 								else
 								{
-									this.agent.objectMult.CallCmdInteract(playfieldObject.objectNetID);
+									this.agent.objectMult.CmdInteract(playfieldObject.objectNetID);
 								}
 							}
 							else if (this.gc.multiplayerMode && !this.gc.serverPlayer && !this.gc.clientControlling)
@@ -1220,10 +1220,10 @@ public class InteractionHelper : MonoBehaviour
 								this.interactingLimbo = 0.1f;
 								if (playfieldObject.simpleObject)
 								{
-									this.agent.objectMult.CallCmdInteractSimpleObject(playfieldObject.tr.position);
+									this.agent.objectMult.CmdInteractSimpleObject(playfieldObject.tr.position);
 									return;
 								}
-								this.agent.objectMult.CallCmdInteract(playfieldObject.objectNetID);
+								this.agent.objectMult.CmdInteract(playfieldObject.objectNetID);
 								return;
 							}
 							else

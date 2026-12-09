@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Item : PlayfieldObject
 {
@@ -277,7 +277,7 @@ public class Item : PlayfieldObject
 		}
 	}
 
-	public NetworkInstanceId ownerID
+	public uint ownerID
 	{
 		get
 		{
@@ -464,7 +464,7 @@ public class Item : PlayfieldObject
 			}
 			else
 			{
-				this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+				this.animator.Play("ItemFloat", 0, Random.Range(0f, 1f));
 			}
 		}
 		else
@@ -473,8 +473,7 @@ public class Item : PlayfieldObject
 		}
 		CircleCollider2D component = base.GetComponent<CircleCollider2D>();
 		CircleCollider2D component2 = this.spriteTr.GetComponent<CircleCollider2D>();
-		string colliderSize = this.invItem.colliderSize;
-		if (colliderSize == null || !(colliderSize == "Big"))
+		if (!(this.invItem.colliderSize == "Big"))
 		{
 			component.radius = 0.16f;
 			component.offset = new Vector2(0f, 0f);
@@ -611,9 +610,9 @@ public class Item : PlayfieldObject
 				this.gc.wreckageList.Add(this);
 			}
 		}
-		if (this.networkTransform != null)
+		if (this.gc.multiplayerMode && this.networkRigidbody != null)
 		{
-			this.networkTransform.enabled = true;
+			base.EnableNetworkTransform(true, null);
 		}
 		this.curPosition = this.tr.position;
 		this.destroySafeguard = false;
@@ -846,7 +845,7 @@ public class Item : PlayfieldObject
 					}
 					else
 					{
-						this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+						this.animator.Play("ItemFloat", 0, Random.Range(0f, 1f));
 					}
 				}
 				else
@@ -863,12 +862,12 @@ public class Item : PlayfieldObject
 				{
 					this.objectSprite.flashingRepeatedly = true;
 				}
-				if (this.ownerID != NetworkInstanceId.Invalid)
+				if (this.ownerID != 0U)
 				{
-					GameObject gameObject = ClientScene.FindLocalObject(this.ownerID);
-					if (gameObject != null)
+					GameObject objectFromNetID = this.gc.GetObjectFromNetID(this.ownerID);
+					if (objectFromNetID != null)
 					{
-						this.owner = gameObject.GetComponent<Agent>();
+						this.owner = objectFromNetID.GetComponent<Agent>();
 					}
 				}
 				if (this.owner != null)
@@ -1213,55 +1212,18 @@ public class Item : PlayfieldObject
 		this.objectSprite.useWithItemB[2] = false;
 		this.objectSprite.useWithItemB[3] = false;
 		string itemName = this.itemName;
-		if (itemName != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(itemName);
+		if (num <= 2060602153U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(itemName);
-			if (num <= 2060602153U)
+			if (num <= 470250717U)
 			{
-				if (num <= 470250717U)
+				if (num != 99416484U)
 				{
-					if (num != 99416484U)
+					if (num != 393202694U)
 					{
-						if (num != 393202694U)
+						if (num == 470250717U)
 						{
-							if (num == 470250717U)
-							{
-								if (itemName == "GrenadeEMP")
-								{
-									this.timer = 1f;
-									base.interactable = false;
-									this.SetCantPickUp(true);
-									this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
-									this.hasDanger = true;
-									this.dangerPenaltyAmount = 0;
-									this.danger.avoidInCombat = false;
-									this.objectSprite.flashingRepeatedly = true;
-									this.makeObjectsHaveColliders = true;
-									this.gc.objectModifyEnvironmentList.Add(this);
-								}
-							}
-						}
-						else if (itemName == "BananaPeel")
-						{
-							base.interactable = false;
-							this.SetCantPickUp(true);
-							this.objectSprite.dangerous = true;
-						}
-					}
-					else if (itemName == "BearTrap")
-					{
-						base.interactable = false;
-						this.SetCantPickUp(true);
-						this.objectSprite.dangerous = true;
-					}
-				}
-				else if (num <= 913360285U)
-				{
-					if (num != 826438737U)
-					{
-						if (num == 913360285U)
-						{
-							if (itemName == "Grenade")
+							if (itemName == "GrenadeEMP")
 							{
 								this.timer = 1f;
 								base.interactable = false;
@@ -1276,66 +1238,27 @@ public class Item : PlayfieldObject
 							}
 						}
 					}
-					else if (itemName == "StickyMine")
-					{
-						base.interactable = false;
-						this.SetCantPickUp(true);
-						this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
-						this.hasDanger = true;
-					}
-				}
-				else if (num != 1092807015U)
-				{
-					if (num == 2060602153U)
-					{
-						if (itemName == "TossItem")
-						{
-							base.interactable = false;
-							this.SetCantPickUp(true);
-						}
-					}
-				}
-				else if (itemName == "GrenadeWarp")
-				{
-					this.timer = 1f;
-					base.interactable = false;
-					this.SetCantPickUp(true);
-					this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
-					this.hasDanger = true;
-					this.dangerPenaltyAmount = 0;
-					this.danger.avoidInCombat = false;
-					this.objectSprite.flashingRepeatedly = true;
-					this.makeObjectsHaveColliders = true;
-					this.gc.objectModifyEnvironmentList.Add(this);
-				}
-			}
-			else if (num <= 3380562620U)
-			{
-				if (num <= 3034593030U)
-				{
-					if (num != 2652616719U)
-					{
-						if (num == 3034593030U)
-						{
-							if (!(itemName == "Shuriken"))
-							{
-							}
-						}
-					}
-					else if (itemName == "LandMine")
+					else if (itemName == "BananaPeel")
 					{
 						base.interactable = false;
 						this.SetCantPickUp(true);
 						this.objectSprite.dangerous = true;
-						this.makeObjectsHaveColliders = true;
-						this.gc.objectModifyEnvironmentList.Add(this);
 					}
 				}
-				else if (num != 3125253844U)
+				else if (itemName == "BearTrap")
 				{
-					if (num == 3380562620U)
+					base.interactable = false;
+					this.SetCantPickUp(true);
+					this.objectSprite.dangerous = true;
+				}
+			}
+			else if (num <= 913360285U)
+			{
+				if (num != 826438737U)
+				{
+					if (num == 913360285U)
 					{
-						if (itemName == "GrenadeKnocker")
+						if (itemName == "Grenade")
 						{
 							this.timer = 1f;
 							base.interactable = false;
@@ -1350,40 +1273,66 @@ public class Item : PlayfieldObject
 						}
 					}
 				}
-				else if (!(itemName == "Rock"))
-				{
-				}
-			}
-			else if (num <= 3851879866U)
-			{
-				if (num != 3674808079U)
-				{
-					if (num == 3851879866U)
-					{
-						if (itemName == "ParalyzerTrap")
-						{
-							base.interactable = false;
-							this.SetCantPickUp(true);
-							this.objectSprite.dangerous = true;
-						}
-					}
-				}
-				else if (itemName == "MolotovCocktail")
+				else if (itemName == "StickyMine")
 				{
 					base.interactable = false;
 					this.SetCantPickUp(true);
 					this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
-					this.danger.avoidInCombat = false;
 					this.hasDanger = true;
+				}
+			}
+			else if (num != 1092807015U)
+			{
+				if (num == 2060602153U)
+				{
+					if (itemName == "TossItem")
+					{
+						base.interactable = false;
+						this.SetCantPickUp(true);
+					}
+				}
+			}
+			else if (itemName == "GrenadeWarp")
+			{
+				this.timer = 1f;
+				base.interactable = false;
+				this.SetCantPickUp(true);
+				this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
+				this.hasDanger = true;
+				this.dangerPenaltyAmount = 0;
+				this.danger.avoidInCombat = false;
+				this.objectSprite.flashingRepeatedly = true;
+				this.makeObjectsHaveColliders = true;
+				this.gc.objectModifyEnvironmentList.Add(this);
+			}
+		}
+		else if (num <= 3380562620U)
+		{
+			if (num <= 3034593030U)
+			{
+				if (num != 2652616719U)
+				{
+					if (num == 3034593030U)
+					{
+						if (!(itemName == "Shuriken"))
+						{
+						}
+					}
+				}
+				else if (itemName == "LandMine")
+				{
+					base.interactable = false;
+					this.SetCantPickUp(true);
+					this.objectSprite.dangerous = true;
 					this.makeObjectsHaveColliders = true;
 					this.gc.objectModifyEnvironmentList.Add(this);
 				}
 			}
-			else if (num != 4106657569U)
+			else if (num != 3125253844U)
 			{
-				if (num == 4247431801U)
+				if (num == 3380562620U)
 				{
-					if (itemName == "GrenadeDizzy")
+					if (itemName == "GrenadeKnocker")
 					{
 						this.timer = 1f;
 						base.interactable = false;
@@ -1398,13 +1347,60 @@ public class Item : PlayfieldObject
 					}
 				}
 			}
-			else if (itemName == "TripMine")
+			else if (!(itemName == "Rock"))
+			{
+			}
+		}
+		else if (num <= 3851879866U)
+		{
+			if (num != 3674808079U)
+			{
+				if (num == 3851879866U)
+				{
+					if (itemName == "ParalyzerTrap")
+					{
+						base.interactable = false;
+						this.SetCantPickUp(true);
+						this.objectSprite.dangerous = true;
+					}
+				}
+			}
+			else if (itemName == "MolotovCocktail")
 			{
 				base.interactable = false;
 				this.SetCantPickUp(true);
 				this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
+				this.danger.avoidInCombat = false;
 				this.hasDanger = true;
+				this.makeObjectsHaveColliders = true;
+				this.gc.objectModifyEnvironmentList.Add(this);
 			}
+		}
+		else if (num != 4106657569U)
+		{
+			if (num == 4247431801U)
+			{
+				if (itemName == "GrenadeDizzy")
+				{
+					this.timer = 1f;
+					base.interactable = false;
+					this.SetCantPickUp(true);
+					this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
+					this.hasDanger = true;
+					this.dangerPenaltyAmount = 0;
+					this.danger.avoidInCombat = false;
+					this.objectSprite.flashingRepeatedly = true;
+					this.makeObjectsHaveColliders = true;
+					this.gc.objectModifyEnvironmentList.Add(this);
+				}
+			}
+		}
+		else if (itemName == "TripMine")
+		{
+			base.interactable = false;
+			this.SetCantPickUp(true);
+			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
+			this.hasDanger = true;
 		}
 		if (this.objectSprite.dangerous)
 		{
@@ -1446,237 +1442,56 @@ public class Item : PlayfieldObject
 			}
 		}
 		string invItemName = this.invItem.invItemName;
-		if (invItemName != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+		if (num <= 1538296615U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
-			if (num <= 1538296615U)
+			if (num <= 393202694U)
 			{
-				if (num <= 393202694U)
+				if (num != 99416484U)
 				{
-					if (num != 99416484U)
+					if (num == 225907190U)
 					{
-						if (num == 225907190U)
-						{
-							invItemName == "Syringe";
-							return;
-						}
-						if (num != 393202694U)
-						{
-							return;
-						}
-						if (!(invItemName == "BananaPeel"))
-						{
-							return;
-						}
-						if (damagerObject != null)
-						{
-							if (damagerObject.CompareTag("Agent"))
-							{
-								Agent agent = (Agent)damagerObject;
-								if (!agent.dead && !agent.sleeping && agent.oma.sittingDir == 0 && !this.underwater && !agent.underWater)
-								{
-									agent.Trip(this);
-									this.gc.audioHandler.Play(agent, "Slip");
-									this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
-									this.DestroyMeFromClient();
-								}
-							}
-							damagerObject.CompareTag("Item");
-							return;
-						}
+						invItemName == "Syringe";
+						return;
 					}
-					else
+					if (num != 393202694U)
 					{
-						if (!(invItemName == "BearTrap"))
+						return;
+					}
+					if (!(invItemName == "BananaPeel"))
+					{
+						return;
+					}
+					if (damagerObject != null)
+					{
+						if (damagerObject.CompareTag("Agent"))
 						{
-							return;
-						}
-						if (damagerObject != null && damagerObject.CompareTag("Agent"))
-						{
-							Agent agent2 = (Agent)damagerObject;
-							if (!agent2.dead || agent2.justDied)
+							Agent agent = (Agent)damagerObject;
+							if (!agent.dead && !agent.sleeping && agent.oma.sittingDir == 0 && !this.underwater && !agent.underWater)
 							{
-								this.invItem.addStatusEffect(agent2, this.owner);
-								this.gc.audioHandler.Play(agent2, "BearTrapSnap");
+								agent.Trip(this);
+								this.gc.audioHandler.Play(agent, "Slip");
 								this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 								this.DestroyMeFromClient();
-								return;
 							}
 						}
-					}
-				}
-				else if (num <= 1249126044U)
-				{
-					if (num == 792042037U)
-					{
-						invItemName == "Whiskey";
+						damagerObject.CompareTag("Item");
 						return;
-					}
-					if (num != 1249126044U)
-					{
-						return;
-					}
-					invItemName == "RagePoison";
-					return;
-				}
-				else
-				{
-					if (num == 1379998224U)
-					{
-						invItemName == "Flask";
-						return;
-					}
-					if (num != 1538296615U)
-					{
-						return;
-					}
-					invItemName == "ResurrectionShampoo";
-					return;
-				}
-			}
-			else if (num <= 2652616719U)
-			{
-				if (num != 2060602153U)
-				{
-					if (num != 2312878903U)
-					{
-						if (num != 2652616719U)
-						{
-							return;
-						}
-						if (!(invItemName == "LandMine"))
-						{
-							return;
-						}
-						if (this.airborne && damagerObject != null && damagerObject.playfieldObjectType == "Agent")
-						{
-							this.Explode();
-							return;
-						}
-					}
-					else
-					{
-						if (!(invItemName == "Boombox"))
-						{
-							return;
-						}
-						if (this.cantPickUp)
-						{
-							base.functional = false;
-							this.animator.enabled = false;
-							if (this.stateIndicator != null)
-							{
-								this.stateIndicator.StateIndicatorOff();
-							}
-							for (int j = 0; j < this.gc.noiseList.Count; j++)
-							{
-								if (this.gc.noiseList[j].playfieldObject != null && this.gc.noiseList[j].playfieldObject.objectName == "Boombox")
-								{
-									this.gc.noiseList[j].DestroyMe();
-								}
-							}
-							this.StopItemAudio();
-							return;
-						}
 					}
 				}
 				else
 				{
-					if (!(invItemName == "TossItem"))
-					{
-						return;
-					}
-					bool flag = true;
-					if (damagerObject != null && damagerObject.CompareTag("Item"))
-					{
-						flag = false;
-					}
-					if (flag)
-					{
-						if (this.itemObject != null)
-						{
-							if (damagerObject != null && damagerObject.CompareTag("Agent"))
-							{
-								Agent agent3 = (Agent)damagerObject;
-								if (this.itemObject.objectName == "Gravestone" && agent3.dead && this.thrower != null)
-								{
-									if (this.thrower.localPlayer && this.thrower.isPlayer != 0)
-									{
-										this.gc.unlocks.DoUnlockEarly("KillWithGravestone", "Extra");
-									}
-									else if (this.gc.multiplayerMode && this.thrower.isPlayer != 0)
-									{
-										this.thrower.objectMult.CallRpcUnlockEarly("KillWithGravestone", "Extra");
-									}
-								}
-								if (this.itemObject.itemObjectStatusEffect != "" && this.itemObject.itemObjectStatusEffect != null)
-								{
-									agent3.statusEffects.AddStatusEffect(this.itemObject.itemObjectStatusEffect, this.thrower);
-								}
-								if (this.gc.percentChance(20))
-								{
-									agent3.statusEffects.AddStatusEffect("Dizzy");
-								}
-								else if (this.gc.percentChance(5))
-								{
-									agent3.statusEffects.AddStatusEffect("DizzyB");
-								}
-							}
-							this.itemObject.tr.position = this.tr.position;
-							this.itemObject.DestroyMe(this.owner);
-							this.gc.OwnCheck(this.owner, this.itemObject.go, "Normal", 1);
-							this.itemObject = null;
-							this.hasItemObject = false;
-						}
-						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this, null);
-						this.DestroyMeFromClient();
-					}
-				}
-			}
-			else if (num <= 3034593030U)
-			{
-				if (num != 2859225292U)
-				{
-					if (num != 3034593030U)
-					{
-						return;
-					}
-					if (!(invItemName == "Shuriken"))
+					if (!(invItemName == "BearTrap"))
 					{
 						return;
 					}
 					if (damagerObject != null && damagerObject.CompareTag("Agent"))
 					{
-						Agent agent4 = (Agent)damagerObject;
-						this.gc.audioHandler.Play(agent4, "MeleeHitAgentCutSmallClients");
-						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
-						if (agent4.inhuman || agent4.mechFilled || agent4.mechEmpty)
+						Agent agent2 = (Agent)damagerObject;
+						if (!agent2.dead || agent2.justDied)
 						{
-							this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent4.tr.position, this.tr.eulerAngles.z);
-							this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent4.tr.position, this.tr.eulerAngles.z, false, agent4);
-						}
-						else
-						{
-							this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent4.tr.position, this.tr.eulerAngles.z);
-							this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHit", agent4.tr.position, this.tr.eulerAngles.z, false, agent4);
-						}
-						this.DestroyMeFromClient();
-						return;
-					}
-				}
-				else
-				{
-					if (!(invItemName == "BearTrapPark"))
-					{
-						return;
-					}
-					if (damagerObject != null && damagerObject.CompareTag("Agent"))
-					{
-						Agent agent5 = (Agent)damagerObject;
-						if (!agent5.dead || agent5.justDied)
-						{
-							this.invItem.addStatusEffect(agent5, this.owner);
-							this.gc.audioHandler.Play(agent5, "BearTrapSnap");
+							this.invItem.addStatusEffect(agent2, this.owner);
+							this.gc.audioHandler.Play(agent2, "BearTrapSnap");
 							this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 							this.DestroyMeFromClient();
 							return;
@@ -1684,115 +1499,40 @@ public class Item : PlayfieldObject
 					}
 				}
 			}
-			else if (num != 3125253844U)
+			else if (num <= 1249126044U)
 			{
-				if (num != 3851879866U)
+				if (num == 792042037U)
+				{
+					invItemName == "Whiskey";
+					return;
+				}
+				if (num != 1249126044U)
 				{
 					return;
 				}
-				if (!(invItemName == "ParalyzerTrap"))
-				{
-					return;
-				}
-				if (damagerObject != null && damagerObject.CompareTag("Agent"))
-				{
-					Agent agent6 = (Agent)damagerObject;
-					if (!agent6.dead || agent6.justDied)
-					{
-						this.invItem.addStatusEffect(agent6, this.owner);
-						this.gc.audioHandler.Play(agent6, "Paralyzer");
-						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
-						if (this.owner != null && agent6.movement.HasLOSAgent360(this.owner) && !this.owner.invisible)
-						{
-							agent6.relationships.AddRelHate(this.owner, 5);
-						}
-						this.DestroyMeFromClient();
-						return;
-					}
-				}
+				invItemName == "RagePoison";
+				return;
 			}
 			else
 			{
-				if (!(invItemName == "Rock"))
+				if (num == 1379998224U)
+				{
+					invItemName == "Flask";
+					return;
+				}
+				if (num != 1538296615U)
 				{
 					return;
 				}
-				if (damagerObject != null && damagerObject.CompareTag("Agent"))
-				{
-					Agent agent7 = (Agent)damagerObject;
-					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
-					if (agent7.inhuman || agent7.mechFilled || agent7.mechEmpty)
-					{
-						this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent7.tr.position, this.tr.eulerAngles.z);
-						this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent7.tr.position, this.tr.eulerAngles.z, false, agent7);
-					}
-					else
-					{
-						this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent7.tr.position, this.tr.eulerAngles.z);
-						this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHit", agent7.tr.position, this.tr.eulerAngles.z, false, agent7);
-					}
-					this.DestroyMeFromClient();
-					return;
-				}
+				invItemName == "ResurrectionShampoo";
+				return;
 			}
 		}
-	}
-
-	public void StopItemAudio()
-	{
-		if (this.invItem != null)
+		else if (num <= 2652616719U)
 		{
-			string invItemName = this.invItem.invItemName;
-			if (invItemName != null)
+			if (num != 2060602153U)
 			{
-				if (invItemName == "Boombox")
-				{
-					this.gc.audioHandler.StopOnClients(this, "Boombox");
-					return;
-				}
-				if (!(invItemName == "Fireworks"))
-				{
-					return;
-				}
-				this.gc.audioHandler.StopOnClients(this, "FireworksLoop");
-			}
-		}
-	}
-
-	public void IncendiaryDamage(PlayfieldObject damagerObject)
-	{
-		string invItemName = this.invItem.invItemName;
-		if (invItemName != null)
-		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
-			if (num <= 2652616719U)
-			{
-				if (num <= 913360285U)
-				{
-					if (num != 470250717U)
-					{
-						if (num != 913360285U)
-						{
-							return;
-						}
-						if (!(invItemName == "Grenade"))
-						{
-							return;
-						}
-						this.Explode();
-						return;
-					}
-					else
-					{
-						if (!(invItemName == "GrenadeEMP"))
-						{
-							return;
-						}
-						this.Explode();
-						return;
-					}
-				}
-				else if (num != 1092807015U)
+				if (num != 2312878903U)
 				{
 					if (num != 2652616719U)
 					{
@@ -1802,124 +1542,222 @@ public class Item : PlayfieldObject
 					{
 						return;
 					}
-					this.Explode();
-					return;
+					if (this.airborne && damagerObject != null && damagerObject.playfieldObjectType == "Agent")
+					{
+						this.Explode();
+						return;
+					}
 				}
 				else
 				{
-					if (!(invItemName == "GrenadeWarp"))
+					if (!(invItemName == "Boombox"))
 					{
 						return;
 					}
-					this.Explode();
-					return;
+					if (this.cantPickUp)
+					{
+						base.functional = false;
+						this.animator.enabled = false;
+						if (this.stateIndicator != null)
+						{
+							this.stateIndicator.StateIndicatorOff();
+						}
+						for (int j = 0; j < this.gc.noiseList.Count; j++)
+						{
+							if (this.gc.noiseList[j].playfieldObject != null && this.gc.noiseList[j].playfieldObject.objectName == "Boombox")
+							{
+								this.gc.noiseList[j].DestroyMe();
+							}
+						}
+						this.StopItemAudio();
+						return;
+					}
 				}
 			}
-			else if (num <= 3477275435U)
+			else
 			{
-				if (num != 3380562620U)
+				if (!(invItemName == "TossItem"))
 				{
-					if (num != 3477275435U)
-					{
-						return;
-					}
-					if (!(invItemName == "RemoteBomb"))
-					{
-						return;
-					}
-					this.Explode();
 					return;
 				}
-				else
+				bool flag = true;
+				if (damagerObject != null && damagerObject.CompareTag("Item"))
 				{
-					if (!(invItemName == "GrenadeKnocker"))
+					flag = false;
+				}
+				if (flag)
+				{
+					if (this.itemObject != null)
 					{
-						return;
+						if (damagerObject != null && damagerObject.CompareTag("Agent"))
+						{
+							Agent agent3 = (Agent)damagerObject;
+							if (this.itemObject.objectName == "Gravestone" && agent3.dead && this.thrower != null)
+							{
+								if (this.thrower.localPlayer && this.thrower.isPlayer != 0)
+								{
+									this.gc.unlocks.DoUnlockEarly("KillWithGravestone", "Extra");
+								}
+								else if (this.gc.multiplayerMode && this.thrower.isPlayer != 0)
+								{
+									this.thrower.objectMult.RpcUnlockEarly("KillWithGravestone", "Extra");
+								}
+							}
+							if (this.itemObject.itemObjectStatusEffect != "" && this.itemObject.itemObjectStatusEffect != null)
+							{
+								agent3.statusEffects.AddStatusEffect(this.itemObject.itemObjectStatusEffect, this.thrower);
+							}
+							if (this.gc.percentChance(20))
+							{
+								agent3.statusEffects.AddStatusEffect("Dizzy");
+							}
+							else if (this.gc.percentChance(5))
+							{
+								agent3.statusEffects.AddStatusEffect("DizzyB");
+							}
+						}
+						this.itemObject.tr.position = this.tr.position;
+						this.itemObject.DestroyMe(this.owner);
+						this.gc.OwnCheck(this.owner, this.itemObject.go, "Normal", 1);
+						this.itemObject = null;
+						this.hasItemObject = false;
 					}
-					this.Explode();
-					return;
+					this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this, null);
+					this.DestroyMeFromClient();
 				}
 			}
-			else if (num != 3674808079U)
+		}
+		else if (num <= 3034593030U)
+		{
+			if (num != 2859225292U)
 			{
-				if (num != 4056824405U)
+				if (num != 3034593030U)
 				{
-					if (num != 4247431801U)
-					{
-						return;
-					}
-					if (!(invItemName == "GrenadeDizzy"))
-					{
-						return;
-					}
-					this.Explode();
 					return;
 				}
-				else
+				if (!(invItemName == "Shuriken"))
 				{
-					if (!(invItemName == "SlaveHelmet"))
+					return;
+				}
+				if (damagerObject != null && damagerObject.CompareTag("Agent"))
+				{
+					Agent agent4 = (Agent)damagerObject;
+					this.gc.audioHandler.Play(agent4, "MeleeHitAgentCutSmallClients");
+					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
+					if (agent4.inhuman || agent4.mechFilled || agent4.mechEmpty)
 					{
-						return;
+						this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent4.tr.position, this.tr.eulerAngles.z);
+						this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent4.tr.position, this.tr.eulerAngles.z, false, agent4);
 					}
-					this.Explode();
+					else
+					{
+						this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent4.tr.position, this.tr.eulerAngles.z);
+						this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHit", agent4.tr.position, this.tr.eulerAngles.z, false, agent4);
+					}
+					this.DestroyMeFromClient();
 					return;
 				}
 			}
 			else
 			{
-				if (!(invItemName == "MolotovCocktail"))
+				if (!(invItemName == "BearTrapPark"))
 				{
 					return;
 				}
-				this.Explode();
+				if (damagerObject != null && damagerObject.CompareTag("Agent"))
+				{
+					Agent agent5 = (Agent)damagerObject;
+					if (!agent5.dead || agent5.justDied)
+					{
+						this.invItem.addStatusEffect(agent5, this.owner);
+						this.gc.audioHandler.Play(agent5, "BearTrapSnap");
+						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
+						this.DestroyMeFromClient();
+						return;
+					}
+				}
+			}
+		}
+		else if (num != 3125253844U)
+		{
+			if (num != 3851879866U)
+			{
+				return;
+			}
+			if (!(invItemName == "ParalyzerTrap"))
+			{
+				return;
+			}
+			if (damagerObject != null && damagerObject.CompareTag("Agent"))
+			{
+				Agent agent6 = (Agent)damagerObject;
+				if (!agent6.dead || agent6.justDied)
+				{
+					this.invItem.addStatusEffect(agent6, this.owner);
+					this.gc.audioHandler.Play(agent6, "Paralyzer");
+					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
+					if (this.owner != null && agent6.movement.HasLOSAgent360(this.owner) && !this.owner.invisible)
+					{
+						agent6.relationships.AddRelHate(this.owner, 5);
+					}
+					this.DestroyMeFromClient();
+					return;
+				}
+			}
+		}
+		else
+		{
+			if (!(invItemName == "Rock"))
+			{
+				return;
+			}
+			if (damagerObject != null && damagerObject.CompareTag("Agent"))
+			{
+				Agent agent7 = (Agent)damagerObject;
+				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
+				if (agent7.inhuman || agent7.mechFilled || agent7.mechEmpty)
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent7.tr.position, this.tr.eulerAngles.z);
+					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent7.tr.position, this.tr.eulerAngles.z, false, agent7);
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent7.tr.position, this.tr.eulerAngles.z);
+					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHit", agent7.tr.position, this.tr.eulerAngles.z, false, agent7);
+				}
+				this.DestroyMeFromClient();
+				return;
 			}
 		}
 	}
 
-	public void TimeRunOut()
+	public void StopItemAudio()
+	{
+		if (this.invItem != null)
+		{
+			string invItemName = this.invItem.invItemName;
+			if (invItemName == "Boombox")
+			{
+				this.gc.audioHandler.StopOnClients(this, "Boombox");
+				return;
+			}
+			if (!(invItemName == "Fireworks"))
+			{
+				return;
+			}
+			this.gc.audioHandler.StopOnClients(this, "FireworksLoop");
+		}
+	}
+
+	public void IncendiaryDamage(PlayfieldObject damagerObject)
 	{
 		string invItemName = this.invItem.invItemName;
-		if (invItemName != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+		if (num <= 2652616719U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
 			if (num <= 913360285U)
 			{
-				if (num <= 470250717U)
-				{
-					if (num != 222467740U)
-					{
-						if (num != 470250717U)
-						{
-							return;
-						}
-						if (!(invItemName == "GrenadeEMP"))
-						{
-							return;
-						}
-						this.Explode();
-						return;
-					}
-					else
-					{
-						if (!(invItemName == "MonkeyBarrel"))
-						{
-							return;
-						}
-						if (this.danger != null)
-						{
-							this.danger.DestroyMe(false);
-						}
-						for (int i = 0; i < 3; i++)
-						{
-							Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0f, 0.32f, true, false), null, "Gorilla", "MonkeyBarrel", null);
-							agent.SpawnParticleEffect("Spawn", agent.tr.position);
-						}
-						this.gc.audioHandler.Play(this, "ExplodeMonkeyBarrel");
-						this.DestroyMe();
-						return;
-					}
-				}
-				else if (num != 776091476U)
+				if (num != 470250717U)
 				{
 					if (num != 913360285U)
 					{
@@ -1934,7 +1772,7 @@ public class Item : PlayfieldObject
 				}
 				else
 				{
-					if (!(invItemName == "TimeBomb"))
+					if (!(invItemName == "GrenadeEMP"))
 					{
 						return;
 					}
@@ -1942,37 +1780,38 @@ public class Item : PlayfieldObject
 					return;
 				}
 			}
-			else if (num <= 1982138149U)
+			else if (num != 1092807015U)
 			{
-				if (num != 1092807015U)
+				if (num != 2652616719U)
 				{
-					if (num != 1982138149U)
-					{
-						return;
-					}
-					if (!(invItemName == "Fireworks"))
-					{
-						return;
-					}
-					base.StartCoroutine(this.FireworksDisplay());
-				}
-				else
-				{
-					if (!(invItemName == "GrenadeWarp"))
-					{
-						return;
-					}
-					this.Explode();
 					return;
 				}
+				if (!(invItemName == "LandMine"))
+				{
+					return;
+				}
+				this.Explode();
+				return;
 			}
-			else if (num != 3380562620U)
+			else
 			{
-				if (num != 4247431801U)
+				if (!(invItemName == "GrenadeWarp"))
 				{
 					return;
 				}
-				if (!(invItemName == "GrenadeDizzy"))
+				this.Explode();
+				return;
+			}
+		}
+		else if (num <= 3477275435U)
+		{
+			if (num != 3380562620U)
+			{
+				if (num != 3477275435U)
+				{
+					return;
+				}
+				if (!(invItemName == "RemoteBomb"))
 				{
 					return;
 				}
@@ -1989,6 +1828,153 @@ public class Item : PlayfieldObject
 				return;
 			}
 		}
+		else if (num != 3674808079U)
+		{
+			if (num != 4056824405U)
+			{
+				if (num != 4247431801U)
+				{
+					return;
+				}
+				if (!(invItemName == "GrenadeDizzy"))
+				{
+					return;
+				}
+				this.Explode();
+				return;
+			}
+			else
+			{
+				if (!(invItemName == "SlaveHelmet"))
+				{
+					return;
+				}
+				this.Explode();
+				return;
+			}
+		}
+		else
+		{
+			if (!(invItemName == "MolotovCocktail"))
+			{
+				return;
+			}
+			this.Explode();
+			return;
+		}
+	}
+
+	public void TimeRunOut()
+	{
+		string invItemName = this.invItem.invItemName;
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+		if (num <= 913360285U)
+		{
+			if (num <= 470250717U)
+			{
+				if (num != 222467740U)
+				{
+					if (num != 470250717U)
+					{
+						return;
+					}
+					if (!(invItemName == "GrenadeEMP"))
+					{
+						return;
+					}
+					this.Explode();
+					return;
+				}
+				else
+				{
+					if (!(invItemName == "MonkeyBarrel"))
+					{
+						return;
+					}
+					if (this.danger != null)
+					{
+						this.danger.DestroyMe(false);
+					}
+					for (int i = 0; i < 3; i++)
+					{
+						Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0f, 0.32f, true, false), null, "Gorilla", "MonkeyBarrel", null);
+						agent.SpawnParticleEffect("Spawn", agent.tr.position);
+					}
+					this.gc.audioHandler.Play(this, "ExplodeMonkeyBarrel");
+					this.DestroyMe();
+					return;
+				}
+			}
+			else if (num != 776091476U)
+			{
+				if (num != 913360285U)
+				{
+					return;
+				}
+				if (!(invItemName == "Grenade"))
+				{
+					return;
+				}
+				this.Explode();
+				return;
+			}
+			else
+			{
+				if (!(invItemName == "TimeBomb"))
+				{
+					return;
+				}
+				this.Explode();
+				return;
+			}
+		}
+		else if (num <= 1982138149U)
+		{
+			if (num != 1092807015U)
+			{
+				if (num != 1982138149U)
+				{
+					return;
+				}
+				if (!(invItemName == "Fireworks"))
+				{
+					return;
+				}
+				base.StartCoroutine(this.FireworksDisplay());
+				return;
+			}
+			else
+			{
+				if (!(invItemName == "GrenadeWarp"))
+				{
+					return;
+				}
+				this.Explode();
+				return;
+			}
+		}
+		else if (num != 3380562620U)
+		{
+			if (num != 4247431801U)
+			{
+				return;
+			}
+			if (!(invItemName == "GrenadeDizzy"))
+			{
+				return;
+			}
+			this.Explode();
+			return;
+		}
+		else
+		{
+			if (!(invItemName == "GrenadeKnocker"))
+			{
+				return;
+			}
+			this.Explode();
+			return;
+		}
 	}
 
 	public bool Explode()
@@ -1997,118 +1983,115 @@ public class Item : PlayfieldObject
 		{
 			this.didExplode = true;
 			string itemName = this.itemName;
-			if (itemName != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(itemName);
+			if (num <= 1092807015U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(itemName);
-				if (num <= 1092807015U)
+				if (num <= 776091476U)
 				{
-					if (num <= 776091476U)
+					if (num != 470250717U)
 					{
-						if (num != 470250717U)
+						if (num == 776091476U)
 						{
-							if (num == 776091476U)
+							if (itemName == "TimeBomb")
 							{
-								if (itemName == "TimeBomb")
-								{
-									Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Huge", false, -1, false, true);
-									explosion.agent = this.owner;
-									explosion.realSource = this;
-									this.DestroyMeFromClient();
-									return true;
-								}
+								Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Huge", false, -1, false, true);
+								explosion.agent = this.owner;
+								explosion.realSource = this;
+								this.DestroyMeFromClient();
+								return true;
 							}
 						}
-						else if (itemName == "GrenadeEMP")
+					}
+					else if (itemName == "GrenadeEMP")
+					{
+						this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "EMP", false, -1, false, true).agent = this.owner;
+						this.DestroyMeFromClient();
+						return true;
+					}
+				}
+				else if (num != 913360285U)
+				{
+					if (num == 1092807015U)
+					{
+						if (itemName == "GrenadeWarp")
 						{
-							this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "EMP", false, -1, false, true).agent = this.owner;
+							this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Warp", false, -1, false, true).agent = this.owner;
 							this.DestroyMeFromClient();
 							return true;
 						}
 					}
-					else if (num != 913360285U)
-					{
-						if (num == 1092807015U)
-						{
-							if (itemName == "GrenadeWarp")
-							{
-								this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Warp", false, -1, false, true).agent = this.owner;
-								this.DestroyMeFromClient();
-								return true;
-							}
-						}
-					}
-					else if (itemName == "Grenade")
-					{
-						this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true).agent = this.owner;
-						this.DestroyMeFromClient();
-						return true;
-					}
 				}
-				else if (num <= 3380562620U)
+				else if (itemName == "Grenade")
 				{
-					if (num != 2652616719U)
-					{
-						if (num == 3380562620U)
-						{
-							if (itemName == "GrenadeKnocker")
-							{
-								this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Knocker", false, -1, false, true).agent = this.owner;
-								this.DestroyMeFromClient();
-								return true;
-							}
-						}
-					}
-					else if (itemName == "LandMine")
-					{
-						Explosion explosion2;
-						if (this.gc.serverPlayer)
-						{
-							explosion2 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
-						}
-						else
-						{
-							explosion2 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, false);
-						}
-						explosion2.agent = this.owner;
-						explosion2.realSource = this;
-						this.DestroyMeFromClient();
-						return true;
-					}
-				}
-				else if (num != 3477275435U)
-				{
-					if (num != 3674808079U)
-					{
-						if (num == 4247431801U)
-						{
-							if (itemName == "GrenadeDizzy")
-							{
-								this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Dizzy", false, -1, false, true).agent = this.owner;
-								this.DestroyMeFromClient();
-								return true;
-							}
-						}
-					}
-					else if (itemName == "MolotovCocktail")
-					{
-						this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "FireBomb", false, -1, false, true).agent = this.owner;
-						this.DestroyMeFromClient();
-						return true;
-					}
-				}
-				else if (itemName == "RemoteBomb")
-				{
-					string text = "Normal";
-					if (this.owner != null && (this.owner.statusEffects.hasTrait("BigRemoteBombExplosions") || (this.owner.oma.superSpecialAbility && this.owner.agentName == "Demolitionist")))
-					{
-						text = "Big";
-					}
-					Explosion explosion3 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, text, false, -1, false, true);
-					explosion3.agent = this.owner;
-					explosion3.realSource = this;
+					this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true).agent = this.owner;
 					this.DestroyMeFromClient();
 					return true;
 				}
+			}
+			else if (num <= 3380562620U)
+			{
+				if (num != 2652616719U)
+				{
+					if (num == 3380562620U)
+					{
+						if (itemName == "GrenadeKnocker")
+						{
+							this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Knocker", false, -1, false, true).agent = this.owner;
+							this.DestroyMeFromClient();
+							return true;
+						}
+					}
+				}
+				else if (itemName == "LandMine")
+				{
+					Explosion explosion2;
+					if (this.gc.serverPlayer)
+					{
+						explosion2 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
+					}
+					else
+					{
+						explosion2 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, false);
+					}
+					explosion2.agent = this.owner;
+					explosion2.realSource = this;
+					this.DestroyMeFromClient();
+					return true;
+				}
+			}
+			else if (num != 3477275435U)
+			{
+				if (num != 3674808079U)
+				{
+					if (num == 4247431801U)
+					{
+						if (itemName == "GrenadeDizzy")
+						{
+							this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Dizzy", false, -1, false, true).agent = this.owner;
+							this.DestroyMeFromClient();
+							return true;
+						}
+					}
+				}
+				else if (itemName == "MolotovCocktail")
+				{
+					this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "FireBomb", false, -1, false, true).agent = this.owner;
+					this.DestroyMeFromClient();
+					return true;
+				}
+			}
+			else if (itemName == "RemoteBomb")
+			{
+				string text = "Normal";
+				if (this.owner != null && (this.owner.statusEffects.hasTrait("BigRemoteBombExplosions") || (this.owner.oma.superSpecialAbility && this.owner.agentName == "Demolitionist")))
+				{
+					text = "Big";
+				}
+				Explosion explosion3 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, text, false, -1, false, true);
+				explosion3.agent = this.owner;
+				explosion3.realSource = this;
+				this.DestroyMeFromClient();
+				return true;
 			}
 			return false;
 		}
@@ -2169,7 +2152,7 @@ public class Item : PlayfieldObject
 		for (int i = 0; i < 10; i = num + 1)
 		{
 			this.FireworksFire(0, 0, null);
-			yield return new WaitForSeconds(global::UnityEngine.Random.Range(0.3f, 0.6f));
+			yield return new WaitForSeconds(Random.Range(0.3f, 0.6f));
 			num = i;
 		}
 		Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
@@ -2189,7 +2172,7 @@ public class Item : PlayfieldObject
 		float num;
 		if (this.gc.serverPlayer)
 		{
-			num = (float)global::UnityEngine.Random.Range(0, 359);
+			num = (float)Random.Range(0, 359);
 		}
 		else
 		{
@@ -2200,20 +2183,20 @@ public class Item : PlayfieldObject
 		this.gc.audioHandler.Play(this, "FireworksFire");
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			bullet.bulletNetID = Random.Range(0, 10000);
+			uint num2 = 0U;
 			if (this.owner != null)
 			{
-				networkInstanceId = this.owner.objectNetID;
+				num2 = this.owner.objectNetID;
 			}
-			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireworksFire", num.ToString(), (float)bulletNetID, networkInstanceId);
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireworksFire", num.ToString(), (float)bulletNetID, num2);
 		}
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (myAction != null && myAction == "FireworksFire")
+		if (myAction == "FireworksFire")
 		{
 			this.FireworksFire((int)extraFloat, int.Parse(extraString), extraObject.playfieldObjectAgent);
 		}
@@ -2224,98 +2207,43 @@ public class Item : PlayfieldObject
 		if (this.dangerous && !this.gc.cinematic)
 		{
 			string invItemName = this.invItem.invItemName;
-			if (invItemName != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+			if (num <= 2652616719U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
-				if (num <= 2652616719U)
+				if (num != 99416484U)
 				{
-					if (num != 99416484U)
+					if (num != 393202694U)
 					{
-						if (num != 393202694U)
-						{
-							if (num != 2652616719U)
-							{
-								return;
-							}
-							if (!(invItemName == "LandMine"))
-							{
-								return;
-							}
-							if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item" || playfieldObject.playfieldObjectType == "ObjectReal"))
-							{
-								this.Explode();
-								return;
-							}
-						}
-						else
-						{
-							if (!(invItemName == "BananaPeel"))
-							{
-								return;
-							}
-							if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
-							{
-								this.Damage(playfieldObject);
-								return;
-							}
-						}
-					}
-					else
-					{
-						if (!(invItemName == "BearTrap"))
+						if (num != 2652616719U)
 						{
 							return;
 						}
-						if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
-						{
-							playfieldObject.Damage(this);
-							this.Damage(playfieldObject);
-							return;
-						}
-					}
-				}
-				else if (num <= 3477275435U)
-				{
-					if (num != 2859225292U)
-					{
-						if (num != 3477275435U)
+						if (!(invItemName == "LandMine"))
 						{
 							return;
 						}
-						if (!(invItemName == "RemoteBomb"))
+						if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item" || playfieldObject.playfieldObjectType == "ObjectReal"))
 						{
-							return;
-						}
-						if (!this.airborne && this.cantPickUp && touchType == "MeleeHitbox" && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
-						{
-							if (playfieldObject.playfieldObjectType == "Agent" && !this.gc.serverPlayer)
-							{
-								this.owner = playfieldObject.playfieldObjectAgent;
-							}
 							this.Explode();
+							return;
 						}
 					}
 					else
 					{
-						if (!(invItemName == "BearTrapPark"))
+						if (!(invItemName == "BananaPeel"))
 						{
 							return;
 						}
-						if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
+						if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
 						{
-							playfieldObject.Damage(this);
 							this.Damage(playfieldObject);
 							return;
 						}
 					}
 				}
-				else if (num != 3674808079U)
+				else
 				{
-					if (num != 3851879866U)
-					{
-						return;
-					}
-					if (!(invItemName == "ParalyzerTrap"))
+					if (!(invItemName == "BearTrap"))
 					{
 						return;
 					}
@@ -2326,17 +2254,69 @@ public class Item : PlayfieldObject
 						return;
 					}
 				}
+			}
+			else if (num <= 3477275435U)
+			{
+				if (num != 2859225292U)
+				{
+					if (num != 3477275435U)
+					{
+						return;
+					}
+					if (!(invItemName == "RemoteBomb"))
+					{
+						return;
+					}
+					if (!this.airborne && this.cantPickUp && touchType == "MeleeHitbox" && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+					{
+						if (playfieldObject.playfieldObjectType == "Agent" && !this.gc.serverPlayer)
+						{
+							this.owner = playfieldObject.playfieldObjectAgent;
+						}
+						this.Explode();
+					}
+				}
 				else
 				{
-					if (!(invItemName == "MolotovCocktail"))
+					if (!(invItemName == "BearTrapPark"))
 					{
 						return;
 					}
-					if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+					if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
 					{
-						this.Explode();
+						playfieldObject.Damage(this);
+						this.Damage(playfieldObject);
 						return;
 					}
+				}
+			}
+			else if (num != 3674808079U)
+			{
+				if (num != 3851879866U)
+				{
+					return;
+				}
+				if (!(invItemName == "ParalyzerTrap"))
+				{
+					return;
+				}
+				if (!this.airborne && this.cantPickUp && playfieldObject.playfieldObjectType == "Agent")
+				{
+					playfieldObject.Damage(this);
+					this.Damage(playfieldObject);
+					return;
+				}
+			}
+			else
+			{
+				if (!(invItemName == "MolotovCocktail"))
+				{
+					return;
+				}
+				if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+				{
+					this.Explode();
+					return;
 				}
 			}
 		}
@@ -2348,31 +2328,23 @@ public class Item : PlayfieldObject
 		{
 			return;
 		}
-		if (!this.gc.cinematic)
+		if (!this.gc.cinematic && this.invItem.invItemName == "MolotovCocktail" && this.cantPickUp)
 		{
-			string invItemName = this.invItem.invItemName;
-			if (invItemName != null && invItemName == "MolotovCocktail" && this.cantPickUp)
-			{
-				this.Explode();
-			}
+			this.Explode();
 		}
 	}
 
 	public void LandOnGround()
 	{
-		if (!this.gc.cinematic)
+		if (!this.gc.cinematic && this.invItem.invItemName == "MolotovCocktail" && this.cantPickUp)
 		{
-			string invItemName = this.invItem.invItemName;
-			if (invItemName != null && invItemName == "MolotovCocktail" && this.cantPickUp)
+			if (this.gc.tileInfo.GetTileData(this.tr.position).water)
 			{
-				if (this.gc.tileInfo.GetTileData(this.tr.position).water)
-				{
-					this.SetCantPickUp(false);
-					base.interactable = true;
-					return;
-				}
-				this.Explode();
+				this.SetCantPickUp(false);
+				base.interactable = true;
+				return;
 			}
+			this.Explode();
 		}
 	}
 
@@ -2381,7 +2353,7 @@ public class Item : PlayfieldObject
 		if (!this.gc.serverPlayer)
 		{
 			Debug.Log("CmdDestroyItemFromClient " + ((this != null) ? this.ToString() : null));
-			this.gc.playerAgent.objectMult.CallCmdDestroyItemFromClient(this.objectNetID);
+			this.gc.playerAgent.objectMult.CmdDestroyItemFromClient(this.objectNetID);
 			this.destroyingFromClient = true;
 			this.go.SetActive(false);
 			return;
@@ -2731,7 +2703,7 @@ public class Item : PlayfieldObject
 	{
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.objectMultItem.CallRpcFallInHole();
+			this.objectMultItem.RpcFallInHole();
 		}
 		this.fellInHole = true;
 		if (this.gc.serverPlayer)
@@ -2803,51 +2775,36 @@ public class Item : PlayfieldObject
 	public void ActionsAfterDrop()
 	{
 		string itemName = this.itemName;
-		if (itemName != null)
+		if (!(itemName == "Boombox"))
 		{
-			if (!(itemName == "Boombox"))
+			if (!(itemName == "Fireworks"))
 			{
-				if (!(itemName == "Fireworks"))
+				if (!(itemName == "MonkeyBarrel"))
 				{
-					if (!(itemName == "MonkeyBarrel"))
+					if (!(itemName == "TimeBomb"))
 					{
-						if (!(itemName == "TimeBomb"))
+						if (itemName == "RemoteBomb")
 						{
-							if (itemName == "RemoteBomb")
-							{
-								base.interactable = false;
-								this.SetCantPickUp(true);
-								this.objectSprite.dangerous = true;
-								this.makeObjectsHaveColliders = true;
-								this.gc.objectModifyEnvironmentList.Add(this);
-							}
-						}
-						else
-						{
-							this.timer = 10f;
 							base.interactable = false;
 							this.SetCantPickUp(true);
-							this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
-							this.hasDanger = true;
-							this.dangerPenaltyAmount = 100000;
-							this.objectSprite.flashingRepeatedly = true;
-							this.timeCountdownClock = (int)this.timer;
-							base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
+							this.objectSprite.dangerous = true;
 							this.makeObjectsHaveColliders = true;
 							this.gc.objectModifyEnvironmentList.Add(this);
 						}
 					}
 					else
 					{
-						this.timer = 4f;
+						this.timer = 10f;
 						base.interactable = false;
 						this.SetCantPickUp(true);
 						this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
 						this.hasDanger = true;
 						this.dangerPenaltyAmount = 100000;
+						this.objectSprite.flashingRepeatedly = true;
 						this.timeCountdownClock = (int)this.timer;
 						base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
-						this.shaking = true;
+						this.makeObjectsHaveColliders = true;
+						this.gc.objectModifyEnvironmentList.Add(this);
 					}
 				}
 				else
@@ -2855,28 +2812,40 @@ public class Item : PlayfieldObject
 					this.timer = 4f;
 					base.interactable = false;
 					this.SetCantPickUp(true);
-					this.gc.audioHandler.Play(this, "UseFireworks");
-					this.gc.audioHandler.Play(this, "FireworksLoop");
 					this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
 					this.hasDanger = true;
 					this.dangerPenaltyAmount = 100000;
 					this.timeCountdownClock = (int)this.timer;
 					base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
+					this.shaking = true;
 				}
 			}
-			else if (!this.boomboxPlaying)
+			else
 			{
-				this.clientActionsAfterDrop = true;
-				this.boomboxPlaying = true;
-				this.gc.audioHandler.Play(this, "Boombox");
-				this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
-				this.animator.enabled = true;
+				this.timer = 4f;
 				base.interactable = false;
-				if (this.gc.serverPlayer)
-				{
-					this.SetCantPickUp(true);
-					base.StartCoroutine(this.BoomboxPlay());
-				}
+				this.SetCantPickUp(true);
+				this.gc.audioHandler.Play(this, "UseFireworks");
+				this.gc.audioHandler.Play(this, "FireworksLoop");
+				this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
+				this.hasDanger = true;
+				this.dangerPenaltyAmount = 100000;
+				this.timeCountdownClock = (int)this.timer;
+				base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
+			}
+		}
+		else if (!this.boomboxPlaying)
+		{
+			this.clientActionsAfterDrop = true;
+			this.boomboxPlaying = true;
+			this.gc.audioHandler.Play(this, "Boombox");
+			this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
+			this.animator.enabled = true;
+			base.interactable = false;
+			if (this.gc.serverPlayer)
+			{
+				this.SetCantPickUp(true);
+				base.StartCoroutine(this.BoomboxPlay());
 			}
 		}
 		if (this.objectSprite.dangerous)
@@ -3141,7 +3110,7 @@ public class Item : PlayfieldObject
 			}
 			else
 			{
-				this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+				this.animator.Play("ItemFloat", 0, Random.Range(0f, 1f));
 			}
 			this.shadowGO.SetActive(false);
 			this.depthMask.SetActive(true);
@@ -3159,8 +3128,7 @@ public class Item : PlayfieldObject
 				this.justPlayedJumpIntoWater = 2;
 			}
 		}
-		string itemName = this.itemName;
-		if (itemName != null && itemName == "BananaPeel" && !base.interactable)
+		if (this.itemName == "BananaPeel" && !base.interactable)
 		{
 			this.objectSprite.useWithItemB[0] = true;
 			this.objectSprite.useWithItemB[1] = true;
@@ -3376,8 +3344,8 @@ public class Item : PlayfieldObject
 				float num4 = 0f;
 				if (Time.timeScale != 0f)
 				{
-					num3 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
-					num4 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+					num3 = Random.Range(-0.04f, 0.04f);
+					num4 = Random.Range(-0.04f, 0.04f);
 				}
 				zero = new Vector3(this.curPosition.x + num3, this.curPosition.y + 0.08f + num4, -2f + (this.curPosition.y - 0.08f) * 100f / 100000f);
 			}

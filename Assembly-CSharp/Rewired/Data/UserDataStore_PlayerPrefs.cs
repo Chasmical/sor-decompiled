@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
+using Rewired.Utils.Attributes;
 using Rewired.Utils.Libraries.TinyJson;
 using UnityEngine;
 
@@ -10,9 +12,21 @@ namespace Rewired.Data
 	{
 		private const string thisScriptName = "UserDataStore_PlayerPrefs";
 
-		private const string editorLoadedMessage = "\nIf unexpected input issues occur, the loaded XML data may be outdated or invalid. Clear PlayerPrefs using the inspector option on the UserDataStore_PlayerPrefs component.";
+		private const string logPrefix = "Rewired: ";
 
 		private const string playerPrefsKeySuffix_controllerAssignments = "ControllerAssignments";
+
+		private const int controllerMapPPKeyVersion_original = 0;
+
+		private const int controllerMapPPKeyVersion_includeDuplicateJoystickIndex = 1;
+
+		private const int controllerMapPPKeyVersion_supportDisconnectedControllers = 2;
+
+		private const int controllerMapPPKeyVersion_includeFormatVersion = 2;
+
+		private const int controllerMapPPKeyVersion = 2;
+
+		private const int controllerElementByRoleMapPPKeyVersion = 0;
 
 		[SerializeField]
 		[Tooltip("Should this script be used? If disabled, nothing will be saved or loaded.")]
@@ -35,14 +49,36 @@ namespace Rewired.Data
 		private bool loadMouseAssignments = true;
 
 		[SerializeField]
+		[Tooltip("How should Action mapping data be saved?\n\nBy Controller: Data is stored per-controller. Action mappings apply only to the specific controller for which it was saved.\n\nBy Controller Element Role: Data is stored per-element on the controller if the controller element has a known role. Action mappings are mirrored on controller elements with the same role on all other controllers for the Player. Example: When saving Action mappings for a gamepad, element on all gamepads that have the same roles will inherit the mappings. This allows you to remap once for all compatible gamepads simultaneously, for example. This can extend beyond just gamepads, however. For example: On a console platform, a racing wheel with A, B, X, Y, D-Pad etc. elements will also reflect the same Action mappings if the gamepad is remapped. Action mappings for any controller elements that do not have known roles will be saved per-controller. Warning: Do not use this mode if you need to allow a Player to save different mappings for multiple controllers of the same type such as gamepads. (This option currently works best for gamepads and only miminally for other controller types.)")]
+		private UserDataStore_PlayerPrefs.ActionMappingSaveMode _actionMappingSaveMode;
+
+		[SerializeField]
 		[Tooltip("The PlayerPrefs key prefix. Change this to change how keys are stored in PlayerPrefs. Changing this will make saved data already stored with the old key no longer accessible.")]
 		private string playerPrefsKeyPrefix = "RewiredSaveData";
 
+		[NonSerialized]
 		private bool allowImpreciseJoystickAssignmentMatching = true;
 
+		[NonSerialized]
 		private bool deferredJoystickAssignmentLoadPending;
 
+		[NonSerialized]
 		private bool wasJoystickEverDetected;
+
+		[NonSerialized]
+		private List<int> __allActionIds;
+
+		[NonSerialized]
+		private string __allActionIdsString;
+
+		[NonSerialized]
+		private readonly StringBuilder _sb = new StringBuilder();
+
+		[NonSerialized]
+		private Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> _tempElementByRoleMaps;
+
+		[NonSerialized]
+		private Dictionary<string, bool> _tempElementByRoleMapsEnabled;
 
 		public bool IsEnabled
 		{
@@ -104,6 +140,18 @@ namespace Rewired.Data
 			}
 		}
 
+		public UserDataStore_PlayerPrefs.ActionMappingSaveMode actionMappingSaveMode
+		{
+			get
+			{
+				return this._actionMappingSaveMode;
+			}
+			set
+			{
+				this._actionMappingSaveMode = value;
+			}
+		}
+
 		public string PlayerPrefsKeyPrefix
 		{
 			get
@@ -129,6 +177,48 @@ namespace Rewired.Data
 			get
 			{
 				return this.loadKeyboardAssignments || this.loadMouseAssignments || this.loadJoystickAssignments;
+			}
+		}
+
+		private List<int> allActionIds
+		{
+			get
+			{
+				if (this.__allActionIds != null)
+				{
+					return this.__allActionIds;
+				}
+				List<int> list = new List<int>();
+				IList<InputAction> actions = ReInput.mapping.Actions;
+				for (int i = 0; i < actions.Count; i++)
+				{
+					list.Add(actions[i].id);
+				}
+				this.__allActionIds = list;
+				return list;
+			}
+		}
+
+		private string allActionIdsString
+		{
+			get
+			{
+				if (!string.IsNullOrEmpty(this.__allActionIdsString))
+				{
+					return this.__allActionIdsString;
+				}
+				StringBuilder stringBuilder = new StringBuilder();
+				List<int> allActionIds = this.allActionIds;
+				for (int i = 0; i < allActionIds.Count; i++)
+				{
+					if (i > 0)
+					{
+						stringBuilder.Append(",");
+					}
+					stringBuilder.Append(allActionIds[i]);
+				}
+				this.__allActionIdsString = stringBuilder.ToString();
+				return this.__allActionIdsString;
 			}
 		}
 
@@ -239,6 +329,7 @@ namespace Rewired.Data
 				this.Load();
 				if (this.loadControllerAssignments && ReInput.controllers.joystickCount > 0)
 				{
+					this.wasJoystickEverDetected = true;
 					this.SaveControllerAssignments();
 				}
 			}
@@ -265,7 +356,7 @@ namespace Rewired.Data
 			}
 		}
 
-		protected override void OnControllerPreDiscconnect(ControllerStatusChangedEventArgs args)
+		protected override void OnControllerPreDisconnect(ControllerStatusChangedEventArgs args)
 		{
 			if (!this.isEnabled)
 			{
@@ -287,6 +378,30 @@ namespace Rewired.Data
 			{
 				this.SaveControllerAssignments();
 			}
+		}
+
+		public override void SaveControllerMap(int playerId, ControllerMap controllerMap)
+		{
+			if (controllerMap == null)
+			{
+				return;
+			}
+			Player player = ReInput.players.GetPlayer(playerId);
+			if (player == null)
+			{
+				return;
+			}
+			this.SaveControllerMap(player, controllerMap);
+		}
+
+		public override ControllerMap LoadControllerMap(int playerId, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId)
+		{
+			Player player = ReInput.players.GetPlayer(playerId);
+			if (player == null)
+			{
+				return null;
+			}
+			return this.LoadControllerMap(player, controllerIdentifier, categoryId, layoutId);
 		}
 
 		private int LoadAll()
@@ -323,6 +438,7 @@ namespace Rewired.Data
 			{
 				num += this.LoadControllerMaps(player.id, ControllerType.Joystick, joystick.id);
 			}
+			this.RefreshLayoutManager(player.id);
 			return num;
 		}
 
@@ -365,6 +481,7 @@ namespace Rewired.Data
 				if (player.controllers.ContainsController(ControllerType.Joystick, joystickId))
 				{
 					num += this.LoadControllerMaps(player.id, ControllerType.Joystick, joystickId);
+					this.RefreshLayoutManager(player.id);
 				}
 			}
 			return num + this.LoadJoystickCalibrationData(joystickId);
@@ -372,7 +489,9 @@ namespace Rewired.Data
 
 		private int LoadControllerDataNow(int playerId, ControllerType controllerType, int controllerId)
 		{
-			return 0 + this.LoadControllerMaps(playerId, controllerType, controllerId) + this.LoadControllerDataNow(controllerType, controllerId);
+			int num = 0 + this.LoadControllerMaps(playerId, controllerType, controllerId);
+			this.RefreshLayoutManager(playerId);
+			return num + this.LoadControllerDataNow(controllerType, controllerId);
 		}
 
 		private int LoadControllerDataNow(ControllerType controllerType, int controllerId)
@@ -398,14 +517,182 @@ namespace Rewired.Data
 			{
 				return num;
 			}
-			List<UserDataStore_PlayerPrefs.SavedControllerMapData> allControllerMapsXml = this.GetAllControllerMapsXml(player, true, controller);
-			if (allControllerMapsXml.Count == 0)
+			IList<InputMapCategory> mapCategories = ReInput.mapping.MapCategories;
+			for (int i = 0; i < mapCategories.Count; i++)
 			{
-				return num;
+				InputMapCategory inputMapCategory = mapCategories[i];
+				if (inputMapCategory.userAssignable)
+				{
+					IList<InputLayout> list = ReInput.mapping.MapLayouts(controller.type);
+					for (int j = 0; j < list.Count; j++)
+					{
+						InputLayout inputLayout = list[j];
+						UserDataStore_PlayerPrefs.ActionMappingSaveMode actionMappingSaveMode = this._actionMappingSaveMode;
+						if (actionMappingSaveMode != UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByController)
+						{
+							if (actionMappingSaveMode != UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByControllerElementRole)
+							{
+								throw new NotImplementedException();
+							}
+							Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> dictionary = ((this._tempElementByRoleMaps != null) ? this._tempElementByRoleMaps : (this._tempElementByRoleMaps = new Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap>()));
+							dictionary.Clear();
+							bool flag = false;
+							bool flag2 = false;
+							for (int k = 0; k < controller.elementCount; k++)
+							{
+								string role = controller.Elements[k].elementIdentifier.role;
+								if (!string.IsNullOrEmpty(role))
+								{
+									this.LoadControllerElementMapByRole(player, controller, role, inputMapCategory.id, inputLayout.id, dictionary);
+								}
+							}
+							ControllerMap controllerMap = this.LoadControllerMap(player, controller.identifier, inputMapCategory.id, inputLayout.id);
+							if (controllerMap == null)
+							{
+								controllerMap = player.controllers.maps.GetMap(controller.type, controller.id, inputMapCategory.id, inputLayout.id);
+								if (controllerMap == null)
+								{
+									if (dictionary.Count == 0)
+									{
+										goto IL_03A5;
+									}
+									controllerMap = ControllerMap.Create(controller, inputMapCategory.id, inputLayout.id);
+								}
+							}
+							else
+							{
+								flag = true;
+							}
+							if (dictionary.Count != 0)
+							{
+								if (this._tempElementByRoleMapsEnabled == null)
+								{
+									this._tempElementByRoleMapsEnabled = new Dictionary<string, bool>();
+								}
+								this._tempElementByRoleMapsEnabled.Clear();
+								for (int l = controllerMap.elementMapCount - 1; l >= 0; l--)
+								{
+									ActionElementMap actionElementMap = controllerMap.ElementMaps[l];
+									ControllerElementIdentifier elementIdentifierById = controller.GetElementIdentifierById(actionElementMap.elementIdentifierId);
+									if (elementIdentifierById != null && dictionary.ContainsKey(elementIdentifierById.role))
+									{
+										this._tempElementByRoleMapsEnabled[elementIdentifierById.role] = actionElementMap.enabled;
+										controllerMap.DeleteElementMap(actionElementMap.id);
+										flag2 = true;
+									}
+								}
+								foreach (KeyValuePair<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> keyValuePair in dictionary)
+								{
+									UserDataStore_PlayerPrefs.ControllerElementByRoleMap value = keyValuePair.Value;
+									for (int m = 0; m < controller.Elements.Count; m++)
+									{
+										Controller.Element element = controller.Elements[m];
+										if (!(element.elementIdentifier.role != keyValuePair.Value.role) && value.data != null && value.data.Count != 0)
+										{
+											for (int n = 0; n < value.data.Count; n++)
+											{
+												ElementAssignment elementAssignment;
+												ActionElementMap actionElementMap2;
+												if (value.data[n].TryGetElementAssignment(controllerType, element, out elementAssignment) && controllerMap.CreateElementMap(elementAssignment, out actionElementMap2))
+												{
+													bool flag3;
+													if (this._tempElementByRoleMapsEnabled.TryGetValue(keyValuePair.Value.role, out flag3))
+													{
+														actionElementMap2.enabled = flag3;
+													}
+													flag = true;
+													flag2 = true;
+												}
+											}
+										}
+									}
+								}
+							}
+							if (flag2)
+							{
+								controllerMap.isModified = false;
+							}
+							if (flag)
+							{
+								player.controllers.maps.AddMap(controller, controllerMap);
+								num++;
+							}
+						}
+						else
+						{
+							ControllerMap controllerMap2 = this.LoadControllerMap(player, controller.identifier, inputMapCategory.id, inputLayout.id);
+							if (controllerMap2 != null)
+							{
+								player.controllers.maps.AddMap(controller, controllerMap2);
+								num++;
+							}
+						}
+						IL_03A5:;
+					}
+				}
 			}
-			num += player.controllers.maps.AddMapsFromXml(controllerType, controllerId, UserDataStore_PlayerPrefs.SavedControllerMapData.GetXmlStringList(allControllerMapsXml));
-			this.AddDefaultMappingsForNewActions(player, allControllerMapsXml, controllerType, controllerId);
 			return num;
+		}
+
+		private ControllerMap LoadControllerMap(Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId)
+		{
+			if (player == null)
+			{
+				return null;
+			}
+			string controllerMapXml = this.GetControllerMapXml(player, controllerIdentifier, categoryId, layoutId);
+			if (string.IsNullOrEmpty(controllerMapXml))
+			{
+				return null;
+			}
+			ControllerMap controllerMap = ControllerMap.CreateFromXml(controllerIdentifier.controllerType, controllerMapXml);
+			if (controllerMap == null)
+			{
+				return null;
+			}
+			List<int> controllerMapKnownActionIds = this.GetControllerMapKnownActionIds(player, controllerIdentifier, categoryId, layoutId);
+			this.AddDefaultMappingsForNewActions(controllerIdentifier, controllerMap, controllerMapKnownActionIds);
+			return controllerMap;
+		}
+
+		private bool LoadControllerElementMapByRole(Player player, Controller controller, string role, int mapCategoryId, int layoutId, Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> elementByRoleMaps)
+		{
+			if (string.IsNullOrEmpty(role))
+			{
+				return false;
+			}
+			string controllerElementByRoleMapPlayerPrefsKey = this.GetControllerElementByRoleMapPlayerPrefsKey(player, role, mapCategoryId, layoutId, 0);
+			bool flag;
+			try
+			{
+				string @string;
+				if (!PlayerPrefs.HasKey(controllerElementByRoleMapPlayerPrefsKey) || string.IsNullOrEmpty(@string = PlayerPrefs.GetString(controllerElementByRoleMapPlayerPrefsKey)))
+				{
+					flag = false;
+				}
+				else if (string.IsNullOrEmpty(@string))
+				{
+					flag = false;
+				}
+				else
+				{
+					UserDataStore_PlayerPrefs.ControllerElementByRoleMap controllerElementByRoleMap = UserDataStore_PlayerPrefs.ControllerElementByRoleMap.FromJson(role, @string);
+					if (controllerElementByRoleMap == null)
+					{
+						flag = false;
+					}
+					else
+					{
+						elementByRoleMaps[role] = controllerElementByRoleMap;
+						flag = true;
+					}
+				}
+			}
+			catch
+			{
+				flag = false;
+			}
+			return flag;
 		}
 
 		private int LoadInputBehaviors(int playerId)
@@ -676,12 +963,18 @@ namespace Rewired.Data
 				this.SaveControllerAssignments();
 			}
 			PlayerPrefs.Save();
+			for (int j = 0; j < allPlayers.Count; j++)
+			{
+				this.OnControllerMapsSaved(allPlayers[j]);
+			}
 		}
 
 		private void SavePlayerDataNow(int playerId)
 		{
-			this.SavePlayerDataNow(ReInput.players.GetPlayer(playerId));
+			Player player = ReInput.players.GetPlayer(playerId);
+			this.SavePlayerDataNow(player);
 			PlayerPrefs.Save();
+			this.OnControllerMapsSaved(player);
 		}
 
 		private void SavePlayerDataNow(Player player)
@@ -751,9 +1044,14 @@ namespace Rewired.Data
 
 		private void SaveControllerMaps(Player player, PlayerSaveData playerSaveData)
 		{
-			foreach (ControllerMapSaveData controllerMapSaveData in playerSaveData.AllControllerMapSaveData)
+			List<ControllerMapSaveData> list = new List<ControllerMapSaveData>(playerSaveData.AllControllerMapSaveData);
+			if (this._actionMappingSaveMode == UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByControllerElementRole)
 			{
-				this.SaveControllerMap(player, controllerMapSaveData);
+				list.Sort(new Comparison<ControllerMapSaveData>(UserDataStore_PlayerPrefs.SortOldestToNewest));
+			}
+			for (int i = 0; i < list.Count; i++)
+			{
+				this.SaveControllerMap(player, list[i].map);
 			}
 		}
 
@@ -773,16 +1071,105 @@ namespace Rewired.Data
 			{
 				return;
 			}
+			if (this._actionMappingSaveMode == UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByControllerElementRole)
+			{
+				List<ControllerMapSaveData> list = new List<ControllerMapSaveData>(mapSaveData);
+				list.Sort(new Comparison<ControllerMapSaveData>(UserDataStore_PlayerPrefs.SortOldestToNewest));
+				list.CopyTo(mapSaveData);
+			}
 			for (int i = 0; i < mapSaveData.Length; i++)
 			{
-				this.SaveControllerMap(player, mapSaveData[i]);
+				this.SaveControllerMap(player, mapSaveData[i].map);
 			}
 		}
 
-		private void SaveControllerMap(Player player, ControllerMapSaveData saveData)
+		private void SaveControllerMap(Player player, ControllerMap controllerMap)
 		{
-			PlayerPrefs.SetString(this.GetControllerMapPlayerPrefsKey(player, saveData.controller, saveData.categoryId, saveData.layoutId, true), saveData.map.ToXmlString());
-			PlayerPrefs.SetString(this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, saveData.controller, saveData.categoryId, saveData.layoutId, true), this.GetAllActionIdsString());
+			UserDataStore_PlayerPrefs.ActionMappingSaveMode actionMappingSaveMode = this._actionMappingSaveMode;
+			if (actionMappingSaveMode == UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByController)
+			{
+				this.SaveControllerMapByController(player, controllerMap);
+				return;
+			}
+			if (actionMappingSaveMode != UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByControllerElementRole)
+			{
+				throw new NotImplementedException();
+			}
+			this.SaveControllerMapByControllerElementRole(player, controllerMap.controller, controllerMap);
+		}
+
+		private void SaveControllerMapByController(Player player, ControllerMap controllerMap)
+		{
+			PlayerPrefs.SetString(this.GetControllerMapPlayerPrefsKey(player, controllerMap.controller.identifier, controllerMap.categoryId, controllerMap.layoutId, 2), controllerMap.ToXmlString());
+			PlayerPrefs.SetString(this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controllerMap.controller.identifier, controllerMap.categoryId, controllerMap.layoutId, 2), this.allActionIdsString);
+		}
+
+		private void SaveControllerMapByControllerElementRole(Player player, Controller controller, ControllerMap controllerMap)
+		{
+			if (controller == null)
+			{
+				return;
+			}
+			this.SaveControllerMapByController(player, controllerMap);
+			IList<ActionElementMap> elementMaps = controllerMap.ElementMaps;
+			Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> dictionary = null;
+			for (int i = 0; i < controller.elementCount; i++)
+			{
+				string role = controller.Elements[i].elementIdentifier.role;
+				if (!string.IsNullOrEmpty(role))
+				{
+					bool flag = false;
+					for (int j = 0; j < elementMaps.Count; j++)
+					{
+						Controller.Element elementById = controller.GetElementById(elementMaps[j].elementIdentifierId);
+						if (elementById != null && !(elementById.elementIdentifier.role != role))
+						{
+							flag |= this.AddControllerElementByRoleMapEntry(player, controllerMap.controller, elementMaps[j], ref dictionary);
+						}
+					}
+					if (!flag)
+					{
+						if (dictionary == null)
+						{
+							dictionary = new Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap>();
+						}
+						dictionary.Add(role, new UserDataStore_PlayerPrefs.ControllerElementByRoleMap
+						{
+							role = role
+						});
+					}
+				}
+			}
+			if (dictionary == null)
+			{
+				return;
+			}
+			foreach (KeyValuePair<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> keyValuePair in dictionary)
+			{
+				PlayerPrefs.SetString(this.GetControllerElementByRoleMapPlayerPrefsKey(player, keyValuePair.Value.role, controllerMap.categoryId, controllerMap.layoutId, 0), keyValuePair.Value.ToJson());
+			}
+		}
+
+		private bool AddControllerElementByRoleMapEntry(Player player, Controller controller, ActionElementMap elementMap, ref Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap> maps)
+		{
+			ControllerElementIdentifier elementIdentifierById = controller.GetElementIdentifierById(elementMap.elementIdentifierId);
+			if (elementIdentifierById == null || string.IsNullOrEmpty(elementIdentifierById.role))
+			{
+				return false;
+			}
+			if (maps == null)
+			{
+				maps = new Dictionary<string, UserDataStore_PlayerPrefs.ControllerElementByRoleMap>();
+			}
+			UserDataStore_PlayerPrefs.ControllerElementByRoleMap controllerElementByRoleMap;
+			if (!maps.TryGetValue(elementIdentifierById.role, out controllerElementByRoleMap))
+			{
+				controllerElementByRoleMap = new UserDataStore_PlayerPrefs.ControllerElementByRoleMap();
+				controllerElementByRoleMap.role = elementIdentifierById.role;
+				maps.Add(elementIdentifierById.role, controllerElementByRoleMap);
+			}
+			controllerElementByRoleMap.Add(elementMap);
+			return true;
 		}
 
 		private void SaveInputBehaviors(Player player, PlayerSaveData playerSaveData)
@@ -863,142 +1250,193 @@ namespace Rewired.Data
 			return PlayerPrefs.HasKey(this.playerPrefsKey_controllerAssignments) && !string.IsNullOrEmpty(PlayerPrefs.GetString(this.playerPrefsKey_controllerAssignments));
 		}
 
-		private string GetBasePlayerPrefsKey(Player player)
+		private string GetControllerMapPlayerPrefsKey(Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId, int ppKeyVersion)
 		{
-			return this.playerPrefsKeyPrefix + "|playerName=" + player.name;
+			this._sb.Length = 0;
+			UserDataStore_PlayerPrefs.AppendBaseKey(this._sb, this.playerPrefsKeyPrefix);
+			UserDataStore_PlayerPrefs.AppendPlayerKey(this._sb, player);
+			UserDataStore_PlayerPrefs.AppendControllerMapKey(this._sb, player, controllerIdentifier, categoryId, layoutId, ppKeyVersion);
+			return this._sb.ToString();
 		}
 
-		private string GetControllerMapPlayerPrefsKey(Player player, Controller controller, int categoryId, int layoutId, bool includeDuplicateIndex)
+		private string GetControllerElementByRoleMapPlayerPrefsKey(Player player, string elementRole, int categoryId, int layoutId, int ppKeyVersion)
 		{
-			string text = this.GetBasePlayerPrefsKey(player);
-			text += "|dataType=ControllerMap";
-			text = text + "|controllerMapType=" + controller.mapTypeString;
-			text = string.Concat(new string[]
-			{
-				text,
-				"|categoryId=",
-				categoryId.ToString(),
-				"|layoutId=",
-				layoutId.ToString()
-			});
-			text = text + "|hardwareIdentifier=" + controller.hardwareIdentifier;
-			if (controller.type == ControllerType.Joystick)
-			{
-				text = text + "|hardwareGuid=" + ((Joystick)controller).hardwareTypeGuid.ToString();
-				if (includeDuplicateIndex)
-				{
-					text = text + "|duplicate=" + UserDataStore_PlayerPrefs.GetDuplicateIndex(player, controller).ToString();
-				}
-			}
-			return text;
-		}
-
-		private string GetControllerMapKnownActionIdsPlayerPrefsKey(Player player, Controller controller, int categoryId, int layoutId, bool includeDuplicateIndex)
-		{
-			string text = this.GetBasePlayerPrefsKey(player);
-			text += "|dataType=ControllerMap_KnownActionIds";
-			text = text + "|controllerMapType=" + controller.mapTypeString;
-			text = string.Concat(new string[]
-			{
-				text,
-				"|categoryId=",
-				categoryId.ToString(),
-				"|layoutId=",
-				layoutId.ToString()
-			});
-			text = text + "|hardwareIdentifier=" + controller.hardwareIdentifier;
-			if (controller.type == ControllerType.Joystick)
-			{
-				text = text + "|hardwareGuid=" + ((Joystick)controller).hardwareTypeGuid.ToString();
-				if (includeDuplicateIndex)
-				{
-					text = text + "|duplicate=" + UserDataStore_PlayerPrefs.GetDuplicateIndex(player, controller).ToString();
-				}
-			}
-			return text;
+			this._sb.Length = 0;
+			UserDataStore_PlayerPrefs.AppendBaseKey(this._sb, this.playerPrefsKeyPrefix);
+			UserDataStore_PlayerPrefs.AppendPlayerKey(this._sb, player);
+			UserDataStore_PlayerPrefs.AppendControllerElementByRoleMapKey(this._sb, elementRole, categoryId, layoutId, ppKeyVersion);
+			return this._sb.ToString();
 		}
 
 		private string GetJoystickCalibrationMapPlayerPrefsKey(Joystick joystick)
 		{
-			return this.playerPrefsKeyPrefix + "|dataType=CalibrationMap" + "|controllerType=" + joystick.type.ToString() + "|hardwareIdentifier=" + joystick.hardwareIdentifier + "|hardwareGuid=" + joystick.hardwareTypeGuid.ToString();
+			this._sb.Length = 0;
+			UserDataStore_PlayerPrefs.AppendBaseKey(this._sb, this.playerPrefsKeyPrefix);
+			UserDataStore_PlayerPrefs.AppendJoystickCalibrationMapKey(this._sb, joystick);
+			return this._sb.ToString();
+		}
+
+		private string GetControllerMapKnownActionIdsPlayerPrefsKey(Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId, int ppKeyVersion)
+		{
+			this._sb.Length = 0;
+			UserDataStore_PlayerPrefs.AppendBaseKey(this._sb, this.playerPrefsKeyPrefix);
+			UserDataStore_PlayerPrefs.AppendPlayerKey(this._sb, player);
+			UserDataStore_PlayerPrefs.AppendControllerMapKnownActionIdsKey(this._sb, player, controllerIdentifier, categoryId, layoutId, ppKeyVersion);
+			return this._sb.ToString();
 		}
 
 		private string GetInputBehaviorPlayerPrefsKey(Player player, int inputBehaviorId)
 		{
-			return this.GetBasePlayerPrefsKey(player) + "|dataType=InputBehavior" + "|id=" + inputBehaviorId.ToString();
+			this._sb.Length = 0;
+			UserDataStore_PlayerPrefs.AppendBaseKey(this._sb, this.playerPrefsKeyPrefix);
+			UserDataStore_PlayerPrefs.AppendPlayerKey(this._sb, player);
+			UserDataStore_PlayerPrefs.AppendInputBehaviorKey(this._sb, inputBehaviorId);
+			return this._sb.ToString();
 		}
 
-		private string GetControllerMapXml(Player player, Controller controller, int categoryId, int layoutId)
+		private static void AppendBaseKey(StringBuilder sb, string playerPrefsKeyPrefix)
 		{
-			string text = this.GetControllerMapPlayerPrefsKey(player, controller, categoryId, layoutId, true);
-			if (!PlayerPrefs.HasKey(text))
+			sb.Append(playerPrefsKeyPrefix);
+		}
+
+		private static void AppendPlayerKey(StringBuilder sb, Player player)
+		{
+			sb.Append("|playerName=");
+			sb.Append(player.name);
+		}
+
+		private static void AppendControllerMapKey(StringBuilder sb, Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId, int ppKeyVersion)
+		{
+			sb.Append("|dataType=ControllerMap");
+			UserDataStore_PlayerPrefs.AppendControllerMapKeyCommonSuffix(sb, player, controllerIdentifier, categoryId, layoutId, ppKeyVersion);
+		}
+
+		private static void AppendControllerMapKnownActionIdsKey(StringBuilder sb, Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId, int ppKeyVersion)
+		{
+			sb.Append("|dataType=ControllerMap_KnownActionIds");
+			UserDataStore_PlayerPrefs.AppendControllerMapKeyCommonSuffix(sb, player, controllerIdentifier, categoryId, layoutId, ppKeyVersion);
+		}
+
+		private static void AppendControllerMapKeyCommonSuffix(StringBuilder sb, Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId, int ppKeyVersion)
+		{
+			if (ppKeyVersion >= 2)
 			{
-				if (controller.type != ControllerType.Joystick)
+				sb.Append("|kv=");
+				sb.Append(ppKeyVersion);
+			}
+			sb.Append("|controllerMapType=");
+			sb.Append(UserDataStore_PlayerPrefs.GetControllerMapType(controllerIdentifier.controllerType).Name);
+			sb.Append("|categoryId=");
+			sb.Append(categoryId);
+			sb.Append("|layoutId=");
+			sb.Append(layoutId);
+			if (ppKeyVersion >= 2)
+			{
+				sb.Append("|hardwareGuid=");
+				sb.Append(controllerIdentifier.hardwareTypeGuid);
+				if (controllerIdentifier.hardwareTypeGuid == Guid.Empty)
 				{
-					return string.Empty;
+					sb.Append("|hardwareIdentifier=");
+					sb.Append(controllerIdentifier.hardwareIdentifier);
 				}
-				text = this.GetControllerMapPlayerPrefsKey(player, controller, categoryId, layoutId, false);
-				if (!PlayerPrefs.HasKey(text))
+				if (controllerIdentifier.controllerType == ControllerType.Joystick)
 				{
-					return string.Empty;
+					sb.Append("|duplicate=");
+					sb.Append(UserDataStore_PlayerPrefs.GetDuplicateIndex(player, controllerIdentifier));
+					return;
 				}
 			}
-			return PlayerPrefs.GetString(text);
+			else
+			{
+				sb.Append("|hardwareIdentifier=");
+				sb.Append(controllerIdentifier.hardwareIdentifier);
+				if (controllerIdentifier.controllerType == ControllerType.Joystick)
+				{
+					sb.Append("|hardwareGuid=");
+					sb.Append(controllerIdentifier.hardwareTypeGuid);
+					if (ppKeyVersion >= 1)
+					{
+						sb.Append("|duplicate=");
+						sb.Append(UserDataStore_PlayerPrefs.GetDuplicateIndex(player, controllerIdentifier));
+					}
+				}
+			}
 		}
 
-		private List<int> GetControllerMapKnownActionIds(Player player, Controller controller, int categoryId, int layoutId)
+		private static void AppendControllerElementByRoleMapKey(StringBuilder sb, string elementRole, int categoryId, int layoutId, int ppKeyVersion)
+		{
+			sb.Append("|dataType=ElementRoleMap");
+			sb.Append("|kv=");
+			sb.Append(ppKeyVersion);
+			sb.Append("|categoryId=");
+			sb.Append(categoryId);
+			sb.Append("|layoutId=");
+			sb.Append(layoutId);
+			sb.Append("|role=");
+			sb.Append(elementRole);
+		}
+
+		private static void AppendJoystickCalibrationMapKey(StringBuilder sb, Joystick joystick)
+		{
+			sb.Append("|dataType=CalibrationMap");
+			sb.Append("|controllerType=");
+			sb.Append(joystick.type.ToString());
+			sb.Append("|hardwareIdentifier=");
+			sb.Append(joystick.hardwareIdentifier);
+			sb.Append("|hardwareGuid=");
+			sb.Append(joystick.hardwareTypeGuid.ToString());
+		}
+
+		private static void AppendInputBehaviorKey(StringBuilder sb, int inputBehaviorId)
+		{
+			sb.Append("|dataType=InputBehavior");
+			sb.Append("|id=");
+			sb.Append(inputBehaviorId);
+		}
+
+		private string GetControllerMapXml(Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId)
+		{
+			for (int i = 2; i >= 0; i--)
+			{
+				string controllerMapPlayerPrefsKey = this.GetControllerMapPlayerPrefsKey(player, controllerIdentifier, categoryId, layoutId, i);
+				if (PlayerPrefs.HasKey(controllerMapPlayerPrefsKey))
+				{
+					return PlayerPrefs.GetString(controllerMapPlayerPrefsKey);
+				}
+			}
+			return null;
+		}
+
+		private List<int> GetControllerMapKnownActionIds(Player player, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId)
 		{
 			List<int> list = new List<int>();
-			string text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controller, categoryId, layoutId, true);
-			if (!PlayerPrefs.HasKey(text))
+			string text = null;
+			bool flag = false;
+			for (int i = 2; i >= 0; i--)
 			{
-				if (controller.type != ControllerType.Joystick)
+				text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controllerIdentifier, categoryId, layoutId, i);
+				if (PlayerPrefs.HasKey(text))
 				{
-					return list;
+					flag = true;
+					break;
 				}
-				text = this.GetControllerMapKnownActionIdsPlayerPrefsKey(player, controller, categoryId, layoutId, false);
-				if (!PlayerPrefs.HasKey(text))
-				{
-					return list;
-				}
+			}
+			if (!flag)
+			{
+				return list;
 			}
 			string @string = PlayerPrefs.GetString(text);
 			if (string.IsNullOrEmpty(@string))
 			{
 				return list;
 			}
-			string[] array = @string.Split(new char[] { ',' });
-			for (int i = 0; i < array.Length; i++)
+			string[] array = @string.Split(',', StringSplitOptions.None);
+			for (int j = 0; j < array.Length; j++)
 			{
 				int num;
-				if (!string.IsNullOrEmpty(array[i]) && int.TryParse(array[i], out num))
+				if (!string.IsNullOrEmpty(array[j]) && int.TryParse(array[j], out num))
 				{
 					list.Add(num);
-				}
-			}
-			return list;
-		}
-
-		private List<UserDataStore_PlayerPrefs.SavedControllerMapData> GetAllControllerMapsXml(Player player, bool userAssignableMapsOnly, Controller controller)
-		{
-			List<UserDataStore_PlayerPrefs.SavedControllerMapData> list = new List<UserDataStore_PlayerPrefs.SavedControllerMapData>();
-			IList<InputMapCategory> mapCategories = ReInput.mapping.MapCategories;
-			for (int i = 0; i < mapCategories.Count; i++)
-			{
-				InputMapCategory inputMapCategory = mapCategories[i];
-				if (!userAssignableMapsOnly || inputMapCategory.userAssignable)
-				{
-					IList<InputLayout> list2 = ReInput.mapping.MapLayouts(controller.type);
-					for (int j = 0; j < list2.Count; j++)
-					{
-						InputLayout inputLayout = list2[j];
-						string controllerMapXml = this.GetControllerMapXml(player, controller, inputMapCategory.id, inputLayout.id);
-						if (!(controllerMapXml == string.Empty))
-						{
-							List<int> controllerMapKnownActionIds = this.GetControllerMapKnownActionIds(player, controller, inputMapCategory.id, inputLayout.id);
-							list.Add(new UserDataStore_PlayerPrefs.SavedControllerMapData(controllerMapXml, controllerMapKnownActionIds));
-						}
-					}
 				}
 			}
 			return list;
@@ -1024,77 +1462,47 @@ namespace Rewired.Data
 			return PlayerPrefs.GetString(inputBehaviorPlayerPrefsKey);
 		}
 
-		private void AddDefaultMappingsForNewActions(Player player, List<UserDataStore_PlayerPrefs.SavedControllerMapData> savedData, ControllerType controllerType, int controllerId)
+		private void AddDefaultMappingsForNewActions(ControllerIdentifier controllerIdentifier, ControllerMap controllerMap, List<int> knownActionIds)
 		{
-			if (player == null || savedData == null)
+			if (controllerMap == null || knownActionIds == null)
 			{
 				return;
 			}
-			List<int> allActionIds = this.GetAllActionIds();
-			for (int i = 0; i < savedData.Count; i++)
+			if (knownActionIds == null || knownActionIds.Count == 0)
 			{
-				UserDataStore_PlayerPrefs.SavedControllerMapData savedControllerMapData = savedData[i];
-				if (savedControllerMapData != null && savedControllerMapData.knownActionIds != null && savedControllerMapData.knownActionIds.Count != 0)
-				{
-					ControllerMap controllerMap = ControllerMap.CreateFromXml(controllerType, savedData[i].xml);
-					if (controllerMap != null)
-					{
-						ControllerMap map = player.controllers.maps.GetMap(controllerType, controllerId, controllerMap.categoryId, controllerMap.layoutId);
-						if (map != null)
-						{
-							ControllerMap controllerMapInstance = ReInput.mapping.GetControllerMapInstance(ReInput.controllers.GetController(controllerType, controllerId), controllerMap.categoryId, controllerMap.layoutId);
-							if (controllerMapInstance != null)
-							{
-								List<int> list = new List<int>();
-								foreach (int num in allActionIds)
-								{
-									if (!savedControllerMapData.knownActionIds.Contains(num))
-									{
-										list.Add(num);
-									}
-								}
-								if (list.Count != 0)
-								{
-									foreach (ActionElementMap actionElementMap in controllerMapInstance.AllMaps)
-									{
-										if (list.Contains(actionElementMap.actionId) && !map.DoesElementAssignmentConflict(actionElementMap))
-										{
-											ElementAssignment elementAssignment = new ElementAssignment(controllerType, actionElementMap.elementType, actionElementMap.elementIdentifierId, actionElementMap.axisRange, actionElementMap.keyCode, actionElementMap.modifierKeyFlags, actionElementMap.actionId, actionElementMap.axisContribution, actionElementMap.invert);
-											map.CreateElementMap(elementAssignment);
-										}
-									}
-								}
-							}
-						}
-					}
-				}
+				return;
 			}
-		}
-
-		private List<int> GetAllActionIds()
-		{
+			ControllerMap controllerMapInstance = ReInput.mapping.GetControllerMapInstance(controllerIdentifier, controllerMap.categoryId, controllerMap.layoutId);
+			if (controllerMapInstance == null)
+			{
+				return;
+			}
 			List<int> list = new List<int>();
-			IList<InputAction> actions = ReInput.mapping.Actions;
-			for (int i = 0; i < actions.Count; i++)
+			foreach (int num in this.allActionIds)
 			{
-				list.Add(actions[i].id);
-			}
-			return list;
-		}
-
-		private string GetAllActionIdsString()
-		{
-			string text = string.Empty;
-			List<int> allActionIds = this.GetAllActionIds();
-			for (int i = 0; i < allActionIds.Count; i++)
-			{
-				if (i > 0)
+				if (!knownActionIds.Contains(num))
 				{
-					text += ",";
+					list.Add(num);
 				}
-				text += allActionIds[i].ToString();
 			}
-			return text;
+			if (list.Count == 0)
+			{
+				return;
+			}
+			bool flag = false;
+			foreach (ActionElementMap actionElementMap in controllerMapInstance.AllMaps)
+			{
+				if (list.Contains(actionElementMap.actionId) && !controllerMap.DoesElementAssignmentConflict(actionElementMap))
+				{
+					ElementAssignment elementAssignment = new ElementAssignment(controllerMap.controllerType, actionElementMap.elementType, actionElementMap.elementIdentifierId, actionElementMap.axisRange, actionElementMap.keyCode, actionElementMap.modifierKeyFlags, actionElementMap.actionId, actionElementMap.axisContribution, actionElementMap.invert);
+					controllerMap.CreateElementMap(elementAssignment);
+					flag = true;
+				}
+			}
+			if (flag)
+			{
+				controllerMap.isModified = false;
+			}
 		}
 
 		private Joystick FindJoystickPrecise(UserDataStore_PlayerPrefs.ControllerAssignmentSaveInfo.JoystickInfo joystickInfo)
@@ -1144,8 +1552,13 @@ namespace Rewired.Data
 			return matches != null;
 		}
 
-		private static int GetDuplicateIndex(Player player, Controller controller)
+		private static int GetDuplicateIndex(Player player, ControllerIdentifier controllerIdentifier)
 		{
+			Controller controller = ReInput.controllers.GetController(controllerIdentifier);
+			if (controller == null)
+			{
+				return 0;
+			}
 			int num = 0;
 			foreach (Controller controller2 in player.controllers.Controllers)
 			{
@@ -1154,11 +1567,11 @@ namespace Rewired.Data
 					bool flag = false;
 					if (controller.type == ControllerType.Joystick)
 					{
-						if ((controller2 as Joystick).hardwareTypeGuid != (controller as Joystick).hardwareTypeGuid)
+						if ((controller2 as Joystick).hardwareTypeGuid != controller.hardwareTypeGuid)
 						{
 							continue;
 						}
-						if ((controller as Joystick).hardwareTypeGuid != Guid.Empty)
+						if (controller.hardwareTypeGuid != Guid.Empty)
 						{
 							flag = true;
 						}
@@ -1176,33 +1589,69 @@ namespace Rewired.Data
 			return num;
 		}
 
-		private class SavedControllerMapData
+		private void RefreshLayoutManager(int playerId)
 		{
-			public string xml;
-
-			public List<int> knownActionIds;
-
-			public SavedControllerMapData(string xml, List<int> knownActionIds)
+			Player player = ReInput.players.GetPlayer(playerId);
+			if (player == null)
 			{
-				this.xml = xml;
-				this.knownActionIds = knownActionIds;
+				return;
 			}
+			player.controllers.maps.layoutManager.Apply();
+		}
 
-			public static List<string> GetXmlStringList(List<UserDataStore_PlayerPrefs.SavedControllerMapData> data)
+		private void OnControllerMapsSaved(Player player)
+		{
+			if (this._actionMappingSaveMode == UserDataStore_PlayerPrefs.ActionMappingSaveMode.ByControllerElementRole)
 			{
-				List<string> list = new List<string>();
-				if (data == null)
+				int joystickCount = player.controllers.joystickCount;
+				if (joystickCount > 1)
 				{
-					return list;
-				}
-				for (int i = 0; i < data.Count; i++)
-				{
-					if (data[i] != null && !string.IsNullOrEmpty(data[i].xml))
+					for (int i = 0; i < joystickCount; i++)
 					{
-						list.Add(data[i].xml);
+						this.LoadControllerMaps(player.id, ControllerType.Joystick, player.controllers.Joysticks[i].id);
 					}
+					this.RefreshLayoutManager(player.id);
 				}
-				return list;
+			}
+		}
+
+		private static Type GetControllerMapType(ControllerType controllerType)
+		{
+			switch (controllerType)
+			{
+			case ControllerType.Keyboard:
+				return typeof(KeyboardMap);
+			case ControllerType.Mouse:
+				return typeof(MouseMap);
+			case ControllerType.Joystick:
+				return typeof(JoystickMap);
+			default:
+				if (controllerType == ControllerType.Custom)
+				{
+					return typeof(CustomControllerMap);
+				}
+				Debug.LogWarning("Rewired: Unknown ControllerType " + controllerType.ToString());
+				return null;
+			}
+		}
+
+		private static int SortOldestToNewest(ControllerMapSaveData a, ControllerMapSaveData b)
+		{
+			if (a.map == null)
+			{
+				if (b.map == null)
+				{
+					return 0;
+				}
+				return -1;
+			}
+			else
+			{
+				if (b.map == null)
+				{
+					return 1;
+				}
+				return a.map.modifiedTime.CompareTo(b.map.modifiedTime);
 			}
 		}
 
@@ -1317,6 +1766,145 @@ namespace Rewired.Data
 				this.joystick = joystick;
 				this.oldJoystickId = oldJoystickId;
 			}
+		}
+
+		[Serializable]
+		private class ControllerElementByRoleMap
+		{
+			[DoNotSerialize]
+			public string role;
+
+			public List<UserDataStore_PlayerPrefs.ControllerElementByRoleMap.Entry> data;
+
+			[Preserve]
+			public ControllerElementByRoleMap()
+			{
+				this.data = new List<UserDataStore_PlayerPrefs.ControllerElementByRoleMap.Entry>();
+			}
+
+			public void Add(ActionElementMap elementMap)
+			{
+				this.data.Add(new UserDataStore_PlayerPrefs.ControllerElementByRoleMap.Entry
+				{
+					actionId = elementMap.actionId,
+					elementType = elementMap.elementType,
+					axisRange = elementMap.axisRange,
+					invert = elementMap.invert,
+					axisContribution = elementMap.axisContribution
+				});
+			}
+
+			public override string ToString()
+			{
+				StringBuilder stringBuilder = new StringBuilder();
+				stringBuilder.Append("role: ");
+				stringBuilder.Append(this.role);
+				stringBuilder.Append("\nentries:");
+				stringBuilder.Append((this.data != null) ? this.data.Count : 0);
+				stringBuilder.Append("\n");
+				if (this.data != null)
+				{
+					for (int i = 0; i < this.data.Count; i++)
+					{
+						stringBuilder.Append("Entry[");
+						stringBuilder.Append(i);
+						stringBuilder.Append("]:\n");
+						stringBuilder.Append(this.data[i]);
+					}
+				}
+				return stringBuilder.ToString();
+			}
+
+			public string ToJson()
+			{
+				return JsonWriter.ToJson(this);
+			}
+
+			public static UserDataStore_PlayerPrefs.ControllerElementByRoleMap FromJson(string role, string json)
+			{
+				UserDataStore_PlayerPrefs.ControllerElementByRoleMap controllerElementByRoleMap = JsonParser.FromJson<UserDataStore_PlayerPrefs.ControllerElementByRoleMap>(json);
+				if (controllerElementByRoleMap != null)
+				{
+					controllerElementByRoleMap.role = role;
+				}
+				return controllerElementByRoleMap;
+			}
+
+			[Serializable]
+			public struct Entry
+			{
+				public int actionId;
+
+				public ControllerElementType elementType;
+
+				public AxisRange axisRange;
+
+				public bool invert;
+
+				public Pole axisContribution;
+
+				public bool TryGetElementAssignment(ControllerType controllerType, Controller.Element targetElement, out ElementAssignment assignment)
+				{
+					if (targetElement.type == this.elementType)
+					{
+						assignment = ElementAssignment.CompleteAssignment(controllerType, targetElement.type, targetElement.elementIdentifier.id, this.axisRange, KeyCode.None, ModifierKeyFlags.None, this.actionId, this.axisContribution, this.invert);
+						return true;
+					}
+					ControllerElementType controllerElementType = this.elementType;
+					if (controllerElementType != ControllerElementType.Axis)
+					{
+						if (controllerElementType != ControllerElementType.Button)
+						{
+							assignment = default(ElementAssignment);
+							return false;
+						}
+						if (targetElement.type == ControllerElementType.Axis)
+						{
+							assignment = ElementAssignment.CompleteAssignment(controllerType, targetElement.type, targetElement.elementIdentifier.id, AxisRange.Positive, KeyCode.None, ModifierKeyFlags.None, this.actionId, this.axisContribution, false);
+							return true;
+						}
+						assignment = default(ElementAssignment);
+						return false;
+					}
+					else
+					{
+						if (targetElement.type == ControllerElementType.Button)
+						{
+							Pole pole = this.axisContribution;
+							if (this.axisRange == AxisRange.Full && this.invert)
+							{
+								pole = Pole.Negative;
+							}
+							assignment = ElementAssignment.CompleteAssignment(controllerType, targetElement.type, targetElement.elementIdentifier.id, AxisRange.Full, KeyCode.None, ModifierKeyFlags.None, this.actionId, pole, false);
+							return true;
+						}
+						assignment = default(ElementAssignment);
+						return false;
+					}
+				}
+
+				public override string ToString()
+				{
+					StringBuilder stringBuilder = new StringBuilder();
+					stringBuilder.Append("actionId: ");
+					stringBuilder.Append(this.actionId);
+					stringBuilder.Append("\nelementType: ");
+					stringBuilder.Append(this.elementType);
+					stringBuilder.Append("\naxisRange: ");
+					stringBuilder.Append(this.axisRange);
+					stringBuilder.Append("\ninvert: ");
+					stringBuilder.Append(this.invert);
+					stringBuilder.Append("\naxisContribution: ");
+					stringBuilder.Append(this.axisContribution);
+					return stringBuilder.ToString();
+				}
+			}
+		}
+
+		public enum ActionMappingSaveMode
+		{
+			ByController,
+			ByControllerElementRole
 		}
 	}
 }

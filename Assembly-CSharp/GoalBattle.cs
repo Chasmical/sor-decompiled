@@ -40,7 +40,7 @@ public class GoalBattle : Goal
 		{
 			this.agent.SetTraversable("AttackingDangerousObject");
 		}
-		this.takeDrugsThreshold = global::UnityEngine.Random.Range(5, 16);
+		this.takeDrugsThreshold = Random.Range(5, 16);
 	}
 
 	public override void Process()
@@ -69,11 +69,11 @@ public class GoalBattle : Goal
 				{
 					if (this.gc.streamingWorld)
 					{
-						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
+						Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
 					}
 					else
 					{
-						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+						Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 					}
 					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
 					this.agent.statusEffects.AddStatusEffect(text);

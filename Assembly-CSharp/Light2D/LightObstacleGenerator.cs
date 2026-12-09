@@ -46,7 +46,7 @@ namespace Light2D
 				lightObstacleMesh.AdditiveColor = this.AdditiveColor;
 				lightObstacleMesh.Material = this.Material;
 			}
-			global::UnityEngine.Object.Destroy(this);
+			Object.Destroy(this);
 		}
 	}
 }

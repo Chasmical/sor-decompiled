@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
-[NetworkSettings(channel = 4, sendInterval = 0.1f)]
-public class Combat : MonoBehaviour
+public class Combat : NetworkBehaviour
 {
 	private GameController gc;
 
@@ -148,12 +147,13 @@ public class Combat : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.agent = base.GetComponent<Agent>();
+		this.syncInterval = 0f;
+		this.go = base.gameObject;
+		this.tr = base.transform;
 	}
 
 	private void Start()
 	{
-		this.go = base.gameObject;
-		this.tr = base.transform;
 		if (this.gc.scaledDown)
 		{
 			this.distOffset = 0.42624f;
@@ -347,7 +347,7 @@ public class Combat : MonoBehaviour
 				{
 					if (tileData.wallMaterial == wallMaterialType.None || tileData.destroyedWall)
 					{
-						this.agent.networkTransform.enabled = false;
+						this.agent.EnableNetworkTransform(false, null);
 					}
 					else
 					{
@@ -356,7 +356,7 @@ public class Combat : MonoBehaviour
 				}
 				if (flag5)
 				{
-					this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
+					this.gc.playerAgent.objectMultPlayfield.CmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
 				}
 				if (this.agent.hasOpponent)
 				{
@@ -365,7 +365,7 @@ public class Combat : MonoBehaviour
 					if (Vector2.Distance(this.agent.curPosLateUpdate, this.clientLastSawPosition) <= 0.4f && !this.clientCanSee)
 					{
 						this.agent.SetOpponent(null);
-						this.gc.playerAgent.objectMultPlayfield.CallCmdStopCombat(this.agent.objectNetID);
+						this.gc.playerAgent.objectMultPlayfield.CmdStopCombat(this.agent.objectNetID);
 					}
 				}
 			}
@@ -614,7 +614,7 @@ public class Combat : MonoBehaviour
 							item.Interact(this.agent);
 							break;
 						}
-						this.gc.playerAgent.objectMult.CallCmdNPCPickUp(this.agent.objectNetID, item.objectNetID);
+						this.gc.playerAgent.objectMult.CmdNPCPickUp(this.agent.objectNetID, item.objectNetID);
 						break;
 					}
 					else
@@ -1573,17 +1573,17 @@ public class Combat : MonoBehaviour
 		{
 			if (this.agent.modGunSkill == 0)
 			{
-				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+				this.rapidFireTime = Random.Range(1f, 2f);
 				return;
 			}
 			if (this.agent.modGunSkill == 1)
 			{
-				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+				this.rapidFireTime = Random.Range(1f, 2f);
 				return;
 			}
 			if (this.agent.modGunSkill == 2)
 			{
-				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+				this.rapidFireTime = Random.Range(1f, 2f);
 				return;
 			}
 		}
@@ -1591,17 +1591,17 @@ public class Combat : MonoBehaviour
 		{
 			if (this.agent.modGunSkill == 0)
 			{
-				this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+				this.rapidFireTime = Random.Range(0.1f, 0.25f);
 				return;
 			}
 			if (this.agent.modGunSkill == 1)
 			{
-				this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+				this.rapidFireTime = Random.Range(0.1f, 0.25f);
 				return;
 			}
 			if (this.agent.modGunSkill == 2)
 			{
-				this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
+				this.rapidFireTime = Random.Range(0.1f, 0.25f);
 			}
 		}
 	}
@@ -1917,5 +1917,10 @@ public class Combat : MonoBehaviour
 				this.agent.movement.RotateToAgent(this.agent.opponent);
 			}
 		}
+	}
+
+	public override bool Weaved()
+	{
+		return true;
 	}
 }

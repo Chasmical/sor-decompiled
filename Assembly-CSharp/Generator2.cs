@@ -143,7 +143,7 @@ public class Generator2 : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null && buttonText == "UseWrenchToDetonate")
+		if (buttonText == "UseWrenchToDetonate")
 		{
 			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 			return;
@@ -154,7 +154,7 @@ public class Generator2 : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "UseWrenchToDetonate")
+		if (!this.noMoreObjectActions && myAction == "UseWrenchToDetonate")
 		{
 			this.UseWrenchToDetonate();
 		}
@@ -163,8 +163,7 @@ public class Generator2 : ObjectReal
 
 	public override void FinishedOperating()
 	{
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null && invItemName == "Wrench")
+		if (this.operatingItem.invItemName == "Wrench")
 		{
 			this.UseWrenchToDetonate();
 			base.StopInteraction();

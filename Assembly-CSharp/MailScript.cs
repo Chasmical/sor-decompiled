@@ -65,7 +65,7 @@ public class MailScript : MonoBehaviour
 		string text = "";
 		for (int i = 0; i < passLength; i++)
 		{
-			int num = global::UnityEngine.Random.Range(1, "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789".Length);
+			int num = Random.Range(1, "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789".Length);
 			text += "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789"[num].ToString();
 		}
 		return text;

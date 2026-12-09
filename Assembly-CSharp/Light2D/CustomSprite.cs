@@ -113,7 +113,7 @@ namespace Light2D
 			CustomSprite.MaterialValue materialValue;
 			if (!CustomSprite.MaterialMap.TryGetValue(materialKey, out materialValue))
 			{
-				Material material = global::UnityEngine.Object.Instantiate<Material>(this.Material);
+				Material material = Object.Instantiate<Material>(this.Material);
 				material.name = "Generated Material (DONT change it)";
 				material.mainTexture = this.Sprite.texture;
 				materialValue = (CustomSprite.MaterialMap[materialKey] = new CustomSprite.MaterialValue(material, 1));
@@ -139,7 +139,7 @@ namespace Light2D
 			CustomSprite.MaterialValue materialValue;
 			if (!CustomSprite.MaterialMap.TryGetValue(materialKey3, out materialValue))
 			{
-				Material material = global::UnityEngine.Object.Instantiate<Material>(baseMaterial);
+				Material material = Object.Instantiate<Material>(baseMaterial);
 				material.name = "Generated Material (DONT change it)";
 				material.mainTexture = texture;
 				materialValue = (CustomSprite.MaterialMap[materialKey3] = new CustomSprite.MaterialValue(material, 1));

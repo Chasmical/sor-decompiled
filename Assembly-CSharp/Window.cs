@@ -295,37 +295,34 @@ public class Window : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "UseItem")
 		{
-			if (buttonText == "UseItem")
-			{
-				base.ShowUseOn("UseItem");
-				return;
-			}
-			if (buttonText == "RapOnWindow")
-			{
-				this.RapOnWindow();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "UseWindowCutter")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
-				return;
-			}
-			if (buttonText == "SlipThroughWindow")
-			{
-				this.SlipThroughWindow(this.interactingAgent);
-				return;
-			}
+			base.ShowUseOn("UseItem");
+			return;
 		}
-		base.StopInteraction();
+		if (buttonText == "RapOnWindow")
+		{
+			this.RapOnWindow();
+			base.StopInteraction();
+			return;
+		}
+		if (buttonText == "UseWindowCutter")
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
+			return;
+		}
+		if (!(buttonText == "SlipThroughWindow"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.SlipThroughWindow(this.interactingAgent);
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "RapOnWindow"))
 			{
@@ -398,8 +395,7 @@ public class Window : ObjectReal
 
 	public override void FinishedOperating()
 	{
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null && invItemName == "WindowCutter")
+		if (this.operatingItem.invItemName == "WindowCutter")
 		{
 			bool flag = true;
 			if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
@@ -596,37 +592,34 @@ public class Window : ObjectReal
 		base.cantMakeFollowersAttack = true;
 		this.meleeCanPass = true;
 		string text = this.windowHelperDir;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
-					{
-						if (text == "W")
-						{
-							base.SetObjectSprite("WindowBrokenNS");
-							zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
-						}
-					}
-					else
+					if (text == "W")
 					{
 						base.SetObjectSprite("WindowBrokenNS");
-						zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
+						zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
 					}
 				}
 				else
 				{
-					base.SetObjectSprite("WindowBroken");
-					zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
+					base.SetObjectSprite("WindowBrokenNS");
+					zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
 				}
 			}
 			else
 			{
 				base.SetObjectSprite("WindowBroken");
-				zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
+				zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
 			}
+		}
+		else
+		{
+			base.SetObjectSprite("WindowBroken");
+			zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
 		}
 		return zero;
 	}
@@ -674,7 +667,7 @@ public class Window : ObjectReal
 			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).destroyedWindow = true;
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
-				this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
+				this.gc.playerAgent.objectMult.RpcDestroyWindow(tileData.posX, tileData.posY);
 			}
 		}
 	}
@@ -697,7 +690,7 @@ public class Window : ObjectReal
 				this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).destroyedWindow = true;
 				if (this.gc.serverPlayer && this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
+					this.gc.playerAgent.objectMult.RpcDestroyWindow(tileData.posX, tileData.posY);
 				}
 			}
 		}

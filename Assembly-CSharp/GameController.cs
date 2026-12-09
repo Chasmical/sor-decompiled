@@ -3,12 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Crosstales.BWF.Model;
+using EpicTransport;
 using Google2u;
 using Light2D;
+using Mirror;
 using Rewired.UI.ControlMapper;
 using Steamworks;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.UI;
 
 public class GameController : MonoBehaviour
@@ -49,11 +50,17 @@ public class GameController : MonoBehaviour
 
 	public bool chineseVersion;
 
+	public bool useKCPTransport;
+
+	public bool useKCPTransportSim;
+
 	public bool demoMode;
 
 	public bool twitchMode;
 
 	public bool arcadeMode;
+
+	public bool multiplayerLogs;
 
 	public bool translationFiles;
 
@@ -133,6 +140,8 @@ public class GameController : MonoBehaviour
 
 	public bool usingUNetMatchmaking;
 
+	public bool usingEosMatchmaking;
+
 	public bool logoAnimationOn;
 
 	public bool loadPoolsScene;
@@ -196,6 +205,10 @@ public class GameController : MonoBehaviour
 	public NetworkManager networkManagerPrefab;
 
 	public NetworkManager networkManagerUWPPrefab;
+
+	public NetworkManager networkManagerKCPPrefab;
+
+	public NetworkManager networkManagerKCPSimPrefab;
 
 	public GameResources gameResourcesPrefab;
 
@@ -911,6 +924,8 @@ public class GameController : MonoBehaviour
 
 	public Shader normalShader;
 
+	public Shader unlitShader;
+
 	public Shader litShader;
 
 	public Shader lightUpShader;
@@ -1011,7 +1026,7 @@ public class GameController : MonoBehaviour
 		if (GameObject.Find("GameResources") == null)
 		{
 			Debug.Log("Instantiate GameResources");
-			this.gameResources = global::UnityEngine.Object.Instantiate<GameResources>(this.gameResourcesPrefab);
+			this.gameResources = Object.Instantiate<GameResources>(this.gameResourcesPrefab);
 			this.gameResources.name = "GameResources";
 			this.gameResources.RealAwake();
 			this.gameResources.SetupDics();
@@ -1034,7 +1049,7 @@ public class GameController : MonoBehaviour
 			if (GameObject.Find("ChunkLoadBasic") == null)
 			{
 				Debug.Log("Instantiate ChunkLoadBasic");
-				this.chunkLoadBasic = global::UnityEngine.Object.Instantiate<ChunkLoadBasic>(this.chunkLoadBasicPrefab);
+				this.chunkLoadBasic = Object.Instantiate<ChunkLoadBasic>(this.chunkLoadBasicPrefab);
 				this.chunkLoadBasic.name = "ChunkLoadBasic";
 				this.chunkLoadBasic.RealAwake();
 			}
@@ -1060,7 +1075,7 @@ public class GameController : MonoBehaviour
 		if (GameObject.Find("ChunkLoad") == null)
 		{
 			Debug.Log("Instantiate ChunkLoad");
-			this.chunkLoad = global::UnityEngine.Object.Instantiate<ChunkLoad>(this.chunkLoadPrefab);
+			this.chunkLoad = Object.Instantiate<ChunkLoad>(this.chunkLoadPrefab);
 			this.chunkLoad.name = "ChunkLoad";
 			this.chunkLoad.RealAwake();
 		}
@@ -1072,7 +1087,7 @@ public class GameController : MonoBehaviour
 		if (GameObject.Find("AudioHandler") == null)
 		{
 			Debug.Log("Instantiate AudioHandler");
-			this.audioHandler = global::UnityEngine.Object.Instantiate<AudioHandler>(this.audioHandlerPrefab);
+			this.audioHandler = Object.Instantiate<AudioHandler>(this.audioHandlerPrefab);
 			this.audioHandler.name = "AudioHandler";
 			this.soundHelpersNest = GameObject.Find("SoundHelpers");
 			this.audioHandler.RealAwake();
@@ -1100,11 +1115,15 @@ public class GameController : MonoBehaviour
 		}
 		if (this.streamingWorld)
 		{
-			global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab).name = "A*";
+			Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab).name = "A*";
 		}
 		else
 		{
-			global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab).name = "A*";
+			Object.Instantiate<AstarPath>(this.astarPathPrefab).name = "A*";
+		}
+		if (!this.useKCPTransport && !this.useKCPTransportSim && !this.consoleVersion)
+		{
+			this.usingEosMatchmaking = true;
 		}
 		this.updater = this.scriptObject.GetComponent<Updater>();
 		this.levelTransition = this.scriptObject.GetComponent<LevelTransition>();
@@ -1113,6 +1132,11 @@ public class GameController : MonoBehaviour
 		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
 		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
 		this.uwpFunctions = this.scriptObject.GetComponent<UWPFunctions>();
+		this.sessionDataBig.usingSteam = true;
+		if (this.freeVersion || this.demoMode || this.debugMode || this.consoleVersion || this.usingUWP || this.usingUWPFake || this.usingGDK)
+		{
+			this.sessionDataBig.usingSteam = false;
+		}
 		if (this.sessionDataBig.levelEditing)
 		{
 			this.levelEditing = true;
@@ -1137,7 +1161,7 @@ public class GameController : MonoBehaviour
 			}
 			else
 			{
-				this.gdkFunctions = global::UnityEngine.Object.Instantiate<GameObject>(this.gdkHelperPrefab).GetComponent<GDKFunctions>();
+				this.gdkFunctions = Object.Instantiate<GameObject>(this.gdkHelperPrefab).GetComponent<GDKFunctions>();
 				this.gdkFunctions.gameObject.name = "GdkHelper";
 			}
 		}
@@ -1166,7 +1190,7 @@ public class GameController : MonoBehaviour
 		}
 		if (this.usingGalaxy && !this.sessionDataBig.spawnedGalaxyManager)
 		{
-			global::UnityEngine.Object.Instantiate<GalaxyManager>(this.galaxyManagerPrefab);
+			Object.Instantiate<GalaxyManager>(this.galaxyManagerPrefab);
 			this.sessionDataBig.spawnedGalaxyManager = true;
 		}
 		if (this.freeVersion)
@@ -1238,7 +1262,7 @@ public class GameController : MonoBehaviour
 			if (GameObject.Find("ConsoleFunctions") == null)
 			{
 				Debug.Log("Instantiate ConsoleFunctions");
-				this.consoleFunctions = global::UnityEngine.Object.Instantiate<ConsoleFunctions>(this.consoleFunctionsPrefab);
+				this.consoleFunctions = Object.Instantiate<ConsoleFunctions>(this.consoleFunctionsPrefab);
 				this.consoleFunctions.name = "ConsoleFunctions";
 			}
 			else
@@ -1303,7 +1327,7 @@ public class GameController : MonoBehaviour
 		this.analyticsFunctions = this.scriptObject.GetComponent<AnalyticsFunctions>();
 		if (this.demoMode)
 		{
-			this.movie = global::UnityEngine.Object.Instantiate<Movie>(this.moviePrefab).GetComponent<Movie>();
+			this.movie = Object.Instantiate<Movie>(this.moviePrefab).GetComponent<Movie>();
 		}
 		this.levelFeelingsScript = this.scriptObject.GetComponent<LevelFeelings>();
 		this.twitchFunctions = this.scriptObject.GetComponent<TwitchFunctions>();
@@ -1415,7 +1439,7 @@ public class GameController : MonoBehaviour
 			}
 			else
 			{
-				this.levelEditor = global::UnityEngine.Object.Instantiate<LevelEditor>(this.levelEditorPrefab, this.mainGUI.transform).GetComponent<LevelEditor>();
+				this.levelEditor = Object.Instantiate<LevelEditor>(this.levelEditorPrefab, this.mainGUI.transform).GetComponent<LevelEditor>();
 			}
 			this.staticChunk = "TestChunk";
 		}
@@ -1616,11 +1640,7 @@ public class GameController : MonoBehaviour
 		this.awakenedObjects = false;
 		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame && !this.levelEditing && !this.wasLevelEditing)
 		{
-			if (GameObject.Find("NetworkManager") == null)
-			{
-				Debug.Log("Instantiate NetworkManager (GameController)");
-				this.InstantiateNetworkManager();
-			}
+			GameObject.Find("NetworkManager") == null;
 			this.CreateMainPlayerAgent();
 			this.mainGUI.menuGUI = this.menuGUI;
 			this.mainGUI.invInterface = this.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
@@ -1744,6 +1764,7 @@ public class GameController : MonoBehaviour
 
 	private IEnumerator Awake2()
 	{
+		yield return null;
 		if (!this.sessionDataBig.loaded && !this.debugMode && (this.consoleVersion || this.usingUWP || this.usingGDK) && !this.levelEditing && !this.wasLevelEditing)
 		{
 			while (!this.saveLoad.loadedSettings || !this.saveLoad.loadedTechSettings)
@@ -1812,7 +1833,7 @@ public class GameController : MonoBehaviour
 			{
 				if (!this.usingGDK)
 				{
-					goto IL_02DC;
+					goto IL_02F7;
 				}
 			}
 			while (!this.sessionDataBig.loadedUnlockData && this.doLoadUnlockData)
@@ -1820,7 +1841,7 @@ public class GameController : MonoBehaviour
 				yield return null;
 			}
 		}
-		IL_02DC:
+		IL_02F7:
 		this.Awake3();
 		yield break;
 	}
@@ -1875,86 +1896,83 @@ public class GameController : MonoBehaviour
 			this.bwfMask = ManagerMask.BadWord;
 			this.bwfSources = new string[1];
 			string gameLanguage = this.sessionDataBig.gameLanguage;
-			if (gameLanguage != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
+			if (num <= 2499415067U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
-				if (num <= 2499415067U)
+				if (num <= 505713757U)
 				{
-					if (num <= 505713757U)
+					if (num != 380651494U)
 					{
-						if (num != 380651494U)
+						if (num == 505713757U)
 						{
-							if (num == 505713757U)
+							if (gameLanguage == "brazilian")
 							{
-								if (gameLanguage == "brazilian")
-								{
-									this.bwfSources[0] = "portuguese";
-									goto IL_03FC;
-								}
-							}
-						}
-						else if (gameLanguage == "russian")
-						{
-							this.bwfSources[0] = "russian";
-							goto IL_03FC;
-						}
-					}
-					else if (num != 599131013U)
-					{
-						if (num == 2499415067U)
-						{
-							if (gameLanguage == "english")
-							{
-								this.bwfSources[0] = "english";
-								goto IL_03FC;
+								this.bwfSources[0] = "portuguese";
+								goto IL_03F5;
 							}
 						}
 					}
-					else if (gameLanguage == "french")
+					else if (gameLanguage == "russian")
 					{
-						this.bwfSources[0] = "french";
-						goto IL_03FC;
+						this.bwfSources[0] = "russian";
+						goto IL_03F5;
 					}
 				}
-				else if (num <= 3210859552U)
+				else if (num != 599131013U)
 				{
-					if (num != 2805355685U)
+					if (num == 2499415067U)
 					{
-						if (num == 3210859552U)
+						if (gameLanguage == "english")
 						{
-							if (gameLanguage == "koreana")
-							{
-								this.bwfSources = new string[0];
-								goto IL_03FC;
-							}
-						}
-					}
-					else if (gameLanguage == "schinese")
-					{
-						this.bwfSources = new string[0];
-						goto IL_03FC;
-					}
-				}
-				else if (num != 3405445907U)
-				{
-					if (num == 3719199419U)
-					{
-						if (gameLanguage == "spanish")
-						{
-							this.bwfSources[0] = "spanish";
-							goto IL_03FC;
+							this.bwfSources[0] = "english";
+							goto IL_03F5;
 						}
 					}
 				}
-				else if (gameLanguage == "german")
+				else if (gameLanguage == "french")
 				{
-					this.bwfSources[0] = "german";
-					goto IL_03FC;
+					this.bwfSources[0] = "french";
+					goto IL_03F5;
 				}
+			}
+			else if (num <= 3210859552U)
+			{
+				if (num != 2805355685U)
+				{
+					if (num == 3210859552U)
+					{
+						if (gameLanguage == "koreana")
+						{
+							this.bwfSources = new string[0];
+							goto IL_03F5;
+						}
+					}
+				}
+				else if (gameLanguage == "schinese")
+				{
+					this.bwfSources = new string[0];
+					goto IL_03F5;
+				}
+			}
+			else if (num != 3405445907U)
+			{
+				if (num == 3719199419U)
+				{
+					if (gameLanguage == "spanish")
+					{
+						this.bwfSources[0] = "spanish";
+						goto IL_03F5;
+					}
+				}
+			}
+			else if (gameLanguage == "german")
+			{
+				this.bwfSources[0] = "german";
+				goto IL_03F5;
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_03FC:
+		IL_03F5:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -2017,11 +2035,7 @@ public class GameController : MonoBehaviour
 		}
 		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame && !this.levelEditing && !this.wasLevelEditing)
 		{
-			if (GameObject.Find("NetworkManager") == null)
-			{
-				Debug.Log("Instantiate NetworkManager (GameController)");
-				this.InstantiateNetworkManager();
-			}
+			GameObject.Find("NetworkManager") == null;
 			this.menuGUI.titleScreen = true;
 			this.CreateMainPlayerAgent();
 			this.mainGUI.menuGUI = this.menuGUI;
@@ -2077,6 +2091,15 @@ public class GameController : MonoBehaviour
 					{
 						try
 						{
+							this.InstantiateNetworkManager();
+							try
+							{
+								EOSSDKComponent.Initialize();
+							}
+							catch
+							{
+								Debug.LogError("Couldn't initialize EOSSDKComponent");
+							}
 							this.JoinLobbyAtStart(commandLineArgs[i + 1]);
 							break;
 						}
@@ -2089,6 +2112,15 @@ public class GameController : MonoBehaviour
 					{
 						try
 						{
+							this.InstantiateNetworkManager();
+							try
+							{
+								EOSSDKComponent.Initialize();
+							}
+							catch
+							{
+								Debug.LogError("Couldn't initialize EOSSDKComponent");
+							}
 							this.JoinLobbyAtStartGalaxy(commandLineArgs[i]);
 							break;
 						}
@@ -2147,6 +2179,10 @@ public class GameController : MonoBehaviour
 					{
 					}
 				}
+				if (this.usingEosMatchmaking && commandLineArgs[j].Contains("acct2"))
+				{
+					GameObject.Find("EOS").GetComponent<EOSSDKComponent>().devAuthToolCredentialName = "MattAcct2";
+				}
 			}
 		}
 		else if (this.consoleVersion && !this.sessionDataBig.didInitialInvite)
@@ -2154,6 +2190,7 @@ public class GameController : MonoBehaviour
 			this.sessionDataBig.didInitialInvite = true;
 			this.consoleFunctions.CheckIfInvitedToMatch();
 		}
+		bool flag2 = this.usingEosMatchmaking;
 		if (this.sessionDataBig.usingSteam && !this.usingUWP && !this.usingUWPFake && !this.usingGDK && !this.usingUNetMatchmaking)
 		{
 			this.gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(new Callback<GameLobbyJoinRequested_t>.DispatchDelegate(this.OnGameLobbyJoinRequested));
@@ -2226,7 +2263,7 @@ public class GameController : MonoBehaviour
 	{
 		if (this.tempPlayerAgent == null)
 		{
-			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
+			this.playerAgent = Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
 			this.playerAgent.dirtyObject = true;
 			this.playerAgent.name = "TempPlayerAgent";
 			this.tempPlayerAgent = this.playerAgent;
@@ -2268,14 +2305,28 @@ public class GameController : MonoBehaviour
 		yield break;
 	}
 
-	public void InstantiateNetworkManager()
+	public NetworkManagerUWP InstantiateNetworkManager()
 	{
 		if (!this.consoleVersion)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerUWPPrefab).gameObject;
+			GameObject gameObject;
+			if (this.useKCPTransport)
+			{
+				gameObject = Object.Instantiate<NetworkManager>(this.networkManagerKCPPrefab).gameObject;
+			}
+			else if (this.useKCPTransportSim)
+			{
+				gameObject = Object.Instantiate<NetworkManager>(this.networkManagerKCPSimPrefab).gameObject;
+			}
+			else
+			{
+				gameObject = Object.Instantiate<NetworkManager>(this.networkManagerUWPPrefab).gameObject;
+			}
 			gameObject.name = "NetworkManager";
 			gameObject.GetComponent<NetworkManagerUWP>().RealAwake();
+			return gameObject.GetComponent<NetworkManagerUWP>();
 		}
+		return null;
 	}
 
 	public void SetControllersAndLighting()
@@ -2384,7 +2435,7 @@ public class GameController : MonoBehaviour
 			Debug.Log("WaitForRealStart 3 " + this.sessionDataBig.startedGame.ToString());
 			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode || this.levelEditing || this.wasLevelEditing))
 			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+				GameObject gameObject = Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
 				gameObject.GetComponent<Agent>().dirtyObject = true;
 				gameObject.GetComponent<Agent>().agentName = "Playerr";
 				this.CreateMultPlayerAgent(gameObject, 1);
@@ -2423,10 +2474,7 @@ public class GameController : MonoBehaviour
 		if (this.serverPlayer || component.playerUniqueNum != 0 || component.name == "Playerr" || component.name == "Playerr2")
 		{
 			component.isPlayer = playerNum;
-			if (!component.GetComponent<NetworkVisibilityPlayer>())
-			{
-				component.updateNetworkVisibilityPlayer = true;
-			}
+			component.updateNetworkVisibilityPlayer = true;
 		}
 		else
 		{
@@ -2461,7 +2509,7 @@ public class GameController : MonoBehaviour
 		}
 		if (this.coopMode || this.fourPlayerMode)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			GameObject gameObject = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent2 = this.AddMultPlayerDetails(gameObject, 2);
 			agent2.dirtyObject = true;
 			this.playerAgent2 = agent2;
@@ -2478,13 +2526,13 @@ public class GameController : MonoBehaviour
 		}
 		if (this.fourPlayerMode)
 		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			GameObject gameObject2 = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent3 = this.AddMultPlayerDetails(gameObject2, 3);
 			agent3.dirtyObject = true;
 			this.playerAgent3 = agent3;
 			this.playerAgent3.localPlayer = true;
 			this.playerAgent3.controllerTypeSpecific = "Xbox";
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			GameObject gameObject3 = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent4 = this.AddMultPlayerDetails(gameObject3, 4);
 			agent4.dirtyObject = true;
 			this.playerAgent4 = agent4;
@@ -3142,7 +3190,7 @@ public class GameController : MonoBehaviour
 				Transform transform = (Transform)obj;
 				if (transform.name == "TalkTextNest" || transform.name == "StatusEffectTextNest")
 				{
-					global::UnityEngine.Object.Destroy(transform.gameObject);
+					Object.Destroy(transform.gameObject);
 				}
 			}
 			if (this.coopMode)
@@ -3163,7 +3211,7 @@ public class GameController : MonoBehaviour
 				Transform transform2 = (Transform)obj2;
 				if (transform2.name == "TalkTextNest" || transform2.name == "StatusEffectTextNest")
 				{
-					global::UnityEngine.Object.Destroy(transform2.gameObject);
+					Object.Destroy(transform2.gameObject);
 				}
 			}
 			this.worldSpaceGUI4.gameObject.SetActive(true);
@@ -3178,7 +3226,7 @@ public class GameController : MonoBehaviour
 					Transform transform3 = (Transform)obj3;
 					if (transform3.name == "TalkTextNest" || transform3.name == "StatusEffectTextNest")
 					{
-						global::UnityEngine.Object.Destroy(transform3.gameObject);
+						Object.Destroy(transform3.gameObject);
 					}
 				}
 				goto IL_0832;
@@ -3224,7 +3272,7 @@ public class GameController : MonoBehaviour
 				Transform transform4 = (Transform)obj4;
 				if (transform4.name == "Minimap" || transform4.name == "MinimapBig")
 				{
-					global::UnityEngine.Object.Destroy(transform4.gameObject);
+					Object.Destroy(transform4.gameObject);
 				}
 			}
 			if (this.fourPlayerMode)
@@ -3236,7 +3284,7 @@ public class GameController : MonoBehaviour
 					Transform transform5 = (Transform)obj5;
 					if (transform5.name == "Minimap" || transform5.name == "MinimapBig")
 					{
-						global::UnityEngine.Object.Destroy(transform5.gameObject);
+						Object.Destroy(transform5.gameObject);
 					}
 				}
 				this.nonClickableGUI4.gameObject.SetActive(true);
@@ -3249,7 +3297,7 @@ public class GameController : MonoBehaviour
 						Transform transform6 = (Transform)obj6;
 						if (transform6.name == "Minimap" || transform6.name == "MinimapBig")
 						{
-							global::UnityEngine.Object.Destroy(transform6.gameObject);
+							Object.Destroy(transform6.gameObject);
 						}
 					}
 					goto IL_0AAE;
@@ -3316,7 +3364,7 @@ public class GameController : MonoBehaviour
 				Transform transform7 = (Transform)obj7;
 				if (transform7.name == "Fader" || transform7.name == "MainMenu" || transform7.name == "DemoMenu" || transform7.name == "FPSCounter" || transform7.name == "Timer" || transform7.name == "FeedbackButton" || transform7.name == "VersionText" || transform7.name == "VersionText2" || transform7.name == "Divider" || transform7.name == "Curtains")
 				{
-					global::UnityEngine.Object.Destroy(transform7.gameObject);
+					Object.Destroy(transform7.gameObject);
 				}
 			}
 			if (this.fourPlayerMode)
@@ -3329,7 +3377,7 @@ public class GameController : MonoBehaviour
 					Transform transform8 = (Transform)obj8;
 					if (transform8.name == "Fader" || transform8.name == "MainMenu" || transform8.name == "DemoMenu" || transform8.name == "FPSCounter" || transform8.name == "Timer" || transform8.name == "FeedbackButton" || transform8.name == "VersionText" || transform8.name == "VersionText2" || transform8.name == "Divider" || transform8.name == "Curtains")
 					{
-						global::UnityEngine.Object.Destroy(transform8.gameObject);
+						Object.Destroy(transform8.gameObject);
 					}
 				}
 				this.mainGUI4.gameObject.SetActive(true);
@@ -3340,7 +3388,7 @@ public class GameController : MonoBehaviour
 					Transform transform9 = (Transform)obj9;
 					if (transform9.name == "Fader" || transform9.name == "MainMenu" || transform9.name == "DemoMenu" || transform9.name == "FPSCounter" || transform9.name == "Timer" || transform9.name == "FeedbackButton" || transform9.name == "VersionText" || transform9.name == "VersionText2" || transform9.name == "Divider" || transform9.name == "Curtains")
 					{
-						global::UnityEngine.Object.Destroy(transform9.gameObject);
+						Object.Destroy(transform9.gameObject);
 					}
 				}
 				this.menuGUI.SetResolutionAspect();
@@ -3700,18 +3748,19 @@ public class GameController : MonoBehaviour
 		this.SetVersionText();
 		this.SetDailyRunText();
 		this.mainGUI.characterSelectScript = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>();
+		this.mainGUI.characterSelectScript.RealAwake();
 		this.mainGUI.characterSelectScript.LoadCharacters();
 	}
 
 	public void SpawnDummyAndBackupAgents()
 	{
-		Agent component = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
+		Agent component = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
 		component.dirtyObject = true;
 		component.name = "DummyAgent";
 		int num = 10;
 		for (int i = 0; i < num; i++)
 		{
-			Agent component2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
+			Agent component2 = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
 			component2.dirtyObject = true;
 			this.backupAgent0.Add(component2);
 			component2.name = "BackupAgent0_" + i.ToString();
@@ -3719,25 +3768,25 @@ public class GameController : MonoBehaviour
 			component2.isBackup = true;
 			component2.availableBackupAgent = true;
 		}
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent1 = gameObject.GetComponent<Agent>();
 		this.backupAgent1.dirtyObject = true;
 		this.backupAgent1.name = "BackupAgent1";
 		this.backupAgent1.SetupSpecialInvDatabase();
 		this.backupAgent1.isBackup = true;
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject2 = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent2 = gameObject2.GetComponent<Agent>();
 		this.backupAgent2.dirtyObject = true;
 		this.backupAgent2.name = "BackupAgent2";
 		this.backupAgent2.SetupSpecialInvDatabase();
 		this.backupAgent2.isBackup = true;
-		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject3 = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent3 = gameObject3.GetComponent<Agent>();
 		this.backupAgent3.dirtyObject = true;
 		this.backupAgent3.name = "BackupAgent3";
 		this.backupAgent3.SetupSpecialInvDatabase();
 		this.backupAgent3.isBackup = true;
-		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject4 = Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent4 = gameObject4.GetComponent<Agent>();
 		this.backupAgent4.dirtyObject = true;
 		this.backupAgent4.name = "BackupAgent4";
@@ -3896,7 +3945,7 @@ public class GameController : MonoBehaviour
 
 	public T Choose<T>(T a, T b, params T[] p)
 	{
-		int num = global::UnityEngine.Random.Range(0, p.Length + 2);
+		int num = Random.Range(0, p.Length + 2);
 		if (num == 0)
 		{
 			return a;
@@ -3910,7 +3959,7 @@ public class GameController : MonoBehaviour
 
 	public bool percentChance(int myChance)
 	{
-		return global::UnityEngine.Random.Range(0, 100) < myChance;
+		return Random.Range(0, 100) < myChance;
 	}
 
 	public float FindZPosition(float yPosition)
@@ -3921,32 +3970,29 @@ public class GameController : MonoBehaviour
 	public int FindScenarioDifficulty(PlayfieldObject myObject)
 	{
 		string scenarioChoice = myObject.scenarioChoice;
-		if (scenarioChoice != null)
+		if (scenarioChoice == "ScenarioDifficulty1")
 		{
-			if (scenarioChoice == "ScenarioDifficulty1")
-			{
-				return 1;
-			}
-			if (scenarioChoice == "ScenarioDifficulty2")
-			{
-				return 2;
-			}
-			if (scenarioChoice == "ScenarioDifficulty3")
-			{
-				return 3;
-			}
-			if (scenarioChoice == "ScenarioDifficulty4")
-			{
-				return 4;
-			}
-			if (scenarioChoice == "ScenarioDifficulty5")
-			{
-				return 5;
-			}
-			if (scenarioChoice == "ScenarioDifficulty6")
-			{
-				return 5;
-			}
+			return 1;
+		}
+		if (scenarioChoice == "ScenarioDifficulty2")
+		{
+			return 2;
+		}
+		if (scenarioChoice == "ScenarioDifficulty3")
+		{
+			return 3;
+		}
+		if (scenarioChoice == "ScenarioDifficulty4")
+		{
+			return 4;
+		}
+		if (scenarioChoice == "ScenarioDifficulty5")
+		{
+			return 5;
+		}
+		if (scenarioChoice == "ScenarioDifficulty6")
+		{
+			return 5;
 		}
 		if (this.debugMode)
 		{
@@ -4276,47 +4322,44 @@ public class GameController : MonoBehaviour
 		}
 		string tag = affectedGameObject.tag;
 		int num = 0;
-		if (tag != null)
+		if (!(tag == "ObjectReal"))
 		{
-			if (!(tag == "ObjectReal"))
+			if (!(tag == "ObjectRealSprite"))
 			{
-				if (!(tag == "ObjectRealSprite"))
+				if (!(tag == "Item"))
 				{
-					if (!(tag == "Item"))
+					if (!(tag == "Wall"))
 					{
-						if (!(tag == "Wall"))
+						if (!(tag == "Agent"))
 						{
-							if (!(tag == "Agent"))
+							if (tag == "AgentSprite")
 							{
-								if (tag == "AgentSprite")
-								{
-									num = 6;
-								}
-							}
-							else
-							{
-								num = 5;
+								num = 6;
 							}
 						}
 						else
 						{
-							num = 4;
+							num = 5;
 						}
 					}
 					else
 					{
-						num = 3;
+						num = 4;
 					}
 				}
 				else
 				{
-					num = 2;
+					num = 3;
 				}
 			}
 			else
 			{
-				num = 1;
+				num = 2;
 			}
+		}
+		else
+		{
+			num = 1;
 		}
 		bool flag = affectedGameObject.name.Contains("ExtraSprite");
 		if (!otherAgent.inventory.hasPropertyDeed)
@@ -4379,34 +4422,31 @@ public class GameController : MonoBehaviour
 	public bool SpecialDate(string dateType)
 	{
 		DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
-		return dateType != null && dateType == "HalloweenWeek" && dateTime.Month == 10 && dateTime.Day >= 23;
+		return dateType == "HalloweenWeek" && dateTime.Month == 10 && dateTime.Day >= 23;
 	}
 
 	public void ChangeStockPrice(string changeType)
 	{
-		if (changeType != null)
+		if (changeType == "Positive")
 		{
-			if (changeType == "Positive")
-			{
-				this.sessionData.currentStockPrice += 0.15f;
-				return;
-			}
-			if (changeType == "Negative")
-			{
-				this.sessionData.currentStockPrice -= 0.05f;
-				return;
-			}
-			if (changeType == "Negative2")
-			{
-				this.sessionData.currentStockPrice -= 0.15f;
-				return;
-			}
-			if (!(changeType == "Random"))
-			{
-				return;
-			}
-			this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
+			this.sessionData.currentStockPrice += 0.15f;
+			return;
 		}
+		if (changeType == "Negative")
+		{
+			this.sessionData.currentStockPrice -= 0.05f;
+			return;
+		}
+		if (changeType == "Negative2")
+		{
+			this.sessionData.currentStockPrice -= 0.15f;
+			return;
+		}
+		if (!(changeType == "Random"))
+		{
+			return;
+		}
+		this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
 	}
 
 	public void SetMainStockPrice()
@@ -4633,6 +4673,40 @@ public class GameController : MonoBehaviour
 			}
 		}
 		yield break;
+	}
+
+	public GameObject GetObjectFromNetID(uint netID)
+	{
+		if (netID == 0U)
+		{
+			Debug.LogError("GetObjectFromNetID ZERO");
+		}
+		NetworkIdentity networkIdentity = null;
+		if (this.serverPlayer)
+		{
+			try
+			{
+				networkIdentity = NetworkServer.spawned[netID];
+				goto IL_003A;
+			}
+			catch
+			{
+				goto IL_003A;
+			}
+		}
+		try
+		{
+			networkIdentity = NetworkClient.spawned[netID];
+		}
+		catch
+		{
+		}
+		IL_003A:
+		if (networkIdentity != null)
+		{
+			return networkIdentity.gameObject;
+		}
+		return null;
 	}
 
 	public void SetCursorVisible(bool isVisible)

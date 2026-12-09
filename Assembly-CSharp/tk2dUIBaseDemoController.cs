@@ -104,9 +104,9 @@ public class tk2dUIBaseDemoController : MonoBehaviour
 		{
 			float num = Mathf.Clamp01(ut / time);
 			float num2 = 1f - num;
-			t.position = pos + Vector3.Scale(global::UnityEngine.Random.onUnitSphere, translateConstraint).normalized * num2 * 0.01f;
+			t.position = pos + Vector3.Scale(Random.onUnitSphere, translateConstraint).normalized * num2 * 0.01f;
 			t.rotation = rot;
-			t.Rotate(Vector3.Scale(global::UnityEngine.Random.onUnitSphere, rotationConstraint), 2f * num2);
+			t.Rotate(Vector3.Scale(Random.onUnitSphere, rotationConstraint), 2f * num2);
 			yield return 0;
 		}
 		t.position = pos;

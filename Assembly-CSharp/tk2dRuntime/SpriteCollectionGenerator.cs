@@ -36,7 +36,7 @@ namespace tk2dRuntime
 			tk2dSpriteCollectionData.material.mainTexture = texture;
 			tk2dSpriteCollectionData.materials = new Material[] { tk2dSpriteCollectionData.material };
 			tk2dSpriteCollectionData.textures = new Texture[] { texture };
-			tk2dSpriteCollectionData.buildKey = global::UnityEngine.Random.Range(0, int.MaxValue);
+			tk2dSpriteCollectionData.buildKey = Random.Range(0, int.MaxValue);
 			float num = 2f * size.OrthoSize / size.TargetHeight;
 			Rect rect = new Rect(0f, 0f, 0f, 0f);
 			tk2dSpriteCollectionData.spriteDefinitions = new tk2dSpriteDefinition[regions.Length];

@@ -85,7 +85,7 @@ public class AirConditioner : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null && buttonText == "InsertItem")
+		if (buttonText == "InsertItem")
 		{
 			base.ShowUseOn("InsertItem");
 			return;

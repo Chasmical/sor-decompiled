@@ -83,7 +83,7 @@ public class FeedbackForm : MonoBehaviour
 			string text3 = "";
 			for (int i = 0; i < 6; i++)
 			{
-				int num = global::UnityEngine.Random.Range(0, 26);
+				int num = Random.Range(0, 26);
 				text3 += ((char)(97 + num)).ToString();
 			}
 			string text4 = "Feedback";

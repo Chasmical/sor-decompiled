@@ -115,24 +115,24 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			for (int i = 0; i < 2; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.adaptRenderTex[i]);
+				Object.DestroyImmediate(this.adaptRenderTex[i]);
 				this.adaptRenderTex[i] = null;
 			}
 			if (this.m_materialLum)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_materialLum);
+				Object.DestroyImmediate(this.m_materialLum);
 			}
 			if (this.m_materialReduce)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_materialReduce);
+				Object.DestroyImmediate(this.m_materialReduce);
 			}
 			if (this.m_materialAdapt)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_materialAdapt);
+				Object.DestroyImmediate(this.m_materialAdapt);
 			}
 			if (this.m_materialApply)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_materialApply);
+				Object.DestroyImmediate(this.m_materialApply);
 			}
 		}
 

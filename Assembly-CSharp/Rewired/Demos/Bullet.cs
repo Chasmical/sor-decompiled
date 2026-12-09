@@ -25,7 +25,7 @@ namespace Rewired.Demos
 		{
 			if (this.die && Time.time >= this.deathTime)
 			{
-				global::UnityEngine.Object.Destroy(base.gameObject);
+				Object.Destroy(base.gameObject);
 			}
 		}
 	}

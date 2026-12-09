@@ -43,7 +43,7 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.fastBloomMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.fastBloomMaterial);
+				Object.DestroyImmediate(this.fastBloomMaterial);
 			}
 		}
 

@@ -37,7 +37,7 @@ namespace G2USample
 			base.transform.position += fallRate;
 			if (this._TimeElapsed >= 0.5f)
 			{
-				global::UnityEngine.Object.Destroy(base.gameObject);
+				Object.Destroy(base.gameObject);
 			}
 		}
 	}

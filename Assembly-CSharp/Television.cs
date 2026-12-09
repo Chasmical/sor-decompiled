@@ -136,30 +136,27 @@ public class Television : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		if (buttonText == "IncreaseVolume")
 		{
-			if (buttonText == "IncreaseVolume")
+			this.IncreaseVolume();
+			base.RefreshButtons();
+			return;
+		}
+		if (!(buttonText == "BlowUpTelevision"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.BlowUpTelevision(this.interactingAgent);
+		if (this.gc.levelType == "Tutorial")
+		{
+			this.gc.tutorial.TargetSomething();
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				this.IncreaseVolume();
-				base.RefreshButtons();
-				return;
-			}
-			if (buttonText == "BlowUpTelevision")
-			{
-				this.BlowUpTelevision(this.interactingAgent);
-				if (this.gc.levelType == "Tutorial")
+				if (this.gc.objectRealList[i].objectName == "Computer")
 				{
-					this.gc.tutorial.TargetSomething();
-					for (int i = 0; i < this.gc.objectRealList.Count; i++)
-					{
-						if (this.gc.objectRealList[i].objectName == "Computer")
-						{
-							this.gc.objectRealList[i].GetComponent<Computer>().openedTutorialDoor = true;
-						}
-					}
+					this.gc.objectRealList[i].GetComponent<Computer>().openedTutorialDoor = true;
 				}
-				base.StopInteraction();
-				return;
 			}
 		}
 		base.StopInteraction();
@@ -168,7 +165,7 @@ public class Television : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "IncreaseVolume"))
 			{
@@ -239,33 +236,30 @@ public class Television : ObjectReal
 				float num = 0f;
 				float num2 = 0f;
 				string direction = base.direction;
-				if (direction != null)
+				if (!(direction == "N"))
 				{
-					if (!(direction == "N"))
+					if (!(direction == "S"))
 					{
-						if (!(direction == "S"))
+						if (!(direction == "E"))
 						{
-							if (!(direction == "E"))
+							if (direction == "W")
 							{
-								if (direction == "W")
-								{
-									num = -0.32f;
-								}
-							}
-							else
-							{
-								num = 0.32f;
+								num = -0.32f;
 							}
 						}
 						else
 						{
-							num2 = -0.32f;
+							num = 0.32f;
 						}
 					}
 					else
 					{
-						num2 = 0.32f;
+						num2 = -0.32f;
 					}
+				}
+				else
+				{
+					num2 = 0.32f;
 				}
 				this.gc.spawnerMain.SpawnNoise(new Vector3(this.tr.position.x + num, this.tr.position.y + num2, this.tr.position.z), 3f, this, "Attract").distraction = true;
 			}

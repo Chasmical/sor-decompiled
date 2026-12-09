@@ -30,7 +30,7 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.material)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.material);
+				Object.DestroyImmediate(this.material);
 				this.material = null;
 			}
 		}
@@ -39,7 +39,7 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.converted3DLut)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.converted3DLut);
+				Object.DestroyImmediate(this.converted3DLut);
 			}
 			this.converted3DLut = null;
 		}
@@ -61,7 +61,7 @@ namespace UnityStandardAssets.ImageEffects
 			}
 			if (this.converted3DLut)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.converted3DLut);
+				Object.DestroyImmediate(this.converted3DLut);
 			}
 			this.converted3DLut = new Texture3D(num, num, num, TextureFormat.ARGB32, false);
 			this.converted3DLut.SetPixels(array);
@@ -104,7 +104,7 @@ namespace UnityStandardAssets.ImageEffects
 			}
 			if (this.converted3DLut)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.converted3DLut);
+				Object.DestroyImmediate(this.converted3DLut);
 			}
 			this.converted3DLut = new Texture3D(num, num, num, TextureFormat.ARGB32, false);
 			this.converted3DLut.SetPixels(array);

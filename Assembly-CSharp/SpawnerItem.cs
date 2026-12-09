@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SpawnerItem : Spawner
 {
@@ -23,7 +23,7 @@ public class SpawnerItem : Spawner
 		{
 			yield return null;
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 		yield break;
 	}
 
@@ -37,7 +37,7 @@ public class SpawnerItem : Spawner
 		}
 		else
 		{
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
+			gameObject = Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
 		}
 		Item component = gameObject.GetComponent<Item>();
 		tk2dSprite component2 = gameObject.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
@@ -69,10 +69,10 @@ public class SpawnerItem : Spawner
 		}
 		if (this.gc.multiplayerMode && !this.gc.objectPools)
 		{
-			NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId);
+			NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId, null);
 		}
 		component.FakeStart();
 		this.spawned = true;
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 	}
 }

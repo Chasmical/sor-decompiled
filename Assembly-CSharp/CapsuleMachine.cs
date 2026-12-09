@@ -192,28 +192,25 @@ public class CapsuleMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "SpawnCapsuleItem")
 		{
-			if (buttonText == "SpawnCapsuleItem")
-			{
-				this.SpawnCapsuleItem();
-				return;
-			}
-			if (buttonText == "LowerCapsuleMachinePrice")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.LowerCapsuleMachinePrice(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.SpawnCapsuleItem();
+			return;
 		}
+		if (!(buttonText == "LowerCapsuleMachinePrice"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.LowerCapsuleMachinePrice(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "LowerCapsuleMachinePrice"))
 			{
@@ -299,11 +296,11 @@ public class CapsuleMachine : ObjectReal
 			flag = false;
 			if (this.gc.streamingWorld)
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID + this.numPurchases);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID + this.numPurchases);
 			}
 			else
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.numPurchases);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.numPurchases);
 			}
 			invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
 			if (this.gc.quests.ItemRemovedFromGame(invItem.invItemName))

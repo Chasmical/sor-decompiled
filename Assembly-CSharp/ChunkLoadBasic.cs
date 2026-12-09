@@ -25,11 +25,11 @@ public class ChunkLoadBasic : MonoBehaviour
 		this.gc = GameController.gameController;
 		if (ChunkLoadBasic.chunkLoadBasic != this && ChunkLoadBasic.chunkLoadBasic != null)
 		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 			return;
 		}
 		ChunkLoadBasic.chunkLoadBasic = this;
-		global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+		Object.DontDestroyOnLoad(base.gameObject);
 	}
 
 	public void SaveAllChunks()

@@ -572,7 +572,7 @@ public class tk2dTextMesh : MonoBehaviour, ISpriteCollectionForceBuild
 		}
 		if (this.mesh)
 		{
-			global::UnityEngine.Object.DestroyImmediate(this.mesh, true);
+			Object.DestroyImmediate(this.mesh, true);
 			this.meshFilter.mesh = null;
 		}
 	}

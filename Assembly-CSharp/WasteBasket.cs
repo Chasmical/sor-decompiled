@@ -93,7 +93,7 @@ public class WasteBasket : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "PlantItem")
+		if (!this.noMoreObjectActions && myAction == "PlantItem")
 		{
 			this.PlantItem(causerAgent);
 		}

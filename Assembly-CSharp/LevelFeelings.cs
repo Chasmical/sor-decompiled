@@ -409,7 +409,7 @@ public class LevelFeelings : MonoBehaviour
 					{
 						try
 						{
-							int num = global::UnityEngine.Random.Range(25, 36);
+							int num = Random.Range(25, 36);
 							for (int k = 0; k < num; k++)
 							{
 								Vector2 vector = Vector2.zero;
@@ -423,9 +423,9 @@ public class LevelFeelings : MonoBehaviour
 								{
 									string text = "Zombie";
 									Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-									agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent3.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 									agent3.lowerItemChance = true;
-									global::UnityEngine.Object.Destroy(agent3.nonQuestObjectMarker);
+									Object.Destroy(agent3.nonQuestObjectMarker);
 								}
 							}
 							goto IL_0E62;
@@ -555,7 +555,7 @@ public class LevelFeelings : MonoBehaviour
 							}
 							for (int num9 = 0; num9 < num5; num9++)
 							{
-								Agent agent9 = list[global::UnityEngine.Random.Range(0, list.Count)];
+								Agent agent9 = list[Random.Range(0, list.Count)];
 								agent9.bountyHunter = true;
 								list.Remove(agent9);
 								agent9.inventory.DontPlayPickupSounds(true);
@@ -595,7 +595,7 @@ public class LevelFeelings : MonoBehaviour
 							{
 								try
 								{
-									int num11 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+									int num11 = (int)((float)Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
 									for (int num12 = 0; num12 < num11; num12++)
 									{
 										Vector2 vector4 = Vector2.zero;
@@ -734,7 +734,7 @@ public class LevelFeelings : MonoBehaviour
 
 	public void Riot()
 	{
-		global::UnityEngine.Random.Range(30, 41);
+		Random.Range(30, 41);
 		for (int i = 0; i < 35; i++)
 		{
 			Vector2 vector = Vector2.zero;
@@ -753,10 +753,10 @@ public class LevelFeelings : MonoBehaviour
 				}
 				while (text == "" || text == "OfficeDrone");
 				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-				agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+				agent.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 				agent.lowerItemChance = true;
 				agent.oma.rioter = true;
-				global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
+				Object.Destroy(agent.nonQuestObjectMarker);
 			}
 		}
 		base.Invoke("Riot2", 0.1f);
@@ -781,7 +781,7 @@ public class LevelFeelings : MonoBehaviour
 					}
 				}
 				agent.oma.rioter = true;
-				global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
+				Object.Destroy(agent.nonQuestObjectMarker);
 			}
 			if (!this.gc.tileInfo.IsIndoors(agent.tr.position))
 			{
@@ -862,7 +862,7 @@ public class LevelFeelings : MonoBehaviour
 		}
 		if (list.Count > 0)
 		{
-			int num = global::UnityEngine.Random.Range(0, list.Count);
+			int num = Random.Range(0, list.Count);
 			agent = list[num];
 			flag = false;
 		}
@@ -919,7 +919,7 @@ public class LevelFeelings : MonoBehaviour
 		for (;;)
 		{
 			this.gc.tileInfo.ExpandOoze();
-			float num = global::UnityEngine.Random.Range(0.35f, 0.75f);
+			float num = Random.Range(0.35f, 0.75f);
 			num -= (float)this.gc.tileInfo.oozeEdges.Count * 0.02f;
 			num = Mathf.Clamp(num, 0.1f, 10f);
 			yield return new WaitForSeconds(num);
@@ -1008,7 +1008,7 @@ public class LevelFeelings : MonoBehaviour
 				num6 = butlerBots;
 				butlerBots = num6 + 1;
 			}
-			int num7 = global::UnityEngine.Random.Range(1, 4);
+			int num7 = Random.Range(1, 4);
 			if (num4 >= 2 || num5 >= 2)
 			{
 				num7 = 0;
@@ -1081,7 +1081,7 @@ public class LevelFeelings : MonoBehaviour
 				Agent.gangCount++;
 				for (int num9 = 0; num9 < numOpponents; num9++)
 				{
-					Manhole manhole = manholeList[global::UnityEngine.Random.Range(0, manholeList.Count)];
+					Manhole manhole = manholeList[Random.Range(0, manholeList.Count)];
 					Vector3 vector2 = manhole.curPosition;
 					Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector2, null, text, "WarZoneOpponent", null);
 					agent3.warZoneAgent = true;
@@ -1109,7 +1109,7 @@ public class LevelFeelings : MonoBehaviour
 					if (agent3.AgentOnCamera() || this.gc.multiplayerMode)
 					{
 						Vector2 zero4 = Vector2.zero;
-						switch (global::UnityEngine.Random.Range(0, 8))
+						switch (Random.Range(0, 8))
 						{
 						case 0:
 							zero4 = new Vector2(manhole.curPosition.x + 3f, manhole.curPosition.y);
@@ -1144,7 +1144,7 @@ public class LevelFeelings : MonoBehaviour
 					else
 					{
 						Vector2 zero5 = Vector2.zero;
-						switch (global::UnityEngine.Random.Range(0, 4))
+						switch (Random.Range(0, 4))
 						{
 						case 0:
 							zero5 = new Vector2(manhole.curPosition.x + 0.64f, manhole.curPosition.y);
@@ -1163,7 +1163,7 @@ public class LevelFeelings : MonoBehaviour
 					}
 				}
 			}
-			yield return new WaitForSeconds((float)global::UnityEngine.Random.Range(6, 8));
+			yield return new WaitForSeconds((float)Random.Range(6, 8));
 		}
 		yield break;
 	}
@@ -1276,7 +1276,7 @@ public class LevelFeelings : MonoBehaviour
 		this.gc.levelFeeling = "";
 		if (this.gc.multiplayerMode)
 		{
-			this.gc.playerAgent.objectMult.CallRpcEndLevelFeeling();
+			this.gc.playerAgent.objectMult.RpcEndLevelFeeling();
 		}
 	}
 }

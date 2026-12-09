@@ -23,7 +23,7 @@ public class GoalInteract : Goal
 		this.agent.movement.RotateToObject(this.interactingAgent.go);
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.interactingAgent.localPlayer && this.agent.interactingAgent == this.interactingAgent && Vector2.Distance(this.agent.tr.position, this.interactingAgent.tr.position) > 4f)
 		{
-			this.interactingAgent.objectMult.CallRpcStopInteract();
+			this.interactingAgent.objectMult.RpcStopInteract();
 			this.agent.StopInteraction();
 		}
 	}

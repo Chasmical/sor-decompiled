@@ -21,7 +21,7 @@ public class GoalCurious : Goal
 		goalRotateToPosition.pos = this.curiousPosition;
 		this.brain.AddSubgoal(this, goalRotateToPosition);
 		GoalPause goalPause = new GoalPause();
-		goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 1.5f);
+		goalPause.pauseTime = Random.Range(0.5f, 1.5f);
 		this.brain.AddSubgoal(this, goalPause);
 	}
 

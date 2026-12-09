@@ -32,7 +32,7 @@ public class SpawnerWall : Spawner
 		{
 			yield return null;
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 		yield break;
 	}
 
@@ -135,10 +135,6 @@ public class SpawnerWall : Spawner
 					int num11 = 0;
 					int num12 = 0;
 					TileData tileData = this.tileInfo.tileArray[num9, num10];
-					if (wallName == null)
-					{
-						goto IL_0895;
-					}
 					uint num13 = <PrivateImplementationDetails>.ComputeStringHash(wallName);
 					if (num13 <= 2166136261U)
 					{
@@ -148,11 +144,11 @@ public class SpawnerWall : Spawner
 							{
 								if (num13 != 212692823U)
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								if (!(wallName == "Border"))
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -206,7 +202,7 @@ public class SpawnerWall : Spawner
 							{
 								if (!(wallName == "Wood"))
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -247,15 +243,15 @@ public class SpawnerWall : Spawner
 							{
 								if (num13 != 2166136261U)
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								if (wallName == null)
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								if (wallName.Length != 0)
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								this.tilemapWalls.SetTile(num9, num10, 0, 0);
 							}
@@ -263,7 +259,7 @@ public class SpawnerWall : Spawner
 							{
 								if (!(wallName == "Normal"))
 								{
-									goto IL_0895;
+									goto IL_088F;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -302,7 +298,7 @@ public class SpawnerWall : Spawner
 						{
 							if (!(wallName == "Cave"))
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							this.tilemapWalls.SetTile(num9, num10, 0, 252);
 							tileData.wallMaterialOffset = 252;
@@ -316,11 +312,11 @@ public class SpawnerWall : Spawner
 						{
 							if (num13 != 2545987019U)
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							if (!(wallName == "Glass"))
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							this.tilemapWalls.SetTile(num9, num10, 0, 268);
 							tileData.wallMaterialOffset = 268;
@@ -332,7 +328,7 @@ public class SpawnerWall : Spawner
 						{
 							if (!(wallName == "Hedge"))
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							this.tilemapWalls.SetTile(num9, num10, 0, 260);
 							tileData.wallMaterialOffset = 260;
@@ -346,11 +342,11 @@ public class SpawnerWall : Spawner
 						{
 							if (num13 != 3890724716U)
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							if (!(wallName == "BarbedWire"))
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							if (this.gc.serverPlayer)
 							{
@@ -364,7 +360,7 @@ public class SpawnerWall : Spawner
 						{
 							if (!(wallName == "Steel"))
 							{
-								goto IL_0895;
+								goto IL_088F;
 							}
 							switch (this.gc.levelTheme)
 							{
@@ -403,7 +399,7 @@ public class SpawnerWall : Spawner
 					{
 						if (!(wallName == "Bars"))
 						{
-							goto IL_0895;
+							goto IL_088F;
 						}
 						if (this.gc.serverPlayer)
 						{
@@ -413,13 +409,13 @@ public class SpawnerWall : Spawner
 							tileData.barsOwner = this.ownedByID;
 						}
 					}
-					IL_08A6:
+					IL_08A0:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_0895:
+					IL_088F:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_08A6;
+					goto IL_08A0;
 				}
 				num++;
 				num2 = 0;
@@ -498,7 +494,7 @@ public class SpawnerWall : Spawner
 	public Hole CreateHole()
 	{
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
 		Hole component = gameObject.GetComponent<Hole>();
 		BoxCollider2D component2 = gameObject.GetComponent<BoxCollider2D>();
 		if (base.transform.rotation.z > 0f)

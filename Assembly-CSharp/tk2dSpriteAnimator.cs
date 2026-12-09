@@ -232,7 +232,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 			}
 			if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomFrame || this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomLoop)
 			{
-				int num2 = global::UnityEngine.Random.Range(0, this.currentClip.frames.Length);
+				int num2 = Random.Range(0, this.currentClip.frames.Length);
 				this.WarpClipToLocalTime(this.currentClip, (float)num2);
 				if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.RandomFrame)
 				{

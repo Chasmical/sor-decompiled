@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public sealed class ObjectPool : MonoBehaviour
 {
@@ -77,7 +77,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform = ObjectPool.instance.transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject = Object.Instantiate<GameObject>(prefab);
 							gameObject.transform.position = new Vector2(-100f, -100f);
 							list.Add(gameObject);
 						}
@@ -88,7 +88,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform2 = GameObject.Find("StatusEffectTextNest").transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject2 = Object.Instantiate<GameObject>(prefab);
 							gameObject2.transform.position = new Vector2(-100f, -100f);
 							gameObject2.transform.SetParent(transform2);
 							list.Add(gameObject2);
@@ -100,7 +100,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform3 = GameObject.Find("StateIndicatorNest").transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject3 = Object.Instantiate<GameObject>(prefab);
 							gameObject3.transform.position = new Vector2(-100f, -100f);
 							gameObject3.transform.SetParent(transform3);
 							list.Add(gameObject3);
@@ -112,7 +112,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform4 = ObjectPool.instance.transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject4 = Object.Instantiate<GameObject>(prefab);
 							gameObject4.transform.position = new Vector2(-100f, -100f);
 							list.Add(gameObject4);
 						}
@@ -123,7 +123,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform5 = ObjectPool.instance.transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject5 = Object.Instantiate<GameObject>(prefab);
 							gameObject5.transform.position = new Vector2(-100f, -100f);
 							list.Add(gameObject5);
 						}
@@ -134,7 +134,7 @@ public sealed class ObjectPool : MonoBehaviour
 					Transform transform6 = ObjectPool.instance.transform;
 					while (list.Count < initialPoolSize)
 					{
-						GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+						GameObject gameObject6 = Object.Instantiate<GameObject>(prefab);
 						list.Add(gameObject6);
 					}
 					prefab.SetActive(activeSelf);
@@ -147,7 +147,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform7 = GameObject.Find("StatusEffectTextNest").transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject7 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject7 = Object.Instantiate<GameObject>(prefab);
 							gameObject7.transform.position = new Vector2(-100f, -100f);
 							gameObject7.transform.SetParent(transform7);
 							list.Add(gameObject7);
@@ -160,7 +160,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform8 = ObjectPool.gc.objectInfoNestP1.transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject8 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject8 = Object.Instantiate<GameObject>(prefab);
 							gameObject8.transform.position = new Vector2(-100f, -100f);
 							gameObject8.transform.SetParent(transform8);
 							list.Add(gameObject8);
@@ -177,7 +177,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform9 = GameObject.Find("TalkTextNest").transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject9 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject9 = Object.Instantiate<GameObject>(prefab);
 							gameObject9.transform.position = new Vector2(-100f, -100f);
 							gameObject9.transform.SetParent(transform9);
 							list.Add(gameObject9);
@@ -196,7 +196,7 @@ public sealed class ObjectPool : MonoBehaviour
 						Transform transform10 = ObjectPool.instance.transform;
 						while (list.Count < initialPoolSize)
 						{
-							GameObject gameObject10 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+							GameObject gameObject10 = Object.Instantiate<GameObject>(prefab);
 							gameObject10.transform.position = new Vector2(-100f, -100f);
 							gameObject10.transform.SetParent(transform10);
 							list.Add(gameObject10);
@@ -208,7 +208,7 @@ public sealed class ObjectPool : MonoBehaviour
 					Transform transform11 = ObjectPool.instance.transform;
 					while (list.Count < initialPoolSize)
 					{
-						GameObject gameObject11 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+						GameObject gameObject11 = Object.Instantiate<GameObject>(prefab);
 						list.Add(gameObject11);
 						if (gameObject11.GetComponent<Bullet>())
 						{
@@ -221,6 +221,10 @@ public sealed class ObjectPool : MonoBehaviour
 						else if (gameObject11.GetComponent<Item>())
 						{
 							gameObject11.GetComponent<Item>().RealAwake();
+							if (ObjectPool.gc.multiplayerMode)
+							{
+								ObjectPool.gc.poolsScene.StartCoroutine(ObjectPool.gc.poolsScene.GetObjectNetID(gameObject11.GetComponent<Item>()));
+							}
 						}
 						else if (gameObject11.GetComponent<StateIndicator>())
 						{
@@ -572,7 +576,7 @@ public sealed class ObjectPool : MonoBehaviour
 				}
 			}
 			IL_0699:
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+			gameObject = Object.Instantiate<GameObject>(prefab);
 			Transform transform15 = gameObject.transform;
 			transform15.localPosition = position;
 			transform15.localRotation = rotation;
@@ -589,7 +593,7 @@ public sealed class ObjectPool : MonoBehaviour
 			}
 			return gameObject;
 		}
-		gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+		gameObject = Object.Instantiate<GameObject>(prefab);
 		Transform component3 = gameObject.GetComponent<Transform>();
 		component3.localPosition = position;
 		component3.localRotation = rotation;
@@ -638,7 +642,7 @@ public sealed class ObjectPool : MonoBehaviour
 		{
 			Debug.LogError("Destroy Object: " + ((obj != null) ? obj.ToString() : null));
 		}
-		global::UnityEngine.Object.Destroy(obj);
+		Object.Destroy(obj);
 	}
 
 	private static void Recycle(GameObject obj, GameObject prefab)
@@ -799,7 +803,7 @@ public sealed class ObjectPool : MonoBehaviour
 			{
 				Debug.LogError("Destroy Object: " + ((obj != null) ? obj.ToString() : null));
 			}
-			global::UnityEngine.Object.Destroy(obj);
+			Object.Destroy(obj);
 		}
 	}
 
@@ -970,7 +974,7 @@ public sealed class ObjectPool : MonoBehaviour
 			{
 				return ObjectPool._instance;
 			}
-			ObjectPool._instance = global::UnityEngine.Object.FindObjectOfType<ObjectPool>();
+			ObjectPool._instance = Object.FindObjectOfType<ObjectPool>();
 			if (ObjectPool._instance != null)
 			{
 				return ObjectPool._instance;

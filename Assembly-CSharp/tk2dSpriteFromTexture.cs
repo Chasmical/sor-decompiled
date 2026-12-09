@@ -99,9 +99,9 @@ public class tk2dSpriteFromTexture : MonoBehaviour
 		{
 			if (this.spriteCollection.spriteDefinitions[0].material != null)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.spriteCollection.spriteDefinitions[0].material);
+				Object.DestroyImmediate(this.spriteCollection.spriteDefinitions[0].material);
 			}
-			global::UnityEngine.Object.DestroyImmediate(this.spriteCollection.gameObject);
+			Object.DestroyImmediate(this.spriteCollection.gameObject);
 			this.spriteCollection = null;
 		}
 	}

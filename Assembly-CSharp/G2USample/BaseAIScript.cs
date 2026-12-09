@@ -44,7 +44,7 @@ namespace G2USample
 				this.Health -= 1f;
 				if (this.MySpawnPoint.MyAIManager.pMessageBubble != null)
 				{
-					GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.MySpawnPoint.MyAIManager.pMessageBubble);
+					GameObject gameObject = Object.Instantiate<GameObject>(this.MySpawnPoint.MyAIManager.pMessageBubble);
 					SampleMessageBubble component = gameObject.GetComponent<SampleMessageBubble>();
 					if (component != null)
 					{
@@ -54,7 +54,7 @@ namespace G2USample
 							int num = this.OnDamaged.Length;
 							if (num > 0)
 							{
-								int num2 = global::UnityEngine.Random.Range(0, num);
+								int num2 = Random.Range(0, num);
 								SampleLocalizationRow row = instance.GetRow(this.OnDamaged[num2]);
 								if (row != null)
 								{
@@ -68,7 +68,7 @@ namespace G2USample
 							int num3 = this.OnDeath.Length;
 							if (num3 > 0)
 							{
-								int num4 = global::UnityEngine.Random.Range(0, num3);
+								int num4 = Random.Range(0, num3);
 								SampleLocalizationRow row2 = instance.GetRow(this.OnDeath[num4]);
 								if (row2 != null)
 								{
@@ -84,7 +84,7 @@ namespace G2USample
 					return;
 				}
 				this.MySpawnPoint.MyAIObject = null;
-				global::UnityEngine.Object.Destroy(base.gameObject);
+				Object.Destroy(base.gameObject);
 			}
 		}
 

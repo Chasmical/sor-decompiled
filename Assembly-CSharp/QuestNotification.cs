@@ -1001,7 +1001,7 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.CallCmdGetContinues();
+				this.gc.playerAgent.objectMult.CmdGetContinues();
 				while (this.setContinues == -99)
 				{
 					yield return null;

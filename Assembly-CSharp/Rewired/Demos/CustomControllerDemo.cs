@@ -31,9 +31,10 @@ namespace Rewired.Demos
 
 		private void Awake()
 		{
-			if (SystemInfo.deviceType == DeviceType.Handheld && Screen.orientation != ScreenOrientation.LandscapeLeft)
+			ScreenOrientation screenOrientation = ScreenOrientation.LandscapeLeft;
+			if (SystemInfo.deviceType == DeviceType.Handheld && Screen.orientation != screenOrientation)
 			{
-				Screen.orientation = ScreenOrientation.LandscapeLeft;
+				Screen.orientation = screenOrientation;
 			}
 			this.Initialize();
 		}

@@ -3,17 +3,61 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using Rewired.Internal;
 using Rewired.Utils.Interfaces;
+using Rewired.Utils.Platforms.Windows;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Windows;
 
 namespace Rewired.Utils
 {
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public class ExternalTools : IExternalTools
 	{
+		private static Func<object> _getPlatformInitializerDelegate;
+
+		private bool _isEditorPaused;
+
+		private Action<bool> _EditorPausedStateChangedEvent;
+
+		public static Func<object> getPlatformInitializerDelegate
+		{
+			get
+			{
+				return ExternalTools._getPlatformInitializerDelegate;
+			}
+			set
+			{
+				ExternalTools._getPlatformInitializerDelegate = value;
+			}
+		}
+
+		public void Destroy()
+		{
+		}
+
+		public bool isEditorPaused
+		{
+			get
+			{
+				return this._isEditorPaused;
+			}
+		}
+
+		public event Action<bool> EditorPausedStateChangedEvent
+		{
+			add
+			{
+				this._EditorPausedStateChangedEvent = (Action<bool>)Delegate.Combine(this._EditorPausedStateChangedEvent, value);
+			}
+			remove
+			{
+				this._EditorPausedStateChangedEvent = (Action<bool>)Delegate.Remove(this._EditorPausedStateChangedEvent, value);
+			}
+		}
+
 		public object GetPlatformInitializer()
 		{
-			return null;
+			return Main.GetPlatformInitializer();
 		}
 
 		public string GetFocusedEditorWindowTitle()
@@ -71,201 +115,6 @@ namespace Rewired.Utils
 		{
 		}
 
-		public Vector3 PS4Input_GetLastAcceleration(int id)
-		{
-			return Vector3.zero;
-		}
-
-		public Vector3 PS4Input_GetLastGyro(int id)
-		{
-			return Vector3.zero;
-		}
-
-		public Vector4 PS4Input_GetLastOrientation(int id)
-		{
-			return Vector4.zero;
-		}
-
-		public void PS4Input_GetLastTouchData(int id, out int touchNum, out int touch0x, out int touch0y, out int touch0id, out int touch1x, out int touch1y, out int touch1id)
-		{
-			touchNum = 0;
-			touch0x = 0;
-			touch0y = 0;
-			touch0id = 0;
-			touch1x = 0;
-			touch1y = 0;
-			touch1id = 0;
-		}
-
-		public void PS4Input_GetPadControllerInformation(int id, out float touchpixelDensity, out int touchResolutionX, out int touchResolutionY, out int analogDeadZoneLeft, out int analogDeadZoneright, out int connectionType)
-		{
-			touchpixelDensity = 0f;
-			touchResolutionX = 0;
-			touchResolutionY = 0;
-			analogDeadZoneLeft = 0;
-			analogDeadZoneright = 0;
-			connectionType = 0;
-		}
-
-		public void PS4Input_PadSetMotionSensorState(int id, bool bEnable)
-		{
-		}
-
-		public void PS4Input_PadSetTiltCorrectionState(int id, bool bEnable)
-		{
-		}
-
-		public void PS4Input_PadSetAngularVelocityDeadbandState(int id, bool bEnable)
-		{
-		}
-
-		public void PS4Input_PadSetLightBar(int id, int red, int green, int blue)
-		{
-		}
-
-		public void PS4Input_PadResetLightBar(int id)
-		{
-		}
-
-		public void PS4Input_PadSetVibration(int id, int largeMotor, int smallMotor)
-		{
-		}
-
-		public void PS4Input_PadResetOrientation(int id)
-		{
-		}
-
-		public bool PS4Input_PadIsConnected(int id)
-		{
-			return false;
-		}
-
-		public void PS4Input_GetUsersDetails(int slot, object loggedInUser)
-		{
-		}
-
-		public int PS4Input_GetDeviceClassForHandle(int handle)
-		{
-			return -1;
-		}
-
-		public string PS4Input_GetDeviceClassString(int intValue)
-		{
-			return null;
-		}
-
-		public int PS4Input_PadGetUsersHandles2(int maxControllers, int[] handles)
-		{
-			return 0;
-		}
-
-		public Vector3 PS4Input_GetLastMoveAcceleration(int id, int index)
-		{
-			return Vector3.zero;
-		}
-
-		public Vector3 PS4Input_GetLastMoveGyro(int id, int index)
-		{
-			return Vector3.zero;
-		}
-
-		public int PS4Input_MoveGetButtons(int id, int index)
-		{
-			return 0;
-		}
-
-		public int PS4Input_MoveGetAnalogButton(int id, int index)
-		{
-			return 0;
-		}
-
-		public bool PS4Input_MoveIsConnected(int id, int index)
-		{
-			return false;
-		}
-
-		public int PS4Input_MoveGetUsersMoveHandles(int maxNumberControllers, int[] primaryHandles, int[] secondaryHandles)
-		{
-			return 0;
-		}
-
-		public int PS4Input_MoveGetUsersMoveHandles(int maxNumberControllers, int[] primaryHandles)
-		{
-			return 0;
-		}
-
-		public int PS4Input_MoveGetUsersMoveHandles(int maxNumberControllers)
-		{
-			return 0;
-		}
-
-		public IntPtr PS4Input_MoveGetControllerInputForTracking()
-		{
-			return IntPtr.Zero;
-		}
-
-		public void GetSpecialControllerInformation(int id, int padIndex, object controllerInformation)
-		{
-		}
-
-		public Vector3 PS4Input_SpecialGetLastAcceleration(int id)
-		{
-			return Vector3.zero;
-		}
-
-		public Vector3 PS4Input_SpecialGetLastGyro(int id)
-		{
-			return Vector3.zero;
-		}
-
-		public Vector4 PS4Input_SpecialGetLastOrientation(int id)
-		{
-			return Vector4.zero;
-		}
-
-		public int PS4Input_SpecialGetUsersHandles(int maxNumberControllers, int[] handles)
-		{
-			return 0;
-		}
-
-		public int PS4Input_SpecialGetUsersHandles2(int maxNumberControllers, int[] handles)
-		{
-			return 0;
-		}
-
-		public bool PS4Input_SpecialIsConnected(int id)
-		{
-			return false;
-		}
-
-		public void PS4Input_SpecialResetLightSphere(int id)
-		{
-		}
-
-		public void PS4Input_SpecialResetOrientation(int id)
-		{
-		}
-
-		public void PS4Input_SpecialSetAngularVelocityDeadbandState(int id, bool bEnable)
-		{
-		}
-
-		public void PS4Input_SpecialSetLightSphere(int id, int red, int green, int blue)
-		{
-		}
-
-		public void PS4Input_SpecialSetMotionSensorState(int id, bool bEnable)
-		{
-		}
-
-		public void PS4Input_SpecialSetTiltCorrectionState(int id, bool bEnable)
-		{
-		}
-
-		public void PS4Input_SpecialSetVibration(int id, int largeMotor, int smallMotor)
-		{
-		}
-
 		public void GetDeviceVIDPIDs(out List<int> vids, out List<int> pids)
 		{
 			vids = new List<int>();
@@ -275,6 +124,11 @@ namespace Rewired.Utils
 		public int GetAndroidAPILevel()
 		{
 			return -1;
+		}
+
+		public void WindowsStandalone_ForwardRawInput(IntPtr rawInputHeaderIndices, IntPtr rawInputDataIndices, uint indicesCount, IntPtr rawInputData, uint rawInputDataSize)
+		{
+			global::UnityEngine.Windows.Input.ForwardRawInput(rawInputHeaderIndices, rawInputDataIndices, indicesCount, rawInputData, rawInputDataSize);
 		}
 
 		public bool UnityUI_Graphic_GetRaycastTarget(object graphic)
@@ -295,7 +149,7 @@ namespace Rewired.Utils
 		{
 			get
 			{
-				return Input.touchPressureSupported;
+				return global::UnityEngine.Input.touchPressureSupported;
 			}
 		}
 

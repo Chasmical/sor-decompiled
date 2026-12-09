@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SwitchFloor : ObjectReal
 {
@@ -159,7 +159,7 @@ public class SwitchFloor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "SwitchOn")
+		if (!this.noMoreObjectActions && myAction == "SwitchOn")
 		{
 			this.SwitchOn(causerAgent);
 		}
@@ -191,11 +191,11 @@ public class SwitchFloor : ObjectReal
 		bool flag = false;
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		}
 		while (!flag && this.stepCountE < 100)
 		{
@@ -283,23 +283,23 @@ public class SwitchFloor : ObjectReal
 		{
 			if (this.gc.percentChance(50) || text == "Crusher" || text == "DartTrap")
 			{
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + (float)global::UnityEngine.Random.Range(0, this.stepCountN) * 0.64f, this.tr.position.z);
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + (float)Random.Range(0, this.stepCountN) * 0.64f, this.tr.position.z);
 				this.SpawnTrap("S", text);
 			}
 			else
 			{
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - (float)global::UnityEngine.Random.Range(0, this.stepCountS) * 0.64f, this.tr.position.z);
+				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - (float)Random.Range(0, this.stepCountS) * 0.64f, this.tr.position.z);
 				this.SpawnTrap("N", text);
 			}
 		}
 		else if (this.gc.percentChance(50))
 		{
-			this.tr.position = new Vector3(this.tr.position.x + (float)global::UnityEngine.Random.Range(0, this.stepCountE) * 0.64f, this.tr.position.y, this.tr.position.z);
+			this.tr.position = new Vector3(this.tr.position.x + (float)Random.Range(0, this.stepCountE) * 0.64f, this.tr.position.y, this.tr.position.z);
 			this.SpawnTrap("W", text);
 		}
 		else
 		{
-			this.tr.position = new Vector3(this.tr.position.x - (float)global::UnityEngine.Random.Range(0, this.stepCountW) * 0.64f, this.tr.position.y, this.tr.position.z);
+			this.tr.position = new Vector3(this.tr.position.x - (float)Random.Range(0, this.stepCountW) * 0.64f, this.tr.position.y, this.tr.position.z);
 			this.SpawnTrap("E", text);
 		}
 		if (this.gc.levelTheme == 1 || (this.gc.levelTheme == 2 && text == "Crusher"))
@@ -327,33 +327,30 @@ public class SwitchFloor : ObjectReal
 				zero2 = new Vector3(this.tr.position.x, this.tr.position.y - 1.28f, this.tr.position.z);
 			}
 		}
-		else if (myDir != null)
+		else if (!(myDir == "N"))
 		{
-			if (!(myDir == "N"))
+			if (!(myDir == "S"))
 			{
-				if (!(myDir == "S"))
+				if (!(myDir == "E"))
 				{
-					if (!(myDir == "E"))
+					if (myDir == "W")
 					{
-						if (myDir == "W")
-						{
-							zero = new Vector3(this.originalPosition.x - (float)(this.stepCountW - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
-						}
-					}
-					else
-					{
-						zero = new Vector3(this.originalPosition.x + (float)(this.stepCountE - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
+						zero = new Vector3(this.originalPosition.x - (float)(this.stepCountW - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
 					}
 				}
 				else
 				{
-					zero = new Vector3(this.originalPosition.x, this.originalPosition.y - ((float)(this.stepCountS - 1) * 0.64f - 0.16f), this.originalPosition.z);
+					zero = new Vector3(this.originalPosition.x + (float)(this.stepCountE - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
 				}
 			}
 			else
 			{
-				zero = new Vector3(this.originalPosition.x, this.originalPosition.y + (float)(this.stepCountN - 1) * 0.64f, this.originalPosition.z);
+				zero = new Vector3(this.originalPosition.x, this.originalPosition.y - ((float)(this.stepCountS - 1) * 0.64f - 0.16f), this.originalPosition.z);
 			}
+		}
+		else
+		{
+			zero = new Vector3(this.originalPosition.x, this.originalPosition.y + (float)(this.stepCountN - 1) * 0.64f, this.originalPosition.z);
 		}
 		for (int i = 0; i < num; i++)
 		{
@@ -370,7 +367,7 @@ public class SwitchFloor : ObjectReal
 			}
 			else
 			{
-				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+				gameObject2 = Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = trapType + " (" + component.UID.ToString() + ")";
@@ -434,11 +431,11 @@ public class SwitchFloor : ObjectReal
 			{
 				if (this.gc.objectPools)
 				{
-					NetworkServer.Spawn(component.gameObject, component.gameObject.GetComponent<NetworkIdentity>().assetId);
+					NetworkServer.Spawn(component.gameObject, component.gameObject.GetComponent<NetworkIdentity>().assetId, null);
 				}
 				else
 				{
-					NetworkServer.Spawn(component.gameObject);
+					NetworkServer.Spawn(component.gameObject, null);
 				}
 			}
 		}
@@ -452,12 +449,12 @@ public class SwitchFloor : ObjectReal
 			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			base.SetObjectSprite("SwitchFloorOn");
-			NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+			uint num = 0U;
 			if (myAgent != null)
 			{
-				networkInstanceId = myAgent.objectNetID;
+				num = myAgent.objectNetID;
 			}
-			this.gc.audioHandler.Play(this, "FloorTrap", networkInstanceId);
+			this.gc.audioHandler.Play(this, "FloorTrap", num);
 		}
 	}
 

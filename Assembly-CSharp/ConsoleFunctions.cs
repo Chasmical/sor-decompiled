@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking.Match;
-using UnityEngine.Networking.Types;
 
 public class ConsoleFunctions : MonoBehaviour
 {
@@ -12,7 +10,7 @@ public class ConsoleFunctions : MonoBehaviour
 
 	private void Awake()
 	{
-		global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+		Object.DontDestroyOnLoad(base.gameObject);
 	}
 
 	public void RealAwake()
@@ -146,7 +144,7 @@ public class ConsoleFunctions : MonoBehaviour
 	{
 	}
 
-	public void StartClient(string myPublicIP, string myInternalIP, ulong myGuid, NetworkID myMatchID, string externalIPv6, string localIPv6, string myPassword)
+	public void StartClient(string myPublicIP, string myInternalIP, ulong myGuid, string externalIPv6, string localIPv6, string myPassword)
 	{
 	}
 

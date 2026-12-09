@@ -38,10 +38,22 @@ namespace Rewired.UI.ControlMapper
 		private Color _invertToggleDisabledColor;
 
 		[SerializeField]
+		private ThemeSettings.ImageSettings _calibrationBackground;
+
+		[SerializeField]
 		private ThemeSettings.ImageSettings _calibrationValueMarker;
 
 		[SerializeField]
 		private ThemeSettings.ImageSettings _calibrationRawValueMarker;
+
+		[SerializeField]
+		private ThemeSettings.ImageSettings _calibrationZeroMarker;
+
+		[SerializeField]
+		private ThemeSettings.ImageSettings _calibrationCalibratedZeroMarker;
+
+		[SerializeField]
+		private ThemeSettings.ImageSettings _calibrationDeadzone;
 
 		[SerializeField]
 		private ThemeSettings.TextSettings _textSettings;
@@ -100,7 +112,7 @@ namespace Rewired.UI.ControlMapper
 			ThemeSettings.SelectableSettings_Base selectableSettings_Base;
 			if (item as Button != null)
 			{
-				if (themeClass != null && themeClass == "inputGridField")
+				if (themeClass == "inputGridField")
 				{
 					selectableSettings_Base = this._inputGridFieldSettings;
 				}
@@ -119,7 +131,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			else if (item as Toggle != null)
 			{
-				if (themeClass != null && themeClass == "button")
+				if (themeClass == "button")
 				{
 					selectableSettings_Base = this._buttonSettings;
 				}
@@ -141,36 +153,57 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			if (themeClass != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(themeClass);
+			if (num <= 2822822017U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(themeClass);
-				if (num <= 2822822017U)
+				if (num <= 665291243U)
 				{
-					if (num <= 283896133U)
+					if (num != 106194061U)
 					{
-						if (num != 106194061U)
+						if (num != 283896133U)
 						{
-							if (num != 283896133U)
+							if (num != 665291243U)
 							{
 								return;
 							}
+							if (!(themeClass == "calibrationBackground"))
+							{
+								return;
+							}
+							if (this._calibrationBackground != null)
+							{
+								this._calibrationBackground.CopyTo(item);
+								return;
+							}
+						}
+						else
+						{
 							if (!(themeClass == "popupWindow"))
 							{
 								return;
 							}
-							this._popupWindowBackground.CopyTo(item);
-							return;
-						}
-						else
-						{
-							if (!(themeClass == "invertToggleButtonBackground"))
+							if (this._popupWindowBackground != null)
 							{
+								this._popupWindowBackground.CopyTo(item);
 								return;
 							}
+						}
+					}
+					else
+					{
+						if (!(themeClass == "invertToggleButtonBackground"))
+						{
+							return;
+						}
+						if (this._buttonSettings != null)
+						{
 							this._buttonSettings.imageSettings.CopyTo(item);
 						}
 					}
-					else if (num != 2601460036U)
+				}
+				else if (num != 2579191547U)
+				{
+					if (num != 2601460036U)
 					{
 						if (num != 2822822017U)
 						{
@@ -180,8 +213,11 @@ namespace Rewired.UI.ControlMapper
 						{
 							return;
 						}
-						this._invertToggle.CopyTo(item);
-						return;
+						if (this._invertToggle != null)
+						{
+							this._invertToggle.CopyTo(item);
+							return;
+						}
 					}
 					else
 					{
@@ -189,13 +225,31 @@ namespace Rewired.UI.ControlMapper
 						{
 							return;
 						}
-						this._areaBackground.CopyTo(item);
+						if (this._areaBackground != null)
+						{
+							this._areaBackground.CopyTo(item);
+							return;
+						}
+					}
+				}
+				else
+				{
+					if (!(themeClass == "calibrationDeadzone"))
+					{
+						return;
+					}
+					if (this._calibrationDeadzone != null)
+					{
+						this._calibrationDeadzone.CopyTo(item);
 						return;
 					}
 				}
-				else if (num <= 3490313510U)
+			}
+			else if (num <= 3490313510U)
+			{
+				if (num != 2998767316U)
 				{
-					if (num != 2998767316U)
+					if (num != 3338297968U)
 					{
 						if (num != 3490313510U)
 						{
@@ -205,20 +259,41 @@ namespace Rewired.UI.ControlMapper
 						{
 							return;
 						}
-						this._calibrationRawValueMarker.CopyTo(item);
-						return;
+						if (this._calibrationRawValueMarker != null)
+						{
+							this._calibrationRawValueMarker.CopyTo(item);
+							return;
+						}
 					}
 					else
 					{
-						if (!(themeClass == "mainWindow"))
+						if (!(themeClass == "calibrationCalibratedZeroMarker"))
 						{
 							return;
 						}
+						if (this._calibrationCalibratedZeroMarker != null)
+						{
+							this._calibrationCalibratedZeroMarker.CopyTo(item);
+							return;
+						}
+					}
+				}
+				else
+				{
+					if (!(themeClass == "mainWindow"))
+					{
+						return;
+					}
+					if (this._mainWindowBackground != null)
+					{
 						this._mainWindowBackground.CopyTo(item);
 						return;
 					}
 				}
-				else if (num != 3776179782U)
+			}
+			else if (num != 3776179782U)
+			{
+				if (num != 3836396811U)
 				{
 					if (num != 3911450241U)
 					{
@@ -228,15 +303,33 @@ namespace Rewired.UI.ControlMapper
 					{
 						return;
 					}
-					this._inputGridFieldSettings.imageSettings.CopyTo(item);
-					return;
+					if (this._inputGridFieldSettings != null)
+					{
+						this._inputGridFieldSettings.imageSettings.CopyTo(item);
+						return;
+					}
 				}
 				else
 				{
-					if (!(themeClass == "calibrationValueMarker"))
+					if (!(themeClass == "calibrationZeroMarker"))
 					{
 						return;
 					}
+					if (this._calibrationZeroMarker != null)
+					{
+						this._calibrationZeroMarker.CopyTo(item);
+						return;
+					}
+				}
+			}
+			else
+			{
+				if (!(themeClass == "calibrationValueMarker"))
+				{
+					return;
+				}
+				if (this._calibrationValueMarker != null)
+				{
 					this._calibrationValueMarker.CopyTo(item);
 					return;
 				}
@@ -250,21 +343,21 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			ThemeSettings.TextSettings textSettings;
-			if (themeClass != null)
+			if (!(themeClass == "button"))
 			{
-				if (themeClass == "button")
+				if (!(themeClass == "inputGridField"))
 				{
-					textSettings = this._buttonTextSettings;
-					goto IL_0042;
+					textSettings = this._textSettings;
 				}
-				if (themeClass == "inputGridField")
+				else
 				{
 					textSettings = this._inputGridFieldTextSettings;
-					goto IL_0042;
 				}
 			}
-			textSettings = this._textSettings;
-			IL_0042:
+			else
+			{
+				textSettings = this._buttonTextSettings;
+			}
 			if (textSettings.font != null)
 			{
 				item.font = textSettings.font;
@@ -279,7 +372,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (textSettings.style != ThemeSettings.FontStyleOverride.Default)
 			{
-				item.fontStyle = (FontStyle)(textSettings.style - 1);
+				item.fontStyle = ThemeSettings.GetFontStyle(textSettings.style);
 			}
 		}
 
@@ -292,6 +385,11 @@ namespace Rewired.UI.ControlMapper
 			item.SetEnabledStateColor(this._invertToggle.color);
 			item.SetDisabledStateColor(this._invertToggleDisabledColor);
 			item.Refresh();
+		}
+
+		private static FontStyle GetFontStyle(ThemeSettings.FontStyleOverride style)
+		{
+			return (FontStyle)(style - 1);
 		}
 
 		[Serializable]
@@ -686,6 +784,9 @@ namespace Rewired.UI.ControlMapper
 			private Color m_PressedColor;
 
 			[SerializeField]
+			private Color m_SelectedColor;
+
+			[SerializeField]
 			private Color m_DisabledHighlightedColor;
 
 			public float colorMultiplier
@@ -760,6 +861,18 @@ namespace Rewired.UI.ControlMapper
 				}
 			}
 
+			public Color selectedColor
+			{
+				get
+				{
+					return this.m_SelectedColor;
+				}
+				set
+				{
+					this.m_SelectedColor = value;
+				}
+			}
+
 			public Color disabledHighlightedColor
 			{
 				get
@@ -776,6 +889,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return new ColorBlock
 				{
+					selectedColor = item.m_SelectedColor,
 					colorMultiplier = item.m_ColorMultiplier,
 					disabledColor = item.m_DisabledColor,
 					fadeDuration = item.m_FadeDuration,
@@ -797,6 +911,9 @@ namespace Rewired.UI.ControlMapper
 
 			[SerializeField]
 			private Sprite m_PressedSprite;
+
+			[SerializeField]
+			private Sprite m_SelectedSprite;
 
 			[SerializeField]
 			private Sprite m_DisabledHighlightedSprite;
@@ -837,6 +954,18 @@ namespace Rewired.UI.ControlMapper
 				}
 			}
 
+			public Sprite selectedSprite
+			{
+				get
+				{
+					return this.m_SelectedSprite;
+				}
+				set
+				{
+					this.m_SelectedSprite = value;
+				}
+			}
+
 			public Sprite disabledHighlightedSprite
 			{
 				get
@@ -853,6 +982,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return new SpriteState
 				{
+					selectedSprite = item.m_SelectedSprite,
 					disabledSprite = item.m_DisabledSprite,
 					highlightedSprite = item.m_HighlightedSprite,
 					pressedSprite = item.m_PressedSprite
@@ -876,6 +1006,9 @@ namespace Rewired.UI.ControlMapper
 			private string m_PressedTrigger;
 
 			[SerializeField]
+			private string m_SelectedTrigger;
+
+			[SerializeField]
 			private string m_DisabledHighlightedTrigger;
 
 			public CustomAnimationTriggers()
@@ -884,6 +1017,7 @@ namespace Rewired.UI.ControlMapper
 				this.m_HighlightedTrigger = string.Empty;
 				this.m_NormalTrigger = string.Empty;
 				this.m_PressedTrigger = string.Empty;
+				this.m_SelectedTrigger = string.Empty;
 				this.m_DisabledHighlightedTrigger = string.Empty;
 			}
 
@@ -935,6 +1069,18 @@ namespace Rewired.UI.ControlMapper
 				}
 			}
 
+			public string selectedTrigger
+			{
+				get
+				{
+					return this.m_SelectedTrigger;
+				}
+				set
+				{
+					this.m_SelectedTrigger = value;
+				}
+			}
+
 			public string disabledHighlightedTrigger
 			{
 				get
@@ -951,6 +1097,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return new AnimationTriggers
 				{
+					selectedTrigger = item.m_SelectedTrigger,
 					disabledTrigger = item.m_DisabledTrigger,
 					highlightedTrigger = item.m_HighlightedTrigger,
 					normalTrigger = item.m_NormalTrigger,
@@ -972,10 +1119,10 @@ namespace Rewired.UI.ControlMapper
 			private ThemeSettings.FontStyleOverride _style;
 
 			[SerializeField]
-			private float _lineSpacing = 1f;
+			private float _sizeMultiplier = 1f;
 
 			[SerializeField]
-			private float _sizeMultiplier = 1f;
+			private float _lineSpacing = 1f;
 
 			public Color color
 			{
@@ -1001,19 +1148,19 @@ namespace Rewired.UI.ControlMapper
 				}
 			}
 
-			public float lineSpacing
-			{
-				get
-				{
-					return this._lineSpacing;
-				}
-			}
-
 			public float sizeMultiplier
 			{
 				get
 				{
 					return this._sizeMultiplier;
+				}
+			}
+
+			public float lineSpacing
+			{
+				get
+				{
+					return this._lineSpacing;
 				}
 			}
 		}

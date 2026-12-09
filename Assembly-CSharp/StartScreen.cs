@@ -44,7 +44,7 @@ public class StartScreen : MonoBehaviour
 		Debug.Log("Instantiate GameResources");
 		if (GameObject.Find("GameResources") == null)
 		{
-			this.gameResources = global::UnityEngine.Object.Instantiate<GameResources>(this.gameResourcesPrefab);
+			this.gameResources = Object.Instantiate<GameResources>(this.gameResourcesPrefab);
 			this.gameResources.name = "GameResources";
 		}
 		else
@@ -55,7 +55,7 @@ public class StartScreen : MonoBehaviour
 		Debug.Log("Instantiate ChunkLoad");
 		if (GameObject.Find("ChunkLoad") == null)
 		{
-			this.chunkLoad = global::UnityEngine.Object.Instantiate<ChunkLoad>(this.chunkLoadPrefab);
+			this.chunkLoad = Object.Instantiate<ChunkLoad>(this.chunkLoadPrefab);
 			this.chunkLoad.name = "ChunkLoad";
 		}
 		else
@@ -66,7 +66,7 @@ public class StartScreen : MonoBehaviour
 		Debug.Log("Instantiate AudioHandler");
 		if (GameObject.Find("AudioHandler") == null)
 		{
-			this.audioHandler = global::UnityEngine.Object.Instantiate<AudioHandler>(this.audioHandlerPrefab);
+			this.audioHandler = Object.Instantiate<AudioHandler>(this.audioHandlerPrefab);
 			this.audioHandler.name = "AudioHandler";
 		}
 		else
@@ -77,7 +77,7 @@ public class StartScreen : MonoBehaviour
 		if (this.consoleVersion)
 		{
 			Debug.Log("Instantiate ConsoleFunctions (StartScreen)");
-			this.consoleFunctions = global::UnityEngine.Object.Instantiate<ConsoleFunctions>(this.consoleFunctionsPrefab);
+			this.consoleFunctions = Object.Instantiate<ConsoleFunctions>(this.consoleFunctionsPrefab);
 			this.consoleFunctions.name = "ConsoleFunctions";
 			this.consoleFunctions.InitializeConsole();
 		}

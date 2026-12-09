@@ -102,7 +102,7 @@ namespace Light2D.Examples
 			Vector3 vector = this.MainRigidbody.transform.TransformPoint(localPos);
 			Vector2 vector2 = this.MainRigidbody.transform.TransformDirection(localVelocity) + this.MainRigidbody.velocity;
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, this.FlaresPrefab.transform.rotation.eulerAngles.z * Mathf.Sign(localVelocity.x) + this.MainRigidbody.rotation);
-			Rigidbody2D component = global::UnityEngine.Object.Instantiate<GameObject>(this.FlaresPrefab, vector, quaternion).GetComponent<Rigidbody2D>();
+			Rigidbody2D component = Object.Instantiate<GameObject>(this.FlaresPrefab, vector, quaternion).GetComponent<Rigidbody2D>();
 			component.velocity = vector2;
 			component.angularVelocity = this.FlareAngularVelocity * Mathf.Sign(localVelocity.x);
 		}

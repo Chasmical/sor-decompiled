@@ -44,7 +44,7 @@ namespace G2USample
 			int count = this._Db.Rows.Count;
 			foreach (GameObject gameObject in this.pSpawnPoints)
 			{
-				int num = global::UnityEngine.Random.Range(0, count);
+				int num = Random.Range(0, count);
 				SampleCharactersRow sampleCharactersRow = this._Db.Rows[num];
 				SampleDialogMapRow row = this._DialogMap.GetRow(sampleCharactersRow._Dialog);
 				SampleWeaponsRow row2 = this._Weapons.GetRow(sampleCharactersRow._Weapon);

@@ -73,7 +73,7 @@ public class tk2dUIManager : MonoBehaviour
 		{
 			if (tk2dUIManager.instance == null)
 			{
-				tk2dUIManager.instance = global::UnityEngine.Object.FindObjectOfType(typeof(tk2dUIManager)) as tk2dUIManager;
+				tk2dUIManager.instance = Object.FindObjectOfType(typeof(tk2dUIManager)) as tk2dUIManager;
 				if (tk2dUIManager.instance == null)
 				{
 					tk2dUIManager.instance = new GameObject("tk2dUIManager").AddComponent<tk2dUIManager>();
@@ -228,7 +228,7 @@ public class tk2dUIManager : MonoBehaviour
 			}
 			if (Application.isPlaying)
 			{
-				global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+				Object.DontDestroyOnLoad(base.gameObject);
 			}
 		}
 		else if (tk2dUIManager.instance != this)
@@ -239,7 +239,7 @@ public class tk2dUIManager : MonoBehaviour
 				this.HookUpLegacyCamera(this.uiCamera);
 				this.uiCamera = null;
 			}
-			global::UnityEngine.Object.Destroy(this);
+			Object.Destroy(this);
 			return;
 		}
 		tk2dUITime.Init();

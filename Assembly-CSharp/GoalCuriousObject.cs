@@ -33,7 +33,7 @@ public class GoalCuriousObject : Goal
 		goalRotateToObject.playfieldObject = this.playfieldObject;
 		this.brain.AddSubgoal(this, goalRotateToObject);
 		GoalPause goalPause = new GoalPause();
-		goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 1.5f);
+		goalPause.pauseTime = Random.Range(0.5f, 1.5f);
 		this.brain.AddSubgoal(this, goalPause);
 		this.agent.interest = this.interest;
 	}

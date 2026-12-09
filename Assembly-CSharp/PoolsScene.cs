@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class PoolsScene : MonoBehaviour
 {
@@ -547,7 +547,7 @@ public class PoolsScene : MonoBehaviour
 
 	public int wallGlassFrontInitial;
 
-	public NetworkHash128[] objectRealAssetId;
+	public uint[] objectRealAssetId;
 
 	public Dictionary<string, GameObject> objectRealAssetIDDic = new Dictionary<string, GameObject>();
 
@@ -593,15 +593,15 @@ public class PoolsScene : MonoBehaviour
 
 	private bool resettingPoolAgentChunk;
 
-	public NetworkHash128 agentAssetId { get; set; }
+	public uint agentAssetId { get; set; }
 
-	public NetworkHash128 itemAssetID { get; set; }
+	public uint itemAssetID { get; set; }
 
-	public NetworkHash128 factoryObjectAssetID { get; set; }
+	public uint factoryObjectAssetID { get; set; }
 
-	public NetworkHash128 fireAssetID { get; set; }
+	public uint fireAssetID { get; set; }
 
-	public NetworkHash128 gasAssetID { get; set; }
+	public uint gasAssetID { get; set; }
 
 	private void Awake()
 	{
@@ -622,7 +622,7 @@ public class PoolsScene : MonoBehaviour
 		{
 			if (PoolsScene.poolsScene != this && PoolsScene.poolsScene != null)
 			{
-				global::UnityEngine.Object.Destroy(base.gameObject);
+				Object.Destroy(base.gameObject);
 			}
 			else
 			{
@@ -735,16 +735,16 @@ public class PoolsScene : MonoBehaviour
 	private void Start()
 	{
 		this.agentAssetId = this.gc.spawnerMain.agentPrefab.GetComponent<NetworkIdentity>().assetId;
-		ClientScene.RegisterSpawnHandler(this.agentAssetId, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnAgentClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnAgentClient));
+		NetworkClient.RegisterSpawnHandler(this.agentAssetId, new global::Mirror.SpawnDelegate(this.SpawnAgentClient), new global::Mirror.UnSpawnDelegate(this.UnSpawnAgentClient));
 		this.itemAssetID = this.gc.spawnerMain.itemPrefab.GetComponent<NetworkIdentity>().assetId;
-		ClientScene.RegisterSpawnHandler(this.itemAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnItemClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnItemClient));
+		NetworkClient.RegisterSpawnHandler(this.itemAssetID, new global::Mirror.SpawnDelegate(this.SpawnItemClient), new global::Mirror.UnSpawnDelegate(this.UnSpawnItemClient));
 		this.factoryObjectAssetID = this.gc.spawnerMain.factoryObjectPrefab.GetComponent<NetworkIdentity>().assetId;
-		ClientScene.RegisterSpawnHandler(this.factoryObjectAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnFactoryObjectClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnFactoryObjectClient));
+		NetworkClient.RegisterSpawnHandler(this.factoryObjectAssetID, new global::Mirror.SpawnDelegate(this.SpawnFactoryObjectClient), new global::Mirror.UnSpawnDelegate(this.UnSpawnFactoryObjectClient));
 		this.fireAssetID = this.gc.spawnerMain.firePrefab.GetComponent<NetworkIdentity>().assetId;
-		ClientScene.RegisterSpawnHandler(this.fireAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnFireClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnFireClient));
+		NetworkClient.RegisterSpawnHandler(this.fireAssetID, new global::Mirror.SpawnDelegate(this.SpawnFireClient), new global::Mirror.UnSpawnDelegate(this.UnSpawnFireClient));
 		this.gasAssetID = this.gc.spawnerMain.gasPrefab.GetComponent<NetworkIdentity>().assetId;
-		ClientScene.RegisterSpawnHandler(this.gasAssetID, new global::UnityEngine.Networking.SpawnDelegate(this.SpawnGasClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnGasClient));
-		this.objectRealAssetId = new NetworkHash128[this.gc.gameResources.objectPrefabList.Count];
+		NetworkClient.RegisterSpawnHandler(this.gasAssetID, new global::Mirror.SpawnDelegate(this.SpawnGasClient), new global::Mirror.UnSpawnDelegate(this.UnSpawnGasClient));
+		this.objectRealAssetId = new uint[this.gc.gameResources.objectPrefabList.Count];
 		for (int i = 0; i < this.gc.gameResources.objectPrefabList.Count; i++)
 		{
 			GameObject gameObject = this.gc.gameResources.objectPrefabList[i];
@@ -753,7 +753,7 @@ public class PoolsScene : MonoBehaviour
 			{
 				this.objectRealAssetId[i] = component.assetId;
 				this.objectRealAssetIDDic.Add(component.assetId.ToString(), gameObject);
-				ClientScene.RegisterSpawnHandler(this.objectRealAssetId[i], new global::UnityEngine.Networking.SpawnDelegate(this.SpawnObjectRealClient), new global::UnityEngine.Networking.UnSpawnDelegate(this.UnSpawnObjectRealClient));
+				NetworkClient.RegisterSpawnHandler(this.objectRealAssetId[i], new global::Mirror.SpawnDelegate(this.SpawnObjectRealClient), new global::Mirror.UnSpawnDelegate(this.UnSpawnObjectRealClient));
 			}
 		}
 	}
@@ -873,7 +873,7 @@ public class PoolsScene : MonoBehaviour
 			}
 			for (int j = 0; j < this.wallInitial[i]; j = num3 + 1)
 			{
-				this.wallList[i].Add(global::UnityEngine.Object.Instantiate<GameObject>(myPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
+				this.wallList[i].Add(Object.Instantiate<GameObject>(myPrefab, spawnPosition, Quaternion.identity, this.wallsPoolTr));
 				this.wallList[i][j].SetActive(false);
 				this.wallCount[i]++;
 				num2++;
@@ -1997,7 +1997,7 @@ public class PoolsScene : MonoBehaviour
 		if (this.spawnStreamingInitial)
 		{
 			this.gc.streamingWorldController.curWallType = num2;
-			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
+			gameObject2 = Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
 			this.wallList[num2].Add(gameObject2);
 			if (!this.gc.consoleVersion && !this.NLWalls)
 			{
@@ -2036,7 +2036,7 @@ public class PoolsScene : MonoBehaviour
 			}
 			if (!flag || (!this.gc.streamingWorld && this.wallIterator[num2] >= this.wallCount[num2]))
 			{
-				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
+				gameObject2 = Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
 				this.wallList[num2].Add(gameObject2);
 				if (!this.gc.consoleVersion && !this.NLWalls)
 				{
@@ -2127,7 +2127,7 @@ public class PoolsScene : MonoBehaviour
 		{
 			foreach (object obj in this.wallsPoolTr)
 			{
-				global::UnityEngine.Object.Destroy(((Transform)obj).gameObject);
+				Object.Destroy(((Transform)obj).gameObject);
 			}
 			this.SetupWalls();
 			this.gc.wallsList.Clear();
@@ -2660,91 +2660,88 @@ public class PoolsScene : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.streamingWorld)
+		if (!this.gc.streamingWorld)
 		{
-			if (objectType != null)
+			return objectType;
+		}
+		if (!(objectType == "Bars"))
+		{
+			if (!(objectType == "BarbedWire"))
 			{
-				if (!(objectType == "Bars"))
+				if (!(objectType == "Counter"))
 				{
-					if (!(objectType == "BarbedWire"))
+					if (!(objectType == "Shelf"))
 					{
-						if (!(objectType == "Counter"))
-						{
-							if (objectType == "Shelf")
-							{
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
-								{
-									return "Shelf";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-								{
-									return "ShelfB";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
-								{
-									return "ShelfC";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
-								{
-									return "ShelfD";
-								}
-								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
-								{
-									return "ShelfE";
-								}
-								return "Shelf";
-							}
-						}
-						else
-						{
-							if (worldData != null && elementPosition != -99)
-							{
-								return worldData.stringList[elementPosition];
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
-							{
-								return "Counter";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
-							{
-								return "CounterB";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
-							{
-								return "CounterC";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
-							{
-								return "CounterD";
-							}
-							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
-							{
-								return "CounterE";
-							}
-							return "Counter";
-						}
+						return objectType;
 					}
-					else
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
 					{
-						if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-						{
-							return "BarbedWireB";
-						}
-						return "BarbedWire";
+						return "Shelf";
 					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+					{
+						return "ShelfB";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
+					{
+						return "ShelfC";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
+					{
+						return "ShelfD";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
+					{
+						return "ShelfE";
+					}
+					return "Shelf";
 				}
 				else
 				{
-					if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+					if (worldData != null && elementPosition != -99)
 					{
-						return "BarsB";
+						return worldData.stringList[elementPosition];
 					}
-					return "Bars";
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
+					{
+						return "Counter";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
+					{
+						return "CounterB";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
+					{
+						return "CounterC";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
+					{
+						return "CounterD";
+					}
+					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
+					{
+						return "CounterE";
+					}
+					return "Counter";
 				}
 			}
-			return objectType;
+			else
+			{
+				if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+				{
+					return "BarbedWireB";
+				}
+				return "BarbedWire";
+			}
 		}
-		return objectType;
+		else
+		{
+			if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+			{
+				return "BarsB";
+			}
+			return "Bars";
+		}
 	}
 
 	public GameObject SpawnObjectReal(string objectRealName, GameObject objectRealPrefab, Vector3 spawnPosition)
@@ -2779,7 +2776,7 @@ public class PoolsScene : MonoBehaviour
 		ObjectReal objectReal = null;
 		if (objectRealPool.objectIterator >= objectRealPool.objectCount)
 		{
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+			gameObject = Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 			objectReal = gameObject.GetComponent<ObjectReal>();
 			objectReal.dirtyObject = true;
 			objectRealPool.objectRealList.Add(objectReal);
@@ -2797,7 +2794,7 @@ public class PoolsScene : MonoBehaviour
 				objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
 				if (objectReal == null)
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
@@ -2824,7 +2821,7 @@ public class PoolsScene : MonoBehaviour
 				objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
 				if (objectReal == null)
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
@@ -2845,6 +2842,7 @@ public class PoolsScene : MonoBehaviour
 			}
 		}
 		objectRealPool.objectIterator++;
+		objectReal.savedName = objectRealName;
 		if (objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle)
 		{
 			objectRealPool.objectRealList.Remove(objectReal);
@@ -3044,7 +3042,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				else
 				{
-					global::UnityEngine.Object.Destroy(myObjectReal.nonQuestObjectMarker);
+					Object.Destroy(myObjectReal.nonQuestObjectMarker);
 				}
 			}
 			if (myObjectReal.talkText != null)
@@ -3070,11 +3068,11 @@ public class PoolsScene : MonoBehaviour
 			}
 			if (myObjectReal.questObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(myObjectReal.questObjectMarker);
+				Object.Destroy(myObjectReal.questObjectMarker);
 			}
 			if (myObjectReal.nonQuestObjectMarker != null)
 			{
-				global::UnityEngine.Object.Destroy(myObjectReal.nonQuestObjectMarker);
+				Object.Destroy(myObjectReal.nonQuestObjectMarker);
 			}
 		}
 		bool simpleObject = myObjectReal.simpleObject;
@@ -3091,7 +3089,10 @@ public class PoolsScene : MonoBehaviour
 		{
 			myObjectReal.objectMultObject.playersObserving.Clear();
 			myObjectReal.objectMultObject.clearObservers = true;
-			myObjectReal.objectMultObject.networkIdentity.RebuildObservers(true);
+			if (this.gc.levelType != "HomeBase" && !this.gc.justCameFromHomeBase && myObjectReal.objectMultObject.networkIdentity.netId != 0U)
+			{
+				NetworkServer.RebuildObservers(myObjectReal.objectMultObject.networkIdentity, false);
+			}
 			myObjectReal.objectMultObject.clearObservers = false;
 		}
 		if (myObjectReal.pathingHelper != null && !this.resettingPoolObjectRealChunk && myObjectReal.pathingHelper.gameObject.activeSelf)
@@ -3182,7 +3183,15 @@ public class PoolsScene : MonoBehaviour
 
 	public void RemoveObjectReal(ObjectReal myObjectReal)
 	{
-		ObjectRealPool objectRealPool = this.objectRealPoolDic[myObjectReal.objectName];
+		ObjectRealPool objectRealPool = null;
+		if (myObjectReal.objectName != "")
+		{
+			objectRealPool = this.objectRealPoolDic[myObjectReal.objectName];
+		}
+		else if (myObjectReal.savedName != "")
+		{
+			objectRealPool = this.objectRealPoolDic[myObjectReal.savedName];
+		}
 		this.ResetObjectReal(myObjectReal, objectRealPool);
 		if (this.gc.streamingWorld)
 		{
@@ -3216,7 +3225,7 @@ public class PoolsScene : MonoBehaviour
 			bool flag = false;
 			if (this.objectAgentIterator >= this.objectAgentCount)
 			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.objectAgentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+				gameObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.objectAgentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 				this.objectAgentListGo.Add(gameObject);
 				Agent component = gameObject.GetComponent<Agent>();
 				component.dirtyObject = true;
@@ -3235,7 +3244,7 @@ public class PoolsScene : MonoBehaviour
 				gameObject = this.objectAgentListGo[this.objectAgentIterator];
 				if (gameObject == null)
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+					gameObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 					this.agentLocalListGo.Add(gameObject);
 					Agent component2 = gameObject.GetComponent<Agent>();
 					component2.dirtyObject = true;
@@ -3268,7 +3277,7 @@ public class PoolsScene : MonoBehaviour
 			bool flag2 = false;
 			if (this.agentLocalIterator >= this.agentLocalCount)
 			{
-				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+				gameObject2 = Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 				this.agentLocalListGo.Add(gameObject2);
 				Agent component3 = gameObject2.GetComponent<Agent>();
 				component3.dirtyObject = true;
@@ -3281,7 +3290,7 @@ public class PoolsScene : MonoBehaviour
 				gameObject2 = this.agentLocalListGo[this.agentLocalIterator];
 				if (gameObject2 == null)
 				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+					gameObject2 = Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 					this.agentLocalListGo[this.agentLocalIterator] = gameObject2;
 					Agent component4 = gameObject2.GetComponent<Agent>();
 					component4.dirtyObject = true;
@@ -3309,13 +3318,17 @@ public class PoolsScene : MonoBehaviour
 		bool flag3 = false;
 		if (this.agentIterator >= this.agentCount)
 		{
-			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+			gameObject3 = Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 			this.agentListGo.Add(gameObject3);
 			Agent component5 = gameObject3.GetComponent<Agent>();
 			component5.dirtyObject = true;
 			this.agentList.Add(component5);
 			this.agentCount++;
 			flag3 = true;
+			if (this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.GetObjectNetID(component5));
+			}
 			if (this.gc.loadComplete && this.gc.streamingWorld)
 			{
 				string text4 = "Instantiate Agent: ";
@@ -3338,11 +3351,15 @@ public class PoolsScene : MonoBehaviour
 				gameObject3 = this.agentListGo[this.agentIterator];
 				if (gameObject3 == null)
 				{
-					gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+					gameObject3 = Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 					this.agentLocalListGo[this.agentLocalIterator] = gameObject3;
 					Agent component6 = gameObject3.GetComponent<Agent>();
 					component6.dirtyObject = true;
 					this.agentLocalList[this.agentLocalIterator] = component6;
+					if (this.gc.multiplayerMode)
+					{
+						base.StartCoroutine(this.GetObjectNetID(component6));
+					}
 					string text5 = "Pool Agent Null, created new agent: ";
 					Agent agent8 = component6;
 					Debug.LogError(text5 + ((agent8 != null) ? agent8.ToString() : null));
@@ -3364,6 +3381,13 @@ public class PoolsScene : MonoBehaviour
 		return gameObject3;
 	}
 
+	public IEnumerator GetObjectNetID(PlayfieldObject myObject)
+	{
+		yield return null;
+		myObject.objectNetID = myObject.networkIdentity.netId;
+		yield break;
+	}
+
 	private IEnumerator Testt(GameObject myObject)
 	{
 		yield return null;
@@ -3376,18 +3400,17 @@ public class PoolsScene : MonoBehaviour
 		{
 			yield return null;
 		}
-		string[] array = new string[8];
-		array[0] = "GOT: ";
-		array[1] = myAgent.GetComponent<NetworkIdentity>().netId.ToString();
-		array[2] = " - ";
-		array[3] = ((myObject != null) ? myObject.ToString() : null);
-		array[4] = " - ";
-		array[5] = myAgent.agentName;
-		array[6] = " - ";
-		int num = 7;
-		NetworkInstanceId objectNetID = myAgent.objectNetID;
-		array[num] = objectNetID.ToString();
-		Debug.LogError(string.Concat(array));
+		Debug.LogError(string.Concat(new string[]
+		{
+			"GOT: ",
+			myAgent.GetComponent<NetworkIdentity>().netId.ToString(),
+			" - ",
+			(myObject != null) ? myObject.ToString() : null,
+			" - ",
+			myAgent.agentName,
+			" - ",
+			myAgent.objectNetID.ToString()
+		}));
 		yield return null;
 		yield break;
 	}
@@ -3533,7 +3556,7 @@ public class PoolsScene : MonoBehaviour
 				if (callClientToRemove)
 				{
 					myAgent.statusEffects.Disappear(false, true);
-					myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
+					myAgent.objectMult.RpcDisappearWarZoneSpecial();
 				}
 				else
 				{
@@ -3836,7 +3859,7 @@ public class PoolsScene : MonoBehaviour
 					}
 					else
 					{
-						global::UnityEngine.Object.Destroy(myAgent.nonQuestObjectMarker);
+						Object.Destroy(myAgent.nonQuestObjectMarker);
 					}
 				}
 				if (myAgent.talkText != null)
@@ -3875,7 +3898,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				if (myAgent.extraLight != null)
 				{
-					global::UnityEngine.Object.Destroy(myAgent.extraLight);
+					Object.Destroy(myAgent.extraLight);
 				}
 				if (myAgent.hasProtector)
 				{
@@ -3888,11 +3911,11 @@ public class PoolsScene : MonoBehaviour
 				}
 				if (myAgent.questObjectMarker != null)
 				{
-					global::UnityEngine.Object.Destroy(myAgent.questObjectMarker);
+					Object.Destroy(myAgent.questObjectMarker);
 				}
 				if (myAgent.nonQuestObjectMarker != null)
 				{
-					global::UnityEngine.Object.Destroy(myAgent.nonQuestObjectMarker);
+					Object.Destroy(myAgent.nonQuestObjectMarker);
 				}
 			}
 			myAgent.RevertAllVars();
@@ -3958,7 +3981,10 @@ public class PoolsScene : MonoBehaviour
 			{
 				myAgent.objectMultAgent.playersObserving.Clear();
 				myAgent.objectMultAgent.clearObservers = true;
-				myAgent.objectMultAgent.networkIdentity.RebuildObservers(true);
+				if (myAgent.objectMultAgent.networkIdentity.netId != 0U)
+				{
+					NetworkServer.RebuildObservers(myAgent.objectMultAgent.networkIdentity, false);
+				}
 				myAgent.objectMultAgent.clearObservers = false;
 			}
 			if (!this.gc.levelTransitioning)
@@ -4037,7 +4063,7 @@ public class PoolsScene : MonoBehaviour
 			obj.SetActive(false);
 			if (this.gc.serverPlayer && callClientToRemove)
 			{
-				obj.GetComponent<ObjectMultPlayfield>().CallRpcDisappearWarZoneSpecial();
+				obj.GetComponent<ObjectMultPlayfield>().RpcDisappearWarZoneSpecial();
 			}
 		}
 		else if (obj.CompareTag("ObjectReal"))
@@ -4046,7 +4072,7 @@ public class PoolsScene : MonoBehaviour
 			obj.SetActive(false);
 			if (this.gc.serverPlayer && callClientToRemove)
 			{
-				obj.GetComponent<ObjectMultPlayfield>().CallRpcDisappearWarZoneSpecial();
+				obj.GetComponent<ObjectMultPlayfield>().RpcDisappearWarZoneSpecial();
 			}
 		}
 		base.StartCoroutine(this.WaitToRemovePlayfieldObject(obj));
@@ -4083,7 +4109,7 @@ public class PoolsScene : MonoBehaviour
 		yield break;
 	}
 
-	public GameObject SpawnAgentClient(Vector3 position, NetworkHash128 assetId)
+	public GameObject SpawnAgentClient(Vector3 position, uint assetId)
 	{
 		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
 		{
@@ -4100,7 +4126,7 @@ public class PoolsScene : MonoBehaviour
 			Agent component = spawned.GetComponent<Agent>();
 			if (component.playerColor != 0)
 			{
-				global::UnityEngine.Object.Destroy(spawned);
+				Object.Destroy(spawned);
 				return;
 			}
 			if (component.gameObject.activeSelf)
@@ -4110,7 +4136,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public GameObject SpawnItemClient(Vector3 position, NetworkHash128 assetId)
+	public GameObject SpawnItemClient(Vector3 position, uint assetId)
 	{
 		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
 		{
@@ -4139,7 +4165,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public GameObject SpawnFactoryObjectClient(Vector3 position, NetworkHash128 assetId)
+	public GameObject SpawnFactoryObjectClient(Vector3 position, uint assetId)
 	{
 		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
 		{
@@ -4168,7 +4194,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public GameObject SpawnFireClient(Vector3 position, NetworkHash128 assetId)
+	public GameObject SpawnFireClient(Vector3 position, uint assetId)
 	{
 		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
 		{
@@ -4177,10 +4203,7 @@ public class PoolsScene : MonoBehaviour
 		}
 		string text = "SpawnFireClient: ";
 		Vector3 vector = position;
-		string text2 = vector.ToString();
-		string text3 = " - ";
-		NetworkHash128 networkHash = assetId;
-		Debug.Log(text + text2 + text3 + networkHash.ToString());
+		Debug.Log(text + vector.ToString() + " - " + assetId.ToString());
 		GameObject gameObject = this.gc.spawnerMain.firePrefab.Spawn(position).gameObject;
 		Fire component = gameObject.GetComponent<Fire>();
 		base.StartCoroutine(this.SetupFire(component));
@@ -4202,7 +4225,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public GameObject SpawnGasClient(Vector3 position, NetworkHash128 assetId)
+	public GameObject SpawnGasClient(Vector3 position, uint assetId)
 	{
 		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
 		{
@@ -4230,7 +4253,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public GameObject SpawnObjectRealClient(Vector3 position, NetworkHash128 assetId)
+	public GameObject SpawnObjectRealClient(Vector3 position, uint assetId)
 	{
 		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
 		{
@@ -4246,14 +4269,14 @@ public class PoolsScene : MonoBehaviour
 		if (!this.gc.loadLevel.quittingToMainMenu)
 		{
 			ObjectReal component = spawned.GetComponent<ObjectReal>();
-			if (component.objectName != "")
+			if (component.gameObject.activeSelf && (component.objectName != "" || component.savedName != ""))
 			{
 				this.RemoveObjectReal(component);
 			}
 		}
 	}
 
-	public delegate GameObject SpawnDelegate(Vector3 position, NetworkHash128 assetId);
+	public delegate GameObject SpawnDelegate(Vector3 position, uint assetId);
 
 	public delegate void UnSpawnDelegate(GameObject spawned);
 }

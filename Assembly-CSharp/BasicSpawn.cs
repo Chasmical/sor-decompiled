@@ -275,7 +275,7 @@ public class BasicSpawn : MonoBehaviour
 				}
 			}
 		}
-		int num6 = global::UnityEngine.Random.Range(0, 101);
+		int num6 = Random.Range(0, 101);
 		if (num6 <= spawnerBasic.spawnChance && spawnerBasic.allOrNothingYes != 2 && spawnerBasic.allOrNothingYes2 != 2 && spawnerBasic.scenarioYes != 2 && spawnerBasic.scenarioYes2 != 2)
 		{
 			flag = true;
@@ -549,92 +549,90 @@ public class BasicSpawn : MonoBehaviour
 		}
 		vector = new Vector2(startingChunkReal.transform.position.x, startingChunkReal.transform.position.y) + vector3;
 		string spawnerType = spawnerBasic.spawnerType;
-		if (spawnerType != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
+		if (num <= 701293109U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
-			if (num <= 701293109U)
+			if (num != 47067171U)
 			{
-				if (num != 47067171U)
+				if (num != 526680070U)
 				{
-					if (num != 526680070U)
-					{
-						if (num != 701293109U)
-						{
-							return;
-						}
-						if (!(spawnerType == "Wall"))
-						{
-							return;
-						}
-						this.basicWall.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
-						return;
-					}
-					else
-					{
-						if (!(spawnerType == "Item"))
-						{
-							return;
-						}
-						this.basicItem.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
-						return;
-					}
-				}
-				else
-				{
-					if (!(spawnerType == "PatrolPoint"))
+					if (num != 701293109U)
 					{
 						return;
 					}
-					this.basicPatrolPoint.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
-				}
-			}
-			else if (num <= 2329082063U)
-			{
-				if (num != 1587810493U)
-				{
-					if (num != 2329082063U)
+					if (!(spawnerType == "Wall"))
 					{
 						return;
 					}
-					if (!(spawnerType == "Light"))
-					{
-						return;
-					}
-					this.basicLight.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+					this.basicWall.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
 					return;
 				}
 				else
 				{
-					if (!(spawnerType == "Floor"))
+					if (!(spawnerType == "Item"))
 					{
 						return;
 					}
-					this.basicFloor.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+					this.basicItem.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
 					return;
 				}
 			}
-			else if (num != 3851314394U)
+			else
 			{
-				if (num != 4121228870U)
+				if (!(spawnerType == "PatrolPoint"))
 				{
 					return;
 				}
-				if (!(spawnerType == "Agent"))
+				this.basicPatrolPoint.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+				return;
+			}
+		}
+		else if (num <= 2329082063U)
+		{
+			if (num != 1587810493U)
+			{
+				if (num != 2329082063U)
 				{
 					return;
 				}
-				this.basicAgent.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+				if (!(spawnerType == "Light"))
+				{
+					return;
+				}
+				this.basicLight.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
 				return;
 			}
 			else
 			{
-				if (!(spawnerType == "Object"))
+				if (!(spawnerType == "Floor"))
 				{
 					return;
 				}
-				this.basicObject.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+				this.basicFloor.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
 				return;
 			}
+		}
+		else if (num != 3851314394U)
+		{
+			if (num != 4121228870U)
+			{
+				return;
+			}
+			if (!(spawnerType == "Agent"))
+			{
+				return;
+			}
+			this.basicAgent.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+			return;
+		}
+		else
+		{
+			if (!(spawnerType == "Object"))
+			{
+				return;
+			}
+			this.basicObject.Spawn(spawnerBasic, spawnerName, vector, vector2, startingChunkReal);
+			return;
 		}
 	}
 }

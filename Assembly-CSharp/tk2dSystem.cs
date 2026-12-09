@@ -39,7 +39,7 @@ public class tk2dSystem : ScriptableObject
 				{
 					tk2dSystem._inst = ScriptableObject.CreateInstance<tk2dSystem>();
 				}
-				global::UnityEngine.Object.DontDestroyOnLoad(tk2dSystem._inst);
+				Object.DontDestroyOnLoad(tk2dSystem._inst);
 			}
 			return tk2dSystem._inst;
 		}
@@ -97,7 +97,7 @@ public class tk2dSystem : ScriptableObject
 		return null;
 	}
 
-	private T LoadResourceByGUIDImpl<T>(string guid) where T : global::UnityEngine.Object
+	private T LoadResourceByGUIDImpl<T>(string guid) where T : Object
 	{
 		tk2dResource tk2dResource = Resources.Load("tk2d/tk2d_" + guid, typeof(tk2dResource)) as tk2dResource;
 		if (tk2dResource != null)
@@ -107,7 +107,7 @@ public class tk2dSystem : ScriptableObject
 		return default(T);
 	}
 
-	private T LoadResourceByNameImpl<T>(string name) where T : global::UnityEngine.Object
+	private T LoadResourceByNameImpl<T>(string name) where T : Object
 	{
 		for (int i = 0; i < this.allResourceEntries.Length; i++)
 		{
@@ -119,12 +119,12 @@ public class tk2dSystem : ScriptableObject
 		return default(T);
 	}
 
-	public static T LoadResourceByGUID<T>(string guid) where T : global::UnityEngine.Object
+	public static T LoadResourceByGUID<T>(string guid) where T : Object
 	{
 		return tk2dSystem.inst.LoadResourceByGUIDImpl<T>(guid);
 	}
 
-	public static T LoadResourceByName<T>(string guid) where T : global::UnityEngine.Object
+	public static T LoadResourceByName<T>(string guid) where T : Object
 	{
 		return tk2dSystem.inst.LoadResourceByNameImpl<T>(guid);
 	}

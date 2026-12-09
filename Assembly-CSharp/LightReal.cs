@@ -19,8 +19,6 @@ public class LightReal : MonoBehaviour
 
 	public Agent playerAgent4;
 
-	public Light myLight;
-
 	public MeshRenderer myMeshRenderer;
 
 	public int lightRange;
@@ -66,7 +64,6 @@ public class LightReal : MonoBehaviour
 		this.playerAgent2 = this.gc.playerAgent2;
 		this.playerAgent3 = this.gc.playerAgent3;
 		this.playerAgent4 = this.gc.playerAgent4;
-		this.myLight = base.GetComponent<Light>();
 		this.myMeshRenderer = base.GetComponent<MeshRenderer>();
 		GameController gameController = this.gc;
 		int lightRealCount = gameController.lightRealCount;

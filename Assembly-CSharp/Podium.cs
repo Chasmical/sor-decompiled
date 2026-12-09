@@ -78,7 +78,7 @@ public class Podium : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null && buttonText == "MakeSpeech")
+		if (buttonText == "MakeSpeech")
 		{
 			this.MakeSpeech(this.interactingAgent);
 			return;
@@ -89,7 +89,7 @@ public class Podium : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "MakeSpeech")
+		if (!this.noMoreObjectActions && myAction == "MakeSpeech")
 		{
 			this.MakeSpeech(causerAgent);
 		}

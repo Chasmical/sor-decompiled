@@ -170,11 +170,11 @@ public class GasVent : ObjectReal
 		{
 			if (this.gc.streamingWorld)
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 			}
 			else
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			}
 			string text = this.gc.rnd.RandomSelect("FumigatingHideout", "Scenarios");
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
@@ -227,11 +227,11 @@ public class GasVent : ObjectReal
 			{
 				if (this.gc.streamingWorld)
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 				}
 				else
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				}
 				this.initialContents = this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "Confused" });
 				this.contents.Add(this.initialContents);
@@ -293,7 +293,7 @@ public class GasVent : ObjectReal
 			base.RemoveAgentInterests();
 			this.gc.playfieldObjectDic.Remove(this.UID);
 			this.gc.objectRealList.Remove(this);
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 		}
 		yield break;
 	}

@@ -152,63 +152,61 @@ public class AugmentationBooth : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (!(buttonText == "UpgradeTrait"))
 		{
-			if (!(buttonText == "UpgradeTrait"))
+			if (!(buttonText == "RemoveTrait"))
 			{
-				if (!(buttonText == "RemoveTrait"))
+				if (!(buttonText == "ChangeTraitRandom"))
 				{
-					if (buttonText == "ChangeTraitRandom")
-					{
-						this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
-						if (this.gc.streamingWorld)
-						{
-							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
-						}
-						else
-						{
-							global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
-						}
-						this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsChangeTraitRandom();
-						if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
-						{
-							this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("ChangeTraitRandom", null);
-							return;
-						}
-						this.interactingAgent.SayDialogue("CantChangeTraitRandom");
-						base.StopInteraction();
-						return;
-					}
-				}
-				else
-				{
-					this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
-					this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsRemoveTrait();
-					if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
-					{
-						this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("RemoveTrait", null);
-						return;
-					}
-					this.interactingAgent.SayDialogue("CantRemoveTrait");
 					base.StopInteraction();
 					return;
 				}
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
+				if (this.gc.streamingWorld)
+				{
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				}
+				else
+				{
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				}
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsChangeTraitRandom();
+				if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
+				{
+					this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("ChangeTraitRandom", null);
+					return;
+				}
+				this.interactingAgent.SayDialogue("CantChangeTraitRandom");
+				base.StopInteraction();
+				return;
 			}
 			else
 			{
 				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
-				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsUpgradeTrait();
+				this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsRemoveTrait();
 				if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
 				{
-					this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("UpgradeTrait", null);
+					this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("RemoveTrait", null);
 					return;
 				}
-				this.interactingAgent.SayDialogue("CantUpgradeTrait");
+				this.interactingAgent.SayDialogue("CantRemoveTrait");
 				base.StopInteraction();
 				return;
 			}
 		}
-		base.StopInteraction();
+		else
+		{
+			this.interactingAgent.mainGUI.scrollingMenuPersonalScript.agent = this.interactingAgent;
+			this.interactingAgent.mainGUI.scrollingMenuPersonalScript.GetTraitsUpgradeTrait();
+			if (this.interactingAgent.mainGUI.scrollingMenuPersonalScript.customTraitList.Count > 0)
+			{
+				this.interactingAgent.mainGUI.ShowScrollingMenuPersonal("UpgradeTrait", null);
+				return;
+			}
+			this.interactingAgent.SayDialogue("CantUpgradeTrait");
+			base.StopInteraction();
+			return;
+		}
 	}
 
 	public override void CollectPart()

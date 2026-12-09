@@ -55,10 +55,10 @@ namespace Light2D.Examples
 			this._mainCamera = Camera.main;
 			if (this.RandomSeed)
 			{
-				Point2 point = Point2.Round(global::UnityEngine.Object.FindObjectOfType<Spacecraft>().MainRigidbody.position);
+				Point2 point = Point2.Round(Object.FindObjectOfType<Spacecraft>().MainRigidbody.position);
 				do
 				{
-					this.Seed = global::UnityEngine.Random.Range(-9999999, 9999999);
+					this.Seed = Random.Range(-9999999, 9999999);
 					this.InitRandom();
 					this._collMapPoints.Clear();
 				}
@@ -155,7 +155,7 @@ namespace Light2D.Examples
 					GameObject gameObject = this._tiles[point2];
 					if (point2.x < point3.x - num4 || point2.x > point3.x + num4 || point2.y < point3.y - num3 || point2.y > point3.y + num3)
 					{
-						global::UnityEngine.Object.Destroy(gameObject);
+						Object.Destroy(gameObject);
 						this._tiles.Remove(point2);
 						yield return null;
 					}
@@ -180,7 +180,7 @@ namespace Light2D.Examples
 			this._triangles.Clear();
 			this._lightAbsorptionColors.Clear();
 			this._lightEmissionColors.Clear();
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.MeshObjectPrefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(this.MeshObjectPrefab);
 			gameObject.name = string.Concat(new string[]
 			{
 				"Block Mesh { X = ",
@@ -210,7 +210,7 @@ namespace Light2D.Examples
 					BlockSetProfile.BlockInfo blockInfo = array[x, y].BlockInfo;
 					if (blockInfo.AditionalObjectPrefab != null && blockInfo.AditionalObjectProbability >= simpleRNG.value)
 					{
-						GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(blockInfo.AditionalObjectPrefab);
+						GameObject gameObject2 = Object.Instantiate<GameObject>(blockInfo.AditionalObjectPrefab);
 						gameObject2.transform.parent = transform;
 						gameObject2.transform.localPosition = blockInfo.AditionalObjectPrefab.transform.position.WithXY((float)x + 0.5f, (float)y + 0.5f);
 					}
@@ -279,11 +279,11 @@ namespace Light2D.Examples
 					boxCollider2D2.offset = new Vector2(0.5f, (float)num3 + boxCollider2D2.size.y / 2f);
 				}
 			}
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.LightObstaclesPrefab);
+			GameObject gameObject3 = Object.Instantiate<GameObject>(this.LightObstaclesPrefab);
 			gameObject3.transform.parent = transform;
 			gameObject3.transform.localPosition = Vector3.zero;
 			gameObject3.GetComponent<MeshFilter>().mesh = this.ChunkMeshFromColors(this._lightAbsorptionColors);
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.AmbientLightPrefab);
+			GameObject gameObject4 = Object.Instantiate<GameObject>(this.AmbientLightPrefab);
 			gameObject4.transform.parent = transform;
 			gameObject4.transform.localPosition = Vector3.zero;
 			gameObject4.GetComponent<MeshFilter>().mesh = this.ChunkMeshFromColors(this._lightEmissionColors);
@@ -444,7 +444,7 @@ namespace Light2D.Examples
 		{
 			foreach (KeyValuePair<Point2, GameObject> keyValuePair in this._tiles)
 			{
-				global::UnityEngine.Object.Destroy(keyValuePair.Value);
+				Object.Destroy(keyValuePair.Value);
 			}
 			this._tiles.Clear();
 		}

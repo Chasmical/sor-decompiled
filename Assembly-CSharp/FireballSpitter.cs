@@ -126,48 +126,45 @@ public class FireballSpitter : ObjectReal
 		this.originalPosition = this.tr.position;
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		}
-		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
-		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
+		this.state0Time = Random.Range(1f, 3f);
+		this.state1Time = Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							num = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						num = 270f;
+						num = 90f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
-					this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
+					num = 270f;
+					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 			}
 			else
 			{
-				num = 0f;
-				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
+				num = 180f;
+				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
 			}
+		}
+		else
+		{
+			num = 0f;
+			this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -271,33 +268,30 @@ public class FireballSpitter : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 	}
@@ -575,33 +569,30 @@ public class FireballSpitter : ObjectReal
 		this.gc.audioHandler.Play(this, "SpitFireball");
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							num = 90f;
-						}
-					}
-					else
-					{
-						num = 270f;
+						num = 90f;
 					}
 				}
 				else
 				{
-					num = 180f;
+					num = 270f;
 				}
 			}
 			else
 			{
-				num = 0f;
+				num = 180f;
 			}
+		}
+		else
+		{
+			num = 0f;
 		}
 		bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		bullet.movement.MoveForwardTransform(0.48f);
@@ -609,7 +600,7 @@ public class FireballSpitter : ObjectReal
 		{
 			if (this.gc.serverPlayer)
 			{
-				bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
+				bullet.bulletNetID = Random.Range(0, 10000);
 				return;
 			}
 			bullet.bulletNetID = bulletNetID;
@@ -622,33 +613,30 @@ public class FireballSpitter : ObjectReal
 		{
 			Vector2 vector = new Vector2(0f, 0f);
 			string text = this.movementDirection;
-			if (text != null)
+			if (!(text == "N"))
 			{
-				if (!(text == "N"))
+				if (!(text == "S"))
 				{
-					if (!(text == "S"))
+					if (!(text == "E"))
 					{
-						if (!(text == "E"))
+						if (text == "W")
 						{
-							if (text == "W")
-							{
-								vector -= Vector2.right;
-							}
-						}
-						else
-						{
-							vector += Vector2.right;
+							vector -= Vector2.right;
 						}
 					}
 					else
 					{
-						vector -= Vector2.up;
+						vector += Vector2.right;
 					}
 				}
 				else
 				{
-					vector += Vector2.up;
+					vector -= Vector2.up;
 				}
+			}
+			else
+			{
+				vector += Vector2.up;
 			}
 			this.tr.Translate(vector * Time.deltaTime * 3f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);

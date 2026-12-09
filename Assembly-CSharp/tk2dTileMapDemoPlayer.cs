@@ -124,7 +124,7 @@ public class tk2dTileMapDemoPlayer : MonoBehaviour
 
 	private void OnTriggerEnter(Collider other)
 	{
-		global::UnityEngine.Object.Destroy(other.gameObject);
+		Object.Destroy(other.gameObject);
 		this.score++;
 		this.textMesh.text = this.score.ToString();
 		this.textMesh.Commit();
@@ -132,7 +132,7 @@ public class tk2dTileMapDemoPlayer : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		global::UnityEngine.Object.Destroy(other.gameObject);
+		Object.Destroy(other.gameObject);
 		this.score++;
 		this.textMesh.text = this.score.ToString();
 		this.textMesh.Commit();

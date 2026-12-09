@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,8 @@ namespace Rewired.Demos
 		private const string category = "Default";
 
 		private const string layout = "Default";
+
+		private const string uiCategory = "UI";
 
 		private InputMapper inputMapper = new InputMapper();
 
@@ -137,13 +140,13 @@ namespace Rewired.Demos
 		{
 			foreach (object obj in this.actionGroupTransform)
 			{
-				global::UnityEngine.Object.Destroy(((Transform)obj).gameObject);
+				Object.Destroy(((Transform)obj).gameObject);
 			}
 			foreach (object obj2 in this.fieldGroupTransform)
 			{
-				global::UnityEngine.Object.Destroy(((Transform)obj2).gameObject);
+				Object.Destroy(((Transform)obj2).gameObject);
 			}
-			foreach (InputAction inputAction in ReInput.mapping.Actions)
+			foreach (InputAction inputAction in ReInput.mapping.ActionsInCategory("Default"))
 			{
 				if (inputAction.type == InputActionType.Axis)
 				{
@@ -161,11 +164,11 @@ namespace Rewired.Demos
 
 		private void CreateUIRow(InputAction action, AxisRange actionRange, string label)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.textPrefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(this.textPrefab);
 			gameObject.transform.SetParent(this.actionGroupTransform);
 			gameObject.transform.SetAsLastSibling();
 			gameObject.GetComponent<Text>().text = label;
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.buttonPrefab);
+			GameObject gameObject2 = Object.Instantiate<GameObject>(this.buttonPrefab);
 			gameObject2.transform.SetParent(this.fieldGroupTransform);
 			gameObject2.transform.SetAsLastSibling();
 			this.rows.Add(new SimpleControlRemapping.Row
@@ -227,6 +230,12 @@ namespace Rewired.Demos
 			{
 				return;
 			}
+			base.StartCoroutine(this.StartListeningDelayed(index, actionElementMapToReplaceId));
+		}
+
+		private IEnumerator StartListeningDelayed(int index, int actionElementMapToReplaceId)
+		{
+			yield return new WaitForSeconds(0.1f);
 			this.inputMapper.Start(new InputMapper.Context
 			{
 				actionId = this.rows[index].action.id,
@@ -234,7 +243,9 @@ namespace Rewired.Demos
 				actionRange = this.rows[index].actionRange,
 				actionElementMapToReplace = this.controllerMap.GetElementMap(actionElementMapToReplaceId)
 			});
+			this.player.controllers.maps.SetMapsEnabled(false, "UI");
 			this.statusUIText.text = "Listening...";
+			yield break;
 		}
 
 		private void OnControllerChanged(ControllerStatusChangedEventArgs args)
@@ -250,6 +261,7 @@ namespace Rewired.Demos
 		private void OnStopped(InputMapper.StoppedEventData data)
 		{
 			this.statusUIText.text = string.Empty;
+			this.player.controllers.maps.SetMapsEnabled(true, "UI");
 		}
 
 		private class Row

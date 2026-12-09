@@ -275,109 +275,106 @@ public class ATMMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+		if (num <= 703927803U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
-			if (num <= 703927803U)
+			if (num <= 151015598U)
 			{
-				if (num <= 151015598U)
+				if (num != 76147087U)
 				{
-					if (num != 76147087U)
+					if (num == 151015598U)
 					{
-						if (num == 151015598U)
+						if (buttonText == "PayCops")
 						{
-							if (buttonText == "PayCops")
-							{
-								this.PayCops();
-								base.StopInteraction();
-								return;
-							}
-						}
-					}
-					else if (buttonText == "PayBackDebt")
-					{
-						this.PayBackDebt();
-						base.StopInteraction();
-						return;
-					}
-				}
-				else if (num != 679550631U)
-				{
-					if (num != 696556238U)
-					{
-						if (num == 703927803U)
-						{
-							if (buttonText == "FundResearch")
-							{
-								this.FundResearch();
-								base.StopInteraction();
-								return;
-							}
-						}
-					}
-					else if (buttonText == "DeliverPackage")
-					{
-						this.DeliverPackage(this.interactingAgent, false, false, 0);
-						base.StopInteraction();
-						return;
-					}
-				}
-				else if (buttonText == "SpitOutMoney")
-				{
-					this.gc.audioHandler.Play(this.interactingAgent, "Success");
-					this.SpitOutMoney(this.interactingAgent);
-					base.StopInteraction();
-					return;
-				}
-			}
-			else if (num <= 2364254950U)
-			{
-				if (num != 2146114034U)
-				{
-					if (num == 2364254950U)
-					{
-						if (buttonText == "DestroyItem")
-						{
-							this.destroyingItem = true;
-							base.ShowNPCChest();
-							return;
-						}
-					}
-				}
-				else if (buttonText == "PutMoneyTowardHome")
-				{
-					this.PutMoneyTowardHome();
-					base.StopInteraction();
-					return;
-				}
-			}
-			else if (num != 2375140201U)
-			{
-				if (num != 3668633549U)
-				{
-					if (num == 3758163014U)
-					{
-						if (buttonText == "WithdrawInvestment")
-						{
-							this.WithdrawInvestment();
+							this.PayCops();
 							base.StopInteraction();
 							return;
 						}
 					}
 				}
-				else if (buttonText == "StoreItem")
+				else if (buttonText == "PayBackDebt")
 				{
-					base.ShowUseOn("StoreItem");
-					base.Say("ATMInstruction");
+					this.PayBackDebt();
+					base.StopInteraction();
 					return;
 				}
 			}
-			else if (buttonText == "RetrieveStoredItem")
+			else if (num != 679550631U)
 			{
-				this.destroyingItem = false;
-				base.ShowNPCChest();
+				if (num != 696556238U)
+				{
+					if (num == 703927803U)
+					{
+						if (buttonText == "FundResearch")
+						{
+							this.FundResearch();
+							base.StopInteraction();
+							return;
+						}
+					}
+				}
+				else if (buttonText == "DeliverPackage")
+				{
+					this.DeliverPackage(this.interactingAgent, false, false, 0);
+					base.StopInteraction();
+					return;
+				}
+			}
+			else if (buttonText == "SpitOutMoney")
+			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
+				this.SpitOutMoney(this.interactingAgent);
+				base.StopInteraction();
 				return;
 			}
+		}
+		else if (num <= 2364254950U)
+		{
+			if (num != 2146114034U)
+			{
+				if (num == 2364254950U)
+				{
+					if (buttonText == "DestroyItem")
+					{
+						this.destroyingItem = true;
+						base.ShowNPCChest();
+						return;
+					}
+				}
+			}
+			else if (buttonText == "PutMoneyTowardHome")
+			{
+				this.PutMoneyTowardHome();
+				base.StopInteraction();
+				return;
+			}
+		}
+		else if (num != 2375140201U)
+		{
+			if (num != 3668633549U)
+			{
+				if (num == 3758163014U)
+				{
+					if (buttonText == "WithdrawInvestment")
+					{
+						this.WithdrawInvestment();
+						base.StopInteraction();
+						return;
+					}
+				}
+			}
+			else if (buttonText == "StoreItem")
+			{
+				base.ShowUseOn("StoreItem");
+				base.Say("ATMInstruction");
+				return;
+			}
+		}
+		else if (buttonText == "RetrieveStoredItem")
+		{
+			this.destroyingItem = false;
+			base.ShowNPCChest();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -385,7 +382,7 @@ public class ATMMachine : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
 			if (num <= 793595758U)
@@ -691,7 +688,7 @@ public class ATMMachine : ObjectReal
 			}
 			if (!this.specialInvDatabase.hasEmptySlotForItem(item))
 			{
-				int num = global::UnityEngine.Random.Range(0, this.specialInvDatabase.InvItemList.Count);
+				int num = Random.Range(0, this.specialInvDatabase.InvItemList.Count);
 				if (this.specialInvDatabase.InvItemList[num] != null)
 				{
 					this.specialInvDatabase.DestroyItem(this.specialInvDatabase.InvItemList[num]);
@@ -761,42 +758,39 @@ public class ATMMachine : ObjectReal
 			invItem.ItemSetup(false);
 			if (this.gc.streamingWorld)
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 			}
 			else
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			}
-			invItem.invItemCount = global::UnityEngine.Random.Range(10, 41);
+			invItem.invItemCount = Random.Range(10, 41);
 			Vector3 position = this.tr.position;
 			string direction = base.direction;
-			if (direction != null)
+			if (!(direction == "N"))
 			{
-				if (!(direction == "N"))
+				if (!(direction == "S"))
 				{
-					if (!(direction == "S"))
+					if (!(direction == "E"))
 					{
-						if (!(direction == "E"))
+						if (direction == "W")
 						{
-							if (direction == "W")
-							{
-								position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
-							}
-						}
-						else
-						{
-							position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+							position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
 						}
 					}
 					else
 					{
-						position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+						position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
 					}
 				}
 				else
 				{
-					position = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, this.tr.position.z);
+					position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
 				}
+			}
+			else
+			{
+				position = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, this.tr.position.z);
 			}
 			this.gc.spawnerMain.SpillItem(position, invItem).startingOwner = 888;
 			return;
@@ -912,11 +906,11 @@ public class ATMMachine : ObjectReal
 					{
 						this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FindDeliveryAgent");
 					}
-					agent2 = list[global::UnityEngine.Random.Range(0, list.Count)];
+					agent2 = list[Random.Range(0, list.Count)];
 				}
 				else
 				{
-					agent2 = list[global::UnityEngine.Random.Range(0, list.Count)];
+					agent2 = list[Random.Range(0, list.Count)];
 					string text = "Chose Delivery Agent: ";
 					Agent agent3 = agent2;
 					Debug.Log(text + ((agent3 != null) ? agent3.ToString() : null));
@@ -925,7 +919,7 @@ public class ATMMachine : ObjectReal
 					myPlayer.oma.NetworkbigQuestTarget1 = "x";
 					if (this.gc.multiplayerMode)
 					{
-						this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Courier", false);
+						this.gc.playerAgent.objectMult.RpcCreateBigQuestMarker(agent2.objectNetID, "Courier", false);
 					}
 					agent2.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent2, myPlayer);
 				}
@@ -974,7 +968,7 @@ public class ATMMachine : ObjectReal
 			{
 				if (this.nonQuestObjectMarker != null)
 				{
-					global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+					Object.Destroy(this.nonQuestObjectMarker);
 				}
 				if (!flag)
 				{
@@ -1102,7 +1096,7 @@ public class ATMMachine : ObjectReal
 		this.gc.quests.bigQuestObjectList.Remove(this);
 		if (this.nonQuestObjectMarker != null)
 		{
-			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+			Object.Destroy(this.nonQuestObjectMarker);
 		}
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
@@ -1122,7 +1116,7 @@ public class ATMMachine : ObjectReal
 				agent.MinimapDisplay();
 				if (this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcRecreateQuestMarker(agent.objectNetID);
+					this.gc.playerAgent.objectMult.RpcRecreateQuestMarker(agent.objectNetID);
 				}
 			}
 		}
@@ -1140,7 +1134,7 @@ public class ATMMachine : ObjectReal
 		base.MinimapDisplay();
 		if (this.gc.multiplayerMode)
 		{
-			this.gc.playerAgent.objectMult.CallRpcRecreateQuestMarker(this.objectNetID);
+			this.gc.playerAgent.objectMult.RpcRecreateQuestMarker(this.objectNetID);
 		}
 	}
 

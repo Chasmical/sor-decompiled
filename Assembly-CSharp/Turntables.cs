@@ -268,39 +268,36 @@ public class Turntables : ObjectReal
 		{
 			bool interactingFar = this.interactingAgent.interactionHelper.interactingFar;
 		}
-		if (buttonText != null)
+		if (buttonText == "SpinRecords")
 		{
-			if (buttonText == "SpinRecords")
-			{
-				this.SpinRecords();
-				return;
-			}
-			if (buttonText == "PlayBadMusic")
-			{
-				this.PlayBadMusic();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "PlayBadMusic2")
-			{
-				this.PlayBadMusic2();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "PlayMayorEvidence")
-			{
-				this.PlayMayorEvidence(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.SpinRecords();
+			return;
 		}
+		if (buttonText == "PlayBadMusic")
+		{
+			this.PlayBadMusic();
+			base.StopInteraction();
+			return;
+		}
+		if (buttonText == "PlayBadMusic2")
+		{
+			this.PlayBadMusic2();
+			base.StopInteraction();
+			return;
+		}
+		if (!(buttonText == "PlayMayorEvidence"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.PlayMayorEvidence(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "SpinRecords"))
 			{

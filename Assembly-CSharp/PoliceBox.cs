@@ -116,28 +116,25 @@ public class PoliceBox : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "UseWrenchToDeactivate")
 		{
-			if (buttonText == "UseWrenchToDeactivate")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
-			if (buttonText == "HackTeleporterParameters")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.HackTeleporterParameters(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+			return;
 		}
+		if (!(buttonText == "HackTeleporterParameters"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.HackTeleporterParameters(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "UseWrenchToDeactivate"))
 			{
@@ -161,8 +158,7 @@ public class PoliceBox : ObjectReal
 			base.ShowObjectButtons();
 			return;
 		}
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null && invItemName == "Wrench")
+		if (this.operatingItem.invItemName == "Wrench")
 		{
 			this.UseWrenchToDeactivate();
 			base.StopInteraction();

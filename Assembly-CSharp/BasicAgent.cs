@@ -1,6 +1,6 @@
 ﻿using System;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class BasicAgent : MonoBehaviour
 {
@@ -142,7 +142,7 @@ public class BasicAgent : MonoBehaviour
 		}
 		else
 		{
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
+			gameObject = Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
 		}
 		Agent component = gameObject.GetComponent<Agent>();
 		gameObject.name = agentName + " (" + component.UID.ToString() + ")";
@@ -302,257 +302,254 @@ public class BasicAgent : MonoBehaviour
 			}
 		}
 		string direction = spawner.direction;
+		uint num8 = <PrivateImplementationDetails>.ComputeStringHash(direction);
 		string text3;
-		if (direction != null)
+		if (num8 <= 1778557231U)
 		{
-			uint num8 = <PrivateImplementationDetails>.ComputeStringHash(direction);
-			if (num8 <= 1778557231U)
+			if (num8 <= 702965234U)
 			{
-				if (num8 <= 702965234U)
+				if (num8 != 635854758U)
 				{
-					if (num8 != 635854758U)
+					if (num8 != 701244021U)
 					{
-						if (num8 != 701244021U)
+						if (num8 == 702965234U)
 						{
-							if (num8 == 702965234U)
+							if (direction == "NW")
 							{
-								if (direction == "NW")
+								int num9 = Random.Range(0, 2);
+								if (num9 == 0)
 								{
-									int num9 = global::UnityEngine.Random.Range(0, 2);
-									if (num9 == 0)
-									{
-										text3 = "N";
-										goto IL_117D;
-									}
-									if (num9 != 1)
-									{
-										text3 = "N";
-										goto IL_117D;
-									}
-									text3 = "W";
-									goto IL_117D;
+									text3 = "N";
+									goto IL_1176;
 								}
+								if (num9 != 1)
+								{
+									text3 = "N";
+									goto IL_1176;
+								}
+								text3 = "W";
+								goto IL_1176;
 							}
-						}
-						else if (direction == "EW")
-						{
-							int num9 = global::UnityEngine.Random.Range(0, 2);
-							if (num9 == 0)
-							{
-								text3 = "E";
-								goto IL_117D;
-							}
-							if (num9 != 1)
-							{
-								text3 = "E";
-								goto IL_117D;
-							}
-							text3 = "W";
-							goto IL_117D;
 						}
 					}
-					else if (direction == "NS")
+					else if (direction == "EW")
 					{
-						int num9 = global::UnityEngine.Random.Range(0, 2);
+						int num9 = Random.Range(0, 2);
 						if (num9 == 0)
 						{
-							text3 = "N";
-							goto IL_117D;
+							text3 = "E";
+							goto IL_1176;
 						}
 						if (num9 != 1)
 						{
-							text3 = "N";
-							goto IL_117D;
+							text3 = "E";
+							goto IL_1176;
 						}
-						text3 = "S";
-						goto IL_117D;
+						text3 = "W";
+						goto IL_1176;
 					}
 				}
-				else if (num8 <= 1241613430U)
+				else if (direction == "NS")
 				{
-					if (num8 != 937851900U)
-					{
-						if (num8 == 1241613430U)
-						{
-							if (direction == "SEW")
-							{
-								switch (global::UnityEngine.Random.Range(0, 3))
-								{
-								case 0:
-									text3 = "S";
-									goto IL_117D;
-								case 1:
-									text3 = "E";
-									goto IL_117D;
-								case 2:
-									text3 = "W";
-									goto IL_117D;
-								default:
-									text3 = "S";
-									goto IL_117D;
-								}
-							}
-						}
-					}
-					else if (direction == "NE")
-					{
-						int num9 = global::UnityEngine.Random.Range(0, 2);
-						if (num9 == 0)
-						{
-							text3 = "N";
-							goto IL_117D;
-						}
-						if (num9 != 1)
-						{
-							text3 = "N";
-							goto IL_117D;
-						}
-						text3 = "E";
-						goto IL_117D;
-					}
-				}
-				else if (num8 != 1543670565U)
-				{
-					if (num8 == 1778557231U)
-					{
-						if (direction == "SW")
-						{
-							int num9 = global::UnityEngine.Random.Range(0, 2);
-							if (num9 == 0)
-							{
-								text3 = "S";
-								goto IL_117D;
-							}
-							if (num9 != 1)
-							{
-								text3 = "S";
-								goto IL_117D;
-							}
-							text3 = "W";
-							goto IL_117D;
-						}
-					}
-				}
-				else if (direction == "SE")
-				{
-					int num9 = global::UnityEngine.Random.Range(0, 2);
+					int num9 = Random.Range(0, 2);
 					if (num9 == 0)
 					{
-						text3 = "S";
-						goto IL_117D;
+						text3 = "N";
+						goto IL_1176;
 					}
 					if (num9 != 1)
 					{
-						text3 = "S";
-						goto IL_117D;
+						text3 = "N";
+						goto IL_1176;
 					}
-					text3 = "E";
-					goto IL_117D;
+					text3 = "S";
+					goto IL_1176;
 				}
 			}
-			else if (num8 <= 2866064945U)
+			else if (num8 <= 1241613430U)
 			{
-				if (num8 != 2359882329U)
+				if (num8 != 937851900U)
 				{
-					if (num8 != 2594768995U)
+					if (num8 == 1241613430U)
 					{
-						if (num8 == 2866064945U)
+						if (direction == "SEW")
 						{
-							if (direction == "NEW")
+							switch (Random.Range(0, 3))
 							{
-								switch (global::UnityEngine.Random.Range(0, 3))
-								{
-								case 0:
-									text3 = "N";
-									goto IL_117D;
-								case 1:
-									text3 = "E";
-									goto IL_117D;
-								case 2:
-									text3 = "W";
-									goto IL_117D;
-								default:
-									text3 = "N";
-									goto IL_117D;
-								}
+							case 0:
+								text3 = "S";
+								goto IL_1176;
+							case 1:
+								text3 = "E";
+								goto IL_1176;
+							case 2:
+								text3 = "W";
+								goto IL_1176;
+							default:
+								text3 = "S";
+								goto IL_1176;
 							}
 						}
 					}
-					else if (direction == "NSW")
+				}
+				else if (direction == "NE")
+				{
+					int num9 = Random.Range(0, 2);
+					if (num9 == 0)
 					{
-						switch (global::UnityEngine.Random.Range(0, 3))
+						text3 = "N";
+						goto IL_1176;
+					}
+					if (num9 != 1)
+					{
+						text3 = "N";
+						goto IL_1176;
+					}
+					text3 = "E";
+					goto IL_1176;
+				}
+			}
+			else if (num8 != 1543670565U)
+			{
+				if (num8 == 1778557231U)
+				{
+					if (direction == "SW")
+					{
+						int num9 = Random.Range(0, 2);
+						if (num9 == 0)
 						{
-						case 0:
-							text3 = "N";
-							goto IL_117D;
-						case 1:
 							text3 = "S";
-							goto IL_117D;
-						case 2:
-							text3 = "W";
-							goto IL_117D;
-						default:
-							text3 = "N";
-							goto IL_117D;
+							goto IL_1176;
+						}
+						if (num9 != 1)
+						{
+							text3 = "S";
+							goto IL_1176;
+						}
+						text3 = "W";
+						goto IL_1176;
+					}
+				}
+			}
+			else if (direction == "SE")
+			{
+				int num9 = Random.Range(0, 2);
+				if (num9 == 0)
+				{
+					text3 = "S";
+					goto IL_1176;
+				}
+				if (num9 != 1)
+				{
+					text3 = "S";
+					goto IL_1176;
+				}
+				text3 = "E";
+				goto IL_1176;
+			}
+		}
+		else if (num8 <= 2866064945U)
+		{
+			if (num8 != 2359882329U)
+			{
+				if (num8 != 2594768995U)
+				{
+					if (num8 == 2866064945U)
+					{
+						if (direction == "NEW")
+						{
+							switch (Random.Range(0, 3))
+							{
+							case 0:
+								text3 = "N";
+								goto IL_1176;
+							case 1:
+								text3 = "E";
+								goto IL_1176;
+							case 2:
+								text3 = "W";
+								goto IL_1176;
+							default:
+								text3 = "N";
+								goto IL_1176;
+							}
 						}
 					}
 				}
-				else if (direction == "NSE")
+				else if (direction == "NSW")
 				{
-					switch (global::UnityEngine.Random.Range(0, 3))
+					switch (Random.Range(0, 3))
 					{
 					case 0:
 						text3 = "N";
-						goto IL_117D;
+						goto IL_1176;
 					case 1:
 						text3 = "S";
-						goto IL_117D;
+						goto IL_1176;
 					case 2:
-						text3 = "E";
-						goto IL_117D;
+						text3 = "W";
+						goto IL_1176;
 					default:
 						text3 = "N";
-						goto IL_117D;
+						goto IL_1176;
 					}
 				}
 			}
-			else if (num8 <= 3406561745U)
+			else if (direction == "NSE")
 			{
-				if (num8 != 3222007936U)
+				switch (Random.Range(0, 3))
 				{
-					if (num8 == 3406561745U)
-					{
-						if (direction == "N")
-						{
-							text3 = "N";
-							goto IL_117D;
-						}
-					}
-				}
-				else if (direction == "E")
-				{
+				case 0:
+					text3 = "N";
+					goto IL_1176;
+				case 1:
+					text3 = "S";
+					goto IL_1176;
+				case 2:
 					text3 = "E";
-					goto IL_117D;
+					goto IL_1176;
+				default:
+					text3 = "N";
+					goto IL_1176;
 				}
-			}
-			else if (num8 != 3524005078U)
-			{
-				if (num8 == 3591115554U)
-				{
-					if (direction == "S")
-					{
-						text3 = "S";
-						goto IL_117D;
-					}
-				}
-			}
-			else if (direction == "W")
-			{
-				text3 = "W";
-				goto IL_117D;
 			}
 		}
-		switch (global::UnityEngine.Random.Range(0, 4))
+		else if (num8 <= 3406561745U)
+		{
+			if (num8 != 3222007936U)
+			{
+				if (num8 == 3406561745U)
+				{
+					if (direction == "N")
+					{
+						text3 = "N";
+						goto IL_1176;
+					}
+				}
+			}
+			else if (direction == "E")
+			{
+				text3 = "E";
+				goto IL_1176;
+			}
+		}
+		else if (num8 != 3524005078U)
+		{
+			if (num8 == 3591115554U)
+			{
+				if (direction == "S")
+				{
+					text3 = "S";
+					goto IL_1176;
+				}
+			}
+		}
+		else if (direction == "W")
+		{
+			text3 = "W";
+			goto IL_1176;
+		}
+		switch (Random.Range(0, 4))
 		{
 		case 0:
 			text3 = "N";
@@ -570,8 +567,8 @@ public class BasicAgent : MonoBehaviour
 			text3 = "N";
 			break;
 		}
-		IL_117D:
-		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text3 != null)
+		IL_1176:
+		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
 		{
 			if (!(text3 == "N"))
 			{
@@ -599,7 +596,7 @@ public class BasicAgent : MonoBehaviour
 				text3 = "N";
 			}
 		}
-		if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text3 != null)
+		if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
 		{
 			if (!(text3 == "N"))
 			{
@@ -627,7 +624,7 @@ public class BasicAgent : MonoBehaviour
 				text3 = "S";
 			}
 		}
-		if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text3 != null)
+		if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
 		{
 			if (!(text3 == "N"))
 			{
@@ -655,33 +652,30 @@ public class BasicAgent : MonoBehaviour
 				text3 = "W";
 			}
 		}
-		if (text3 != null)
+		if (!(text3 == "N"))
 		{
-			if (!(text3 == "N"))
+			if (!(text3 == "S"))
 			{
-				if (!(text3 == "S"))
+				if (!(text3 == "E"))
 				{
-					if (!(text3 == "E"))
+					if (text3 == "W")
 					{
-						if (text3 == "W")
-						{
-							num5 = 180;
-						}
-					}
-					else
-					{
-						num5 = 0;
+						num5 = 180;
 					}
 				}
 				else
 				{
-					num5 = 270;
+					num5 = 0;
 				}
 			}
 			else
 			{
-				num5 = 90;
+				num5 = 270;
 			}
+		}
+		else
+		{
+			num5 = 90;
 		}
 		if (!component.dead || !this.gc.streamingWorld)
 		{
@@ -707,11 +701,11 @@ public class BasicAgent : MonoBehaviour
 			{
 				if (this.gc.agentPools)
 				{
-					NetworkServer.Spawn(gameObject, this.gc.poolsScene.agentAssetId);
+					NetworkServer.Spawn(gameObject, this.gc.poolsScene.agentAssetId, null);
 				}
 				else
 				{
-					NetworkServer.Spawn(gameObject);
+					NetworkServer.Spawn(gameObject, null);
 				}
 			}
 		}

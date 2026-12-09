@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SpawnerObject : Spawner
 {
@@ -15,7 +15,7 @@ public class SpawnerObject : Spawner
 		{
 			this.spawned = true;
 			this.gc.loadLevel.spawners.Remove(base.gameObject);
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 		}
 	}
 
@@ -24,7 +24,7 @@ public class SpawnerObject : Spawner
 		if (this.gc.tileInfo.GetTileData(base.transform.position).tracks)
 		{
 			this.spawned = true;
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 			return;
 		}
 		Chunk chunk = base.transform.parent.GetComponent<Chunk>();
@@ -83,9 +83,13 @@ public class SpawnerObject : Spawner
 			}
 			else
 			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.objectRealPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				gameObject = Object.Instantiate<GameObject>(this.objectRealPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
 			}
 			ObjectReal component = gameObject.GetComponent<ObjectReal>();
+			if (this.gc.serverPlayer)
+			{
+				component.GetComponent<NetworkIdentity>().serverOnly = true;
+			}
 			gameObject.name = objectRealName + " (" + component.UID.ToString() + ")";
 			component.objectName = objectRealName;
 			component.scenarioChoice = this.scenarioChoice;
@@ -117,7 +121,7 @@ public class SpawnerObject : Spawner
 					Chunk chunk2 = chunk;
 					Debug.LogError(text2 + text3 + ((chunk2 != null) ? chunk2.ToString() : null));
 					this.spawned = true;
-					global::UnityEngine.Object.Destroy(base.gameObject);
+					Object.Destroy(base.gameObject);
 					component.DestroyMe();
 					return;
 				}
@@ -144,7 +148,7 @@ public class SpawnerObject : Spawner
 				}
 				else
 				{
-					global::UnityEngine.Object.Destroy(gameObject);
+					Object.Destroy(gameObject);
 				}
 			}
 			else if (text == "Yes")
@@ -237,7 +241,7 @@ public class SpawnerObject : Spawner
 						this.direction = "W";
 						component.transform.localScale = new Vector3(-component.transform.localScale.x, component.transform.localScale.y, component.transform.localScale.z);
 					}
-					else if (global::UnityEngine.Random.Range(0, 2) == 0)
+					else if (Random.Range(0, 2) == 0)
 					{
 						this.direction = "E";
 					}
@@ -252,32 +256,36 @@ public class SpawnerObject : Spawner
 					this.skipRotations = true;
 				}
 				string colliderSize = this.direction;
-				if (colliderSize != null)
+				if (!(colliderSize == "N"))
 				{
-					if (colliderSize == "N")
+					if (!(colliderSize == "S"))
 					{
-						text4 = "N";
-						goto IL_09CB;
+						if (!(colliderSize == "E"))
+						{
+							if (!(colliderSize == "W"))
+							{
+								text4 = "S";
+							}
+							else
+							{
+								text4 = "W";
+							}
+						}
+						else
+						{
+							text4 = "E";
+						}
 					}
-					if (colliderSize == "S")
+					else
 					{
 						text4 = "S";
-						goto IL_09CB;
-					}
-					if (colliderSize == "E")
-					{
-						text4 = "E";
-						goto IL_09CB;
-					}
-					if (colliderSize == "W")
-					{
-						text4 = "W";
-						goto IL_09CB;
 					}
 				}
-				text4 = "S";
-				IL_09CB:
-				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text4 != null)
+				else
+				{
+					text4 = "N";
+				}
+				if (chunk.chunkDirX == "Reverse" && !this.skipRotations)
 				{
 					if (!(text4 == "N"))
 					{
@@ -305,7 +313,7 @@ public class SpawnerObject : Spawner
 						text4 = "N";
 					}
 				}
-				if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text4 != null)
+				if (chunk.chunkDirY == "Reverse" && !this.skipRotations)
 				{
 					if (!(text4 == "N"))
 					{
@@ -333,7 +341,7 @@ public class SpawnerObject : Spawner
 						text4 = "S";
 					}
 				}
-				if (chunk.chunkRotate == 1 && !this.skipRotations && text4 != null)
+				if (chunk.chunkRotate == 1 && !this.skipRotations)
 				{
 					if (!(text4 == "N"))
 					{
@@ -380,20 +388,35 @@ public class SpawnerObject : Spawner
 				{
 					BoxCollider2D component2 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
 					colliderSize = component.colliderSize;
-					if (colliderSize != null)
+					if (!(colliderSize == "Wide"))
 					{
-						if (colliderSize == "Wide")
+						if (!(colliderSize == "Long"))
 						{
-							if (boxCollider2D != null)
+							if (!(colliderSize == "Huge"))
 							{
-								boxCollider2D.size = new Vector2(0.64f, 0.24f);
-								boxCollider2D.offset = new Vector2(0f, 0.04f);
+								if (boxCollider2D != null)
+								{
+									boxCollider2D.size = new Vector2(0.4f, 0.28f);
+									boxCollider2D.offset = new Vector2(0f, 0.06f);
+								}
+								component2.size = new Vector2(0.56f, 0.56f);
+								component2.offset = new Vector2(0f, 0f);
 							}
-							component2.size = new Vector2(0.56f, 0.64f);
-							component2.offset = new Vector2(0f, 0f);
-							goto IL_0E4C;
+							else
+							{
+								if (boxCollider2D != null)
+								{
+									boxCollider2D.size = new Vector2(1.04f, 0.68f);
+									boxCollider2D.offset = new Vector2(0f, 0.02f);
+								}
+								component2.size = new Vector2(1.12f, 1.12f);
+								component2.offset = new Vector2(0f, 0f);
+								Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
+								component.transform.position = vector2;
+								component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+							}
 						}
-						if (colliderSize == "Long")
+						else
 						{
 							if (boxCollider2D != null)
 							{
@@ -402,31 +425,18 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0E4C;
-						}
-						if (colliderSize == "Huge")
-						{
-							if (boxCollider2D != null)
-							{
-								boxCollider2D.size = new Vector2(1.04f, 0.68f);
-								boxCollider2D.offset = new Vector2(0f, 0.02f);
-							}
-							component2.size = new Vector2(1.12f, 1.12f);
-							component2.offset = new Vector2(0f, 0f);
-							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
-							component.transform.position = vector2;
-							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0E4C;
 						}
 					}
-					if (boxCollider2D != null)
+					else
 					{
-						boxCollider2D.size = new Vector2(0.4f, 0.28f);
-						boxCollider2D.offset = new Vector2(0f, 0.06f);
+						if (boxCollider2D != null)
+						{
+							boxCollider2D.size = new Vector2(0.64f, 0.24f);
+							boxCollider2D.offset = new Vector2(0f, 0.04f);
+						}
+						component2.size = new Vector2(0.56f, 0.64f);
+						component2.offset = new Vector2(0f, 0f);
 					}
-					component2.size = new Vector2(0.56f, 0.56f);
-					component2.offset = new Vector2(0f, 0f);
-					IL_0E4C:;
 				}
 				catch
 				{
@@ -515,7 +525,7 @@ public class SpawnerObject : Spawner
 				}
 				Vector3 zero = Vector3.zero;
 				Vector3 zero2 = Vector3.zero;
-				if ((component.objectName == "Door" || component.objectName == "Window") && text4 != null)
+				if (component.objectName == "Door" || component.objectName == "Window")
 				{
 					if (!(text4 == "N"))
 					{
@@ -587,11 +597,11 @@ public class SpawnerObject : Spawner
 						{
 							if (this.gc.objectPools)
 							{
-								NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId);
+								NetworkServer.Spawn(gameObject, gameObject.GetComponent<NetworkIdentity>().assetId, null);
 							}
 							else
 							{
-								NetworkServer.Spawn(gameObject);
+								NetworkServer.Spawn(gameObject, null);
 							}
 						}
 					}
@@ -604,6 +614,6 @@ public class SpawnerObject : Spawner
 			}
 		}
 		this.spawned = true;
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 	}
 }

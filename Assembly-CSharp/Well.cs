@@ -85,28 +85,25 @@ public class Well : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "TossCoin")
 		{
-			if (buttonText == "TossCoin")
+			if (base.moneySuccess(buttonPrice))
 			{
-				if (base.moneySuccess(buttonPrice))
-				{
-					Debug.Log("Tossed Coin");
-					this.tossedAgents.Add(this.interactingAgent);
-				}
-				base.StopInteraction();
-				return;
+				Debug.Log("Tossed Coin");
+				this.tossedAgents.Add(this.interactingAgent);
 			}
-			if (buttonText == "TossCoin2")
-			{
-				if (base.moneySuccess(buttonPrice))
-				{
-					this.tossedAgents.Add(this.interactingAgent);
-					this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky", true, true);
-				}
-				base.StopInteraction();
-				return;
-			}
+			base.StopInteraction();
+			return;
+		}
+		if (!(buttonText == "TossCoin2"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		if (base.moneySuccess(buttonPrice))
+		{
+			this.tossedAgents.Add(this.interactingAgent);
+			this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky", true, true);
 		}
 		base.StopInteraction();
 	}

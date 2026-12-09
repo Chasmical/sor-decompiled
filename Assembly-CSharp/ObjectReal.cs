@@ -2,9 +2,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using Light2D;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ObjectReal : PlayfieldObject
 {
@@ -103,6 +103,8 @@ public class ObjectReal : PlayfieldObject
 	public bool noWreckage;
 
 	public bool noShadow;
+
+	public bool innerHelperObject;
 
 	public bool faceAwayFromWalls;
 
@@ -304,6 +306,8 @@ public class ObjectReal : PlayfieldObject
 
 	public string objectRealRealName2;
 
+	public string savedName;
+
 	public List<ObjectSprite> extraSprites = new List<ObjectSprite>();
 
 	public int mult_ID;
@@ -442,7 +446,7 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
-	public NetworkInstanceId objectAgentID
+	public uint objectAgentID
 	{
 		get
 		{
@@ -490,7 +494,7 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
-	public NetworkInstanceId trapSwitch
+	public uint trapSwitch
 	{
 		get
 		{
@@ -621,9 +625,9 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.damageTotal = 0f;
 		}
-		if (this.objectAgentID != NetworkInstanceId.Invalid)
+		if (this.objectAgentID != 0U)
 		{
-			this.objectAgentID = NetworkInstanceId.Invalid;
+			this.objectAgentID = 0U;
 		}
 		if (!this.damageAccumulates)
 		{
@@ -637,9 +641,9 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.startingObjectSprite = "";
 		}
-		if (this.trapSwitch != NetworkInstanceId.Invalid)
+		if (this.trapSwitch != 0U)
 		{
-			this.trapSwitch = NetworkInstanceId.Invalid;
+			this.trapSwitch = 0U;
 		}
 		if (this.prisonObject != 0)
 		{
@@ -1064,12 +1068,12 @@ public class ObjectReal : PlayfieldObject
 			{
 				this.SetObjectSprite(this.startingObjectSprite);
 			}
-			if (this.objectAgentID != NetworkInstanceId.Invalid)
+			if (this.objectAgentID != 0U)
 			{
-				GameObject gameObject = ClientScene.FindLocalObject(this.objectAgentID);
-				if (gameObject != null)
+				GameObject objectFromNetID = this.gc.GetObjectFromNetID(this.objectAgentID);
+				if (objectFromNetID != null)
 				{
-					this.objectAgent = gameObject.GetComponent<Agent>();
+					this.objectAgent = objectFromNetID.GetComponent<Agent>();
 					this.hasObjectAgent = true;
 					base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 					this.objectAgent.assignedObjectReal = this;
@@ -1320,44 +1324,41 @@ public class ObjectReal : PlayfieldObject
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (myAction != null)
+		if (myAction == "MakeNonFunctional")
 		{
-			if (myAction == "MakeNonFunctional")
-			{
-				this.MakeNonFunctional(null);
-				this.noMoreObjectActions = true;
-				return;
-			}
-			if (myAction == "MakeFunctional")
-			{
-				this.MakeFunctional();
-				this.noMoreObjectActions = true;
-				return;
-			}
-			if (myAction == "LaptopHack")
-			{
-				this.LaptopHack(causerAgent);
-				this.noMoreObjectActions = true;
-				return;
-			}
-			if (myAction == "HackingToolHack")
-			{
-				this.HackingToolHack(causerAgent);
-				this.noMoreObjectActions = true;
-				return;
-			}
-			if (myAction == "HackExplode")
-			{
-				this.HackExplode(causerAgent);
-				this.noMoreObjectActions = true;
-				return;
-			}
-			if (!(myAction == "CollectPart"))
-			{
-				return;
-			}
-			this.CollectPart();
+			this.MakeNonFunctional(null);
+			this.noMoreObjectActions = true;
+			return;
 		}
+		if (myAction == "MakeFunctional")
+		{
+			this.MakeFunctional();
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (myAction == "LaptopHack")
+		{
+			this.LaptopHack(causerAgent);
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (myAction == "HackingToolHack")
+		{
+			this.HackingToolHack(causerAgent);
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (myAction == "HackExplode")
+		{
+			this.HackExplode(causerAgent);
+			this.noMoreObjectActions = true;
+			return;
+		}
+		if (!(myAction == "CollectPart"))
+		{
+			return;
+		}
+		this.CollectPart();
 	}
 
 	public void LaptopHack(Agent agent)
@@ -1448,11 +1449,11 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (this.gc.serverPlayer)
 				{
-					this.gc.playerAgent.objectMult.CallRpcDamageSimpleObject(this.tr.position, num);
+					this.gc.playerAgent.objectMult.RpcDamageSimpleObject(this.tr.position, num);
 				}
 				else
 				{
-					this.gc.playerAgent.objectMult.CallCmdDamageSimpleObject(this.tr.position, num);
+					this.gc.playerAgent.objectMult.CmdDamageSimpleObject(this.tr.position, num);
 				}
 			}
 			if (!this.damageAccumulates && !fromClient)
@@ -1465,11 +1466,11 @@ public class ObjectReal : PlayfieldObject
 				{
 					if (this.lastHitByAgent.localPlayer)
 					{
-						this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+						this.lastHitByAgent.objectMult.CmdDamageObject(this.objectNetID, num);
 					}
 					else
 					{
-						this.gc.playerAgent.objectMult.CallCmdDamageObjectNPC(this.lastHitByAgent.objectNetID, this.objectNetID, num);
+						this.gc.playerAgent.objectMult.CmdDamageObjectNPC(this.lastHitByAgent.objectNetID, this.objectNetID, num);
 					}
 					if (this.damageImmediateOnClient)
 					{
@@ -1507,11 +1508,11 @@ public class ObjectReal : PlayfieldObject
 						this.damageThisTick += num;
 						if (this.lastHitByAgent.localPlayer)
 						{
-							this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
+							this.lastHitByAgent.objectMult.CmdDamageObject(this.objectNetID, num);
 						}
 						else
 						{
-							this.gc.playerAgent.objectMult.CallCmdDamageObjectNPC(this.lastHitByAgent.objectNetID, this.objectNetID, num);
+							this.gc.playerAgent.objectMult.CmdDamageObjectNPC(this.lastHitByAgent.objectNetID, this.objectNetID, num);
 						}
 						if (this.damageImmediateOnClient)
 						{
@@ -1727,7 +1728,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			else
 			{
-				this.lastHitByAgent.objectMult.CallRpcAddToStatInt("Destruction2", 1);
+				this.lastHitByAgent.objectMult.RpcAddToStatInt("Destruction2", 1);
 			}
 		}
 		if (!flag && !this.notRealObject && this.fireAgent != null && this.fireAgent.isPlayer > 0 && this.gc.serverPlayer)
@@ -1738,7 +1739,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			else
 			{
-				this.fireAgent.objectMult.CallRpcAddToStatInt("Destruction2", 1);
+				this.fireAgent.objectMult.RpcAddToStatInt("Destruction2", 1);
 			}
 		}
 		if (this.attachedParticleEffect != null)
@@ -2109,7 +2110,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void PlayObjectSpriteEffect(string effectType)
 	{
-		if (effectType != null && effectType == "FlashingRepeatedly")
+		if (effectType == "FlashingRepeatedly")
 		{
 			this.startedFlashing = true;
 			this.objectSprite.flashingRepeatedly = true;
@@ -2227,7 +2228,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.potentialTraps.Count > 0)
 		{
-			string text = this.potentialTrapTypes[global::UnityEngine.Random.Range(0, this.potentialTraps.Count)];
+			string text = this.potentialTrapTypes[Random.Range(0, this.potentialTraps.Count)];
 			for (int i = 0; i < this.potentialTraps.Count; i++)
 			{
 				if (this.potentialTraps[i].objectName == text && !this.potentialTraps[i].destroyed && !this.potentialTraps[i].destroying)
@@ -2494,7 +2495,7 @@ public class ObjectReal : PlayfieldObject
 					{
 						if (this.gc.streamingWorldController.shadowIterator >= this.gc.streamingWorldController.shadowCount)
 						{
-							this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+							this.objectShadow = Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
 							this.gc.streamingWorldController.shadowList.Add(this.objectShadow);
 							this.gc.streamingWorldController.shadowCount++;
 						}
@@ -2513,7 +2514,7 @@ public class ObjectReal : PlayfieldObject
 					}
 					else
 					{
-						this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+						this.objectShadow = Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
 					}
 				}
 				else
@@ -2537,7 +2538,7 @@ public class ObjectReal : PlayfieldObject
 				{
 					if (this.gc.streamingWorldController.shadowMaterialIterator >= this.gc.streamingWorldController.shadowMaterialCount)
 					{
-						material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+						material = Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 						this.gc.streamingWorldController.shadowMaterialList.Add(material);
 						this.gc.streamingWorldController.shadowMaterialCount++;
 					}
@@ -2546,7 +2547,7 @@ public class ObjectReal : PlayfieldObject
 				}
 				else
 				{
-					material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+					material = Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 				}
 				material.shader = this.gc.litShader;
 				this.objectShadow.GetComponent<Renderer>().sharedMaterial = material;
@@ -2565,7 +2566,7 @@ public class ObjectReal : PlayfieldObject
 					{
 						if (this.gc.streamingWorldController.shadowIterator >= this.gc.streamingWorldController.shadowCount)
 						{
-							this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+							this.objectShadowCustom = Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
 							this.gc.streamingWorldController.shadowList.Add(this.objectShadowCustom);
 							this.gc.streamingWorldController.shadowCount++;
 						}
@@ -2583,7 +2584,7 @@ public class ObjectReal : PlayfieldObject
 					}
 					else
 					{
-						this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
+						this.objectShadowCustom = Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
 					}
 				}
 				else
@@ -2597,7 +2598,7 @@ public class ObjectReal : PlayfieldObject
 				{
 					if (this.gc.streamingWorldController.shadowMaterialIterator >= this.gc.streamingWorldController.shadowMaterialCount)
 					{
-						material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+						material2 = Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 						this.gc.streamingWorldController.shadowMaterialList.Add(material2);
 						this.gc.streamingWorldController.shadowMaterialCount++;
 					}
@@ -2606,7 +2607,7 @@ public class ObjectReal : PlayfieldObject
 				}
 				else
 				{
-					material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+					material2 = Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 				}
 				material2.shader = this.gc.litShader;
 				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
@@ -2706,7 +2707,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (!this.gc.objectPools)
 		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 			return;
 		}
 		if (this.gc.streamingWorld)
@@ -2721,7 +2722,11 @@ public class ObjectReal : PlayfieldObject
 			base.gameObject.SetActive(false);
 			return;
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		if (this.gc.serverPlayer && !this.simpleObject)
+		{
+			NetworkServer.UnSpawn(this.go);
+		}
+		Object.Destroy(base.gameObject);
 	}
 
 	public void RemoveMeLight()
@@ -3297,7 +3302,7 @@ public class ObjectReal : PlayfieldObject
 			this.gc.spawnerMain.SpawnTalkText(this, this.gc.nameDB.GetName(myMessage, "Dialogue"), false);
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				this.objectMultObject.CallRpcSayDialogueObject(myMessage, false);
+				this.objectMultObject.RpcSayDialogueObject(myMessage, false);
 			}
 		}
 	}
@@ -3358,26 +3363,23 @@ public class ObjectReal : PlayfieldObject
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "HackExplode")
 		{
-			if (buttonText == "HackExplode")
-			{
-				this.HackExplode(this.interactingAgent);
-				return;
-			}
-			if (!(buttonText == "CollectPart"))
-			{
-				return;
-			}
-			base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
-			if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
-			{
-				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
-				this.gc.audioHandler.Play(this, "Hack");
-				this.SpawnParticleEffect("Hack", this.tr.position);
-				this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-				this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
-			}
+			this.HackExplode(this.interactingAgent);
+			return;
+		}
+		if (!(buttonText == "CollectPart"))
+		{
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
+		if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
+			this.gc.audioHandler.Play(this, "Hack");
+			this.SpawnParticleEffect("Hack", this.tr.position);
+			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
 		}
 	}
 
@@ -3413,14 +3415,10 @@ public class ObjectReal : PlayfieldObject
 	public override void FinishedOperating()
 	{
 		base.FinishedOperating();
-		if (!this.interactingAgent.interactionHelper.interactingFar)
+		if (!this.interactingAgent.interactionHelper.interactingFar && this.operatingBarType == "Collecting")
 		{
-			string operatingBarType = this.operatingBarType;
-			if (operatingBarType != null && operatingBarType == "Collecting")
-			{
-				this.CollectPart();
-				base.StopInteraction();
-			}
+			this.CollectPart();
+			base.StopInteraction();
 		}
 	}
 

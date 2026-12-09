@@ -230,46 +230,43 @@ public class FireSpewer : ObjectReal
 		this.clientCanStartMoving = true;
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		}
-		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
-		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
+		this.state0Time = Random.Range(1f, 3f);
+		this.state1Time = Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							num = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						num = 270f;
+						num = 90f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
+					num = 270f;
+					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 			}
 			else
 			{
-				num = 0f;
+				num = 180f;
 			}
+		}
+		else
+		{
+			num = 0f;
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -661,7 +658,7 @@ public class FireSpewer : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "StartMoving" && !this.clientCanStartMoving)
+		if (!this.noMoreObjectActions && myAction == "StartMoving" && !this.clientCanStartMoving)
 		{
 			this.clientCanStartMoving = true;
 			this.tr.position = this.firstTrackPosition;
@@ -678,33 +675,30 @@ public class FireSpewer : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 		this.SimulateRb(true, true);
@@ -1035,33 +1029,30 @@ public class FireSpewer : ObjectReal
 					Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 					float num = 0f;
 					string direction = base.direction;
-					if (direction != null)
+					if (!(direction == "N"))
 					{
-						if (!(direction == "N"))
+						if (!(direction == "S"))
 						{
-							if (!(direction == "S"))
+							if (!(direction == "E"))
 							{
-								if (!(direction == "E"))
+								if (direction == "W")
 								{
-									if (direction == "W")
-									{
-										num = 90f;
-									}
-								}
-								else
-								{
-									num = 270f;
+									num = 90f;
 								}
 							}
 							else
 							{
-								num = 180f;
+								num = 270f;
 							}
 						}
 						else
 						{
-							num = 0f;
+							num = 180f;
 						}
+					}
+					else
+					{
+						num = 0f;
 					}
 					bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 					this.gc.audioHandler.Play(this, "FireSpewerFire");
@@ -1112,63 +1103,44 @@ public class FireSpewer : ObjectReal
 				}
 				Vector2 vector = new Vector2(0f, 0f);
 				string direction = this.movementDirection;
-				if (direction != null)
+				if (!(direction == "N"))
 				{
-					if (!(direction == "N"))
+					if (!(direction == "S"))
 					{
-						if (!(direction == "S"))
+						if (!(direction == "E"))
 						{
-							if (!(direction == "E"))
+							if (direction == "W")
 							{
-								if (direction == "W")
+								if (base.direction == "N")
 								{
-									if (base.direction == "N")
+									vector -= Vector2.right;
+									if (this.tr.position.x < this.limit2)
 									{
-										vector -= Vector2.right;
-										if (this.tr.position.x < this.limit2)
-										{
-											this.MyCollision(null);
-										}
-									}
-									else
-									{
-										vector += Vector2.right;
-										if (this.tr.position.x < this.limit2)
-										{
-											this.MyCollision(null);
-										}
+										this.MyCollision(null);
 									}
 								}
-							}
-							else if (base.direction == "N")
-							{
-								vector += Vector2.right;
-								if (this.tr.position.x > this.limit1)
+								else
 								{
-									this.MyCollision(null);
-								}
-							}
-							else
-							{
-								vector -= Vector2.right;
-								if (this.tr.position.x > this.limit1)
-								{
-									this.MyCollision(null);
+									vector += Vector2.right;
+									if (this.tr.position.x < this.limit2)
+									{
+										this.MyCollision(null);
+									}
 								}
 							}
 						}
-						else if (base.direction == "W")
+						else if (base.direction == "N")
 						{
-							vector -= Vector2.right;
-							if (this.tr.position.y < this.limit2)
+							vector += Vector2.right;
+							if (this.tr.position.x > this.limit1)
 							{
 								this.MyCollision(null);
 							}
 						}
 						else
 						{
-							vector += Vector2.right;
-							if (this.tr.position.y < this.limit2)
+							vector -= Vector2.right;
+							if (this.tr.position.x > this.limit1)
 							{
 								this.MyCollision(null);
 							}
@@ -1176,19 +1148,35 @@ public class FireSpewer : ObjectReal
 					}
 					else if (base.direction == "W")
 					{
-						vector += Vector2.right;
-						if (this.tr.position.y > this.limit1)
+						vector -= Vector2.right;
+						if (this.tr.position.y < this.limit2)
 						{
 							this.MyCollision(null);
 						}
 					}
 					else
 					{
-						vector -= Vector2.right;
-						if (this.tr.position.y > this.limit1)
+						vector += Vector2.right;
+						if (this.tr.position.y < this.limit2)
 						{
 							this.MyCollision(null);
 						}
+					}
+				}
+				else if (base.direction == "W")
+				{
+					vector += Vector2.right;
+					if (this.tr.position.y > this.limit1)
+					{
+						this.MyCollision(null);
+					}
+				}
+				else
+				{
+					vector -= Vector2.right;
+					if (this.tr.position.y > this.limit1)
+					{
+						this.MyCollision(null);
 					}
 				}
 				this.tr.Translate(vector * Time.deltaTime * 3f, Space.World);

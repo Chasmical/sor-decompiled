@@ -1,16 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using Epic.OnlineServices.Lobby;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
-using UnityEngine.Networking.Match;
 
 public class NetworkManagerB : MonoBehaviour
 {
 	private GameController gc;
 
-	public List<NetworkConnection> networkConnectionList = new List<NetworkConnection>();
+	public List<NetworkConnectionToClient> networkConnectionList = new List<NetworkConnectionToClient>();
 
-	public List<short> playerControllerIDList = new List<short>();
+	public List<uint> playerControllerIDList = new List<uint>();
 
 	public List<Agent> agentList = new List<Agent>();
 
@@ -43,6 +43,8 @@ public class NetworkManagerB : MonoBehaviour
 	public string savedHostPlayerName;
 
 	public string savedMatchPassword;
+
+	public string savedCustomCampaign;
 
 	public int savedMatchSize;
 
@@ -111,14 +113,18 @@ public class NetworkManagerB : MonoBehaviour
 		this.gc.networkManagerUWP.JoinMatchSteam(matchSteam, xID);
 	}
 
+	public void JoinMatchEos(LobbyDetails matchEos, string xID)
+	{
+		this.gc.networkManagerUWP.JoinMatchEos(matchEos, xID);
+	}
+
 	public void SetMatchHost(string newHost, int port, bool https)
 	{
-		this.gc.networkManagerUWP.SetMatchHost(newHost, port, https);
 	}
 
 	public bool IsClientConnected()
 	{
-		return this.gc.networkManagerUWP.IsClientConnected();
+		return NetworkClient.isConnected;
 	}
 
 	public void ListMatches()
@@ -126,9 +132,9 @@ public class NetworkManagerB : MonoBehaviour
 		this.gc.networkManagerUWP.ListMatches();
 	}
 
-	public void CreateMatch(string matchName, string hostName, int matchSize, string matchPassword)
+	public void CreateMatch(string matchName, string hostName, int matchSize, string matchPassword, string customCampaign)
 	{
-		this.gc.networkManagerUWP.CreateMatch(matchName, hostName, matchSize, matchPassword);
+		this.gc.networkManagerUWP.CreateMatch(matchName, hostName, matchSize, matchPassword, customCampaign);
 	}
 
 	public void CreateMatchSteam(string matchName, string hostPlayerName, int matchSize, string matchPassword)

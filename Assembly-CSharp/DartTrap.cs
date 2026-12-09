@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class DartTrap : ObjectReal
 {
@@ -53,7 +52,7 @@ public class DartTrap : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "FireDart")
+		if (!this.noMoreObjectActions && myAction == "FireDart")
 		{
 			this.FireDart((int)extraFloat, causerAgent, false);
 		}
@@ -99,33 +98,30 @@ public class DartTrap : ObjectReal
 		Debug.Log("FireDart");
 		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Dart, this);
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							bullet.tr.eulerAngles = new Vector3(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						bullet.tr.eulerAngles = new Vector3(0f, 0f, 270f);
+						bullet.tr.eulerAngles = new Vector3(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					bullet.tr.eulerAngles = new Vector3(0f, 0f, 180f);
+					bullet.tr.eulerAngles = new Vector3(0f, 0f, 270f);
 				}
 			}
 			else
 			{
-				bullet.tr.eulerAngles = new Vector3(0f, 0f, 0f);
+				bullet.tr.eulerAngles = new Vector3(0f, 0f, 180f);
 			}
+		}
+		else
+		{
+			bullet.tr.eulerAngles = new Vector3(0f, 0f, 0f);
 		}
 		bullet.movement.MoveForwardTransform(-0.16f);
 		this.gc.audioHandler.Play(this, "TranquilizerFire");
@@ -136,14 +132,14 @@ public class DartTrap : ObjectReal
 				Debug.Log("Do RpcFireDart");
 				if (bulletNetID == -1)
 				{
-					bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
+					bullet.bulletNetID = Random.Range(0, 10000);
 				}
 				if (myAgent != null)
 				{
-					myAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", "", (float)bullet.bulletNetID, NetworkInstanceId.Invalid);
+					myAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", "", (float)bullet.bulletNetID, 0U);
 					return;
 				}
-				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", "", (float)bullet.bulletNetID, NetworkInstanceId.Invalid);
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", "", (float)bullet.bulletNetID, 0U);
 				return;
 			}
 			else if (canSendCmd)
@@ -151,8 +147,8 @@ public class DartTrap : ObjectReal
 				if (bulletNetID == -1)
 				{
 					Debug.Log("Do CmdFireDart");
-					bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", "", (float)bullet.bulletNetID, NetworkInstanceId.Invalid);
+					bullet.bulletNetID = Random.Range(0, 10000);
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", "", (float)bullet.bulletNetID, 0U);
 					return;
 				}
 				bullet.bulletNetID = bulletNetID;

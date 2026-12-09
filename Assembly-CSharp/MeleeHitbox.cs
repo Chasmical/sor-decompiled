@@ -266,22 +266,22 @@ public class MeleeHitbox : MonoBehaviour
 				if (!flag)
 				{
 					string text = invItem.hitSoundType;
-					if (text != null)
+					if (!(text == "Normal"))
 					{
-						if (text == "Normal")
+						if (!(text == "WerewolfSlash"))
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
-							goto IL_02D2;
 						}
-						if (text == "WerewolfSlash")
+						else
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_02D2;
 						}
 					}
-					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+					else
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+					}
 				}
-				IL_02D2:
 				if (agent.damagedAmount > 0 || (!this.myMelee.agent.localPlayer && !agent.mechEmpty))
 				{
 					if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
@@ -308,22 +308,22 @@ public class MeleeHitbox : MonoBehaviour
 				if (!flag)
 				{
 					string text = invItem.hitSoundType;
-					if (text != null)
+					if (!(text == "Normal"))
 					{
-						if (text == "Normal")
+						if (!(text == "WerewolfSlash"))
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-							goto IL_04B5;
 						}
-						if (text == "WerewolfSlash")
+						else
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_04B5;
 						}
 					}
-					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					else
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					}
 				}
-				IL_04B5:
 				if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowMed", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
@@ -343,21 +343,21 @@ public class MeleeHitbox : MonoBehaviour
 				if (!flag)
 				{
 					string text = invItem.hitSoundType;
-					if (text != null)
+					if (!(text == "Normal"))
 					{
-						if (text == "Normal")
+						if (!(text == "WerewolfSlash"))
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-							goto IL_0624;
 						}
-						if (text == "WerewolfSlash")
+						else
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_0624;
 						}
 					}
-					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-					IL_0624:
+					else
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					}
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				}
 				if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
@@ -515,7 +515,7 @@ public class MeleeHitbox : MonoBehaviour
 	{
 		if (!this.gc.serverPlayer && (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
 		{
-			this.myMelee.agent.objectMult.CallCmdMeleeHitAftermath(otherAgent.objectNetID, meleeType);
+			this.myMelee.agent.objectMult.CmdMeleeHitAftermath(otherAgent.objectNetID, meleeType);
 		}
 		if (meleeType == "ChloroformHankie")
 		{
@@ -604,7 +604,7 @@ public class MeleeHitbox : MonoBehaviour
 					int num = invItem.invItemCount;
 					if (invItem.invItemCount > 0 && otherAgent.isPlayer != 0 && invItem.weaponCode != weaponType.WeaponProjectile && invItem.weaponCode != weaponType.WeaponMelee && !invItem.isArmor && !invItem.isArmorHead)
 					{
-						num = global::UnityEngine.Random.Range(1, invItem.invItemCount + 1);
+						num = Random.Range(1, invItem.invItemCount + 1);
 					}
 					if (!this.myMelee.agent.inventory.hasEmptySlotForItem(invItem) && this.gc.serverPlayer)
 					{
@@ -614,7 +614,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						if (!this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && this.gc.serverPlayer)
 						{
-							this.myMelee.agent.objectMult.CallRpcMeleeHitAftermath(otherAgent.objectNetID, "StealingGloveClient");
+							this.myMelee.agent.objectMult.RpcMeleeHitAftermath(otherAgent.objectNetID, "StealingGloveClient");
 						}
 						else
 						{
@@ -721,7 +721,7 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						if (otherAgent.isPlayer != 0 && otherAgent.localPlayer && !this.gc.serverPlayer)
 						{
-							otherAgent.objectMult.CallCmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
+							otherAgent.objectMult.CmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
 						}
 					}
 				}
@@ -996,15 +996,15 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							if (this.myMelee.agent.isPlayer != 0)
 							{
-								this.myMelee.agent.objectMult.CallCmdMeleeHitObjectReal(objectReal2.objectNetID);
+								this.myMelee.agent.objectMult.CmdMeleeHitObjectReal(objectReal2.objectNetID);
 								return;
 							}
-							this.gc.playerAgent.objectMult.CallCmdMeleeHitObjectRealNPC(this.myMelee.agent.objectNetID, objectReal2.objectNetID);
+							this.gc.playerAgent.objectMult.CmdMeleeHitObjectRealNPC(this.myMelee.agent.objectNetID, objectReal2.objectNetID);
 							return;
 						}
 						else if (this.gc.serverPlayer && this.gc.multiplayerMode)
 						{
-							this.myMelee.agent.objectMult.CallRpcMeleeHitObjectFake(objectReal2.objectNetID);
+							this.myMelee.agent.objectMult.RpcMeleeHitObjectFake(objectReal2.objectNetID);
 							return;
 						}
 					}
@@ -1187,8 +1187,31 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							num3 *= 2f;
 						}
+						if (!this.gc.serverPlayer && (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
+						{
+							this.myMelee.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);
+						}
 						Vector3 position = agent3.tr.position;
 						Vector2 velocity = agent3.rb.velocity;
+						if (this.gc.multiplayerLogs)
+						{
+							string[] array = new string[10];
+							array[0] = "CC-KNOCKBACK-A: ";
+							int num4 = 1;
+							Agent agent4 = this.myMelee.agent;
+							array[num4] = ((agent4 != null) ? agent4.ToString() : null);
+							array[2] = " - ";
+							int num5 = 3;
+							Agent agent5 = agent3;
+							array[num5] = ((agent5 != null) ? agent5.ToString() : null);
+							array[4] = " - ";
+							array[5] = agent3.disappeared.ToString();
+							array[6] = " - ";
+							array[7] = fromClient.ToString();
+							array[8] = " - ";
+							array[9] = num3.ToString();
+							Debug.LogError(string.Concat(array));
+						}
 						if (!agent3.disappeared && !fromClient)
 						{
 							agent3.movement.KnockBackBullet(this.myMelee.meleeContainerTr.gameObject, num3, true, this.myMelee.agent);
@@ -1221,8 +1244,8 @@ public class MeleeHitbox : MonoBehaviour
 								this.myMelee.agent.movement.KnockBackBullet(agent3.gameObject, 240f, true, agent3);
 								if (this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && invItem.invItemName != "Fist" && !agent3.warZoneAgent)
 								{
-									int num4 = agent3.DetermineLuck(15, "ChanceToKnockWeapons", true);
-									if (this.gc.percentChance(num4))
+									int num6 = agent3.DetermineLuck(15, "ChanceToKnockWeapons", true);
+									if (this.gc.percentChance(num6))
 									{
 										InvItem invItem2 = this.myMelee.agent.inventory.FindItem(invItem.invItemName);
 										this.myMelee.agent.inventory.DestroyItem(invItem2);
@@ -1240,7 +1263,6 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						if (!this.gc.serverPlayer && (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
 						{
-							this.myMelee.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);
 							Quaternion localRotation = this.myMelee.meleeHelperTr.localRotation;
 							this.myMelee.meleeHelperTr.rotation = this.myMelee.meleeContainerTr.rotation;
 							this.myMelee.meleeHelperTr.position = this.myMelee.meleeContainerTr.position;
@@ -1252,17 +1274,17 @@ public class MeleeHitbox : MonoBehaviour
 							{
 								if (this.myMelee.agent.isPlayer != 0)
 								{
-									this.myMelee.agent.objectMult.CallCmdMeleeHitAgent(agent3.objectNetID, position2, (int)num3, position, agent3.rb.velocity);
+									this.myMelee.agent.objectMult.CmdMeleeHitAgent(agent3.objectNetID, position2, (int)num3, position, agent3.rb.velocity);
 								}
 								else
 								{
-									this.gc.playerAgent.objectMult.CallCmdMeleeHitAgentNPC(this.myMelee.agent.objectNetID, agent3.objectNetID, position2, (int)num3, position, agent3.rb.velocity);
+									this.gc.playerAgent.objectMult.CmdMeleeHitAgentNPC(this.myMelee.agent.objectNetID, agent3.objectNetID, position2, (int)num3, position, agent3.rb.velocity);
 								}
 							}
 						}
 						else if (this.gc.multiplayerMode && this.gc.serverPlayer)
 						{
-							this.myMelee.agent.objectMult.CallRpcMeleeHitObjectFake(agent3.objectNetID);
+							this.myMelee.agent.objectMult.RpcMeleeHitObjectFake(agent3.objectNetID);
 						}
 						if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (agent3.isPlayer > 0 && agent3.localPlayer))
 						{
@@ -1310,6 +1332,10 @@ public class MeleeHitbox : MonoBehaviour
 				}
 				if (!component2.justSpilled && !this.myMelee.invItem.meleeNoHit && component2.itemObject == null && this.HasLOSMelee(component2))
 				{
+					if (!this.gc.serverPlayer && (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
+					{
+						this.myMelee.agent.objectMultPlayfield.TempDisableNetworkTransform(component2);
+					}
 					Vector3 position3 = component2.tr.position;
 					if (!fromClient)
 					{
@@ -1339,7 +1365,6 @@ public class MeleeHitbox : MonoBehaviour
 					this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, Mathf.Clamp((float)this.myMelee.invItem.meleeDamage / 100f + 0.05f, 0f, 0.25f), Mathf.Clamp((float)this.myMelee.invItem.meleeDamage / 132f + 0.05f, 0f, 0.2f));
 					if (!this.gc.serverPlayer && (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent))
 					{
-						this.myMelee.agent.objectMultPlayfield.TempDisableNetworkTransform(component2);
 						Quaternion localRotation2 = this.myMelee.meleeHelperTr.localRotation;
 						this.myMelee.meleeHelperTr.rotation = this.myMelee.meleeContainerTr.rotation;
 						this.myMelee.meleeHelperTr.position = this.myMelee.meleeContainerTr.position;
@@ -1349,10 +1374,10 @@ public class MeleeHitbox : MonoBehaviour
 						this.myMelee.meleeHelperTr.localRotation = localRotation2;
 						if (this.myMelee.agent.isPlayer != 0)
 						{
-							this.myMelee.agent.objectMult.CallCmdMeleeHitItem(component2.objectNetID, position4, 250, position3, component2.rb.velocity);
+							this.myMelee.agent.objectMult.CmdMeleeHitItem(component2.objectNetID, position4, 250, position3, component2.rb.velocity);
 							return;
 						}
-						this.gc.playerAgent.objectMult.CallCmdMeleeHitItemNPC(this.myMelee.agent.objectNetID, component2.objectNetID, position4, 250, position3, component2.rb.velocity);
+						this.gc.playerAgent.objectMult.CmdMeleeHitItemNPC(this.myMelee.agent.objectNetID, component2.objectNetID, position4, 250, position3, component2.rb.velocity);
 						return;
 					}
 					else if (this.gc.multiplayerMode)
@@ -1374,155 +1399,158 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					return;
 				}
-				Agent agent4 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
-				if (this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent4.isPlayer > 0 && !agent4.localPlayer)
+				Agent agent6 = hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee.agent;
+				if (this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent6.isPlayer > 0 && !agent6.localPlayer)
 				{
 					return;
 				}
-				if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && !agent4.localPlayer && this.myMelee.agent != agent4 && ((agent4.mindControlAgent != this.gc.playerAgent && this.myMelee.agent.mindControlAgent != this.gc.playerAgent) || agent4.dead))
+				if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && !agent6.localPlayer && this.myMelee.agent != agent6 && ((agent6.mindControlAgent != this.gc.playerAgent && this.myMelee.agent.mindControlAgent != this.gc.playerAgent) || agent6.dead))
 				{
 					return;
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent4.isPlayer == 0 && this.myMelee.agent.mindControlAgent != null && this.myMelee.agent.mindControlAgent != this.gc.playerAgent && !agent4.dead)
-				{
-					this.FakeHit(hitObject);
-					return;
-				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent4.isPlayer == 0 && agent4.mindControlAgent != null && agent4.mindControlAgent != this.gc.playerAgent && !agent4.dead)
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent6.isPlayer == 0 && this.myMelee.agent.mindControlAgent != null && this.myMelee.agent.mindControlAgent != this.gc.playerAgent && !agent6.dead)
 				{
 					this.FakeHit(hitObject);
 					return;
 				}
-				if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer > 0 && !this.myMelee.agent.localPlayer && !agent4.localPlayer)
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && agent6.isPlayer == 0 && agent6.mindControlAgent != null && agent6.mindControlAgent != this.gc.playerAgent && !agent6.dead)
+				{
+					this.FakeHit(hitObject);
+					return;
+				}
+				if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer > 0 && !this.myMelee.agent.localPlayer && !agent6.localPlayer)
 				{
 					return;
 				}
-				if (!this.myMelee.agent.DontHitAlignedCheck(agent4))
+				if (!this.myMelee.agent.DontHitAlignedCheck(agent6))
 				{
 					return;
 				}
-				if (this.myMelee.agent != agent4 && this.myMelee.agent.agentSpriteTransform.localScale.x != 3f && agent4.agentSpriteTransform.localScale.x != 3f && this.myMelee.agent.agentSpriteTransform.localScale.x > 0.34f && agent4.agentSpriteTransform.localScale.x > 0.34f && !this.myMelee.invItem.meleeNoHit && this.HasLOSMelee(melee.agent))
+				if (this.myMelee.agent != agent6 && this.myMelee.agent.agentSpriteTransform.localScale.x != 3f && agent6.agentSpriteTransform.localScale.x != 3f && this.myMelee.agent.agentSpriteTransform.localScale.x > 0.34f && agent6.agentSpriteTransform.localScale.x > 0.34f && !this.myMelee.invItem.meleeNoHit && this.HasLOSMelee(melee.agent))
 				{
 					melee.meleeHitbox.objectList.Add(base.gameObject);
-					this.objectList.Add(agent4.sprTr.gameObject);
+					this.objectList.Add(agent6.sprTr.gameObject);
 					melee.meleeHitbox.objectList.Add(this.myMelee.agent.sprTr.gameObject);
-					int num5 = this.myMelee.agent.FindDamageTestOnly(hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee);
-					int num6 = agent4.FindDamageTestOnly(this.myMelee);
-					int num7 = 0;
-					int num8;
+					int num7 = this.myMelee.agent.FindDamageTestOnly(hitObject.GetComponent<MeleeColliderBox>().meleeHitbox.myMelee);
+					int num8 = agent6.FindDamageTestOnly(this.myMelee);
+					int num9 = 0;
+					int num10;
 					if (melee.specialLunge)
 					{
-						num8 = Mathf.Clamp(300, 100, 200);
+						num10 = Mathf.Clamp(300, 100, 200);
 					}
 					else
 					{
-						num8 = Mathf.Clamp(num5 * 10, 100, 200);
+						num10 = Mathf.Clamp(num7 * 10, 100, 200);
 					}
 					if (this.myMelee.specialLunge && !fromClient)
 					{
-						num7 = Mathf.Clamp(300, 100, 200);
+						num9 = Mathf.Clamp(300, 100, 200);
 					}
 					else if (!fromClient)
 					{
-						num7 = Mathf.Clamp(num6 * 10, 100, 200);
+						num9 = Mathf.Clamp(num8 * 10, 100, 200);
 					}
-					Vector3 position5 = agent4.tr.position;
+					Agent agent7 = null;
+					Agent agent8 = null;
+					if (!this.gc.serverPlayer)
+					{
+						if (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent)
+						{
+							agent7 = this.myMelee.agent;
+							agent8 = agent6;
+						}
+						else if (agent6.localPlayer || agent6.mindControlAgent == this.gc.playerAgent)
+						{
+							agent7 = agent6;
+							agent8 = this.myMelee.agent;
+						}
+						if (agent7 != null)
+						{
+							agent7.objectMultPlayfield.TempDisableNetworkTransform(agent8);
+						}
+					}
+					Vector3 position5 = agent6.tr.position;
 					bool flag6 = true;
 					if (this.gc.multiplayerMode && this.gc.serverPlayer)
 					{
-						if (agent4.isPlayer != 0 && !agent4.localPlayer && this.myMelee.agent.isPlayer == 0)
+						if (agent6.isPlayer != 0 && !agent6.localPlayer && this.myMelee.agent.isPlayer == 0)
 						{
 							flag6 = false;
 						}
-						if (this.myMelee.agent.isPlayer != 0 && !this.myMelee.agent.localPlayer && agent4.isPlayer == 0)
+						if (this.myMelee.agent.isPlayer != 0 && !this.myMelee.agent.localPlayer && agent6.isPlayer == 0)
 						{
 							flag6 = false;
 						}
 					}
 					if (flag6)
 					{
-						this.myMelee.agent.movement.KnockBackBullet(melee.meleeContainerTr.gameObject, (float)num8, true, melee.agent);
+						this.myMelee.agent.movement.KnockBackBullet(melee.meleeContainerTr.gameObject, (float)num10, true, melee.agent);
 						if (!fromClient)
 						{
-							agent4.movement.KnockBackBullet(this.myMelee.meleeContainerTr.gameObject, (float)num7, true, this.myMelee.agent);
+							agent6.movement.KnockBackBullet(this.myMelee.meleeContainerTr.gameObject, (float)num9, true, this.myMelee.agent);
 						}
 					}
-					if (!this.gc.serverPlayer)
+					if (!this.gc.serverPlayer && agent7 != null)
 					{
-						Agent agent5 = null;
-						Agent agent6 = null;
-						if (this.myMelee.agent.localPlayer || this.myMelee.agent.mindControlAgent == this.gc.playerAgent)
+						Quaternion localRotation3 = agent7.melee.meleeHelperTr.localRotation;
+						agent7.melee.meleeHelperTr.rotation = agent7.melee.meleeContainerTr.rotation;
+						agent7.melee.meleeHelperTr.position = agent7.melee.meleeContainerTr.position;
+						agent7.melee.meleeHelperTr.localPosition = new Vector3(agent7.melee.meleeHelperTr.localPosition.x, agent7.melee.meleeHelperTr.localPosition.y + 10f, agent7.melee.meleeHelperTr.localPosition.z);
+						Vector3 position6 = agent7.melee.meleeHelperTr.position;
+						string text = "MeleeHitMelee KnockToPosition: ";
+						Vector3 vector = position6;
+						string text2 = vector.ToString();
+						string text3 = " - ";
+						vector = position5;
+						Debug.Log(text + text2 + text3 + vector.ToString());
+						agent7.melee.meleeHelperTr.localPosition = Vector3.zero;
+						agent7.melee.meleeHelperTr.localRotation = localRotation3;
+						if (agent7.isPlayer != 0)
 						{
-							agent5 = this.myMelee.agent;
-							agent6 = agent4;
+							agent7.objectMult.CmdMeleeHitMelee(agent8.objectNetID, position6, num10, position5, agent8.rb.velocity);
 						}
-						else if (agent4.localPlayer || agent4.mindControlAgent == this.gc.playerAgent)
+						else
 						{
-							agent5 = agent4;
-							agent6 = this.myMelee.agent;
-						}
-						if (agent5 != null)
-						{
-							agent5.objectMultPlayfield.TempDisableNetworkTransform(agent6);
-							Quaternion localRotation3 = agent5.melee.meleeHelperTr.localRotation;
-							agent5.melee.meleeHelperTr.rotation = agent5.melee.meleeContainerTr.rotation;
-							agent5.melee.meleeHelperTr.position = agent5.melee.meleeContainerTr.position;
-							agent5.melee.meleeHelperTr.localPosition = new Vector3(agent5.melee.meleeHelperTr.localPosition.x, agent5.melee.meleeHelperTr.localPosition.y + 10f, agent5.melee.meleeHelperTr.localPosition.z);
-							Vector3 position6 = agent5.melee.meleeHelperTr.position;
-							string text = "MeleeHitMelee KnockToPosition: ";
-							Vector3 vector = position6;
-							string text2 = vector.ToString();
-							string text3 = " - ";
-							vector = position5;
-							Debug.Log(text + text2 + text3 + vector.ToString());
-							agent5.melee.meleeHelperTr.localPosition = Vector3.zero;
-							agent5.melee.meleeHelperTr.localRotation = localRotation3;
-							if (agent5.isPlayer != 0)
-							{
-								agent5.objectMult.CallCmdMeleeHitMelee(agent6.objectNetID, position6, num8, position5, agent6.rb.velocity);
-							}
-							else
-							{
-								this.gc.playerAgent.objectMult.CallCmdMeleeHitMeleeNPC(agent5.objectNetID, agent6.objectNetID, position6, num8, position5, agent6.rb.velocity);
-							}
+							this.gc.playerAgent.objectMult.CmdMeleeHitMeleeNPC(agent7.objectNetID, agent8.objectNetID, position6, num10, position5, agent8.rb.velocity);
 						}
 					}
 					else if (this.gc.multiplayerMode && this.gc.serverPlayer)
 					{
-						this.myMelee.agent.objectMult.CallRpcMeleeHitObjectFake(agent4.objectNetID);
+						this.myMelee.agent.objectMult.RpcMeleeHitObjectFake(agent6.objectNetID);
 					}
-					if (!this.myMelee.agent.ghost && !agent4.ghost)
+					if (!this.myMelee.agent.ghost && !agent6.ghost)
 					{
-						if (invItem.invItemName != "Fist" && agent4.inventory.equippedWeapon.invItemName == "Fist")
+						if (invItem.invItemName != "Fist" && agent6.inventory.equippedWeapon.invItemName == "Fist")
 						{
-							agent4.lastHitByAgent = this.myMelee.agent;
-							agent4.justHitByAgent2 = this.myMelee.agent;
-							agent4.lastHitByAgent = this.myMelee.agent;
-							agent4.deathMethodItem = invItem.invItemName;
-							agent4.deathMethodObject = invItem.invItemName;
-							agent4.deathMethod = invItem.invItemName;
-							agent4.deathKiller = this.myMelee.agent.agentName;
+							agent6.lastHitByAgent = this.myMelee.agent;
+							agent6.justHitByAgent2 = this.myMelee.agent;
+							agent6.lastHitByAgent = this.myMelee.agent;
+							agent6.deathMethodItem = invItem.invItemName;
+							agent6.deathMethodObject = invItem.invItemName;
+							agent6.deathMethod = invItem.invItemName;
+							agent6.deathKiller = this.myMelee.agent.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
-								if (this.myMelee.agent.zombified && agent4.isPlayer == 0 && !agent4.oma.bodyGuarded)
+								if (this.myMelee.agent.zombified && agent6.isPlayer == 0 && !agent6.oma.bodyGuarded)
 								{
-									agent4.zombieWhenDead = true;
+									agent6.zombieWhenDead = true;
 								}
-								agent4.statusEffects.ChangeHealth(-1f);
+								agent6.statusEffects.ChangeHealth(-1f);
 							}
 						}
-						else if (invItem.invItemName == "Fist" && agent4.inventory.equippedWeapon.invItemName != "Fist")
+						else if (invItem.invItemName == "Fist" && agent6.inventory.equippedWeapon.invItemName != "Fist")
 						{
-							this.myMelee.agent.lastHitByAgent = agent4;
-							this.myMelee.agent.justHitByAgent2 = agent4;
-							this.myMelee.agent.lastHitByAgent = agent4;
-							agent4.deathMethodItem = invItem.invItemName;
-							agent4.deathMethodObject = invItem.invItemName;
-							this.myMelee.agent.deathMethod = agent4.inventory.equippedWeapon.invItemName;
-							this.myMelee.agent.deathKiller = agent4.agentName;
+							this.myMelee.agent.lastHitByAgent = agent6;
+							this.myMelee.agent.justHitByAgent2 = agent6;
+							this.myMelee.agent.lastHitByAgent = agent6;
+							agent6.deathMethodItem = invItem.invItemName;
+							agent6.deathMethodObject = invItem.invItemName;
+							this.myMelee.agent.deathMethod = agent6.inventory.equippedWeapon.invItemName;
+							this.myMelee.agent.deathKiller = agent6.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
-								if (agent4.zombified && this.myMelee.agent.isPlayer == 0 && !this.myMelee.agent.oma.bodyGuarded)
+								if (agent6.zombified && this.myMelee.agent.isPlayer == 0 && !this.myMelee.agent.oma.bodyGuarded)
 								{
 									this.myMelee.agent.zombieWhenDead = true;
 								}
@@ -1531,7 +1559,7 @@ public class MeleeHitbox : MonoBehaviour
 						}
 					}
 					this.myMelee.agent.inventory.DepleteMelee(5);
-					agent4.inventory.DepleteMelee(5);
+					agent6.inventory.DepleteMelee(5);
 					this.MeleeHitEffect(hitObject);
 					if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (melee.agent.isPlayer > 0 && melee.agent.localPlayer))
 					{
@@ -1547,7 +1575,7 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, Mathf.Clamp((float)this.myMelee.invItem.meleeDamage / 100f + 0.05f, 0f, 0.25f), Mathf.Clamp((float)this.myMelee.invItem.meleeDamage / 132f + 0.05f, 0f, 0.2f));
 					this.myMelee.agent.combat.meleeJustBlockedCooldown = this.myMelee.agent.combat.meleeJustBlockedTimeStart;
-					agent4.combat.meleeJustBlockedCooldown = agent4.combat.meleeJustBlockedTimeStart;
+					agent6.combat.meleeJustBlockedCooldown = agent6.combat.meleeJustBlockedTimeStart;
 					if (this.gc.serverPlayer)
 					{
 						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);
@@ -1556,36 +1584,36 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
 					}
-					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && agent4.isPlayer == 0 && agent4.inventory.equippedWeapon.invItemName != "Fist" && !agent4.warZoneAgent)
+					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && agent6.isPlayer == 0 && agent6.inventory.equippedWeapon.invItemName != "Fist" && !agent6.warZoneAgent)
 					{
-						int num9 = 15;
+						int num11 = 15;
 						bool flag7 = this.myMelee.agent.statusEffects.hasTrait("KnockWeapons");
 						if (!flag7)
 						{
-							num9 = this.myMelee.agent.DetermineLuck(15, "ChanceToKnockWeapons", true);
+							num11 = this.myMelee.agent.DetermineLuck(15, "ChanceToKnockWeapons", true);
 						}
-						if (this.gc.percentChance(num9) || flag7)
+						if (this.gc.percentChance(num11) || flag7)
 						{
-							InvItem invItem3 = agent4.inventory.FindItem(agent4.inventory.equippedWeapon.invItemName);
-							agent4.inventory.DestroyItem(invItem3);
+							InvItem invItem3 = agent6.inventory.FindItem(agent6.inventory.equippedWeapon.invItemName);
+							agent6.inventory.DestroyItem(invItem3);
 							this.gc.spawnerMain.SpillItem(this.tr.position, invItem3);
-							this.gc.spawnerMain.SpawnStatusText(agent4, "OutOfAmmo", invItem3.invItemName, "Item");
+							this.gc.spawnerMain.SpawnStatusText(agent6, "OutOfAmmo", invItem3.invItemName, "Item");
 							if (!this.gc.serverPlayer)
 							{
-								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem3.invItemName, "Item", this.myMelee.agent.objectNetID, "", "");
+								agent6.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem3.invItemName, "Item", this.myMelee.agent.objectNetID, "", "");
 							}
-							agent4.statusEffects.CreateBuffText("DroppedWeapon");
-							agent4.dontPickUpWeapons = true;
+							agent6.statusEffects.CreateBuffText("DroppedWeapon");
+							agent6.dontPickUpWeapons = true;
 						}
 					}
-					if ((agent4.statusEffects.hasTrait("ChanceToKnockWeapons") || agent4.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && invItem.invItemName != "Fist" && !agent4.warZoneAgent)
+					if ((agent6.statusEffects.hasTrait("ChanceToKnockWeapons") || agent6.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && invItem.invItemName != "Fist" && !agent6.warZoneAgent)
 					{
-						int num10 = 15;
-						if (!agent4.statusEffects.hasTrait("KnockWeapons"))
+						int num12 = 15;
+						if (!agent6.statusEffects.hasTrait("KnockWeapons"))
 						{
-							num10 = agent4.DetermineLuck(15, "ChanceToKnockWeapons", true);
+							num12 = agent6.DetermineLuck(15, "ChanceToKnockWeapons", true);
 						}
-						if (this.gc.percentChance(num10) || agent4.statusEffects.hasTrait("KnockWeapons"))
+						if (this.gc.percentChance(num12) || agent6.statusEffects.hasTrait("KnockWeapons"))
 						{
 							InvItem invItem4 = this.myMelee.agent.inventory.FindItem(invItem.invItemName);
 							this.myMelee.agent.inventory.DestroyItem(invItem4);
@@ -1618,10 +1646,10 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					this.hitWall = true;
 					bool flag8 = false;
-					int num11 = this.myMelee.agent.FindDamage(this.myMelee, true, fromClient);
+					int num13 = this.myMelee.agent.FindDamage(this.myMelee, true, fromClient);
 					if (this.myMelee.agent.agentSpriteTransform.localScale.x > 1f)
 					{
-						num11 = 200;
+						num13 = 200;
 						TileData tileData = this.gc.tileInfo.GetTileData(hitObject.transform.position);
 						if (tileData.wallMaterial != wallMaterialType.Steel && tileData.wallMaterial != wallMaterialType.Glass)
 						{
@@ -1633,39 +1661,39 @@ public class MeleeHitbox : MonoBehaviour
 						}
 					}
 					bool streamingWorld = this.gc.streamingWorld;
-					int num12 = 30;
-					int num13 = 50;
-					int num14 = 50;
+					int num14 = 30;
 					int num15 = 50;
-					int num16 = 200;
+					int num16 = 50;
+					int num17 = 50;
+					int num18 = 200;
 					if (this.gc.challenges.Contains("WallsEasilySmashed"))
 					{
-						num12 = 5;
-						num13 = 10;
-						num14 = 50;
-						num15 = 50;
-						num16 = 200;
+						num14 = 5;
+						num15 = 10;
+						num16 = 50;
+						num17 = 50;
+						num18 = 200;
 					}
 					if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2") && invItem.invItemName != "Fist")
 					{
-						num12 = 0;
-						num13 = 0;
 						num14 = 0;
 						num15 = 0;
 						num16 = 0;
+						num17 = 0;
+						num18 = 0;
 					}
 					else if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls") && invItem.invItemName != "Fist")
 					{
-						num12 = 0;
-						num13 = 0;
 						num14 = 0;
-						num15 = 50;
-						num16 = 200;
+						num15 = 0;
+						num16 = 0;
+						num17 = 50;
+						num18 = 200;
 					}
-					if (num11 >= num12)
+					if (num13 >= num14)
 					{
 						TileData tileData2 = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if ((tileData2.wallMaterial == wallMaterialType.Wood && num11 >= num12) || (tileData2.wallMaterial == wallMaterialType.Normal && num11 >= num13) || (tileData2.wallMaterial == wallMaterialType.Steel && num11 >= num16) || (tileData2.wallMaterial == wallMaterialType.Border && num11 >= num15) || (tileData2.wallMaterial == wallMaterialType.Glass && num11 >= num14) || (num11 == num16 && tileData2.wallMaterial != wallMaterialType.Steel) || (num11 == num15 && tileData2.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial != wallMaterialType.Steel && tileData2.wallMaterial != wallMaterialType.LockdownWall))
+						if ((tileData2.wallMaterial == wallMaterialType.Wood && num13 >= num14) || (tileData2.wallMaterial == wallMaterialType.Normal && num13 >= num15) || (tileData2.wallMaterial == wallMaterialType.Steel && num13 >= num18) || (tileData2.wallMaterial == wallMaterialType.Border && num13 >= num17) || (tileData2.wallMaterial == wallMaterialType.Glass && num13 >= num16) || (num13 == num18 && tileData2.wallMaterial != wallMaterialType.Steel) || (num13 == num17 && tileData2.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial != wallMaterialType.Steel && tileData2.wallMaterial != wallMaterialType.LockdownWall))
 						{
 							Door.freerAgent = this.myMelee.agent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, Vector3.zero, true, this.myMelee.agent, false, true, false, this.myMelee.agent, false);
@@ -1689,7 +1717,7 @@ public class MeleeHitbox : MonoBehaviour
 								this.gc.FreezeFrames(3);
 								this.hitWall2 = 2;
 							}
-							else if (num11 != 200)
+							else if (num13 != 200)
 							{
 								this.gc.FreezeFrames(3);
 							}
@@ -1734,10 +1762,10 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						if (this.myMelee.agent.isPlayer != 0)
 						{
-							this.myMelee.agent.objectMult.CallCmdMeleeHitWall(hitObject.transform.position);
+							this.myMelee.agent.objectMult.CmdMeleeHitWall(hitObject.transform.position);
 							return;
 						}
-						this.gc.playerAgent.objectMult.CallCmdMeleeHitWallNPC(this.myMelee.agent.objectNetID, hitObject.transform.position);
+						this.gc.playerAgent.objectMult.CmdMeleeHitWallNPC(this.myMelee.agent.objectNetID, hitObject.transform.position);
 					}
 				}
 			}

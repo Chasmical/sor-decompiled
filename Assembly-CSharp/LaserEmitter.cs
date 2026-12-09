@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class LaserEmitter : ObjectReal
 {
@@ -59,7 +59,7 @@ public class LaserEmitter : ObjectReal
 		}
 	}
 
-	public NetworkInstanceId laserID
+	public uint laserID
 	{
 		get
 		{
@@ -71,7 +71,7 @@ public class LaserEmitter : ObjectReal
 		}
 	}
 
-	public NetworkInstanceId otherLaserEmitterID
+	public uint otherLaserEmitterID
 	{
 		get
 		{
@@ -83,7 +83,7 @@ public class LaserEmitter : ObjectReal
 		}
 	}
 
-	public NetworkInstanceId originalLaserEmitterID
+	public uint originalLaserEmitterID
 	{
 		get
 		{
@@ -141,17 +141,17 @@ public class LaserEmitter : ObjectReal
 		}
 		this.stepCount = 0;
 		this.justPlayedNoise = false;
-		if (this.laserID != NetworkInstanceId.Invalid)
+		if (this.laserID != 0U)
 		{
-			this.laserID = NetworkInstanceId.Invalid;
+			this.laserID = 0U;
 		}
-		if (this.otherLaserEmitterID != NetworkInstanceId.Invalid)
+		if (this.otherLaserEmitterID != 0U)
 		{
-			this.otherLaserEmitterID = NetworkInstanceId.Invalid;
+			this.otherLaserEmitterID = 0U;
 		}
-		if (this.originalLaserEmitterID != NetworkInstanceId.Invalid)
+		if (this.originalLaserEmitterID != 0U)
 		{
-			this.originalLaserEmitterID = NetworkInstanceId.Invalid;
+			this.originalLaserEmitterID = 0U;
 		}
 		this.savedDamagerObject = null;
 	}
@@ -249,7 +249,7 @@ public class LaserEmitter : ObjectReal
 				if (!this.isOtherEmitter)
 				{
 					this.originalLaserEmitter = this;
-					gameObject = ClientScene.FindLocalObject(this.otherLaserEmitterID);
+					gameObject = this.gc.GetObjectFromNetID(this.otherLaserEmitterID);
 					if (gameObject != null)
 					{
 						this.otherLaserEmitter = gameObject.GetComponent<LaserEmitter>();
@@ -259,14 +259,14 @@ public class LaserEmitter : ObjectReal
 				else
 				{
 					this.otherLaserEmitter = this;
-					gameObject = ClientScene.FindLocalObject(this.originalLaserEmitterID);
+					gameObject = this.gc.GetObjectFromNetID(this.originalLaserEmitterID);
 					if (gameObject != null)
 					{
 						this.originalLaserEmitter = gameObject.GetComponent<LaserEmitter>();
 						this.originalLaserEmitter.otherLaserEmitter = this;
 					}
 				}
-				gameObject = ClientScene.FindLocalObject(this.laserID);
+				gameObject = this.gc.GetObjectFromNetID(this.laserID);
 				if (gameObject != null)
 				{
 					this.laser = gameObject.GetComponent<Laser>();
@@ -320,26 +320,23 @@ public class LaserEmitter : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "Deactivate")
 		{
-			if (buttonText == "Deactivate")
-			{
-				this.MakeNonFunctional(this.interactingAgent);
-				return;
-			}
-			if (buttonText == "UseWrenchToDeactivate")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
+			this.MakeNonFunctional(this.interactingAgent);
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "UseWrenchToDeactivate"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "UseWrenchToDeactivate"))
 			{
@@ -358,8 +355,7 @@ public class LaserEmitter : ObjectReal
 
 	public override void FinishedOperating()
 	{
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null && invItemName == "Wrench")
+		if (this.operatingItem.invItemName == "Wrench")
 		{
 			this.UseWrenchToDeactivate();
 			base.StopInteraction();
@@ -445,13 +441,13 @@ public class LaserEmitter : ObjectReal
 			{
 				if (this.gc.streamingWorld)
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 				}
 				else
 				{
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 				}
-				this.securityType = list[global::UnityEngine.Random.Range(0, list.Count)];
+				this.securityType = list[Random.Range(0, list.Count)];
 			}
 			this.otherLaserEmitter.securityType = this.securityType;
 			this.securityType == "Explosive";
@@ -561,7 +557,7 @@ public class LaserEmitter : ObjectReal
 				}
 				else
 				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject2 = Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 				}
 				ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 				gameObject2.name = "LaserEmitter (" + component.UID.ToString() + ")";
@@ -626,11 +622,11 @@ public class LaserEmitter : ObjectReal
 				{
 					if (this.gc.objectPools)
 					{
-						NetworkServer.Spawn(this.otherLaserEmitter.gameObject, this.otherLaserEmitter.gameObject.GetComponent<NetworkIdentity>().assetId);
+						NetworkServer.Spawn(this.otherLaserEmitter.gameObject, this.otherLaserEmitter.gameObject.GetComponent<NetworkIdentity>().assetId, null);
 					}
 					else
 					{
-						NetworkServer.Spawn(this.otherLaserEmitter.gameObject);
+						NetworkServer.Spawn(this.otherLaserEmitter.gameObject, null);
 					}
 				}
 				this.otherLaserEmitter.startingBoxColliderSize = component2.size;
@@ -664,7 +660,7 @@ public class LaserEmitter : ObjectReal
 			}
 			else
 			{
-				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, this.laserPosition, Quaternion.Euler(0f, 0f, 0f));
+				gameObject2 = Object.Instantiate<GameObject>(gameObject, this.laserPosition, Quaternion.Euler(0f, 0f, 0f));
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = "Laser (" + component.UID.ToString() + ")";
@@ -721,10 +717,10 @@ public class LaserEmitter : ObjectReal
 			{
 				if (this.gc.objectPools)
 				{
-					NetworkServer.Spawn(this.laser.gameObject, this.laser.gameObject.GetComponent<NetworkIdentity>().assetId);
+					NetworkServer.Spawn(this.laser.gameObject, this.laser.gameObject.GetComponent<NetworkIdentity>().assetId, null);
 					return;
 				}
-				NetworkServer.Spawn(this.laser.gameObject);
+				NetworkServer.Spawn(this.laser.gameObject, null);
 			}
 		}
 	}

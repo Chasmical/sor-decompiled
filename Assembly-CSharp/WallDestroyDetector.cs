@@ -370,7 +370,7 @@ public class WallDestroyDetector : MonoBehaviour
 						}
 						if (this.agent.oma.mindControlled && (objectReal.destroyed || objectReal.destroying) && this.gc.multiplayerMode && !this.gc.serverPlayer)
 						{
-							this.gc.playerAgent.objectMult.CallCmdDestroyObjectSimple(objectReal.tr.position, false);
+							this.gc.playerAgent.objectMult.CmdDestroyObjectSimple(objectReal.tr.position, false);
 						}
 						if (objectReal.destroying || objectReal.justDamaged)
 						{

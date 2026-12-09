@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections;
+using Epic.OnlineServices.Lobby;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Networking.Match;
 using UnityEngine.UI;
 
 public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IComparable<MenuButtonHelper>
@@ -46,6 +46,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 	public MatchInfoSnapshot myMatch;
 
 	public ulong myMatchSteam;
+
+	public LobbyDetails lobbyDetailsEos;
 
 	public int myMatchConsoleID;
 
@@ -243,8 +245,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 
 	public void PushButton()
 	{
-		string name = base.name;
-		if (name != null && name == "ItemButton1")
+		if (base.name == "ItemButton1")
 		{
 			this.mainGUI.invInterface.PressedItemButton(1);
 		}
@@ -257,17 +258,26 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 			this.gc.menuGUI.PressedJoinMatchConsole(this.myMatchConsoleID, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
 			return;
 		}
-		if (!this.gc.sessionDataBig.usingSteam || this.gc.usingUNetMatchmaking)
+		if (this.gc.sessionDataBig.usingSteam && !this.gc.usingUNetMatchmaking)
 		{
+			if (this.gc.usingGalaxy)
+			{
+				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version"), this.myCustomContent);
+				return;
+			}
+			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent);
+			return;
+		}
+		else
+		{
+			if (true)
+			{
+				this.gc.menuGUI.PressedJoinMatchEos(this.lobbyDetailsEos, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent);
+				return;
+			}
 			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent, this.myLobbyID, this.myHostID);
 			return;
 		}
-		if (this.gc.usingGalaxy)
-		{
-			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version"), this.myCustomContent);
-			return;
-		}
-		this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent);
 	}
 
 	public void PressedLoadCampaign()

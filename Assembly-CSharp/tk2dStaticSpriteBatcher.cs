@@ -5,8 +5,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Sprite/tk2dStaticSpriteBatcher")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
+[RequireComponent(typeof(MeshFilter))]
 public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuild
 {
 	public static int CURRENT_VERSION = 3;
@@ -104,11 +104,11 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 	{
 		if (this.mesh)
 		{
-			global::UnityEngine.Object.Destroy(this.mesh);
+			Object.Destroy(this.mesh);
 		}
 		if (this.colliderMesh)
 		{
-			global::UnityEngine.Object.Destroy(this.colliderMesh);
+			Object.Destroy(this.colliderMesh);
 		}
 	}
 
@@ -161,7 +161,7 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		if (this.colliderMesh)
 		{
-			global::UnityEngine.Object.Destroy(this.colliderMesh);
+			Object.Destroy(this.colliderMesh);
 			this.colliderMesh = null;
 		}
 		if (this.batchedSprites != null && this.batchedSprites.Length != 0)
@@ -501,7 +501,7 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			}
 			if (!this.CheckFlag(tk2dStaticSpriteBatcher.Flags.GenerateCollider))
 			{
-				global::UnityEngine.Object.Destroy(component);
+				Object.Destroy(component);
 			}
 		}
 		EdgeCollider2D[] components = base.GetComponents<EdgeCollider2D>();
@@ -510,7 +510,7 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			EdgeCollider2D[] array = components;
 			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.Destroy(array[i]);
+				Object.Destroy(array[i]);
 			}
 		}
 		if (!this.CheckFlag(tk2dStaticSpriteBatcher.Flags.GenerateCollider))
@@ -571,17 +571,17 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 		{
 			if (this.colliderMesh != null)
 			{
-				global::UnityEngine.Object.Destroy(this.colliderMesh);
+				Object.Destroy(this.colliderMesh);
 				this.colliderMesh = null;
 			}
 			if (component != null)
 			{
-				global::UnityEngine.Object.Destroy(component);
+				Object.Destroy(component);
 			}
 			EdgeCollider2D[] array = components;
 			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.Destroy(array[i]);
+				Object.Destroy(array[i]);
 			}
 			return;
 		}
@@ -590,18 +590,18 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 			EdgeCollider2D[] array = components;
 			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.Destroy(array[i]);
+				Object.Destroy(array[i]);
 			}
 		}
 		else
 		{
 			if (this.colliderMesh != null)
 			{
-				global::UnityEngine.Object.Destroy(this.colliderMesh);
+				Object.Destroy(this.colliderMesh);
 			}
 			if (component != null)
 			{
-				global::UnityEngine.Object.Destroy(component);
+				Object.Destroy(component);
 			}
 		}
 		if (flag2)
@@ -616,7 +616,7 @@ public class tk2dStaticSpriteBatcher : MonoBehaviour, ISpriteCollectionForceBuil
 	{
 		for (int i = numEdgeColliders; i < edgeColliders.Length; i++)
 		{
-			global::UnityEngine.Object.Destroy(edgeColliders[i]);
+			Object.Destroy(edgeColliders[i]);
 		}
 		Vector2[] array = new Vector2[5];
 		if (numEdgeColliders > edgeColliders.Length)

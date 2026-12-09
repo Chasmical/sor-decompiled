@@ -18,7 +18,7 @@ namespace G2USample
 				GameObject gameObject;
 				if (in_aiRow._Prefab.Equals("mine_bot", StringComparison.InvariantCultureIgnoreCase))
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(in_aiManager.pMineBot);
+					gameObject = Object.Instantiate<GameObject>(in_aiManager.pMineBot);
 				}
 				else
 				{
@@ -26,7 +26,7 @@ namespace G2USample
 					{
 						return;
 					}
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(in_aiManager.pBuzzBot);
+					gameObject = Object.Instantiate<GameObject>(in_aiManager.pBuzzBot);
 				}
 				BaseAIScript component = gameObject.GetComponent<BaseAIScript>();
 				if (component == null)

@@ -170,10 +170,6 @@ public class BasicWall : MonoBehaviour
 						int num19 = 0;
 						int num20 = 0;
 						TileData tileData2 = array[num17, num18];
-						if (wallName == null)
-						{
-							goto IL_0A7E;
-						}
 						uint num21 = <PrivateImplementationDetails>.ComputeStringHash(wallName);
 						if (num21 <= 2166136261U)
 						{
@@ -183,11 +179,11 @@ public class BasicWall : MonoBehaviour
 								{
 									if (num21 != 212692823U)
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									if (!(wallName == "Border"))
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -241,7 +237,7 @@ public class BasicWall : MonoBehaviour
 								{
 									if (!(wallName == "Wood"))
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -282,15 +278,15 @@ public class BasicWall : MonoBehaviour
 								{
 									if (num21 != 2166136261U)
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									if (wallName == null)
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									if (wallName.Length != 0)
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									this.tilemapWalls.SetTile(num17, num18, 0, 0);
 								}
@@ -298,7 +294,7 @@ public class BasicWall : MonoBehaviour
 								{
 									if (!(wallName == "Normal"))
 									{
-										goto IL_0A7E;
+										goto IL_0A78;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -337,7 +333,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Cave"))
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 252);
 								tileData2.wallMaterialOffset = 252;
@@ -351,11 +347,11 @@ public class BasicWall : MonoBehaviour
 							{
 								if (num21 != 2545987019U)
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								if (!(wallName == "Glass"))
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 268);
 								tileData2.wallMaterialOffset = 268;
@@ -367,7 +363,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Hedge"))
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 260);
 								tileData2.wallMaterialOffset = 260;
@@ -381,11 +377,11 @@ public class BasicWall : MonoBehaviour
 							{
 								if (num21 != 3890724716U)
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								if (!(wallName == "BarbedWire"))
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								if (this.gc.serverPlayer || this.gc.streamingWorld)
 								{
@@ -399,7 +395,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Steel"))
 								{
-									goto IL_0A7E;
+									goto IL_0A78;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -438,7 +434,7 @@ public class BasicWall : MonoBehaviour
 						{
 							if (!(wallName == "Bars"))
 							{
-								goto IL_0A7E;
+								goto IL_0A78;
 							}
 							if (this.gc.serverPlayer || this.gc.streamingWorld)
 							{
@@ -448,14 +444,14 @@ public class BasicWall : MonoBehaviour
 								tileData2.barsOwner = spawner.ownedByID;
 							}
 						}
-						IL_0A8F:
+						IL_0A89:
 						tileData2.wallMaterialOriginal = tileData2.wallMaterial;
-						goto IL_0A9D;
-						IL_0A7E:
+						goto IL_0A97;
+						IL_0A78:
 						this.tilemapWalls.SetTile(num17, num18, 0, 0);
-						goto IL_0A8F;
+						goto IL_0A89;
 					}
-					IL_0A9D:
+					IL_0A97:
 					num6++;
 				}
 				num5++;
@@ -534,7 +530,7 @@ public class BasicWall : MonoBehaviour
 	public Hole CreateHole(SpawnerBasic spawner, Vector2 myPos, Vector2 myScale)
 	{
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
 		Hole component = gameObject.GetComponent<Hole>();
 		BoxCollider2D component2 = gameObject.GetComponent<BoxCollider2D>();
 		if (base.transform.rotation.z > 0f)

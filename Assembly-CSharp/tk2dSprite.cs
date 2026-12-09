@@ -38,11 +38,11 @@ public class tk2dSprite : tk2dBaseSprite
 	{
 		if (this.mesh)
 		{
-			global::UnityEngine.Object.Destroy(this.mesh);
+			Object.Destroy(this.mesh);
 		}
 		if (this.meshColliderMesh)
 		{
-			global::UnityEngine.Object.Destroy(this.meshColliderMesh);
+			Object.Destroy(this.meshColliderMesh);
 		}
 	}
 

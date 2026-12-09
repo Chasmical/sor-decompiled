@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections;
+using Mirror;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Networking;
 using UnityEngine.UI;
 
-[NetworkSettings(channel = 0, sendInterval = 0.1f)]
 public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler
 {
 	public GameController gc;
@@ -40,6 +39,7 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandl
 	{
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
+		this.syncInterval = 0f;
 		this.scrollView = base.transform.Find("ChatlogScrollView").gameObject;
 		this.chatlogText = base.transform.Find("ChatlogScrollView").transform.Find("ChatlogContent").transform.Find("ChatlogText").GetComponent<Text>();
 		this.scrollBarGo = base.transform.Find("ChatlogScrollbar").gameObject;
@@ -227,21 +227,8 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandl
 		}
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag;
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-	}
-
-	public override void PreStartClient()
-	{
+		return true;
 	}
 }

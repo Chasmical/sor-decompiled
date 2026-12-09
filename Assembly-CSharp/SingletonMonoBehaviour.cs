@@ -42,11 +42,11 @@ public class SingletonMonoBehaviour<T> : MonoBehaviour where T : MonoBehaviour
 			{
 				if (deletionMode == SingletonMonoBehaviour<T>.DeletionMode.DeleteNew)
 				{
-					foreach (T t in global::UnityEngine.Object.FindObjectsOfType<T>())
+					foreach (T t in Object.FindObjectsOfType<T>())
 					{
 						if (t != SingletonMonoBehaviour<T>._instance)
 						{
-							global::UnityEngine.Object.Destroy(t.gameObject);
+							Object.Destroy(t.gameObject);
 						}
 					}
 					return;
@@ -54,15 +54,15 @@ public class SingletonMonoBehaviour<T> : MonoBehaviour where T : MonoBehaviour
 			}
 			else
 			{
-				global::UnityEngine.Object.Destroy(SingletonMonoBehaviour<T>._instance.gameObject);
+				Object.Destroy(SingletonMonoBehaviour<T>._instance.gameObject);
 				SingletonMonoBehaviour<T>._instance = default(T);
 			}
 		}
-		SingletonMonoBehaviour<T>._instance = global::UnityEngine.Object.FindObjectOfType<T>();
+		SingletonMonoBehaviour<T>._instance = Object.FindObjectOfType<T>();
 		singletonMonoBehaviour = SingletonMonoBehaviour<T>._instance as SingletonMonoBehaviour<T>;
 		if (singletonMonoBehaviour != null && singletonMonoBehaviour.dontDestroyOnLoad)
 		{
-			global::UnityEngine.Object.DontDestroyOnLoad(SingletonMonoBehaviour<T>._instance.gameObject);
+			Object.DontDestroyOnLoad(SingletonMonoBehaviour<T>._instance.gameObject);
 		}
 	}
 

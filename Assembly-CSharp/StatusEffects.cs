@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Rewired;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class StatusEffects : MonoBehaviour
 {
@@ -247,17 +246,17 @@ public class StatusEffects : MonoBehaviour
 
 	public void ChangeHealth(float healthNum)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.ChangeHealth(healthNum, null, networkInstanceId, -999f, "", 0);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.ChangeHealth(healthNum, null, num, -999f, "", 0);
 	}
 
 	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.ChangeHealth(healthNum, damagerObject, networkInstanceId, -999f, damagerObject.objectName, 0);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.ChangeHealth(healthNum, damagerObject, num, -999f, damagerObject.objectName, 0);
 	}
 
-	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject, NetworkInstanceId cameFromClient, float clientFinalHealthNum, string damagerObjectName, byte extraVar)
+	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject, uint cameFromClient, float clientFinalHealthNum, string damagerObjectName, byte extraVar)
 	{
 		if (this.agent.teleporting && !this.agent.skillPoints.justGainedLevel)
 		{
@@ -703,9 +702,9 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		bool flag8 = false;
-		if (cameFromClient != NetworkInstanceId.Invalid && healthNum < 0f && this.agent.isPlayer == 0)
+		if (cameFromClient != 0U && healthNum < 0f && this.agent.isPlayer == 0)
 		{
-			Agent component = NetworkServer.FindLocalObject(cameFromClient).GetComponent<Agent>();
+			Agent component = this.gc.GetObjectFromNetID(cameFromClient).GetComponent<Agent>();
 			this.agent.justHitByAgent3 = true;
 			if (!component.invisible)
 			{
@@ -883,7 +882,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (flag14)
 						{
-							global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+							Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
 						}
 					}
 				}
@@ -1050,7 +1049,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.tutorial.KillAgent(this.agent);
 			}
-			if (cameFromClient == NetworkInstanceId.Invalid && flag2 && damagerObject.CompareTag("Bullet") && !damagerObject.nonLethal && this.agent.tickEndDamage == 0)
+			if (cameFromClient == 0U && flag2 && damagerObject.CompareTag("Bullet") && !damagerObject.nonLethal && this.agent.tickEndDamage == 0)
 			{
 				this.agent.rb.velocity = Vector2.zero;
 				this.agent.rb.angularVelocity = 0f;
@@ -1419,7 +1418,7 @@ public class StatusEffects : MonoBehaviour
 								}
 								if (this.gc.multiplayerMode)
 								{
-									this.gc.playerAgent.objectMult.CallRpcUnlockProgressAll("GangbangerB", "Agent");
+									this.gc.playerAgent.objectMult.RpcUnlockProgressAll("GangbangerB", "Agent");
 								}
 							}
 						}
@@ -1428,7 +1427,7 @@ public class StatusEffects : MonoBehaviour
 							this.gc.unlocks.DoUnlock("Werewolf", "Agent");
 							if (this.gc.multiplayerMode)
 							{
-								this.gc.playerAgent.objectMult.CallRpcUnlockAll("Werewolf", "Agent");
+								this.gc.playerAgent.objectMult.RpcUnlockAll("Werewolf", "Agent");
 							}
 						}
 						else if (this.agent.agentName == "Assassin")
@@ -1438,7 +1437,7 @@ public class StatusEffects : MonoBehaviour
 								this.gc.unlocks.DoUnlock("AssassinsEveryLevel", "Challenge");
 								if (this.gc.multiplayerMode)
 								{
-									this.gc.playerAgent.objectMult.CallRpcUnlockAll("AssassinsEveryLevel", "Challenge");
+									this.gc.playerAgent.objectMult.RpcUnlockAll("AssassinsEveryLevel", "Challenge");
 								}
 							}
 						}
@@ -1449,7 +1448,7 @@ public class StatusEffects : MonoBehaviour
 								this.gc.unlocks.DoUnlockProgress("ManyWerewolf", "Challenge", 1);
 								if (this.gc.multiplayerMode)
 								{
-									this.gc.playerAgent.objectMult.CallRpcUnlockProgressAll("ManyWerewolf", "Challenge");
+									this.gc.playerAgent.objectMult.RpcUnlockProgressAll("ManyWerewolf", "Challenge");
 								}
 							}
 						}
@@ -1498,7 +1497,7 @@ public class StatusEffects : MonoBehaviour
 			Debug.Log(text2 + ((agent14 != null) ? agent14.ToString() : null));
 			if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{
-				this.agent.objectMult.CallCmdDieAfterKnockout();
+				this.agent.objectMult.CmdDieAfterKnockout();
 			}
 			if (this.agent.KnockedOut() && this.gc.levelType == "Tutorial")
 			{
@@ -1593,7 +1592,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (flag18)
 						{
-							global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+							Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
 						}
 					}
 					base.StartCoroutine(this.ResurrectSequence());
@@ -2350,7 +2349,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				else if (!this.agent.lastHitByAgent.localPlayer && this.agent.lastHitByAgent.isPlayer != 0)
 				{
-					this.agent.lastHitByAgent.objectMult.CallRpcUnlock("Comedian", "Agent");
+					this.agent.lastHitByAgent.objectMult.RpcUnlock("Comedian", "Agent");
 				}
 			}
 			else if (!this.gc.serverPlayer && this.agent.localPlayer)
@@ -2363,15 +2362,15 @@ public class StatusEffects : MonoBehaviour
 			this.gc.unlocks.DoUnlockEarly("KilledKillerRobot", "Extra");
 			if (this.gc.serverPlayer && this.gc.multiplayerMode)
 			{
-				this.gc.playerAgent.objectMult.CallRpcUnlockAllEarly("KilledKillerRobot", "Extra");
+				this.gc.playerAgent.objectMult.RpcUnlockAllEarly("KilledKillerRobot", "Extra");
 			}
 			if (this.agent.extraLight != null)
 			{
 				if (this.gc.multiplayerMode && this.gc.serverPlayer)
 				{
-					this.agent.objectMult.CallRpcDestroyExtraLight();
+					this.agent.objectMult.RpcDestroyExtraLight();
 				}
-				global::UnityEngine.Object.Destroy(this.agent.extraLight);
+				Object.Destroy(this.agent.extraLight);
 			}
 		}
 		if (this.agent.justHitByAgent2 != null)
@@ -2400,7 +2399,7 @@ public class StatusEffects : MonoBehaviour
 			this.gc.unlocks.DoUnlockEarly("KillEveryoneInLevel", "Extra");
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.CallRpcUnlockAllEarly("KillEveryoneInLevel", "Extra");
+				this.gc.playerAgent.objectMult.RpcUnlockAllEarly("KillEveryoneInLevel", "Extra");
 			}
 		}
 		if (this.agent.copBot)
@@ -2422,7 +2421,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, false);
+				this.agent.objectMult.CmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, false);
 			}
 			this.agent.inventory.DontPlayPickupSounds(true);
 			this.agent.inventory.EquipWeapon(this.agent.inventory.fist);
@@ -2482,11 +2481,11 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (this.gc.streamingWorld)
 					{
-						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
+						Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
 					}
 					else
 					{
-						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+						Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 					}
 					if (this.gc.rnd.RandomSelect("MoneySpillChance", "Items") == "No" && !(this.agent.extraVarString == "Money") && !(this.agent.extraVarString2 == "Money") && !(this.agent.extraVarString3 == "Money"))
 					{
@@ -2527,13 +2526,13 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (this.gc.streamingWorld)
 					{
-						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
+						Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
 					}
 					else
 					{
-						global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+						Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 					}
-					InvItem invItem5 = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+					InvItem invItem5 = list3[Random.Range(0, list3.Count)];
 					Item item4 = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem5);
 					item4.SetCantPickUp(false);
 					item4.source = this.agent;
@@ -2551,7 +2550,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (list3.Count > 0)
 						{
-							invItem5 = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+							invItem5 = list3[Random.Range(0, list3.Count)];
 							Item item5 = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem5);
 							item5.SetCantPickUp(false);
 							item5.source = this.agent;
@@ -2779,7 +2778,7 @@ public class StatusEffects : MonoBehaviour
 				this.gc.unlocks.DoUnlock("KillMayor", "Extra");
 				if (this.gc.serverPlayer && this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcUnlockAll("KillMayor", "Extra");
+					this.gc.playerAgent.objectMult.RpcUnlockAll("KillMayor", "Extra");
 				}
 				if (this.agent.arrested)
 				{
@@ -2799,7 +2798,7 @@ public class StatusEffects : MonoBehaviour
 				this.gc.unlocks.DoUnlock("KillMayor", "Extra");
 				if (this.gc.serverPlayer && this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcUnlockAll("KillMayor", "Extra");
+					this.gc.playerAgent.objectMult.RpcUnlockAll("KillMayor", "Extra");
 				}
 				this.gc.ending.SetMayorTurnover("Zombified");
 			}
@@ -2981,7 +2980,7 @@ public class StatusEffects : MonoBehaviour
 						agent.bigQuestObjectCountTotalTemp++;
 						if (this.gc.multiplayerMode)
 						{
-							this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent.objectNetID, "Assassin", false);
+							this.gc.playerAgent.objectMult.RpcCreateBigQuestMarker(agent.objectNetID, "Assassin", false);
 						}
 					}
 				}
@@ -3684,7 +3683,7 @@ public class StatusEffects : MonoBehaviour
 					}
 					else
 					{
-						this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, true);
+						this.agent.objectMult.CmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, true);
 					}
 					this.agent.inventory.DontPlayPickupSounds(true);
 					this.agent.inventory.EquipWeapon(this.agent.inventory.fist);
@@ -4020,7 +4019,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.oma.superSpecialAbility = true;
 				if (!this.gc.serverPlayer)
 				{
-					this.agent.objectMult.CallCmdSetSuperSpecial(true);
+					this.agent.objectMult.CmdSetSuperSpecial(true);
 				}
 			}
 			if (!this.agent.oma.superSpecialAbility && !this.hasTrait("NoDepossessHealthLoss"))
@@ -4239,7 +4238,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer && this.gc.multiplayerMode)
 				{
-					this.agent.lastHitByAgent.objectMult.CallRpcItemFunction("KillProfiterAmmo");
+					this.agent.lastHitByAgent.objectMult.RpcItemFunction("KillProfiterAmmo");
 				}
 				this.agent.lastHitByAgent.statusEffects.ActivateKillProfiterAmmo();
 			}
@@ -4247,7 +4246,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer && this.gc.multiplayerMode)
 				{
-					this.agent.lastHitByAgent.objectMult.CallRpcItemFunction("KillProfiterHealth");
+					this.agent.lastHitByAgent.objectMult.RpcItemFunction("KillProfiterHealth");
 					return;
 				}
 				this.agent.lastHitByAgent.statusEffects.ActivateKillProfiterHealth();
@@ -4317,10 +4316,10 @@ public class StatusEffects : MonoBehaviour
 
 	public void CreateBuffText(string buffText)
 	{
-		this.CreateBuffText(buffText, NetworkInstanceId.Invalid);
+		this.CreateBuffText(buffText, 0U);
 	}
 
-	public void CreateBuffText(string buffText, NetworkInstanceId cameFromClient)
+	public void CreateBuffText(string buffText, uint cameFromClient)
 	{
 		if (!this.agent.finishedLevelImmediate)
 		{
@@ -4330,10 +4329,10 @@ public class StatusEffects : MonoBehaviour
 
 	public void CreateDebuffText(string debuffText)
 	{
-		this.CreateDebuffText(debuffText, NetworkInstanceId.Invalid);
+		this.CreateDebuffText(debuffText, 0U);
 	}
 
-	public void CreateDebuffText(string debuffText, NetworkInstanceId cameFromClient)
+	public void CreateDebuffText(string debuffText, uint cameFromClient)
 	{
 		if (!this.agent.finishedLevelImmediate)
 		{
@@ -4423,631 +4422,628 @@ public class StatusEffects : MonoBehaviour
 		{
 			flag = true;
 		}
-		if (statusEffectName != null)
+		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(statusEffectName);
+		if (num2 <= 2139919008U)
 		{
-			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(statusEffectName);
-			if (num2 <= 2139919008U)
+			if (num2 <= 1158887720U)
 			{
-				if (num2 <= 1158887720U)
+				if (num2 <= 616893583U)
 				{
-					if (num2 <= 616893583U)
+					if (num2 <= 396980566U)
 					{
-						if (num2 <= 396980566U)
+						if (num2 != 326459U)
 						{
-							if (num2 != 326459U)
+							if (num2 != 240024604U)
 							{
-								if (num2 != 240024604U)
+								if (num2 == 396980566U)
 								{
-									if (num2 == 396980566U)
-									{
-										if (statusEffectName == "Resurrection")
-										{
-											num = 9999;
-											goto IL_0CD3;
-										}
-									}
-								}
-								else if (statusEffectName == "Electrocuted")
-								{
-									num = 4;
-									goto IL_0CD3;
-								}
-							}
-							else if (statusEffectName == "Revenue")
-							{
-								num = 9999;
-								goto IL_0CD3;
-							}
-						}
-						else if (num2 <= 600115964U)
-						{
-							if (num2 != 582491671U)
-							{
-								if (num2 == 600115964U)
-								{
-									if (statusEffectName == "InDebt3")
+									if (statusEffectName == "Resurrection")
 									{
 										num = 9999;
-										goto IL_0CD3;
+										goto IL_0CCD;
 									}
 								}
 							}
-							else if (statusEffectName == "IncreaseAllStats")
+							else if (statusEffectName == "Electrocuted")
 							{
-								num = 60;
-								goto IL_0CD3;
+								num = 4;
+								goto IL_0CCD;
 							}
 						}
-						else if (num2 != 611416086U)
-						{
-							if (num2 == 616893583U)
-							{
-								if (statusEffectName == "InDebt2")
-								{
-									num = 9999;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "MindControlling")
-						{
-							num = 30;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 <= 890391646U)
-					{
-						if (num2 <= 696556238U)
-						{
-							if (num2 != 657798949U)
-							{
-								if (num2 == 696556238U)
-								{
-									if (statusEffectName == "DeliverPackage")
-									{
-										goto IL_0CD3;
-									}
-								}
-							}
-							else if (statusEffectName == "HearingBlocked")
-							{
-								num = 30;
-								goto IL_0CD3;
-							}
-						}
-						else if (num2 != 856836408U)
-						{
-							if (num2 == 890391646U)
-							{
-								if (statusEffectName == "ChargeLevel3")
-								{
-									if (this.hasTrait("Rechargeable2") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
-									{
-										num = 30;
-										goto IL_0CD3;
-									}
-									num = 20;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "ChargeLevel1")
+						else if (statusEffectName == "Revenue")
 						{
 							num = 9999;
-							goto IL_0CD3;
+							goto IL_0CCD;
 						}
 					}
-					else if (num2 <= 940724503U)
+					else if (num2 <= 600115964U)
 					{
-						if (num2 != 907169265U)
+						if (num2 != 582491671U)
 						{
-							if (num2 == 940724503U)
+							if (num2 == 600115964U)
 							{
-								if (statusEffectName == "ChargeLevel4")
-								{
-									if (this.hasTrait("Rechargeable2") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
-									{
-										num = 30;
-										goto IL_0CD3;
-									}
-									num = 20;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "ChargeLevel2")
-						{
-							if (this.hasTrait("Rechargeable2") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
-							{
-								num = 30;
-								goto IL_0CD3;
-							}
-							num = 20;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 != 1051963710U)
-					{
-						if (num2 == 1158887720U)
-						{
-							if (statusEffectName == "Poisoned")
-							{
-								num = 15;
-								goto IL_0CD3;
-							}
-						}
-					}
-					else if (statusEffectName == "InvisiblePermanent")
-					{
-						num = 9999;
-						goto IL_0CD3;
-					}
-				}
-				else if (num2 <= 1630177826U)
-				{
-					if (num2 <= 1392515978U)
-					{
-						if (num2 != 1253248699U)
-						{
-							if (num2 != 1353575455U)
-							{
-								if (num2 == 1392515978U)
-								{
-									if (statusEffectName == "Withdrawal")
-									{
-										num = 9999;
-										goto IL_0CD3;
-									}
-								}
-							}
-							else if (statusEffectName == "Accurate")
-							{
-								if (flag)
+								if (statusEffectName == "InDebt3")
 								{
 									num = 9999;
-									goto IL_0CD3;
-								}
-								num = 30;
-								goto IL_0CD3;
-							}
-						}
-						else if (statusEffectName == "DecreaseAllStats")
-						{
-							num = 30;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 <= 1530526007U)
-					{
-						if (num2 != 1402585142U)
-						{
-							if (num2 == 1530526007U)
-							{
-								if (statusEffectName == "AboveTheLaw")
-								{
-									num = 9999;
-									goto IL_0CD3;
+									goto IL_0CCD;
 								}
 							}
 						}
-						else if (statusEffectName == "Cyanide")
-						{
-							num = 2;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 != 1576624146U)
-					{
-						if (num2 == 1630177826U)
-						{
-							if (statusEffectName == "NumbToPain")
-							{
-								num = 30;
-								goto IL_0CD3;
-							}
-						}
-					}
-					else if (statusEffectName == "FeelingGood")
-					{
-						num = 40;
-						goto IL_0CD3;
-					}
-				}
-				else if (num2 <= 2026650957U)
-				{
-					if (num2 <= 1843952361U)
-					{
-						if (num2 != 1699695570U)
-						{
-							if (num2 == 1843952361U)
-							{
-								if (statusEffectName == "Weak")
-								{
-									num = 20;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "InvisibleLimited")
-						{
-							num = 10;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 != 1956743933U)
-					{
-						if (num2 == 2026650957U)
-						{
-							if (statusEffectName == "Loud")
-							{
-								num = 30;
-								goto IL_0CD3;
-							}
-						}
-					}
-					else if (statusEffectName == "BlockDebuffs")
-					{
-						num = 30;
-						goto IL_0CD3;
-					}
-				}
-				else if (num2 <= 2035761893U)
-				{
-					if (num2 != 2029889515U)
-					{
-						if (num2 == 2035761893U)
-						{
-							if (statusEffectName == "FeelingLucky")
-							{
-								num = 60;
-								goto IL_0CD3;
-							}
-						}
-					}
-					else if (statusEffectName == "ExtraLife")
-					{
-						num = 9999;
-						goto IL_0CD3;
-					}
-				}
-				else if (num2 != 2124726453U)
-				{
-					if (num2 == 2139919008U)
-					{
-						if (statusEffectName == "BadVision")
-						{
-							num = 30;
-							goto IL_0CD3;
-						}
-					}
-				}
-				else if (statusEffectName == "Enraged")
-				{
-					if (this.agent.barrelMonkey)
-					{
-						num = 9999;
-						goto IL_0CD3;
-					}
-					num = 30;
-					goto IL_0CD3;
-				}
-			}
-			else if (num2 <= 3656869589U)
-			{
-				if (num2 <= 2663544814U)
-				{
-					if (num2 <= 2235217871U)
-					{
-						if (num2 != 2150197828U)
-						{
-							if (num2 != 2221174919U)
-							{
-								if (num2 == 2235217871U)
-								{
-									if (statusEffectName == "Fast")
-									{
-										if (flag)
-										{
-											num = 9999;
-											goto IL_0CD3;
-										}
-										num = 30;
-										goto IL_0CD3;
-									}
-								}
-							}
-							else if (statusEffectName == "Wet")
-							{
-								num = 30;
-								goto IL_0CD3;
-							}
-						}
-						else if (statusEffectName == "FeelingUnlucky")
+						else if (statusEffectName == "IncreaseAllStats")
 						{
 							num = 60;
-							goto IL_0CD3;
+							goto IL_0CCD;
 						}
 					}
-					else if (num2 <= 2555950606U)
+					else if (num2 != 611416086U)
 					{
-						if (num2 != 2376350253U)
+						if (num2 == 616893583U)
 						{
-							if (num2 == 2555950606U)
-							{
-								if (statusEffectName == "Confused")
-								{
-									num = 30;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "Drunk")
-						{
-							num = 30;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 != 2596344995U)
-					{
-						if (num2 == 2663544814U)
-						{
-							if (statusEffectName == "Giant")
-							{
-								if (this.hasTrait("ActualGiant"))
-								{
-									num = 9999;
-									goto IL_0CD3;
-								}
-								num = 15;
-								goto IL_0CD3;
-							}
-						}
-					}
-					else if (statusEffectName == "Frozen")
-					{
-						num = 10;
-						goto IL_0CD3;
-					}
-				}
-				else if (num2 <= 3220392660U)
-				{
-					if (num2 <= 3132299312U)
-					{
-						if (num2 != 2872988422U)
-						{
-							if (num2 == 3132299312U)
-							{
-								if (statusEffectName == "Invisible")
-								{
-									num = 15;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "ElectroTouch")
-						{
-							num = 30;
-							goto IL_0CD3;
-						}
-					}
-					else if (num2 != 3189461236U)
-					{
-						if (num2 == 3220392660U)
-						{
-							if (statusEffectName == "OnFire")
-							{
-								num = 30;
-								goto IL_0CD3;
-							}
-						}
-					}
-					else if (statusEffectName == "Shrunk")
-					{
-						num = 20;
-						goto IL_0CD3;
-					}
-				}
-				else if (num2 <= 3428532393U)
-				{
-					if (num2 != 3291582400U)
-					{
-						if (num2 == 3428532393U)
-						{
-							if (statusEffectName == "NiceSmelling")
+							if (statusEffectName == "InDebt2")
 							{
 								num = 9999;
-								goto IL_0CD3;
+								goto IL_0CCD;
 							}
 						}
 					}
-					else if (statusEffectName == "AlwaysCrit")
+					else if (statusEffectName == "MindControlling")
 					{
-						num = 20;
-						goto IL_0CD3;
+						num = 30;
+						goto IL_0CCD;
 					}
 				}
-				else if (num2 != 3576877000U)
+				else if (num2 <= 890391646U)
 				{
-					if (num2 == 3656869589U)
+					if (num2 <= 696556238U)
 					{
-						if (statusEffectName == "KillerThrower")
+						if (num2 != 657798949U)
+						{
+							if (num2 == 696556238U)
+							{
+								if (statusEffectName == "DeliverPackage")
+								{
+									goto IL_0CCD;
+								}
+							}
+						}
+						else if (statusEffectName == "HearingBlocked")
+						{
+							num = 30;
+							goto IL_0CCD;
+						}
+					}
+					else if (num2 != 856836408U)
+					{
+						if (num2 == 890391646U)
+						{
+							if (statusEffectName == "ChargeLevel3")
+							{
+								if (this.hasTrait("Rechargeable2") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+								{
+									num = 30;
+									goto IL_0CCD;
+								}
+								num = 20;
+								goto IL_0CCD;
+							}
+						}
+					}
+					else if (statusEffectName == "ChargeLevel1")
+					{
+						num = 9999;
+						goto IL_0CCD;
+					}
+				}
+				else if (num2 <= 940724503U)
+				{
+					if (num2 != 907169265U)
+					{
+						if (num2 == 940724503U)
+						{
+							if (statusEffectName == "ChargeLevel4")
+							{
+								if (this.hasTrait("Rechargeable2") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+								{
+									num = 30;
+									goto IL_0CCD;
+								}
+								num = 20;
+								goto IL_0CCD;
+							}
+						}
+					}
+					else if (statusEffectName == "ChargeLevel2")
+					{
+						if (this.hasTrait("Rechargeable2") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+						{
+							num = 30;
+							goto IL_0CCD;
+						}
+						num = 20;
+						goto IL_0CCD;
+					}
+				}
+				else if (num2 != 1051963710U)
+				{
+					if (num2 == 1158887720U)
+					{
+						if (statusEffectName == "Poisoned")
+						{
+							num = 15;
+							goto IL_0CCD;
+						}
+					}
+				}
+				else if (statusEffectName == "InvisiblePermanent")
+				{
+					num = 9999;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 <= 1630177826U)
+			{
+				if (num2 <= 1392515978U)
+				{
+					if (num2 != 1253248699U)
+					{
+						if (num2 != 1353575455U)
+						{
+							if (num2 == 1392515978U)
+							{
+								if (statusEffectName == "Withdrawal")
+								{
+									num = 9999;
+									goto IL_0CCD;
+								}
+							}
+						}
+						else if (statusEffectName == "Accurate")
 						{
 							if (flag)
 							{
 								num = 9999;
-								goto IL_0CD3;
+								goto IL_0CCD;
 							}
 							num = 30;
-							goto IL_0CD3;
+							goto IL_0CCD;
 						}
 					}
-				}
-				else if (statusEffectName == "Acid")
-				{
-					num = 2;
-					goto IL_0CD3;
-				}
-			}
-			else if (num2 <= 3847422896U)
-			{
-				if (num2 <= 3720654300U)
-				{
-					if (num2 != 3662480336U)
-					{
-						if (num2 != 3704133287U)
-						{
-							if (num2 == 3720654300U)
-							{
-								if (statusEffectName == "OweCops1")
-								{
-									num = 9999;
-									goto IL_0CD3;
-								}
-							}
-						}
-						else if (statusEffectName == "InDebt")
-						{
-							num = 9999;
-							goto IL_0CD3;
-						}
-					}
-					else if (statusEffectName == "Strength")
+					else if (statusEffectName == "DecreaseAllStats")
 					{
 						num = 30;
-						goto IL_0CD3;
+						goto IL_0CCD;
 					}
 				}
-				else if (num2 <= 3770987157U)
+				else if (num2 <= 1530526007U)
 				{
-					if (num2 != 3737199180U)
+					if (num2 != 1402585142U)
 					{
-						if (num2 == 3770987157U)
+						if (num2 == 1530526007U)
 						{
-							if (statusEffectName == "OweCops2")
+							if (statusEffectName == "AboveTheLaw")
 							{
 								num = 9999;
-								goto IL_0CD3;
+								goto IL_0CCD;
 							}
 						}
 					}
-					else if (statusEffectName == "Invincible")
+					else if (statusEffectName == "Cyanide")
 					{
-						num = 15;
-						goto IL_0CD3;
+						num = 2;
+						goto IL_0CCD;
 					}
 				}
-				else if (num2 != 3785341371U)
+				else if (num2 != 1576624146U)
 				{
-					if (num2 == 3847422896U)
+					if (num2 == 1630177826U)
 					{
-						if (statusEffectName == "Nicotine")
+						if (statusEffectName == "NumbToPain")
 						{
-							num = 20;
-							goto IL_0CD3;
+							num = 30;
+							goto IL_0CCD;
 						}
 					}
 				}
-				else if (statusEffectName == "Paralyzed")
+				else if (statusEffectName == "FeelingGood")
 				{
-					if (this.agent.agentName == "Robot")
-					{
-						num = 30;
-						goto IL_0CD3;
-					}
-					num = 15;
-					goto IL_0CD3;
+					num = 40;
+					goto IL_0CCD;
 				}
 			}
-			else if (num2 <= 4108025481U)
+			else if (num2 <= 2026650957U)
 			{
-				if (num2 <= 4025943177U)
+				if (num2 <= 1843952361U)
 				{
-					if (num2 != 3988885208U)
+					if (num2 != 1699695570U)
 					{
-						if (num2 == 4025943177U)
+						if (num2 == 1843952361U)
 						{
-							if (statusEffectName == "Tranquilized")
+							if (statusEffectName == "Weak")
 							{
-								if (this.hasStatusEffect("Tranquilized"))
-								{
-									this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
-								}
-								num = 9999;
-								goto IL_0CD3;
+								num = 20;
+								goto IL_0CCD;
 							}
 						}
 					}
-					else if (statusEffectName == "Slow")
+					else if (statusEffectName == "InvisibleLimited")
 					{
-						num = 20;
-						goto IL_0CD3;
+						num = 10;
+						goto IL_0CCD;
 					}
 				}
-				else if (num2 != 4037658778U)
+				else if (num2 != 1956743933U)
 				{
-					if (num2 == 4108025481U)
+					if (num2 == 2026650957U)
 					{
-						if (statusEffectName == "RegenerateHealth")
+						if (statusEffectName == "Loud")
 						{
-							num = 15;
-							goto IL_0CD3;
+							num = 30;
+							goto IL_0CCD;
 						}
 					}
 				}
-				else if (statusEffectName == "ZombieSpirit")
+				else if (statusEffectName == "BlockDebuffs")
+				{
+					num = 30;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 <= 2035761893U)
+			{
+				if (num2 != 2029889515U)
+				{
+					if (num2 == 2035761893U)
+					{
+						if (statusEffectName == "FeelingLucky")
+						{
+							num = 60;
+							goto IL_0CCD;
+						}
+					}
+				}
+				else if (statusEffectName == "ExtraLife")
 				{
 					num = 9999;
-					goto IL_0CD3;
+					goto IL_0CCD;
 				}
 			}
-			else if (num2 <= 4111629937U)
+			else if (num2 != 2124726453U)
 			{
-				if (num2 != 4109944165U)
+				if (num2 == 2139919008U)
 				{
-					if (num2 == 4111629937U)
+					if (statusEffectName == "BadVision")
 					{
-						if (statusEffectName == "Dizzy")
+						num = 30;
+						goto IL_0CCD;
+					}
+				}
+			}
+			else if (statusEffectName == "Enraged")
+			{
+				if (this.agent.barrelMonkey)
+				{
+					num = 9999;
+					goto IL_0CCD;
+				}
+				num = 30;
+				goto IL_0CCD;
+			}
+		}
+		else if (num2 <= 3656869589U)
+		{
+			if (num2 <= 2663544814U)
+			{
+				if (num2 <= 2235217871U)
+				{
+					if (num2 != 2150197828U)
+					{
+						if (num2 != 2221174919U)
 						{
-							num = 7;
-							goto IL_0CD3;
+							if (num2 == 2235217871U)
+							{
+								if (statusEffectName == "Fast")
+								{
+									if (flag)
+									{
+										num = 9999;
+										goto IL_0CCD;
+									}
+									num = 30;
+									goto IL_0CCD;
+								}
+							}
+						}
+						else if (statusEffectName == "Wet")
+						{
+							num = 30;
+							goto IL_0CCD;
+						}
+					}
+					else if (statusEffectName == "FeelingUnlucky")
+					{
+						num = 60;
+						goto IL_0CCD;
+					}
+				}
+				else if (num2 <= 2555950606U)
+				{
+					if (num2 != 2376350253U)
+					{
+						if (num2 == 2555950606U)
+						{
+							if (statusEffectName == "Confused")
+							{
+								num = 30;
+								goto IL_0CCD;
+							}
+						}
+					}
+					else if (statusEffectName == "Drunk")
+					{
+						num = 30;
+						goto IL_0CCD;
+					}
+				}
+				else if (num2 != 2596344995U)
+				{
+					if (num2 == 2663544814U)
+					{
+						if (statusEffectName == "Giant")
+						{
+							if (this.hasTrait("ActualGiant"))
+							{
+								num = 9999;
+								goto IL_0CCD;
+							}
+							num = 15;
+							goto IL_0CCD;
 						}
 					}
 				}
-				else if (statusEffectName == "WerewolfEffect")
+				else if (statusEffectName == "Frozen")
 				{
-					if (this.agent.isPlayer == 0 && this.agent.oma.secretWerewolf)
-					{
-						num = 9999;
-						goto IL_0CD3;
-					}
-					if (this.agent.oma.superSpecialAbility || this.hasTrait("WerewolfLastLonger"))
-					{
-						num = 20;
-						goto IL_0CD3;
-					}
-					num = 15;
-					goto IL_0CD3;
+					num = 10;
+					goto IL_0CCD;
 				}
 			}
-			else if (num2 != 4129270715U)
+			else if (num2 <= 3220392660U)
 			{
-				if (num2 == 4280068681U)
+				if (num2 <= 3132299312U)
 				{
-					if (statusEffectName == "DizzyB")
+					if (num2 != 2872988422U)
 					{
-						num = 5;
-						goto IL_0CD3;
+						if (num2 == 3132299312U)
+						{
+							if (statusEffectName == "Invisible")
+							{
+								num = 15;
+								goto IL_0CCD;
+							}
+						}
+					}
+					else if (statusEffectName == "ElectroTouch")
+					{
+						num = 30;
+						goto IL_0CCD;
+					}
+				}
+				else if (num2 != 3189461236U)
+				{
+					if (num2 == 3220392660U)
+					{
+						if (statusEffectName == "OnFire")
+						{
+							num = 30;
+							goto IL_0CCD;
+						}
+					}
+				}
+				else if (statusEffectName == "Shrunk")
+				{
+					num = 20;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 <= 3428532393U)
+			{
+				if (num2 != 3291582400U)
+				{
+					if (num2 == 3428532393U)
+					{
+						if (statusEffectName == "NiceSmelling")
+						{
+							num = 9999;
+							goto IL_0CCD;
+						}
+					}
+				}
+				else if (statusEffectName == "AlwaysCrit")
+				{
+					num = 20;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 != 3576877000U)
+			{
+				if (num2 == 3656869589U)
+				{
+					if (statusEffectName == "KillerThrower")
+					{
+						if (flag)
+						{
+							num = 9999;
+							goto IL_0CCD;
+						}
+						num = 30;
+						goto IL_0CCD;
 					}
 				}
 			}
-			else if (statusEffectName == "MindControlled")
+			else if (statusEffectName == "Acid")
 			{
-				num = 9999;
-				goto IL_0CD3;
+				num = 2;
+				goto IL_0CCD;
 			}
 		}
+		else if (num2 <= 3847422896U)
+		{
+			if (num2 <= 3720654300U)
+			{
+				if (num2 != 3662480336U)
+				{
+					if (num2 != 3704133287U)
+					{
+						if (num2 == 3720654300U)
+						{
+							if (statusEffectName == "OweCops1")
+							{
+								num = 9999;
+								goto IL_0CCD;
+							}
+						}
+					}
+					else if (statusEffectName == "InDebt")
+					{
+						num = 9999;
+						goto IL_0CCD;
+					}
+				}
+				else if (statusEffectName == "Strength")
+				{
+					num = 30;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 <= 3770987157U)
+			{
+				if (num2 != 3737199180U)
+				{
+					if (num2 == 3770987157U)
+					{
+						if (statusEffectName == "OweCops2")
+						{
+							num = 9999;
+							goto IL_0CCD;
+						}
+					}
+				}
+				else if (statusEffectName == "Invincible")
+				{
+					num = 15;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 != 3785341371U)
+			{
+				if (num2 == 3847422896U)
+				{
+					if (statusEffectName == "Nicotine")
+					{
+						num = 20;
+						goto IL_0CCD;
+					}
+				}
+			}
+			else if (statusEffectName == "Paralyzed")
+			{
+				if (this.agent.agentName == "Robot")
+				{
+					num = 30;
+					goto IL_0CCD;
+				}
+				num = 15;
+				goto IL_0CCD;
+			}
+		}
+		else if (num2 <= 4108025481U)
+		{
+			if (num2 <= 4025943177U)
+			{
+				if (num2 != 3988885208U)
+				{
+					if (num2 == 4025943177U)
+					{
+						if (statusEffectName == "Tranquilized")
+						{
+							if (this.hasStatusEffect("Tranquilized"))
+							{
+								this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
+							}
+							num = 9999;
+							goto IL_0CCD;
+						}
+					}
+				}
+				else if (statusEffectName == "Slow")
+				{
+					num = 20;
+					goto IL_0CCD;
+				}
+			}
+			else if (num2 != 4037658778U)
+			{
+				if (num2 == 4108025481U)
+				{
+					if (statusEffectName == "RegenerateHealth")
+					{
+						num = 15;
+						goto IL_0CCD;
+					}
+				}
+			}
+			else if (statusEffectName == "ZombieSpirit")
+			{
+				num = 9999;
+				goto IL_0CCD;
+			}
+		}
+		else if (num2 <= 4111629937U)
+		{
+			if (num2 != 4109944165U)
+			{
+				if (num2 == 4111629937U)
+				{
+					if (statusEffectName == "Dizzy")
+					{
+						num = 7;
+						goto IL_0CCD;
+					}
+				}
+			}
+			else if (statusEffectName == "WerewolfEffect")
+			{
+				if (this.agent.isPlayer == 0 && this.agent.oma.secretWerewolf)
+				{
+					num = 9999;
+					goto IL_0CCD;
+				}
+				if (this.agent.oma.superSpecialAbility || this.hasTrait("WerewolfLastLonger"))
+				{
+					num = 20;
+					goto IL_0CCD;
+				}
+				num = 15;
+				goto IL_0CCD;
+			}
+		}
+		else if (num2 != 4129270715U)
+		{
+			if (num2 == 4280068681U)
+			{
+				if (statusEffectName == "DizzyB")
+				{
+					num = 5;
+					goto IL_0CCD;
+				}
+			}
+		}
+		else if (statusEffectName == "MindControlled")
+		{
+			num = 9999;
+			goto IL_0CCD;
+		}
 		num = 9999;
-		IL_0CD3:
+		IL_0CCD:
 		if (this.hasTrait("StatusEffectsLonger2") && num != 9999)
 		{
 			num = (int)((float)num * 2f);
@@ -5112,8 +5108,8 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddStatusEffect(string statusEffectName, Agent otherAgent)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, otherAgent, otherAgent, networkInstanceId, false, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, otherAgent, otherAgent, num, false, -1);
 	}
 
 	public void AddStatusEffect(string statusEffectName, Agent otherAgent, Agent causingAgent)
@@ -5123,8 +5119,8 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddStatusEffect(string statusEffectName, Agent otherAgent, Agent causingAgent, int dontAddHate)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, true, causingAgent, networkInstanceId, false, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, causingAgent, num, false, -1);
 		if (this.agent != otherAgent && otherAgent != null && dontAddHate == 0)
 		{
 			this.agent.relationships.AddRelHate(otherAgent, this.GetStatusEffectHate(statusEffectName));
@@ -5133,38 +5129,38 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddStatusEffect(string statusEffectName)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, true, null, networkInstanceId, false, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, null, num, false, -1);
 	}
 
 	public void AddStatusEffect(string statusEffectName, int specificTime)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, true, null, networkInstanceId, false, specificTime);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, null, num, false, specificTime);
 	}
 
 	public void AddStatusEffect(string statusEffectName, bool showText)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, showText, null, networkInstanceId, false, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, showText, null, num, false, -1);
 	}
 
 	public void AddStatusEffect(string statusEffectName, bool showText, bool dontPrevent)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, showText, null, networkInstanceId, dontPrevent, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, showText, null, num, dontPrevent, -1);
 	}
 
 	public void AddStatusEffect(string statusEffectName, bool showText, bool dontPrevent, int specificTime)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, showText, null, networkInstanceId, dontPrevent, specificTime);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, showText, null, num, dontPrevent, specificTime);
 	}
 
 	public void AddStatusEffect(string statusEffectName, Agent otherAgent, Agent causingAgent, bool dontPrevent)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, true, causingAgent, networkInstanceId, dontPrevent, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, true, causingAgent, num, dontPrevent, -1);
 		if (this.agent != otherAgent && otherAgent != null)
 		{
 			this.agent.relationships.AddRelHate(otherAgent, this.GetStatusEffectHate(statusEffectName));
@@ -5173,23 +5169,23 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.AddStatusEffect(statusEffectName, showText, causingAgent, networkInstanceId, false, -1);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.AddStatusEffect(statusEffectName, showText, causingAgent, num, false, -1);
 	}
 
-	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient)
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, uint cameFromClient)
 	{
 		this.AddStatusEffect(statusEffectName, showText, causingAgent, cameFromClient, false, -1);
 	}
 
-	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient, bool dontPrevent)
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, uint cameFromClient, bool dontPrevent)
 	{
 		this.AddStatusEffect(statusEffectName, showText, causingAgent, cameFromClient, dontPrevent, -1);
 	}
 
-	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient, bool dontPrevent, int specificTime)
+	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, uint cameFromClient, bool dontPrevent, int specificTime)
 	{
-		if (!this.gc.serverPlayer && this.agent.localPlayer && (this.agent.dead || this.agent.ghost) && cameFromClient == NetworkInstanceId.Invalid)
+		if (!this.gc.serverPlayer && this.agent.localPlayer && (this.agent.dead || this.agent.ghost) && cameFromClient == 0U)
 		{
 			return;
 		}
@@ -5217,110 +5213,79 @@ public class StatusEffects : MonoBehaviour
 				bool flag2 = false;
 				bool flag3 = false;
 				bool flag4 = false;
-				if (statusEffectName != null)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(statusEffectName);
+				if (num2 <= 2124726453U)
 				{
-					uint num2 = <PrivateImplementationDetails>.ComputeStringHash(statusEffectName);
-					if (num2 <= 2124726453U)
+					if (num2 <= 1051963710U)
 					{
-						if (num2 <= 1051963710U)
+						if (num2 <= 616893583U)
 						{
-							if (num2 <= 616893583U)
+							if (num2 <= 396980566U)
 							{
-								if (num2 <= 396980566U)
+								if (num2 != 326459U)
 								{
-									if (num2 != 326459U)
+									if (num2 != 240024604U)
 									{
-										if (num2 != 240024604U)
+										if (num2 == 396980566U)
 										{
-											if (num2 == 396980566U)
+											if (statusEffectName == "Resurrection")
 											{
-												if (statusEffectName == "Resurrection")
-												{
-													this.AddictCheck();
-												}
-											}
-										}
-										else if (statusEffectName == "Electrocuted")
-										{
-											this.AddictCheck();
-										}
-									}
-									else if (statusEffectName == "Revenue")
-									{
-										flag3 = true;
-									}
-								}
-								else if (num2 <= 600115964U)
-								{
-									if (num2 != 582491671U)
-									{
-										if (num2 == 600115964U)
-										{
-											if (statusEffectName == "InDebt3")
-											{
-												flag3 = true;
+												this.AddictCheck();
 											}
 										}
 									}
-									else if (statusEffectName == "IncreaseAllStats")
+									else if (statusEffectName == "Electrocuted")
 									{
 										this.AddictCheck();
-										flag = false;
 									}
 								}
-								else if (num2 != 611416086U)
+								else if (statusEffectName == "Revenue")
 								{
-									if (num2 == 616893583U)
+									flag3 = true;
+								}
+							}
+							else if (num2 <= 600115964U)
+							{
+								if (num2 != 582491671U)
+								{
+									if (num2 == 600115964U)
 									{
-										if (statusEffectName == "InDebt2")
+										if (statusEffectName == "InDebt3")
 										{
 											flag3 = true;
 										}
 									}
 								}
-								else if (statusEffectName == "MindControlling")
+								else if (statusEffectName == "IncreaseAllStats")
 								{
+									this.AddictCheck();
 									flag = false;
 								}
 							}
-							else if (num2 <= 856836408U)
+							else if (num2 != 611416086U)
 							{
-								if (num2 != 657798949U)
+								if (num2 == 616893583U)
 								{
-									if (num2 != 696556238U)
+									if (statusEffectName == "InDebt2")
 									{
-										if (num2 == 856836408U)
-										{
-											if (statusEffectName == "ChargeLevel1")
-											{
-												if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
-												{
-													flag = false;
-												}
-												if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
-												{
-													this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
-												}
-											}
-										}
+										flag3 = true;
 									}
-									else if (statusEffectName == "DeliverPackage")
-									{
-										flag = false;
-									}
-								}
-								else if (statusEffectName == "HearingBlocked")
-								{
-									this.AddictCheck();
 								}
 							}
-							else if (num2 <= 907169265U)
+							else if (statusEffectName == "MindControlling")
 							{
-								if (num2 != 890391646U)
+								flag = false;
+							}
+						}
+						else if (num2 <= 856836408U)
+						{
+							if (num2 != 657798949U)
+							{
+								if (num2 != 696556238U)
 								{
-									if (num2 == 907169265U)
+									if (num2 == 856836408U)
 									{
-										if (statusEffectName == "ChargeLevel2")
+										if (statusEffectName == "ChargeLevel1")
 										{
 											if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 											{
@@ -5333,224 +5298,98 @@ public class StatusEffects : MonoBehaviour
 										}
 									}
 								}
-								else if (statusEffectName == "ChargeLevel3")
-								{
-									if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
-									{
-										flag = false;
-									}
-									if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
-									{
-										this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
-									}
-								}
-							}
-							else if (num2 != 940724503U)
-							{
-								if (num2 == 1051963710U)
-								{
-									if (!(statusEffectName == "InvisiblePermanent"))
-									{
-									}
-								}
-							}
-							else if (statusEffectName == "ChargeLevel4")
-							{
-								if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
+								else if (statusEffectName == "DeliverPackage")
 								{
 									flag = false;
 								}
 							}
+							else if (statusEffectName == "HearingBlocked")
+							{
+								this.AddictCheck();
+							}
 						}
-						else if (num2 <= 1576624146U)
+						else if (num2 <= 907169265U)
 						{
-							if (num2 <= 1353575455U)
+							if (num2 != 890391646U)
 							{
-								if (num2 != 1158887720U)
+								if (num2 == 907169265U)
 								{
-									if (num2 != 1253248699U)
-									{
-										if (num2 == 1353575455U)
-										{
-											if (statusEffectName == "Accurate")
-											{
-												this.AddictCheck();
-											}
-										}
-									}
-									else if (statusEffectName == "DecreaseAllStats")
-									{
-										this.AddictCheck();
-										flag = false;
-									}
-								}
-								else if (statusEffectName == "Poisoned")
-								{
-									this.AddictCheck();
-								}
-							}
-							else if (num2 <= 1402585142U)
-							{
-								if (num2 != 1392515978U)
-								{
-									if (num2 == 1402585142U)
-									{
-										if (statusEffectName == "Cyanide")
-										{
-											this.AddictCheck();
-											flag = false;
-											flag4 = true;
-										}
-									}
-								}
-								else if (statusEffectName == "Withdrawal")
-								{
-									if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
-									{
-										flag = false;
-									}
-									if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
-									{
-										this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
-										this.gc.quests.AddBigQuestPoints(this.agent, "Withdrawal");
-									}
-								}
-							}
-							else if (num2 != 1530526007U)
-							{
-								if (num2 == 1576624146U)
-								{
-									if (statusEffectName == "FeelingGood")
+									if (statusEffectName == "ChargeLevel2")
 									{
 										if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 										{
 											flag = false;
 										}
+										if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+										{
+											this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+										}
 									}
 								}
 							}
-							else if (statusEffectName == "AboveTheLaw")
+							else if (statusEffectName == "ChargeLevel3")
+							{
+								if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
+								{
+									flag = false;
+								}
+								if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+								{
+									this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+								}
+							}
+						}
+						else if (num2 != 940724503U)
+						{
+							if (num2 == 1051963710U)
+							{
+								if (!(statusEffectName == "InvisiblePermanent"))
+								{
+								}
+							}
+						}
+						else if (statusEffectName == "ChargeLevel4")
+						{
+							if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 							{
 								flag = false;
 							}
 						}
-						else if (num2 <= 1956743933U)
-						{
-							if (num2 <= 1699695570U)
-							{
-								if (num2 != 1630177826U)
-								{
-									if (num2 == 1699695570U)
-									{
-										if (statusEffectName == "InvisibleLimited")
-										{
-											flag = false;
-											flag4 = true;
-										}
-									}
-								}
-								else if (statusEffectName == "NumbToPain")
-								{
-									this.AddictCheck();
-								}
-							}
-							else if (num2 != 1843952361U)
-							{
-								if (num2 == 1956743933U)
-								{
-									if (statusEffectName == "BlockDebuffs")
-									{
-										this.AddictCheck();
-									}
-								}
-							}
-							else if (statusEffectName == "Weak")
-							{
-								this.AddictCheck();
-							}
-						}
-						else if (num2 <= 2029889515U)
-						{
-							if (num2 != 2026650957U)
-							{
-								if (num2 == 2029889515U)
-								{
-									if (!(statusEffectName == "ExtraLife"))
-									{
-									}
-								}
-							}
-							else if (statusEffectName == "Loud")
-							{
-								this.AddictCheck();
-							}
-						}
-						else if (num2 != 2035761893U)
-						{
-							if (num2 == 2124726453U)
-							{
-								if (statusEffectName == "Enraged")
-								{
-									this.AddictCheck();
-									flag4 = true;
-								}
-							}
-						}
-						else if (!(statusEffectName == "FeelingLucky"))
-						{
-						}
 					}
-					else if (num2 <= 3576877000U)
+					else if (num2 <= 1576624146U)
 					{
-						if (num2 <= 2663544814U)
+						if (num2 <= 1353575455U)
 						{
-							if (num2 <= 2235217871U)
+							if (num2 != 1158887720U)
 							{
-								if (num2 != 2139919008U)
+								if (num2 != 1253248699U)
 								{
-									if (num2 != 2150197828U)
+									if (num2 == 1353575455U)
 									{
-										if (num2 == 2235217871U)
+										if (statusEffectName == "Accurate")
 										{
-											if (statusEffectName == "Fast")
-											{
-												this.AddictCheck();
-											}
-										}
-									}
-									else if (!(statusEffectName == "FeelingUnlucky"))
-									{
-									}
-								}
-								else if (statusEffectName == "BadVision")
-								{
-									flag = false;
-									this.AddictCheck();
-								}
-							}
-							else if (num2 <= 2555950606U)
-							{
-								if (num2 != 2376350253U)
-								{
-									if (num2 == 2555950606U)
-									{
-										if (statusEffectName == "Confused")
-										{
-											flag = false;
 											this.AddictCheck();
 										}
 									}
 								}
-								else if (statusEffectName == "Drunk")
+								else if (statusEffectName == "DecreaseAllStats")
 								{
 									this.AddictCheck();
+									flag = false;
 								}
 							}
-							else if (num2 != 2596344995U)
+							else if (statusEffectName == "Poisoned")
 							{
-								if (num2 == 2663544814U)
+								this.AddictCheck();
+							}
+						}
+						else if (num2 <= 1402585142U)
+						{
+							if (num2 != 1392515978U)
+							{
+								if (num2 == 1402585142U)
 								{
-									if (statusEffectName == "Giant")
+									if (statusEffectName == "Cyanide")
 									{
 										this.AddictCheck();
 										flag = false;
@@ -5558,201 +5397,355 @@ public class StatusEffects : MonoBehaviour
 									}
 								}
 							}
-							else if (!(statusEffectName == "Frozen"))
+							else if (statusEffectName == "Withdrawal")
 							{
-							}
-						}
-						else if (num2 <= 3189461236U)
-						{
-							if (num2 != 2872988422U)
-							{
-								if (num2 != 3132299312U)
+								if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 								{
-									if (num2 == 3189461236U)
-									{
-										if (statusEffectName == "Shrunk")
-										{
-											this.AddictCheck();
-											flag = false;
-											flag4 = true;
-										}
-									}
-								}
-								else if (statusEffectName == "Invisible")
-								{
-									this.AddictCheck();
 									flag = false;
-									flag4 = true;
+								}
+								if (!this.agent.wasPossessing && !this.agent.wasTransforming && !this.agent.possessing && !this.agent.transforming)
+								{
+									this.gc.audioHandler.Play(this.agent, "WithdrawalStart");
+									this.gc.quests.AddBigQuestPoints(this.agent, "Withdrawal");
 								}
 							}
-							else if (statusEffectName == "ElectroTouch")
-							{
-								this.AddictCheck();
-							}
 						}
-						else if (num2 <= 3291582400U)
+						else if (num2 != 1530526007U)
 						{
-							if (num2 != 3220392660U)
+							if (num2 == 1576624146U)
 							{
-								if (num2 == 3291582400U)
+								if (statusEffectName == "FeelingGood")
 								{
-									if (statusEffectName == "AlwaysCrit")
+									if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 									{
-										this.AddictCheck();
+										flag = false;
 									}
 								}
 							}
-							else if (!(statusEffectName == "OnFire"))
-							{
-							}
 						}
-						else if (num2 != 3428532393U)
-						{
-							if (num2 == 3576877000U)
-							{
-								if (statusEffectName == "Acid")
-								{
-									this.AddictCheck();
-									flag = false;
-									flag4 = true;
-								}
-							}
-						}
-						else if (statusEffectName == "NiceSmelling")
+						else if (statusEffectName == "AboveTheLaw")
 						{
 							flag = false;
 						}
 					}
-					else if (num2 <= 3785341371U)
+					else if (num2 <= 1956743933U)
 					{
-						if (num2 <= 3704133287U)
+						if (num2 <= 1699695570U)
 						{
-							if (num2 != 3656869589U)
+							if (num2 != 1630177826U)
 							{
-								if (num2 != 3662480336U)
+								if (num2 == 1699695570U)
 								{
-									if (num2 == 3704133287U)
+									if (statusEffectName == "InvisibleLimited")
 									{
-										if (statusEffectName == "InDebt")
-										{
-											flag3 = true;
-										}
-									}
-								}
-								else if (statusEffectName == "Strength")
-								{
-									this.AddictCheck();
-								}
-							}
-							else if (statusEffectName == "KillerThrower")
-							{
-								this.AddictCheck();
-							}
-						}
-						else if (num2 <= 3737199180U)
-						{
-							if (num2 != 3720654300U)
-							{
-								if (num2 == 3737199180U)
-								{
-									if (statusEffectName == "Invincible")
-									{
-										this.AddictCheck();
+										flag = false;
 										flag4 = true;
 									}
 								}
 							}
-							else if (statusEffectName == "OweCops1")
+							else if (statusEffectName == "NumbToPain")
 							{
-								flag3 = true;
+								this.AddictCheck();
 							}
 						}
-						else if (num2 != 3770987157U)
+						else if (num2 != 1843952361U)
 						{
-							if (num2 == 3785341371U)
+							if (num2 == 1956743933U)
 							{
-								if (statusEffectName == "Paralyzed")
+								if (statusEffectName == "BlockDebuffs")
 								{
 									this.AddictCheck();
 								}
 							}
 						}
-						else if (statusEffectName == "OweCops2")
+						else if (statusEffectName == "Weak")
 						{
-							flag3 = true;
+							this.AddictCheck();
 						}
 					}
-					else if (num2 <= 4037658778U)
+					else if (num2 <= 2029889515U)
 					{
-						if (num2 <= 3988885208U)
+						if (num2 != 2026650957U)
 						{
-							if (num2 != 3847422896U)
+							if (num2 == 2029889515U)
 							{
-								if (num2 == 3988885208U)
+								if (!(statusEffectName == "ExtraLife"))
 								{
-									if (statusEffectName == "Slow")
+								}
+							}
+						}
+						else if (statusEffectName == "Loud")
+						{
+							this.AddictCheck();
+						}
+					}
+					else if (num2 != 2035761893U)
+					{
+						if (num2 == 2124726453U)
+						{
+							if (statusEffectName == "Enraged")
+							{
+								this.AddictCheck();
+								flag4 = true;
+							}
+						}
+					}
+					else if (!(statusEffectName == "FeelingLucky"))
+					{
+					}
+				}
+				else if (num2 <= 3576877000U)
+				{
+					if (num2 <= 2663544814U)
+					{
+						if (num2 <= 2235217871U)
+						{
+							if (num2 != 2139919008U)
+							{
+								if (num2 != 2150197828U)
+								{
+									if (num2 == 2235217871U)
 									{
+										if (statusEffectName == "Fast")
+										{
+											this.AddictCheck();
+										}
+									}
+								}
+								else if (!(statusEffectName == "FeelingUnlucky"))
+								{
+								}
+							}
+							else if (statusEffectName == "BadVision")
+							{
+								flag = false;
+								this.AddictCheck();
+							}
+						}
+						else if (num2 <= 2555950606U)
+						{
+							if (num2 != 2376350253U)
+							{
+								if (num2 == 2555950606U)
+								{
+									if (statusEffectName == "Confused")
+									{
+										flag = false;
 										this.AddictCheck();
 									}
 								}
 							}
-							else if (!(statusEffectName == "Nicotine"))
+							else if (statusEffectName == "Drunk")
 							{
+								this.AddictCheck();
 							}
 						}
-						else if (num2 != 4025943177U)
+						else if (num2 != 2596344995U)
 						{
-							if (num2 == 4037658778U)
+							if (num2 == 2663544814U)
 							{
-								if (statusEffectName == "ZombieSpirit")
+								if (statusEffectName == "Giant")
 								{
-									this.agent.zombieSpiritAgent = causingAgent;
-								}
-							}
-						}
-						else if (statusEffectName == "Tranquilized")
-						{
-							this.AddictCheck();
-							if (this.hasStatusEffect("Tranquilized"))
-							{
-								this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
-							}
-							flag = false;
-							flag4 = true;
-						}
-					}
-					else if (num2 <= 4109944165U)
-					{
-						if (num2 != 4108025481U)
-						{
-							if (num2 == 4109944165U)
-							{
-								if (statusEffectName == "WerewolfEffect")
-								{
+									this.AddictCheck();
 									flag = false;
 									flag4 = true;
 								}
 							}
 						}
-						else if (statusEffectName == "RegenerateHealth")
+						else if (!(statusEffectName == "Frozen"))
+						{
+						}
+					}
+					else if (num2 <= 3189461236U)
+					{
+						if (num2 != 2872988422U)
+						{
+							if (num2 != 3132299312U)
+							{
+								if (num2 == 3189461236U)
+								{
+									if (statusEffectName == "Shrunk")
+									{
+										this.AddictCheck();
+										flag = false;
+										flag4 = true;
+									}
+								}
+							}
+							else if (statusEffectName == "Invisible")
+							{
+								this.AddictCheck();
+								flag = false;
+								flag4 = true;
+							}
+						}
+						else if (statusEffectName == "ElectroTouch")
 						{
 							this.AddictCheck();
 						}
 					}
-					else if (num2 != 4111629937U)
+					else if (num2 <= 3291582400U)
 					{
-						if (num2 == 4280068681U)
+						if (num2 != 3220392660U)
 						{
-							if (statusEffectName == "DizzyB")
+							if (num2 == 3291582400U)
 							{
+								if (statusEffectName == "AlwaysCrit")
+								{
+									this.AddictCheck();
+								}
+							}
+						}
+						else if (!(statusEffectName == "OnFire"))
+						{
+						}
+					}
+					else if (num2 != 3428532393U)
+					{
+						if (num2 == 3576877000U)
+						{
+							if (statusEffectName == "Acid")
+							{
+								this.AddictCheck();
+								flag = false;
 								flag4 = true;
 							}
 						}
 					}
-					else if (statusEffectName == "Dizzy")
+					else if (statusEffectName == "NiceSmelling")
 					{
+						flag = false;
+					}
+				}
+				else if (num2 <= 3785341371U)
+				{
+					if (num2 <= 3704133287U)
+					{
+						if (num2 != 3656869589U)
+						{
+							if (num2 != 3662480336U)
+							{
+								if (num2 == 3704133287U)
+								{
+									if (statusEffectName == "InDebt")
+									{
+										flag3 = true;
+									}
+								}
+							}
+							else if (statusEffectName == "Strength")
+							{
+								this.AddictCheck();
+							}
+						}
+						else if (statusEffectName == "KillerThrower")
+						{
+							this.AddictCheck();
+						}
+					}
+					else if (num2 <= 3737199180U)
+					{
+						if (num2 != 3720654300U)
+						{
+							if (num2 == 3737199180U)
+							{
+								if (statusEffectName == "Invincible")
+								{
+									this.AddictCheck();
+									flag4 = true;
+								}
+							}
+						}
+						else if (statusEffectName == "OweCops1")
+						{
+							flag3 = true;
+						}
+					}
+					else if (num2 != 3770987157U)
+					{
+						if (num2 == 3785341371U)
+						{
+							if (statusEffectName == "Paralyzed")
+							{
+								this.AddictCheck();
+							}
+						}
+					}
+					else if (statusEffectName == "OweCops2")
+					{
+						flag3 = true;
+					}
+				}
+				else if (num2 <= 4037658778U)
+				{
+					if (num2 <= 3988885208U)
+					{
+						if (num2 != 3847422896U)
+						{
+							if (num2 == 3988885208U)
+							{
+								if (statusEffectName == "Slow")
+								{
+									this.AddictCheck();
+								}
+							}
+						}
+						else if (!(statusEffectName == "Nicotine"))
+						{
+						}
+					}
+					else if (num2 != 4025943177U)
+					{
+						if (num2 == 4037658778U)
+						{
+							if (statusEffectName == "ZombieSpirit")
+							{
+								this.agent.zombieSpiritAgent = causingAgent;
+							}
+						}
+					}
+					else if (statusEffectName == "Tranquilized")
+					{
+						this.AddictCheck();
+						if (this.hasStatusEffect("Tranquilized"))
+						{
+							this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
+						}
+						flag = false;
 						flag4 = true;
 					}
+				}
+				else if (num2 <= 4109944165U)
+				{
+					if (num2 != 4108025481U)
+					{
+						if (num2 == 4109944165U)
+						{
+							if (statusEffectName == "WerewolfEffect")
+							{
+								flag = false;
+								flag4 = true;
+							}
+						}
+					}
+					else if (statusEffectName == "RegenerateHealth")
+					{
+						this.AddictCheck();
+					}
+				}
+				else if (num2 != 4111629937U)
+				{
+					if (num2 == 4280068681U)
+					{
+						if (statusEffectName == "DizzyB")
+						{
+							flag4 = true;
+						}
+					}
+				}
+				else if (statusEffectName == "Dizzy")
+				{
+					flag4 = true;
 				}
 				if (this.hasStatusEffect("BlockDebuffs") && this.IsAntidoteEffect(statusEffectName))
 				{
@@ -5859,221 +5852,218 @@ public class StatusEffects : MonoBehaviour
 						myStatusEffect.curTime--;
 					}
 					text = myStatusEffect.statusEffectName;
-					if (text != null)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num <= 1158887720U)
 					{
-						uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-						if (num <= 1158887720U)
+						if (num <= 856836408U)
 						{
-							if (num <= 856836408U)
+							if (num != 611416086U)
 							{
-								if (num != 611416086U)
+								if (num != 696556238U)
 								{
-									if (num != 696556238U)
+									if (num == 856836408U)
 									{
-										if (num == 856836408U)
+										if (text == "ChargeLevel1")
 										{
-											if (text == "ChargeLevel1")
+											countSpeed = 2f;
+											int num2 = 20;
+											if (this.gc.challenges.Contains("LowHealth"))
 											{
-												countSpeed = 2f;
-												int num2 = 20;
-												if (this.gc.challenges.Contains("LowHealth"))
-												{
-													num2 = 10;
-												}
-												if (this.agent.health > (float)num2 && !firstTick && !this.hasStatusEffect("BlockDebuffs"))
-												{
-													this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
-													this.agent.deathMethod = "ChargeLevel1";
-													this.ChangeHealth(-1f);
-												}
+												num2 = 10;
+											}
+											if (this.agent.health > (float)num2 && !firstTick && !this.hasStatusEffect("BlockDebuffs"))
+											{
+												this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
+												this.agent.deathMethod = "ChargeLevel1";
+												this.ChangeHealth(-1f);
 											}
 										}
 									}
-									else if (text == "DeliverPackage")
+								}
+								else if (text == "DeliverPackage")
+								{
+									if (myStatusEffect.curTime <= 4)
+									{
+										this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
+									}
+									showTextOnRemoval = true;
+								}
+							}
+							else if (!(text == "MindControlling"))
+							{
+							}
+						}
+						else if (num <= 907169265U)
+						{
+							if (num != 890391646U)
+							{
+								if (num == 907169265U)
+								{
+									if (text == "ChargeLevel2")
+									{
+										showTextOnRemoval = false;
+									}
+								}
+							}
+							else if (text == "ChargeLevel3")
+							{
+								showTextOnRemoval = false;
+							}
+						}
+						else if (num != 940724503U)
+						{
+							if (num == 1158887720U)
+							{
+								if (text == "Poisoned")
+								{
+									this.agent.hasSecretKiller = true;
+									this.agent.lastHitByAgent = myStatusEffect.causingAgent;
+									this.agent.justHitByAgent2 = myStatusEffect.causingAgent;
+									this.agent.deathMethod = "Poison";
+									if (myStatusEffect.causingAgent != null)
+									{
+										this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
+									}
+									if (myStatusEffect.curTime != myStatusEffect.startTime - 1)
+									{
+										this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
+									}
+									if (this.gc.challenges.Contains("LowHealth"))
+									{
+										this.ChangeHealth(-1f);
+									}
+									else
+									{
+										this.ChangeHealth(-2f);
+									}
+								}
+							}
+						}
+						else if (text == "ChargeLevel4")
+						{
+							showTextOnRemoval = false;
+						}
+					}
+					else if (num <= 1699695570U)
+					{
+						if (num != 1392515978U)
+						{
+							if (num != 1576624146U)
+							{
+								if (num == 1699695570U)
+								{
+									if (text == "InvisibleLimited")
 									{
 										if (myStatusEffect.curTime <= 4)
 										{
 											this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
 										}
-										showTextOnRemoval = true;
 									}
 								}
-								else if (!(text == "MindControlling"))
+							}
+							else if (text == "FeelingGood")
+							{
+								showTextOnRemoval = false;
+								if (this.hasStatusEffect("Nicotine"))
 								{
+									myStatusEffect.curTime++;
+								}
+								else if (myStatusEffect.curTime <= 9)
+								{
+									this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
 								}
 							}
-							else if (num <= 907169265U)
+						}
+						else if (text == "Withdrawal")
+						{
+							countSpeed = 2f;
+							int num2 = 20;
+							if (this.gc.challenges.Contains("LowHealth"))
 							{
-								if (num != 890391646U)
-								{
-									if (num == 907169265U)
-									{
-										if (text == "ChargeLevel2")
-										{
-											showTextOnRemoval = false;
-										}
-									}
-								}
-								else if (text == "ChargeLevel3")
-								{
-									showTextOnRemoval = false;
-								}
+								num2 = 10;
 							}
-							else if (num != 940724503U)
+							if (this.agent.health > (float)num2 && !firstTick && !this.hasStatusEffect("Nicotine") && !this.hasStatusEffect("BlockDebuffs"))
 							{
-								if (num == 1158887720U)
+								this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
+								this.agent.deathMethod = "Withdrawal";
+								this.ChangeHealth(-1f);
+							}
+						}
+					}
+					else if (num <= 4025943177U)
+					{
+						if (num != 3220392660U)
+						{
+							if (num == 4025943177U)
+							{
+								if (text == "Tranquilized")
 								{
-									if (text == "Poisoned")
+									if (this.agent.tranqTime > 0 && this.agent.tranqTime < 10)
 									{
-										this.agent.hasSecretKiller = true;
-										this.agent.lastHitByAgent = myStatusEffect.causingAgent;
-										this.agent.justHitByAgent2 = myStatusEffect.causingAgent;
-										this.agent.deathMethod = "Poison";
-										if (myStatusEffect.causingAgent != null)
+										if (this.agent.isPlayer == 0)
 										{
-											this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
-										}
-										if (myStatusEffect.curTime != myStatusEffect.startTime - 1)
-										{
-											this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
-										}
-										if (this.gc.challenges.Contains("LowHealth"))
-										{
-											this.ChangeHealth(-1f);
+											this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", (10 - this.agent.tranqTime).ToString() ?? "");
 										}
 										else
 										{
-											this.ChangeHealth(-2f);
+											this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSend", (10 - this.agent.tranqTime).ToString() ?? "", this.agent.objectNetID);
 										}
 									}
-								}
-							}
-							else if (text == "ChargeLevel4")
-							{
-								showTextOnRemoval = false;
-							}
-						}
-						else if (num <= 1699695570U)
-						{
-							if (num != 1392515978U)
-							{
-								if (num != 1576624146U)
-								{
-									if (num == 1699695570U)
-									{
-										if (text == "InvisibleLimited")
-										{
-											if (myStatusEffect.curTime <= 4)
-											{
-												this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
-											}
-										}
-									}
-								}
-								else if (text == "FeelingGood")
-								{
-									showTextOnRemoval = false;
-									if (this.hasStatusEffect("Nicotine"))
-									{
-										myStatusEffect.curTime++;
-									}
-									else if (myStatusEffect.curTime <= 9)
-									{
-										this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
-									}
-								}
-							}
-							else if (text == "Withdrawal")
-							{
-								countSpeed = 2f;
-								int num2 = 20;
-								if (this.gc.challenges.Contains("LowHealth"))
-								{
-									num2 = 10;
-								}
-								if (this.agent.health > (float)num2 && !firstTick && !this.hasStatusEffect("Nicotine") && !this.hasStatusEffect("BlockDebuffs"))
-								{
-									this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
-									this.agent.deathMethod = "Withdrawal";
-									this.ChangeHealth(-1f);
+									this.agent.tranqTime++;
 								}
 							}
 						}
-						else if (num <= 4025943177U)
+						else if (text == "OnFire")
 						{
-							if (num != 3220392660U)
+							this.agent.lastHitByAgent = myStatusEffect.causingAgent;
+							this.agent.justHitByAgent2 = myStatusEffect.causingAgent;
+							this.agent.deathMethod = "Fire";
+							if (myStatusEffect.causingAgent != null)
 							{
-								if (num == 4025943177U)
-								{
-									if (text == "Tranquilized")
-									{
-										if (this.agent.tranqTime > 0 && this.agent.tranqTime < 10)
-										{
-											if (this.agent.isPlayer == 0)
-											{
-												this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", (10 - this.agent.tranqTime).ToString() ?? "");
-											}
-											else
-											{
-												this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSend", (10 - this.agent.tranqTime).ToString() ?? "", this.agent.objectNetID);
-											}
-										}
-										this.agent.tranqTime++;
-									}
-								}
+								this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
 							}
-							else if (text == "OnFire")
-							{
-								this.agent.lastHitByAgent = myStatusEffect.causingAgent;
-								this.agent.justHitByAgent2 = myStatusEffect.causingAgent;
-								this.agent.deathMethod = "Fire";
-								if (myStatusEffect.causingAgent != null)
-								{
-									this.agent.deathKiller = myStatusEffect.causingAgent.agentName;
-								}
-								this.ChangeHealth(-5f);
-							}
+							this.ChangeHealth(-5f);
 						}
-						else if (num != 4108025481U)
+					}
+					else if (num != 4108025481U)
+					{
+						if (num == 4109944165U)
 						{
-							if (num == 4109944165U)
+							if (text == "WerewolfEffect")
 							{
-								if (text == "WerewolfEffect")
+								if (myStatusEffect.curTime <= 4 && !this.agent.oma.secretWerewolf)
 								{
-									if (myStatusEffect.curTime <= 4 && !this.agent.oma.secretWerewolf)
-									{
-										this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
-									}
+									this.gc.spawnerMain.SpawnStatusText(this.agent, "PrivateBuff", (myStatusEffect.curTime + 1).ToString());
 								}
 							}
 						}
-						else if (text == "RegenerateHealth")
+					}
+					else if (text == "RegenerateHealth")
+					{
+						if (this.gc.challenges.Contains("LowHealth"))
 						{
-							if (this.gc.challenges.Contains("LowHealth"))
+							this.ChangeHealth(1f);
+						}
+						else
+						{
+							this.ChangeHealth(2f);
+						}
+						if (this.hasTrait("HealthItemsGiveFollowersExtraHealth") || this.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
+						{
+							if (this.gc.serverPlayer)
 							{
-								this.ChangeHealth(1f);
+								for (int i = 0; i < this.gc.agentList.Count; i++)
+								{
+									Agent agent = this.gc.agentList[i];
+									if (agent.employer == this.agent && !agent.dead && Vector2.Distance(agent.employer.tr.position, agent.tr.position) < 10.24f)
+									{
+										agent.statusEffects.ChangeHealth(1f);
+									}
+								}
 							}
 							else
 							{
-								this.ChangeHealth(2f);
-							}
-							if (this.hasTrait("HealthItemsGiveFollowersExtraHealth") || this.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
-							{
-								if (this.gc.serverPlayer)
-								{
-									for (int i = 0; i < this.gc.agentList.Count; i++)
-									{
-										Agent agent = this.gc.agentList[i];
-										if (agent.employer == this.agent && !agent.dead && Vector2.Distance(agent.employer.tr.position, agent.tr.position) < 10.24f)
-										{
-											agent.statusEffects.ChangeHealth(1f);
-										}
-									}
-								}
-								else
-								{
-									this.agent.objectMult.CallCmdGiveFollowersHealth(1);
-								}
+								this.agent.objectMult.CmdGiveFollowersHealth(1);
 							}
 						}
 					}
@@ -6118,20 +6108,13 @@ public class StatusEffects : MonoBehaviour
 				firstTick = false;
 				yield return new WaitForSeconds(countSpeed);
 				text = myStatusEffect.statusEffectName;
-				if (text != null)
+				if (!(text == "FeelingGood"))
 				{
-					if (!(text == "FeelingGood"))
+					if (!(text == "ChargeLevel4"))
 					{
-						if (!(text == "ChargeLevel4"))
+						if (!(text == "ChargeLevel3"))
 						{
-							if (!(text == "ChargeLevel3"))
-							{
-								if (text == "ChargeLevel2")
-								{
-									showTextOnRemoval = false;
-								}
-							}
-							else
+							if (text == "ChargeLevel2")
 							{
 								showTextOnRemoval = false;
 							}
@@ -6144,37 +6127,38 @@ public class StatusEffects : MonoBehaviour
 					else
 					{
 						showTextOnRemoval = false;
-						if (this.hasStatusEffect("Nicotine") && myStatusEffect.curTime == 0)
-						{
-							myStatusEffect.curTime++;
-						}
+					}
+				}
+				else
+				{
+					showTextOnRemoval = false;
+					if (this.hasStatusEffect("Nicotine") && myStatusEffect.curTime == 0)
+					{
+						myStatusEffect.curTime++;
 					}
 				}
 			}
 			text = myStatusEffect.statusEffectName;
-			if (text != null)
+			if (!(text == "ChargeLevel4"))
 			{
-				if (!(text == "ChargeLevel4"))
+				if (!(text == "ChargeLevel3"))
 				{
-					if (!(text == "ChargeLevel3"))
+					if (text == "ChargeLevel2")
 					{
-						if (text == "ChargeLevel2")
+						if (this.hasStatusEffect("ChargeLevel2"))
 						{
-							if (this.hasStatusEffect("ChargeLevel2"))
-							{
-								this.AddStatusEffect("ChargeLevel1", true, true);
-							}
+							this.AddStatusEffect("ChargeLevel1", true, true);
 						}
 					}
-					else if (this.hasStatusEffect("ChargeLevel3"))
-					{
-						this.AddStatusEffect("ChargeLevel2", true, true);
-					}
 				}
-				else if (this.hasStatusEffect("ChargeLevel4"))
+				else if (this.hasStatusEffect("ChargeLevel3"))
 				{
-					this.AddStatusEffect("ChargeLevel3", true, true);
+					this.AddStatusEffect("ChargeLevel2", true, true);
 				}
+			}
+			else if (this.hasStatusEffect("ChargeLevel4"))
+			{
+				this.AddStatusEffect("ChargeLevel3", true, true);
 			}
 			if (!myStatusEffect.infiniteTime && (!this.agent.disappeared || this.agent.FellInHole() || this.agent.teleporting) && (!this.agent.dead || !(myStatusEffect.statusEffectName == "Resurrection")))
 			{
@@ -6201,156 +6185,130 @@ public class StatusEffects : MonoBehaviour
 				if (this.gc.loadComplete && !this.gc.mainGUI.questNotification.gameIsOver && !this.agent.disappearedArcade)
 				{
 					string traitName = myTrait.traitName;
-					if (traitName != null)
+					if (!(traitName == "RegenerateHealthWhenLow"))
 					{
-						if (!(traitName == "RegenerateHealthWhenLow"))
+						if (!(traitName == "RegenerateHealthWhenLow2"))
 						{
-							if (!(traitName == "RegenerateHealthWhenLow2"))
+							if (!(traitName == "Bodyguard"))
 							{
-								if (!(traitName == "Bodyguard"))
+								if (!(traitName == "Addict"))
 								{
-									if (!(traitName == "Addict"))
+									if (!(traitName == "Rechargeable"))
 									{
-										if (!(traitName == "Rechargeable"))
+										if (!(traitName == "Rechargeable2"))
 										{
-											if (!(traitName == "Rechargeable2"))
+											goto IL_0710;
+										}
+										if (!this.hasStatusEffect("ChargeLevel1") && !this.hasStatusEffect("ChargeLevel2") && !this.hasStatusEffect("ChargeLevel3") && !this.hasStatusEffect("ChargeLevel4") && !this.agent.dead && !this.agent.ghost)
+										{
+											if (this.previousChargeLevel != "")
 											{
-												goto IL_0717;
-											}
-											if (!this.hasStatusEffect("ChargeLevel1") && !this.hasStatusEffect("ChargeLevel2") && !this.hasStatusEffect("ChargeLevel3") && !this.hasStatusEffect("ChargeLevel4") && !this.agent.dead && !this.agent.ghost)
-											{
-												if (this.previousChargeLevel != "")
+												this.AddStatusEffect(this.previousChargeLevel, false, true);
+												using (List<StatusEffect>.Enumerator enumerator = this.StatusEffectList.GetEnumerator())
 												{
-													this.AddStatusEffect(this.previousChargeLevel, false, true);
-													using (List<StatusEffect>.Enumerator enumerator = this.StatusEffectList.GetEnumerator())
+													while (enumerator.MoveNext())
 													{
-														while (enumerator.MoveNext())
+														StatusEffect statusEffect = enumerator.Current;
+														if (statusEffect != null && statusEffect.statusEffectName.Contains("ChargeLevel") && statusEffect.statusEffectName != "ChargeLevel1")
 														{
-															StatusEffect statusEffect = enumerator.Current;
-															if (statusEffect != null && statusEffect.statusEffectName.Contains("ChargeLevel") && statusEffect.statusEffectName != "ChargeLevel1")
-															{
-																statusEffect.curTime = Mathf.Clamp(this.previousChargeTime, 1, 1000);
-																this.myStatusEffectDisplay.RefreshStatusEffectText();
-															}
+															statusEffect.curTime = Mathf.Clamp(this.previousChargeTime, 1, 1000);
+															this.myStatusEffectDisplay.RefreshStatusEffectText();
 														}
-														goto IL_0717;
 													}
-												}
-												this.AddStatusEffect("ChargeLevel4", false, true);
-												goto IL_0717;
-											}
-											goto IL_0717;
-										}
-									}
-									else
-									{
-										if (this.hasStatusEffect("Withdrawal") || this.hasStatusEffect("FeelingGood") || this.agent.dead || this.agent.ghost)
-										{
-											goto IL_0717;
-										}
-										if (this.previousAddictTime == -5)
-										{
-											this.AddStatusEffect("Withdrawal", false, true);
-										}
-										else
-										{
-											this.AddStatusEffect("FeelingGood", false, true);
-										}
-										if (this.previousAddictTime == -5 || this.previousAddictTime == -10)
-										{
-											goto IL_0717;
-										}
-										using (List<StatusEffect>.Enumerator enumerator = this.StatusEffectList.GetEnumerator())
-										{
-											while (enumerator.MoveNext())
-											{
-												StatusEffect statusEffect2 = enumerator.Current;
-												if (statusEffect2 != null && statusEffect2.statusEffectName == "FeelingGood")
-												{
-													statusEffect2.curTime = Mathf.Clamp(this.previousAddictTime, 1, 1000);
-													this.myStatusEffectDisplay.RefreshStatusEffectText();
+													goto IL_0710;
 												}
 											}
-											goto IL_0717;
+											this.AddStatusEffect("ChargeLevel4", false, true);
+											goto IL_0710;
 										}
-									}
-									if (!this.hasStatusEffect("ChargeLevel1") && !this.hasStatusEffect("ChargeLevel2") && !this.hasStatusEffect("ChargeLevel3") && !this.hasStatusEffect("ChargeLevel4") && !this.agent.dead && !this.agent.ghost)
-									{
-										if (this.previousChargeLevel != "")
-										{
-											this.AddStatusEffect(this.previousChargeLevel, false, true);
-											using (List<StatusEffect>.Enumerator enumerator = this.StatusEffectList.GetEnumerator())
-											{
-												while (enumerator.MoveNext())
-												{
-													StatusEffect statusEffect3 = enumerator.Current;
-													if (statusEffect3 != null && statusEffect3.statusEffectName.Contains("ChargeLevel") && statusEffect3.statusEffectName != "ChargeLevel1")
-													{
-														statusEffect3.curTime = Mathf.Clamp(this.previousChargeTime, 1, 1000);
-														this.myStatusEffectDisplay.RefreshStatusEffectText();
-													}
-												}
-												goto IL_0717;
-											}
-										}
-										this.AddStatusEffect("ChargeLevel4", false, true);
+										goto IL_0710;
 									}
 								}
 								else
 								{
-									countSpeed = 1f;
-									for (int i = 0; i < this.gc.agentList.Count; i++)
+									if (this.hasStatusEffect("Withdrawal") || this.hasStatusEffect("FeelingGood") || this.agent.dead || this.agent.ghost)
 									{
-										Agent agent = this.gc.agentList[i];
-										if (agent.oma.bodyGuarded && agent.employer == this.agent && Vector2.Distance(this.agent.tr.position, agent.tr.position) > 13.44f)
+										goto IL_0710;
+									}
+									if (this.previousAddictTime == -5)
+									{
+										this.AddStatusEffect("Withdrawal", false, true);
+									}
+									else
+									{
+										this.AddStatusEffect("FeelingGood", false, true);
+									}
+									if (this.previousAddictTime == -5 || this.previousAddictTime == -10)
+									{
+										goto IL_0710;
+									}
+									using (List<StatusEffect>.Enumerator enumerator = this.StatusEffectList.GetEnumerator())
+									{
+										while (enumerator.MoveNext())
 										{
-											int num = 20;
-											if (this.gc.challenges.Contains("LowHealth"))
+											StatusEffect statusEffect2 = enumerator.Current;
+											if (statusEffect2 != null && statusEffect2.statusEffectName == "FeelingGood")
 											{
-												num = 10;
-											}
-											if (this.agent.health > (float)num && !this.hasStatusEffect("BlockDebuffs"))
-											{
-												this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
-												this.agent.deathMethod = "Bodyguard";
-												this.ChangeHealth(-1f);
+												statusEffect2.curTime = Mathf.Clamp(this.previousAddictTime, 1, 1000);
+												this.myStatusEffectDisplay.RefreshStatusEffectText();
 											}
 										}
+										goto IL_0710;
 									}
+								}
+								if (!this.hasStatusEffect("ChargeLevel1") && !this.hasStatusEffect("ChargeLevel2") && !this.hasStatusEffect("ChargeLevel3") && !this.hasStatusEffect("ChargeLevel4") && !this.agent.dead && !this.agent.ghost)
+								{
+									if (this.previousChargeLevel != "")
+									{
+										this.AddStatusEffect(this.previousChargeLevel, false, true);
+										using (List<StatusEffect>.Enumerator enumerator = this.StatusEffectList.GetEnumerator())
+										{
+											while (enumerator.MoveNext())
+											{
+												StatusEffect statusEffect3 = enumerator.Current;
+												if (statusEffect3 != null && statusEffect3.statusEffectName.Contains("ChargeLevel") && statusEffect3.statusEffectName != "ChargeLevel1")
+												{
+													statusEffect3.curTime = Mathf.Clamp(this.previousChargeTime, 1, 1000);
+													this.myStatusEffectDisplay.RefreshStatusEffectText();
+												}
+											}
+											goto IL_0710;
+										}
+									}
+									this.AddStatusEffect("ChargeLevel4", false, true);
 								}
 							}
 							else
 							{
-								int num2 = 40;
-								if (this.gc.challenges.Contains("LowHealth") || this.agent.isPlayer == 0)
+								countSpeed = 1f;
+								for (int i = 0; i < this.gc.agentList.Count; i++)
 								{
-									num2 = 30;
-								}
-								if (this.agent.health < (float)num2 && this.agent.health < this.agent.healthMax && !this.agent.dead && !this.agent.ghost && this.timeSinceLastDamaged > 4f)
-								{
-									if (this.hasTrait("RegenerateHealthFaster2"))
+									Agent agent = this.gc.agentList[i];
+									if (agent.oma.bodyGuarded && agent.employer == this.agent && Vector2.Distance(this.agent.tr.position, agent.tr.position) > 13.44f)
 									{
-										this.ChangeHealth(4f);
-									}
-									else if (this.hasTrait("RegenerateHealthFaster"))
-									{
-										this.ChangeHealth(2f);
-									}
-									else
-									{
-										this.ChangeHealth(1f);
+										int num = 20;
+										if (this.gc.challenges.Contains("LowHealth"))
+										{
+											num = 10;
+										}
+										if (this.agent.health > (float)num && !this.hasStatusEffect("BlockDebuffs"))
+										{
+											this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
+											this.agent.deathMethod = "Bodyguard";
+											this.ChangeHealth(-1f);
+										}
 									}
 								}
 							}
 						}
 						else
 						{
-							int num3 = 20;
+							int num2 = 40;
 							if (this.gc.challenges.Contains("LowHealth") || this.agent.isPlayer == 0)
 							{
-								num3 = 15;
+								num2 = 30;
 							}
-							if (this.agent.health < (float)num3 && this.agent.health < this.agent.healthMax && !this.agent.dead && !this.agent.ghost && this.timeSinceLastDamaged > 4f)
+							if (this.agent.health < (float)num2 && this.agent.health < this.agent.healthMax && !this.agent.dead && !this.agent.ghost && this.timeSinceLastDamaged > 4f)
 							{
 								if (this.hasTrait("RegenerateHealthFaster2"))
 								{
@@ -6367,8 +6325,31 @@ public class StatusEffects : MonoBehaviour
 							}
 						}
 					}
+					else
+					{
+						int num3 = 20;
+						if (this.gc.challenges.Contains("LowHealth") || this.agent.isPlayer == 0)
+						{
+							num3 = 15;
+						}
+						if (this.agent.health < (float)num3 && this.agent.health < this.agent.healthMax && !this.agent.dead && !this.agent.ghost && this.timeSinceLastDamaged > 4f)
+						{
+							if (this.hasTrait("RegenerateHealthFaster2"))
+							{
+								this.ChangeHealth(4f);
+							}
+							else if (this.hasTrait("RegenerateHealthFaster"))
+							{
+								this.ChangeHealth(2f);
+							}
+							else
+							{
+								this.ChangeHealth(1f);
+							}
+						}
+					}
 				}
-				IL_0717:
+				IL_0710:
 				yield return new WaitForSeconds(countSpeed);
 			}
 		}
@@ -6377,28 +6358,28 @@ public class StatusEffects : MonoBehaviour
 
 	public void RemoveStatusEffect(string statusEffectName)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.RemoveStatusEffect(statusEffectName, true, networkInstanceId, true);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.RemoveStatusEffect(statusEffectName, true, num, true);
 	}
 
 	public void RemoveStatusEffect(string statusEffectName, bool showText)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.RemoveStatusEffect(statusEffectName, showText, networkInstanceId, true);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.RemoveStatusEffect(statusEffectName, showText, num, true);
 	}
 
 	public void RemoveStatusEffect(string statusEffectName, bool showText, bool playSound)
 	{
-		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.RemoveStatusEffect(statusEffectName, showText, networkInstanceId, playSound);
+		uint num = this.agent.objectMult.IsFromClient();
+		this.RemoveStatusEffect(statusEffectName, showText, num, playSound);
 	}
 
-	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
+	public void RemoveStatusEffect(string statusEffectName, bool showText, uint cameFromClient)
 	{
 		this.RemoveStatusEffect(statusEffectName, showText, cameFromClient, true);
 	}
 
-	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient, bool playSound)
+	public void RemoveStatusEffect(string statusEffectName, bool showText, uint cameFromClient, bool playSound)
 	{
 		this.agent.objectMult.RemoveStatusEffect(statusEffectName, showText, cameFromClient);
 		if (this.StatusEffectList != null)
@@ -6587,408 +6568,308 @@ public class StatusEffects : MonoBehaviour
 	public int GetStatusEffectHate(string statusEffectName)
 	{
 		this.agent.dontHate = false;
-		if (statusEffectName != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(statusEffectName);
+		if (num <= 2596344995U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(statusEffectName);
-			if (num <= 2596344995U)
+			if (num <= 1402585142U)
 			{
-				if (num <= 1402585142U)
+				if (num <= 657798949U)
 				{
-					if (num <= 657798949U)
+					if (num <= 396980566U)
 					{
-						if (num <= 396980566U)
+						if (num != 240024604U)
 						{
-							if (num != 240024604U)
+							if (num == 396980566U)
 							{
-								if (num != 396980566U)
+								if (statusEffectName == "Resurrection")
 								{
+									this.agent.dontHate = true;
 									return 0;
 								}
-								if (!(statusEffectName == "Resurrection"))
-								{
-									return 0;
-								}
-								this.agent.dontHate = true;
 							}
-							else
+						}
+						else if (statusEffectName == "Electrocuted")
+						{
+							return 5;
+						}
+					}
+					else if (num != 582491671U)
+					{
+						if (num == 657798949U)
+						{
+							if (statusEffectName == "HearingBlocked")
 							{
-								if (!(statusEffectName == "Electrocuted"))
-								{
-									return 0;
-								}
 								return 5;
 							}
 						}
-						else if (num != 582491671U)
-						{
-							if (num != 657798949U)
-							{
-								return 0;
-							}
-							if (!(statusEffectName == "HearingBlocked"))
-							{
-								return 0;
-							}
-							return 5;
-						}
-						else
-						{
-							if (!(statusEffectName == "IncreaseAllStats"))
-							{
-								return 0;
-							}
-							this.agent.dontHate = true;
-						}
 					}
-					else if (num <= 1253248699U)
+					else if (statusEffectName == "IncreaseAllStats")
 					{
-						if (num != 1158887720U)
-						{
-							if (num != 1253248699U)
-							{
-								return 0;
-							}
-							if (!(statusEffectName == "DecreaseAllStats"))
-							{
-								return 0;
-							}
-							return 5;
-						}
-						else
-						{
-							if (!(statusEffectName == "Poisoned"))
-							{
-								return 0;
-							}
-							return 5;
-						}
-					}
-					else if (num != 1353575455U)
-					{
-						if (num != 1402585142U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "Cyanide"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-					else
-					{
-						if (!(statusEffectName == "Accurate"))
-						{
-							return 0;
-						}
 						this.agent.dontHate = true;
-					}
-				}
-				else if (num <= 2139919008U)
-				{
-					if (num <= 1843952361U)
-					{
-						if (num != 1630177826U)
-						{
-							if (num != 1843952361U)
-							{
-								return 0;
-							}
-							if (!(statusEffectName == "Weak"))
-							{
-								return 0;
-							}
-							return 5;
-						}
-						else
-						{
-							if (!(statusEffectName == "NumbToPain"))
-							{
-								return 0;
-							}
-							this.agent.dontHate = true;
-						}
-					}
-					else if (num != 2026650957U)
-					{
-						if (num != 2139919008U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "BadVision"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-					else
-					{
-						if (!(statusEffectName == "Loud"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-				}
-				else if (num <= 2235217871U)
-				{
-					if (num != 2221174919U)
-					{
-						if (num != 2235217871U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "Fast"))
-						{
-							return 0;
-						}
-						this.agent.dontHate = true;
-					}
-					else
-					{
-						if (!(statusEffectName == "Wet"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-				}
-				else if (num != 2376350253U)
-				{
-					if (num != 2555950606U)
-					{
-						if (num != 2596344995U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "Frozen"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-					else
-					{
-						if (!(statusEffectName == "Confused"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-				}
-				else
-				{
-					if (!(statusEffectName == "Drunk"))
-					{
 						return 0;
 					}
-					return 5;
 				}
-			}
-			else if (num <= 3737199180U)
-			{
-				if (num <= 3291582400U)
+				else if (num <= 1253248699U)
 				{
-					if (num <= 3189461236U)
+					if (num != 1158887720U)
 					{
-						if (num != 3132299312U)
+						if (num == 1253248699U)
 						{
-							if (num != 3189461236U)
+							if (statusEffectName == "DecreaseAllStats")
 							{
-								return 0;
+								return 5;
 							}
-							if (!(statusEffectName == "Shrunk"))
-							{
-								return 0;
-							}
+						}
+					}
+					else if (statusEffectName == "Poisoned")
+					{
+						return 5;
+					}
+				}
+				else if (num != 1353575455U)
+				{
+					if (num == 1402585142U)
+					{
+						if (statusEffectName == "Cyanide")
+						{
 							return 5;
 						}
-						else
-						{
-							if (!(statusEffectName == "Invisible"))
-							{
-								return 0;
-							}
-							this.agent.dontHate = true;
-						}
-					}
-					else if (num != 3220392660U)
-					{
-						if (num != 3291582400U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "AlwaysCrit"))
-						{
-							return 0;
-						}
-						this.agent.dontHate = true;
-					}
-					else
-					{
-						if (!(statusEffectName == "OnFire"))
-						{
-							return 0;
-						}
-						return 5;
 					}
 				}
-				else if (num <= 3576877000U)
+				else if (statusEffectName == "Accurate")
 				{
-					if (num != 3428532393U)
-					{
-						if (num != 3576877000U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "Acid"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-					else
-					{
-						if (!(statusEffectName == "NiceSmelling"))
-						{
-							return 0;
-						}
-						this.agent.dontHate = true;
-					}
-				}
-				else if (num != 3656869589U)
-				{
-					if (num != 3662480336U)
-					{
-						if (num != 3737199180U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "Invincible"))
-						{
-							return 0;
-						}
-						this.agent.dontHate = true;
-					}
-					else
-					{
-						if (!(statusEffectName == "Strength"))
-						{
-							return 0;
-						}
-						this.agent.dontHate = true;
-					}
-				}
-				else
-				{
-					if (!(statusEffectName == "KillerThrower"))
-					{
-						return 0;
-					}
 					this.agent.dontHate = true;
-				}
-			}
-			else if (num <= 4025943177U)
-			{
-				if (num <= 3847422896U)
-				{
-					if (num != 3785341371U)
-					{
-						if (num != 3847422896U)
-						{
-							return 0;
-						}
-						if (!(statusEffectName == "Nicotine"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-					else
-					{
-						if (!(statusEffectName == "Paralyzed"))
-						{
-							return 0;
-						}
-						return 5;
-					}
-				}
-				else if (num != 3988885208U)
-				{
-					if (num != 4025943177U)
-					{
-						return 0;
-					}
-					if (!(statusEffectName == "Tranquilized"))
-					{
-						return 0;
-					}
-					return 5;
-				}
-				else
-				{
-					if (!(statusEffectName == "Slow"))
-					{
-						return 0;
-					}
-					return 5;
-				}
-			}
-			else if (num <= 4108025481U)
-			{
-				if (num != 4037658778U)
-				{
-					if (num != 4108025481U)
-					{
-						return 0;
-					}
-					if (!(statusEffectName == "RegenerateHealth"))
-					{
-						return 0;
-					}
-					this.agent.dontHate = true;
-				}
-				else
-				{
-					if (!(statusEffectName == "ZombieSpirit"))
-					{
-						return 0;
-					}
-					return 5;
-				}
-			}
-			else if (num != 4109944165U)
-			{
-				if (num != 4111629937U)
-				{
-					if (num != 4280068681U)
-					{
-						return 0;
-					}
-					if (!(statusEffectName == "DizzyB"))
-					{
-						return 0;
-					}
-					return 5;
-				}
-				else
-				{
-					if (!(statusEffectName == "Dizzy"))
-					{
-						return 0;
-					}
-					return 5;
-				}
-			}
-			else
-			{
-				if (!(statusEffectName == "WerewolfEffect"))
-				{
 					return 0;
 				}
+			}
+			else if (num <= 2139919008U)
+			{
+				if (num <= 1843952361U)
+				{
+					if (num != 1630177826U)
+					{
+						if (num == 1843952361U)
+						{
+							if (statusEffectName == "Weak")
+							{
+								return 5;
+							}
+						}
+					}
+					else if (statusEffectName == "NumbToPain")
+					{
+						this.agent.dontHate = true;
+						return 0;
+					}
+				}
+				else if (num != 2026650957U)
+				{
+					if (num == 2139919008U)
+					{
+						if (statusEffectName == "BadVision")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (statusEffectName == "Loud")
+				{
+					return 5;
+				}
+			}
+			else if (num <= 2235217871U)
+			{
+				if (num != 2221174919U)
+				{
+					if (num == 2235217871U)
+					{
+						if (statusEffectName == "Fast")
+						{
+							this.agent.dontHate = true;
+							return 0;
+						}
+					}
+				}
+				else if (statusEffectName == "Wet")
+				{
+					return 5;
+				}
+			}
+			else if (num != 2376350253U)
+			{
+				if (num != 2555950606U)
+				{
+					if (num == 2596344995U)
+					{
+						if (statusEffectName == "Frozen")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (statusEffectName == "Confused")
+				{
+					return 5;
+				}
+			}
+			else if (statusEffectName == "Drunk")
+			{
 				return 5;
 			}
-			return 0;
+		}
+		else if (num <= 3737199180U)
+		{
+			if (num <= 3291582400U)
+			{
+				if (num <= 3189461236U)
+				{
+					if (num != 3132299312U)
+					{
+						if (num == 3189461236U)
+						{
+							if (statusEffectName == "Shrunk")
+							{
+								return 5;
+							}
+						}
+					}
+					else if (statusEffectName == "Invisible")
+					{
+						this.agent.dontHate = true;
+						return 0;
+					}
+				}
+				else if (num != 3220392660U)
+				{
+					if (num == 3291582400U)
+					{
+						if (statusEffectName == "AlwaysCrit")
+						{
+							this.agent.dontHate = true;
+							return 0;
+						}
+					}
+				}
+				else if (statusEffectName == "OnFire")
+				{
+					return 5;
+				}
+			}
+			else if (num <= 3576877000U)
+			{
+				if (num != 3428532393U)
+				{
+					if (num == 3576877000U)
+					{
+						if (statusEffectName == "Acid")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (statusEffectName == "NiceSmelling")
+				{
+					this.agent.dontHate = true;
+					return 0;
+				}
+			}
+			else if (num != 3656869589U)
+			{
+				if (num != 3662480336U)
+				{
+					if (num == 3737199180U)
+					{
+						if (statusEffectName == "Invincible")
+						{
+							this.agent.dontHate = true;
+							return 0;
+						}
+					}
+				}
+				else if (statusEffectName == "Strength")
+				{
+					this.agent.dontHate = true;
+					return 0;
+				}
+			}
+			else if (statusEffectName == "KillerThrower")
+			{
+				this.agent.dontHate = true;
+				return 0;
+			}
+		}
+		else if (num <= 4025943177U)
+		{
+			if (num <= 3847422896U)
+			{
+				if (num != 3785341371U)
+				{
+					if (num == 3847422896U)
+					{
+						if (statusEffectName == "Nicotine")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (statusEffectName == "Paralyzed")
+				{
+					return 5;
+				}
+			}
+			else if (num != 3988885208U)
+			{
+				if (num == 4025943177U)
+				{
+					if (statusEffectName == "Tranquilized")
+					{
+						return 5;
+					}
+				}
+			}
+			else if (statusEffectName == "Slow")
+			{
+				return 5;
+			}
+		}
+		else if (num <= 4108025481U)
+		{
+			if (num != 4037658778U)
+			{
+				if (num == 4108025481U)
+				{
+					if (statusEffectName == "RegenerateHealth")
+					{
+						this.agent.dontHate = true;
+						return 0;
+					}
+				}
+			}
+			else if (statusEffectName == "ZombieSpirit")
+			{
+				return 5;
+			}
+		}
+		else if (num != 4109944165U)
+		{
+			if (num != 4111629937U)
+			{
+				if (num == 4280068681U)
+				{
+					if (statusEffectName == "DizzyB")
+					{
+						return 5;
+					}
+				}
+			}
+			else if (statusEffectName == "Dizzy")
+			{
+				return 5;
+			}
+		}
+		else if (statusEffectName == "WerewolfEffect")
+		{
+			return 5;
 		}
 		return 0;
 	}
@@ -7102,1341 +6983,181 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if (traitName != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(traitName);
+			if (num <= 2291693891U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(traitName);
-				if (num <= 2291693891U)
+				if (num <= 1152516010U)
 				{
-					if (num <= 1152516010U)
+					if (num <= 589294115U)
 					{
-						if (num <= 589294115U)
+						if (num <= 274317332U)
 						{
-							if (num <= 274317332U)
+							if (num <= 148365502U)
 							{
-								if (num <= 148365502U)
+								if (num <= 59952277U)
 								{
-									if (num <= 59952277U)
+									if (num == 326459U)
 									{
-										if (num == 326459U)
-										{
-											traitName == "Revenue";
-											return;
-										}
-										if (num != 31161807U)
-										{
-											if (num != 59952277U)
-											{
-												return;
-											}
-											traitName == "StrongLunge";
-											return;
-										}
-										else
-										{
-											if (!(traitName == "Diminutive"))
-											{
-												return;
-											}
-											if (!this.hasStatusEffect("Giant") && !this.hasStatusEffect("Shrunk"))
-											{
-												this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
-											}
-											this.agent.diminutive = true;
-											this.agent.oma.diminutive = true;
-											return;
-										}
+										traitName == "Revenue";
+										return;
 									}
-									else if (num <= 141788183U)
+									if (num != 31161807U)
 									{
-										if (num == 131215655U)
-										{
-											traitName == "BulletsDestroyOtherBullets";
-											return;
-										}
-										if (num != 141788183U)
+										if (num != 59952277U)
 										{
 											return;
 										}
-										traitName == "GoodThrower";
+										traitName == "StrongLunge";
 										return;
 									}
 									else
 									{
-										if (num == 142289359U)
-										{
-											traitName == "ServeDrinks";
-											return;
-										}
-										if (num != 148365502U)
+										if (!(traitName == "Diminutive"))
 										{
 											return;
 										}
-										traitName == "CannibalizeRestoresHealth";
+										if (!this.hasStatusEffect("Giant") && !this.hasStatusEffect("Shrunk"))
+										{
+											this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
+										}
+										this.agent.diminutive = true;
+										this.agent.oma.diminutive = true;
 										return;
 									}
 								}
-								else if (num <= 196877271U)
+								else if (num <= 141788183U)
 								{
-									if (num == 164786905U)
+									if (num == 131215655U)
 									{
-										traitName == "ScienceExpert";
+										traitName == "BulletsDestroyOtherBullets";
 										return;
 									}
-									if (num == 191997054U)
-									{
-										traitName == "NoOwnCheckOnBreak";
-										return;
-									}
-									if (num != 196877271U)
+									if (num != 141788183U)
 									{
 										return;
 									}
-									if (!(traitName == "Electronic"))
-									{
-										return;
-									}
-									this.agent.preventsMindControl = true;
-									this.agent.preventStatusEffects = true;
-									this.agent.electronic = true;
-									this.agent.inhuman = true;
-									return;
-								}
-								else if (num <= 240024604U)
-								{
-									if (num == 217167222U)
-									{
-										traitName == "StatusEffectsLonger";
-										return;
-									}
-									if (num != 240024604U)
-									{
-										return;
-									}
-									if (!(traitName == "Electrocuted"))
-									{
-										return;
-									}
-									this.agent.electrocuted = true;
-									this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Electrocuted");
-									this.CantDoAnything("Electrocuted");
-									this.agent.Say("", true);
-									this.agent.agentHitboxScript.MustRefresh();
-									this.agent.agentHitboxScript.UpdateAnim();
+									traitName == "GoodThrower";
 									return;
 								}
 								else
 								{
-									if (num == 256486528U)
+									if (num == 142289359U)
 									{
-										traitName == "BulletsPassThroughObjects";
+										traitName == "ServeDrinks";
 										return;
 									}
-									if (num != 274317332U)
+									if (num != 148365502U)
 									{
 										return;
 									}
-									traitName == "AgentsFollowToNextLevel";
+									traitName == "CannibalizeRestoresHealth";
 									return;
 								}
 							}
-							else if (num <= 405333482U)
+							else if (num <= 196877271U)
 							{
-								if (num <= 341328153U)
+								if (num == 164786905U)
 								{
-									if (num == 295540731U)
-									{
-										traitName == "ResistBulletsSmall";
-										return;
-									}
-									if (num != 313003242U)
-									{
-										if (num != 341328153U)
-										{
-											return;
-										}
-										traitName == "CantInteract";
-										return;
-									}
-									else
-									{
-										if (!(traitName == "DecreaseEndurance"))
-										{
-											return;
-										}
-										this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
-										return;
-									}
-								}
-								else if (num <= 384203614U)
-								{
-									if (num != 343390170U)
-									{
-										if (num != 384203614U)
-										{
-											return;
-										}
-										if (!(traitName == "Bodyguard"))
-										{
-											return;
-										}
-										if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
-										{
-											base.StartCoroutine(this.UpdateTrait(trait2));
-										}
-										trait2.requiresUpdates = true;
-										return;
-									}
-									else
-									{
-										if (!(traitName == "Euphoric"))
-										{
-											return;
-										}
-										this.AddStatusEffect("Fast", false);
-										this.AddStatusEffect("KillerThrower", false);
-										this.AddStatusEffect("ResistDamageMed", false);
-										this.AddStatusEffect("Accurate", false);
-										return;
-									}
-								}
-								else
-								{
-									if (num == 396980566U)
-									{
-										traitName == "Resurrection";
-										return;
-									}
-									if (num != 405333482U)
-									{
-										return;
-									}
-									traitName == "VendorsDropShopItem";
+									traitName == "ScienceExpert";
 									return;
 								}
-							}
-							else if (num <= 503018864U)
-							{
-								if (num != 456517129U)
+								if (num == 191997054U)
 								{
-									if (num == 459380568U)
-									{
-										traitName == "GunKnockback";
-										return;
-									}
-									if (num != 503018864U)
-									{
-										return;
-									}
-									traitName == "Ghost";
+									traitName == "NoOwnCheckOnBreak";
 									return;
 								}
-								else
-								{
-									if (!(traitName == "KnockbackMore"))
-									{
-										return;
-									}
-									this.RemoveTrait("KnockbackLess");
-									this.RemoveTrait("KnockbackLess2");
-									return;
-								}
-							}
-							else if (num <= 529769609U)
-							{
-								if (num == 529302965U)
-								{
-									traitName == "TechExpert";
-									return;
-								}
-								if (num != 529769609U)
+								if (num != 196877271U)
 								{
 									return;
 								}
-								traitName == "DontTriggerFloorHazards";
+								if (!(traitName == "Electronic"))
+								{
+									return;
+								}
+								this.agent.preventsMindControl = true;
+								this.agent.preventStatusEffects = true;
+								this.agent.electronic = true;
+								this.agent.inhuman = true;
 								return;
 							}
-							else if (num != 582491671U)
+							else if (num <= 240024604U)
 							{
-								if (num != 589294115U)
+								if (num == 217167222U)
+								{
+									traitName == "StatusEffectsLonger";
+									return;
+								}
+								if (num != 240024604U)
 								{
 									return;
 								}
-								if (!(traitName == "IncreasedCritChance2"))
+								if (!(traitName == "Electrocuted"))
 								{
 									return;
 								}
-								this.agent.critChance += 10;
+								this.agent.electrocuted = true;
+								this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Electrocuted");
+								this.CantDoAnything("Electrocuted");
+								this.agent.Say("", true);
+								this.agent.agentHitboxScript.MustRefresh();
+								this.agent.agentHitboxScript.UpdateAnim();
 								return;
 							}
 							else
 							{
-								if (!(traitName == "IncreaseAllStats"))
+								if (num == 256486528U)
+								{
+									traitName == "BulletsPassThroughObjects";
+									return;
+								}
+								if (num != 274317332U)
 								{
 									return;
 								}
-								this.agent.SetStrength(this.agent.strengthStatMod + 1);
-								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
-								this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
-								this.agent.SetSpeed(this.agent.speedStatMod + 1);
+								traitName == "AgentsFollowToNextLevel";
 								return;
 							}
 						}
-						else if (num <= 868826351U)
+						else if (num <= 405333482U)
 						{
-							if (num <= 723247211U)
+							if (num <= 341328153U)
 							{
-								if (num <= 616893583U)
+								if (num == 295540731U)
 								{
-									if (num == 600115964U)
-									{
-										traitName == "InDebt3";
-										return;
-									}
-									if (num != 611416086U)
-									{
-										if (num != 616893583U)
-										{
-											return;
-										}
-										traitName == "InDebt2";
-										return;
-									}
-									else
-									{
-										if (!(traitName == "MindControlling"))
-										{
-											return;
-										}
-										this.agent.mindControlling = true;
-									}
-								}
-								else if (num <= 684109297U)
-								{
-									if (num == 657798949U)
-									{
-										traitName == "HearingBlocked";
-										return;
-									}
-									if (num != 684109297U)
-									{
-										return;
-									}
-									if (!(traitName == "Unlikeable"))
-									{
-										return;
-									}
-									for (int k = 0; k < this.gc.agentList.Count; k++)
-									{
-										Agent agent = this.gc.agentList[k];
-										if ((agent.agentName == "Shopkeeper" || agent.agentName == "Bartender" || agent.agentName == "OfficeDrone" || agent.agentName == "Clerk" || (agent.startingChunkRealDescription == "Mall" && agent.ownerID != 0)) && agent != this.agent && agent.relationships.GetRel(this.agent) == "Neutral" && agent.ownerID > 0 && !agent.relationships.QuestInvolvement(agent) && !agent.transforming)
-										{
-											agent.relationships.SetStrikes(this.agent, 2);
-										}
-										else if (agent != this.agent && agent.relationships.GetRel(this.agent) == "Neutral" && !agent.inhuman && !agent.mechEmpty && !agent.zombified && !agent.relationships.QuestInvolvement(agent) && !agent.transforming && agent.isPlayer == 0)
-										{
-											agent.relationships.SetStrikes(this.agent, 1);
-										}
-									}
+									traitName == "ResistBulletsSmall";
 									return;
 								}
-								else if (num != 696556238U)
+								if (num != 313003242U)
 								{
-									if (num != 723247211U)
+									if (num != 341328153U)
 									{
 										return;
 									}
-									traitName == "MedicalProfessional";
+									traitName == "CantInteract";
 									return;
 								}
 								else
 								{
-									if (!(traitName == "DeliverPackage"))
+									if (!(traitName == "DecreaseEndurance"))
 									{
 										return;
 									}
-									this.agent.startedDeliveries = true;
-									return;
-								}
-							}
-							else if (num <= 810537786U)
-							{
-								if (num != 747097594U)
-								{
-									if (num == 802753129U)
-									{
-										traitName == "OperateQuickly";
-										return;
-									}
-									if (num != 810537786U)
-									{
-										return;
-									}
-									traitName == "MoreKnockingThroughWalls";
-									return;
-								}
-								else
-								{
-									if (!(traitName == "Likeable"))
-									{
-										return;
-									}
-									for (int l = 0; l < this.gc.agentList.Count; l++)
-									{
-										Agent agent2 = this.gc.agentList[l];
-										if (!agent2.inhuman && !agent2.mechEmpty)
-										{
-											if (this.agent.agentName == "Bartender" && this.agent.oma.superSpecialAbility)
-											{
-												if (agent2 != this.agent && (agent2.relationships.GetRel(this.agent) == "Neutral" || agent2.relationships.GetRel(this.agent) == "Friendly") && (agent2.oma.modProtectsProperty != 1 || agent2.dontLeavePost) && !agent2.beingPossessed)
-												{
-													agent2.relationships.SetRel(this.agent, "Loyal");
-												}
-											}
-											else if (agent2 != this.agent && agent2.relationships.GetRel(this.agent) == "Neutral" && (agent2.oma.modProtectsProperty != 1 || agent2.dontLeavePost))
-											{
-												agent2.relationships.SetRel(this.agent, "Friendly");
-											}
-										}
-									}
-									return;
-								}
-							}
-							else if (num <= 828016874U)
-							{
-								if (num == 814384921U)
-								{
-									traitName == "BulletsCauseFire";
-									return;
-								}
-								if (num != 828016874U)
-								{
-									return;
-								}
-								if (!(traitName == "RollerSkates"))
-								{
-									return;
-								}
-								this.agent.SetSpeed(0);
-								this.agent.movement.SetPhysics("Normal");
-								this.agent.GetComponent<CircleCollider2D>().sharedMaterial = this.agent.movement.bouncyLightPhysics;
-								this.agent.agentHitboxScript.footwear1.gameObject.SetActive(true);
-								this.agent.agentHitboxScript.footwear2.gameObject.SetActive(true);
-								this.agent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
-								this.agent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
-								this.agent.agentHitboxScript.gotRollerSkating = false;
-								return;
-							}
-							else if (num != 856836408U)
-							{
-								if (num != 868826351U)
-								{
-									return;
-								}
-								traitName == "BigMelee";
-								return;
-							}
-							else
-							{
-								if (!(traitName == "ChargeLevel1"))
-								{
-									return;
-								}
-								this.RemoveStatusEffect("ChargeLevel2", false, false);
-								this.RemoveStatusEffect("ChargeLevel3", false, false);
-								this.RemoveStatusEffect("ChargeLevel4", false, false);
-								this.agent.SetStrength(0);
-								this.agent.SetAccuracy(0);
-								this.agent.SetSpeed(0);
-								return;
-							}
-						}
-						else if (num <= 1026728191U)
-						{
-							if (num <= 913496523U)
-							{
-								if (num != 890391646U)
-								{
-									if (num != 907169265U)
-									{
-										if (num != 913496523U)
-										{
-											return;
-										}
-										if (!(traitName == "EveryoneHatesZombie"))
-										{
-											return;
-										}
-										this.agent.hasDangerMajorMinor = true;
-										return;
-									}
-									else
-									{
-										if (!(traitName == "ChargeLevel2"))
-										{
-											return;
-										}
-										this.RemoveStatusEffect("ChargeLevel1", false, false);
-										this.RemoveStatusEffect("ChargeLevel3", false, false);
-										this.RemoveStatusEffect("ChargeLevel4", false, false);
-										this.agent.SetStrength(1);
-										this.agent.SetAccuracy(1);
-										this.agent.SetSpeed(1);
-										return;
-									}
-								}
-								else
-								{
-									if (!(traitName == "ChargeLevel3"))
-									{
-										return;
-									}
-									this.RemoveStatusEffect("ChargeLevel1", false, false);
-									this.RemoveStatusEffect("ChargeLevel2", false, false);
-									this.RemoveStatusEffect("ChargeLevel4", false, false);
-									this.agent.SetStrength(2);
-									this.agent.SetAccuracy(2);
-									this.agent.SetSpeed(2);
-									return;
-								}
-							}
-							else if (num <= 985289598U)
-							{
-								if (num != 940724503U)
-								{
-									if (num != 985289598U)
-									{
-										return;
-									}
-									traitName == "LongLunge";
-									return;
-								}
-								else
-								{
-									if (!(traitName == "ChargeLevel4"))
-									{
-										return;
-									}
-									this.RemoveStatusEffect("ChargeLevel1", false, false);
-									this.RemoveStatusEffect("ChargeLevel2", false, false);
-									this.RemoveStatusEffect("ChargeLevel3", false, false);
-									this.agent.SetStrength(3);
-									this.agent.SetAccuracy(3);
-									this.agent.SetSpeed(3);
-									return;
-								}
-							}
-							else if (num != 1007114116U)
-							{
-								if (num != 1026728191U)
-								{
-									return;
-								}
-								traitName == "Backstabber";
-								return;
-							}
-							else
-							{
-								if (!(traitName == "DecreaseStrength"))
-								{
-									return;
-								}
-								this.agent.SetStrength(this.agent.strengthStatMod - 1);
-								return;
-							}
-						}
-						else if (num <= 1076623345U)
-						{
-							if (num <= 1050134921U)
-							{
-								if (num == 1036325024U)
-								{
-									traitName == "ChanceAttacksDoZeroDamage";
-									return;
-								}
-								if (num != 1050134921U)
-								{
-									return;
-								}
-								traitName == "MeleeDestroysBullets";
-								return;
-							}
-							else if (num != 1051963710U)
-							{
-								if (num != 1076623345U)
-								{
-									return;
-								}
-								if (!(traitName == "Zombify"))
-								{
-									return;
-								}
-								this.agent.zombified = true;
-								if (this.agent.agentName == "Custom")
-								{
-									this.agent.customZombified = true;
-									return;
-								}
-							}
-							else
-							{
-								if (!(traitName == "InvisiblePermanent"))
-								{
-									return;
-								}
-								if (this.gc.loadComplete)
-								{
-									this.gc.audioHandler.Play(this.agent, "GoInvisible");
-									this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
-								}
-								this.RemoveStatusEffect("Invisible", false);
-								this.agent.objectSprite.SetRenderer("Off");
-								this.agent.SetInvisible(true);
-								this.SetInvisibleGraphics();
-								return;
-							}
-						}
-						else if (num <= 1120064699U)
-						{
-							if (num == 1091648541U)
-							{
-								traitName == "ExplosionsBreakEverything";
-								return;
-							}
-							if (num != 1120064699U)
-							{
-								return;
-							}
-							if (!(traitName == "CantAttack"))
-							{
-								return;
-							}
-							if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
-							{
-								this.agent.inventory.UnequipWeapon();
-								return;
-							}
-						}
-						else
-						{
-							if (num == 1144975676U)
-							{
-								traitName == "BadTrader";
-								return;
-							}
-							if (num != 1152516010U)
-							{
-								return;
-							}
-							traitName == "GoodTrader2";
-							return;
-						}
-					}
-					else if (num <= 1930451627U)
-					{
-						if (num <= 1420389374U)
-						{
-							if (num <= 1336515956U)
-							{
-								if (num <= 1228637903U)
-								{
-									if (num == 1158887720U)
-									{
-										traitName == "Poisoned";
-										return;
-									}
-									if (num == 1183218158U)
-									{
-										traitName == "MoreSkillPoints";
-										return;
-									}
-									if (num != 1228637903U)
-									{
-										return;
-									}
-									traitName == "IncreaseStatEvery2Levels";
-									return;
-								}
-								else if (num <= 1253248699U)
-								{
-									if (num == 1245877263U)
-									{
-										traitName == "CannibalsNeutral";
-										return;
-									}
-									if (num != 1253248699U)
-									{
-										return;
-									}
-									if (!(traitName == "DecreaseAllStats"))
-									{
-										return;
-									}
-									this.agent.SetStrength(this.agent.strengthStatMod - 1);
 									this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
-									this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
-									this.agent.SetSpeed(this.agent.speedStatMod - 1);
 									return;
 								}
-								else if (num != 1316559947U)
+							}
+							else if (num <= 384203614U)
+							{
+								if (num != 343390170U)
 								{
-									if (num != 1336515956U)
+									if (num != 384203614U)
 									{
 										return;
 									}
-									if (!(traitName == "Attractive"))
+									if (!(traitName == "Bodyguard"))
 									{
 										return;
 									}
-									for (int m = 0; m < this.gc.agentList.Count; m++)
-									{
-										Agent agent3 = this.gc.agentList[m];
-										if (agent3 != this.agent && agent3.relationships.GetRel(this.agent) == "Neutral")
-										{
-											if (agent3.gender == this.agent.gender)
-											{
-												agent3.relationships.SetRel(this.agent, "Annoyed");
-												agent3.relationships.SetStrikes(this.agent, 2);
-											}
-											else
-											{
-												agent3.relationships.SetRel(this.agent, "Friendly");
-											}
-										}
-									}
-									return;
-								}
-								else
-								{
-									if (!(traitName == "HardToSeeFromDistance2"))
-									{
-										return;
-									}
-									if (this.agent.hardToSeeFromDistance < 2.5f)
-									{
-										this.agent.hardToSeeFromDistance = 2.5f;
-										return;
-									}
-								}
-							}
-							else if (num <= 1353575455U)
-							{
-								if (num != 1344223252U)
-								{
-									if (num == 1349679834U)
-									{
-										traitName == "MeleeMobility";
-										return;
-									}
-									if (num != 1353575455U)
-									{
-										return;
-									}
-									traitName == "Accurate";
-									return;
-								}
-								else
-								{
-									if (!(traitName == "HatesGorilla"))
-									{
-										return;
-									}
-									if (this.gc.loadCompleteReally || justRefresh)
-									{
-										for (int n = 0; n < this.gc.agentList.Count; n++)
-										{
-											Agent agent4 = this.gc.agentList[n];
-											if (agent4.agentName == "Gorilla" && agent4 != this.agent && agent4.relationships.GetRelCode(this.agent) != relStatus.Hostile)
-											{
-												agent4.relationships.SetRelHate(this.agent, 5);
-												agent4.relationships.SetRel(this.agent, "Hateful");
-											}
-										}
-										return;
-									}
-								}
-							}
-							else if (num <= 1392515978U)
-							{
-								if (num == 1383627680U)
-								{
-									traitName == "ResistBulletsTrait";
-									return;
-								}
-								if (num != 1392515978U)
-								{
-									return;
-								}
-								if (!(traitName == "Withdrawal"))
-								{
-									return;
-								}
-								this.agent.FindSpeed();
-								return;
-							}
-							else
-							{
-								if (num == 1415636522U)
-								{
-									traitName == "StartWithFollowers";
-									return;
-								}
-								if (num != 1420389374U)
-								{
-									return;
-								}
-								if (!(traitName == "IncreaseEndurance"))
-								{
-									return;
-								}
-								this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
-								return;
-							}
-						}
-						else if (num <= 1563784531U)
-						{
-							if (num <= 1478055135U)
-							{
-								if (num != 1431423612U)
-								{
-									if (num != 1471059593U)
-									{
-										if (num != 1478055135U)
-										{
-											return;
-										}
-										traitName == "MoreDamageWhenHealthLow2";
-										return;
-									}
-									else
-									{
-										if (!(traitName == "CantUseGuns"))
-										{
-											return;
-										}
-										if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
-										{
-											this.agent.inventory.UnequipWeapon();
-											return;
-										}
-									}
-								}
-								else
-								{
-									if (!(traitName == "OwnersNotHostile"))
-									{
-										return;
-									}
-									this.agent.ownersNotHostile = true;
-									return;
-								}
-							}
-							else if (num <= 1520214483U)
-							{
-								if (num != 1492472785U)
-								{
-									if (num != 1520214483U)
-									{
-										return;
-									}
-									if (!(traitName == "FightsFires"))
-									{
-										return;
-									}
-									this.agent.fightsFires = true;
-									return;
-								}
-								else
-								{
-									if (!(traitName == "FastWhenHealthLow"))
-									{
-										return;
-									}
-									this.agent.FindSpeed();
-									return;
-								}
-							}
-							else if (num != 1530526007U)
-							{
-								if (num != 1563784531U)
-								{
-									return;
-								}
-								traitName == "ResistFire";
-								return;
-							}
-							else
-							{
-								if (!(traitName == "AboveTheLaw"))
-								{
-									return;
-								}
-								this.agent.aboveTheLaw = true;
-								return;
-							}
-						}
-						else if (num <= 1670243246U)
-						{
-							if (num <= 1612093737U)
-							{
-								if (num != 1576624146U)
-								{
-									if (num != 1612093737U)
-									{
-										return;
-									}
-									traitName == "ChanceToKnockWeapons";
-									return;
-								}
-								else
-								{
-									if (!(traitName == "FeelingGood"))
-									{
-										return;
-									}
-									if (this.agent.oma.superSpecialAbility && this.agent.agentName == "Businessman")
-									{
-										this.AddStatusEffect("Fast", false);
-										this.AddStatusEffect("KillerThrower", false);
-										this.AddStatusEffect("ResistDamageMed", false);
-										this.AddStatusEffect("Accurate", false);
-										return;
-									}
-								}
-							}
-							else
-							{
-								if (num == 1630177826U)
-								{
-									traitName == "NumbToPain";
-									return;
-								}
-								if (num != 1670243246U)
-								{
-									return;
-								}
-								traitName == "MoreFollowersCauseMoreDamage";
-								return;
-							}
-						}
-						else if (num <= 1843952361U)
-						{
-							if (num != 1699695570U)
-							{
-								if (num != 1843952361U)
-								{
-									return;
-								}
-								traitName == "Weak";
-								return;
-							}
-							else
-							{
-								if (!(traitName == "InvisibleLimited"))
-								{
-									return;
-								}
-								this.gc.audioHandler.Play(this.agent, "GoInvisible");
-								this.RemoveStatusEffect("Invisible");
-								this.agent.objectSprite.SetRenderer("Off");
-								this.ExitBox(false);
-								this.RemoveInvisibleLimited();
-								this.agent.SetInvisible(true);
-								this.SetInvisibleGraphics();
-								if (this.gc.serverPlayer && this.agent.isPlayer != 0)
-								{
-									for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
-									{
-										Agent agent5 = this.gc.agentList[num2];
-										if (agent5.hasEmployer && agent5.employer == this.agent && agent5.specialAbility == "InvisibleLimitedItem" && agent5.jobCode != jobType.GoHere && agent5.inventory.equippedSpecialAbility.invItemCount <= 0)
-										{
-											agent5.statusEffects.StartInvisibleLimited();
-										}
-									}
-									return;
-								}
-							}
-						}
-						else if (num != 1908926131U)
-						{
-							if (num != 1930451627U)
-							{
-								return;
-							}
-							traitName == "Bloodlust2";
-							return;
-						}
-						else
-						{
-							if (!(traitName == "CantUseWeapons2"))
-							{
-								return;
-							}
-							if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
-							{
-								this.agent.inventory.UnequipWeapon();
-								return;
-							}
-						}
-					}
-					else if (num <= 2090369513U)
-					{
-						if (num <= 2022881855U)
-						{
-							if (num <= 1954538120U)
-							{
-								if (num != 1938558299U)
-								{
-									if (num != 1947072192U)
-									{
-										if (num != 1954538120U)
-										{
-											return;
-										}
-										if (!(traitName == "Addict"))
-										{
-											return;
-										}
-										if (this.agent.isPlayer != 0)
-										{
-											if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
-											{
-												base.StartCoroutine(this.UpdateTrait(trait2));
-											}
-											trait2.requiresUpdates = true;
-											return;
-										}
-									}
-									else
-									{
-										if (!(traitName == "ScareEnemiesEasier"))
-										{
-											return;
-										}
-										this.agent.scary = true;
-										return;
-									}
-								}
-								else
-								{
-									if (!(traitName == "HardToSeeFromDistance"))
-									{
-										return;
-									}
-									if (this.agent.hardToSeeFromDistance < 1.7f)
-									{
-										this.agent.hardToSeeFromDistance = 1.7f;
-										return;
-									}
-								}
-							}
-							else if (num <= 1971431888U)
-							{
-								if (num != 1956743933U)
-								{
-									if (num != 1971431888U)
-									{
-										return;
-									}
-									if (!(traitName == "HatesBlahds"))
-									{
-										return;
-									}
-									if (this.gc.loadCompleteReally || justRefresh)
-									{
-										for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
-										{
-											Agent agent6 = this.gc.agentList[num3];
-											if (agent6.agentName == "GangbangerB" && agent6 != this.agent && agent6.relationships.GetRelCode(this.agent) != relStatus.Hostile)
-											{
-												agent6.relationships.SetRelHate(this.agent, 5);
-												agent6.relationships.SetRel(this.agent, "Hateful");
-											}
-										}
-										return;
-									}
-								}
-								else
-								{
-									if (!(traitName == "BlockDebuffs"))
-									{
-										return;
-									}
-									List<string> list = new List<string>();
-									for (int num4 = 0; num4 < this.StatusEffectList.Count; num4++)
-									{
-										string statusEffectName = this.StatusEffectList[num4].statusEffectName;
-										if (this.IsAntidoteEffect(statusEffectName))
-										{
-											list.Add(statusEffectName);
-										}
-									}
-									for (int num5 = 0; num5 < list.Count; num5++)
-									{
-										this.RemoveStatusEffect(list[num5]);
-									}
-									return;
-								}
-							}
-							else
-							{
-								if (num == 1976251257U)
-								{
-									traitName == "TouchDamage";
-									return;
-								}
-								if (num != 2022881855U)
-								{
-									return;
-								}
-								if (!(traitName == "AttacksOneDamage"))
-								{
-									return;
-								}
-								if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
-								{
-									this.agent.inventory.UnequipWeapon();
-									return;
-								}
-							}
-						}
-						else if (num <= 2035761893U)
-						{
-							if (num != 2026650957U)
-							{
-								if (num == 2029889515U)
-								{
-									traitName == "ExtraLife";
-									return;
-								}
-								if (num != 2035761893U)
-								{
-									return;
-								}
-								if (!(traitName == "FeelingLucky"))
-								{
-									return;
-								}
-								this.RemoveStatusEffect("FeelingUnlucky");
-								this.agent.feelingLucky = true;
-								return;
-							}
-							else
-							{
-								if (!(traitName == "Loud"))
-								{
-									return;
-								}
-								if (this.gc.levelType != "HomeBase")
-								{
-									this.agent.loud = true;
-									return;
-								}
-							}
-						}
-						else if (num <= 2057367578U)
-						{
-							if (num == 2046457237U)
-							{
-								traitName == "ResistDamageSmall";
-								return;
-							}
-							if (num != 2057367578U)
-							{
-								return;
-							}
-							traitName == "FastLunge";
-							return;
-						}
-						else if (num != 2082228569U)
-						{
-							if (num != 2090369513U)
-							{
-								return;
-							}
-							if (!(traitName == "BigCollider"))
-							{
-								return;
-							}
-							this.agent.bigCollider = true;
-							if (this.agent.interactionHelper != null)
-							{
-								for (int num6 = 0; num6 < this.agent.interactionHelper.TriggerList.Count; num6++)
-								{
-									GameObject gameObject = this.agent.interactionHelper.TriggerList[num6];
-									if (gameObject.CompareTag("ObjectRealSprite"))
-									{
-										try
-										{
-											ObjectReal objectReal = gameObject.GetComponent<ObjectSprite>().objectReal;
-											if (objectReal.isDoor || objectReal.isWindow)
-											{
-												float num7 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
-												this.agent.interactionHelper.doorStuckList.Add(objectReal);
-												if (num7 < this.agent.interactionHelper.doorStuckDist)
-												{
-													this.agent.interactionHelper.doorStuck = objectReal;
-													this.agent.interactionHelper.doorStuckDist = num7;
-												}
-											}
-										}
-										catch
-										{
-										}
-									}
-								}
-								return;
-							}
-						}
-						else
-						{
-							if (!(traitName == "KnockbackLess2"))
-							{
-								return;
-							}
-							this.RemoveTrait("KnockbackMore");
-							return;
-						}
-					}
-					else if (num <= 2167293701U)
-					{
-						if (num <= 2139919008U)
-						{
-							if (num == 2123366731U)
-							{
-								traitName == "RandomPeopleAligned";
-								return;
-							}
-							if (num != 2124726453U)
-							{
-								if (num != 2139919008U)
-								{
-									return;
-								}
-								if (!(traitName == "BadVision"))
-								{
-									return;
-								}
-								this.agent.LOSRange = 1.68f;
-								return;
-							}
-							else
-							{
-								if (!(traitName == "Enraged"))
-								{
-									return;
-								}
-								this.agent.enraged = true;
-								if (this.agent.isPlayer > 0)
-								{
-									this.agent.outOfControl = true;
-									if (!this.gc.serverPlayer && this.agent.localPlayer)
-									{
-										this.agent.clientOutOfControl = true;
-									}
-									if (this.agent.localPlayer)
-									{
-										bool flag4 = false;
-										if (this.agent.mainGUI.openedQuestSheet)
-										{
-											flag4 = true;
-											this.agent.mainGUI.openedQuestSheet = false;
-										}
-										this.agent.mainGUI.HideEverything();
-										if (flag4)
-										{
-											this.agent.mainGUI.openedQuestSheet = true;
-										}
-										this.agent.worldSpaceGUI.HideEverything();
-										this.agent.mainGUI.invInterface.HideTarget();
-										this.gc.playerControl.SetCantPressGameplayButtons("Enraged", 1, this.agent.isPlayer - 1);
-										if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapons"))
-										{
-											this.agent.inventory.UnequipWeapon();
-										}
-									}
-								}
-								for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
-								{
-									Agent agent7 = this.gc.agentList[num8];
-									if (agent7 != this.agent)
-									{
-										Relationship relationship = this.agent.relationships.GetRelationship(agent7);
-										relationship.relBeforeRage = relationship.relType;
-										relationship.relBeforeRageCode = relationship.relTypeCode;
-										relationship.relHateBeforeRage = relationship.relHate;
-										this.agent.relationships.SetRel(agent7, "Hateful");
-										this.agent.relationships.SetRelHate(agent7, 5);
-										string rel = agent7.relationships.GetRel(this.agent);
-										relStatus relCode = agent7.relationships.GetRelCode(this.agent);
-										agent7.relationships.GetRelationship(this.agent).relBeforeRageOtherAgent = rel;
-										agent7.relationships.GetRelationship(this.agent).relBeforeRageOtherAgentCode = relCode;
-										if ((rel == "Aligned" || rel == "Submissive") && agent7.isPlayer == 0)
-										{
-											agent7.relationships.SetRel(this.agent, "Friendly");
-										}
-									}
-								}
-								return;
-							}
-						}
-						else if (num <= 2150197828U)
-						{
-							if (num != 2143382148U)
-							{
-								if (num != 2150197828U)
-								{
-									return;
-								}
-								if (!(traitName == "FeelingUnlucky"))
-								{
-									return;
-								}
-								this.RemoveStatusEffect("FeelingLucky");
-								this.agent.feelingUnlucky = true;
-								return;
-							}
-							else
-							{
-								if (!(traitName == "CopsDontCare"))
-								{
-									return;
-								}
-								this.agent.aboveTheLaw = true;
-								this.agent.copsDontCare = true;
-								return;
-							}
-						}
-						else
-						{
-							if (num == 2161206428U)
-							{
-								traitName == "ExplosionsDontDamageCauser";
-								return;
-							}
-							if (num != 2167293701U)
-							{
-								return;
-							}
-							traitName == "OperateSlowly";
-							return;
-						}
-					}
-					else if (num <= 2221174919U)
-					{
-						if (num <= 2194844866U)
-						{
-							if (num != 2191607809U)
-							{
-								if (num != 2194844866U)
-								{
-									return;
-								}
-								if (!(traitName == "Rechargeable2"))
-								{
-									return;
-								}
-								if (this.agent.isPlayer != 0)
-								{
 									if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
 									{
 										base.StartCoroutine(this.UpdateTrait(trait2));
@@ -8444,417 +7165,630 @@ public class StatusEffects : MonoBehaviour
 									trait2.requiresUpdates = true;
 									return;
 								}
+								else
+								{
+									if (!(traitName == "Euphoric"))
+									{
+										return;
+									}
+									this.AddStatusEffect("Fast", false);
+									this.AddStatusEffect("KillerThrower", false);
+									this.AddStatusEffect("ResistDamageMed", false);
+									this.AddStatusEffect("Accurate", false);
+									return;
+								}
 							}
 							else
 							{
-								if (!(traitName == "RegenerateHealthWhenLow"))
+								if (num == 396980566U)
+								{
+									traitName == "Resurrection";
+									return;
+								}
+								if (num != 405333482U)
 								{
 									return;
 								}
-								if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
-								{
-									base.StartCoroutine(this.UpdateTrait(trait2));
-								}
-								trait2.requiresUpdates = true;
+								traitName == "VendorsDropShopItem";
 								return;
 							}
 						}
+						else if (num <= 503018864U)
+						{
+							if (num != 456517129U)
+							{
+								if (num == 459380568U)
+								{
+									traitName == "GunKnockback";
+									return;
+								}
+								if (num != 503018864U)
+								{
+									return;
+								}
+								traitName == "Ghost";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "KnockbackMore"))
+								{
+									return;
+								}
+								this.RemoveTrait("KnockbackLess");
+								this.RemoveTrait("KnockbackLess2");
+								return;
+							}
+						}
+						else if (num <= 529769609U)
+						{
+							if (num == 529302965U)
+							{
+								traitName == "TechExpert";
+								return;
+							}
+							if (num != 529769609U)
+							{
+								return;
+							}
+							traitName == "DontTriggerFloorHazards";
+							return;
+						}
+						else if (num != 582491671U)
+						{
+							if (num != 589294115U)
+							{
+								return;
+							}
+							if (!(traitName == "IncreasedCritChance2"))
+							{
+								return;
+							}
+							this.agent.critChance += 10;
+							return;
+						}
 						else
 						{
-							if (num == 2199275628U)
-							{
-								traitName == "LowCostJobs";
-								return;
-							}
-							if (num != 2221174919U)
+							if (!(traitName == "IncreaseAllStats"))
 							{
 								return;
 							}
-							traitName == "Wet";
+							this.agent.SetStrength(this.agent.strengthStatMod + 1);
+							this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
+							this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+							this.agent.SetSpeed(this.agent.speedStatMod + 1);
 							return;
 						}
 					}
-					else if (num <= 2235217871U)
+					else if (num <= 868826351U)
 					{
-						if (num != 2222754524U)
+						if (num <= 723247211U)
 						{
-							if (num != 2235217871U)
+							if (num <= 616893583U)
+							{
+								if (num == 600115964U)
+								{
+									traitName == "InDebt3";
+									return;
+								}
+								if (num != 611416086U)
+								{
+									if (num != 616893583U)
+									{
+										return;
+									}
+									traitName == "InDebt2";
+									return;
+								}
+								else
+								{
+									if (!(traitName == "MindControlling"))
+									{
+										return;
+									}
+									this.agent.mindControlling = true;
+								}
+							}
+							else if (num <= 684109297U)
+							{
+								if (num == 657798949U)
+								{
+									traitName == "HearingBlocked";
+									return;
+								}
+								if (num != 684109297U)
+								{
+									return;
+								}
+								if (!(traitName == "Unlikeable"))
+								{
+									return;
+								}
+								for (int k = 0; k < this.gc.agentList.Count; k++)
+								{
+									Agent agent = this.gc.agentList[k];
+									if ((agent.agentName == "Shopkeeper" || agent.agentName == "Bartender" || agent.agentName == "OfficeDrone" || agent.agentName == "Clerk" || (agent.startingChunkRealDescription == "Mall" && agent.ownerID != 0)) && agent != this.agent && agent.relationships.GetRel(this.agent) == "Neutral" && agent.ownerID > 0 && !agent.relationships.QuestInvolvement(agent) && !agent.transforming)
+									{
+										agent.relationships.SetStrikes(this.agent, 2);
+									}
+									else if (agent != this.agent && agent.relationships.GetRel(this.agent) == "Neutral" && !agent.inhuman && !agent.mechEmpty && !agent.zombified && !agent.relationships.QuestInvolvement(agent) && !agent.transforming && agent.isPlayer == 0)
+									{
+										agent.relationships.SetStrikes(this.agent, 1);
+									}
+								}
+								return;
+							}
+							else if (num != 696556238U)
+							{
+								if (num != 723247211U)
+								{
+									return;
+								}
+								traitName == "MedicalProfessional";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "DeliverPackage"))
+								{
+									return;
+								}
+								this.agent.startedDeliveries = true;
+								return;
+							}
+						}
+						else if (num <= 810537786U)
+						{
+							if (num != 747097594U)
+							{
+								if (num == 802753129U)
+								{
+									traitName == "OperateQuickly";
+									return;
+								}
+								if (num != 810537786U)
+								{
+									return;
+								}
+								traitName == "MoreKnockingThroughWalls";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "Likeable"))
+								{
+									return;
+								}
+								for (int l = 0; l < this.gc.agentList.Count; l++)
+								{
+									Agent agent2 = this.gc.agentList[l];
+									if (!agent2.inhuman && !agent2.mechEmpty)
+									{
+										if (this.agent.agentName == "Bartender" && this.agent.oma.superSpecialAbility)
+										{
+											if (agent2 != this.agent && (agent2.relationships.GetRel(this.agent) == "Neutral" || agent2.relationships.GetRel(this.agent) == "Friendly") && (agent2.oma.modProtectsProperty != 1 || agent2.dontLeavePost) && !agent2.beingPossessed)
+											{
+												agent2.relationships.SetRel(this.agent, "Loyal");
+											}
+										}
+										else if (agent2 != this.agent && agent2.relationships.GetRel(this.agent) == "Neutral" && (agent2.oma.modProtectsProperty != 1 || agent2.dontLeavePost))
+										{
+											agent2.relationships.SetRel(this.agent, "Friendly");
+										}
+									}
+								}
+								return;
+							}
+						}
+						else if (num <= 828016874U)
+						{
+							if (num == 814384921U)
+							{
+								traitName == "BulletsCauseFire";
+								return;
+							}
+							if (num != 828016874U)
 							{
 								return;
 							}
-							if (!(traitName == "Fast"))
+							if (!(traitName == "RollerSkates"))
 							{
 								return;
 							}
-							this.agent.FindSpeed();
-							this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
+							this.agent.SetSpeed(0);
+							this.agent.movement.SetPhysics("Normal");
+							this.agent.GetComponent<CircleCollider2D>().sharedMaterial = this.agent.movement.bouncyLightPhysics;
+							this.agent.agentHitboxScript.footwear1.gameObject.SetActive(true);
+							this.agent.agentHitboxScript.footwear2.gameObject.SetActive(true);
+							this.agent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
+							this.agent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
+							this.agent.agentHitboxScript.gotRollerSkating = false;
+							return;
+						}
+						else if (num != 856836408U)
+						{
+							if (num != 868826351U)
+							{
+								return;
+							}
+							traitName == "BigMelee";
 							return;
 						}
 						else
 						{
-							if (!(traitName == "IncreaseAccuracy"))
+							if (!(traitName == "ChargeLevel1"))
 							{
 								return;
 							}
-							this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+							this.RemoveStatusEffect("ChargeLevel2", false, false);
+							this.RemoveStatusEffect("ChargeLevel3", false, false);
+							this.RemoveStatusEffect("ChargeLevel4", false, false);
+							this.agent.SetStrength(0);
+							this.agent.SetAccuracy(0);
+							this.agent.SetSpeed(0);
+							return;
+						}
+					}
+					else if (num <= 1026728191U)
+					{
+						if (num <= 913496523U)
+						{
+							if (num != 890391646U)
+							{
+								if (num != 907169265U)
+								{
+									if (num != 913496523U)
+									{
+										return;
+									}
+									if (!(traitName == "EveryoneHatesZombie"))
+									{
+										return;
+									}
+									this.agent.hasDangerMajorMinor = true;
+									return;
+								}
+								else
+								{
+									if (!(traitName == "ChargeLevel2"))
+									{
+										return;
+									}
+									this.RemoveStatusEffect("ChargeLevel1", false, false);
+									this.RemoveStatusEffect("ChargeLevel3", false, false);
+									this.RemoveStatusEffect("ChargeLevel4", false, false);
+									this.agent.SetStrength(1);
+									this.agent.SetAccuracy(1);
+									this.agent.SetSpeed(1);
+									return;
+								}
+							}
+							else
+							{
+								if (!(traitName == "ChargeLevel3"))
+								{
+									return;
+								}
+								this.RemoveStatusEffect("ChargeLevel1", false, false);
+								this.RemoveStatusEffect("ChargeLevel2", false, false);
+								this.RemoveStatusEffect("ChargeLevel4", false, false);
+								this.agent.SetStrength(2);
+								this.agent.SetAccuracy(2);
+								this.agent.SetSpeed(2);
+								return;
+							}
+						}
+						else if (num <= 985289598U)
+						{
+							if (num != 940724503U)
+							{
+								if (num != 985289598U)
+								{
+									return;
+								}
+								traitName == "LongLunge";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "ChargeLevel4"))
+								{
+									return;
+								}
+								this.RemoveStatusEffect("ChargeLevel1", false, false);
+								this.RemoveStatusEffect("ChargeLevel2", false, false);
+								this.RemoveStatusEffect("ChargeLevel3", false, false);
+								this.agent.SetStrength(3);
+								this.agent.SetAccuracy(3);
+								this.agent.SetSpeed(3);
+								return;
+							}
+						}
+						else if (num != 1007114116U)
+						{
+							if (num != 1026728191U)
+							{
+								return;
+							}
+							traitName == "Backstabber";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "DecreaseStrength"))
+							{
+								return;
+							}
+							this.agent.SetStrength(this.agent.strengthStatMod - 1);
+							return;
+						}
+					}
+					else if (num <= 1076623345U)
+					{
+						if (num <= 1050134921U)
+						{
+							if (num == 1036325024U)
+							{
+								traitName == "ChanceAttacksDoZeroDamage";
+								return;
+							}
+							if (num != 1050134921U)
+							{
+								return;
+							}
+							traitName == "MeleeDestroysBullets";
+							return;
+						}
+						else if (num != 1051963710U)
+						{
+							if (num != 1076623345U)
+							{
+								return;
+							}
+							if (!(traitName == "Zombify"))
+							{
+								return;
+							}
+							this.agent.zombified = true;
+							if (this.agent.agentName == "Custom")
+							{
+								this.agent.customZombified = true;
+								return;
+							}
+						}
+						else
+						{
+							if (!(traitName == "InvisiblePermanent"))
+							{
+								return;
+							}
+							if (this.gc.loadComplete)
+							{
+								this.gc.audioHandler.Play(this.agent, "GoInvisible");
+								this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+							}
+							this.RemoveStatusEffect("Invisible", false);
+							this.agent.objectSprite.SetRenderer("Off");
+							this.agent.SetInvisible(true);
+							this.SetInvisibleGraphics();
+							return;
+						}
+					}
+					else if (num <= 1120064699U)
+					{
+						if (num == 1091648541U)
+						{
+							traitName == "ExplosionsBreakEverything";
+							return;
+						}
+						if (num != 1120064699U)
+						{
+							return;
+						}
+						if (!(traitName == "CantAttack"))
+						{
+							return;
+						}
+						if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+						{
+							this.agent.inventory.UnequipWeapon();
 							return;
 						}
 					}
 					else
 					{
-						if (num == 2260746950U)
+						if (num == 1144975676U)
 						{
-							traitName == "NoStealPenalty";
+							traitName == "BadTrader";
 							return;
 						}
-						if (num != 2291693891U)
+						if (num != 1152516010U)
 						{
 							return;
 						}
-						traitName == "LessDamageAligned";
+						traitName == "GoodTrader2";
 						return;
 					}
 				}
-				else if (num <= 3299361084U)
+				else if (num <= 1930451627U)
 				{
-					if (num <= 2700158824U)
+					if (num <= 1420389374U)
 					{
-						if (num <= 2453246323U)
+						if (num <= 1336515956U)
 						{
-							if (num <= 2368097660U)
+							if (num <= 1228637903U)
 							{
-								if (num <= 2316453378U)
+								if (num == 1158887720U)
 								{
-									if (num == 2306834692U)
-									{
-										traitName == "MoreTraitChoices";
-										return;
-									}
-									if (num != 2307222536U)
-									{
-										if (num != 2316453378U)
-										{
-											return;
-										}
-										if (!(traitName == "ZombieArmy"))
-										{
-											return;
-										}
-										this.RemoveTrait("NoFollowers");
-										return;
-									}
-									else
-									{
-										if (!(traitName == "RollerSkates2"))
-										{
-											return;
-										}
-										this.agent.SetSpeed(0);
-										this.agent.movement.SetPhysics("Normal");
-										this.agent.GetComponent<CircleCollider2D>().sharedMaterial = this.agent.movement.bouncyLightPhysics;
-										this.agent.agentHitboxScript.footwear1.gameObject.SetActive(true);
-										this.agent.agentHitboxScript.footwear2.gameObject.SetActive(true);
-										this.agent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
-										this.agent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
-										this.agent.agentHitboxScript.gotRollerSkating = false;
-										return;
-									}
-								}
-								else if (num <= 2340153444U)
-								{
-									if (num == 2333065816U)
-									{
-										traitName == "StatusEffectsShorter";
-										return;
-									}
-									if (num != 2340153444U)
-									{
-										return;
-									}
-									traitName == "CanBorrowMoney";
+									traitName == "Poisoned";
 									return;
 								}
-								else if (num != 2364398715U)
+								if (num == 1183218158U)
 								{
-									if (num != 2368097660U)
-									{
-										return;
-									}
-									traitName == "CantTeleport";
+									traitName == "MoreSkillPoints";
 									return;
 								}
-								else
+								if (num != 1228637903U)
 								{
-									if (!(traitName == "MafiaAligned"))
-									{
-										return;
-									}
-									for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
-									{
-										Agent agent8 = this.gc.agentList[num9];
-										if (agent8 != this.agent && agent8.agentName == "Mafia" && agent8.isPlayer == 0)
-										{
-											agent8.relationships.SetRel(this.agent, "Aligned");
-										}
-									}
 									return;
 								}
+								traitName == "IncreaseStatEvery2Levels";
+								return;
 							}
-							else if (num <= 2391431641U)
+							else if (num <= 1253248699U)
 							{
-								if (num == 2376350253U)
+								if (num == 1245877263U)
 								{
-									traitName == "Drunk";
+									traitName == "CannibalsNeutral";
 									return;
 								}
-								if (num != 2377729501U)
+								if (num != 1253248699U)
 								{
-									if (num != 2391431641U)
-									{
-										return;
-									}
-									traitName == "TeleportAnytime";
 									return;
 								}
-								else
+								if (!(traitName == "DecreaseAllStats"))
 								{
-									if (!(traitName == "NoFollowers"))
-									{
-										return;
-									}
-									this.RemoveTrait("MoreFollowers");
-									this.RemoveTrait("ZombieArmy");
 									return;
 								}
+								this.agent.SetStrength(this.agent.strengthStatMod - 1);
+								this.agent.SetEndurance(this.agent.enduranceStatMod - 1);
+								this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
+								this.agent.SetSpeed(this.agent.speedStatMod - 1);
+								return;
 							}
-							else if (num <= 2438429893U)
+							else if (num != 1316559947U)
 							{
-								if (num == 2432911238U)
-								{
-									traitName == "FollowersExtraHealth2";
-									return;
-								}
-								if (num != 2438429893U)
+								if (num != 1336515956U)
 								{
 									return;
 								}
-								traitName == "DontHitAligned";
+								if (!(traitName == "Attractive"))
+								{
+									return;
+								}
+								for (int m = 0; m < this.gc.agentList.Count; m++)
+								{
+									Agent agent3 = this.gc.agentList[m];
+									if (agent3 != this.agent && agent3.relationships.GetRel(this.agent) == "Neutral")
+									{
+										if (agent3.gender == this.agent.gender)
+										{
+											agent3.relationships.SetRel(this.agent, "Annoyed");
+											agent3.relationships.SetStrikes(this.agent, 2);
+										}
+										else
+										{
+											agent3.relationships.SetRel(this.agent, "Friendly");
+										}
+									}
+								}
 								return;
 							}
 							else
 							{
-								if (num == 2448353955U)
-								{
-									traitName == "DestructionXP";
-									return;
-								}
-								if (num != 2453246323U)
+								if (!(traitName == "HardToSeeFromDistance2"))
 								{
 									return;
 								}
-								traitName == "InvisibleToCameras";
-								return;
+								if (this.agent.hardToSeeFromDistance < 2.5f)
+								{
+									this.agent.hardToSeeFromDistance = 2.5f;
+									return;
+								}
 							}
 						}
-						else if (num <= 2548190452U)
+						else if (num <= 1353575455U)
 						{
-							if (num <= 2499710013U)
+							if (num != 1344223252U)
 							{
-								if (num != 2470095416U)
+								if (num == 1349679834U)
 								{
-									if (num == 2493229063U)
-									{
-										traitName == "StrengthSmall";
-										return;
-									}
-									if (num != 2499710013U)
-									{
-										return;
-									}
-									traitName == "HealthItemsGiveFollowersExtraHealth";
+									traitName == "MeleeMobility";
 									return;
 								}
-								else
+								if (num != 1353575455U)
 								{
-									if (!(traitName == "Naked"))
+									return;
+								}
+								traitName == "Accurate";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "HatesGorilla"))
+								{
+									return;
+								}
+								if (this.gc.loadCompleteReally || justRefresh)
+								{
+									for (int n = 0; n < this.gc.agentList.Count; n++)
 									{
-										return;
-									}
-									for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
-									{
-										Agent agent9 = this.gc.agentList[num10];
-										if ((agent9.agentName == "Shopkeeper" || agent9.agentName == "Bartender" || agent9.agentName == "OfficeDrone" || agent9.agentName == "Clerk" || (agent9.startingChunkRealDescription == "Mall" && agent9.ownerID != 0)) && agent9 != this.agent && agent9.relationships.GetRel(this.agent) == "Neutral" && agent9.ownerID > 0 && !agent9.relationships.QuestInvolvement(agent9) && !agent9.transforming)
+										Agent agent4 = this.gc.agentList[n];
+										if (agent4.agentName == "Gorilla" && agent4 != this.agent && agent4.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 										{
-											agent9.relationships.SetStrikes(this.agent, 2);
-										}
-										if (agent9.enforcer && agent9 != this.agent && agent9.relationships.GetRelCode(this.agent) != relStatus.Hostile)
-										{
-											agent9.relationships.SetRelHate(this.agent, 5);
-											agent9.relationships.SetRel(this.agent, "Hateful");
+											agent4.relationships.SetRelHate(this.agent, 5);
+											agent4.relationships.SetRel(this.agent, "Hateful");
 										}
 									}
 									return;
 								}
 							}
-							else if (num <= 2518839909U)
-							{
-								if (num == 2513934195U)
-								{
-									traitName == "FailedAttacksDontEndCamouflage";
-									return;
-								}
-								if (num != 2518839909U)
-								{
-									return;
-								}
-								traitName == "RandomPeopleSecretHate";
-								return;
-							}
-							else
-							{
-								if (num == 2538907236U)
-								{
-									traitName == "ChanceFreeShopItem";
-									return;
-								}
-								if (num != 2548190452U)
-								{
-									return;
-								}
-								traitName == "BulletForceField";
-								return;
-							}
 						}
-						else if (num <= 2596344995U)
+						else if (num <= 1392515978U)
 						{
-							if (num <= 2558268447U)
+							if (num == 1383627680U)
 							{
-								if (num != 2555950606U)
-								{
-									if (num != 2558268447U)
-									{
-										return;
-									}
-									traitName == "IgnoreLasers";
-									return;
-								}
-								else
-								{
-									if (!(traitName == "Confused"))
-									{
-										return;
-									}
-									this.agent.confused = true;
-									return;
-								}
-							}
-							else
-							{
-								if (num == 2569451099U)
-								{
-									traitName == "MeleeHoldDeflectsBullets";
-									return;
-								}
-								if (num != 2596344995U)
-								{
-									return;
-								}
-								if (!(traitName == "Frozen"))
-								{
-									return;
-								}
-								this.agent.frozen = true;
-								this.agent.objectSprite.frozen = true;
-								this.agent.objectSprite.agentColorDirty = true;
-								this.CantDoAnything("Frozen");
-								this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
-								this.agent.Say("", true);
+								traitName == "ResistBulletsTrait";
 								return;
 							}
-						}
-						else if (num <= 2611618116U)
-						{
-							if (num != 2604995175U)
-							{
-								if (num != 2611618116U)
-								{
-									return;
-								}
-								if (!(traitName == "Rechargeable"))
-								{
-									return;
-								}
-								if (this.agent.isPlayer != 0)
-								{
-									if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
-									{
-										base.StartCoroutine(this.UpdateTrait(trait2));
-									}
-									trait2.requiresUpdates = true;
-									return;
-								}
-							}
-							else
-							{
-								if (!(traitName == "MoreFollowers"))
-								{
-									return;
-								}
-								this.RemoveTrait("NoFollowers");
-								return;
-							}
-						}
-						else if (num != 2663544814U)
-						{
-							if (num != 2700158824U)
+							if (num != 1392515978U)
 							{
 								return;
 							}
-							traitName == "OperateSecretly";
+							if (!(traitName == "Withdrawal"))
+							{
+								return;
+							}
+							this.agent.FindSpeed();
 							return;
 						}
 						else
 						{
-							if (!(traitName == "Giant"))
+							if (num == 1415636522U)
+							{
+								traitName == "StartWithFollowers";
+								return;
+							}
+							if (num != 1420389374U)
 							{
 								return;
 							}
-							this.RemoveStatusEffect("Shrunk");
-							base.StartCoroutine(this.BecomeGiant());
+							if (!(traitName == "IncreaseEndurance"))
+							{
+								return;
+							}
+							this.agent.SetEndurance(this.agent.enduranceStatMod + 1);
 							return;
 						}
 					}
-					else if (num <= 2905711936U)
+					else if (num <= 1563784531U)
 					{
-						if (num <= 2848082244U)
+						if (num <= 1478055135U)
 						{
-							if (num <= 2761855456U)
+							if (num != 1431423612U)
 							{
-								if (num != 2707700307U)
+								if (num != 1471059593U)
 								{
-									if (num != 2751184630U)
+									if (num != 1478055135U)
 									{
-										if (num != 2761855456U)
-										{
-											return;
-										}
-										traitName == "HardToShoot";
 										return;
 									}
-									else
-									{
-										if (!(traitName == "ScareEnemiesEasier2"))
-										{
-											return;
-										}
-										this.agent.scary2 = true;
-										this.RemoveTrait("ScareEnemiesEasier");
-										return;
-									}
+									traitName == "MoreDamageWhenHealthLow2";
+									return;
 								}
 								else
 								{
-									if (!(traitName == "CantUseWeapons"))
+									if (!(traitName == "CantUseGuns"))
 									{
 										return;
 									}
@@ -8865,446 +7799,534 @@ public class StatusEffects : MonoBehaviour
 									}
 								}
 							}
-							else if (num <= 2807341660U)
+							else
 							{
-								if (num == 2780626752U)
-								{
-									traitName == "HighCostJobs";
-									return;
-								}
-								if (num != 2807341660U)
+								if (!(traitName == "OwnersNotHostile"))
 								{
 									return;
 								}
-								if (!(traitName == "HatesScientist"))
-								{
-									return;
-								}
-								if (this.gc.loadCompleteReally || justRefresh)
-								{
-									for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
-									{
-										Agent agent10 = this.gc.agentList[num11];
-										if (agent10.agentName == "Scientist" && agent10 != this.agent && agent10.relationships.GetRelCode(this.agent) != relStatus.Hostile)
-										{
-											agent10.relationships.SetRelHate(this.agent, 5);
-											agent10.relationships.SetRel(this.agent, "Hateful");
-										}
-									}
-									return;
-								}
+								this.agent.ownersNotHostile = true;
+								return;
 							}
-							else if (num != 2830110744U)
+						}
+						else if (num <= 1520214483U)
+						{
+							if (num != 1492472785U)
 							{
-								if (num != 2848082244U)
+								if (num != 1520214483U)
 								{
 									return;
 								}
-								traitName == "MoneyAtLevelStart";
+								if (!(traitName == "FightsFires"))
+								{
+									return;
+								}
+								this.agent.fightsFires = true;
 								return;
 							}
 							else
 							{
-								if (!(traitName == "IncreaseSpeed"))
+								if (!(traitName == "FastWhenHealthLow"))
 								{
 									return;
 								}
-								this.agent.SetSpeed(this.agent.speedStatMod + 1);
+								this.agent.FindSpeed();
 								return;
 							}
 						}
-						else if (num <= 2855293371U)
+						else if (num != 1530526007U)
 						{
-							if (num == 2849986962U)
-							{
-								traitName == "BigBullets";
-								return;
-							}
-							if (num == 2853180945U)
-							{
-								traitName == "HitObjectsNoNoise";
-								return;
-							}
-							if (num != 2855293371U)
+							if (num != 1563784531U)
 							{
 								return;
 							}
-							traitName == "Bloodlust";
+							traitName == "ResistFire";
 							return;
 						}
-						else if (num <= 2872988422U)
+						else
 						{
-							if (num != 2866286339U)
+							if (!(traitName == "AboveTheLaw"))
 							{
-								if (num != 2872988422U)
+								return;
+							}
+							this.agent.aboveTheLaw = true;
+							return;
+						}
+					}
+					else if (num <= 1670243246U)
+					{
+						if (num <= 1612093737U)
+						{
+							if (num != 1576624146U)
+							{
+								if (num != 1612093737U)
 								{
 									return;
 								}
-								traitName == "ElectroTouch";
+								traitName == "ChanceToKnockWeapons";
 								return;
 							}
 							else
 							{
-								if (!(traitName == "IncreasedCritChance"))
+								if (!(traitName == "FeelingGood"))
 								{
 									return;
 								}
-								this.agent.critChance += 5;
-								return;
+								if (this.agent.oma.superSpecialAbility && this.agent.agentName == "Businessman")
+								{
+									this.AddStatusEffect("Fast", false);
+									this.AddStatusEffect("KillerThrower", false);
+									this.AddStatusEffect("ResistDamageMed", false);
+									this.AddStatusEffect("Accurate", false);
+									return;
+								}
 							}
 						}
 						else
 						{
-							if (num == 2874565150U)
+							if (num == 1630177826U)
 							{
-								traitName == "OilRestoresHealth";
+								traitName == "NumbToPain";
 								return;
 							}
-							if (num != 2905711936U)
-							{
-								return;
-							}
-							if (!(traitName == "MechHateTrait"))
+							if (num != 1670243246U)
 							{
 								return;
 							}
-							if (this.gc.levelType == "Normal")
-							{
-								for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
-								{
-									Agent agent11 = this.gc.agentList[num12];
-									if ((agent11.agentName == "Gangbanger" || agent11.agentName == "GangbangerB" || agent11.agentName == "Mafia" || agent11.agentName == "DrugDealer" || agent11.agentName == "Cannibal" || agent11.agentName == "Slavemaster" || agent11.agentName == "Thief" || agent11.agentName == "Vampire") && !agent11.cannotSecretHate && !agent11.warZoneAgent)
-									{
-										agent11.relationships.GetRelationship(this.agent).mechHate = true;
-										agent11.oma.mustBeGuilty = true;
-									}
-								}
-								return;
-							}
-						}
-					}
-					else if (num <= 3161667411U)
-					{
-						if (num <= 3076713798U)
-						{
-							if (num == 2949022015U)
-							{
-								traitName == "CauseBiggerKnockback";
-								return;
-							}
-							if (num == 2962999167U)
-							{
-								traitName == "SleepKiller";
-								return;
-							}
-							if (num != 3076713798U)
-							{
-								return;
-							}
-							traitName == "BananaLover";
+							traitName == "MoreFollowersCauseMoreDamage";
 							return;
 						}
-						else if (num <= 3132299312U)
+					}
+					else if (num <= 1843952361U)
+					{
+						if (num != 1699695570U)
 						{
-							if (num == 3121867770U)
-							{
-								traitName == "LowCostJobs2";
-								return;
-							}
-							if (num != 3132299312U)
+							if (num != 1843952361U)
 							{
 								return;
 							}
-							if (!(traitName == "Invisible"))
+							traitName == "Weak";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "InvisibleLimited"))
 							{
 								return;
 							}
 							this.gc.audioHandler.Play(this.agent, "GoInvisible");
-							this.RemoveStatusEffect("InvisibleLimited");
+							this.RemoveStatusEffect("Invisible");
 							this.agent.objectSprite.SetRenderer("Off");
 							this.ExitBox(false);
 							this.RemoveInvisibleLimited();
 							this.agent.SetInvisible(true);
 							this.SetInvisibleGraphics();
-							return;
-						}
-						else
-						{
-							if (num == 3153501028U)
+							if (this.gc.serverPlayer && this.agent.isPlayer != 0)
 							{
-								traitName == "KnockWeapons";
-								return;
-							}
-							if (num != 3161667411U)
-							{
-								return;
-							}
-							traitName == "HonorAmongThieves";
-							return;
-						}
-					}
-					else if (num <= 3220392660U)
-					{
-						if (num <= 3189461236U)
-						{
-							if (num != 3165493855U)
-							{
-								if (num != 3189461236U)
+								for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 								{
-									return;
-								}
-								if (!(traitName == "Shrunk"))
-								{
-									return;
-								}
-								this.RemoveStatusEffect("Giant");
-								base.StartCoroutine(this.BecomeShrunk());
-								return;
-							}
-							else
-							{
-								if (!(traitName == "DontHitOwnKind"))
-								{
-									return;
-								}
-								for (int num13 = 0; num13 < this.gc.agentList.Count; num13++)
-								{
-									Agent agent12 = this.gc.agentList[num13];
-									bool flag5 = true;
-									if (this.agent.agentName == "Custom" && this.agent.agentRealName != agent12.agentRealName)
+									Agent agent5 = this.gc.agentList[num2];
+									if (agent5.hasEmployer && agent5.employer == this.agent && agent5.specialAbility == "InvisibleLimitedItem" && agent5.jobCode != jobType.GoHere && agent5.inventory.equippedSpecialAbility.invItemCount <= 0)
 									{
-										flag5 = false;
-									}
-									if (flag5 && agent12.agentName == this.agent.agentName && agent12 != this.agent && agent12.relationships.GetRel(this.agent) == "Neutral")
-									{
-										agent12.relationships.SetRel(this.agent, "Friendly");
+										agent5.statusEffects.StartInvisibleLimited();
 									}
 								}
 								return;
 							}
 						}
-						else if (num != 3194529917U)
-						{
-							if (num != 3220392660U)
-							{
-								return;
-							}
-							traitName == "OnFire";
-							return;
-						}
-						else
-						{
-							if (!(traitName == "MapFilled"))
-							{
-								return;
-							}
-							for (int num14 = 0; num14 < this.gc.questMarkerList.Count; num14++)
-							{
-								try
-								{
-									this.gc.questMarkerList[num14].playerSeen = true;
-								}
-								catch
-								{
-								}
-							}
-							return;
-						}
 					}
-					else if (num <= 3277497163U)
+					else if (num != 1908926131U)
 					{
-						if (num != 3273777280U)
-						{
-							if (num != 3277497163U)
-							{
-								return;
-							}
-							traitName == "ChanceToSlowEnemies";
-							return;
-						}
-						else
-						{
-							if (!(traitName == "BadHearing"))
-							{
-								return;
-							}
-							this.agent.hearingRange = 3f;
-							return;
-						}
-					}
-					else if (num != 3291582400U)
-					{
-						if (num != 3299361084U)
+						if (num != 1930451627U)
 						{
 							return;
 						}
-						if (!(traitName == "DecreaseSpeed"))
-						{
-							return;
-						}
-						this.agent.SetSpeed(this.agent.speedStatMod - 1);
+						traitName == "Bloodlust2";
 						return;
 					}
 					else
 					{
-						if (!(traitName == "AlwaysCrit"))
+						if (!(traitName == "CantUseWeapons2"))
 						{
 							return;
 						}
-						this.agent.critChance += 100;
-						return;
+						if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+						{
+							this.agent.inventory.UnequipWeapon();
+							return;
+						}
 					}
 				}
-				else if (num <= 3788042712U)
+				else if (num <= 2090369513U)
 				{
-					if (num <= 3618400194U)
+					if (num <= 2022881855U)
 					{
-						if (num <= 3435482736U)
+						if (num <= 1954538120U)
 						{
-							if (num <= 3412503528U)
+							if (num != 1938558299U)
 							{
-								if (num == 3342814393U)
+								if (num != 1947072192U)
 								{
-									traitName == "FireExtinguishXP";
-									return;
-								}
-								if (num != 3352825041U)
-								{
-									if (num != 3412503528U)
+									if (num != 1954538120U)
 									{
 										return;
 									}
-									if (!(traitName == "DecreaseAccuracy"))
+									if (!(traitName == "Addict"))
 									{
 										return;
 									}
-									this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
-									return;
+									if (this.agent.isPlayer != 0)
+									{
+										if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
+										{
+											base.StartCoroutine(this.UpdateTrait(trait2));
+										}
+										trait2.requiresUpdates = true;
+										return;
+									}
 								}
 								else
 								{
-									if (!(traitName == "KnockbackLess"))
+									if (!(traitName == "ScareEnemiesEasier"))
 									{
 										return;
 									}
-									this.RemoveTrait("KnockbackMore");
+									this.agent.scary = true;
 									return;
 								}
-							}
-							else if (num <= 3428532393U)
-							{
-								if (num == 3417718110U)
-								{
-									traitName == "BloodyMess";
-									return;
-								}
-								if (num != 3428532393U)
-								{
-									return;
-								}
-								if (!(traitName == "NiceSmelling"))
-								{
-									return;
-								}
-								this.ApplyNiceSmelling();
-								return;
-							}
-							else if (num != 3434863192U)
-							{
-								if (num != 3435482736U)
-								{
-									return;
-								}
-								traitName == "ResistGas";
-								return;
 							}
 							else
 							{
-								if (!(traitName == "GenericAgentsAligned"))
+								if (!(traitName == "HardToSeeFromDistance"))
 								{
 									return;
 								}
-								for (int num15 = 0; num15 < this.gc.agentList.Count; num15++)
+								if (this.agent.hardToSeeFromDistance < 1.7f)
 								{
-									Agent agent13 = this.gc.agentList[num15];
-									if (agent13 != this.agent && agent13.agentName == "Hobo" && agent13.isPlayer == 0)
-									{
-										agent13.relationships.SetRel(this.agent, "Loyal");
-									}
+									this.agent.hardToSeeFromDistance = 1.7f;
+									return;
 								}
-								return;
 							}
 						}
-						else if (num <= 3555342213U)
+						else if (num <= 1971431888U)
 						{
-							if (num == 3442664390U)
+							if (num != 1956743933U)
 							{
-								traitName == "MeleeLastLonger";
-								return;
-							}
-							if (num != 3465141966U)
-							{
-								if (num != 3555342213U)
+								if (num != 1971431888U)
 								{
 									return;
 								}
-								traitName == "IdentifyScience";
-								return;
-							}
-							else
-							{
-								if (!(traitName == "HatesCrepes"))
+								if (!(traitName == "HatesBlahds"))
 								{
 									return;
 								}
 								if (this.gc.loadCompleteReally || justRefresh)
 								{
-									for (int num16 = 0; num16 < this.gc.agentList.Count; num16++)
+									for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
 									{
-										Agent agent14 = this.gc.agentList[num16];
-										if (agent14.agentName == "Gangbanger" && agent14 != this.agent && agent14.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+										Agent agent6 = this.gc.agentList[num3];
+										if (agent6.agentName == "GangbangerB" && agent6 != this.agent && agent6.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 										{
-											agent14.relationships.SetRelHate(this.agent, 5);
-											agent14.relationships.SetRel(this.agent, "Hateful");
+											agent6.relationships.SetRelHate(this.agent, 5);
+											agent6.relationships.SetRel(this.agent, "Hateful");
 										}
 									}
 									return;
 								}
 							}
-						}
-						else if (num <= 3576877000U)
-						{
-							if (num != 3575353592U)
-							{
-								if (num != 3576877000U)
-								{
-									return;
-								}
-								traitName == "Acid";
-								return;
-							}
 							else
 							{
-								if (!(traitName == "IncreaseStrength"))
+								if (!(traitName == "BlockDebuffs"))
 								{
 									return;
 								}
-								this.agent.SetStrength(this.agent.strengthStatMod + 1);
+								List<string> list = new List<string>();
+								for (int num4 = 0; num4 < this.StatusEffectList.Count; num4++)
+								{
+									string statusEffectName = this.StatusEffectList[num4].statusEffectName;
+									if (this.IsAntidoteEffect(statusEffectName))
+									{
+										list.Add(statusEffectName);
+									}
+								}
+								for (int num5 = 0; num5 < list.Count; num5++)
+								{
+									this.RemoveStatusEffect(list[num5]);
+								}
 								return;
 							}
 						}
-						else if (num != 3605309513U)
+						else
 						{
-							if (num != 3618400194U)
+							if (num == 1976251257U)
+							{
+								traitName == "TouchDamage";
+								return;
+							}
+							if (num != 2022881855U)
 							{
 								return;
 							}
-							traitName == "BloodRestoresHealth";
+							if (!(traitName == "AttacksOneDamage"))
+							{
+								return;
+							}
+							if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+							{
+								this.agent.inventory.UnequipWeapon();
+								return;
+							}
+						}
+					}
+					else if (num <= 2035761893U)
+					{
+						if (num != 2026650957U)
+						{
+							if (num == 2029889515U)
+							{
+								traitName == "ExtraLife";
+								return;
+							}
+							if (num != 2035761893U)
+							{
+								return;
+							}
+							if (!(traitName == "FeelingLucky"))
+							{
+								return;
+							}
+							this.RemoveStatusEffect("FeelingUnlucky");
+							this.agent.feelingLucky = true;
 							return;
 						}
 						else
 						{
-							if (!(traitName == "RegenerateHealthWhenLow2"))
+							if (!(traitName == "Loud"))
+							{
+								return;
+							}
+							if (this.gc.levelType != "HomeBase")
+							{
+								this.agent.loud = true;
+								return;
+							}
+						}
+					}
+					else if (num <= 2057367578U)
+					{
+						if (num == 2046457237U)
+						{
+							traitName == "ResistDamageSmall";
+							return;
+						}
+						if (num != 2057367578U)
+						{
+							return;
+						}
+						traitName == "FastLunge";
+						return;
+					}
+					else if (num != 2082228569U)
+					{
+						if (num != 2090369513U)
+						{
+							return;
+						}
+						if (!(traitName == "BigCollider"))
+						{
+							return;
+						}
+						this.agent.bigCollider = true;
+						if (this.agent.interactionHelper != null)
+						{
+							for (int num6 = 0; num6 < this.agent.interactionHelper.TriggerList.Count; num6++)
+							{
+								GameObject gameObject = this.agent.interactionHelper.TriggerList[num6];
+								if (gameObject.CompareTag("ObjectRealSprite"))
+								{
+									try
+									{
+										ObjectReal objectReal = gameObject.GetComponent<ObjectSprite>().objectReal;
+										if (objectReal.isDoor || objectReal.isWindow)
+										{
+											float num7 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
+											this.agent.interactionHelper.doorStuckList.Add(objectReal);
+											if (num7 < this.agent.interactionHelper.doorStuckDist)
+											{
+												this.agent.interactionHelper.doorStuck = objectReal;
+												this.agent.interactionHelper.doorStuckDist = num7;
+											}
+										}
+									}
+									catch
+									{
+									}
+								}
+							}
+							return;
+						}
+					}
+					else
+					{
+						if (!(traitName == "KnockbackLess2"))
+						{
+							return;
+						}
+						this.RemoveTrait("KnockbackMore");
+						return;
+					}
+				}
+				else if (num <= 2167293701U)
+				{
+					if (num <= 2139919008U)
+					{
+						if (num == 2123366731U)
+						{
+							traitName == "RandomPeopleAligned";
+							return;
+						}
+						if (num != 2124726453U)
+						{
+							if (num != 2139919008U)
+							{
+								return;
+							}
+							if (!(traitName == "BadVision"))
+							{
+								return;
+							}
+							this.agent.LOSRange = 1.68f;
+							return;
+						}
+						else
+						{
+							if (!(traitName == "Enraged"))
+							{
+								return;
+							}
+							this.agent.enraged = true;
+							if (this.agent.isPlayer > 0)
+							{
+								this.agent.outOfControl = true;
+								if (!this.gc.serverPlayer && this.agent.localPlayer)
+								{
+									this.agent.clientOutOfControl = true;
+								}
+								if (this.agent.localPlayer)
+								{
+									bool flag4 = false;
+									if (this.agent.mainGUI.openedQuestSheet)
+									{
+										flag4 = true;
+										this.agent.mainGUI.openedQuestSheet = false;
+									}
+									this.agent.mainGUI.HideEverything();
+									if (flag4)
+									{
+										this.agent.mainGUI.openedQuestSheet = true;
+									}
+									this.agent.worldSpaceGUI.HideEverything();
+									this.agent.mainGUI.invInterface.HideTarget();
+									this.gc.playerControl.SetCantPressGameplayButtons("Enraged", 1, this.agent.isPlayer - 1);
+									if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapons"))
+									{
+										this.agent.inventory.UnequipWeapon();
+									}
+								}
+							}
+							for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
+							{
+								Agent agent7 = this.gc.agentList[num8];
+								if (agent7 != this.agent)
+								{
+									Relationship relationship = this.agent.relationships.GetRelationship(agent7);
+									relationship.relBeforeRage = relationship.relType;
+									relationship.relBeforeRageCode = relationship.relTypeCode;
+									relationship.relHateBeforeRage = relationship.relHate;
+									this.agent.relationships.SetRel(agent7, "Hateful");
+									this.agent.relationships.SetRelHate(agent7, 5);
+									string rel = agent7.relationships.GetRel(this.agent);
+									relStatus relCode = agent7.relationships.GetRelCode(this.agent);
+									agent7.relationships.GetRelationship(this.agent).relBeforeRageOtherAgent = rel;
+									agent7.relationships.GetRelationship(this.agent).relBeforeRageOtherAgentCode = relCode;
+									if ((rel == "Aligned" || rel == "Submissive") && agent7.isPlayer == 0)
+									{
+										agent7.relationships.SetRel(this.agent, "Friendly");
+									}
+								}
+							}
+							return;
+						}
+					}
+					else if (num <= 2150197828U)
+					{
+						if (num != 2143382148U)
+						{
+							if (num != 2150197828U)
+							{
+								return;
+							}
+							if (!(traitName == "FeelingUnlucky"))
+							{
+								return;
+							}
+							this.RemoveStatusEffect("FeelingLucky");
+							this.agent.feelingUnlucky = true;
+							return;
+						}
+						else
+						{
+							if (!(traitName == "CopsDontCare"))
+							{
+								return;
+							}
+							this.agent.aboveTheLaw = true;
+							this.agent.copsDontCare = true;
+							return;
+						}
+					}
+					else
+					{
+						if (num == 2161206428U)
+						{
+							traitName == "ExplosionsDontDamageCauser";
+							return;
+						}
+						if (num != 2167293701U)
+						{
+							return;
+						}
+						traitName == "OperateSlowly";
+						return;
+					}
+				}
+				else if (num <= 2221174919U)
+				{
+					if (num <= 2194844866U)
+					{
+						if (num != 2191607809U)
+						{
+							if (num != 2194844866U)
+							{
+								return;
+							}
+							if (!(traitName == "Rechargeable2"))
+							{
+								return;
+							}
+							if (this.agent.isPlayer != 0)
+							{
+								if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
+								{
+									base.StartCoroutine(this.UpdateTrait(trait2));
+								}
+								trait2.requiresUpdates = true;
+								return;
+							}
+						}
+						else
+						{
+							if (!(traitName == "RegenerateHealthWhenLow"))
 							{
 								return;
 							}
@@ -9316,432 +8338,1288 @@ public class StatusEffects : MonoBehaviour
 							return;
 						}
 					}
-					else if (num <= 3713460364U)
+					else
 					{
-						if (num <= 3662480336U)
+						if (num == 2199275628U)
 						{
-							if (num == 3650645504U)
-							{
-								traitName == "RegenerateHealthFaster";
-								return;
-							}
-							if (num == 3656869589U)
-							{
-								traitName == "KillerThrower";
-								return;
-							}
-							if (num != 3662480336U)
-							{
-								return;
-							}
-							traitName == "Strength";
+							traitName == "LowCostJobs";
 							return;
 						}
-						else if (num <= 3704133287U)
+						if (num != 2221174919U)
 						{
-							if (num == 3662953451U)
+							return;
+						}
+						traitName == "Wet";
+						return;
+					}
+				}
+				else if (num <= 2235217871U)
+				{
+					if (num != 2222754524U)
+					{
+						if (num != 2235217871U)
+						{
+							return;
+						}
+						if (!(traitName == "Fast"))
+						{
+							return;
+						}
+						this.agent.FindSpeed();
+						this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
+						return;
+					}
+					else
+					{
+						if (!(traitName == "IncreaseAccuracy"))
+						{
+							return;
+						}
+						this.agent.SetAccuracy(this.agent.accuracyStatMod + 1);
+						return;
+					}
+				}
+				else
+				{
+					if (num == 2260746950U)
+					{
+						traitName == "NoStealPenalty";
+						return;
+					}
+					if (num != 2291693891U)
+					{
+						return;
+					}
+					traitName == "LessDamageAligned";
+					return;
+				}
+			}
+			else if (num <= 3299361084U)
+			{
+				if (num <= 2700158824U)
+				{
+					if (num <= 2453246323U)
+					{
+						if (num <= 2368097660U)
+						{
+							if (num <= 2316453378U)
 							{
-								traitName == "MoreFollowersLessDamageToPlayer";
+								if (num == 2306834692U)
+								{
+									traitName == "MoreTraitChoices";
+									return;
+								}
+								if (num != 2307222536U)
+								{
+									if (num != 2316453378U)
+									{
+										return;
+									}
+									if (!(traitName == "ZombieArmy"))
+									{
+										return;
+									}
+									this.RemoveTrait("NoFollowers");
+									return;
+								}
+								else
+								{
+									if (!(traitName == "RollerSkates2"))
+									{
+										return;
+									}
+									this.agent.SetSpeed(0);
+									this.agent.movement.SetPhysics("Normal");
+									this.agent.GetComponent<CircleCollider2D>().sharedMaterial = this.agent.movement.bouncyLightPhysics;
+									this.agent.agentHitboxScript.footwear1.gameObject.SetActive(true);
+									this.agent.agentHitboxScript.footwear2.gameObject.SetActive(true);
+									this.agent.agentHitboxScript.footwear1WB.gameObject.SetActive(true);
+									this.agent.agentHitboxScript.footwear2WB.gameObject.SetActive(true);
+									this.agent.agentHitboxScript.gotRollerSkating = false;
+									return;
+								}
+							}
+							else if (num <= 2340153444U)
+							{
+								if (num == 2333065816U)
+								{
+									traitName == "StatusEffectsShorter";
+									return;
+								}
+								if (num != 2340153444U)
+								{
+									return;
+								}
+								traitName == "CanBorrowMoney";
 								return;
 							}
-							if (num != 3704133287U)
+							else if (num != 2364398715U)
+							{
+								if (num != 2368097660U)
+								{
+									return;
+								}
+								traitName == "CantTeleport";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "MafiaAligned"))
+								{
+									return;
+								}
+								for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+								{
+									Agent agent8 = this.gc.agentList[num9];
+									if (agent8 != this.agent && agent8.agentName == "Mafia" && agent8.isPlayer == 0)
+									{
+										agent8.relationships.SetRel(this.agent, "Aligned");
+									}
+								}
+								return;
+							}
+						}
+						else if (num <= 2391431641U)
+						{
+							if (num == 2376350253U)
+							{
+								traitName == "Drunk";
+								return;
+							}
+							if (num != 2377729501U)
+							{
+								if (num != 2391431641U)
+								{
+									return;
+								}
+								traitName == "TeleportAnytime";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "NoFollowers"))
+								{
+									return;
+								}
+								this.RemoveTrait("MoreFollowers");
+								this.RemoveTrait("ZombieArmy");
+								return;
+							}
+						}
+						else if (num <= 2438429893U)
+						{
+							if (num == 2432911238U)
+							{
+								traitName == "FollowersExtraHealth2";
+								return;
+							}
+							if (num != 2438429893U)
 							{
 								return;
 							}
-							traitName == "InDebt";
+							traitName == "DontHitAligned";
 							return;
 						}
 						else
 						{
-							if (num == 3712414684U)
+							if (num == 2448353955U)
 							{
-								traitName == "GoodTrader";
+								traitName == "DestructionXP";
 								return;
 							}
-							if (num != 3713460364U)
+							if (num != 2453246323U)
 							{
 								return;
 							}
-							traitName == "ThiefToolsMayNotSubtract";
+							traitName == "InvisibleToCameras";
 							return;
 						}
 					}
-					else if (num <= 3749088529U)
+					else if (num <= 2548190452U)
 					{
-						if (num <= 3737199180U)
+						if (num <= 2499710013U)
 						{
-							if (num == 3720654300U)
+							if (num != 2470095416U)
 							{
-								traitName == "OweCops1";
+								if (num == 2493229063U)
+								{
+									traitName == "StrengthSmall";
+									return;
+								}
+								if (num != 2499710013U)
+								{
+									return;
+								}
+								traitName == "HealthItemsGiveFollowersExtraHealth";
 								return;
 							}
-							if (num != 3737199180U)
+							else
+							{
+								if (!(traitName == "Naked"))
+								{
+									return;
+								}
+								for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+								{
+									Agent agent9 = this.gc.agentList[num10];
+									if ((agent9.agentName == "Shopkeeper" || agent9.agentName == "Bartender" || agent9.agentName == "OfficeDrone" || agent9.agentName == "Clerk" || (agent9.startingChunkRealDescription == "Mall" && agent9.ownerID != 0)) && agent9 != this.agent && agent9.relationships.GetRel(this.agent) == "Neutral" && agent9.ownerID > 0 && !agent9.relationships.QuestInvolvement(agent9) && !agent9.transforming)
+									{
+										agent9.relationships.SetStrikes(this.agent, 2);
+									}
+									if (agent9.enforcer && agent9 != this.agent && agent9.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+									{
+										agent9.relationships.SetRelHate(this.agent, 5);
+										agent9.relationships.SetRel(this.agent, "Hateful");
+									}
+								}
+								return;
+							}
+						}
+						else if (num <= 2518839909U)
+						{
+							if (num == 2513934195U)
+							{
+								traitName == "FailedAttacksDontEndCamouflage";
+								return;
+							}
+							if (num != 2518839909U)
 							{
 								return;
 							}
-							traitName == "Invincible";
+							traitName == "RandomPeopleSecretHate";
 							return;
 						}
 						else
 						{
-							if (num == 3747846801U)
+							if (num == 2538907236U)
 							{
-								traitName == "ResistDamageLarge";
+								traitName == "ChanceFreeShopItem";
 								return;
 							}
-							if (num != 3749088529U)
+							if (num != 2548190452U)
 							{
 								return;
 							}
-							traitName == "StrongFists";
+							traitName == "BulletForceField";
 							return;
 						}
 					}
-					else if (num <= 3785341371U)
+					else if (num <= 2596344995U)
 					{
-						if (num == 3770987157U)
+						if (num <= 2558268447U)
 						{
-							traitName == "OweCops2";
+							if (num != 2555950606U)
+							{
+								if (num != 2558268447U)
+								{
+									return;
+								}
+								traitName == "IgnoreLasers";
+								return;
+							}
+							else
+							{
+								if (!(traitName == "Confused"))
+								{
+									return;
+								}
+								this.agent.confused = true;
+								return;
+							}
+						}
+						else
+						{
+							if (num == 2569451099U)
+							{
+								traitName == "MeleeHoldDeflectsBullets";
+								return;
+							}
+							if (num != 2596344995U)
+							{
+								return;
+							}
+							if (!(traitName == "Frozen"))
+							{
+								return;
+							}
+							this.agent.frozen = true;
+							this.agent.objectSprite.frozen = true;
+							this.agent.objectSprite.agentColorDirty = true;
+							this.CantDoAnything("Frozen");
+							this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+							this.agent.Say("", true);
 							return;
 						}
-						if (num != 3785341371U)
+					}
+					else if (num <= 2611618116U)
+					{
+						if (num != 2604995175U)
+						{
+							if (num != 2611618116U)
+							{
+								return;
+							}
+							if (!(traitName == "Rechargeable"))
+							{
+								return;
+							}
+							if (this.agent.isPlayer != 0)
+							{
+								if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
+								{
+									base.StartCoroutine(this.UpdateTrait(trait2));
+								}
+								trait2.requiresUpdates = true;
+								return;
+							}
+						}
+						else
+						{
+							if (!(traitName == "MoreFollowers"))
+							{
+								return;
+							}
+							this.RemoveTrait("NoFollowers");
+							return;
+						}
+					}
+					else if (num != 2663544814U)
+					{
+						if (num != 2700158824U)
 						{
 							return;
 						}
-						if (!(traitName == "Paralyzed"))
+						traitName == "OperateSecretly";
+						return;
+					}
+					else
+					{
+						if (!(traitName == "Giant"))
+						{
+							return;
+						}
+						this.RemoveStatusEffect("Shrunk");
+						base.StartCoroutine(this.BecomeGiant());
+						return;
+					}
+				}
+				else if (num <= 2905711936U)
+				{
+					if (num <= 2848082244U)
+					{
+						if (num <= 2761855456U)
+						{
+							if (num != 2707700307U)
+							{
+								if (num != 2751184630U)
+								{
+									if (num != 2761855456U)
+									{
+										return;
+									}
+									traitName == "HardToShoot";
+									return;
+								}
+								else
+								{
+									if (!(traitName == "ScareEnemiesEasier2"))
+									{
+										return;
+									}
+									this.agent.scary2 = true;
+									this.RemoveTrait("ScareEnemiesEasier");
+									return;
+								}
+							}
+							else
+							{
+								if (!(traitName == "CantUseWeapons"))
+								{
+									return;
+								}
+								if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+								{
+									this.agent.inventory.UnequipWeapon();
+									return;
+								}
+							}
+						}
+						else if (num <= 2807341660U)
+						{
+							if (num == 2780626752U)
+							{
+								traitName == "HighCostJobs";
+								return;
+							}
+							if (num != 2807341660U)
+							{
+								return;
+							}
+							if (!(traitName == "HatesScientist"))
+							{
+								return;
+							}
+							if (this.gc.loadCompleteReally || justRefresh)
+							{
+								for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
+								{
+									Agent agent10 = this.gc.agentList[num11];
+									if (agent10.agentName == "Scientist" && agent10 != this.agent && agent10.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+									{
+										agent10.relationships.SetRelHate(this.agent, 5);
+										agent10.relationships.SetRel(this.agent, "Hateful");
+									}
+								}
+								return;
+							}
+						}
+						else if (num != 2830110744U)
+						{
+							if (num != 2848082244U)
+							{
+								return;
+							}
+							traitName == "MoneyAtLevelStart";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "IncreaseSpeed"))
+							{
+								return;
+							}
+							this.agent.SetSpeed(this.agent.speedStatMod + 1);
+							return;
+						}
+					}
+					else if (num <= 2855293371U)
+					{
+						if (num == 2849986962U)
+						{
+							traitName == "BigBullets";
+							return;
+						}
+						if (num == 2853180945U)
+						{
+							traitName == "HitObjectsNoNoise";
+							return;
+						}
+						if (num != 2855293371U)
+						{
+							return;
+						}
+						traitName == "Bloodlust";
+						return;
+					}
+					else if (num <= 2872988422U)
+					{
+						if (num != 2866286339U)
+						{
+							if (num != 2872988422U)
+							{
+								return;
+							}
+							traitName == "ElectroTouch";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "IncreasedCritChance"))
+							{
+								return;
+							}
+							this.agent.critChance += 5;
+							return;
+						}
+					}
+					else
+					{
+						if (num == 2874565150U)
+						{
+							traitName == "OilRestoresHealth";
+							return;
+						}
+						if (num != 2905711936U)
+						{
+							return;
+						}
+						if (!(traitName == "MechHateTrait"))
+						{
+							return;
+						}
+						if (this.gc.levelType == "Normal")
+						{
+							for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
+							{
+								Agent agent11 = this.gc.agentList[num12];
+								if ((agent11.agentName == "Gangbanger" || agent11.agentName == "GangbangerB" || agent11.agentName == "Mafia" || agent11.agentName == "DrugDealer" || agent11.agentName == "Cannibal" || agent11.agentName == "Slavemaster" || agent11.agentName == "Thief" || agent11.agentName == "Vampire") && !agent11.cannotSecretHate && !agent11.warZoneAgent)
+								{
+									agent11.relationships.GetRelationship(this.agent).mechHate = true;
+									agent11.oma.mustBeGuilty = true;
+								}
+							}
+							return;
+						}
+					}
+				}
+				else if (num <= 3161667411U)
+				{
+					if (num <= 3076713798U)
+					{
+						if (num == 2949022015U)
+						{
+							traitName == "CauseBiggerKnockback";
+							return;
+						}
+						if (num == 2962999167U)
+						{
+							traitName == "SleepKiller";
+							return;
+						}
+						if (num != 3076713798U)
+						{
+							return;
+						}
+						traitName == "BananaLover";
+						return;
+					}
+					else if (num <= 3132299312U)
+					{
+						if (num == 3121867770U)
+						{
+							traitName == "LowCostJobs2";
+							return;
+						}
+						if (num != 3132299312U)
+						{
+							return;
+						}
+						if (!(traitName == "Invisible"))
+						{
+							return;
+						}
+						this.gc.audioHandler.Play(this.agent, "GoInvisible");
+						this.RemoveStatusEffect("InvisibleLimited");
+						this.agent.objectSprite.SetRenderer("Off");
+						this.ExitBox(false);
+						this.RemoveInvisibleLimited();
+						this.agent.SetInvisible(true);
+						this.SetInvisibleGraphics();
+						return;
+					}
+					else
+					{
+						if (num == 3153501028U)
+						{
+							traitName == "KnockWeapons";
+							return;
+						}
+						if (num != 3161667411U)
+						{
+							return;
+						}
+						traitName == "HonorAmongThieves";
+						return;
+					}
+				}
+				else if (num <= 3220392660U)
+				{
+					if (num <= 3189461236U)
+					{
+						if (num != 3165493855U)
+						{
+							if (num != 3189461236U)
+							{
+								return;
+							}
+							if (!(traitName == "Shrunk"))
+							{
+								return;
+							}
+							this.RemoveStatusEffect("Giant");
+							base.StartCoroutine(this.BecomeShrunk());
+							return;
+						}
+						else
+						{
+							if (!(traitName == "DontHitOwnKind"))
+							{
+								return;
+							}
+							for (int num13 = 0; num13 < this.gc.agentList.Count; num13++)
+							{
+								Agent agent12 = this.gc.agentList[num13];
+								bool flag5 = true;
+								if (this.agent.agentName == "Custom" && this.agent.agentRealName != agent12.agentRealName)
+								{
+									flag5 = false;
+								}
+								if (flag5 && agent12.agentName == this.agent.agentName && agent12 != this.agent && agent12.relationships.GetRel(this.agent) == "Neutral")
+								{
+									agent12.relationships.SetRel(this.agent, "Friendly");
+								}
+							}
+							return;
+						}
+					}
+					else if (num != 3194529917U)
+					{
+						if (num != 3220392660U)
+						{
+							return;
+						}
+						traitName == "OnFire";
+						return;
+					}
+					else
+					{
+						if (!(traitName == "MapFilled"))
+						{
+							return;
+						}
+						for (int num14 = 0; num14 < this.gc.questMarkerList.Count; num14++)
+						{
+							try
+							{
+								this.gc.questMarkerList[num14].playerSeen = true;
+							}
+							catch
+							{
+							}
+						}
+						return;
+					}
+				}
+				else if (num <= 3277497163U)
+				{
+					if (num != 3273777280U)
+					{
+						if (num != 3277497163U)
+						{
+							return;
+						}
+						traitName == "ChanceToSlowEnemies";
+						return;
+					}
+					else
+					{
+						if (!(traitName == "BadHearing"))
+						{
+							return;
+						}
+						this.agent.hearingRange = 3f;
+						return;
+					}
+				}
+				else if (num != 3291582400U)
+				{
+					if (num != 3299361084U)
+					{
+						return;
+					}
+					if (!(traitName == "DecreaseSpeed"))
+					{
+						return;
+					}
+					this.agent.SetSpeed(this.agent.speedStatMod - 1);
+					return;
+				}
+				else
+				{
+					if (!(traitName == "AlwaysCrit"))
+					{
+						return;
+					}
+					this.agent.critChance += 100;
+					return;
+				}
+			}
+			else if (num <= 3788042712U)
+			{
+				if (num <= 3618400194U)
+				{
+					if (num <= 3435482736U)
+					{
+						if (num <= 3412503528U)
+						{
+							if (num == 3342814393U)
+							{
+								traitName == "FireExtinguishXP";
+								return;
+							}
+							if (num != 3352825041U)
+							{
+								if (num != 3412503528U)
+								{
+									return;
+								}
+								if (!(traitName == "DecreaseAccuracy"))
+								{
+									return;
+								}
+								this.agent.SetAccuracy(this.agent.accuracyStatMod - 1);
+								return;
+							}
+							else
+							{
+								if (!(traitName == "KnockbackLess"))
+								{
+									return;
+								}
+								this.RemoveTrait("KnockbackMore");
+								return;
+							}
+						}
+						else if (num <= 3428532393U)
+						{
+							if (num == 3417718110U)
+							{
+								traitName == "BloodyMess";
+								return;
+							}
+							if (num != 3428532393U)
+							{
+								return;
+							}
+							if (!(traitName == "NiceSmelling"))
+							{
+								return;
+							}
+							this.ApplyNiceSmelling();
+							return;
+						}
+						else if (num != 3434863192U)
+						{
+							if (num != 3435482736U)
+							{
+								return;
+							}
+							traitName == "ResistGas";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "GenericAgentsAligned"))
+							{
+								return;
+							}
+							for (int num15 = 0; num15 < this.gc.agentList.Count; num15++)
+							{
+								Agent agent13 = this.gc.agentList[num15];
+								if (agent13 != this.agent && agent13.agentName == "Hobo" && agent13.isPlayer == 0)
+								{
+									agent13.relationships.SetRel(this.agent, "Loyal");
+								}
+							}
+							return;
+						}
+					}
+					else if (num <= 3555342213U)
+					{
+						if (num == 3442664390U)
+						{
+							traitName == "MeleeLastLonger";
+							return;
+						}
+						if (num != 3465141966U)
+						{
+							if (num != 3555342213U)
+							{
+								return;
+							}
+							traitName == "IdentifyScience";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "HatesCrepes"))
+							{
+								return;
+							}
+							if (this.gc.loadCompleteReally || justRefresh)
+							{
+								for (int num16 = 0; num16 < this.gc.agentList.Count; num16++)
+								{
+									Agent agent14 = this.gc.agentList[num16];
+									if (agent14.agentName == "Gangbanger" && agent14 != this.agent && agent14.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+									{
+										agent14.relationships.SetRelHate(this.agent, 5);
+										agent14.relationships.SetRel(this.agent, "Hateful");
+									}
+								}
+								return;
+							}
+						}
+					}
+					else if (num <= 3576877000U)
+					{
+						if (num != 3575353592U)
+						{
+							if (num != 3576877000U)
+							{
+								return;
+							}
+							traitName == "Acid";
+							return;
+						}
+						else
+						{
+							if (!(traitName == "IncreaseStrength"))
+							{
+								return;
+							}
+							this.agent.SetStrength(this.agent.strengthStatMod + 1);
+							return;
+						}
+					}
+					else if (num != 3605309513U)
+					{
+						if (num != 3618400194U)
+						{
+							return;
+						}
+						traitName == "BloodRestoresHealth";
+						return;
+					}
+					else
+					{
+						if (!(traitName == "RegenerateHealthWhenLow2"))
+						{
+							return;
+						}
+						if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("Backup"))
+						{
+							base.StartCoroutine(this.UpdateTrait(trait2));
+						}
+						trait2.requiresUpdates = true;
+						return;
+					}
+				}
+				else if (num <= 3713460364U)
+				{
+					if (num <= 3662480336U)
+					{
+						if (num == 3650645504U)
+						{
+							traitName == "RegenerateHealthFaster";
+							return;
+						}
+						if (num == 3656869589U)
+						{
+							traitName == "KillerThrower";
+							return;
+						}
+						if (num != 3662480336U)
+						{
+							return;
+						}
+						traitName == "Strength";
+						return;
+					}
+					else if (num <= 3704133287U)
+					{
+						if (num == 3662953451U)
+						{
+							traitName == "MoreFollowersLessDamageToPlayer";
+							return;
+						}
+						if (num != 3704133287U)
+						{
+							return;
+						}
+						traitName == "InDebt";
+						return;
+					}
+					else
+					{
+						if (num == 3712414684U)
+						{
+							traitName == "GoodTrader";
+							return;
+						}
+						if (num != 3713460364U)
+						{
+							return;
+						}
+						traitName == "ThiefToolsMayNotSubtract";
+						return;
+					}
+				}
+				else if (num <= 3749088529U)
+				{
+					if (num <= 3737199180U)
+					{
+						if (num == 3720654300U)
+						{
+							traitName == "OweCops1";
+							return;
+						}
+						if (num != 3737199180U)
+						{
+							return;
+						}
+						traitName == "Invincible";
+						return;
+					}
+					else
+					{
+						if (num == 3747846801U)
+						{
+							traitName == "ResistDamageLarge";
+							return;
+						}
+						if (num != 3749088529U)
+						{
+							return;
+						}
+						traitName == "StrongFists";
+						return;
+					}
+				}
+				else if (num <= 3785341371U)
+				{
+					if (num == 3770987157U)
+					{
+						traitName == "OweCops2";
+						return;
+					}
+					if (num != 3785341371U)
+					{
+						return;
+					}
+					if (!(traitName == "Paralyzed"))
+					{
+						return;
+					}
+					this.agent.FindSpeed();
+					return;
+				}
+				else
+				{
+					if (num == 3786528084U)
+					{
+						traitName == "MoreSkillPoints2";
+						return;
+					}
+					if (num != 3788042712U)
+					{
+						return;
+					}
+					if (!(traitName == "Likeable2"))
+					{
+						return;
+					}
+					for (int num17 = 0; num17 < this.gc.agentList.Count; num17++)
+					{
+						Agent agent15 = this.gc.agentList[num17];
+						if (!agent15.inhuman && !agent15.mechEmpty && agent15 != this.agent && (agent15.relationships.GetRel(this.agent) == "Neutral" || agent15.relationships.GetRel(this.agent) == "Friendly") && (agent15.oma.modProtectsProperty != 1 || agent15.dontLeavePost))
+						{
+							agent15.relationships.SetRel(this.agent, "Loyal");
+						}
+					}
+					return;
+				}
+			}
+			else if (num <= 4025943177U)
+			{
+				if (num <= 3912449505U)
+				{
+					if (num <= 3848648162U)
+					{
+						if (num == 3802937255U)
+						{
+							traitName == "InvisibleToHumans";
+							return;
+						}
+						if (num != 3811774310U)
+						{
+							if (num != 3848648162U)
+							{
+								return;
+							}
+							if (!(traitName == "Suspicious"))
+							{
+								return;
+							}
+							for (int num18 = 0; num18 < this.gc.agentList.Count; num18++)
+							{
+								Agent agent16 = this.gc.agentList[num18];
+								if ((agent16.agentName == "Shopkeeper" || agent16.agentName == "Bartender" || agent16.agentName == "OfficeDrone" || agent16.agentName == "Clerk" || (agent16.startingChunkRealDescription == "Mall" && agent16.ownerID != 0)) && agent16.startingChunkRealDescription != "DeportationCenter" && agent16 != this.agent && agent16.relationships.GetRel(this.agent) == "Neutral" && agent16.ownerID > 0 && !agent16.relationships.QuestInvolvement(agent16) && !agent16.transforming)
+								{
+									agent16.relationships.SetStrikes(this.agent, 2);
+								}
+							}
+							return;
+						}
+						else
+						{
+							if (!(traitName == "SuperchargeHealth"))
+							{
+								return;
+							}
+							this.ChangeHealth(this.agent.healthMax - this.agent.health + this.agent.healthMax);
+							return;
+						}
+					}
+					else if (num <= 3870497944U)
+					{
+						if (num == 3863941978U)
+						{
+							traitName == "Pickpocket";
+							return;
+						}
+						if (num != 3870497944U)
+						{
+							return;
+						}
+						traitName == "ResistDamageMed";
+						return;
+					}
+					else
+					{
+						if (num == 3891505172U)
+						{
+							traitName == "ResistBullets";
+							return;
+						}
+						if (num != 3912449505U)
+						{
+							return;
+						}
+						traitName == "FastMelee";
+						return;
+					}
+				}
+				else if (num <= 3968481224U)
+				{
+					if (num == 3921258641U)
+					{
+						traitName == "CantSpeakEnglish";
+						return;
+					}
+					if (num == 3949191666U)
+					{
+						traitName == "MoreAmmoInDroppedWeapons";
+						return;
+					}
+					if (num != 3968481224U)
+					{
+						return;
+					}
+					traitName == "StartWithFollowers2";
+					return;
+				}
+				else if (num <= 3988885208U)
+				{
+					if (num != 3979546201U)
+					{
+						if (num != 3988885208U)
+						{
+							return;
+						}
+						if (!(traitName == "Slow"))
+						{
+							return;
+						}
+						this.agent.FindSpeed();
+						this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
+						return;
+					}
+					else
+					{
+						if (!(traitName == "FastWhenHealthLow2"))
 						{
 							return;
 						}
 						this.agent.FindSpeed();
 						return;
 					}
-					else
-					{
-						if (num == 3786528084U)
-						{
-							traitName == "MoreSkillPoints2";
-							return;
-						}
-						if (num != 3788042712U)
-						{
-							return;
-						}
-						if (!(traitName == "Likeable2"))
-						{
-							return;
-						}
-						for (int num17 = 0; num17 < this.gc.agentList.Count; num17++)
-						{
-							Agent agent15 = this.gc.agentList[num17];
-							if (!agent15.inhuman && !agent15.mechEmpty && agent15 != this.agent && (agent15.relationships.GetRel(this.agent) == "Neutral" || agent15.relationships.GetRel(this.agent) == "Friendly") && (agent15.oma.modProtectsProperty != 1 || agent15.dontLeavePost))
-							{
-								agent15.relationships.SetRel(this.agent, "Loyal");
-							}
-						}
-						return;
-					}
 				}
-				else if (num <= 4025943177U)
+				else
 				{
-					if (num <= 3912449505U)
+					if (num == 4023670603U)
 					{
-						if (num <= 3848648162U)
-						{
-							if (num == 3802937255U)
-							{
-								traitName == "InvisibleToHumans";
-								return;
-							}
-							if (num != 3811774310U)
-							{
-								if (num != 3848648162U)
-								{
-									return;
-								}
-								if (!(traitName == "Suspicious"))
-								{
-									return;
-								}
-								for (int num18 = 0; num18 < this.gc.agentList.Count; num18++)
-								{
-									Agent agent16 = this.gc.agentList[num18];
-									if ((agent16.agentName == "Shopkeeper" || agent16.agentName == "Bartender" || agent16.agentName == "OfficeDrone" || agent16.agentName == "Clerk" || (agent16.startingChunkRealDescription == "Mall" && agent16.ownerID != 0)) && agent16.startingChunkRealDescription != "DeportationCenter" && agent16 != this.agent && agent16.relationships.GetRel(this.agent) == "Neutral" && agent16.ownerID > 0 && !agent16.relationships.QuestInvolvement(agent16) && !agent16.transforming)
-									{
-										agent16.relationships.SetStrikes(this.agent, 2);
-									}
-								}
-								return;
-							}
-							else
-							{
-								if (!(traitName == "SuperchargeHealth"))
-								{
-									return;
-								}
-								this.ChangeHealth(this.agent.healthMax - this.agent.health + this.agent.healthMax);
-								return;
-							}
-						}
-						else if (num <= 3870497944U)
-						{
-							if (num == 3863941978U)
-							{
-								traitName == "Pickpocket";
-								return;
-							}
-							if (num != 3870497944U)
-							{
-								return;
-							}
-							traitName == "ResistDamageMed";
-							return;
-						}
-						else
-						{
-							if (num == 3891505172U)
-							{
-								traitName == "ResistBullets";
-								return;
-							}
-							if (num != 3912449505U)
-							{
-								return;
-							}
-							traitName == "FastMelee";
-							return;
-						}
-					}
-					else if (num <= 3968481224U)
-					{
-						if (num == 3921258641U)
-						{
-							traitName == "CantSpeakEnglish";
-							return;
-						}
-						if (num == 3949191666U)
-						{
-							traitName == "MoreAmmoInDroppedWeapons";
-							return;
-						}
-						if (num != 3968481224U)
-						{
-							return;
-						}
-						traitName == "StartWithFollowers2";
+						traitName == "CanSpeakAllLanguages";
 						return;
 					}
-					else if (num <= 3988885208U)
-					{
-						if (num != 3979546201U)
-						{
-							if (num != 3988885208U)
-							{
-								return;
-							}
-							if (!(traitName == "Slow"))
-							{
-								return;
-							}
-							this.agent.FindSpeed();
-							this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
-							return;
-						}
-						else
-						{
-							if (!(traitName == "FastWhenHealthLow2"))
-							{
-								return;
-							}
-							this.agent.FindSpeed();
-							return;
-						}
-					}
-					else
-					{
-						if (num == 4023670603U)
-						{
-							traitName == "CanSpeakAllLanguages";
-							return;
-						}
-						if (num != 4025943177U)
-						{
-							return;
-						}
-						traitName == "Tranquilized";
-						return;
-					}
-				}
-				else if (num <= 4111629937U)
-				{
-					if (num <= 4097851043U)
-					{
-						if (num == 4037658778U)
-						{
-							traitName == "ZombieSpirit";
-							return;
-						}
-						if (num != 4058969020U)
-						{
-							if (num != 4097851043U)
-							{
-								return;
-							}
-							traitName == "NoCostJobs";
-							return;
-						}
-						else
-						{
-							if (!(traitName == "TheLaw"))
-							{
-								return;
-							}
-							this.agent.enforcer = true;
-							if (this.gc.loadCompleteReally || justRefresh)
-							{
-								for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
-								{
-									Agent agent17 = this.gc.agentList[num19];
-									if (agent17.agentName == "Cop")
-									{
-										if (agent17 != this.agent && agent17.enforcer && agent17.relationships.GetRelCode(this.agent) != relStatus.Hostile)
-										{
-											agent17.relationships.SetRelHate(this.agent, 0);
-											agent17.relationships.SetRel(this.agent, "Aligned");
-										}
-									}
-									else if (agent17.agentName == "Cop2" && agent17 != this.agent && agent17.enforcer && agent17.relationships.GetRelCode(this.agent) != relStatus.Hostile && agent17.relationships.GetRelCode(this.agent) != relStatus.Aligned && agent17.relationships.GetRelCode(this.agent) != relStatus.Loyal)
-									{
-										agent17.relationships.SetRelHate(this.agent, 0);
-										agent17.relationships.SetRel(this.agent, "Friendly");
-									}
-								}
-								return;
-							}
-						}
-					}
-					else if (num <= 4108025481U)
-					{
-						if (num == 4106592055U)
-						{
-							traitName == "MoreDamageWhenHealthLow";
-							return;
-						}
-						if (num != 4108025481U)
-						{
-							return;
-						}
-						traitName == "RegenerateHealth";
-						return;
-					}
-					else
-					{
-						if (num == 4109944165U)
-						{
-							traitName == "WerewolfEffect";
-							return;
-						}
-						if (num != 4111629937U)
-						{
-							return;
-						}
-						if (!(traitName == "Dizzy"))
-						{
-							return;
-						}
-						this.agent.dizzy = true;
-						this.agent.movement.dizzyCountdown = 60f;
-						this.CantDoAnything("Dizzy");
-						this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyStarsHigh");
-						if (!this.gc.serverPlayer && this.agent.localPlayer)
-						{
-							this.agent.clientOutOfControl = true;
-							return;
-						}
-					}
-				}
-				else if (num <= 4233069625U)
-				{
-					if (num <= 4130490933U)
-					{
-						if (num != 4129270715U)
-						{
-							if (num != 4130490933U)
-							{
-								return;
-							}
-							traitName == "MeleeDestroysWalls";
-							return;
-						}
-						else
-						{
-							if (!(traitName == "MindControlled"))
-							{
-								return;
-							}
-							this.agent.agentHitboxScript.GetColorFromString("Pink", "Eyes");
-							this.agent.objectSprite.agentColorDirty = true;
-							this.agent.agentHitboxScript.MustRefresh();
-							this.agent.agentHitboxScript.UpdateAnim();
-							return;
-						}
-					}
-					else
-					{
-						if (num == 4154428822U)
-						{
-							traitName == "HardToShoot2";
-							return;
-						}
-						if (num != 4233069625U)
-						{
-							return;
-						}
-						if (!(traitName == "UpperCrusty"))
-						{
-							return;
-						}
-						this.agent.upperCrusty = true;
-						return;
-					}
-				}
-				else if (num <= 4264759645U)
-				{
-					if (num == 4254744335U)
-					{
-						traitName == "NoTechSkill";
-						return;
-					}
-					if (num != 4264759645U)
+					if (num != 4025943177U)
 					{
 						return;
 					}
-					traitName == "ReloadWeaponsNewLevel";
+					traitName == "Tranquilized";
 					return;
 				}
-				else if (num != 4280068681U)
+			}
+			else if (num <= 4111629937U)
+			{
+				if (num <= 4097851043U)
 				{
-					if (num != 4288931344U)
+					if (num == 4037658778U)
+					{
+						traitName == "ZombieSpirit";
+						return;
+					}
+					if (num != 4058969020U)
+					{
+						if (num != 4097851043U)
+						{
+							return;
+						}
+						traitName == "NoCostJobs";
+						return;
+					}
+					else
+					{
+						if (!(traitName == "TheLaw"))
+						{
+							return;
+						}
+						this.agent.enforcer = true;
+						if (this.gc.loadCompleteReally || justRefresh)
+						{
+							for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
+							{
+								Agent agent17 = this.gc.agentList[num19];
+								if (agent17.agentName == "Cop")
+								{
+									if (agent17 != this.agent && agent17.enforcer && agent17.relationships.GetRelCode(this.agent) != relStatus.Hostile)
+									{
+										agent17.relationships.SetRelHate(this.agent, 0);
+										agent17.relationships.SetRel(this.agent, "Aligned");
+									}
+								}
+								else if (agent17.agentName == "Cop2" && agent17 != this.agent && agent17.enforcer && agent17.relationships.GetRelCode(this.agent) != relStatus.Hostile && agent17.relationships.GetRelCode(this.agent) != relStatus.Aligned && agent17.relationships.GetRelCode(this.agent) != relStatus.Loyal)
+								{
+									agent17.relationships.SetRelHate(this.agent, 0);
+									agent17.relationships.SetRel(this.agent, "Friendly");
+								}
+							}
+							return;
+						}
+					}
+				}
+				else if (num <= 4108025481U)
+				{
+					if (num == 4106592055U)
+					{
+						traitName == "MoreDamageWhenHealthLow";
+						return;
+					}
+					if (num != 4108025481U)
 					{
 						return;
 					}
-					traitName == "FollowersExtraHealth";
+					traitName == "RegenerateHealth";
 					return;
 				}
 				else
 				{
-					if (!(traitName == "DizzyB"))
+					if (num == 4109944165U)
+					{
+						traitName == "WerewolfEffect";
+						return;
+					}
+					if (num != 4111629937U)
+					{
+						return;
+					}
+					if (!(traitName == "Dizzy"))
 					{
 						return;
 					}
 					this.agent.dizzy = true;
 					this.agent.movement.dizzyCountdown = 60f;
-					this.CantDoAnything("DizzyB");
-					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyBStarsHigh");
+					this.CantDoAnything("Dizzy");
+					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyStarsHigh");
 					if (!this.gc.serverPlayer && this.agent.localPlayer)
 					{
 						this.agent.clientOutOfControl = true;
 						return;
 					}
+				}
+			}
+			else if (num <= 4233069625U)
+			{
+				if (num <= 4130490933U)
+				{
+					if (num != 4129270715U)
+					{
+						if (num != 4130490933U)
+						{
+							return;
+						}
+						traitName == "MeleeDestroysWalls";
+						return;
+					}
+					else
+					{
+						if (!(traitName == "MindControlled"))
+						{
+							return;
+						}
+						this.agent.agentHitboxScript.GetColorFromString("Pink", "Eyes");
+						this.agent.objectSprite.agentColorDirty = true;
+						this.agent.agentHitboxScript.MustRefresh();
+						this.agent.agentHitboxScript.UpdateAnim();
+						return;
+					}
+				}
+				else
+				{
+					if (num == 4154428822U)
+					{
+						traitName == "HardToShoot2";
+						return;
+					}
+					if (num != 4233069625U)
+					{
+						return;
+					}
+					if (!(traitName == "UpperCrusty"))
+					{
+						return;
+					}
+					this.agent.upperCrusty = true;
+					return;
+				}
+			}
+			else if (num <= 4264759645U)
+			{
+				if (num == 4254744335U)
+				{
+					traitName == "NoTechSkill";
+					return;
+				}
+				if (num != 4264759645U)
+				{
+					return;
+				}
+				traitName == "ReloadWeaponsNewLevel";
+				return;
+			}
+			else if (num != 4280068681U)
+			{
+				if (num != 4288931344U)
+				{
+					return;
+				}
+				traitName == "FollowersExtraHealth";
+				return;
+			}
+			else
+			{
+				if (!(traitName == "DizzyB"))
+				{
+					return;
+				}
+				this.agent.dizzy = true;
+				this.agent.movement.dizzyCountdown = 60f;
+				this.CantDoAnything("DizzyB");
+				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyBStarsHigh");
+				if (!this.gc.serverPlayer && this.agent.localPlayer)
+				{
+					this.agent.clientOutOfControl = true;
+					return;
 				}
 			}
 		}
@@ -9782,7 +9660,7 @@ public class StatusEffects : MonoBehaviour
 				}
 			}
 		}
-		if (flag && traitName != null)
+		if (flag)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(traitName);
 			if (num <= 2306834692U)
@@ -12388,7 +12266,7 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (this.agent.isPlayer != 0 && !this.agent.localPlayer && this.gc.serverPlayer)
 		{
-			this.agent.objectMult.CallRpcIdentifySyringe(syringeContents);
+			this.agent.objectMult.RpcIdentifySyringe(syringeContents);
 			return;
 		}
 		if (this.agent.isPlayer != 0)
@@ -12509,7 +12387,7 @@ public class StatusEffects : MonoBehaviour
 							}
 							else if (this.gc.multiplayerMode && this.agent.lastHitByAgent.isPlayer != 0)
 							{
-								this.agent.lastHitByAgent.objectMult.CallRpcUnlockEarly("ElectrocuteInWater", "Extra");
+								this.agent.lastHitByAgent.objectMult.RpcUnlockEarly("ElectrocuteInWater", "Extra");
 							}
 						}
 					}
@@ -12656,7 +12534,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, false);
+				this.agent.objectMult.CmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, false);
 			}
 			this.agent.hoistingObject = null;
 			this.agent.isHoisting = false;
@@ -12749,7 +12627,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				this.agent.objectMult.CallCmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, false);
+				this.agent.objectMult.CmdDestroyHoistingObject(this.agent.hoistingObject.objectNetID, false);
 			}
 			this.agent.hoistingObject = null;
 			this.agent.isHoisting = false;
@@ -13329,7 +13207,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(false, "Bite");
+				myBitingAgent.objectMult.RpcCantPressGameplayButtons(false, "Bite");
 			}
 		}
 		if (!myBitingAgent.dead)
@@ -13458,7 +13336,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				else
 				{
-					myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(true, "Bite");
+					myBitingAgent.objectMult.RpcCantPressGameplayButtons(true, "Bite");
 				}
 			}
 			if (myBitingAgent.isPlayer == 0)
@@ -13508,7 +13386,7 @@ public class StatusEffects : MonoBehaviour
 					}
 					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
-						this.agent.objectMult.CallRpcChangeHealthFromServer(num2);
+						this.agent.objectMult.RpcChangeHealthFromServer(num2);
 					}
 					else
 					{
@@ -13527,11 +13405,11 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (this.gc.challenges.Contains("LowHealth"))
 						{
-							myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-2);
+							myBitingAgent.objectMult.RpcChangeHealthFromServer(-2);
 						}
 						else
 						{
-							myBitingAgent.objectMult.CallRpcChangeHealthFromServer(-3);
+							myBitingAgent.objectMult.RpcChangeHealthFromServer(-3);
 						}
 					}
 					else
@@ -13777,7 +13655,7 @@ public class StatusEffects : MonoBehaviour
 					}
 					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
-						this.agent.objectMult.CallRpcChangeHealthFromServer(num);
+						this.agent.objectMult.RpcChangeHealthFromServer(num);
 					}
 					else
 					{
@@ -13892,7 +13770,7 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (this.numPeopleJokeBeforeJoin == -1)
 		{
-			this.numPeopleJokeBeforeJoin = global::UnityEngine.Random.Range(2, 7);
+			this.numPeopleJokeBeforeJoin = Random.Range(2, 7);
 		}
 		this.gc.audioHandler.Play(this.agent, "AgentJoke");
 		int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4, 5 });
@@ -13994,7 +13872,7 @@ public class StatusEffects : MonoBehaviour
 											flag4 = true;
 										}
 										this.numPeopleToldJoke = 0;
-										this.numPeopleJokeBeforeJoin = global::UnityEngine.Random.Range(2, 7);
+										this.numPeopleJokeBeforeJoin = Random.Range(2, 7);
 									}
 								}
 								if (agent3.agentInteractions.CanBribeEntrance(agent3, this.agent))
@@ -14888,7 +14766,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.oma.superSpecialAbility = true;
 			if (!this.gc.serverPlayer)
 			{
-				this.agent.objectMult.CallCmdSetSuperSpecial(true);
+				this.agent.objectMult.CmdSetSuperSpecial(true);
 			}
 		}
 		else
@@ -14896,7 +14774,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.oma.superSpecialAbility = false;
 			if (!this.gc.serverPlayer)
 			{
-				this.agent.objectMult.CallCmdSetSuperSpecial(false);
+				this.agent.objectMult.CmdSetSuperSpecial(false);
 			}
 		}
 		if (this.customShapeShifter)
@@ -14904,7 +14782,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.oma.superSpecialAbility = false;
 			if (!this.gc.serverPlayer)
 			{
-				this.agent.objectMult.CallCmdSetSuperSpecial(false);
+				this.agent.objectMult.CmdSetSuperSpecial(false);
 			}
 		}
 		if (this.customShapeShifter)
@@ -15874,7 +15752,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.oma.secretWerewolf && this.agent.nonQuestObjectMarker != null && !this.agent.nonQuestObjectMarker.isBigQuestMarker)
 		{
-			global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+			Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
 		}
 	}
 
@@ -17363,111 +17241,31 @@ public class StatusEffects : MonoBehaviour
 		this.agent.specialAbility = abilityName;
 		if (this.agent.isPlayer != 0 && !this.gc.serverPlayer && this.agent.localPlayer && this.agent.agentName == "Custom")
 		{
-			this.agent.objectMult.CallCmdAddSpecialAbility(abilityName);
+			this.agent.objectMult.CmdAddSpecialAbility(abilityName);
 		}
 		if (this.agent.name != "DummyAgent" && !this.agent.name.Contains("BackupAgent"))
 		{
-			if (abilityName != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(abilityName);
+			if (num <= 2056724609U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(abilityName);
-				if (num <= 2056724609U)
+				if (num <= 687721318U)
 				{
-					if (num <= 687721318U)
+					if (num <= 459617651U)
 					{
-						if (num <= 459617651U)
+						if (num != 213595888U)
 						{
-							if (num != 213595888U)
+							if (num != 375072429U)
 							{
-								if (num != 375072429U)
-								{
-									if (num != 459617651U)
-									{
-										return;
-									}
-									abilityName == "TutorialAbility";
-									return;
-								}
-								else
-								{
-									if (!(abilityName == "WaterCannon"))
-									{
-										return;
-									}
-									try
-									{
-										this.agent.melee.realArm2.enabled = false;
-									}
-									catch
-									{
-									}
-									this.agent.hasSpecialAbilityArm2 = true;
-									return;
-								}
-							}
-							else
-							{
-								if (!(abilityName == "ChloroformHankie"))
+								if (num != 459617651U)
 								{
 									return;
 								}
-								this.RechargeSpecialAbility(abilityName);
-								this.SpecialAbilityInterfaceCheck();
-								this.agent.hasSpecialAbilityArm2 = true;
-								return;
-							}
-						}
-						else if (num != 498879471U)
-						{
-							if (num != 545708802U)
-							{
-								if (num != 687721318U)
-								{
-									return;
-								}
-								abilityName == "Joke";
+								abilityName == "TutorialAbility";
 								return;
 							}
 							else
 							{
-								if (!(abilityName == "MindControl"))
-								{
-									return;
-								}
-								this.agent.hasMindControl = true;
-								if (this.agent.isPlayer != 0)
-								{
-									this.RechargeSpecialAbility(abilityName);
-								}
-								this.SpecialAbilityInterfaceCheck();
-								return;
-							}
-						}
-						else
-						{
-							if (!(abilityName == "Bite"))
-							{
-								return;
-							}
-							this.SpecialAbilityInterfaceCheck();
-							return;
-						}
-					}
-					else if (num <= 1624700090U)
-					{
-						if (num != 897408417U)
-						{
-							if (num != 1183256710U)
-							{
-								if (num != 1624700090U)
-								{
-									return;
-								}
-								abilityName == "Stomp";
-								return;
-							}
-							else
-							{
-								if (!(abilityName == "LaserGun"))
+								if (!(abilityName == "WaterCannon"))
 								{
 									return;
 								}
@@ -17478,143 +17276,40 @@ public class StatusEffects : MonoBehaviour
 								catch
 								{
 								}
-								this.RechargeSpecialAbility(abilityName);
+								this.agent.hasSpecialAbilityArm2 = true;
 								return;
 							}
 						}
 						else
 						{
-							if (!(abilityName == "Enslave"))
-							{
-								return;
-							}
-							this.SpecialAbilityInterfaceCheck();
-							return;
-						}
-					}
-					else if (num != 1741773036U)
-					{
-						if (num != 1933255657U)
-						{
-							if (num != 2056724609U)
-							{
-								return;
-							}
-							abilityName == "ZombieSpit";
-							return;
-						}
-						else
-						{
-							if (!(abilityName == "Handcuffs"))
-							{
-								return;
-							}
-							this.SpecialAbilityInterfaceCheck();
-							return;
-						}
-					}
-					else
-					{
-						if (!(abilityName == "Lunge"))
-						{
-							return;
-						}
-						this.agent.specialAbilityAttack = true;
-						return;
-					}
-				}
-				else if (num <= 3293489385U)
-				{
-					if (num <= 2391385820U)
-					{
-						if (num != 2061591163U)
-						{
-							if (num == 2288292173U)
-							{
-								abilityName == "Laptop";
-								return;
-							}
-							if (num != 2391385820U)
-							{
-								return;
-							}
-							if (!(abilityName == "ProtectiveShell"))
-							{
-								return;
-							}
-							this.RechargeSpecialAbility(abilityName);
-							return;
-						}
-						else
-						{
-							if (!(abilityName == "Cannibalize"))
-							{
-								return;
-							}
-							this.SpecialAbilityInterfaceCheck();
-							return;
-						}
-					}
-					else if (num != 2703190414U)
-					{
-						if (num != 3200209426U)
-						{
-							if (num != 3293489385U)
-							{
-								return;
-							}
-							if (!(abilityName == "InvisibleLimitedItem"))
+							if (!(abilityName == "ChloroformHankie"))
 							{
 								return;
 							}
 							this.RechargeSpecialAbility(abilityName);
 							this.SpecialAbilityInterfaceCheck();
+							this.agent.hasSpecialAbilityArm2 = true;
+							return;
+						}
+					}
+					else if (num != 498879471U)
+					{
+						if (num != 545708802U)
+						{
+							if (num != 687721318U)
+							{
+								return;
+							}
+							abilityName == "Joke";
 							return;
 						}
 						else
 						{
-							if (!(abilityName == "Toss"))
+							if (!(abilityName == "MindControl"))
 							{
 								return;
 							}
-							this.SpecialAbilityInterfaceCheck();
-							return;
-						}
-					}
-					else
-					{
-						if (!(abilityName == "PowerSap"))
-						{
-							return;
-						}
-						this.RechargeSpecialAbility(abilityName);
-						return;
-					}
-				}
-				else if (num <= 3474116847U)
-				{
-					if (num != 3329130761U)
-					{
-						if (num != 3428428504U)
-						{
-							if (num != 3474116847U)
-							{
-								return;
-							}
-							if (!(abilityName == "Possess"))
-							{
-								return;
-							}
-							this.RechargeSpecialAbility(abilityName);
-							this.SpecialAbilityInterfaceCheck();
-							return;
-						}
-						else
-						{
-							if (!(abilityName == "MechTransform"))
-							{
-								return;
-							}
+							this.agent.hasMindControl = true;
 							if (this.agent.isPlayer != 0)
 							{
 								this.RechargeSpecialAbility(abilityName);
@@ -17625,54 +17320,234 @@ public class StatusEffects : MonoBehaviour
 					}
 					else
 					{
-						if (!(abilityName == "StealingGlove"))
+						if (!(abilityName == "Bite"))
 						{
 							return;
 						}
-						this.agent.hasSpecialAbilityArm2 = true;
+						this.SpecialAbilityInterfaceCheck();
 						return;
 					}
 				}
-				else
+				else if (num <= 1624700090U)
 				{
-					if (num == 3863828683U)
+					if (num != 897408417U)
 					{
-						abilityName == "WerewolfLunge";
-						return;
-					}
-					if (num != 3985696913U)
-					{
-						if (num != 4245105032U)
+						if (num != 1183256710U)
 						{
+							if (num != 1624700090U)
+							{
+								return;
+							}
+							abilityName == "Stomp";
 							return;
 						}
-						if (!(abilityName == "WerewolfTransform"))
+						else
 						{
-							return;
-						}
-						if (this.agent.isPlayer != 0 || !this.agent.oma.secretWerewolf)
-						{
+							if (!(abilityName == "LaserGun"))
+							{
+								return;
+							}
+							try
+							{
+								this.agent.melee.realArm2.enabled = false;
+							}
+							catch
+							{
+							}
 							this.RechargeSpecialAbility(abilityName);
-						}
-						if (this.agent.isPlayer == 0)
-						{
-							this.agent.originalWerewolf = true;
 							return;
 						}
 					}
 					else
 					{
-						if (!(abilityName == "Charge"))
+						if (!(abilityName == "Enslave"))
 						{
 							return;
 						}
-						this.agent.specialAbilityAttack = true;
+						this.SpecialAbilityInterfaceCheck();
 						return;
 					}
 				}
+				else if (num != 1741773036U)
+				{
+					if (num != 1933255657U)
+					{
+						if (num != 2056724609U)
+						{
+							return;
+						}
+						abilityName == "ZombieSpit";
+						return;
+					}
+					else
+					{
+						if (!(abilityName == "Handcuffs"))
+						{
+							return;
+						}
+						this.SpecialAbilityInterfaceCheck();
+						return;
+					}
+				}
+				else
+				{
+					if (!(abilityName == "Lunge"))
+					{
+						return;
+					}
+					this.agent.specialAbilityAttack = true;
+					return;
+				}
+			}
+			else if (num <= 3293489385U)
+			{
+				if (num <= 2391385820U)
+				{
+					if (num != 2061591163U)
+					{
+						if (num == 2288292173U)
+						{
+							abilityName == "Laptop";
+							return;
+						}
+						if (num != 2391385820U)
+						{
+							return;
+						}
+						if (!(abilityName == "ProtectiveShell"))
+						{
+							return;
+						}
+						this.RechargeSpecialAbility(abilityName);
+						return;
+					}
+					else
+					{
+						if (!(abilityName == "Cannibalize"))
+						{
+							return;
+						}
+						this.SpecialAbilityInterfaceCheck();
+						return;
+					}
+				}
+				else if (num != 2703190414U)
+				{
+					if (num != 3200209426U)
+					{
+						if (num != 3293489385U)
+						{
+							return;
+						}
+						if (!(abilityName == "InvisibleLimitedItem"))
+						{
+							return;
+						}
+						this.RechargeSpecialAbility(abilityName);
+						this.SpecialAbilityInterfaceCheck();
+						return;
+					}
+					else
+					{
+						if (!(abilityName == "Toss"))
+						{
+							return;
+						}
+						this.SpecialAbilityInterfaceCheck();
+						return;
+					}
+				}
+				else
+				{
+					if (!(abilityName == "PowerSap"))
+					{
+						return;
+					}
+					this.RechargeSpecialAbility(abilityName);
+					return;
+				}
+			}
+			else if (num <= 3474116847U)
+			{
+				if (num != 3329130761U)
+				{
+					if (num != 3428428504U)
+					{
+						if (num != 3474116847U)
+						{
+							return;
+						}
+						if (!(abilityName == "Possess"))
+						{
+							return;
+						}
+						this.RechargeSpecialAbility(abilityName);
+						this.SpecialAbilityInterfaceCheck();
+						return;
+					}
+					else
+					{
+						if (!(abilityName == "MechTransform"))
+						{
+							return;
+						}
+						if (this.agent.isPlayer != 0)
+						{
+							this.RechargeSpecialAbility(abilityName);
+						}
+						this.SpecialAbilityInterfaceCheck();
+						return;
+					}
+				}
+				else
+				{
+					if (!(abilityName == "StealingGlove"))
+					{
+						return;
+					}
+					this.agent.hasSpecialAbilityArm2 = true;
+					return;
+				}
+			}
+			else
+			{
+				if (num == 3863828683U)
+				{
+					abilityName == "WerewolfLunge";
+					return;
+				}
+				if (num != 3985696913U)
+				{
+					if (num != 4245105032U)
+					{
+						return;
+					}
+					if (!(abilityName == "WerewolfTransform"))
+					{
+						return;
+					}
+					if (this.agent.isPlayer != 0 || !this.agent.oma.secretWerewolf)
+					{
+						this.RechargeSpecialAbility(abilityName);
+					}
+					if (this.agent.isPlayer == 0)
+					{
+						this.agent.originalWerewolf = true;
+						return;
+					}
+				}
+				else
+				{
+					if (!(abilityName == "Charge"))
+					{
+						return;
+					}
+					this.agent.specialAbilityAttack = true;
+					return;
+				}
 			}
 		}
-		else if (abilityName != null)
+		else
 		{
 			if (abilityName == "ChloroformHankie")
 			{
@@ -17700,65 +17575,62 @@ public class StatusEffects : MonoBehaviour
 	public Agent CanSpecialAttack(bool doAttack)
 	{
 		string specialAbility = this.agent.specialAbility;
-		if (specialAbility != null)
+		if (!(specialAbility == "ChloroformHankie"))
 		{
-			if (!(specialAbility == "ChloroformHankie"))
+			if (!(specialAbility == "StealingGlove"))
 			{
-				if (!(specialAbility == "StealingGlove"))
-				{
-					goto IL_0290;
-				}
+				goto IL_028A;
 			}
-			else
+		}
+		else
+		{
+			try
 			{
-				try
+				bool flag = false;
+				if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
 				{
-					bool flag = false;
-					if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+					for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
 					{
-						for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
+						if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
 						{
-							if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
+							Agent agent = this.agent.interactionHelper.TriggerList[i].GetComponent<ObjectSprite>().agent;
+							bool flag2 = false;
+							if (agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.invItemName == "GasMask")
 							{
-								Agent agent = this.agent.interactionHelper.TriggerList[i].GetComponent<ObjectSprite>().agent;
-								bool flag2 = false;
-								if (agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.invItemName == "GasMask")
+								flag2 = true;
+							}
+							if (!agent.dead && !agent.ghost && !this.agent.ghost && !agent.hologram && !agent.inhuman && !agent.mechFilled && !agent.mechEmpty && (!agent.movement.HasLOSObjectBehind(this.agent) || agent.sleeping) && (agent.isPlayer == 0 || this.gc.pvp) && !flag2 && this.agent.movement.HasLOSObject(agent, "360", false, true))
+							{
+								agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+								if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall") || agent.sleeping)
 								{
-									flag2 = true;
-								}
-								if (!agent.dead && !agent.ghost && !this.agent.ghost && !agent.hologram && !agent.inhuman && !agent.mechFilled && !agent.mechEmpty && (!agent.movement.HasLOSObjectBehind(this.agent) || agent.sleeping) && (agent.isPlayer == 0 || this.gc.pvp) && !flag2 && this.agent.movement.HasLOSObject(agent, "360", false, true))
-								{
-									agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-									if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall") || agent.sleeping)
-									{
-										agent.agentHelperTr.localPosition = Vector3.zero;
-										if (doAttack)
-										{
-											this.specialAttackAimObject = agent;
-										}
-										return agent;
-									}
 									agent.agentHelperTr.localPosition = Vector3.zero;
+									if (doAttack)
+									{
+										this.specialAttackAimObject = agent;
+									}
+									return agent;
 								}
+								agent.agentHelperTr.localPosition = Vector3.zero;
 							}
 						}
 					}
-					if (!flag && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.showingInterface && doAttack)
-					{
-						this.gc.audioHandler.Play(this.agent, "CantDo");
-					}
-					goto IL_0290;
 				}
-				catch
+				if (!flag && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.showingInterface && doAttack)
 				{
-					Debug.LogError("ChloroformHankie error");
-					goto IL_0290;
+					this.gc.audioHandler.Play(this.agent, "CantDo");
 				}
+				goto IL_028A;
 			}
-			this.specialAttackAimObject = this.agent;
-			return this.agent;
+			catch
+			{
+				Debug.LogError("ChloroformHankie error");
+				goto IL_028A;
+			}
 		}
-		IL_0290:
+		this.specialAttackAimObject = this.agent;
+		return this.agent;
+		IL_028A:
 		return null;
 	}
 
@@ -17770,314 +17642,311 @@ public class StatusEffects : MonoBehaviour
 		float num2 = 10000f;
 		float num3 = 0.8f;
 		string specialAbility = this.agent.specialAbility;
-		if (specialAbility != null)
+		uint num4 = <PrivateImplementationDetails>.ComputeStringHash(specialAbility);
+		if (num4 <= 1933255657U)
 		{
-			uint num4 = <PrivateImplementationDetails>.ComputeStringHash(specialAbility);
-			if (num4 <= 1933255657U)
+			if (num4 != 498879471U)
 			{
-				if (num4 != 498879471U)
+				if (num4 != 897408417U)
 				{
-					if (num4 != 897408417U)
+					if (num4 != 1933255657U)
 					{
-						if (num4 != 1933255657U)
-						{
-							goto IL_0FFF;
-						}
-						if (!(specialAbility == "Handcuffs"))
-						{
-							goto IL_0FFF;
-						}
-						goto IL_07DA;
+						goto IL_0FF8;
 					}
-					else
+					if (!(specialAbility == "Handcuffs"))
 					{
-						if (!(specialAbility == "Enslave"))
-						{
-							goto IL_0FFF;
-						}
-						goto IL_05A1;
+						goto IL_0FF8;
 					}
+					goto IL_07D3;
 				}
 				else
 				{
-					if (!(specialAbility == "Bite"))
+					if (!(specialAbility == "Enslave"))
 					{
-						goto IL_0FFF;
+						goto IL_0FF8;
 					}
-					try
-					{
-						for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
-						{
-							if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
-							{
-								Agent agent2 = this.agent.interactionHelper.TriggerList[i].GetComponent<ObjectSprite>().agent;
-								if (!agent2.dead && !agent2.ghost && !this.agent.ghost && !agent2.hologram && agent2.go.activeSelf && (!agent2.movement.HasLOSObjectBehind(this.agent) || agent2.sleeping) && (!(agent2.mostRecentGoal == "Battle") || !(agent2.opponent == this.agent)) && !agent2.melee.attackAnimPlaying && !agent2.inhuman && !agent2.zombified && !agent2.mechFilled && !agent2.mechEmpty && (agent2.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(agent2, "360", false, true))
-								{
-									agent2.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-									if (!this.gc.tileInfo.IsOverlapping(agent2.agentHelperTr.position, "Wall") || agent2.sleeping)
-									{
-										agent2.agentHelperTr.localPosition = Vector3.zero;
-										string rel = agent2.relationships.GetRel(this.agent);
-										float num5 = Vector2.Distance(this.agent.tr.position, agent2.tr.position);
-										if (agent2.go == this.agent.interactionHelper.highlightedObject && (rel == "Hateful" || rel == "Annoyed"))
-										{
-											agent = agent2;
-											break;
-										}
-										if (num5 < num)
-										{
-											agent = agent2;
-											num = num5;
-										}
-									}
-									agent2.agentHelperTr.localPosition = Vector3.zero;
-								}
-							}
-						}
-						return agent;
-					}
-					catch
-					{
-						Debug.LogError("Bite error");
-						goto IL_1001;
-					}
+					goto IL_059A;
 				}
-			}
-			else if (num4 <= 3200209426U)
-			{
-				if (num4 != 2061591163U)
-				{
-					if (num4 != 3200209426U)
-					{
-						goto IL_0FFF;
-					}
-					if (!(specialAbility == "Toss"))
-					{
-						goto IL_0FFF;
-					}
-					try
-					{
-						for (int j = 0; j < this.agent.interactionHelper.TriggerList.Count; j++)
-						{
-							if (this.agent.interactionHelper.TriggerList[j].CompareTag("ObjectRealSprite"))
-							{
-								ObjectReal objectReal2;
-								if (this.agent.interactionHelper.TriggerList[j].name.Contains("ExtraSprite"))
-								{
-									objectReal2 = this.agent.interactionHelper.TriggerList[j].transform.parent.transform.parent.GetComponent<ObjectReal>();
-								}
-								else
-								{
-									objectReal2 = this.agent.interactionHelper.TriggerList[j].transform.parent.GetComponent<ObjectReal>();
-								}
-								if (objectReal2.pickUppable && objectReal2.fire == null && !objectReal2.destroying && !objectReal2.tempNoInteractions && this.agent.agentSpriteTransform.localScale.x == 1f && objectReal2.go.activeSelf)
-								{
-									float num6 = Vector2.Distance(this.agent.tr.position, objectReal2.tr.position);
-									if (num6 < num2 && this.agent.movement.HasLOSObjectInteract(objectReal2.objectSprite.go))
-									{
-										objectReal = objectReal2;
-										num2 = num6;
-									}
-								}
-							}
-						}
-						return objectReal;
-					}
-					catch
-					{
-						Debug.LogError("Toss error");
-						goto IL_1001;
-					}
-					goto IL_0FFF;
-				}
-				else if (!(specialAbility == "Cannibalize"))
-				{
-					goto IL_0FFF;
-				}
-			}
-			else if (num4 != 3428428504U)
-			{
-				if (num4 != 3474116847U)
-				{
-					goto IL_0FFF;
-				}
-				if (!(specialAbility == "Possess"))
-				{
-					goto IL_0FFF;
-				}
-				goto IL_0B82;
 			}
 			else
 			{
-				if (!(specialAbility == "MechTransform"))
+				if (!(specialAbility == "Bite"))
 				{
-					goto IL_0FFF;
+					goto IL_0FF8;
 				}
-				goto IL_0A4E;
-			}
-			try
-			{
-				for (int k = 0; k < this.agent.interactionHelper.TriggerList.Count; k++)
+				try
 				{
-					if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
+					for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
 					{
-						Agent agent3 = this.agent.interactionHelper.TriggerList[k].GetComponent<ObjectSprite>().agent;
-						if (agent3.dead && !this.agent.ghost && !agent3.disappeared && agent3.isPlayer == 0 && this.agent.movement.HasLOSObject(agent3, "360", false, true) && !agent3.inhuman && !agent3.mechEmpty && !agent3.preventsMindControl && !agent3.cantCannibalize && agent3.fire == null && !agent3.resurrect && (!agent3.arrested || !agent3.knockedOut) && agent3.go.activeSelf && !agent3.oma.bodyGuarded)
+						if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
 						{
-							agent3.relationships.GetRel(this.agent);
-							float num7 = Vector2.Distance(this.agent.tr.position, agent3.tr.position);
-							if (num7 < num3)
+							Agent agent2 = this.agent.interactionHelper.TriggerList[i].GetComponent<ObjectSprite>().agent;
+							if (!agent2.dead && !agent2.ghost && !this.agent.ghost && !agent2.hologram && agent2.go.activeSelf && (!agent2.movement.HasLOSObjectBehind(this.agent) || agent2.sleeping) && (!(agent2.mostRecentGoal == "Battle") || !(agent2.opponent == this.agent)) && !agent2.melee.attackAnimPlaying && !agent2.inhuman && !agent2.zombified && !agent2.mechFilled && !agent2.mechEmpty && (agent2.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(agent2, "360", false, true))
 							{
-								if (agent3.go == this.agent.interactionHelper.highlightedObject)
+								agent2.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+								if (!this.gc.tileInfo.IsOverlapping(agent2.agentHelperTr.position, "Wall") || agent2.sleeping)
 								{
-									agent = agent3;
-									break;
+									agent2.agentHelperTr.localPosition = Vector3.zero;
+									string rel = agent2.relationships.GetRel(this.agent);
+									float num5 = Vector2.Distance(this.agent.tr.position, agent2.tr.position);
+									if (agent2.go == this.agent.interactionHelper.highlightedObject && (rel == "Hateful" || rel == "Annoyed"))
+									{
+										agent = agent2;
+										break;
+									}
+									if (num5 < num)
+									{
+										agent = agent2;
+										num = num5;
+									}
 								}
-								if (num7 < num)
+								agent2.agentHelperTr.localPosition = Vector3.zero;
+							}
+						}
+					}
+					return agent;
+				}
+				catch
+				{
+					Debug.LogError("Bite error");
+					goto IL_0FFA;
+				}
+			}
+		}
+		else if (num4 <= 3200209426U)
+		{
+			if (num4 != 2061591163U)
+			{
+				if (num4 != 3200209426U)
+				{
+					goto IL_0FF8;
+				}
+				if (!(specialAbility == "Toss"))
+				{
+					goto IL_0FF8;
+				}
+				try
+				{
+					for (int j = 0; j < this.agent.interactionHelper.TriggerList.Count; j++)
+					{
+						if (this.agent.interactionHelper.TriggerList[j].CompareTag("ObjectRealSprite"))
+						{
+							ObjectReal objectReal2;
+							if (this.agent.interactionHelper.TriggerList[j].name.Contains("ExtraSprite"))
+							{
+								objectReal2 = this.agent.interactionHelper.TriggerList[j].transform.parent.transform.parent.GetComponent<ObjectReal>();
+							}
+							else
+							{
+								objectReal2 = this.agent.interactionHelper.TriggerList[j].transform.parent.GetComponent<ObjectReal>();
+							}
+							if (objectReal2.pickUppable && objectReal2.fire == null && !objectReal2.destroying && !objectReal2.tempNoInteractions && this.agent.agentSpriteTransform.localScale.x == 1f && objectReal2.go.activeSelf)
+							{
+								float num6 = Vector2.Distance(this.agent.tr.position, objectReal2.tr.position);
+								if (num6 < num2 && this.agent.movement.HasLOSObjectInteract(objectReal2.objectSprite.go))
 								{
-									agent = agent3;
-									num = num7;
+									objectReal = objectReal2;
+									num2 = num6;
 								}
 							}
 						}
 					}
+					return objectReal;
 				}
-				return agent;
-			}
-			catch
-			{
-				Debug.LogError("Cannibalize error");
-				goto IL_1001;
-			}
-			IL_05A1:
-			try
-			{
-				for (int l = 0; l < this.agent.interactionHelper.TriggerList.Count; l++)
+				catch
 				{
-					if (this.agent.interactionHelper.TriggerList[l].CompareTag("AgentSprite"))
+					Debug.LogError("Toss error");
+					goto IL_0FFA;
+				}
+				goto IL_0FF8;
+			}
+			else if (!(specialAbility == "Cannibalize"))
+			{
+				goto IL_0FF8;
+			}
+		}
+		else if (num4 != 3428428504U)
+		{
+			if (num4 != 3474116847U)
+			{
+				goto IL_0FF8;
+			}
+			if (!(specialAbility == "Possess"))
+			{
+				goto IL_0FF8;
+			}
+			goto IL_0B7B;
+		}
+		else
+		{
+			if (!(specialAbility == "MechTransform"))
+			{
+				goto IL_0FF8;
+			}
+			goto IL_0A47;
+		}
+		try
+		{
+			for (int k = 0; k < this.agent.interactionHelper.TriggerList.Count; k++)
+			{
+				if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
+				{
+					Agent agent3 = this.agent.interactionHelper.TriggerList[k].GetComponent<ObjectSprite>().agent;
+					if (agent3.dead && !this.agent.ghost && !agent3.disappeared && agent3.isPlayer == 0 && this.agent.movement.HasLOSObject(agent3, "360", false, true) && !agent3.inhuman && !agent3.mechEmpty && !agent3.preventsMindControl && !agent3.cantCannibalize && agent3.fire == null && !agent3.resurrect && (!agent3.arrested || !agent3.knockedOut) && agent3.go.activeSelf && !agent3.oma.bodyGuarded)
 					{
-						Agent agent4 = this.agent.interactionHelper.TriggerList[l].GetComponent<ObjectSprite>().agent;
-						if (!agent4.dead && !agent4.ghost && !this.agent.ghost && !agent4.hologram && (!(agent4.mostRecentGoal == "Battle") || !(agent4.opponent == this.agent)) && agent4.isPlayer == 0 && !agent4.inhuman && !agent4.mechEmpty && (agent4.statusEffects.hasStatusEffect("Electrocuted") || agent4.statusEffects.hasStatusEffect("Dizzy") || agent4.statusEffects.hasStatusEffect("DizzyB") || agent4.statusEffects.hasStatusEffect("Frozen")) && this.agent.movement.HasLOSObject(agent4, "360", false, true) && agent4.slaveOwners.Count == 0 && !agent4.oma.bodyGuarded && agent4.go.activeSelf)
+						agent3.relationships.GetRel(this.agent);
+						float num7 = Vector2.Distance(this.agent.tr.position, agent3.tr.position);
+						if (num7 < num3)
 						{
-							string rel2 = agent4.relationships.GetRel(this.agent);
-							float num8 = Vector2.Distance(this.agent.tr.position, agent4.tr.position);
-							if (agent4.go == this.agent.interactionHelper.highlightedObject && (rel2 == "Hateful" || rel2 == "Annoyed"))
+							if (agent3.go == this.agent.interactionHelper.highlightedObject)
 							{
-								agent = agent4;
+								agent = agent3;
 								break;
 							}
-							if (num8 < num)
+							if (num7 < num)
 							{
-								agent = agent4;
-								num = num8;
+								agent = agent3;
+								num = num7;
 							}
 						}
-					}
-				}
-				return agent;
-			}
-			catch
-			{
-				Debug.LogError("Enslave error");
-				goto IL_1001;
-			}
-			IL_07DA:
-			try
-			{
-				for (int m = 0; m < this.agent.interactionHelper.TriggerList.Count; m++)
-				{
-					if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
-					{
-						Agent agent5 = this.agent.interactionHelper.TriggerList[m].GetComponent<ObjectSprite>().agent;
-						if (!agent5.dead && !agent5.ghost && !this.agent.ghost && !agent5.hologram && !agent5.mechEmpty && !agent5.butlerBot && (!(agent5.mostRecentGoal == "Battle") || !(agent5.opponent == this.agent)) && agent5.isPlayer == 0 && (!agent5.enforcer || !this.hasTrait("TheLaw") || !agent5.statusEffects.IsInnocent(this.agent)) && !agent5.inhuman && (!agent5.zombified || this.gc.challenges.Contains("ZombiesWelcome")) && !agent5.melee.attackAnimPlaying && !agent5.statusEffects.hasStatusEffect("Invincible") && !agent5.hasGettingBitByAgent && !agent5.hasGettingArrestedByAgent && !agent5.oma.bodyGuarded && this.agent.movement.HasLOSObject(agent5, "360", false, true) && agent5.go.activeSelf)
-						{
-							string rel3 = agent5.relationships.GetRel(this.agent);
-							float num9 = Vector2.Distance(this.agent.tr.position, agent5.tr.position);
-							if (agent5.go == this.agent.interactionHelper.highlightedObject && (rel3 == "Hateful" || rel3 == "Annoyed"))
-							{
-								agent = agent5;
-								break;
-							}
-							if (num9 < num)
-							{
-								agent = agent5;
-								num = num9;
-							}
-						}
-					}
-				}
-				return agent;
-			}
-			catch
-			{
-				Debug.LogError("Handcuffs error");
-				goto IL_1001;
-			}
-			IL_0A4E:
-			try
-			{
-				for (int n = 0; n < this.agent.interactionHelper.TriggerList.Count; n++)
-				{
-					if (this.agent.interactionHelper.TriggerList[n].CompareTag("AgentSprite"))
-					{
-						Agent agent6 = this.agent.interactionHelper.TriggerList[n].GetComponent<ObjectSprite>().agent;
-						if (agent6.mechEmpty && !agent6.fellInHole && !agent6.jumped && this.agent.movement.HasLOSObject(agent6, "360", false, true) && agent6.go.activeSelf)
-						{
-							float num10 = Vector2.Distance(this.agent.tr.position, agent6.tr.position);
-							if (agent6.go == this.agent.interactionHelper.highlightedObject)
-							{
-								agent = agent6;
-								break;
-							}
-							if (num10 < num)
-							{
-								agent = agent6;
-								num = num10;
-							}
-						}
-					}
-				}
-				return agent;
-			}
-			catch
-			{
-				Debug.LogError("MechTransform error");
-				goto IL_1001;
-			}
-			IL_0B82:
-			for (int num11 = 0; num11 < this.agent.interactionHelper.TriggerList.Count; num11++)
-			{
-				if (this.agent.interactionHelper.TriggerList[num11].CompareTag("AgentSprite"))
-				{
-					Agent agent7 = this.agent.interactionHelper.TriggerList[num11].GetComponent<ObjectSprite>().agent;
-					if (!agent7.dead && !agent7.ghost && !this.agent.ghost && !agent7.hologram && !agent7.inhuman && !agent7.mechEmpty && !agent7.preventsMindControl && (!agent7.movement.HasLOSObjectBehind(this.agent) || agent7.sleeping) && agent7.isPlayer == 0 && agent7.bitingAgent == null && agent7.agentName != "WerewolfB" && (!(agent7.agentName == "Gorilla") || !agent7.statusEffects.hasTrait("Diminutive")) && !agent7.shapeShifter && !agent7.oma.bodyGuarded && agent7.go.activeSelf && (!(agent7.mostRecentGoal == "Battle") || !(agent7.opponent == this.agent)) && (this.agent.movement.HasLOSObject(agent7, "360", false, true) || agent7.sleeping || agent7.oma.sittingDir != 0))
-					{
-						agent7.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-						if (!this.gc.tileInfo.IsOverlapping(agent7.agentHelperTr.position, "Wall") || agent7.sleeping)
-						{
-							agent7.agentHelperTr.localPosition = Vector3.zero;
-							string rel4 = agent7.relationships.GetRel(this.agent);
-							float num12 = Vector2.Distance(this.agent.tr.position, agent7.tr.position);
-							if (agent7.go == this.agent.interactionHelper.highlightedObject && (rel4 == "Hateful" || rel4 == "Annoyed"))
-							{
-								agent = agent7;
-								break;
-							}
-							if (num12 < num)
-							{
-								agent = agent7;
-								num = num12;
-							}
-						}
-						agent7.agentHelperTr.localPosition = Vector3.zero;
 					}
 				}
 			}
 			return agent;
-			IL_1001:
-			return null;
 		}
-		IL_0FFF:
+		catch
+		{
+			Debug.LogError("Cannibalize error");
+			goto IL_0FFA;
+		}
+		IL_059A:
+		try
+		{
+			for (int l = 0; l < this.agent.interactionHelper.TriggerList.Count; l++)
+			{
+				if (this.agent.interactionHelper.TriggerList[l].CompareTag("AgentSprite"))
+				{
+					Agent agent4 = this.agent.interactionHelper.TriggerList[l].GetComponent<ObjectSprite>().agent;
+					if (!agent4.dead && !agent4.ghost && !this.agent.ghost && !agent4.hologram && (!(agent4.mostRecentGoal == "Battle") || !(agent4.opponent == this.agent)) && agent4.isPlayer == 0 && !agent4.inhuman && !agent4.mechEmpty && (agent4.statusEffects.hasStatusEffect("Electrocuted") || agent4.statusEffects.hasStatusEffect("Dizzy") || agent4.statusEffects.hasStatusEffect("DizzyB") || agent4.statusEffects.hasStatusEffect("Frozen")) && this.agent.movement.HasLOSObject(agent4, "360", false, true) && agent4.slaveOwners.Count == 0 && !agent4.oma.bodyGuarded && agent4.go.activeSelf)
+					{
+						string rel2 = agent4.relationships.GetRel(this.agent);
+						float num8 = Vector2.Distance(this.agent.tr.position, agent4.tr.position);
+						if (agent4.go == this.agent.interactionHelper.highlightedObject && (rel2 == "Hateful" || rel2 == "Annoyed"))
+						{
+							agent = agent4;
+							break;
+						}
+						if (num8 < num)
+						{
+							agent = agent4;
+							num = num8;
+						}
+					}
+				}
+			}
+			return agent;
+		}
+		catch
+		{
+			Debug.LogError("Enslave error");
+			goto IL_0FFA;
+		}
+		IL_07D3:
+		try
+		{
+			for (int m = 0; m < this.agent.interactionHelper.TriggerList.Count; m++)
+			{
+				if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
+				{
+					Agent agent5 = this.agent.interactionHelper.TriggerList[m].GetComponent<ObjectSprite>().agent;
+					if (!agent5.dead && !agent5.ghost && !this.agent.ghost && !agent5.hologram && !agent5.mechEmpty && !agent5.butlerBot && (!(agent5.mostRecentGoal == "Battle") || !(agent5.opponent == this.agent)) && agent5.isPlayer == 0 && (!agent5.enforcer || !this.hasTrait("TheLaw") || !agent5.statusEffects.IsInnocent(this.agent)) && !agent5.inhuman && (!agent5.zombified || this.gc.challenges.Contains("ZombiesWelcome")) && !agent5.melee.attackAnimPlaying && !agent5.statusEffects.hasStatusEffect("Invincible") && !agent5.hasGettingBitByAgent && !agent5.hasGettingArrestedByAgent && !agent5.oma.bodyGuarded && this.agent.movement.HasLOSObject(agent5, "360", false, true) && agent5.go.activeSelf)
+					{
+						string rel3 = agent5.relationships.GetRel(this.agent);
+						float num9 = Vector2.Distance(this.agent.tr.position, agent5.tr.position);
+						if (agent5.go == this.agent.interactionHelper.highlightedObject && (rel3 == "Hateful" || rel3 == "Annoyed"))
+						{
+							agent = agent5;
+							break;
+						}
+						if (num9 < num)
+						{
+							agent = agent5;
+							num = num9;
+						}
+					}
+				}
+			}
+			return agent;
+		}
+		catch
+		{
+			Debug.LogError("Handcuffs error");
+			goto IL_0FFA;
+		}
+		IL_0A47:
+		try
+		{
+			for (int n = 0; n < this.agent.interactionHelper.TriggerList.Count; n++)
+			{
+				if (this.agent.interactionHelper.TriggerList[n].CompareTag("AgentSprite"))
+				{
+					Agent agent6 = this.agent.interactionHelper.TriggerList[n].GetComponent<ObjectSprite>().agent;
+					if (agent6.mechEmpty && !agent6.fellInHole && !agent6.jumped && this.agent.movement.HasLOSObject(agent6, "360", false, true) && agent6.go.activeSelf)
+					{
+						float num10 = Vector2.Distance(this.agent.tr.position, agent6.tr.position);
+						if (agent6.go == this.agent.interactionHelper.highlightedObject)
+						{
+							agent = agent6;
+							break;
+						}
+						if (num10 < num)
+						{
+							agent = agent6;
+							num = num10;
+						}
+					}
+				}
+			}
+			return agent;
+		}
+		catch
+		{
+			Debug.LogError("MechTransform error");
+			goto IL_0FFA;
+		}
+		IL_0B7B:
+		for (int num11 = 0; num11 < this.agent.interactionHelper.TriggerList.Count; num11++)
+		{
+			if (this.agent.interactionHelper.TriggerList[num11].CompareTag("AgentSprite"))
+			{
+				Agent agent7 = this.agent.interactionHelper.TriggerList[num11].GetComponent<ObjectSprite>().agent;
+				if (!agent7.dead && !agent7.ghost && !this.agent.ghost && !agent7.hologram && !agent7.inhuman && !agent7.mechEmpty && !agent7.preventsMindControl && (!agent7.movement.HasLOSObjectBehind(this.agent) || agent7.sleeping) && agent7.isPlayer == 0 && agent7.bitingAgent == null && agent7.agentName != "WerewolfB" && (!(agent7.agentName == "Gorilla") || !agent7.statusEffects.hasTrait("Diminutive")) && !agent7.shapeShifter && !agent7.oma.bodyGuarded && agent7.go.activeSelf && (!(agent7.mostRecentGoal == "Battle") || !(agent7.opponent == this.agent)) && (this.agent.movement.HasLOSObject(agent7, "360", false, true) || agent7.sleeping || agent7.oma.sittingDir != 0))
+				{
+					agent7.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+					if (!this.gc.tileInfo.IsOverlapping(agent7.agentHelperTr.position, "Wall") || agent7.sleeping)
+					{
+						agent7.agentHelperTr.localPosition = Vector3.zero;
+						string rel4 = agent7.relationships.GetRel(this.agent);
+						float num12 = Vector2.Distance(this.agent.tr.position, agent7.tr.position);
+						if (agent7.go == this.agent.interactionHelper.highlightedObject && (rel4 == "Hateful" || rel4 == "Annoyed"))
+						{
+							agent = agent7;
+							break;
+						}
+						if (num12 < num)
+						{
+							agent = agent7;
+							num = num12;
+						}
+					}
+					agent7.agentHelperTr.localPosition = Vector3.zero;
+				}
+			}
+		}
+		return agent;
+		IL_0FF8:
+		return null;
+		IL_0FFA:
 		return null;
 	}
 
@@ -18104,209 +17973,222 @@ public class StatusEffects : MonoBehaviour
 				if (this.gc.loadComplete && this.agent.specialAbilityIndicator != null && !this.agent.disappearedArcade && this.agent.inventory.buffDisplay.specialAbilitySlot != null && !this.agent.ghost)
 				{
 					string specialAbility = this.agent.specialAbility;
-					if (specialAbility != null)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbility);
+					if (num <= 1933255657U)
 					{
-						uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbility);
-						if (num <= 1933255657U)
+						if (num <= 498879471U)
 						{
-							if (num <= 498879471U)
+							if (num != 213595888U)
 							{
-								if (num != 213595888U)
+								if (num == 498879471U)
 								{
-									if (num == 498879471U)
+									if (specialAbility == "Bite")
 									{
-										if (specialAbility == "Bite")
+										bool flag = false;
+										if ((this.agent.health < this.agent.healthMax || this.agent.oma.superSpecialAbility || this.hasTrait("BiteFullHealth")) && this.agent.bitingAgent == null && this.CanShowSpecialAbilityIndicator())
 										{
-											bool flag = false;
-											if ((this.agent.health < this.agent.healthMax || this.agent.oma.superSpecialAbility || this.hasTrait("BiteFullHealth")) && this.agent.bitingAgent == null && this.CanShowSpecialAbilityIndicator())
+											Agent agent = (Agent)this.FindSpecialAbilityObject();
+											if (agent != null)
 											{
-												Agent agent = (Agent)this.FindSpecialAbilityObject();
-												if (agent != null)
-												{
-													this.agent.specialAbilityIndicator.ShowIndicator(agent, "Bite");
-													flag = true;
-												}
+												this.agent.specialAbilityIndicator.ShowIndicator(agent, "Bite");
+												flag = true;
 											}
-											if (!flag)
-											{
-												this.agent.specialAbilityIndicator.Revert();
-											}
+										}
+										if (!flag)
+										{
+											this.agent.specialAbilityIndicator.Revert();
 										}
 									}
 								}
-								else if (specialAbility == "ChloroformHankie")
+							}
+							else if (specialAbility == "ChloroformHankie")
+							{
+								bool flag2 = false;
+								if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
 								{
-									bool flag2 = false;
-									if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
+									Agent agent2 = this.CanSpecialAttack(false);
+									if (agent2 != null)
 									{
-										Agent agent2 = this.CanSpecialAttack(false);
-										if (agent2 != null)
-										{
-											this.agent.specialAbilityIndicator.ShowIndicator(agent2, "Chloroform");
-											flag2 = true;
-										}
-										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+										this.agent.specialAbilityIndicator.ShowIndicator(agent2, "Chloroform");
+										flag2 = true;
 									}
-									if (!flag2)
+									this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+								}
+								if (!flag2)
+								{
+									this.agent.specialAbilityIndicator.Revert();
+								}
+							}
+						}
+						else if (num != 897408417U)
+						{
+							if (num == 1933255657U)
+							{
+								if (specialAbility == "Handcuffs")
+								{
+									bool flag3 = false;
+									if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
+									{
+										Agent agent3 = (Agent)this.FindSpecialAbilityObject();
+										if (agent3 != null)
+										{
+											if (agent3.statusEffects.IsInnocent(this.agent) && !this.agent.oma.superSpecialAbility)
+											{
+												this.agent.specialAbilityIndicator.ShowIndicator(agent3, "Handcuffs", "Innocent");
+											}
+											else
+											{
+												this.agent.specialAbilityIndicator.ShowIndicator(agent3, "Handcuffs", "Guilty");
+											}
+											flag3 = true;
+										}
+									}
+									if (!flag3)
 									{
 										this.agent.specialAbilityIndicator.Revert();
 									}
 								}
 							}
-							else if (num != 897408417U)
+						}
+						else if (specialAbility == "Enslave")
+						{
+							bool flag4 = false;
+							if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
 							{
-								if (num == 1933255657U)
+								Agent agent4 = (Agent)this.FindSpecialAbilityObject();
+								if (agent4 != null)
 								{
-									if (specialAbility == "Handcuffs")
-									{
-										bool flag3 = false;
-										if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
-										{
-											Agent agent3 = (Agent)this.FindSpecialAbilityObject();
-											if (agent3 != null)
-											{
-												if (agent3.statusEffects.IsInnocent(this.agent) && !this.agent.oma.superSpecialAbility)
-												{
-													this.agent.specialAbilityIndicator.ShowIndicator(agent3, "Handcuffs", "Innocent");
-												}
-												else
-												{
-													this.agent.specialAbilityIndicator.ShowIndicator(agent3, "Handcuffs", "Guilty");
-												}
-												flag3 = true;
-											}
-										}
-										if (!flag3)
-										{
-											this.agent.specialAbilityIndicator.Revert();
-										}
-									}
+									this.agent.specialAbilityIndicator.ShowIndicator(agent4, "Enslave");
+									flag4 = true;
 								}
 							}
-							else if (specialAbility == "Enslave")
+							if (!flag4)
 							{
-								bool flag4 = false;
-								if (this.agent.arrestingAgent == null && this.CanShowSpecialAbilityIndicator())
+								this.agent.specialAbilityIndicator.Revert();
+							}
+						}
+					}
+					else if (num <= 3200209426U)
+					{
+						if (num != 2061591163U)
+						{
+							if (num == 3200209426U)
+							{
+								if (specialAbility == "Toss")
 								{
-									Agent agent4 = (Agent)this.FindSpecialAbilityObject();
-									if (agent4 != null)
+									bool flag5 = false;
+									if (this.agent.hoistingObject == null && this.CanShowSpecialAbilityIndicator())
 									{
-										this.agent.specialAbilityIndicator.ShowIndicator(agent4, "Enslave");
-										flag4 = true;
+										ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
+										if (objectReal != null)
+										{
+											flag5 = true;
+											this.agent.specialAbilityIndicator.ShowIndicator(objectReal, "Toss");
+										}
 									}
-								}
-								if (!flag4)
-								{
-									this.agent.specialAbilityIndicator.Revert();
+									if (!flag5)
+									{
+										this.agent.specialAbilityIndicator.Revert();
+									}
 								}
 							}
 						}
-						else if (num <= 3200209426U)
+						else if (specialAbility == "Cannibalize")
 						{
-							if (num != 2061591163U)
+							bool flag6 = false;
+							if (this.agent.bitingAgent == null && this.CanShowSpecialAbilityIndicator())
 							{
-								if (num == 3200209426U)
+								Agent agent5 = (Agent)this.FindSpecialAbilityObject();
+								if (agent5 != null && (this.agent.health < this.agent.healthMax || (agent5.agentName == this.agent.oma.bigQuestTarget1 && this.agent.oma.bigQuestObjectCount == 0)))
 								{
-									if (specialAbility == "Toss")
-									{
-										bool flag5 = false;
-										if (this.agent.hoistingObject == null && this.CanShowSpecialAbilityIndicator())
-										{
-											ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
-											if (objectReal != null)
-											{
-												flag5 = true;
-												this.agent.specialAbilityIndicator.ShowIndicator(objectReal, "Toss");
-											}
-										}
-										if (!flag5)
-										{
-											this.agent.specialAbilityIndicator.Revert();
-										}
-									}
+									this.agent.specialAbilityIndicator.ShowIndicator(agent5, "Cannibalize");
+									flag6 = true;
 								}
 							}
-							else if (specialAbility == "Cannibalize")
+							if (!flag6)
 							{
-								bool flag6 = false;
-								if (this.agent.bitingAgent == null && this.CanShowSpecialAbilityIndicator())
+								this.agent.specialAbilityIndicator.Revert();
+							}
+						}
+					}
+					else if (num != 3293489385U)
+					{
+						if (num != 3428428504U)
+						{
+							if (num == 3474116847U)
+							{
+								if (specialAbility == "Possess")
 								{
-									Agent agent5 = (Agent)this.FindSpecialAbilityObject();
-									if (agent5 != null && (this.agent.health < this.agent.healthMax || (agent5.agentName == this.agent.oma.bigQuestTarget1 && this.agent.oma.bigQuestObjectCount == 0)))
+									bool flag7 = false;
+									if (!this.agent.possessing && this.CanShowSpecialAbilityIndicator())
 									{
-										this.agent.specialAbilityIndicator.ShowIndicator(agent5, "Cannibalize");
-										flag6 = true;
+										Agent agent6 = (Agent)this.FindSpecialAbilityObject();
+										if (agent6 != null)
+										{
+											flag7 = true;
+											this.agent.specialAbilityIndicator.ShowIndicator(agent6, "Possess");
+										}
 									}
-								}
-								if (!flag6)
-								{
-									this.agent.specialAbilityIndicator.Revert();
+									if (!flag7)
+									{
+										this.agent.specialAbilityIndicator.Revert();
+									}
 								}
 							}
 						}
-						else if (num != 3293489385U)
+						else if (specialAbility == "MechTransform")
 						{
-							if (num != 3428428504U)
+							bool flag8 = false;
+							if (this.agent.arrestingAgent == null && this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
 							{
-								if (num == 3474116847U)
+								Agent agent7 = (Agent)this.FindSpecialAbilityObject();
+								if (agent7 != null)
 								{
-									if (specialAbility == "Possess")
-									{
-										bool flag7 = false;
-										if (!this.agent.possessing && this.CanShowSpecialAbilityIndicator())
-										{
-											Agent agent6 = (Agent)this.FindSpecialAbilityObject();
-											if (agent6 != null)
-											{
-												flag7 = true;
-												this.agent.specialAbilityIndicator.ShowIndicator(agent6, "Possess");
-											}
-										}
-										if (!flag7)
-										{
-											this.agent.specialAbilityIndicator.Revert();
-										}
-									}
+									this.agent.specialAbilityIndicator.ShowIndicator(agent7, "MechTransform");
+									flag8 = true;
 								}
 							}
-							else if (specialAbility == "MechTransform")
+							if (!flag8)
 							{
-								bool flag8 = false;
-								if (this.agent.arrestingAgent == null && this.agent.inventory.equippedSpecialAbility.invItemCount == 0 && this.CanShowSpecialAbilityIndicator())
-								{
-									Agent agent7 = (Agent)this.FindSpecialAbilityObject();
-									if (agent7 != null)
-									{
-										this.agent.specialAbilityIndicator.ShowIndicator(agent7, "MechTransform");
-										flag8 = true;
-									}
-								}
-								if (!flag8)
-								{
-									this.agent.specialAbilityIndicator.Revert();
-								}
+								this.agent.specialAbilityIndicator.Revert();
 							}
 						}
-						else if (specialAbility == "InvisibleLimitedItem")
+					}
+					else if (specialAbility == "InvisibleLimitedItem")
+					{
+						if (this.agent.invisible)
 						{
-							if (this.agent.invisible)
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+						}
+						else if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
+						{
+							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+						}
+						else if (this.CanShowSpecialAbilityIndicator())
+						{
+							bool flag9 = true;
+							for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 							{
-								this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-							}
-							else if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
-							{
-								this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-							}
-							else if (this.CanShowSpecialAbilityIndicator())
-							{
-								bool flag9 = true;
-								for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
+								Agent agent8 = this.gc.activeBrainAgentList[i];
+								if (agent8 != this.agent && !agent8.dead)
 								{
-									Agent agent8 = this.gc.activeBrainAgentList[i];
-									if (agent8 != this.agent && !agent8.dead)
+									Relationship relationship = agent8.relationships.GetRelationship(this.agent);
+									if (relationship.HasLOS("") && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent8.employer != this.agent && !agent8.oma.hidden)
 									{
-										Relationship relationship = agent8.relationships.GetRelationship(this.agent);
-										if (relationship.HasLOS("") && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent8.employer != this.agent && !agent8.oma.hidden)
+										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+										flag9 = false;
+										break;
+									}
+								}
+							}
+							if (flag9)
+							{
+								for (int j = 0; j < this.gc.objectRealList.Count; j++)
+								{
+									if (this.gc.objectRealList[j].objectName == "SecurityCam")
+									{
+										SecurityCam securityCam = (SecurityCam)this.gc.objectRealList[j];
+										if (securityCam.agentsInView.Contains(this.agent) && !securityCam.destroyed && securityCam.functional)
 										{
 											this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
 											flag9 = false;
@@ -18314,26 +18196,10 @@ public class StatusEffects : MonoBehaviour
 										}
 									}
 								}
-								if (flag9)
-								{
-									for (int j = 0; j < this.gc.objectRealList.Count; j++)
-									{
-										if (this.gc.objectRealList[j].objectName == "SecurityCam")
-										{
-											SecurityCam securityCam = (SecurityCam)this.gc.objectRealList[j];
-											if (securityCam.agentsInView.Contains(this.agent) && !securityCam.destroyed && securityCam.functional)
-											{
-												this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-												flag9 = false;
-												break;
-											}
-										}
-									}
-								}
-								if (flag9)
-								{
-									this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
-								}
+							}
+							if (flag9)
+							{
+								this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
 							}
 						}
 					}
@@ -18350,247 +18216,46 @@ public class StatusEffects : MonoBehaviour
 		if (!this.agent.ghost && !this.agent.teleporting)
 		{
 			string specialAbility = this.agent.specialAbility;
-			if (specialAbility != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbility);
+			if (num <= 2061591163U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbility);
-				if (num <= 2061591163U)
+				if (num <= 897408417U)
 				{
-					if (num <= 897408417U)
+					if (num <= 498879471U)
 					{
-						if (num <= 498879471U)
+						if (num != 459617651U)
 						{
-							if (num != 459617651U)
+							if (num == 498879471U)
 							{
-								if (num == 498879471U)
-								{
-									if (specialAbility == "Bite")
-									{
-										if (this.agent.bitingAgent == null)
-										{
-											Agent agent = (Agent)this.FindSpecialAbilityObject();
-											if (agent != null)
-											{
-												if (this.agent.health >= this.agent.healthMax && !this.agent.oma.superSpecialAbility && !this.hasTrait("BiteFullHealth"))
-												{
-													this.agent.SayDialogue("FullOfBlood");
-													this.gc.audioHandler.Play(this.agent, "CantDo");
-												}
-												else
-												{
-													if (agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
-													{
-														this.ExitBox(false);
-														this.RemoveInvisibleLimited();
-														this.agent.movement.RotateToObject(agent);
-														this.agent.SetBitingAgent(agent);
-														this.gc.audioHandler.Play(this.agent, "Bite");
-														this.StartBiting(agent);
-														if (this.gc.serverPlayer)
-														{
-															this.biteCoroutine = base.StartCoroutine(this.Bite(agent));
-														}
-														else
-														{
-															this.agent.objectMult.SpecialAbility("Bite", agent);
-														}
-														return true;
-													}
-													this.gc.audioHandler.Play(this.agent, "CantDo");
-												}
-											}
-											else
-											{
-												this.gc.audioHandler.Play(this.agent, "CantDo");
-											}
-										}
-									}
-								}
-							}
-							else if (specialAbility == "TutorialAbility")
-							{
-								this.gc.audioHandler.Play(this.agent, "AgentAnnoyed");
-								this.agent.SayDialogue("TutorialAbility");
-								this.gc.tutorial.UsedSpecialAbility();
-								return true;
-							}
-						}
-						else if (num != 545708802U)
-						{
-							if (num != 687721318U)
-							{
-								if (num == 897408417U)
-								{
-									if (specialAbility == "Enslave")
-									{
-										if (this.agent.arrestingAgent == null)
-										{
-											Agent agent2 = (Agent)this.FindSpecialAbilityObject();
-											if (agent2 != null)
-											{
-												if (agent2.gettingArrestedByAgent == null && agent2.objectMult.gettingBitByAgent == null)
-												{
-													bool flag = true;
-													if (agent2.employer != this.agent && !this.agent.CanHaveMoreFollowers(true, true))
-													{
-														flag = false;
-													}
-													if (flag)
-													{
-														this.ExitBox(false);
-														this.StartEnslave(agent2);
-														if (this.gc.serverPlayer)
-														{
-															base.StartCoroutine(this.Enslave());
-														}
-														else
-														{
-															this.agent.objectMult.SpecialAbility("Enslave", agent2);
-														}
-														return true;
-													}
-													this.gc.audioHandler.Play(this.agent, "CantDo");
-												}
-												else
-												{
-													this.gc.audioHandler.Play(this.agent, "CantDo");
-												}
-											}
-											else
-											{
-												this.gc.audioHandler.Play(this.agent, "CantDo");
-											}
-										}
-									}
-								}
-							}
-							else if (specialAbility == "Joke")
-							{
-								if (!this.makingJoke)
-								{
-									if (this.gc.serverPlayer)
-									{
-										base.StartCoroutine(this.Joke());
-									}
-									else
-									{
-										this.agent.objectMult.SpecialAbility("Joke", null);
-									}
-									return true;
-								}
-							}
-						}
-						else if (specialAbility == "MindControl")
-						{
-							if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
-							{
-								this.agent.inventory.equippedSpecialAbility.invItemCount = 4;
-								this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-								bool flag2 = true;
-								for (int i = 0; i < this.gc.agentList.Count; i++)
-								{
-									if (this.gc.agentList[i].oma.mindControlled && this.gc.agentList[i].mindControlAgent == this.agent)
-									{
-										flag2 = false;
-										break;
-									}
-								}
-								if (flag2)
-								{
-									this.gc.audioHandler.Play(this.agent, "MindControlFire");
-									this.agent.gun.spawnBullet(bulletStatus.MindControl, null, -1, true);
-									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-									if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-									{
-										this.gc.ScreenBump(2f, 30, this.agent);
-									}
-									this.gc.alienFX.FireGun(this.agent);
-									this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
-									if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
-									{
-										this.agent.melee.meleeContainerMovement.RotateToMouseTrOffset(this.agent.agentCamera.actualCamera);
-										this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
-									}
-									else if (this.agent.target.AttackTowardTarget())
-									{
-										this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.tr.eulerAngles.z + 90f);
-									}
-								}
-								else
-								{
-									this.agent.relationships.StopAgentsUnderMindControl();
-								}
-								return true;
-							}
-							this.gc.audioHandler.Play(this.agent, "CantDo");
-						}
-					}
-					else if (num <= 1741773036U)
-					{
-						if (num != 1624700090U)
-						{
-							if (num == 1741773036U)
-							{
-								if (specialAbility == "Lunge")
-								{
-									if (!this.agent.objectMult.chargingSpecialLunge)
-									{
-										this.agent.objectMult.chargingSpecialLunge = true;
-										this.agent.gun.HideGun();
-										this.gc.audioHandler.Play(this.agent, "LungePrepare");
-										return true;
-									}
-								}
-							}
-						}
-						else if (specialAbility == "Stomp")
-						{
-							if (this.agent.underWater)
-							{
-								this.gc.audioHandler.Play(this.agent, "CantDo");
-							}
-							else if (!this.agent.jumped && !this.agent.melee.attackAnimPlaying)
-							{
-								this.agent.stomping = true;
-								this.agent.Jump();
-								return true;
-							}
-						}
-					}
-					else if (num != 1933255657U)
-					{
-						if (num != 2056724609U)
-						{
-							if (num == 2061591163U)
-							{
-								if (specialAbility == "Cannibalize")
+								if (specialAbility == "Bite")
 								{
 									if (this.agent.bitingAgent == null)
 									{
-										Agent agent3 = (Agent)this.FindSpecialAbilityObject();
-										if (agent3 != null)
+										Agent agent = (Agent)this.FindSpecialAbilityObject();
+										if (agent != null)
 										{
-											if (this.agent.health >= this.agent.healthMax && (!(agent3.agentName == this.agent.oma.bigQuestTarget1) || this.agent.oma.bigQuestObjectCount != 0))
+											if (this.agent.health >= this.agent.healthMax && !this.agent.oma.superSpecialAbility && !this.hasTrait("BiteFullHealth"))
 											{
-												this.agent.SayDialogue("CannibalizeFull");
+												this.agent.SayDialogue("FullOfBlood");
 												this.gc.audioHandler.Play(this.agent, "CantDo");
 											}
 											else
 											{
-												if (agent3.objectMult.gettingBitByAgent == null)
+												if (agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
 												{
 													this.ExitBox(false);
 													this.RemoveInvisibleLimited();
-													this.agent.movement.RotateToObject(agent3);
-													this.agent.SetBitingAgent(agent3);
-													this.gc.audioHandler.Play(this.agent, "BiteCannibal");
-													this.StartCannibalizing(agent3);
+													this.agent.movement.RotateToObject(agent);
+													this.agent.SetBitingAgent(agent);
+													this.gc.audioHandler.Play(this.agent, "Bite");
+													this.StartBiting(agent);
 													if (this.gc.serverPlayer)
 													{
-														this.cannibalizeCoroutine = base.StartCoroutine(this.Cannibalize(agent3));
+														this.biteCoroutine = base.StartCoroutine(this.Bite(agent));
 													}
 													else
 													{
-														this.agent.objectMult.SpecialAbility("Cannibalize", agent3);
+														this.agent.objectMult.SpecialAbility("Bite", agent);
 													}
 													return true;
 												}
@@ -18605,203 +18270,194 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						else if (specialAbility == "ZombieSpit")
+						else if (specialAbility == "TutorialAbility")
 						{
-							if (!this.agent.objectMult.chargingSpecialLunge)
-							{
-								this.agent.objectMult.chargingSpecialLunge = true;
-								this.agent.gun.HideGun();
-								this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
-								return true;
-							}
-						}
-					}
-					else if (specialAbility == "Handcuffs")
-					{
-						if (this.agent.arrestingAgent == null)
-						{
-							Agent agent4 = (Agent)this.FindSpecialAbilityObject();
-							if (agent4 != null)
-							{
-								if (agent4.gettingArrestedByAgent == null && agent4.objectMult.gettingBitByAgent == null)
-								{
-									this.ExitBox(false);
-									this.StartArrest(agent4);
-									if (this.gc.serverPlayer)
-									{
-										base.StartCoroutine(this.Arrest());
-									}
-									else
-									{
-										this.agent.objectMult.SpecialAbility("Arrest", agent4);
-									}
-									return true;
-								}
-								this.gc.audioHandler.Play(this.agent, "CantDo");
-							}
-							else
-							{
-								this.gc.audioHandler.Play(this.agent, "CantDo");
-							}
-						}
-					}
-				}
-				else if (num <= 3293489385U)
-				{
-					if (num <= 2391385820U)
-					{
-						if (num != 2288292173U)
-						{
-							if (num == 2391385820U)
-							{
-								if (specialAbility == "ProtectiveShell")
-								{
-									if (!this.agent.objectMult.chargingSpecialLunge && this.agent.inventory.equippedSpecialAbility.invItemCount > 15)
-									{
-										this.agent.objectMult.chargingSpecialLunge = true;
-										this.gc.audioHandler.Play(this.agent, "ProtectiveShell");
-										return true;
-									}
-									this.gc.audioHandler.Play(this.agent, "CantDo");
-								}
-							}
-						}
-						else if (specialAbility == "Laptop")
-						{
-							if (this.agent.mainGUI.targetItem != null && this.agent.controllerType != "Keyboard")
-							{
-								if (this.agent.mainGUI.targetItem.invItemName == "Laptop")
-								{
-									this.agent.mainGUI.invInterface.HideTarget();
-									this.gc.audioHandler.Play(this.agent, "BeginCombine");
-								}
-								else
-								{
-									this.agent.inventory.equippedSpecialAbility.UseItem();
-								}
-							}
-							else
-							{
-								this.agent.inventory.equippedSpecialAbility.UseItem();
-							}
+							this.gc.audioHandler.Play(this.agent, "AgentAnnoyed");
+							this.agent.SayDialogue("TutorialAbility");
+							this.gc.tutorial.UsedSpecialAbility();
 							return true;
 						}
 					}
-					else if (num != 2703190414U)
+					else if (num != 545708802U)
 					{
-						if (num != 3200209426U)
+						if (num != 687721318U)
 						{
-							if (num == 3293489385U)
+							if (num == 897408417U)
 							{
-								if (specialAbility == "InvisibleLimitedItem")
+								if (specialAbility == "Enslave")
 								{
-									if (this.agent.invisible)
+									if (this.agent.arrestingAgent == null)
 									{
-										this.gc.audioHandler.Play(this.agent, "CantDo");
-									}
-									else
-									{
-										if (this.agent.inventory.equippedSpecialAbility.invItemCount <= 0)
+										Agent agent2 = (Agent)this.FindSpecialAbilityObject();
+										if (agent2 != null)
 										{
-											if (!this.gc.serverPlayer)
+											if (agent2.gettingArrestedByAgent == null && agent2.objectMult.gettingBitByAgent == null)
 											{
-												this.agent.objectMult.SpecialAbility("InvisibleLimited", null);
+												bool flag = true;
+												if (agent2.employer != this.agent && !this.agent.CanHaveMoreFollowers(true, true))
+												{
+													flag = false;
+												}
+												if (flag)
+												{
+													this.ExitBox(false);
+													this.StartEnslave(agent2);
+													if (this.gc.serverPlayer)
+													{
+														base.StartCoroutine(this.Enslave());
+													}
+													else
+													{
+														this.agent.objectMult.SpecialAbility("Enslave", agent2);
+													}
+													return true;
+												}
+												this.gc.audioHandler.Play(this.agent, "CantDo");
 											}
 											else
 											{
-												this.StartInvisibleLimited();
+												this.gc.audioHandler.Play(this.agent, "CantDo");
 											}
-											return true;
 										}
-										this.gc.audioHandler.Play(this.agent, "CantDo");
+										else
+										{
+											this.gc.audioHandler.Play(this.agent, "CantDo");
+										}
 									}
 								}
 							}
 						}
-						else if (specialAbility == "Toss")
+						else if (specialAbility == "Joke")
 						{
-							if (!(this.agent.hoistingObject == null))
+							if (!this.makingJoke)
 							{
-								this.agent.gun.CheckAttack(false);
-								return true;
-							}
-							ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
-							if (objectReal != null)
-							{
-								this.ExitBox(false);
-								this.agent.movement.RotateToObject(objectReal);
 								if (this.gc.serverPlayer)
 								{
-									this.Toss(objectReal);
+									base.StartCoroutine(this.Joke());
 								}
 								else
 								{
-									this.agent.objectMult.SpecialAbility("Toss", objectReal);
+									this.agent.objectMult.SpecialAbility("Joke", null);
 								}
 								return true;
 							}
-							this.gc.audioHandler.Play(this.agent, "CantDo");
 						}
 					}
-					else if (specialAbility == "PowerSap")
+					else if (specialAbility == "MindControl")
 					{
 						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
 						{
-							this.agent.inventory.equippedSpecialAbility.invItemCount = 8;
+							this.agent.inventory.equippedSpecialAbility.invItemCount = 4;
 							this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
-							this.gc.spawnerMain.SpawnExplosion(this.agent, this.agent.tr.position, "PowerSap");
+							bool flag2 = true;
+							for (int i = 0; i < this.gc.agentList.Count; i++)
+							{
+								if (this.gc.agentList[i].oma.mindControlled && this.gc.agentList[i].mindControlAgent == this.agent)
+								{
+									flag2 = false;
+									break;
+								}
+							}
+							if (flag2)
+							{
+								this.gc.audioHandler.Play(this.agent, "MindControlFire");
+								this.agent.gun.spawnBullet(bulletStatus.MindControl, null, -1, true);
+								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+								{
+									this.gc.ScreenBump(2f, 30, this.agent);
+								}
+								this.gc.alienFX.FireGun(this.agent);
+								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
+								if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
+								{
+									this.agent.melee.meleeContainerMovement.RotateToMouseTrOffset(this.agent.agentCamera.actualCamera);
+									this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+								}
+								else if (this.agent.target.AttackTowardTarget())
+								{
+									this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.tr.eulerAngles.z + 90f);
+								}
+							}
+							else
+							{
+								this.agent.relationships.StopAgentsUnderMindControl();
+							}
 							return true;
 						}
 						this.gc.audioHandler.Play(this.agent, "CantDo");
 					}
 				}
-				else if (num <= 3474116847U)
+				else if (num <= 1741773036U)
 				{
-					if (num != 3428428504U)
+					if (num != 1624700090U)
 					{
-						if (num == 3474116847U)
+						if (num == 1741773036U)
 						{
-							if (specialAbility == "Possess")
+							if (specialAbility == "Lunge")
 							{
-								if (this.agent.isPlayer > 0 && !this.recentlyDepossessed)
+								if (!this.agent.objectMult.chargingSpecialLunge)
 								{
-									Agent agent5 = (Agent)this.FindSpecialAbilityObject();
-									if (agent5 != null && !this.agent.wasPossessing)
+									this.agent.objectMult.chargingSpecialLunge = true;
+									this.agent.gun.HideGun();
+									this.gc.audioHandler.Play(this.agent, "LungePrepare");
+									return true;
+								}
+							}
+						}
+					}
+					else if (specialAbility == "Stomp")
+					{
+						if (this.agent.underWater)
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+						else if (!this.agent.jumped && !this.agent.melee.attackAnimPlaying)
+						{
+							this.agent.stomping = true;
+							this.agent.Jump();
+							return true;
+						}
+					}
+				}
+				else if (num != 1933255657U)
+				{
+					if (num != 2056724609U)
+					{
+						if (num == 2061591163U)
+						{
+							if (specialAbility == "Cannibalize")
+							{
+								if (this.agent.bitingAgent == null)
+								{
+									Agent agent3 = (Agent)this.FindSpecialAbilityObject();
+									if (agent3 != null)
 									{
-										if ((agent5.killForQuest != null || agent5.rescueForQuest != null || agent5.questGiverQuest != null || agent5.questEnderQuest != null || agent5.oma.bodyGuarded || agent5.oma.guardTarget || agent5.guardSequence || agent5.oma.assassinTarget) && !agent5.zombified)
+										if (this.agent.health >= this.agent.healthMax && (!(agent3.agentName == this.agent.oma.bigQuestTarget1) || this.agent.oma.bigQuestObjectCount != 0))
 										{
-											this.agent.SayDialogue("TooImportantToPossess");
+											this.agent.SayDialogue("CannibalizeFull");
 											this.gc.audioHandler.Play(this.agent, "CantDo");
-										}
-										else if (this.agent.possessing || agent5.secretShapeShifter)
-										{
-											this.agent.SayDialogue("PossessionCeption");
-											this.gc.audioHandler.Play(this.agent, "CantDo");
-										}
-										else if (this.agent.agentName == "WerewolfB")
-										{
-											this.gc.audioHandler.Play(this.agent, "CantDo");
-										}
-										else if (agent5.gettingArrestedByAgent != null || agent5.objectMult.gettingBitByAgent != null)
-										{
-											this.gc.audioHandler.Play(this.agent, "CantDo");
-										}
-										else if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
-										{
-											if (this.gc.serverPlayer)
-											{
-												this.PossessStart(agent5);
-												return true;
-											}
-											if (!this.agent.possessingChanging)
-											{
-												this.agent.objectMult.SpecialAbility("PossessStart", agent5);
-												this.agent.possessingChanging = true;
-												return true;
-											}
 										}
 										else
 										{
+											if (agent3.objectMult.gettingBitByAgent == null)
+											{
+												this.ExitBox(false);
+												this.RemoveInvisibleLimited();
+												this.agent.movement.RotateToObject(agent3);
+												this.agent.SetBitingAgent(agent3);
+												this.gc.audioHandler.Play(this.agent, "BiteCannibal");
+												this.StartCannibalizing(agent3);
+												if (this.gc.serverPlayer)
+												{
+													this.cannibalizeCoroutine = base.StartCoroutine(this.Cannibalize(agent3));
+												}
+												else
+												{
+													this.agent.objectMult.SpecialAbility("Cannibalize", agent3);
+												}
+												return true;
+											}
 											this.gc.audioHandler.Play(this.agent, "CantDo");
 										}
 									}
@@ -18813,40 +18469,205 @@ public class StatusEffects : MonoBehaviour
 							}
 						}
 					}
-					else if (specialAbility == "MechTransform")
+					else if (specialAbility == "ZombieSpit")
 					{
-						if (!this.recentlyDepossessed)
+						if (!this.agent.objectMult.chargingSpecialLunge)
 						{
-							this.PressedMechTransform();
+							this.agent.objectMult.chargingSpecialLunge = true;
+							this.agent.gun.HideGun();
+							this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
 							return true;
 						}
 					}
 				}
-				else if (num != 3863828683U)
+				else if (specialAbility == "Handcuffs")
 				{
-					if (num != 3985696913U)
+					if (this.agent.arrestingAgent == null)
 					{
-						if (num == 4245105032U)
+						Agent agent4 = (Agent)this.FindSpecialAbilityObject();
+						if (agent4 != null)
 						{
-							if (specialAbility == "WerewolfTransform")
+							if (agent4.gettingArrestedByAgent == null && agent4.objectMult.gettingBitByAgent == null)
 							{
-								if (!this.agent.transforming && this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+								this.ExitBox(false);
+								this.StartArrest(agent4);
+								if (this.gc.serverPlayer)
 								{
-									if (!this.agent.possessing)
+									base.StartCoroutine(this.Arrest());
+								}
+								else
+								{
+									this.agent.objectMult.SpecialAbility("Arrest", agent4);
+								}
+								return true;
+							}
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this.agent, "CantDo");
+						}
+					}
+				}
+			}
+			else if (num <= 3293489385U)
+			{
+				if (num <= 2391385820U)
+				{
+					if (num != 2288292173U)
+					{
+						if (num == 2391385820U)
+						{
+							if (specialAbility == "ProtectiveShell")
+							{
+								if (!this.agent.objectMult.chargingSpecialLunge && this.agent.inventory.equippedSpecialAbility.invItemCount > 15)
+								{
+									this.agent.objectMult.chargingSpecialLunge = true;
+									this.gc.audioHandler.Play(this.agent, "ProtectiveShell");
+									return true;
+								}
+								this.gc.audioHandler.Play(this.agent, "CantDo");
+							}
+						}
+					}
+					else if (specialAbility == "Laptop")
+					{
+						if (this.agent.mainGUI.targetItem != null && this.agent.controllerType != "Keyboard")
+						{
+							if (this.agent.mainGUI.targetItem.invItemName == "Laptop")
+							{
+								this.agent.mainGUI.invInterface.HideTarget();
+								this.gc.audioHandler.Play(this.agent, "BeginCombine");
+							}
+							else
+							{
+								this.agent.inventory.equippedSpecialAbility.UseItem();
+							}
+						}
+						else
+						{
+							this.agent.inventory.equippedSpecialAbility.UseItem();
+						}
+						return true;
+					}
+				}
+				else if (num != 2703190414U)
+				{
+					if (num != 3200209426U)
+					{
+						if (num == 3293489385U)
+						{
+							if (specialAbility == "InvisibleLimitedItem")
+							{
+								if (this.agent.invisible)
+								{
+									this.gc.audioHandler.Play(this.agent, "CantDo");
+								}
+								else
+								{
+									if (this.agent.inventory.equippedSpecialAbility.invItemCount <= 0)
 									{
-										if (this.gc.serverPlayer)
+										if (!this.gc.serverPlayer)
 										{
-											this.WerewolfTransformStart();
-											this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+											this.agent.objectMult.SpecialAbility("InvisibleLimited", null);
 										}
 										else
 										{
-											this.agent.objectMult.SpecialAbility("WerewolfTransformStart", null);
+											this.StartInvisibleLimited();
 										}
 										return true;
 									}
-									this.agent.SayDialogue("CantTransformWerewolf");
 									this.gc.audioHandler.Play(this.agent, "CantDo");
+								}
+							}
+						}
+					}
+					else if (specialAbility == "Toss")
+					{
+						if (!(this.agent.hoistingObject == null))
+						{
+							this.agent.gun.CheckAttack(false);
+							return true;
+						}
+						ObjectReal objectReal = (ObjectReal)this.FindSpecialAbilityObject();
+						if (objectReal != null)
+						{
+							this.ExitBox(false);
+							this.agent.movement.RotateToObject(objectReal);
+							if (this.gc.serverPlayer)
+							{
+								this.Toss(objectReal);
+							}
+							else
+							{
+								this.agent.objectMult.SpecialAbility("Toss", objectReal);
+							}
+							return true;
+						}
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
+				}
+				else if (specialAbility == "PowerSap")
+				{
+					if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+					{
+						this.agent.inventory.equippedSpecialAbility.invItemCount = 8;
+						this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+						this.gc.spawnerMain.SpawnExplosion(this.agent, this.agent.tr.position, "PowerSap");
+						return true;
+					}
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+				}
+			}
+			else if (num <= 3474116847U)
+			{
+				if (num != 3428428504U)
+				{
+					if (num == 3474116847U)
+					{
+						if (specialAbility == "Possess")
+						{
+							if (this.agent.isPlayer > 0 && !this.recentlyDepossessed)
+							{
+								Agent agent5 = (Agent)this.FindSpecialAbilityObject();
+								if (agent5 != null && !this.agent.wasPossessing)
+								{
+									if ((agent5.killForQuest != null || agent5.rescueForQuest != null || agent5.questGiverQuest != null || agent5.questEnderQuest != null || agent5.oma.bodyGuarded || agent5.oma.guardTarget || agent5.guardSequence || agent5.oma.assassinTarget) && !agent5.zombified)
+									{
+										this.agent.SayDialogue("TooImportantToPossess");
+										this.gc.audioHandler.Play(this.agent, "CantDo");
+									}
+									else if (this.agent.possessing || agent5.secretShapeShifter)
+									{
+										this.agent.SayDialogue("PossessionCeption");
+										this.gc.audioHandler.Play(this.agent, "CantDo");
+									}
+									else if (this.agent.agentName == "WerewolfB")
+									{
+										this.gc.audioHandler.Play(this.agent, "CantDo");
+									}
+									else if (agent5.gettingArrestedByAgent != null || agent5.objectMult.gettingBitByAgent != null)
+									{
+										this.gc.audioHandler.Play(this.agent, "CantDo");
+									}
+									else if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+									{
+										if (this.gc.serverPlayer)
+										{
+											this.PossessStart(agent5);
+											return true;
+										}
+										if (!this.agent.possessingChanging)
+										{
+											this.agent.objectMult.SpecialAbility("PossessStart", agent5);
+											this.agent.possessingChanging = true;
+											return true;
+										}
+									}
+									else
+									{
+										this.gc.audioHandler.Play(this.agent, "CantDo");
+									}
 								}
 								else
 								{
@@ -18855,28 +18676,70 @@ public class StatusEffects : MonoBehaviour
 							}
 						}
 					}
-					else if (specialAbility == "Charge")
+				}
+				else if (specialAbility == "MechTransform")
+				{
+					if (!this.recentlyDepossessed)
 					{
-						if (!this.agent.objectMult.chargingSpecialCharge && !this.hasStatusEffect("Paralyzed") && !this.agent.jumped)
+						this.PressedMechTransform();
+						return true;
+					}
+				}
+			}
+			else if (num != 3863828683U)
+			{
+				if (num != 3985696913U)
+				{
+					if (num == 4245105032U)
+					{
+						if (specialAbility == "WerewolfTransform")
 						{
-							this.agent.objectMult.chargingSpecialCharge = true;
-							this.agent.gun.HideGun();
-							this.gc.audioHandler.Play(this.agent, "ChargePrepare");
-							return true;
+							if (!this.agent.transforming && this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+							{
+								if (!this.agent.possessing)
+								{
+									if (this.gc.serverPlayer)
+									{
+										this.WerewolfTransformStart();
+										this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+									}
+									else
+									{
+										this.agent.objectMult.SpecialAbility("WerewolfTransformStart", null);
+									}
+									return true;
+								}
+								this.agent.SayDialogue("CantTransformWerewolf");
+								this.gc.audioHandler.Play(this.agent, "CantDo");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this.agent, "CantDo");
+							}
 						}
 					}
 				}
-				else if (specialAbility == "WerewolfLunge")
+				else if (specialAbility == "Charge")
 				{
-					if (this.agent.melee.visibleMelee == null)
+					if (!this.agent.objectMult.chargingSpecialCharge && !this.hasStatusEffect("Paralyzed") && !this.agent.jumped)
 					{
-						this.agent.melee.specialLunge = true;
-						this.agent.melee.CheckAttack(false);
-						this.agent.melee.meleeContainer.SetCanDamage();
-						this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-						this.gc.audioHandler.Play(this.agent, "LungeSwing");
+						this.agent.objectMult.chargingSpecialCharge = true;
+						this.agent.gun.HideGun();
+						this.gc.audioHandler.Play(this.agent, "ChargePrepare");
 						return true;
 					}
+				}
+			}
+			else if (specialAbility == "WerewolfLunge")
+			{
+				if (this.agent.melee.visibleMelee == null)
+				{
+					this.agent.melee.specialLunge = true;
+					this.agent.melee.CheckAttack(false);
+					this.agent.melee.meleeContainer.SetCanDamage();
+					this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+					this.gc.audioHandler.Play(this.agent, "LungeSwing");
+					return true;
 				}
 			}
 		}
@@ -18961,130 +18824,127 @@ public class StatusEffects : MonoBehaviour
 		if (!this.agent.ghost && !this.agent.teleporting)
 		{
 			string specialAbility = this.agent.specialAbility;
-			if (specialAbility != null)
+			if (!(specialAbility == "Charge"))
 			{
-				if (!(specialAbility == "Charge"))
+				if (!(specialAbility == "Lunge"))
 				{
-					if (!(specialAbility == "Lunge"))
+					if (!(specialAbility == "ProtectiveShell") && !(specialAbility == "WerewolfLunge"))
 					{
-						if (!(specialAbility == "ProtectiveShell") && !(specialAbility == "WerewolfLunge"))
+						if (!(specialAbility == "ZombieSpit"))
 						{
-							if (!(specialAbility == "ZombieSpit"))
-							{
-								return;
-							}
-							float num = 0.6f;
-							if (this.agent.oma.superSpecialAbility || this.hasTrait("FasterZombieSpitCharge"))
-							{
-								num = 0.3f;
-							}
-							if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num)
-							{
-								this.gc.audioHandler.Play(this.agent, "ZombieSpitFire");
-								this.agent.objectMult.chargingSpecialLunge = false;
-								this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
-								this.agent.gun.spawnBullet(bulletStatus.ZombieSpit, null, -1, true);
-								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-								{
-									this.gc.ScreenBump(2f, 30, this.agent);
-								}
-								this.gc.alienFX.FireGun(this.agent);
-								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
-								if (this.agent.health != 1f && !this.agent.oma.superSpecialAbility && !this.hasTrait("NoZombieSpitHealthLoss"))
-								{
-									float num2 = 3f;
-									if (this.gc.challenges.Contains("LowHealth"))
-									{
-										num2 = 2f;
-									}
-									if (this.agent.health <= num2)
-									{
-										num2 = this.agent.health - 1f;
-									}
-									this.agent.deathMethod = "ZombieSpit";
-									this.ChangeHealth(-num2);
-								}
-								this.gc.audioHandler.Stop(this.agent, "ZombieSpitCharge");
-								this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
-								return;
-							}
-							if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
-							{
-								this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
-							}
-						}
-					}
-					else
-					{
-						bool flag = false;
-						float num3 = 0.7f;
-						if (this.agent.oma.superSpecialAbility || this.hasTrait("FasterLunge"))
-						{
-							num3 = 0.35f;
-						}
-						if (this.agent.isPlayer == 0 || this.agent.enraged)
-						{
-							if (this.agent.combat.specialAttackTime2 > num3)
-							{
-								flag = true;
-								this.agent.combat.specialAttackTime = 0f;
-								this.agent.combat.specialAttackTime2 = 0f;
-							}
-						}
-						else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num3)
-						{
-							flag = true;
-							this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
-						}
-						if (flag)
-						{
-							this.agent.melee.specialLunge = true;
-							this.agent.objectMult.chargingSpecialLunge = false;
-							this.agent.melee.CheckAttack(false);
-							this.agent.melee.meleeContainer.SetCanDamage();
-							this.gc.audioHandler.Play(this.agent, "LungeSwing");
-							this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 							return;
+						}
+						float num = 0.6f;
+						if (this.agent.oma.superSpecialAbility || this.hasTrait("FasterZombieSpitCharge"))
+						{
+							num = 0.3f;
+						}
+						if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num)
+						{
+							this.gc.audioHandler.Play(this.agent, "ZombieSpitFire");
+							this.agent.objectMult.chargingSpecialLunge = false;
+							this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+							this.agent.gun.spawnBullet(bulletStatus.ZombieSpit, null, -1, true);
+							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+							{
+								this.gc.ScreenBump(2f, 30, this.agent);
+							}
+							this.gc.alienFX.FireGun(this.agent);
+							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
+							if (this.agent.health != 1f && !this.agent.oma.superSpecialAbility && !this.hasTrait("NoZombieSpitHealthLoss"))
+							{
+								float num2 = 3f;
+								if (this.gc.challenges.Contains("LowHealth"))
+								{
+									num2 = 2f;
+								}
+								if (this.agent.health <= num2)
+								{
+									num2 = this.agent.health - 1f;
+								}
+								this.agent.deathMethod = "ZombieSpit";
+								this.ChangeHealth(-num2);
+							}
+							this.gc.audioHandler.Stop(this.agent, "ZombieSpitCharge");
+							this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+							return;
+						}
+						if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
+						{
+							this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
 						}
 					}
 				}
 				else
 				{
-					bool flag2 = false;
-					float num4 = 0.7f;
-					if (this.agent.oma.superSpecialAbility || this.hasTrait("FasterCharge"))
+					bool flag = false;
+					float num3 = 0.7f;
+					if (this.agent.oma.superSpecialAbility || this.hasTrait("FasterLunge"))
 					{
-						num4 = 0.35f;
+						num3 = 0.35f;
 					}
 					if (this.agent.isPlayer == 0 || this.agent.enraged)
 					{
-						if (this.agent.combat.specialAttackTime2 > num4)
+						if (this.agent.combat.specialAttackTime2 > num3)
 						{
-							flag2 = true;
+							flag = true;
 							this.agent.combat.specialAttackTime = 0f;
 							this.agent.combat.specialAttackTime2 = 0f;
 						}
 					}
-					else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num4)
+					else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num3)
 					{
-						flag2 = true;
+						flag = true;
 						this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
 					}
-					if (flag2)
+					if (flag)
 					{
-						this.gc.audioHandler.Play(this.agent, "ChargeLaunch");
-						this.agent.gun.HideGun();
-						this.agent.wallDestroyDetector.EnableIfPossible();
-						this.agent.movement.StartChargingForward();
-						this.agent.objectMult.chargingSpecialCharge = false;
+						this.agent.melee.specialLunge = true;
+						this.agent.objectMult.chargingSpecialLunge = false;
+						this.agent.melee.CheckAttack(false);
+						this.agent.melee.meleeContainer.SetCanDamage();
+						this.gc.audioHandler.Play(this.agent, "LungeSwing");
+						this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 						return;
 					}
-					if (this.agent.isPlayer != 0 && !this.agent.enraged && this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
+				}
+			}
+			else
+			{
+				bool flag2 = false;
+				float num4 = 0.7f;
+				if (this.agent.oma.superSpecialAbility || this.hasTrait("FasterCharge"))
+				{
+					num4 = 0.35f;
+				}
+				if (this.agent.isPlayer == 0 || this.agent.enraged)
+				{
+					if (this.agent.combat.specialAttackTime2 > num4)
 					{
-						this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
-						return;
+						flag2 = true;
+						this.agent.combat.specialAttackTime = 0f;
+						this.agent.combat.specialAttackTime2 = 0f;
 					}
+				}
+				else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num4)
+				{
+					flag2 = true;
+					this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+				}
+				if (flag2)
+				{
+					this.gc.audioHandler.Play(this.agent, "ChargeLaunch");
+					this.agent.gun.HideGun();
+					this.agent.wallDestroyDetector.EnableIfPossible();
+					this.agent.movement.StartChargingForward();
+					this.agent.objectMult.chargingSpecialCharge = false;
+					return;
+				}
+				if (this.agent.isPlayer != 0 && !this.agent.enraged && this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
+				{
+					this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+					return;
 				}
 			}
 		}
@@ -19095,39 +18955,23 @@ public class StatusEffects : MonoBehaviour
 		if (!this.agent.ghost)
 		{
 			string specialAbility = this.agent.specialAbility;
-			if (specialAbility != null)
+			if (!(specialAbility == "Charge"))
 			{
-				if (!(specialAbility == "Charge"))
+				if (!(specialAbility == "Lunge"))
 				{
-					if (!(specialAbility == "Lunge"))
+					if (!(specialAbility == "ProtectiveShell"))
 					{
-						if (!(specialAbility == "ProtectiveShell"))
+						if (!(specialAbility == "WerewolfLunge"))
 						{
-							if (!(specialAbility == "WerewolfLunge"))
+							if (!(specialAbility == "ZombieSpit"))
 							{
-								if (!(specialAbility == "ZombieSpit"))
-								{
-									return;
-								}
-								if (this.agent.objectMult.chargingSpecialLunge)
-								{
-									this.agent.objectMult.chargingSpecialLunge = false;
-									this.gc.audioHandler.FadeOnClients(this.agent, "ZombieSpitCharge");
-									this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
-								}
+								return;
 							}
-						}
-						else if (this.agent.objectMult.chargingSpecialLunge)
-						{
-							this.agent.objectMult.chargingSpecialLunge = false;
-							if (!this.agent.melee.specialLunge)
+							if (this.agent.objectMult.chargingSpecialLunge)
 							{
-								this.gc.audioHandler.FadeOnClients(this.agent, "ProtectiveShell");
-								if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
-								{
-									this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
-									return;
-								}
+								this.agent.objectMult.chargingSpecialLunge = false;
+								this.gc.audioHandler.FadeOnClients(this.agent, "ZombieSpitCharge");
+								this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
 							}
 						}
 					}
@@ -19136,7 +18980,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.objectMult.chargingSpecialLunge = false;
 						if (!this.agent.melee.specialLunge)
 						{
-							this.gc.audioHandler.FadeOnClients(this.agent, "LungePrepare");
+							this.gc.audioHandler.FadeOnClients(this.agent, "ProtectiveShell");
 							if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 							{
 								this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
@@ -19145,17 +18989,30 @@ public class StatusEffects : MonoBehaviour
 						}
 					}
 				}
-				else if (this.agent.objectMult.chargingSpecialCharge)
+				else if (this.agent.objectMult.chargingSpecialLunge)
 				{
-					this.agent.objectMult.chargingSpecialCharge = false;
-					if (!this.agent.chargingForward)
+					this.agent.objectMult.chargingSpecialLunge = false;
+					if (!this.agent.melee.specialLunge)
 					{
-						this.gc.audioHandler.StopOnClients(this.agent, "ChargePrepare");
+						this.gc.audioHandler.FadeOnClients(this.agent, "LungePrepare");
 						if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 						{
 							this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
 							return;
 						}
+					}
+				}
+			}
+			else if (this.agent.objectMult.chargingSpecialCharge)
+			{
+				this.agent.objectMult.chargingSpecialCharge = false;
+				if (!this.agent.chargingForward)
+				{
+					this.gc.audioHandler.StopOnClients(this.agent, "ChargePrepare");
+					if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
+					{
+						this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+						return;
 					}
 				}
 			}
@@ -19198,10 +19055,6 @@ public class StatusEffects : MonoBehaviour
 			if (this.agent.inventory.equippedSpecialAbility != null)
 			{
 				string invItemName = this.agent.inventory.equippedSpecialAbility.invItemName;
-				if (invItemName == null)
-				{
-					goto IL_0C43;
-				}
 				uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
 				InvItem myItem;
 				if (num <= 2391385820U)
@@ -19212,11 +19065,11 @@ public class StatusEffects : MonoBehaviour
 						{
 							if (num != 545708802U)
 							{
-								goto IL_0C43;
+								goto IL_0C3D;
 							}
 							if (!(invItemName == "MindControl"))
 							{
-								goto IL_0C43;
+								goto IL_0C3D;
 							}
 							if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 							{
@@ -19241,7 +19094,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							if (!(invItemName == "ChloroformHankie"))
 							{
-								goto IL_0C43;
+								goto IL_0C3D;
 							}
 							if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 							{
@@ -19263,11 +19116,11 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (num != 2391385820U)
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (!(invItemName == "ProtectiveShell"))
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						int protectiveShellAmt = 50;
 						if (this.agent.objectMult.chargingSpecialLunge)
@@ -19309,7 +19162,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (!(invItemName == "LaserGun"))
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						myItem = this.agent.inventory.equippedSpecialAbility;
 						float timeSinceLastShotThreshold = 2f;
@@ -19336,11 +19189,11 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (num != 3293489385U)
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (!(invItemName == "InvisibleLimitedItem"))
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 						{
@@ -19361,7 +19214,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (!(invItemName == "PowerSap"))
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 						{
@@ -19389,11 +19242,11 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (num != 4245105032U)
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (!(invItemName == "WerewolfTransform"))
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 						{
@@ -19422,7 +19275,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (!(invItemName == "Possess"))
 						{
-							goto IL_0C43;
+							goto IL_0C3D;
 						}
 						if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 						{
@@ -19448,7 +19301,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (!(invItemName == "MechTransform"))
 					{
-						goto IL_0C43;
+						goto IL_0C3D;
 					}
 					if (this.agent.inventory.equippedSpecialAbility.invItemCount > 0)
 					{
@@ -19464,14 +19317,14 @@ public class StatusEffects : MonoBehaviour
 						}
 					}
 				}
-				IL_0C64:
+				IL_0C5E:
 				myItem = null;
-				goto IL_0C6B;
-				IL_0C43:
+				goto IL_0C65;
+				IL_0C3D:
 				yield return new WaitForSeconds(0.1f);
-				goto IL_0C64;
+				goto IL_0C5E;
 			}
-			IL_0C6B:
+			IL_0C65:
 			if (!waited)
 			{
 				yield return null;

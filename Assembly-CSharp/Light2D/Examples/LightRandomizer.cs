@@ -17,8 +17,8 @@ namespace Light2D.Examples
 		private void Start()
 		{
 			LightSprite component = base.GetComponent<LightSprite>();
-			component.transform.localScale = Vector3.one * global::UnityEngine.Random.Range(this.MinRadius, this.MaxRadius);
-			Vector4 vector = new Vector4(global::UnityEngine.Random.value, global::UnityEngine.Random.value, global::UnityEngine.Random.value, global::UnityEngine.Random.Range(this.MinLightAlpha, this.MaxLightAlpha));
+			component.transform.localScale = Vector3.one * Random.Range(this.MinRadius, this.MaxRadius);
+			Vector4 vector = new Vector4(Random.value, Random.value, Random.value, Random.Range(this.MinLightAlpha, this.MaxLightAlpha));
 			float num = Mathf.Max(new float[] { vector.x, vector.y, vector.z });
 			component.Color = new Color(vector.x / num, vector.y / num, vector.z / num, vector.w);
 		}

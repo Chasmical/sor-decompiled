@@ -9,6 +9,7 @@ public class WindowHelper : ObjectReal
 	{
 		base.Start();
 		this.notRealObject = true;
+		this.innerHelperObject = true;
 		base.interactable = false;
 		this.mouseable = false;
 		this.bulletsCanPass = true;

@@ -57,26 +57,23 @@ namespace G2USample
 		{
 			string text = string.Empty;
 			string text2 = colID.ToLower();
-			if (text2 != null)
+			if (!(text2 == "en"))
 			{
-				if (!(text2 == "en"))
+				if (!(text2 == "es"))
 				{
-					if (!(text2 == "es"))
+					if (text2 == "fr")
 					{
-						if (text2 == "fr")
-						{
-							text = this._fr.ToString();
-						}
-					}
-					else
-					{
-						text = this._es.ToString();
+						text = this._fr.ToString();
 					}
 				}
 				else
 				{
-					text = this._en.ToString();
+					text = this._es.ToString();
 				}
+			}
+			else
+			{
+				text = this._en.ToString();
 			}
 			return text;
 		}

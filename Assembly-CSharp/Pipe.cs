@@ -152,35 +152,32 @@ public class Pipe : ObjectReal
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							num = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-						}
-					}
-					else
-					{
-						num = 270f;
+						num = 90f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
+					num = 270f;
+					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 			}
 			else
 			{
-				num = 0f;
+				num = 180f;
 			}
+		}
+		else
+		{
+			num = 0f;
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -346,33 +343,30 @@ public class Pipe : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 	}
@@ -664,33 +658,30 @@ public class Pipe : ObjectReal
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 				float num = 0f;
 				string direction = base.direction;
-				if (direction != null)
+				if (!(direction == "N"))
 				{
-					if (!(direction == "N"))
+					if (!(direction == "S"))
 					{
-						if (!(direction == "S"))
+						if (!(direction == "E"))
 						{
-							if (!(direction == "E"))
+							if (direction == "W")
 							{
-								if (direction == "W")
-								{
-									num = 90f;
-								}
-							}
-							else
-							{
-								num = 270f;
+								num = 90f;
 							}
 						}
 						else
 						{
-							num = 180f;
+							num = 270f;
 						}
 					}
 					else
 					{
-						num = 0f;
+						num = 180f;
 					}
+				}
+				else
+				{
+					num = 0f;
 				}
 				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 				this.gc.audioHandler.Play(this, "FireSpewerFire");

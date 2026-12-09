@@ -385,11 +385,11 @@ public class BulletHitbox : MonoBehaviour
 						{
 							if (this.gc.streamingWorld)
 							{
-								global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.myBullet.objectReal.streamingChunkObjectID);
+								Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.myBullet.objectReal.streamingChunkObjectID);
 							}
 							else
 							{
-								global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.myBullet.objectReal.objectRealID);
+								Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.myBullet.objectReal.objectRealID);
 							}
 						}
 						agent.statusEffects.GiveRandomDartStatusEffect();
@@ -590,7 +590,7 @@ public class BulletHitbox : MonoBehaviour
 					}
 					else
 					{
-						this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("Research");
+						this.gc.playerAgent.objectMult.CmdAddBigQuestPoints("Research");
 					}
 					this.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", "Researched", "Interface");
 					return;
@@ -614,7 +614,7 @@ public class BulletHitbox : MonoBehaviour
 					}
 					else if (!this.gc.serverPlayer && agent.isPlayer == 0 && this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
 					{
-						this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent.objectNetID, "ZombieSpirit", this.myBullet.agent.objectNetID, true, false, -1);
+						this.gc.playerAgent.objectMultAgent.CmdAddStatusEffectNPC(agent.objectNetID, "ZombieSpirit", this.myBullet.agent.objectNetID, true, false, -1);
 					}
 					if (this.gc.serverPlayer || agent.health > 0f)
 					{
@@ -1141,10 +1141,10 @@ public class BulletHitbox : MonoBehaviour
 						{
 							if (this.myBullet.agent.localPlayer)
 							{
-								this.myBullet.agent.objectMult.CallCmdBulletHitObjectReal(objectReal.objectNetID, this.myBullet.bulletNetID);
+								this.myBullet.agent.objectMult.CmdBulletHitObjectReal(objectReal.objectNetID, this.myBullet.bulletNetID);
 								return;
 							}
-							this.gc.playerAgent.objectMult.CallCmdBulletHitObjectRealNPC(this.myBullet.agent.objectNetID, objectReal.objectNetID, this.myBullet.bulletNetID);
+							this.gc.playerAgent.objectMult.CmdBulletHitObjectRealNPC(this.myBullet.agent.objectNetID, objectReal.objectNetID, this.myBullet.bulletNetID);
 							return;
 						}
 					}
@@ -1207,6 +1207,10 @@ public class BulletHitbox : MonoBehaviour
 								{
 									this.myBullet.mustExplode = true;
 								}
+							}
+							if (!this.gc.serverPlayer && flag && !this.myBullet.doingFakeHit && this.myBullet.bulletType != bulletStatus.ResearchGun)
+							{
+								this.myBullet.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);
 							}
 							bool flag11 = false;
 							if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball) && agent3.dead)
@@ -1410,10 +1414,6 @@ public class BulletHitbox : MonoBehaviour
 							}
 							if (!this.gc.serverPlayer && flag && !this.myBullet.doingFakeHit && !flag11)
 							{
-								if (this.myBullet.bulletType != bulletStatus.ResearchGun)
-								{
-									this.myBullet.agent.objectMultPlayfield.TempDisableNetworkTransform(agent3);
-								}
 								this.myBullet.dirHelper.localPosition = Vector3.zero;
 								this.myBullet.dirHelper.localPosition = new Vector3(0f, 10f, 0f);
 								Vector3 position = this.myBullet.dirHelper.position;
@@ -1449,10 +1449,10 @@ public class BulletHitbox : MonoBehaviour
 								}
 								if (this.myBullet.agent.localPlayer)
 								{
-									this.myBullet.agent.objectMult.CallCmdBulletHitAgent(agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position, agent3.rb.velocity);
+									this.myBullet.agent.objectMult.CmdBulletHitAgent(agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position, agent3.rb.velocity);
 									return;
 								}
-								this.gc.playerAgent.objectMult.CallCmdBulletHitAgentNPC(this.myBullet.agent.objectNetID, agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position, agent3.rb.velocity);
+								this.gc.playerAgent.objectMult.CmdBulletHitAgentNPC(this.myBullet.agent.objectNetID, agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position, agent3.rb.velocity);
 								return;
 							}
 						}
@@ -1498,10 +1498,10 @@ public class BulletHitbox : MonoBehaviour
 						{
 							if (this.myBullet.agent.localPlayer)
 							{
-								this.myBullet.agent.objectMult.CallCmdBulletHitItem(item.objectNetID, this.myBullet.bulletNetID);
+								this.myBullet.agent.objectMult.CmdBulletHitItem(item.objectNetID, this.myBullet.bulletNetID);
 								return;
 							}
-							this.gc.playerAgent.objectMult.CallCmdBulletHitItemNPC(this.myBullet.agent.objectNetID, item.objectNetID, this.myBullet.bulletNetID);
+							this.gc.playerAgent.objectMult.CmdBulletHitItemNPC(this.myBullet.agent.objectNetID, item.objectNetID, this.myBullet.bulletNetID);
 							return;
 						}
 					}
@@ -1619,10 +1619,10 @@ public class BulletHitbox : MonoBehaviour
 			{
 				if (this.myBullet.agent.localPlayer)
 				{
-					this.myBullet.agent.objectMult.CallCmdBulletHitFire(myFire.objectNetID, this.myBullet.bulletNetID);
+					this.myBullet.agent.objectMult.CmdBulletHitFire(myFire.objectNetID, this.myBullet.bulletNetID);
 					return;
 				}
-				this.gc.playerAgent.objectMult.CallCmdBulletHitFireNPC(this.myBullet.agent.objectNetID, myFire.objectNetID, this.myBullet.bulletNetID);
+				this.gc.playerAgent.objectMult.CmdBulletHitFireNPC(this.myBullet.agent.objectNetID, myFire.objectNetID, this.myBullet.bulletNetID);
 			}
 		}
 	}

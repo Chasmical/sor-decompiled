@@ -65,9 +65,9 @@ namespace Light2D
 			{
 				if (this._meshFilter.mesh != null)
 				{
-					global::UnityEngine.Object.Destroy(this._meshFilter.mesh);
+					Object.Destroy(this._meshFilter.mesh);
 				}
-				this._meshFilter.mesh = global::UnityEngine.Object.Instantiate<Mesh>(this._parentMeshFilter.sharedMesh);
+				this._meshFilter.mesh = Object.Instantiate<Mesh>(this._parentMeshFilter.sharedMesh);
 				this._meshFilter.mesh.MarkDynamic();
 				this._oldParentMesh = this._parentMeshFilter.sharedMesh;
 				flag = true;

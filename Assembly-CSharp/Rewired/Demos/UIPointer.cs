@@ -17,8 +17,7 @@ namespace Rewired.Demos
 		[Tooltip("Sets the pointer to the last sibling in the parent hierarchy. Do not enable this on multiple UIPointers under the same parent transform or they will constantly fight each other for dominance.")]
 		private bool _autoSort = true;
 
-		[NonSerialized]
-		private RectTransform _canvasRectTransform;
+		private Canvas _canvas;
 
 		public bool autoSort
 		{
@@ -81,21 +80,24 @@ namespace Rewired.Demos
 
 		public void OnScreenPositionChanged(Vector2 screenPosition)
 		{
-			if (this._canvasRectTransform == null)
+			if (this._canvas == null)
 			{
 				return;
 			}
-			Rect rect = this._canvasRectTransform.rect;
-			Vector2 vector = Camera.main.ScreenToViewportPoint(screenPosition);
-			vector.x = vector.x * rect.width - this._canvasRectTransform.pivot.x * rect.width;
-			vector.y = vector.y * rect.height - this._canvasRectTransform.pivot.y * rect.height;
-			(base.transform as RectTransform).anchoredPosition = vector;
+			Camera camera = null;
+			RenderMode renderMode = this._canvas.renderMode;
+			if (renderMode != RenderMode.ScreenSpaceOverlay && renderMode - RenderMode.ScreenSpaceCamera <= 1)
+			{
+				camera = this._canvas.worldCamera;
+			}
+			Vector2 vector;
+			RectTransformUtility.ScreenPointToLocalPointInRectangle(base.transform.parent as RectTransform, screenPosition, camera, out vector);
+			base.transform.localPosition = new Vector3(vector.x, vector.y, base.transform.localPosition.z);
 		}
 
 		private void GetDependencies()
 		{
-			Canvas componentInChildren = base.transform.root.GetComponentInChildren<Canvas>();
-			this._canvasRectTransform = ((componentInChildren != null) ? componentInChildren.GetComponent<RectTransform>() : null);
+			this._canvas = base.transform.root.GetComponentInChildren<Canvas>();
 		}
 	}
 }

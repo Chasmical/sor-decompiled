@@ -80,7 +80,7 @@ public class AsteroidPlayer : MonoBehaviour
 
 	public void Fire()
 	{
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.bulletPrefab, base.transform.position, Quaternion.identity);
+		GameObject gameObject = Object.Instantiate<GameObject>(this.bulletPrefab, base.transform.position, Quaternion.identity);
 		AsteroidBullet component = gameObject.GetComponent<AsteroidBullet>();
 		component.vel = this.maxSpeed * 3f * base.transform.up;
 		SFLight component2 = gameObject.GetComponent<SFLight>();
@@ -88,6 +88,6 @@ public class AsteroidPlayer : MonoBehaviour
 		component2.color = Color.HSVToRGB(this.hue, 1f, 1f);
 		component.sr.color = component2.color;
 		this.hue = (this.hue + 0.15f) % 1f;
-		global::UnityEngine.Object.Destroy(gameObject, 5f);
+		Object.Destroy(gameObject, 5f);
 	}
 }

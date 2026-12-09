@@ -105,33 +105,30 @@ public class FanMoving : ObjectReal
 		{
 			Vector2 vector = new Vector2(0f, 0f);
 			string text = this.movementDirection;
-			if (text != null)
+			if (!(text == "N"))
 			{
-				if (!(text == "N"))
+				if (!(text == "S"))
 				{
-					if (!(text == "S"))
+					if (!(text == "E"))
 					{
-						if (!(text == "E"))
+						if (text == "W")
 						{
-							if (text == "W")
-							{
-								vector -= Vector2.right;
-							}
-						}
-						else
-						{
-							vector += Vector2.right;
+							vector -= Vector2.right;
 						}
 					}
 					else
 					{
-						vector -= Vector2.up;
+						vector += Vector2.right;
 					}
 				}
 				else
 				{
-					vector += Vector2.up;
+					vector -= Vector2.up;
 				}
+			}
+			else
+			{
+				vector += Vector2.up;
 			}
 			this.tr.Translate(vector * Time.deltaTime * 3f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);

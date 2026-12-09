@@ -468,7 +468,7 @@ public class SessionDataBig : MonoBehaviour
 	{
 		if (SessionDataBig.sessionDataBig != this && SessionDataBig.sessionDataBig != null)
 		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 		}
 	}
 
@@ -477,7 +477,7 @@ public class SessionDataBig : MonoBehaviour
 		this.loaded = true;
 		if (SessionDataBig.sessionDataBig == null)
 		{
-			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			Object.DontDestroyOnLoad(base.gameObject);
 			SessionDataBig.sessionDataBig = this;
 			this.hairType = new string[10];
 			this.hairColor = new string[10];

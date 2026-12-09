@@ -2,13 +2,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Mirror;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.Networking;
 using UnityEngine.UI;
 using Vectrosity;
 
-[NetworkSettings(channel = 3, sendInterval = 0.1f)]
 public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandler, IPointerExitHandler, IPointerDownHandler
 {
 	public GameController gc;
@@ -18,7 +17,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 	public QuestMarker questMarker;
 
 	[SyncVar]
-	private NetworkInstanceId questMarkerID;
+	private uint questMarkerID;
 
 	public Image myImage;
 
@@ -165,7 +164,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 	{
 		this.quest = null;
 		this.questMarker = null;
-		this.NetworkquestMarkerID = NetworkInstanceId.Invalid;
+		this.NetworkquestMarkerID = 0U;
 		this.NetworkminimapBig = false;
 		this.lineExists = false;
 		this.showingLine = false;
@@ -193,10 +192,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		{
 			if (this.questMarker == null)
 			{
-				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerID);
-				if (gameObject != null)
+				GameObject objectFromNetID = this.gc.GetObjectFromNetID(this.questMarkerID);
+				if (objectFromNetID != null)
 				{
-					this.questMarker = gameObject.GetComponent<QuestMarker>();
+					this.questMarker = objectFromNetID.GetComponent<QuestMarker>();
 				}
 			}
 			yield return new WaitForSeconds(0.1f);
@@ -393,91 +392,88 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 				this.minimap = this.tr.parent.GetComponent<Minimap>();
 			}
 			string name = base.name;
-			if (name != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+			if (num <= 905387595U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
-				if (num <= 905387595U)
+				if (num != 676646862U)
 				{
-					if (num != 676646862U)
+					if (num != 888609976U)
 					{
-						if (num != 888609976U)
+						if (num == 905387595U)
 						{
-							if (num == 905387595U)
+							if (name == "PlayerMarker3")
 							{
-								if (name == "PlayerMarker3")
+								if (this.gc.multiplayerMode)
 								{
-									if (this.gc.multiplayerMode)
-									{
-										this.simpleMarkerObject = this.minimap.playerMarker3Agent;
-									}
-									else
-									{
-										this.simpleMarkerObject = this.gc.playerAgent3;
-									}
+									this.simpleMarkerObject = this.minimap.playerMarker3Agent;
+								}
+								else
+								{
+									this.simpleMarkerObject = this.gc.playerAgent3;
 								}
 							}
 						}
-						else if (name == "PlayerMarker2")
-						{
-							if (this.gc.multiplayerMode)
-							{
-								this.simpleMarkerObject = this.minimap.playerMarker2Agent;
-							}
-							else
-							{
-								this.simpleMarkerObject = this.gc.playerAgent2;
-							}
-						}
 					}
-					else if (name == "StartingChunk")
-					{
-						this.simpleMarkerObject = this.gc.startingPoint;
-					}
-				}
-				else if (num <= 1006053309U)
-				{
-					if (num != 989275690U)
-					{
-						if (num == 1006053309U)
-						{
-							if (name == "PlayerMarker5")
-							{
-								this.simpleMarkerObject = this.minimap.playerMarker5Agent;
-							}
-						}
-					}
-					else if (name == "PlayerMarker4")
+					else if (name == "PlayerMarker2")
 					{
 						if (this.gc.multiplayerMode)
 						{
-							this.simpleMarkerObject = this.minimap.playerMarker4Agent;
+							this.simpleMarkerObject = this.minimap.playerMarker2Agent;
 						}
 						else
 						{
-							this.simpleMarkerObject = this.gc.playerAgent4;
+							this.simpleMarkerObject = this.gc.playerAgent2;
 						}
 					}
 				}
-				else if (num != 1298088794U)
+				else if (name == "StartingChunk")
 				{
-					if (num == 2535959203U)
+					this.simpleMarkerObject = this.gc.startingPoint;
+				}
+			}
+			else if (num <= 1006053309U)
+			{
+				if (num != 989275690U)
+				{
+					if (num == 1006053309U)
 					{
-						if (name == "EndingChunk")
+						if (name == "PlayerMarker5")
 						{
-							this.simpleMarkerObject = this.gc.exitPoint;
+							this.simpleMarkerObject = this.minimap.playerMarker5Agent;
 						}
 					}
 				}
-				else if (name == "PlayerMarker")
+				else if (name == "PlayerMarker4")
 				{
 					if (this.gc.multiplayerMode)
 					{
-						this.simpleMarkerObject = this.minimap.playerMarkerAgent;
+						this.simpleMarkerObject = this.minimap.playerMarker4Agent;
 					}
 					else
 					{
-						this.simpleMarkerObject = this.gc.playerAgent;
+						this.simpleMarkerObject = this.gc.playerAgent4;
 					}
+				}
+			}
+			else if (num != 1298088794U)
+			{
+				if (num == 2535959203U)
+				{
+					if (name == "EndingChunk")
+					{
+						this.simpleMarkerObject = this.gc.exitPoint;
+					}
+				}
+			}
+			else if (name == "PlayerMarker")
+			{
+				if (this.gc.multiplayerMode)
+				{
+					this.simpleMarkerObject = this.minimap.playerMarkerAgent;
+				}
+				else
+				{
+					this.simpleMarkerObject = this.gc.playerAgent;
 				}
 			}
 			if (testing)
@@ -512,7 +508,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 			if (this.isBigQuest)
 			{
 				this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
-				this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
+				this.myLineObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
 				this.myLineObjectTr = this.myLineObject.transform;
 				this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
 				this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
@@ -521,7 +517,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 			else
 			{
 				this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
-				this.myLineObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
+				this.myLineObject = Object.Instantiate<GameObject>(this.gc.spawnerMain.lineObjectPrefab, this.questSlot.questSheet.lineObjectNest);
 				this.myLineObjectTr = this.myLineObject.transform;
 				this.myLineObjectRectTr = this.myLineObject.GetComponent<RectTransform>();
 				this.myLineObjectImage = this.myLineObject.GetComponent<Image>();
@@ -542,35 +538,32 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		else
 		{
 			string slotColor = this.questSlot.slotColor;
-			if (slotColor != null)
+			if (!(slotColor == "Red"))
 			{
-				if (!(slotColor == "Red"))
+				if (!(slotColor == "Blue"))
 				{
-					if (!(slotColor == "Blue"))
+					if (!(slotColor == "Magenta"))
 					{
-						if (!(slotColor == "Magenta"))
+						if (slotColor == "Yellow")
 						{
-							if (slotColor == "Yellow")
-							{
-								this.myLineObjectImage.color = this.yellowTransparent;
-								this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
-								this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
-							}
-						}
-						else
-						{
-							this.myLineObjectImage.color = this.magentaTransparent;
+							this.myLineObjectImage.color = this.yellowTransparent;
+							this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+							this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
 						}
 					}
 					else
 					{
-						this.myLineObjectImage.color = this.cyanTransparent;
+						this.myLineObjectImage.color = this.magentaTransparent;
 					}
 				}
 				else
 				{
-					this.myLineObjectImage.color = this.redTransparent;
+					this.myLineObjectImage.color = this.cyanTransparent;
 				}
+			}
+			else
+			{
+				this.myLineObjectImage.color = this.redTransparent;
 			}
 		}
 		this.myLineObjectTr.position = new Vector2((this.questColorIndicatorTr.position.x + this.tr.position.x) / 2f, (this.questColorIndicatorTr.position.y + this.tr.position.y) / 2f);
@@ -592,7 +585,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 			}
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.myLineObject);
+				Object.Destroy(this.myLineObject);
 				this.lineExists = false;
 				return;
 			}
@@ -605,7 +598,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.myLineObject);
+				Object.Destroy(this.myLineObject);
 				this.lineExists = false;
 			}
 			catch
@@ -777,11 +770,12 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		}
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
+		return true;
 	}
 
-	public NetworkInstanceId NetworkquestMarkerID
+	public uint NetworkquestMarkerID
 	{
 		get
 		{
@@ -790,7 +784,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerID, 1U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.questMarkerID, 1UL, null);
 		}
 	}
 
@@ -803,7 +797,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.markerName, 2U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.markerName, 2UL, null);
 		}
 	}
 
@@ -816,7 +810,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.minimapBig, 4U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.minimapBig, 4UL, null);
 		}
 	}
 
@@ -829,99 +823,67 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.controlledByServer, 8U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.controlledByServer, 8UL, null);
 		}
 	}
 
-	public override int GetNetworkChannel()
+	public override void SerializeSyncVars(NetworkWriter writer, bool forceAll)
 	{
-		return 3;
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
+		base.SerializeSyncVars(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.questMarkerID);
-			writer.Write(this.markerName);
-			writer.Write(this.minimapBig);
-			writer.Write(this.controlledByServer);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.questMarkerID);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.markerName);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.minimapBig);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.controlledByServer);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		if (initialState)
-		{
-			this.questMarkerID = reader.ReadNetworkId();
-			this.markerName = reader.ReadString();
-			this.minimapBig = reader.ReadBoolean();
-			this.controlledByServer = reader.ReadBoolean();
+			writer.WriteVarUInt(this.questMarkerID);
+			writer.WriteString(this.markerName);
+			writer.WriteBool(this.minimapBig);
+			writer.WriteBool(this.controlledByServer);
 			return;
 		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
+		writer.WriteVarULong(this.syncVarDirtyBits);
+		if ((this.syncVarDirtyBits & 1UL) != 0UL)
 		{
-			this.questMarkerID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.questMarkerID);
 		}
-		if ((num & 2) != 0)
+		if ((this.syncVarDirtyBits & 2UL) != 0UL)
 		{
-			this.markerName = reader.ReadString();
+			writer.WriteString(this.markerName);
 		}
-		if ((num & 4) != 0)
+		if ((this.syncVarDirtyBits & 4UL) != 0UL)
 		{
-			this.minimapBig = reader.ReadBoolean();
+			writer.WriteBool(this.minimapBig);
 		}
-		if ((num & 8) != 0)
+		if ((this.syncVarDirtyBits & 8UL) != 0UL)
 		{
-			this.controlledByServer = reader.ReadBoolean();
+			writer.WriteBool(this.controlledByServer);
 		}
 	}
 
-	public override void PreStartClient()
+	public override void DeserializeSyncVars(NetworkReader reader, bool initialState)
 	{
+		base.DeserializeSyncVars(reader, initialState);
+		if (initialState)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<string>(ref this.markerName, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.minimapBig, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.controlledByServer, null, reader.ReadBool());
+			return;
+		}
+		long num = (long)reader.ReadVarULong();
+		if ((num & 1L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerID, null, reader.ReadVarUInt());
+		}
+		if ((num & 2L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.markerName, null, reader.ReadString());
+		}
+		if ((num & 4L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.minimapBig, null, reader.ReadBool());
+		}
+		if ((num & 8L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.controlledByServer, null, reader.ReadBool());
+		}
 	}
 }

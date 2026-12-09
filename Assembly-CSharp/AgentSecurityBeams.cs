@@ -322,7 +322,7 @@ public class AgentSecurityBeams : MonoBehaviour
 			}
 			for (int j = 0; j < list.Count; j++)
 			{
-				global::UnityEngine.Object.Destroy(list[j]);
+				Object.Destroy(list[j]);
 			}
 		}
 	}
@@ -483,7 +483,7 @@ public class AgentSecurityBeams : MonoBehaviour
 				}
 			}
 		}
-		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag && this.agent.go.activeSelf && !this.gc.cinematic)
+		if (!this.agent.dead && this.agent.brain.active && this.agent.isPlayer == 0 && this.particlesOn && !flag && this.agent.go.activeSelf && !this.gc.cinematic)
 		{
 			if (this.rogueVisionOn && this.agent.rogueVisionInvisible)
 			{

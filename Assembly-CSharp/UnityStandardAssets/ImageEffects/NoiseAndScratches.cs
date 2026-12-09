@@ -94,11 +94,11 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.m_MaterialRGB)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_MaterialRGB);
+				Object.DestroyImmediate(this.m_MaterialRGB);
 			}
 			if (this.m_MaterialYUV)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_MaterialYUV);
+				Object.DestroyImmediate(this.m_MaterialYUV);
 			}
 		}
 
@@ -118,18 +118,18 @@ namespace UnityStandardAssets.ImageEffects
 			this.SanitizeParameters();
 			if (this.scratchTimeLeft <= 0f)
 			{
-				this.scratchTimeLeft = global::UnityEngine.Random.value * 2f / this.scratchFPS;
-				this.scratchX = global::UnityEngine.Random.value;
-				this.scratchY = global::UnityEngine.Random.value;
+				this.scratchTimeLeft = Random.value * 2f / this.scratchFPS;
+				this.scratchX = Random.value;
+				this.scratchY = Random.value;
 			}
 			this.scratchTimeLeft -= Time.deltaTime;
 			Material material = this.material;
 			material.SetTexture("_GrainTex", this.grainTexture);
 			material.SetTexture("_ScratchTex", this.scratchTexture);
 			float num = 1f / this.grainSize;
-			material.SetVector("_GrainOffsetScale", new Vector4(global::UnityEngine.Random.value, global::UnityEngine.Random.value, (float)Screen.width / (float)this.grainTexture.width * num, (float)Screen.height / (float)this.grainTexture.height * num));
-			material.SetVector("_ScratchOffsetScale", new Vector4(this.scratchX + global::UnityEngine.Random.value * this.scratchJitter, this.scratchY + global::UnityEngine.Random.value * this.scratchJitter, (float)Screen.width / (float)this.scratchTexture.width, (float)Screen.height / (float)this.scratchTexture.height));
-			material.SetVector("_Intensity", new Vector4(global::UnityEngine.Random.Range(this.grainIntensityMin, this.grainIntensityMax), global::UnityEngine.Random.Range(this.scratchIntensityMin, this.scratchIntensityMax), 0f, 0f));
+			material.SetVector("_GrainOffsetScale", new Vector4(Random.value, Random.value, (float)Screen.width / (float)this.grainTexture.width * num, (float)Screen.height / (float)this.grainTexture.height * num));
+			material.SetVector("_ScratchOffsetScale", new Vector4(this.scratchX + Random.value * this.scratchJitter, this.scratchY + Random.value * this.scratchJitter, (float)Screen.width / (float)this.scratchTexture.width, (float)Screen.height / (float)this.scratchTexture.height));
+			material.SetVector("_Intensity", new Vector4(Random.Range(this.grainIntensityMin, this.grainIntensityMax), Random.Range(this.scratchIntensityMin, this.scratchIntensityMax), 0f, 0f));
 			Graphics.Blit(source, destination, material);
 		}
 	}

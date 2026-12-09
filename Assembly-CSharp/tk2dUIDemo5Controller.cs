@@ -21,11 +21,11 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 			"Oleald", "Digikiki", "Nocobot", "Morath", "Toximble", "Rodrup", "Chillaid", "Brewtine", "Surogou", "Winooze",
 			"Hendassa", "Ekcle", "Noelind", "Animepolis", "Tupress", "Jeren", "Yoffa", "Acaer"
 		};
-		string text = array[global::UnityEngine.Random.Range(0, array.Length)] + " " + array2[global::UnityEngine.Random.Range(0, array2.Length)];
-		Color color = new Color32((byte)global::UnityEngine.Random.Range(192, 255), (byte)global::UnityEngine.Random.Range(192, 255), (byte)global::UnityEngine.Random.Range(192, 255), byte.MaxValue);
+		string text = array[Random.Range(0, array.Length)] + " " + array2[Random.Range(0, array2.Length)];
+		Color color = new Color32((byte)Random.Range(192, 255), (byte)Random.Range(192, 255), (byte)Random.Range(192, 255), byte.MaxValue);
 		contentRoot.Find("Name").GetComponent<tk2dTextMesh>().text = text;
-		contentRoot.Find("HP").GetComponent<tk2dTextMesh>().text = "HP: " + global::UnityEngine.Random.Range(100, 512).ToString();
-		contentRoot.Find("MP").GetComponent<tk2dTextMesh>().text = "MP: " + (global::UnityEngine.Random.Range(2, 40) * 10).ToString();
+		contentRoot.Find("HP").GetComponent<tk2dTextMesh>().text = "HP: " + Random.Range(100, 512).ToString();
+		contentRoot.Find("MP").GetComponent<tk2dTextMesh>().text = "MP: " + (Random.Range(2, 40) * 10).ToString();
 		contentRoot.Find("Portrait").GetComponent<tk2dBaseSprite>().color = color;
 	}
 
@@ -37,7 +37,7 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 		float x = (this.prefabItem.GetMaxBounds() - this.prefabItem.GetMinBounds()).x;
 		for (int i = 0; i < 10; i++)
 		{
-			tk2dUILayout tk2dUILayout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			tk2dUILayout tk2dUILayout = Object.Instantiate<tk2dUILayout>(this.prefabItem);
 			tk2dUILayout.transform.parent = this.manualScrollableArea.contentContainer.transform;
 			tk2dUILayout.transform.localPosition = new Vector3(num, 0f, 0f);
 			base.DoSetActive(tk2dUILayout.transform, true);
@@ -49,7 +49,7 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 		this.manualScrollableArea.ContentLength = num;
 		for (int j = 0; j < 10; j++)
 		{
-			tk2dUILayout tk2dUILayout2 = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			tk2dUILayout tk2dUILayout2 = Object.Instantiate<tk2dUILayout>(this.prefabItem);
 			this.autoScrollableArea.ContentLayoutContainer.AddLayoutAtIndex(tk2dUILayout2, tk2dUILayoutItem.FixedSizeLayoutItem(), this.autoScrollableArea.ContentLayoutContainer.ItemCount - 1);
 			base.DoSetActive(tk2dUILayout2.transform, true);
 			this.CustomizeListObject(tk2dUILayout2.transform);
@@ -60,11 +60,11 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 	{
 		float x = this.lastListItem.transform.localPosition.x;
 		float w = (this.prefabItem.GetMaxBounds() - this.prefabItem.GetMinBounds()).x;
-		int numToAdd = global::UnityEngine.Random.Range(1, 5);
+		int numToAdd = Random.Range(1, 5);
 		int num;
 		for (int i = 0; i < numToAdd; i = num)
 		{
-			tk2dUILayout tk2dUILayout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			tk2dUILayout tk2dUILayout = Object.Instantiate<tk2dUILayout>(this.prefabItem);
 			tk2dUILayout.transform.parent = this.manualScrollableArea.contentContainer.transform;
 			tk2dUILayout.transform.localPosition = new Vector3(x, 0f, 0f);
 			base.DoSetActive(tk2dUILayout.transform, true);
@@ -80,11 +80,11 @@ public class tk2dUIDemo5Controller : tk2dUIBaseDemoController
 
 	private IEnumerator AddSomeItemsAuto()
 	{
-		int numToAdd = global::UnityEngine.Random.Range(1, 5);
+		int numToAdd = Random.Range(1, 5);
 		int num;
 		for (int i = 0; i < numToAdd; i = num)
 		{
-			tk2dUILayout tk2dUILayout = global::UnityEngine.Object.Instantiate<tk2dUILayout>(this.prefabItem);
+			tk2dUILayout tk2dUILayout = Object.Instantiate<tk2dUILayout>(this.prefabItem);
 			this.autoScrollableArea.ContentLayoutContainer.AddLayoutAtIndex(tk2dUILayout, tk2dUILayoutItem.FixedSizeLayoutItem(), this.autoScrollableArea.ContentLayoutContainer.ItemCount - 1);
 			base.DoSetActive(tk2dUILayout.transform, true);
 			this.CustomizeListObject(tk2dUILayout.transform);

@@ -1,0 +1,55 @@
+﻿using System;
+using System.Runtime.InteropServices;
+
+namespace Epic.OnlineServices.AntiCheatClient
+{
+	[StructLayout(LayoutKind.Sequential, Pack = 8)]
+	internal struct ProtectMessageOptionsInternal : ISettable<ProtectMessageOptions>, IDisposable
+	{
+		private int m_ApiVersion;
+
+		private uint m_DataLengthBytes;
+
+		private IntPtr m_Data;
+
+		private uint m_OutBufferSizeBytes;
+
+		public ArraySegment<byte> Data
+		{
+			set
+			{
+				Helper.Set(value, ref this.m_Data, out this.m_DataLengthBytes);
+			}
+		}
+
+		public uint OutBufferSizeBytes
+		{
+			set
+			{
+				this.m_OutBufferSizeBytes = value;
+			}
+		}
+
+		public void Set(ref ProtectMessageOptions other)
+		{
+			this.m_ApiVersion = 1;
+			this.Data = other.Data;
+			this.OutBufferSizeBytes = other.OutBufferSizeBytes;
+		}
+
+		public void Set(ref ProtectMessageOptions? other)
+		{
+			if (other != null)
+			{
+				this.m_ApiVersion = 1;
+				this.Data = other.Value.Data;
+				this.OutBufferSizeBytes = other.Value.OutBufferSizeBytes;
+			}
+		}
+
+		public void Dispose()
+		{
+			Helper.Dispose(ref this.m_Data);
+		}
+	}
+}

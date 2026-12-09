@@ -107,8 +107,8 @@ public class SlotMachine : ObjectReal
 				yield return null;
 			}
 		}
-		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless);
-		SlotMachine.numPlaysPossible = global::UnityEngine.Random.Range(7, 11);
+		Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless);
+		SlotMachine.numPlaysPossible = Random.Range(7, 11);
 		yield break;
 	}
 
@@ -177,38 +177,35 @@ public class SlotMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "Play5")
 		{
-			if (buttonText == "Play5")
-			{
-				this.Gamble(5);
-				return;
-			}
-			if (buttonText == "Play20")
-			{
-				this.Gamble(20);
-				return;
-			}
-			if (buttonText == "Play50")
-			{
-				this.Gamble(50);
-				return;
-			}
-			if (buttonText == "IncreaseSlotMachineOdds")
-			{
-				this.gc.audioHandler.Play(this.interactingAgent, "Success");
-				this.IncreaseSlotMachineOdds(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
+			this.Gamble(5);
+			return;
 		}
+		if (buttonText == "Play20")
+		{
+			this.Gamble(20);
+			return;
+		}
+		if (buttonText == "Play50")
+		{
+			this.Gamble(50);
+			return;
+		}
+		if (!(buttonText == "IncreaseSlotMachineOdds"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.gc.audioHandler.Play(this.interactingAgent, "Success");
+		this.IncreaseSlotMachineOdds(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "IncreaseSlotMachineOdds"))
 			{

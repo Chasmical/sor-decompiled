@@ -328,7 +328,7 @@ public class ProTip : MonoBehaviour
 			else
 			{
 				this.gc.sessionDataBig.multiplayerMode = true;
-				this.gc.playerAgent.objectMult.CallCmdExitLevel();
+				this.gc.playerAgent.objectMult.CmdExitLevel();
 			}
 		}
 		yield break;
@@ -402,7 +402,7 @@ public class ProTip : MonoBehaviour
 				{
 					this.SetupProtips();
 				}
-				int num = global::UnityEngine.Random.Range(0, this.proTips.Count);
+				int num = Random.Range(0, this.proTips.Count);
 				this.gc.findFloorName();
 				text = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
 				string name = this.gc.nameDB.GetName("Protip", "Interface");

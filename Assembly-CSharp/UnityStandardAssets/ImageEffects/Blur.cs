@@ -32,7 +32,7 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (Blur.m_Material)
 			{
-				global::UnityEngine.Object.DestroyImmediate(Blur.m_Material);
+				Object.DestroyImmediate(Blur.m_Material);
 			}
 		}
 

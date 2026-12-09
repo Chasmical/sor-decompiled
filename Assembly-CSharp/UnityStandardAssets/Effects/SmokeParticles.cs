@@ -9,7 +9,7 @@ namespace UnityStandardAssets.Effects
 
 		private void Start()
 		{
-			base.GetComponent<AudioSource>().clip = this.extinguishSounds[global::UnityEngine.Random.Range(0, this.extinguishSounds.Length)];
+			base.GetComponent<AudioSource>().clip = this.extinguishSounds[Random.Range(0, this.extinguishSounds.Length)];
 			base.GetComponent<AudioSource>().Play();
 		}
 	}

@@ -357,7 +357,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		int num6 = global::UnityEngine.Random.Range(0, 101);
+		int num6 = Random.Range(0, 101);
 		if (num6 <= this.spawnChance && this.allOrNothingYes != 2 && this.allOrNothingYes2 != 2 && this.scenarioYes != 2 && this.scenarioYes2 != 2)
 		{
 			flag = true;
@@ -630,7 +630,7 @@ public class Spawner : MonoBehaviour
 			}
 		}
 		IL_1194:
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 	}
 
 	private void Update()

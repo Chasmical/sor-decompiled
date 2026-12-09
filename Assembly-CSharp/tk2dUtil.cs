@@ -30,13 +30,13 @@ public static class tk2dUtil
 		tk2dUtil.label = "";
 	}
 
-	public static void DestroyImmediate(global::UnityEngine.Object obj)
+	public static void DestroyImmediate(Object obj)
 	{
 		if (obj == null)
 		{
 			return;
 		}
-		global::UnityEngine.Object.DestroyImmediate(obj);
+		Object.DestroyImmediate(obj);
 	}
 
 	public static GameObject CreateGameObject(string name)
@@ -70,7 +70,7 @@ public static class tk2dUtil
 		t.parent = parent;
 	}
 
-	public static void SetDirty(global::UnityEngine.Object @object)
+	public static void SetDirty(Object @object)
 	{
 	}
 }

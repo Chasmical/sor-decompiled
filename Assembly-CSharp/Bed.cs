@@ -79,7 +79,7 @@ public class Bed : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null && buttonText == "Sleep")
+		if (buttonText == "Sleep")
 		{
 			this.Sleep();
 			return;

@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ObjectMultFire : ObjectMultPlayfield
 {
 	[SyncVar]
-	public NetworkInstanceId burningObjectID;
+	public uint burningObjectID;
 
 	[SyncVar]
 	public bool destroying;
@@ -179,11 +179,12 @@ public class ObjectMultFire : ObjectMultPlayfield
 		}
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
+		return true;
 	}
 
-	public NetworkInstanceId NetworkburningObjectID
+	public uint NetworkburningObjectID
 	{
 		get
 		{
@@ -192,7 +193,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.burningObjectID, 1U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.burningObjectID, 1UL, null);
 		}
 	}
 
@@ -205,7 +206,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.destroying, 2U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.destroying, 2UL, null);
 		}
 	}
 
@@ -218,7 +219,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.timesDamaged, 4U);
+			base.GeneratedSyncVarSetter<int>(value, ref this.timesDamaged, 4UL, null);
 		}
 	}
 
@@ -231,7 +232,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector3>(value, ref this.fireParticlesPosition, 8U);
+			base.GeneratedSyncVarSetter<Vector3>(value, ref this.fireParticlesPosition, 8UL, null);
 		}
 	}
 
@@ -244,7 +245,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack, 16U);
+			base.GeneratedSyncVarSetter<ulong>(value, ref this.intsPack, 16UL, null);
 		}
 	}
 
@@ -257,7 +258,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack5, 32U);
+			base.GeneratedSyncVarSetter<ulong>(value, ref this.intsPack5, 32UL, null);
 		}
 	}
 
@@ -270,7 +271,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<uint>(value, ref this.boolsPack2, 64U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.boolsPack2, 64UL, null);
 		}
 	}
 
@@ -283,7 +284,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.objectName, 128U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.objectName, 128UL, null);
 		}
 	}
 
@@ -296,7 +297,7 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 256U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.startingChunkRealDescription, 256UL, null);
 		}
 	}
 
@@ -309,187 +310,127 @@ public class ObjectMultFire : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 512U);
+			base.GeneratedSyncVarSetter<Vector2>(value, ref this.startingPosition, 512UL, null);
 		}
 	}
 
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	public override void SerializeSyncVars(NetworkWriter writer, bool forceAll)
 	{
-		bool flag = base.OnSerialize(writer, forceAll);
+		base.SerializeSyncVars(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.burningObjectID);
-			writer.Write(this.destroying);
-			writer.WritePackedUInt32((uint)this.timesDamaged);
-			writer.Write(this.fireParticlesPosition);
-			writer.WritePackedUInt64(this.intsPack);
-			writer.WritePackedUInt64(this.intsPack5);
-			writer.WritePackedUInt32(this.boolsPack2);
-			writer.Write(this.objectName);
-			writer.Write(this.startingChunkRealDescription);
-			writer.Write(this.startingPosition);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.burningObjectID);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.destroying);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.timesDamaged);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.fireParticlesPosition);
-		}
-		if ((base.syncVarDirtyBits & 16U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt64(this.intsPack);
-		}
-		if ((base.syncVarDirtyBits & 32U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt64(this.intsPack5);
-		}
-		if ((base.syncVarDirtyBits & 64U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32(this.boolsPack2);
-		}
-		if ((base.syncVarDirtyBits & 128U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.objectName);
-		}
-		if ((base.syncVarDirtyBits & 256U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingChunkRealDescription);
-		}
-		if ((base.syncVarDirtyBits & 512U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingPosition);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.burningObjectID = reader.ReadNetworkId();
-			this.destroying = reader.ReadBoolean();
-			this.timesDamaged = (int)reader.ReadPackedUInt32();
-			this.fireParticlesPosition = reader.ReadVector3();
-			this.intsPack = reader.ReadPackedUInt64();
-			this.intsPack5 = reader.ReadPackedUInt64();
-			this.boolsPack2 = reader.ReadPackedUInt32();
-			this.objectName = reader.ReadString();
-			this.startingChunkRealDescription = reader.ReadString();
-			this.startingPosition = reader.ReadVector2();
+			writer.WriteVarUInt(this.burningObjectID);
+			writer.WriteBool(this.destroying);
+			writer.WriteVarInt(this.timesDamaged);
+			writer.WriteVector3(this.fireParticlesPosition);
+			writer.WriteVarULong(this.intsPack);
+			writer.WriteVarULong(this.intsPack5);
+			writer.WriteVarUInt(this.boolsPack2);
+			writer.WriteString(this.objectName);
+			writer.WriteString(this.startingChunkRealDescription);
+			writer.WriteVector2(this.startingPosition);
 			return;
 		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
+		writer.WriteVarULong(this.syncVarDirtyBits);
+		if ((this.syncVarDirtyBits & 1UL) != 0UL)
 		{
-			this.burningObjectID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.burningObjectID);
 		}
-		if ((num & 2) != 0)
+		if ((this.syncVarDirtyBits & 2UL) != 0UL)
 		{
-			this.destroying = reader.ReadBoolean();
+			writer.WriteBool(this.destroying);
 		}
-		if ((num & 4) != 0)
+		if ((this.syncVarDirtyBits & 4UL) != 0UL)
 		{
-			this.timesDamaged = (int)reader.ReadPackedUInt32();
+			writer.WriteVarInt(this.timesDamaged);
 		}
-		if ((num & 8) != 0)
+		if ((this.syncVarDirtyBits & 8UL) != 0UL)
 		{
-			this.fireParticlesPosition = reader.ReadVector3();
+			writer.WriteVector3(this.fireParticlesPosition);
 		}
-		if ((num & 16) != 0)
+		if ((this.syncVarDirtyBits & 16UL) != 0UL)
 		{
-			this.intsPack = reader.ReadPackedUInt64();
+			writer.WriteVarULong(this.intsPack);
 		}
-		if ((num & 32) != 0)
+		if ((this.syncVarDirtyBits & 32UL) != 0UL)
 		{
-			this.intsPack5 = reader.ReadPackedUInt64();
+			writer.WriteVarULong(this.intsPack5);
 		}
-		if ((num & 64) != 0)
+		if ((this.syncVarDirtyBits & 64UL) != 0UL)
 		{
-			this.boolsPack2 = reader.ReadPackedUInt32();
+			writer.WriteVarUInt(this.boolsPack2);
 		}
-		if ((num & 128) != 0)
+		if ((this.syncVarDirtyBits & 128UL) != 0UL)
 		{
-			this.objectName = reader.ReadString();
+			writer.WriteString(this.objectName);
 		}
-		if ((num & 256) != 0)
+		if ((this.syncVarDirtyBits & 256UL) != 0UL)
 		{
-			this.startingChunkRealDescription = reader.ReadString();
+			writer.WriteString(this.startingChunkRealDescription);
 		}
-		if ((num & 512) != 0)
+		if ((this.syncVarDirtyBits & 512UL) != 0UL)
 		{
-			this.startingPosition = reader.ReadVector2();
+			writer.WriteVector2(this.startingPosition);
 		}
 	}
 
-	public override void PreStartClient()
+	public override void DeserializeSyncVars(NetworkReader reader, bool initialState)
 	{
-		base.PreStartClient();
+		base.DeserializeSyncVars(reader, initialState);
+		if (initialState)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.burningObjectID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.destroying, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<int>(ref this.timesDamaged, null, reader.ReadVarInt());
+			base.GeneratedSyncVarDeserialize<Vector3>(ref this.fireParticlesPosition, null, reader.ReadVector3());
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack, null, reader.ReadVarULong());
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack5, null, reader.ReadVarULong());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.boolsPack2, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectName, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<string>(ref this.startingChunkRealDescription, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.startingPosition, null, reader.ReadVector2());
+			return;
+		}
+		long num = (long)reader.ReadVarULong();
+		if ((num & 1L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.burningObjectID, null, reader.ReadVarUInt());
+		}
+		if ((num & 2L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.destroying, null, reader.ReadBool());
+		}
+		if ((num & 4L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<int>(ref this.timesDamaged, null, reader.ReadVarInt());
+		}
+		if ((num & 8L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector3>(ref this.fireParticlesPosition, null, reader.ReadVector3());
+		}
+		if ((num & 16L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack, null, reader.ReadVarULong());
+		}
+		if ((num & 32L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack5, null, reader.ReadVarULong());
+		}
+		if ((num & 64L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.boolsPack2, null, reader.ReadVarUInt());
+		}
+		if ((num & 128L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectName, null, reader.ReadString());
+		}
+		if ((num & 256L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.startingChunkRealDescription, null, reader.ReadString());
+		}
+		if ((num & 512L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.startingPosition, null, reader.ReadVector2());
+		}
 	}
 }

@@ -165,26 +165,6 @@ public class GDKFunctions : MonoBehaviour
 			" - ",
 			this.gc.saveLoad.loadedTechSettings.ToString()
 		}));
-		while (!this.gc.steamGog.LoggedOn())
-		{
-			yield return null;
-		}
-		while (!this.xboxSdk.gameSaveInitialized)
-		{
-			yield return null;
-		}
-		while (this.loadingData || this.savingData || this.deletingData || this.loadingMultipleData != 0)
-		{
-			yield return null;
-		}
-		this.loadingData = true;
-		this.curLoadFileName = loadFileName;
-		this.curPurposeName = purposeName;
-		this.curSecondTry = secondTry;
-		this.curExtraNum = extraNum;
-		this.curExtraString = extraString;
-		Debug.Log("LoadDataWaitForSignIn: " + loadFileName + " - " + loadFileContainer);
-		this.LoadDataGDK(loadFileName, loadFileContainer);
 		yield return null;
 		yield break;
 	}
@@ -196,32 +176,13 @@ public class GDKFunctions : MonoBehaviour
 
 	private IEnumerator LoadMultipleDataWaitForSignIn(string loadFileName, string purposeName, string loadFileContainer)
 	{
-		while (!this.gc.steamGog.LoggedOn())
-		{
-			yield return null;
-		}
-		while (!this.xboxSdk.gameSaveInitialized)
-		{
-			yield return null;
-		}
-		while (this.loadingData || this.savingData || this.deletingData)
-		{
-			yield return null;
-		}
-		this.loadingData = true;
-		this.curLoadFileName = loadFileName;
-		this.curPurposeName = purposeName;
-		Debug.Log("LoadMultipleDataWaitForSignIn: " + loadFileName + " - " + loadFileContainer);
-		this.LoadDataGDK(loadFileName, loadFileContainer);
 		yield return null;
 		yield break;
 	}
 
 	public void GetContainerInfo()
 	{
-		string text = "playerSlot_1";
 		this.gettingContainerInfo = true;
-		this.xboxSdk.GetContainerInfo(text);
 	}
 
 	public void DeleteData()
@@ -236,8 +197,7 @@ public class GDKFunctions : MonoBehaviour
 		{
 			return;
 		}
-		string achievementId = this.GetAchievementId(achievementName);
-		XboxSdk.Helpers.UnlockAchievement(achievementId);
+		this.GetAchievementId(achievementName);
 	}
 
 	public string GetAchievementId(string achievementName)
@@ -302,19 +262,11 @@ public class GDKFunctions : MonoBehaviour
 
 	public void SaveDataGDK(object saveData, string saveFileName, string saveFileContainer, BinaryFormatter bf)
 	{
-		using (MemoryStream memoryStream = new MemoryStream())
-		{
-			bf.Serialize(memoryStream, saveData);
-			XboxSdk.Helpers.Save(memoryStream.ToArray(), saveFileName, saveFileContainer);
-			Debug.LogError("Saved GDK Data: " + saveFileName);
-		}
 	}
 
 	public void LoadDataGDK(string loadFileName, string loadFileContainer)
 	{
 		Debug.LogError("LoadDataGDK: " + loadFileName + " - " + loadFileContainer);
-		XboxSdk.Helpers.OnGameSaveLoaded += this.OnGameSaveLoaded;
-		XboxSdk.Helpers.LoadSaveData(loadFileName, loadFileContainer);
 	}
 
 	private void OnGameSaveLoaded(object sender, byte[] saveData)

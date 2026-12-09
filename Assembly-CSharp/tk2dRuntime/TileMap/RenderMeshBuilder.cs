@@ -15,8 +15,8 @@ namespace tk2dRuntime.TileMap
 			int[] spriteIds = chunk.spriteIds;
 			Vector3 tileSize = tileMap.data.tileSize;
 			int num = tileMap.SpriteCollectionInst.spriteDefinitions.Length;
-			global::UnityEngine.Object[] tilePrefabs = tileMap.data.tilePrefabs;
-			global::UnityEngine.Object[] array = tilePrefabs;
+			Object[] tilePrefabs = tileMap.data.tilePrefabs;
+			Object[] array = tilePrefabs;
 			tk2dSpriteDefinition firstValidDefinition = tileMap.SpriteCollectionInst.FirstValidDefinition;
 			bool flag = firstValidDefinition != null && firstValidDefinition.normals != null && firstValidDefinition.normals.Length != 0;
 			bool generateUv = tileMap.data.generateUv2;

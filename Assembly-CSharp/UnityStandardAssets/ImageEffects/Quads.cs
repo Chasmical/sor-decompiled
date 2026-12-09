@@ -35,7 +35,7 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				if (null != Quads.meshes[i])
 				{
-					global::UnityEngine.Object.DestroyImmediate(Quads.meshes[i]);
+					Object.DestroyImmediate(Quads.meshes[i]);
 					Quads.meshes[i] = null;
 				}
 			}

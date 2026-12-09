@@ -79,11 +79,11 @@ public class GameResources : MonoBehaviour
 		this.gc = GameController.gameController;
 		if (GameResources.gameResources != this && GameResources.gameResources != null)
 		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 			return;
 		}
 		GameResources.gameResources = this;
-		global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+		Object.DontDestroyOnLoad(base.gameObject);
 	}
 
 	public void SetupDics()

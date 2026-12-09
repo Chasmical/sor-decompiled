@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Bars : ObjectReal
 {
-	public NetworkInstanceId counterAgentID
+	public uint counterAgentID
 	{
 		get
 		{
@@ -40,9 +40,9 @@ public class Bars : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		if (this.counterAgentID != NetworkInstanceId.Invalid)
+		if (this.counterAgentID != 0U)
 		{
-			this.counterAgentID = NetworkInstanceId.Invalid;
+			this.counterAgentID = 0U;
 		}
 	}
 
@@ -185,7 +185,7 @@ public class Bars : ObjectReal
 					break;
 				}
 			}
-			if (!this.gc.serverPlayer && this.counterAgentID != NetworkInstanceId.Invalid)
+			if (!this.gc.serverPlayer && this.counterAgentID != 0U)
 			{
 				base.StartCoroutine(this.WaitForCounterAgentSpawn());
 			}
@@ -215,7 +215,7 @@ public class Bars : ObjectReal
 		}
 		if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, 0f)).hole && this.objectShadowCustom != null)
 		{
-			global::UnityEngine.Object.Destroy(this.objectShadowCustom.gameObject);
+			Object.Destroy(this.objectShadowCustom.gameObject);
 		}
 		yield break;
 	}
@@ -225,10 +225,10 @@ public class Bars : ObjectReal
 		bool counterAgentSpawned = false;
 		do
 		{
-			GameObject gameObject = ClientScene.FindLocalObject(this.counterAgentID);
-			if (gameObject != null)
+			GameObject objectFromNetID = this.gc.GetObjectFromNetID(this.counterAgentID);
+			if (objectFromNetID != null)
 			{
-				this.counterAgent = gameObject.GetComponent<Agent>();
+				this.counterAgent = objectFromNetID.GetComponent<Agent>();
 				counterAgentSpawned = true;
 			}
 			yield return new WaitForSeconds(0.1f);

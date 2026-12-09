@@ -213,7 +213,7 @@ public class Unlocks : MonoBehaviour
 			{
 				if (unlock.unlockName == unlockName && unlock.unlockType == unlockType)
 				{
-					if (!unlock.unlocked)
+					if (!unlock.unlocked || unlockName == "CompleteTutorial")
 					{
 						unlock.unlocked = true;
 						if ((unlock.unlockType == "Agent" || unlock.unlockType == "Challenge" || unlock.unlockType == "Floor") && this.gc.loadComplete)
@@ -1142,8 +1142,8 @@ public class Unlocks : MonoBehaviour
 		this.ResetStaticVars();
 		this.gc.sessionDataBig.loaded = false;
 		SessionDataBig.sessionDataBig = null;
-		global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
-		global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+		Object.Destroy(this.gc.sessionDataBig.gameObject);
+		Object.Destroy(this.gc.sessionData.gameObject);
 		this.gc.loadLevel.QuitToMainMenu("DeleteUnlockData");
 	}
 
@@ -3501,143 +3501,140 @@ public class Unlocks : MonoBehaviour
 		foreach (Unlock unlock65 in this.gc.sessionDataBig.unlocks)
 		{
 			string unlockType = unlock65.unlockType;
-			if (unlockType != null)
+			uint num33 = <PrivateImplementationDetails>.ComputeStringHash(unlockType);
+			if (num33 <= 1587810493U)
 			{
-				uint num33 = <PrivateImplementationDetails>.ComputeStringHash(unlockType);
-				if (num33 <= 1587810493U)
+				if (num33 <= 336748875U)
 				{
-					if (num33 <= 336748875U)
+					if (num33 != 18927096U)
 					{
-						if (num33 != 18927096U)
+						if (num33 == 336748875U)
 						{
-							if (num33 == 336748875U)
+							if (unlockType == "Trait")
 							{
-								if (unlockType == "Trait")
+								if (!unlock65.unavailable)
 								{
-									if (!unlock65.unavailable)
+									if (unlock65.onlyInCharacterCreation)
 									{
-										if (unlock65.onlyInCharacterCreation)
-										{
-											GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Add(unlock65);
-											Unlock.traitCountCharacterCreation++;
-										}
-										else
-										{
-											GameController.gameController.sessionDataBig.traitUnlocks.Add(unlock65);
-											GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Add(unlock65);
-											Unlock.traitCount++;
-											Unlock.traitCountCharacterCreation++;
-										}
+										GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Add(unlock65);
+										Unlock.traitCountCharacterCreation++;
+									}
+									else
+									{
+										GameController.gameController.sessionDataBig.traitUnlocks.Add(unlock65);
+										GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Add(unlock65);
+										Unlock.traitCount++;
+										Unlock.traitCountCharacterCreation++;
 									}
 								}
 							}
 						}
-						else if (unlockType == "Achievement")
-						{
-							GameController.gameController.sessionDataBig.achievementUnlocks.Add(unlock65);
-							Unlock.achievementCount++;
-						}
 					}
-					else if (num33 != 526680070U)
+					else if (unlockType == "Achievement")
 					{
-						if (num33 != 1429762865U)
-						{
-							if (num33 == 1587810493U)
-							{
-								if (unlockType == "Floor")
-								{
-									GameController.gameController.sessionDataBig.floorUnlocks.Add(unlock65);
-									Unlock.floorCount++;
-								}
-							}
-						}
-						else if (unlockType == "BigQuest")
-						{
-							GameController.gameController.sessionDataBig.bigQuestUnlocks.Add(unlock65);
-							Unlock.bigQuestCount++;
-						}
-					}
-					else if (unlockType == "Item")
-					{
-						if (unlock65.unavailable && unlock65.freeItem)
-						{
-							GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock65);
-							Unlock.itemCountFree++;
-						}
-						else if (unlock65.onlyInCharacterCreation && unlock65.freeItem)
-						{
-							GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock65);
-							GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock65);
-							Unlock.itemCountFree++;
-							Unlock.itemCountCharacterCreation++;
-						}
-						else if (unlock65.onlyInCharacterCreation)
-						{
-							GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock65);
-							Unlock.itemCountCharacterCreation++;
-						}
-						else
-						{
-							GameController.gameController.sessionDataBig.itemUnlocks.Add(unlock65);
-							GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock65);
-							GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock65);
-							Unlock.itemCount++;
-							Unlock.itemCountCharacterCreation++;
-							Unlock.itemCountFree++;
-						}
+						GameController.gameController.sessionDataBig.achievementUnlocks.Add(unlock65);
+						Unlock.achievementCount++;
 					}
 				}
-				else if (num33 <= 2813166302U)
+				else if (num33 != 526680070U)
 				{
-					if (num33 != 2097585289U)
+					if (num33 != 1429762865U)
 					{
-						if (num33 != 2161010707U)
+						if (num33 == 1587810493U)
 						{
-							if (num33 == 2813166302U)
+							if (unlockType == "Floor")
 							{
-								if (unlockType == "Challenge")
-								{
-									GameController.gameController.sessionDataBig.challengeUnlocks.Add(unlock65);
-									Unlock.challengeCount++;
-								}
-							}
-						}
-						else if (unlockType == "HomeBase")
-						{
-							GameController.gameController.sessionDataBig.homeBaseUnlocks.Add(unlock65);
-							Unlock.homeBaseCount++;
-						}
-					}
-					else if (unlockType == "Extra")
-					{
-						GameController.gameController.sessionDataBig.extraUnlocks.Add(unlock65);
-						Unlock.extraCount++;
-					}
-				}
-				else if (num33 != 3766013955U)
-				{
-					if (num33 != 4121228870U)
-					{
-						if (num33 == 4287879473U)
-						{
-							if (unlockType == "Ability")
-							{
-								GameController.gameController.sessionDataBig.abilityUnlocks.Add(unlock65);
-								Unlock.abilityCount++;
+								GameController.gameController.sessionDataBig.floorUnlocks.Add(unlock65);
+								Unlock.floorCount++;
 							}
 						}
 					}
-					else if (unlockType == "Agent")
+					else if (unlockType == "BigQuest")
 					{
-						GameController.gameController.sessionDataBig.agentUnlocks.Add(unlock65);
-						Unlock.agentCount++;
+						GameController.gameController.sessionDataBig.bigQuestUnlocks.Add(unlock65);
+						Unlock.bigQuestCount++;
 					}
 				}
-				else if (unlockType == "Loadout")
+				else if (unlockType == "Item")
 				{
-					GameController.gameController.sessionDataBig.loadoutUnlocks.Add(unlock65);
-					Unlock.loadoutCount++;
+					if (unlock65.unavailable && unlock65.freeItem)
+					{
+						GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock65);
+						Unlock.itemCountFree++;
+					}
+					else if (unlock65.onlyInCharacterCreation && unlock65.freeItem)
+					{
+						GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock65);
+						GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock65);
+						Unlock.itemCountFree++;
+						Unlock.itemCountCharacterCreation++;
+					}
+					else if (unlock65.onlyInCharacterCreation)
+					{
+						GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock65);
+						Unlock.itemCountCharacterCreation++;
+					}
+					else
+					{
+						GameController.gameController.sessionDataBig.itemUnlocks.Add(unlock65);
+						GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock65);
+						GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock65);
+						Unlock.itemCount++;
+						Unlock.itemCountCharacterCreation++;
+						Unlock.itemCountFree++;
+					}
 				}
+			}
+			else if (num33 <= 2813166302U)
+			{
+				if (num33 != 2097585289U)
+				{
+					if (num33 != 2161010707U)
+					{
+						if (num33 == 2813166302U)
+						{
+							if (unlockType == "Challenge")
+							{
+								GameController.gameController.sessionDataBig.challengeUnlocks.Add(unlock65);
+								Unlock.challengeCount++;
+							}
+						}
+					}
+					else if (unlockType == "HomeBase")
+					{
+						GameController.gameController.sessionDataBig.homeBaseUnlocks.Add(unlock65);
+						Unlock.homeBaseCount++;
+					}
+				}
+				else if (unlockType == "Extra")
+				{
+					GameController.gameController.sessionDataBig.extraUnlocks.Add(unlock65);
+					Unlock.extraCount++;
+				}
+			}
+			else if (num33 != 3766013955U)
+			{
+				if (num33 != 4121228870U)
+				{
+					if (num33 == 4287879473U)
+					{
+						if (unlockType == "Ability")
+						{
+							GameController.gameController.sessionDataBig.abilityUnlocks.Add(unlock65);
+							Unlock.abilityCount++;
+						}
+					}
+				}
+				else if (unlockType == "Agent")
+				{
+					GameController.gameController.sessionDataBig.agentUnlocks.Add(unlock65);
+					Unlock.agentCount++;
+				}
+			}
+			else if (unlockType == "Loadout")
+			{
+				GameController.gameController.sessionDataBig.loadoutUnlocks.Add(unlock65);
+				Unlock.loadoutCount++;
 			}
 		}
 		if (this.gc.consoleVersion)
@@ -3715,137 +3712,134 @@ public class Unlocks : MonoBehaviour
 	public bool UnlockProgressCompleted(Unlock myUnlock)
 	{
 		string unlockName = myUnlock.unlockName;
-		if (unlockName != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(unlockName);
+		if (num <= 1714463558U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(unlockName);
-			if (num <= 1714463558U)
+			if (num <= 743710059U)
 			{
-				if (num <= 743710059U)
+				if (num != 106374267U)
 				{
-					if (num != 106374267U)
+					if (num != 137816935U)
 					{
-						if (num != 137816935U)
+						if (num == 743710059U)
 						{
-							if (num == 743710059U)
+							if (unlockName == "ManyWerewolf")
 							{
-								if (unlockName == "ManyWerewolf")
-								{
-									if (myUnlock.progressCount >= this.werewolfUnlockAmount)
-									{
-										return true;
-									}
-								}
-							}
-						}
-						else if (unlockName == "NewCharacterEveryLevel")
-						{
-							if (myUnlock.progressCount >= 5)
-							{
-								return true;
-							}
-						}
-					}
-					else if (unlockName == "Shopkeeper")
-					{
-						if (myUnlock.progressCount >= 1500)
-						{
-							return true;
-						}
-					}
-				}
-				else if (num != 1470281313U)
-				{
-					if (num != 1628995317U)
-					{
-						if (num == 1714463558U)
-						{
-							if (unlockName == "Slavemaster")
-							{
-								if (myUnlock.progressCount >= this.slavemasterUnlockAmount)
+								if (myUnlock.progressCount >= this.werewolfUnlockAmount)
 								{
 									return true;
 								}
 							}
 						}
 					}
-					else if (unlockName == "Cop")
+					else if (unlockName == "NewCharacterEveryLevel")
 					{
-						if (myUnlock.progressCount >= 3)
+						if (myUnlock.progressCount >= 5)
 						{
 							return true;
 						}
 					}
 				}
-				else if (unlockName == "ShapeShifter")
+				else if (unlockName == "Shopkeeper")
 				{
-					if (myUnlock.progressList.Count >= 5)
+					if (myUnlock.progressCount >= 1500)
 					{
 						return true;
 					}
 				}
 			}
-			else if (num <= 2319847306U)
+			else if (num != 1470281313U)
 			{
-				if (num != 2219181592U)
+				if (num != 1628995317U)
 				{
-					if (num != 2235959211U)
+					if (num == 1714463558U)
 					{
-						if (num == 2319847306U)
+						if (unlockName == "Slavemaster")
 						{
-							if (unlockName == "Floor3")
-							{
-								if (myUnlock.progressList.Count >= 5)
-								{
-									return true;
-								}
-							}
-						}
-					}
-					else if (unlockName == "Floor4")
-					{
-						if (myUnlock.progressList.Count >= 5)
-						{
-							return true;
-						}
-					}
-				}
-				else if (unlockName == "Floor5")
-				{
-					if (myUnlock.progressList.Count >= 5)
-					{
-						return true;
-					}
-				}
-			}
-			else if (num != 2336624925U)
-			{
-				if (num != 2714643965U)
-				{
-					if (num == 3705551377U)
-					{
-						if (unlockName == "Scientist")
-						{
-							if (myUnlock.progressCount >= 5)
+							if (myUnlock.progressCount >= this.slavemasterUnlockAmount)
 							{
 								return true;
 							}
 						}
 					}
 				}
-				else if (unlockName == "Bouncer")
+				else if (unlockName == "Cop")
 				{
-					if (myUnlock.progressCount >= 5)
+					if (myUnlock.progressCount >= 3)
 					{
 						return true;
 					}
 				}
 			}
-			else if (unlockName == "Floor2")
+			else if (unlockName == "ShapeShifter")
 			{
 				if (myUnlock.progressList.Count >= 5)
 				{
 					return true;
 				}
+			}
+		}
+		else if (num <= 2319847306U)
+		{
+			if (num != 2219181592U)
+			{
+				if (num != 2235959211U)
+				{
+					if (num == 2319847306U)
+					{
+						if (unlockName == "Floor3")
+						{
+							if (myUnlock.progressList.Count >= 5)
+							{
+								return true;
+							}
+						}
+					}
+				}
+				else if (unlockName == "Floor4")
+				{
+					if (myUnlock.progressList.Count >= 5)
+					{
+						return true;
+					}
+				}
+			}
+			else if (unlockName == "Floor5")
+			{
+				if (myUnlock.progressList.Count >= 5)
+				{
+					return true;
+				}
+			}
+		}
+		else if (num != 2336624925U)
+		{
+			if (num != 2714643965U)
+			{
+				if (num == 3705551377U)
+				{
+					if (unlockName == "Scientist")
+					{
+						if (myUnlock.progressCount >= 5)
+						{
+							return true;
+						}
+					}
+				}
+			}
+			else if (unlockName == "Bouncer")
+			{
+				if (myUnlock.progressCount >= 5)
+				{
+					return true;
+				}
+			}
+		}
+		else if (unlockName == "Floor2")
+		{
+			if (myUnlock.progressList.Count >= 5)
+			{
+				return true;
 			}
 		}
 		return false;
@@ -3854,279 +3848,117 @@ public class Unlocks : MonoBehaviour
 	public string GetSpecialUnlockInfo(string unlockName, Unlock myUnlock)
 	{
 		string text = "";
-		if (unlockName != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(unlockName);
+		if (num <= 1980392342U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(unlockName);
-			if (num <= 1980392342U)
+			if (num <= 799226801U)
 			{
-				if (num <= 799226801U)
+				if (num <= 233330213U)
 				{
-					if (num <= 233330213U)
+					if (num <= 137816935U)
 					{
-						if (num <= 137816935U)
+						if (num != 106374267U)
 						{
-							if (num != 106374267U)
+							if (num == 137816935U)
 							{
-								if (num == 137816935U)
+								if (unlockName == "NewCharacterEveryLevel")
 								{
-									if (unlockName == "NewCharacterEveryLevel")
-									{
-										text = this.gc.nameDB.GetName("Unlock", "Unlock") + " " + this.gc.nameDB.GetName("Characters", "Unlock") + " x5";
-										text = string.Concat(new string[]
-										{
-											text,
-											"\n\n<color=cyan>",
-											this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-											"</color>\n",
-											myUnlock.progressCount.ToString(),
-											" / 5"
-										});
-									}
-								}
-							}
-							else if (unlockName == "Shopkeeper")
-							{
-								text = this.gc.nameDB.GetName("Spend", "Unlock") + " $1500";
-								text = string.Concat(new string[]
-								{
-									text,
-									"\n\n<color=cyan>",
-									this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-									"</color>\n$",
-									myUnlock.progressCount.ToString(),
-									" / $1500"
-								});
-							}
-						}
-						else if (num != 210446469U)
-						{
-							if (num != 216481489U)
-							{
-								if (num == 233330213U)
-								{
-									if (unlockName == "GorillaTown")
-									{
-										text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("Gorilla", "Agent");
-									}
-								}
-							}
-							else if (unlockName == "TimeLimitQuestsGiveMoreTime")
-							{
-								text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("TimeLimit", "Unlock");
-							}
-						}
-						else if (unlockName == "Gorilla")
-						{
-							text = this.gc.nameDB.GetName("FreeFromCage", "Unlock");
-						}
-					}
-					else if (num <= 441495033U)
-					{
-						if (num != 346169229U)
-						{
-							if (num == 441495033U)
-							{
-								if (unlockName == "NoIndustrial")
-								{
-									text = this.gc.nameDB.GetName("CompleteFloor2", "Unlock");
-								}
-							}
-						}
-						else if (unlockName == "Vampire")
-						{
-							text = string.Concat(new string[]
-							{
-								this.gc.nameDB.GetName("Destroy", "Unlock"),
-								"\n",
-								this.gc.nameDB.GetName("Gravestone", "Object"),
-								" x",
-								this.gravestoneUnlockAmount.ToString(),
-								"\n",
-								this.gc.nameDB.GetName("InSingleGame", "Unlock")
-							});
-						}
-					}
-					else if (num != 523596165U)
-					{
-						if (num != 743710059U)
-						{
-							if (num == 799226801U)
-							{
-								if (unlockName == "Mafia")
-								{
-									text = this.gc.nameDB.GetName("HireMafiaElection", "Unlock");
-								}
-							}
-						}
-						else if (unlockName == "ManyWerewolf")
-						{
-							text = string.Concat(new string[]
-							{
-								this.gc.nameDB.GetName("Kill", "Interface"),
-								"\n",
-								this.gc.nameDB.GetName("Werewolf", "Agent"),
-								" x",
-								this.werewolfUnlockAmount.ToString()
-							});
-							text = string.Concat(new string[]
-							{
-								text,
-								"\n\n<color=cyan>",
-								this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-								"</color>\n",
-								myUnlock.progressCount.ToString(),
-								" / ",
-								this.werewolfUnlockAmount.ToString()
-							});
-						}
-					}
-					else if (unlockName == "Businessman")
-					{
-						text = this.gc.nameDB.GetName("Find", "Unlock") + ":\n$500\n" + this.gc.nameDB.GetName("InSingleGame", "Unlock");
-					}
-				}
-				else if (num <= 1470281313U)
-				{
-					if (num <= 1166091524U)
-					{
-						if (num != 1025381404U)
-						{
-							if (num == 1166091524U)
-							{
-								if (unlockName == "Assassin")
-								{
-									text = string.Concat(new string[]
-									{
-										this.gc.nameDB.GetName("CompleteAnyFloor", "Unlock"),
-										"\n",
-										this.gc.nameDB.GetName("WithoutKillingAnyone", "Unlock"),
-										"\n",
-										this.gc.nameDB.GetName("WithoutAlertingAnyone", "Unlock")
-									});
-								}
-							}
-						}
-						else if (unlockName == "NoSlums")
-						{
-							text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock");
-						}
-					}
-					else if (num != 1449583599U)
-					{
-						if (num != 1462935646U)
-						{
-							if (num == 1470281313U)
-							{
-								if (unlockName == "ShapeShifter")
-								{
-									text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+									text = this.gc.nameDB.GetName("Unlock", "Unlock") + " " + this.gc.nameDB.GetName("Characters", "Unlock") + " x5";
 									text = string.Concat(new string[]
 									{
 										text,
 										"\n\n<color=cyan>",
 										this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
 										"</color>\n",
-										myUnlock.progressList.Count.ToString(),
+										myUnlock.progressCount.ToString(),
 										" / 5"
 									});
-									for (int i = 0; i < myUnlock.progressList.Count; i++)
-									{
-										text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[i], "Agent");
-									}
 								}
 							}
 						}
-						else if (unlockName == "RobotPlayer")
+						else if (unlockName == "Shopkeeper")
 						{
-							text = string.Concat(new string[]
-							{
-								this.gc.nameDB.GetName("VerbHackingTool", "Interface"),
-								" ",
-								this.gc.nameDB.GetName("CopBot", "Agent"),
-								"/",
-								this.gc.nameDB.GetName("Robot", "Agent")
-							});
-						}
-					}
-					else if (unlockName == "GangbangerB")
-					{
-						text = string.Concat(new string[]
-						{
-							this.gc.nameDB.GetName("Kill", "Interface"),
-							"\n",
-							this.gc.nameDB.GetName("Gangbanger", "Agent"),
-							" x",
-							this.gangbangerUnlockAmount.ToString(),
-							"\n",
-							this.gc.nameDB.GetName("InSingleGame", "Unlock")
-						});
-					}
-				}
-				else if (num <= 1634587502U)
-				{
-					if (num != 1516942752U)
-					{
-						if (num != 1628995317U)
-						{
-							if (num == 1634587502U)
-							{
-								if (unlockName == "Firefighter")
-								{
-									text = string.Concat(new string[]
-									{
-										this.gc.nameDB.GetName("Extinguish", "Unlock"),
-										"\n",
-										this.gc.nameDB.GetName("Fire", "Object"),
-										" x",
-										this.fireUnlockAmount.ToString(),
-										"\n",
-										this.gc.nameDB.GetName("WithFireExtinguisher", "Interface"),
-										"\n",
-										this.gc.nameDB.GetName("InSingleGame", "Unlock")
-									});
-								}
-							}
-						}
-						else if (unlockName == "Cop")
-						{
-							text = this.gc.nameDB.GetName("Bribe", "Interface") + " " + this.gc.nameDB.GetName("Cop", "Agent") + " x3";
+							text = this.gc.nameDB.GetName("Spend", "Unlock") + " $1500";
 							text = string.Concat(new string[]
 							{
 								text,
 								"\n\n<color=cyan>",
 								this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-								"</color>\n",
+								"</color>\n$",
 								myUnlock.progressCount.ToString(),
-								" / 3"
+								" / $1500"
 							});
 						}
 					}
-					else if (unlockName == "Athlete")
+					else if (num != 210446469U)
 					{
-						text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n" + this.gc.nameDB.GetName("StatsDestruction", "Interface") + " 75";
+						if (num != 216481489U)
+						{
+							if (num == 233330213U)
+							{
+								if (unlockName == "GorillaTown")
+								{
+									text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("Gorilla", "Agent");
+								}
+							}
+						}
+						else if (unlockName == "TimeLimitQuestsGiveMoreTime")
+						{
+							text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("TimeLimit", "Unlock");
+						}
+					}
+					else if (unlockName == "Gorilla")
+					{
+						text = this.gc.nameDB.GetName("FreeFromCage", "Unlock");
 					}
 				}
-				else if (num != 1672343610U)
+				else if (num <= 441495033U)
 				{
-					if (num != 1714463558U)
+					if (num != 346169229U)
 					{
-						if (num == 1980392342U)
+						if (num == 441495033U)
 						{
-							if (unlockName == "QuickGame")
+							if (unlockName == "NoIndustrial")
 							{
-								text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-1";
+								text = this.gc.nameDB.GetName("CompleteFloor2", "Unlock");
 							}
 						}
 					}
-					else if (unlockName == "Slavemaster")
+					else if (unlockName == "Vampire")
 					{
 						text = string.Concat(new string[]
 						{
-							this.gc.nameDB.GetName("Purchase", "Unlock"),
+							this.gc.nameDB.GetName("Destroy", "Unlock"),
 							"\n",
-							this.gc.nameDB.GetName("Slave", "Agent"),
+							this.gc.nameDB.GetName("Gravestone", "Object"),
 							" x",
-							this.slavemasterUnlockAmount.ToString()
+							this.gravestoneUnlockAmount.ToString(),
+							"\n",
+							this.gc.nameDB.GetName("InSingleGame", "Unlock")
+						});
+					}
+				}
+				else if (num != 523596165U)
+				{
+					if (num != 743710059U)
+					{
+						if (num == 799226801U)
+						{
+							if (unlockName == "Mafia")
+							{
+								text = this.gc.nameDB.GetName("HireMafiaElection", "Unlock");
+							}
+						}
+					}
+					else if (unlockName == "ManyWerewolf")
+					{
+						text = string.Concat(new string[]
+						{
+							this.gc.nameDB.GetName("Kill", "Interface"),
+							"\n",
+							this.gc.nameDB.GetName("Werewolf", "Agent"),
+							" x",
+							this.werewolfUnlockAmount.ToString()
 						});
 						text = string.Concat(new string[]
 						{
@@ -4136,149 +3968,251 @@ public class Unlocks : MonoBehaviour
 							"</color>\n",
 							myUnlock.progressCount.ToString(),
 							" / ",
-							this.slavemasterUnlockAmount.ToString()
+							this.werewolfUnlockAmount.ToString()
 						});
 					}
 				}
-				else if (unlockName == "NoDowntown")
+				else if (unlockName == "Businessman")
 				{
-					text = this.gc.nameDB.GetName("CompleteFloor4", "Unlock");
+					text = this.gc.nameDB.GetName("Find", "Unlock") + ":\n$500\n" + this.gc.nameDB.GetName("InSingleGame", "Unlock");
 				}
 			}
-			else if (num <= 2729080202U)
+			else if (num <= 1470281313U)
 			{
-				if (num <= 2219181592U)
+				if (num <= 1166091524U)
 				{
-					if (num <= 2033043096U)
+					if (num != 1025381404U)
 					{
-						if (num != 1990038965U)
+						if (num == 1166091524U)
 						{
-							if (num == 2033043096U)
+							if (unlockName == "Assassin")
 							{
-								if (unlockName == "EveryoneHatesYou")
+								text = string.Concat(new string[]
 								{
-									text = this.gc.nameDB.GetName("MakeEveryoneHateYou", "Unlock");
+									this.gc.nameDB.GetName("CompleteAnyFloor", "Unlock"),
+									"\n",
+									this.gc.nameDB.GetName("WithoutKillingAnyone", "Unlock"),
+									"\n",
+									this.gc.nameDB.GetName("WithoutAlertingAnyone", "Unlock")
+								});
+							}
+						}
+					}
+					else if (unlockName == "NoSlums")
+					{
+						text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock");
+					}
+				}
+				else if (num != 1449583599U)
+				{
+					if (num != 1462935646U)
+					{
+						if (num == 1470281313U)
+						{
+							if (unlockName == "ShapeShifter")
+							{
+								text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+								text = string.Concat(new string[]
+								{
+									text,
+									"\n\n<color=cyan>",
+									this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+									"</color>\n",
+									myUnlock.progressList.Count.ToString(),
+									" / 5"
+								});
+								for (int i = 0; i < myUnlock.progressList.Count; i++)
+								{
+									text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[i], "Agent");
 								}
 							}
 						}
-						else if (unlockName == "Comedian")
+					}
+					else if (unlockName == "RobotPlayer")
+					{
+						text = string.Concat(new string[]
 						{
-							text = this.gc.nameDB.GetName("KillWithYourselfIncluded", "Unlock") + " " + this.gc.nameDB.GetName("BananaPeel", "Item");
+							this.gc.nameDB.GetName("VerbHackingTool", "Interface"),
+							" ",
+							this.gc.nameDB.GetName("CopBot", "Agent"),
+							"/",
+							this.gc.nameDB.GetName("Robot", "Agent")
+						});
+					}
+				}
+				else if (unlockName == "GangbangerB")
+				{
+					text = string.Concat(new string[]
+					{
+						this.gc.nameDB.GetName("Kill", "Interface"),
+						"\n",
+						this.gc.nameDB.GetName("Gangbanger", "Agent"),
+						" x",
+						this.gangbangerUnlockAmount.ToString(),
+						"\n",
+						this.gc.nameDB.GetName("InSingleGame", "Unlock")
+					});
+				}
+			}
+			else if (num <= 1634587502U)
+			{
+				if (num != 1516942752U)
+				{
+					if (num != 1628995317U)
+					{
+						if (num == 1634587502U)
+						{
+							if (unlockName == "Firefighter")
+							{
+								text = string.Concat(new string[]
+								{
+									this.gc.nameDB.GetName("Extinguish", "Unlock"),
+									"\n",
+									this.gc.nameDB.GetName("Fire", "Object"),
+									" x",
+									this.fireUnlockAmount.ToString(),
+									"\n",
+									this.gc.nameDB.GetName("WithFireExtinguisher", "Interface"),
+									"\n",
+									this.gc.nameDB.GetName("InSingleGame", "Unlock")
+								});
+							}
 						}
 					}
-					else if (num != 2139093395U)
+					else if (unlockName == "Cop")
 					{
-						if (num != 2203525375U)
+						text = this.gc.nameDB.GetName("Bribe", "Interface") + " " + this.gc.nameDB.GetName("Cop", "Agent") + " x3";
+						text = string.Concat(new string[]
 						{
-							if (num == 2219181592U)
+							text,
+							"\n\n<color=cyan>",
+							this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+							"</color>\n",
+							myUnlock.progressCount.ToString(),
+							" / 3"
+						});
+					}
+				}
+				else if (unlockName == "Athlete")
+				{
+					text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n" + this.gc.nameDB.GetName("StatsDestruction", "Interface") + " 75";
+				}
+			}
+			else if (num != 1672343610U)
+			{
+				if (num != 1714463558U)
+				{
+					if (num == 1980392342U)
+					{
+						if (unlockName == "QuickGame")
+						{
+							text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-1";
+						}
+					}
+				}
+				else if (unlockName == "Slavemaster")
+				{
+					text = string.Concat(new string[]
+					{
+						this.gc.nameDB.GetName("Purchase", "Unlock"),
+						"\n",
+						this.gc.nameDB.GetName("Slave", "Agent"),
+						" x",
+						this.slavemasterUnlockAmount.ToString()
+					});
+					text = string.Concat(new string[]
+					{
+						text,
+						"\n\n<color=cyan>",
+						this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+						"</color>\n",
+						myUnlock.progressCount.ToString(),
+						" / ",
+						this.slavemasterUnlockAmount.ToString()
+					});
+				}
+			}
+			else if (unlockName == "NoDowntown")
+			{
+				text = this.gc.nameDB.GetName("CompleteFloor4", "Unlock");
+			}
+		}
+		else if (num <= 2729080202U)
+		{
+			if (num <= 2219181592U)
+			{
+				if (num <= 2033043096U)
+				{
+					if (num != 1990038965U)
+					{
+						if (num == 2033043096U)
+						{
+							if (unlockName == "EveryoneHatesYou")
 							{
-								if (unlockName == "Floor5")
+								text = this.gc.nameDB.GetName("MakeEveryoneHateYou", "Unlock");
+							}
+						}
+					}
+					else if (unlockName == "Comedian")
+					{
+						text = this.gc.nameDB.GetName("KillWithYourselfIncluded", "Unlock") + " " + this.gc.nameDB.GetName("BananaPeel", "Item");
+					}
+				}
+				else if (num != 2139093395U)
+				{
+					if (num != 2203525375U)
+					{
+						if (num == 2219181592U)
+						{
+							if (unlockName == "Floor5")
+							{
+								text = this.gc.nameDB.GetName("CompleteFloor4With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
+								text = string.Concat(new string[]
 								{
-									text = this.gc.nameDB.GetName("CompleteFloor4With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
-									text = string.Concat(new string[]
+									text,
+									"\n\n<color=cyan>",
+									this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+									"</color>\n",
+									myUnlock.progressList.Count.ToString(),
+									" / 5"
+								});
+								for (int j = 0; j < myUnlock.progressList.Count; j++)
+								{
+									string text2 = this.gc.nameDB.GetName(myUnlock.progressList[j], "Agent");
+									if (text2.Contains("E_"))
 									{
-										text,
-										"\n\n<color=cyan>",
-										this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-										"</color>\n",
-										myUnlock.progressList.Count.ToString(),
-										" / 5"
-									});
-									for (int j = 0; j < myUnlock.progressList.Count; j++)
-									{
-										string text2 = this.gc.nameDB.GetName(myUnlock.progressList[j], "Agent");
-										if (text2.Contains("E_"))
-										{
-											text2 = myUnlock.progressList[j];
-										}
-										text = text + "\n" + text2;
+										text2 = myUnlock.progressList[j];
 									}
+									text = text + "\n" + text2;
 								}
 							}
 						}
-						else if (unlockName == "Zombie")
-						{
-							text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n" + this.gc.nameDB.GetName("Vampire", "Agent");
-						}
 					}
-					else if (unlockName == "Cannibal")
+					else if (unlockName == "Zombie")
 					{
-						text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n20 " + this.gc.nameDB.GetName("StatsKilled", "Interface");
+						text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n" + this.gc.nameDB.GetName("Vampire", "Agent");
 					}
 				}
-				else if (num <= 2262297938U)
+				else if (unlockName == "Cannibal")
 				{
-					if (num != 2235959211U)
+					text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n20 " + this.gc.nameDB.GetName("StatsKilled", "Interface");
+				}
+			}
+			else if (num <= 2262297938U)
+			{
+				if (num != 2235959211U)
+				{
+					if (num == 2262297938U)
 					{
-						if (num == 2262297938U)
+						if (unlockName == "SupercopsReplaceCops")
 						{
-							if (unlockName == "SupercopsReplaceCops")
-							{
-								text = this.gc.nameDB.GetName("UseObject", "Interface") + " " + this.gc.nameDB.GetName("AlarmButton", "Object");
-							}
-						}
-					}
-					else if (unlockName == "Floor4")
-					{
-						text = this.gc.nameDB.GetName("CompleteFloor3With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
-						text = string.Concat(new string[]
-						{
-							text,
-							"\n\n<color=cyan>",
-							this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-							"</color>\n",
-							myUnlock.progressList.Count.ToString(),
-							" / 5"
-						});
-						for (int k = 0; k < myUnlock.progressList.Count; k++)
-						{
-							string text3 = this.gc.nameDB.GetName(myUnlock.progressList[k], "Agent");
-							if (text3.Contains("E_"))
-							{
-								text3 = myUnlock.progressList[k];
-							}
-							text = text + "\n" + text3;
+							text = this.gc.nameDB.GetName("UseObject", "Interface") + " " + this.gc.nameDB.GetName("AlarmButton", "Object");
 						}
 					}
 				}
-				else if (num != 2319847306U)
+				else if (unlockName == "Floor4")
 				{
-					if (num != 2336624925U)
-					{
-						if (num == 2729080202U)
-						{
-							if (unlockName == "MixedUpLevels")
-							{
-								text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 4-2";
-							}
-						}
-					}
-					else if (unlockName == "Floor2")
-					{
-						text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
-						text = string.Concat(new string[]
-						{
-							text,
-							"\n\n<color=cyan>",
-							this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-							"</color>\n",
-							myUnlock.progressList.Count.ToString(),
-							" / 5"
-						});
-						for (int l = 0; l < myUnlock.progressList.Count; l++)
-						{
-							string text4 = this.gc.nameDB.GetName(myUnlock.progressList[l], "Agent");
-							if (text4.Contains("E_"))
-							{
-								text4 = myUnlock.progressList[l];
-							}
-							text = text + "\n" + text4;
-						}
-					}
-				}
-				else if (unlockName == "Floor3")
-				{
-					text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
+					text = this.gc.nameDB.GetName("CompleteFloor3With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
 					text = string.Concat(new string[]
 					{
 						text,
@@ -4288,121 +4222,178 @@ public class Unlocks : MonoBehaviour
 						myUnlock.progressList.Count.ToString(),
 						" / 5"
 					});
-					for (int m = 0; m < myUnlock.progressList.Count; m++)
+					for (int k = 0; k < myUnlock.progressList.Count; k++)
 					{
-						string text5 = this.gc.nameDB.GetName(myUnlock.progressList[m], "Agent");
-						if (text5.Contains("E_"))
+						string text3 = this.gc.nameDB.GetName(myUnlock.progressList[k], "Agent");
+						if (text3.Contains("E_"))
 						{
-							text5 = myUnlock.progressList[m];
+							text3 = myUnlock.progressList[k];
 						}
-						text = text + "\n" + text5;
+						text = text + "\n" + text3;
 					}
 				}
 			}
-			else if (num <= 3407857074U)
+			else if (num != 2319847306U)
 			{
-				if (num <= 3007604652U)
+				if (num != 2336624925U)
 				{
-					if (num != 2829085718U)
+					if (num == 2729080202U)
 					{
-						if (num == 3007604652U)
+						if (unlockName == "MixedUpLevels")
 						{
-							if (unlockName == "Bartender")
+							text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 4-2";
+						}
+					}
+				}
+				else if (unlockName == "Floor2")
+				{
+					text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
+					text = string.Concat(new string[]
+					{
+						text,
+						"\n\n<color=cyan>",
+						this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+						"</color>\n",
+						myUnlock.progressList.Count.ToString(),
+						" / 5"
+					});
+					for (int l = 0; l < myUnlock.progressList.Count; l++)
+					{
+						string text4 = this.gc.nameDB.GetName(myUnlock.progressList[l], "Agent");
+						if (text4.Contains("E_"))
+						{
+							text4 = myUnlock.progressList[l];
+						}
+						text = text + "\n" + text4;
+					}
+				}
+			}
+			else if (unlockName == "Floor3")
+			{
+				text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
+				text = string.Concat(new string[]
+				{
+					text,
+					"\n\n<color=cyan>",
+					this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+					"</color>\n",
+					myUnlock.progressList.Count.ToString(),
+					" / 5"
+				});
+				for (int m = 0; m < myUnlock.progressList.Count; m++)
+				{
+					string text5 = this.gc.nameDB.GetName(myUnlock.progressList[m], "Agent");
+					if (text5.Contains("E_"))
+					{
+						text5 = myUnlock.progressList[m];
+					}
+					text = text + "\n" + text5;
+				}
+			}
+		}
+		else if (num <= 3407857074U)
+		{
+			if (num <= 3007604652U)
+			{
+				if (num != 2829085718U)
+				{
+					if (num == 3007604652U)
+					{
+						if (unlockName == "Bartender")
+						{
+							text = string.Concat(new string[]
 							{
-								text = string.Concat(new string[]
-								{
-									this.gc.nameDB.GetName("Drink", "Unlock"),
-									"\n",
-									this.gc.nameDB.GetName("AlcoholicBeverages", "Unlock"),
-									" x",
-									this.bartenderUnlockAmount.ToString(),
-									"\n",
-									this.gc.nameDB.GetName("InSingleGame", "Unlock")
-								});
-							}
+								this.gc.nameDB.GetName("Drink", "Unlock"),
+								"\n",
+								this.gc.nameDB.GetName("AlcoholicBeverages", "Unlock"),
+								" x",
+								this.bartenderUnlockAmount.ToString(),
+								"\n",
+								this.gc.nameDB.GetName("InSingleGame", "Unlock")
+							});
 						}
 					}
-					else if (unlockName == "RocketLaunchers")
-					{
-						text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("NoMelee", "Unlock");
-					}
 				}
-				else if (num != 3045026972U)
+				else if (unlockName == "RocketLaunchers")
 				{
-					if (num != 3298577811U)
-					{
-						if (num == 3407857074U)
-						{
-							if (unlockName == "NoPark")
-							{
-								text = this.gc.nameDB.GetName("CompleteFloor3", "Unlock");
-							}
-						}
-					}
-					else if (unlockName == "NoUptown")
-					{
-						text = this.gc.nameDB.GetName("CompleteFloor5", "Unlock");
-					}
-				}
-				else if (unlockName == "Werewolf")
-				{
-					text = this.gc.nameDB.GetName("D_KillGhost", "Unlock");
+					text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("NoMelee", "Unlock");
 				}
 			}
-			else if (num <= 3769732970U)
+			else if (num != 3045026972U)
 			{
-				if (num != 3587562866U)
+				if (num != 3298577811U)
 				{
-					if (num != 3705551377U)
+					if (num == 3407857074U)
 					{
-						if (num == 3769732970U)
+						if (unlockName == "NoPark")
 						{
-							if (unlockName == "AssassinsEveryLevel")
-							{
-								text = this.gc.nameDB.GetName("Kill", "Interface") + " " + this.gc.nameDB.GetName("Assassin", "Agent");
-							}
-						}
-					}
-					else if (unlockName == "Scientist")
-					{
-						text = this.gc.nameDB.GetName("Poison", "Unlock") + "\n" + this.gc.nameDB.GetName("AirConditioner", "Object") + " x5";
-						text = string.Concat(new string[]
-						{
-							text,
-							"\n\n<color=cyan>",
-							this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
-							"</color>\n",
-							myUnlock.progressCount.ToString(),
-							" / 5"
-						});
-					}
-				}
-				else if (unlockName == "RandomLevelThemes")
-				{
-					text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-2";
-				}
-			}
-			else if (num != 3843132479U)
-			{
-				if (num != 4016642879U)
-				{
-					if (num == 4107960627U)
-					{
-						if (unlockName == "Endless")
-						{
-							text = this.gc.nameDB.GetName("CompleteGame", "Unlock");
+							text = this.gc.nameDB.GetName("CompleteFloor3", "Unlock");
 						}
 					}
 				}
-				else if (unlockName == "TimeLimit2")
+				else if (unlockName == "NoUptown")
 				{
-					text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("TimeLimit", "Unlock");
+					text = this.gc.nameDB.GetName("CompleteFloor5", "Unlock");
 				}
 			}
-			else if (unlockName == "Wrestler")
+			else if (unlockName == "Werewolf")
 			{
-				text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock") + "\n" + this.gc.nameDB.GetName("UsingOnlyFists", "Unlock");
+				text = this.gc.nameDB.GetName("D_KillGhost", "Unlock");
 			}
+		}
+		else if (num <= 3769732970U)
+		{
+			if (num != 3587562866U)
+			{
+				if (num != 3705551377U)
+				{
+					if (num == 3769732970U)
+					{
+						if (unlockName == "AssassinsEveryLevel")
+						{
+							text = this.gc.nameDB.GetName("Kill", "Interface") + " " + this.gc.nameDB.GetName("Assassin", "Agent");
+						}
+					}
+				}
+				else if (unlockName == "Scientist")
+				{
+					text = this.gc.nameDB.GetName("Poison", "Unlock") + "\n" + this.gc.nameDB.GetName("AirConditioner", "Object") + " x5";
+					text = string.Concat(new string[]
+					{
+						text,
+						"\n\n<color=cyan>",
+						this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+						"</color>\n",
+						myUnlock.progressCount.ToString(),
+						" / 5"
+					});
+				}
+			}
+			else if (unlockName == "RandomLevelThemes")
+			{
+				text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-2";
+			}
+		}
+		else if (num != 3843132479U)
+		{
+			if (num != 4016642879U)
+			{
+				if (num == 4107960627U)
+				{
+					if (unlockName == "Endless")
+					{
+						text = this.gc.nameDB.GetName("CompleteGame", "Unlock");
+					}
+				}
+			}
+			else if (unlockName == "TimeLimit2")
+			{
+				text = this.gc.nameDB.GetName("CompleteGameWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("TimeLimit", "Unlock");
+			}
+		}
+		else if (unlockName == "Wrestler")
+		{
+			text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock") + "\n" + this.gc.nameDB.GetName("UsingOnlyFists", "Unlock");
 		}
 		return text;
 	}

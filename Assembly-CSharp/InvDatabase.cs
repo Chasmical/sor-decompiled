@@ -682,11 +682,11 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 		}
 		int num = 0;
 		if (this.agent.ownerID > 0 && this.agent.prisoner == 0 && (!this.gc.loadComplete || (this.gc.streamingWorld && !this.gc.streamingWorldController.StreamingLoaded(this.agent.startingChunk, this.agent.startingChunkReal))))
@@ -911,11 +911,11 @@ public class InvDatabase : MonoBehaviour
 		ObjectReal component = base.GetComponent<ObjectReal>();
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.objectRealID);
 		}
 		if (!this.gc.serverPlayer)
 		{
@@ -1038,7 +1038,7 @@ public class InvDatabase : MonoBehaviour
 					flag2 = true;
 				}
 			}
-			int num3 = global::UnityEngine.Random.Range(2, 999999);
+			int num3 = Random.Range(2, 999999);
 			if (component.chestType == "Treasure")
 			{
 				if (invItem != null)
@@ -1180,7 +1180,7 @@ public class InvDatabase : MonoBehaviour
 						}
 						while (num > 0 && list3.Count > 0)
 						{
-							string text = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+							string text = list3[Random.Range(0, list3.Count)];
 							list3.Remove(text);
 							InvItem invItem4 = new InvItem();
 							invItem4.invItemName = text;
@@ -1274,14 +1274,13 @@ public class InvDatabase : MonoBehaviour
 				int num2 = 5;
 				if (this.agent != null)
 				{
-					string agentName = this.agent.agentName;
-					if (agentName != null && agentName == "Bartender")
+					if (this.agent.agentName == "Bartender")
 					{
-						num2 = global::UnityEngine.Random.Range(3, 6);
+						num2 = Random.Range(3, 6);
 					}
 					if (this.agent.clonedAgent)
 					{
-						num2 = global::UnityEngine.Random.Range(2, 4);
+						num2 = Random.Range(2, 4);
 					}
 				}
 				for (int m = 0; m < num2; m++)
@@ -1579,47 +1578,44 @@ public class InvDatabase : MonoBehaviour
 			text2 = "MoneyAmt0";
 		}
 		int num = 0;
-		if (text2 != null)
+		if (!(text2 == "MoneyAmt0"))
 		{
-			if (!(text2 == "MoneyAmt0"))
+			if (!(text2 == "MoneyAmt1"))
 			{
-				if (!(text2 == "MoneyAmt1"))
+				if (!(text2 == "MoneyAmt2"))
 				{
-					if (!(text2 == "MoneyAmt2"))
+					if (!(text2 == "MoneyAmt3"))
 					{
-						if (!(text2 == "MoneyAmt3"))
+						if (!(text2 == "MoneyAmt4"))
 						{
-							if (!(text2 == "MoneyAmt4"))
+							if (text2 == "MoneyAmt5")
 							{
-								if (text2 == "MoneyAmt5")
-								{
-									num = global::UnityEngine.Random.Range(41, 61);
-								}
-							}
-							else
-							{
-								num = global::UnityEngine.Random.Range(26, 41);
+								num = Random.Range(41, 61);
 							}
 						}
 						else
 						{
-							num = global::UnityEngine.Random.Range(11, 26);
+							num = Random.Range(26, 41);
 						}
 					}
 					else
 					{
-						num = global::UnityEngine.Random.Range(6, 11);
+						num = Random.Range(11, 26);
 					}
 				}
 				else
 				{
-					num = global::UnityEngine.Random.Range(1, 6);
+					num = Random.Range(6, 11);
 				}
 			}
 			else
 			{
-				num = 0;
+				num = Random.Range(1, 6);
 			}
+		}
+		else
+		{
+			num = 0;
 		}
 		if (afterQuestAssigned)
 		{
@@ -1669,149 +1665,146 @@ public class InvDatabase : MonoBehaviour
 				{
 					return originalItem;
 				}
-				if (originalItem != null)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
+				if (num <= 1892656820U)
 				{
-					uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
-					if (num <= 1892656820U)
+					if (num <= 626195061U)
 					{
-						if (num <= 626195061U)
+						if (num <= 383921422U)
 						{
-							if (num <= 383921422U)
+							if (num != 141218842U)
 							{
-								if (num != 141218842U)
+								if (num == 383921422U)
 								{
-									if (num == 383921422U)
-									{
-										if (originalItem == "FreezeRay")
-										{
-											return "Sword";
-										}
-									}
-								}
-								else if (originalItem == "BFG")
-								{
-									return "Knife";
-								}
-							}
-							else if (num != 557795617U)
-							{
-								if (num == 626195061U)
-								{
-									if (originalItem == "Shotgun")
+									if (originalItem == "FreezeRay")
 									{
 										return "Sword";
 									}
 								}
 							}
-							else if (originalItem == "RocketLauncher")
+							else if (originalItem == "BFG")
 							{
-								return "Sledgehammer";
+								return "Knife";
 							}
 						}
-						else if (num <= 950799972U)
+						else if (num != 557795617U)
 						{
-							if (num != 731742070U)
+							if (num == 626195061U)
 							{
-								if (num == 950799972U)
-								{
-									if (originalItem == "Taser")
-									{
-										return "Knife";
-									}
-								}
-							}
-							else if (originalItem == "Pistol")
-							{
-								return "BaseballBat";
-							}
-						}
-						else if (num != 1183256710U)
-						{
-							if (num == 1892656820U)
-							{
-								if (originalItem == "ShrinkRay")
+								if (originalItem == "Shotgun")
 								{
 									return "Sword";
 								}
 							}
 						}
-						else if (originalItem == "LaserGun")
+						else if (originalItem == "RocketLauncher")
 						{
-							return "Sword";
+							return "Sledgehammer";
 						}
 					}
-					else if (num <= 3042427187U)
+					else if (num <= 950799972U)
 					{
-						if (num <= 2423464380U)
+						if (num != 731742070U)
 						{
-							if (num != 2112484714U)
+							if (num == 950799972U)
 							{
-								if (num == 2423464380U)
-								{
-									if (originalItem == "MachineGun")
-									{
-										return "Sword";
-									}
-								}
-							}
-							else if (originalItem == "LeafBlower")
-							{
-								return "Sledgehammer";
-							}
-						}
-						else if (num != 2534471568U)
-						{
-							if (num == 3042427187U)
-							{
-								if (originalItem == "GuidedMissileLauncher")
+								if (originalItem == "Taser")
 								{
 									return "Knife";
 								}
 							}
 						}
-						else if (originalItem == "SniperRifle")
+						else if (originalItem == "Pistol")
 						{
-							return "Knife";
+							return "BaseballBat";
 						}
 					}
-					else if (num <= 3371870767U)
+					else if (num != 1183256710U)
 					{
-						if (num != 3292238774U)
+						if (num == 1892656820U)
 						{
-							if (num == 3371870767U)
+							if (originalItem == "ShrinkRay")
 							{
-								if (originalItem == "Flamethrower")
-								{
-									return "Sledgehammer";
-								}
+								return "Sword";
 							}
 						}
-						else if (originalItem == "Revolver")
-						{
-							return "Sword";
-						}
 					}
-					else if (num != 3956415794U)
-					{
-						if (num != 4072388139U)
-						{
-							if (num == 4171928941U)
-							{
-								if (originalItem == "GhostBlaster")
-								{
-									return "Sword";
-								}
-							}
-						}
-						else if (originalItem == "TranquilizerGun")
-						{
-							return "Knife";
-						}
-					}
-					else if (originalItem == "FireExtinguisher")
+					else if (originalItem == "LaserGun")
 					{
 						return "Sword";
 					}
+				}
+				else if (num <= 3042427187U)
+				{
+					if (num <= 2423464380U)
+					{
+						if (num != 2112484714U)
+						{
+							if (num == 2423464380U)
+							{
+								if (originalItem == "MachineGun")
+								{
+									return "Sword";
+								}
+							}
+						}
+						else if (originalItem == "LeafBlower")
+						{
+							return "Sledgehammer";
+						}
+					}
+					else if (num != 2534471568U)
+					{
+						if (num == 3042427187U)
+						{
+							if (originalItem == "GuidedMissileLauncher")
+							{
+								return "Knife";
+							}
+						}
+					}
+					else if (originalItem == "SniperRifle")
+					{
+						return "Knife";
+					}
+				}
+				else if (num <= 3371870767U)
+				{
+					if (num != 3292238774U)
+					{
+						if (num == 3371870767U)
+						{
+							if (originalItem == "Flamethrower")
+							{
+								return "Sledgehammer";
+							}
+						}
+					}
+					else if (originalItem == "Revolver")
+					{
+						return "Sword";
+					}
+				}
+				else if (num != 3956415794U)
+				{
+					if (num != 4072388139U)
+					{
+						if (num == 4171928941U)
+						{
+							if (originalItem == "GhostBlaster")
+							{
+								return "Sword";
+							}
+						}
+					}
+					else if (originalItem == "TranquilizerGun")
+					{
+						return "Knife";
+					}
+				}
+				else if (originalItem == "FireExtinguisher")
+				{
+					return "Sword";
 				}
 				if (invItem.Categories.Contains("GunAccessory") && invItem.invItemName != "BombMaker")
 				{
@@ -1820,122 +1813,119 @@ public class InvDatabase : MonoBehaviour
 			}
 			else if (this.gc.challenges.Contains("NoMelee"))
 			{
-				if (originalItem != null)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
+				if (num <= 2587637399U)
 				{
-					uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
-					if (num <= 2587637399U)
+					if (num <= 1011320423U)
 					{
-						if (num <= 1011320423U)
+						if (num != 213595888U)
 						{
-							if (num != 213595888U)
+							if (num != 264454281U)
 							{
-								if (num != 264454281U)
+								if (num == 1011320423U)
 								{
-									if (num == 1011320423U)
-									{
-										if (originalItem == "Crowbar")
-										{
-											return "Pistol";
-										}
-									}
-								}
-								else if (originalItem == "Sledgehammer")
-								{
-									return "MachineGun";
-								}
-							}
-							else if (originalItem == "ChloroformHankie")
-							{
-								return "Pistol";
-							}
-						}
-						else if (num <= 1933255657U)
-						{
-							if (num != 1132362106U)
-							{
-								if (num == 1933255657U)
-								{
-									if (originalItem == "Handcuffs")
+									if (originalItem == "Crowbar")
 									{
 										return "Pistol";
 									}
 								}
 							}
-							else if (originalItem == "Knife")
+							else if (originalItem == "Sledgehammer")
 							{
-								return "Pistol";
+								return "MachineGun";
 							}
 						}
-						else if (num != 2037134567U)
-						{
-							if (num == 2587637399U)
-							{
-								if (originalItem == "Chainsaw")
-								{
-									return "MachineGun";
-								}
-							}
-						}
-						else if (originalItem == "PoliceBaton")
+						else if (originalItem == "ChloroformHankie")
 						{
 							return "Pistol";
 						}
 					}
-					else if (num <= 3076743958U)
+					else if (num <= 1933255657U)
 					{
-						if (num != 2665595067U)
+						if (num != 1132362106U)
 						{
-							if (num != 2805208460U)
+							if (num == 1933255657U)
 							{
-								if (num == 3076743958U)
+								if (originalItem == "Handcuffs")
 								{
-									if (originalItem == "Shovel")
-									{
-										return "Pistol";
-									}
+									return "Pistol";
 								}
 							}
-							else if (originalItem == "PlasmaSword")
+						}
+						else if (originalItem == "Knife")
+						{
+							return "Pistol";
+						}
+					}
+					else if (num != 2037134567U)
+					{
+						if (num == 2587637399U)
+						{
+							if (originalItem == "Chainsaw")
+							{
+								return "MachineGun";
+							}
+						}
+					}
+					else if (originalItem == "PoliceBaton")
+					{
+						return "Pistol";
+					}
+				}
+				else if (num <= 3076743958U)
+				{
+					if (num != 2665595067U)
+					{
+						if (num != 2805208460U)
+						{
+							if (num == 3076743958U)
+							{
+								if (originalItem == "Shovel")
+								{
+									return "Pistol";
+								}
+							}
+						}
+						else if (originalItem == "PlasmaSword")
+						{
+							return "Shotgun";
+						}
+					}
+					else if (originalItem == "Axe")
+					{
+						return "Shotgun";
+					}
+				}
+				else if (num <= 3440297014U)
+				{
+					if (num != 3175587640U)
+					{
+						if (num == 3440297014U)
+						{
+							if (originalItem == "Sword")
 							{
 								return "Shotgun";
 							}
 						}
-						else if (originalItem == "Axe")
-						{
-							return "Shotgun";
-						}
 					}
-					else if (num <= 3440297014U)
+					else if (originalItem == "FlamingSword")
 					{
-						if (num != 3175587640U)
-						{
-							if (num == 3440297014U)
-							{
-								if (originalItem == "Sword")
-								{
-									return "Shotgun";
-								}
-							}
-						}
-						else if (originalItem == "FlamingSword")
-						{
-							return "Shotgun";
-						}
+						return "Shotgun";
 					}
-					else if (num != 3777641808U)
+				}
+				else if (num != 3777641808U)
+				{
+					if (num == 3899362068U)
 					{
-						if (num == 3899362068U)
+						if (originalItem == "Wrench")
 						{
-							if (originalItem == "Wrench")
-							{
-								return "Pistol";
-							}
+							return "Pistol";
 						}
 					}
-					else if (originalItem == "BaseballBat")
-					{
-						return "Pistol";
-					}
+				}
+				else if (originalItem == "BaseballBat")
+				{
+					return "Pistol";
 				}
 				InvItem invItem2 = new InvItem();
 				invItem2.invItemName = originalItem;
@@ -3034,7 +3024,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				vector = teleportingItemLocation;
 			}
-			Vector3 vector2 = new Vector3(vector.x + global::UnityEngine.Random.Range(0f, 0.08f), vector.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			Vector3 vector2 = new Vector3(vector.x + Random.Range(0f, 0.08f), vector.y + Random.Range(0f, 0.08f), this.tr.position.z);
 			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop, base.GetComponent<Agent>());
 			if (!actionsAfterDrop)
 			{
@@ -3105,7 +3095,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				vector = teleportingItemLocation;
 			}
-			Vector3 vector2 = new Vector3(vector.x + global::UnityEngine.Random.Range(0f, 0.08f), vector.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			Vector3 vector2 = new Vector3(vector.x + Random.Range(0f, 0.08f), vector.y + Random.Range(0f, 0.08f), this.tr.position.z);
 			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop, base.GetComponent<Agent>());
 			if (!actionsAfterDrop)
 			{
@@ -3142,7 +3132,7 @@ public class InvDatabase : MonoBehaviour
 		Item item2 = null;
 		if (this.gc.serverPlayer)
 		{
-			Vector3 vector = new Vector3(this.tr.position.x + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
+			Vector3 vector = new Vector3(this.tr.position.x + Random.Range(0f, 0.08f), this.tr.position.y + Random.Range(0f, 0.08f), this.tr.position.z);
 			item2 = this.gc.spawnerMain.SpawnItem(vector, item);
 			item2.owner = base.GetComponent<Agent>();
 			item2.SetCantPickUp(false);
@@ -3378,63 +3368,60 @@ public class InvDatabase : MonoBehaviour
 	public void SpecificWeaponsOut(InvItem myItem)
 	{
 		string invItemName = myItem.invItemName;
-		if (invItemName != null)
+		if (invItemName == "WaterPistol")
 		{
-			if (invItemName == "WaterPistol")
+			myItem.contents.Clear();
+			myItem.itemType = "Combine";
+			myItem.isWeapon = false;
+			return;
+		}
+		if (invItemName == "FireExtinguisher")
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				myItem.contents.Clear();
-				myItem.itemType = "Combine";
-				myItem.isWeapon = false;
-				return;
-			}
-			if (invItemName == "FireExtinguisher")
-			{
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				Agent agent = this.gc.agentList[i];
+				if (agent.objectAgent)
 				{
-					Agent agent = this.gc.agentList[i];
-					if (agent.objectAgent)
+					bool flag = false;
+					if (agent.hasObjectAgentFire)
 					{
-						bool flag = false;
-						if (agent.hasObjectAgentFire)
-						{
-							flag = true;
-						}
-						else if (agent.assignedObjectReal.ora.onFire)
-						{
-							flag = true;
-						}
-						if (flag)
-						{
-							this.agent.relationships.SetRel(agent, "Neutral");
-							this.agent.relationships.SetRelHate(agent, 0);
-						}
+						flag = true;
+					}
+					else if (agent.assignedObjectReal.ora.onFire)
+					{
+						flag = true;
+					}
+					if (flag)
+					{
+						this.agent.relationships.SetRel(agent, "Neutral");
+						this.agent.relationships.SetRelHate(agent, 0);
 					}
 				}
-				return;
 			}
-			if (!(invItemName == "WaterCannon"))
+			return;
+		}
+		if (!(invItemName == "WaterCannon"))
+		{
+			return;
+		}
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			Agent agent2 = this.gc.agentList[j];
+			if (agent2.objectAgent)
 			{
-				return;
-			}
-			for (int j = 0; j < this.gc.agentList.Count; j++)
-			{
-				Agent agent2 = this.gc.agentList[j];
-				if (agent2.objectAgent)
+				bool flag2 = false;
+				if (agent2.hasObjectAgentFire)
 				{
-					bool flag2 = false;
-					if (agent2.hasObjectAgentFire)
-					{
-						flag2 = true;
-					}
-					else if (agent2.assignedObjectReal.ora.onFire)
-					{
-						flag2 = true;
-					}
-					if (flag2)
-					{
-						this.agent.relationships.SetRel(agent2, "Neutral");
-						this.agent.relationships.SetRelHate(agent2, 0);
-					}
+					flag2 = true;
+				}
+				else if (agent2.assignedObjectReal.ora.onFire)
+				{
+					flag2 = true;
+				}
+				if (flag2)
+				{
+					this.agent.relationships.SetRel(agent2, "Neutral");
+					this.agent.relationships.SetRelHate(agent2, 0);
 				}
 			}
 		}
@@ -3527,7 +3514,7 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			string invItemName = list[global::UnityEngine.Random.Range(0, list.Count)].invItemName;
+			string invItemName = list[Random.Range(0, list.Count)].invItemName;
 			invItem = this.FindItem(invItemName);
 		}
 		if (!testing)
@@ -3609,7 +3596,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.combat.clientBattle)
 			{
-				this.gc.playerAgent.objectMult.CallCmdDepleteMelee(this.agent.objectNetID, amount);
+				this.gc.playerAgent.objectMult.CmdDepleteMelee(this.agent.objectNetID, amount);
 			}
 			float num = (float)amount;
 			if (this.agent.statusEffects.hasTrait("MeleeLastLonger2"))
@@ -3973,11 +3960,11 @@ public class InvDatabase : MonoBehaviour
 				{
 					if (this.agent.nonQuestObjectMarker != null)
 					{
-						global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+						Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
 					}
 					if (this.gc.multiplayerMode)
 					{
-						this.gc.playerAgent.objectMult.CallRpcDestroyQuestMarker(this.agent.objectNetID);
+						this.gc.playerAgent.objectMult.RpcDestroyQuestMarker(this.agent.objectNetID);
 					}
 				}
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
@@ -5955,7 +5942,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		else if (!this.gc.serverPlayer)
 		{
-			num = global::UnityEngine.Random.Range(10000, 100000);
+			num = Random.Range(10000, 100000);
 		}
 		return this.AddItem(itemName, itemCount, null, null, null, -1, false, false, 0, num, false, "", false, 0, false, 0, 0, -1, 0, 0, false);
 	}
@@ -5977,7 +5964,7 @@ public class InvDatabase : MonoBehaviour
 			this.gc.unlocks.AddNuggets(itemCount);
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.CallRpcAddNuggets(itemCount);
+				this.gc.playerAgent.objectMult.RpcAddNuggets(itemCount);
 			}
 			return null;
 		}

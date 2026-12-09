@@ -11,6 +11,21 @@ namespace Rewired.UI.ControlMapper
 
 		private void Start()
 		{
+			this.ApplyTheme();
+		}
+
+		private void OnEnable()
+		{
+			ControlMapper.Register(this);
+		}
+
+		private void OnDisable()
+		{
+			ControlMapper.Unregister(this);
+		}
+
+		public void ApplyTheme()
+		{
 			ControlMapper.ApplyTheme(this._elements);
 		}
 

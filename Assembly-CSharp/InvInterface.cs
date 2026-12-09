@@ -608,7 +608,7 @@ public class InvInterface : MonoBehaviour
 			if (this.Slots[l] != null)
 			{
 				this.gc.mainGUI.AllSlots.Remove(this.Slots[l]);
-				global::UnityEngine.Object.Destroy(this.Slots[l].gameObject);
+				Object.Destroy(this.Slots[l].gameObject);
 			}
 		}
 		this.Slots.Clear();
@@ -632,7 +632,7 @@ public class InvInterface : MonoBehaviour
 		{
 			for (int n = 0; n < this.numSlotRows; n++)
 			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+				GameObject gameObject = Object.Instantiate<GameObject>(this.slots);
 				gameObject.GetComponent<InvSlot>().slotNumber = num;
 				gameObject.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject.GetComponent<InvSlot>().realTotalSlotNumber = num3;
@@ -706,7 +706,7 @@ public class InvInterface : MonoBehaviour
 			this.database.toolbarSlots = 5;
 			for (int num4 = 0; num4 < this.database.toolbarSlots; num4++)
 			{
-				GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+				GameObject gameObject3 = Object.Instantiate<GameObject>(this.slots);
 				gameObject3.GetComponent<InvSlot>().slotNumber = num;
 				gameObject3.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject3.GetComponent<InvSlot>().realTotalSlotNumber = num3;
@@ -744,7 +744,7 @@ public class InvInterface : MonoBehaviour
 			this.database.toolbarSlots = 5;
 			for (int num5 = 0; num5 < this.database.toolbarSlots; num5++)
 			{
-				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+				GameObject gameObject4 = Object.Instantiate<GameObject>(this.slots);
 				gameObject4.GetComponent<InvSlot>().slotNumber = num;
 				gameObject4.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject4.GetComponent<InvSlot>().slotType = "Toolbar";
@@ -830,7 +830,7 @@ public class InvInterface : MonoBehaviour
 			{
 				this.firstNPCChestSlot = num2;
 			}
-			GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+			GameObject gameObject6 = Object.Instantiate<GameObject>(this.slots);
 			gameObject6.GetComponent<InvSlot>().slotNumber = num7;
 			gameObject6.GetComponent<InvSlot>().totalSlotNumber = num2;
 			gameObject6.GetComponent<InvSlot>().slotType = "NPCChest";
@@ -854,7 +854,7 @@ public class InvInterface : MonoBehaviour
 			{
 				this.firstChestSlot = num2;
 			}
-			GameObject gameObject7 = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+			GameObject gameObject7 = Object.Instantiate<GameObject>(this.slots);
 			gameObject7.GetComponent<InvSlot>().slotNumber = num8;
 			gameObject7.GetComponent<InvSlot>().totalSlotNumber = num2;
 			gameObject7.GetComponent<InvSlot>().slotType = "Chest";
@@ -882,7 +882,7 @@ public class InvInterface : MonoBehaviour
 				{
 					this.firstUseOnSlot = num2;
 				}
-				GameObject gameObject8 = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+				GameObject gameObject8 = Object.Instantiate<GameObject>(this.slots);
 				gameObject8.GetComponent<InvSlot>().slotNumber = num;
 				gameObject8.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject8.GetComponent<InvSlot>().slotType = "UseOn";
@@ -932,7 +932,7 @@ public class InvInterface : MonoBehaviour
 					{
 						this.firstCharacterSelectSlot = num2;
 					}
-					GameObject gameObject9 = global::UnityEngine.Object.Instantiate<GameObject>(this.slots);
+					GameObject gameObject9 = Object.Instantiate<GameObject>(this.slots);
 					gameObject9.GetComponent<InvSlot>().slotNumber = num;
 					gameObject9.GetComponent<InvSlot>().totalSlotNumber = num2;
 					gameObject9.GetComponent<InvSlot>().slotType = "CharacterSelect";
@@ -964,7 +964,7 @@ public class InvInterface : MonoBehaviour
 					});
 					gameObject9.transform.SetParent(this.mainGUI.characterSelect.transform.Find("CharacterBoxes").transform);
 					gameObject9.GetComponent<RectTransform>().localPosition = new Vector3((float)this.slotXPos, (float)this.slotYPos, 0f);
-					component.slotAgent[num] = global::UnityEngine.Object.Instantiate<GameObject>(this.slotAgent);
+					component.slotAgent[num] = Object.Instantiate<GameObject>(this.slotAgent);
 					component.slotAgent[num].transform.position = gameObject9.transform.position;
 					component.slotAgent[num].transform.SetParent(gameObject9.transform);
 					component.slotAgent[num].transform.localScale = new Vector3(1f, 1f, 1f);
@@ -2521,6 +2521,7 @@ public class InvInterface : MonoBehaviour
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 				return;
 			}
+			return;
 		}
 		else
 		{
@@ -2538,30 +2539,27 @@ public class InvInterface : MonoBehaviour
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 				return;
 			}
-			if (buttonName != null)
+			if (buttonName == "ObjectButton1")
 			{
-				if (buttonName == "ObjectButton1")
-				{
-					this.worldSpaceGUI.EnteredButton(1);
-					return;
-				}
-				if (buttonName == "ObjectButton2")
-				{
-					this.worldSpaceGUI.EnteredButton(2);
-					return;
-				}
-				if (buttonName == "ObjectButton3")
-				{
-					this.worldSpaceGUI.EnteredButton(3);
-					return;
-				}
-				if (!(buttonName == "ObjectButton4"))
-				{
-					return;
-				}
-				this.worldSpaceGUI.EnteredButton(4);
+				this.worldSpaceGUI.EnteredButton(1);
 				return;
 			}
+			if (buttonName == "ObjectButton2")
+			{
+				this.worldSpaceGUI.EnteredButton(2);
+				return;
+			}
+			if (buttonName == "ObjectButton3")
+			{
+				this.worldSpaceGUI.EnteredButton(3);
+				return;
+			}
+			if (!(buttonName == "ObjectButton4"))
+			{
+				return;
+			}
+			this.worldSpaceGUI.EnteredButton(4);
+			return;
 		}
 	}
 

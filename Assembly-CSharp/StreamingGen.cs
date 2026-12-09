@@ -76,8 +76,8 @@ public class StreamingGen : MonoBehaviour
 		int[,] array = new int[100, 100];
 		for (int i = 0; i < 50; i++)
 		{
-			int num = global::UnityEngine.Random.Range(1, 99);
-			int num2 = global::UnityEngine.Random.Range(1, 99);
+			int num = Random.Range(1, 99);
+			int num2 = Random.Range(1, 99);
 			if (array[num, num2] == 1 || array[num + 1, num2] == 1 || array[num - 1, num2] == 1 || array[num, num2 + 1] == 1 || array[num, num2 - 1] == 1 || array[num + 1, num2 + 1] == 1 || array[num - 1, num2 - 1] == 1 || array[num + 1, num2 - 1] == 1 || array[num - 1, num2 + 1] == 1)
 			{
 				i--;
@@ -100,7 +100,7 @@ public class StreamingGen : MonoBehaviour
 	{
 		if (mapType == "Building")
 		{
-			global::UnityEngine.Random.InitState(1234);
+			Random.InitState(1234);
 		}
 		this.allChunksFilled = false;
 		this.levelSize = 0;
@@ -110,8 +110,8 @@ public class StreamingGen : MonoBehaviour
 		this.levelWest = 5;
 		this.levelSizeMax = 20;
 		this.levelSizeAxis = 10;
-		global::UnityEngine.Random.Range(3, 7);
-		global::UnityEngine.Random.Range(3, 7);
+		Random.Range(3, 7);
+		Random.Range(3, 7);
 		this.mapChunkArray = new MapChunk[this.levelSizeAxis, this.levelSizeAxis];
 		for (int i = 0; i < this.levelSizeAxis; i++)
 		{
@@ -126,8 +126,8 @@ public class StreamingGen : MonoBehaviour
 		int num = 0;
 		while (this.levelSize < this.levelSizeMax)
 		{
-			int num2 = global::UnityEngine.Random.Range(1, 9);
-			int num3 = global::UnityEngine.Random.Range(1, 9);
+			int num2 = Random.Range(1, 9);
+			int num3 = Random.Range(1, 9);
 			string text = this.gc.Choose<string>("N", "S", new string[] { "E", "W" });
 			if (this.PlaceChunk(text, num2, num3))
 			{
@@ -172,14 +172,14 @@ public class StreamingGen : MonoBehaviour
 				}
 			}
 		}
-		int num4 = global::UnityEngine.Random.Range(0, list3.Count);
+		int num4 = Random.Range(0, list3.Count);
 		this.mapChunkArray[list3[num4], list4[num4]].exitN = true;
 		MapChunk mapChunk = this.mapChunkArray[list3[num4], list4[num4] - 1];
 		mapChunk.chunkID = this.levelSize + 1;
 		mapChunk.exitS = true;
 		mapChunk.special = "LevelEnd";
 		this.levelSize++;
-		int num5 = global::UnityEngine.Random.Range(0, list.Count);
+		int num5 = Random.Range(0, list.Count);
 		this.mapChunkArray[list[num5], list2[num5]].exitS = true;
 		MapChunk mapChunk2 = this.mapChunkArray[list[num5], list2[num5] + 1];
 		mapChunk2.chunkID = this.levelSize + 1;
@@ -350,7 +350,7 @@ public class StreamingGen : MonoBehaviour
 		int triesCount = 0;
 		float maxChunkTime = 0.02f;
 		float num = Time.realtimeSinceStartup;
-		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum);
+		Random.InitState(this.gc.loadLevel.randomSeedNum);
 		while (!this.allChunksFilled)
 		{
 			int num2 = triesCount;
@@ -369,8 +369,8 @@ public class StreamingGen : MonoBehaviour
 			}
 			if (!this.allChunksFilled)
 			{
-				int num3 = global::UnityEngine.Random.Range(0, this.levelSizeAxis);
-				int num4 = global::UnityEngine.Random.Range(0, this.levelSizeAxis);
+				int num3 = Random.Range(0, this.levelSizeAxis);
+				int num4 = Random.Range(0, this.levelSizeAxis);
 				if (!this.mapChunkArray[num3, num4].filled)
 				{
 					MapChunk mapChunk2 = this.mapChunkArray[num3, num4];
@@ -1325,7 +1325,7 @@ public class StreamingGen : MonoBehaviour
 								}
 								else
 								{
-									int num13 = global::UnityEngine.Random.Range(0, list.Count);
+									int num13 = Random.Range(0, list.Count);
 									ChunkData chunkData4 = list[num13];
 									bool flag7 = false;
 									if (this.gc.levelTheme == 4)
@@ -1343,7 +1343,7 @@ public class StreamingGen : MonoBehaviour
 											}
 											if (list2.Count > 0)
 											{
-												chunkData4 = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+												chunkData4 = list2[Random.Range(0, list2.Count)];
 												flag7 = true;
 											}
 										}
@@ -1360,7 +1360,7 @@ public class StreamingGen : MonoBehaviour
 											}
 											if (list3.Count > 0)
 											{
-												chunkData4 = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+												chunkData4 = list3[Random.Range(0, list3.Count)];
 												flag7 = true;
 											}
 										}
@@ -1490,7 +1490,7 @@ public class StreamingGen : MonoBehaviour
 				yield return null;
 				num = Time.realtimeSinceStartup;
 			}
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + triesCount);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + triesCount);
 		}
 		WorldChunk[,] array = new WorldChunk[10, 10];
 		for (int m = 0; m < 10; m++)

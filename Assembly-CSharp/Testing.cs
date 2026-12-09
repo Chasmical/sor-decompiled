@@ -31,10 +31,10 @@ public class Testing : MonoBehaviour
 		if (Testing.Instance == null)
 		{
 			Testing.Instance = this;
-			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			Object.DontDestroyOnLoad(base.gameObject);
 			return;
 		}
-		global::UnityEngine.Object.Destroy(this);
+		Object.Destroy(this);
 	}
 
 	private void Start()

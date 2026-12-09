@@ -266,7 +266,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 				}
 				for (int k = 0; k < this.materials.Length; k++)
 				{
-					this.materialInsts[k] = global::UnityEngine.Object.Instantiate<Material>(this.materials[k]);
+					this.materialInsts[k] = Object.Instantiate<Material>(this.materials[k]);
 					if (flag)
 					{
 						int num = ((this.materialPngTextureId.Length == 0) ? 0 : this.materialPngTextureId[k]);
@@ -325,7 +325,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 		Texture2D[] array = this.textureInsts;
 		for (int i = 0; i < array.Length; i++)
 		{
-			global::UnityEngine.Object.DestroyImmediate(array[i]);
+			Object.DestroyImmediate(array[i]);
 		}
 		this.textureInsts = new Texture2D[0];
 	}
@@ -349,7 +349,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 			Material[] array = this.materialInsts;
 			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(array[i]);
+				Object.DestroyImmediate(array[i]);
 			}
 		}
 		this.materialInsts = null;
@@ -362,7 +362,7 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 			Material[] array = this.materials;
 			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(array[i]);
+				Object.DestroyImmediate(array[i]);
 			}
 		}
 		else if (this.needMaterialInstance)
@@ -370,13 +370,13 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 			Material[] array = this.materialInsts;
 			for (int i = 0; i < array.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(array[i]);
+				Object.DestroyImmediate(array[i]);
 			}
 			this.materialInsts = new Material[0];
 			Texture2D[] array2 = this.textureInsts;
 			for (int i = 0; i < array2.Length; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(array2[i]);
+				Object.DestroyImmediate(array2[i]);
 			}
 			this.textureInsts = new Texture2D[0];
 		}

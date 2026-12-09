@@ -214,7 +214,7 @@ public class AlarmButton : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null && buttonText == "AllAccessAlarmButton")
+		if (buttonText == "AllAccessAlarmButton")
 		{
 			if ((!this.interactingAgent.oma.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
@@ -234,7 +234,7 @@ public class AlarmButton : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ToggleSwitch"))
 			{
@@ -330,7 +330,7 @@ public class AlarmButton : ObjectReal
 					}
 					else if (this.gc.multiplayerMode && !causerAgent.localPlayer)
 					{
-						causerAgent.objectMult.CallRpcUnlock("SupercopsReplaceCops", "Challenge");
+						causerAgent.objectMult.RpcUnlock("SupercopsReplaceCops", "Challenge");
 					}
 					if (this.numSpawns >= 8)
 					{

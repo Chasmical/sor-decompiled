@@ -16,6 +16,7 @@ public class DoorHelper2 : ObjectReal
 	public void SetVars()
 	{
 		this.notRealObject = true;
+		this.innerHelperObject = true;
 		base.interactable = false;
 		this.mouseable = false;
 		this.bulletsCanPass = true;

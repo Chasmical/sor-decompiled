@@ -19,7 +19,7 @@ public class LevelTransition : MonoBehaviour
 		Debug.Log("ChangeLevel");
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallRpcLevelTransition();
+			this.gc.playerAgent.objectMult.RpcLevelTransition();
 		}
 		this.gc.levelTransitioning = true;
 		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
@@ -69,7 +69,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			for (int i = 0; i < this.gc.wallsList.Count; i++)
 			{
-				global::UnityEngine.Object.Destroy(this.gc.wallsList[i].gameObject);
+				Object.Destroy(this.gc.wallsList[i].gameObject);
 			}
 			this.gc.wallsList.Clear();
 		}
@@ -86,7 +86,7 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.dangerListNoCollider.Remove(danger);
 		}
-		Danger[] array = global::UnityEngine.Object.FindObjectsOfType<Danger>();
+		Danger[] array = Object.FindObjectsOfType<Danger>();
 		if (array.Length != 0)
 		{
 			Debug.LogError("Extra Dangers: " + array.Length.ToString());
@@ -112,7 +112,7 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.firesList.Remove(fire);
 		}
-		Fire[] array2 = global::UnityEngine.Object.FindObjectsOfType<Fire>();
+		Fire[] array2 = Object.FindObjectsOfType<Fire>();
 		if (array2.Length != 0)
 		{
 			Debug.LogError("Extra Fires: " + array2.Length.ToString());
@@ -130,7 +130,7 @@ public class LevelTransition : MonoBehaviour
 				}
 			}
 		}
-		array2 = global::UnityEngine.Object.FindObjectsOfType<Fire>();
+		array2 = Object.FindObjectsOfType<Fire>();
 		if (array2.Length != 0)
 		{
 			Debug.LogError("Extra Fires 2: " + array2.Length.ToString());
@@ -169,7 +169,7 @@ public class LevelTransition : MonoBehaviour
 					PlayfieldObject sourceObject = array2[l].sourceObject;
 					array3[num5] = ((sourceObject != null) ? sourceObject.ToString() : null);
 					Debug.LogError(string.Concat(array3));
-					global::UnityEngine.Object.Destroy(array2[l].gameObject);
+					Object.Destroy(array2[l].gameObject);
 				}
 			}
 		}
@@ -242,7 +242,7 @@ public class LevelTransition : MonoBehaviour
 					}
 					else
 					{
-						global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[n].gameObject);
+						Object.Destroy(this.gc.agentListWithBackups[n].gameObject);
 					}
 				}
 			}
@@ -255,7 +255,7 @@ public class LevelTransition : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode)
 		{
-			Agent[] array4 = global::UnityEngine.Object.FindObjectsOfType<Agent>();
+			Agent[] array4 = Object.FindObjectsOfType<Agent>();
 			for (int num6 = 0; num6 < array4.Length; num6++)
 			{
 				try
@@ -318,9 +318,9 @@ public class LevelTransition : MonoBehaviour
 		}
 		if (this.gc.dummyAgent != null && !this.gc.agentPools)
 		{
-			global::UnityEngine.Object.Destroy(this.gc.dummyAgent.gameObject);
+			Object.Destroy(this.gc.dummyAgent.gameObject);
 		}
-		Agent[] array5 = global::UnityEngine.Object.FindObjectsOfType<Agent>();
+		Agent[] array5 = Object.FindObjectsOfType<Agent>();
 		if (array5.Length != 0)
 		{
 			for (int num7 = 0; num7 < array5.Length; num7++)
@@ -340,7 +340,7 @@ public class LevelTransition : MonoBehaviour
 				}
 			}
 		}
-		array5 = global::UnityEngine.Object.FindObjectsOfType<Agent>();
+		array5 = Object.FindObjectsOfType<Agent>();
 		if (array5.Length != 0)
 		{
 			for (int num8 = 0; num8 < array5.Length; num8++)
@@ -350,11 +350,11 @@ public class LevelTransition : MonoBehaviour
 					string text8 = "Removing Extra Agent 2: ";
 					Agent agent9 = array5[num8];
 					Debug.LogError(text8 + ((agent9 != null) ? agent9.ToString() : null));
-					global::UnityEngine.Object.Destroy(array5[num8].gameObject);
+					Object.Destroy(array5[num8].gameObject);
 				}
 			}
 		}
-		AgentHealthBar[] array6 = global::UnityEngine.Object.FindObjectsOfType<AgentHealthBar>();
+		AgentHealthBar[] array6 = Object.FindObjectsOfType<AgentHealthBar>();
 		if (array6.Length != 0)
 		{
 			Debug.Log("Extra AgentHealthBars: " + array6.Length.ToString());
@@ -375,7 +375,7 @@ public class LevelTransition : MonoBehaviour
 				}
 			}
 		}
-		array6 = global::UnityEngine.Object.FindObjectsOfType<AgentHealthBar>();
+		array6 = Object.FindObjectsOfType<AgentHealthBar>();
 		if (array6.Length != 0)
 		{
 			Debug.LogError("Extra AgentHealthBars 2: " + array6.Length.ToString());
@@ -386,7 +386,7 @@ public class LevelTransition : MonoBehaviour
 					string text10 = "Removing Extra AgentHealthBar: ";
 					Agent agent11 = array6[num10].agent;
 					Debug.LogError(text10 + ((agent11 != null) ? agent11.ToString() : null));
-					global::UnityEngine.Object.Destroy(array6[num10].gameObject);
+					Object.Destroy(array6[num10].gameObject);
 				}
 			}
 		}
@@ -454,7 +454,7 @@ public class LevelTransition : MonoBehaviour
 				{
 					if ((!this.gc.objectPools || objectReal4.mustDestroyNotRecycle) && objectReal4 && (!objectReal4.dontRecycleOrDestroy || objectReal4.mustDestroyNotRecycle))
 					{
-						global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[num12].gameObject);
+						Object.Destroy(this.gc.objectRealListWithDestroyed[num12].gameObject);
 					}
 				}
 				catch
@@ -488,7 +488,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.chestDic.Clear();
 		this.gc.windowList.Clear();
 		this.gc.lockdownWallList.Clear();
-		ObjectReal[] array7 = global::UnityEngine.Object.FindObjectsOfType<ObjectReal>();
+		ObjectReal[] array7 = Object.FindObjectsOfType<ObjectReal>();
 		if (array7.Length != 0)
 		{
 			for (int num13 = 0; num13 < array7.Length; num13++)
@@ -498,7 +498,7 @@ public class LevelTransition : MonoBehaviour
 					string text16 = "Removing Extra ObjectReal: ";
 					ObjectReal objectReal8 = array7[num13];
 					Debug.LogError(text16 + ((objectReal8 != null) ? objectReal8.ToString() : null));
-					global::UnityEngine.Object.Destroy(array7[num13].gameObject);
+					Object.Destroy(array7[num13].gameObject);
 				}
 			}
 		}
@@ -560,7 +560,7 @@ public class LevelTransition : MonoBehaviour
 			IL_113E:
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.wreckageList2[num14].gameObject);
+				Object.Destroy(this.gc.wreckageList2[num14].gameObject);
 			}
 			catch
 			{
@@ -591,7 +591,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.floorDecalsList[num15]);
+				Object.Destroy(this.gc.floorDecalsList[num15]);
 			}
 			catch
 			{
@@ -722,7 +722,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (this.gc.lightRealsList[num18].name != "LightRealAgent" && this.gc.lightRealsList[num18].name != "RogueLight")
 				{
-					global::UnityEngine.Object.Destroy(this.gc.lightRealsList[num18].gameObject);
+					Object.Destroy(this.gc.lightRealsList[num18].gameObject);
 				}
 				else if (this.gc.lightRealsList[num18].name == "RogueLight")
 				{
@@ -738,7 +738,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.lightRealsAmbientList[num19].gameObject);
+				Object.Destroy(this.gc.lightRealsAmbientList[num19].gameObject);
 			}
 			catch
 			{
@@ -770,7 +770,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.questMarkerList[num22].gameObject);
+				Object.Destroy(this.gc.questMarkerList[num22].gameObject);
 			}
 			catch
 			{
@@ -781,7 +781,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.questMarkerSmallList[num23].gameObject);
+				Object.Destroy(this.gc.questMarkerSmallList[num23].gameObject);
 			}
 			catch
 			{
@@ -792,7 +792,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(patrolPoint.gameObject);
+				Object.Destroy(patrolPoint.gameObject);
 			}
 			catch
 			{
@@ -803,7 +803,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(hole.gameObject);
+				Object.Destroy(hole.gameObject);
 			}
 			catch
 			{
@@ -814,7 +814,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.loadLevel.levelChunks[num24].gameObject);
+				Object.Destroy(this.gc.loadLevel.levelChunks[num24].gameObject);
 			}
 			catch
 			{
@@ -825,7 +825,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(gameObject);
+				Object.Destroy(gameObject);
 			}
 			catch
 			{
@@ -836,7 +836,7 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				global::UnityEngine.Object.Destroy(gameObject2);
+				Object.Destroy(gameObject2);
 			}
 			catch
 			{
@@ -848,7 +848,7 @@ public class LevelTransition : MonoBehaviour
 			Transform transform = (Transform)obj;
 			try
 			{
-				global::UnityEngine.Object.Destroy(transform.gameObject);
+				Object.Destroy(transform.gameObject);
 			}
 			catch
 			{
@@ -859,7 +859,7 @@ public class LevelTransition : MonoBehaviour
 			PlayfieldObject value = keyValuePair.Value;
 			if (value != null && !value.dontDestroyOnLevelEnd && value.playfieldObjectType == "Agent" && !this.gc.agentPools)
 			{
-				global::UnityEngine.Object.Destroy(value);
+				Object.Destroy(value);
 			}
 		}
 		this.gc.playfieldObjectDic.Clear();
@@ -869,7 +869,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (this.gc.playerAgentList[num25].playerIndicator != null)
 				{
-					global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num25].playerIndicator.gameObject);
+					Object.Destroy(this.gc.playerAgentList[num25].playerIndicator.gameObject);
 				}
 			}
 			catch
@@ -882,7 +882,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (this.gc.playerAgentList[num25].operatingBar != null)
 				{
-					global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num25].operatingBar.gameObject);
+					Object.Destroy(this.gc.playerAgentList[num25].operatingBar.gameObject);
 				}
 			}
 			catch
@@ -1545,14 +1545,14 @@ public class LevelTransition : MonoBehaviour
 				string text = "Destroying Particle 0: ";
 				ParticleEffect particleEffect = this.gc.particleEffectsList[i];
 				Debug.LogError(text + ((particleEffect != null) ? particleEffect.ToString() : null));
-				global::UnityEngine.Object.Destroy(this.gc.particleEffectsList[i].gameObject);
+				Object.Destroy(this.gc.particleEffectsList[i].gameObject);
 			}
 			catch
 			{
 			}
 		}
 		this.gc.particleEffectsList.Clear();
-		ParticleEffect[] array = global::UnityEngine.Object.FindObjectsOfType<ParticleEffect>();
+		ParticleEffect[] array = Object.FindObjectsOfType<ParticleEffect>();
 		if (array.Length != 0)
 		{
 			Debug.LogError("Extra Particles: " + array.Length.ToString());
@@ -1573,7 +1573,7 @@ public class LevelTransition : MonoBehaviour
 				}
 			}
 		}
-		array = global::UnityEngine.Object.FindObjectsOfType<ParticleEffect>();
+		array = Object.FindObjectsOfType<ParticleEffect>();
 		if (array.Length != 0)
 		{
 			Debug.LogError("Extra Particles 2: " + array.Length.ToString());
@@ -1584,7 +1584,7 @@ public class LevelTransition : MonoBehaviour
 				Debug.LogError(text3 + ((particleEffect3 != null) ? particleEffect3.ToString() : null));
 				try
 				{
-					global::UnityEngine.Object.Destroy(array[k].gameObject);
+					Object.Destroy(array[k].gameObject);
 				}
 				catch
 				{
@@ -1599,14 +1599,14 @@ public class LevelTransition : MonoBehaviour
 			Debug.LogError(text4 + ((transform2 != null) ? transform2.ToString() : null));
 			try
 			{
-				global::UnityEngine.Object.Destroy(transform.gameObject);
+				Object.Destroy(transform.gameObject);
 			}
 			catch
 			{
 			}
 		}
 		yield return null;
-		Fire[] array2 = global::UnityEngine.Object.FindObjectsOfType<Fire>();
+		Fire[] array2 = Object.FindObjectsOfType<Fire>();
 		if (array2.Length != 0)
 		{
 			Debug.LogError("Extra Fires 3: " + array2.Length.ToString());
@@ -1645,7 +1645,7 @@ public class LevelTransition : MonoBehaviour
 					PlayfieldObject sourceObject = array2[l].sourceObject;
 					array3[num5] = ((sourceObject != null) ? sourceObject.ToString() : null);
 					Debug.LogError(string.Concat(array3));
-					global::UnityEngine.Object.Destroy(array2[l].gameObject);
+					Object.Destroy(array2[l].gameObject);
 				}
 			}
 		}
@@ -1665,7 +1665,7 @@ public class LevelTransition : MonoBehaviour
 		Debug.LogError("CYCLES: " + myCycles.ToString());
 		if (myAgent != null)
 		{
-			global::UnityEngine.Object.Destroy(myAgent.gameObject);
+			Object.Destroy(myAgent.gameObject);
 		}
 		yield break;
 	}

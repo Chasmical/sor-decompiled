@@ -128,7 +128,7 @@ namespace EnhancedScrollerDemos.SnappingDemo
 			SlotController[] slotControllers = this._slotControllers;
 			for (i = 0; i < slotControllers.Length; i++)
 			{
-				slotControllers[i].AddVelocity(((global::UnityEngine.Random.Range(0f, 1f) > 0.5f) ? 1f : (-1f)) * global::UnityEngine.Random.Range(this.minVelocity, this.maxVelocity));
+				slotControllers[i].AddVelocity(((Random.Range(0f, 1f) > 0.5f) ? 1f : (-1f)) * Random.Range(this.minVelocity, this.maxVelocity));
 			}
 		}
 

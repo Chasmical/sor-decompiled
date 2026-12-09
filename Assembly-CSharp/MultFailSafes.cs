@@ -45,16 +45,16 @@ public class MultFailSafes : MonoBehaviour
 						{
 							myAgent.steamID = this.gc.steamGog.GetID();
 							myAgent.gdkPlayer = this.gc.usingGDK;
-							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, myAgent.steamID, this.gc.usingGDK);
+							myAgent.objectMultAgent.CmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, myAgent.steamID, this.gc.usingGDK);
 							continue;
 						}
 						catch
 						{
-							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL, this.gc.usingGDK);
+							myAgent.objectMultAgent.CmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL, this.gc.usingGDK);
 							continue;
 						}
 					}
-					myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL, false);
+					myAgent.objectMultAgent.CmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL, false);
 				}
 			}
 		}
@@ -89,7 +89,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryRetrieveUsedChunks Again: " + checkNum.ToString());
 					Debug.Log("Doing Client RetryRetrieveUsedChunks Again: " + checkNum.ToString());
-					this.gc.playerAgent.objectMult.CallCmdRetrieveUsedChunks();
+					this.gc.playerAgent.objectMult.CmdRetrieveUsedChunks();
 				}
 			}
 		}
@@ -124,7 +124,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryReadyForObjects Again: " + checkNum.ToString());
 					Debug.Log("Doing Client RetryReadyForObjects Again: " + checkNum.ToString());
-					this.gc.playerAgent.objectMult.CallCmdReadyForObjects();
+					this.gc.playerAgent.objectMult.CmdReadyForObjects();
 				}
 			}
 		}
@@ -159,7 +159,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryPlayerReady Again: " + checkNum.ToString());
 					Debug.Log("Doing Client RetryPlayerReady Again: " + checkNum.ToString());
-					this.gc.playerAgent.objectMult.CallCmdPlayerReady(this.gc.playerAgent.health, this.gc.playerAgent.ghost);
+					this.gc.playerAgent.objectMult.CmdPlayerReady(this.gc.playerAgent.health, this.gc.playerAgent.ghost);
 				}
 			}
 		}
@@ -194,7 +194,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetrieveLoadLevelStuff Again: " + checkNum.ToString());
 					Debug.Log("Doing Client RetrieveLoadLevelStuff Again: " + checkNum.ToString());
-					myAgent.objectMult.CallCmdRetrieveLoadLevelStuff3();
+					myAgent.objectMult.CmdRetrieveLoadLevelStuff3();
 				}
 			}
 		}
@@ -229,7 +229,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryLoadLevelStuff4 Again: " + checkNum.ToString());
 					Debug.Log("Doing Client RetryLoadLevelStuff4 Again: " + checkNum.ToString());
-					myAgent.objectMult.CallCmdRetrieveLoadLevelStuff4();
+					myAgent.objectMult.CmdRetrieveLoadLevelStuff4();
 				}
 			}
 		}
@@ -264,7 +264,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryLoadLevelStuff5 Again: " + checkNum.ToString());
 					Debug.Log("Doing Client RetryLoadLevelStuff5 Again: " + checkNum.ToString());
-					myAgent.objectMult.CallCmdRetrieveLoadLevelStuff5();
+					myAgent.objectMult.CmdRetrieveLoadLevelStuff5();
 				}
 			}
 		}

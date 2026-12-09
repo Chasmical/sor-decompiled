@@ -324,7 +324,7 @@ namespace Rewired.Demos
 				this.ControllerSelectionChanged();
 			}
 			bool flag = this.selectedController.type == ControllerType.Keyboard;
-			if (GUILayout.Toggle(flag, "Keyboard", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
+			if (GUILayout.Toggle(flag, ReInput.controllers.Keyboard.name, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
 			{
 				this.selectedController.Set(0, ControllerType.Keyboard);
 				this.ControllerSelectionChanged();
@@ -334,7 +334,7 @@ namespace Rewired.Demos
 				GUI.enabled = false;
 			}
 			flag = this.selectedController.type == ControllerType.Mouse;
-			if (GUILayout.Toggle(flag, "Mouse", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
+			if (GUILayout.Toggle(flag, ReInput.controllers.Mouse.name, "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }) != flag)
 			{
 				this.selectedController.Set(0, ControllerType.Mouse);
 				this.ControllerSelectionChanged();

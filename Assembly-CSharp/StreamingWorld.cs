@@ -265,7 +265,7 @@ public class StreamingWorld : MonoBehaviour
 				this.gc.loadLevel.randomSeedNum = 96354;
 			}
 			this.gc.loadLevel.randomSeedLetter = this.gc.seedString;
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum);
+			Random.InitState(this.gc.loadLevel.randomSeedNum);
 			this.gc.streamingGen.CreateInitialMap("Main");
 			this.gc.streamingGen.FillMapChunks("Main");
 		}
@@ -461,42 +461,42 @@ public class StreamingWorld : MonoBehaviour
 		this.settingUpPools = true;
 		for (int i = 0; i < 15; i++)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong0).gameObject;
+			GameObject gameObject = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong0).gameObject;
 			this.tilemapLong0List.Add(gameObject);
 			this.tilemapLong0Count++;
 			gameObject.SetActive(false);
 		}
 		for (int j = 0; j < 15; j++)
 		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong1).gameObject;
+			GameObject gameObject2 = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong1).gameObject;
 			this.tilemapLong1List.Add(gameObject2);
 			this.tilemapLong1Count++;
 			gameObject2.SetActive(false);
 		}
 		for (int k = 0; k < 15; k++)
 		{
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLarge).gameObject;
+			GameObject gameObject3 = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLarge).gameObject;
 			this.tilemapLargeList.Add(gameObject3);
 			this.tilemapLargeCount++;
 			gameObject3.SetActive(false);
 		}
 		for (int l = 0; l < 40; l++)
 		{
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefab).gameObject;
+			GameObject gameObject4 = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefab).gameObject;
 			this.tilemapNormalList.Add(gameObject4);
 			this.tilemapNormalCount++;
 			gameObject4.SetActive(false);
 		}
 		for (int m = 0; m < 25; m++)
 		{
-			GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab);
+			GameObject gameObject5 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab);
 			this.leashList.Add(gameObject5);
 			this.leashCount++;
 			gameObject5.SetActive(false);
 		}
 		for (int n = 0; n < 40; n++)
 		{
-			GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
+			GameObject gameObject6 = Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
 			this.chunkObjectList.Add(gameObject6);
 			this.chunkObjectCount++;
 			gameObject6.transform.SetParent(this.gc.chunksNest.transform);
@@ -507,28 +507,28 @@ public class StreamingWorld : MonoBehaviour
 		}
 		for (int num2 = 0; num2 < 50; num2++)
 		{
-			GameObject gameObject7 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.quests.questMarkerPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.questMarkerNest.transform);
+			GameObject gameObject7 = Object.Instantiate<GameObject>(this.gc.quests.questMarkerPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.questMarkerNest.transform);
 			this.questMarkerList.Add(gameObject7);
 			this.questMarkerCount++;
 			gameObject7.SetActive(false);
 		}
 		for (int num3 = 0; num3 < 50; num3++)
 		{
-			GameObject gameObject8 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.quests.questMarkerSmallPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.minimap.transform);
+			GameObject gameObject8 = Object.Instantiate<GameObject>(this.gc.quests.questMarkerSmallPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.minimap.transform);
 			this.questMarkerSmallList.Add(gameObject8);
 			this.questMarkerSmallCount++;
 			gameObject8.SetActive(false);
 		}
 		for (int num4 = 0; num4 < 50; num4++)
 		{
-			GameObject gameObject9 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.quests.questMarkerSmallPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.minimapBig.transform);
+			GameObject gameObject9 = Object.Instantiate<GameObject>(this.gc.quests.questMarkerSmallPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.minimapBig.transform);
 			this.questMarkerSmallList.Add(gameObject9);
 			this.questMarkerSmallCount++;
 			gameObject9.SetActive(false);
 		}
 		for (int num5 = 0; num5 < 40; num5++)
 		{
-			GameObject gameObject10 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRealPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject10 = Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRealPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f));
 			this.lightRealList.Add(gameObject10);
 			this.lightRealCount++;
 			gameObject10.transform.SetParent(this.gc.lightsNest.transform);
@@ -536,7 +536,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		for (int num6 = 0; num6 < 40; num6++)
 		{
-			GameObject gameObject11 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject11 = Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f));
 			this.lightReal2List.Add(gameObject11);
 			this.lightReal2Count++;
 			gameObject11.transform.SetParent(this.gc.lightsNest.transform);
@@ -544,7 +544,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		for (int num7 = 0; num7 < 100; num7++)
 		{
-			tk2dSprite tk2dSprite = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.lightsNest.transform);
+			tk2dSprite tk2dSprite = Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.lightsNest.transform);
 			this.shadowList.Add(tk2dSprite);
 			this.shadowCount++;
 			tk2dSprite.transform.SetParent(this.gc.objectRealsNest.transform);
@@ -575,7 +575,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		for (int k = 0; k < 50; k++)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.quests.questMarkerTextPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+			GameObject gameObject = Object.Instantiate<GameObject>(this.gc.quests.questMarkerTextPrefab, base.transform.position, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 			this.questMarkerTextList.Add(gameObject);
 			this.questMarkerTextCount++;
 			gameObject.SetActive(false);
@@ -583,7 +583,7 @@ public class StreamingWorld : MonoBehaviour
 		this.gc.spawnerMain.normalObjectShaderMaterial = this.gc.playerAgent.agentHitboxScript.head.GetComponent<Renderer>().material;
 		for (int l = 0; l < 100; l++)
 		{
-			Material material = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
+			Material material = Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 			this.shadowMaterialList.Add(material);
 			this.shadowMaterialCount++;
 		}
@@ -959,7 +959,7 @@ public class StreamingWorld : MonoBehaviour
 	private IEnumerator QuestObjectStreamingSwap2(PlayfieldObject questTargetObject, PlayfieldObject myObject)
 	{
 		yield return null;
-		this.gc.playerAgent.objectMult.CallRpcUpdateQuestObjectStreamingSwap(questTargetObject.objectNetID, myObject.objectNetID);
+		this.gc.playerAgent.objectMult.RpcUpdateQuestObjectStreamingSwap(questTargetObject.objectNetID, myObject.objectNetID);
 		yield break;
 	}
 
@@ -1230,7 +1230,7 @@ public class StreamingWorld : MonoBehaviour
 			{
 				if (this.tilemapLong0Iterator >= this.tilemapLong0Count)
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong0).gameObject;
+					gameObject = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong0).gameObject;
 					this.tilemapLong0List.Add(gameObject);
 					this.tilemapLong0Count++;
 				}
@@ -1242,7 +1242,7 @@ public class StreamingWorld : MonoBehaviour
 			{
 				if (this.tilemapLong1Iterator >= this.tilemapLong1Count)
 				{
-					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong1).gameObject;
+					gameObject = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLong1).gameObject;
 					this.tilemapLong1List.Add(gameObject);
 					this.tilemapLong1Count++;
 				}
@@ -1255,7 +1255,7 @@ public class StreamingWorld : MonoBehaviour
 		{
 			if (this.tilemapLargeIterator >= this.tilemapLargeCount)
 			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLarge).gameObject;
+				gameObject = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefabLarge).gameObject;
 				this.tilemapLargeList.Add(gameObject);
 				this.tilemapLargeCount++;
 			}
@@ -1267,7 +1267,7 @@ public class StreamingWorld : MonoBehaviour
 		{
 			if (this.tilemapNormalIterator >= this.tilemapNormalCount)
 			{
-				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefab).gameObject;
+				gameObject = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefab).gameObject;
 				this.tilemapNormalList.Add(gameObject);
 				this.tilemapNormalCount++;
 			}
@@ -1312,7 +1312,7 @@ public class StreamingWorld : MonoBehaviour
 		GameObject gameObject2 = null;
 		if (this.chunkObjectIterator >= this.chunkObjectCount)
 		{
-			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
+			gameObject2 = Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
 			this.chunkObjectList.Add(gameObject2);
 			this.chunkObjectCount++;
 		}
@@ -1591,7 +1591,7 @@ public class StreamingWorld : MonoBehaviour
 			Vector2 vector2 = myNewPos;
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector2, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash1 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector2, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash1);
 				this.leashCount++;
 			}
@@ -1612,7 +1612,7 @@ public class StreamingWorld : MonoBehaviour
 			vector2 = new Vector2(myNewPos.x, myNewPos.y + this.gc.loadLevel.halfChunkSize);
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector2, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash2 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector2, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash2);
 				this.leashCount++;
 			}
@@ -1633,7 +1633,7 @@ public class StreamingWorld : MonoBehaviour
 			vector2 = new Vector2(myNewPos.x, myNewPos.y - this.gc.loadLevel.halfChunkSize);
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector2, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash3 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector2, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash3);
 				this.leashCount++;
 			}
@@ -1658,7 +1658,7 @@ public class StreamingWorld : MonoBehaviour
 			vector3 = new Vector2(myNewPos.x + this.gc.loadLevel.halfChunkSize, myNewPos.y + this.gc.loadLevel.halfChunkSize);
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash1 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash1);
 				this.leashCount++;
 			}
@@ -1679,7 +1679,7 @@ public class StreamingWorld : MonoBehaviour
 			vector3 = new Vector2(myNewPos.x + this.gc.loadLevel.halfChunkSize, myNewPos.y - this.gc.loadLevel.halfChunkSize);
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash2 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash2);
 				this.leashCount++;
 			}
@@ -1700,7 +1700,7 @@ public class StreamingWorld : MonoBehaviour
 			vector3 = new Vector2(myNewPos.x - this.gc.loadLevel.halfChunkSize, myNewPos.y + this.gc.loadLevel.halfChunkSize);
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash3 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash3);
 				this.leashCount++;
 			}
@@ -1721,7 +1721,7 @@ public class StreamingWorld : MonoBehaviour
 			vector3 = new Vector2(myNewPos.x - this.gc.loadLevel.halfChunkSize, myNewPos.y - this.gc.loadLevel.halfChunkSize);
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash4 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash4 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, vector3, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash4);
 				this.leashCount++;
 			}
@@ -1744,7 +1744,7 @@ public class StreamingWorld : MonoBehaviour
 			bool flag5 = false;
 			if (this.leashIterator >= this.leashCount)
 			{
-				myPlayfieldChunkReal.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, myNewPos, Quaternion.identity, gameObject2.transform);
+				myPlayfieldChunkReal.chunkLeash1 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, myNewPos, Quaternion.identity, gameObject2.transform);
 				this.leashList.Add(myPlayfieldChunkReal.chunkLeash1);
 				this.leashCount++;
 			}
@@ -1865,7 +1865,7 @@ public class StreamingWorld : MonoBehaviour
 				GameObject gameObject3;
 				if (this.tilemapNormalIterator >= this.tilemapNormalCount)
 				{
-					gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.tilemapsStreamingPrefab).gameObject;
+					gameObject3 = Object.Instantiate<GameObject>(this.tilemapsStreamingPrefab).gameObject;
 					this.tilemapNormalList.Add(gameObject3);
 					this.tilemapNormalCount++;
 				}
@@ -2209,18 +2209,18 @@ public class StreamingWorld : MonoBehaviour
 		this.spawnerListWalls = wallList;
 		this.spawnerListFloors = floorList;
 		this.spawnerListLights = lightList;
-		global::UnityEngine.Random.InitState(randomSeedNum);
+		Random.InitState(randomSeedNum);
 		for (int num22 = 0; num22 < wallList.Count; num22++)
 		{
 			SpawnerBasic spawnerBasic13 = wallList[num22];
-			int num23 = global::UnityEngine.Random.Range(num22, wallList.Count);
+			int num23 = Random.Range(num22, wallList.Count);
 			wallList[num22] = wallList[num23];
 			wallList[num23] = spawnerBasic13;
 		}
 		for (int i = 0; i < wallList.Count; i = num + 1)
 		{
 			SpawnerBasic spawnerBasic14 = wallList[i];
-			global::UnityEngine.Random.InitState(randomSeedNum + i);
+			Random.InitState(randomSeedNum + i);
 			try
 			{
 				this.gc.basicSpawn.DetermineSpawnType(spawnerBasic14, myPlayfieldChunkReal);
@@ -2246,18 +2246,18 @@ public class StreamingWorld : MonoBehaviour
 			}
 			num = i;
 		}
-		global::UnityEngine.Random.InitState(randomSeedNum);
+		Random.InitState(randomSeedNum);
 		for (int num24 = 0; num24 < floorList.Count; num24++)
 		{
 			SpawnerBasic spawnerBasic15 = floorList[num24];
-			int num25 = global::UnityEngine.Random.Range(num24, floorList.Count);
+			int num25 = Random.Range(num24, floorList.Count);
 			floorList[num24] = floorList[num25];
 			floorList[num25] = spawnerBasic15;
 		}
 		for (int i = 0; i < floorList.Count; i = num + 1)
 		{
 			SpawnerBasic spawnerBasic16 = floorList[i];
-			global::UnityEngine.Random.InitState(randomSeedNum + i);
+			Random.InitState(randomSeedNum + i);
 			this.gc.basicSpawn.DetermineSpawnType(spawnerBasic16, myPlayfieldChunkReal);
 			this.spawnersBasic.Remove(spawnerBasic16);
 			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
@@ -2277,11 +2277,11 @@ public class StreamingWorld : MonoBehaviour
 		{
 			numChunks = 4;
 		}
-		global::UnityEngine.Random.InitState(randomSeedNum);
+		Random.InitState(randomSeedNum);
 		for (int num26 = 0; num26 < otherSpawnerList.Count; num26++)
 		{
 			SpawnerBasic spawnerBasic17 = otherSpawnerList[num26];
-			int num27 = global::UnityEngine.Random.Range(num26, otherSpawnerList.Count);
+			int num27 = Random.Range(num26, otherSpawnerList.Count);
 			otherSpawnerList[num26] = otherSpawnerList[num27];
 			otherSpawnerList[num27] = spawnerBasic17;
 		}
@@ -2352,7 +2352,7 @@ public class StreamingWorld : MonoBehaviour
 		for (int i = 0; i < otherSpawnerList.Count; i = num + 1)
 		{
 			SpawnerBasic spawnerBasic18 = otherSpawnerList[i];
-			global::UnityEngine.Random.InitState(randomSeedNum + i);
+			Random.InitState(randomSeedNum + i);
 			this.spawningStreamingObjectReal = true;
 			this.streamingChunkObjectID++;
 			bool flag8 = true;
@@ -2655,7 +2655,7 @@ public class StreamingWorld : MonoBehaviour
 					}
 				}
 			}
-			global::UnityEngine.Random.InitState(randomSeedNum);
+			Random.InitState(randomSeedNum);
 			this.gc.tileInfo.lastStreamingTileArray = streamingTileArray;
 			this.gc.tileInfo.SetupWallTiles(true, streamingTileArray);
 			this.gc.tileInfo.SetupFloorTiles(true, streamingTileArray);
@@ -2861,7 +2861,7 @@ public class StreamingWorld : MonoBehaviour
 			}
 			for (int j = 0; j < this.specificBarsList[i].Count; j = num + 1)
 			{
-				global::UnityEngine.Random.InitState(randomSeedNum + j);
+				Random.InitState(randomSeedNum + j);
 				int num61 = (int)this.specificBarsList[i][j].x;
 				int num62 = (int)this.specificBarsList[i][j].y;
 				Vector2 vector8 = this.curStreamingTilemaps.tilemapWalls.GetTilePosition(num61, num62);
@@ -2877,7 +2877,7 @@ public class StreamingWorld : MonoBehaviour
 			this.specificBarsList[i].Clear();
 			for (int j = 0; j < this.specificBarbedWireList[i].Count; j = num + 1)
 			{
-				global::UnityEngine.Random.InitState(randomSeedNum + j);
+				Random.InitState(randomSeedNum + j);
 				int num63 = (int)this.specificBarbedWireList[i][j].x;
 				int num64 = (int)this.specificBarbedWireList[i][j].y;
 				Vector2 vector10 = this.curStreamingTilemaps.tilemapWalls.GetTilePosition(num63, num64);
@@ -2953,18 +2953,18 @@ public class StreamingWorld : MonoBehaviour
 			num = i;
 		}
 		this.gc.poolsScene.streamingChunkWallList.Clear();
-		global::UnityEngine.Random.InitState(randomSeedNum);
+		Random.InitState(randomSeedNum);
 		for (int num65 = 0; num65 < lightList.Count; num65++)
 		{
 			SpawnerBasic spawnerBasic19 = lightList[num65];
-			int num66 = global::UnityEngine.Random.Range(num65, lightList.Count);
+			int num66 = Random.Range(num65, lightList.Count);
 			lightList[num65] = lightList[num66];
 			lightList[num66] = spawnerBasic19;
 		}
 		for (int i = 0; i < lightList.Count; i = num + 1)
 		{
 			SpawnerBasic spawnerBasic20 = lightList[i];
-			global::UnityEngine.Random.InitState(randomSeedNum + i);
+			Random.InitState(randomSeedNum + i);
 			this.gc.basicSpawn.DetermineSpawnType(spawnerBasic20, myPlayfieldChunkReal);
 			this.spawnersBasic.Remove(spawnerBasic20);
 			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
@@ -2981,7 +2981,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		yield return null;
 		this.spawningScatteredObjects = true;
-		global::UnityEngine.Random.InitState(randomSeedNum);
+		Random.InitState(randomSeedNum);
 		List<ObjectReal> scatteredObjects = new List<ObjectReal>();
 		int sizeMod = 1;
 		if (chunkShape == 5)
@@ -2994,7 +2994,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && true)
 		{
-			int i = global::UnityEngine.Random.Range(2 * sizeMod, 4 * sizeMod);
+			int i = Random.Range(2 * sizeMod, 4 * sizeMod);
 			List<int> spawnedInChunks = new List<int>();
 			for (int j = 0; j < i; j = num + 1)
 			{
@@ -3044,7 +3044,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + j);
+				Random.InitState(randomSeedNum + j);
 				num = j;
 			}
 			spawnedInChunks = null;
@@ -3053,7 +3053,7 @@ public class StreamingWorld : MonoBehaviour
 		int randomCount = 0;
 		if (flag13)
 		{
-			int i = global::UnityEngine.Random.Range(sizeMod, 3 * sizeMod);
+			int i = Random.Range(sizeMod, 3 * sizeMod);
 			List<int> spawnedInChunks = new List<int>();
 			for (int j = 0; j < i; j = num + 1)
 			{
@@ -3092,7 +3092,7 @@ public class StreamingWorld : MonoBehaviour
 					scatteredObjects.Add(objectReal6);
 					this.objectsInChunkList.Add(objectReal6);
 					bool flag14 = false;
-					global::UnityEngine.Random.InitState(randomSeedNum + j + ++randomCount);
+					Random.InitState(randomSeedNum + j + ++randomCount);
 					if (j < i - 1 && this.gc.percentChance(25) && flag14)
 					{
 						string text6 = "";
@@ -3178,7 +3178,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + j);
+				Random.InitState(randomSeedNum + j);
 				num = j;
 			}
 			spawnedInChunks = null;
@@ -3195,7 +3195,7 @@ public class StreamingWorld : MonoBehaviour
 			}
 			num = i;
 		}
-		global::UnityEngine.Random.InitState(randomSeedNum);
+		Random.InitState(randomSeedNum);
 		int num79;
 		if (this.gc.serverPlayer)
 		{
@@ -3268,7 +3268,7 @@ public class StreamingWorld : MonoBehaviour
 			}
 			if (!this.curWorldChunk.spawnedOnce && true)
 			{
-				int i = global::UnityEngine.Random.Range(sizeMod, 2 * sizeMod);
+				int i = Random.Range(sizeMod, 2 * sizeMod);
 				for (int j = 0; j < i; j = num + 1)
 				{
 					Vector2 vector15 = Vector2.zero;
@@ -3305,7 +3305,7 @@ public class StreamingWorld : MonoBehaviour
 						if (!flag16)
 						{
 							Agent agent5 = this.gc.spawnerMain.SpawnAgent(vector15, null, "Hobo", 0, this.streamingChunkObjectID);
-							agent5.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+							agent5.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 							agent5.startingChunkWander = chunkID;
 							agent5.startingChunkWanderReal = myPlayfieldChunkReal;
 							agent5.SetDefaultGoal("Idle");
@@ -3320,7 +3320,7 @@ public class StreamingWorld : MonoBehaviour
 						yield return null;
 						chunkStartTime = Time.realtimeSinceStartup;
 					}
-					global::UnityEngine.Random.InitState(randomSeedNum + j);
+					Random.InitState(randomSeedNum + j);
 					num = j;
 				}
 			}
@@ -3392,7 +3392,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + i);
+				Random.InitState(randomSeedNum + i);
 			}
 			num79 = i;
 		}
@@ -3529,7 +3529,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + i);
+				Random.InitState(randomSeedNum + i);
 				num79 = i;
 			}
 			try
@@ -3577,7 +3577,7 @@ public class StreamingWorld : MonoBehaviour
 						yield return null;
 						chunkStartTime = Time.realtimeSinceStartup;
 					}
-					global::UnityEngine.Random.InitState(randomSeedNum + i);
+					Random.InitState(randomSeedNum + i);
 				}
 				num79 = i;
 			}
@@ -3596,7 +3596,7 @@ public class StreamingWorld : MonoBehaviour
 						}
 					}
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + num90);
+				Random.InitState(randomSeedNum + num90);
 			}
 			for (int i = 0; i < this.gc.agentList.Count; i = num79 + 1)
 			{
@@ -3617,7 +3617,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + i);
+				Random.InitState(randomSeedNum + i);
 				num79 = i;
 			}
 			for (int i = 0; i < this.gc.agentList.Count; i = num79 + 1)
@@ -3650,7 +3650,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + i);
+				Random.InitState(randomSeedNum + i);
 				num79 = i;
 			}
 			for (int i = 0; i < this.gc.agentList.Count; i = num79 + 1)
@@ -3693,7 +3693,7 @@ public class StreamingWorld : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + i);
+				Random.InitState(randomSeedNum + i);
 				num79 = i;
 			}
 			removeList = null;
@@ -3738,7 +3738,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallRpcStreamingLoadedChunk(myPlayfieldChunkReal.chunkID, myPlayfieldChunkReal.worldChunkPos);
+			this.gc.playerAgent.objectMult.RpcStreamingLoadedChunk(myPlayfieldChunkReal.chunkID, myPlayfieldChunkReal.worldChunkPos);
 		}
 		if (flag19)
 		{
@@ -4008,7 +4008,7 @@ public class StreamingWorld : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallRpcStreamingDestroyedChunk(myChunk.chunkID, myChunk.worldChunkPos);
+			this.gc.playerAgent.objectMult.RpcStreamingDestroyedChunk(myChunk.chunkID, myChunk.worldChunkPos);
 		}
 		List<StreamingTilemaps> list4 = new List<StreamingTilemaps>();
 		List<StreamingTilemaps> list5 = new List<StreamingTilemaps>();

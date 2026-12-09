@@ -17,13 +17,13 @@ public class tk2dUpdateManager : MonoBehaviour
 		{
 			if (tk2dUpdateManager.inst == null)
 			{
-				tk2dUpdateManager.inst = global::UnityEngine.Object.FindObjectOfType(typeof(tk2dUpdateManager)) as tk2dUpdateManager;
+				tk2dUpdateManager.inst = Object.FindObjectOfType(typeof(tk2dUpdateManager)) as tk2dUpdateManager;
 				if (tk2dUpdateManager.inst == null)
 				{
 					GameObject gameObject = new GameObject("@tk2dUpdateManager");
 					gameObject.hideFlags = HideFlags.HideInHierarchy | HideFlags.HideInInspector;
 					tk2dUpdateManager.inst = gameObject.AddComponent<tk2dUpdateManager>();
-					global::UnityEngine.Object.DontDestroyOnLoad(gameObject);
+					Object.DontDestroyOnLoad(gameObject);
 				}
 			}
 			return tk2dUpdateManager.inst;

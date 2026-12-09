@@ -1788,178 +1788,175 @@ public class PlayerControl : MonoBehaviour
 	public void SetCantPressGameplayButtons(string myType, int myStatus, int playerNum)
 	{
 		bool flag = false;
-		if (myType != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+		if (num <= 1697539806U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
-			if (num <= 1697539806U)
+			if (num <= 482366791U)
 			{
-				if (num <= 482366791U)
+				if (num <= 236909357U)
 				{
-					if (num <= 236909357U)
+					if (num != 12978010U)
 					{
-						if (num != 12978010U)
+						if (num == 236909357U)
 						{
-							if (num == 236909357U)
+							if (myType == "Jump")
 							{
-								if (myType == "Jump")
-								{
-									this.cantPressGameplayButtonsJump[playerNum] = myStatus;
-									flag = true;
-								}
-							}
-						}
-						else if (myType == "Menu")
-						{
-							this.cantPressGameplayButtonsPB[playerNum] = myStatus;
-						}
-					}
-					else if (num != 240024604U)
-					{
-						if (num == 482366791U)
-						{
-							if (myType == "Dead")
-							{
-								this.cantPressGameplayButtonsDead[playerNum] = myStatus;
+								this.cantPressGameplayButtonsJump[playerNum] = myStatus;
 								flag = true;
 							}
 						}
 					}
-					else if (myType == "Electrocuted")
+					else if (myType == "Menu")
 					{
-						this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
-						flag = true;
+						this.cantPressGameplayButtonsPB[playerNum] = myStatus;
 					}
 				}
-				else if (num <= 512753349U)
+				else if (num != 240024604U)
 				{
-					if (num != 498879471U)
+					if (num == 482366791U)
 					{
-						if (num == 512753349U)
+						if (myType == "Dead")
 						{
-							if (myType == "FellInHole")
-							{
-								this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
-								flag = true;
-							}
-						}
-					}
-					else if (myType == "Bite")
-					{
-						this.cantPressGameplayButtonsBite[playerNum] = myStatus;
-						flag = true;
-					}
-				}
-				else if (num != 907767495U)
-				{
-					if (num != 1267838558U)
-					{
-						if (num == 1697539806U)
-						{
-							if (myType == "Teleport")
-							{
-								this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
-								flag = true;
-							}
-						}
-					}
-					else if (myType == "Attract")
-					{
-						this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
-						flag = true;
-					}
-				}
-				else if (myType == "Cinematics")
-				{
-					this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
-					flag = true;
-				}
-			}
-			else if (num <= 2806277909U)
-			{
-				if (num <= 2124726453U)
-				{
-					if (num != 1974461284U)
-					{
-						if (num == 2124726453U)
-						{
-							if (myType == "Enraged")
-							{
-								this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
-								flag = true;
-							}
-						}
-					}
-					else if (myType == "All")
-					{
-						if (myStatus == 0)
-						{
-							this.cantPressButtons = false;
-						}
-						else
-						{
-							this.cantPressButtons = true;
-						}
-					}
-				}
-				else if (num != 2596344995U)
-				{
-					if (num == 2806277909U)
-					{
-						if (myType == "Gameplay")
-						{
-							this.cantPressGameplayButtonsP[playerNum] = myStatus;
-						}
-					}
-				}
-				else if (myType == "Frozen")
-				{
-					this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
-					flag = true;
-				}
-			}
-			else if (num <= 4039147530U)
-			{
-				if (num != 3985696913U)
-				{
-					if (num == 4039147530U)
-					{
-						if (myType == "Trip")
-						{
-							this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
+							this.cantPressGameplayButtonsDead[playerNum] = myStatus;
 							flag = true;
 						}
 					}
 				}
-				else if (myType == "Charge")
+				else if (myType == "Electrocuted")
 				{
-					this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
+					this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
 					flag = true;
 				}
 			}
-			else if (num != 4111629937U)
+			else if (num <= 512753349U)
 			{
-				if (num != 4233618715U)
+				if (num != 498879471U)
 				{
-					if (num == 4280068681U)
+					if (num == 512753349U)
 					{
-						if (myType == "DizzyB")
+						if (myType == "FellInHole")
 						{
-							this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
+							this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
 							flag = true;
 						}
 					}
 				}
-				else if (myType == "Chatlog")
+				else if (myType == "Bite")
 				{
-					this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
+					this.cantPressGameplayButtonsBite[playerNum] = myStatus;
 					flag = true;
 				}
 			}
-			else if (myType == "Dizzy")
+			else if (num != 907767495U)
 			{
-				this.cantPressGameplayButtonsDizzy[playerNum] = myStatus;
+				if (num != 1267838558U)
+				{
+					if (num == 1697539806U)
+					{
+						if (myType == "Teleport")
+						{
+							this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "Attract")
+				{
+					this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (myType == "Cinematics")
+			{
+				this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
 				flag = true;
 			}
+		}
+		else if (num <= 2806277909U)
+		{
+			if (num <= 2124726453U)
+			{
+				if (num != 1974461284U)
+				{
+					if (num == 2124726453U)
+					{
+						if (myType == "Enraged")
+						{
+							this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "All")
+				{
+					if (myStatus == 0)
+					{
+						this.cantPressButtons = false;
+					}
+					else
+					{
+						this.cantPressButtons = true;
+					}
+				}
+			}
+			else if (num != 2596344995U)
+			{
+				if (num == 2806277909U)
+				{
+					if (myType == "Gameplay")
+					{
+						this.cantPressGameplayButtonsP[playerNum] = myStatus;
+					}
+				}
+			}
+			else if (myType == "Frozen")
+			{
+				this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (num <= 4039147530U)
+		{
+			if (num != 3985696913U)
+			{
+				if (num == 4039147530U)
+				{
+					if (myType == "Trip")
+					{
+						this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
+						flag = true;
+					}
+				}
+			}
+			else if (myType == "Charge")
+			{
+				this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (num != 4111629937U)
+		{
+			if (num != 4233618715U)
+			{
+				if (num == 4280068681U)
+				{
+					if (myType == "DizzyB")
+					{
+						this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
+						flag = true;
+					}
+				}
+			}
+			else if (myType == "Chatlog")
+			{
+				this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
+				flag = true;
+			}
+		}
+		else if (myType == "Dizzy")
+		{
+			this.cantPressGameplayButtonsDizzy[playerNum] = myStatus;
+			flag = true;
 		}
 		if (flag)
 		{

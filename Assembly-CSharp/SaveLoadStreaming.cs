@@ -839,7 +839,7 @@ public class SaveLoadStreaming : MonoBehaviour
 		for (int i = 0; i < 99999; i++)
 		{
 			WorldDataObject worldDataObject = new WorldDataObject();
-			worldDataObject.intList[i] = global::UnityEngine.Random.Range(0, 100);
+			worldDataObject.intList[i] = Random.Range(0, 100);
 			for (int j = 0; j < 10; j++)
 			{
 				worldDataObject.xList.Add(4f);

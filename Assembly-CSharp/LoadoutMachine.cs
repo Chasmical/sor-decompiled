@@ -189,30 +189,27 @@ public class LoadoutMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "CloneSelf")
 		{
-			if (buttonText == "CloneSelf")
+			if (this.interactingAgent.CanHaveMoreFollowers(true) && base.moneySuccess(buttonPrice))
 			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true) && base.moneySuccess(buttonPrice))
-				{
-					this.CloneSelf(this.interactingAgent);
-				}
-				base.StopInteraction();
-				return;
+				this.CloneSelf(this.interactingAgent);
 			}
-			if (buttonText == "BuyLoadoutItems")
-			{
-				this.OpenChestInventory();
-				return;
-			}
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "BuyLoadoutItems"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		this.OpenChestInventory();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "CloneSelf")
+		if (!this.noMoreObjectActions && myAction == "CloneSelf")
 		{
 			this.CloneSelf(causerAgent);
 		}

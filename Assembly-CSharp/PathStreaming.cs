@@ -130,13 +130,11 @@ public class PathStreaming : MonoBehaviour
 		GridNodeBase[] nodes;
 		if (layerGridGraph != null)
 		{
-			GridNodeBase[] array = layerGridGraph.nodes;
-			nodes = array;
+			nodes = layerGridGraph.nodes;
 		}
 		else
 		{
-			GridNodeBase[] array = myGraph.nodes;
-			nodes = array;
+			nodes = myGraph.nodes;
 		}
 		if (this.buffer == null || this.buffer.Length != width * depth)
 		{

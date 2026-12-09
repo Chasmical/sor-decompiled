@@ -41,7 +41,7 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.m_Material)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.m_Material);
+				Object.DestroyImmediate(this.m_Material);
 			}
 		}
 	}

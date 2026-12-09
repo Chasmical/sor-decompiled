@@ -1,0 +1,9 @@
+﻿using System;
+
+namespace Epic.OnlineServices.IntegratedPlatform
+{
+	public struct IntegratedPlatformOptionsContainerAddOptions
+	{
+		public Options? Options { readonly get; set; }
+	}
+}

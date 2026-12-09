@@ -5432,12 +5432,12 @@ public class Relationships : MonoBehaviour
 									{
 										if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 										{
-											this.agent.objectMult.CallCmdFollowerAlert(otherAgent.objectNetID);
+											this.agent.objectMult.CmdFollowerAlert(otherAgent.objectNetID);
 											return;
 										}
 										if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
 										{
-											otherAgent.objectMult.CallCmdFollowerAlert(this.agent.objectNetID);
+											otherAgent.objectMult.CmdFollowerAlert(this.agent.objectNetID);
 											return;
 										}
 										break;
@@ -5606,7 +5606,7 @@ public class Relationships : MonoBehaviour
 		}
 		else
 		{
-			myPlayer.objectMult.CallCmdMindControl(this.agent.objectNetID);
+			myPlayer.objectMult.CmdMindControl(this.agent.objectNetID);
 		}
 	}
 
@@ -5673,12 +5673,12 @@ public class Relationships : MonoBehaviour
 				this.agent.statusEffects.AddStatusEffect("Dizzy", false);
 				if (this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcStopMindControl(this.agent.objectNetID);
+					this.gc.playerAgent.objectMult.RpcStopMindControl(this.agent.objectNetID);
 				}
 			}
 			else if (this.agent.mindControlAgent != null && this.agent.mindControlAgent.localPlayer)
 			{
-				this.gc.playerAgent.objectMult.CallCmdStopMindControl(this.agent.objectNetID);
+				this.gc.playerAgent.objectMult.CmdStopMindControl(this.agent.objectNetID);
 			}
 			this.agent.oma.mindControlled = false;
 			if (this.gc.serverPlayer)
@@ -5803,7 +5803,7 @@ public class Relationships : MonoBehaviour
 			}
 			if (this.agent.localPlayer)
 			{
-				this.agent.objectMult.CallCmdStopAgentsUnderMindControl();
+				this.agent.objectMult.CmdStopAgentsUnderMindControl();
 			}
 		}
 	}

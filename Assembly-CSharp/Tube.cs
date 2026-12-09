@@ -70,8 +70,8 @@ public class Tube : ObjectReal
 		this.noInterest = true;
 		this.attachedToWall = true;
 		base.cantMakeFollowersAttack = true;
-		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
-		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
+		this.state0Time = Random.Range(1f, 3f);
+		this.state1Time = Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		this.agentsCanMove = true;
 		this.eastLimit = 99999f;
@@ -165,35 +165,32 @@ public class Tube : ObjectReal
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							num = 90f;
-						}
-					}
-					else
-					{
-						num = 270f;
+						num = 90f;
 					}
 				}
 				else
 				{
-					num = 180f;
-					this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
+					num = 270f;
 				}
 			}
 			else
 			{
-				num = 0f;
-				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
+				num = 180f;
+				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
 			}
+		}
+		else
+		{
+			num = 0f;
+			this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -625,33 +622,30 @@ public class Tube : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							this.movementDirection = "S";
-						}
-					}
-					else
-					{
-						this.movementDirection = "N";
+						this.movementDirection = "S";
 					}
 				}
 				else
 				{
-					this.movementDirection = "W";
+					this.movementDirection = "N";
 				}
 			}
 			else
 			{
-				this.movementDirection = "E";
+				this.movementDirection = "W";
 			}
+		}
+		else
+		{
+			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 	}
@@ -890,33 +884,30 @@ public class Tube : ObjectReal
 		invItem.SetupDetails(false);
 		Vector3 zero = Vector3.zero;
 		string direction = base.direction;
-		if (direction != null)
+		if (!(direction == "N"))
 		{
-			if (!(direction == "N"))
+			if (!(direction == "S"))
 			{
-				if (!(direction == "S"))
+				if (!(direction == "E"))
 				{
-					if (!(direction == "E"))
+					if (direction == "W")
 					{
-						if (direction == "W")
-						{
-							zero = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, 0f);
-						}
-					}
-					else
-					{
-						zero = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, 0f);
+						zero = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, 0f);
 					}
 				}
 				else
 				{
-					zero = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, 0f);
+					zero = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, 0f);
 				}
 			}
 			else
 			{
-				zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, 0f);
+				zero = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, 0f);
 			}
+		}
+		else
+		{
+			zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, 0f);
 		}
 		Item item = this.gc.spawnerMain.SpawnItem(zero, invItem);
 		item.movement.KnockBackBullet(this.go, 60f * this.conveyorBeltDist, false, this);
@@ -936,63 +927,44 @@ public class Tube : ObjectReal
 			{
 				Vector2 vector = new Vector2(0f, 0f);
 				string text = this.movementDirection;
-				if (text != null)
+				if (!(text == "N"))
 				{
-					if (!(text == "N"))
+					if (!(text == "S"))
 					{
-						if (!(text == "S"))
+						if (!(text == "E"))
 						{
-							if (!(text == "E"))
+							if (text == "W")
 							{
-								if (text == "W")
+								if (base.direction == "N")
 								{
-									if (base.direction == "N")
+									vector -= Vector2.right;
+									if (this.tr.position.x < this.westLimit)
 									{
-										vector -= Vector2.right;
-										if (this.tr.position.x < this.westLimit)
-										{
-											this.MyCollision(null);
-										}
-									}
-									else
-									{
-										vector += Vector2.right;
-										if (this.tr.position.x < this.westLimit)
-										{
-											this.MyCollision(null);
-										}
+										this.MyCollision(null);
 									}
 								}
-							}
-							else if (base.direction == "N")
-							{
-								vector += Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
+								else
 								{
-									this.MyCollision(null);
-								}
-							}
-							else
-							{
-								vector -= Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
-								{
-									this.MyCollision(null);
+									vector += Vector2.right;
+									if (this.tr.position.x < this.westLimit)
+									{
+										this.MyCollision(null);
+									}
 								}
 							}
 						}
-						else if (base.direction == "W")
+						else if (base.direction == "N")
 						{
-							vector -= Vector2.right;
-							if (this.tr.position.y < this.southLimit)
+							vector += Vector2.right;
+							if (this.tr.position.x > this.eastLimit)
 							{
 								this.MyCollision(null);
 							}
 						}
 						else
 						{
-							vector += Vector2.right;
-							if (this.tr.position.y < this.southLimit)
+							vector -= Vector2.right;
+							if (this.tr.position.x > this.eastLimit)
 							{
 								this.MyCollision(null);
 							}
@@ -1000,19 +972,35 @@ public class Tube : ObjectReal
 					}
 					else if (base.direction == "W")
 					{
-						vector += Vector2.right;
-						if (this.tr.position.y > this.northLimit)
+						vector -= Vector2.right;
+						if (this.tr.position.y < this.southLimit)
 						{
 							this.MyCollision(null);
 						}
 					}
 					else
 					{
-						vector -= Vector2.right;
-						if (this.tr.position.y > this.northLimit)
+						vector += Vector2.right;
+						if (this.tr.position.y < this.southLimit)
 						{
 							this.MyCollision(null);
 						}
+					}
+				}
+				else if (base.direction == "W")
+				{
+					vector += Vector2.right;
+					if (this.tr.position.y > this.northLimit)
+					{
+						this.MyCollision(null);
+					}
+				}
+				else
+				{
+					vector -= Vector2.right;
+					if (this.tr.position.y > this.northLimit)
+					{
+						this.MyCollision(null);
 					}
 				}
 				this.tr.Translate(vector * Time.deltaTime * 3f);

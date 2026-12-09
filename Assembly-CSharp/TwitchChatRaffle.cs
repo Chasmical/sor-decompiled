@@ -52,7 +52,7 @@ public class TwitchChatRaffle : MonoBehaviour
 			this._isRaffleStarted = false;
 			if (this._raffleEntrants.Count > 0)
 			{
-				this._output.text = this._raffleEntrants[global::UnityEngine.Random.Range(0, this._raffleEntrants.Count)] + " wins!";
+				this._output.text = this._raffleEntrants[Random.Range(0, this._raffleEntrants.Count)] + " wins!";
 			}
 			else
 			{

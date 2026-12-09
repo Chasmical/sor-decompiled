@@ -101,17 +101,17 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (null != this.motionBlurMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.motionBlurMaterial);
+				Object.DestroyImmediate(this.motionBlurMaterial);
 				this.motionBlurMaterial = null;
 			}
 			if (null != this.dx11MotionBlurMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.dx11MotionBlurMaterial);
+				Object.DestroyImmediate(this.dx11MotionBlurMaterial);
 				this.dx11MotionBlurMaterial = null;
 			}
 			if (null != this.tmpCam)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.tmpCam);
+				Object.DestroyImmediate(this.tmpCam);
 				this.tmpCam = null;
 			}
 		}

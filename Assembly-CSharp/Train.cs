@@ -190,7 +190,7 @@ public class Train : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "RecalibratePosition"))
 			{
@@ -456,15 +456,15 @@ public class Train : ObjectReal
 			base.DestroyMe(damagerObject);
 			if (this.light1 != null)
 			{
-				global::UnityEngine.Object.Destroy(this.light1.gameObject);
+				Object.Destroy(this.light1.gameObject);
 			}
 			if (this.light2 != null)
 			{
-				global::UnityEngine.Object.Destroy(this.light2.gameObject);
+				Object.Destroy(this.light2.gameObject);
 			}
 			if (this.light3 != null)
 			{
-				global::UnityEngine.Object.Destroy(this.light3.gameObject);
+				Object.Destroy(this.light3.gameObject);
 			}
 		}
 	}
@@ -482,37 +482,34 @@ public class Train : ObjectReal
 	{
 		Vector3 position = this.tr.position;
 		string text = this.movementDirection;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							float num = position.x - Time.deltaTime * 15f;
-							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
-						}
-					}
-					else
-					{
-						float num = position.x + Time.deltaTime * 15f;
+						float num = position.x - Time.deltaTime * 15f;
 						this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 					}
 				}
 				else
 				{
-					float num = position.y - Time.deltaTime * 15f;
-					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
+					float num = position.x + Time.deltaTime * 15f;
+					this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 				}
 			}
 			else
 			{
-				float num = position.y + Time.deltaTime * 15f;
+				float num = position.y - Time.deltaTime * 15f;
 				this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 			}
+		}
+		else
+		{
+			float num = position.y + Time.deltaTime * 15f;
+			this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 		}
 		if (this.movementDirection == "E")
 		{

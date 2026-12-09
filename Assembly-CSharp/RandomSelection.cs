@@ -113,7 +113,7 @@ public class RandomSelection : MonoBehaviour
 			}
 			if (flag)
 			{
-				int num = global::UnityEngine.Random.Range(0, randomList.elementList.Count);
+				int num = Random.Range(0, randomList.elementList.Count);
 				text = randomList.elementList[num].rName;
 				text2 = randomList.elementList[num].rName;
 				try
@@ -135,7 +135,7 @@ public class RandomSelection : MonoBehaviour
 				{
 					for (int i = 0; i < randomElement.rChance; i++)
 					{
-						randomList.elementList.Insert(global::UnityEngine.Random.Range(0, randomList.elementList.Count + 1), randomElement);
+						randomList.elementList.Insert(Random.Range(0, randomList.elementList.Count + 1), randomElement);
 					}
 				}
 			}
@@ -187,7 +187,7 @@ public class RandomSelection : MonoBehaviour
 		}
 		for (int i = 0; i < rChance; i++)
 		{
-			rList.elementList.Insert(global::UnityEngine.Random.Range(0, rList.elementList.Count + 1), randomElement);
+			rList.elementList.Insert(Random.Range(0, rList.elementList.Count + 1), randomElement);
 		}
 		if (!this.dontAddToStatic)
 		{

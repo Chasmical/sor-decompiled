@@ -256,11 +256,11 @@ public class Melee : PlayfieldObject
 			this.gc.spawnerMain.meleeArm1Off.shader = this.agent.defaultShader;
 			this.gc.spawnerMain.meleeArm2Off.shader = this.agent.defaultShader;
 			this.gc.spawnerMain.meleeOff.shader = this.agent.defaultShader;
-			this.gc.spawnerMain.meleeArm1LightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.meleeArm1Off);
+			this.gc.spawnerMain.meleeArm1LightUp = Object.Instantiate<Material>(this.gc.spawnerMain.meleeArm1Off);
 			this.gc.spawnerMain.meleeArm1LightUp.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.meleeArm2LightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.meleeArm2Off);
+			this.gc.spawnerMain.meleeArm2LightUp = Object.Instantiate<Material>(this.gc.spawnerMain.meleeArm2Off);
 			this.gc.spawnerMain.meleeArm2LightUp.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.meleeLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.meleeOff);
+			this.gc.spawnerMain.meleeLightUp = Object.Instantiate<Material>(this.gc.spawnerMain.meleeOff);
 			this.gc.spawnerMain.meleeLightUp.shader = this.gc.lightUpShader;
 		}
 		this.arm1Off = this.gc.spawnerMain.meleeArm1Off;
@@ -750,379 +750,18 @@ public class Melee : PlayfieldObject
 			try
 			{
 				string invItemName = invItem.invItemName;
-				if (invItemName != null)
+				uint num13 = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+				if (num13 <= 1933255657U)
 				{
-					uint num13 = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
-					if (num13 <= 1933255657U)
+					if (num13 <= 1009727958U)
 					{
-						if (num13 <= 1009727958U)
+						if (num13 <= 213595888U)
 						{
-							if (num13 <= 213595888U)
+							if (num13 != 3636164U)
 							{
-								if (num13 != 3636164U)
+								if (num13 == 213595888U)
 								{
-									if (num13 == 213595888U)
-									{
-										if (invItemName == "ChloroformHankie")
-										{
-											this.SetWeaponCooldown(1f);
-											this.meleeContainerAnim.speed = 5f;
-											this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
-											this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-											this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
-											this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-											this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-											this.agent.movement.KnockForward(this.agent.tr.rotation, num9, true);
-											this.canMove = false;
-											this.realArm2.enabled = false;
-											if (!flag2)
-											{
-												this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
-											}
-											this.hitParticlesTr.localPosition = Vector3.zero;
-											this.animClass = "Fist";
-											goto IL_20C1;
-										}
-									}
-								}
-								else if (invItemName == "FlamingHook")
-								{
-									goto IL_20C1;
-								}
-							}
-							else if (num13 != 264454281U)
-							{
-								if (num13 != 735694647U)
-								{
-									if (num13 == 1009727958U)
-									{
-										if (invItemName == "Duster")
-										{
-											this.SetWeaponCooldown(0f);
-											this.meleeContainerAnim.speed = 2f;
-											this.meleeContainerAnim.Play("Melee-Dust", -1, 0f);
-											this.meleeHitbox.boxColliderDefaultSizeX = 0f;
-											this.meleeHitbox.boxColliderDefaultSizeY = 0f;
-											this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-											this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-											this.canMove = false;
-											this.realArm1.enabled = false;
-											this.gc.audioHandler.Play(this.agent, "ButlerBotClean");
-											this.animClass = "Swing";
-											goto IL_20C1;
-										}
-									}
-								}
-								else if (invItemName == "Fist")
-								{
-									bool flag4 = true;
-									this.SetWeaponCooldown(1f);
-									this.meleeContainerAnim.speed = 5f;
-									if (this.agent.agentName == "WerewolfB" || this.agent.statusEffects.hasTrait("FleshFeast") || this.agent.statusEffects.hasTrait("FleshFeast2"))
-									{
-										this.agent.inventory.fist.hitSoundType = "WerewolfSlash";
-										if (!flag2)
-										{
-											if (this.agent.agentName == "WerewolfB")
-											{
-												this.meleeContainerAnim.Play("Melee-SwingClawBig", -1, 0f);
-											}
-											else if (this.agent.statusEffects.hasTrait("FleshFeast") || this.agent.statusEffects.hasTrait("FleshFeast2"))
-											{
-												this.meleeContainerAnim.Play("Melee-SwingClawMed", -1, 0f);
-											}
-											this.realArm1.enabled = false;
-											flag4 = false;
-											this.meleeHitbox.boxColliderDefaultSizeX = 0.08f;
-											this.meleeHitbox.boxColliderDefaultSizeY = 0.08f;
-											this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-											this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-											this.animClass = "Claw";
-										}
-										else
-										{
-											this.meleeContainerAnim.Play("Melee-PunchBig", -1, 0f);
-											this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-											this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
-											this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-											this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-											this.animClass = "Fist";
-										}
-									}
-									else
-									{
-										this.agent.inventory.fist.hitSoundType = "Normal";
-										this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
-										this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-										this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
-										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-										this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-										this.animClass = "Fist";
-									}
-									if (this.agent.killerRobot)
-									{
-										this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-									}
-									else
-									{
-										this.agent.movement.KnockForward(this.agent.tr.rotation, num11, true);
-									}
-									this.canMove = false;
-									if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
-									{
-										this.realArm1.enabled = false;
-										flag4 = false;
-									}
-									if (flag4 && this.gc.loadComplete)
-									{
-										if (global::UnityEngine.Random.Range(0, 2) == 0)
-										{
-											this.realArm1.enabled = false;
-										}
-										else
-										{
-											this.realArm2.enabled = false;
-										}
-									}
-									if (!flag2)
-									{
-										this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
-									}
-									this.hitParticlesTr.localPosition = Vector3.zero;
-									goto IL_20C1;
-								}
-							}
-							else if (invItemName == "Sledgehammer")
-							{
-								this.SetWeaponCooldown(1f);
-								this.meleeContainerAnim.speed = 4f;
-								flag3 = true;
-								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-								this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-								this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-								this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-								this.canMove = false;
-								this.realArm1.enabled = false;
-								this.realArm2.enabled = false;
-								this.twoHandSwing = true;
-								if (!flag2)
-								{
-									this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
-								}
-								this.animClass = "Swing";
-								goto IL_20C1;
-							}
-						}
-						else if (num13 <= 1132362106U)
-						{
-							if (num13 != 1011320423U)
-							{
-								if (num13 == 1132362106U)
-								{
-									if (invItemName == "Knife")
-									{
-										this.SetWeaponCooldown(1f);
-										this.meleeContainerAnim.speed = 5f;
-										this.meleeContainerAnim.Play("Melee-Knife", -1, 0f);
-										this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-										this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-										this.meleeHitbox.boxColliderDefaultOffsetY = -0.02f;
-										this.agent.movement.KnockForward(this.agent.tr.rotation, num11, true);
-										this.canMove = false;
-										this.realArm1.enabled = false;
-										if (!flag2)
-										{
-											this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
-										}
-										this.hitParticlesTr.localPosition = new Vector3(0.3f, 0f, 0f);
-										this.animClass = "Stab";
-										goto IL_20C1;
-									}
-								}
-							}
-							else if (invItemName == "Crowbar")
-							{
-								this.SetWeaponCooldown(1f);
-								this.meleeContainerAnim.speed = 4f;
-								flag3 = true;
-								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-								this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-								this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-								this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-								this.canMove = false;
-								this.realArm1.enabled = false;
-								this.realArm2.enabled = false;
-								this.twoHandSwing = true;
-								if (!flag2)
-								{
-									this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
-								}
-								this.animClass = "Swing";
-								goto IL_20C1;
-							}
-						}
-						else if (num13 != 1382629684U)
-						{
-							if (num13 != 1859950373U)
-							{
-								if (num13 == 1933255657U)
-								{
-									if (invItemName == "Handcuffs")
-									{
-										this.SetWeaponCooldown(1f);
-										this.meleeContainerAnim.speed = 5f;
-										this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
-										this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-										this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
-										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-										this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-										this.agent.movement.KnockForward(this.agent.tr.rotation, num11, true);
-										this.canMove = false;
-										this.realArm2.enabled = false;
-										if (!flag2)
-										{
-											this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
-										}
-										this.hitParticlesTr.localPosition = Vector3.zero;
-										goto IL_20C1;
-									}
-								}
-							}
-							else if (invItemName == "Blowtorch")
-							{
-								this.SetWeaponCooldown(1f);
-								this.meleeContainerAnim.speed = 4f;
-								this.meleeContainerAnim.Play("Melee-SwingShort", -1, 0f);
-								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-								this.meleeHitbox.boxColliderDefaultSizeY = 0.24f;
-								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-								this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
-								this.realArm1.enabled = false;
-								this.realArm2.enabled = false;
-								this.twoHandSwing = true;
-								goto IL_20C1;
-							}
-						}
-						else if (invItemName == "Jackhammer")
-						{
-							goto IL_20C1;
-						}
-					}
-					else if (num13 <= 2805208460U)
-					{
-						if (num13 <= 2472490016U)
-						{
-							if (num13 != 2037134567U)
-							{
-								if (num13 == 2472490016U)
-								{
-									if (invItemName == "KnockerMelee")
-									{
-										goto IL_20C1;
-									}
-								}
-							}
-							else if (invItemName == "PoliceBaton")
-							{
-								this.SetWeaponCooldown(1f);
-								this.meleeContainerAnim.speed = 5f;
-								flag3 = true;
-								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-								this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-								this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-								this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-								this.canMove = false;
-								this.realArm1.enabled = false;
-								if (!flag2)
-								{
-									this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
-								}
-								this.animClass = "Swing";
-								goto IL_20C1;
-							}
-						}
-						else if (num13 != 2587637399U)
-						{
-							if (num13 != 2665595067U)
-							{
-								if (num13 == 2805208460U)
-								{
-									if (invItemName == "PlasmaSword")
-									{
-										this.SetWeaponCooldown(1f);
-										this.meleeContainerAnim.speed = 4f;
-										flag3 = true;
-										this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-										this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-										this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-										this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-										this.canMove = false;
-										this.realArm1.enabled = false;
-										this.realArm2.enabled = false;
-										this.twoHandSwing = true;
-										if (!flag2)
-										{
-											this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
-										}
-										this.animClass = "Swing";
-										goto IL_20C1;
-									}
-								}
-							}
-							else if (invItemName == "Axe")
-							{
-								this.SetWeaponCooldown(1f);
-								this.meleeContainerAnim.speed = 4f;
-								flag3 = true;
-								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-								this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-								this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-								this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-								this.canMove = false;
-								this.realArm1.enabled = false;
-								this.realArm2.enabled = false;
-								this.twoHandSwing = true;
-								if (!flag2)
-								{
-									this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
-								}
-								this.animClass = "Swing";
-								goto IL_20C1;
-							}
-						}
-						else if (invItemName == "Chainsaw")
-						{
-							this.SetWeaponCooldown(1f);
-							this.meleeContainerAnim.speed = 4f;
-							flag3 = true;
-							this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-							this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-							this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-							this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-							this.realArm1.enabled = false;
-							this.realArm2.enabled = false;
-							this.twoHandSwing = true;
-							this.gc.audioHandler.Play(this.agent, "ChainsawSwing");
-							this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
-							this.animClass = "Swing";
-							goto IL_20C1;
-						}
-					}
-					else if (num13 <= 3329130761U)
-					{
-						if (num13 != 3076743958U)
-						{
-							if (num13 != 3175587640U)
-							{
-								if (num13 == 3329130761U)
-								{
-									if (invItemName == "StealingGlove")
+									if (invItemName == "ChloroformHankie")
 									{
 										this.SetWeaponCooldown(1f);
 										this.meleeContainerAnim.speed = 5f;
@@ -1140,33 +779,118 @@ public class Melee : PlayfieldObject
 										}
 										this.hitParticlesTr.localPosition = Vector3.zero;
 										this.animClass = "Fist";
-										goto IL_20C1;
+										goto IL_20BA;
 									}
 								}
 							}
-							else if (invItemName == "FlamingSword")
+							else if (invItemName == "FlamingHook")
 							{
-								this.SetWeaponCooldown(1f);
-								this.meleeContainerAnim.speed = 4f;
-								flag3 = true;
-								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-								this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
-								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-								this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
-								this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
-								this.canMove = false;
-								this.realArm1.enabled = false;
-								this.realArm2.enabled = false;
-								this.twoHandSwing = true;
-								if (!flag2)
-								{
-									this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
-								}
-								this.animClass = "Swing";
-								goto IL_20C1;
+								goto IL_20BA;
 							}
 						}
-						else if (invItemName == "Shovel")
+						else if (num13 != 264454281U)
+						{
+							if (num13 != 735694647U)
+							{
+								if (num13 == 1009727958U)
+								{
+									if (invItemName == "Duster")
+									{
+										this.SetWeaponCooldown(0f);
+										this.meleeContainerAnim.speed = 2f;
+										this.meleeContainerAnim.Play("Melee-Dust", -1, 0f);
+										this.meleeHitbox.boxColliderDefaultSizeX = 0f;
+										this.meleeHitbox.boxColliderDefaultSizeY = 0f;
+										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+										this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+										this.canMove = false;
+										this.realArm1.enabled = false;
+										this.gc.audioHandler.Play(this.agent, "ButlerBotClean");
+										this.animClass = "Swing";
+										goto IL_20BA;
+									}
+								}
+							}
+							else if (invItemName == "Fist")
+							{
+								bool flag4 = true;
+								this.SetWeaponCooldown(1f);
+								this.meleeContainerAnim.speed = 5f;
+								if (this.agent.agentName == "WerewolfB" || this.agent.statusEffects.hasTrait("FleshFeast") || this.agent.statusEffects.hasTrait("FleshFeast2"))
+								{
+									this.agent.inventory.fist.hitSoundType = "WerewolfSlash";
+									if (!flag2)
+									{
+										if (this.agent.agentName == "WerewolfB")
+										{
+											this.meleeContainerAnim.Play("Melee-SwingClawBig", -1, 0f);
+										}
+										else if (this.agent.statusEffects.hasTrait("FleshFeast") || this.agent.statusEffects.hasTrait("FleshFeast2"))
+										{
+											this.meleeContainerAnim.Play("Melee-SwingClawMed", -1, 0f);
+										}
+										this.realArm1.enabled = false;
+										flag4 = false;
+										this.meleeHitbox.boxColliderDefaultSizeX = 0.08f;
+										this.meleeHitbox.boxColliderDefaultSizeY = 0.08f;
+										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+										this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+										this.animClass = "Claw";
+									}
+									else
+									{
+										this.meleeContainerAnim.Play("Melee-PunchBig", -1, 0f);
+										this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+										this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
+										this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+										this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+										this.animClass = "Fist";
+									}
+								}
+								else
+								{
+									this.agent.inventory.fist.hitSoundType = "Normal";
+									this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
+									this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+									this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
+									this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+									this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+									this.animClass = "Fist";
+								}
+								if (this.agent.killerRobot)
+								{
+									this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+								}
+								else
+								{
+									this.agent.movement.KnockForward(this.agent.tr.rotation, num11, true);
+								}
+								this.canMove = false;
+								if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+								{
+									this.realArm1.enabled = false;
+									flag4 = false;
+								}
+								if (flag4 && this.gc.loadComplete)
+								{
+									if (Random.Range(0, 2) == 0)
+									{
+										this.realArm1.enabled = false;
+									}
+									else
+									{
+										this.realArm2.enabled = false;
+									}
+								}
+								if (!flag2)
+								{
+									this.gc.audioHandler.Play(this.agent, "SwingWeaponFist");
+								}
+								this.hitParticlesTr.localPosition = Vector3.zero;
+								goto IL_20BA;
+							}
+						}
+						else if (invItemName == "Sledgehammer")
 						{
 							this.SetWeaponCooldown(1f);
 							this.meleeContainerAnim.speed = 4f;
@@ -1185,37 +909,170 @@ public class Melee : PlayfieldObject
 								this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 							}
 							this.animClass = "Swing";
-							goto IL_20C1;
+							goto IL_20BA;
 						}
 					}
-					else if (num13 != 3440297014U)
+					else if (num13 <= 1132362106U)
 					{
-						if (num13 != 3777641808U)
+						if (num13 != 1011320423U)
 						{
-							if (num13 == 3899362068U)
+							if (num13 == 1132362106U)
 							{
-								if (invItemName == "Wrench")
+								if (invItemName == "Knife")
 								{
 									this.SetWeaponCooldown(1f);
 									this.meleeContainerAnim.speed = 5f;
+									this.meleeContainerAnim.Play("Melee-Knife", -1, 0f);
+									this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+									this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+									this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+									this.meleeHitbox.boxColliderDefaultOffsetY = -0.02f;
+									this.agent.movement.KnockForward(this.agent.tr.rotation, num11, true);
+									this.canMove = false;
+									this.realArm1.enabled = false;
+									if (!flag2)
+									{
+										this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
+									}
+									this.hitParticlesTr.localPosition = new Vector3(0.3f, 0f, 0f);
+									this.animClass = "Stab";
+									goto IL_20BA;
+								}
+							}
+						}
+						else if (invItemName == "Crowbar")
+						{
+							this.SetWeaponCooldown(1f);
+							this.meleeContainerAnim.speed = 4f;
+							flag3 = true;
+							this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+							this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+							this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+							this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
+							this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+							this.canMove = false;
+							this.realArm1.enabled = false;
+							this.realArm2.enabled = false;
+							this.twoHandSwing = true;
+							if (!flag2)
+							{
+								this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
+							}
+							this.animClass = "Swing";
+							goto IL_20BA;
+						}
+					}
+					else if (num13 != 1382629684U)
+					{
+						if (num13 != 1859950373U)
+						{
+							if (num13 == 1933255657U)
+							{
+								if (invItemName == "Handcuffs")
+								{
+									this.SetWeaponCooldown(1f);
+									this.meleeContainerAnim.speed = 5f;
+									this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
+									this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+									this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
+									this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+									this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+									this.agent.movement.KnockForward(this.agent.tr.rotation, num11, true);
+									this.canMove = false;
+									this.realArm2.enabled = false;
+									if (!flag2)
+									{
+										this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
+									}
+									this.hitParticlesTr.localPosition = Vector3.zero;
+									goto IL_20BA;
+								}
+							}
+						}
+						else if (invItemName == "Blowtorch")
+						{
+							this.SetWeaponCooldown(1f);
+							this.meleeContainerAnim.speed = 4f;
+							this.meleeContainerAnim.Play("Melee-SwingShort", -1, 0f);
+							this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+							this.meleeHitbox.boxColliderDefaultSizeY = 0.24f;
+							this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+							this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+							this.realArm1.enabled = false;
+							this.realArm2.enabled = false;
+							this.twoHandSwing = true;
+							goto IL_20BA;
+						}
+					}
+					else if (invItemName == "Jackhammer")
+					{
+						goto IL_20BA;
+					}
+				}
+				else if (num13 <= 2805208460U)
+				{
+					if (num13 <= 2472490016U)
+					{
+						if (num13 != 2037134567U)
+						{
+							if (num13 == 2472490016U)
+							{
+								if (invItemName == "KnockerMelee")
+								{
+									goto IL_20BA;
+								}
+							}
+						}
+						else if (invItemName == "PoliceBaton")
+						{
+							this.SetWeaponCooldown(1f);
+							this.meleeContainerAnim.speed = 5f;
+							flag3 = true;
+							this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+							this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+							this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+							this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
+							this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+							this.canMove = false;
+							this.realArm1.enabled = false;
+							if (!flag2)
+							{
+								this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
+							}
+							this.animClass = "Swing";
+							goto IL_20BA;
+						}
+					}
+					else if (num13 != 2587637399U)
+					{
+						if (num13 != 2665595067U)
+						{
+							if (num13 == 2805208460U)
+							{
+								if (invItemName == "PlasmaSword")
+								{
+									this.SetWeaponCooldown(1f);
+									this.meleeContainerAnim.speed = 4f;
 									flag3 = true;
 									this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
-									this.meleeHitbox.boxColliderDefaultSizeY = 0.32f;
+									this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
 									this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
-									this.meleeHitbox.boxColliderDefaultOffsetY = -0.04f;
+									this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
 									this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
 									this.canMove = false;
 									this.realArm1.enabled = false;
+									this.realArm2.enabled = false;
+									this.twoHandSwing = true;
 									if (!flag2)
 									{
 										this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 									}
 									this.animClass = "Swing";
-									goto IL_20C1;
+									goto IL_20BA;
 								}
 							}
 						}
-						else if (invItemName == "BaseballBat")
+						else if (invItemName == "Axe")
 						{
 							this.SetWeaponCooldown(1f);
 							this.meleeContainerAnim.speed = 4f;
@@ -1234,10 +1091,80 @@ public class Melee : PlayfieldObject
 								this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 							}
 							this.animClass = "Swing";
-							goto IL_20C1;
+							goto IL_20BA;
 						}
 					}
-					else if (invItemName == "Sword")
+					else if (invItemName == "Chainsaw")
+					{
+						this.SetWeaponCooldown(1f);
+						this.meleeContainerAnim.speed = 4f;
+						flag3 = true;
+						this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+						this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+						this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+						this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
+						this.realArm1.enabled = false;
+						this.realArm2.enabled = false;
+						this.twoHandSwing = true;
+						this.gc.audioHandler.Play(this.agent, "ChainsawSwing");
+						this.hitParticlesTr.localPosition = new Vector3(0f, 0.3f, 0f);
+						this.animClass = "Swing";
+						goto IL_20BA;
+					}
+				}
+				else if (num13 <= 3329130761U)
+				{
+					if (num13 != 3076743958U)
+					{
+						if (num13 != 3175587640U)
+						{
+							if (num13 == 3329130761U)
+							{
+								if (invItemName == "StealingGlove")
+								{
+									this.SetWeaponCooldown(1f);
+									this.meleeContainerAnim.speed = 5f;
+									this.meleeContainerAnim.Play("Melee-Punch", -1, 0f);
+									this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+									this.meleeHitbox.boxColliderDefaultSizeY = 0.16f;
+									this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+									this.meleeHitbox.boxColliderDefaultOffsetY = 0f;
+									this.agent.movement.KnockForward(this.agent.tr.rotation, num9, true);
+									this.canMove = false;
+									this.realArm2.enabled = false;
+									if (!flag2)
+									{
+										this.gc.audioHandler.Play(this.agent, "SwingWeaponSmall");
+									}
+									this.hitParticlesTr.localPosition = Vector3.zero;
+									this.animClass = "Fist";
+									goto IL_20BA;
+								}
+							}
+						}
+						else if (invItemName == "FlamingSword")
+						{
+							this.SetWeaponCooldown(1f);
+							this.meleeContainerAnim.speed = 4f;
+							flag3 = true;
+							this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+							this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+							this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+							this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
+							this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+							this.canMove = false;
+							this.realArm1.enabled = false;
+							this.realArm2.enabled = false;
+							this.twoHandSwing = true;
+							if (!flag2)
+							{
+								this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
+							}
+							this.animClass = "Swing";
+							goto IL_20BA;
+						}
+					}
+					else if (invItemName == "Shovel")
 					{
 						this.SetWeaponCooldown(1f);
 						this.meleeContainerAnim.speed = 4f;
@@ -1256,8 +1183,78 @@ public class Melee : PlayfieldObject
 							this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
 						}
 						this.animClass = "Swing";
-						goto IL_20C1;
+						goto IL_20BA;
 					}
+				}
+				else if (num13 != 3440297014U)
+				{
+					if (num13 != 3777641808U)
+					{
+						if (num13 == 3899362068U)
+						{
+							if (invItemName == "Wrench")
+							{
+								this.SetWeaponCooldown(1f);
+								this.meleeContainerAnim.speed = 5f;
+								flag3 = true;
+								this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+								this.meleeHitbox.boxColliderDefaultSizeY = 0.32f;
+								this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+								this.meleeHitbox.boxColliderDefaultOffsetY = -0.04f;
+								this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+								this.canMove = false;
+								this.realArm1.enabled = false;
+								if (!flag2)
+								{
+									this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
+								}
+								this.animClass = "Swing";
+								goto IL_20BA;
+							}
+						}
+					}
+					else if (invItemName == "BaseballBat")
+					{
+						this.SetWeaponCooldown(1f);
+						this.meleeContainerAnim.speed = 4f;
+						flag3 = true;
+						this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+						this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+						this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+						this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
+						this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+						this.canMove = false;
+						this.realArm1.enabled = false;
+						this.realArm2.enabled = false;
+						this.twoHandSwing = true;
+						if (!flag2)
+						{
+							this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
+						}
+						this.animClass = "Swing";
+						goto IL_20BA;
+					}
+				}
+				else if (invItemName == "Sword")
+				{
+					this.SetWeaponCooldown(1f);
+					this.meleeContainerAnim.speed = 4f;
+					flag3 = true;
+					this.meleeHitbox.boxColliderDefaultSizeX = 0.16f;
+					this.meleeHitbox.boxColliderDefaultSizeY = 0.36f;
+					this.meleeHitbox.boxColliderDefaultOffsetX = 0f;
+					this.meleeHitbox.boxColliderDefaultOffsetY = -0.03f;
+					this.agent.movement.KnockForward(this.agent.tr.rotation, num12, true);
+					this.canMove = false;
+					this.realArm1.enabled = false;
+					this.realArm2.enabled = false;
+					this.twoHandSwing = true;
+					if (!flag2)
+					{
+						this.gc.audioHandler.Play(this.agent, "SwingWeaponLarge");
+					}
+					this.animClass = "Swing";
+					goto IL_20BA;
 				}
 				this.SetWeaponCooldown(1f);
 				this.meleeContainerAnim.speed = 5f;
@@ -1275,7 +1272,7 @@ public class Melee : PlayfieldObject
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
 				this.animClass = "Fist";
-				IL_20C1:
+				IL_20BA:
 				if (flag2)
 				{
 					this.animClass += "Lunge";
@@ -1614,24 +1611,24 @@ public class Melee : PlayfieldObject
 							string invItemName = this.agent.inventory.equippedWeapon.invItemName;
 							float num;
 							float num2;
-							if (invItemName != null)
+							if (!(invItemName == "Pistol"))
 							{
-								if (invItemName == "Pistol")
+								if (!(invItemName == "MachineGun"))
 								{
-									num = 0.12f;
-									num2 = 0.02f;
-									goto IL_076B;
+									num = 0.16f;
+									num2 = 0.08f;
 								}
-								if (invItemName == "MachineGun")
+								else
 								{
 									num = 0.08f;
 									num2 = 0.02f;
-									goto IL_076B;
 								}
 							}
-							num = 0.16f;
-							num2 = 0.08f;
-							IL_076B:
+							else
+							{
+								num = 0.12f;
+								num2 = 0.02f;
+							}
 							if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
 							{
 								heldItemTR.localPosition = new Vector3(-num, -num2, this.arm1Tr.localPosition.z + 5E-05f);

@@ -38,7 +38,7 @@ namespace UnityStandardAssets.ImageEffects
 		{
 			if (this.blurMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.blurMaterial);
+				Object.DestroyImmediate(this.blurMaterial);
 			}
 		}
 

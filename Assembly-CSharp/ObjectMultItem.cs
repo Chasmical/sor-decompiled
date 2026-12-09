@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Mirror;
+using Mirror.RemoteCalls;
 using UnityEngine;
-using UnityEngine.Networking;
 
-[NetworkSettings(channel = 4, sendInterval = 0.1f)]
 public class ObjectMultItem : ObjectMultPlayfield
 {
 	[SyncVar]
@@ -38,7 +37,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 	public bool airborne;
 
 	[SyncVar]
-	public NetworkInstanceId ownerID;
+	public uint ownerID;
 
 	[SyncVar]
 	public string spriteName;
@@ -82,41 +81,18 @@ public class ObjectMultItem : ObjectMultPlayfield
 
 	public int _hazardDamage;
 
-	private static int kRpcRpcFallInHole = -1754822408;
-
 	protected override void Awake()
 	{
 		base.Awake();
-		if (this.gc.multiplayerMode && this.gc.serverPlayer)
-		{
-			foreach (NetworkConnection networkConnection in NetworkServer.connections)
-			{
-				if (networkConnection != null)
-				{
-					this.playersObserving.Add(networkConnection);
-					this.networkIdentity.RebuildObservers(true);
-				}
-			}
-		}
+		this.syncInterval = 0f;
 	}
 
 	[ClientRpc]
 	public void RpcFallInHole()
 	{
-		if (!this.gc.serverPlayer)
-		{
-			this.item.FallInHole(null);
-		}
-	}
-
-	public override bool OnRebuildObservers(HashSet<NetworkConnection> observers, bool initial)
-	{
-		return base.DoRebuildObservers(observers, initial);
-	}
-
-	public override bool OnCheckObserver(NetworkConnection newObserver)
-	{
-		return base.DoCheckObserver(newObserver);
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		this.SendRPCInternal("System.Void ObjectMultItem::RpcFallInHole()", 435928342, networkWriterPooled, 0, true);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	public bool functional
@@ -245,8 +221,9 @@ public class ObjectMultItem : ObjectMultPlayfield
 		}
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
+		return true;
 	}
 
 	public Vector3 NetworkmultPos
@@ -258,7 +235,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector3>(value, ref this.multPos, 1U);
+			base.GeneratedSyncVarSetter<Vector3>(value, ref this.multPos, 1UL, null);
 		}
 	}
 
@@ -271,7 +248,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.itemName, 2U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.itemName, 2UL, null);
 		}
 	}
 
@@ -284,7 +261,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.cantPickUp, 4U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.cantPickUp, 4UL, null);
 		}
 	}
 
@@ -297,7 +274,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.itemCount, 8U);
+			base.GeneratedSyncVarSetter<int>(value, ref this.itemCount, 8UL, null);
 		}
 	}
 
@@ -310,7 +287,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.firstContents, 16U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.firstContents, 16UL, null);
 		}
 	}
 
@@ -323,7 +300,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.justSpilled, 32U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.justSpilled, 32UL, null);
 		}
 	}
 
@@ -336,7 +313,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.dangerous, 64U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.dangerous, 64UL, null);
 		}
 	}
 
@@ -349,7 +326,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.flashingRepeatedly, 128U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.flashingRepeatedly, 128UL, null);
 		}
 	}
 
@@ -362,7 +339,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.shaking, 256U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.shaking, 256UL, null);
 		}
 	}
 
@@ -375,11 +352,11 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.airborne, 512U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.airborne, 512UL, null);
 		}
 	}
 
-	public NetworkInstanceId NetworkownerID
+	public uint NetworkownerID
 	{
 		get
 		{
@@ -388,7 +365,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.ownerID, 1024U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.ownerID, 1024UL, null);
 		}
 	}
 
@@ -401,7 +378,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.spriteName, 2048U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.spriteName, 2048UL, null);
 		}
 	}
 
@@ -414,7 +391,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.clientActionsAfterDrop, 4096U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.clientActionsAfterDrop, 4096UL, null);
 		}
 	}
 
@@ -427,7 +404,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack, 8192U);
+			base.GeneratedSyncVarSetter<ulong>(value, ref this.intsPack, 8192UL, null);
 		}
 	}
 
@@ -440,7 +417,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack5, 16384U);
+			base.GeneratedSyncVarSetter<ulong>(value, ref this.intsPack5, 16384UL, null);
 		}
 	}
 
@@ -453,7 +430,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<uint>(value, ref this.boolsPack2, 32768U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.boolsPack2, 32768UL, null);
 		}
 	}
 
@@ -466,7 +443,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.objectName, 65536U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.objectName, 65536UL, null);
 		}
 	}
 
@@ -479,7 +456,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 131072U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.startingChunkRealDescription, 131072UL, null);
 		}
 	}
 
@@ -492,358 +469,240 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 262144U);
+			base.GeneratedSyncVarSetter<Vector2>(value, ref this.startingPosition, 262144UL, null);
 		}
 	}
 
-	protected static void InvokeRpcRpcFallInHole(NetworkBehaviour obj, NetworkReader reader)
+	protected void UserCode_RpcFallInHole()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.item.FallInHole(null);
+		}
+	}
+
+	protected static void InvokeUserCode_RpcFallInHole(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkClient.active)
 		{
 			Debug.LogError("RPC RpcFallInHole called on server.");
 			return;
 		}
-		((ObjectMultItem)obj).RpcFallInHole();
-	}
-
-	public void CallRpcFallInHole()
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("RPC Function RpcFallInHole called on client.");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)ObjectMultItem.kRpcRpcFallInHole);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		this.SendRPCInternal(networkWriter, 0, "RpcFallInHole");
-	}
-
-	public override int GetNetworkChannel()
-	{
-		return 4;
+		((ObjectMultItem)obj).UserCode_RpcFallInHole();
 	}
 
 	static ObjectMultItem()
 	{
-		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultItem), ObjectMultItem.kRpcRpcFallInHole, new NetworkBehaviour.CmdDelegate(ObjectMultItem.InvokeRpcRpcFallInHole));
-		NetworkCRC.RegisterBehaviour("ObjectMultItem", 4);
+		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMultItem), "System.Void ObjectMultItem::RpcFallInHole()", new RemoteCallDelegate(ObjectMultItem.InvokeUserCode_RpcFallInHole));
 	}
 
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	public override void SerializeSyncVars(NetworkWriter writer, bool forceAll)
 	{
-		bool flag = base.OnSerialize(writer, forceAll);
+		base.SerializeSyncVars(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.multPos);
-			writer.Write(this.itemName);
-			writer.Write(this.cantPickUp);
-			writer.WritePackedUInt32((uint)this.itemCount);
-			writer.Write(this.firstContents);
-			writer.Write(this.justSpilled);
-			writer.Write(this.dangerous);
-			writer.Write(this.flashingRepeatedly);
-			writer.Write(this.shaking);
-			writer.Write(this.airborne);
-			writer.Write(this.ownerID);
-			writer.Write(this.spriteName);
-			writer.Write(this.clientActionsAfterDrop);
-			writer.WritePackedUInt64(this.intsPack);
-			writer.WritePackedUInt64(this.intsPack5);
-			writer.WritePackedUInt32(this.boolsPack2);
-			writer.Write(this.objectName);
-			writer.Write(this.startingChunkRealDescription);
-			writer.Write(this.startingPosition);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.multPos);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.itemName);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.cantPickUp);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.itemCount);
-		}
-		if ((base.syncVarDirtyBits & 16U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.firstContents);
-		}
-		if ((base.syncVarDirtyBits & 32U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.justSpilled);
-		}
-		if ((base.syncVarDirtyBits & 64U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.dangerous);
-		}
-		if ((base.syncVarDirtyBits & 128U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.flashingRepeatedly);
-		}
-		if ((base.syncVarDirtyBits & 256U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.shaking);
-		}
-		if ((base.syncVarDirtyBits & 512U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.airborne);
-		}
-		if ((base.syncVarDirtyBits & 1024U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.ownerID);
-		}
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.spriteName);
-		}
-		if ((base.syncVarDirtyBits & 4096U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.clientActionsAfterDrop);
-		}
-		if ((base.syncVarDirtyBits & 8192U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt64(this.intsPack);
-		}
-		if ((base.syncVarDirtyBits & 16384U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt64(this.intsPack5);
-		}
-		if ((base.syncVarDirtyBits & 32768U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32(this.boolsPack2);
-		}
-		if ((base.syncVarDirtyBits & 65536U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.objectName);
-		}
-		if ((base.syncVarDirtyBits & 131072U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingChunkRealDescription);
-		}
-		if ((base.syncVarDirtyBits & 262144U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingPosition);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.multPos = reader.ReadVector3();
-			this.itemName = reader.ReadString();
-			this.cantPickUp = reader.ReadBoolean();
-			this.itemCount = (int)reader.ReadPackedUInt32();
-			this.firstContents = reader.ReadString();
-			this.justSpilled = reader.ReadBoolean();
-			this.dangerous = reader.ReadBoolean();
-			this.flashingRepeatedly = reader.ReadBoolean();
-			this.shaking = reader.ReadBoolean();
-			this.airborne = reader.ReadBoolean();
-			this.ownerID = reader.ReadNetworkId();
-			this.spriteName = reader.ReadString();
-			this.clientActionsAfterDrop = reader.ReadBoolean();
-			this.intsPack = reader.ReadPackedUInt64();
-			this.intsPack5 = reader.ReadPackedUInt64();
-			this.boolsPack2 = reader.ReadPackedUInt32();
-			this.objectName = reader.ReadString();
-			this.startingChunkRealDescription = reader.ReadString();
-			this.startingPosition = reader.ReadVector2();
+			writer.WriteVector3(this.multPos);
+			writer.WriteString(this.itemName);
+			writer.WriteBool(this.cantPickUp);
+			writer.WriteVarInt(this.itemCount);
+			writer.WriteString(this.firstContents);
+			writer.WriteBool(this.justSpilled);
+			writer.WriteBool(this.dangerous);
+			writer.WriteBool(this.flashingRepeatedly);
+			writer.WriteBool(this.shaking);
+			writer.WriteBool(this.airborne);
+			writer.WriteVarUInt(this.ownerID);
+			writer.WriteString(this.spriteName);
+			writer.WriteBool(this.clientActionsAfterDrop);
+			writer.WriteVarULong(this.intsPack);
+			writer.WriteVarULong(this.intsPack5);
+			writer.WriteVarUInt(this.boolsPack2);
+			writer.WriteString(this.objectName);
+			writer.WriteString(this.startingChunkRealDescription);
+			writer.WriteVector2(this.startingPosition);
 			return;
 		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
+		writer.WriteVarULong(this.syncVarDirtyBits);
+		if ((this.syncVarDirtyBits & 1UL) != 0UL)
 		{
-			this.multPos = reader.ReadVector3();
+			writer.WriteVector3(this.multPos);
 		}
-		if ((num & 2) != 0)
+		if ((this.syncVarDirtyBits & 2UL) != 0UL)
 		{
-			this.itemName = reader.ReadString();
+			writer.WriteString(this.itemName);
 		}
-		if ((num & 4) != 0)
+		if ((this.syncVarDirtyBits & 4UL) != 0UL)
 		{
-			this.cantPickUp = reader.ReadBoolean();
+			writer.WriteBool(this.cantPickUp);
 		}
-		if ((num & 8) != 0)
+		if ((this.syncVarDirtyBits & 8UL) != 0UL)
 		{
-			this.itemCount = (int)reader.ReadPackedUInt32();
+			writer.WriteVarInt(this.itemCount);
 		}
-		if ((num & 16) != 0)
+		if ((this.syncVarDirtyBits & 16UL) != 0UL)
 		{
-			this.firstContents = reader.ReadString();
+			writer.WriteString(this.firstContents);
 		}
-		if ((num & 32) != 0)
+		if ((this.syncVarDirtyBits & 32UL) != 0UL)
 		{
-			this.justSpilled = reader.ReadBoolean();
+			writer.WriteBool(this.justSpilled);
 		}
-		if ((num & 64) != 0)
+		if ((this.syncVarDirtyBits & 64UL) != 0UL)
 		{
-			this.dangerous = reader.ReadBoolean();
+			writer.WriteBool(this.dangerous);
 		}
-		if ((num & 128) != 0)
+		if ((this.syncVarDirtyBits & 128UL) != 0UL)
 		{
-			this.flashingRepeatedly = reader.ReadBoolean();
+			writer.WriteBool(this.flashingRepeatedly);
 		}
-		if ((num & 256) != 0)
+		if ((this.syncVarDirtyBits & 256UL) != 0UL)
 		{
-			this.shaking = reader.ReadBoolean();
+			writer.WriteBool(this.shaking);
 		}
-		if ((num & 512) != 0)
+		if ((this.syncVarDirtyBits & 512UL) != 0UL)
 		{
-			this.airborne = reader.ReadBoolean();
+			writer.WriteBool(this.airborne);
 		}
-		if ((num & 1024) != 0)
+		if ((this.syncVarDirtyBits & 1024UL) != 0UL)
 		{
-			this.ownerID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.ownerID);
 		}
-		if ((num & 2048) != 0)
+		if ((this.syncVarDirtyBits & 2048UL) != 0UL)
 		{
-			this.spriteName = reader.ReadString();
+			writer.WriteString(this.spriteName);
 		}
-		if ((num & 4096) != 0)
+		if ((this.syncVarDirtyBits & 4096UL) != 0UL)
 		{
-			this.clientActionsAfterDrop = reader.ReadBoolean();
+			writer.WriteBool(this.clientActionsAfterDrop);
 		}
-		if ((num & 8192) != 0)
+		if ((this.syncVarDirtyBits & 8192UL) != 0UL)
 		{
-			this.intsPack = reader.ReadPackedUInt64();
+			writer.WriteVarULong(this.intsPack);
 		}
-		if ((num & 16384) != 0)
+		if ((this.syncVarDirtyBits & 16384UL) != 0UL)
 		{
-			this.intsPack5 = reader.ReadPackedUInt64();
+			writer.WriteVarULong(this.intsPack5);
 		}
-		if ((num & 32768) != 0)
+		if ((this.syncVarDirtyBits & 32768UL) != 0UL)
 		{
-			this.boolsPack2 = reader.ReadPackedUInt32();
+			writer.WriteVarUInt(this.boolsPack2);
 		}
-		if ((num & 65536) != 0)
+		if ((this.syncVarDirtyBits & 65536UL) != 0UL)
 		{
-			this.objectName = reader.ReadString();
+			writer.WriteString(this.objectName);
 		}
-		if ((num & 131072) != 0)
+		if ((this.syncVarDirtyBits & 131072UL) != 0UL)
 		{
-			this.startingChunkRealDescription = reader.ReadString();
+			writer.WriteString(this.startingChunkRealDescription);
 		}
-		if ((num & 262144) != 0)
+		if ((this.syncVarDirtyBits & 262144UL) != 0UL)
 		{
-			this.startingPosition = reader.ReadVector2();
+			writer.WriteVector2(this.startingPosition);
 		}
 	}
 
-	public override void PreStartClient()
+	public override void DeserializeSyncVars(NetworkReader reader, bool initialState)
 	{
-		base.PreStartClient();
+		base.DeserializeSyncVars(reader, initialState);
+		if (initialState)
+		{
+			base.GeneratedSyncVarDeserialize<Vector3>(ref this.multPos, null, reader.ReadVector3());
+			base.GeneratedSyncVarDeserialize<string>(ref this.itemName, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.cantPickUp, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<int>(ref this.itemCount, null, reader.ReadVarInt());
+			base.GeneratedSyncVarDeserialize<string>(ref this.firstContents, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.justSpilled, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.dangerous, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.flashingRepeatedly, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.shaking, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.airborne, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.ownerID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<string>(ref this.spriteName, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.clientActionsAfterDrop, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack, null, reader.ReadVarULong());
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack5, null, reader.ReadVarULong());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.boolsPack2, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectName, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<string>(ref this.startingChunkRealDescription, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.startingPosition, null, reader.ReadVector2());
+			return;
+		}
+		long num = (long)reader.ReadVarULong();
+		if ((num & 1L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector3>(ref this.multPos, null, reader.ReadVector3());
+		}
+		if ((num & 2L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.itemName, null, reader.ReadString());
+		}
+		if ((num & 4L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.cantPickUp, null, reader.ReadBool());
+		}
+		if ((num & 8L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<int>(ref this.itemCount, null, reader.ReadVarInt());
+		}
+		if ((num & 16L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.firstContents, null, reader.ReadString());
+		}
+		if ((num & 32L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.justSpilled, null, reader.ReadBool());
+		}
+		if ((num & 64L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.dangerous, null, reader.ReadBool());
+		}
+		if ((num & 128L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.flashingRepeatedly, null, reader.ReadBool());
+		}
+		if ((num & 256L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.shaking, null, reader.ReadBool());
+		}
+		if ((num & 512L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.airborne, null, reader.ReadBool());
+		}
+		if ((num & 1024L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.ownerID, null, reader.ReadVarUInt());
+		}
+		if ((num & 2048L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.spriteName, null, reader.ReadString());
+		}
+		if ((num & 4096L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.clientActionsAfterDrop, null, reader.ReadBool());
+		}
+		if ((num & 8192L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack, null, reader.ReadVarULong());
+		}
+		if ((num & 16384L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack5, null, reader.ReadVarULong());
+		}
+		if ((num & 32768L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.boolsPack2, null, reader.ReadVarUInt());
+		}
+		if ((num & 65536L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectName, null, reader.ReadString());
+		}
+		if ((num & 131072L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.startingChunkRealDescription, null, reader.ReadString());
+		}
+		if ((num & 262144L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.startingPosition, null, reader.ReadVector2());
+		}
 	}
 }

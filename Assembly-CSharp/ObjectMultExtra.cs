@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ObjectMultExtra : ObjectMult
 {
@@ -38,24 +37,8 @@ public class ObjectMultExtra : ObjectMult
 		this.oma.effectsOnSpawn = false;
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-	}
-
-	public override void PreStartClient()
-	{
-		base.PreStartClient();
+		return true;
 	}
 }

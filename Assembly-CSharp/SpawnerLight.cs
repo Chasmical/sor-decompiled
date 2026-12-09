@@ -31,7 +31,7 @@ public class SpawnerLight : Spawner
 		{
 			yield return null;
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 		yield break;
 	}
 
@@ -40,7 +40,7 @@ public class SpawnerLight : Spawner
 		if ((this.gc.lightingType == "Med" && this.onlyFull) || (this.gc.lightingType == "Full" && this.onlyMed))
 		{
 			this.spawned = true;
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 			return;
 		}
 		Chunk chunk = base.transform.parent.GetComponent<Chunk>();
@@ -52,7 +52,7 @@ public class SpawnerLight : Spawner
 		if (this.gc.lightingType == "Med" && this.lightSizeMedX != 0 && this.lightSizeMedY != 0)
 		{
 			string text = "N";
-			if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
+			if (chunk.chunkDirX == "Reverse" && !this.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -80,7 +80,7 @@ public class SpawnerLight : Spawner
 					text = "N";
 				}
 			}
-			if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text != null)
+			if (chunk.chunkDirY == "Reverse" && !this.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -108,7 +108,7 @@ public class SpawnerLight : Spawner
 					text = "S";
 				}
 			}
-			if (chunk.chunkRotate == 1 && !this.skipRotations && text != null)
+			if (chunk.chunkRotate == 1 && !this.skipRotations)
 			{
 				if (!(text == "N"))
 				{
@@ -159,12 +159,12 @@ public class SpawnerLight : Spawner
 		}
 		else if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject2 = Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
 			LightReal component2 = gameObject2.GetComponent<LightReal>();
 			this.gc.spawnerMain.SetLightRealDetails(component2, gameObject2, this.startingChunk, chunk, this.lightSize, this.lightSizeMedX, this.lightSizeMedY, lightRealName);
 		}
 		bool multiplayerMode = this.gc.multiplayerMode;
 		this.spawned = true;
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 	}
 }

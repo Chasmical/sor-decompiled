@@ -17,7 +17,7 @@ public class FlickerLight : MonoBehaviour
 
 	public void Start()
 	{
-		this.timeOffset = global::UnityEngine.Random.value * 7f;
+		this.timeOffset = Random.value * 7f;
 	}
 
 	private void Update()

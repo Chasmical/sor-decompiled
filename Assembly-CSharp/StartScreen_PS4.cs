@@ -19,85 +19,82 @@ public class StartScreen_PS4 : MonoBehaviour
 	private void Start()
 	{
 		string text = "";
-		if (text != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+		if (num <= 2499415067U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num <= 2499415067U)
+			if (num <= 505713757U)
 			{
-				if (num <= 505713757U)
+				if (num != 380651494U)
 				{
-					if (num != 380651494U)
+					if (num == 505713757U)
 					{
-						if (num == 505713757U)
+						if (text == "brazilian")
 						{
-							if (text == "brazilian")
-							{
-								this.loadingText.text = "Carregando…";
-								goto IL_01D6;
-							}
-						}
-					}
-					else if (text == "russian")
-					{
-						this.loadingText.text = "Загрузка…";
-						goto IL_01D6;
-					}
-				}
-				else if (num != 599131013U)
-				{
-					if (num == 2499415067U)
-					{
-						if (text == "english")
-						{
-							this.loadingText.text = "Loading...";
-							goto IL_01D6;
+							this.loadingText.text = "Carregando…";
+							goto IL_01D0;
 						}
 					}
 				}
-				else if (text == "french")
+				else if (text == "russian")
 				{
-					this.loadingText.text = "Chargement...";
-					goto IL_01D6;
+					this.loadingText.text = "Загрузка…";
+					goto IL_01D0;
 				}
 			}
-			else if (num <= 3210859552U)
+			else if (num != 599131013U)
 			{
-				if (num != 2805355685U)
+				if (num == 2499415067U)
 				{
-					if (num == 3210859552U)
+					if (text == "english")
 					{
-						if (text == "koreana")
-						{
-							this.loadingText.text = "불러오는 중...";
-							goto IL_01D6;
-						}
-					}
-				}
-				else if (text == "schinese")
-				{
-					this.loadingText.text = "正在登录中...";
-					goto IL_01D6;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text == "spanish")
-					{
-						this.loadingText.text = "Cargando...";
-						goto IL_01D6;
+						this.loadingText.text = "Loading...";
+						goto IL_01D0;
 					}
 				}
 			}
-			else if (text == "german")
+			else if (text == "french")
 			{
-				this.loadingText.text = "Lädt...";
-				goto IL_01D6;
+				this.loadingText.text = "Chargement...";
+				goto IL_01D0;
 			}
 		}
+		else if (num <= 3210859552U)
+		{
+			if (num != 2805355685U)
+			{
+				if (num == 3210859552U)
+				{
+					if (text == "koreana")
+					{
+						this.loadingText.text = "불러오는 중...";
+						goto IL_01D0;
+					}
+				}
+			}
+			else if (text == "schinese")
+			{
+				this.loadingText.text = "正在登录中...";
+				goto IL_01D0;
+			}
+		}
+		else if (num != 3405445907U)
+		{
+			if (num == 3719199419U)
+			{
+				if (text == "spanish")
+				{
+					this.loadingText.text = "Cargando...";
+					goto IL_01D0;
+				}
+			}
+		}
+		else if (text == "german")
+		{
+			this.loadingText.text = "Lädt...";
+			goto IL_01D0;
+		}
 		this.loadingText.text = "Press";
-		IL_01D6:
+		IL_01D0:
 		if (text == "russian")
 		{
 			this.loadingText.font = this.russianFont;

@@ -236,8 +236,12 @@ public class CharacterSelect : MonoBehaviour
 
 	private bool settingInitialInstructionText;
 
-	private void Awake()
+	public void RealAwake()
 	{
+		if (this.awoken)
+		{
+			return;
+		}
 		this.slotAgentTypes.Add("Hobo");
 		this.slotAgentTypes.Add("Soldier");
 		this.slotAgentTypes.Add("Gangbanger");
@@ -3316,95 +3320,92 @@ public class CharacterSelect : MonoBehaviour
 			this.hairColor[curPlayer.isPlayer - 1, num] = text2;
 			this.facialHairColor[curPlayer.isPlayer - 1, num] = text2;
 			Color32 color = Color.red;
-			if (text2 != null)
+			uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num3 <= 1897638649U)
 			{
-				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num3 <= 1897638649U)
+				if (num3 <= 721696580U)
 				{
-					if (num3 <= 721696580U)
+					if (num3 != 45660623U)
 					{
-						if (num3 != 45660623U)
+						if (num3 == 721696580U)
 						{
-							if (num3 == 721696580U)
+							if (text2 == "Black")
 							{
-								if (text2 == "Black")
-								{
-									color = AgentHitbox.black;
-								}
-							}
-						}
-						else if (text2 == "Brown")
-						{
-							color = AgentHitbox.brown;
-						}
-					}
-					else if (num3 != 851310790U)
-					{
-						if (num3 != 1827351814U)
-						{
-							if (num3 == 1897638649U)
-							{
-								if (text2 == "Blonde")
-								{
-									color = AgentHitbox.blonde;
-								}
-							}
-						}
-						else if (text2 == "White")
-						{
-							color = AgentHitbox.white;
-						}
-					}
-					else if (text2 == "Grey")
-					{
-						color = AgentHitbox.grey;
-					}
-				}
-				else if (num3 <= 2743015548U)
-				{
-					if (num3 != 1920678155U)
-					{
-						if (num3 != 2344092557U)
-						{
-							if (num3 == 2743015548U)
-							{
-								if (text2 == "Red")
-								{
-									color = AgentHitbox.red;
-								}
-							}
-						}
-						else if (text2 == "Pink")
-						{
-							color = AgentHitbox.pink;
-						}
-					}
-					else if (text2 == "Orange")
-					{
-						color = AgentHitbox.orange;
-					}
-				}
-				else if (num3 != 2840840028U)
-				{
-					if (num3 != 3062020639U)
-					{
-						if (num3 == 3923582957U)
-						{
-							if (text2 == "Blue")
-							{
-								color = AgentHitbox.blue;
+								color = AgentHitbox.black;
 							}
 						}
 					}
-					else if (text2 == "Purple")
+					else if (text2 == "Brown")
 					{
-						color = AgentHitbox.purple;
+						color = AgentHitbox.brown;
 					}
 				}
-				else if (text2 == "Green")
+				else if (num3 != 851310790U)
 				{
-					color = AgentHitbox.green;
+					if (num3 != 1827351814U)
+					{
+						if (num3 == 1897638649U)
+						{
+							if (text2 == "Blonde")
+							{
+								color = AgentHitbox.blonde;
+							}
+						}
+					}
+					else if (text2 == "White")
+					{
+						color = AgentHitbox.white;
+					}
 				}
+				else if (text2 == "Grey")
+				{
+					color = AgentHitbox.grey;
+				}
+			}
+			else if (num3 <= 2743015548U)
+			{
+				if (num3 != 1920678155U)
+				{
+					if (num3 != 2344092557U)
+					{
+						if (num3 == 2743015548U)
+						{
+							if (text2 == "Red")
+							{
+								color = AgentHitbox.red;
+							}
+						}
+					}
+					else if (text2 == "Pink")
+					{
+						color = AgentHitbox.pink;
+					}
+				}
+				else if (text2 == "Orange")
+				{
+					color = AgentHitbox.orange;
+				}
+			}
+			else if (num3 != 2840840028U)
+			{
+				if (num3 != 3062020639U)
+				{
+					if (num3 == 3923582957U)
+					{
+						if (text2 == "Blue")
+						{
+							color = AgentHitbox.blue;
+						}
+					}
+				}
+				else if (text2 == "Purple")
+				{
+					color = AgentHitbox.purple;
+				}
+			}
+			else if (text2 == "Green")
+			{
+				color = AgentHitbox.green;
 			}
 			this.hairColor32[curPlayer.isPlayer - 1, num] = color;
 			this.facialHairColor32[curPlayer.isPlayer - 1, num] = color;
@@ -3529,142 +3530,139 @@ public class CharacterSelect : MonoBehaviour
 			string text2 = list[num2];
 			this.skinColor[curPlayer.isPlayer - 1, num] = text2;
 			Color32 color = Color.red;
-			if (text2 != null)
+			uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num3 <= 2170178597U)
 			{
-				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num3 <= 2170178597U)
+				if (num3 <= 2086290502U)
 				{
-					if (num3 <= 2086290502U)
+					if (num3 <= 1055669224U)
 					{
-						if (num3 <= 1055669224U)
+						if (num3 != 655783576U)
 						{
-							if (num3 != 655783576U)
+							if (num3 == 1055669224U)
 							{
-								if (num3 == 1055669224U)
+								if (text2 == "PaleSkin")
 								{
-									if (text2 == "PaleSkin")
-									{
-										color = AgentHitbox.skinPale;
-									}
-								}
-							}
-							else if (text2 == "GorillaSkin")
-							{
-								color = AgentHitbox.skinGorilla;
-							}
-						}
-						else if (num3 != 1769400016U)
-						{
-							if (num3 == 2086290502U)
-							{
-								if (text2 == "ZombieSkin4")
-								{
-									color = AgentHitbox.skinZombie4;
+									color = AgentHitbox.skinPale;
 								}
 							}
 						}
-						else if (text2 == "PinkSkin")
+						else if (text2 == "GorillaSkin")
 						{
-							color = AgentHitbox.skinPink;
+							color = AgentHitbox.skinGorilla;
 						}
 					}
-					else if (num3 <= 2119845740U)
+					else if (num3 != 1769400016U)
 					{
-						if (num3 != 2091880013U)
+						if (num3 == 2086290502U)
 						{
-							if (num3 == 2119845740U)
+							if (text2 == "ZombieSkin4")
 							{
-								if (text2 == "ZombieSkin2")
-								{
-									color = AgentHitbox.skinZombie2;
-								}
-							}
-						}
-						else if (text2 == "WerewolfSkin")
-						{
-							color = AgentHitbox.skinWerewolf;
-						}
-					}
-					else if (num3 != 2136623359U)
-					{
-						if (num3 == 2170178597U)
-						{
-							if (text2 == "ZombieSkin1")
-							{
-								color = AgentHitbox.skinZombie1;
+								color = AgentHitbox.skinZombie4;
 							}
 						}
 					}
-					else if (text2 == "ZombieSkin3")
+					else if (text2 == "PinkSkin")
 					{
-						color = AgentHitbox.skinZombie3;
+						color = AgentHitbox.skinPink;
 					}
 				}
-				else if (num3 <= 3269103069U)
+				else if (num3 <= 2119845740U)
 				{
-					if (num3 <= 3080343741U)
+					if (num3 != 2091880013U)
 					{
-						if (num3 != 3072329842U)
+						if (num3 == 2119845740U)
 						{
-							if (num3 == 3080343741U)
+							if (text2 == "ZombieSkin2")
 							{
-								if (text2 == "SuperPaleSkin")
-								{
-									color = AgentHitbox.skinSuperPale;
-								}
-							}
-						}
-						else if (text2 == "GoldSkin")
-						{
-							color = AgentHitbox.skinGold;
-						}
-					}
-					else if (num3 != 3080402321U)
-					{
-						if (num3 == 3269103069U)
-						{
-							if (text2 == "MechSkin")
-							{
-								color = AgentHitbox.skinMech;
+								color = AgentHitbox.skinZombie2;
 							}
 						}
 					}
-					else if (text2 == "MixedSkin")
+					else if (text2 == "WerewolfSkin")
 					{
-						color = AgentHitbox.skinMixed;
+						color = AgentHitbox.skinWerewolf;
 					}
 				}
-				else if (num3 <= 3990898019U)
+				else if (num3 != 2136623359U)
 				{
-					if (num3 != 3713311123U)
+					if (num3 == 2170178597U)
 					{
-						if (num3 == 3990898019U)
+						if (text2 == "ZombieSkin1")
 						{
-							if (text2 == "WhiteSkin")
+							color = AgentHitbox.skinZombie1;
+						}
+					}
+				}
+				else if (text2 == "ZombieSkin3")
+				{
+					color = AgentHitbox.skinZombie3;
+				}
+			}
+			else if (num3 <= 3269103069U)
+			{
+				if (num3 <= 3080343741U)
+				{
+					if (num3 != 3072329842U)
+					{
+						if (num3 == 3080343741U)
+						{
+							if (text2 == "SuperPaleSkin")
 							{
-								color = AgentHitbox.skinWhite;
+								color = AgentHitbox.skinSuperPale;
 							}
 						}
 					}
-					else if (text2 == "LightBlackSkin")
+					else if (text2 == "GoldSkin")
 					{
-						color = AgentHitbox.skinLightBlack;
+						color = AgentHitbox.skinGold;
 					}
 				}
-				else if (num3 != 4009631243U)
+				else if (num3 != 3080402321U)
 				{
-					if (num3 == 4072484357U)
+					if (num3 == 3269103069U)
 					{
-						if (text2 == "BlackSkin")
+						if (text2 == "MechSkin")
 						{
-							color = AgentHitbox.skinBlack;
+							color = AgentHitbox.skinMech;
 						}
 					}
 				}
-				else if (text2 == "RobotPlayerSkin")
+				else if (text2 == "MixedSkin")
 				{
-					color = AgentHitbox.skinCopBot;
+					color = AgentHitbox.skinMixed;
 				}
+			}
+			else if (num3 <= 3990898019U)
+			{
+				if (num3 != 3713311123U)
+				{
+					if (num3 == 3990898019U)
+					{
+						if (text2 == "WhiteSkin")
+						{
+							color = AgentHitbox.skinWhite;
+						}
+					}
+				}
+				else if (text2 == "LightBlackSkin")
+				{
+					color = AgentHitbox.skinLightBlack;
+				}
+			}
+			else if (num3 != 4009631243U)
+			{
+				if (num3 == 4072484357U)
+				{
+					if (text2 == "BlackSkin")
+					{
+						color = AgentHitbox.skinBlack;
+					}
+				}
+			}
+			else if (text2 == "RobotPlayerSkin")
+			{
+				color = AgentHitbox.skinCopBot;
 			}
 			this.skinColor32[curPlayer.isPlayer - 1, num] = color;
 			if (curPlayer.isPlayer > 0)
@@ -4615,11 +4613,11 @@ public class CharacterSelect : MonoBehaviour
 						if (this.gc.serverPlayer)
 						{
 							this.gc.playerAgent.objectMult.SendChatAnnouncement("NeedsMoreTime", "", "");
-							this.gc.playerAgent.objectMult.CallRpcForceHideCharacterSelect();
+							this.gc.playerAgent.objectMult.RpcForceHideCharacterSelect();
 						}
 						else
 						{
-							this.gc.playerAgent.objectMult.CallCmdForceHideCharacterSelect();
+							this.gc.playerAgent.objectMult.CmdForceHideCharacterSelect();
 						}
 					}
 				}
@@ -4665,7 +4663,7 @@ public class CharacterSelect : MonoBehaviour
 				int num3 = this.curSelectedNum[0];
 				if (num3 < 32)
 				{
-					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+					Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 					this.setSlotAgent[0] = false;
 					this.setSlotAgent[num3] = false;
@@ -4678,10 +4676,10 @@ public class CharacterSelect : MonoBehaviour
 			else
 			{
 				bool flag4 = false;
-				global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+				Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 				do
 				{
-					int num4 = global::UnityEngine.Random.Range(0, 48);
+					int num4 = Random.Range(0, 48);
 					if (this.unlocked[num4] && this.slotAgent[num4].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[0])
 					{
 						flag4 = true;
@@ -4699,7 +4697,7 @@ public class CharacterSelect : MonoBehaviour
 			int num5 = this.curSelectedNum[0];
 			if (num5 < 32)
 			{
-				global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+				Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 				this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 				this.setSlotAgent[0] = false;
 				this.setSlotAgent[num5] = false;
@@ -4802,7 +4800,7 @@ public class CharacterSelect : MonoBehaviour
 					int num8 = this.curSelectedNum[1];
 					if (num8 < 32)
 					{
-						global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+						Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 						this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						this.setSlotAgent[1] = false;
 						this.setSlotAgent[num8] = false;
@@ -4815,10 +4813,10 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					bool flag7 = false;
-					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+					Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					do
 					{
-						int num9 = global::UnityEngine.Random.Range(0, 48);
+						int num9 = Random.Range(0, 48);
 						if (this.unlocked[num9] && this.slotAgent[num9].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[1])
 						{
 							flag7 = true;
@@ -4925,7 +4923,7 @@ public class CharacterSelect : MonoBehaviour
 					int num12 = this.curSelectedNum[2];
 					if (num12 < 32)
 					{
-						global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+						Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 						this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						this.setSlotAgent[2] = false;
 						this.setSlotAgent[num12] = false;
@@ -4938,10 +4936,10 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					bool flag10 = false;
-					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+					Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					do
 					{
-						int num13 = global::UnityEngine.Random.Range(0, 48);
+						int num13 = Random.Range(0, 48);
 						if (this.unlocked[num13] && this.slotAgent[num13].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[2])
 						{
 							flag10 = true;
@@ -5048,7 +5046,7 @@ public class CharacterSelect : MonoBehaviour
 					int num16 = this.curSelectedNum[3];
 					if (num16 < 32)
 					{
-						global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+						Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 						this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						this.setSlotAgent[3] = false;
 						this.setSlotAgent[num16] = false;
@@ -5061,10 +5059,10 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					bool flag13 = false;
-					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
+					Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					do
 					{
-						int num17 = global::UnityEngine.Random.Range(0, 48);
+						int num17 = Random.Range(0, 48);
 						if (this.unlocked[num17] && this.slotAgent[num17].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[3])
 						{
 							flag13 = true;

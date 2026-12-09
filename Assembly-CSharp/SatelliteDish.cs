@@ -187,27 +187,24 @@ public class SatelliteDish : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		if (buttonText == "AdjustSatellite")
 		{
-			if (buttonText == "AdjustSatellite")
-			{
-				this.AdjustSatellite(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "UseWrenchToAdjustSatellite")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
-				return;
-			}
+			this.AdjustSatellite(this.interactingAgent);
+			base.StopInteraction();
+			return;
 		}
-		base.StopInteraction();
+		if (!(buttonText == "UseWrenchToAdjustSatellite"))
+		{
+			base.StopInteraction();
+			return;
+		}
+		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "UseWrenchToAdjustSatellite"))
 			{
@@ -245,8 +242,7 @@ public class SatelliteDish : ObjectReal
 			base.ShowObjectButtons();
 			return;
 		}
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null && invItemName == "Wrench")
+		if (this.operatingItem.invItemName == "Wrench")
 		{
 			this.UseWrenchToAdjustSatellite();
 			base.StopInteraction();
@@ -319,7 +315,7 @@ public class SatelliteDish : ObjectReal
 				this.gc.unlocks.DoUnlockEarly("FoundAlien", "Extra");
 				if (this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcUnlockAllEarly("FoundAlien", "Extra");
+					this.gc.playerAgent.objectMult.RpcUnlockAllEarly("FoundAlien", "Extra");
 				}
 			}
 			this.broadcasted = true;

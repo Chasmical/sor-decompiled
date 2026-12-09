@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Mirror;
+using Mirror.RemoteCalls;
 using UnityEngine;
-using UnityEngine.Networking;
 
-[NetworkSettings(channel = 0, sendInterval = 0.1f)]
 public class ObjectMultAgent : ObjectMult
 {
 	public Agent netAgent;
@@ -273,21 +273,12 @@ public class ObjectMultAgent : ObjectMult
 
 	public int _equippedSpecialAbility;
 
-	private static int kCmdCmdTellServerMyIdentity = -332533900;
-
-	private static int kRpcRpcSetSteamID;
-
-	private static int kTargetRpcTargetVerify;
-
-	private static int kTargetRpcTargetGetOut;
-
-	private static int kTargetRpcTargetCompletedRebuildChangedObjectsOverTime;
-
 	protected override void Awake()
 	{
 		base.Awake();
 		this.netAgent = base.GetComponent<Agent>();
 		this.doRefresh = true;
+		this.syncInterval = 0f;
 	}
 
 	public override void OnStartLocalPlayer()
@@ -340,13 +331,14 @@ public class ObjectMultAgent : ObjectMult
 	{
 		if (!NetworkClient.active)
 		{
-			Debug.LogWarning("[Client] function 'System.Void ObjectMultAgent::GetNetIdentity()' called on server");
+			Debug.LogWarning("[Client] function 'System.Void ObjectMultAgent::GetNetIdentity()' called when client was not active");
 			return;
 		}
 		this.agent.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		this.agent.playerUniqueID = this.MakeUniqueIdentity();
 		this.agent.playerUniqueIDLocal = this.agent.playerUniqueID;
 		this.agent.playerUniqueNum = int.Parse(this.agent.objectNetID.ToString());
+		this.agent.isPlayer = 1;
 		Debug.Log("Client: CmdTellServerMyIdentity");
 		if (this.gc.sessionDataBig.usingSteam || this.gc.usingGDK)
 		{
@@ -354,17 +346,17 @@ public class ObjectMultAgent : ObjectMult
 			{
 				this.agent.steamID = this.gc.steamGog.GetID();
 				this.agent.gdkPlayer = this.gc.usingGDK;
-				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, this.agent.steamID, this.gc.usingGDK);
-				goto IL_0176;
+				this.CmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, this.agent.steamID, this.gc.usingGDK);
+				goto IL_017C;
 			}
 			catch
 			{
-				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL, this.gc.usingGDK);
-				goto IL_0176;
+				this.CmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL, this.gc.usingGDK);
+				goto IL_017C;
 			}
 		}
-		this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL, false);
-		IL_0176:
+		this.CmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL, false);
+		IL_017C:
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryVerifyCheck(this.agent));
@@ -379,6 +371,10 @@ public class ObjectMultAgent : ObjectMult
 			return;
 		}
 		base.name = "Playerr";
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.networkRigidbody.syncDirection = SyncDirection.ClientToServer;
+		}
 	}
 
 	private string MakeUniqueIdentity()
@@ -393,96 +389,24 @@ public class ObjectMultAgent : ObjectMult
 	[Command]
 	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other, bool usingGDK)
 	{
-		string[] array = new string[8];
-		array[0] = "CmdTellServerMyIdentity ";
-		int num = 1;
-		Agent agent = this.agent;
-		array[num] = ((agent != null) ? agent.ToString() : null);
-		array[2] = " - ";
-		array[3] = myName;
-		array[4] = " - ";
-		array[5] = myNum.ToString();
-		array[6] = " - ";
-		array[7] = other.ToString();
-		Debug.Log(string.Concat(array));
-		this.agent.playerUniqueID = myName;
-		this.agent.playerUniqueIDLocal = myName;
-		this.agent.playerUniqueNum = myNum;
-		this.agent.steamID = other;
-		this.agent.gdkPlayer = usingGDK;
-		bool flag = true;
-		if (this.agent != this.gc.playerAgent)
-		{
-			if (this.gc.networkManagerB.savedMatchPassword != "" && this.gc.networkManagerB.savedMatchPassword != null && this.gc.networkManagerB.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
-			{
-				base.connectionToClient.Disconnect();
-				flag = false;
-				string[] array2 = new string[6];
-				array2[0] = "Password Disconnect: ";
-				int num2 = 1;
-				Agent agent2 = this.agent;
-				array2[num2] = ((agent2 != null) ? agent2.ToString() : null);
-				array2[2] = " - ";
-				array2[3] = this.gc.networkManagerB.savedMatchPassword.ToLower().Trim();
-				array2[4] = " - ";
-				array2[5] = myX.ToLower().Trim();
-				Debug.Log(string.Concat(array2));
-			}
-			else if (this.gc.sessionDataBig.banList.Contains(this.agent.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.agent.steamID))
-			{
-				base.connectionToClient.Disconnect();
-				flag = false;
-				string text = "Ban Disconnect: ";
-				Agent agent3 = this.agent;
-				Debug.Log(text + ((agent3 != null) ? agent3.ToString() : null));
-			}
-		}
-		if (flag)
-		{
-			try
-			{
-				this.agent.verifiedAgent = true;
-				this.gc.networkManagerB.verifiedList[this.agent.playerColor - 1] = true;
-				if (this.agent != this.gc.playerAgent)
-				{
-					this.CallTargetVerify(base.connectionToClient);
-				}
-				string text2 = "Player verified: ";
-				Agent agent4 = this.agent;
-				Debug.Log(text2 + ((agent4 != null) ? agent4.ToString() : null) + " - " + (this.agent.playerColor - 1).ToString());
-			}
-			catch
-			{
-				Debug.LogError("Error verifying player: " + this.agent.playerColor.ToString());
-			}
-			for (int i = 0; i < this.gc.networkManagerB.networkConnectionList.Count; i++)
-			{
-				if (this.gc.networkManagerB.networkConnectionList[i] == base.connectionToClient)
-				{
-					this.gc.networkManagerB.verifiedList[i] = true;
-					Debug.Log("Player verified (list): " + i.ToString());
-					break;
-				}
-			}
-		}
-		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
-		{
-			if (this.gc.playerAgentList[j].steamID != 0UL)
-			{
-				this.gc.playerAgentList[j].objectMultAgent.CallRpcSetSteamID(this.gc.playerAgentList[j].steamID, usingGDK);
-			}
-		}
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		networkWriterPooled.WriteString(myName);
+		networkWriterPooled.WriteVarInt(myNum);
+		networkWriterPooled.WriteString(myX);
+		networkWriterPooled.WriteVarULong(other);
+		networkWriterPooled.WriteBool(usingGDK);
+		base.SendCommandInternal("System.Void ObjectMultAgent::CmdTellServerMyIdentity(System.String,System.Int32,System.String,System.UInt64,System.Boolean)", 5259312, networkWriterPooled, 0, true);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	[ClientRpc]
 	public void RpcSetSteamID(ulong other, bool usingGDK)
 	{
-		if (!this.gc.serverPlayer && !this.agent.localPlayer)
-		{
-			Debug.Log("Set Multiplayer ID: " + ((this != null) ? this.ToString() : null) + " - " + other.ToString());
-			this.agent.steamID = other;
-			this.agent.gdkPlayer = usingGDK;
-		}
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		networkWriterPooled.WriteVarULong(other);
+		networkWriterPooled.WriteBool(usingGDK);
+		this.SendRPCInternal("System.Void ObjectMultAgent::RpcSetSteamID(System.UInt64,System.Boolean)", 1623955897, networkWriterPooled, 0, true);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	private IEnumerator KickLate(bool doBan)
@@ -495,20 +419,18 @@ public class ObjectMultAgent : ObjectMult
 	[TargetRpc]
 	public void TargetVerify(NetworkConnection targetConnection)
 	{
-		Debug.Log("Verified by host");
-		this.gc.networkManagerB.clientVerified = true;
-		base.CallCmdRetrieveLoadLevelStuff();
-		if (!this.gc.serverPlayer)
-		{
-			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryRetrieveLoadLevelStuffCheck(this.agent));
-		}
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		this.SendTargetRPCInternal(targetConnection, "System.Void ObjectMultAgent::TargetVerify(Mirror.NetworkConnection)", -1370456312, networkWriterPooled, 0);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	[TargetRpc]
 	public void TargetGetOut(NetworkConnection targetConnection, bool doBan)
 	{
-		Debug.LogError("GET OUT");
-		base.StartCoroutine(this.GetOut2(doBan));
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		networkWriterPooled.WriteBool(doBan);
+		this.SendTargetRPCInternal(targetConnection, "System.Void ObjectMultAgent::TargetGetOut(Mirror.NetworkConnection,System.Boolean)", -2012786140, networkWriterPooled, 0);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	private IEnumerator GetOut2(bool doBan)
@@ -551,34 +473,40 @@ public class ObjectMultAgent : ObjectMult
 				this.doRefresh = false;
 				List<ObjectReal> list = new List<ObjectReal>();
 				List<int> list2 = new List<int>();
-				for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
+				if (this.gc.levelType != "HomeBase" && !this.gc.justCameFromHomeBase)
 				{
-					if (this.gc.objectRealListWithDestroyed[i] != null && this.netAgent.readyForObjects)
+					for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
 					{
-						list.Add(this.gc.objectRealListWithDestroyed[i]);
-						list2.Add(this.gc.objectRealListWithDestroyed[i].UID);
-					}
-				}
-				for (int j = 0; j < list.Count; j++)
-				{
-					if (!this.currentObjectIDs.Contains(list[j].UID))
-					{
-						ObjectMultPlayfield objectMultPlayfield = list[j].objectMultPlayfield;
-						if (objectMultPlayfield != null && base.connectionToClient != null)
+						ObjectReal objectReal = this.gc.objectRealListWithDestroyed[i];
+						if (objectReal != null && this.netAgent.readyForObjects && !objectReal.innerHelperObject && !objectReal.simpleObject)
 						{
-							objectMultPlayfield.playersObserving.Add(base.connectionToClient);
-							this.changedObjects.Add(objectMultPlayfield);
+							list.Add(objectReal);
+							list2.Add(objectReal.UID);
 						}
 					}
-				}
-				for (int k = 0; k < this.currentObjects.Count; k++)
-				{
-					if (!list2.Contains(this.currentObjectIDs[k]) && this.currentObjects[k] != null)
+					for (int j = 0; j < list.Count; j++)
 					{
-						ObjectMultPlayfield objectMultPlayfield2 = this.currentObjects[k].objectMultPlayfield;
-						if (objectMultPlayfield2 != null && base.connectionToClient != null)
+						ObjectReal objectReal2 = list[j];
+						if (!this.currentObjectIDs.Contains(objectReal2.UID))
 						{
-							objectMultPlayfield2.playersObserving.Remove(base.connectionToClient);
+							ObjectMultPlayfield objectMultPlayfield = objectReal2.objectMultPlayfield;
+							if (objectMultPlayfield != null && base.connectionToClient != null)
+							{
+								objectMultPlayfield.playersObserving.Add(base.connectionToClient);
+								this.changedObjects.Add(objectMultPlayfield);
+							}
+						}
+					}
+					for (int k = 0; k < this.currentObjects.Count; k++)
+					{
+						ObjectReal objectReal3 = this.currentObjects[k];
+						if (!list2.Contains(this.currentObjectIDs[k]) && objectReal3 != null)
+						{
+							ObjectMultPlayfield objectMultPlayfield2 = objectReal3.objectMultPlayfield;
+							if (objectMultPlayfield2 != null && base.connectionToClient != null)
+							{
+								objectMultPlayfield2.playersObserving.Remove(base.connectionToClient);
+							}
 						}
 					}
 				}
@@ -669,11 +597,12 @@ public class ObjectMultAgent : ObjectMult
 		{
 			this.checkingBadConnectionAgain = true;
 			yield return new WaitForSeconds(1f);
-			foreach (NetworkConnection networkConnection in this.netAgent.networkIdentity.observers)
+			for (int i = 0; i < this.netAgent.networkIdentity.observers.Count; i++)
 			{
+				NetworkConnection networkConnection = this.netAgent.networkIdentity.observers[i];
 				try
 				{
-					if ((networkConnection.playerControllers.Count == 0 || networkConnection.clientOwnedObjects.Count == 0) && net2 != null && netConnection != null)
+					if (networkConnection.owned.Count == 0 && net2 != null && netConnection != null)
 					{
 						Debug.Log("Removed PlayerController 0 Connection");
 						if (ObjectMultAgent.primaryObserversList.Contains(netConnection))
@@ -681,11 +610,11 @@ public class ObjectMultAgent : ObjectMult
 							ObjectMultAgent.primaryObserversList.Remove(netConnection);
 							foreach (Agent agent in this.gc.playerAgentList)
 							{
-								for (int i = 0; i < ObjectMultAgent.primaryObserversList.Count; i++)
+								for (int j = 0; j < ObjectMultAgent.primaryObserversList.Count; j++)
 								{
-									agent.objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[i]);
+									agent.objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[j]);
 								}
-								agent.networkIdentity.RebuildObservers(false);
+								NetworkServer.RebuildObservers(agent.networkIdentity, false);
 							}
 						}
 					}
@@ -706,7 +635,7 @@ public class ObjectMultAgent : ObjectMult
 	{
 		foreach (ObjectMultPlayfield objectMultPlayfield in this.changedObjects)
 		{
-			objectMultPlayfield.networkIdentity.RebuildObservers(false);
+			NetworkServer.RebuildObservers(objectMultPlayfield.networkIdentity, false);
 		}
 		this.changedObjects.Clear();
 	}
@@ -731,7 +660,10 @@ public class ObjectMultAgent : ObjectMult
 				}
 				try
 				{
-					this.changedObjects[i].networkIdentity.RebuildObservers(false);
+					if (this.gc.levelType != "HomeBase" && !this.gc.justCameFromHomeBase)
+					{
+						NetworkServer.RebuildObservers(this.changedObjects[i].networkIdentity, false);
+					}
 				}
 				catch
 				{
@@ -750,14 +682,16 @@ public class ObjectMultAgent : ObjectMult
 			}
 			yield return new WaitForSeconds(0.1f);
 		}
-		this.CallTargetCompletedRebuildChangedObjectsOverTime(base.connectionToClient);
+		this.TargetCompletedRebuildChangedObjectsOverTime(base.connectionToClient);
 		yield break;
 	}
 
 	[TargetRpc]
 	public void TargetCompletedRebuildChangedObjectsOverTime(NetworkConnection targetConnection)
 	{
-		this.completedRebuildChangedObjectsOverTime = true;
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		this.SendTargetRPCInternal(targetConnection, "System.Void ObjectMultAgent::TargetCompletedRebuildChangedObjectsOverTime(Mirror.NetworkConnection)", -53681782, networkWriterPooled, 0);
+		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
 	public void HasEntered(Collider2D col)
@@ -800,295 +734,292 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertColorToInt(string myColor)
 	{
-		if (myColor != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+		if (num <= 2344092557U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
-			if (num <= 2344092557U)
+			if (num <= 1859367309U)
 			{
-				if (num <= 1859367309U)
+				if (num <= 851310790U)
 				{
-					if (num <= 851310790U)
+					if (num <= 655783576U)
 					{
-						if (num <= 655783576U)
+						if (num != 45660623U)
 						{
-							if (num != 45660623U)
+							if (num == 655783576U)
 							{
-								if (num == 655783576U)
+								if (myColor == "GorillaSkin")
 								{
-									if (myColor == "GorillaSkin")
-									{
-										return 8;
-									}
-								}
-							}
-							else if (myColor == "Brown")
-							{
-								return 21;
-							}
-						}
-						else if (num != 721696580U)
-						{
-							if (num == 851310790U)
-							{
-								if (myColor == "Grey")
-								{
-									return 20;
+									return 8;
 								}
 							}
 						}
-						else if (myColor == "Black")
+						else if (myColor == "Brown")
 						{
-							return 19;
+							return 21;
 						}
 					}
-					else if (num <= 1769400016U)
+					else if (num != 721696580U)
 					{
-						if (num != 1055669224U)
+						if (num == 851310790U)
 						{
-							if (num == 1769400016U)
+							if (myColor == "Grey")
 							{
-								if (myColor == "PinkSkin")
-								{
-									return 1;
-								}
-							}
-						}
-						else if (myColor == "PaleSkin")
-						{
-							return 2;
-						}
-					}
-					else if (num != 1827351814U)
-					{
-						if (num == 1859367309U)
-						{
-							if (myColor == "ButlerBotSkin")
-							{
-								return 11;
+								return 20;
 							}
 						}
 					}
-					else if (myColor == "White")
+					else if (myColor == "Black")
 					{
-						return 18;
+						return 19;
 					}
 				}
-				else if (num <= 2091880013U)
+				else if (num <= 1769400016U)
 				{
-					if (num <= 1920678155U)
+					if (num != 1055669224U)
 					{
-						if (num != 1897638649U)
+						if (num == 1769400016U)
 						{
-							if (num == 1920678155U)
+							if (myColor == "PinkSkin")
 							{
-								if (myColor == "Orange")
-								{
-									return 23;
-								}
-							}
-						}
-						else if (myColor == "Blonde")
-						{
-							return 22;
-						}
-					}
-					else if (num != 2086290502U)
-					{
-						if (num == 2091880013U)
-						{
-							if (myColor == "WerewolfSkin")
-							{
-								return 13;
+								return 1;
 							}
 						}
 					}
-					else if (myColor == "ZombieSkin4")
+					else if (myColor == "PaleSkin")
 					{
-						return 17;
+						return 2;
 					}
 				}
-				else if (num <= 2136623359U)
+				else if (num != 1827351814U)
 				{
-					if (num != 2119845740U)
+					if (num == 1859367309U)
 					{
-						if (num == 2136623359U)
+						if (myColor == "ButlerBotSkin")
 						{
-							if (myColor == "ZombieSkin3")
-							{
-								return 16;
-							}
+							return 11;
 						}
 					}
-					else if (myColor == "ZombieSkin2")
-					{
-						return 15;
-					}
 				}
-				else if (num != 2166136261U)
+				else if (myColor == "White")
 				{
-					if (num != 2170178597U)
-					{
-						if (num == 2344092557U)
-						{
-							if (myColor == "Pink")
-							{
-								return 28;
-							}
-						}
-					}
-					else if (myColor == "ZombieSkin1")
-					{
-						return 14;
-					}
-				}
-				else if (myColor != null)
-				{
-					if (myColor.Length == 0)
-					{
-						return 0;
-					}
+					return 18;
 				}
 			}
-			else if (num <= 3080402321U)
+			else if (num <= 2091880013U)
 			{
-				if (num <= 3041473597U)
+				if (num <= 1920678155U)
 				{
-					if (num <= 2840840028U)
+					if (num != 1897638649U)
 					{
-						if (num != 2743015548U)
+						if (num == 1920678155U)
 						{
-							if (num == 2840840028U)
+							if (myColor == "Orange")
 							{
-								if (myColor == "Green")
-								{
-									return 25;
-								}
-							}
-						}
-						else if (myColor == "Red")
-						{
-							return 24;
-						}
-					}
-					else if (num != 3030100443U)
-					{
-						if (num == 3041473597U)
-						{
-							if (myColor == "AlienSkin")
-							{
-								return 12;
+								return 23;
 							}
 						}
 					}
-					else if (myColor == "CopBotSkin")
+					else if (myColor == "Blonde")
 					{
-						return 10;
+						return 22;
 					}
 				}
-				else if (num <= 3072329842U)
+				else if (num != 2086290502U)
 				{
-					if (num != 3062020639U)
+					if (num == 2091880013U)
 					{
-						if (num == 3072329842U)
+						if (myColor == "WerewolfSkin")
 						{
-							if (myColor == "GoldSkin")
+							return 13;
+						}
+					}
+				}
+				else if (myColor == "ZombieSkin4")
+				{
+					return 17;
+				}
+			}
+			else if (num <= 2136623359U)
+			{
+				if (num != 2119845740U)
+				{
+					if (num == 2136623359U)
+					{
+						if (myColor == "ZombieSkin3")
+						{
+							return 16;
+						}
+					}
+				}
+				else if (myColor == "ZombieSkin2")
+				{
+					return 15;
+				}
+			}
+			else if (num != 2166136261U)
+			{
+				if (num != 2170178597U)
+				{
+					if (num == 2344092557U)
+					{
+						if (myColor == "Pink")
+						{
+							return 28;
+						}
+					}
+				}
+				else if (myColor == "ZombieSkin1")
+				{
+					return 14;
+				}
+			}
+			else if (myColor != null)
+			{
+				if (myColor.Length == 0)
+				{
+					return 0;
+				}
+			}
+		}
+		else if (num <= 3080402321U)
+		{
+			if (num <= 3041473597U)
+			{
+				if (num <= 2840840028U)
+				{
+					if (num != 2743015548U)
+					{
+						if (num == 2840840028U)
+						{
+							if (myColor == "Green")
 							{
-								return 5;
+								return 25;
 							}
 						}
 					}
-					else if (myColor == "Purple")
+					else if (myColor == "Red")
 					{
-						return 27;
+						return 24;
 					}
 				}
-				else if (num != 3080343741U)
+				else if (num != 3030100443U)
 				{
-					if (num == 3080402321U)
+					if (num == 3041473597U)
 					{
-						if (myColor == "MixedSkin")
+						if (myColor == "AlienSkin")
 						{
-							return 4;
+							return 12;
 						}
 					}
 				}
-				else if (myColor == "SuperPaleSkin")
+				else if (myColor == "CopBotSkin")
 				{
-					return 3;
+					return 10;
 				}
 			}
-			else if (num <= 3713311123U)
+			else if (num <= 3072329842U)
 			{
-				if (num <= 3654151273U)
+				if (num != 3062020639U)
 				{
-					if (num != 3269103069U)
+					if (num == 3072329842U)
 					{
-						if (num == 3654151273U)
+						if (myColor == "GoldSkin")
 						{
-							if (myColor == "Yellow")
-							{
-								return 29;
-							}
-						}
-					}
-					else if (myColor == "MechSkin")
-					{
-						return 33;
-					}
-				}
-				else if (num != 3708558887U)
-				{
-					if (num == 3713311123U)
-					{
-						if (myColor == "LightBlackSkin")
-						{
-							return 6;
+							return 5;
 						}
 					}
 				}
-				else if (myColor == "X")
+				else if (myColor == "Purple")
 				{
-					return 31;
+					return 27;
 				}
 			}
-			else if (num <= 3923582957U)
+			else if (num != 3080343741U)
 			{
-				if (num != 3868773078U)
+				if (num == 3080402321U)
 				{
-					if (num == 3923582957U)
+					if (myColor == "MixedSkin")
 					{
-						if (myColor == "Blue")
+						return 4;
+					}
+				}
+			}
+			else if (myColor == "SuperPaleSkin")
+			{
+				return 3;
+			}
+		}
+		else if (num <= 3713311123U)
+		{
+			if (num <= 3654151273U)
+			{
+				if (num != 3269103069U)
+				{
+					if (num == 3654151273U)
+					{
+						if (myColor == "Yellow")
 						{
-							return 26;
+							return 29;
 						}
 					}
 				}
-				else if (myColor == "RobotSkin")
+				else if (myColor == "MechSkin")
 				{
-					return 9;
+					return 33;
 				}
 			}
-			else if (num != 3990898019U)
+			else if (num != 3708558887U)
 			{
-				if (num != 4009631243U)
+				if (num == 3713311123U)
 				{
-					if (num == 4072484357U)
+					if (myColor == "LightBlackSkin")
 					{
-						if (myColor == "BlackSkin")
-						{
-							return 7;
-						}
+						return 6;
 					}
 				}
-				else if (myColor == "RobotPlayerSkin")
+			}
+			else if (myColor == "X")
+			{
+				return 31;
+			}
+		}
+		else if (num <= 3923582957U)
+		{
+			if (num != 3868773078U)
+			{
+				if (num == 3923582957U)
 				{
-					return 32;
+					if (myColor == "Blue")
+					{
+						return 26;
+					}
 				}
 			}
-			else if (myColor == "WhiteSkin")
+			else if (myColor == "RobotSkin")
 			{
-				return 30;
+				return 9;
 			}
+		}
+		else if (num != 3990898019U)
+		{
+			if (num != 4009631243U)
+			{
+				if (num == 4072484357U)
+				{
+					if (myColor == "BlackSkin")
+					{
+						return 7;
+					}
+				}
+			}
+			else if (myColor == "RobotPlayerSkin")
+			{
+				return 32;
+			}
+		}
+		else if (myColor == "WhiteSkin")
+		{
+			return 30;
 		}
 		return 0;
 	}
@@ -1172,316 +1103,313 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertHairTypeToInt(string myType)
 	{
-		if (myType != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+		if (num <= 1910690632U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
-			if (num <= 1910690632U)
+			if (num <= 810547195U)
 			{
-				if (num <= 810547195U)
+				if (num <= 218066241U)
 				{
-					if (num <= 218066241U)
+					if (num <= 45920094U)
 					{
-						if (num <= 45920094U)
+						if (num != 2881694U)
 						{
-							if (num != 2881694U)
+							if (num == 45920094U)
 							{
-								if (num == 45920094U)
+								if (myType == "BangsLong")
 								{
-									if (myType == "BangsLong")
-									{
-										return 4;
-									}
-								}
-							}
-							else if (myType == "ButlerBotHead")
-							{
-								return 32;
-							}
-						}
-						else if (num != 214514339U)
-						{
-							if (num == 218066241U)
-							{
-								if (myType == "Suave")
-								{
-									return 23;
+									return 4;
 								}
 							}
 						}
-						else if (myType == "GorillaHead")
+						else if (myType == "ButlerBotHead")
 						{
-							return 28;
+							return 32;
 						}
 					}
-					else if (num <= 671606740U)
+					else if (num != 214514339U)
 					{
-						if (num != 260489172U)
+						if (num == 218066241U)
 						{
-							if (num == 671606740U)
+							if (myType == "Suave")
 							{
-								if (myType == "AssassinMask")
-								{
-									return 27;
-								}
+								return 23;
 							}
 						}
-						else if (myType == "FlatLong")
-						{
-							return 8;
-						}
 					}
-					else if (num != 681580982U)
+					else if (myType == "GorillaHead")
 					{
-						if (num != 748080372U)
-						{
-							if (num == 810547195U)
-							{
-								if (myType == "None")
-								{
-									return 35;
-								}
-							}
-						}
-						else if (myType == "Wave")
-						{
-							return 24;
-						}
-					}
-					else if (myType == "Military")
-					{
-						return 12;
+						return 28;
 					}
 				}
-				else if (num <= 1199174097U)
+				else if (num <= 671606740U)
 				{
-					if (num <= 1011228113U)
+					if (num != 260489172U)
 					{
-						if (num != 922030435U)
+						if (num == 671606740U)
 						{
-							if (num == 1011228113U)
+							if (myType == "AssassinMask")
 							{
-								if (myType == "Spiky")
-								{
-									return 21;
-								}
-							}
-						}
-						else if (myType == "Sidewinder")
-						{
-							return 20;
-						}
-					}
-					else if (num != 1196351158U)
-					{
-						if (num == 1199174097U)
-						{
-							if (myType == "PuffyShort")
-							{
-								return 19;
+								return 27;
 							}
 						}
 					}
-					else if (myType == "SlavemasterMask")
+					else if (myType == "FlatLong")
 					{
-						return 26;
+						return 8;
 					}
 				}
-				else if (num <= 1381153148U)
+				else if (num != 681580982U)
 				{
-					if (num != 1346730186U)
+					if (num != 748080372U)
 					{
-						if (num == 1381153148U)
+						if (num == 810547195U)
 						{
-							if (myType == "Mohawk")
+							if (myType == "None")
 							{
-								return 13;
+								return 35;
 							}
 						}
 					}
-					else if (myType == "NormalHigh")
+					else if (myType == "Wave")
 					{
-						return 15;
+						return 24;
 					}
 				}
-				else if (num != 1490954098U)
+				else if (myType == "Military")
 				{
-					if (num != 1747333957U)
-					{
-						if (num == 1910690632U)
-						{
-							if (myType == "CopBotHead")
-							{
-								return 33;
-							}
-						}
-					}
-					else if (myType == "RobotHead")
-					{
-						return 29;
-					}
-				}
-				else if (myType == "Normal")
-				{
-					return 14;
+					return 12;
 				}
 			}
-			else if (num <= 3185011468U)
+			else if (num <= 1199174097U)
 			{
-				if (num <= 2470631870U)
+				if (num <= 1011228113U)
 				{
-					if (num <= 2222636279U)
+					if (num != 922030435U)
 					{
-						if (num != 2166136261U)
+						if (num == 1011228113U)
 						{
-							if (num == 2222636279U)
+							if (myType == "Spiky")
 							{
-								if (myType == "PuffyLong")
-								{
-									return 18;
-								}
-							}
-						}
-						else if (myType != null)
-						{
-							if (myType.Length == 0)
-							{
-								return 0;
+								return 21;
 							}
 						}
 					}
-					else if (num != 2440564721U)
+					else if (myType == "Sidewinder")
 					{
-						if (num == 2470631870U)
-						{
-							if (myType == "Curtains")
-							{
-								return 6;
-							}
-						}
-					}
-					else if (myType == "Afro")
-					{
-						return 1;
+						return 20;
 					}
 				}
-				else if (num <= 2551345343U)
+				else if (num != 1196351158U)
 				{
-					if (num != 2473603308U)
+					if (num == 1199174097U)
 					{
-						if (num == 2551345343U)
+						if (myType == "PuffyShort")
 						{
-							if (myType == "BangsMedium")
-							{
-								return 5;
-							}
+							return 19;
 						}
 					}
-					else if (myType == "Bald")
-					{
-						return 2;
-					}
 				}
-				else if (num != 2942410728U)
+				else if (myType == "SlavemasterMask")
 				{
-					if (num != 3071950201U)
-					{
-						if (num == 3185011468U)
-						{
-							if (myType == "Balding")
-							{
-								return 3;
-							}
-						}
-					}
-					else if (myType == "SpikyShort")
-					{
-						return 22;
-					}
-				}
-				else if (myType == "Leia")
-				{
-					return 9;
+					return 26;
 				}
 			}
-			else if (num <= 4015815790U)
+			else if (num <= 1381153148U)
 			{
-				if (num <= 3677384175U)
+				if (num != 1346730186U)
 				{
-					if (num != 3569569777U)
+					if (num == 1381153148U)
 					{
-						if (num == 3677384175U)
+						if (myType == "Mohawk")
 						{
-							if (myType == "HoboBeard")
+							return 13;
+						}
+					}
+				}
+				else if (myType == "NormalHigh")
+				{
+					return 15;
+				}
+			}
+			else if (num != 1490954098U)
+			{
+				if (num != 1747333957U)
+				{
+					if (num == 1910690632U)
+					{
+						if (myType == "CopBotHead")
+						{
+							return 33;
+						}
+					}
+				}
+				else if (myType == "RobotHead")
+				{
+					return 29;
+				}
+			}
+			else if (myType == "Normal")
+			{
+				return 14;
+			}
+		}
+		else if (num <= 3185011468U)
+		{
+			if (num <= 2470631870U)
+			{
+				if (num <= 2222636279U)
+				{
+					if (num != 2166136261U)
+					{
+						if (num == 2222636279U)
+						{
+							if (myType == "PuffyLong")
 							{
-								return 10;
+								return 18;
 							}
 						}
 					}
-					else if (myType == "Hoodie")
+					else if (myType != null)
 					{
-						return 25;
-					}
-				}
-				else if (num != 3719658560U)
-				{
-					if (num != 3909386412U)
-					{
-						if (num == 4015815790U)
+						if (myType.Length == 0)
 						{
-							if (myType == "AlienHead")
-							{
-								return 34;
-							}
-						}
-					}
-					else if (myType == "HologramHead")
-					{
-						return 30;
-					}
-				}
-				else if (myType == "Cutoff")
-				{
-					return 7;
-				}
-			}
-			else if (num <= 4052904778U)
-			{
-				if (num != 4035992024U)
-				{
-					if (num == 4052904778U)
-					{
-						if (myType == "MessyLong")
-						{
-							return 11;
+							return 0;
 						}
 					}
 				}
-				else if (myType == "RobotPlayerHead")
+				else if (num != 2440564721U)
 				{
-					return 36;
-				}
-			}
-			else if (num != 4055169558U)
-			{
-				if (num != 4106007390U)
-				{
-					if (num == 4288360759U)
+					if (num == 2470631870U)
 					{
-						if (myType == "Ponytail")
+						if (myType == "Curtains")
 						{
-							return 17;
+							return 6;
 						}
 					}
 				}
-				else if (myType == "WerewolfHead")
+				else if (myType == "Afro")
 				{
-					return 31;
+					return 1;
 				}
 			}
-			else if (myType == "Pompadour")
+			else if (num <= 2551345343U)
 			{
-				return 16;
+				if (num != 2473603308U)
+				{
+					if (num == 2551345343U)
+					{
+						if (myType == "BangsMedium")
+						{
+							return 5;
+						}
+					}
+				}
+				else if (myType == "Bald")
+				{
+					return 2;
+				}
 			}
+			else if (num != 2942410728U)
+			{
+				if (num != 3071950201U)
+				{
+					if (num == 3185011468U)
+					{
+						if (myType == "Balding")
+						{
+							return 3;
+						}
+					}
+				}
+				else if (myType == "SpikyShort")
+				{
+					return 22;
+				}
+			}
+			else if (myType == "Leia")
+			{
+				return 9;
+			}
+		}
+		else if (num <= 4015815790U)
+		{
+			if (num <= 3677384175U)
+			{
+				if (num != 3569569777U)
+				{
+					if (num == 3677384175U)
+					{
+						if (myType == "HoboBeard")
+						{
+							return 10;
+						}
+					}
+				}
+				else if (myType == "Hoodie")
+				{
+					return 25;
+				}
+			}
+			else if (num != 3719658560U)
+			{
+				if (num != 3909386412U)
+				{
+					if (num == 4015815790U)
+					{
+						if (myType == "AlienHead")
+						{
+							return 34;
+						}
+					}
+				}
+				else if (myType == "HologramHead")
+				{
+					return 30;
+				}
+			}
+			else if (myType == "Cutoff")
+			{
+				return 7;
+			}
+		}
+		else if (num <= 4052904778U)
+		{
+			if (num != 4035992024U)
+			{
+				if (num == 4052904778U)
+				{
+					if (myType == "MessyLong")
+					{
+						return 11;
+					}
+				}
+			}
+			else if (myType == "RobotPlayerHead")
+			{
+				return 36;
+			}
+		}
+		else if (num != 4055169558U)
+		{
+			if (num != 4106007390U)
+			{
+				if (num == 4288360759U)
+				{
+					if (myType == "Ponytail")
+					{
+						return 17;
+					}
+				}
+			}
+			else if (myType == "WerewolfHead")
+			{
+				return 31;
+			}
+		}
+		else if (myType == "Pompadour")
+		{
+			return 16;
 		}
 		return 0;
 	}
@@ -1571,30 +1499,27 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertFacialHairTypeToInt(string myType)
 	{
-		if (myType != null)
+		if (myType == "None")
 		{
-			if (myType == "None")
-			{
-				return 0;
-			}
-			if (myType == "Mustache")
-			{
-				return 1;
-			}
-			if (myType == "MustacheCircus")
-			{
-				return 2;
-			}
-			if (myType == "MustacheRedneck")
-			{
-				return 3;
-			}
-			if (myType == "Beard")
-			{
-				return 4;
-			}
+			return 0;
 		}
-		return 0;
+		if (myType == "Mustache")
+		{
+			return 1;
+		}
+		if (myType == "MustacheCircus")
+		{
+			return 2;
+		}
+		if (myType == "MustacheRedneck")
+		{
+			return 3;
+		}
+		if (!(myType == "Beard"))
+		{
+			return 0;
+		}
+		return 4;
 	}
 
 	public string convertIntToFacialHairType(int myType)
@@ -1618,34 +1543,31 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertQuestStatusToInt(string status)
 	{
-		if (status != null)
+		if (status != null && status.Length == 0)
 		{
-			if (status != null && status.Length == 0)
-			{
-				return 0;
-			}
-			if (status == "NotAccepted")
-			{
-				return 1;
-			}
-			if (status == "Accepted")
-			{
-				return 2;
-			}
-			if (status == "Failed")
-			{
-				return 3;
-			}
-			if (status == "Done")
-			{
-				return 4;
-			}
-			if (status == "Completed")
-			{
-				return 5;
-			}
+			return 0;
 		}
-		return 0;
+		if (status == "NotAccepted")
+		{
+			return 1;
+		}
+		if (status == "Accepted")
+		{
+			return 2;
+		}
+		if (status == "Failed")
+		{
+			return 3;
+		}
+		if (status == "Done")
+		{
+			return 4;
+		}
+		if (!(status == "Completed"))
+		{
+			return 0;
+		}
+		return 5;
 	}
 
 	public string convertIntToQuestStatus(int status)
@@ -1671,67 +1593,64 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertEyesTypeToInt(string myColor)
 	{
-		if (myColor != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+		if (num <= 2166136261U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
-			if (num <= 2166136261U)
+			if (num != 1481387412U)
 			{
-				if (num != 1481387412U)
+				if (num != 1503483753U)
 				{
-					if (num != 1503483753U)
+					if (num == 2166136261U)
 					{
-						if (num == 2166136261U)
+						if (myColor != null)
 						{
-							if (myColor != null)
+							if (myColor.Length == 0)
 							{
-								if (myColor.Length == 0)
-								{
-									return 0;
-								}
+								return 0;
 							}
 						}
 					}
-					else if (myColor == "EyesCannibal")
-					{
-						return 4;
-					}
 				}
-				else if (myColor == "EyesWide")
+				else if (myColor == "EyesCannibal")
 				{
-					return 2;
+					return 4;
 				}
 			}
-			else if (num <= 3342558140U)
+			else if (myColor == "EyesWide")
 			{
-				if (num != 2865582955U)
-				{
-					if (num == 3342558140U)
-					{
-						if (myColor == "EyesNarrow")
-						{
-							return 3;
-						}
-					}
-				}
-				else if (myColor == "Eyes")
-				{
-					return 1;
-				}
+				return 2;
 			}
-			else if (num != 3554551101U)
+		}
+		else if (num <= 3342558140U)
+		{
+			if (num != 2865582955U)
 			{
-				if (num == 4065758777U)
+				if (num == 3342558140U)
 				{
-					if (myColor == "EyesZombie")
+					if (myColor == "EyesNarrow")
 					{
-						return 5;
+						return 3;
 					}
 				}
 			}
-			else if (myColor == "EyesDead")
+			else if (myColor == "Eyes")
 			{
-				return 6;
+				return 1;
 			}
+		}
+		else if (num != 3554551101U)
+		{
+			if (num == 4065758777U)
+			{
+				if (myColor == "EyesZombie")
+				{
+					return 5;
+				}
+			}
+		}
+		else if (myColor == "EyesDead")
+		{
+			return 6;
 		}
 		return 0;
 	}
@@ -1761,105 +1680,102 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertMayorTurnoverToInt(string myColor)
 	{
-		if (myColor != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+		if (num <= 2113176473U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
-			if (num <= 2113176473U)
+			if (num <= 775589497U)
 			{
-				if (num <= 775589497U)
+				if (num != 273252225U)
 				{
-					if (num != 273252225U)
+					if (num != 482366791U)
 					{
-						if (num != 482366791U)
+						if (num == 775589497U)
 						{
-							if (num == 775589497U)
+							if (myColor == "StoleHat")
 							{
-								if (myColor == "StoleHat")
-								{
-									return 1;
-								}
-							}
-						}
-						else if (myColor == "Dead")
-						{
-							return 2;
-						}
-					}
-					else if (myColor == "ThreatenedMayor")
-					{
-						return 8;
-					}
-				}
-				else if (num != 1231239266U)
-				{
-					if (num != 2027294136U)
-					{
-						if (num == 2113176473U)
-						{
-							if (myColor == "Arrested")
-							{
-								return 3;
+								return 1;
 							}
 						}
 					}
-					else if (myColor == "Zombified")
+					else if (myColor == "Dead")
 					{
-						return 5;
+						return 2;
 					}
 				}
-				else if (myColor == "DeadWithResurrect")
+				else if (myColor == "ThreatenedMayor")
 				{
-					return 6;
-				}
-			}
-			else if (num <= 2663160151U)
-			{
-				if (num != 2166136261U)
-				{
-					if (num != 2488895426U)
-					{
-						if (num == 2663160151U)
-						{
-							if (myColor == "BoughtHat")
-							{
-								return 10;
-							}
-						}
-					}
-					else if (myColor == "KnockedOut")
-					{
-						return 4;
-					}
-				}
-				else if (myColor != null)
-				{
-					if (myColor.Length == 0)
-					{
-						return 0;
-					}
+					return 8;
 				}
 			}
-			else if (num != 2972945247U)
+			else if (num != 1231239266U)
 			{
-				if (num != 3386175456U)
+				if (num != 2027294136U)
 				{
-					if (num == 4183465247U)
+					if (num == 2113176473U)
 					{
-						if (myColor == "Enslaved")
+						if (myColor == "Arrested")
 						{
-							return 11;
+							return 3;
 						}
 					}
 				}
-				else if (myColor == "WonElection")
+				else if (myColor == "Zombified")
 				{
-					return 7;
+					return 5;
 				}
 			}
-			else if (myColor == "AskedForHat")
+			else if (myColor == "DeadWithResurrect")
 			{
-				return 9;
+				return 6;
 			}
+		}
+		else if (num <= 2663160151U)
+		{
+			if (num != 2166136261U)
+			{
+				if (num != 2488895426U)
+				{
+					if (num == 2663160151U)
+					{
+						if (myColor == "BoughtHat")
+						{
+							return 10;
+						}
+					}
+				}
+				else if (myColor == "KnockedOut")
+				{
+					return 4;
+				}
+			}
+			else if (myColor != null)
+			{
+				if (myColor.Length == 0)
+				{
+					return 0;
+				}
+			}
+		}
+		else if (num != 2972945247U)
+		{
+			if (num != 3386175456U)
+			{
+				if (num == 4183465247U)
+				{
+					if (myColor == "Enslaved")
+					{
+						return 11;
+					}
+				}
+			}
+			else if (myColor == "WonElection")
+			{
+				return 7;
+			}
+		}
+		else if (myColor == "AskedForHat")
+		{
+			return 9;
 		}
 		return 0;
 	}
@@ -1899,34 +1815,31 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertSecurityTypeToInt(string myType)
 	{
-		if (myType != null)
+		if (myType != null && myType.Length == 0)
 		{
-			if (myType != null && myType.Length == 0)
-			{
-				return 0;
-			}
-			if (myType == "Normal")
-			{
-				return 1;
-			}
-			if (myType == "ID")
-			{
-				return 2;
-			}
-			if (myType == "Weapons")
-			{
-				return 3;
-			}
-			if (myType == "Laptop")
-			{
-				return 4;
-			}
-			if (myType == "MayorTrigger")
-			{
-				return 5;
-			}
+			return 0;
 		}
-		return 0;
+		if (myType == "Normal")
+		{
+			return 1;
+		}
+		if (myType == "ID")
+		{
+			return 2;
+		}
+		if (myType == "Weapons")
+		{
+			return 3;
+		}
+		if (myType == "Laptop")
+		{
+			return 4;
+		}
+		if (!(myType == "MayorTrigger"))
+		{
+			return 0;
+		}
+		return 5;
 	}
 
 	public string convertIntToSecurityType(int myType)
@@ -1952,30 +1865,27 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertLevelTypeToInt(string myType)
 	{
-		if (myType != null)
+		if (myType != null && myType.Length == 0)
 		{
-			if (myType != null && myType.Length == 0)
-			{
-				return 0;
-			}
-			if (myType == "Normal")
-			{
-				return 1;
-			}
-			if (myType == "HomeBase")
-			{
-				return 2;
-			}
-			if (myType == "Tutorial")
-			{
-				return 3;
-			}
-			if (myType == "Attract")
-			{
-				return 4;
-			}
+			return 0;
 		}
-		return 0;
+		if (myType == "Normal")
+		{
+			return 1;
+		}
+		if (myType == "HomeBase")
+		{
+			return 2;
+		}
+		if (myType == "Tutorial")
+		{
+			return 3;
+		}
+		if (!(myType == "Attract"))
+		{
+			return 0;
+		}
+		return 4;
 	}
 
 	public string convertIntToLevelType(int myType)
@@ -1999,105 +1909,102 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertLevelFeelingToInt(string myFeeling)
 	{
-		if (myFeeling != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myFeeling);
+		if (num <= 1758578471U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myFeeling);
-			if (num <= 1758578471U)
+			if (num <= 659772966U)
 			{
-				if (num <= 659772966U)
+				if (num != 233907666U)
 				{
-					if (num != 233907666U)
+					if (num != 252685982U)
 					{
-						if (num != 252685982U)
+						if (num == 659772966U)
 						{
-							if (num == 659772966U)
+							if (myFeeling == "Bounty")
 							{
-								if (myFeeling == "Bounty")
-								{
-									return 9;
-								}
-							}
-						}
-						else if (myFeeling == "StatusEffectChange")
-						{
-							return 11;
-						}
-					}
-					else if (myFeeling == "Killer")
-					{
-						return 2;
-					}
-				}
-				else if (num != 1311259748U)
-				{
-					if (num != 1658784058U)
-					{
-						if (num == 1758578471U)
-						{
-							if (myFeeling == "FindBombs")
-							{
-								return 5;
+								return 9;
 							}
 						}
 					}
-					else if (myFeeling == "Lockdown")
+					else if (myFeeling == "StatusEffectChange")
 					{
-						return 10;
+						return 11;
 					}
 				}
-				else if (myFeeling == "Zombies")
+				else if (myFeeling == "Killer")
 				{
-					return 6;
+					return 2;
 				}
 			}
-			else if (num <= 2372821917U)
+			else if (num != 1311259748U)
 			{
-				if (num != 1988723855U)
+				if (num != 1658784058U)
 				{
-					if (num != 2166136261U)
+					if (num == 1758578471U)
 					{
-						if (num == 2372821917U)
+						if (myFeeling == "FindBombs")
 						{
-							if (myFeeling == "DropBombs")
-							{
-								return 4;
-							}
-						}
-					}
-					else if (myFeeling != null)
-					{
-						if (myFeeling.Length == 0)
-						{
-							return 0;
+							return 5;
 						}
 					}
 				}
-				else if (myFeeling == "Riot")
+				else if (myFeeling == "Lockdown")
 				{
-					return 1;
+					return 10;
 				}
 			}
-			else if (num != 2762380474U)
+			else if (myFeeling == "Zombies")
 			{
-				if (num != 3268034183U)
+				return 6;
+			}
+		}
+		else if (num <= 2372821917U)
+		{
+			if (num != 1988723855U)
+			{
+				if (num != 2166136261U)
 				{
-					if (num == 3598340588U)
+					if (num == 2372821917U)
 					{
-						if (myFeeling == "HarmAtIntervals")
+						if (myFeeling == "DropBombs")
 						{
-							return 3;
+							return 4;
 						}
 					}
 				}
-				else if (myFeeling == "WarZone")
+				else if (myFeeling != null)
 				{
-					return 8;
+					if (myFeeling.Length == 0)
+					{
+						return 0;
+					}
 				}
 			}
-			else if (myFeeling == "Ooze")
+			else if (myFeeling == "Riot")
 			{
-				return 7;
+				return 1;
 			}
+		}
+		else if (num != 2762380474U)
+		{
+			if (num != 3268034183U)
+			{
+				if (num == 3598340588U)
+				{
+					if (myFeeling == "HarmAtIntervals")
+					{
+						return 3;
+					}
+				}
+			}
+			else if (myFeeling == "WarZone")
+			{
+				return 8;
+			}
+		}
+		else if (myFeeling == "Ooze")
+		{
+			return 7;
 		}
 		return 0;
 	}
@@ -2137,152 +2044,149 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertArmorHeadToInt(string myArmor)
 	{
-		if (myArmor != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
+		if (num <= 2166136261U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
-			if (num <= 2166136261U)
+			if (num <= 849300266U)
 			{
-				if (num <= 849300266U)
+				if (num <= 436851568U)
 				{
-					if (num <= 436851568U)
+					if (num != 72888551U)
 					{
-						if (num != 72888551U)
+						if (num == 436851568U)
 						{
-							if (num == 436851568U)
+							if (myArmor == "SoldierHelmet")
 							{
-								if (myArmor == "SoldierHelmet")
-								{
-									return 14;
-								}
-							}
-						}
-						else if (myArmor == "Sunglasses")
-						{
-							return 15;
-						}
-					}
-					else if (num != 574889604U)
-					{
-						if (num == 849300266U)
-						{
-							if (myArmor == "GasMask")
-							{
-								return 6;
+								return 14;
 							}
 						}
 					}
-					else if (myArmor == "MayorHat")
+					else if (myArmor == "Sunglasses")
 					{
-						return 12;
+						return 15;
 					}
 				}
-				else if (num <= 1681508420U)
+				else if (num != 574889604U)
 				{
-					if (num != 971298057U)
+					if (num == 849300266U)
 					{
-						if (num == 1681508420U)
+						if (myArmor == "GasMask")
 						{
-							if (myArmor == "Fedora")
-							{
-								return 4;
-							}
-						}
-					}
-					else if (myArmor == "HardHat")
-					{
-						return 8;
-					}
-				}
-				else if (num != 2124422114U)
-				{
-					if (num == 2166136261U)
-					{
-						if (myArmor != null)
-						{
-							if (myArmor.Length == 0)
-							{
-								return 0;
-							}
+							return 6;
 						}
 					}
 				}
-				else if (myArmor == "Cop2Hat")
+				else if (myArmor == "MayorHat")
 				{
-					return 2;
+					return 12;
 				}
 			}
-			else if (num <= 2828311116U)
+			else if (num <= 1681508420U)
 			{
-				if (num <= 2721012369U)
+				if (num != 971298057U)
 				{
-					if (num != 2309156678U)
+					if (num == 1681508420U)
 					{
-						if (num == 2721012369U)
+						if (myArmor == "Fedora")
 						{
-							if (myArmor == "HatRed")
-							{
-								return 10;
-							}
-						}
-					}
-					else if (myArmor == "Headphones")
-					{
-						return 11;
-					}
-				}
-				else if (num != 2776971666U)
-				{
-					if (num == 2828311116U)
-					{
-						if (myArmor == "ThiefHat")
-						{
-							return 16;
+							return 4;
 						}
 					}
 				}
-				else if (myArmor == "CopHat")
+				else if (myArmor == "HardHat")
 				{
-					return 1;
+					return 8;
 				}
 			}
-			else if (num <= 3871876529U)
+			else if (num != 2124422114U)
 			{
-				if (num != 3523006162U)
+				if (num == 2166136261U)
 				{
-					if (num == 3871876529U)
+					if (myArmor != null)
 					{
-						if (myArmor == "HackerGlasses")
+						if (myArmor.Length == 0)
 						{
-							return 7;
+							return 0;
 						}
 					}
 				}
-				else if (myArmor == "HatBlue")
-				{
-					return 9;
-				}
 			}
-			else if (num != 4020828622U)
+			else if (myArmor == "Cop2Hat")
 			{
-				if (num != 4056824405U)
+				return 2;
+			}
+		}
+		else if (num <= 2828311116U)
+		{
+			if (num <= 2721012369U)
+			{
+				if (num != 2309156678U)
 				{
-					if (num == 4093727948U)
+					if (num == 2721012369U)
 					{
-						if (myArmor == "FireHelmet")
+						if (myArmor == "HatRed")
 						{
-							return 5;
+							return 10;
 						}
 					}
 				}
-				else if (myArmor == "SlaveHelmet")
+				else if (myArmor == "Headphones")
 				{
-					return 13;
+					return 11;
 				}
 			}
-			else if (myArmor == "DoctorHeadLamp")
+			else if (num != 2776971666U)
 			{
-				return 3;
+				if (num == 2828311116U)
+				{
+					if (myArmor == "ThiefHat")
+					{
+						return 16;
+					}
+				}
 			}
+			else if (myArmor == "CopHat")
+			{
+				return 1;
+			}
+		}
+		else if (num <= 3871876529U)
+		{
+			if (num != 3523006162U)
+			{
+				if (num == 3871876529U)
+				{
+					if (myArmor == "HackerGlasses")
+					{
+						return 7;
+					}
+				}
+			}
+			else if (myArmor == "HatBlue")
+			{
+				return 9;
+			}
+		}
+		else if (num != 4020828622U)
+		{
+			if (num != 4056824405U)
+			{
+				if (num == 4093727948U)
+				{
+					if (myArmor == "FireHelmet")
+					{
+						return 5;
+					}
+				}
+			}
+			else if (myArmor == "SlaveHelmet")
+			{
+				return 13;
+			}
+		}
+		else if (myArmor == "DoctorHeadLamp")
+		{
+			return 3;
 		}
 		return 0;
 	}
@@ -2332,67 +2236,64 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertArmorToInt(string myArmor)
 	{
-		if (myArmor != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
+		if (num <= 587132852U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
-			if (num <= 587132852U)
+			if (num != 65411720U)
 			{
-				if (num != 65411720U)
+				if (num != 154522027U)
 				{
-					if (num != 154522027U)
+					if (num == 587132852U)
 					{
-						if (num == 587132852U)
+						if (myArmor == "MoodRing")
 						{
-							if (myArmor == "MoodRing")
-							{
-								return 6;
-							}
-						}
-					}
-					else if (myArmor == "BulletproofVest")
-					{
-						return 2;
-					}
-				}
-				else if (myArmor == "BraceletStrength")
-				{
-					return 1;
-				}
-			}
-			else if (num <= 2166136261U)
-			{
-				if (num != 790870769U)
-				{
-					if (num == 2166136261U)
-					{
-						if (myArmor != null)
-						{
-							if (myArmor.Length == 0)
-							{
-								return 0;
-							}
+							return 6;
 						}
 					}
 				}
-				else if (myArmor == "CodPiece")
+				else if (myArmor == "BulletproofVest")
 				{
-					return 3;
+					return 2;
 				}
 			}
-			else if (num != 3057370298U)
+			else if (myArmor == "BraceletStrength")
 			{
-				if (num == 3590182600U)
+				return 1;
+			}
+		}
+		else if (num <= 2166136261U)
+		{
+			if (num != 790870769U)
+			{
+				if (num == 2166136261U)
 				{
-					if (myArmor == "FireproofSuit")
+					if (myArmor != null)
 					{
-						return 4;
+						if (myArmor.Length == 0)
+						{
+							return 0;
+						}
 					}
 				}
 			}
-			else if (myArmor == "MayorBadge")
+			else if (myArmor == "CodPiece")
 			{
-				return 5;
+				return 3;
 			}
+		}
+		else if (num != 3057370298U)
+		{
+			if (num == 3590182600U)
+			{
+				if (myArmor == "FireproofSuit")
+				{
+					return 4;
+				}
+			}
+		}
+		else if (myArmor == "MayorBadge")
+		{
+			return 5;
 		}
 		return 0;
 	}
@@ -2422,201 +2323,198 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertSpecialAbilityToInt(string myAbility)
 	{
-		if (myAbility != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(myAbility);
+		if (num <= 2056724609U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAbility);
-			if (num <= 2056724609U)
+			if (num <= 687721318U)
 			{
-				if (num <= 687721318U)
+				if (num <= 459617651U)
 				{
-					if (num <= 459617651U)
+					if (num != 213595888U)
 					{
-						if (num != 213595888U)
+						if (num != 375072429U)
 						{
-							if (num != 375072429U)
+							if (num == 459617651U)
 							{
-								if (num == 459617651U)
+								if (myAbility == "TutorialAbility")
 								{
-									if (myAbility == "TutorialAbility")
-									{
-										return 15;
-									}
-								}
-							}
-							else if (myAbility == "WaterCannon")
-							{
-								return 13;
-							}
-						}
-						else if (myAbility == "ChloroformHankie")
-						{
-							return 4;
-						}
-					}
-					else if (num != 498879471U)
-					{
-						if (num != 545708802U)
-						{
-							if (num == 687721318U)
-							{
-								if (myAbility == "Joke")
-								{
-									return 8;
+									return 15;
 								}
 							}
 						}
-						else if (myAbility == "MindControl")
+						else if (myAbility == "WaterCannon")
 						{
-							return 21;
+							return 13;
 						}
 					}
-					else if (myAbility == "Bite")
+					else if (myAbility == "ChloroformHankie")
 					{
-						return 1;
+						return 4;
 					}
 				}
-				else if (num <= 1624700090U)
+				else if (num != 498879471U)
 				{
-					if (num != 897408417U)
+					if (num != 545708802U)
 					{
-						if (num != 1183256710U)
+						if (num == 687721318U)
 						{
-							if (num == 1624700090U)
+							if (myAbility == "Joke")
 							{
-								if (myAbility == "Stomp")
-								{
-									return 22;
-								}
-							}
-						}
-						else if (myAbility == "LaserGun")
-						{
-							return 23;
-						}
-					}
-					else if (myAbility == "Enslave")
-					{
-						return 5;
-					}
-				}
-				else if (num != 1741773036U)
-				{
-					if (num != 1933255657U)
-					{
-						if (num == 2056724609U)
-						{
-							if (myAbility == "ZombieSpit")
-							{
-								return 18;
+								return 8;
 							}
 						}
 					}
-					else if (myAbility == "Handcuffs")
+					else if (myAbility == "MindControl")
 					{
-						return 6;
+						return 21;
 					}
 				}
-				else if (myAbility == "Lunge")
+				else if (myAbility == "Bite")
 				{
-					return 10;
+					return 1;
 				}
 			}
-			else if (num <= 3200209426U)
+			else if (num <= 1624700090U)
 			{
-				if (num <= 2288292173U)
+				if (num != 897408417U)
 				{
-					if (num != 2061591163U)
+					if (num != 1183256710U)
 					{
-						if (num != 2166136261U)
+						if (num == 1624700090U)
 						{
-							if (num == 2288292173U)
+							if (myAbility == "Stomp")
 							{
-								if (myAbility == "Laptop")
-								{
-									return 9;
-								}
-							}
-						}
-						else if (myAbility != null)
-						{
-							if (myAbility.Length == 0)
-							{
-								return 0;
+								return 22;
 							}
 						}
 					}
-					else if (myAbility == "Cannibalize")
+					else if (myAbility == "LaserGun")
 					{
-						return 2;
+						return 23;
 					}
 				}
-				else if (num != 2391385820U)
+				else if (myAbility == "Enslave")
 				{
-					if (num != 2703190414U)
-					{
-						if (num == 3200209426U)
-						{
-							if (myAbility == "Toss")
-							{
-								return 14;
-							}
-						}
-					}
-					else if (myAbility == "PowerSap")
-					{
-						return 19;
-					}
-				}
-				else if (myAbility == "ProtectiveShell")
-				{
-					return 20;
+					return 5;
 				}
 			}
-			else if (num <= 3474116847U)
+			else if (num != 1741773036U)
 			{
-				if (num != 3293489385U)
+				if (num != 1933255657U)
 				{
-					if (num != 3329130761U)
+					if (num == 2056724609U)
 					{
-						if (num == 3474116847U)
+						if (myAbility == "ZombieSpit")
 						{
-							if (myAbility == "Possess")
+							return 18;
+						}
+					}
+				}
+				else if (myAbility == "Handcuffs")
+				{
+					return 6;
+				}
+			}
+			else if (myAbility == "Lunge")
+			{
+				return 10;
+			}
+		}
+		else if (num <= 3200209426U)
+		{
+			if (num <= 2288292173U)
+			{
+				if (num != 2061591163U)
+				{
+					if (num != 2166136261U)
+					{
+						if (num == 2288292173U)
+						{
+							if (myAbility == "Laptop")
 							{
-								return 11;
+								return 9;
 							}
 						}
 					}
-					else if (myAbility == "StealingGlove")
+					else if (myAbility != null)
 					{
-						return 12;
-					}
-				}
-				else if (myAbility == "InvisibleLimitedItem")
-				{
-					return 7;
-				}
-			}
-			else if (num != 3863828683U)
-			{
-				if (num != 3985696913U)
-				{
-					if (num == 4245105032U)
-					{
-						if (myAbility == "WerewolfTransform")
+						if (myAbility.Length == 0)
 						{
-							return 16;
+							return 0;
 						}
 					}
 				}
-				else if (myAbility == "Charge")
+				else if (myAbility == "Cannibalize")
 				{
-					return 3;
+					return 2;
 				}
 			}
-			else if (myAbility == "WerewolfLunge")
+			else if (num != 2391385820U)
 			{
-				return 17;
+				if (num != 2703190414U)
+				{
+					if (num == 3200209426U)
+					{
+						if (myAbility == "Toss")
+						{
+							return 14;
+						}
+					}
+				}
+				else if (myAbility == "PowerSap")
+				{
+					return 19;
+				}
 			}
+			else if (myAbility == "ProtectiveShell")
+			{
+				return 20;
+			}
+		}
+		else if (num <= 3474116847U)
+		{
+			if (num != 3293489385U)
+			{
+				if (num != 3329130761U)
+				{
+					if (num == 3474116847U)
+					{
+						if (myAbility == "Possess")
+						{
+							return 11;
+						}
+					}
+				}
+				else if (myAbility == "StealingGlove")
+				{
+					return 12;
+				}
+			}
+			else if (myAbility == "InvisibleLimitedItem")
+			{
+				return 7;
+			}
+		}
+		else if (num != 3863828683U)
+		{
+			if (num != 3985696913U)
+			{
+				if (num == 4245105032U)
+				{
+					if (myAbility == "WerewolfTransform")
+					{
+						return 16;
+					}
+				}
+			}
+			else if (myAbility == "Charge")
+			{
+				return 3;
+			}
+		}
+		else if (myAbility == "WerewolfLunge")
+		{
+			return 17;
 		}
 		return 0;
 	}
@@ -4318,189 +4216,188 @@ public class ObjectMultAgent : ObjectMult
 
 	static ObjectMultAgent()
 	{
-		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kCmdCmdTellServerMyIdentity, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeCmdCmdTellServerMyIdentity));
-		ObjectMultAgent.kRpcRpcSetSteamID = -1172227339;
-		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kRpcRpcSetSteamID, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcRpcSetSteamID));
-		ObjectMultAgent.kTargetRpcTargetVerify = -91104844;
-		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetVerify, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetVerify));
-		ObjectMultAgent.kTargetRpcTargetGetOut = -520507053;
-		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetGetOut, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetGetOut));
-		ObjectMultAgent.kTargetRpcTargetCompletedRebuildChangedObjectsOverTime = -1020001716;
-		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetCompletedRebuildChangedObjectsOverTime, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetCompletedRebuildChangedObjectsOverTime));
-		NetworkCRC.RegisterBehaviour("ObjectMultAgent", 0);
+		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMultAgent), "System.Void ObjectMultAgent::CmdTellServerMyIdentity(System.String,System.Int32,System.String,System.UInt64,System.Boolean)", new RemoteCallDelegate(ObjectMultAgent.InvokeUserCode_CmdTellServerMyIdentity__String__Int32__String__UInt64__Boolean), true);
+		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMultAgent), "System.Void ObjectMultAgent::RpcSetSteamID(System.UInt64,System.Boolean)", new RemoteCallDelegate(ObjectMultAgent.InvokeUserCode_RpcSetSteamID__UInt64__Boolean));
+		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMultAgent), "System.Void ObjectMultAgent::TargetVerify(Mirror.NetworkConnection)", new RemoteCallDelegate(ObjectMultAgent.InvokeUserCode_TargetVerify__NetworkConnection));
+		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMultAgent), "System.Void ObjectMultAgent::TargetGetOut(Mirror.NetworkConnection,System.Boolean)", new RemoteCallDelegate(ObjectMultAgent.InvokeUserCode_TargetGetOut__NetworkConnection__Boolean));
+		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMultAgent), "System.Void ObjectMultAgent::TargetCompletedRebuildChangedObjectsOverTime(Mirror.NetworkConnection)", new RemoteCallDelegate(ObjectMultAgent.InvokeUserCode_TargetCompletedRebuildChangedObjectsOverTime__NetworkConnection));
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
+		return true;
 	}
 
-	protected static void InvokeCmdCmdTellServerMyIdentity(NetworkBehaviour obj, NetworkReader reader)
+	protected void UserCode_CmdTellServerMyIdentity__String__Int32__String__UInt64__Boolean(string myName, int myNum, string myX, ulong other, bool usingGDK)
+	{
+		string[] array = new string[8];
+		array[0] = "CmdTellServerMyIdentity ";
+		int num = 1;
+		Agent agent = this.agent;
+		array[num] = ((agent != null) ? agent.ToString() : null);
+		array[2] = " - ";
+		array[3] = myName;
+		array[4] = " - ";
+		array[5] = myNum.ToString();
+		array[6] = " - ";
+		array[7] = other.ToString();
+		Debug.Log(string.Concat(array));
+		this.agent.playerUniqueID = myName;
+		this.agent.playerUniqueIDLocal = myName;
+		this.agent.playerUniqueNum = myNum;
+		if (this.agent.localPlayer)
+		{
+			this.agent.networkRigidbody.syncDirection = SyncDirection.ServerToClient;
+		}
+		else
+		{
+			this.agent.networkRigidbody.syncDirection = SyncDirection.ClientToServer;
+		}
+		this.agent.steamID = other;
+		this.agent.gdkPlayer = usingGDK;
+		bool flag = true;
+		if (this.agent != this.gc.playerAgent)
+		{
+			if (this.gc.networkManagerB.savedMatchPassword != "" && this.gc.networkManagerB.savedMatchPassword != null && this.gc.networkManagerB.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
+			{
+				base.connectionToClient.Disconnect();
+				flag = false;
+				string[] array2 = new string[6];
+				array2[0] = "Password Disconnect: ";
+				int num2 = 1;
+				Agent agent2 = this.agent;
+				array2[num2] = ((agent2 != null) ? agent2.ToString() : null);
+				array2[2] = " - ";
+				array2[3] = this.gc.networkManagerB.savedMatchPassword.ToLower().Trim();
+				array2[4] = " - ";
+				array2[5] = myX.ToLower().Trim();
+				Debug.Log(string.Concat(array2));
+			}
+			else if (this.gc.sessionDataBig.banList.Contains(this.agent.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.agent.steamID))
+			{
+				base.connectionToClient.Disconnect();
+				flag = false;
+				string text = "Ban Disconnect: ";
+				Agent agent3 = this.agent;
+				Debug.Log(text + ((agent3 != null) ? agent3.ToString() : null));
+			}
+		}
+		if (flag)
+		{
+			try
+			{
+				this.agent.verifiedAgent = true;
+				this.gc.networkManagerB.verifiedList[this.agent.playerColor - 1] = true;
+				if (this.agent != this.gc.playerAgent)
+				{
+					this.TargetVerify(base.connectionToClient);
+				}
+				string text2 = "Player verified: ";
+				Agent agent4 = this.agent;
+				Debug.Log(text2 + ((agent4 != null) ? agent4.ToString() : null) + " - " + (this.agent.playerColor - 1).ToString());
+			}
+			catch
+			{
+				Debug.LogError("Error verifying player: " + this.agent.playerColor.ToString());
+			}
+			for (int i = 0; i < this.gc.networkManagerB.networkConnectionList.Count; i++)
+			{
+				if (this.gc.networkManagerB.networkConnectionList[i] == base.connectionToClient)
+				{
+					this.gc.networkManagerB.verifiedList[i] = true;
+					Debug.Log("Player verified (list): " + i.ToString());
+					break;
+				}
+			}
+		}
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			if (this.gc.playerAgentList[j].steamID != 0UL)
+			{
+				this.gc.playerAgentList[j].objectMultAgent.RpcSetSteamID(this.gc.playerAgentList[j].steamID, usingGDK);
+			}
+		}
+	}
+
+	protected static void InvokeUserCode_CmdTellServerMyIdentity__String__Int32__String__UInt64__Boolean(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkServer.active)
 		{
 			Debug.LogError("Command CmdTellServerMyIdentity called on client.");
 			return;
 		}
-		((ObjectMultAgent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadPackedUInt64(), reader.ReadBoolean());
+		((ObjectMultAgent)obj).UserCode_CmdTellServerMyIdentity__String__Int32__String__UInt64__Boolean(reader.ReadString(), reader.ReadVarInt(), reader.ReadString(), reader.ReadVarULong(), reader.ReadBool());
 	}
 
-	public void CallCmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other, bool usingGDK)
+	protected void UserCode_RpcSetSteamID__UInt64__Boolean(ulong other, bool usingGDK)
 	{
-		if (!NetworkClient.active)
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
-			Debug.LogError("Command function CmdTellServerMyIdentity called on server.");
-			return;
+			Debug.Log("Set Multiplayer ID: " + ((this != null) ? this.ToString() : null) + " - " + other.ToString());
+			this.agent.steamID = other;
+			this.agent.gdkPlayer = usingGDK;
 		}
-		if (base.isServer)
-		{
-			this.CmdTellServerMyIdentity(myName, myNum, myX, other, usingGDK);
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)5));
-		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kCmdCmdTellServerMyIdentity);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.Write(myName);
-		networkWriter.WritePackedUInt32((uint)myNum);
-		networkWriter.Write(myX);
-		networkWriter.WritePackedUInt64(other);
-		networkWriter.Write(usingGDK);
-		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
 	}
 
-	protected static void InvokeRpcRpcSetSteamID(NetworkBehaviour obj, NetworkReader reader)
+	protected static void InvokeUserCode_RpcSetSteamID__UInt64__Boolean(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkClient.active)
 		{
 			Debug.LogError("RPC RpcSetSteamID called on server.");
 			return;
 		}
-		((ObjectMultAgent)obj).RpcSetSteamID(reader.ReadPackedUInt64(), reader.ReadBoolean());
+		((ObjectMultAgent)obj).UserCode_RpcSetSteamID__UInt64__Boolean(reader.ReadVarULong(), reader.ReadBool());
 	}
 
-	protected static void InvokeRpcTargetVerify(NetworkBehaviour obj, NetworkReader reader)
+	protected void UserCode_TargetVerify__NetworkConnection(NetworkConnection targetConnection)
+	{
+		Debug.Log("Verified by host");
+		this.gc.networkManagerB.clientVerified = true;
+		base.CmdRetrieveLoadLevelStuff();
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryRetrieveLoadLevelStuffCheck(this.agent));
+		}
+	}
+
+	protected static void InvokeUserCode_TargetVerify__NetworkConnection(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkClient.active)
 		{
 			Debug.LogError("TargetRPC TargetVerify called on server.");
 			return;
 		}
-		((ObjectMultAgent)obj).TargetVerify(ClientScene.readyConnection);
+		((ObjectMultAgent)obj).UserCode_TargetVerify__NetworkConnection(null);
 	}
 
-	protected static void InvokeRpcTargetGetOut(NetworkBehaviour obj, NetworkReader reader)
+	protected void UserCode_TargetGetOut__NetworkConnection__Boolean(NetworkConnection targetConnection, bool doBan)
+	{
+		Debug.LogError("GET OUT");
+		base.StartCoroutine(this.GetOut2(doBan));
+	}
+
+	protected static void InvokeUserCode_TargetGetOut__NetworkConnection__Boolean(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkClient.active)
 		{
 			Debug.LogError("TargetRPC TargetGetOut called on server.");
 			return;
 		}
-		((ObjectMultAgent)obj).TargetGetOut(ClientScene.readyConnection, reader.ReadBoolean());
+		((ObjectMultAgent)obj).UserCode_TargetGetOut__NetworkConnection__Boolean(null, reader.ReadBool());
 	}
 
-	protected static void InvokeRpcTargetCompletedRebuildChangedObjectsOverTime(NetworkBehaviour obj, NetworkReader reader)
+	protected void UserCode_TargetCompletedRebuildChangedObjectsOverTime__NetworkConnection(NetworkConnection targetConnection)
+	{
+		this.completedRebuildChangedObjectsOverTime = true;
+	}
+
+	protected static void InvokeUserCode_TargetCompletedRebuildChangedObjectsOverTime__NetworkConnection(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
 	{
 		if (!NetworkClient.active)
 		{
 			Debug.LogError("TargetRPC TargetCompletedRebuildChangedObjectsOverTime called on server.");
 			return;
 		}
-		((ObjectMultAgent)obj).TargetCompletedRebuildChangedObjectsOverTime(ClientScene.readyConnection);
-	}
-
-	public void CallRpcSetSteamID(ulong other, bool usingGDK)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("RPC Function RpcSetSteamID called on client.");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kRpcRpcSetSteamID);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.WritePackedUInt64(other);
-		networkWriter.Write(usingGDK);
-		this.SendRPCInternal(networkWriter, 0, "RpcSetSteamID");
-	}
-
-	public void CallTargetVerify(NetworkConnection targetConnection)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("TargetRPC Function TargetVerify called on client.");
-			return;
-		}
-		if (targetConnection is ULocalConnectionToServer)
-		{
-			Debug.LogError("TargetRPC Function TargetVerify called on connection to server");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kTargetRpcTargetVerify);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetVerify");
-	}
-
-	public void CallTargetGetOut(NetworkConnection targetConnection, bool doBan)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("TargetRPC Function TargetGetOut called on client.");
-			return;
-		}
-		if (targetConnection is ULocalConnectionToServer)
-		{
-			Debug.LogError("TargetRPC Function TargetGetOut called on connection to server");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kTargetRpcTargetGetOut);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.Write(doBan);
-		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGetOut");
-	}
-
-	public void CallTargetCompletedRebuildChangedObjectsOverTime(NetworkConnection targetConnection)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("TargetRPC Function TargetCompletedRebuildChangedObjectsOverTime called on client.");
-			return;
-		}
-		if (targetConnection is ULocalConnectionToServer)
-		{
-			Debug.LogError("TargetRPC Function TargetCompletedRebuildChangedObjectsOverTime called on connection to server");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kTargetRpcTargetCompletedRebuildChangedObjectsOverTime);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetCompletedRebuildChangedObjectsOverTime");
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-	}
-
-	public override void PreStartClient()
-	{
-		base.PreStartClient();
+		((ObjectMultAgent)obj).UserCode_TargetCompletedRebuildChangedObjectsOverTime__NetworkConnection(null);
 	}
 }

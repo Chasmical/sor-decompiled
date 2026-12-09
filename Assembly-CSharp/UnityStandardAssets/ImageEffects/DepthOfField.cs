@@ -82,12 +82,12 @@ namespace UnityStandardAssets.ImageEffects
 			this.ReleaseComputeResources();
 			if (this.dofHdrMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.dofHdrMaterial);
+				Object.DestroyImmediate(this.dofHdrMaterial);
 			}
 			this.dofHdrMaterial = null;
 			if (this.dx11bokehMaterial)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.dx11bokehMaterial);
+				Object.DestroyImmediate(this.dx11bokehMaterial);
 			}
 			this.dx11bokehMaterial = null;
 		}

@@ -236,47 +236,6 @@ public class Cinematics : MonoBehaviour
 						this.extraInfoText = this.gc.nameDB.GetName("PS4_Cross", "Interface");
 						this.quickTeleportText = this.gc.nameDB.GetName("PS4_Triangle", "Interface");
 					}
-					else
-					{
-						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-						{
-							this.interactText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
-						{
-							this.inventoryText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-						{
-							this.questSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
-						{
-							this.characterSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName, false);
-						}
-						this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
-						this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
-						if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
-						{
-							this.cycleWeapon1Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
-						{
-							this.cycleWeapon2Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
-						{
-							this.useHealthText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-						{
-							this.extraInfoText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-						{
-							this.quickTeleportText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
-						}
-					}
 				}
 				else
 				{
@@ -653,11 +612,7 @@ public class Cinematics : MonoBehaviour
 		this.playedResistanceLeaderIntro = true;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			string objectName = this.gc.objectRealList[i].objectName;
-			if (objectName != null)
-			{
-				objectName == "Elevator";
-			}
+			this.gc.objectRealList[i].objectName == "Elevator";
 		}
 		this.gc.mainGUI.HideDialogueBox();
 		this.gc.cinematics.EndCinematic();
@@ -705,8 +660,7 @@ public class Cinematics : MonoBehaviour
 	public void SkipCinematic()
 	{
 		base.StopAllCoroutines();
-		string text = this.currentCinematic;
-		if (text != null && text == "TestCinematic")
+		if (this.currentCinematic == "TestCinematic")
 		{
 			Agent agent = null;
 			for (int i = 0; i < this.gc.agentList.Count; i++)

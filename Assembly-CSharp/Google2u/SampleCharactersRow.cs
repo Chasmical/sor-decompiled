@@ -174,95 +174,92 @@ namespace Google2u
 		{
 			string text = string.Empty;
 			string text2 = colID.ToLower();
-			if (text2 != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num <= 676498961U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num <= 676498961U)
+				if (num <= 174817312U)
 				{
-					if (num <= 174817312U)
+					if (num != 36861823U)
 					{
-						if (num != 36861823U)
+						if (num == 174817312U)
 						{
-							if (num == 174817312U)
+							if (text2 == "Speed")
 							{
-								if (text2 == "Speed")
-								{
-									text = this._Speed.ToString();
-								}
-							}
-						}
-						else if (text2 == "Rotation")
-						{
-							text = this._Rotation.ToString();
-						}
-					}
-					else if (num != 266367750U)
-					{
-						if (num != 650001113U)
-						{
-							if (num == 676498961U)
-							{
-								if (text2 == "Scale")
-								{
-									text = this._Scale.ToString();
-								}
-							}
-						}
-						else if (text2 == "Dialog")
-						{
-							text = this._Dialog.ToString();
-						}
-					}
-					else if (text2 == "Name")
-					{
-						text = this._Name.ToString();
-					}
-				}
-				else if (num <= 2308294634U)
-				{
-					if (num != 1096112509U)
-					{
-						if (num != 1194588354U)
-						{
-							if (num == 2308294634U)
-							{
-								if (text2 == "Offset")
-								{
-									text = this._Offset.ToString();
-								}
-							}
-						}
-						else if (text2 == "CanFly")
-						{
-							text = this._CanFly.ToString();
-						}
-					}
-					else if (text2 == "Level")
-					{
-						text = this._Level.ToString();
-					}
-				}
-				else if (num != 2556511663U)
-				{
-					if (num != 3082879841U)
-					{
-						if (num == 3594607523U)
-						{
-							if (text2 == "Prefab")
-							{
-								text = this._Prefab.ToString();
+								text = this._Speed.ToString();
 							}
 						}
 					}
-					else if (text2 == "Weapon")
+					else if (text2 == "Rotation")
 					{
-						text = this._Weapon.ToString();
+						text = this._Rotation.ToString();
 					}
 				}
-				else if (text2 == "Health")
+				else if (num != 266367750U)
 				{
-					text = this._Health.ToString();
+					if (num != 650001113U)
+					{
+						if (num == 676498961U)
+						{
+							if (text2 == "Scale")
+							{
+								text = this._Scale.ToString();
+							}
+						}
+					}
+					else if (text2 == "Dialog")
+					{
+						text = this._Dialog.ToString();
+					}
 				}
+				else if (text2 == "Name")
+				{
+					text = this._Name.ToString();
+				}
+			}
+			else if (num <= 2308294634U)
+			{
+				if (num != 1096112509U)
+				{
+					if (num != 1194588354U)
+					{
+						if (num == 2308294634U)
+						{
+							if (text2 == "Offset")
+							{
+								text = this._Offset.ToString();
+							}
+						}
+					}
+					else if (text2 == "CanFly")
+					{
+						text = this._CanFly.ToString();
+					}
+				}
+				else if (text2 == "Level")
+				{
+					text = this._Level.ToString();
+				}
+			}
+			else if (num != 2556511663U)
+			{
+				if (num != 3082879841U)
+				{
+					if (num == 3594607523U)
+					{
+						if (text2 == "Prefab")
+						{
+							text = this._Prefab.ToString();
+						}
+					}
+				}
+				else if (text2 == "Weapon")
+				{
+					text = this._Weapon.ToString();
+				}
+			}
+			else if (text2 == "Health")
+			{
+				text = this._Health.ToString();
 			}
 			return text;
 		}

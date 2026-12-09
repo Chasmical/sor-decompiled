@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ObjectMultGeneric : ObjectMultPlayfield
 {
@@ -170,8 +170,9 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		}
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
+		return true;
 	}
 
 	public string NetworkobjectHoleType
@@ -183,7 +184,7 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.objectHoleType, 1U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.objectHoleType, 1UL, null);
 		}
 	}
 
@@ -196,7 +197,7 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack, 2U);
+			base.GeneratedSyncVarSetter<ulong>(value, ref this.intsPack, 2UL, null);
 		}
 	}
 
@@ -209,7 +210,7 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack5, 4U);
+			base.GeneratedSyncVarSetter<ulong>(value, ref this.intsPack5, 4UL, null);
 		}
 	}
 
@@ -222,7 +223,7 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<uint>(value, ref this.boolsPack2, 8U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.boolsPack2, 8UL, null);
 		}
 	}
 
@@ -235,7 +236,7 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.objectName, 16U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.objectName, 16UL, null);
 		}
 	}
 
@@ -248,7 +249,7 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 32U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.startingChunkRealDescription, 32UL, null);
 		}
 	}
 
@@ -261,142 +262,97 @@ public class ObjectMultGeneric : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 64U);
+			base.GeneratedSyncVarSetter<Vector2>(value, ref this.startingPosition, 64UL, null);
 		}
 	}
 
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	public override void SerializeSyncVars(NetworkWriter writer, bool forceAll)
 	{
-		bool flag = base.OnSerialize(writer, forceAll);
+		base.SerializeSyncVars(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.objectHoleType);
-			writer.WritePackedUInt64(this.intsPack);
-			writer.WritePackedUInt64(this.intsPack5);
-			writer.WritePackedUInt32(this.boolsPack2);
-			writer.Write(this.objectName);
-			writer.Write(this.startingChunkRealDescription);
-			writer.Write(this.startingPosition);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.objectHoleType);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt64(this.intsPack);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt64(this.intsPack5);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32(this.boolsPack2);
-		}
-		if ((base.syncVarDirtyBits & 16U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.objectName);
-		}
-		if ((base.syncVarDirtyBits & 32U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingChunkRealDescription);
-		}
-		if ((base.syncVarDirtyBits & 64U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingPosition);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.objectHoleType = reader.ReadString();
-			this.intsPack = reader.ReadPackedUInt64();
-			this.intsPack5 = reader.ReadPackedUInt64();
-			this.boolsPack2 = reader.ReadPackedUInt32();
-			this.objectName = reader.ReadString();
-			this.startingChunkRealDescription = reader.ReadString();
-			this.startingPosition = reader.ReadVector2();
+			writer.WriteString(this.objectHoleType);
+			writer.WriteVarULong(this.intsPack);
+			writer.WriteVarULong(this.intsPack5);
+			writer.WriteVarUInt(this.boolsPack2);
+			writer.WriteString(this.objectName);
+			writer.WriteString(this.startingChunkRealDescription);
+			writer.WriteVector2(this.startingPosition);
 			return;
 		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
+		writer.WriteVarULong(this.syncVarDirtyBits);
+		if ((this.syncVarDirtyBits & 1UL) != 0UL)
 		{
-			this.objectHoleType = reader.ReadString();
+			writer.WriteString(this.objectHoleType);
 		}
-		if ((num & 2) != 0)
+		if ((this.syncVarDirtyBits & 2UL) != 0UL)
 		{
-			this.intsPack = reader.ReadPackedUInt64();
+			writer.WriteVarULong(this.intsPack);
 		}
-		if ((num & 4) != 0)
+		if ((this.syncVarDirtyBits & 4UL) != 0UL)
 		{
-			this.intsPack5 = reader.ReadPackedUInt64();
+			writer.WriteVarULong(this.intsPack5);
 		}
-		if ((num & 8) != 0)
+		if ((this.syncVarDirtyBits & 8UL) != 0UL)
 		{
-			this.boolsPack2 = reader.ReadPackedUInt32();
+			writer.WriteVarUInt(this.boolsPack2);
 		}
-		if ((num & 16) != 0)
+		if ((this.syncVarDirtyBits & 16UL) != 0UL)
 		{
-			this.objectName = reader.ReadString();
+			writer.WriteString(this.objectName);
 		}
-		if ((num & 32) != 0)
+		if ((this.syncVarDirtyBits & 32UL) != 0UL)
 		{
-			this.startingChunkRealDescription = reader.ReadString();
+			writer.WriteString(this.startingChunkRealDescription);
 		}
-		if ((num & 64) != 0)
+		if ((this.syncVarDirtyBits & 64UL) != 0UL)
 		{
-			this.startingPosition = reader.ReadVector2();
+			writer.WriteVector2(this.startingPosition);
 		}
 	}
 
-	public override void PreStartClient()
+	public override void DeserializeSyncVars(NetworkReader reader, bool initialState)
 	{
-		base.PreStartClient();
+		base.DeserializeSyncVars(reader, initialState);
+		if (initialState)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectHoleType, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack, null, reader.ReadVarULong());
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack5, null, reader.ReadVarULong());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.boolsPack2, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectName, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<string>(ref this.startingChunkRealDescription, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.startingPosition, null, reader.ReadVector2());
+			return;
+		}
+		long num = (long)reader.ReadVarULong();
+		if ((num & 1L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectHoleType, null, reader.ReadString());
+		}
+		if ((num & 2L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack, null, reader.ReadVarULong());
+		}
+		if ((num & 4L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<ulong>(ref this.intsPack5, null, reader.ReadVarULong());
+		}
+		if ((num & 8L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.boolsPack2, null, reader.ReadVarUInt());
+		}
+		if ((num & 16L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.objectName, null, reader.ReadString());
+		}
+		if ((num & 32L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.startingChunkRealDescription, null, reader.ReadString());
+		}
+		if ((num & 64L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<Vector2>(ref this.startingPosition, null, reader.ReadVector2());
+		}
 	}
 }

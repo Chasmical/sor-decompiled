@@ -388,7 +388,7 @@ public class TileInfo : MonoBehaviour
 							}
 							else
 							{
-								gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity, this.gc.wallsNest.transform);
+								gameObject2 = Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity, this.gc.wallsNest.transform);
 							}
 							gameObject2.name = string.Concat(new string[]
 							{
@@ -1681,33 +1681,30 @@ public class TileInfo : MonoBehaviour
 			int posX = this.conveyorBeltList[i].posX;
 			int posY = this.conveyorBeltList[i].posY;
 			string direction = this.conveyorBeltList[i].direction;
-			if (direction != null)
+			if (!(direction == "N"))
 			{
-				if (!(direction == "N"))
+				if (!(direction == "S"))
 				{
-					if (!(direction == "S"))
+					if (!(direction == "E"))
 					{
-						if (!(direction == "E"))
+						if (direction == "W")
 						{
-							if (direction == "W")
-							{
-								this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
-							}
-						}
-						else
-						{
-							this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
+							this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
 						}
 					}
 					else
 					{
-						this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
+						this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
 					}
 				}
 				else
 				{
-					this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
+					this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
 				}
+			}
+			else
+			{
+				this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
 			}
 		}
 		this.tilemapFloors3.Build();
@@ -4157,7 +4154,7 @@ public class TileInfo : MonoBehaviour
 					OozeEdge oozeEdge = new OozeEdge();
 					oozeEdge.oozeEdgePosition = new Vector2(x + 0.64f, y);
 					oozeEdge.oozeEdgeTime = 0;
-					oozeEdge.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					oozeEdge.oozeEdgeTimeLimit = Random.Range(8, 15);
 					this.oozeEdges.Add(oozeEdge);
 				}
 				if (this.GetTileData(new Vector3(x - 0.64f, y)).spillOoze)
@@ -4165,7 +4162,7 @@ public class TileInfo : MonoBehaviour
 					OozeEdge oozeEdge2 = new OozeEdge();
 					oozeEdge2.oozeEdgePosition = new Vector2(x - 0.64f, y);
 					oozeEdge2.oozeEdgeTime = 0;
-					oozeEdge2.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					oozeEdge2.oozeEdgeTimeLimit = Random.Range(8, 15);
 					this.oozeEdges.Add(oozeEdge2);
 				}
 				if (this.GetTileData(new Vector3(x, y + 0.64f)).spillOoze)
@@ -4173,7 +4170,7 @@ public class TileInfo : MonoBehaviour
 					OozeEdge oozeEdge3 = new OozeEdge();
 					oozeEdge3.oozeEdgePosition = new Vector2(x, y + 0.64f);
 					oozeEdge3.oozeEdgeTime = 0;
-					oozeEdge3.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					oozeEdge3.oozeEdgeTimeLimit = Random.Range(8, 15);
 					this.oozeEdges.Add(oozeEdge3);
 				}
 				if (this.GetTileData(new Vector3(x, y - 0.64f)).spillOoze)
@@ -4181,7 +4178,7 @@ public class TileInfo : MonoBehaviour
 					OozeEdge oozeEdge4 = new OozeEdge();
 					oozeEdge4.oozeEdgePosition = new Vector2(x, y - 0.64f);
 					oozeEdge4.oozeEdgeTime = 0;
-					oozeEdge4.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+					oozeEdge4.oozeEdgeTimeLimit = Random.Range(8, 15);
 					this.oozeEdges.Add(oozeEdge4);
 				}
 			}
@@ -5173,7 +5170,7 @@ public class TileInfo : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.playerAgent != null)
 		{
-			this.gc.playerAgent.objectMult.CallRpcTurnOffLights(chunkID, onlyIndoors);
+			this.gc.playerAgent.objectMult.RpcTurnOffLights(chunkID, onlyIndoors);
 			this.lightsOffList.Add(chunkID);
 		}
 	}
@@ -6011,7 +6008,7 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 StreamingBoundariesTest(float xSearchLeft, float xSearchRight, float xSearchDown, float xSearchUp)
 	{
-		Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(xSearchLeft, xSearchRight) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(xSearchDown, xSearchUp) / 0.64f)) * 0.64f);
+		Vector2 vector = new Vector2((float)((int)(Random.Range(xSearchLeft, xSearchRight) / 0.64f)) * 0.64f, (float)((int)(Random.Range(xSearchDown, xSearchUp) / 0.64f)) * 0.64f);
 		for (int i = 0; i < this.gc.streamingWorldController.chunksLoaded.Count; i++)
 		{
 			Chunk chunk = this.gc.streamingWorldController.chunksLoaded[i];
@@ -6082,8 +6079,8 @@ public class TileInfo : MonoBehaviour
 			}
 			else
 			{
-				num = (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
-				num2 = (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+				num = (float)((int)(Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+				num2 = (float)((int)(Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
 			}
 		}
 		else if (this.gc.streamingWorld)
@@ -6121,19 +6118,19 @@ public class TileInfo : MonoBehaviour
 		{
 			if (dangerPosition.x >= fleeingAgent.curPosition.x)
 			{
-				num = (float)((int)(global::UnityEngine.Random.Range(0.64f, dangerPosition.x) / 0.64f)) * 0.64f;
+				num = (float)((int)(Random.Range(0.64f, dangerPosition.x) / 0.64f)) * 0.64f;
 			}
 			if (dangerPosition.x < fleeingAgent.curPosition.x)
 			{
-				num = (float)((int)(global::UnityEngine.Random.Range(fleeingAgent.curPosition.x, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+				num = (float)((int)(Random.Range(fleeingAgent.curPosition.x, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
 			}
 			if (dangerPosition.y >= fleeingAgent.curPosition.y)
 			{
-				num2 = (float)((int)(global::UnityEngine.Random.Range(0.64f, dangerPosition.y) / 0.64f)) * 0.64f;
+				num2 = (float)((int)(Random.Range(0.64f, dangerPosition.y) / 0.64f)) * 0.64f;
 			}
 			if (dangerPosition.y < fleeingAgent.curPosition.y)
 			{
-				num2 = (float)((int)(global::UnityEngine.Random.Range(fleeingAgent.curPosition.y, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+				num2 = (float)((int)(Random.Range(fleeingAgent.curPosition.y, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
 			}
 		}
 		return new Vector2(num, num2);
@@ -6189,7 +6186,7 @@ public class TileInfo : MonoBehaviour
 					num8 = 39.5f;
 					num9 = 67f;
 				}
-				vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num8, num9) / 0.64f)) * 0.64f);
+				vector = new Vector2((float)((int)(Random.Range(num6, num7) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num8, num9) / 0.64f)) * 0.64f);
 			}
 			TileData tileData = this.GetTileData(vector);
 			if (!flag)
@@ -6284,7 +6281,7 @@ public class TileInfo : MonoBehaviour
 			float num2 = this.gc.loadLevel.levelSizePixels - 1.28f;
 			float num3 = 1.28f;
 			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			Vector2 vector = new Vector2((float)((int)(Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (tileData.owner > 0)
@@ -6374,7 +6371,7 @@ public class TileInfo : MonoBehaviour
 		float num7 = chunkPos.y + num3;
 		for (int i = 0; i < 50; i++)
 		{
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f);
+			Vector2 vector = new Vector2((float)((int)(Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num6, num7) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (tileData.owner > 0)
@@ -6437,7 +6434,7 @@ public class TileInfo : MonoBehaviour
 			float num2 = this.gc.loadLevel.levelSizePixels - 1.28f;
 			float num3 = 1.28f;
 			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			Vector2 vector = new Vector2((float)((int)(Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius)))
@@ -6522,7 +6519,7 @@ public class TileInfo : MonoBehaviour
 		float num7 = chunkPos.y + num3;
 		for (int i = 0; i < 50; i++)
 		{
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f);
+			Vector2 vector = new Vector2((float)((int)(Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num6, num7) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius)))
@@ -6596,8 +6593,8 @@ public class TileInfo : MonoBehaviour
 	{
 		for (int i = 0; i < 50; i++)
 		{
-			float num = global::UnityEngine.Random.Range(rangeNear, rangeFar);
-			float num2 = global::UnityEngine.Random.Range(rangeNear, rangeFar);
+			float num = Random.Range(rangeNear, rangeFar);
+			float num2 = Random.Range(rangeNear, rangeFar);
 			if (this.gc.percentChance(50))
 			{
 				num = -num;
@@ -6700,7 +6697,7 @@ public class TileInfo : MonoBehaviour
 		int num3 = 0;
 		for (int i = 0; i < 50; i++)
 		{
-			float num4 = global::UnityEngine.Random.Range(num, num2);
+			float num4 = Random.Range(num, num2);
 			searcher.agentHelperTr.position = searcher.curPosition;
 			searcher.agentHelperTr.eulerAngles = new Vector3(0f, 0f, lastSawAngle - 90f);
 			searcher.agentHelperTr.Translate(Vector2.up * num4, Space.Self);
@@ -6870,7 +6867,7 @@ public class TileInfo : MonoBehaviour
 			float num3 = Mathf.Clamp(vector.x + 5.4f + (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num4 = Mathf.Clamp(vector.y - 5.4f - (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num5 = Mathf.Clamp(vector.y + 5.4f + (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			Vector2 vector2 = new Vector2((float)((int)(global::UnityEngine.Random.Range(num2, num3) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f);
+			Vector2 vector2 = new Vector2((float)((int)(Random.Range(num2, num3) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num4, num5) / 0.64f)) * 0.64f);
 			bool flag5 = false;
 			TileData tileData = this.GetTileData(vector2);
 			if (tileData.hole)
@@ -6982,7 +6979,7 @@ public class TileInfo : MonoBehaviour
 			float num2 = Mathf.Clamp(searcher.startingPosition.x + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num3 = Mathf.Clamp(searcher.startingPosition.y - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num4 = Mathf.Clamp(searcher.startingPosition.y + 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			Vector2 vector = new Vector2((float)((int)(Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (tileData.spillOoze && !searcher.preventStatusEffects)
@@ -7120,7 +7117,7 @@ public class TileInfo : MonoBehaviour
 				}
 				else
 				{
-					vector3 = new Vector2((float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
+					vector3 = new Vector2((float)((int)(Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
 				}
 			}
 			else if (this.gc.streamingWorld)
@@ -7136,7 +7133,7 @@ public class TileInfo : MonoBehaviour
 			}
 			else
 			{
-				vector3 = new Vector2((float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
+				vector3 = new Vector2((float)((int)(Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
 			}
 			if (this.gc.streamingWorld && vector3 == Vector2.zero)
 			{
@@ -7365,7 +7362,7 @@ public class TileInfo : MonoBehaviour
 				num3 = 1.28f;
 				num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
 			}
-			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			Vector2 vector = new Vector2((float)((int)(Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(Random.Range(num3, num4) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			Agent agent = null;
@@ -7635,8 +7632,8 @@ public class TileInfo : MonoBehaviour
 
 	public void CreateBushCluster(Vector2 pos, int expandLevel)
 	{
-		global::UnityEngine.Random.InitState((int)(pos.x * 10f) + (int)(pos.y * 10f) + expandLevel);
-		int num = global::UnityEngine.Random.Range(1, 3);
+		Random.InitState((int)(pos.x * 10f) + (int)(pos.y * 10f) + expandLevel);
+		int num = Random.Range(1, 3);
 		if (expandLevel > num)
 		{
 			return;
@@ -7697,7 +7694,7 @@ public class TileInfo : MonoBehaviour
 			this.SpillLiquid(new Vector2(pos.x, pos.y), liquidType, true);
 			return;
 		}
-		int num = global::UnityEngine.Random.Range(0, 4);
+		int num = Random.Range(0, 4);
 		Vector2 zero = Vector2.zero;
 		if (num == 0)
 		{
@@ -7747,7 +7744,7 @@ public class TileInfo : MonoBehaviour
 
 	public void SpillLiquidLarge(Vector2 pos, string liquidType, bool sendToClients, int expandLevel, bool canSpillIndoors)
 	{
-		int num = global::UnityEngine.Random.Range(2, 4);
+		int num = Random.Range(2, 4);
 		if (expandLevel > num || !this.gc.serverPlayer)
 		{
 			return;
@@ -7814,7 +7811,7 @@ public class TileInfo : MonoBehaviour
 					this.waterTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
 					if (this.gc.multiplayerMode && sendToClients)
 					{
-						this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
+						this.gc.playerAgent.objectMult.RpcSpillLiquid(pos, liquidType);
 					}
 				}
 				else if (liquidType == "Oil")
@@ -7832,7 +7829,7 @@ public class TileInfo : MonoBehaviour
 					this.oilTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
 					if (this.gc.multiplayerMode && sendToClients)
 					{
-						this.gc.playerAgent.objectMult.CallRpcSpillLiquid(pos, liquidType);
+						this.gc.playerAgent.objectMult.RpcSpillLiquid(pos, liquidType);
 					}
 				}
 				this.UpdateLiquid(pos, liquidType);
@@ -8015,7 +8012,7 @@ public class TileInfo : MonoBehaviour
 		{
 			return;
 		}
-		Vector2 oozeEdgePosition = this.oozeEdges[global::UnityEngine.Random.Range(0, this.oozeEdges.Count)].oozeEdgePosition;
+		Vector2 oozeEdgePosition = this.oozeEdges[Random.Range(0, this.oozeEdges.Count)].oozeEdgePosition;
 		list.Add(oozeEdgePosition);
 		for (int i = 0; i < this.oozeEdges.Count; i++)
 		{
@@ -8055,7 +8052,7 @@ public class TileInfo : MonoBehaviour
 			OozeEdge oozeEdge = new OozeEdge();
 			oozeEdge.oozeEdgePosition = list2[k];
 			oozeEdge.oozeEdgeTime = 0;
-			oozeEdge.oozeEdgeTimeLimit = global::UnityEngine.Random.Range(8, 15);
+			oozeEdge.oozeEdgeTimeLimit = Random.Range(8, 15);
 			this.oozeEdges.Add(oozeEdge);
 		}
 		for (int l = 0; l < list3.Count; l++)
@@ -8126,7 +8123,7 @@ public class TileInfo : MonoBehaviour
 		this.oozeTiles.Add(new Vector2((float)tileData.posX, (float)tileData.posY));
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallRpcSpillOoze(pos);
+			this.gc.playerAgent.objectMult.RpcSpillOoze(pos);
 		}
 		this.UpdateLiquid(pos, "Ooze");
 		this.UpdateLiquid(new Vector3(pos.x, pos.y + 0.64f, 0f), "Ooze");
@@ -8213,7 +8210,7 @@ public class TileInfo : MonoBehaviour
 		for (int i = 0; i < list.Count; i++)
 		{
 			int num = list[i];
-			int num2 = global::UnityEngine.Random.Range(i, list.Count);
+			int num2 = Random.Range(i, list.Count);
 			list[i] = list[num2];
 			list[num2] = num;
 		}
@@ -8235,81 +8232,78 @@ public class TileInfo : MonoBehaviour
 				if (this.gc.loadLevel.customLevel.levelFeatures[j].Contains("Tracks") && this.gc.loadLevel.customLevel.levelFeatures[j] != "Tracks")
 				{
 					string text = this.gc.loadLevel.customLevel.levelFeatures[j];
-					if (text != null)
+					uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num5 <= 2702573803U)
 					{
-						uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
-						if (num5 <= 2702573803U)
+						if (num5 <= 2635463327U)
 						{
-							if (num5 <= 2635463327U)
+							if (num5 != 2618685708U)
 							{
-								if (num5 != 2618685708U)
+								if (num5 == 2635463327U)
 								{
-									if (num5 == 2635463327U)
+									if (text == "Tracks8")
 									{
-										if (text == "Tracks8")
-										{
-											list2.Add(128);
-										}
-									}
-								}
-								else if (text == "Tracks9")
-								{
-									list2.Add(144);
-								}
-							}
-							else if (num5 != 2685796184U)
-							{
-								if (num5 == 2702573803U)
-								{
-									if (text == "Tracks4")
-									{
-										list2.Add(64);
+										list2.Add(128);
 									}
 								}
 							}
-							else if (text == "Tracks5")
+							else if (text == "Tracks9")
 							{
-								list2.Add(80);
+								list2.Add(144);
 							}
 						}
-						else if (num5 <= 2736129041U)
+						else if (num5 != 2685796184U)
 						{
-							if (num5 != 2719351422U)
+							if (num5 == 2702573803U)
 							{
-								if (num5 == 2736129041U)
+								if (text == "Tracks4")
 								{
-									if (text == "Tracks6")
-									{
-										list2.Add(96);
-									}
+									list2.Add(64);
 								}
 							}
-							else if (text == "Tracks7")
-							{
-								list2.Add(112);
-							}
 						}
-						else if (num5 != 2752906660U)
+						else if (text == "Tracks5")
 						{
-							if (num5 != 2786461898U)
+							list2.Add(80);
+						}
+					}
+					else if (num5 <= 2736129041U)
+					{
+						if (num5 != 2719351422U)
+						{
+							if (num5 == 2736129041U)
 							{
-								if (num5 == 2803239517U)
+								if (text == "Tracks6")
 								{
-									if (text == "Tracks2")
-									{
-										list2.Add(32);
-									}
+									list2.Add(96);
 								}
 							}
-							else if (text == "Tracks3")
+						}
+						else if (text == "Tracks7")
+						{
+							list2.Add(112);
+						}
+					}
+					else if (num5 != 2752906660U)
+					{
+						if (num5 != 2786461898U)
+						{
+							if (num5 == 2803239517U)
 							{
-								list2.Add(48);
+								if (text == "Tracks2")
+								{
+									list2.Add(32);
+								}
 							}
 						}
-						else if (text == "Tracks1")
+						else if (text == "Tracks3")
 						{
-							list2.Add(16);
+							list2.Add(48);
 						}
+					}
+					else if (text == "Tracks1")
+					{
+						list2.Add(16);
 					}
 					num3++;
 					if (num3 > 9)
@@ -8451,14 +8445,14 @@ public class TileInfo : MonoBehaviour
 		for (int i = 0; i < list.Count; i++)
 		{
 			int num = list[i];
-			int num2 = global::UnityEngine.Random.Range(i, list.Count);
+			int num2 = Random.Range(i, list.Count);
 			list[i] = list[num2];
 			list[num2] = num;
 		}
 		for (int j = 0; j < list2.Count; j++)
 		{
 			int num3 = list2[j];
-			int num4 = global::UnityEngine.Random.Range(j, list2.Count);
+			int num4 = Random.Range(j, list2.Count);
 			list2[j] = list2[num4];
 			list2[num4] = num3;
 		}

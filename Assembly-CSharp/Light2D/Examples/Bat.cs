@@ -36,8 +36,8 @@ namespace Light2D.Examples
 
 		private void FindNewFlyTarget()
 		{
-			float num = global::UnityEngine.Random.Range(this.FlyRect.xMin, this.FlyRect.xMax);
-			float num2 = global::UnityEngine.Random.Range(this.FlyRect.yMin, this.FlyRect.yMax);
+			float num = Random.Range(this.FlyRect.xMin, this.FlyRect.xMax);
+			float num2 = Random.Range(this.FlyRect.yMin, this.FlyRect.yMax);
 			this._flyTarget = new Vector2(num, num2);
 		}
 

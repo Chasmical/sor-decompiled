@@ -434,7 +434,7 @@ public class Crusher : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			float num = global::UnityEngine.Random.Range(0f, 0.5f);
+			float num = Random.Range(0f, 0.5f);
 			yield return new WaitForSeconds(num);
 			for (;;)
 			{
@@ -496,7 +496,7 @@ public class Crusher : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "Crush")
+		if (!this.noMoreObjectActions && myAction == "Crush")
 		{
 			this.Crush(causerAgent);
 		}
@@ -685,7 +685,7 @@ public class Crusher : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null && buttonText == "Crush")
+		if (buttonText == "Crush")
 		{
 			this.Crush(this.interactingAgent);
 			base.StopInteraction();
@@ -1235,73 +1235,58 @@ public class Crusher : ObjectReal
 			if (this.state == 1)
 			{
 				string text = base.direction;
-				if (text != null)
+				if (!(text == "N"))
 				{
-					if (!(text == "N"))
+					if (!(text == "S"))
 					{
-						if (!(text == "S"))
+						if (!(text == "E"))
 						{
-							if (!(text == "E"))
+							if (text == "W")
 							{
-								if (text == "W")
-								{
-									float num2 = vector.x - Time.deltaTime * this.crushSpeed;
-									this.tr.position = new Vector3(num2, vector.y, -2f + vector.y * 100f / 100000f);
-								}
-							}
-							else
-							{
-								float num2 = vector.x + Time.deltaTime * this.crushSpeed;
+								float num2 = vector.x - Time.deltaTime * this.crushSpeed;
 								this.tr.position = new Vector3(num2, vector.y, -2f + vector.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							float num2 = vector.y - Time.deltaTime * this.crushSpeed;
-							this.tr.position = new Vector3(vector.x, num2, -2f + num2 * 100f / 100000f);
+							float num2 = vector.x + Time.deltaTime * this.crushSpeed;
+							this.tr.position = new Vector3(num2, vector.y, -2f + vector.y * 100f / 100000f);
 						}
 					}
 					else
 					{
-						float num2 = vector.y + Time.deltaTime * this.crushSpeed;
+						float num2 = vector.y - Time.deltaTime * this.crushSpeed;
 						this.tr.position = new Vector3(vector.x, num2, -2f + num2 * 100f / 100000f);
 					}
+				}
+				else
+				{
+					float num2 = vector.y + Time.deltaTime * this.crushSpeed;
+					this.tr.position = new Vector3(vector.x, num2, -2f + num2 * 100f / 100000f);
 				}
 				vector = this.tr.position;
 				this.dangerHelper.tr.position = this.dangerHelperPosition;
 				text = base.direction;
-				if (text != null)
+				if (!(text == "N"))
 				{
-					if (!(text == "N"))
+					if (!(text == "S"))
 					{
-						if (!(text == "S"))
+						if (!(text == "E"))
 						{
-							if (!(text == "E"))
+							if (text == "W")
 							{
-								if (text == "W")
+								if (vector.x <= this.finalPosition.x)
 								{
-									if (vector.x <= this.finalPosition.x)
-									{
-										this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
-										vector = this.tr.position;
-										this.state = 2;
-										this.damageOnTouch = false;
-										this.gc.audioHandler.Stop(this, "PushTrap");
-										this.gc.audioHandler.Play(this, "PushTrapHitWall");
-									}
+									this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
+									vector = this.tr.position;
+									this.state = 2;
+									this.damageOnTouch = false;
+									this.gc.audioHandler.Stop(this, "PushTrap");
+									this.gc.audioHandler.Play(this, "PushTrapHitWall");
 								}
 							}
-							else if (vector.x >= this.finalPosition.x)
-							{
-								this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
-								vector = this.tr.position;
-								this.state = 2;
-								this.damageOnTouch = false;
-								this.gc.audioHandler.Stop(this, "PushTrap");
-								this.gc.audioHandler.Play(this, "PushTrapHitWall");
-							}
 						}
-						else if (vector.y <= this.finalPosition.y)
+						else if (vector.x >= this.finalPosition.x)
 						{
 							this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
 							vector = this.tr.position;
@@ -1311,7 +1296,7 @@ public class Crusher : ObjectReal
 							this.gc.audioHandler.Play(this, "PushTrapHitWall");
 						}
 					}
-					else if (vector.y >= this.finalPosition.y)
+					else if (vector.y <= this.finalPosition.y)
 					{
 						this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
 						vector = this.tr.position;
@@ -1320,6 +1305,15 @@ public class Crusher : ObjectReal
 						this.gc.audioHandler.Stop(this, "PushTrap");
 						this.gc.audioHandler.Play(this, "PushTrapHitWall");
 					}
+				}
+				else if (vector.y >= this.finalPosition.y)
+				{
+					this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
+					vector = this.tr.position;
+					this.state = 2;
+					this.damageOnTouch = false;
+					this.gc.audioHandler.Stop(this, "PushTrap");
+					this.gc.audioHandler.Play(this, "PushTrapHitWall");
 				}
 				float num3 = 0f;
 				if (base.direction == "N")
@@ -1360,7 +1354,7 @@ public class Crusher : ObjectReal
 					this.stateTime += Time.deltaTime;
 					if (this.stateTime <= 2f)
 					{
-						goto IL_1039;
+						goto IL_101D;
 					}
 					this.state = 3;
 					this.stateTime = 0f;
@@ -1375,85 +1369,79 @@ public class Crusher : ObjectReal
 								Agent agent3 = (Agent)playfieldObject;
 							}
 						}
-						goto IL_1039;
+						goto IL_101D;
 					}
 				}
 				if (this.state == 3)
 				{
 					string text = base.direction;
-					if (text != null)
+					if (!(text == "N"))
 					{
-						if (!(text == "N"))
+						if (!(text == "S"))
 						{
-							if (!(text == "S"))
+							if (!(text == "E"))
 							{
-								if (!(text == "E"))
+								if (text == "W")
 								{
-									if (text == "W")
-									{
-										float num4 = vector.x + Time.deltaTime * this.crushSpeed;
-										this.tr.position = new Vector3(num4, vector.y, -2f + vector.y * 100f / 100000f);
-									}
-								}
-								else
-								{
-									float num4 = vector.x - Time.deltaTime * this.crushSpeed;
+									float num4 = vector.x + Time.deltaTime * this.crushSpeed;
 									this.tr.position = new Vector3(num4, vector.y, -2f + vector.y * 100f / 100000f);
 								}
 							}
 							else
 							{
-								float num4 = vector.y + Time.deltaTime * this.crushSpeed;
-								this.tr.position = new Vector3(vector.x, num4, -2f + num4 * 100f / 100000f);
+								float num4 = vector.x - Time.deltaTime * this.crushSpeed;
+								this.tr.position = new Vector3(num4, vector.y, -2f + vector.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							float num4 = vector.y - Time.deltaTime * this.crushSpeed;
+							float num4 = vector.y + Time.deltaTime * this.crushSpeed;
 							this.tr.position = new Vector3(vector.x, num4, -2f + num4 * 100f / 100000f);
 						}
+					}
+					else
+					{
+						float num4 = vector.y - Time.deltaTime * this.crushSpeed;
+						this.tr.position = new Vector3(vector.x, num4, -2f + num4 * 100f / 100000f);
 					}
 					vector = this.tr.position;
 					this.dangerHelper.tr.position = this.dangerHelperPosition;
 					text = base.direction;
-					if (text != null)
+					if (!(text == "N"))
 					{
-						if (!(text == "N"))
+						if (!(text == "S"))
 						{
-							if (!(text == "S"))
+							if (!(text == "E"))
 							{
-								if (!(text == "E"))
+								if (text == "W")
 								{
-									if (text == "W")
+									if (vector.x >= this.originalPosition.x)
 									{
-										if (vector.x >= this.originalPosition.x)
-										{
-											this.tr.position = this.originalPosition;
-											vector = this.tr.position;
-											this.state = 0;
-										}
+										this.tr.position = this.originalPosition;
+										vector = this.tr.position;
+										this.state = 0;
 									}
 								}
-								else if (vector.x <= this.originalPosition.x)
-								{
-									this.tr.position = this.originalPosition;
-									vector = this.tr.position;
-									this.state = 0;
-								}
 							}
-							else if (vector.y >= this.originalPosition.y)
+							else if (vector.x <= this.originalPosition.x)
 							{
 								this.tr.position = this.originalPosition;
 								vector = this.tr.position;
 								this.state = 0;
 							}
 						}
-						else if (vector.y <= this.originalPosition.y)
+						else if (vector.y >= this.originalPosition.y)
 						{
 							this.tr.position = this.originalPosition;
 							vector = this.tr.position;
 							this.state = 0;
 						}
+					}
+					else if (vector.y <= this.originalPosition.y)
+					{
+						this.tr.position = this.originalPosition;
+						vector = this.tr.position;
+						this.state = 0;
 					}
 					float num5 = 0f;
 					if (base.direction == "N")
@@ -1493,7 +1481,7 @@ public class Crusher : ObjectReal
 				}
 			}
 		}
-		IL_1039:
+		IL_101D:
 		if (this.state != 0 && !base.destroyed && !this.destroying && !this.rogueVisionInvisible)
 		{
 			this.crusherCoilRenderer.enabled = true;

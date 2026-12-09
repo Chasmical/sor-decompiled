@@ -140,74 +140,71 @@ public class FireHydrant : ObjectReal
 	{
 		float num = 0f;
 		string direction = base.direction;
-		if (direction != null)
+		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(direction);
+		if (num2 <= 1778557231U)
 		{
-			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(direction);
-			if (num2 <= 1778557231U)
+			if (num2 <= 937851900U)
 			{
-				if (num2 <= 937851900U)
+				if (num2 != 702965234U)
 				{
-					if (num2 != 702965234U)
+					if (num2 == 937851900U)
 					{
-						if (num2 == 937851900U)
+						if (direction == "NE")
 						{
-							if (direction == "NE")
-							{
-								num = 315f;
-							}
-						}
-					}
-					else if (direction == "NW")
-					{
-						num = 45f;
-					}
-				}
-				else if (num2 != 1543670565U)
-				{
-					if (num2 == 1778557231U)
-					{
-						if (direction == "SW")
-						{
-							num = 135f;
+							num = 315f;
 						}
 					}
 				}
-				else if (direction == "SE")
+				else if (direction == "NW")
 				{
-					num = 225f;
+					num = 45f;
 				}
 			}
-			else if (num2 <= 3406561745U)
+			else if (num2 != 1543670565U)
 			{
-				if (num2 != 3222007936U)
+				if (num2 == 1778557231U)
 				{
-					if (num2 == 3406561745U)
+					if (direction == "SW")
 					{
-						if (direction == "N")
-						{
-							num = 0f;
-						}
-					}
-				}
-				else if (direction == "E")
-				{
-					num = 270f;
-				}
-			}
-			else if (num2 != 3524005078U)
-			{
-				if (num2 == 3591115554U)
-				{
-					if (direction == "S")
-					{
-						num = 180f;
+						num = 135f;
 					}
 				}
 			}
-			else if (direction == "W")
+			else if (direction == "SE")
 			{
-				num = 90f;
+				num = 225f;
 			}
+		}
+		else if (num2 <= 3406561745U)
+		{
+			if (num2 != 3222007936U)
+			{
+				if (num2 == 3406561745U)
+				{
+					if (direction == "N")
+					{
+						num = 0f;
+					}
+				}
+			}
+			else if (direction == "E")
+			{
+				num = 270f;
+			}
+		}
+		else if (num2 != 3524005078U)
+		{
+			if (num2 == 3591115554U)
+			{
+				if (direction == "S")
+				{
+					num = 180f;
+				}
+			}
+		}
+		else if (direction == "W")
+		{
+			num = 90f;
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -377,7 +374,7 @@ public class FireHydrant : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null && buttonText == "RefillWaterCannon")
+		if (buttonText == "RefillWaterCannon")
 		{
 			this.RefillWaterCannon();
 			base.StopInteraction();
@@ -648,7 +645,7 @@ public class FireHydrant : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null && myAction == "BreakHydrant")
+		if (!this.noMoreObjectActions && myAction == "BreakHydrant")
 		{
 			base.direction = extraString;
 			this.BreakHydrant();
@@ -759,74 +756,71 @@ public class FireHydrant : ObjectReal
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Water, this);
 				float num = 0f;
 				string direction = base.direction;
-				if (direction != null)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(direction);
+				if (num2 <= 1778557231U)
 				{
-					uint num2 = <PrivateImplementationDetails>.ComputeStringHash(direction);
-					if (num2 <= 1778557231U)
+					if (num2 <= 937851900U)
 					{
-						if (num2 <= 937851900U)
+						if (num2 != 702965234U)
 						{
-							if (num2 != 702965234U)
+							if (num2 == 937851900U)
 							{
-								if (num2 == 937851900U)
+								if (direction == "NE")
 								{
-									if (direction == "NE")
-									{
-										num = 315f;
-									}
-								}
-							}
-							else if (direction == "NW")
-							{
-								num = 45f;
-							}
-						}
-						else if (num2 != 1543670565U)
-						{
-							if (num2 == 1778557231U)
-							{
-								if (direction == "SW")
-								{
-									num = 135f;
+									num = 315f;
 								}
 							}
 						}
-						else if (direction == "SE")
+						else if (direction == "NW")
 						{
-							num = 225f;
+							num = 45f;
 						}
 					}
-					else if (num2 <= 3406561745U)
+					else if (num2 != 1543670565U)
 					{
-						if (num2 != 3222007936U)
+						if (num2 == 1778557231U)
 						{
-							if (num2 == 3406561745U)
+							if (direction == "SW")
 							{
-								if (direction == "N")
-								{
-									num = 0f;
-								}
-							}
-						}
-						else if (direction == "E")
-						{
-							num = 270f;
-						}
-					}
-					else if (num2 != 3524005078U)
-					{
-						if (num2 == 3591115554U)
-						{
-							if (direction == "S")
-							{
-								num = 180f;
+								num = 135f;
 							}
 						}
 					}
-					else if (direction == "W")
+					else if (direction == "SE")
 					{
-						num = 90f;
+						num = 225f;
 					}
+				}
+				else if (num2 <= 3406561745U)
+				{
+					if (num2 != 3222007936U)
+					{
+						if (num2 == 3406561745U)
+						{
+							if (direction == "N")
+							{
+								num = 0f;
+							}
+						}
+					}
+					else if (direction == "E")
+					{
+						num = 270f;
+					}
+				}
+				else if (num2 != 3524005078U)
+				{
+					if (num2 == 3591115554U)
+					{
+						if (direction == "S")
+						{
+							num = 180f;
+						}
+					}
+				}
+				else if (direction == "W")
+				{
+					num = 90f;
 				}
 				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 				bullet.movement.MoveForwardTransform(0.16f);

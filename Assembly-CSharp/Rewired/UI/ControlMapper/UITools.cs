@@ -55,7 +55,7 @@ namespace Rewired.UI.ControlMapper
 				Debug.LogError(name + " prefab is null!");
 				return null;
 			}
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(prefab);
 			if (!string.IsNullOrEmpty(name))
 			{
 				gameObject.name = name;

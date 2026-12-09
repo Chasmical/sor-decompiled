@@ -5,14 +5,30 @@ using Rewired.Platforms;
 using Rewired.Utils;
 using Rewired.Utils.Interfaces;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Rewired
 {
 	[EditorBrowsable(EditorBrowsableState.Never)]
+	[AddComponentMenu("Rewired/Input Manager")]
 	public sealed class InputManager : InputManager_Base
 	{
+		private bool ignoreRecompile;
+
+		protected override void OnInitialized()
+		{
+			this.SubscribeEvents();
+		}
+
+		protected override void OnDeinitialized()
+		{
+			this.UnsubscribeEvents();
+		}
+
 		protected override void DetectPlatform()
 		{
+			this.scriptingBackend = ScriptingBackend.Mono;
+			this.scriptingAPILevel = ScriptingAPILevel.Net20;
 			this.editorPlatform = EditorPlatform.None;
 			this.platform = Platform.Unknown;
 			this.webplayerPlatform = WebplayerPlatform.None;
@@ -26,6 +42,8 @@ namespace Rewired
 				string empty2 = string.Empty;
 			}
 			this.platform = Platform.Windows;
+			this.scriptingBackend = ScriptingBackend.Mono;
+			this.scriptingAPILevel = ScriptingAPILevel.NetStandard20;
 		}
 
 		protected override void CheckRecompile()
@@ -40,6 +58,22 @@ namespace Rewired
 		private bool CheckDeviceName(string searchPattern, string deviceName, string deviceModel)
 		{
 			return Regex.IsMatch(deviceName, searchPattern, RegexOptions.IgnoreCase) || Regex.IsMatch(deviceModel, searchPattern, RegexOptions.IgnoreCase);
+		}
+
+		private void SubscribeEvents()
+		{
+			this.UnsubscribeEvents();
+			SceneManager.sceneLoaded += this.OnSceneLoaded;
+		}
+
+		private void UnsubscribeEvents()
+		{
+			SceneManager.sceneLoaded -= this.OnSceneLoaded;
+		}
+
+		private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+		{
+			base.OnSceneLoaded();
 		}
 	}
 }

@@ -350,7 +350,15 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.usingEosMatchmaking)
+		{
+			if (this.gc.networkManagerUWP.eosLobby != null)
+			{
+				this.gc.networkManagerUWP.eosLobby.LeaveLobby();
+				return;
+			}
+		}
+		else if (this.gc.sessionDataBig.usingSteam)
 		{
 			SteamMatchmaking.LeaveLobby((CSteamID)id);
 		}
@@ -403,7 +411,15 @@ public class SteamGog : MonoBehaviour
 			}
 			return;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.usingEosMatchmaking)
+		{
+			if (this.gc.networkManagerUWP.eosLobby != null)
+			{
+				this.gc.networkManagerUWP.eosLobby.FindLobbies(100U, null);
+				return;
+			}
+		}
+		else if (this.gc.sessionDataBig.usingSteam)
 		{
 			SteamMatchmaking.RequestLobbyList();
 		}
@@ -890,33 +906,31 @@ public class SteamGog : MonoBehaviour
 				}
 				foreach (PublishedFileId_t publishedFileId_t in array)
 				{
-					string text2 = "Workshop File Info: ";
-					ulong publishedFileId = publishedFileId_t.m_PublishedFileId;
-					Debug.Log(text2 + publishedFileId.ToString() + " - " + SteamUGC.GetItemState(publishedFileId_t).ToString());
+					Debug.Log("Workshop File Info: " + publishedFileId_t.m_PublishedFileId.ToString() + " - " + SteamUGC.GetItemState(publishedFileId_t).ToString());
 					ulong num;
-					string text3;
+					string text2;
 					uint num2;
-					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text3, 1024U, out num2);
+					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text2, 1024U, out num2);
 					Debug.Log(string.Concat(new string[]
 					{
 						"Workshop File Info 2: ",
 						num.ToString(),
 						" - ",
-						text3,
+						text2,
 						" - ",
 						num2.ToString()
 					}));
-					FileInfo[] files = new DirectoryInfo(text3).GetFiles();
+					FileInfo[] files = new DirectoryInfo(text2).GetFiles();
 					FileInfo fileInfo = null;
 					if (files.Length != 0)
 					{
-						string text4 = "";
-						string text5 = "/CampaignDownloads/";
+						string text3 = "";
+						string text4 = "/CampaignDownloads/";
 						foreach (FileInfo fileInfo2 in files)
 						{
 							if (fileInfo2.Name.Contains(".dat"))
 							{
-								text4 = fileInfo2.Name;
+								text3 = fileInfo2.Name;
 								BinaryFormatter binaryFormatter = new BinaryFormatter();
 								FileStream fileStream = fileInfo2.OpenRead();
 								try
@@ -928,7 +942,7 @@ public class SteamGog : MonoBehaviour
 									try
 									{
 										fileStream = fileInfo2.OpenRead();
-										text5 = "/ChunkPackDownloads/";
+										text4 = "/ChunkPackDownloads/";
 										try
 										{
 											ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
@@ -936,13 +950,13 @@ public class SteamGog : MonoBehaviour
 										catch
 										{
 											fileStream = fileInfo2.OpenRead();
-											text5 = "/CloudData/Characters/";
+											text4 = "/CloudData/Characters/";
 											SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 										}
 									}
 									catch
 									{
-										text5 = "";
+										text4 = "";
 									}
 								}
 								fileInfo = fileInfo2;
@@ -950,45 +964,45 @@ public class SteamGog : MonoBehaviour
 								break;
 							}
 						}
-						if (text5 == "")
+						if (text4 == "")
 						{
 							Debug.LogError("Couldn't figure out file type");
 						}
-						else if (text4 == "")
+						else if (text3 == "")
 						{
 							Debug.LogError("Couldn't find .dat file");
 						}
 						else
 						{
-							text4 = fileInfo.Name.Replace(".dat", "");
-							if (!Directory.Exists(text + text5))
+							text3 = fileInfo.Name.Replace(".dat", "");
+							if (!Directory.Exists(text + text4))
 							{
-								Directory.CreateDirectory(text + text5);
+								Directory.CreateDirectory(text + text4);
 							}
-							string text6 = text + text5 + text4 + "/";
-							if (!Directory.Exists(text6))
+							string text5 = text + text4 + text3 + "/";
+							if (!Directory.Exists(text5))
 							{
-								Directory.CreateDirectory(text6);
+								Directory.CreateDirectory(text5);
 							}
 							foreach (FileInfo fileInfo3 in files)
 							{
 								bool flag = false;
 								try
 								{
-									flag = File.GetLastWriteTime(text3 + "/" + fileInfo3.Name) == File.GetLastWriteTime(text6 + fileInfo3.Name);
+									flag = File.GetLastWriteTime(text2 + "/" + fileInfo3.Name) == File.GetLastWriteTime(text5 + fileInfo3.Name);
 								}
 								catch
 								{
 								}
 								if (!flag)
 								{
-									File.Copy(text3 + "/" + fileInfo3.Name, text6 + fileInfo3.Name, true);
-									Debug.Log(string.Concat(new string[] { "Copied ", text3, "/", fileInfo3.Name, " to ", text6, fileInfo3.Name }));
-									Debug.Log(File.GetLastWriteTime(text3 + "/" + fileInfo3.Name).ToString() + " - " + File.GetLastWriteTime(text6 + fileInfo3.Name).ToString());
+									File.Copy(text2 + "/" + fileInfo3.Name, text5 + fileInfo3.Name, true);
+									Debug.Log(string.Concat(new string[] { "Copied ", text2, "/", fileInfo3.Name, " to ", text5, fileInfo3.Name }));
+									Debug.Log(File.GetLastWriteTime(text2 + "/" + fileInfo3.Name).ToString() + " - " + File.GetLastWriteTime(text5 + fileInfo3.Name).ToString());
 								}
 								else
 								{
-									Debug.Log(string.Concat(new string[] { "Files Match: ", text3, "/", fileInfo3.Name, " and ", text6, fileInfo3.Name }));
+									Debug.Log(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo3.Name, " and ", text5, fileInfo3.Name }));
 								}
 							}
 						}

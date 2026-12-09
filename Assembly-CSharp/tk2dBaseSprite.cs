@@ -685,7 +685,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 			this.boxCollider2D = base.GetComponent<BoxCollider2D>();
 			if (this.boxCollider2D != null)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.boxCollider2D, true);
+				Object.DestroyImmediate(this.boxCollider2D, true);
 			}
 			this.boxCollider = base.GetComponent<BoxCollider>();
 			if (this.boxCollider == null)
@@ -699,7 +699,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 			this.boxCollider = base.GetComponent<BoxCollider>();
 			if (this.boxCollider != null)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.boxCollider, true);
+				Object.DestroyImmediate(this.boxCollider, true);
 			}
 			this.boxCollider2D = base.GetComponent<BoxCollider2D>();
 			if (this.boxCollider2D == null)

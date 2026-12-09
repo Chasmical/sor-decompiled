@@ -178,7 +178,7 @@ public class ItemHitbox : MonoBehaviour
 		{
 			text = "Mayor";
 		}
-		string text2 = this.item.wallType + text + "Wreckage" + (global::UnityEngine.Random.Range(0, 5) + 1).ToString();
+		string text2 = this.item.wallType + text + "Wreckage" + (Random.Range(0, 5) + 1).ToString();
 		this.item.itemImageReal.SetSprite(this.item.itemImageReal.GetSpriteIdByName(text2));
 		Transform transform = base.transform;
 		if (this.item.gc.tileInfo.IsOverlapping(transform.position, "Hole") || this.item.gc.tileInfo.IsOverlapping(transform.position, "Water"))

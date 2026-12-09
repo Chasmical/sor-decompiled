@@ -21,10 +21,10 @@ public class ChunkLoad : MonoBehaviour
 		this.gc = GameController.gameController;
 		if (ChunkLoad.chunkLoad != this && ChunkLoad.chunkLoad != null)
 		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 			return;
 		}
 		ChunkLoad.chunkLoad = this;
-		global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+		Object.DontDestroyOnLoad(base.gameObject);
 	}
 }

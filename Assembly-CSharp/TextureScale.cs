@@ -88,7 +88,7 @@ public class TextureScale
 				TextureScale.PointScale(threadData2);
 			}
 		}
-		tex.Resize(newWidth, newHeight);
+		tex.Reinitialize(newWidth, newHeight);
 		tex.SetPixels(TextureScale.newColors);
 		tex.Apply();
 		TextureScale.texColors = null;

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Counter : ObjectReal
 {
@@ -11,7 +11,7 @@ public class Counter : ObjectReal
 
 	public string modifiedCounterSprite;
 
-	public NetworkInstanceId counterAgentID
+	public uint counterAgentID
 	{
 		get
 		{
@@ -37,9 +37,9 @@ public class Counter : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		if (this.counterAgentID != NetworkInstanceId.Invalid)
+		if (this.counterAgentID != 0U)
 		{
-			this.counterAgentID = NetworkInstanceId.Invalid;
+			this.counterAgentID = 0U;
 		}
 		this.setFirstSprite = false;
 		this.changedSprite = false;
@@ -137,7 +137,7 @@ public class Counter : ObjectReal
 			{
 				base.StartCoroutine(this.SetCounterDelay());
 			}
-			if (this.counterAgentID != NetworkInstanceId.Invalid)
+			if (this.counterAgentID != 0U)
 			{
 				base.StartCoroutine(this.WaitForCounterAgentSpawn());
 			}
@@ -177,10 +177,10 @@ public class Counter : ObjectReal
 		bool counterAgentSpawned = false;
 		do
 		{
-			GameObject gameObject = ClientScene.FindLocalObject(this.counterAgentID);
-			if (gameObject != null)
+			GameObject objectFromNetID = this.gc.GetObjectFromNetID(this.counterAgentID);
+			if (objectFromNetID != null)
 			{
-				this.counterAgent = gameObject.GetComponent<Agent>();
+				this.counterAgent = objectFromNetID.GetComponent<Agent>();
 				counterAgentSpawned = true;
 			}
 			yield return new WaitForSeconds(0.1f);

@@ -333,7 +333,7 @@ namespace EnhancedUI.EnhancedScroller
 			EnhancedScrollerCellView enhancedScrollerCellView = this._GetRecycledCellView(cellPrefab);
 			if (enhancedScrollerCellView == null)
 			{
-				enhancedScrollerCellView = global::UnityEngine.Object.Instantiate<GameObject>(cellPrefab.gameObject).GetComponent<EnhancedScrollerCellView>();
+				enhancedScrollerCellView = Object.Instantiate<GameObject>(cellPrefab.gameObject).GetComponent<EnhancedScrollerCellView>();
 				enhancedScrollerCellView.transform.SetParent(this._container);
 				enhancedScrollerCellView.transform.localPosition = Vector3.zero;
 				enhancedScrollerCellView.transform.localRotation = Quaternion.identity;
@@ -389,7 +389,7 @@ namespace EnhancedUI.EnhancedScroller
 		{
 			for (int i = 0; i < this._activeCellViews.Count; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this._activeCellViews[i].gameObject);
+				Object.DestroyImmediate(this._activeCellViews[i].gameObject);
 			}
 			this._activeCellViews.Clear();
 		}
@@ -398,7 +398,7 @@ namespace EnhancedUI.EnhancedScroller
 		{
 			for (int i = 0; i < this._recycledCellViews.Count; i++)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this._recycledCellViews[i].gameObject);
+				Object.DestroyImmediate(this._recycledCellViews[i].gameObject);
 			}
 			this._recycledCellViews.Clear();
 		}
@@ -856,7 +856,7 @@ namespace EnhancedUI.EnhancedScroller
 			this._scrollRectTransform = this._scrollRect.GetComponent<RectTransform>();
 			if (this._scrollRect.content != null)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this._scrollRect.content.gameObject);
+				Object.DestroyImmediate(this._scrollRect.content.gameObject);
 			}
 			GameObject gameObject = new GameObject("Container", new Type[] { typeof(RectTransform) });
 			gameObject.transform.SetParent(this._scrollRectTransform);

@@ -722,7 +722,7 @@ public class CameraScript : MonoBehaviour
 				if (Time.timeScale != 0f)
 				{
 					this.shakeHelper.localPosition = Vector2.zero;
-					this.shakeHelper.rotation = Quaternion.Euler(0f, 0f, (float)global::UnityEngine.Random.Range(0, 360));
+					this.shakeHelper.rotation = Quaternion.Euler(0f, 0f, (float)Random.Range(0, 360));
 					this.shakeHelper.Translate(Vector2.up * 1f, Space.Self);
 					this.tr.localPosition = this.shakeHelper.localPosition * offset * this.shakeTime * 0.01f;
 					Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, this.cameraZPos);

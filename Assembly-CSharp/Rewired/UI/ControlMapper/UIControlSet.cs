@@ -44,11 +44,11 @@ namespace Rewired.UI.ControlMapper
 
 		public UISliderControl CreateSlider(GameObject prefab, Sprite icon, float minValue, float maxValue, Action<int, float> valueChangedCallback, Action<int> cancelCallback)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(prefab);
 			UISliderControl control = gameObject.GetComponent<UISliderControl>();
 			if (control == null)
 			{
-				global::UnityEngine.Object.Destroy(gameObject);
+				Object.Destroy(gameObject);
 				Debug.LogError("Prefab missing UISliderControl component!");
 				return null;
 			}

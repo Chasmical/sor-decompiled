@@ -134,8 +134,8 @@ namespace UnityStandardAssets.ImageEffects
 			{
 				for (float num8 = 0f; num8 < 1f; num8 += num5)
 				{
-					float num9 = global::UnityEngine.Random.Range(0f, 1f);
-					float num10 = global::UnityEngine.Random.Range(0f, 1f);
+					float num9 = Random.Range(0f, 1f);
+					float num10 = Random.Range(0f, 1f);
 					num9 = Mathf.Floor(num9 * num) / num;
 					num10 = Mathf.Floor(num10 * num) / num;
 					float num11 = 1f / num;

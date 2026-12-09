@@ -1,0 +1,54 @@
+﻿using System;
+using System.Runtime.InteropServices;
+
+namespace Epic.OnlineServices.Lobby
+{
+	[StructLayout(LayoutKind.Sequential, Pack = 8)]
+	internal struct DestroyLobbyOptionsInternal : ISettable<DestroyLobbyOptions>, IDisposable
+	{
+		private int m_ApiVersion;
+
+		private IntPtr m_LocalUserId;
+
+		private IntPtr m_LobbyId;
+
+		public ProductUserId LocalUserId
+		{
+			set
+			{
+				Helper.Set(value, ref this.m_LocalUserId);
+			}
+		}
+
+		public Utf8String LobbyId
+		{
+			set
+			{
+				Helper.Set(value, ref this.m_LobbyId);
+			}
+		}
+
+		public void Set(ref DestroyLobbyOptions other)
+		{
+			this.m_ApiVersion = 1;
+			this.LocalUserId = other.LocalUserId;
+			this.LobbyId = other.LobbyId;
+		}
+
+		public void Set(ref DestroyLobbyOptions? other)
+		{
+			if (other != null)
+			{
+				this.m_ApiVersion = 1;
+				this.LocalUserId = other.Value.LocalUserId;
+				this.LobbyId = other.Value.LobbyId;
+			}
+		}
+
+		public void Dispose()
+		{
+			Helper.Dispose(ref this.m_LocalUserId);
+			Helper.Dispose(ref this.m_LobbyId);
+		}
+	}
+}

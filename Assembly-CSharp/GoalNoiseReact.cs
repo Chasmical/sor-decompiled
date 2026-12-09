@@ -272,7 +272,7 @@ public class GoalNoiseReact : Goal
 				if (!flag)
 				{
 					GoalPause goalPause2 = new GoalPause();
-					goalPause2.pauseTime = global::UnityEngine.Random.Range(0.5f, 1.5f);
+					goalPause2.pauseTime = Random.Range(0.5f, 1.5f);
 					this.brain.AddSubgoal(this, goalPause2);
 				}
 				else
@@ -324,7 +324,7 @@ public class GoalNoiseReact : Goal
 				if (!flag)
 				{
 					GoalPause goalPause4 = new GoalPause();
-					goalPause4.pauseTime = global::UnityEngine.Random.Range(0.5f, 1.5f);
+					goalPause4.pauseTime = Random.Range(0.5f, 1.5f);
 					this.brain.AddSubgoal(this, goalPause4);
 				}
 				else
@@ -414,7 +414,7 @@ public class GoalNoiseReact : Goal
 				goalRotateToPosition.pos = vector;
 				this.brain.AddSubgoal(this, goalRotateToPosition);
 				GoalPause goalPause = new GoalPause();
-				goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 0.8f);
+				goalPause.pauseTime = Random.Range(0.5f, 0.8f);
 				this.brain.AddSubgoal(this, goalPause);
 				relationship.lastSawPosition = vector;
 				this.crimeInvestigation = 2;
@@ -437,7 +437,7 @@ public class GoalNoiseReact : Goal
 					goalPathToLastSawAgent2.pathToAgent = this.noise.searchAgentSource;
 					this.brain.AddSubgoal(this, goalPathToLastSawAgent2);
 					GoalPause goalPause2 = new GoalPause();
-					goalPause2.pauseTime = global::UnityEngine.Random.Range(0.5f, 0.8f);
+					goalPause2.pauseTime = Random.Range(0.5f, 0.8f);
 					this.brain.AddSubgoal(this, goalPause2);
 					relationship.lastSawPosition = vector2;
 					this.numSearches--;

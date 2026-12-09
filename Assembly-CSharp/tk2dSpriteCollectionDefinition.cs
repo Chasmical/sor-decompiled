@@ -26,7 +26,7 @@ public class tk2dSpriteCollectionDefinition
 
 	public float anchorY;
 
-	public global::UnityEngine.Object overrideMesh;
+	public Object overrideMesh;
 
 	public bool doubleSidedSprite;
 

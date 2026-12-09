@@ -2,9 +2,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using Light2D;
+using Mirror;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 public class LoadLevel : MonoBehaviour
@@ -520,10 +520,10 @@ public class LoadLevel : MonoBehaviour
 		List<string> list2 = new List<string>();
 		if (this.gc.playerAgent.oma.serverVersion.Contains("Cpk^") || this.gc.playerAgent.oma.serverVersion.Contains("Cpk#"))
 		{
-			string[] array = text.Split(new char[] { '^' });
+			string[] array = text.Split('^', StringSplitOptions.None);
 			if (this.gc.usingUNetMatchmaking)
 			{
-				array = text.Split(new char[] { '#' });
+				array = text.Split('#', StringSplitOptions.None);
 			}
 			text = array[0];
 			try
@@ -554,19 +554,19 @@ public class LoadLevel : MonoBehaviour
 					list.Add(array[i]);
 					list2.Add(array[i + 1]);
 				}
-				goto IL_040E;
+				goto IL_03EE;
 			}
 			catch
 			{
-				goto IL_040E;
+				goto IL_03EE;
 			}
 		}
 		if (this.gc.playerAgent.oma.serverVersion.Contains("^") || this.gc.playerAgent.oma.serverVersion.Contains("#"))
 		{
-			string[] array2 = text.Split(new char[] { '^' });
+			string[] array2 = text.Split('^', StringSplitOptions.None);
 			if (this.gc.usingUNetMatchmaking)
 			{
-				array2 = text.Split(new char[] { '#' });
+				array2 = text.Split('#', StringSplitOptions.None);
 			}
 			text = array2[0];
 			try
@@ -591,7 +591,7 @@ public class LoadLevel : MonoBehaviour
 			{
 			}
 		}
-		IL_040E:
+		IL_03EE:
 		if (text != this.gc.version)
 		{
 			this.QuitToMainMenu("WrongVersion");
@@ -695,7 +695,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (this.customCampaign == null)
 			{
-				goto IL_0A05;
+				goto IL_09E5;
 			}
 			try
 			{
@@ -709,11 +709,11 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionDataBig.useCustomLevelChunks = true;
 					this.LoadChunkListBasic();
 				}
-				goto IL_0A05;
+				goto IL_09E5;
 			}
 			catch
 			{
-				goto IL_0A05;
+				goto IL_09E5;
 			}
 		}
 		if (text2 == "Cpk")
@@ -756,7 +756,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.useCustomLevelChunks = true;
 			this.LoadChunkListBasic();
 		}
-		IL_0A05:
+		IL_09E5:
 		if (this.gc.playerAgent.oma.serverInitiallyFull)
 		{
 			this.QuitToMainMenu("ServerFull");
@@ -776,7 +776,7 @@ public class LoadLevel : MonoBehaviour
 		if (!this.gc.sessionData.gotData || this.gc.sessionDataBig.restoringGame)
 		{
 			Debug.Log("Client - CmdRetrieveUsedChunks");
-			this.gc.playerAgent.objectMult.CallCmdRetrieveUsedChunks();
+			this.gc.playerAgent.objectMult.CmdRetrieveUsedChunks();
 			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryRetrieveUsedChunks(this.gc.playerAgent));
 			return;
 		}
@@ -834,7 +834,7 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedLetter = this.gc.sessionDataBig.dailyRunSeed;
 				Debug.Log("Letter Seed: " + this.gc.sessionDataBig.dailyRunSeed);
 				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 			}
 			else if (this.gc.sessionDataBig.userSetSeed != "" && this.gc.sessionDataBig.userSetSeed != null)
 			{
@@ -842,13 +842,13 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedLetter = this.gc.sessionDataBig.userSetSeed;
 				Debug.Log("Letter Seed: " + this.gc.sessionDataBig.userSetSeed);
 				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 			}
 			else if (this.gc.seedNum != 0)
 			{
 				this.randomSeedNum = this.gc.seedNum;
 				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 			}
 			else if (this.gc.seedString != "")
 			{
@@ -860,27 +860,27 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedLetter = this.gc.seedString;
 				Debug.Log("Letter Seed: " + this.gc.seedString);
 				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 			}
 			else
 			{
 				string text = "";
 				for (int l = 0; l < 8; l++)
 				{
-					int num = global::UnityEngine.Random.Range(0, 26);
+					int num = Random.Range(0, 26);
 					text += ((char)(97 + num)).ToString();
 				}
 				this.randomSeedLetter = text;
 				this.randomSeedNum = text.GetHashCode();
 				Debug.Log("Letter Seed: " + this.randomSeedLetter);
 				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 			}
 		}
 		else if (!this.gc.serverPlayer)
 		{
 			Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-			global::UnityEngine.Random.InitState(this.randomSeedNum);
+			Random.InitState(this.randomSeedNum);
 			Debug.Log("HEEERE3");
 		}
 		else
@@ -892,14 +892,14 @@ public class LoadLevel : MonoBehaviour
 			}
 			Debug.Log("Letter Seed: " + this.randomSeedLetter);
 			Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
-			global::UnityEngine.Random.InitState(this.randomSeedNum);
+			Random.InitState(this.randomSeedNum);
 			Debug.Log("HEEERE4");
 		}
 		if (this.gc.streamingWorld && this.gc.seedString == "abc")
 		{
 			this.randomSeedNum = 96355;
 			this.randomSeedLetter = this.gc.seedString;
-			global::UnityEngine.Random.InitState(this.randomSeedNum);
+			Random.InitState(this.randomSeedNum);
 		}
 		Debug.Log("RANDOM SEED: " + this.randomSeedLetter + " - " + this.randomSeedNum.ToString());
 		Debug.Log(string.Concat(new string[]
@@ -910,7 +910,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.curLevelEndless.ToString(),
 			" (Endless)"
 		}));
-		Debug.Log("RANDOM NUMBER: " + global::UnityEngine.Random.Range(0, 1000).ToString() + " - " + this.gc.rnd.loadedRandomnessEarly.ToString());
+		Debug.Log("RANDOM NUMBER: " + Random.Range(0, 1000).ToString() + " - " + this.gc.rnd.loadedRandomnessEarly.ToString());
 		if (this.gc.challenges.Count > 0)
 		{
 			string text2 = "Mutators: ";
@@ -1008,7 +1008,7 @@ public class LoadLevel : MonoBehaviour
 				this.gc.SetDailyRunText();
 			}
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		if (this.gc.sessionData.gotData || this.gc.debugMode || this.gc.sessionDataBig.startedGame || this.gc.levelEditing || this.gc.wasLevelEditing)
 		{
 			if (this.gc.levelType == "Attract")
@@ -1027,7 +1027,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			else if (this.gc.levelType == "Tutorial")
 			{
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLoad.tutorialLevel, base.transform.position, base.transform.rotation);
+				GameObject gameObject = Object.Instantiate<GameObject>(this.gc.chunkLoad.tutorialLevel, base.transform.position, base.transform.rotation);
 				gameObject.transform.position = new Vector2(51.2f - this.halfTileSize, 51.2f - this.halfTileSize);
 				gameObject.name = "ChunkStatic";
 				gameObject.transform.parent = this.gc.chunksNest.transform;
@@ -1093,7 +1093,7 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.oma.curLevelEndless;
 					this.gc.levelTheme = this.gc.playerAgent.oma.levelTheme;
 				}
-				GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLoad.homeBase, base.transform.position, base.transform.rotation);
+				GameObject gameObject2 = Object.Instantiate<GameObject>(this.gc.chunkLoad.homeBase, base.transform.position, base.transform.rotation);
 				gameObject2.transform.position = new Vector2(51.2f - this.halfTileSize, 51.2f - this.halfTileSize);
 				gameObject2.name = "ChunkStatic";
 				gameObject2.transform.parent = this.gc.chunksNest.transform;
@@ -1199,9 +1199,9 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.SetLevelTheme();
 				Debug.Log("CREATING INITIAL MAP WITH SEED NUM: " + this.randomSeedNum.ToString() + " - UsedChunks Count: " + this.gc.sessionData.usedChunks.Count.ToString());
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 				this.CreateInitialMap();
-				Debug.Log("Random Number After CreateInitialMap: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+				Debug.Log("Random Number After CreateInitialMap: " + Random.Range(0, 1000).ToString());
 				base.StartCoroutine(this.FillMapChunks());
 				while (!this.allChunksFilled)
 				{
@@ -1265,7 +1265,7 @@ public class LoadLevel : MonoBehaviour
 								break;
 							}
 						}
-						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
+						gameObject4 = Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
 						Chunk component3 = gameObject4.GetComponent<Chunk>();
 						gameObject4.name = chunkData.chunkName;
 						component3.shape = chunkData.shape;
@@ -1305,7 +1305,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					else
 					{
-						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, base.transform.position, base.transform.rotation);
+						gameObject4 = Object.Instantiate<GameObject>(gameObject3, base.transform.position, base.transform.rotation);
 						chunk = gameObject4.GetComponent<Chunk>();
 						if (gameObject4.name.Contains("Long"))
 						{
@@ -1377,9 +1377,9 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.SetLevelTheme();
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		this.gc.findFloorName();
-		Debug.Log("RANDOM NUMBER 1.4: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("RANDOM NUMBER 1.4: " + Random.Range(0, 1000).ToString());
 		for (int num10 = 0; num10 < this.levelSizeAxis; num10++)
 		{
 			for (int num11 = 0; num11 < this.levelSizeAxis; num11++)
@@ -1387,7 +1387,7 @@ public class LoadLevel : MonoBehaviour
 				int chunkID = this.mapChunkArray[num10, num11].chunkID;
 			}
 		}
-		Debug.Log("RANDOM NUMBER 1.5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("RANDOM NUMBER 1.5: " + Random.Range(0, 1000).ToString());
 		if (this.gc.basicSpawns)
 		{
 			Debug.Log("Spawners Length: " + this.spawnersBasic.Count.ToString());
@@ -1396,7 +1396,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			Debug.Log("Spawners Length: " + this.spawners.Count.ToString());
 		}
-		Debug.Log("RANDOM NUMBER 1.6: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("RANDOM NUMBER 1.6: " + Random.Range(0, 1000).ToString());
 		if (!this.gc.basicSpawns)
 		{
 			foreach (GameObject gameObject5 in this.spawners)
@@ -1445,8 +1445,8 @@ public class LoadLevel : MonoBehaviour
 				this.gc.sessionData.bigQuestsCompleted[num12] == "Gangbanger";
 			}
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 2: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Random.InitState(this.randomSeedNum);
+		Debug.Log("RANDOM NUMBER 2: " + Random.Range(0, 1000).ToString());
 		int wallSpawners = 0;
 		int floorSpawners = 0;
 		int lightSpawners = 0;
@@ -1519,7 +1519,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					SpawnerBasic spawnerBasic4 = wallList[num15];
 					Chunk chunk3 = wallListChunks[num15];
-					int num16 = global::UnityEngine.Random.Range(num15, wallList.Count);
+					int num16 = Random.Range(num15, wallList.Count);
 					wallList[num15] = wallList[num16];
 					wallList[num16] = spawnerBasic4;
 					wallListChunks[num15] = wallListChunks[num16];
@@ -1530,7 +1530,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					SpawnerBasic spawnerBasic5 = wallList[i];
 					Chunk chunk4 = wallListChunks[i];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+					Random.InitState(this.randomSeedNum + i);
 					this.gc.basicSpawn.DetermineSpawnType(spawnerBasic5, chunk4);
 					num8 = wallSpawners;
 					wallSpawners = num8 + 1;
@@ -1575,14 +1575,14 @@ public class LoadLevel : MonoBehaviour
 			for (int num19 = 0; num19 < wallList2.Count; num19++)
 			{
 				Spawner spawner = wallList2[num19];
-				int num20 = global::UnityEngine.Random.Range(num19, wallList2.Count);
+				int num20 = Random.Range(num19, wallList2.Count);
 				wallList2[num19] = wallList2[num20];
 				wallList2[num20] = spawner;
 			}
 			int num8;
 			for (int i = 0; i < wallList2.Count; i = num8 + 1)
 			{
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				Spawner spawner2 = wallList2[i];
 				spawner2.DetermineSpawnType();
 				num8 = wallSpawners;
@@ -1610,11 +1610,11 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		Debug.Log(string.Concat(new string[]
 		{
 			"RANDOM NUMBER 2.5: ",
-			global::UnityEngine.Random.Range(0, 1000).ToString(),
+			Random.Range(0, 1000).ToString(),
 			" - ",
 			wallSpawners.ToString(),
 			" - ",
@@ -1640,7 +1640,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					SpawnerBasic spawnerBasic8 = wallList[num23];
 					Chunk chunk7 = wallListChunks[num23];
-					int num24 = global::UnityEngine.Random.Range(num23, wallList.Count);
+					int num24 = Random.Range(num23, wallList.Count);
 					wallList[num23] = wallList[num24];
 					wallList[num24] = spawnerBasic8;
 					wallListChunks[num23] = wallListChunks[num24];
@@ -1651,7 +1651,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					SpawnerBasic spawnerBasic9 = wallList[i];
 					Chunk chunk8 = wallListChunks[i];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+					Random.InitState(this.randomSeedNum + i);
 					this.gc.basicSpawn.DetermineSpawnType(spawnerBasic9, chunk8);
 					num8 = floorSpawners;
 					floorSpawners = num8 + 1;
@@ -1696,7 +1696,7 @@ public class LoadLevel : MonoBehaviour
 			for (int num27 = 0; num27 < wallList2.Count; num27++)
 			{
 				Spawner spawner3 = wallList2[num27];
-				int num28 = global::UnityEngine.Random.Range(num27, wallList2.Count);
+				int num28 = Random.Range(num27, wallList2.Count);
 				wallList2[num27] = wallList2[num28];
 				wallList2[num28] = spawner3;
 			}
@@ -1704,7 +1704,7 @@ public class LoadLevel : MonoBehaviour
 			for (int i = 0; i < wallList2.Count; i = num8 + 1)
 			{
 				Spawner spawner4 = wallList2[i];
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				spawner4.DetermineSpawnType();
 				num8 = floorSpawners;
 				floorSpawners = num8 + 1;
@@ -1748,10 +1748,10 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (this.hasTracks && !this.gc.levelEditing)
 		{
-			global::UnityEngine.Random.InitState(this.randomSeedNum);
+			Random.InitState(this.randomSeedNum);
 			this.gc.tileInfo.PlaceTracks();
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		if (this.gc.levelTheme == 1 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
 		{
 			this.hasFlameGrates = true;
@@ -1760,8 +1760,8 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.hasFlameGrates = this.customLevel.levelFeatures.Contains("FlameGrate");
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 3.5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Random.InitState(this.randomSeedNum);
+		Debug.Log("RANDOM NUMBER 3.5: " + Random.Range(0, 1000).ToString());
 		this.gc.rnd.LoadRandomness();
 		if (this.gc.sessionData.syringeReferences.Count == 0)
 		{
@@ -1783,7 +1783,7 @@ public class LoadLevel : MonoBehaviour
 				RandomElement randomElement = randomList.elementListDefinition[num31];
 				SyringeReference syringeReference = new SyringeReference();
 				syringeReference.myEffect = randomElement.rName;
-				int num32 = global::UnityEngine.Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
+				int num32 = Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
 				syringeReference.myColor = this.gc.syringeColorsAvailable[num32];
 				this.gc.syringeReferences.Add(syringeReference);
 				this.gc.sessionData.syringeReferences.Add(syringeReference);
@@ -1795,11 +1795,11 @@ public class LoadLevel : MonoBehaviour
 			RandomList randomList2 = this.gc.randomSelection.randomListTable["SyringeContents"];
 			for (int num33 = 0; num33 < randomList2.elementListDefinition.Count; num33++)
 			{
-				global::UnityEngine.Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
+				Random.Range(0, this.gc.syringeColorsAvailable.Count - 1);
 			}
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 4: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Random.InitState(this.randomSeedNum);
+		Debug.Log("RANDOM NUMBER 4: " + Random.Range(0, 1000).ToString());
 		if (this.gc.basicSpawns)
 		{
 			if (highFrameRate)
@@ -1820,7 +1820,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					SpawnerBasic spawnerBasic12 = wallList[num35];
 					Chunk chunk11 = wallListChunks[num35];
-					int num36 = global::UnityEngine.Random.Range(num35, wallList.Count);
+					int num36 = Random.Range(num35, wallList.Count);
 					wallList[num35] = wallList[num36];
 					wallList[num36] = spawnerBasic12;
 					wallListChunks[num35] = wallListChunks[num36];
@@ -1831,7 +1831,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					SpawnerBasic spawnerBasic13 = wallList[i];
 					Chunk chunk12 = wallListChunks[i];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+					Random.InitState(this.randomSeedNum + i);
 					this.gc.basicSpawn.DetermineSpawnType(spawnerBasic13, chunk12);
 					num8 = lightSpawners;
 					lightSpawners = num8 + 1;
@@ -1876,7 +1876,7 @@ public class LoadLevel : MonoBehaviour
 			for (int num39 = 0; num39 < wallList2.Count; num39++)
 			{
 				Spawner spawner5 = wallList2[num39];
-				int num40 = global::UnityEngine.Random.Range(num39, wallList2.Count);
+				int num40 = Random.Range(num39, wallList2.Count);
 				wallList2[num39] = wallList2[num40];
 				wallList2[num40] = spawner5;
 			}
@@ -1884,7 +1884,7 @@ public class LoadLevel : MonoBehaviour
 			for (int i = 0; i < wallList2.Count; i = num8 + 1)
 			{
 				Spawner spawner6 = wallList2[i];
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				spawner6.DetermineSpawnType();
 				num8 = lightSpawners;
 				lightSpawners = num8 + 1;
@@ -1911,8 +1911,8 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 4.5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Random.InitState(this.randomSeedNum);
+		Debug.Log("RANDOM NUMBER 4.5: " + Random.Range(0, 1000).ToString());
 		if (this.gc.serverPlayer || this.gc.levelType == "HomeBase")
 		{
 			if (this.gc.basicSpawns)
@@ -1935,7 +1935,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						SpawnerBasic spawnerBasic16 = wallList[num43];
 						Chunk chunk15 = wallListChunks[num43];
-						int num44 = global::UnityEngine.Random.Range(num43, wallList.Count);
+						int num44 = Random.Range(num43, wallList.Count);
 						wallList[num43] = wallList[num44];
 						wallList[num44] = spawnerBasic16;
 						wallListChunks[num43] = wallListChunks[num44];
@@ -1946,7 +1946,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						SpawnerBasic spawnerBasic17 = wallList[i];
 						Chunk chunk16 = wallListChunks[i];
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+						Random.InitState(this.randomSeedNum + i);
 						this.gc.basicSpawn.DetermineSpawnType(spawnerBasic17, chunk16);
 						this.spawnersBasic.Remove(spawnerBasic17);
 						this.startingChunkReals.Remove(chunk16);
@@ -1987,7 +1987,7 @@ public class LoadLevel : MonoBehaviour
 				for (int num47 = 0; num47 < wallList2.Count; num47++)
 				{
 					Spawner spawner7 = wallList2[num47];
-					int num48 = global::UnityEngine.Random.Range(num47, wallList2.Count);
+					int num48 = Random.Range(num47, wallList2.Count);
 					wallList2[num47] = wallList2[num48];
 					wallList2[num48] = spawner7;
 				}
@@ -1995,7 +1995,7 @@ public class LoadLevel : MonoBehaviour
 				for (int i = 0; i < wallList2.Count; i = num8 + 1)
 				{
 					Spawner spawner8 = wallList2[i];
-					global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+					Random.InitState(this.randomSeedNum + i);
 					if (this.memoryTest)
 					{
 						if (spawner8.spawnerType == "Agent")
@@ -2036,7 +2036,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.spawnersBasic.Clear();
 		this.startingChunkReals.Clear();
-		Debug.Log("RANDOM NUMBER 5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("RANDOM NUMBER 5: " + Random.Range(0, 1000).ToString());
 		if (!this.gc.streamingWorld)
 		{
 			for (int num50 = 0; num50 < this.levelSizeAxis; num50++)
@@ -2188,7 +2188,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.hasLockdownWalls = this.customLevel.levelFeatures.Contains("LockdownWall");
 		}
-		Debug.Log("RANDOM NUMBER 6: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("RANDOM NUMBER 6: " + Random.Range(0, 1000).ToString());
 		if (this.gc.serverPlayer && !this.gc.streamingWorld)
 		{
 			this.tileInfo.SetupWallTiles(false, null);
@@ -2197,7 +2197,7 @@ public class LoadLevel : MonoBehaviour
 			int num8;
 			for (num8 = 0; num8 < array.Length; num8++)
 			{
-				global::UnityEngine.Object.Destroy(array[num8]);
+				Object.Destroy(array[num8]);
 			}
 			if (this.gc.lightingType == "Full")
 			{
@@ -2223,7 +2223,7 @@ public class LoadLevel : MonoBehaviour
 				num8 = i;
 			}
 		}
-		Debug.Log("RANDOM NUMBER 7: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("RANDOM NUMBER 7: " + Random.Range(0, 1000).ToString());
 		base.StartCoroutine(this.SetupMore());
 		yield break;
 		yield break;
@@ -2337,7 +2337,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					list.Add(4);
 				}
-				this.gc.levelTheme = list[global::UnityEngine.Random.Range(0, list.Count)];
+				this.gc.levelTheme = list[Random.Range(0, list.Count)];
 				flag7 = false;
 				flag6 = false;
 			}
@@ -2582,7 +2582,7 @@ public class LoadLevel : MonoBehaviour
 						{
 							this.tilemapWalls.ClearTile(k, l - 1, 0);
 							this.tileInfo.tileArray[k, l - 1].chunkID = this.mapChunkArray[i, j].chunkID;
-							int num = global::UnityEngine.Random.Range(0, 0);
+							int num = Random.Range(0, 0);
 							this.tilemapFloors2.SetTile(k, l - 1, 0, num);
 						}
 					}
@@ -2635,7 +2635,7 @@ public class LoadLevel : MonoBehaviour
 								tileData.wallMaterialOffsetTop = num7;
 								tileData.wallFrontVariation = true;
 								tileData.wallMaterial = wallMaterialType.Border;
-								int num8 = global::UnityEngine.Random.Range(0, 0);
+								int num8 = Random.Range(0, 0);
 								this.tilemapFloors2.SetTile(m, n - 1, 0, num8);
 								tileData.chunkID = this.mapChunkArray[i, j].chunkID;
 							}
@@ -2648,7 +2648,7 @@ public class LoadLevel : MonoBehaviour
 
 	public IEnumerator SetupMore()
 	{
-		Debug.Log("50% - RANDOM NUMBER 8: " + global::UnityEngine.Random.Range(0, 1000).ToString());
+		Debug.Log("50% - RANDOM NUMBER 8: " + Random.Range(0, 1000).ToString());
 		this.startedSetupMore = true;
 		this.gc.proTip.IncreaseLoadAmount();
 		if (((!this.gc.mainGUI.menuGUI.titleScreen && this.gc.sessionDataBig.curLevel > 0) || this.gc.levelType == "Attract" || this.gc.levelType == "HomeBase" || this.gc.levelType == "Tutorial" || this.gc.levelEditing) && (!this.gc.debugMode || this.gc.musicOn))
@@ -2711,7 +2711,7 @@ public class LoadLevel : MonoBehaviour
 				this.gc.objectRealListUpdate.Remove(objectReal2);
 				this.gc.quests.RemoveObjectFromQuestLists(objectReal2);
 				this.gc.quests.bigQuestObjectList.Remove(objectReal2);
-				global::UnityEngine.Object.Destroy(objectReal2.gameObject);
+				Object.Destroy(objectReal2.gameObject);
 			}
 			Debug.Log("readyForSetupMore2 true");
 			this.readyForSetupMore2 = true;
@@ -2732,7 +2732,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.SetTimeScale();
 		Time.timeScale = this.gc.mainTimeScale;
 		Time.fixedDeltaTime = 0.01666667f;
-		Danger[] array = global::UnityEngine.Object.FindObjectsOfType<Danger>();
+		Danger[] array = Object.FindObjectsOfType<Danger>();
 		if (array.Length != 0)
 		{
 			Debug.LogError("Extra Dangers: " + array.Length.ToString());
@@ -2890,7 +2890,7 @@ public class LoadLevel : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			bool flag = false;
-			if (!this.gc.playerAgent.objectMultAgent.localPlayerAuthority)
+			if (!this.gc.playerAgent.objectMultAgent.GetComponent<NetworkIdentity>().isOwned)
 			{
 				string text = "LocalPlayerAuthority False: ";
 				Agent playerAgent = this.gc.playerAgent;
@@ -2901,7 +2901,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					if (this.gc.playerAgentList[i].objectMultAgent.localPlayerAuthority)
+					if (this.gc.playerAgentList[i].objectMultAgent.GetComponent<NetworkIdentity>().isOwned)
 					{
 						flag = true;
 						string[] array = new string[6];
@@ -2910,7 +2910,7 @@ public class LoadLevel : MonoBehaviour
 						Agent agent = this.gc.playerAgentList[i];
 						array[num] = ((agent != null) ? agent.ToString() : null);
 						array[2] = " - ";
-						array[3] = this.gc.playerAgentList[i].objectMultAgent.localPlayerAuthority.ToString();
+						array[3] = this.gc.playerAgentList[i].objectMultAgent.GetComponent<NetworkIdentity>().isOwned.ToString();
 						array[4] = " - ";
 						array[5] = this.gc.playerAgentList[i].GetComponent<NetworkIdentity>().isLocalPlayer.ToString();
 						Debug.Log(string.Concat(array));
@@ -2944,7 +2944,7 @@ public class LoadLevel : MonoBehaviour
 			GameObject[] array = GameObject.FindGameObjectsWithTag("ChunkHelper");
 			for (l = 0; l < array.Length; l++)
 			{
-				global::UnityEngine.Object.Destroy(array[l]);
+				Object.Destroy(array[l]);
 			}
 			if (this.gc.lightingType == "Full")
 			{
@@ -2985,7 +2985,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					for (int k = 0; k < j; k = l + 1)
 					{
-						GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.poolsScene.wallPrefabs[i], spawnWallPosition, Quaternion.identity, wallsPoolTr);
+						GameObject gameObject = Object.Instantiate<GameObject>(this.gc.poolsScene.wallPrefabs[i], spawnWallPosition, Quaternion.identity, wallsPoolTr);
 						this.gc.poolsScene.wallList[i].Add(gameObject);
 						if (!this.gc.consoleVersion && !this.gc.poolsScene.NLWalls)
 						{
@@ -2998,7 +2998,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i + k);
+						Random.InitState(this.randomSeedNum + i + k);
 						l = k;
 					}
 				}
@@ -3011,7 +3011,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (!this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.CallCmdReadyForObjects();
+			this.gc.playerAgent.objectMult.CmdReadyForObjects();
 			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryReadyForObjects(this.gc.playerAgent));
 		}
 		else
@@ -3335,7 +3335,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				l = i;
 			}
 			agentListWithBackups = null;
@@ -3514,7 +3514,7 @@ public class LoadLevel : MonoBehaviour
 
 	private IEnumerator SetupMore3_3()
 	{
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		int randomCount = 0;
@@ -3548,7 +3548,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						lakeType = "Ice";
 					}
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(5, 10) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(5, 10) * this.levelSizeModifier);
 					int bigTries = 0;
 					bool findingFactoryLake = false;
 					Chunk factoryChunk = null;
@@ -3604,8 +3604,8 @@ public class LoadLevel : MonoBehaviour
 							this.gc.tileInfo.lakeS = 9999f;
 							this.gc.tileInfo.lakeE = 0f;
 							this.gc.tileInfo.lakeW = 9999f;
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i + randomCount);
-							int num2 = global::UnityEngine.Random.Range(7, 12);
+							Random.InitState(this.randomSeedNum + i + randomCount);
+							int num2 = Random.Range(7, 12);
 							this.gc.tileInfo.CreateLake(vector, 0, num2, lakeType);
 							Vector2 vector2 = new Vector2((this.gc.tileInfo.lakeE + this.gc.tileInfo.lakeW) / 2f, (this.gc.tileInfo.lakeN + this.gc.tileInfo.lakeS) / 2f);
 							Vector2 vector3 = new Vector2((this.gc.tileInfo.lakeE - this.gc.tileInfo.lakeW) / 0.64f + 0.32f, (this.gc.tileInfo.lakeN - this.gc.tileInfo.lakeS) / 0.64f + 0.32f);
@@ -3655,7 +3655,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+						Random.InitState(this.randomSeedNum + i);
 						num3 = i;
 					}
 					if (lakeType == "Water")
@@ -3708,7 +3708,7 @@ public class LoadLevel : MonoBehaviour
 							Vector3 vector4 = Vector3.zero;
 							if (list.Count != 0 && water2.factory == null)
 							{
-								vector4 = list[global::UnityEngine.Random.Range(0, list.Count)];
+								vector4 = list[Random.Range(0, list.Count)];
 							}
 							Vector3 zero = Vector3.zero;
 							if (vector4 != Vector3.zero)
@@ -3899,7 +3899,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 				}
@@ -3915,7 +3915,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag2)
 				{
 					Debug.Log("Loading Slime Barrels");
-					int bigTries = global::UnityEngine.Random.Range(2, 6);
+					int bigTries = Random.Range(2, 6);
 					Water myLake = null;
 					for (int num18 = 0; num18 < this.gc.watersList.Count; num18++)
 					{
@@ -3946,7 +3946,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+							Random.InitState(this.randomSeedNum + numObjects);
 							num3 = numObjects;
 						}
 					}
@@ -3964,7 +3964,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag3 && this.gc.serverPlayer)
 				{
 					Debug.Log("Loading Oil Spills");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 					int num3;
 					for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 					{
@@ -3976,7 +3976,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 				}
@@ -3988,7 +3988,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag4)
 				{
 					Debug.Log("Loading Vending Machines");
-					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + 12);
+					Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + 12);
 					List<string> list2 = new List<string>();
 					list2.Add("PawnShopMachine");
 					list2.Add("AmmoDispenser");
@@ -4046,8 +4046,8 @@ public class LoadLevel : MonoBehaviour
 						while ((vector8 == Vector2.zero || Vector2.Distance(vector8, this.gc.playerAgent.tr.position) < 2f) && num22 < 100);
 						if (vector8 != Vector2.zero)
 						{
-							global::UnityEngine.Random.InitState(this.randomSeedNum + 1);
-							string text = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+							Random.InitState(this.randomSeedNum + 1);
+							string text = list2[Random.Range(0, list2.Count)];
 							ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector8, null, text);
 							list2.Remove(text);
 							bool flag5 = false;
@@ -4145,8 +4145,8 @@ public class LoadLevel : MonoBehaviour
 								}
 								if (flag6 && zero2 != Vector2.zero)
 								{
-									global::UnityEngine.Random.InitState(this.randomSeedNum + 2);
-									text = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+									Random.InitState(this.randomSeedNum + 2);
+									text = list2[Random.Range(0, list2.Count)];
 									ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(zero2, null, text);
 									list2.Remove(text);
 									objectReal2.direction = objectReal.direction;
@@ -4178,8 +4178,8 @@ public class LoadLevel : MonoBehaviour
 									}
 									if (flag6 && zero3 != Vector2.zero)
 									{
-										global::UnityEngine.Random.InitState(this.randomSeedNum + 3);
-										text = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+										Random.InitState(this.randomSeedNum + 3);
+										text = list2[Random.Range(0, list2.Count)];
 										ObjectReal objectReal3 = this.gc.spawnerMain.spawnObjectReal(zero3, null, text);
 										list2.Remove(text);
 										objectReal3.direction = objectReal.direction;
@@ -4206,7 +4206,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag7)
 				{
 					Debug.Log("Loading Trash Cans");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(6, 12) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(6, 12) * this.levelSizeModifier);
 					List<int> spawnedInChunks = new List<int>();
 					int num3;
 					for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
@@ -4249,7 +4249,7 @@ public class LoadLevel : MonoBehaviour
 							TileData tileData5 = this.gc.tileInfo.GetTileData(vector9);
 							spawnedInChunks.Add(tileData5.chunkID);
 							bool flag8 = true;
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
+							Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
 							if (numObjects < bigTries - 1 && this.gc.percentChance(25) && flag8)
 							{
 								string text4 = "";
@@ -4329,7 +4329,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 					spawnedInChunks = null;
@@ -4422,7 +4422,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 				}
@@ -4486,13 +4486,13 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+							Random.InitState(this.randomSeedNum + bigTries);
 							num3 = bigTries;
 						}
 					}
 					else
 					{
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 						{
@@ -4535,7 +4535,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+							Random.InitState(this.randomSeedNum + numObjects);
 							num3 = numObjects;
 						}
 					}
@@ -4552,7 +4552,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag11)
 				{
 					Debug.Log("Loading Alarm Buttons");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 					int num3;
 					for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 					{
@@ -4595,7 +4595,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 				}
@@ -4607,7 +4607,7 @@ public class LoadLevel : MonoBehaviour
 				if (hasManholesWarZone)
 				{
 					Debug.Log("Loading Manholes (War Zone)");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(4, 8) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(4, 8) * this.levelSizeModifier);
 					int num3;
 					for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 					{
@@ -4650,7 +4650,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 				}
@@ -4666,7 +4666,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag12)
 				{
 					Debug.Log("Loading Manholes");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(8, 12) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(8, 12) * this.levelSizeModifier);
 					int num3;
 					for (int i = 0; i < bigTries; i = num3 + 1)
 					{
@@ -4709,10 +4709,10 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+						Random.InitState(this.randomSeedNum + i);
 						num3 = i;
 					}
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(2, 4) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(2, 4) * this.levelSizeModifier);
 					List<Manhole> manholeList = new List<Manhole>();
 					for (int num37 = 0; num37 < this.gc.objectRealList.Count; num37++)
 					{
@@ -4730,8 +4730,8 @@ public class LoadLevel : MonoBehaviour
 							bool flag13;
 							do
 							{
-								global::UnityEngine.Random.InitState(this.randomSeedNum + i + ++randomCount);
-								manhole = manholeList[global::UnityEngine.Random.Range(0, manholeList.Count)];
+								Random.InitState(this.randomSeedNum + i + ++randomCount);
+								manhole = manholeList[Random.Range(0, manholeList.Count)];
 								flag13 = true;
 								for (int num39 = 0; num39 < this.gc.agentList.Count; num39++)
 								{
@@ -4760,7 +4760,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+							Random.InitState(this.randomSeedNum + i);
 							num3 = i;
 						}
 					}
@@ -4778,7 +4778,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag14)
 				{
 					Debug.Log("Loading Fire Hydrants");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -4821,7 +4821,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -4837,7 +4837,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag15 || (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
 				{
 					Debug.Log("Loading Exploding and Slime Barrels");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(11, 16) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(11, 16) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -4859,7 +4859,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -4875,7 +4875,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag16)
 				{
 					Debug.Log("Loading Flaming Barrels");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -4911,14 +4911,14 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
 				if (this.hasFlameGrates)
 				{
 					Debug.Log("Loading Flame Grates");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -4940,7 +4940,7 @@ public class LoadLevel : MonoBehaviour
 						num44 = 0;
 						if (vector20 == Vector2.zero)
 						{
-							global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries + ++randomCount);
+							Random.InitState(this.randomSeedNum + bigTries + ++randomCount);
 							do
 							{
 								vector20 = this.gc.tileInfo.FindRandLocationGeneral();
@@ -4957,7 +4957,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -4973,7 +4973,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag18)
 				{
 					Debug.Log("Loading Barbecues");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(3, 5) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(3, 5) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -5001,7 +5001,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -5040,7 +5040,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -5056,7 +5056,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag19)
 				{
 					Debug.Log("Loading Trees");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(30, 40) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(30, 40) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -5081,7 +5081,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -5097,7 +5097,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag20)
 				{
 					Debug.Log("Loading Boulders");
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(10, 20) * this.levelSizeModifier);
+					int numObjects = (int)((float)Random.Range(10, 20) * this.levelSizeModifier);
 					int num3;
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
@@ -5122,10 +5122,10 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
-					numObjects = (int)((float)global::UnityEngine.Random.Range(10, 20) * this.levelSizeModifier);
+					numObjects = (int)((float)Random.Range(10, 20) * this.levelSizeModifier);
 					for (int bigTries = 0; bigTries < numObjects; bigTries = num3 + 1)
 					{
 						Vector2 vector25 = Vector2.zero;
@@ -5145,7 +5145,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -5161,8 +5161,8 @@ public class LoadLevel : MonoBehaviour
 				if (flag21)
 				{
 					Debug.Log("Loading Bushes");
-					global::UnityEngine.Random.InitState(this.randomSeedNum);
-					int numObjects = (int)((float)global::UnityEngine.Random.Range(20, 30) * this.levelSizeModifier);
+					Random.InitState(this.randomSeedNum);
+					int numObjects = (int)((float)Random.Range(20, 30) * this.levelSizeModifier);
 					int num3;
 					for (int i = 0; i < numObjects; i = num3 + 1)
 					{
@@ -5184,7 +5184,7 @@ public class LoadLevel : MonoBehaviour
 						num52 = 0;
 						if (vector26 == Vector2.zero)
 						{
-							global::UnityEngine.Random.InitState(this.randomSeedNum + i + ++randomCount);
+							Random.InitState(this.randomSeedNum + i + ++randomCount);
 							do
 							{
 								vector26 = this.gc.tileInfo.FindRandLocationGeneral();
@@ -5201,10 +5201,10 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+						Random.InitState(this.randomSeedNum + i);
 						num3 = i;
 					}
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(4, 6) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(4, 6) * this.levelSizeModifier);
 					List<Bush> bushList = new List<Bush>();
 					for (int num54 = 0; num54 < this.gc.objectRealList.Count; num54++)
 					{
@@ -5216,12 +5216,12 @@ public class LoadLevel : MonoBehaviour
 					for (int i = 0; i < bigTries; i = num3 + 1)
 					{
 						int num55 = 0;
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i + ++randomCount);
+						Random.InitState(this.randomSeedNum + i + ++randomCount);
 						Bush bush;
 						bool flag22;
 						do
 						{
-							bush = bushList[global::UnityEngine.Random.Range(0, bushList.Count)];
+							bush = bushList[Random.Range(0, bushList.Count)];
 							flag22 = true;
 							for (int num56 = 0; num56 < this.gc.agentList.Count; num56++)
 							{
@@ -5253,7 +5253,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+						Random.InitState(this.randomSeedNum + i);
 						num3 = i;
 					}
 					bushList = null;
@@ -5277,7 +5277,7 @@ public class LoadLevel : MonoBehaviour
 						{
 							if (this.levelChunks[bigTries].description == "MilitaryOutpost")
 							{
-								int numObjects = global::UnityEngine.Random.Range(5, 10);
+								int numObjects = Random.Range(5, 10);
 								for (int i = 0; i < numObjects; i = num3 + 1)
 								{
 									Vector2 vector27 = Vector2.zero;
@@ -5308,7 +5308,7 @@ public class LoadLevel : MonoBehaviour
 										yield return null;
 										chunkStartTime = Time.realtimeSinceStartup;
 									}
-									global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+									Random.InitState(this.randomSeedNum + i);
 									num3 = i;
 								}
 							}
@@ -5317,7 +5317,7 @@ public class LoadLevel : MonoBehaviour
 					}
 					else
 					{
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(5, 10) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(5, 10) * this.levelSizeModifier);
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 						{
@@ -5345,7 +5345,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+							Random.InitState(this.randomSeedNum + numObjects);
 							num3 = numObjects;
 						}
 					}
@@ -5362,7 +5362,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag24)
 				{
 					Debug.Log("Loading Bear Traps");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(10, 20) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(10, 20) * this.levelSizeModifier);
 					int num3;
 					for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 					{
@@ -5399,7 +5399,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 				}
@@ -5411,7 +5411,7 @@ public class LoadLevel : MonoBehaviour
 				if (flag25)
 				{
 					Debug.Log("Loading Lamps");
-					int bigTries = (int)((float)global::UnityEngine.Random.Range(18, 22) * this.levelSizeModifier);
+					int bigTries = (int)((float)Random.Range(18, 22) * this.levelSizeModifier);
 					List<int> spawnedInChunks = new List<int>();
 					int num3;
 					for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
@@ -5466,7 +5466,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+						Random.InitState(this.randomSeedNum + numObjects);
 						num3 = numObjects;
 					}
 					spawnedInChunks = null;
@@ -5479,36 +5479,33 @@ public class LoadLevel : MonoBehaviour
 						Chunk chunk = this.levelChunks[num66];
 						string text8 = "";
 						string description = chunk.description;
-						if (description != null)
+						if (!(description == "Graveyard"))
 						{
-							if (!(description == "Graveyard"))
+							if (!(description == "Casino"))
 							{
-								if (!(description == "Casino"))
+								if (!(description == "Bathhouse"))
 								{
-									if (!(description == "Bathhouse"))
+									if (!(description == "Cave"))
 									{
-										if (!(description == "Cave"))
+										if (description == "CityPark")
 										{
-											if (description == "CityPark")
-											{
-												text8 = "ParkAmbience";
-											}
-										}
-										else
-										{
-											text8 = "CavernAmbience";
+											text8 = "ParkAmbience";
 										}
 									}
 									else
 									{
-										text8 = "SpaAmbience";
+										text8 = "CavernAmbience";
 									}
 								}
+								else
+								{
+									text8 = "SpaAmbience";
+								}
 							}
-							else
-							{
-								text8 = "GraveyardAmbience";
-							}
+						}
+						else
+						{
+							text8 = "GraveyardAmbience";
 						}
 						if (text8 != "")
 						{
@@ -5577,7 +5574,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						Debug.Log("Potential Location: " + list4[num68]);
 					}
-					string lakeType = list4[global::UnityEngine.Random.Range(0, list4.Count)];
+					string lakeType = list4[Random.Range(0, list4.Count)];
 					Debug.Log("CHOSENLOCATION: " + lakeType);
 					bool flag27 = false;
 					if (lakeType == "Sleeping")
@@ -5635,7 +5632,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						if (list5.Count > 0)
 						{
-							EventTriggerFloor eventTriggerFloor2 = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+							EventTriggerFloor eventTriggerFloor2 = list5[Random.Range(0, list5.Count)];
 						}
 					}
 					else if (lakeType == "Drinking")
@@ -5714,7 +5711,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						if (list6.Count > 0)
 						{
-							EventTriggerFloor eventTriggerFloor4 = list6[global::UnityEngine.Random.Range(0, list6.Count)];
+							EventTriggerFloor eventTriggerFloor4 = list6[Random.Range(0, list6.Count)];
 						}
 					}
 					else if (lakeType == "WalkingInOffice")
@@ -5761,7 +5758,7 @@ public class LoadLevel : MonoBehaviour
 						string text15 = "Mayor";
 						Agent myAgent = this.gc.spawnerMain.SpawnAgent(myLocation, null, text15);
 						mayorAgent = myAgent;
-						myAgent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+						myAgent.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 						myAgent.SetDefaultGoal("WanderFar");
 						myLocation = Vector2.zero;
 						num75 = 0;
@@ -5776,8 +5773,8 @@ public class LoadLevel : MonoBehaviour
 							Agent.gangCount++;
 							myAgent.gang = Agent.gangCount;
 							myAgent.modLeashes = 0;
-							global::UnityEngine.Random.InitState(this.randomSeedNum + ++randomCount);
-							int bigTries = global::UnityEngine.Random.Range(4, 6);
+							Random.InitState(this.randomSeedNum + ++randomCount);
+							int bigTries = Random.Range(4, 6);
 							int num3;
 							for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 							{
@@ -5787,7 +5784,7 @@ public class LoadLevel : MonoBehaviour
 									text15 = "Gangbanger";
 								}
 								Agent agent10 = this.gc.spawnerMain.SpawnAgent(myLocation, null, text15);
-								agent10.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent10.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								agent10.SetDefaultGoal("WanderFar");
 								agent10.gang = Agent.gangCount;
 								agent10.modVigilant = 0;
@@ -5817,7 +5814,7 @@ public class LoadLevel : MonoBehaviour
 									yield return null;
 									chunkStartTime = Time.realtimeSinceStartup;
 								}
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+								Random.InitState(this.randomSeedNum + numObjects);
 								num3 = numObjects;
 							}
 						}
@@ -5864,7 +5861,7 @@ public class LoadLevel : MonoBehaviour
 							if (vector38 != Vector2.zero)
 							{
 								Agent agent12 = this.gc.spawnerMain.SpawnAgent(vector38, null, text16);
-								agent12.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent12.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								agent12.startingChunk = mayorAgent.startingChunk;
 								agent12.initialStartingChunk = agent12.startingChunk;
 								agent12.startingChunkReal = mayorAgent.startingChunkReal;
@@ -5922,7 +5919,7 @@ public class LoadLevel : MonoBehaviour
 					if (flag28 && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
 						Debug.Log("Loading Slum Dwellers");
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(16, 20) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(16, 20) * this.levelSizeModifier);
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 						{
@@ -5937,7 +5934,7 @@ public class LoadLevel : MonoBehaviour
 							if (vector39 != Vector2.zero)
 							{
 								string text17 = "Hobo";
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
+								Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
 								if (this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33))
 								{
 									text17 = this.gc.Choose<string>("Hobo", "Worker", new string[]
@@ -6135,14 +6132,14 @@ public class LoadLevel : MonoBehaviour
 									}
 								}
 								Agent agent14 = this.gc.spawnerMain.SpawnAgent(vector39, null, text17);
-								agent14.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent14.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								if (text17 == "UpperCruster")
 								{
 									if (this.gc.percentChance(20))
 									{
 										vector39 = Vector2.zero;
 										num81 = 0;
-										global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
+										Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
 										do
 										{
 											vector39 = this.gc.tileInfo.FindLocationNearLocation(agent14.tr.position, null, 0.32f, 1.28f, true, true);
@@ -6153,7 +6150,7 @@ public class LoadLevel : MonoBehaviour
 										{
 											text17 = "Slave";
 											Agent agent15 = this.gc.spawnerMain.SpawnAgent(vector39, null, text17);
-											agent15.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+											agent15.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 											agent15.relationships.SetRelInitial(agent14, "Submissive");
 											agent14.relationships.SetRelInitial(agent15, "Aligned");
 											agent15.slaveOwners.Add(agent14);
@@ -6178,7 +6175,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+							Random.InitState(this.randomSeedNum + numObjects);
 							num3 = numObjects;
 						}
 					}
@@ -6210,12 +6207,12 @@ public class LoadLevel : MonoBehaviour
 							{
 								string text18 = "Musician";
 								Agent mayorAgent = this.gc.spawnerMain.SpawnAgent(myLocation, null, text18);
-								mayorAgent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								mayorAgent.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								mayorAgent.SetDefaultGoal("WanderFar");
 								myLocation = Vector2.zero;
 								mayorAgent.mustSpillMoney = true;
 								num82 = 0;
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
+								Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
 								do
 								{
 									myLocation = this.gc.tileInfo.FindLocationNearLocation(mayorAgent.tr.position, null, 0.32f, 1.28f, true, true);
@@ -6227,8 +6224,8 @@ public class LoadLevel : MonoBehaviour
 									Agent.gangCount++;
 									mayorAgent.gang = Agent.gangCount;
 									mayorAgent.modLeashes = 0;
-									global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
-									int i = global::UnityEngine.Random.Range(2, 4);
+									Random.InitState(this.randomSeedNum + numObjects + ++randomCount);
+									int i = Random.Range(2, 4);
 									for (int j = 0; j < i; j = num3 + 1)
 									{
 										if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
@@ -6240,7 +6237,7 @@ public class LoadLevel : MonoBehaviour
 											text18 = "Guard";
 										}
 										Agent agent16 = this.gc.spawnerMain.SpawnAgent(myLocation, null, text18);
-										agent16.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+										agent16.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 										agent16.SetDefaultGoal("WanderFar");
 										agent16.gang = Agent.gangCount;
 										agent16.modLeashes = 0;
@@ -6267,7 +6264,7 @@ public class LoadLevel : MonoBehaviour
 											yield return null;
 											chunkStartTime = Time.realtimeSinceStartup;
 										}
-										global::UnityEngine.Random.InitState(this.randomSeedNum + j);
+										Random.InitState(this.randomSeedNum + j);
 										num3 = j;
 									}
 								}
@@ -6293,7 +6290,7 @@ public class LoadLevel : MonoBehaviour
 					if (flag30)
 					{
 						Debug.Log("Loading Cops");
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 						bigTries -= earlyCops;
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
@@ -6318,7 +6315,7 @@ public class LoadLevel : MonoBehaviour
 									text19 = "Gangbanger";
 								}
 								Agent agent18 = this.gc.spawnerMain.SpawnAgent(vector40, null, text19);
-								agent18.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent18.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								if ((text19 == "Cop" || text19 == "Cop2") && this.gc.levelFeeling == "Lockdown")
 								{
 									agent18.oma.modProtectsProperty = 1;
@@ -6328,7 +6325,7 @@ public class LoadLevel : MonoBehaviour
 									yield return null;
 									chunkStartTime = Time.realtimeSinceStartup;
 								}
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+								Random.InitState(this.randomSeedNum + numObjects);
 							}
 							num3 = numObjects;
 						}
@@ -6342,7 +6339,7 @@ public class LoadLevel : MonoBehaviour
 					if (flag31)
 					{
 						Debug.Log("Loading Extra Cops");
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(6, 10) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(6, 10) * this.levelSizeModifier);
 						bigTries -= earlyCops;
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
@@ -6359,7 +6356,7 @@ public class LoadLevel : MonoBehaviour
 							{
 								string text20 = "Cop2";
 								Agent agent19 = this.gc.spawnerMain.SpawnAgent(vector41, null, text20);
-								agent19.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent19.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								if (this.gc.levelFeeling == "Lockdown")
 								{
 									agent19.oma.modProtectsProperty = 1;
@@ -6369,7 +6366,7 @@ public class LoadLevel : MonoBehaviour
 									yield return null;
 									chunkStartTime = Time.realtimeSinceStartup;
 								}
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+								Random.InitState(this.randomSeedNum + numObjects);
 							}
 							num3 = numObjects;
 						}
@@ -6405,7 +6402,7 @@ public class LoadLevel : MonoBehaviour
 					if (flag32)
 					{
 						Debug.Log("Loading CopBots");
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(4, 6) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(4, 6) * this.levelSizeModifier);
 						string lakeType = "Normal";
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
@@ -6429,7 +6426,7 @@ public class LoadLevel : MonoBehaviour
 							{
 								string text21 = "CopBot";
 								Agent agent20 = this.gc.spawnerMain.SpawnAgent(vector42, null, text21);
-								agent20.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent20.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								agent20.oma.securityType = agent20.oma.convertSecurityTypeToInt(lakeType);
 								if (lakeType == "Normal")
 								{
@@ -6452,7 +6449,7 @@ public class LoadLevel : MonoBehaviour
 									yield return null;
 									chunkStartTime = Time.realtimeSinceStartup;
 								}
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+								Random.InitState(this.randomSeedNum + numObjects);
 							}
 							num3 = numObjects;
 						}
@@ -6470,7 +6467,7 @@ public class LoadLevel : MonoBehaviour
 					if (flag33)
 					{
 						Debug.Log("Loading Zombies");
-						int bigTries = (int)((float)global::UnityEngine.Random.Range(25, 36) * this.levelSizeModifier);
+						int bigTries = (int)((float)Random.Range(25, 36) * this.levelSizeModifier);
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 						{
@@ -6486,15 +6483,15 @@ public class LoadLevel : MonoBehaviour
 							{
 								string text22 = "Zombie";
 								Agent agent21 = this.gc.spawnerMain.SpawnAgent(vector43, null, text22);
-								agent21.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								agent21.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 								agent21.lowerItemChance = true;
-								global::UnityEngine.Object.Destroy(agent21.nonQuestObjectMarker);
+								Object.Destroy(agent21.nonQuestObjectMarker);
 								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 								{
 									yield return null;
 									chunkStartTime = Time.realtimeSinceStartup;
 								}
-								global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+								Random.InitState(this.randomSeedNum + numObjects);
 							}
 							num3 = numObjects;
 						}
@@ -6572,10 +6569,10 @@ public class LoadLevel : MonoBehaviour
 								}
 							}
 							Agent.gangCount++;
-							int num91 = global::UnityEngine.Random.Range(3, 5);
+							int num91 = Random.Range(3, 5);
 							if (this.gc.levelTheme == 2)
 							{
-								num91 = global::UnityEngine.Random.Range(2, 4);
+								num91 = Random.Range(2, 4);
 							}
 							Vector2 vector44 = Vector2.zero;
 							for (int num92 = 0; num92 < num91; num92++)
@@ -6599,7 +6596,7 @@ public class LoadLevel : MonoBehaviour
 								if (vector45 != Vector2.zero && num93 < 300)
 								{
 									Agent agent22 = this.gc.spawnerMain.SpawnAgent(vector45, null, text23);
-									agent22.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent22.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 									agent22.gang = Agent.gangCount;
 									agent22.modLeashes = 0;
 									for (int num94 = 0; num94 < this.gc.agentList.Count; num94++)
@@ -6620,7 +6617,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+							Random.InitState(this.randomSeedNum + numObjects);
 							num3 = numObjects;
 						}
 					}
@@ -6636,12 +6633,12 @@ public class LoadLevel : MonoBehaviour
 					if (flag35 && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
 					{
 						Debug.Log("Loading Mafia");
-						int bigTries = global::UnityEngine.Random.Range(3, 5);
+						int bigTries = Random.Range(3, 5);
 						int num3;
 						for (int numObjects = 0; numObjects < bigTries; numObjects = num3 + 1)
 						{
 							Agent.gangCount++;
-							int num95 = global::UnityEngine.Random.Range(3, 5);
+							int num95 = Random.Range(3, 5);
 							Vector2 vector46 = Vector2.zero;
 							for (int num96 = 0; num96 < num95; num96++)
 							{
@@ -6664,7 +6661,7 @@ public class LoadLevel : MonoBehaviour
 								if (vector47 != Vector2.zero && num97 < 300)
 								{
 									Agent agent23 = this.gc.spawnerMain.SpawnAgent(vector47, null, "Mafia");
-									agent23.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+									agent23.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 									agent23.gang = Agent.gangCount;
 									agent23.modLeashes = 0;
 									if (num96 == 0 && numObjects == 0)
@@ -6689,7 +6686,7 @@ public class LoadLevel : MonoBehaviour
 								yield return null;
 								chunkStartTime = Time.realtimeSinceStartup;
 							}
-							global::UnityEngine.Random.InitState(this.randomSeedNum + numObjects);
+							Random.InitState(this.randomSeedNum + numObjects);
 							num3 = numObjects;
 						}
 					}
@@ -6716,7 +6713,7 @@ public class LoadLevel : MonoBehaviour
 						yield return null;
 						chunkStartTime = Time.realtimeSinceStartup;
 					}
-					global::UnityEngine.Random.InitState(this.randomSeedNum + earlyCops);
+					Random.InitState(this.randomSeedNum + earlyCops);
 					num3 = earlyCops;
 				}
 				yield return null;
@@ -6728,7 +6725,7 @@ public class LoadLevel : MonoBehaviour
 						yield return null;
 						chunkStartTime = Time.realtimeSinceStartup;
 					}
-					global::UnityEngine.Random.InitState(this.randomSeedNum + earlyCops);
+					Random.InitState(this.randomSeedNum + earlyCops);
 					num3 = earlyCops;
 				}
 				this.loadedObjectAgents = true;
@@ -6757,7 +6754,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 					yield return null;
@@ -6769,7 +6766,7 @@ public class LoadLevel : MonoBehaviour
 							yield return null;
 							chunkStartTime = Time.realtimeSinceStartup;
 						}
-						global::UnityEngine.Random.InitState(this.randomSeedNum + bigTries);
+						Random.InitState(this.randomSeedNum + bigTries);
 						num3 = bigTries;
 					}
 				}
@@ -6788,7 +6785,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + earlyCops);
+				Random.InitState(this.randomSeedNum + earlyCops);
 				num3 = earlyCops;
 			}
 		}
@@ -6811,7 +6808,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + earlyCops);
+				Random.InitState(this.randomSeedNum + earlyCops);
 				num3 = earlyCops;
 			}
 			yield return null;
@@ -6823,7 +6820,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + earlyCops);
+				Random.InitState(this.randomSeedNum + earlyCops);
 				num3 = earlyCops;
 			}
 			this.loadedPoolAgents = true;
@@ -6906,11 +6903,11 @@ public class LoadLevel : MonoBehaviour
 				yield return null;
 				chunkStartTime = Time.realtimeSinceStartup;
 			}
-			global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+			Random.InitState(this.randomSeedNum + i);
 			num = i;
 		}
 		Debug.Log("SETUPMORE4_1 " + this.gc.serverPlayer.ToString());
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		if (this.gc.serverPlayer)
 		{
 			if (!this.gc.challenges.Contains("EveryoneHatesYou") || !(this.gc.levelType == "Normal"))
@@ -6918,7 +6915,7 @@ public class LoadLevel : MonoBehaviour
 				this.SetupRels();
 			}
 			Debug.Log("SETUPMORE4_1.5");
-			global::UnityEngine.Random.InitState(this.randomSeedNum);
+			Random.InitState(this.randomSeedNum);
 			try
 			{
 				if (this.hasQuests && !this.gc.streamingWorld)
@@ -7014,7 +7011,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				num = i;
 			}
 			Debug.Log("SETUPMORE4_4");
@@ -7039,11 +7036,11 @@ public class LoadLevel : MonoBehaviour
 			Debug.Log("SETUPMORE4_5");
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal")
 			{
-				global::UnityEngine.Random.InitState(this.randomSeedNum);
+				Random.InitState(this.randomSeedNum);
 				this.SetupRels();
 			}
 			Debug.Log("SETUPMORE4_6");
-			global::UnityEngine.Random.InitState(this.randomSeedNum);
+			Random.InitState(this.randomSeedNum);
 			try
 			{
 				for (int num4 = 0; num4 < this.gc.objectRealList.Count; num4++)
@@ -7079,7 +7076,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				num = i;
 			}
 			Debug.Log("SETUPMORE4_7");
@@ -7113,7 +7110,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				num = i;
 			}
 			Debug.Log("SETUPMORE4_8");
@@ -7154,7 +7151,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				num = i;
 			}
 			Debug.Log("SETUPMORE4_9");
@@ -7175,7 +7172,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (list.Count > 0)
 					{
-						int num8 = global::UnityEngine.Random.Range(0, list.Count);
+						int num8 = Random.Range(0, list.Count);
 						Agent agent10 = list[num8];
 						list.Remove(agent10);
 						agent10.oma.secretWerewolf = true;
@@ -7329,7 +7326,7 @@ public class LoadLevel : MonoBehaviour
 					agent.relationships.SetupRelationshipOriginal(agent2);
 				}
 			}
-			global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+			Random.InitState(this.randomSeedNum + i);
 		}
 		for (int k = 0; k < this.gc.agentList.Count; k++)
 		{
@@ -7346,7 +7343,7 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			global::UnityEngine.Random.InitState(this.randomSeedNum + k);
+			Random.InitState(this.randomSeedNum + k);
 		}
 		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal")
 		{
@@ -7371,7 +7368,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					Debug.LogError("Couldn't set up Everyone Hates You rel properly");
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + m);
+				Random.InitState(this.randomSeedNum + m);
 			}
 		}
 	}
@@ -7431,7 +7428,7 @@ public class LoadLevel : MonoBehaviour
 						text = "Gangbanger";
 					}
 					Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
-					agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+					agent.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 					agent.guardingSomething = true;
 					agent.SetDefaultGoal("Wander");
 					if ((text == "Cop" || text == "Cop2") && this.gc.levelFeeling == "Lockdown")
@@ -7486,7 +7483,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					agent.agentInvDatabase.FillAgent();
 				}
-				agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+				agent.movement.RotateToAngleTransform((float)Random.Range(0, 360));
 				agent.gang = Agent.gangCount;
 				agent.modLeashes = 0;
 				agent.alwaysRun = true;
@@ -7609,7 +7606,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					num = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+				Random.InitState(this.randomSeedNum + i);
 				num2 = i;
 			}
 		}
@@ -7670,7 +7667,7 @@ public class LoadLevel : MonoBehaviour
 				yield return null;
 				num = Time.realtimeSinceStartup;
 			}
-			global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+			Random.InitState(this.randomSeedNum + i);
 			num2 = i;
 		}
 		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
@@ -7715,7 +7712,6 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionDataBig.tutorialSeeDoctor = false;
 					this.gc.tutorialSeeDoctor = true;
 				}
-				this.gc.unlocks.DoUnlock("CompleteTutorial", "Extra");
 			}
 			Debug.Log("FADE4");
 			if (this.gc.levelType == "HomeBase")
@@ -7724,7 +7720,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (!this.gc.sessionDataBig.mustSelectCharacter)
 					{
-						goto IL_0535;
+						goto IL_051B;
 					}
 				}
 				while (!this.gc.mainGUI.characterSelectScript.allSlotsLoaded)
@@ -7732,7 +7728,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 				}
 			}
-			IL_0535:
+			IL_051B:
 			if (!this.gc.serverPlayer && (this.gc.playerAgent.agentName == "" || this.gc.playerAgent.agentName == null))
 			{
 				yield return new WaitForSeconds(2f);
@@ -7807,7 +7803,7 @@ public class LoadLevel : MonoBehaviour
 			if (!this.gc.serverPlayer)
 			{
 				this.gc.playerAgent.oma.notReadyToEnterLevel = false;
-				this.gc.playerAgent.objectMult.CallCmdPlayerReady(this.gc.playerAgent.health, this.gc.playerAgent.ghost);
+				this.gc.playerAgent.objectMult.CmdPlayerReady(this.gc.playerAgent.health, this.gc.playerAgent.ghost);
 				this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryPlayerReady(this.gc.playerAgent));
 			}
 		}
@@ -8094,79 +8090,75 @@ public class LoadLevel : MonoBehaviour
 			if (agent.isPlayer == 0 && agent.playerColor == 0)
 			{
 				string text = agent.agentName;
-				if (text != null)
+				if (!(text == "ResistanceLeader"))
 				{
-					if (!(text == "ResistanceLeader"))
+					if (!(text == "Gangbanger"))
 					{
-						if (!(text == "Gangbanger"))
+						if (!(text == "Soldier"))
 						{
-							if (!(text == "Soldier"))
+							if (!(text == "Hacker"))
 							{
-								if (!(text == "Hacker"))
+								if (!(text == "Doctor"))
 								{
-									if (!(text == "Doctor"))
+									if (text == "Thief")
 									{
-										if (text == "Thief")
-										{
-											this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ItemUnlocksMarker");
-										}
-									}
-									else
-									{
-										this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TraitUnlocksMarker");
+										this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ItemUnlocksMarker");
 									}
 								}
 								else
 								{
-									this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ChallengesMarker");
+									this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TraitUnlocksMarker");
 								}
 							}
 							else
 							{
-								this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "LoadoutMarker");
+								this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ChallengesMarker");
 							}
 						}
-						else if (!this.gc.multiplayerMode)
+						else
 						{
-							this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "GenericCoopMarker");
+							this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "LoadoutMarker");
 						}
 					}
-					else if (agent.extraVar == 1)
+					else if (!this.gc.multiplayerMode)
 					{
-						agent.agentHitboxScript.canHaveFacialHair = true;
-						agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
-						agent.agentHitboxScript.facialHairWB.gameObject.SetActive(true);
-						agent.agentHitboxScript.hairType = "Curtains";
-						agent.agentHitboxScript.facialHairType = "MustacheRedneck";
-						agent.agentHitboxScript.hairColorName = "Brown";
-						agent.agentHitboxScript.facialHairColorName = "Brown";
-						agent.agentHitboxScript.skinColorName = "WhiteSkin";
-						agent.agentHitboxScript.GetColorFromString("Brown", "Hair");
-						agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
-						agent.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
-						agent.agentHitboxScript.MustRefresh();
-						agent.agentHitboxScript.UpdateAnim();
+						this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "GenericCoopMarker");
 					}
-					else if (agent.extraVar == 30)
-					{
-						agent.agentHitboxScript.canHaveFacialHair = false;
-						agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
-						agent.agentHitboxScript.facialHairWB.gameObject.SetActive(false);
-						agent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("FemaleStyles", "HairTypes");
-						agent.agentHitboxScript.UpdateAnim();
-					}
-					else if (!this.gc.multiplayerMode && agent.extraVar == 3)
-					{
-						this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TutorialMarker");
-					}
+				}
+				else if (agent.extraVar == 1)
+				{
+					agent.agentHitboxScript.canHaveFacialHair = true;
+					agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
+					agent.agentHitboxScript.facialHairWB.gameObject.SetActive(true);
+					agent.agentHitboxScript.hairType = "Curtains";
+					agent.agentHitboxScript.facialHairType = "MustacheRedneck";
+					agent.agentHitboxScript.hairColorName = "Brown";
+					agent.agentHitboxScript.facialHairColorName = "Brown";
+					agent.agentHitboxScript.skinColorName = "WhiteSkin";
+					agent.agentHitboxScript.GetColorFromString("Brown", "Hair");
+					agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
+					agent.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
+					agent.agentHitboxScript.MustRefresh();
+					agent.agentHitboxScript.UpdateAnim();
+				}
+				else if (agent.extraVar == 30)
+				{
+					agent.agentHitboxScript.canHaveFacialHair = false;
+					agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
+					agent.agentHitboxScript.facialHairWB.gameObject.SetActive(false);
+					agent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("FemaleStyles", "HairTypes");
+					agent.agentHitboxScript.UpdateAnim();
+				}
+				else if (!this.gc.multiplayerMode && agent.extraVar == 3)
+				{
+					this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TutorialMarker");
 				}
 			}
 		}
 		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[j];
-			string text = objectReal.objectName;
-			if (text != null && text == "Elevator" && objectReal.extraVar == 1)
+			if (objectReal.objectName == "Elevator" && objectReal.extraVar == 1)
 			{
 				this.gc.quests.CreateQuestMarker(objectReal, null, "HomeBaseMarker", "FloorSelectMarker");
 			}
@@ -8177,282 +8169,279 @@ public class LoadLevel : MonoBehaviour
 			if (unlock.unlocked)
 			{
 				string text = unlock.unlockName;
-				if (text != null)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+				if (num <= 1516942752U)
 				{
-					uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-					if (num <= 1516942752U)
+					if (num <= 523596165U)
 					{
-						if (num <= 523596165U)
+						if (num <= 151230708U)
 						{
-							if (num <= 151230708U)
+							if (num != 99373740U)
 							{
-								if (num != 99373740U)
+								if (num != 106374267U)
 								{
-									if (num != 106374267U)
+									if (num == 151230708U)
 									{
-										if (num == 151230708U)
+										if (text == "Courier")
 										{
-											if (text == "Courier")
-											{
-												agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 52.24f, 0f), null, unlock.unlockName);
-												agent2.SetDefaultGoal("Guard");
-												agent2.startingAngle = 270;
-											}
-										}
-									}
-									else if (text == "Shopkeeper")
-									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.313f, 61.315f, 0f), null, unlock.unlockName);
-										agent2.SetDefaultGoal("Guard");
-										agent2.startingAngle = 270;
-									}
-								}
-								else if (text == "Alien")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46.08f, 52.83f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 270;
-								}
-							}
-							else if (num != 210446469U)
-							{
-								if (num != 346169229U)
-								{
-									if (num == 523596165U)
-									{
-										if (text == "Businessman")
-										{
-											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.465f, 61.24f, 0f), null, unlock.unlockName);
+											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 52.24f, 0f), null, unlock.unlockName);
 											agent2.SetDefaultGoal("Guard");
 											agent2.startingAngle = 270;
 										}
 									}
 								}
-								else if (text == "Vampire")
+								else if (text == "Shopkeeper")
 								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 47.36f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 180;
-								}
-							}
-							else if (text == "Gorilla")
-							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.5f, 43.5033f, 0f), null, unlock.unlockName);
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 270;
-							}
-						}
-						else if (num <= 1166091524U)
-						{
-							if (num != 799226801U)
-							{
-								if (num != 1126405965U)
-								{
-									if (num == 1166091524U)
-									{
-										if (text == "Assassin")
-										{
-											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(45.904f, 61.597f, 0f), null, unlock.unlockName);
-											agent2.SetDefaultGoal("Guard");
-											agent2.startingAngle = 270;
-										}
-									}
-								}
-								else if (text == "Demolitionist")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 54.76f, 0f), null, unlock.unlockName);
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.313f, 61.315f, 0f), null, unlock.unlockName);
 									agent2.SetDefaultGoal("Guard");
 									agent2.startingAngle = 270;
 								}
 							}
-							else if (text == "Mafia")
+							else if (text == "Alien")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44.019f, 46f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46.08f, 52.83f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
 								agent2.startingAngle = 270;
 							}
 						}
-						else if (num <= 1462935646U)
+						else if (num != 210446469U)
 						{
-							if (num != 1449583599U)
+							if (num != 346169229U)
 							{
-								if (num == 1462935646U)
+								if (num == 523596165U)
 								{
-									if (text == "RobotPlayer")
+									if (text == "Businessman")
 									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(42.32f, 50.61f, 0f), null, unlock.unlockName);
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.465f, 61.24f, 0f), null, unlock.unlockName);
 										agent2.SetDefaultGoal("Guard");
 										agent2.startingAngle = 270;
 									}
 								}
 							}
-							else if (text == "GangbangerB")
+							else if (text == "Vampire")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(57.6796f, 49.72499f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 47.36f, 0f), null, unlock.unlockName);
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 180;
+							}
+						}
+						else if (text == "Gorilla")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.5f, 43.5033f, 0f), null, unlock.unlockName);
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 270;
+						}
+					}
+					else if (num <= 1166091524U)
+					{
+						if (num != 799226801U)
+						{
+							if (num != 1126405965U)
+							{
+								if (num == 1166091524U)
+								{
+									if (text == "Assassin")
+									{
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(45.904f, 61.597f, 0f), null, unlock.unlockName);
+										agent2.SetDefaultGoal("Guard");
+										agent2.startingAngle = 270;
+									}
+								}
+							}
+							else if (text == "Demolitionist")
+							{
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 54.76f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
 								agent2.startingAngle = 270;
 							}
 						}
-						else if (num != 1470281313U)
+						else if (text == "Mafia")
 						{
-							if (num == 1516942752U)
-							{
-								if (text == "Athlete")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 46.188f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 180;
-								}
-							}
-						}
-						else if (text == "ShapeShifter")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44.019f, 46f, 0f), null, unlock.unlockName);
 							agent2.SetDefaultGoal("Guard");
 							agent2.startingAngle = 270;
 						}
 					}
-					else if (num <= 2139093395U)
+					else if (num <= 1462935646U)
 					{
-						if (num <= 1710937162U)
+						if (num != 1449583599U)
 						{
-							if (num != 1628995317U)
+							if (num == 1462935646U)
 							{
-								if (num != 1634587502U)
+								if (text == "RobotPlayer")
 								{
-									if (num == 1710937162U)
-									{
-										if (text == "MechPilot")
-										{
-											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 48.66f, 0f), null, unlock.unlockName);
-											agent2.SetDefaultGoal("Guard");
-											agent2.startingAngle = 0;
-											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 49.7f, 0f), null, "MechEmpty");
-											agent2.startingAngle = 0;
-											agent2.interactable = false;
-										}
-									}
-								}
-								else if (text == "Firefighter")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(42.32f, 50.61f, 0f), null, unlock.unlockName);
 									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 180;
+									agent2.startingAngle = 270;
 								}
 							}
-							else if (text == "Cop")
-							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.017f, 61.132f, 0f), null, unlock.unlockName);
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 315;
-							}
 						}
-						else if (num != 1714463558U)
+						else if (text == "GangbangerB")
 						{
-							if (num != 1990038965U)
-							{
-								if (num == 2139093395U)
-								{
-									if (text == "Cannibal")
-									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(41.8f, 47.1f, 0f), null, unlock.unlockName);
-										agent2.SetDefaultGoal("Guard");
-										agent2.startingAngle = 270;
-									}
-								}
-							}
-							else if (text == "Comedian")
-							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 61.05f, 0f), null, unlock.unlockName);
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 225;
-							}
-						}
-						else if (text == "Slavemaster")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(48.06f, 46.97f, 0f), null, unlock.unlockName);
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 270;
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(47.56f, 47.45f, 0f), null, "Slave");
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(57.6796f, 49.72499f, 0f), null, unlock.unlockName);
 							agent2.SetDefaultGoal("Guard");
 							agent2.startingAngle = 270;
 						}
 					}
-					else if (num <= 3007604652U)
+					else if (num != 1470281313U)
 					{
-						if (num != 2203525375U)
+						if (num == 1516942752U)
 						{
-							if (num != 2714643965U)
+							if (text == "Athlete")
 							{
-								if (num == 3007604652U)
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 46.188f, 0f), null, unlock.unlockName);
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 180;
+							}
+						}
+					}
+					else if (text == "ShapeShifter")
+					{
+						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);
+						agent2.SetDefaultGoal("Guard");
+						agent2.startingAngle = 270;
+					}
+				}
+				else if (num <= 2139093395U)
+				{
+					if (num <= 1710937162U)
+					{
+						if (num != 1628995317U)
+						{
+							if (num != 1634587502U)
+							{
+								if (num == 1710937162U)
 								{
-									if (text == "Bartender")
+									if (text == "MechPilot")
 									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(43.715f, 47.106f, 0f), null, unlock.unlockName);
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 48.66f, 0f), null, unlock.unlockName);
 										agent2.SetDefaultGoal("Guard");
-										agent2.startingAngle = 270;
+										agent2.startingAngle = 0;
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 49.7f, 0f), null, "MechEmpty");
+										agent2.startingAngle = 0;
+										agent2.interactable = false;
 									}
 								}
 							}
-							else if (text == "Bouncer")
+							else if (text == "Firefighter")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 52.72f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 180;
+							}
+						}
+						else if (text == "Cop")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.017f, 61.132f, 0f), null, unlock.unlockName);
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 315;
+						}
+					}
+					else if (num != 1714463558U)
+					{
+						if (num != 1990038965U)
+						{
+							if (num == 2139093395U)
+							{
+								if (text == "Cannibal")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(41.8f, 47.1f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 270;
+								}
+							}
+						}
+						else if (text == "Comedian")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 61.05f, 0f), null, unlock.unlockName);
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 225;
+						}
+					}
+					else if (text == "Slavemaster")
+					{
+						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(48.06f, 46.97f, 0f), null, unlock.unlockName);
+						agent2.SetDefaultGoal("Guard");
+						agent2.startingAngle = 270;
+						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(47.56f, 47.45f, 0f), null, "Slave");
+						agent2.SetDefaultGoal("Guard");
+						agent2.startingAngle = 270;
+					}
+				}
+				else if (num <= 3007604652U)
+				{
+					if (num != 2203525375U)
+					{
+						if (num != 2714643965U)
+						{
+							if (num == 3007604652U)
+							{
+								if (text == "Bartender")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(43.715f, 47.106f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 270;
+								}
+							}
+						}
+						else if (text == "Bouncer")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 52.72f, 0f), null, unlock.unlockName);
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 0;
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 53.72f, 0f), null, "Musician");
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 270;
+						}
+					}
+					else if (text == "Zombie")
+					{
+						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(55.68f, 42.86f, 0f), null, unlock.unlockName);
+						agent2.SetDefaultGoal("Guard");
+						agent2.startingAngle = 270;
+					}
+				}
+				else if (num <= 3515770382U)
+				{
+					if (num != 3045026972U)
+					{
+						if (num == 3515770382U)
+						{
+							if (text == "Guard")
+							{
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(64.96f, 60.23f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
 								agent2.startingAngle = 0;
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 53.72f, 0f), null, "Musician");
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 270;
-							}
-						}
-						else if (text == "Zombie")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(55.68f, 42.86f, 0f), null, unlock.unlockName);
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 270;
-						}
-					}
-					else if (num <= 3515770382U)
-					{
-						if (num != 3045026972U)
-						{
-							if (num == 3515770382U)
-							{
-								if (text == "Guard")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(64.96f, 60.23f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 0;
-								}
-							}
-						}
-						else if (text == "Werewolf")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(60.8f, 43.5033f, 0f), null, "WerewolfB");
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 270;
-						}
-					}
-					else if (num != 3705551377U)
-					{
-						if (num == 3843132479U)
-						{
-							if (text == "Wrestler")
-							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(62.108f, 43.5033f, 0f), null, unlock.unlockName);
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 270;
 							}
 						}
 					}
-					else if (text == "Scientist")
+					else if (text == "Werewolf")
 					{
-						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44f, 52f, 0f), null, unlock.unlockName);
-						agent2.extraVar = 12;
-						agent2.SetDefaultGoal("CuriousObject");
-						agent2.relationships.SetupInterests();
+						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(60.8f, 43.5033f, 0f), null, "WerewolfB");
+						agent2.SetDefaultGoal("Guard");
 						agent2.startingAngle = 270;
-						this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "SetSeedMarker");
 					}
+				}
+				else if (num != 3705551377U)
+				{
+					if (num == 3843132479U)
+					{
+						if (text == "Wrestler")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(62.108f, 43.5033f, 0f), null, unlock.unlockName);
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 270;
+						}
+					}
+				}
+				else if (text == "Scientist")
+				{
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44f, 52f, 0f), null, unlock.unlockName);
+					agent2.extraVar = 12;
+					agent2.SetDefaultGoal("CuriousObject");
+					agent2.relationships.SetupInterests();
+					agent2.startingAngle = 270;
+					this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "SetSeedMarker");
 				}
 			}
 			if (agent2 != null)
@@ -8608,23 +8597,23 @@ public class LoadLevel : MonoBehaviour
 			if (!flag)
 			{
 				string agentName = agent.agentName;
-				if (agentName != null)
+				if (!(agentName == "Gorilla"))
 				{
-					if (agentName == "Gorilla")
+					if (!(agentName == "Slave"))
 					{
-						agent.agentInteractions.HireAsProtection(agent, employer);
-						goto IL_01F8;
+						agent.agentInteractions.HireUnofficially(agent, employer);
 					}
-					if (agentName == "Slave")
+					else
 					{
 						agent.agentInteractions.GetSlave(agent, employer);
-						goto IL_01F8;
 					}
 				}
-				agent.agentInteractions.HireUnofficially(agent, employer);
+				else
+				{
+					agent.agentInteractions.HireAsProtection(agent, employer);
+				}
 			}
 		}
-		IL_01F8:
 		yield break;
 	}
 
@@ -9123,8 +9112,8 @@ public class LoadLevel : MonoBehaviour
 				this.mapChunkArray[5, 5].chunkID = 1;
 				this.levelSize++;
 			}
-			int num4 = global::UnityEngine.Random.Range(3, 7);
-			int num5 = global::UnityEngine.Random.Range(3, 7);
+			int num4 = Random.Range(3, 7);
+			int num5 = Random.Range(3, 7);
 			if (this.gc.levelTheme == 3)
 			{
 				for (int k = 0; k < 10; k++)
@@ -9249,8 +9238,8 @@ public class LoadLevel : MonoBehaviour
 				int num10 = 0;
 				while (this.levelSize < this.levelSizeMax)
 				{
-					int num11 = global::UnityEngine.Random.Range(1, 9);
-					int num12 = global::UnityEngine.Random.Range(1, 9);
+					int num11 = Random.Range(1, 9);
+					int num12 = Random.Range(1, 9);
 					string text2 = this.gc.Choose<string>("N", "S", new string[] { "E", "W" });
 					if (this.PlaceChunk(text2, num11, num12))
 					{
@@ -9302,7 +9291,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (!this.LevelContainsMayor())
 			{
-				int num16 = global::UnityEngine.Random.Range(0, list3.Count);
+				int num16 = Random.Range(0, list3.Count);
 				this.mapChunkArray[list3[num16], list4[num16]].exitN = true;
 				MapChunk mapChunk3 = this.mapChunkArray[list3[num16], list4[num16] - 1];
 				mapChunk3.chunkID = this.levelSize + 1;
@@ -9310,7 +9299,7 @@ public class LoadLevel : MonoBehaviour
 				mapChunk3.special = "LevelEnd";
 				this.levelSize++;
 			}
-			int num17 = global::UnityEngine.Random.Range(0, list.Count);
+			int num17 = Random.Range(0, list.Count);
 			this.mapChunkArray[list[num17], list2[num17]].exitS = true;
 			MapChunk mapChunk4 = this.mapChunkArray[list[num17], list2[num17] + 1];
 			mapChunk4.chunkID = this.levelSize + 1;
@@ -9326,7 +9315,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					do
 					{
-						int num22 = global::UnityEngine.Random.Range(0, 10);
+						int num22 = Random.Range(0, 10);
 						if (this.mapChunkArray[num22, num4 - 1].chunkID != 0 && this.mapChunkArray[num22, num4 + 1].chunkID != 0 && Mathf.Abs(num22 - num19) > 2 && this.mapChunkArray[num22, num4].special == "Canal")
 						{
 							num18 = num22;
@@ -9339,7 +9328,7 @@ public class LoadLevel : MonoBehaviour
 						num20 = 0;
 						do
 						{
-							int num23 = global::UnityEngine.Random.Range(0, 10);
+							int num23 = Random.Range(0, 10);
 							if (this.mapChunkArray[num23, num4 - 1].chunkID != 0 && Mathf.Abs(num23 - num19) > 2 && this.mapChunkArray[num23, num4].special == "Canal")
 							{
 								num18 = num23;
@@ -9353,7 +9342,7 @@ public class LoadLevel : MonoBehaviour
 						num20 = 0;
 						do
 						{
-							int num24 = global::UnityEngine.Random.Range(0, 10);
+							int num24 = Random.Range(0, 10);
 							if (this.mapChunkArray[num24, num4 + 1].chunkID != 0 && Mathf.Abs(num24 - num19) > 2 && this.mapChunkArray[num24, num4].special == "Canal")
 							{
 								num18 = num24;
@@ -9367,7 +9356,7 @@ public class LoadLevel : MonoBehaviour
 						num20 = 0;
 						do
 						{
-							int num25 = global::UnityEngine.Random.Range(0, 10);
+							int num25 = Random.Range(0, 10);
 							if (Mathf.Abs(num25 - num19) > 2 && this.mapChunkArray[num25, num4].special == "Canal")
 							{
 								num18 = num25;
@@ -9394,7 +9383,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					do
 					{
-						int num29 = global::UnityEngine.Random.Range(0, 10);
+						int num29 = Random.Range(0, 10);
 						if (this.mapChunkArray[num5 - 1, num29].chunkID != 0 && this.mapChunkArray[num5 + 1, num29].chunkID != 0 && Mathf.Abs(num29 - num27) > 2 && this.mapChunkArray[num5, num29].special == "CanalNS")
 						{
 							num26 = num29;
@@ -9407,7 +9396,7 @@ public class LoadLevel : MonoBehaviour
 						num20 = 0;
 						do
 						{
-							int num30 = global::UnityEngine.Random.Range(0, 10);
+							int num30 = Random.Range(0, 10);
 							if (this.mapChunkArray[num5 - 1, num30].chunkID != 0 && Mathf.Abs(num30 - num27) > 2 && this.mapChunkArray[num5, num30].special == "CanalNS")
 							{
 								num26 = num30;
@@ -9421,7 +9410,7 @@ public class LoadLevel : MonoBehaviour
 						num20 = 0;
 						do
 						{
-							int num31 = global::UnityEngine.Random.Range(0, 10);
+							int num31 = Random.Range(0, 10);
 							if (this.mapChunkArray[num5 + 1, num31].chunkID != 0 && Mathf.Abs(num31 - num27) > 2 && this.mapChunkArray[num5, num31].special == "CanalNS")
 							{
 								num26 = num31;
@@ -9435,7 +9424,7 @@ public class LoadLevel : MonoBehaviour
 						num20 = 0;
 						do
 						{
-							int num32 = global::UnityEngine.Random.Range(0, 10);
+							int num32 = Random.Range(0, 10);
 							if (Mathf.Abs(num32 - num27) > 2 && this.mapChunkArray[num5, num32].special == "CanalNS")
 							{
 								num26 = num32;
@@ -9548,12 +9537,12 @@ public class LoadLevel : MonoBehaviour
 				num48 = this.gc.Choose<int>(1, 2, new int[] { 2, 3, 3 });
 				if (num48 == 2)
 				{
-					num42 = this.levelSize / 2 + global::UnityEngine.Random.Range(-3, 4);
+					num42 = this.levelSize / 2 + Random.Range(-3, 4);
 				}
 				else if (num48 == 3)
 				{
-					num42 = this.levelSize / 3 + global::UnityEngine.Random.Range(-2, 3);
-					num43 = this.levelSize * 2 / 3 + global::UnityEngine.Random.Range(-2, 3);
+					num42 = this.levelSize / 3 + Random.Range(-2, 3);
+					num43 = this.levelSize * 2 / 3 + Random.Range(-2, 3);
 					if (Mathf.Abs(num42 - num43) < 3)
 					{
 						flag5 = false;
@@ -9563,8 +9552,8 @@ public class LoadLevel : MonoBehaviour
 			while (!flag5);
 			if (num42 != -1)
 			{
-				num44 = global::UnityEngine.Random.Range(2, num42);
-				num46 = global::UnityEngine.Random.Range(2, num42);
+				num44 = Random.Range(2, num42);
+				num46 = Random.Range(2, num42);
 				if (num46 == num44)
 				{
 					num46 = -1;
@@ -9572,8 +9561,8 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (num43 != -1)
 			{
-				num45 = global::UnityEngine.Random.Range(num42 + 1, num43);
-				num47 = global::UnityEngine.Random.Range(num42 + 1, num43);
+				num45 = Random.Range(num42 + 1, num43);
+				num47 = Random.Range(num42 + 1, num43);
 				if (num47 == num45)
 				{
 					num47 = -1;
@@ -9583,8 +9572,8 @@ public class LoadLevel : MonoBehaviour
 			int num50;
 			if (num43 != -1)
 			{
-				num49 = global::UnityEngine.Random.Range(num43 + 1, num38);
-				num50 = global::UnityEngine.Random.Range(num43 + 1, num38);
+				num49 = Random.Range(num43 + 1, num38);
+				num50 = Random.Range(num43 + 1, num38);
 				if (num50 == num49)
 				{
 					num50 = -1;
@@ -9592,8 +9581,8 @@ public class LoadLevel : MonoBehaviour
 			}
 			else if (num42 != -1)
 			{
-				num49 = global::UnityEngine.Random.Range(num42 + 1, num38);
-				num50 = global::UnityEngine.Random.Range(num42 + 1, num38);
+				num49 = Random.Range(num42 + 1, num38);
+				num50 = Random.Range(num42 + 1, num38);
 				if (num50 == num49)
 				{
 					num50 = -1;
@@ -9601,8 +9590,8 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				num49 = global::UnityEngine.Random.Range(2, num38);
-				num50 = global::UnityEngine.Random.Range(2, num38);
+				num49 = Random.Range(2, num38);
+				num50 = Random.Range(2, num38);
 				if (num50 == num49)
 				{
 					num50 = -1;
@@ -9674,7 +9663,7 @@ public class LoadLevel : MonoBehaviour
 						int num35 = num53;
 						int num36 = num54;
 						bool flag6 = false;
-						int num56 = global::UnityEngine.Random.Range(1, 5);
+						int num56 = Random.Range(1, 5);
 						while (num55 < num56 && num37 < 100)
 						{
 							num37++;
@@ -9916,7 +9905,7 @@ public class LoadLevel : MonoBehaviour
 		string text = "";
 		if (list.Count > 0)
 		{
-			text = list[global::UnityEngine.Random.Range(0, list.Count)];
+			text = list[Random.Range(0, list.Count)];
 		}
 		if (text == "N")
 		{
@@ -10195,7 +10184,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					num = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + triesCount);
+				Random.InitState(this.randomSeedNum + triesCount);
 				num2 = j2;
 			}
 			num2 = i2;
@@ -10272,7 +10261,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					num = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + triesCount);
+				Random.InitState(this.randomSeedNum + triesCount);
 				num2 = j2;
 			}
 			num2 = i2;
@@ -10292,7 +10281,7 @@ public class LoadLevel : MonoBehaviour
 		int triesCount = 0;
 		float maxChunkTime = 0.02f;
 		float num = Time.realtimeSinceStartup;
-		global::UnityEngine.Random.InitState(this.randomSeedNum);
+		Random.InitState(this.randomSeedNum);
 		while (!this.allChunksFilled)
 		{
 			int num2 = triesCount;
@@ -10315,8 +10304,8 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (!this.allChunksFilled)
 			{
-				int num3 = global::UnityEngine.Random.Range(0, this.levelSizeAxis);
-				int num4 = global::UnityEngine.Random.Range(0, this.levelSizeAxis);
+				int num3 = Random.Range(0, this.levelSizeAxis);
+				int num4 = Random.Range(0, this.levelSizeAxis);
 				if (!this.mapChunkArray[num3, num4].filled)
 				{
 					MapChunk mapChunk2 = this.mapChunkArray[num3, num4];
@@ -11313,7 +11302,7 @@ public class LoadLevel : MonoBehaviour
 								}
 								else if (this.gc.basicSpawns)
 								{
-									int num19 = global::UnityEngine.Random.Range(0, list.Count);
+									int num19 = Random.Range(0, list.Count);
 									ChunkData chunkData4 = list[num19];
 									bool flag10 = false;
 									if (this.gc.levelTheme == 4)
@@ -11331,7 +11320,7 @@ public class LoadLevel : MonoBehaviour
 											}
 											if (list2.Count > 0)
 											{
-												chunkData4 = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+												chunkData4 = list2[Random.Range(0, list2.Count)];
 												flag10 = true;
 											}
 										}
@@ -11348,7 +11337,7 @@ public class LoadLevel : MonoBehaviour
 											}
 											if (list3.Count > 0)
 											{
-												chunkData4 = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+												chunkData4 = list3[Random.Range(0, list3.Count)];
 												flag10 = true;
 											}
 										}
@@ -11374,7 +11363,7 @@ public class LoadLevel : MonoBehaviour
 											}
 											if (list4.Count > 0)
 											{
-												chunkData4 = list4[global::UnityEngine.Random.Range(0, list4.Count)];
+												chunkData4 = list4[Random.Range(0, list4.Count)];
 												flag10 = true;
 											}
 										}
@@ -11391,7 +11380,7 @@ public class LoadLevel : MonoBehaviour
 											}
 											if (list5.Count > 0)
 											{
-												chunkData4 = list5[global::UnityEngine.Random.Range(0, list5.Count)];
+												chunkData4 = list5[Random.Range(0, list5.Count)];
 												flag10 = true;
 											}
 										}
@@ -11408,7 +11397,7 @@ public class LoadLevel : MonoBehaviour
 											}
 											if (list6.Count > 0)
 											{
-												chunkData4 = list6[global::UnityEngine.Random.Range(0, list6.Count)];
+												chunkData4 = list6[Random.Range(0, list6.Count)];
 												flag10 = true;
 											}
 										}
@@ -11442,7 +11431,7 @@ public class LoadLevel : MonoBehaviour
 								}
 								else
 								{
-									int num21 = global::UnityEngine.Random.Range(0, this.chunkList.Count);
+									int num21 = Random.Range(0, this.chunkList.Count);
 									GameObject gameObject2 = this.chunkList[num21];
 									if (this.gc.levelTheme == 4)
 									{
@@ -11534,7 +11523,7 @@ public class LoadLevel : MonoBehaviour
 								Chunk chunk;
 								if (this.gc.basicSpawns)
 								{
-									gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
+									gameObject3 = Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
 									Chunk component2 = gameObject3.GetComponent<Chunk>();
 									gameObject3.name = chunkData.chunkName;
 									component2.shape = chunkData.shape;
@@ -11574,7 +11563,7 @@ public class LoadLevel : MonoBehaviour
 								else
 								{
 									chunk = gameObject.GetComponent<Chunk>();
-									gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, base.transform.position, base.transform.rotation);
+									gameObject3 = Object.Instantiate<GameObject>(gameObject, base.transform.position, base.transform.rotation);
 								}
 								Vector3 position = gameObject3.transform.position;
 								Vector2 vector2 = new Vector2(position.x + this.chunkSize * (float)num3 - this.halfTileSize + this.halfChunkSize, position.y - this.chunkSize * (float)num4 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
@@ -11623,22 +11612,22 @@ public class LoadLevel : MonoBehaviour
 								}
 								if (num14 == 0)
 								{
-									component3.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, position2, Quaternion.identity, transform2);
+									component3.chunkLeash1 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, position2, Quaternion.identity, transform2);
 									component3.chunkSize = "Normal";
 								}
 								else if (num15 < 4)
 								{
-									component3.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, gameObject3.transform.position, Quaternion.identity, transform2);
-									component3.chunkLeash2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x, position2.y + this.halfChunkSize), Quaternion.identity, transform2);
-									component3.chunkLeash3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x, position2.y - this.halfChunkSize), Quaternion.identity, transform2);
+									component3.chunkLeash1 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, gameObject3.transform.position, Quaternion.identity, transform2);
+									component3.chunkLeash2 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x, position2.y + this.halfChunkSize), Quaternion.identity, transform2);
+									component3.chunkLeash3 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x, position2.y - this.halfChunkSize), Quaternion.identity, transform2);
 									component3.chunkSize = "Long";
 								}
 								else if (num15 == 4)
 								{
-									component3.chunkLeash1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x + this.halfChunkSize, position2.y + this.halfChunkSize), Quaternion.identity, transform2);
-									component3.chunkLeash2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x + this.halfChunkSize, position2.y - this.halfChunkSize), Quaternion.identity, transform2);
-									component3.chunkLeash3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x - this.halfChunkSize, position2.y + this.halfChunkSize), Quaternion.identity, transform2);
-									component3.chunkLeash4 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x - this.halfChunkSize, position2.y - this.halfChunkSize), Quaternion.identity, transform2);
+									component3.chunkLeash1 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x + this.halfChunkSize, position2.y + this.halfChunkSize), Quaternion.identity, transform2);
+									component3.chunkLeash2 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x + this.halfChunkSize, position2.y - this.halfChunkSize), Quaternion.identity, transform2);
+									component3.chunkLeash3 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x - this.halfChunkSize, position2.y + this.halfChunkSize), Quaternion.identity, transform2);
+									component3.chunkLeash4 = Object.Instantiate<GameObject>(this.gc.chunkLeashPrefab, new Vector2(position2.x - this.halfChunkSize, position2.y - this.halfChunkSize), Quaternion.identity, transform2);
 									component3.chunkSize = "Huge";
 								}
 								if (num6 == 1)
@@ -12036,7 +12025,7 @@ public class LoadLevel : MonoBehaviour
 				yield return null;
 				num = Time.realtimeSinceStartup;
 			}
-			global::UnityEngine.Random.InitState(this.randomSeedNum + triesCount);
+			Random.InitState(this.randomSeedNum + triesCount);
 		}
 		if (this.gc.holeLevel)
 		{
@@ -12047,7 +12036,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.mapChunkArray[num31, num32].chunkID == 0)
 					{
-						GameObject gameObject36 = global::UnityEngine.Object.Instantiate<GameObject>(holeChunk, base.transform.position, base.transform.rotation);
+						GameObject gameObject36 = Object.Instantiate<GameObject>(holeChunk, base.transform.position, base.transform.rotation);
 						gameObject36.transform.position = new Vector2(gameObject36.transform.position.x + this.chunkSize * (float)num31 - this.halfTileSize + this.halfChunkSize, gameObject36.transform.position.y - this.chunkSize * (float)num32 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
 						gameObject36.name = "HoleChunk";
 						gameObject36.transform.SetParent(this.gc.chunksNest.transform);
@@ -12184,7 +12173,7 @@ public class LoadLevel : MonoBehaviour
 
 	public GameObject CreateSingleWall(string wallType, GameObject myPlayfieldChunk, Vector3 myPosition)
 	{
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gr.wallPrefabDic[wallType], myPlayfieldChunk.transform.position, base.transform.rotation, myPlayfieldChunk.transform);
+		GameObject gameObject = Object.Instantiate<GameObject>(this.gr.wallPrefabDic[wallType], myPlayfieldChunk.transform.position, base.transform.rotation, myPlayfieldChunk.transform);
 		gameObject.name = "TestWall";
 		gameObject.transform.position = myPosition;
 		gameObject.transform.localScale = new Vector3(gameObject.transform.localScale.x * 0.01f, gameObject.transform.localScale.y * 0.01f, 1f);
@@ -12818,7 +12807,7 @@ public class LoadLevel : MonoBehaviour
 		bool canExit = false;
 		bool cancelCheck = false;
 		this.gc.playerAgent.finalCheckBeforSceneChangeMult = true;
-		this.gc.playerAgent.objectMult.CallRpcFinalCheckBeforSceneChange();
+		this.gc.playerAgent.objectMult.RpcFinalCheckBeforSceneChange();
 		bool flag = true;
 		if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
 		{
@@ -12854,7 +12843,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else
 		{
-			this.gc.playerAgent.objectMult.CallRpcCancelFinalCheckBeforeSceneChange();
+			this.gc.playerAgent.objectMult.RpcCancelFinalCheckBeforeSceneChanges();
 			this.waitingForEveryoneToSelectCharacter = false;
 			base.StartCoroutine(this.WaitForEveryoneToSelectCharacter(myLevel));
 		}
@@ -13545,13 +13534,6 @@ public class LoadLevel : MonoBehaviour
 		catch
 		{
 		}
-		try
-		{
-			NetworkVisibilityPlayer.primaryObserversList.Clear();
-		}
-		catch
-		{
-		}
 	}
 
 	public void ClientSaveQuit()
@@ -13674,7 +13656,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.CallRpcServerQuit();
+				this.gc.playerAgent.objectMult.RpcServerQuit();
 			}
 			else
 			{
@@ -13714,16 +13696,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (!this.gc.multiplayerMode)
 		{
-			if (this.gc.networkManagerUWP == null)
-			{
-				Debug.Log("Instantiate NetworkManager (LoadLevel)");
-				this.gc.InstantiateNetworkManager();
-			}
-			else
-			{
-				Debug.Log("Destroy NetworkManager (LoadLevel)");
-				this.gc.networkManagerB.DestroyNetworkManager(true);
-			}
+			this.gc.networkManagerUWP == null;
 			if (this.gc.noSceneChangeReturn)
 			{
 				this.gc.returningToMainMenu = true;

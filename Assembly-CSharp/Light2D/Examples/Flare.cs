@@ -27,7 +27,7 @@ namespace Light2D.Examples
 			if (this._lifetimeElapsed > this.Lifetime)
 			{
 				this._lifetimeElapsed = this.Lifetime;
-				global::UnityEngine.Object.Destroy(base.gameObject);
+				Object.Destroy(base.gameObject);
 			}
 			float num = Mathf.Lerp(0f, this._startColor.a, Mathf.Min(this._lifetimeElapsed, this.AlphaGrowTime) / this.AlphaGrowTime);
 			this.Light.Color = Color.Lerp(this._startColor.WithAlpha(num), this._startColor.WithAlpha(0f), this._lifetimeElapsed / this.Lifetime);

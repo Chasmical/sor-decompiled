@@ -247,8 +247,7 @@ public class EventTriggerFloor : ObjectReal
 
 	public void DoTriggerEnter(Agent myAgent)
 	{
-		string triggerType = this.triggerType;
-		if (triggerType != null && triggerType == "ArenaEnter" && base.functional)
+		if (this.triggerType == "ArenaEnter" && base.functional)
 		{
 			this.ArenaEnter(myAgent);
 		}
@@ -393,7 +392,7 @@ public class EventTriggerFloor : ObjectReal
 			timeToCheer -= Time.deltaTime;
 			if (timeToCheer <= 0f)
 			{
-				timeToCheer = (float)global::UnityEngine.Random.Range(3, 6);
+				timeToCheer = (float)Random.Range(3, 6);
 				List<Agent> list = new List<Agent>();
 				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
@@ -405,7 +404,7 @@ public class EventTriggerFloor : ObjectReal
 				}
 				if (list.Count > 0)
 				{
-					Agent agent3 = list[global::UnityEngine.Random.Range(0, list.Count)];
+					Agent agent3 = list[Random.Range(0, list.Count)];
 					agent3.SayDialogue("CheerFight_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString());
 				}
 			}
@@ -452,7 +451,7 @@ public class EventTriggerFloor : ObjectReal
 				}
 				else if (this.gc.multiplayerMode)
 				{
-					agent5.objectMult.CallRpcUnlockEarly("WinArenaFight", "Extra");
+					agent5.objectMult.RpcUnlockEarly("WinArenaFight", "Extra");
 				}
 			}
 		}
@@ -533,7 +532,7 @@ public class EventTriggerFloor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "ArenaEnter"))
 			{

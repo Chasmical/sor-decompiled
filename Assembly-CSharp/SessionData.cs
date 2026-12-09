@@ -293,7 +293,7 @@ public class SessionData : MonoBehaviour
 	{
 		if (SessionData.sessionData != this && SessionData.sessionData != null)
 		{
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			Object.Destroy(base.gameObject);
 		}
 	}
 
@@ -301,7 +301,7 @@ public class SessionData : MonoBehaviour
 	{
 		if (SessionData.sessionData == null)
 		{
-			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			Object.DontDestroyOnLoad(base.gameObject);
 			SessionData.sessionData = this;
 			this.filled = new bool[30];
 			this.agentName = new string[30];
@@ -2009,7 +2009,7 @@ public class SessionData : MonoBehaviour
 					}
 					if (myAgent.oma.superSpecialAbility && !gc.serverPlayer && myAgent.localPlayer)
 					{
-						myAgent.objectMult.CallCmdSetSuperSpecial(true);
+						myAgent.objectMult.CmdSetSuperSpecial(true);
 					}
 					myAgent.mutinous = this.mutinous[playerNum];
 					try
@@ -2192,12 +2192,12 @@ public class SessionData : MonoBehaviour
 					}
 					if (gc.serverPlayer && gc.multiplayerMode && myAgent.isPlayer != 0 && !myAgent.localPlayer)
 					{
-						myAgent.objectMult.CallRpcSpawnAssassins();
+						myAgent.objectMult.RpcSpawnAssassins();
 					}
 				}
 				else if (myAgent.statusEffects.hasStatusEffect("InDebt3") && gc.serverPlayer && gc.multiplayerMode && myAgent.isPlayer != 0 && !myAgent.localPlayer)
 				{
-					myAgent.objectMult.CallRpcSpawnAssassins();
+					myAgent.objectMult.RpcSpawnAssassins();
 				}
 				if (myAgent.statusEffects.hasTrait("MustPayCops"))
 				{
@@ -2289,181 +2289,178 @@ public class SessionData : MonoBehaviour
 		if (myAgent.oma.superSpecialAbility && gc.loadLevel.LevelContainsMayor())
 		{
 			string text2 = myAgent.agentName;
-			if (text2 != null)
+			uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num3 <= 1634587502U)
 			{
-				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num3 <= 1634587502U)
+				if (num3 <= 522907764U)
 				{
-					if (num3 <= 522907764U)
+					if (num3 != 210446469U)
 					{
-						if (num3 != 210446469U)
+						if (num3 == 522907764U)
 						{
-							if (num3 == 522907764U)
+							if (text2 == "Guard2")
 							{
-								if (text2 == "Guard2")
+								if (myAgent.strengthStatMod < 2)
 								{
-									if (myAgent.strengthStatMod < 2)
-									{
-										myAgent.SetStrength(2);
-									}
-									if (myAgent.enduranceStatMod < 2)
-									{
-										myAgent.SetEndurance(2);
-									}
-									if (myAgent.accuracyStatMod < 3)
-									{
-										myAgent.SetAccuracy(3);
-									}
-									if (myAgent.speedStatMod < 2)
-									{
-										myAgent.SetSpeed(2);
-									}
+									myAgent.SetStrength(2);
+								}
+								if (myAgent.enduranceStatMod < 2)
+								{
+									myAgent.SetEndurance(2);
+								}
+								if (myAgent.accuracyStatMod < 3)
+								{
+									myAgent.SetAccuracy(3);
+								}
+								if (myAgent.speedStatMod < 2)
+								{
+									myAgent.SetSpeed(2);
 								}
 							}
 						}
-						else if (text2 == "Gorilla")
-						{
-							if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
-							{
-								myAgent.statusEffects.AddTrait("FollowersExtraHealth");
-							}
-						}
 					}
-					else if (num3 != 523596165U)
+					else if (text2 == "Gorilla")
 					{
-						if (num3 != 571505763U)
+						if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
 						{
-							if (num3 == 1634587502U)
-							{
-								if (text2 == "Firefighter")
-								{
-									if (myAgent.inventory.equippedSpecialAbility != null)
-									{
-										myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
-									}
-								}
-							}
-						}
-						else if (text2 == "Thief")
-						{
-							myAgent.inventory.AddItemOrDrop("SkeletonKey", 1);
-							myAgent.inventory.AddItemOrDrop("SafeCrackingTool", 1);
-						}
-					}
-					else if (text2 == "Businessman")
-					{
-						if (myAgent.statusEffects.hasTrait("FeelingGood"))
-						{
-							myAgent.statusEffects.AddStatusEffect("Fast", false);
-							myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
-							myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
-							myAgent.statusEffects.AddStatusEffect("Accurate", false);
+							myAgent.statusEffects.AddTrait("FollowersExtraHealth");
 						}
 					}
 				}
-				else if (num3 <= 2222093101U)
+				else if (num3 != 523596165U)
 				{
-					if (num3 != 1714463558U)
+					if (num3 != 571505763U)
 					{
-						if (num3 != 2203525375U)
+						if (num3 == 1634587502U)
 						{
-							if (num3 == 2222093101U)
+							if (text2 == "Firefighter")
 							{
-								if (text2 == "UpperCruster")
+								if (myAgent.inventory.equippedSpecialAbility != null)
 								{
-									if (myAgent.enduranceStatMod < 2)
-									{
-										myAgent.SetEndurance(2);
-									}
-									if (myAgent.speedStatMod < 2)
-									{
-										myAgent.SetSpeed(2);
-									}
-									if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
-									{
-										myAgent.statusEffects.AddTrait("UpperCrusty");
-									}
-									myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+									myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
 								}
 							}
 						}
-						else if (text2 == "Zombie")
-						{
-							if (myAgent.strengthStatMod < 3)
-							{
-								myAgent.SetStrength(3);
-							}
-							if (myAgent.enduranceStatMod < 2)
-							{
-								myAgent.SetEndurance(2);
-								myAgent.health = myAgent.healthMax;
-								if (myAgent.isPlayer > 0 && myAgent.localPlayer)
-								{
-									myAgent.healthBar.StartChange();
-								}
-								else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
-								{
-									myAgent.agentHealthBar.ChangeHealth();
-								}
-							}
-							if (myAgent.speedStatMod < 2)
-							{
-								myAgent.SetSpeed(2);
-							}
-						}
 					}
-					else if (text2 == "Slavemaster")
+					else if (text2 == "Thief")
 					{
-						myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
+						myAgent.inventory.AddItemOrDrop("SkeletonKey", 1);
+						myAgent.inventory.AddItemOrDrop("SafeCrackingTool", 1);
 					}
 				}
-				else if (num3 != 2693763909U)
+				else if (text2 == "Businessman")
 				{
-					if (num3 != 3447164501U)
+					if (myAgent.statusEffects.hasTrait("FeelingGood"))
 					{
-						if (num3 == 3705551377U)
+						myAgent.statusEffects.AddStatusEffect("Fast", false);
+						myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
+						myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
+						myAgent.statusEffects.AddStatusEffect("Accurate", false);
+					}
+				}
+			}
+			else if (num3 <= 2222093101U)
+			{
+				if (num3 != 1714463558U)
+				{
+					if (num3 != 2203525375U)
+					{
+						if (num3 == 2222093101U)
 						{
-							if (text2 == "Scientist")
+							if (text2 == "UpperCruster")
 							{
-								myAgent.inventory.AddItemOrDrop("CritterUpper", 3);
-								myAgent.inventory.AddItemOrDrop("CyanidePill", 3);
-								myAgent.inventory.AddItemOrDrop("ElectroPill", 3);
-								myAgent.inventory.AddItemOrDrop("Giantizer", 3);
-								myAgent.inventory.AddItemOrDrop("RagePoison", 3);
-								myAgent.inventory.AddItemOrDrop("KillerThrower", 3);
-								myAgent.inventory.AddItemOrDrop("Shrinker", 3);
-								myAgent.inventory.AddItemOrDrop("Steroids", 3);
+								if (myAgent.enduranceStatMod < 2)
+								{
+									myAgent.SetEndurance(2);
+								}
+								if (myAgent.speedStatMod < 2)
+								{
+									myAgent.SetSpeed(2);
+								}
+								if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
+								{
+									myAgent.statusEffects.AddTrait("UpperCrusty");
+								}
+								myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 							}
 						}
 					}
-					else if (text2 == "Soldier")
+					else if (text2 == "Zombie")
 					{
-						if (myAgent.accuracyStatMod < 4)
+						if (myAgent.strengthStatMod < 3)
 						{
-							myAgent.SetAccuracy(4);
+							myAgent.SetStrength(3);
+						}
+						if (myAgent.enduranceStatMod < 2)
+						{
+							myAgent.SetEndurance(2);
+							myAgent.health = myAgent.healthMax;
+							if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+							{
+								myAgent.healthBar.StartChange();
+							}
+							else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
+							{
+								myAgent.agentHealthBar.ChangeHealth();
+							}
+						}
+						if (myAgent.speedStatMod < 2)
+						{
+							myAgent.SetSpeed(2);
 						}
 					}
 				}
-				else if (text2 == "Cop2")
+				else if (text2 == "Slavemaster")
 				{
-					if (myAgent.strengthStatMod < 2)
-					{
-						myAgent.SetStrength(2);
-					}
-					if (myAgent.enduranceStatMod < 3)
-					{
-						myAgent.SetEndurance(3);
-					}
-					if (myAgent.accuracyStatMod < 3)
-					{
-						myAgent.SetAccuracy(3);
-					}
-					if (myAgent.speedStatMod < 2)
-					{
-						myAgent.SetSpeed(2);
-					}
-					myAgent.inventory.startingHeadPiece = "Cop2Hat";
+					myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
 				}
+			}
+			else if (num3 != 2693763909U)
+			{
+				if (num3 != 3447164501U)
+				{
+					if (num3 == 3705551377U)
+					{
+						if (text2 == "Scientist")
+						{
+							myAgent.inventory.AddItemOrDrop("CritterUpper", 3);
+							myAgent.inventory.AddItemOrDrop("CyanidePill", 3);
+							myAgent.inventory.AddItemOrDrop("ElectroPill", 3);
+							myAgent.inventory.AddItemOrDrop("Giantizer", 3);
+							myAgent.inventory.AddItemOrDrop("RagePoison", 3);
+							myAgent.inventory.AddItemOrDrop("KillerThrower", 3);
+							myAgent.inventory.AddItemOrDrop("Shrinker", 3);
+							myAgent.inventory.AddItemOrDrop("Steroids", 3);
+						}
+					}
+				}
+				else if (text2 == "Soldier")
+				{
+					if (myAgent.accuracyStatMod < 4)
+					{
+						myAgent.SetAccuracy(4);
+					}
+				}
+			}
+			else if (text2 == "Cop2")
+			{
+				if (myAgent.strengthStatMod < 2)
+				{
+					myAgent.SetStrength(2);
+				}
+				if (myAgent.enduranceStatMod < 3)
+				{
+					myAgent.SetEndurance(3);
+				}
+				if (myAgent.accuracyStatMod < 3)
+				{
+					myAgent.SetAccuracy(3);
+				}
+				if (myAgent.speedStatMod < 2)
+				{
+					myAgent.SetSpeed(2);
+				}
+				myAgent.inventory.startingHeadPiece = "Cop2Hat";
 			}
 		}
 		yield break;

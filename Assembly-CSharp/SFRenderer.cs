@@ -387,7 +387,7 @@ public class SFRenderer : MonoBehaviour
 	{
 		if (this._mesh)
 		{
-			global::UnityEngine.Object.DestroyImmediate(this._mesh);
+			Object.DestroyImmediate(this._mesh);
 		}
 	}
 
@@ -559,10 +559,10 @@ public class SFRenderer : MonoBehaviour
 		List<SFPolygon> list2 = SFPolygon._polygons;
 		if (!Application.isPlaying)
 		{
-			list = new List<SFLight>(from o in global::UnityEngine.Object.FindObjectsOfType<SFLight>()
+			list = new List<SFLight>(from o in Object.FindObjectsOfType<SFLight>()
 				where o.isActiveAndEnabled
 				select o);
-			list2 = new List<SFPolygon>(from o in global::UnityEngine.Object.FindObjectsOfType<SFPolygon>()
+			list2 = new List<SFPolygon>(from o in Object.FindObjectsOfType<SFPolygon>()
 				where o.isActiveAndEnabled
 				select o);
 			foreach (SFPolygon sfpolygon in list2)

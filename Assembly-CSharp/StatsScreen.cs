@@ -394,7 +394,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					this.agent.oma.superSpecialAbility = true;
 					if (!this.gc.serverPlayer)
 					{
-						this.agent.objectMult.CallCmdBecomeSuperSpecial();
+						this.agent.objectMult.CmdBecomeSuperSpecial();
 					}
 					if (this.agent.agentName == "Cop")
 					{
@@ -1359,15 +1359,15 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			{
 				if (this.gc.multiplayerMode)
 				{
-					this.agent.objectMult.CallRpcSendChatAnnouncement("ReadyForNextLevel", "", "", 0);
+					this.agent.objectMult.RpcSendChatAnnouncement("ReadyForNextLevel", "", "", 0);
 				}
 				this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.WaitForEveryoneToFinishLevel());
 				return;
 			}
 			if (!this.gc.serverPlayer)
 			{
-				this.agent.objectMult.CallCmdSendChatAnnouncement("ReadyForNextLevel", "", "", 0);
-				this.gc.playerAgent.objectMult.CallCmdFinishLevelRealMult();
+				this.agent.objectMult.CmdSendChatAnnouncement("ReadyForNextLevel", "", "", 0);
+				this.gc.playerAgent.objectMult.CmdFinishLevelRealMult();
 				return;
 			}
 		}

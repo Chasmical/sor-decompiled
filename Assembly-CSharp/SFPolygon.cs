@@ -170,6 +170,6 @@ public class SFPolygon : MonoBehaviour
 
 	public void _FlipInsideOut()
 	{
-		Array.Reverse(this.verts);
+		Array.Reverse<Vector2>(this.verts);
 	}
 }

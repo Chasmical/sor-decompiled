@@ -50,7 +50,7 @@ public class GoalWander : Goal
 		this.myPos = goalPathTo.pathToPosition;
 		this.brain.AddSubgoal(this, goalPathTo);
 		GoalPause goalPause = new GoalPause();
-		goalPause.pauseTime = global::UnityEngine.Random.Range(1f, 1.5f);
+		goalPause.pauseTime = Random.Range(1f, 1.5f);
 		this.brain.AddSubgoal(this, goalPause);
 	}
 

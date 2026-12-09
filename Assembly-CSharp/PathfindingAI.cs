@@ -306,8 +306,8 @@ public class PathfindingAI : MonoBehaviour
 			this.confusedDirTime -= Time.deltaTime;
 			if (this.confusedDirTime <= 0f)
 			{
-				this.confusedDir = new Vector2(global::UnityEngine.Random.Range(-1f, 1f), global::UnityEngine.Random.Range(-1f, 1f));
-				this.confusedDirTime = global::UnityEngine.Random.Range(1f, 2.5f);
+				this.confusedDir = new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f));
+				this.confusedDirTime = Random.Range(1f, 2.5f);
 			}
 		}
 		if (this.hasPath && !this.agent.jumped && (this.agent.onCamera || this.gc.multiplayerMode))

@@ -159,7 +159,7 @@ public class MineCart : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			if (!(myAction == "RecalibratePosition"))
 			{
@@ -409,37 +409,34 @@ public class MineCart : ObjectReal
 	{
 		Vector3 position = this.tr.position;
 		string text = this.movementDirection;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							float num = position.x - Time.deltaTime * 10f;
-							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
-						}
-					}
-					else
-					{
-						float num = position.x + Time.deltaTime * 10f;
+						float num = position.x - Time.deltaTime * 10f;
 						this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 					}
 				}
 				else
 				{
-					float num = position.y - Time.deltaTime * 10f;
-					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
+					float num = position.x + Time.deltaTime * 10f;
+					this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 				}
 			}
 			else
 			{
-				float num = position.y + Time.deltaTime * 10f;
+				float num = position.y - Time.deltaTime * 10f;
 				this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 			}
+		}
+		else
+		{
+			float num = position.y + Time.deltaTime * 10f;
+			this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 		}
 		if (this.movementDirection == "E")
 		{

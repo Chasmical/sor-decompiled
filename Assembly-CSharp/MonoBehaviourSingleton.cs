@@ -24,6 +24,6 @@ public class MonoBehaviourSingleton<T> : MonoBehaviour where T : MonoBehaviour
 			MonoBehaviourSingleton<T>.instance = base.GetComponent<T>();
 			return;
 		}
-		global::UnityEngine.Object.DestroyImmediate(this);
+		Object.DestroyImmediate(this);
 	}
 }

@@ -95,7 +95,7 @@ namespace Light2D
 			{
 				if (!(LightingSystem._instance != null))
 				{
-					return LightingSystem._instance = global::UnityEngine.Object.FindObjectOfType<LightingSystem>();
+					return LightingSystem._instance = Object.FindObjectOfType<LightingSystem>();
 				}
 				return LightingSystem._instance;
 			}

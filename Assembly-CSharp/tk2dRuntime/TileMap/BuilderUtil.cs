@@ -116,7 +116,7 @@ namespace tk2dRuntime.TileMap
 					int tileFromRawTile = BuilderUtil.GetTileFromRawTile(spriteIds[i * tileMap.partitionSizeX + j]);
 					if (tileFromRawTile >= 0 && tileFromRawTile < tilePrefabs.Length)
 					{
-						global::UnityEngine.Object @object = tilePrefabs[tileFromRawTile];
+						Object @object = tilePrefabs[tileFromRawTile];
 						if (@object != null)
 						{
 							prefabCounts[tileFromRawTile]++;
@@ -124,7 +124,7 @@ namespace tk2dRuntime.TileMap
 							bool flag = gameObject != null;
 							if (gameObject == null)
 							{
-								gameObject = global::UnityEngine.Object.Instantiate(@object, Vector3.zero, Quaternion.identity) as GameObject;
+								gameObject = Object.Instantiate(@object, Vector3.zero, Quaternion.identity) as GameObject;
 							}
 							if (gameObject != null)
 							{
@@ -235,8 +235,8 @@ namespace tk2dRuntime.TileMap
 					}
 				}
 			}
-			global::UnityEngine.Object[] tilePrefabs = tileMap.data.tilePrefabs;
-			global::UnityEngine.Object[] array2 = tilePrefabs;
+			Object[] tilePrefabs = tileMap.data.tilePrefabs;
+			Object[] array2 = tilePrefabs;
 			List<int> list = new List<int>();
 			List<int> list2 = new List<int>();
 			List<int> list3 = new List<int>();

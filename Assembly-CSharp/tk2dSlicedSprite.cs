@@ -3,8 +3,8 @@ using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Sprite/tk2dSlicedSprite")]
 [ExecuteInEditMode]
-[RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
+[RequireComponent(typeof(MeshFilter))]
 public class tk2dSlicedSprite : tk2dBaseSprite
 {
 	private Mesh mesh;
@@ -155,7 +155,7 @@ public class tk2dSlicedSprite : tk2dBaseSprite
 	{
 		if (this.mesh)
 		{
-			global::UnityEngine.Object.Destroy(this.mesh);
+			Object.Destroy(this.mesh);
 		}
 	}
 

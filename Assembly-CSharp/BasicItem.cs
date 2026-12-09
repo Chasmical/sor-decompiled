@@ -1,6 +1,6 @@
 ﻿using System;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class BasicItem : MonoBehaviour
 {
@@ -47,7 +47,7 @@ public class BasicItem : MonoBehaviour
 		}
 		else
 		{
-			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
+			gameObject = Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
 		}
 		Item component = gameObject.GetComponent<Item>();
 		tk2dSprite component2 = gameObject.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
@@ -79,7 +79,7 @@ public class BasicItem : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && !this.gc.objectPools)
 		{
-			NetworkServer.Spawn(gameObject);
+			NetworkServer.Spawn(gameObject, null);
 		}
 		component.FakeStart();
 		spawner.spawned = true;

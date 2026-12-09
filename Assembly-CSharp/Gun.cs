@@ -186,11 +186,11 @@ public class Gun : MonoBehaviour
 			this.gc.spawnerMain.gunArm1Off.shader = this.agent.defaultShader;
 			this.gc.spawnerMain.gunArm2Off.shader = this.agent.defaultShader;
 			this.gc.spawnerMain.gunOff.shader = this.agent.defaultShader;
-			this.gc.spawnerMain.gunArm1LightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.gunArm1Off);
+			this.gc.spawnerMain.gunArm1LightUp = Object.Instantiate<Material>(this.gc.spawnerMain.gunArm1Off);
 			this.gc.spawnerMain.gunArm1LightUp.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.gunArm2LightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.gunArm2Off);
+			this.gc.spawnerMain.gunArm2LightUp = Object.Instantiate<Material>(this.gc.spawnerMain.gunArm2Off);
 			this.gc.spawnerMain.gunArm2LightUp.shader = this.gc.lightUpShader;
-			this.gc.spawnerMain.gunLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.gunOff);
+			this.gc.spawnerMain.gunLightUp = Object.Instantiate<Material>(this.gc.spawnerMain.gunOff);
 			this.gc.spawnerMain.gunLightUp.shader = this.gc.lightUpShader;
 		}
 		this.arm1Off = this.gc.spawnerMain.gunArm1Off;
@@ -351,15 +351,15 @@ public class Gun : MonoBehaviour
 					{
 						if (num4 + num5 <= 0)
 						{
-							num3 = (float)global::UnityEngine.Random.Range(-20, 20);
+							num3 = (float)Random.Range(-20, 20);
 						}
 						else if (num4 + num5 == 1)
 						{
-							num3 = (float)global::UnityEngine.Random.Range(-10, 10);
+							num3 = (float)Random.Range(-10, 10);
 						}
 						else if (num4 + num5 == 2)
 						{
-							num3 = (float)global::UnityEngine.Random.Range(-5, 5);
+							num3 = (float)Random.Range(-5, 5);
 						}
 						else
 						{
@@ -519,11 +519,11 @@ public class Gun : MonoBehaviour
 						}
 						if (this.gc.percentChance(50))
 						{
-							num2 = (float)global::UnityEngine.Random.Range(-10, -20);
+							num2 = (float)Random.Range(-10, -20);
 						}
 						else
 						{
-							num2 = (float)global::UnityEngine.Random.Range(10, 20);
+							num2 = (float)Random.Range(10, 20);
 						}
 					}
 					bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + num2);
@@ -539,7 +539,7 @@ public class Gun : MonoBehaviour
 			}
 			float z = bullet.tr.eulerAngles.z;
 			float num10 = (float)((4 - (num4 + 1 + num5)) * 4);
-			global::UnityEngine.Random.Range(-num10, num10);
+			Random.Range(-num10, num10);
 			if (this.agent.killerRobot || this.agent.oma.mindControlled)
 			{
 				Quaternion rotation = bullet.tr.rotation;
@@ -549,15 +549,15 @@ public class Gun : MonoBehaviour
 				float num11 = bullet.tr.eulerAngles.z;
 				if (i == 0)
 				{
-					num11 += (float)global::UnityEngine.Random.Range(-2, 2);
+					num11 += (float)Random.Range(-2, 2);
 				}
 				else if (i == 1)
 				{
-					num11 += (float)global::UnityEngine.Random.Range(-4, -2);
+					num11 += (float)Random.Range(-4, -2);
 				}
 				else if (i == 2)
 				{
-					num11 += (float)global::UnityEngine.Random.Range(2, 4);
+					num11 += (float)Random.Range(2, 4);
 				}
 				bullet.movement.RotateToAngleTransform(num11);
 				list.Add(bullet);
@@ -706,74 +706,71 @@ public class Gun : MonoBehaviour
 	{
 		string text = this.movement.FindAngle8Dir(myAngle);
 		int num = 0;
-		if (text != null)
+		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
+		if (num2 <= 1778557231U)
 		{
-			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num2 <= 1778557231U)
+			if (num2 <= 937851900U)
 			{
-				if (num2 <= 937851900U)
+				if (num2 != 702965234U)
 				{
-					if (num2 != 702965234U)
+					if (num2 == 937851900U)
 					{
-						if (num2 == 937851900U)
+						if (text == "NE")
 						{
-							if (text == "NE")
-							{
-								num = 3;
-							}
-						}
-					}
-					else if (text == "NW")
-					{
-						num = 5;
-					}
-				}
-				else if (num2 != 1543670565U)
-				{
-					if (num2 == 1778557231U)
-					{
-						if (text == "SW")
-						{
-							num = 7;
+							num = 3;
 						}
 					}
 				}
-				else if (text == "SE")
+				else if (text == "NW")
 				{
-					num = 1;
+					num = 5;
 				}
 			}
-			else if (num2 <= 3406561745U)
+			else if (num2 != 1543670565U)
 			{
-				if (num2 != 3222007936U)
+				if (num2 == 1778557231U)
 				{
-					if (num2 == 3406561745U)
+					if (text == "SW")
 					{
-						if (text == "N")
-						{
-							num = 4;
-						}
-					}
-				}
-				else if (text == "E")
-				{
-					num = 2;
-				}
-			}
-			else if (num2 != 3524005078U)
-			{
-				if (num2 == 3591115554U)
-				{
-					if (text == "S")
-					{
-						num = 8;
+						num = 7;
 					}
 				}
 			}
-			else if (text == "W")
+			else if (text == "SE")
 			{
-				num = 6;
+				num = 1;
 			}
+		}
+		else if (num2 <= 3406561745U)
+		{
+			if (num2 != 3222007936U)
+			{
+				if (num2 == 3406561745U)
+				{
+					if (text == "N")
+					{
+						num = 4;
+					}
+				}
+			}
+			else if (text == "E")
+			{
+				num = 2;
+			}
+		}
+		else if (num2 != 3524005078U)
+		{
+			if (num2 == 3591115554U)
+			{
+				if (text == "S")
+				{
+					num = 8;
+				}
+			}
+		}
+		else if (text == "W")
+		{
+			num = 6;
 		}
 		return num;
 	}
@@ -962,97 +959,20 @@ public class Gun : MonoBehaviour
 			this.ShowGun(invItem);
 			Bullet bullet = null;
 			string invItemName = invItem.invItemName;
-			if (invItemName != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
+			if (num <= 1183256710U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(invItemName);
-				if (num <= 1183256710U)
+				if (num <= 626195061U)
 				{
-					if (num <= 626195061U)
+					if (num <= 383921422U)
 					{
-						if (num <= 383921422U)
+						if (num != 375072429U)
 						{
-							if (num != 375072429U)
+							if (num == 383921422U)
 							{
-								if (num == 383921422U)
+								if (invItemName == "FreezeRay")
 								{
-									if (invItemName == "FreezeRay")
-									{
-										bullet = this.spawnBullet(bulletStatus.FreezeRay, invItem, bulletNetID, false);
-										if (this.gc.serverPlayer)
-										{
-											this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-										}
-										this.SetWeaponCooldown(0.39f, invItem);
-										this.SubtractBullets(1, invItem);
-										if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-										{
-											this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-										}
-										if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-										{
-											this.gc.ScreenBump(2f, 20, this.agent);
-										}
-										if (invItem.contents.Contains("Silencer") || silenced)
-										{
-											this.gc.audioHandler.Play(this.agent, "SilencedGun");
-											bullet.silenced = true;
-										}
-										else
-										{
-											this.gc.audioHandler.Play(this.agent, "FreezeRayFire");
-										}
-										this.gc.alienFX.FireGun(this.agent);
-										this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
-									}
-								}
-							}
-							else if (invItemName == "WaterCannon")
-							{
-								Bullet bullet2 = this.spawnBullet(bulletStatus.Water2, invItem, bulletNetID, true);
-								bullet = bullet2;
-								this.SetWeaponCooldown(0.05f, invItem);
-								this.SubtractBullets(1, invItem);
-								if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-								{
-									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-								}
-								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-								{
-									this.gc.ScreenBump(2f, 10, this.agent);
-								}
-								float num2 = 1f;
-								if (this.gc.debugMode)
-								{
-									num2 *= 0.8f;
-								}
-								else
-								{
-									num2 *= this.gc.SFXVolume / 100f;
-								}
-								if (text != invItem.invItemName)
-								{
-									this.StopLoopingSounds();
-								}
-								if (this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonEnd"))
-								{
-									this.gc.audioHandler.Stop(this.agent, "WaterCannonEnd");
-								}
-								if (!this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonFire") && !this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonLoop"))
-								{
-									this.gc.audioHandler.Play(this.agent, "WaterCannonFire");
-								}
-								this.agent.StartCoroutine(this.agent.StartedFire(bullet2.bulletType));
-								this.gc.alienFX.FireGun(this.agent);
-								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
-							}
-						}
-						else if (num != 557795617U)
-						{
-							if (num == 626195061U)
-							{
-								if (invItemName == "Shotgun")
-								{
-									bullet = this.spawnBullet(bulletStatus.Shotgun, invItem, bulletNetID, false);
+									bullet = this.spawnBullet(bulletStatus.FreezeRay, invItem, bulletNetID, false);
 									if (this.gc.serverPlayer)
 									{
 										this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
@@ -1074,81 +994,18 @@ public class Gun : MonoBehaviour
 									}
 									else
 									{
-										this.gc.audioHandler.Play(this.agent, "ShotgunFire");
-									}
-									if (invItem.contents.Contains("RubberBulletsMod") || rubber)
-									{
-										bullet.rubber = true;
+										this.gc.audioHandler.Play(this.agent, "FreezeRayFire");
 									}
 									this.gc.alienFX.FireGun(this.agent);
 									this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 								}
 							}
 						}
-						else if (invItemName == "RocketLauncher")
+						else if (invItemName == "WaterCannon")
 						{
-							bullet = this.spawnBullet(bulletStatus.Rocket, invItem, bulletNetID, false);
-							this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
-							if (this.gc.serverPlayer)
-							{
-								this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-							}
-							this.SetWeaponCooldown(0.39f, invItem);
-							this.SubtractBullets(1, invItem);
-							if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-							{
-								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-							}
-							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-							{
-								this.gc.ScreenBump(2f, 30, this.agent);
-							}
-							if (invItem.contents.Contains("Silencer") || silenced)
-							{
-								this.gc.audioHandler.Play(this.agent, "SilencedGun");
-								bullet.silenced = true;
-							}
-							else
-							{
-								this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
-							}
-							this.gc.alienFX.FireGun(this.agent);
-							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
-						}
-					}
-					else if (num <= 932707788U)
-					{
-						if (num != 731742070U)
-						{
-							if (num == 932707788U)
-							{
-								if (invItemName == "RocketLauncherInf")
-								{
-									bullet = this.spawnBullet(bulletStatus.Rocket, invItem, bulletNetID, false);
-									this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
-									this.SetWeaponCooldown(2.2f, invItem);
-									this.SubtractBullets(1, invItem);
-									if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-									{
-										this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-									}
-									if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-									{
-										this.gc.ScreenBump(2f, 30, this.agent);
-									}
-									this.gc.alienFX.FireGun(this.agent);
-									this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
-								}
-							}
-						}
-						else if (invItemName == "Pistol")
-						{
-							bullet = this.spawnBullet(bulletStatus.Normal, invItem, bulletNetID, false);
-							if (this.gc.serverPlayer)
-							{
-								this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-							}
-							this.SetWeaponCooldown(0.09f, invItem);
+							Bullet bullet2 = this.spawnBullet(bulletStatus.Water2, invItem, bulletNetID, true);
+							bullet = bullet2;
+							this.SetWeaponCooldown(0.05f, invItem);
 							this.SubtractBullets(1, invItem);
 							if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
 							{
@@ -1158,221 +1015,6 @@ public class Gun : MonoBehaviour
 							{
 								this.gc.ScreenBump(2f, 10, this.agent);
 							}
-							if (invItem.contents.Contains("Silencer") || silenced)
-							{
-								this.gc.audioHandler.Play(this.agent, "SilencedGun");
-								bullet.silenced = true;
-							}
-							else
-							{
-								this.gc.audioHandler.Play(this.agent, "PistolFire");
-							}
-							if (invItem.contents.Contains("RubberBulletsMod") || rubber)
-							{
-								bullet.rubber = true;
-							}
-							this.gc.alienFX.FireGun(this.agent);
-							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
-						}
-					}
-					else if (num != 950799972U)
-					{
-						if (num != 1073878550U)
-						{
-							if (num == 1183256710U)
-							{
-								if (invItemName == "LaserGun")
-								{
-									bullet = this.spawnBullet(bulletStatus.Laser, invItem, bulletNetID, true);
-									if (this.gc.serverPlayer)
-									{
-										this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-									}
-									this.SetWeaponCooldown(0.13f, invItem);
-									this.SubtractBullets(1, invItem);
-									if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-									{
-										this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-									}
-									if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-									{
-										this.gc.ScreenBump(2f, 10, this.agent);
-									}
-									if (invItem.contents.Contains("Silencer") || silenced)
-									{
-										this.gc.audioHandler.Play(this.agent, "SilencedGun");
-										bullet.silenced = true;
-									}
-									else
-									{
-										this.gc.audioHandler.Play(this.agent, "LaserGunFire");
-									}
-									if (invItem.contents.Contains("RubberBulletsMod") || rubber)
-									{
-										bullet.rubber = true;
-									}
-									this.gc.alienFX.FireGun(this.agent);
-									this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
-									this.agent.statusEffects.timeSinceLastShot = 0f;
-								}
-							}
-						}
-						else if (invItemName == "OilContainer")
-						{
-							invItem.UseItem();
-							this.SetWeaponCooldown(0.05f, invItem);
-						}
-					}
-					else if (invItemName == "Taser")
-					{
-						if (invItem.invItemCount > 1 && (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0)))
-						{
-							if (this.agent.localPlayer)
-							{
-								this.gc.audioHandler.Play(this.agent, "TaserFireFail");
-							}
-							return;
-						}
-						bullet = this.spawnBullet(bulletStatus.Taser, invItem, bulletNetID, false);
-						if (this.gc.serverPlayer)
-						{
-							this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-						}
-						this.SetWeaponCooldown(0.39f, invItem);
-						this.SubtractBullets(1, invItem);
-						if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-						{
-							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-						}
-						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-						{
-							this.gc.ScreenBump(2f, 10, this.agent);
-						}
-						this.gc.audioHandler.Play(this.agent, "TaserFire");
-						this.gc.alienFX.FireGun(this.agent);
-						this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
-					}
-				}
-				else if (num <= 3185139607U)
-				{
-					if (num <= 2112484714U)
-					{
-						if (num != 1892656820U)
-						{
-							if (num == 2112484714U)
-							{
-								if (invItemName == "LeafBlower")
-								{
-									Bullet bullet3 = this.spawnBullet(bulletStatus.LeafBlower, invItem, bulletNetID, false);
-									bullet = bullet3;
-									bullet.needsOnTriggerStay = true;
-									if (this.gc.serverPlayer)
-									{
-										this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-									}
-									this.SetWeaponCooldown(0.05f, invItem);
-									this.SubtractBullets(1, invItem);
-									if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-									{
-										this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-									}
-									if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-									{
-										this.gc.ScreenBump(2f, 10, this.agent);
-									}
-									float num2 = 1f;
-									if (this.gc.debugMode)
-									{
-										num2 *= 0.8f;
-									}
-									else
-									{
-										num2 *= this.gc.SFXVolume / 100f;
-									}
-									if (text != invItem.invItemName)
-									{
-										this.StopLoopingSounds();
-									}
-									if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
-									{
-										this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
-									}
-									if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
-									{
-										this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
-									}
-									this.agent.StartCoroutine(this.agent.StartedFire(bullet3.bulletType));
-									this.gc.alienFX.FireGun(this.agent);
-									this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
-								}
-							}
-						}
-						else if (invItemName == "ShrinkRay")
-						{
-							bullet = this.spawnBullet(bulletStatus.Shrink, invItem, bulletNetID, false);
-							if (this.gc.serverPlayer)
-							{
-								this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-							}
-							this.SetWeaponCooldown(0.39f, invItem);
-							this.SubtractBullets(1, invItem);
-							if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-							{
-								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-							}
-							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-							{
-								this.gc.ScreenBump(2f, 20, this.agent);
-							}
-							if (invItem.contents.Contains("Silencer") || silenced)
-							{
-								this.gc.audioHandler.Play(this.agent, "SilencedGun");
-								bullet.silenced = true;
-							}
-							else
-							{
-								this.gc.audioHandler.Play(this.agent, "ShrinkRayFire");
-							}
-							this.gc.alienFX.FireGun(this.agent);
-							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
-						}
-					}
-					else if (num != 2423464380U)
-					{
-						if (num != 3033830214U)
-						{
-							if (num == 3185139607U)
-							{
-								if (invItemName == "WaterPistol")
-								{
-									string text2 = invItem.contents[0];
-									if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
-									{
-										text2 = bulletStatusEffect;
-									}
-									bullet = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false, text2);
-									if (this.gc.serverPlayer)
-									{
-										this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
-									}
-									this.SetWeaponCooldown(0.09f, invItem);
-									this.SubtractBullets(1, invItem);
-									if (this.agent.isPlayer > 0 && this.agent.localPlayer)
-									{
-										this.gc.ScreenBump(2f, 10, this.agent);
-									}
-									this.gc.audioHandler.Play(this.agent, "WaterPistolFire");
-									this.gc.alienFX.FireGun(this.agent);
-									this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
-								}
-							}
-						}
-						else if (invItemName == "ResearchGun")
-						{
-							Bullet bullet4 = this.spawnBullet(bulletStatus.ResearchGun, invItem, bulletNetID, false);
-							bullet = bullet4;
-							bullet.needsOnTriggerStay = true;
-							this.SetWeaponCooldown(0.05f, invItem);
 							float num2 = 1f;
 							if (this.gc.debugMode)
 							{
@@ -1386,20 +1028,115 @@ public class Gun : MonoBehaviour
 							{
 								this.StopLoopingSounds();
 							}
-							if (this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunEnd"))
+							if (this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonEnd"))
 							{
-								this.gc.audioHandler.Stop(this.agent, "ResearchGunEnd");
+								this.gc.audioHandler.Stop(this.agent, "WaterCannonEnd");
 							}
-							if (!this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunFire") && !this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunLoop"))
+							if (!this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonFire") && !this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonLoop"))
 							{
-								this.gc.audioHandler.Play(this.agent, "ResearchGunFire");
+								this.gc.audioHandler.Play(this.agent, "WaterCannonFire");
 							}
-							this.agent.StartCoroutine(this.agent.StartedFire(bullet4.bulletType));
+							this.agent.StartCoroutine(this.agent.StartedFire(bullet2.bulletType));
 							this.gc.alienFX.FireGun(this.agent);
 							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 						}
 					}
-					else if (invItemName == "MachineGun")
+					else if (num != 557795617U)
+					{
+						if (num == 626195061U)
+						{
+							if (invItemName == "Shotgun")
+							{
+								bullet = this.spawnBullet(bulletStatus.Shotgun, invItem, bulletNetID, false);
+								if (this.gc.serverPlayer)
+								{
+									this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+								}
+								this.SetWeaponCooldown(0.39f, invItem);
+								this.SubtractBullets(1, invItem);
+								if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+								{
+									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+								}
+								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+								{
+									this.gc.ScreenBump(2f, 20, this.agent);
+								}
+								if (invItem.contents.Contains("Silencer") || silenced)
+								{
+									this.gc.audioHandler.Play(this.agent, "SilencedGun");
+									bullet.silenced = true;
+								}
+								else
+								{
+									this.gc.audioHandler.Play(this.agent, "ShotgunFire");
+								}
+								if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+								{
+									bullet.rubber = true;
+								}
+								this.gc.alienFX.FireGun(this.agent);
+								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
+							}
+						}
+					}
+					else if (invItemName == "RocketLauncher")
+					{
+						bullet = this.spawnBullet(bulletStatus.Rocket, invItem, bulletNetID, false);
+						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
+						if (this.gc.serverPlayer)
+						{
+							this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+						}
+						this.SetWeaponCooldown(0.39f, invItem);
+						this.SubtractBullets(1, invItem);
+						if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+						{
+							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+						}
+						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+						{
+							this.gc.ScreenBump(2f, 30, this.agent);
+						}
+						if (invItem.contents.Contains("Silencer") || silenced)
+						{
+							this.gc.audioHandler.Play(this.agent, "SilencedGun");
+							bullet.silenced = true;
+						}
+						else
+						{
+							this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
+						}
+						this.gc.alienFX.FireGun(this.agent);
+						this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
+					}
+				}
+				else if (num <= 932707788U)
+				{
+					if (num != 731742070U)
+					{
+						if (num == 932707788U)
+						{
+							if (invItemName == "RocketLauncherInf")
+							{
+								bullet = this.spawnBullet(bulletStatus.Rocket, invItem, bulletNetID, false);
+								this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
+								this.SetWeaponCooldown(2.2f, invItem);
+								this.SubtractBullets(1, invItem);
+								if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+								{
+									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+								}
+								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+								{
+									this.gc.ScreenBump(2f, 30, this.agent);
+								}
+								this.gc.alienFX.FireGun(this.agent);
+								this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
+							}
+						}
+					}
+					else if (invItemName == "Pistol")
 					{
 						bullet = this.spawnBullet(bulletStatus.Normal, invItem, bulletNetID, false);
 						if (this.gc.serverPlayer)
@@ -1423,7 +1160,7 @@ public class Gun : MonoBehaviour
 						}
 						else
 						{
-							this.gc.audioHandler.Play(this.agent, "MachineGunFire");
+							this.gc.audioHandler.Play(this.agent, "PistolFire");
 						}
 						if (invItem.contents.Contains("RubberBulletsMod") || rubber)
 						{
@@ -1433,16 +1170,97 @@ public class Gun : MonoBehaviour
 						this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 					}
 				}
-				else if (num <= 3371870767U)
+				else if (num != 950799972U)
 				{
-					if (num != 3292238774U)
+					if (num != 1073878550U)
 					{
-						if (num == 3371870767U)
+						if (num == 1183256710U)
 						{
-							if (invItemName == "Flamethrower")
+							if (invItemName == "LaserGun")
 							{
-								Bullet bullet5 = this.spawnBullet(bulletStatus.Fire, invItem, bulletNetID, false);
-								bullet = bullet5;
+								bullet = this.spawnBullet(bulletStatus.Laser, invItem, bulletNetID, true);
+								if (this.gc.serverPlayer)
+								{
+									this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+								}
+								this.SetWeaponCooldown(0.13f, invItem);
+								this.SubtractBullets(1, invItem);
+								if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+								{
+									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+								}
+								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+								{
+									this.gc.ScreenBump(2f, 10, this.agent);
+								}
+								if (invItem.contents.Contains("Silencer") || silenced)
+								{
+									this.gc.audioHandler.Play(this.agent, "SilencedGun");
+									bullet.silenced = true;
+								}
+								else
+								{
+									this.gc.audioHandler.Play(this.agent, "LaserGunFire");
+								}
+								if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+								{
+									bullet.rubber = true;
+								}
+								this.gc.alienFX.FireGun(this.agent);
+								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+								this.agent.statusEffects.timeSinceLastShot = 0f;
+							}
+						}
+					}
+					else if (invItemName == "OilContainer")
+					{
+						invItem.UseItem();
+						this.SetWeaponCooldown(0.05f, invItem);
+					}
+				}
+				else if (invItemName == "Taser")
+				{
+					if (invItem.invItemCount > 1 && (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0)))
+					{
+						if (this.agent.localPlayer)
+						{
+							this.gc.audioHandler.Play(this.agent, "TaserFireFail");
+						}
+						return;
+					}
+					bullet = this.spawnBullet(bulletStatus.Taser, invItem, bulletNetID, false);
+					if (this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+					}
+					this.SetWeaponCooldown(0.39f, invItem);
+					this.SubtractBullets(1, invItem);
+					if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+					}
+					if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.gc.ScreenBump(2f, 10, this.agent);
+					}
+					this.gc.audioHandler.Play(this.agent, "TaserFire");
+					this.gc.alienFX.FireGun(this.agent);
+					this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				}
+			}
+			else if (num <= 3185139607U)
+			{
+				if (num <= 2112484714U)
+				{
+					if (num != 1892656820U)
+					{
+						if (num == 2112484714U)
+						{
+							if (invItemName == "LeafBlower")
+							{
+								Bullet bullet3 = this.spawnBullet(bulletStatus.LeafBlower, invItem, bulletNetID, false);
+								bullet = bullet3;
+								bullet.needsOnTriggerStay = true;
 								if (this.gc.serverPlayer)
 								{
 									this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
@@ -1470,28 +1288,28 @@ public class Gun : MonoBehaviour
 								{
 									this.StopLoopingSounds();
 								}
-								if (this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerEnd"))
+								if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
 								{
-									this.gc.audioHandler.Stop(this.agent, "FlamethrowerEnd");
+									this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
 								}
-								if (!this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerLoop"))
+								if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
 								{
-									this.gc.audioHandler.Play(this.agent, "FlamethrowerFire");
+									this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
 								}
-								this.agent.StartCoroutine(this.agent.StartedFire(bullet5.bulletType));
+								this.agent.StartCoroutine(this.agent.StartedFire(bullet3.bulletType));
 								this.gc.alienFX.FireGun(this.agent);
 								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 							}
 						}
 					}
-					else if (invItemName == "Revolver")
+					else if (invItemName == "ShrinkRay")
 					{
-						bullet = this.spawnBullet(bulletStatus.Revolver, invItem, bulletNetID, false);
+						bullet = this.spawnBullet(bulletStatus.Shrink, invItem, bulletNetID, false);
 						if (this.gc.serverPlayer)
 						{
 							this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 						}
-						this.SetWeaponCooldown(0.79f, invItem);
+						this.SetWeaponCooldown(0.39f, invItem);
 						this.SubtractBullets(1, invItem);
 						if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
 						{
@@ -1499,7 +1317,7 @@ public class Gun : MonoBehaviour
 						}
 						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 						{
-							this.gc.ScreenBump(2f, 10, this.agent);
+							this.gc.ScreenBump(2f, 20, this.agent);
 						}
 						if (invItem.contents.Contains("Silencer") || silenced)
 						{
@@ -1508,95 +1326,82 @@ public class Gun : MonoBehaviour
 						}
 						else
 						{
-							this.gc.audioHandler.Play(this.agent, "RevolverFire");
-						}
-						if (invItem.contents.Contains("RubberBulletsMod") || rubber)
-						{
-							bullet.rubber = true;
+							this.gc.audioHandler.Play(this.agent, "ShrinkRayFire");
 						}
 						this.gc.alienFX.FireGun(this.agent);
-						this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+						this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 					}
 				}
-				else if (num != 3956415794U)
+				else if (num != 2423464380U)
 				{
-					if (num != 4072388139U)
+					if (num != 3033830214U)
 					{
-						if (num == 4171928941U)
+						if (num == 3185139607U)
 						{
-							if (invItemName == "GhostBlaster")
+							if (invItemName == "WaterPistol")
 							{
-								Bullet bullet6 = null;
-								for (int i = 0; i < this.gc.bulletList.Count; i++)
+								string text2 = invItem.contents[0];
+								if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
 								{
-									if (this.gc.bulletList[i].bulletType == bulletStatus.GhostBlaster && this.gc.bulletList[i].agent == this.agent)
-									{
-										this.gc.bulletList[i].timeSinceLaunch = 0f;
-										bullet6 = this.gc.bulletList[i];
-										break;
-									}
+									text2 = bulletStatusEffect;
 								}
-								if (bullet6 == null)
-								{
-									bullet6 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
-									this.stopHoldAttack = false;
-								}
-								bullet6.bulletsSpent++;
+								bullet = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false, text2);
 								if (this.gc.serverPlayer)
 								{
 									this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 								}
-								this.SetWeaponCooldown(0.05f, invItem);
+								this.SetWeaponCooldown(0.09f, invItem);
 								this.SubtractBullets(1, invItem);
-								if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
-								{
-									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
-								}
 								if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 								{
 									this.gc.ScreenBump(2f, 10, this.agent);
 								}
-								if (text != invItem.invItemName)
-								{
-									this.StopLoopingSounds();
-								}
-								if (this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberEnd"))
-								{
-									this.gc.audioHandler.Stop(this.agent, "GhostGibberEnd");
-								}
-								if (!this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberFire") && !this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberLoop"))
-								{
-									this.gc.audioHandler.Play(this.agent, "GhostGibberFire");
-								}
-								this.agent.StartCoroutine(this.agent.StartedFire(bullet6.bulletType));
-								if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.localPlayer)
-								{
-									this.agent.objectMult.CallRpcStartedFireGhostBlaster();
-								}
+								this.gc.audioHandler.Play(this.agent, "WaterPistolFire");
 								this.gc.alienFX.FireGun(this.agent);
 								this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 							}
 						}
 					}
-					else if (invItemName == "TranquilizerGun")
+					else if (invItemName == "ResearchGun")
 					{
-						bullet = this.spawnBullet(bulletStatus.Tranquilizer, invItem, bulletNetID, false);
-						this.SetWeaponCooldown(0.39f, invItem);
-						this.SubtractBullets(1, invItem);
-						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+						Bullet bullet4 = this.spawnBullet(bulletStatus.ResearchGun, invItem, bulletNetID, false);
+						bullet = bullet4;
+						bullet.needsOnTriggerStay = true;
+						this.SetWeaponCooldown(0.05f, invItem);
+						float num2 = 1f;
+						if (this.gc.debugMode)
 						{
-							this.gc.ScreenBump(2f, 10, this.agent);
+							num2 *= 0.8f;
 						}
-						this.gc.audioHandler.Play(this.agent, "TranquilizerFire");
+						else
+						{
+							num2 *= this.gc.SFXVolume / 100f;
+						}
+						if (text != invItem.invItemName)
+						{
+							this.StopLoopingSounds();
+						}
+						if (this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunEnd"))
+						{
+							this.gc.audioHandler.Stop(this.agent, "ResearchGunEnd");
+						}
+						if (!this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunFire") && !this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunLoop"))
+						{
+							this.gc.audioHandler.Play(this.agent, "ResearchGunFire");
+						}
+						this.agent.StartCoroutine(this.agent.StartedFire(bullet4.bulletType));
 						this.gc.alienFX.FireGun(this.agent);
 						this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 					}
 				}
-				else if (invItemName == "FireExtinguisher")
+				else if (invItemName == "MachineGun")
 				{
-					Bullet bullet7 = this.spawnBullet(bulletStatus.FireExtinguisher, invItem, bulletNetID, false);
-					bullet = bullet7;
-					this.SetWeaponCooldown(0.05f, invItem);
+					bullet = this.spawnBullet(bulletStatus.Normal, invItem, bulletNetID, false);
+					if (this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+					}
+					this.SetWeaponCooldown(0.09f, invItem);
 					this.SubtractBullets(1, invItem);
 					if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
 					{
@@ -1606,31 +1411,220 @@ public class Gun : MonoBehaviour
 					{
 						this.gc.ScreenBump(2f, 10, this.agent);
 					}
-					float num2 = 1f;
-					if (this.gc.debugMode)
+					if (invItem.contents.Contains("Silencer") || silenced)
 					{
-						num2 *= 0.8f;
+						this.gc.audioHandler.Play(this.agent, "SilencedGun");
+						bullet.silenced = true;
 					}
 					else
 					{
-						num2 *= this.gc.SFXVolume / 100f;
+						this.gc.audioHandler.Play(this.agent, "MachineGunFire");
 					}
-					if (text != invItem.invItemName)
+					if (invItem.contents.Contains("RubberBulletsMod") || rubber)
 					{
-						this.StopLoopingSounds();
+						bullet.rubber = true;
 					}
-					if (this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherEnd"))
-					{
-						this.gc.audioHandler.Stop(this.agent, "FireExtinguisherEnd");
-					}
-					if (!this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherLoop"))
-					{
-						this.gc.audioHandler.Play(this.agent, "FireExtinguisherFire");
-					}
-					this.agent.StartCoroutine(this.agent.StartedFire(bullet7.bulletType));
 					this.gc.alienFX.FireGun(this.agent);
 					this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				}
+			}
+			else if (num <= 3371870767U)
+			{
+				if (num != 3292238774U)
+				{
+					if (num == 3371870767U)
+					{
+						if (invItemName == "Flamethrower")
+						{
+							Bullet bullet5 = this.spawnBullet(bulletStatus.Fire, invItem, bulletNetID, false);
+							bullet = bullet5;
+							if (this.gc.serverPlayer)
+							{
+								this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+							}
+							this.SetWeaponCooldown(0.05f, invItem);
+							this.SubtractBullets(1, invItem);
+							if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+							{
+								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+							}
+							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+							{
+								this.gc.ScreenBump(2f, 10, this.agent);
+							}
+							float num2 = 1f;
+							if (this.gc.debugMode)
+							{
+								num2 *= 0.8f;
+							}
+							else
+							{
+								num2 *= this.gc.SFXVolume / 100f;
+							}
+							if (text != invItem.invItemName)
+							{
+								this.StopLoopingSounds();
+							}
+							if (this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerEnd"))
+							{
+								this.gc.audioHandler.Stop(this.agent, "FlamethrowerEnd");
+							}
+							if (!this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerLoop"))
+							{
+								this.gc.audioHandler.Play(this.agent, "FlamethrowerFire");
+							}
+							this.agent.StartCoroutine(this.agent.StartedFire(bullet5.bulletType));
+							this.gc.alienFX.FireGun(this.agent);
+							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+						}
+					}
+				}
+				else if (invItemName == "Revolver")
+				{
+					bullet = this.spawnBullet(bulletStatus.Revolver, invItem, bulletNetID, false);
+					if (this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+					}
+					this.SetWeaponCooldown(0.79f, invItem);
+					this.SubtractBullets(1, invItem);
+					if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+					{
+						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+					}
+					if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.gc.ScreenBump(2f, 10, this.agent);
+					}
+					if (invItem.contents.Contains("Silencer") || silenced)
+					{
+						this.gc.audioHandler.Play(this.agent, "SilencedGun");
+						bullet.silenced = true;
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this.agent, "RevolverFire");
+					}
+					if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+					{
+						bullet.rubber = true;
+					}
+					this.gc.alienFX.FireGun(this.agent);
+					this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				}
+			}
+			else if (num != 3956415794U)
+			{
+				if (num != 4072388139U)
+				{
+					if (num == 4171928941U)
+					{
+						if (invItemName == "GhostBlaster")
+						{
+							Bullet bullet6 = null;
+							for (int i = 0; i < this.gc.bulletList.Count; i++)
+							{
+								if (this.gc.bulletList[i].bulletType == bulletStatus.GhostBlaster && this.gc.bulletList[i].agent == this.agent)
+								{
+									this.gc.bulletList[i].timeSinceLaunch = 0f;
+									bullet6 = this.gc.bulletList[i];
+									break;
+								}
+							}
+							if (bullet6 == null)
+							{
+								bullet6 = this.spawnBullet(bulletStatus.GhostBlaster, invItem, bulletNetID, false);
+								this.stopHoldAttack = false;
+							}
+							bullet6.bulletsSpent++;
+							if (this.gc.serverPlayer)
+							{
+								this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+							}
+							this.SetWeaponCooldown(0.05f, invItem);
+							this.SubtractBullets(1, invItem);
+							if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+							{
+								this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+							}
+							if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+							{
+								this.gc.ScreenBump(2f, 10, this.agent);
+							}
+							if (text != invItem.invItemName)
+							{
+								this.StopLoopingSounds();
+							}
+							if (this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberEnd"))
+							{
+								this.gc.audioHandler.Stop(this.agent, "GhostGibberEnd");
+							}
+							if (!this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberFire") && !this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberLoop"))
+							{
+								this.gc.audioHandler.Play(this.agent, "GhostGibberFire");
+							}
+							this.agent.StartCoroutine(this.agent.StartedFire(bullet6.bulletType));
+							if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.localPlayer)
+							{
+								this.agent.objectMult.RpcStartedFireGhostBlaster();
+							}
+							this.gc.alienFX.FireGun(this.agent);
+							this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+						}
+					}
+				}
+				else if (invItemName == "TranquilizerGun")
+				{
+					bullet = this.spawnBullet(bulletStatus.Tranquilizer, invItem, bulletNetID, false);
+					this.SetWeaponCooldown(0.39f, invItem);
+					this.SubtractBullets(1, invItem);
+					if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.gc.ScreenBump(2f, 10, this.agent);
+					}
+					this.gc.audioHandler.Play(this.agent, "TranquilizerFire");
+					this.gc.alienFX.FireGun(this.agent);
+					this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				}
+			}
+			else if (invItemName == "FireExtinguisher")
+			{
+				Bullet bullet7 = this.spawnBullet(bulletStatus.FireExtinguisher, invItem, bulletNetID, false);
+				bullet = bullet7;
+				this.SetWeaponCooldown(0.05f, invItem);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				float num2 = 1f;
+				if (this.gc.debugMode)
+				{
+					num2 *= 0.8f;
+				}
+				else
+				{
+					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (text != invItem.invItemName)
+				{
+					this.StopLoopingSounds();
+				}
+				if (this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherEnd"))
+				{
+					this.gc.audioHandler.Stop(this.agent, "FireExtinguisherEnd");
+				}
+				if (!this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherFire") && !this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherLoop"))
+				{
+					this.gc.audioHandler.Play(this.agent, "FireExtinguisherFire");
+				}
+				this.agent.StartCoroutine(this.agent.StartedFire(bullet7.bulletType));
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 			}
 			if (invItem.gunKnockback != 0 && bullet != null && (this.agent.statusEffects.hasTrait("KnockbackMore") || invItem.gunKnockback >= 30) && !this.agent.statusEffects.hasTrait("KnockbackLess") && !this.agent.statusEffects.hasTrait("KnockbackLess2"))
 			{

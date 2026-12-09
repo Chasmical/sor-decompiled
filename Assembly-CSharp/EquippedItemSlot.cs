@@ -124,33 +124,30 @@ public class EquippedItemSlot : MonoBehaviour
 			return;
 		}
 		string text = this.slotType;
-		if (text != null)
+		if (!(text == "WeaponSlot"))
 		{
-			if (!(text == "WeaponSlot"))
+			if (!(text == "ArmorSlot"))
 			{
-				if (!(text == "ArmorSlot"))
+				if (!(text == "ArmorHeadSlot"))
 				{
-					if (!(text == "ArmorHeadSlot"))
+					if (text == "SpecialAbilitySlot")
 					{
-						if (text == "SpecialAbilitySlot")
-						{
-							this.item = this.database.equippedSpecialAbility;
-						}
-					}
-					else
-					{
-						this.item = this.database.equippedArmorHead;
+						this.item = this.database.equippedSpecialAbility;
 					}
 				}
 				else
 				{
-					this.item = this.database.equippedArmor;
+					this.item = this.database.equippedArmorHead;
 				}
 			}
 			else
 			{
-				this.item = this.database.equippedWeapon;
+				this.item = this.database.equippedArmor;
 			}
+		}
+		else
+		{
+			this.item = this.database.equippedWeapon;
 		}
 		if (this.item == null)
 		{

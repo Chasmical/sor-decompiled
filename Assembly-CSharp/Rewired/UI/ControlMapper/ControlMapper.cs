@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using Rewired.Glyphs;
+using Rewired.Glyphs.UnityUI;
 using Rewired.Utils;
 using UnityEngine;
 using UnityEngine.Events;
@@ -12,6 +14,12 @@ namespace Rewired.UI.ControlMapper
 	[AddComponentMenu("")]
 	public class ControlMapper : MonoBehaviour
 	{
+		public const int versionMajor = 1;
+
+		public const int versionMinor = 1;
+
+		public const bool usesTMPro = false;
+
 		private const float blockInputOnFocusTimeout = 0.1f;
 
 		private const string buttonIdentifier_playerSelection = "PlayerSelection";
@@ -104,6 +112,10 @@ namespace Rewired.UI.ControlMapper
 		private bool _showSplitAxisInputFields = true;
 
 		[SerializeField]
+		[Tooltip("Show glyphs if available. Glyph Provider must be configured for glyphs to be displayed. See Glyphs documentation for more information.")]
+		private bool _showGlyphs = true;
+
+		[SerializeField]
 		[Tooltip("If enabled, when an element assignment conflict is found, an option will be displayed that allows the user to make the conflicting assignment anyway.")]
 		private bool _allowElementAssignmentConflicts;
 
@@ -130,6 +142,14 @@ namespace Rewired.UI.ControlMapper
 		[SerializeField]
 		[Tooltip("The height in relative pixels of the input grid button rows.")]
 		private int _inputRowHeight = 40;
+
+		[SerializeField]
+		[Tooltip("The padding of the input grid button rows.")]
+		private RectOffset _inputRowPadding = new RectOffset();
+
+		[SerializeField]
+		[Tooltip("The width in relative pixels of spacing between input fields in a single column.")]
+		private int _inputRowFieldSpacing;
 
 		[SerializeField]
 		[Tooltip("The width in relative pixels of spacing between columns.")]
@@ -213,7 +233,7 @@ namespace Rewired.UI.ControlMapper
 
 		[SerializeField]
 		[Tooltip("Must be assigned a LanguageData object. Used to retrieve language entries for UI elements.")]
-		private LanguageData _language;
+		private LanguageDataBase _language;
 
 		[SerializeField]
 		[Tooltip("A list of prefabs. You should not have to modify this.")]
@@ -263,6 +283,8 @@ namespace Rewired.UI.ControlMapper
 
 		private Action _InputPollingEndedEvent;
 
+		private Action _ThemeAppliedEvent;
+
 		[SerializeField]
 		[Tooltip("Event sent when the UI is closed.")]
 		private UnityEvent _onScreenClosed;
@@ -289,40 +311,58 @@ namespace Rewired.UI.ControlMapper
 
 		private static ControlMapper Instance;
 
+		[NonSerialized]
 		private bool initialized;
 
+		[NonSerialized]
 		private int playerCount;
 
 		private ControlMapper.InputGrid inputGrid;
 
 		private ControlMapper.WindowManager windowManager;
 
+		[NonSerialized]
 		private int currentPlayerId;
 
+		[NonSerialized]
 		private int currentMapCategoryId;
 
+		[NonSerialized]
 		private List<ControlMapper.GUIButton> playerButtons;
 
+		[NonSerialized]
 		private List<ControlMapper.GUIButton> mapCategoryButtons;
 
+		[NonSerialized]
 		private List<ControlMapper.GUIButton> assignedControllerButtons;
 
 		private ControlMapper.GUIButton assignedControllerButtonsPlaceholder;
 
+		[NonSerialized]
 		private List<GameObject> miscInstantiatedObjects;
 
+		[NonSerialized]
 		private GameObject canvas;
 
+		[NonSerialized]
 		private GameObject lastUISelection;
 
+		[NonSerialized]
 		private int currentJoystickId = -1;
 
+		[NonSerialized]
 		private float blockInputOnFocusEndTime;
 
+		[NonSerialized]
 		private bool isPollingForInput;
 
+		[NonSerialized]
+		private List<ThemedElement> themedElements = new List<ThemedElement>();
+
+		[NonSerialized]
 		private ControlMapper.InputMapping pendingInputMapping;
 
+		[NonSerialized]
 		private ControlMapper.AxisCalibrator pendingAxisCalibration;
 
 		private Action<InputFieldInfo> inputFieldActivatedDelegate;
@@ -498,7 +538,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (value != this._dontDestroyOnLoad && value)
 				{
-					global::UnityEngine.Object.DontDestroyOnLoad(base.transform.gameObject);
+					Object.DontDestroyOnLoad(base.transform.gameObject);
 				}
 				this._dontDestroyOnLoad = value;
 			}
@@ -682,6 +722,19 @@ namespace Rewired.UI.ControlMapper
 			set
 			{
 				this._showSplitAxisInputFields = value;
+				this.InspectorPropertyChanged(true);
+			}
+		}
+
+		public bool showGlyphs
+		{
+			get
+			{
+				return this._showGlyphs;
+			}
+			set
+			{
+				this._showGlyphs = value;
 				this.InspectorPropertyChanged(true);
 			}
 		}
@@ -956,10 +1009,28 @@ namespace Rewired.UI.ControlMapper
 			{
 				this._useThemeSettings = value;
 				this.InspectorPropertyChanged(true);
+				if (value)
+				{
+					this.ApplyTheme();
+				}
 			}
 		}
 
-		public LanguageData language
+		public ThemeSettings themeSettings
+		{
+			get
+			{
+				return this._themeSettings;
+			}
+			set
+			{
+				this._themeSettings = value;
+				this.InspectorPropertyChanged(true);
+				this.ApplyTheme();
+			}
+		}
+
+		public LanguageDataBase language
 		{
 			get
 			{
@@ -1217,10 +1288,9 @@ namespace Rewired.UI.ControlMapper
 
 		private void Awake()
 		{
-			GameController.gameController.controlMapper = this;
 			if (this._dontDestroyOnLoad)
 			{
-				global::UnityEngine.Object.DontDestroyOnLoad(base.transform.gameObject);
+				Object.DontDestroyOnLoad(base.transform.gameObject);
 			}
 			this.PreInitialize();
 			if (this.isOpen)
@@ -1281,14 +1351,18 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (this._rewiredInputManager == null)
 			{
-				this._rewiredInputManager = global::UnityEngine.Object.FindObjectOfType<InputManager>();
+				this._rewiredInputManager = Object.FindObjectOfType<InputManager>();
 				if (this._rewiredInputManager == null)
 				{
 					Debug.LogError("Rewired Control Mapper: A Rewired Input Manager was not assigned in the inspector or found in the current scene! Control Mapper will not function.");
 					return;
 				}
 			}
-			ControlMapper.Instance != null;
+			if (ControlMapper.Instance != null)
+			{
+				Debug.LogError("Rewired Control Mapper: Only one ControlMapper can exist at one time!");
+				return;
+			}
 			ControlMapper.Instance = this;
 			if (this.prefabs == null || !this.prefabs.Check())
 			{
@@ -1336,77 +1410,6 @@ namespace Rewired.UI.ControlMapper
 				Debug.LogError("Rawired UI: Language must be set in the inspector!");
 				return;
 			}
-			GameController gameController = GameController.gameController;
-			string gameLanguage = gameController.sessionDataBig.gameLanguage;
-			if (gameLanguage != null)
-			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
-				if (num <= 2499415067U)
-				{
-					if (num <= 505713757U)
-					{
-						if (num != 380651494U)
-						{
-							if (num == 505713757U)
-							{
-								if (gameLanguage == "brazilian")
-								{
-									this._language = gameController.controlMapperBrazilian;
-								}
-							}
-						}
-						else if (gameLanguage == "russian")
-						{
-							this._language = gameController.controlMapperRussian;
-						}
-					}
-					else if (num != 599131013U)
-					{
-						if (num == 2499415067U)
-						{
-							if (gameLanguage == "english")
-							{
-								this._language = gameController.controlMapperEnglish;
-							}
-						}
-					}
-					else if (gameLanguage == "french")
-					{
-						this._language = gameController.controlMapperFrench;
-					}
-				}
-				else if (num <= 3210859552U)
-				{
-					if (num != 2805355685U)
-					{
-						if (num == 3210859552U)
-						{
-							if (gameLanguage == "koreana")
-							{
-								this._language = gameController.controlMapperKorean;
-							}
-						}
-					}
-					else if (gameLanguage == "schinese")
-					{
-						this._language = gameController.controlMapperChinese;
-					}
-				}
-				else if (num != 3405445907U)
-				{
-					if (num == 3719199419U)
-					{
-						if (gameLanguage == "spanish")
-						{
-							this._language = gameController.controlMapperSpanish;
-						}
-					}
-				}
-				else if (gameLanguage == "german")
-				{
-					this._language = gameController.controlMapperGerman;
-				}
-			}
 			this._language.Initialize();
 			this.inputFieldActivatedDelegate = new Action<InputFieldInfo>(this.OnInputFieldActivated);
 			this.inputFieldInvertToggleStateChangedDelegate = new Action<ToggleInfo, bool>(this.OnInputFieldInvertToggleStateChanged);
@@ -1420,6 +1423,16 @@ namespace Rewired.UI.ControlMapper
 			this.mapCategoryButtons = new List<ControlMapper.GUIButton>();
 			this.assignedControllerButtons = new List<ControlMapper.GUIButton>();
 			this.miscInstantiatedObjects = new List<GameObject>();
+			List<ControlMapper.MappingSet> list = new List<ControlMapper.MappingSet>(this._mappingSets.Length);
+			for (int i = 0; i < this._mappingSets.Length; i++)
+			{
+				ControlMapper.MappingSet mappingSet = this._mappingSets[i];
+				if (mappingSet != null && mappingSet.isValid)
+				{
+					list.Add(mappingSet);
+				}
+			}
+			this._mappingSets = list.ToArray();
 			this.currentMapCategoryId = this._mappingSets[0].mapCategoryId;
 			this.Draw();
 			this.CreateInputGrid();
@@ -1476,117 +1489,115 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			string identifier = buttonInfo.identifier;
-			if (identifier != null)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(identifier);
+			if (num <= 1656078790U)
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(identifier);
-				if (num <= 1656078790U)
+				if (num <= 1293854844U)
 				{
-					if (num <= 1293854844U)
+					if (num != 36291085U)
 					{
-						if (num != 36291085U)
-						{
-							if (num != 1293854844U)
-							{
-								return;
-							}
-							if (!(identifier == "AssignController"))
-							{
-								return;
-							}
-							this.ShowAssignControllerWindow();
-							return;
-						}
-						else
-						{
-							if (!(identifier == "MapCategorySelection"))
-							{
-								return;
-							}
-							this.OnMapCategorySelected(buttonInfo.intData, true);
-							return;
-						}
-					}
-					else if (num != 1619204974U)
-					{
-						if (num != 1656078790U)
+						if (num != 1293854844U)
 						{
 							return;
 						}
-						if (!(identifier == "EditInputBehaviors"))
+						if (!(identifier == "AssignController"))
 						{
 							return;
 						}
-						this.ShowEditInputBehaviorsWindow();
+						this.ShowAssignControllerWindow();
 						return;
 					}
 					else
 					{
-						if (!(identifier == "PlayerSelection"))
+						if (!(identifier == "MapCategorySelection"))
 						{
 							return;
 						}
-						this.OnPlayerSelected(buttonInfo.intData, true);
+						this.OnMapCategorySelected(buttonInfo.intData, true);
 						return;
 					}
 				}
-				else if (num <= 2379421585U)
+				else if (num != 1619204974U)
 				{
-					if (num != 2139278426U)
+					if (num != 1656078790U)
 					{
-						if (num != 2379421585U)
-						{
-							return;
-						}
-						if (!(identifier == "Done"))
-						{
-							return;
-						}
-						this.Close(true);
 						return;
 					}
-					else
+					if (!(identifier == "EditInputBehaviors"))
 					{
-						if (!(identifier == "CalibrateController"))
-						{
-							return;
-						}
-						this.ShowCalibrateControllerWindow();
 						return;
 					}
-				}
-				else if (num != 2857234147U)
-				{
-					if (num != 3019194153U)
-					{
-						if (num != 3496297297U)
-						{
-							return;
-						}
-						if (!(identifier == "AssignedControllerSelection"))
-						{
-							return;
-						}
-						this.OnControllerSelected(buttonInfo.intData);
-						return;
-					}
-					else
-					{
-						if (!(identifier == "RemoveController"))
-						{
-							return;
-						}
-						this.OnRemoveCurrentController();
-						return;
-					}
+					this.ShowEditInputBehaviorsWindow();
+					return;
 				}
 				else
 				{
-					if (!(identifier == "RestoreDefaults"))
+					if (!(identifier == "PlayerSelection"))
 					{
 						return;
 					}
-					this.OnRestoreDefaults();
+					this.OnPlayerSelected(buttonInfo.intData, true);
+					return;
 				}
+			}
+			else if (num <= 2379421585U)
+			{
+				if (num != 2139278426U)
+				{
+					if (num != 2379421585U)
+					{
+						return;
+					}
+					if (!(identifier == "Done"))
+					{
+						return;
+					}
+					this.Close(true);
+					return;
+				}
+				else
+				{
+					if (!(identifier == "CalibrateController"))
+					{
+						return;
+					}
+					this.ShowCalibrateControllerWindow();
+					return;
+				}
+			}
+			else if (num != 2857234147U)
+			{
+				if (num != 3019194153U)
+				{
+					if (num != 3496297297U)
+					{
+						return;
+					}
+					if (!(identifier == "AssignedControllerSelection"))
+					{
+						return;
+					}
+					this.OnControllerSelected(buttonInfo.intData);
+					return;
+				}
+				else
+				{
+					if (!(identifier == "RemoveController"))
+					{
+						return;
+					}
+					this.OnRemoveCurrentController();
+					return;
+				}
+			}
+			else
+			{
+				if (!(identifier == "RestoreDefaults"))
+				{
+					return;
+				}
+				this.OnRestoreDefaults();
+				return;
 			}
 		}
 
@@ -1609,48 +1620,8 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			string text;
-			if (action.type == InputActionType.Button)
-			{
-				text = action.descriptiveName;
-			}
-			else
-			{
-				if (action.type != InputActionType.Axis)
-				{
-					throw new NotImplementedException();
-				}
-				if (fieldInfo.axisRange == AxisRange.Full)
-				{
-					text = action.descriptiveName;
-				}
-				else if (fieldInfo.axisRange == AxisRange.Positive)
-				{
-					if (string.IsNullOrEmpty(action.positiveDescriptiveName))
-					{
-						text = action.descriptiveName + " +";
-					}
-					else
-					{
-						text = action.positiveDescriptiveName;
-					}
-				}
-				else
-				{
-					if (fieldInfo.axisRange != AxisRange.Negative)
-					{
-						throw new NotImplementedException();
-					}
-					if (string.IsNullOrEmpty(action.negativeDescriptiveName))
-					{
-						text = action.descriptiveName + " -";
-					}
-					else
-					{
-						text = action.negativeDescriptiveName;
-					}
-				}
-			}
+			AxisRange axisRange = ((action.type == InputActionType.Axis) ? fieldInfo.axisRange : AxisRange.Full);
+			string actionName = this._language.GetActionName(action.id, axisRange);
 			ControllerMap controllerMap = this.GetControllerMap(fieldInfo.controllerType);
 			if (controllerMap == null)
 			{
@@ -1659,10 +1630,10 @@ namespace Rewired.UI.ControlMapper
 			ActionElementMap actionElementMap = ((fieldInfo.actionElementMapId >= 0) ? controllerMap.GetElementMap(fieldInfo.actionElementMapId) : null);
 			if (actionElementMap != null)
 			{
-				this.ShowBeginElementAssignmentReplacementWindow(fieldInfo, action, controllerMap, actionElementMap, text);
+				this.ShowBeginElementAssignmentReplacementWindow(fieldInfo, action, controllerMap, actionElementMap, actionName);
 				return;
 			}
-			this.ShowCreateNewElementAssignmentWindow(fieldInfo, action, controllerMap, text);
+			this.ShowCreateNewElementAssignmentWindow(fieldInfo, action, controllerMap, actionName);
 		}
 
 		public void OnInputFieldInvertToggleStateChanged(ToggleInfo toggleInfo, bool newState)
@@ -2349,13 +2320,13 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (players[i] != this.currentPlayer && players[i].controllers.ContainsController(ControllerType.Joystick, controllerId))
 				{
-					text = players[i].descriptiveName;
+					text = this._language.GetPlayerName(players[i].id);
 					break;
 				}
 			}
 			Joystick joystick = ReInput.controllers.GetJoystick(controllerId);
 			window.CreateTitleText(this.prefabs.windowTitleText, Vector2.zero, this._language.controllerAssignmentConflictWindowTitle);
-			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetControllerAssignmentConflictWindowMessage(joystick.name, text, this.currentPlayer.descriptiveName));
+			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetControllerAssignmentConflictWindowMessage(this._language.GetControllerName(joystick), text, this._language.GetPlayerName(this.currentPlayer.id)));
 			UnityAction unityAction = delegate
 			{
 				this.OnWindowCancel(window.id);
@@ -2585,12 +2556,12 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (players[i] != this.currentPlayer && players[i].controllers.hasMouse)
 				{
-					text = players[i].descriptiveName;
+					text = this._language.GetPlayerName(players[i].id);
 					break;
 				}
 			}
 			window.CreateTitleText(this.prefabs.windowTitleText, Vector2.zero, this._language.mouseAssignmentConflictWindowTitle);
-			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetMouseAssignmentConflictWindowMessage(text, this.currentPlayer.descriptiveName));
+			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetMouseAssignmentConflictWindowMessage(text, this._language.GetPlayerName(this.currentPlayer.id)));
 			UnityAction unityAction = delegate
 			{
 				this.OnWindowCancel(window.id);
@@ -2654,7 +2625,7 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			window.CreateTitleText(this.prefabs.windowTitleText, Vector2.zero, this._language.calibrateAxisStep1WindowTitle);
-			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetCalibrateAxisStep1WindowMessage(joystick.AxisElementIdentifiers[axisIndex].name));
+			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetCalibrateAxisStep1WindowMessage(this._language.GetElementIdentifierName(joystick, joystick.AxisElementIdentifiers[axisIndex].id, AxisRange.Full)));
 			if (this.prefabs.centerStickGraphic != null)
 			{
 				window.AddContentImage(this.prefabs.centerStickGraphic, UIPivot.BottomCenter, UIAnchor.BottomCenter, new Vector2(0f, 40f));
@@ -2691,7 +2662,7 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			window.CreateTitleText(this.prefabs.windowTitleText, Vector2.zero, this._language.calibrateAxisStep2WindowTitle);
-			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetCalibrateAxisStep2WindowMessage(joystick.AxisElementIdentifiers[axisIndex].name));
+			window.AddContentText(this.prefabs.windowContentText, UIPivot.TopCenter, UIAnchor.TopHStretch, new Vector2(0f, -100f), this._language.GetCalibrateAxisStep2WindowMessage(this._language.GetElementIdentifierName(joystick, joystick.AxisElementIdentifiers[axisIndex].id, AxisRange.Full)));
 			if (this.prefabs.moveStickGraphic != null)
 			{
 				window.AddContentImage(this.prefabs.moveStickGraphic, UIPivot.BottomCenter, UIAnchor.BottomCenter, new Vector2(0f, 40f));
@@ -2941,7 +2912,7 @@ namespace Rewired.UI.ControlMapper
 									{
 										num -= this._inputRowCategorySpacing;
 									}
-									ControlMapper.GUILabel guilabel = this.CreateLabel(actionCategory.descriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+									ControlMapper.GUILabel guilabel = this.CreateLabel(this._language.GetActionCategoryName(actionCategory.id), inputGridActionColumn, new Vector2(0f, (float)num));
 									guilabel.SetFontStyle(FontStyle.Bold);
 									guilabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 									this.inputGrid.AddActionCategoryLabel(mappingSet.mapCategoryId, actionCategory.id, guilabel);
@@ -2953,20 +2924,20 @@ namespace Rewired.UI.ControlMapper
 									{
 										if (this._showFullAxisInputFields)
 										{
-											ControlMapper.GUILabel guilabel2 = this.CreateLabel(inputAction.descriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+											ControlMapper.GUILabel guilabel2 = this.CreateLabel(this._language.GetActionName(inputAction.id, AxisRange.Full), inputGridActionColumn, new Vector2(0f, (float)num));
 											guilabel2.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 											this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, inputAction.id, AxisRange.Full, guilabel2);
 											num -= this._inputRowHeight;
 										}
 										if (this._showSplitAxisInputFields)
 										{
-											string text = ((!string.IsNullOrEmpty(inputAction.positiveDescriptiveName)) ? inputAction.positiveDescriptiveName : (inputAction.descriptiveName + " +"));
-											ControlMapper.GUILabel guilabel2 = this.CreateLabel(text, inputGridActionColumn, new Vector2(0f, (float)num));
+											string actionName = this._language.GetActionName(inputAction.id, AxisRange.Positive);
+											ControlMapper.GUILabel guilabel2 = this.CreateLabel(actionName, inputGridActionColumn, new Vector2(0f, (float)num));
 											guilabel2.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 											this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, inputAction.id, AxisRange.Positive, guilabel2);
 											num -= this._inputRowHeight;
-											string text2 = ((!string.IsNullOrEmpty(inputAction.negativeDescriptiveName)) ? inputAction.negativeDescriptiveName : (inputAction.descriptiveName + " -"));
-											guilabel2 = this.CreateLabel(text2, inputGridActionColumn, new Vector2(0f, (float)num));
+											string actionName2 = this._language.GetActionName(inputAction.id, AxisRange.Negative);
+											guilabel2 = this.CreateLabel(actionName2, inputGridActionColumn, new Vector2(0f, (float)num));
 											guilabel2.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 											this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, inputAction.id, AxisRange.Negative, guilabel2);
 											num -= this._inputRowHeight;
@@ -2974,7 +2945,7 @@ namespace Rewired.UI.ControlMapper
 									}
 									else if (inputAction.type == InputActionType.Button)
 									{
-										ControlMapper.GUILabel guilabel2 = this.CreateLabel(inputAction.descriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+										ControlMapper.GUILabel guilabel2 = this.CreateLabel(this._language.GetActionName(inputAction.id), inputGridActionColumn, new Vector2(0f, (float)num));
 										guilabel2.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 										this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, inputAction.id, AxisRange.Positive, guilabel2);
 										num -= this._inputRowHeight;
@@ -2999,18 +2970,18 @@ namespace Rewired.UI.ControlMapper
 									{
 										if (this._showFullAxisInputFields)
 										{
-											ControlMapper.GUILabel guilabel3 = this.CreateLabel(action.descriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+											ControlMapper.GUILabel guilabel3 = this.CreateLabel(this._language.GetActionName(action.id, AxisRange.Full), inputGridActionColumn, new Vector2(0f, (float)num));
 											guilabel3.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 											this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, action.id, AxisRange.Full, guilabel3);
 											num -= this._inputRowHeight;
 										}
 										if (this._showSplitAxisInputFields)
 										{
-											ControlMapper.GUILabel guilabel3 = this.CreateLabel(action.positiveDescriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+											ControlMapper.GUILabel guilabel3 = this.CreateLabel(this._language.GetActionName(action.id, AxisRange.Positive), inputGridActionColumn, new Vector2(0f, (float)num));
 											guilabel3.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 											this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, action.id, AxisRange.Positive, guilabel3);
 											num -= this._inputRowHeight;
-											guilabel3 = this.CreateLabel(action.negativeDescriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+											guilabel3 = this.CreateLabel(this._language.GetActionName(action.id, AxisRange.Negative), inputGridActionColumn, new Vector2(0f, (float)num));
 											guilabel3.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 											this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, action.id, AxisRange.Negative, guilabel3);
 											num -= this._inputRowHeight;
@@ -3018,7 +2989,7 @@ namespace Rewired.UI.ControlMapper
 									}
 									else if (action.type == InputActionType.Button)
 									{
-										ControlMapper.GUILabel guilabel3 = this.CreateLabel(action.descriptiveName, inputGridActionColumn, new Vector2(0f, (float)num));
+										ControlMapper.GUILabel guilabel3 = this.CreateLabel(this._language.GetActionName(action.id), inputGridActionColumn, new Vector2(0f, (float)num));
 										guilabel3.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, (float)this._inputRowHeight);
 										this.inputGrid.AddActionLabel(mappingSet.mapCategoryId, action.id, AxisRange.Positive, guilabel3);
 										num -= this._inputRowHeight;
@@ -3132,6 +3103,8 @@ namespace Rewired.UI.ControlMapper
 		{
 			GameObject gameObject = this.CreateNewGUIObject("FieldLayoutGroup", parent, new Vector2(0f, (float)yPos));
 			HorizontalLayoutGroup horizontalLayoutGroup = gameObject.AddComponent<HorizontalLayoutGroup>();
+			horizontalLayoutGroup.padding = this._inputRowPadding;
+			horizontalLayoutGroup.spacing = (float)this._inputRowFieldSpacing;
 			RectTransform component = gameObject.GetComponent<RectTransform>();
 			component.anchorMin = new Vector2(0f, 1f);
 			component.anchorMax = new Vector2(1f, 1f);
@@ -3144,6 +3117,7 @@ namespace Rewired.UI.ControlMapper
 				int num = ((axisRange == AxisRange.Full) ? this._invertToggleWidth : 0);
 				ControlMapper.GUIInputField guiinputField = this.CreateInputField(horizontalLayoutGroup.transform, Vector2.zero, "", action.id, axisRange, controllerType, i);
 				guiinputField.SetFirstChildObjectWidth(ControlMapper.LayoutElementSizeType.PreferredSize, fieldWidth - num);
+				guiinputField.SetFirstChildObjectWidth(ControlMapper.LayoutElementSizeType.MinSize, 0);
 				this.inputGrid.AddInputField(mapCategoryId, action, axisRange, controllerType, i, guiinputField);
 				if (axisRange == AxisRange.Full)
 				{
@@ -3209,36 +3183,6 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
-		public string GetIdentifierName(string myIdentifierName, bool mustGet)
-		{
-			GameController gameController = GameController.gameController;
-			if (gameController.consoleVersion || mustGet)
-			{
-				myIdentifierName = myIdentifierName.Replace(' ', '_');
-				myIdentifierName = myIdentifierName.Replace('-', '_');
-				string text = "";
-				if (gameController.xboxVersion)
-				{
-					text = "Xbox_";
-				}
-				else if (gameController.ps4Version)
-				{
-					text = "PS4_";
-				}
-				else if (gameController.switchVersion)
-				{
-					text = "NS_";
-				}
-				else if (mustGet)
-				{
-					text = "Xbox_";
-				}
-				myIdentifierName = text + myIdentifierName;
-				myIdentifierName = gameController.nameDB.GetName(myIdentifierName, "Interface");
-			}
-			return myIdentifierName;
-		}
-
 		private void PopulateInputFieldGroup(ControlMapper.InputActionSet actionSet, ControllerMap controllerMap, ControllerType controllerType, int controllerId, int maxFields)
 		{
 			if (controllerMap == null)
@@ -3249,7 +3193,6 @@ namespace Rewired.UI.ControlMapper
 			this.inputGrid.SetFixedFieldData(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId);
 			foreach (ActionElementMap actionElementMap in controllerMap.ElementMapsWithAction(actionSet.actionId))
 			{
-				string identifierName = this.GetIdentifierName(actionElementMap.elementIdentifierName, false);
 				if (actionElementMap.elementType == ControllerElementType.Button)
 				{
 					if (actionSet.axisRange == AxisRange.Full)
@@ -3267,7 +3210,7 @@ namespace Rewired.UI.ControlMapper
 					{
 						continue;
 					}
-					this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, false);
+					this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, this._language.GetElementIdentifierName(actionElementMap), false);
 				}
 				else if (actionElementMap.elementType == ControllerElementType.Axis)
 				{
@@ -3277,7 +3220,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							continue;
 						}
-						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, actionElementMap.invert);
+						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, this._language.GetElementIdentifierName(actionElementMap), actionElementMap.invert);
 					}
 					else if (actionSet.axisRange == AxisRange.Positive)
 					{
@@ -3285,7 +3228,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							continue;
 						}
-						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, false);
+						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, this._language.GetElementIdentifierName(actionElementMap), false);
 					}
 					else if (actionSet.axisRange == AxisRange.Negative)
 					{
@@ -3293,7 +3236,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							continue;
 						}
-						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, identifierName, false);
+						this.inputGrid.PopulateField(this.currentMapCategoryId, actionSet.actionId, actionSet.axisRange, controllerType, controllerId, num, actionElementMap.id, this._language.GetElementIdentifierName(actionElementMap), false);
 					}
 				}
 				num++;
@@ -3356,8 +3299,7 @@ namespace Rewired.UI.ControlMapper
 				if (player != null)
 				{
 					ControlMapper.GUIButton guibutton = new ControlMapper.GUIButton(UITools.InstantiateGUIObject<ButtonInfo>(this.prefabs.button, this.references.playersGroup.content, "Player" + i.ToString() + "Button"));
-					string identifierName = this.GetIdentifierName(player.descriptiveName, true);
-					guibutton.SetLabel(identifierName);
+					guibutton.SetLabel(this._language.GetPlayerName(player.id));
 					guibutton.SetButtonInfoData("PlayerSelection", player.id);
 					guibutton.SetOnClickCallback(new Action<ButtonInfo>(this.OnButtonActivated));
 					guibutton.buttonInfo.OnSelectedEvent += this.OnUIElementSelected;
@@ -3419,13 +3361,13 @@ namespace Rewired.UI.ControlMapper
 			for (int i = 0; i < this._mappingSets.Length; i++)
 			{
 				ControlMapper.MappingSet mappingSet = this._mappingSets[i];
-				if (mappingSet != null)
+				if (mappingSet != null && mappingSet.isValid)
 				{
 					InputMapCategory mapCategory = ReInput.mapping.GetMapCategory(mappingSet.mapCategoryId);
 					if (mapCategory != null)
 					{
 						ControlMapper.GUIButton guibutton = new ControlMapper.GUIButton(UITools.InstantiateGUIObject<ButtonInfo>(this.prefabs.button, this.references.mapCategoriesGroup.content, mapCategory.name + "Button"));
-						guibutton.SetLabel(mapCategory.descriptiveName);
+						guibutton.SetLabel(this._language.GetMapCategoryName(mapCategory.id));
 						guibutton.SetButtonInfoData("MapCategorySelection", mapCategory.id);
 						guibutton.SetOnClickCallback(new Action<ButtonInfo>(this.OnButtonActivated));
 						guibutton.buttonInfo.OnSelectedEvent += this.OnUIElementSelected;
@@ -3483,7 +3425,7 @@ namespace Rewired.UI.ControlMapper
 						{
 							num = guibutton.buttonInfo.intData;
 						}
-						global::UnityEngine.Object.Destroy(guibutton.gameObject);
+						Object.Destroy(guibutton.gameObject);
 					}
 				}
 				this.assignedControllerButtons.Clear();
@@ -3502,7 +3444,7 @@ namespace Rewired.UI.ControlMapper
 				}
 				foreach (Joystick joystick in player.controllers.Joysticks)
 				{
-					ControlMapper.GUIButton guibutton2 = this.CreateButton(joystick.name, this.references.assignedControllersGroup.content, Vector2.zero);
+					ControlMapper.GUIButton guibutton2 = this.CreateButton(this._language.GetControllerName(joystick), this.references.assignedControllersGroup.content, Vector2.zero);
 					guibutton2.SetButtonInfoData("AssignedControllerSelection", joystick.id);
 					guibutton2.SetOnClickCallback(new Action<ButtonInfo>(this.OnButtonActivated));
 					guibutton2.buttonInfo.OnSelectedEvent += this.OnUIElementSelected;
@@ -3519,7 +3461,7 @@ namespace Rewired.UI.ControlMapper
 				}
 				if (num < 0)
 				{
-					goto IL_02AA;
+					goto IL_02B0;
 				}
 				using (List<ControlMapper.GUIButton>.Enumerator enumerator = this.assignedControllerButtons.GetEnumerator())
 				{
@@ -3532,18 +3474,18 @@ namespace Rewired.UI.ControlMapper
 							break;
 						}
 					}
-					goto IL_02AA;
+					goto IL_02B0;
 				}
 			}
 			if (player.controllers.joystickCount > 0 && !this.isJoystickSelected)
 			{
 				this.currentJoystickId = player.controllers.Joysticks[0].id;
 			}
-			IL_02AA:
+			IL_02B0:
 			if (this.isJoystickSelected && player.controllers.joystickCount > 0)
 			{
 				this.references.removeControllerButton.interactable = true;
-				this.references.controllerNameLabel.text = this.currentJoystick.name;
+				this.references.controllerNameLabel.text = this._language.GetControllerName(this.currentJoystick);
 				if (this.currentJoystick.axisCount > 0)
 				{
 					this.references.calibrateControllerButton.interactable = true;
@@ -3597,7 +3539,7 @@ namespace Rewired.UI.ControlMapper
 
 		private void CreateInputCategoryRow(ref int rowCount, InputCategory category)
 		{
-			this.CreateLabel(category.descriptiveName, this.references.inputGridActionColumn, new Vector2(0f, (float)(rowCount * this._inputRowHeight) * -1f));
+			this.CreateLabel(this._language.GetMapCategoryName(category.id), this.references.inputGridActionColumn, new Vector2(0f, (float)(rowCount * this._inputRowHeight) * -1f));
 			rowCount++;
 		}
 
@@ -3640,6 +3582,10 @@ namespace Rewired.UI.ControlMapper
 			guiinputField.SetFieldInfoData(actionId, axisRange, controllerType, fieldIndex);
 			guiinputField.SetOnClickCallback(this.inputFieldActivatedDelegate);
 			guiinputField.fieldInfo.OnSelectedEvent += this.OnUIElementSelected;
+			if (guiinputField.fieldInfo.glyphOrText != null)
+			{
+				guiinputField.fieldInfo.glyphOrText.allowedTypes = (this._showGlyphs ? ControllerElementGlyphBase.AllowedTypes.All : ControllerElementGlyphBase.AllowedTypes.Text);
+			}
 			return guiinputField;
 		}
 
@@ -3669,7 +3615,7 @@ namespace Rewired.UI.ControlMapper
 				Debug.LogError("Rewired Control Mapper: Prefab is null!");
 				return null;
 			}
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
+			GameObject gameObject = Object.Instantiate<GameObject>(prefab);
 			return this.InitializeNewGUIGameObject(gameObject, parent, offset);
 		}
 
@@ -4003,7 +3949,7 @@ namespace Rewired.UI.ControlMapper
 					modifierKeyPressed = true;
 					if (num == 1)
 					{
-						if (ReInput.controllers.Keyboard.GetKeyTimePressed(controllerPollingInfo2.keyboardKey) > 1f)
+						if (ReInput.controllers.Keyboard.GetKeyTimePressed(controllerPollingInfo2.keyboardKey) > 1.0)
 						{
 							pollingInfo = controllerPollingInfo2;
 							return;
@@ -4013,7 +3959,7 @@ namespace Rewired.UI.ControlMapper
 					}
 					else
 					{
-						label = Keyboard.ModifierKeyFlagsToString(modifierKeyFlags);
+						label = this._language.ModifierKeyFlagsToString(modifierKeyFlags);
 					}
 				}
 				return;
@@ -4218,6 +4164,10 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			this.Clear();
+			if (ControlMapper.Instance == null)
+			{
+				ControlMapper.Instance = this;
+			}
 			this.canvas.SetActive(true);
 			this.OnPlayerSelected(0, false);
 			this.SelectDefaultMapCategory(false);
@@ -4250,6 +4200,10 @@ namespace Rewired.UI.ControlMapper
 			this.Clear();
 			this.canvas.SetActive(false);
 			this.SetUISelection(null);
+			if (ControlMapper.Instance == this)
+			{
+				ControlMapper.Instance = null;
+			}
 			if (this._ScreenClosedEvent != null)
 			{
 				this._ScreenClosedEvent();
@@ -4262,7 +4216,7 @@ namespace Rewired.UI.ControlMapper
 
 		private void Clear()
 		{
-			this.windowManager.CancelAll();
+			this.CloseAllWindows();
 			this.lastUISelection = null;
 			this.pendingInputMapping = null;
 			this.pendingAxisCalibration = null;
@@ -4271,6 +4225,7 @@ namespace Rewired.UI.ControlMapper
 
 		private void ClearCompletely()
 		{
+			this.Clear();
 			this.ClearSpawnedObjects();
 			this.ClearAllVars();
 		}
@@ -4281,27 +4236,27 @@ namespace Rewired.UI.ControlMapper
 			this.inputGrid.ClearAll();
 			foreach (ControlMapper.GUIButton guibutton in this.playerButtons)
 			{
-				global::UnityEngine.Object.Destroy(guibutton.gameObject);
+				Object.Destroy(guibutton.gameObject);
 			}
 			this.playerButtons.Clear();
 			foreach (ControlMapper.GUIButton guibutton2 in this.mapCategoryButtons)
 			{
-				global::UnityEngine.Object.Destroy(guibutton2.gameObject);
+				Object.Destroy(guibutton2.gameObject);
 			}
 			this.mapCategoryButtons.Clear();
 			foreach (ControlMapper.GUIButton guibutton3 in this.assignedControllerButtons)
 			{
-				global::UnityEngine.Object.Destroy(guibutton3.gameObject);
+				Object.Destroy(guibutton3.gameObject);
 			}
 			this.assignedControllerButtons.Clear();
 			if (this.assignedControllerButtonsPlaceholder != null)
 			{
-				global::UnityEngine.Object.Destroy(this.assignedControllerButtonsPlaceholder.gameObject);
+				Object.Destroy(this.assignedControllerButtonsPlaceholder.gameObject);
 				this.assignedControllerButtonsPlaceholder = null;
 			}
 			foreach (GameObject gameObject in this.miscInstantiatedObjects)
 			{
-				global::UnityEngine.Object.Destroy(gameObject);
+				Object.Destroy(gameObject);
 			}
 			this.miscInstantiatedObjects.Clear();
 		}
@@ -4319,7 +4274,10 @@ namespace Rewired.UI.ControlMapper
 		private void ClearAllVars()
 		{
 			this.initialized = false;
-			ControlMapper.Instance = null;
+			if (ControlMapper.Instance == this)
+			{
+				ControlMapper.Instance = null;
+			}
 			this.playerCount = 0;
 			this.inputGrid = null;
 			this.windowManager = null;
@@ -4344,9 +4302,11 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			bool isOpen = this.isOpen;
+			this.Close(false);
 			this.ClearCompletely();
 			this.Initialize();
-			if (this.isOpen)
+			if (isOpen)
 			{
 				this.Open(true);
 			}
@@ -4726,6 +4686,47 @@ namespace Rewired.UI.ControlMapper
 			return ((origElementType == ControllerElementType.Button || (origElementType == ControllerElementType.Axis && origAxisRange != AxisRange.Full)) && (conflictElementType == ControllerElementType.Button || (conflictElementType == ControllerElementType.Axis && conflictAxisRange != AxisRange.Full)) && conflictAxisContribution == origAxisContribution) || (origElementType == ControllerElementType.Axis && origAxisRange == AxisRange.Full && conflictElementType == ControllerElementType.Axis && conflictAxisRange == AxisRange.Full);
 		}
 
+		private void ApplyTheme()
+		{
+			for (int i = 0; i < this.themedElements.Count; i++)
+			{
+				if (this.themedElements != null)
+				{
+					this.themedElements[i].ApplyTheme();
+				}
+			}
+		}
+
+		public static void Register(ThemedElement themedElement)
+		{
+			if (themedElement == null)
+			{
+				return;
+			}
+			if (ControlMapper.Instance == null)
+			{
+				return;
+			}
+			if (ControlMapper.Instance.themedElements.Contains(themedElement))
+			{
+				return;
+			}
+			ControlMapper.Instance.themedElements.Add(themedElement);
+		}
+
+		public static void Unregister(ThemedElement themedElement)
+		{
+			if (themedElement == null)
+			{
+				return;
+			}
+			if (ControlMapper.Instance == null)
+			{
+				return;
+			}
+			ControlMapper.Instance.themedElements.Remove(themedElement);
+		}
+
 		public static void ApplyTheme(ThemedElement.ElementInfo[] elementInfo)
 		{
 			if (ControlMapper.Instance == null)
@@ -4743,13 +4744,21 @@ namespace Rewired.UI.ControlMapper
 			ControlMapper.Instance._themeSettings.Apply(elementInfo);
 		}
 
-		public static LanguageData GetLanguage()
+		public static LanguageDataBase GetLanguage()
 		{
 			if (ControlMapper.Instance == null)
 			{
 				return null;
 			}
 			return ControlMapper.Instance._language;
+		}
+
+		public static ControlMapper current
+		{
+			get
+			{
+				return ControlMapper.Instance;
+			}
 		}
 
 		private abstract class GUIElement
@@ -5065,13 +5074,21 @@ namespace Rewired.UI.ControlMapper
 			public GUIInputField(GameObject gameObject)
 				: base(gameObject)
 			{
-				this.Init();
+				if (!this.Init())
+				{
+					return;
+				}
+				this.fieldInfo.glyphOrText = UnityTools.GetComponentInSelfOrChildren<UnityUIControllerElementGlyph>(gameObject);
 			}
 
 			public GUIInputField(Button button, Text label)
 				: base(button, label)
 			{
-				this.Init();
+				if (!this.Init())
+				{
+					return;
+				}
+				this.fieldInfo.glyphOrText = UnityTools.GetComponentInSelfOrChildren<UnityUIControllerElementGlyph>(button.gameObject);
 			}
 
 			public void SetFieldInfoData(int actionId, AxisRange axisRange, ControllerType controllerType, int intData)
@@ -5412,7 +5429,12 @@ namespace Rewired.UI.ControlMapper
 			{
 				get
 				{
-					return this._mapCategoryId >= 0 && ReInput.mapping.GetMapCategory(this._mapCategoryId) != null;
+					if (this._mapCategoryId < 0)
+					{
+						return false;
+					}
+					InputMapCategory mapCategory = ReInput.mapping.GetMapCategory(this._mapCategoryId);
+					return mapCategory != null && mapCategory.userAssignable;
 				}
 			}
 
@@ -6161,23 +6183,11 @@ namespace Rewired.UI.ControlMapper
 			{
 				get
 				{
-					if (this.controllerType == ControllerType.Keyboard && this.modifierKeyFlags != ModifierKeyFlags.None)
+					if (this.controllerType == ControllerType.Keyboard)
 					{
-						return string.Format("{0} + {1}", Keyboard.ModifierKeyFlagsToString(this.modifierKeyFlags), this.pollingInfo.elementIdentifierName);
+						return ControlMapper.GetLanguage().GetElementIdentifierName(this.pollingInfo.keyboardKey, this.modifierKeyFlags);
 					}
-					string text = this.pollingInfo.elementIdentifierName;
-					if (this.pollingInfo.elementType == ControllerElementType.Axis)
-					{
-						if (this.axisRange == AxisRange.Positive)
-						{
-							text = this.pollingInfo.elementIdentifier.positiveName;
-						}
-						else if (this.axisRange == AxisRange.Negative)
-						{
-							text = this.pollingInfo.elementIdentifier.negativeName;
-						}
-					}
-					return text;
+					return ControlMapper.GetLanguage().GetElementIdentifierName(this.pollingInfo.controller, this.pollingInfo.elementIdentifierId, (this.pollingInfo.axisPole == Pole.Positive) ? AxisRange.Positive : AxisRange.Negative);
 				}
 			}
 
@@ -6534,7 +6544,7 @@ namespace Rewired.UI.ControlMapper
 				{
 					if (!(this.groups[i] == null))
 					{
-						global::UnityEngine.Object.Destroy(this.groups[i]);
+						Object.Destroy(this.groups[i]);
 					}
 				}
 			}
@@ -7225,7 +7235,7 @@ namespace Rewired.UI.ControlMapper
 				this.windowPrefab = windowPrefab;
 				this.parent = parent;
 				this.windows = new List<Window>();
-				this.fader = global::UnityEngine.Object.Instantiate<GameObject>(faderPrefab);
+				this.fader = Object.Instantiate<GameObject>(faderPrefab);
 				this.fader.transform.SetParent(parent, false);
 				this.fader.GetComponent<RectTransform>().localScale = Vector2.one;
 				this.SetFaderActive(false);
@@ -7460,7 +7470,7 @@ namespace Rewired.UI.ControlMapper
 				{
 					return;
 				}
-				global::UnityEngine.Object.Destroy(window.gameObject);
+				Object.Destroy(window.gameObject);
 			}
 
 			private int GetNewId()
@@ -7475,7 +7485,7 @@ namespace Rewired.UI.ControlMapper
 				this.CloseAll();
 				if (this.fader != null)
 				{
-					global::UnityEngine.Object.Destroy(this.fader);
+					Object.Destroy(this.fader);
 				}
 			}
 		}

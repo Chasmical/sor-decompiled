@@ -51,7 +51,7 @@ public class MailChimpCore : MonoBehaviour
 	{
 		if (this.apiKey.IndexOf("-") > 0)
 		{
-			string[] array = this.apiKey.Split(new char[] { '-' });
+			string[] array = this.apiKey.Split('-', StringSplitOptions.None);
 			this.apiKey = array[0];
 			this.dataCenter = array[1];
 		}

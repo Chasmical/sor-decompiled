@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Runtime.InteropServices;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.UI;
 
-[NetworkSettings(channel = 3, sendInterval = 0.1f)]
 public class QuestMarker : NetworkBehaviour
 {
 	public GameController gc;
@@ -56,20 +55,20 @@ public class QuestMarker : NetworkBehaviour
 	public PlayfieldObject myObject;
 
 	[SyncVar]
-	public NetworkInstanceId myObjectID;
+	public uint myObjectID;
 
-	public NetworkInstanceId myObjectIDSaved;
-
-	[SyncVar]
-	private NetworkInstanceId questMarkerSmallID;
+	public uint myObjectIDSaved;
 
 	[SyncVar]
-	private NetworkInstanceId questMarkerSmall2ID;
+	private uint questMarkerSmallID;
 
 	[SyncVar]
-	private NetworkInstanceId questMarkerTextID;
+	private uint questMarkerSmall2ID;
 
-	public NetworkInstanceId objectNetID;
+	[SyncVar]
+	private uint questMarkerTextID;
+
+	public uint objectNetID;
 
 	public bool reallyStarted;
 
@@ -226,12 +225,12 @@ public class QuestMarker : NetworkBehaviour
 		this.smallImage = null;
 		this.smallImage2 = null;
 		this.myObject = null;
-		this.NetworkmyObjectID = NetworkInstanceId.Invalid;
-		this.myObjectIDSaved = NetworkInstanceId.Invalid;
-		this.NetworkquestMarkerSmallID = NetworkInstanceId.Invalid;
-		this.NetworkquestMarkerSmall2ID = NetworkInstanceId.Invalid;
-		this.NetworkquestMarkerTextID = NetworkInstanceId.Invalid;
-		this.objectNetID = NetworkInstanceId.Invalid;
+		this.NetworkmyObjectID = 0U;
+		this.myObjectIDSaved = 0U;
+		this.NetworkquestMarkerSmallID = 0U;
+		this.NetworkquestMarkerSmall2ID = 0U;
+		this.NetworkquestMarkerTextID = 0U;
+		this.objectNetID = 0U;
 		this.reallyStarted = false;
 		this.NetworkcontrolledByServer = false;
 		this.objectPos = Vector3.zero;
@@ -256,19 +255,19 @@ public class QuestMarker : NetworkBehaviour
 		bool foundQuestMarkerSmall = false;
 		bool foundQuestMarkerSmall2 = false;
 		bool foundQuestMarkerText = false;
-		if (this.myObjectID == NetworkInstanceId.Invalid)
+		if (this.myObjectID == 0U)
 		{
 			foundMyObject = true;
 		}
-		if (this.questMarkerSmallID == NetworkInstanceId.Invalid)
+		if (this.questMarkerSmallID == 0U)
 		{
 			foundQuestMarkerSmall = true;
 		}
-		if (this.questMarkerSmall2ID == NetworkInstanceId.Invalid)
+		if (this.questMarkerSmall2ID == 0U)
 		{
 			foundQuestMarkerSmall2 = true;
 		}
-		if (this.questMarkerTextID == NetworkInstanceId.Invalid)
+		if (this.questMarkerTextID == 0U)
 		{
 			foundQuestMarkerText = true;
 		}
@@ -276,7 +275,7 @@ public class QuestMarker : NetworkBehaviour
 		{
 			if (!foundMyObject)
 			{
-				GameObject gameObject = ClientScene.FindLocalObject(this.myObjectID);
+				GameObject gameObject = this.gc.GetObjectFromNetID(this.myObjectID);
 				if (gameObject != null)
 				{
 					this.myObject = gameObject.GetComponent<PlayfieldObject>();
@@ -286,7 +285,7 @@ public class QuestMarker : NetworkBehaviour
 			}
 			if (!foundQuestMarkerSmall)
 			{
-				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerSmallID);
+				GameObject gameObject = this.gc.GetObjectFromNetID(this.questMarkerSmallID);
 				if (gameObject != null)
 				{
 					this.questMarkerSmall = gameObject.GetComponent<QuestMarkerSmall>();
@@ -296,7 +295,7 @@ public class QuestMarker : NetworkBehaviour
 			}
 			if (!foundQuestMarkerSmall2)
 			{
-				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerSmall2ID);
+				GameObject gameObject = this.gc.GetObjectFromNetID(this.questMarkerSmall2ID);
 				if (gameObject != null)
 				{
 					this.questMarkerSmall2 = gameObject.GetComponent<QuestMarkerSmall>();
@@ -306,7 +305,7 @@ public class QuestMarker : NetworkBehaviour
 			}
 			if (!foundQuestMarkerText)
 			{
-				GameObject gameObject = ClientScene.FindLocalObject(this.questMarkerTextID);
+				GameObject gameObject = this.gc.GetObjectFromNetID(this.questMarkerTextID);
 				if (gameObject != null)
 				{
 					this.questMarkerText = gameObject.GetComponent<QuestMarkerText>();
@@ -360,7 +359,7 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else
 				{
-					this.NetworkmyObjectID = NetworkInstanceId.Invalid;
+					this.NetworkmyObjectID = 0U;
 				}
 				if (this.questMarkerSmall != null)
 				{
@@ -368,7 +367,7 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else
 				{
-					this.NetworkquestMarkerSmallID = NetworkInstanceId.Invalid;
+					this.NetworkquestMarkerSmallID = 0U;
 				}
 				if (this.questMarkerSmall2 != null)
 				{
@@ -376,7 +375,7 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else
 				{
-					this.NetworkquestMarkerSmall2ID = NetworkInstanceId.Invalid;
+					this.NetworkquestMarkerSmall2ID = 0U;
 				}
 				if (this.questMarkerText != null)
 				{
@@ -384,7 +383,7 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else
 				{
-					this.NetworkquestMarkerTextID = NetworkInstanceId.Invalid;
+					this.NetworkquestMarkerTextID = 0U;
 				}
 			}
 			else if (!this.gc.serverPlayer && this.myObject != null)
@@ -1037,7 +1036,7 @@ public class QuestMarker : NetworkBehaviour
 		}
 		if (!this.destroyingOrDisabling)
 		{
-			global::UnityEngine.Object.Destroy(this.go);
+			Object.Destroy(this.go);
 			return;
 		}
 		if (this.gc.streamingWorld)
@@ -1126,7 +1125,7 @@ public class QuestMarker : NetworkBehaviour
 			}
 			if (this.gc.multiplayerMode)
 			{
-				this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(this.myObject.objectNetID, "MechPilot", false);
+				this.gc.playerAgent.objectMult.RpcCreateBigQuestMarker(this.myObject.objectNetID, "MechPilot", false);
 			}
 		}
 		if (this.gc.streamingWorld)
@@ -1137,19 +1136,19 @@ public class QuestMarker : NetworkBehaviour
 		{
 			if (this.mySprite != null)
 			{
-				global::UnityEngine.Object.Destroy(this.mySprite.gameObject);
+				Object.Destroy(this.mySprite.gameObject);
 			}
 			if (this.questMarkerSmall != null)
 			{
-				global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+				Object.Destroy(this.questMarkerSmall.gameObject);
 			}
 			if (this.questMarkerSmall2 != null)
 			{
-				global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+				Object.Destroy(this.questMarkerSmall2.gameObject);
 			}
 			if (this.questMarkerText != null)
 			{
-				global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+				Object.Destroy(this.questMarkerText.gameObject);
 			}
 		}
 		this.gc.questMarkerList.Remove(this);
@@ -1165,17 +1164,17 @@ public class QuestMarker : NetworkBehaviour
 		}
 		if (this.questMarkerSmall != null)
 		{
-			global::UnityEngine.Object.Destroy(this.questMarkerSmall.gameObject);
+			Object.Destroy(this.questMarkerSmall.gameObject);
 		}
 		if (this.questMarkerSmall2 != null)
 		{
-			global::UnityEngine.Object.Destroy(this.questMarkerSmall2.gameObject);
+			Object.Destroy(this.questMarkerSmall2.gameObject);
 		}
 		if (this.questMarkerText != null)
 		{
-			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
+			Object.Destroy(this.questMarkerText.gameObject);
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 	}
 
 	public void DestroyMe()
@@ -1185,7 +1184,7 @@ public class QuestMarker : NetworkBehaviour
 			this.DestroyStreaming(false);
 			return;
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		Object.Destroy(base.gameObject);
 	}
 
 	public void LateUpdate()
@@ -1258,7 +1257,7 @@ public class QuestMarker : NetworkBehaviour
 				{
 					if (this.gc.multiplayerMode && this.gc.serverPlayer && playfieldObjectAgent.nonQuestObjectMarker != null && !playfieldObjectAgent.nonQuestObjectMarker.controlledByServer)
 					{
-						this.gc.playerAgent.objectMult.CallRpcDestroyQuestMarker(this.myObjectID);
+						this.gc.playerAgent.objectMult.RpcDestroyQuestMarker(this.myObjectID);
 					}
 					this.DestroyMe();
 				}
@@ -1364,8 +1363,9 @@ public class QuestMarker : NetworkBehaviour
 		}
 	}
 
-	private void UNetVersion()
+	public override bool Weaved()
 	{
+		return true;
 	}
 
 	public int NetworkquestNum
@@ -1377,7 +1377,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.questNum, 1U);
+			base.GeneratedSyncVarSetter<int>(value, ref this.questNum, 1UL, null);
 		}
 	}
 
@@ -1390,7 +1390,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.giver, 2U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.giver, 2UL, null);
 		}
 	}
 
@@ -1403,7 +1403,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.ender, 4U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.ender, 4UL, null);
 		}
 	}
 
@@ -1416,7 +1416,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.target, 8U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.target, 8UL, null);
 		}
 	}
 
@@ -1429,7 +1429,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.nonQuestObject, 16U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.nonQuestObject, 16UL, null);
 		}
 	}
 
@@ -1442,7 +1442,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.nonQuestAgent, 32U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.nonQuestAgent, 32UL, null);
 		}
 	}
 
@@ -1455,11 +1455,11 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.homeBaseMarkerType, 64U);
+			base.GeneratedSyncVarSetter<string>(value, ref this.homeBaseMarkerType, 64UL, null);
 		}
 	}
 
-	public NetworkInstanceId NetworkmyObjectID
+	public uint NetworkmyObjectID
 	{
 		get
 		{
@@ -1468,11 +1468,11 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.myObjectID, 128U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.myObjectID, 128UL, null);
 		}
 	}
 
-	public NetworkInstanceId NetworkquestMarkerSmallID
+	public uint NetworkquestMarkerSmallID
 	{
 		get
 		{
@@ -1481,11 +1481,11 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerSmallID, 256U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.questMarkerSmallID, 256UL, null);
 		}
 	}
 
-	public NetworkInstanceId NetworkquestMarkerSmall2ID
+	public uint NetworkquestMarkerSmall2ID
 	{
 		get
 		{
@@ -1494,11 +1494,11 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerSmall2ID, 512U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.questMarkerSmall2ID, 512UL, null);
 		}
 	}
 
-	public NetworkInstanceId NetworkquestMarkerTextID
+	public uint NetworkquestMarkerTextID
 	{
 		get
 		{
@@ -1507,7 +1507,7 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.questMarkerTextID, 1024U);
+			base.GeneratedSyncVarSetter<uint>(value, ref this.questMarkerTextID, 1024UL, null);
 		}
 	}
 
@@ -1520,219 +1520,147 @@ public class QuestMarker : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.controlledByServer, 2048U);
+			base.GeneratedSyncVarSetter<bool>(value, ref this.controlledByServer, 2048UL, null);
 		}
 	}
 
-	public override int GetNetworkChannel()
+	public override void SerializeSyncVars(NetworkWriter writer, bool forceAll)
 	{
-		return 3;
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
+		base.SerializeSyncVars(writer, forceAll);
 		if (forceAll)
 		{
-			writer.WritePackedUInt32((uint)this.questNum);
-			writer.Write(this.giver);
-			writer.Write(this.ender);
-			writer.Write(this.target);
-			writer.Write(this.nonQuestObject);
-			writer.Write(this.nonQuestAgent);
-			writer.Write(this.homeBaseMarkerType);
-			writer.Write(this.myObjectID);
-			writer.Write(this.questMarkerSmallID);
-			writer.Write(this.questMarkerSmall2ID);
-			writer.Write(this.questMarkerTextID);
-			writer.Write(this.controlledByServer);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.WritePackedUInt32((uint)this.questNum);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.giver);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.ender);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.target);
-		}
-		if ((base.syncVarDirtyBits & 16U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.nonQuestObject);
-		}
-		if ((base.syncVarDirtyBits & 32U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.nonQuestAgent);
-		}
-		if ((base.syncVarDirtyBits & 64U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.homeBaseMarkerType);
-		}
-		if ((base.syncVarDirtyBits & 128U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.myObjectID);
-		}
-		if ((base.syncVarDirtyBits & 256U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.questMarkerSmallID);
-		}
-		if ((base.syncVarDirtyBits & 512U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.questMarkerSmall2ID);
-		}
-		if ((base.syncVarDirtyBits & 1024U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.questMarkerTextID);
-		}
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.controlledByServer);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		if (initialState)
-		{
-			this.questNum = (int)reader.ReadPackedUInt32();
-			this.giver = reader.ReadBoolean();
-			this.ender = reader.ReadBoolean();
-			this.target = reader.ReadBoolean();
-			this.nonQuestObject = reader.ReadBoolean();
-			this.nonQuestAgent = reader.ReadBoolean();
-			this.homeBaseMarkerType = reader.ReadString();
-			this.myObjectID = reader.ReadNetworkId();
-			this.questMarkerSmallID = reader.ReadNetworkId();
-			this.questMarkerSmall2ID = reader.ReadNetworkId();
-			this.questMarkerTextID = reader.ReadNetworkId();
-			this.controlledByServer = reader.ReadBoolean();
+			writer.WriteVarInt(this.questNum);
+			writer.WriteBool(this.giver);
+			writer.WriteBool(this.ender);
+			writer.WriteBool(this.target);
+			writer.WriteBool(this.nonQuestObject);
+			writer.WriteBool(this.nonQuestAgent);
+			writer.WriteString(this.homeBaseMarkerType);
+			writer.WriteVarUInt(this.myObjectID);
+			writer.WriteVarUInt(this.questMarkerSmallID);
+			writer.WriteVarUInt(this.questMarkerSmall2ID);
+			writer.WriteVarUInt(this.questMarkerTextID);
+			writer.WriteBool(this.controlledByServer);
 			return;
 		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
+		writer.WriteVarULong(this.syncVarDirtyBits);
+		if ((this.syncVarDirtyBits & 1UL) != 0UL)
 		{
-			this.questNum = (int)reader.ReadPackedUInt32();
+			writer.WriteVarInt(this.questNum);
 		}
-		if ((num & 2) != 0)
+		if ((this.syncVarDirtyBits & 2UL) != 0UL)
 		{
-			this.giver = reader.ReadBoolean();
+			writer.WriteBool(this.giver);
 		}
-		if ((num & 4) != 0)
+		if ((this.syncVarDirtyBits & 4UL) != 0UL)
 		{
-			this.ender = reader.ReadBoolean();
+			writer.WriteBool(this.ender);
 		}
-		if ((num & 8) != 0)
+		if ((this.syncVarDirtyBits & 8UL) != 0UL)
 		{
-			this.target = reader.ReadBoolean();
+			writer.WriteBool(this.target);
 		}
-		if ((num & 16) != 0)
+		if ((this.syncVarDirtyBits & 16UL) != 0UL)
 		{
-			this.nonQuestObject = reader.ReadBoolean();
+			writer.WriteBool(this.nonQuestObject);
 		}
-		if ((num & 32) != 0)
+		if ((this.syncVarDirtyBits & 32UL) != 0UL)
 		{
-			this.nonQuestAgent = reader.ReadBoolean();
+			writer.WriteBool(this.nonQuestAgent);
 		}
-		if ((num & 64) != 0)
+		if ((this.syncVarDirtyBits & 64UL) != 0UL)
 		{
-			this.homeBaseMarkerType = reader.ReadString();
+			writer.WriteString(this.homeBaseMarkerType);
 		}
-		if ((num & 128) != 0)
+		if ((this.syncVarDirtyBits & 128UL) != 0UL)
 		{
-			this.myObjectID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.myObjectID);
 		}
-		if ((num & 256) != 0)
+		if ((this.syncVarDirtyBits & 256UL) != 0UL)
 		{
-			this.questMarkerSmallID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.questMarkerSmallID);
 		}
-		if ((num & 512) != 0)
+		if ((this.syncVarDirtyBits & 512UL) != 0UL)
 		{
-			this.questMarkerSmall2ID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.questMarkerSmall2ID);
 		}
-		if ((num & 1024) != 0)
+		if ((this.syncVarDirtyBits & 1024UL) != 0UL)
 		{
-			this.questMarkerTextID = reader.ReadNetworkId();
+			writer.WriteVarUInt(this.questMarkerTextID);
 		}
-		if ((num & 2048) != 0)
+		if ((this.syncVarDirtyBits & 2048UL) != 0UL)
 		{
-			this.controlledByServer = reader.ReadBoolean();
+			writer.WriteBool(this.controlledByServer);
 		}
 	}
 
-	public override void PreStartClient()
+	public override void DeserializeSyncVars(NetworkReader reader, bool initialState)
 	{
+		base.DeserializeSyncVars(reader, initialState);
+		if (initialState)
+		{
+			base.GeneratedSyncVarDeserialize<int>(ref this.questNum, null, reader.ReadVarInt());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.giver, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.ender, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.target, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.nonQuestObject, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.nonQuestAgent, null, reader.ReadBool());
+			base.GeneratedSyncVarDeserialize<string>(ref this.homeBaseMarkerType, null, reader.ReadString());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.myObjectID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerSmallID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerSmall2ID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerTextID, null, reader.ReadVarUInt());
+			base.GeneratedSyncVarDeserialize<bool>(ref this.controlledByServer, null, reader.ReadBool());
+			return;
+		}
+		long num = (long)reader.ReadVarULong();
+		if ((num & 1L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<int>(ref this.questNum, null, reader.ReadVarInt());
+		}
+		if ((num & 2L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.giver, null, reader.ReadBool());
+		}
+		if ((num & 4L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.ender, null, reader.ReadBool());
+		}
+		if ((num & 8L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.target, null, reader.ReadBool());
+		}
+		if ((num & 16L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.nonQuestObject, null, reader.ReadBool());
+		}
+		if ((num & 32L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.nonQuestAgent, null, reader.ReadBool());
+		}
+		if ((num & 64L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<string>(ref this.homeBaseMarkerType, null, reader.ReadString());
+		}
+		if ((num & 128L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.myObjectID, null, reader.ReadVarUInt());
+		}
+		if ((num & 256L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerSmallID, null, reader.ReadVarUInt());
+		}
+		if ((num & 512L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerSmall2ID, null, reader.ReadVarUInt());
+		}
+		if ((num & 1024L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<uint>(ref this.questMarkerTextID, null, reader.ReadVarUInt());
+		}
+		if ((num & 2048L) != 0L)
+		{
+			base.GeneratedSyncVarDeserialize<bool>(ref this.controlledByServer, null, reader.ReadBool());
+		}
 	}
 }

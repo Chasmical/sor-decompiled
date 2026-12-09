@@ -27,14 +27,14 @@ namespace UnityStandardAssets.ImageEffects
 		protected override void OnDisable()
 		{
 			base.OnDisable();
-			global::UnityEngine.Object.DestroyImmediate(this.accumTexture);
+			Object.DestroyImmediate(this.accumTexture);
 		}
 
 		private void OnRenderImage(RenderTexture source, RenderTexture destination)
 		{
 			if (this.accumTexture == null || this.accumTexture.width != source.width || this.accumTexture.height != source.height)
 			{
-				global::UnityEngine.Object.DestroyImmediate(this.accumTexture);
+				Object.DestroyImmediate(this.accumTexture);
 				this.accumTexture = new RenderTexture(source.width, source.height, 0);
 				this.accumTexture.hideFlags = HideFlags.HideAndDontSave;
 				Graphics.Blit(source, this.accumTexture);

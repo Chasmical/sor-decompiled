@@ -13,8 +13,8 @@ public class Asteroid : MonoBehaviour
 
 	public void Start()
 	{
-		this.spin = ((global::UnityEngine.Random.value > 0.5f) ? (-1f) : 1f) * global::UnityEngine.Random.Range(10f, 20f);
-		this.vel = global::UnityEngine.Random.insideUnitCircle.normalized * this.speed;
+		this.spin = ((Random.value > 0.5f) ? (-1f) : 1f) * Random.Range(10f, 20f);
+		this.vel = Random.insideUnitCircle.normalized * this.speed;
 	}
 
 	public void FixedUpdate()

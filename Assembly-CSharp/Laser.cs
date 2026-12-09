@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections;
 using Light2D;
+using Mirror;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Laser : ObjectReal
 {
@@ -16,7 +16,7 @@ public class Laser : ObjectReal
 
 	public bool tripLaserWaiting;
 
-	public NetworkInstanceId laserEmitterID
+	public uint laserEmitterID
 	{
 		get
 		{
@@ -28,7 +28,7 @@ public class Laser : ObjectReal
 		}
 	}
 
-	public NetworkInstanceId laserEmitter2ID
+	public uint laserEmitter2ID
 	{
 		get
 		{
@@ -85,13 +85,13 @@ public class Laser : ObjectReal
 		base.RevertAllVars();
 		this.laserEmitter = null;
 		this.laserEmitter2 = null;
-		if (this.laserEmitterID != NetworkInstanceId.Invalid)
+		if (this.laserEmitterID != 0U)
 		{
-			this.laserEmitterID = NetworkInstanceId.Invalid;
+			this.laserEmitterID = 0U;
 		}
-		if (this.laserEmitter2ID != NetworkInstanceId.Invalid)
+		if (this.laserEmitter2ID != 0U)
 		{
-			this.laserEmitter2ID = NetworkInstanceId.Invalid;
+			this.laserEmitter2ID = 0U;
 		}
 		if (this.laserScale != Vector3.zero)
 		{
@@ -158,13 +158,13 @@ public class Laser : ObjectReal
 	{
 		do
 		{
-			GameObject gameObject = ClientScene.FindLocalObject(this.laserEmitterID);
+			GameObject gameObject = this.gc.GetObjectFromNetID(this.laserEmitterID);
 			if (gameObject != null)
 			{
 				this.laserEmitter = gameObject.GetComponent<LaserEmitter>();
 				this.laserEmitter.laser = this;
 			}
-			gameObject = ClientScene.FindLocalObject(this.laserEmitter2ID);
+			gameObject = this.gc.GetObjectFromNetID(this.laserEmitter2ID);
 			if (gameObject != null)
 			{
 				this.laserEmitter2 = gameObject.GetComponent<LaserEmitter>();

@@ -78,8 +78,7 @@ namespace Google2u
 			"MindControl", "MindControlled", "MindControlling", "MechPilot", "MechTransform", "MechTransformItem", "BigCollider", "OilRestoresHealth", "Demolitionist", "BombMaker",
 			"BombTrigger", "RemoteBomb", "LaserGun", "CantTeleport", "CopsDontCare", "BiggerStompRadius", "MusicianTakesLessHealth", "MoreMoneyFromDeliveries", "MoreTimeForDeliveries", "LowerCostRemoteBombs",
 			"BigRemoteBombExplosions", "NPCsDontNoticeRemoteBombs", "LaserMorePowerful", "LaserGunChargesFaster", "OilRestoresMoreHealth", "BiggerMindControlRadius", "MindControlledDamageMore", "MindControlledResistDamage", "MindControlledWalkThroughWalls", "MechHateTrait",
-			"StompDamagesAgents", "StompLessDamage", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese", "testdescription", "ffsdfsd",
-			"iudsa"
+			"StompDamagesAgents", "StompLessDamage", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese", "testdescription"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -860,9 +859,7 @@ namespace Google2u
 			CannibalizeNoAnnoy_Chinese,
 			WalkieTalkie_Chinese,
 			N2_CanBorrowMoney_Chinese,
-			testdescription,
-			ffsdfsd,
-			iudsa
+			testdescription
 		}
 	}
 }

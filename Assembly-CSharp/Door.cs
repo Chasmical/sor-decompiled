@@ -1041,11 +1041,11 @@ public class Door : ObjectReal
 			int num = this.gc.FindScenarioDifficulty(this);
 			if (this.gc.streamingWorld)
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 			}
 			else
 			{
-				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+				Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			}
 			string text = this.gc.rnd.RandomSelect("DoorIsHard" + num.ToString(), "Others");
 			if (this.startingChunkReal.quested && this.prisonDoor == 0)
@@ -1292,26 +1292,36 @@ public class Door : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+		if (num <= 1501213651U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
-			if (num <= 1501213651U)
+			if (num <= 1147204383U)
 			{
-				if (num <= 1147204383U)
+				if (num != 26449490U)
 				{
-					if (num != 26449490U)
+					if (num == 1147204383U)
 					{
-						if (num == 1147204383U)
+						if (buttonText == "Knock")
 						{
-							if (buttonText == "Knock")
-							{
-								this.KnockOnDoor(this.interactingAgent);
-								base.StopInteraction();
-								return;
-							}
+							this.KnockOnDoor(this.interactingAgent);
+							base.StopInteraction();
+							return;
 						}
 					}
-					else if (buttonText == "UseSkeletonKey")
+				}
+				else if (buttonText == "UseSkeletonKey")
+				{
+					this.Unlock();
+					this.OpenDoor(this.interactingAgent);
+					base.StopInteraction();
+					return;
+				}
+			}
+			else if (num != 1401622761U)
+			{
+				if (num == 1501213651U)
+				{
+					if (buttonText == "UseKey")
 					{
 						this.Unlock();
 						this.OpenDoor(this.interactingAgent);
@@ -1319,74 +1329,61 @@ public class Door : ObjectReal
 						return;
 					}
 				}
-				else if (num != 1401622761U)
-				{
-					if (num == 1501213651U)
-					{
-						if (buttonText == "UseKey")
-						{
-							this.Unlock();
-							this.OpenDoor(this.interactingAgent);
-							base.StopInteraction();
-							return;
-						}
-					}
-				}
-				else if (buttonText == "Open")
-				{
-					this.OpenDoor(this.interactingAgent);
-					base.StopInteraction();
-					return;
-				}
 			}
-			else if (num <= 2228848644U)
+			else if (buttonText == "Open")
 			{
-				if (num != 2135827384U)
-				{
-					if (num == 2228848644U)
-					{
-						if (buttonText == "UseCrowbar")
-						{
-							base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Unlocking"));
-							return;
-						}
-					}
-				}
-				else if (buttonText == "PlaceDetonator")
-				{
-					base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("DoorDetonator"), 2f, true, "PlacingDetonator"));
-					return;
-				}
-			}
-			else if (num != 2625214837U)
-			{
-				if (num != 2682003912U)
-				{
-					if (num == 3934931374U)
-					{
-						if (buttonText == "UseLockpick")
-						{
-							base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Lockpick"), 2f, true, "Unlocking"));
-							return;
-						}
-					}
-				}
-				else if (buttonText == "AttemptDisarmDoorDetonator")
-				{
-					if (this.interactingAgent.interactionHelper.interactingFar)
-					{
-						this.AttemptDisarm();
-						return;
-					}
-					base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "DisarmingDetonator"));
-					return;
-				}
-			}
-			else if (buttonText == "Unlock")
-			{
-				base.ShowUseOn("Unlock");
+				this.OpenDoor(this.interactingAgent);
+				base.StopInteraction();
 				return;
 			}
+		}
+		else if (num <= 2228848644U)
+		{
+			if (num != 2135827384U)
+			{
+				if (num == 2228848644U)
+				{
+					if (buttonText == "UseCrowbar")
+					{
+						base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Unlocking"));
+						return;
+					}
+				}
+			}
+			else if (buttonText == "PlaceDetonator")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("DoorDetonator"), 2f, true, "PlacingDetonator"));
+				return;
+			}
+		}
+		else if (num != 2625214837U)
+		{
+			if (num != 2682003912U)
+			{
+				if (num == 3934931374U)
+				{
+					if (buttonText == "UseLockpick")
+					{
+						base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Lockpick"), 2f, true, "Unlocking"));
+						return;
+					}
+				}
+			}
+			else if (buttonText == "AttemptDisarmDoorDetonator")
+			{
+				if (this.interactingAgent.interactionHelper.interactingFar)
+				{
+					this.AttemptDisarm();
+					return;
+				}
+				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "DisarmingDetonator"));
+				return;
+			}
+		}
+		else if (buttonText == "Unlock")
+		{
+			base.ShowUseOn("Unlock");
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -1394,7 +1391,7 @@ public class Door : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
 			if (num <= 2135827384U)
@@ -1585,11 +1582,11 @@ public class Door : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		}
 		if (!this.gc.percentChance(75) && !this.startingChunkReal.quested && this.gc.serverPlayer)
 		{
@@ -1601,11 +1598,11 @@ public class Door : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		}
 		if (!this.gc.percentChance(50))
 		{
@@ -1632,11 +1629,11 @@ public class Door : ObjectReal
 	{
 		if (this.gc.streamingWorld)
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.streamingChunkObjectID);
 		}
 		else
 		{
-			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
+			Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 		}
 		if (this.gc.percentChance(75))
 		{
@@ -2835,55 +2832,52 @@ public class Door : ObjectReal
 		else
 		{
 			string invItemName = this.operatingItem.invItemName;
-			if (invItemName != null)
+			if (!(invItemName == "Lockpick"))
 			{
-				if (!(invItemName == "Lockpick"))
+				if (invItemName == "Crowbar")
 				{
-					if (invItemName == "Crowbar")
-					{
-						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
-						this.Unlock();
-						this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
-						this.OpenDoor(this.operatingAgent);
-						base.StopInteraction();
-						return;
-					}
-					if (!(invItemName == "DoorDetonator"))
-					{
-						return;
-					}
-					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
-					this.PlaceDetonatorCountdown(this.interactingAgent);
-					this.PlaceDetonator();
+					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
+					this.Unlock();
+					this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
+					this.OpenDoor(this.operatingAgent);
 					base.StopInteraction();
+					return;
 				}
-				else
+				if (!(invItemName == "DoorDetonator"))
 				{
-					bool flag = true;
-					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
-					{
-						if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
-						{
-							flag = false;
-						}
-					}
-					else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+					return;
+				}
+				this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+				this.PlaceDetonatorCountdown(this.interactingAgent);
+				this.PlaceDetonator();
+				base.StopInteraction();
+			}
+			else
+			{
+				bool flag = true;
+				if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+				{
+					if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
 					{
 						flag = false;
 					}
-					if (flag)
-					{
-						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
-					}
-					this.Unlock();
-					this.OpenDoor(this.operatingAgent);
-					this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
-					base.StopInteraction();
-					if (this.gc.levelType == "Tutorial")
-					{
-						this.gc.tutorial.OpenedDoor();
-						return;
-					}
+				}
+				else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+				}
+				this.Unlock();
+				this.OpenDoor(this.operatingAgent);
+				this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
+				base.StopInteraction();
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.gc.tutorial.OpenedDoor();
+					return;
 				}
 			}
 		}
@@ -3326,7 +3320,7 @@ public class Door : ObjectReal
 				this.gc.unlocks.DoUnlock("Gorilla", "Agent");
 				if (this.gc.multiplayerMode)
 				{
-					this.gc.playerAgent.objectMult.CallRpcUnlockAll("Gorilla", "Agent");
+					this.gc.playerAgent.objectMult.RpcUnlockAll("Gorilla", "Agent");
 				}
 			}
 		}

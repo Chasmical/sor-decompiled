@@ -88,35 +88,32 @@ public class ConveyorBelt : PlayfieldObject
 			}
 		}
 		string text = this.direction;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							this.moveDir = Vector2.left.normalized;
-						}
-					}
-					else
-					{
-						this.moveDir = Vector2.right.normalized;
-						this.reverseDir = true;
+						this.moveDir = Vector2.left.normalized;
 					}
 				}
 				else
 				{
-					this.moveDir = Vector2.down.normalized;
+					this.moveDir = Vector2.right.normalized;
 					this.reverseDir = true;
 				}
 			}
 			else
 			{
-				this.moveDir = Vector2.up.normalized;
+				this.moveDir = Vector2.down.normalized;
+				this.reverseDir = true;
 			}
+		}
+		else
+		{
+			this.moveDir = Vector2.up.normalized;
 		}
 		this.myForce = this.moveDir * this.beltSpeed;
 		for (int j = 0; j < this.imageList.Count; j++)
@@ -238,33 +235,30 @@ public class ConveyorBelt : PlayfieldObject
 		}
 		Vector2 vector = new Vector2(0f, 0f);
 		string text = this.direction;
-		if (text != null)
+		if (!(text == "N"))
 		{
-			if (!(text == "N"))
+			if (!(text == "S"))
 			{
-				if (!(text == "S"))
+				if (!(text == "E"))
 				{
-					if (!(text == "E"))
+					if (text == "W")
 					{
-						if (text == "W")
-						{
-							vector = Vector2.left;
-						}
-					}
-					else
-					{
-						vector = Vector2.right;
+						vector = Vector2.left;
 					}
 				}
 				else
 				{
-					vector = Vector2.down;
+					vector = Vector2.right;
 				}
 			}
 			else
 			{
-				vector = Vector2.up;
+				vector = Vector2.down;
 			}
+		}
+		else
+		{
+			vector = Vector2.up;
 		}
 		component2.rb.AddForce(vector.normalized * this.beltSpeed * 24f);
 	}

@@ -394,192 +394,189 @@ public class Computer : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText != null)
+		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+		if (num <= 893091728U)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
-			if (num <= 893091728U)
+			if (num <= 375063980U)
 			{
-				if (num <= 375063980U)
+				if (num <= 134955807U)
 				{
-					if (num <= 134955807U)
+					if (num != 60315517U)
 					{
-						if (num != 60315517U)
+						if (num == 134955807U)
 						{
-							if (num == 134955807U)
+							if (buttonText == "InstallMalware")
 							{
-								if (buttonText == "InstallMalware")
-								{
-									this.InstallMalware(this.interactingAgent);
-									base.RefreshButtons();
-									return;
-								}
-							}
-						}
-						else if (buttonText == "UseOn")
-						{
-							return;
-						}
-					}
-					else if (num != 142137799U)
-					{
-						if (num == 375063980U)
-						{
-							if (buttonText == "TurnOnSecuritySystem")
-							{
-								this.TurnOnSecuritySystem(this.interactingAgent);
+								this.InstallMalware(this.interactingAgent);
 								base.RefreshButtons();
 								return;
 							}
 						}
 					}
-					else if (buttonText == "ReleaseGas")
+					else if (buttonText == "UseOn")
 					{
-						bool flag = false;
-						for (int i = 0; i < this.gc.gasesList.Count; i++)
-						{
-							Gas gas = this.gc.gasesList[i];
-							if (base.startingChunk == gas.startingChunk)
-							{
-								this.interactingAgent.SayDialogue("AlreadyGassing");
-								flag = true;
-								break;
-							}
-						}
-						if (!flag)
-						{
-							this.ReleaseGas(this.interactingAgent);
-						}
-						base.RefreshButtons();
 						return;
 					}
 				}
-				else if (num <= 843698670U)
+				else if (num != 142137799U)
 				{
-					if (num != 836363216U)
+					if (num == 375063980U)
 					{
-						if (num == 843698670U)
+						if (buttonText == "TurnOnSecuritySystem")
 						{
-							if (buttonText == "OperateCrushers")
-							{
-								this.OperateCrushers(this.interactingAgent);
-								base.RefreshButtons();
-								return;
-							}
-						}
-					}
-					else if (buttonText == "CloseDoors")
-					{
-						this.CloseDoors(this.interactingAgent);
-						base.RefreshButtons();
-						return;
-					}
-				}
-				else if (num != 873977507U)
-				{
-					if (num == 893091728U)
-					{
-						if (buttonText == "TurnOffGas")
-						{
-							this.TurnOffGas(this.interactingAgent);
+							this.TurnOnSecuritySystem(this.interactingAgent);
 							base.RefreshButtons();
 							return;
 						}
 					}
 				}
-				else if (buttonText == "OpenTrapDoors")
+				else if (buttonText == "ReleaseGas")
 				{
-					this.OpenTrapDoors(this.interactingAgent);
+					bool flag = false;
+					for (int i = 0; i < this.gc.gasesList.Count; i++)
+					{
+						Gas gas = this.gc.gasesList[i];
+						if (base.startingChunk == gas.startingChunk)
+						{
+							this.interactingAgent.SayDialogue("AlreadyGassing");
+							flag = true;
+							break;
+						}
+					}
+					if (!flag)
+					{
+						this.ReleaseGas(this.interactingAgent);
+					}
 					base.RefreshButtons();
 					return;
 				}
 			}
-			else if (num <= 2296024978U)
+			else if (num <= 843698670U)
 			{
-				if (num <= 1612085165U)
+				if (num != 836363216U)
 				{
-					if (num != 1167116743U)
+					if (num == 843698670U)
 					{
-						if (num == 1612085165U)
+						if (buttonText == "OperateCrushers")
 						{
-							if (buttonText == "SatelliteBroadcast")
-							{
-								this.SatelliteBroadcast(this.interactingAgent);
-								base.RefreshButtons();
-								return;
-							}
-						}
-					}
-					else if (buttonText == "ReadEmail")
-					{
-						this.interactingAgent.SayDialogue("ComputerCheckEmail");
-						base.RefreshButtons();
-						return;
-					}
-				}
-				else if (num != 1842375968U)
-				{
-					if (num == 2296024978U)
-					{
-						if (buttonText == "OpenDoors")
-						{
-							this.OpenDoors(this.interactingAgent);
-							base.RefreshButtons();
-							if (this.gc.levelType == "Tutorial")
-							{
-								this.openedTutorialDoor = true;
-								this.gc.tutorial.TargetSomething();
-								return;
-							}
-							return;
-						}
-					}
-				}
-				else if (buttonText == "TurnOffSecuritySystem")
-				{
-					this.TurnOffSecuritySystem(this.interactingAgent);
-					base.RefreshButtons();
-					return;
-				}
-			}
-			else if (num <= 2522037513U)
-			{
-				if (num != 2399958652U)
-				{
-					if (num == 2522037513U)
-					{
-						if (buttonText == "SatelliteBroadcastHappy")
-						{
-							this.SatelliteBroadcastHappy(this.interactingAgent);
+							this.OperateCrushers(this.interactingAgent);
 							base.RefreshButtons();
 							return;
 						}
 					}
 				}
-				else if (buttonText == "PoisonWater")
+				else if (buttonText == "CloseDoors")
 				{
-					this.PoisonWater(this.interactingAgent);
+					this.CloseDoors(this.interactingAgent);
 					base.RefreshButtons();
 					return;
 				}
 			}
-			else if (num != 2567840607U)
+			else if (num != 873977507U)
 			{
-				if (num == 2753216968U)
+				if (num == 893091728U)
 				{
-					if (buttonText == "UnlockSafe")
+					if (buttonText == "TurnOffGas")
 					{
-						this.UnlockSafe(this.interactingAgent);
+						this.TurnOffGas(this.interactingAgent);
 						base.RefreshButtons();
 						return;
 					}
 				}
 			}
-			else if (buttonText == "HackElection")
+			else if (buttonText == "OpenTrapDoors")
 			{
-				this.HackElection(this.interactingAgent);
+				this.OpenTrapDoors(this.interactingAgent);
 				base.RefreshButtons();
 				return;
 			}
+		}
+		else if (num <= 2296024978U)
+		{
+			if (num <= 1612085165U)
+			{
+				if (num != 1167116743U)
+				{
+					if (num == 1612085165U)
+					{
+						if (buttonText == "SatelliteBroadcast")
+						{
+							this.SatelliteBroadcast(this.interactingAgent);
+							base.RefreshButtons();
+							return;
+						}
+					}
+				}
+				else if (buttonText == "ReadEmail")
+				{
+					this.interactingAgent.SayDialogue("ComputerCheckEmail");
+					base.RefreshButtons();
+					return;
+				}
+			}
+			else if (num != 1842375968U)
+			{
+				if (num == 2296024978U)
+				{
+					if (buttonText == "OpenDoors")
+					{
+						this.OpenDoors(this.interactingAgent);
+						base.RefreshButtons();
+						if (this.gc.levelType == "Tutorial")
+						{
+							this.openedTutorialDoor = true;
+							this.gc.tutorial.TargetSomething();
+							return;
+						}
+						return;
+					}
+				}
+			}
+			else if (buttonText == "TurnOffSecuritySystem")
+			{
+				this.TurnOffSecuritySystem(this.interactingAgent);
+				base.RefreshButtons();
+				return;
+			}
+		}
+		else if (num <= 2522037513U)
+		{
+			if (num != 2399958652U)
+			{
+				if (num == 2522037513U)
+				{
+					if (buttonText == "SatelliteBroadcastHappy")
+					{
+						this.SatelliteBroadcastHappy(this.interactingAgent);
+						base.RefreshButtons();
+						return;
+					}
+				}
+			}
+			else if (buttonText == "PoisonWater")
+			{
+				this.PoisonWater(this.interactingAgent);
+				base.RefreshButtons();
+				return;
+			}
+		}
+		else if (num != 2567840607U)
+		{
+			if (num == 2753216968U)
+			{
+				if (buttonText == "UnlockSafe")
+				{
+					this.UnlockSafe(this.interactingAgent);
+					base.RefreshButtons();
+					return;
+				}
+			}
+		}
+		else if (buttonText == "HackElection")
+		{
+			this.HackElection(this.interactingAgent);
+			base.RefreshButtons();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -957,7 +954,7 @@ public class Computer : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction != null)
+		if (!this.noMoreObjectActions)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
 			if (num <= 893091728U)

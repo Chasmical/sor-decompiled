@@ -221,15 +221,19 @@ namespace Rewired.Integration.UnityUI
 				this.m_PlayerPointerData[playerId] = array;
 			}
 			Dictionary<int, PlayerPointerEventData> dictionary = array[pointerIndex];
-			if (!dictionary.TryGetValue(pointerTypeId, out data) && create)
+			if (dictionary.TryGetValue(pointerTypeId, out data))
 			{
-				data = this.CreatePointerEventData(playerId, pointerIndex, pointerTypeId, pointerEventType);
-				dictionary.Add(pointerTypeId, data);
-				return true;
+				data.mouseSource = ((pointerEventType == PointerEventType.Mouse) ? this.GetMouseInputSource(playerId, pointerIndex) : null);
+				data.touchSource = ((pointerEventType == PointerEventType.Touch) ? this.GetTouchInputSource(playerId, pointerIndex) : null);
+				return false;
 			}
-			data.mouseSource = ((pointerEventType == PointerEventType.Mouse) ? this.GetMouseInputSource(playerId, pointerIndex) : null);
-			data.touchSource = ((pointerEventType == PointerEventType.Touch) ? this.GetTouchInputSource(playerId, pointerIndex) : null);
-			return false;
+			if (!create)
+			{
+				return false;
+			}
+			data = this.CreatePointerEventData(playerId, pointerIndex, pointerTypeId, pointerEventType);
+			dictionary.Add(pointerTypeId, data);
+			return true;
 		}
 
 		private PlayerPointerEventData CreatePointerEventData(int playerId, int pointerIndex, int pointerTypeId, PointerEventType pointerEventType)
@@ -320,7 +324,7 @@ namespace Rewired.Integration.UnityUI
 				playerPointerEventData.position = mouseInputSource.screenPosition;
 			}
 			Vector2 screenPosition = mouseInputSource.screenPosition;
-			if (mouseInputSource.locked)
+			if (mouseInputSource.locked || !mouseInputSource.enabled)
 			{
 				playerPointerEventData.position = new Vector2(-1f, -1f);
 				playerPointerEventData.delta = Vector2.zero;
@@ -401,7 +405,15 @@ namespace Rewired.Integration.UnityUI
 			GameObject gameObject;
 			if (pointerEvent.sourceType == PointerEventType.Mouse)
 			{
-				gameObject = (this.GetMouseInputSource(pointerEvent.playerId, pointerEvent.inputSourceIndex).locked ? null : pointerEvent.pointerCurrentRaycast.gameObject);
+				IMouseInputSource mouseInputSource = this.GetMouseInputSource(pointerEvent.playerId, pointerEvent.inputSourceIndex);
+				if (mouseInputSource != null)
+				{
+					gameObject = ((!mouseInputSource.enabled || mouseInputSource.locked) ? null : pointerEvent.pointerCurrentRaycast.gameObject);
+				}
+				else
+				{
+					gameObject = null;
+				}
 			}
 			else
 			{
@@ -420,9 +432,13 @@ namespace Rewired.Integration.UnityUI
 			{
 				return;
 			}
-			if (pointerEvent.sourceType == PointerEventType.Mouse && this.GetMouseInputSource(pointerEvent.playerId, pointerEvent.inputSourceIndex).locked)
+			if (pointerEvent.sourceType == PointerEventType.Mouse)
 			{
-				return;
+				IMouseInputSource mouseInputSource = this.GetMouseInputSource(pointerEvent.playerId, pointerEvent.inputSourceIndex);
+				if (mouseInputSource == null || mouseInputSource.locked || !mouseInputSource.enabled)
+				{
+					return;
+				}
 			}
 			if (!pointerEvent.dragging && RewiredPointerInputModule.ShouldStartDrag(pointerEvent.pressPosition, pointerEvent.position, (float)base.eventSystem.pixelDragThreshold, pointerEvent.useDragThreshold))
 			{
