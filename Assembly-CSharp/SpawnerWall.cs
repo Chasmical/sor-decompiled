@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SpawnerWall : Spawner
@@ -121,165 +122,190 @@ public class SpawnerWall : Spawner
 					int num12 = 0;
 					if (wallName == null)
 					{
-						goto IL_078F;
+						goto IL_093C;
 					}
-					if (!(wallName == string.Empty))
+					if (SpawnerWall.<>f__switch$map70 == null)
 					{
-						if (!(wallName == "Normal"))
+						SpawnerWall.<>f__switch$map70 = new Dictionary<string, int>(7)
 						{
-							if (!(wallName == "Border"))
 							{
-								if (!(wallName == "Wood"))
-								{
-									if (!(wallName == "Steel"))
-									{
-										goto IL_078F;
-									}
-									switch (this.gc.levelTheme)
-									{
-									case 0:
-										num11 = 108;
-										num12 = 210;
-										break;
-									case 1:
-										num11 = 138;
-										num12 = 819;
-										break;
-									case 2:
-										num11 = 196;
-										num12 = 868;
-										break;
-									case 3:
-										num11 = 204;
-										num12 = 917;
-										break;
-									case 4:
-										num11 = 212;
-										num12 = 966;
-										break;
-									}
-									this.tilemapWalls.SetTile(num9, num10, 0, num11);
-									this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-									this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-								}
-								else
-								{
-									switch (this.gc.levelTheme)
-									{
-									case 0:
-										num11 = 36;
-										num12 = 70;
-										break;
-									case 1:
-										num11 = 130;
-										num12 = 539;
-										break;
-									case 2:
-										num11 = 172;
-										num12 = 609;
-										break;
-									case 3:
-										num11 = 180;
-										num12 = 679;
-										break;
-									case 4:
-										num11 = 188;
-										num12 = 749;
-										break;
-									}
-									this.tilemapWalls.SetTile(num9, num10, 0, num11);
-									this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-									this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-								}
-							}
-							else
-							{
-								switch (this.gc.levelTheme)
-								{
-								case 0:
-									num11 = 72;
-									num12 = 140;
-									break;
-								case 1:
-									num11 = 244;
-									num12 = 1015;
-									break;
-								case 2:
-									num11 = 220;
-									num12 = 1085;
-									break;
-								case 3:
-									num11 = 228;
-									num12 = 1155;
-									break;
-								case 4:
-									num11 = 236;
-									num12 = 1225;
-									break;
-								}
-								if (this.gc.holeLevel && (!flag2 || (!flag3 && this.startingChunk == 0)))
-								{
-									int num13 = 192;
-									this.tileInfo.tileArray[num9, num10].hole = true;
-									this.tilemapFloors.SetTile(num9, num10, 0, 1);
-									this.tileInfo.tileArray[num9, num10].floorMaterialOffset = num13;
-									this.tileInfo.tileArray[num9, num10].floorMaterial = "Hole";
-								}
-								else
-								{
-									this.tilemapWalls.SetTile(num9, num10, 0, num11);
-									this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-									this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-									this.tileInfo.tileArray[num9, num10].wallFrontVariation = true;
-									if (this.startingChunk == 0 && this.gc.holeLevel)
-									{
-										this.tilemapFloors2.SetTile(num9, num10, 0, 1);
-									}
-								}
-							}
+								string.Empty,
+								0
+							},
+							{ "Normal", 1 },
+							{ "Border", 2 },
+							{ "Wood", 3 },
+							{ "Steel", 4 },
+							{ "Cave", 5 },
+							{ "Hedge", 6 }
+						};
+					}
+					int num13;
+					if (!SpawnerWall.<>f__switch$map70.TryGetValue(wallName, out num13))
+					{
+						goto IL_093C;
+					}
+					switch (num13)
+					{
+					case 0:
+						this.tilemapWalls.SetTile(num9, num10, 0, 0);
+						break;
+					case 1:
+						switch (this.gc.levelTheme)
+						{
+						case 0:
+							num11 = 0;
+							num12 = 0;
+							break;
+						case 1:
+							num11 = 116;
+							num12 = 259;
+							break;
+						case 2:
+							num11 = 148;
+							num12 = 329;
+							break;
+						case 3:
+							num11 = 156;
+							num12 = 399;
+							break;
+						case 4:
+							num11 = 164;
+							num12 = 469;
+							break;
+						}
+						this.tilemapWalls.SetTile(num9, num10, 0, num11);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						break;
+					case 2:
+						switch (this.gc.levelTheme)
+						{
+						case 0:
+							num11 = 72;
+							num12 = 140;
+							break;
+						case 1:
+							num11 = 244;
+							num12 = 1015;
+							break;
+						case 2:
+							num11 = 220;
+							num12 = 1085;
+							break;
+						case 3:
+							num11 = 228;
+							num12 = 1155;
+							break;
+						case 4:
+							num11 = 236;
+							num12 = 1225;
+							break;
+						}
+						if (this.gc.holeLevel && (!flag2 || (!flag3 && this.startingChunk == 0)))
+						{
+							int num14 = 192;
+							this.tileInfo.tileArray[num9, num10].hole = true;
+							this.tilemapFloors.SetTile(num9, num10, 0, 1);
+							this.tileInfo.tileArray[num9, num10].floorMaterialOffset = num14;
+							this.tileInfo.tileArray[num9, num10].floorMaterial = "Hole";
 						}
 						else
 						{
-							switch (this.gc.levelTheme)
-							{
-							case 0:
-								num11 = 0;
-								num12 = 0;
-								break;
-							case 1:
-								num11 = 116;
-								num12 = 259;
-								break;
-							case 2:
-								num11 = 148;
-								num12 = 329;
-								break;
-							case 3:
-								num11 = 156;
-								num12 = 399;
-								break;
-							case 4:
-								num11 = 164;
-								num12 = 469;
-								break;
-							}
 							this.tilemapWalls.SetTile(num9, num10, 0, num11);
 							this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
 							this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
+							this.tileInfo.tileArray[num9, num10].wallFrontVariation = true;
+							if (this.startingChunk == 0 && this.gc.holeLevel)
+							{
+								this.tilemapFloors2.SetTile(num9, num10, 0, 1);
+							}
 						}
+						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						break;
+					case 3:
+						switch (this.gc.levelTheme)
+						{
+						case 0:
+							num11 = 36;
+							num12 = 70;
+							break;
+						case 1:
+							num11 = 130;
+							num12 = 539;
+							break;
+						case 2:
+							num11 = 172;
+							num12 = 609;
+							break;
+						case 3:
+							num11 = 180;
+							num12 = 679;
+							break;
+						case 4:
+							num11 = 188;
+							num12 = 749;
+							break;
+						}
+						this.tilemapWalls.SetTile(num9, num10, 0, num11);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						break;
+					case 4:
+						switch (this.gc.levelTheme)
+						{
+						case 0:
+							num11 = 108;
+							num12 = 210;
+							break;
+						case 1:
+							num11 = 138;
+							num12 = 819;
+							break;
+						case 2:
+							num11 = 196;
+							num12 = 868;
+							break;
+						case 3:
+							num11 = 204;
+							num12 = 917;
+							break;
+						case 4:
+							num11 = 212;
+							num12 = 966;
+							break;
+						}
+						this.tilemapWalls.SetTile(num9, num10, 0, num11);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						break;
+					case 5:
+						this.tilemapWalls.SetTile(num9, num10, 0, 252);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 252;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1295;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = "Steel";
+						break;
+					case 6:
+						this.tilemapWalls.SetTile(num9, num10, 0, 260);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 260;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1365;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = "Wood";
+						break;
+					case 7:
+						goto IL_093C;
+					default:
+						goto IL_093C;
 					}
-					else
-					{
-						this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					}
-					IL_07A5:
-					this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+					IL_0952:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_078F:
+					IL_093C:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_07A5;
+					goto IL_0952;
 				}
 				num++;
 				num2 = 0;

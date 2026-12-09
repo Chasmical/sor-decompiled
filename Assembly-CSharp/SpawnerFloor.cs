@@ -145,12 +145,12 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					break;
 				case "Water":
-					num5 = 688;
+					num5 = 712;
 					this.tileInfo.tileArray[num, num2].water = true;
 					this.floorLayer = 2;
 					break;
 				case "Ice":
-					num5 = 688;
+					num5 = 712;
 					this.tileInfo.tileArray[num, num2].ice = true;
 					this.floorLayer = 2;
 					break;
