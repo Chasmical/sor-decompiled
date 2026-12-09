@@ -681,7 +681,11 @@ public class Agent : PlayfieldObject
 
 	public bool mechPilotTarget;
 
+	public bool cantBeBountyHunter;
+
 	public int deliveriesMade;
+
+	public int laserAmmo = -1;
 
 	public int previousIdentifierAgentID;
 
@@ -846,6 +850,8 @@ public class Agent : PlayfieldObject
 	public int tranqTime;
 
 	public Agent tranqer;
+
+	public int mechTiedToPlayer;
 
 	public float hologramTime;
 
@@ -1932,7 +1938,9 @@ public class Agent : PlayfieldObject
 		this.stomping = false;
 		this.stomping2 = false;
 		this.mechPilotTarget = false;
+		this.cantBeBountyHunter = false;
 		this.deliveriesMade = 0;
+		this.laserAmmo = -1;
 		this.previousIdentifierAgentID = 0;
 		this.previousIdentifierTime = 0f;
 		this.courierPackageDamage = 0f;
@@ -2027,6 +2035,7 @@ public class Agent : PlayfieldObject
 		this.healthBeforeKnockout = 0f;
 		this.tranqTime = 0;
 		this.tranqer = null;
+		this.mechTiedToPlayer = 0;
 		this.hologramTime = 0f;
 		this.hologram = false;
 		this.usingVoucher = false;
@@ -6457,7 +6466,7 @@ public class Agent : PlayfieldObject
 
 	public void SetTempDontMove(bool myType)
 	{
-		if ((this.zombified && this.employer == null) || this.ghost)
+		if ((this.zombified && this.employer == null) || this.ghost || this.oma.mindControlled)
 		{
 			this.tempDontMove = false;
 		}
@@ -7490,6 +7499,10 @@ public class Agent : PlayfieldObject
 		{
 			return true;
 		}
+		if (otherAgent.mechEmpty)
+		{
+			return true;
+		}
 		if (this.statusEffects.hasStatusEffect("HearingBlocked"))
 		{
 			return false;
@@ -8293,6 +8306,7 @@ public class Agent : PlayfieldObject
 		this.UnTrip();
 		this.UnJump();
 		this.SetOverHole(false);
+		this.movement.SetPhysics("Normal");
 		this.fellInHole = false;
 		this.fellInHoleLocal = false;
 		this.fellInHoleWhileDead = false;
@@ -11614,6 +11628,7 @@ public class Agent : PlayfieldObject
 						}
 						base.StartCoroutine(this.ChangeJobBig(string.Empty));
 						this.assignedPos = objectReal2.tr.position;
+						this.assignedAgent = null;
 						this.assignedObject = objectReal2.playfieldObjectReal;
 						this.bodyguardedFilledNeed = true;
 						this.bodyguardedNeed = string.Empty;
@@ -11671,6 +11686,7 @@ public class Agent : PlayfieldObject
 						}
 						base.StartCoroutine(this.ChangeJobBig(string.Empty));
 						this.assignedPos = agent5.tr.position;
+						this.assignedObject = null;
 						this.assignedAgent = agent5.playfieldObjectAgent;
 						this.bodyguardedFilledNeed = true;
 						this.bodyguardedNeed = string.Empty;
@@ -12632,7 +12648,7 @@ public class Agent : PlayfieldObject
 					}
 				}
 			}
-			if ((this.statusEffects.hasSpecialAbility("WaterCannon") || this.statusEffects.hasSpecialAbility("LaserGun")) && !flag5 && this.inventory.equippedSpecialAbility != null)
+			if (this.statusEffects.hasSpecialAbility("WaterCannon") && !flag5 && this.inventory.equippedSpecialAbility != null)
 			{
 				this.inventory.equippedSpecialAbility.invItemCount = this.inventory.equippedSpecialAbility.initCount;
 			}

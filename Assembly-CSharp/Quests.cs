@@ -7494,9 +7494,9 @@ public class Quests : MonoBehaviour
 			case "Alien":
 			{
 				int num23 = 0;
-				for (int num24 = 0; num24 < this.gc.objectRealList.Count; num24++)
+				for (int num24 = 0; num24 < this.gc.objectRealListWithDestroyed.Count; num24++)
 				{
-					ObjectReal objectReal = this.gc.objectRealList[num24];
+					ObjectReal objectReal = this.gc.objectRealListWithDestroyed[num24];
 					if (objectReal.vendingMachine && objectReal.CollectedPart())
 					{
 						num23++;

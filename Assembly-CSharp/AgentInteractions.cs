@@ -2757,7 +2757,12 @@ public class AgentInteractions
 		case "UseBloodBag":
 			if (interactingAgent.inventory.HasItem("BloodBag"))
 			{
-				if (interactingAgent.electronic)
+				if (interactingAgent.statusEffects.hasTrait("OilRestoresHealth"))
+				{
+					agent.SayDialogue("CantHealOil");
+					agent.StopInteraction();
+				}
+				else if (interactingAgent.electronic)
 				{
 					agent.SayDialogue("CantHealElectronic");
 					agent.StopInteraction();
@@ -2791,7 +2796,12 @@ public class AgentInteractions
 			}
 			return;
 		case "AdministerBloodBag":
-			if (interactingAgent.electronic)
+			if (interactingAgent.statusEffects.hasTrait("OilRestoresHealth"))
+			{
+				agent.SayDialogue("CantHealOil");
+				agent.StopInteraction();
+			}
+			else if (interactingAgent.electronic)
 			{
 				agent.SayDialogue("CantHealElectronic");
 				agent.StopInteraction();
@@ -3068,6 +3078,18 @@ public class AgentInteractions
 				interactingAgent.SayDialogue("CantRevivePossessing");
 				agent.StopInteraction();
 			}
+			else if (interactingAgent.statusEffects.hasTrait("OilRestoresHealth"))
+			{
+				if (interactingAgent.mechFilled)
+				{
+					interactingAgent.SayDialogue("CantMechUseAugmentationBooth");
+				}
+				else
+				{
+					interactingAgent.SayDialogue("CantReviveNoBlood");
+				}
+				agent.StopInteraction();
+			}
 			else if (interactingAgent.electronic)
 			{
 				interactingAgent.SayDialogue("CantReviveNoBlood");
@@ -3130,6 +3152,17 @@ public class AgentInteractions
 			{
 				interactingAgent.SayDialogue("CantReviveNoBlood");
 			}
+			else if (interactingAgent.statusEffects.hasTrait("OilRestoresHealth"))
+			{
+				if (interactingAgent.mechFilled)
+				{
+					interactingAgent.SayDialogue("CantMechUseAugmentationBooth");
+				}
+				else
+				{
+					interactingAgent.SayDialogue("CantReviveNoBlood");
+				}
+			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
@@ -3182,6 +3215,7 @@ public class AgentInteractions
 			{
 				agent.assignedPos = objectReal.tr.position;
 				agent.assignedObject = objectReal.playfieldObjectReal;
+				agent.assignedAgent = null;
 			}
 			agent.assignedAgent = null;
 			agent.StopInteraction();
@@ -3383,6 +3417,18 @@ public class AgentInteractions
 			if (interactingAgent.electronic)
 			{
 				agent.SayDialogue("CantHealElectronic");
+				agent.StopInteraction();
+			}
+			else if (interactingAgent.statusEffects.hasTrait("OilRestoresHealth"))
+			{
+				if (interactingAgent.mechFilled)
+				{
+					interactingAgent.SayDialogue("CantMechUseAugmentationBooth");
+				}
+				else
+				{
+					interactingAgent.SayDialogue("CantReviveNoBlood");
+				}
 				agent.StopInteraction();
 			}
 			else
@@ -3921,7 +3967,7 @@ public class AgentInteractions
 	public void FoundCourierPackageDistance(float myDist, Agent myDeliveryAgent, bool atATM, int effectTime)
 	{
 		float num = (float)myDeliveryAgent.deliveriesMade;
-		float num2 = 0.35f;
+		float num2 = 0.5f;
 		int num3 = (int)(myDist * num2 * (1f / (num / 2f + 1f)));
 		if (myDeliveryAgent.statusEffects.hasTrait("MoreTimeForDeliveries") || (myDeliveryAgent.oma.superSpecialAbility && myDeliveryAgent.agentName == "Courier"))
 		{
@@ -4879,6 +4925,10 @@ public class AgentInteractions
 					agent.SayDialogue("GaveHat", true);
 					agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
 					agent.SetFollowing(null);
+					if (agent.oma.mindControlled)
+					{
+						agent.gc.ending.SetMayorTurnover("AskedForHat");
+					}
 				}
 			}
 		}
@@ -7592,14 +7642,14 @@ public class AgentInteractions
 			bool skipYield = false;
 			for (int i = 0; i < agent.gc.quests.numGuardSequence; i++)
 			{
-				Vector3 agentPos = agent.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 6f, 14f, false, true);
+				Vector3 agentPos = agent.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 6f, 14f, false, true, false, false, true);
 				if (agentPos == agent.tr.position)
 				{
-					agentPos = agent.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 4f, 14f, false, true);
+					agentPos = agent.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 4f, 14f, false, true, false, false, true);
 				}
 				if (agentPos == agent.tr.position)
 				{
-					agentPos = agent.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 10f, 18f, false, true);
+					agentPos = agent.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 10f, 18f, false, true, false, false, true);
 				}
 				List<string> potentialAgentTypes = new List<string>();
 				potentialAgentTypes.Add("Guard");

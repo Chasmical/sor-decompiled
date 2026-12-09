@@ -1672,6 +1672,14 @@ public class CharacterCreation : MonoBehaviour
 					break;
 				}
 			}
+			for (int k = 0; k < myUnlockList.Count; k++)
+			{
+				if (myUnlockList[k].unlockName == "Guard2")
+				{
+					myUnlockList.RemoveAt(k);
+					break;
+				}
+			}
 		}
 		foreach (Unlock unlock in myUnlockList)
 		{

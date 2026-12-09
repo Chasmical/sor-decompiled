@@ -592,6 +592,7 @@ public class Turntables : ObjectReal
 						agent.relationships.SetRel(mayorAgent, "Hateful");
 						agent.relationships.AddRelHate(mayorAgent, 5);
 						agent.assignedAgent = mayorAgent;
+						agent.assignedObject = null;
 						agent.SetPreviousDefaultGoal(agent.defaultGoal);
 						agent.SetDefaultGoal("Investigate");
 						agent.investigation = 9;

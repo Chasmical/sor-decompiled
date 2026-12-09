@@ -193,6 +193,8 @@ public class SessionData : MonoBehaviour
 
 	public int[] usedOnlyFists;
 
+	public int[] mechHealth;
+
 	public string[] bigQuest;
 
 	public string[] bigQuestStatusGame;
@@ -399,6 +401,7 @@ public class SessionData : MonoBehaviour
 			this.category3 = new string[30];
 			this.drankAlcoholicBeverages = new int[30];
 			this.firesExtinguished = new int[30];
+			this.mechHealth = new int[30];
 			this.usedOnlyFists = new int[30];
 			this.bigQuest = new string[30];
 			this.bigQuestStatusGame = new string[30];
@@ -2363,6 +2366,13 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.firesExtinguished[i] = 0;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.mechHealth[i] = 0;
 		}
 		catch
 		{

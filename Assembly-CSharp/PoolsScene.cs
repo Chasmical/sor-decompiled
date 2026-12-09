@@ -2106,7 +2106,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public void ResetWall(GameObject myWall)
+	public int GetWallType(GameObject myWall)
 	{
 		int num = 0;
 		int num2 = 0;
@@ -2472,13 +2472,18 @@ public class PoolsScene : MonoBehaviour
 			}
 			num = 9;
 		}
-		num = num * 10 + num2;
-		this.wallList[num].Remove(myWall);
-		this.wallList[num].Insert(this.wallList[num].Count, myWall);
+		return num * 10 + num2;
+	}
+
+	public void ResetWall(GameObject myWall)
+	{
+		int wallType = this.GetWallType(myWall);
+		this.wallList[wallType].Remove(myWall);
+		this.wallList[wallType].Insert(this.wallList[wallType].Count, myWall);
 		if (!this.gc.consoleVersion && !this.NLWalls)
 		{
-			this.wallLightObstacleList[num].Remove(myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
-			this.wallLightObstacleList[num].Insert(this.wallLightObstacleList[num].Count, myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			this.wallLightObstacleList[wallType].Remove(myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			this.wallLightObstacleList[wallType].Insert(this.wallLightObstacleList[wallType].Count, myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
 		}
 		myWall.GetComponent<GraphUpdateScene>().Apply();
 		myWall.SetActive(false);
@@ -2488,7 +2493,43 @@ public class PoolsScene : MonoBehaviour
 			component.sprite = this.LightObstacle;
 			component.transform.localPosition = this.lightObstaclePosition;
 		}
-		this.wallIterator[num]--;
+		this.wallIterator[wallType]--;
+	}
+
+	public void ChangeWallSize(BoxCollider2D myCollider, Vector2 wallSize, Vector2 wallOffset)
+	{
+		try
+		{
+			GameObject gameObject = myCollider.gameObject;
+			int wallType = this.GetWallType(gameObject);
+			this.wallList[wallType].Remove(gameObject);
+			if (!this.gc.consoleVersion && !this.NLWalls)
+			{
+				this.wallLightObstacleList[wallType].Remove(gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			}
+			this.wallIterator[wallType]--;
+			this.wallCount[wallType]--;
+			if (wallSize != Vector2.zero)
+			{
+				myCollider.size = wallSize;
+			}
+			if (wallOffset != Vector2.zero)
+			{
+				myCollider.offset = wallOffset;
+			}
+			int wallType2 = this.GetWallType(gameObject);
+			this.wallList[wallType2].Insert(0, gameObject);
+			if (!this.gc.consoleVersion && !this.NLWalls)
+			{
+				this.wallLightObstacleList[wallType2].Insert(0, gameObject.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			}
+			this.wallIterator[wallType2]++;
+			this.wallCount[wallType2]++;
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "ChangeWallSize Error ", myCollider, " - ", wallSize, " - ", wallOffset }));
+		}
 	}
 
 	public bool CanPoolObject(string objectRealName)

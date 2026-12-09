@@ -71,14 +71,14 @@ namespace Google2u
 			"StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster", "StandingStillCausesCamouflage",
 			"ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "MonkeyBarrel", "AmmoCapacityMod", "RateOfFireMod",
 			"BodySwapper", "ExplosiveStimulator", "Fireworks", "WalkieTalkie", "MemoryEraser", "GrenadeWarp", "BloodBag", "RubberBulletsMod", "Antidote", "BooUrn",
-			"Revolver", "BlockDebuffs", "NEEDSTRANSLATION", "Mafia", "Revenue", "OweCops1", "OweCops2", "MustPayCops", "Shakedowner", "Shakedowner2",
-			"Mugger", "Mugger2", "RobotPlayer", "PowerSap", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
-			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bouncer", "Bodyguard", "BodyguardTether", "BloodTransfusionKit", "Stomp", "Courier", "RollerSkates",
-			"DeliverPackage", "DeliveryApp", "CourierPackage", "CourierPackageBroken", "Guard", "OwnersNotHostile", "Alien", "AttacksOneDamage", "CantAttack", "MindControl",
+			"Revolver", "BlockDebuffs", "Mafia", "Revenue", "OweCops1", "OweCops2", "MustPayCops", "Shakedowner", "Shakedowner2", "Mugger",
+			"Mugger2", "RobotPlayer", "PowerSap", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1", "ChargeLevel2",
+			"ChargeLevel3", "ChargeLevel4", "Bouncer", "Bodyguard", "BodyguardTether", "BloodTransfusionKit", "Stomp", "Courier", "RollerSkates", "DeliverPackage",
+			"DeliveryApp", "CourierPackage", "CourierPackageBroken", "Guard", "Guard2", "OwnersNotHostile", "Alien", "AttacksOneDamage", "CantAttack", "MindControl",
 			"MindControlled", "MindControlling", "MechPilot", "MechTransform", "MechTransformItem", "BigCollider", "OilRestoresHealth", "Demolitionist", "BombMaker", "BombTrigger",
 			"RemoteBomb", "LaserGun", "CantTeleport", "CopsDontCare", "BiggerStompRadius", "MusicianTakesLessHealth", "MoreMoneyFromDeliveries", "MoreTimeForDeliveries", "LowerCostRemoteBombs", "BigRemoteBombExplosions",
-			"NPCsDontNoticeRemoteBombs", "LaserMorePowerful", "LaserGunChargesFaster", "OilRestoresMoreHealth", "BiggerMindControlRadius", "MindControlledDamageMore", "MindControlledResistDamage", "MindControlledWalkThroughWalls", "MechHateTrait", "CannibalizeRestoresHealth_Chinese",
-			"CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese", "testdescription"
+			"NPCsDontNoticeRemoteBombs", "LaserMorePowerful", "LaserGunChargesFaster", "OilRestoresMoreHealth", "BiggerMindControlRadius", "MindControlledDamageMore", "MindControlledResistDamage", "MindControlledWalkThroughWalls", "MechHateTrait", "StompDamagesAgents",
+			"StompLessDamage", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese", "testdescription"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -783,7 +783,6 @@ namespace Google2u
 			BooUrn,
 			Revolver,
 			BlockDebuffs,
-			NEEDSTRANSLATION,
 			Mafia,
 			Revenue,
 			OweCops1,
@@ -816,6 +815,7 @@ namespace Google2u
 			CourierPackage,
 			CourierPackageBroken,
 			Guard,
+			Guard2,
 			OwnersNotHostile,
 			Alien,
 			AttacksOneDamage,
@@ -850,6 +850,8 @@ namespace Google2u
 			MindControlledResistDamage,
 			MindControlledWalkThroughWalls,
 			MechHateTrait,
+			StompDamagesAgents,
+			StompLessDamage,
 			CannibalizeRestoresHealth_Chinese,
 			CannibalizeFaster_Chinese,
 			CannibalizeMoreHealth_Chinese,

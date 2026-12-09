@@ -13985,6 +13985,11 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.96f, 1.8f, true, false), this.agent, "MechEmpty", string.Empty, this.agent);
 				agent.SpawnNewMapMarker();
+				agent.mechTiedToPlayer = this.agent.isPlayer;
+				if (this.gc.sessionData.mechHealth[this.agent.isPlayer] != 0)
+				{
+					agent.health = (float)this.gc.sessionData.mechHealth[this.agent.isPlayer];
+				}
 			}
 			else
 			{

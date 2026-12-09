@@ -575,7 +575,7 @@ public class TileInfo : MonoBehaviour
 
 	public int CorrectTile(int num)
 	{
-		if (num >= -1)
+		if (num >= 0)
 		{
 			while (num >= 16)
 			{
@@ -588,7 +588,7 @@ public class TileInfo : MonoBehaviour
 		}
 		else
 		{
-			while (num < 0)
+			while (num <= 0)
 			{
 				num += 16;
 			}
@@ -598,7 +598,7 @@ public class TileInfo : MonoBehaviour
 
 	public int CorrectTile2(int num)
 	{
-		if (num >= -1)
+		if (num >= 0)
 		{
 			while (num > 16)
 			{
@@ -611,7 +611,7 @@ public class TileInfo : MonoBehaviour
 		}
 		else
 		{
-			while (num < 0)
+			while (num <= 0)
 			{
 				num += 16;
 			}
@@ -660,7 +660,7 @@ public class TileInfo : MonoBehaviour
 		this.curStreamingTileArray = null;
 		int num = 0;
 		int num2 = 0;
-		if (x >= 0)
+		if (x >= -1)
 		{
 			while (x >= 16)
 			{
@@ -680,11 +680,6 @@ public class TileInfo : MonoBehaviour
 				x += 16;
 				num--;
 			}
-			if (x >= 0)
-			{
-				x -= 16;
-				num++;
-			}
 		}
 		if (y >= -1)
 		{
@@ -698,7 +693,6 @@ public class TileInfo : MonoBehaviour
 				y += 16;
 				num2--;
 			}
-			num2++;
 		}
 		else
 		{
@@ -714,19 +708,6 @@ public class TileInfo : MonoBehaviour
 			StreamingTileArray streamingTileArray = this.gc.streamingWorldController.tileArrays[i];
 			if (streamingTileArray.pos.x == (float)num && streamingTileArray.pos.y == (float)num2)
 			{
-				Debug.LogError(string.Concat(new object[]
-				{
-					"RETURN ",
-					num,
-					", ",
-					num2,
-					" - ",
-					x,
-					", ",
-					y,
-					" - ",
-					streamingTileArray.chunk.chunkID
-				}));
 				this.curStreamingTileArray = streamingTileArray;
 				this.lastStreamingTileArray = streamingTileArray;
 				return streamingTileArray.tileArray;
@@ -2348,8 +2329,7 @@ public class TileInfo : MonoBehaviour
 				{
 					if (tileData.wallSize != tileData.wallCollider.size)
 					{
-						tileData.wallCollider.size = wallSize;
-						tileData.wallCollider.offset = wallOffset;
+						this.gc.poolsScene.ChangeWallSize(tileData.wallCollider, wallSize, wallOffset);
 					}
 				}
 				catch
@@ -2537,32 +2517,6 @@ public class TileInfo : MonoBehaviour
 				this.lastStreamingTileArray2 = this.gc.streamingWorldController.tileArrays[i];
 				if (this.gc.streamingWorld)
 				{
-					try
-					{
-						Debug.LogError(string.Concat(new object[]
-						{
-							"SETUPWALLTILE: ",
-							x,
-							", ",
-							y,
-							" - ",
-							this.lastStreamingTileArray.chunkID,
-							" - ",
-							this.lastStreamingTileArray2.chunkID
-						}));
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[]
-						{
-							"SETUPWALLTILE: ",
-							x,
-							", ",
-							y,
-							" - ",
-							this.lastStreamingTileArray2.chunkID
-						}));
-					}
 				}
 			}
 		}
@@ -2719,8 +2673,7 @@ public class TileInfo : MonoBehaviour
 							{
 								if (tileData3.wallSize != tileData3.wallCollider.size)
 								{
-									tileData3.wallCollider.size = wallSize;
-									tileData3.wallCollider.offset = wallOffset;
+									this.gc.poolsScene.ChangeWallSize(tileData3.wallCollider, wallSize, wallOffset);
 								}
 							}
 							catch
@@ -2820,8 +2773,7 @@ public class TileInfo : MonoBehaviour
 						{
 							if (tileData5.wallSize != tileData5.wallCollider.size)
 							{
-								tileData5.wallCollider.size = wallSize2;
-								tileData5.wallCollider.offset = wallOffset2;
+								this.gc.poolsScene.ChangeWallSize(tileData5.wallCollider, wallSize2, wallOffset2);
 							}
 						}
 						catch
@@ -2867,8 +2819,7 @@ public class TileInfo : MonoBehaviour
 							{
 								if (tileData7.wallSize != tileData7.wallCollider.size)
 								{
-									tileData7.wallCollider.size = wallSize3;
-									tileData7.wallCollider.offset = wallOffset3;
+									this.gc.poolsScene.ChangeWallSize(tileData7.wallCollider, wallSize3, wallOffset3);
 								}
 							}
 							catch
@@ -2969,8 +2920,7 @@ public class TileInfo : MonoBehaviour
 						{
 							if (tileData9.wallSize != tileData9.wallCollider.size)
 							{
-								tileData9.wallCollider.size = wallSize4;
-								tileData9.wallCollider.offset = wallOffset4;
+								this.gc.poolsScene.ChangeWallSize(tileData9.wallCollider, wallSize4, wallOffset4);
 							}
 						}
 						catch
@@ -3116,8 +3066,7 @@ public class TileInfo : MonoBehaviour
 					{
 						if (tileData.wallSize != tileData.wallCollider.size)
 						{
-							tileData.wallCollider.size = wallSize;
-							tileData.wallCollider.offset = wallOffset;
+							this.gc.poolsScene.ChangeWallSize(tileData.wallCollider, wallSize, wallOffset);
 						}
 					}
 					catch
@@ -3137,8 +3086,7 @@ public class TileInfo : MonoBehaviour
 					{
 						if (tileData.wallSize != tileData.wallCollider.size)
 						{
-							tileData.wallCollider.size = wallSize;
-							tileData.wallCollider.offset = wallOffset;
+							this.gc.poolsScene.ChangeWallSize(tileData.wallCollider, wallSize, wallOffset);
 						}
 					}
 					catch
@@ -3158,8 +3106,7 @@ public class TileInfo : MonoBehaviour
 					{
 						if (tileData.wallSize != tileData.wallCollider.size)
 						{
-							tileData.wallCollider.size = wallSize;
-							tileData.wallCollider.offset = wallOffset;
+							this.gc.poolsScene.ChangeWallSize(tileData.wallCollider, wallSize, wallOffset);
 						}
 					}
 					catch
@@ -3179,8 +3126,7 @@ public class TileInfo : MonoBehaviour
 					{
 						if (tileData.wallSize != tileData.wallCollider.size)
 						{
-							tileData.wallCollider.size = wallSize;
-							tileData.wallCollider.offset = wallOffset;
+							this.gc.poolsScene.ChangeWallSize(tileData.wallCollider, wallSize, wallOffset);
 						}
 					}
 					catch
@@ -3203,6 +3149,14 @@ public class TileInfo : MonoBehaviour
 		bool flag;
 		if (this.gc.streamingWorld)
 		{
+			if (x < 0f)
+			{
+				num--;
+			}
+			if (y < 0f)
+			{
+				num2--;
+			}
 			array = this.GetTileArray(num, num2);
 			num = this.CorrectTile(num);
 			num2 = this.CorrectTile(num2);
@@ -3305,7 +3259,15 @@ public class TileInfo : MonoBehaviour
 		bool flag = false;
 		if (this.gc.streamingWorld)
 		{
-			Debug.LogError(string.Concat(new object[] { "GET: ", num2, ", ", num3 }));
+			if (x < 0f)
+			{
+				num2--;
+			}
+			if (y < 0f)
+			{
+				num3--;
+			}
+			Debug.LogError(string.Concat(new object[] { "GET: ", num2, ", ", num3, " - ", x, ", ", y }));
 			array = this.GetTileArray(num2, num3);
 			tk2dTileMap = this.lastStreamingTileArray.streamingTileMaps.tilemapWalls;
 			tk2dTileMap2 = this.lastStreamingTileArray.streamingTileMaps.tilemapWallTops;
@@ -3674,11 +3636,11 @@ public class TileInfo : MonoBehaviour
 			}
 			if (this.gc.streamingWorld && myTileData.wallSize != myTileData.wallCollider.size)
 			{
-				myTileData.wallCollider.size = myTileData.wallSize;
+				this.gc.poolsScene.ChangeWallSize(myTileData.wallCollider, myTileData.wallSize, Vector2.zero);
 			}
 			if (myTileData.wallOffset != myTileData.wallCollider.offset)
 			{
-				myTileData.wallCollider.offset = myTileData.wallOffset;
+				this.gc.poolsScene.ChangeWallSize(myTileData.wallCollider, Vector2.zero, myTileData.wallOffset);
 			}
 		}
 		return gameObject;
@@ -3703,6 +3665,15 @@ public class TileInfo : MonoBehaviour
 							break;
 						}
 					}
+					Debug.LogError(string.Concat(new object[]
+					{
+						"BUILD: ",
+						this.endOfFrameSetupTiles[i].chunkID,
+						" - ",
+						this.endOfFrameSetupTiles[i].posX,
+						", ",
+						this.endOfFrameSetupTiles[i].posY
+					}));
 					this.BuildWallObject(this.endOfFrameSetupTiles[i], myStreamingTileArray);
 				}
 				catch
@@ -3808,6 +3779,14 @@ public class TileInfo : MonoBehaviour
 		TileData[,] array = this.tileArray;
 		if (this.gc.streamingWorld)
 		{
+			if (x < 0f)
+			{
+				num--;
+			}
+			if (y < 0f)
+			{
+				num2--;
+			}
 			array = this.GetTileArray(num, num2);
 			this.curStreamingTileArray = null;
 			num = this.CorrectTile(num);
@@ -3822,6 +3801,14 @@ public class TileInfo : MonoBehaviour
 		int num2 = (int)((y + 0.32f) / 0.64f);
 		if (this.gc.streamingWorld)
 		{
+			if (x < 0f)
+			{
+				num--;
+			}
+			if (y < 0f)
+			{
+				num2--;
+			}
 			this.GetTileArray(num, num2);
 			num = this.CorrectTile(num);
 			num2 = this.CorrectTile(num2);
@@ -3924,6 +3911,14 @@ public class TileInfo : MonoBehaviour
 		int num2 = (int)((y + 0.32f) / 0.64f);
 		if (this.gc.streamingWorld)
 		{
+			if (x < 0f)
+			{
+				num--;
+			}
+			if (y < 0f)
+			{
+				num2--;
+			}
 			num = this.CorrectTile(num);
 			num2 = this.CorrectTile(num2);
 		}
@@ -4086,6 +4081,14 @@ public class TileInfo : MonoBehaviour
 		TileData[,] array = this.tileArray;
 		if (this.gc.streamingWorld)
 		{
+			if (pos.x < 0f)
+			{
+				num--;
+			}
+			if (pos.y < 0f)
+			{
+				num2--;
+			}
 			array = this.GetTileArray(num, num2);
 			this.curStreamingTileArray = null;
 			if (array.Length == 25600)
@@ -4130,6 +4133,14 @@ public class TileInfo : MonoBehaviour
 		TileData[,] array = this.tileArray;
 		if (this.gc.streamingWorld)
 		{
+			if (agentPos.x < 0f)
+			{
+				num--;
+			}
+			if (agentPos.y < 0f)
+			{
+				num2--;
+			}
 			array = this.GetTileArray(num, num2);
 			this.curStreamingTileArray = null;
 			num = this.CorrectTile(num);
@@ -4284,6 +4295,14 @@ public class TileInfo : MonoBehaviour
 		{
 			try
 			{
+				if (pos.x < 0f)
+				{
+					num--;
+				}
+				if (pos.y < 0f)
+				{
+					num2--;
+				}
 				StreamingTilemaps streamingTilemaps = this.gc.streamingWorldController.curStreamingTilemaps;
 				if (this.curStreamingTileArray != null)
 				{
@@ -4520,6 +4539,17 @@ public class TileInfo : MonoBehaviour
 				}
 				int num2 = (int)((vector2.x + 0.32f) / 0.64f);
 				int num3 = (int)((vector2.y + 0.32f) / 0.64f);
+				if (this.gc.streamingWorld)
+				{
+					if (vector2.x < 0f)
+					{
+						num2--;
+					}
+					if (vector2.y < 0f)
+					{
+						num3--;
+					}
+				}
 				TileData tileData2 = this.tileArray[num2, num3];
 				if (tileData2.owner > 0 && objectReal.owner == 0 && this.gc.levelType != "HomeBase")
 				{
@@ -4554,6 +4584,17 @@ public class TileInfo : MonoBehaviour
 			Vector2 vector3 = item.tr.position;
 			int num6 = (int)((vector3.x + 0.32f) / 0.64f);
 			int num7 = (int)((vector3.y + 0.32f) / 0.64f);
+			if (this.gc.streamingWorld)
+			{
+				if (vector3.x < 0f)
+				{
+					num6--;
+				}
+				if (vector3.y < 0f)
+				{
+					num7--;
+				}
+			}
 			TileData tileData4 = this.tileArray[num6, num7];
 			if (tileData4.owner > 0 && item.startingOwner == 0 && item.invItem.canHaveStartingOwner)
 			{
@@ -4573,6 +4614,17 @@ public class TileInfo : MonoBehaviour
 				Vector2 vector = objectReal.tr.position;
 				int num = (int)((vector.x + 0.32f) / 0.64f);
 				int num2 = (int)((vector.y + 0.32f) / 0.64f);
+				if (this.gc.streamingWorld)
+				{
+					if (vector.x < 0f)
+					{
+						num--;
+					}
+					if (vector.y < 0f)
+					{
+						num2--;
+					}
+				}
 				TileData tileData = this.tileArray[num, num2];
 				if (objectReal.objectName == "Door")
 				{
@@ -4614,6 +4666,17 @@ public class TileInfo : MonoBehaviour
 			Vector2 vector2 = item.tr.position;
 			int num3 = (int)((vector2.x + 0.32f) / 0.64f);
 			int num4 = (int)((vector2.y + 0.32f) / 0.64f);
+			if (this.gc.streamingWorld)
+			{
+				if (vector2.x < 0f)
+				{
+					num3--;
+				}
+				if (vector2.y < 0f)
+				{
+					num4--;
+				}
+			}
 			TileData tileData2 = this.tileArray[num3, num4];
 			if (tileData2.prison > 0)
 			{
@@ -4628,6 +4691,17 @@ public class TileInfo : MonoBehaviour
 				Vector2 vector3 = agent.tr.position;
 				int num5 = (int)((vector3.x + 0.32f) / 0.64f);
 				int num6 = (int)((vector3.y + 0.32f) / 0.64f);
+				if (this.gc.streamingWorld)
+				{
+					if (vector3.x < 0f)
+					{
+						num5--;
+					}
+					if (vector3.y < 0f)
+					{
+						num6--;
+					}
+				}
 				TileData tileData3 = this.tileArray[num5, num6];
 				if (tileData3.prison > 0)
 				{
@@ -5009,15 +5083,20 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside)
 	{
-		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, false, false);
+		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, false, false, false);
 	}
 
 	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside, bool dontCareAboutDanger)
 	{
-		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, dontCareAboutDanger, false);
+		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, dontCareAboutDanger, false, false);
 	}
 
 	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside, bool dontCareAboutDanger, bool teleporting)
+	{
+		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, dontCareAboutDanger, teleporting, false);
+	}
+
+	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside, bool dontCareAboutDanger, bool teleporting, bool accountForWalls)
 	{
 		for (int i = 0; i < 50; i++)
 		{
@@ -5054,7 +5133,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (this.WallExist(tileData) && accountForObstacles)
+			else if (this.WallExist(tileData) && (accountForObstacles || accountForWalls))
 			{
 				flag = true;
 			}
@@ -7050,6 +7129,17 @@ public class TileInfo : MonoBehaviour
 	{
 		int num = (int)((pos.x + 0.32f) / 0.64f);
 		int num2 = (int)((pos.y + 0.32f) / 0.64f);
+		if (this.gc.streamingWorld)
+		{
+			if (pos.x < 0f)
+			{
+				num--;
+			}
+			if (pos.y < 0f)
+			{
+				num2--;
+			}
+		}
 		int num3 = num + 1;
 		int num4 = num - 1;
 		int num5 = num2 + 1;

@@ -27,6 +27,14 @@ public class TileLogic : MonoBehaviour
 		bool flag6 = this.ti.WallExist(x + 1, y - 1, tileExistType.SameType);
 		bool flag7 = this.ti.WallExist(x - 1, y + 1, tileExistType.SameType);
 		bool flag8 = this.ti.WallExist(x + 1, y + 1, tileExistType.SameType);
+		if (this.gc.streamingWorld)
+		{
+			Debug.LogError(string.Concat(new object[]
+			{
+				"SetupWalls: ", flag, " - ", flag2, " - ", flag3, " - ", flag4, " - ", flag6,
+				" - ", flag5, " - ", flag8, " - ", flag7
+			}));
+		}
 		if (!flag && !flag2 && !flag3)
 		{
 			if (!flag4)

@@ -8158,6 +8158,11 @@ public class LoadLevel : MonoBehaviour
 				if (mechSpawn)
 				{
 					agent.SpawnNewMapMarker();
+					agent.mechTiedToPlayer = myAgent.isPlayer;
+					if (this.gc.sessionData.mechHealth[myAgent.isPlayer] != 0)
+					{
+						agent.health = (float)this.gc.sessionData.mechHealth[myAgent.isPlayer];
+					}
 				}
 				else
 				{

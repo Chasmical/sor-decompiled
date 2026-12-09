@@ -1034,7 +1034,7 @@ public class InvDatabase : MonoBehaviour
 									flag = true;
 								}
 							}
-							if (!invItem3.CantDrop(agent) && !invItem3.permanentHeadPiece && !invItem3.notInLoadoutMachine && !flag)
+							if ((!invItem3.CantDrop(agent) || invItem3.invItemName == "OilContainer") && !invItem3.permanentHeadPiece && !invItem3.notInLoadoutMachine && !flag)
 							{
 								list4.Add(text);
 								num--;
@@ -1045,7 +1045,7 @@ public class InvDatabase : MonoBehaviour
 							InvItem invItem4 = new InvItem();
 							invItem4.invItemName = list4[l];
 							invItem4.ItemSetup(false);
-							if (!invItem4.CantDrop(agent) && !invItem4.permanentHeadPiece && !invItem4.notInLoadoutMachine)
+							if ((!invItem4.CantDrop(agent) || invItem4.invItemName == "OilContainer") && !invItem4.permanentHeadPiece && !invItem4.notInLoadoutMachine)
 							{
 								if (invItem4.itemType == "WeaponProjectile" || invItem4.itemType == "WeaponMelee" || invItem4.itemType == "WeaponThrown" || invItem4.isArmor || invItem4.isArmorHead)
 								{

@@ -43,11 +43,11 @@ namespace Google2u
 			"D_AskNPCLeaveLevel", "ElectrocuteInWater", "D_ElectrocuteInWater", "KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "CompleteLevel6", "D_CompleteLevel6", "WinElection",
 			"D_WinElection", "KillMayor", "D_KillMayor", "NonViolentWin", "D_NonViolentWin", "BadEnding", "D_BadEnding", "CompleteAnyBigQuest", "D_CompleteAnyBigQuest", "NonOverpoweredCharacters",
 			"Extinguish", "Disaster", "NoCops_Chinese", "D_NoCops_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "BQC_Cannibal_Chinese", "CannibalsDontAttack_Chinese", "D_CannibalsDontAttack_Chinese", "ReRollLoadouts",
-			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "NEEDSTRANSLATION", "Mafia_BQ", "D_Mafia_BQ",
-			"D2_Mafia_BQ", "BQC_Mafia", "HireMafiaElection", "RobotPlayer_BQ", "D_RobotPlayer_BQ", "D2_RobotPlayer_BQ", "BQC_RobotPlayer", "Bouncer_BQ", "D_Bouncer_BQ", "D2_Bouncer_BQ",
-			"BQC_Bouncer", "Courier_BQ", "D_Courier_BQ", "D2_Courier_BQ", "BQC_Courier", "Guard_BQ", "D_Guard_BQ", "D2_Guard_BQ", "BQC_Guard", "Alien_BQ",
-			"D_Alien_BQ", "D2_Alien_BQ", "BQC_Alien", "Demolitionist_BQ", "D_Demolitionist_BQ", "D2_Demolitionist_BQ", "BQC_Demolitionist", "MechPilot_BQ", "D_MechPilot_BQ", "D2_MechPilot_BQ",
-			"BQC_MechPilot", "testunlock"
+			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "Mafia_BQ", "D_Mafia_BQ", "D2_Mafia_BQ",
+			"BQC_Mafia", "HireMafiaElection", "RobotPlayer_BQ", "D_RobotPlayer_BQ", "D2_RobotPlayer_BQ", "BQC_RobotPlayer", "Bouncer_BQ", "D_Bouncer_BQ", "D2_Bouncer_BQ", "BQC_Bouncer",
+			"Courier_BQ", "D_Courier_BQ", "D2_Courier_BQ", "BQC_Courier", "Guard_BQ", "D_Guard_BQ", "D2_Guard_BQ", "BQC_Guard", "Alien_BQ", "D_Alien_BQ",
+			"D2_Alien_BQ", "BQC_Alien", "Demolitionist_BQ", "D_Demolitionist_BQ", "D2_Demolitionist_BQ", "BQC_Demolitionist", "MechPilot_BQ", "D_MechPilot_BQ", "D2_MechPilot_BQ", "BQC_MechPilot",
+			"BQC_MechFilled", "testunlock"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -477,7 +477,6 @@ namespace Google2u
 			D_SlowDown,
 			HalfHealth,
 			D_HalfHealth,
-			NEEDSTRANSLATION,
 			Mafia_BQ,
 			D_Mafia_BQ,
 			D2_Mafia_BQ,
@@ -511,6 +510,7 @@ namespace Google2u
 			D_MechPilot_BQ,
 			D2_MechPilot_BQ,
 			BQC_MechPilot,
+			BQC_MechFilled,
 			testunlock
 		}
 	}

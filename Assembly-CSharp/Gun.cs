@@ -1817,7 +1817,10 @@ public class Gun : MonoBehaviour
 				{
 					if (this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount == 0 && this.agent.agentInvDatabase.equippedSpecialAbility.weaponCode == weaponType.WeaponProjectile)
 					{
-						this.gc.audioHandler.Play(this.agent, "LaserGunFireEmpty");
+						if (!this.agent.dead && (!this.gc.mainGUI.menuGUI.onMenu || this.gc.multiplayerMode) && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)))
+						{
+							this.gc.audioHandler.Play(this.agent, "LaserGunFireEmpty");
+						}
 					}
 					else
 					{

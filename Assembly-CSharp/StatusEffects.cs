@@ -95,6 +95,8 @@ public class StatusEffects : MonoBehaviour
 
 	public float storedTransformHealth;
 
+	private int mechTiedToPlayerTemp;
+
 	public bool zombieResurrecting;
 
 	public PlayfieldObject specialAttackAimObject;
@@ -146,6 +148,7 @@ public class StatusEffects : MonoBehaviour
 		this.killProfiterAmmoCount = 0;
 		this.respawnAsGhostCoroutine = null;
 		this.destroySoonCoroutine = null;
+		this.mechTiedToPlayerTemp = 0;
 		base.StopAllCoroutines();
 		base.CancelInvoke();
 	}
@@ -703,6 +706,10 @@ public class StatusEffects : MonoBehaviour
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
 			this.healthBar.StartChange();
+		}
+		if (this.agent.mechEmpty)
+		{
+			this.gc.sessionData.mechHealth[this.agent.mechTiedToPlayer] = (int)this.agent.health;
 		}
 		if ((this.agent.isPlayer == 0 || !this.agent.localPlayer) && this.agent.agentHealthBar != null)
 		{
@@ -10960,9 +10967,15 @@ public class StatusEffects : MonoBehaviour
 			agent = this.gc.backupAgent4;
 		}
 		float num = 100f;
+		int num2 = 15;
 		if (chosenMech != null)
 		{
 			num = chosenMech.health;
+		}
+		this.mechTiedToPlayerTemp = this.agent.isPlayer;
+		if (chosenMech != null && chosenMech.laserAmmo != -1)
+		{
+			num2 = chosenMech.laserAmmo;
 		}
 		if (this.gc.serverPlayer && chosenMech != null)
 		{
@@ -10986,6 +10999,14 @@ public class StatusEffects : MonoBehaviour
 		{
 		}
 		this.agent.health = num;
+		if (flag)
+		{
+			InvItem equippedSpecialAbility = this.agent.inventory.equippedSpecialAbility;
+			if (equippedSpecialAbility != null)
+			{
+				this.agent.inventory.equippedSpecialAbility.invItemCount = num2;
+			}
+		}
 		this.agent.cantShowHealthBar = 1f;
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
@@ -11074,6 +11095,16 @@ public class StatusEffects : MonoBehaviour
 			this.ExitBox(false);
 		}
 		float health = this.agent.health;
+		this.gc.sessionData.mechHealth[this.agent.isPlayer] = (int)this.agent.health;
+		int num = 15;
+		if (flag)
+		{
+			InvItem equippedSpecialAbility = this.agent.inventory.equippedSpecialAbility;
+			if (equippedSpecialAbility != null)
+			{
+				num = this.agent.inventory.equippedSpecialAbility.invItemCount;
+			}
+		}
 		if (this.agent.localPlayer)
 		{
 			this.gc.playerControl.player[this.agent.isPlayer - 1].statusEffects.ReleasedSpecialAbility();
@@ -11262,6 +11293,8 @@ public class StatusEffects : MonoBehaviour
 			if (agent != null)
 			{
 				agent.health = health;
+				agent.laserAmmo = num;
+				agent.mechTiedToPlayer = this.mechTiedToPlayerTemp;
 			}
 			base.StartCoroutine(this.MechTransformBack2(z));
 		}

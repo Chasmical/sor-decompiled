@@ -498,7 +498,7 @@ public class LevelFeelings : MonoBehaviour
 						for (int n = 0; n < this.gc.agentList.Count; n++)
 						{
 							Agent agent6 = this.gc.agentList[n];
-							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.oma.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "RobotPlayer" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
+							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.oma.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "RobotPlayer" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.cantBeBountyHunter && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
 							{
 								bool flag = true;
 								for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
@@ -509,6 +509,18 @@ public class LevelFeelings : MonoBehaviour
 									{
 										flag = false;
 									}
+									if (agent7.statusEffects.hasTrait("Bodyguard") && (agent6.agentName == "Shopkeeper" || agent6.agentName == "DrugDealer" || agent6.agentName == "Bartender"))
+									{
+										flag = false;
+										for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+										{
+											Agent agent8 = this.gc.agentList[num7];
+											if (agent8.startingChunk == agent6.startingChunk && agent8.ownerID == agent6.ownerID && agent8.startingChunk != 0)
+											{
+												agent8.cantBeBountyHunter = true;
+											}
+										}
+									}
 								}
 								if (flag)
 								{
@@ -516,26 +528,41 @@ public class LevelFeelings : MonoBehaviour
 								}
 							}
 						}
+						bool flag2 = true;
+						do
+						{
+							flag2 = true;
+							for (int num8 = 0; num8 < list.Count; num8++)
+							{
+								if (list[num8].cantBeBountyHunter)
+								{
+									list.Remove(list[num8]);
+									flag2 = false;
+									break;
+								}
+							}
+						}
+						while (!flag2);
 						if (list.Count < num5)
 						{
 							num5 = list.Count;
 						}
-						for (int num7 = 0; num7 < num5; num7++)
+						for (int num9 = 0; num9 < num5; num9++)
 						{
-							Agent agent8 = list[global::UnityEngine.Random.Range(0, list.Count)];
-							agent8.bountyHunter = true;
-							list.Remove(agent8);
-							agent8.inventory.DontPlayPickupSounds(true);
-							InvItem invItem = agent8.inventory.AddRandWeapon();
-							agent8.inventory.EquipWeapon(agent8.inventory.fist);
-							agent8.inventory.DontPlayPickupSounds(false);
+							Agent agent9 = list[global::UnityEngine.Random.Range(0, list.Count)];
+							agent9.bountyHunter = true;
+							list.Remove(agent9);
+							agent9.inventory.DontPlayPickupSounds(true);
+							InvItem invItem = agent9.inventory.AddRandWeapon();
+							agent9.inventory.EquipWeapon(agent9.inventory.fist);
+							agent9.inventory.DontPlayPickupSounds(false);
 							if (invItem != null && invItem.itemType == "WeaponProjectile")
 							{
-								agent8.bountyHunterProjectileWeapon = true;
+								agent9.bountyHunterProjectileWeapon = true;
 							}
-							for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
+							for (int num10 = 0; num10 < this.gc.playerAgentList.Count; num10++)
 							{
-								agent8.relationships.SetSecretHate(this.gc.playerAgentList[num8], true);
+								agent9.relationships.SetSecretHate(this.gc.playerAgentList[num10], true);
 							}
 						}
 					}
@@ -558,26 +585,26 @@ public class LevelFeelings : MonoBehaviour
 					{
 						try
 						{
-							int num9 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-							for (int num10 = 0; num10 < num9; num10++)
+							int num11 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+							for (int num12 = 0; num12 < num11; num12++)
 							{
 								Vector2 vector4 = Vector2.zero;
-								int num11 = 0;
+								int num13 = 0;
 								do
 								{
 									vector4 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-									num11++;
+									num13++;
 								}
-								while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num11 < 100);
-								num11 = 0;
+								while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num13 < 100);
+								num13 = 0;
 								if (vector4 == Vector2.zero)
 								{
 									do
 									{
 										vector4 = this.gc.tileInfo.FindRandLocationGeneral();
-										num11++;
+										num13++;
 									}
-									while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num11 < 50);
+									while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num13 < 50);
 								}
 								ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector4, null, "Mine");
 							}

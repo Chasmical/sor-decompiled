@@ -2218,11 +2218,27 @@ public class Relationships : MonoBehaviour
 			{
 				flag5 = false;
 			}
-			if (flag5 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "RobotPlayer" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (flag5 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "RobotPlayer" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.cantBeBountyHunter && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
-				otherAgent.relationships.SetSecretHate(this.agent, true);
-				otherAgent.choseSecretHate = true;
-				otherAgent.hasSecretHate = true;
+				bool flag6 = true;
+				if (this.agent.statusEffects.hasTrait("Bodyguard") && (otherAgent.agentName == "Shopkeeper" || otherAgent.agentName == "DrugDealer" || otherAgent.agentName == "Bartender"))
+				{
+					flag6 = false;
+					for (int l = 0; l < this.gc.agentList.Count; l++)
+					{
+						Agent agent3 = this.gc.agentList[l];
+						if (agent3.startingChunk == otherAgent.startingChunk && agent3.ownerID == otherAgent.ownerID && agent3.startingChunk != 0)
+						{
+							agent3.cantBeBountyHunter = true;
+						}
+					}
+				}
+				if (flag6)
+				{
+					otherAgent.relationships.SetSecretHate(this.agent, true);
+					otherAgent.choseSecretHate = true;
+					otherAgent.hasSecretHate = true;
+				}
 			}
 		}
 		if (this.agent.statusEffects.hasTrait("EveryoneHatesZombie") && this.gc.levelType == "Normal" && !otherAgent.objectAgent)
@@ -2261,7 +2277,7 @@ public class Relationships : MonoBehaviour
 							text = "Hateful";
 						}
 					}
-					if (otherAgent.ghost || otherAgent.inhuman || (otherAgent.rescueForQuest != null && this.gc.levelFeeling != "Zombies"))
+					if (otherAgent.mechEmpty || otherAgent.ghost || otherAgent.inhuman || (otherAgent.rescueForQuest != null && this.gc.levelFeeling != "Zombies"))
 					{
 						if (!flag4)
 						{

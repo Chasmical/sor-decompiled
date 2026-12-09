@@ -182,6 +182,8 @@ public class SaveGameData
 
 	public int[] firesExtinguished;
 
+	public int[] mechHealth;
+
 	public int[] usedOnlyFists;
 
 	public string[] bigQuest;

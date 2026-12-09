@@ -39,6 +39,8 @@ public class StreamingWorld : MonoBehaviour
 
 	public bool settingUpTiles;
 
+	private int onlyOne;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -120,7 +122,6 @@ public class StreamingWorld : MonoBehaviour
 		int randomSeedNum = 5;
 		int multiRoomModX = 0;
 		int multiRoomModY = 0;
-		yPos++;
 		Debug.LogError(string.Concat(new object[]
 		{
 			"SPAWN CHUNK ",
@@ -142,7 +143,7 @@ public class StreamingWorld : MonoBehaviour
 				break;
 			}
 		}
-		Vector3 myNewPos = new Vector2(this.gc.loadLevel.chunkSize * (float)xPos + this.gc.loadLevel.halfTileSize + this.gc.loadLevel.halfChunkSize + (float)multiRoomModX, this.gc.loadLevel.chunkSize * (float)yPos + this.gc.loadLevel.halfTileSize - this.gc.loadLevel.halfChunkSize + (float)multiRoomModY);
+		Vector3 myNewPos = new Vector2(this.gc.loadLevel.chunkSize * (float)xPos + this.gc.loadLevel.halfTileSize + this.gc.loadLevel.halfChunkSize + (float)multiRoomModX, this.gc.loadLevel.chunkSize * (float)yPos + this.gc.loadLevel.halfTileSize + this.gc.loadLevel.halfChunkSize + (float)multiRoomModY);
 		Debug.LogError("MYNEWPOS: " + myNewPos);
 		tilemapStreamingObject.transform.position = new Vector2(myNewPos.x - this.gc.loadLevel.halfChunkSize - 0.32f, myNewPos.y - this.gc.loadLevel.halfChunkSize - 0.32f);
 		GameObject myPlayfieldChunk = null;
@@ -846,17 +847,17 @@ public class StreamingWorld : MonoBehaviour
 				Debug.LogError(string.Concat(new object[] { "CHANGE X: ", this.playerPrevPosX, " -> ", num }));
 				this.playerMostRecentChunkX = this.playerPrevPosX;
 				this.playerPrevPosX = num;
+				this.LoadChunk(num + 2, num2);
 			}
 			else if (num >= this.playerPrevPosX || num == this.playerMostRecentChunkX)
 			{
 				if (num2 <= this.playerPrevPosY || num2 == this.playerMostRecentChunkY)
 				{
-					if (num2 < this.playerPrevPosY && num2 != this.playerMostRecentChunkY)
+					if (num2 < this.playerPrevPosY && num2 != this.playerMostRecentChunkY && this.onlyOne < 2)
 					{
 						Debug.LogError(string.Concat(new object[] { "CHANGE Y: ", this.playerPrevPosY, " -> ", num2 }));
 						this.playerMostRecentChunkY = this.playerPrevPosY;
 						this.playerPrevPosY = num2;
-						this.LoadChunk(num, num2 - 2);
 					}
 				}
 			}

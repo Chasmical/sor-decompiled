@@ -339,6 +339,10 @@ public class Unlocks : MonoBehaviour
 
 	public bool IsUnlocked(string unlockName, string unlockType)
 	{
+		if (unlockName == "Bouncer" || unlockName == "Courier" || unlockName == "Alien" || unlockName == "Guard" || unlockName == "Guard2" || unlockName == "Demolitionist" || unlockName == "MechPilot")
+		{
+			return true;
+		}
 		foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
 		{
 			if (unlock.unlockName == unlockName && unlock.unlockType == unlockType)
@@ -2300,6 +2304,7 @@ public class Unlocks : MonoBehaviour
 			unlock10.cancellations.Add("RollerSkates");
 			unlock10.categories.Add("Negative");
 			unlock10.categories.Add("Movement");
+			unlock10.onlyInCharacterCreation = true;
 			unlock10.dcUnlock = true;
 			unlock9 = new Unlock("CantTeleport", "Trait", true, 0, 0, num24);
 			unlock10 = this.AddUnlock(unlock9);
@@ -2307,6 +2312,7 @@ public class Unlocks : MonoBehaviour
 			unlock10.cancellations.Add("TeleportAnytime");
 			unlock10.categories.Add("Negative");
 			unlock10.categories.Add("Movement");
+			unlock10.onlyInCharacterCreation = true;
 			unlock10.dcUnlock = true;
 			unlock9 = new Unlock("AttacksOneDamage", "Trait", true, 0, 0, num25);
 			unlock10 = this.AddUnlock(unlock9);
@@ -3348,7 +3354,6 @@ public class Unlocks : MonoBehaviour
 		{
 			unlock11 = new Unlock("BombMaker", "Item", true, 0, num9, num31);
 			unlock12 = this.AddUnlock(unlock11);
-			unlock12.prerequisites.Add("AmmoProcessor");
 			unlock12.dcUnlock = true;
 		}
 		GameController.gameController.sessionDataBig.extraUnlocks.Clear();

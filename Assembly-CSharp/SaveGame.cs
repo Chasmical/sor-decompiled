@@ -983,6 +983,13 @@ public class SaveGame : MonoBehaviour
 					catch
 					{
 					}
+					try
+					{
+						saveGameData.mechHealth = this.gc.sessionData.mechHealth;
+					}
+					catch
+					{
+					}
 					saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
 					try
 					{
@@ -1634,6 +1641,13 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.diminutive = saveGameData.diminutive;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.mechHealth = saveGameData.mechHealth;
 				}
 				catch
 				{
@@ -2316,6 +2330,13 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.diminutive[playerColor] = saveGameData.diminutive[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.mechHealth[playerColor] = saveGameData.mechHealth[loadedPlayerColor];
 			}
 			catch
 			{

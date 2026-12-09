@@ -1403,7 +1403,6 @@ public class GameController : MonoBehaviour
 		if (this.sessionDataBig.dcContent)
 		{
 			this.dcContent = true;
-			this.dcContentReady = true;
 		}
 		if (!this.sessionDataBig.loaded && !this.debugMode && !this.levelEditing && !this.wasLevelEditing)
 		{
@@ -1664,7 +1663,6 @@ public class GameController : MonoBehaviour
 				if (this.steamGog.DlcInstalled("CharacterPack"))
 				{
 					this.dcContent = true;
-					this.dcContentReady = true;
 					this.sessionDataBig.dcContent = true;
 				}
 			}
