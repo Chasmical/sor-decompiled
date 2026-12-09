@@ -429,7 +429,14 @@ public class Unlocks : MonoBehaviour
 				unlock2.agents.Clear();
 				unlock2.prerequisites.Clear();
 				unlock2.cancellations.Clear();
-				unlock2.recommendations.Clear();
+				if (unlock2.recommendations != null)
+				{
+					unlock2.recommendations.Clear();
+				}
+				else
+				{
+					unlock2.recommendations = new List<string>();
+				}
 				unlock2.cost = myCost;
 				unlock2.cost2 = myCost2;
 				unlock2.cost3 = myCost3;
