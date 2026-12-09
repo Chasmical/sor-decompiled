@@ -219,7 +219,7 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.switchSaveLoad.SaveSettings(settingsSaveData);
 			}
-			else
+			else if (!this.gc.ps4Version)
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");

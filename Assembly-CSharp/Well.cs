@@ -17,6 +17,7 @@ public class Well : ObjectReal
 		this.customShadow = true;
 		base.NetworkfireProof = true;
 		this.customShadow = true;
+		base.SetSDangerousToWalk(true);
 	}
 
 	public override void RevertAllVars()

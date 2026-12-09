@@ -542,7 +542,7 @@ public class MeleeHitbox : MonoBehaviour
 						}
 					}
 				}
-				this.gc.EnforcerAlert(this.myMelee.agent, 0f, 0);
+				this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
 				if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
 				{
 					this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0f, null, null, this.myMelee.agent);

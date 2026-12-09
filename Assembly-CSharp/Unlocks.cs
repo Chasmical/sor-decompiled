@@ -1369,6 +1369,8 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("Translator", "Item", true, 0, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.cancellations.Add("CantSpeakEnglish");
+		unlock7 = new Unlock("FireproofSuit", "Item", true, 0, num7, num26);
+		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("DrinkMixer", "Item", false, 0, 0, num11);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Bartender");

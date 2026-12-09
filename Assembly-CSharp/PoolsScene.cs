@@ -770,6 +770,32 @@ public class PoolsScene : MonoBehaviour
 		return gameObject;
 	}
 
+	private IEnumerator DoInstantiateAgents()
+	{
+		List<Agent> initialAgentList = new List<Agent>();
+		for (int i = 0; i < 50; i++)
+		{
+			GameObject gameObject = this.SpawnAgent("ObjectAgent", new Vector3(5f, 5f, 0f));
+			Agent component = gameObject.GetComponent<Agent>();
+			component.initializingForPool = true;
+			initialAgentList.Add(component);
+		}
+		for (int j = 0; j < initialAgentList.Count; j++)
+		{
+			this.ResetAgent(initialAgentList[j]);
+			this.gc.agentList.Remove(initialAgentList[j]);
+			this.gc.agentListWithBackups.Remove(initialAgentList[j]);
+			this.gc.agentDic.Remove(initialAgentList[j].agentID);
+			this.gc.agentDicWithBackups.Remove(initialAgentList[j].agentID);
+			this.gc.lastSawAgentList.Remove(initialAgentList[j]);
+			this.gc.activeBrainAgentList.Remove(initialAgentList[j]);
+			this.gc.activeBrainAgentListIDs.Remove(initialAgentList[j].agentID);
+			this.gc.agentFixedUpdateList.Remove(initialAgentList[j]);
+		}
+		yield return null;
+		yield break;
+	}
+
 	public void RemoveAgent(Agent myAgent)
 	{
 		this.agentListGo.Remove(myAgent.go);
@@ -782,37 +808,42 @@ public class PoolsScene : MonoBehaviour
 	{
 		for (int i = 0; i < this.agentIterator; i++)
 		{
-			this.agentListGo[i].SetActive(false);
-			Agent agent = this.agentList[i];
-			agent.RevertAllVars();
-			agent.gun.enabled = true;
-			agent.melee.enabled = true;
-			agent.bulletsCanPass = false;
-			agent.meleeCanPass = false;
-			agent.FindSpeed();
-			if (agent.fellInHole)
-			{
-				agent.SetOverHole(false);
-				agent.NetworkfellInHole = false;
-				agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
-			}
-			if (agent.lightReal != null)
-			{
-				agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
-				agent.lightReal.gameObject.SetActive(true);
-			}
-			agent.EnableColliderIfPossible();
-			agent.spr.GetComponent<BoxCollider2D>().enabled = true;
-			agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-			agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-			agent.agentSprite.gameObject.SetActive(true);
-			agent.agentHitboxScript.shadowGO.SetActive(true);
-			this.gc.tileInfo.DirtyWalls();
-			agent.agentHitboxScript.wholeBodyMode = 1;
-			agent.agentHitboxScript.hasSetup = false;
-			agent.agentHitboxScript.SetupBodyStrings();
+			this.ResetAgent(this.agentList[i]);
 		}
 		this.agentIterator = 0;
+	}
+
+	public void ResetAgent(Agent myAgent)
+	{
+		myAgent.gameObject.SetActive(false);
+		myAgent.RevertAllVars();
+		myAgent.gun.enabled = true;
+		myAgent.melee.enabled = true;
+		myAgent.bulletsCanPass = false;
+		myAgent.meleeCanPass = false;
+		myAgent.FindSpeed();
+		if (myAgent.fellInHole)
+		{
+			myAgent.SetOverHole(false);
+			myAgent.NetworkfellInHole = false;
+			myAgent.agentHitboxScript.PlayWholeBodyAnim("Dead");
+		}
+		if (myAgent.lightReal != null)
+		{
+			myAgent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+			myAgent.lightReal.gameObject.SetActive(true);
+		}
+		myAgent.EnableColliderIfPossible();
+		myAgent.spr.GetComponent<BoxCollider2D>().enabled = true;
+		myAgent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+		myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+		myAgent.agentSprite.gameObject.SetActive(true);
+		myAgent.agentHitboxScript.shadowGO.SetActive(true);
+		this.gc.tileInfo.DirtyWalls();
+		myAgent.agentHitboxScript.wholeBodyMode = 1;
+		myAgent.agentHitboxScript.hasSetup = false;
+		myAgent.agentHitboxScript.SetupBodyStrings();
+		this.agentIterator--;
 	}
 
 	public void SwitchScene()

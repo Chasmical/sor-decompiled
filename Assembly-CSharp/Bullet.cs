@@ -994,10 +994,14 @@ public class Bullet : PlayfieldObject
 			}
 			if (gameObject != null && this.agent != null)
 			{
-				float x = this.agent.spr.transform.localScale.x;
-				if (x != 1f)
+				float num = 1f;
+				if (!this.agent.objectAgent)
 				{
-					gameObject.transform.localScale = new Vector3(x, x, x);
+					num = this.agent.spr.transform.localScale.x;
+				}
+				if (num != 1f)
+				{
+					gameObject.transform.localScale = new Vector3(num, num, num);
 				}
 				else if (this.agent.statusEffects.hasTrait("BigBullets"))
 				{

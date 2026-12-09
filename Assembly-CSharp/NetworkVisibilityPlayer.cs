@@ -113,7 +113,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				List<int> list4 = new List<int>();
 				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
-					if (this.gc.agentList[l] != null && this.agent.readyForObjects)
+					if (this.gc.agentList[l] != null && this.agent.readyForObjects && !this.gc.agentList[l].objectAgent)
 					{
 						list3.Add(this.gc.agentList[l]);
 						list4.Add(this.gc.agentList[l].UID);

@@ -1981,7 +1981,6 @@ public class ObjectReal : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
-			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 			this.hasObjectAgent = true;
 		}
 		yield break;
@@ -2012,7 +2011,6 @@ public class ObjectReal : PlayfieldObject
 				}
 			}
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(position, this, "ObjectAgent", this);
-			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 			this.hasObjectAgent = true;
 		}
 		return this.objectAgent;
@@ -2030,7 +2028,7 @@ public class ObjectReal : PlayfieldObject
 		if (this.objectAgent != null)
 		{
 			this.objectAgent.Networkdead = true;
-			this.objectAgent.statusEffects.Disappear();
+			this.objectAgent.DestroyMe();
 			this.objectAgent = null;
 			this.hasObjectAgent = false;
 		}

@@ -57,6 +57,9 @@
     <Reference Include="Rewired_Core">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Rewired_Core.dll</HintPath>
     </Reference>
+    <Reference Include="SonyPS4SavedGames">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\SonyPS4SavedGames.dll</HintPath>
+    </Reference>
     <Reference Include="StorageImport">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\StorageImport.dll</HintPath>
     </Reference>
@@ -394,6 +397,7 @@
     <Compile Include="InvItem.cs" />
     <Compile Include="InvItemLight.cs" />
     <Compile Include="InvSlot.cs" />
+    <Compile Include="IScreen.cs" />
     <Compile Include="Item.cs" />
     <Compile Include="ItemButton.cs" />
     <Compile Include="ItemFunctions.cs" />
@@ -468,6 +472,8 @@
     <Compile Include="MenuButtonHelper.cs" />
     <Compile Include="MenuController.cs" />
     <Compile Include="MenuGUI.cs" />
+    <Compile Include="MenuLayout.cs" />
+    <Compile Include="MenuStack.cs" />
     <Compile Include="Mine.cs" />
     <Compile Include="MineCart.cs" />
     <Compile Include="Minimap.cs" />
@@ -508,6 +514,7 @@
     <Compile Include="ObjectRealPool.cs" />
     <Compile Include="ObjectSprite.cs" />
     <Compile Include="OneOfEachTracker.cs" />
+    <Compile Include="OnScreenLog.cs" />
     <Compile Include="OperatingBar.cs" />
     <Compile Include="OverHoleProtector.cs" />
     <Compile Include="ParticleEffect.cs" />
@@ -776,6 +783,7 @@
     <Compile Include="SlimeBarrel.cs" />
     <Compile Include="SlimePuddle.cs" />
     <Compile Include="SlotMachine.cs" />
+    <Compile Include="SonyPS4SavedGames.cs" />
     <Compile Include="SoundHelper.cs" />
     <Compile Include="Spawner.cs" />
     <Compile Include="SpawnerAgent.cs" />

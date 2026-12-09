@@ -168,12 +168,15 @@ public class BrainUpdate : MonoBehaviour
 		this.startedBrain = true;
 		this.gc = GameController.gameController;
 		yield return new WaitForSeconds(0.1f);
-		this.gc.tileInfo.DirtyWalls();
-		base.StartCoroutine(this.MyUpdate());
-		if (this.agent.isPlayer == 1 && !this.doingNearbyChecks)
+		if (this.agent != null)
 		{
-			base.StartCoroutine(this.NearbyChecks());
-			this.doingNearbyChecks = true;
+			this.gc.tileInfo.DirtyWalls();
+			base.StartCoroutine(this.MyUpdate());
+			if (this.agent.isPlayer == 1 && !this.doingNearbyChecks)
+			{
+				base.StartCoroutine(this.NearbyChecks());
+				this.doingNearbyChecks = true;
+			}
 		}
 		yield break;
 	}
@@ -1345,31 +1348,38 @@ public class BrainUpdate : MonoBehaviour
 
 	public void RogueVisionInvisible()
 	{
-		if (!this.agent.rogueVisionInvisible)
+		try
 		{
-			this.agent.SetRogueVisionInvisible(true);
-			this.agent.objectSprite.SetRenderer("Off");
-			if (this.agent.lightReal != null)
+			if (!this.agent.rogueVisionInvisible && !this.agent.objectAgent)
 			{
-				this.agent.lightReal.gameObject.SetActive(false);
-			}
-			this.agent.agentHitboxScript.shadowGO.SetActive(false);
-			List<ObjectInfo> objectInfoList = this.gc.objectInfoList;
-			for (int i = 0; i < objectInfoList.Count; i++)
-			{
-				ObjectInfo objectInfo = this.gc.objectInfoList[i];
-				if (objectInfo.playfieldObject == this.agent)
+				this.agent.SetRogueVisionInvisible(true);
+				this.agent.objectSprite.SetRenderer("Off");
+				if (this.agent.lightReal != null)
 				{
-					objectInfo.isActive = false;
+					this.agent.lightReal.gameObject.SetActive(false);
 				}
+				this.agent.agentHitboxScript.shadowGO.SetActive(false);
+				List<ObjectInfo> objectInfoList = this.gc.objectInfoList;
+				for (int i = 0; i < objectInfoList.Count; i++)
+				{
+					ObjectInfo objectInfo = this.gc.objectInfoList[i];
+					if (objectInfo.playfieldObject == this.agent)
+					{
+						objectInfo.isActive = false;
+					}
+				}
+				this.agent.objectSprite.RefreshRenderer();
 			}
-			this.agent.objectSprite.RefreshRenderer();
+		}
+		catch
+		{
+			Debug.LogError("ROGUE VISION INVISIBLE FAIL");
 		}
 	}
 
 	public void RogueVisionVisible()
 	{
-		if (this.agent.rogueVisionInvisible)
+		if (this.agent.rogueVisionInvisible && !this.agent.objectAgent)
 		{
 			this.agent.SetRogueVisionInvisible(false);
 			this.agent.objectSprite.SetRenderer("Off");
@@ -2321,7 +2331,7 @@ public class BrainUpdate : MonoBehaviour
 					for (int num17 = 0; num17 < this.gc.firesList.Count; num17++)
 					{
 						Fire fire2 = this.gc.firesList[num17];
-						if (!fire2.neverGoOut && !fire2.itemFire && fire2.oilFireTime <= 0 && !fire2.destroying)
+						if (!fire2.neverGoOut && !fire2.itemFire && !fire2.destroying)
 						{
 							float num18 = Vector2.Distance(fire2.tr.position, this.agent.tr.position);
 							if (num18 < num16 && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, fire2.curTileData))

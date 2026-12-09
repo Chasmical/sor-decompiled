@@ -2472,18 +2472,24 @@ public class InvDatabase : MonoBehaviour
 						{
 							if (invItem2.questItem)
 							{
-								if (this.agent.isPlayer == 0)
+								if (stealingAgent.isPlayer != 0)
 								{
 									text = invItem2.invItemName;
 								}
 							}
-							else if (invItem2.invItemName == "SafeCombination" && this.agent.isPlayer == 0)
+							else if (invItem2.invItemName == "SafeCombination")
 							{
-								flag = true;
+								if (stealingAgent.isPlayer != 0)
+								{
+									flag = true;
+								}
 							}
-							else if (invItem2.invItemName == "Key" && this.agent.isPlayer == 0)
+							else if (invItem2.invItemName == "Key")
 							{
-								flag2 = true;
+								if (stealingAgent.isPlayer != 0)
+								{
+									flag2 = true;
+								}
 							}
 							else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
 							{

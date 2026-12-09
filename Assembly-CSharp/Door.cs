@@ -2250,6 +2250,7 @@ public class Door : ObjectReal
 		this.gc.objectRealListActive.Remove(this.doorHelper2);
 		this.gc.objectRealListAnimator.Remove(this.doorHelper2);
 		this.gc.objectRealListUpdate.Remove(this.doorHelper2);
+		this.gc.objectRealListLateUpdate.Remove(this.doorHelper2);
 		this.doorHelper.gameObject.SetActive(false);
 		this.doorHelper2.gameObject.SetActive(false);
 		this.lightObstacle.gameObject.SetActive(false);

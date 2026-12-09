@@ -1555,7 +1555,7 @@ public class LoadLevel : MonoBehaviour
 				flag7 = false;
 				flag6 = false;
 			}
-			if (!flag7)
+			if (!flag7 && !this.gc.challenges.Contains("RandomLevelThemes"))
 			{
 				if (flag6)
 				{
@@ -1722,7 +1722,7 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			if (this.gc.levelTheme == -1)
+			if (!this.gc.challenges.Contains("RandomLevelThemes") && this.gc.levelTheme == -1)
 			{
 				if ((!flag6 || levelTheme != 0) && !flag)
 				{
@@ -2071,7 +2071,7 @@ public class LoadLevel : MonoBehaviour
 					agent.relationships.SetupInterests();
 					if (agent.tr.Find("InteractionHelper"))
 					{
-						global::UnityEngine.Object.Destroy(agent.tr.Find("InteractionHelper").gameObject);
+						agent.transform.Find("InteractionHelper").gameObject.SetActive(false);
 					}
 				}
 				else if (agent.isPlayer == 0 && agent.npcFromPreviousLevel > 0)
@@ -4679,12 +4679,15 @@ public class LoadLevel : MonoBehaviour
 		yield return null;
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
-			this.gc.agentList[i].agentHitboxScript.mustRefresh = true;
-			this.gc.agentList[i].SetImageAngle();
-			this.gc.agentList[i].AgentLateUpdate();
-			this.gc.agentList[i].melee.MeleeLateUpdate();
-			this.gc.agentList[i].gun.GunLateUpdate();
-			this.gc.agentList[i].objectSprite.MouseExitAgent();
+			if (!this.gc.agentList[i].objectAgent)
+			{
+				this.gc.agentList[i].agentHitboxScript.mustRefresh = true;
+				this.gc.agentList[i].SetImageAngle();
+				this.gc.agentList[i].AgentLateUpdate();
+				this.gc.agentList[i].melee.MeleeLateUpdate();
+				this.gc.agentList[i].gun.GunLateUpdate();
+				this.gc.agentList[i].objectSprite.MouseExitAgent();
+			}
 		}
 		do
 		{

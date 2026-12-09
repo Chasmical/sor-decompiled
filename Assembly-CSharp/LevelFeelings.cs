@@ -407,7 +407,7 @@ public class LevelFeelings : MonoBehaviour
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.ownerID == 0 && agent.isPlayer == 0 && !this.gc.tileInfo.IsIndoors(agent.tr.position) && agent.agentName != "Cop")
+			if (agent.ownerID == 0 && agent.isPlayer == 0 && !this.gc.tileInfo.IsIndoors(agent.tr.position) && !agent.enforcer)
 			{
 				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{

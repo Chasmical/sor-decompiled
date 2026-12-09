@@ -2321,7 +2321,13 @@ public class InvInterface : MonoBehaviour
 				PlayfieldObject value = keyValuePair.Value;
 				if (this.mainGUI.targetObject.TargetObject(value, string.Empty))
 				{
-					value.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					try
+					{
+						value.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					}
+					catch
+					{
+					}
 				}
 			}
 		}

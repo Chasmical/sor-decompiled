@@ -998,7 +998,7 @@ public class ItemFunctions
 	{
 		this.MyStart();
 		bool flag = false;
-		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || (otherObject.playfieldObjectAgent.killerRobot && otherObject.hackable && !otherObject.playfieldObjectAgent.dead)))
+		if (otherObject.playfieldObjectType == "Agent" && (otherObject.playfieldObjectAgent.slaveOwners.Count > 0 || ((otherObject.playfieldObjectAgent.killerRobot || otherObject.playfieldObjectAgent.copBot) && otherObject.hackable && !otherObject.playfieldObjectAgent.dead)))
 		{
 			flag = true;
 		}

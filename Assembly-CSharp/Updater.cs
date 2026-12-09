@@ -26,15 +26,18 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < agentFixedUpdateList.Count; i++)
 		{
 			Agent agent = agentFixedUpdateList[i];
-			try
+			if (!agent.objectAgent)
 			{
-				agent.AgentFixedUpdate();
-				agent.combat.FixedUpdateCombat();
-				agent.pathfindingAI.FixedUpdatePathfindingAI();
-			}
-			catch
-			{
-				Debug.LogError("Error in FixedUpdate Agents: " + agent);
+				try
+				{
+					agent.AgentFixedUpdate();
+					agent.combat.FixedUpdateCombat();
+					agent.pathfindingAI.FixedUpdatePathfindingAI();
+				}
+				catch
+				{
+					Debug.LogError("Error in FixedUpdate Agents: " + agent);
+				}
 			}
 		}
 	}
@@ -58,161 +61,164 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < agentList.Count; i++)
 		{
 			Agent agent = agentList[i];
-			try
+			if (!agent.objectAgent)
 			{
 				try
 				{
-					agent.AgentOnCamera();
-				}
-				catch
-				{
-					agent.onCamera = true;
-					Debug.LogError(string.Concat(new object[]
-					{
-						"Caught AgentOnCamera Error: ",
-						agent,
-						" - ",
-						this.gc.playerAgent
-					}));
-					if (this.gc.playerAgent != null)
-					{
-						Debug.LogError(this.gc.playerAgent.agentCamera);
-						if (this.gc.playerAgent.agentCamera != null)
-						{
-							Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera);
-							if (this.gc.playerAgent.agentCamera.originalCamera != null)
-							{
-								Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(agent.transform.position));
-							}
-						}
-					}
-				}
-				if (agent.onCamera && !agent.wasOnCamera)
-				{
-					agent.wasOnCamera = true;
-					agent.agentHitboxScript.headAnim.enabled = true;
-					agent.agentHitboxScript.armsAnim.enabled = true;
-					agent.agentHitboxScript.legsAnim.enabled = true;
-				}
-				else if (!agent.onCamera && agent.wasOnCamera)
-				{
-					agent.wasOnCamera = false;
-					agent.agentHitboxScript.headAnim.enabled = false;
-					agent.agentHitboxScript.armsAnim.enabled = false;
-					agent.agentHitboxScript.legsAnim.enabled = false;
-				}
-				try
-				{
-					agent.statusEffects.StatusEffectsUpdate();
-				}
-				catch
-				{
-					Debug.LogError("Error in StatusEffectsUpdate: " + agent);
-				}
-				if (!agent.brain.active && !agent.dead)
-				{
-					if (this.gc.serverPlayer)
-					{
-						goto IL_0277;
-					}
-				}
-				try
-				{
-					agent.AgentUpdate();
-				}
-				catch
-				{
-					Debug.LogError("Error in AgentUpdate: " + agent);
-				}
-				if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
-				{
 					try
 					{
-						agent.melee.meleeHitbox.MeleeHitboxUpdate();
+						agent.AgentOnCamera();
 					}
 					catch
 					{
-						Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
+						agent.onCamera = true;
+						Debug.LogError(string.Concat(new object[]
+						{
+							"Caught AgentOnCamera Error: ",
+							agent,
+							" - ",
+							this.gc.playerAgent
+						}));
+						if (this.gc.playerAgent != null)
+						{
+							Debug.LogError(this.gc.playerAgent.agentCamera);
+							if (this.gc.playerAgent.agentCamera != null)
+							{
+								Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera);
+								if (this.gc.playerAgent.agentCamera.originalCamera != null)
+								{
+									Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(agent.transform.position));
+								}
+							}
+						}
 					}
-				}
-				IL_0277:
-				if (agent.brain.active)
-				{
-					agent.relationships.UpdateRelationships();
+					if (agent.onCamera && !agent.wasOnCamera)
+					{
+						agent.wasOnCamera = true;
+						agent.agentHitboxScript.headAnim.enabled = true;
+						agent.agentHitboxScript.armsAnim.enabled = true;
+						agent.agentHitboxScript.legsAnim.enabled = true;
+					}
+					else if (!agent.onCamera && agent.wasOnCamera)
+					{
+						agent.wasOnCamera = false;
+						agent.agentHitboxScript.headAnim.enabled = false;
+						agent.agentHitboxScript.armsAnim.enabled = false;
+						agent.agentHitboxScript.legsAnim.enabled = false;
+					}
+					try
+					{
+						agent.statusEffects.StatusEffectsUpdate();
+					}
+					catch
+					{
+						Debug.LogError("Error in StatusEffectsUpdate: " + agent);
+					}
+					if (!agent.brain.active && !agent.dead)
+					{
+						if (this.gc.serverPlayer)
+						{
+							goto IL_0282;
+						}
+					}
+					try
+					{
+						agent.AgentUpdate();
+					}
+					catch
+					{
+						Debug.LogError("Error in AgentUpdate: " + agent);
+					}
 					if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
 					{
 						try
 						{
-							agent.gun.GunUpdate();
+							agent.melee.meleeHitbox.MeleeHitboxUpdate();
 						}
 						catch
 						{
-							Debug.LogError("Error in GunUpdate: " + agent);
+							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					if (agent.isPlayer == 0 && !agent.objectAgent)
+					IL_0282:
+					if (agent.brain.active)
 					{
-						agent.pathfindingAI.UpdatePathfindingAI();
+						agent.relationships.UpdateRelationships();
+						if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+						{
+							try
+							{
+								agent.gun.GunUpdate();
+							}
+							catch
+							{
+								Debug.LogError("Error in GunUpdate: " + agent);
+							}
+						}
+						if (agent.isPlayer == 0 && !agent.objectAgent)
+						{
+							agent.pathfindingAI.UpdatePathfindingAI();
+						}
+						try
+						{
+							agent.combat.UpdateCombat();
+						}
+						catch
+						{
+							Debug.LogError("Error in UpdateCombat: " + agent);
+						}
+						agent.goalDetails.UpdateGoalDetails();
 					}
-					try
+					if (agent.agentHealthBarIsActive)
 					{
-						agent.combat.UpdateCombat();
+						try
+						{
+							agent.agentHealthBar.UpdateAgentHealthBar();
+						}
+						catch
+						{
+							Debug.LogError("Error in UpdateAgentHealthBar: " + agent);
+						}
 					}
-					catch
+					if ((agent.onCamera || agent.agentHitboxScript.mustRefresh) && !agent.objectAgent)
 					{
-						Debug.LogError("Error in UpdateCombat: " + agent);
+						try
+						{
+							agent.agentHitboxScript.UpdateAnim();
+						}
+						catch
+						{
+							Debug.LogError("Error in UpdateAnim: " + agent);
+						}
 					}
-					agent.goalDetails.UpdateGoalDetails();
+					if (agent.hasDanger)
+					{
+						this.DangerChecks(agent);
+					}
+					if (this.gc.multiplayerMode)
+					{
+						try
+						{
+							agent.objectMult.UpdateObjectMult();
+						}
+						catch
+						{
+							Debug.LogError("Error in UpdateObjectMult: " + agent);
+						}
+						try
+						{
+							agent.objectMultPlayfield.UpdateObjectMultPlayfield();
+						}
+						catch
+						{
+							Debug.LogError("Error in UpdateObjectMultPlayfield: " + agent);
+						}
+					}
 				}
-				if (agent.agentHealthBarIsActive)
+				catch
 				{
-					try
-					{
-						agent.agentHealthBar.UpdateAgentHealthBar();
-					}
-					catch
-					{
-						Debug.LogError("Error in UpdateAgentHealthBar: " + agent);
-					}
+					Debug.LogError("Error in Update Agents: " + agent);
 				}
-				if ((agent.onCamera || agent.agentHitboxScript.mustRefresh) && !agent.objectAgent)
-				{
-					try
-					{
-						agent.agentHitboxScript.UpdateAnim();
-					}
-					catch
-					{
-						Debug.LogError("Error in UpdateAnim: " + agent);
-					}
-				}
-				if (agent.hasDanger)
-				{
-					this.DangerChecks(agent);
-				}
-				if (this.gc.multiplayerMode)
-				{
-					try
-					{
-						agent.objectMult.UpdateObjectMult();
-					}
-					catch
-					{
-						Debug.LogError("Error in UpdateObjectMult: " + agent);
-					}
-					try
-					{
-						agent.objectMultPlayfield.UpdateObjectMultPlayfield();
-					}
-					catch
-					{
-						Debug.LogError("Error in UpdateObjectMultPlayfield: " + agent);
-					}
-				}
-			}
-			catch
-			{
-				Debug.LogError("Error in Update Agents: " + agent);
 			}
 		}
 	}
@@ -360,14 +366,7 @@ public class Updater : MonoBehaviour
 		List<Fire> firesList = this.gc.firesList;
 		for (int l = 0; l < firesList.Count; l++)
 		{
-			try
-			{
-				firesList[l].UpdateFire();
-			}
-			catch
-			{
-				Debug.LogError("Error in Update Fires: " + firesList[l]);
-			}
+			firesList[l].UpdateFire();
 		}
 		List<Gas> gasesList = this.gc.gasesList;
 		for (int m = 0; m < gasesList.Count; m++)
@@ -438,22 +437,25 @@ public class Updater : MonoBehaviour
 				{
 					agent.AgentLateUpdate();
 				}
-				if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				if (!agent.objectAgent)
 				{
-					agent.melee.MeleeLateUpdate();
-					agent.gun.GunLateUpdate();
-				}
-				if (agent.onCamera)
-				{
-					agent.combat.LateUpdateCombat();
-				}
-				if (agent.agentHealthBarIsActive)
-				{
-					agent.agentHealthBar.LateUpdateAgentHealthBar();
-				}
-				if (agent.onCamera)
-				{
-					agent.objectSprite.LateUpdateObjectSprite();
+					if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+					{
+						agent.melee.MeleeLateUpdate();
+						agent.gun.GunLateUpdate();
+					}
+					if (agent.onCamera)
+					{
+						agent.combat.LateUpdateCombat();
+					}
+					if (agent.agentHealthBarIsActive)
+					{
+						agent.agentHealthBar.LateUpdateAgentHealthBar();
+					}
+					if (agent.onCamera)
+					{
+						agent.objectSprite.LateUpdateObjectSprite();
+					}
 				}
 			}
 			catch

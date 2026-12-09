@@ -3005,13 +3005,13 @@ public class GameController : MonoBehaviour
 		}
 	}
 
-	public void EnforcerAlert(Agent criminal, float noiseDist, int numStrikes)
+	public void EnforcerAlert(Agent criminal, float noiseDist, Vector2 noisePos, int numStrikes)
 	{
 		for (int i = 0; i < this.agentList.Count; i++)
 		{
 			if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal)
 			{
-				this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, numStrikes);
+				this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, noisePos, numStrikes);
 			}
 		}
 	}
@@ -3032,7 +3032,7 @@ public class GameController : MonoBehaviour
 			{
 				if (this.agentList[i].enforcer && this.agentList[i].brain.active && !this.agentList[i].dead && this.agentList[i] != criminal && this.agentList[i] != victim)
 				{
-					this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, 0);
+					this.agentList[i].relationships.EnforcerAlert(criminal, noiseDist, Vector2.zero, 0);
 				}
 			}
 		}

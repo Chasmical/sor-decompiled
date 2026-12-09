@@ -518,6 +518,8 @@ public class Agent : PlayfieldObject
 
 	public bool onFireServer;
 
+	public bool initializingForPool;
+
 	public Agent zombieSpiritAgent;
 
 	public bool hasProtector;
@@ -1174,6 +1176,7 @@ public class Agent : PlayfieldObject
 		this.startedLocalPlayer = false;
 		this.firefighter = false;
 		this.onFireServer = false;
+		this.initializingForPool = false;
 		this.zombieSpiritAgent = null;
 		this.hasProtector = false;
 		this.protectingAgent = null;
@@ -1418,6 +1421,10 @@ public class Agent : PlayfieldObject
 			this.gc.dummyAgent = this;
 			this.isDummy = true;
 		}
+		if (base.name.Contains("ObjectAgent"))
+		{
+			this.objectAgent = true;
+		}
 		this.isAgent = true;
 		this.relationships = base.GetComponent<Relationships>();
 		this.LOSRange = 13.44f;
@@ -1429,31 +1436,41 @@ public class Agent : PlayfieldObject
 		this.agentInvDatabase = base.GetComponent<InvDatabase>();
 		this.movement = base.GetComponent<Movement>();
 		this.skillPoints = base.GetComponent<SkillPoints>();
-		this.agentHitboxScript = this.tr.GetChild(0).transform.GetChild(0).GetComponent<AgentHitbox>();
-		this.agentHitbox = this.tr.GetChild(0).transform.GetChild(0).GetComponent<BoxCollider2D>();
-		this.dangerDetector = this.tr.Find("DangerDetector").GetComponent<CircleCollider2D>();
-		this.wallDestroyDetectorCollider = this.tr.Find("WallDestroyDetector").GetComponent<CircleCollider2D>();
 		this.agentCollider = base.GetComponent<CircleCollider2D>();
-		this.wallDestroyDetector = base.GetComponentInChildren<WallDestroyDetector>();
-		this.agentSpriteContainer = this.tr.GetChild(0);
-		this.agentSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
-		this.agentSpriteTransform = this.agentSprite.transform;
-		this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
-		base.StartCoroutine(this.TurnOffAnimatorLate());
-		this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
-		this.agentMouseBoxRb = this.agentMouseBox.GetComponent<Rigidbody2D>();
-		this.agentHelperTr = this.tr.Find("AgentHelper").transform;
-		this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
-		this.agentItemCollider = this.tr.GetChild(2).GetComponent<BoxCollider2D>();
-		this.agentItemColliderRb = this.agentItemCollider.GetComponent<Rigidbody2D>();
-		this.agentItemColliderTr = this.tr.GetChild(2).transform;
 		this.myCollider2D = base.GetComponent<Collider2D>();
 		this.agentInteractions = new AgentInteractions();
 		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
-		this.rogueLight = this.agentHitboxScript.transform.Find("RogueLight").GetComponent<LightSprite>();
-		this.depthMask = this.tr.GetChild(0).Find("DepthMask").gameObject;
 		this.agentSecurityBeams = base.GetComponent<AgentSecurityBeams>();
 		this.wasOnCamera = true;
+		if (!this.objectAgent)
+		{
+			this.agentHitboxScript = this.tr.GetChild(0).transform.GetChild(0).GetComponent<AgentHitbox>();
+			this.agentHitbox = this.tr.GetChild(0).transform.GetChild(0).GetComponent<BoxCollider2D>();
+			this.dangerDetector = this.tr.Find("DangerDetector").GetComponent<CircleCollider2D>();
+			this.wallDestroyDetectorCollider = this.tr.Find("WallDestroyDetector").GetComponent<CircleCollider2D>();
+			this.agentSpriteContainer = this.tr.GetChild(0);
+			this.agentSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+			this.wallDestroyDetector = base.GetComponentInChildren<WallDestroyDetector>();
+			this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
+			this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
+			this.agentItemCollider = this.tr.GetChild(2).GetComponent<BoxCollider2D>();
+			this.agentItemColliderRb = this.agentItemCollider.GetComponent<Rigidbody2D>();
+			this.agentItemColliderTr = this.tr.GetChild(2).transform;
+			this.depthMask = this.tr.GetChild(0).Find("DepthMask").gameObject;
+			this.agentHelperTr = this.tr.Find("AgentHelper").transform;
+			this.rogueLight = this.agentHitboxScript.transform.Find("RogueLight").GetComponent<LightSprite>();
+			this.noiseSeeker = this.tr.Find("NoiseSeeker").GetComponent<Seeker>();
+			this.noiseSeekerScript = this.noiseSeeker.GetComponent<NoiseSeeker>();
+			this.wholeBody = this.agentHitbox.transform.Find("WholeBody").GetComponent<WholeBody>();
+			this.wholeBody.gc = this.gc;
+			this.wholeBody.agent = this;
+			this.playerIdentifier = this.spr.transform.Find("PlayerIdentifier").gameObject;
+			this.playerIdentifierTr = this.playerIdentifier.transform;
+			this.agentSpriteTransform = this.agentSprite.transform;
+			this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
+			base.StartCoroutine(this.TurnOffAnimatorLate());
+			this.agentMouseBoxRb = this.agentMouseBox.GetComponent<Rigidbody2D>();
+		}
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
 		if (this.gc.lightingType == "Med" || this.gc.lightingType == "None")
@@ -1469,13 +1486,6 @@ public class Agent : PlayfieldObject
 		this.melee = base.GetComponentInChildren<Melee>();
 		this.rigidBody2D = base.GetComponent<Rigidbody2D>();
 		this.pathSeeker = base.GetComponent<Seeker>();
-		this.noiseSeeker = this.tr.Find("NoiseSeeker").GetComponent<Seeker>();
-		this.noiseSeekerScript = this.noiseSeeker.GetComponent<NoiseSeeker>();
-		this.wholeBody = this.agentHitbox.transform.Find("WholeBody").GetComponent<WholeBody>();
-		this.wholeBody.gc = this.gc;
-		this.wholeBody.agent = this;
-		this.playerIdentifier = this.spr.transform.Find("PlayerIdentifier").gameObject;
-		this.playerIdentifierTr = this.playerIdentifier.transform;
 		this.rotationThreshold = 1f;
 		this.lerpRateRot = 15f;
 		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
@@ -1505,7 +1515,17 @@ public class Agent : PlayfieldObject
 			this.gc.dummyAgent = this;
 			this.isDummy = true;
 		}
-		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		if (base.name.Contains("ObjectAgent"))
+		{
+			this.objectAgent = true;
+		}
+		try
+		{
+			this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		}
+		catch
+		{
+		}
 	}
 
 	public override void OnStartLocalPlayer()
@@ -1566,6 +1586,11 @@ public class Agent : PlayfieldObject
 
 	private void Start()
 	{
+		if (this.initializingForPool)
+		{
+			this.initializingForPool = false;
+			return;
+		}
 		this.StartReal();
 	}
 
@@ -1766,75 +1791,78 @@ public class Agent : PlayfieldObject
 		{
 			Debug.LogError("Agent Initialization Error 9");
 		}
-		try
+		if (!this.objectAgent)
 		{
-			tk2dSprite component = this.playerIdentifier.GetComponent<tk2dSprite>();
-			if (this.isPlayer > 0)
+			try
 			{
-				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				tk2dSprite component = this.playerIdentifier.GetComponent<tk2dSprite>();
+				if (this.isPlayer > 0)
 				{
-					if (this.isPlayer == 1)
+					if (this.gc.coopMode || this.gc.fourPlayerMode)
+					{
+						if (this.isPlayer == 1)
+						{
+							component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
+						}
+						else if (this.isPlayer == 2)
+						{
+							component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier2"));
+						}
+						else if (this.isPlayer == 3)
+						{
+							component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier3"));
+						}
+						else if (this.isPlayer == 4)
+						{
+							component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
+						}
+						else if (this.isPlayer == 5)
+						{
+							component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
+						}
+					}
+					else if (this.gc.multiplayerMode)
+					{
+						base.StartCoroutine(this.WaitToSetPlayerIdentifier());
+					}
+					else if (this.gc.sessionDataBig.showPlayerIdentifier)
 					{
 						component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
 					}
-					else if (this.isPlayer == 2)
+					else
 					{
-						component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier2"));
+						component.gameObject.SetActive(false);
 					}
-					else if (this.isPlayer == 3)
-					{
-						component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier3"));
-					}
-					else if (this.isPlayer == 4)
-					{
-						component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
-					}
-					else if (this.isPlayer == 5)
-					{
-						component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier4"));
-					}
-				}
-				else if (this.gc.multiplayerMode)
-				{
-					base.StartCoroutine(this.WaitToSetPlayerIdentifier());
-				}
-				else if (this.gc.sessionDataBig.showPlayerIdentifier)
-				{
-					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
 				}
 				else
 				{
 					component.gameObject.SetActive(false);
 				}
 			}
-			else
+			catch
 			{
-				component.gameObject.SetActive(false);
+				Debug.LogError("Agent Initialization Error 10");
 			}
-		}
-		catch
-		{
-			Debug.LogError("Agent Initialization Error 10");
-		}
-		try
-		{
-			base.StartCoroutine(this.GetJustHitByAgentWhenPossible());
-		}
-		catch
-		{
-			Debug.LogError("Agent Initialization Error 11");
-		}
-		try
-		{
-			this.SetGettingArrestedByAgent(null);
-			this.SetGettingBitByAgent(null);
-			this.SetEmployer(null);
-			this.SetPreviousEmployer(null);
-			this.SetFormerEmployer(null);
-		}
-		catch
-		{
-			Debug.LogError("Agent Initialization Error 12");
+			try
+			{
+				base.StartCoroutine(this.GetJustHitByAgentWhenPossible());
+			}
+			catch
+			{
+				Debug.LogError("Agent Initialization Error 11");
+			}
+			try
+			{
+				this.SetGettingArrestedByAgent(null);
+				this.SetGettingBitByAgent(null);
+				this.SetEmployer(null);
+				this.SetPreviousEmployer(null);
+				this.SetFormerEmployer(null);
+			}
+			catch
+			{
+				Debug.LogError("Agent Initialization Error 12");
+			}
 		}
 		this.interest = null;
 		this.patrolPointInterest = null;
@@ -1846,14 +1874,14 @@ public class Agent : PlayfieldObject
 		this.rescueForQuest = null;
 		if (this.agentName == "ObjectAgent" || this.agentName == "Hologram")
 		{
-			base.GetComponent<Rigidbody2D>().isKinematic = true;
-			this.spr.GetComponent<BoxCollider2D>().enabled = false;
-			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
-			this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = false;
+			if (!this.objectAgent)
+			{
+				base.GetComponent<Rigidbody2D>().isKinematic = true;
+			}
 			this.bulletsCanPass = true;
 			this.meleeCanPass = true;
 		}
-		if (!this.setupStats)
+		if (!this.setupStats && !this.objectAgent)
 		{
 			this.SetupAgentStats(string.Empty);
 		}
@@ -2004,11 +2032,14 @@ public class Agent : PlayfieldObject
 			this.tr.Find("AgentSecurityBeams").gameObject.SetActive(true);
 			this.agentSecurityBeams.SetupParticleStuff();
 		}
-		else
+		else if (!this.objectAgent)
 		{
 			this.agentSecurityBeams.enabled = false;
 		}
-		this.objectSprite.agentColorDirty = true;
+		if (!this.objectAgent)
+		{
+			this.objectSprite.agentColorDirty = true;
+		}
 		if (!this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.EnterWaterWhenLoaded());
@@ -2680,6 +2711,7 @@ public class Agent : PlayfieldObject
 				this.preventsMindControl = true;
 				this.preventStatusEffects = true;
 				this.copBot = true;
+				base.Networkhackable = true;
 				this.SetDefaultGoal("Wander");
 				this.AddDesire("Supplies");
 				this.AddDesire("Technology");
@@ -5233,7 +5265,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(60)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(61)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5288,13 +5320,14 @@ public class Agent : PlayfieldObject
 					{ "BlowUpHelmet", 50 },
 					{ "FinishedHackingKillerRobot", 51 },
 					{ "TamperRobotAim", 52 },
-					{ "AdministerTreatment", 53 },
-					{ "MugDrugsAlcohol", 54 },
-					{ "MugWeapons", 55 },
-					{ "MugID", 56 },
-					{ "SecurityBeamSpawnParticles", 57 },
-					{ "SecurityBeamRemoveParticles", 58 },
-					{ "SecurityBeamRemoveThenSpawnParticles", 59 }
+					{ "RobotEnrage", 53 },
+					{ "AdministerTreatment", 54 },
+					{ "MugDrugsAlcohol", 55 },
+					{ "MugWeapons", 56 },
+					{ "MugID", 57 },
+					{ "SecurityBeamSpawnParticles", 58 },
+					{ "SecurityBeamRemoveParticles", 59 },
+					{ "SecurityBeamRemoveThenSpawnParticles", 60 }
 				};
 			}
 			int num;
@@ -5462,24 +5495,27 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.TamperRobotAim(this, causerAgent);
 					break;
 				case 53:
-					this.agentInteractions.AdministerTreatment(this, causerAgent);
+					this.agentInteractions.RobotEnrage(this, causerAgent);
 					break;
 				case 54:
-					this.agentInteractions.MugDrugsAlcohol(this, causerAgent);
+					this.agentInteractions.AdministerTreatment(this, causerAgent);
 					break;
 				case 55:
-					this.agentInteractions.MugWeapons(this, causerAgent);
+					this.agentInteractions.MugDrugsAlcohol(this, causerAgent);
 					break;
 				case 56:
-					this.agentInteractions.MugID(this, causerAgent);
+					this.agentInteractions.MugWeapons(this, causerAgent);
 					break;
 				case 57:
-					this.agentSecurityBeams.SpawnParticles(false);
+					this.agentInteractions.MugID(this, causerAgent);
 					break;
 				case 58:
-					this.agentSecurityBeams.RemoveParticles(true, false);
+					this.agentSecurityBeams.SpawnParticles(false);
 					break;
 				case 59:
+					this.agentSecurityBeams.RemoveParticles(true, false);
+					break;
+				case 60:
 					this.agentSecurityBeams.RemoveThenSpawnParticles(extraString);
 					break;
 				}
@@ -7300,7 +7336,10 @@ public class Agent : PlayfieldObject
 		{
 			this.invisible = false;
 		}
-		this.objectSprite.agentColorDirty = true;
+		if (!this.objectAgent)
+		{
+			this.objectSprite.agentColorDirty = true;
+		}
 	}
 
 	public void SetRogueVisionInvisible(bool isInvisible)
@@ -7313,7 +7352,10 @@ public class Agent : PlayfieldObject
 		{
 			this.rogueVisionInvisible = false;
 		}
-		this.objectSprite.agentColorDirty = true;
+		if (!this.objectAgent)
+		{
+			this.objectSprite.agentColorDirty = true;
+		}
 	}
 
 	public void SetInCombatRecently()
@@ -7848,6 +7890,10 @@ public class Agent : PlayfieldObject
 			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this);
 			this.curChunk = this.curTileData.chunkID;
 			this.curOwnerTile = this.curTileData.owner;
+		}
+		if (this.objectAgent)
+		{
+			return;
 		}
 		if (this.hasLight && this.onCamera && !this.objectAgent && !this.lightingTypeMedNon)
 		{

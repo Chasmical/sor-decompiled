@@ -1134,7 +1134,7 @@ public class BulletHitbox : MonoBehaviour
 				if (this.myBullet.bulletType == bulletStatus.Fire)
 				{
 					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
-					if (tileData.wallMaterial == wallMaterialType.Wood)
+					if (tileData.wallMaterial == wallMaterialType.Wood && (this.gc.serverPlayer || !this.myBullet.agent.localPlayer))
 					{
 						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 					}

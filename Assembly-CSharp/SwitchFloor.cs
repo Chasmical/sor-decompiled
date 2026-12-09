@@ -83,8 +83,11 @@ public class SwitchFloor : ObjectReal
 		{
 			yield return null;
 		}
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		if (this.gc.serverPlayer)
+		{
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
 		yield break;
 	}
 

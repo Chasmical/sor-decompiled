@@ -23,6 +23,7 @@ public class Manhole : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
+		base.SetSDangerousToWalk(true);
 	}
 
 	public override void RevertAllVars()

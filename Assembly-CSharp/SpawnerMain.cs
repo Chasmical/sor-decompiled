@@ -17,6 +17,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject agentPrefab;
 
+	public GameObject objectAgentPrefab;
+
 	public Bullet bulletPrefab;
 
 	public Bullet bulletNormalPrefab;
@@ -460,7 +462,13 @@ public class SpawnerMain : MonoBehaviour
 			return null;
 		}
 		Vector3 vector = new Vector3(agentPos.x, agentPos.y, 0f);
+		bool flag = false;
 		GameObject gameObject = this.agentPrefab;
+		if (agentType == "ObjectAgent")
+		{
+			gameObject = this.objectAgentPrefab;
+			flag = true;
+		}
 		if (playerColor != 0)
 		{
 			gameObject = this.agentPrefab;
@@ -500,25 +508,27 @@ public class SpawnerMain : MonoBehaviour
 		component.rescueForQuest = null;
 		Relationships component2 = component.GetComponent<Relationships>();
 		component2.SetupInterests();
-		if (!multPlayer)
+		if (!multPlayer && !flag)
 		{
 			component.transform.Find("InteractionHelper").gameObject.SetActive(false);
 		}
 		component.agentID = this.gc.agentCount++;
-		component.objectSprite.agentColorDirty = true;
-		if (fromPreviousLevel == 0 && !multPlayer)
+		if (!flag)
+		{
+			component.objectSprite.agentColorDirty = true;
+		}
+		if (fromPreviousLevel == 0 && !multPlayer && !flag)
 		{
 			component.SetupAgentStats(string.Empty);
 		}
 		component.StartCoroutine(component.JustSpawned());
-		if (agentType == "ObjectAgent")
+		if (flag)
 		{
 			if (!(assignedFire != null))
 			{
 				component.assignedObjectReal = assignedObjectReal;
 				component.ownerID = assignedObjectReal.owner;
 			}
-			component.agentMouseBox.gameObject.SetActive(false);
 		}
 		if (agentType == "Hologram")
 		{
@@ -1616,9 +1626,14 @@ public class SpawnerMain : MonoBehaviour
 					fire2.burningObjectWallGo = burningObject;
 				}
 			}
-			if (!flag2 && !flag3 && !neverGoOut && !oilFire)
+			if (!flag2 && !flag3 && !neverGoOut)
 			{
-				fire2.SpawnObjectAgent();
+				bool flag4 = true;
+				if (oilFire)
+				{
+					flag4 = false;
+				}
+				fire2.SpawnObjectAgent(flag4);
 				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
 					if (this.gc.agentList[k].agentName == "Firefighter")
@@ -1722,21 +1737,21 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else if (!burningObject.CompareTag("Item"))
 			{
-				bool flag4 = true;
+				bool flag5 = true;
 				for (int m = 0; m < this.gc.dangerList.Count; m++)
 				{
 					if (this.gc.dangerList[m].dangerType == "Fire" && this.gc.dangerList[m].dangerSize == "ChunkSize" && this.gc.dangerList[m].startingChunk == fire2.startingChunk)
 					{
-						flag4 = false;
+						flag5 = false;
 						break;
 					}
 				}
 				if (fire2.startingChunkReal.description == "Factory" || fire2.startingChunkReal.description == "Hideout")
 				{
-					flag4 = false;
+					flag5 = false;
 					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
 				}
-				if (flag4)
+				if (flag5)
 				{
 					Danger danger = this.SpawnDanger(fire2, "Fire", "ChunkSize");
 					danger.tr.position = fire2.startingChunkReal.transform.position;
@@ -2482,9 +2497,16 @@ public class SpawnerMain : MonoBehaviour
 					flag = true;
 				}
 			}
-			if (playfieldObject.danger.dangerTypeCode == dangerStatus.MajorMinor)
+			try
 			{
-				flag = false;
+				if (playfieldObject.danger.dangerTypeCode == dangerStatus.MajorMinor)
+				{
+					flag = false;
+				}
+			}
+			catch
+			{
+				Debug.LogError("PLAYFIELDOBJECT.DANGER ERROR " + playfieldObject);
 			}
 		}
 		if (!playfieldObject.hasDanger || flag)

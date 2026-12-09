@@ -44,7 +44,7 @@ public class Relationships : MonoBehaviour
 		this.RelList.Clear();
 		this.RelDic.Clear();
 		this.RelList2.Clear();
-		for (int i = 0; i < 1000; i++)
+		for (int i = 0; i < 1200; i++)
 		{
 			this.RelList2.Add(new Relationship());
 		}
@@ -64,7 +64,7 @@ public class Relationships : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.agent = base.GetComponent<Agent>();
-		for (int i = 0; i < 1000; i++)
+		for (int i = 0; i < 1200; i++)
 		{
 			this.RelList2.Add(new Relationship());
 		}
@@ -204,9 +204,9 @@ public class Relationships : MonoBehaviour
 
 	public void AddToRelList2(Agent myAgent, Relationship newRel)
 	{
-		if (myAgent.agentID > 1000 && myAgent.agentID > this.RelList2.Count)
+		if (myAgent.agentID >= 1200 && myAgent.agentID >= this.RelList2.Count)
 		{
-			int num = myAgent.agentID - this.RelList2.Count;
+			int num = myAgent.agentID - this.RelList2.Count + 1;
 			for (int i = 0; i < num; i++)
 			{
 				this.RelList2.Add(new Relationship());
@@ -1473,16 +1473,6 @@ public class Relationships : MonoBehaviour
 				otherAgent.slaveOwners.Add(this.agent);
 			}
 		}
-		if (this.agent.agentName == "Prostitute" && otherAgent.agentName == "Pimp")
-		{
-			this.SetRelInitial(otherAgent, "Submissive");
-			otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
-		}
-		if (this.agent.agentName == "Pimp" && otherAgent.agentName == "Prostitute")
-		{
-			this.SetRelInitial(otherAgent, "Neutral");
-			otherAgent.relationships.SetRelInitial(this.agent, "Submissive");
-		}
 		if (this.agent.agentName == "Gangbanger")
 		{
 			if (otherAgent.agentName == "Gangbanger")
@@ -2303,11 +2293,23 @@ public class Relationships : MonoBehaviour
 						{
 							if (otherAgent.hasObjectAgentFire)
 							{
-								if (relationship.relTypeCode == relStatus.Hostile && this.agent.movement.HasLOSPosition360FourDirection(otherAgent.tr.position))
+								if (relationship.relTypeCode == relStatus.Hostile)
 								{
-									flag = true;
-									relationship.hasLOS = true;
-									relationship.hasLOS360 = false;
+									if (otherAgent.hasWallFire)
+									{
+										if (this.agent.movement.HasLOSPosition360FourDirection(otherAgent.tr.position))
+										{
+											flag = true;
+											relationship.hasLOS = true;
+											relationship.hasLOS360 = false;
+										}
+									}
+									else if (this.agent.movement.HasLOSObject(otherAgent, "Normal"))
+									{
+										flag = true;
+										relationship.hasLOS = true;
+										relationship.hasLOS360 = false;
+									}
 								}
 							}
 							else if (relationship.relTypeCode == relStatus.Hostile && (otherAgent.assignedObjectReal.blocksView || otherAgent.assignedObjectReal.objectName == "Door") && this.agent.movement.HasLOSObject(otherAgent, "Normal"))
@@ -2946,7 +2948,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag2 = true;
 			}
-			if (this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag2 && this.agent.movement.InVisionBoundsAgent(otherAgent))
+			if (this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag2 && this.agent.movement.InVisionBoundsAgent(otherAgent) && this.agent.movement.InVisionBoundsPos(myPosition))
 			{
 				flag = true;
 			}
@@ -2962,7 +2964,7 @@ public class Relationships : MonoBehaviour
 					}
 					else if (this.agent.enforcer)
 					{
-						this.gc.EnforcerAlert(otherAgent, noise.noiseDistance, strikes);
+						this.gc.EnforcerAlert(otherAgent, noise.noiseDistance, noise.curPosition, strikes);
 					}
 					else
 					{
@@ -3258,7 +3260,19 @@ public class Relationships : MonoBehaviour
 					{
 						flag12 = true;
 					}
-					if (this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag12 && this.agent.movement.InVisionBoundsAgent(otherAgent))
+					Vector2 vector2 = affectedGameObject.transform.position;
+					if (ownCheckType == "Fire")
+					{
+						if (fire.ownCheckWallHelper != null && this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag12 && this.agent.movement.HasLOSPositionNormal(fire.ownCheckWallHelper.position) && this.agent.movement.InVisionBoundsAgent(otherAgent))
+						{
+							flag11 = true;
+						}
+						if (this.agent.enforcer && !flag11)
+						{
+							return;
+						}
+					}
+					if (this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag12 && this.agent.movement.InVisionBoundsAgent(otherAgent) && this.agent.movement.InVisionBoundsPos(vector2))
 					{
 						flag11 = true;
 					}
@@ -3275,16 +3289,11 @@ public class Relationships : MonoBehaviour
 						{
 						}
 					}
-					if (ownCheckType == "Fire" && fire.ownCheckWallHelper != null && this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag12 && this.agent.movement.HasLOSPositionNormal(fire.ownCheckWallHelper.position) && this.agent.movement.InVisionBoundsAgent(otherAgent))
-					{
-						flag11 = true;
-					}
-					Vector2 vector2 = affectedGameObject.transform.position;
 					List<Noise> noiseList2 = this.gc.noiseList;
 					for (int j = 0; j < noiseList2.Count; j++)
 					{
 						Noise noise2 = this.gc.noiseList[j];
-						if (((Vector2.Distance(this.agent.curPosition, noise2.curPosition) < noise2.noiseDistance || (noise2.bulletMadeNoise && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < 10.8f) || (Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < noise2.noiseDistance && Vector2.Distance(otherAgent.curPosition, noise2.curPosition) < 0.96f)) && (Vector2.Distance(vector2, noise2.curPosition) < 0.512f || (ownCheckType == "Explosion" && noise2.volume == 3f && Vector2.Distance(vector2, noise2.curPosition) < 2.048f) || (flag6 && Vector2.Distance(vector2, noise2.curPosition) < 0.768f))) || (ownCheckType == "Security" && noise2.timeTotal == 0f))
+						if ((Vector2.Distance(this.agent.curPosition, noise2.curPosition) < noise2.noiseDistance || (noise2.bulletMadeNoise && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < 10.8f) || (Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) < noise2.noiseDistance && Vector2.Distance(otherAgent.curPosition, noise2.curPosition) < 0.96f)) && (Vector2.Distance(vector2, noise2.curPosition) < 0.512f || (ownCheckType == "Explosion" && noise2.volume == 3f && Vector2.Distance(vector2, noise2.curPosition) < 2.048f) || (flag6 && Vector2.Distance(vector2, noise2.curPosition) < 0.768f) || ownCheckType == "Security") && noise2.timeTotal == 0f)
 						{
 							if (this.agent.movement.HasLOSObject360(otherAgent) && !flag12 && this.agent.movement.HasLOSPosition360(vector2) && this.agent.movement.InVisionBoundsAgent(otherAgent) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 							{
@@ -3299,7 +3308,7 @@ public class Relationships : MonoBehaviour
 								}
 								if (this.agent.enforcer && !flag13)
 								{
-									this.gc.EnforcerAlert(otherAgent, noise2.noiseDistance, strikes);
+									this.gc.EnforcerAlert(otherAgent, noise2.noiseDistance, noise2.curPosition, strikes);
 								}
 								else
 								{
@@ -3500,7 +3509,7 @@ public class Relationships : MonoBehaviour
 		return agent;
 	}
 
-	public void EnforcerAlert(Agent criminal, float noiseDist, int numStrikes)
+	public void EnforcerAlert(Agent criminal, float noiseDist, Vector2 noisePos, int numStrikes)
 	{
 		if (!criminal.aboveTheLaw && !criminal.upperCrusty)
 		{
@@ -3512,7 +3521,8 @@ public class Relationships : MonoBehaviour
 			if (!flag && !criminal.invisible && !criminal.ghost && this.agent.movement.InVisionBoundsAgent(criminal))
 			{
 				float num = Vector2.Distance(criminal.curPosition, this.agent.curPosition);
-				if (num < noiseDist && this.agent.movement.HasLOSObject360(criminal))
+				float num2 = Vector2.Distance(noisePos, this.agent.curPosition);
+				if (num < noiseDist && num2 < noiseDist && this.agent.movement.HasLOSObject360(criminal))
 				{
 					flag = true;
 				}

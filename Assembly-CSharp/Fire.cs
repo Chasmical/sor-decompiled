@@ -347,16 +347,19 @@ public class Fire : PlayfieldObject
 		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x - 0.64f, vector.y - 0.64f, 0f)), this);
 	}
 
-	public Agent SpawnObjectAgent()
+	public Agent SpawnObjectAgent(bool isWallFire)
 	{
 		if (this.gc.serverPlayer)
 		{
 			Vector3 position = this.tr.position;
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(position, this, "ObjectAgent", this);
-			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 			this.hasObjectAgent = true;
 			this.objectAgent.hasObjectAgentFire = true;
 			this.objectAgent.onFireServer = true;
+			if (isWallFire)
+			{
+				this.objectAgent.hasWallFire = true;
+			}
 			this.objectAgent.objectAgentFire = this;
 		}
 		return this.objectAgent;
@@ -503,8 +506,8 @@ public class Fire : PlayfieldObject
 		if (this.objectAgent != null)
 		{
 			this.objectAgent.Networkdead = true;
-			this.objectAgent.statusEffects.Disappear();
 			this.objectAgent.onFireServer = false;
+			this.objectAgent.DestroyMe();
 			this.objectAgent = null;
 			this.hasObjectAgent = false;
 		}

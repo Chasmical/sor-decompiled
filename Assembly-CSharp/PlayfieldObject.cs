@@ -312,6 +312,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool hasObjectAgentFire;
 
+	public bool hasWallFire;
+
 	public Fire objectAgentFire;
 
 	protected bool noMoreObjectActions;
@@ -450,6 +452,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.timeCountdownClock = 0;
 		this.tickEndShakes = false;
 		this.hasObjectAgentFire = false;
+		this.hasWallFire = false;
 		this.objectAgentFire = null;
 	}
 
@@ -1394,7 +1397,7 @@ public class PlayfieldObject : NetworkBehaviour
 						this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
 					}
 				}
-				if (agent2.agentSpriteTransform.localScale.x > 1f)
+				if (!agent2.objectAgent && agent2.agentSpriteTransform.localScale.x > 1f)
 				{
 					num7 = 99;
 				}
@@ -2374,7 +2377,10 @@ public class PlayfieldObject : NetworkBehaviour
 	public void DestroyAgentExtras()
 	{
 		Agent agent = (Agent)this;
-		this.gc.playfieldObjectDic.Remove(agent.melee.UID);
+		if (agent.melee != null)
+		{
+			this.gc.playfieldObjectDic.Remove(agent.melee.UID);
+		}
 		this.gc.agentDic.Remove(agent.agentID);
 		this.gc.agentDicWithBackups.Remove(agent.agentID);
 		this.gc.agentList.Remove(agent);

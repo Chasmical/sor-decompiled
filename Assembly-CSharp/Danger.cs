@@ -202,7 +202,7 @@ public class Danger : MonoBehaviour
 			{
 				return;
 			}
-			if (this.playfieldObject.rb != null && !this.objectList.Contains(gameObject) && this.playfieldObject.rb.velocity.magnitude <= 10f)
+			if (this.playfieldObject != null && this.playfieldObject.rb != null && !this.objectList.Contains(gameObject) && this.playfieldObject.rb.velocity.magnitude <= 10f)
 			{
 				this.objectList.Add(gameObject);
 				this.colliderList.Add(myCollider);

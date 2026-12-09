@@ -1029,7 +1029,7 @@ public class SecurityCam : ObjectReal
 					if (flag)
 					{
 						float num = Vector2.Distance(agent.tr.position, this.tr.position);
-						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent) && this.gc.tileInfo.IsIndoors(agent.tr.position) && !agent.statusEffects.hasTrait("InvisibleToCameras"))
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent) && agent.curOwnerTile == this.owner && !agent.statusEffects.hasTrait("InvisibleToCameras"))
 						{
 							this.agentsInView.Add(agent);
 						}

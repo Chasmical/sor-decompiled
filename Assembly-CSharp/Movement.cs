@@ -1474,6 +1474,11 @@ public class Movement : MonoBehaviour
 		return this.agent.curPosX - 13.44f < otherAgent.curPosX && this.agent.curPosX + 13.44f > otherAgent.curPosX && this.agent.curPosY - 13.44f < otherAgent.curPosY && this.agent.curPosY + 13.44f > otherAgent.curPosY;
 	}
 
+	public bool InVisionBoundsPos(Vector3 myPos)
+	{
+		return this.agent.curPosX - 13.44f < myPos.x && this.agent.curPosX + 13.44f > myPos.x && this.agent.curPosY - 13.44f < myPos.y && this.agent.curPosY + 13.44f > myPos.y;
+	}
+
 	public void PathStop()
 	{
 		this.agent.finalDestPosition = Vector3.zero;
