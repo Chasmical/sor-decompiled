@@ -68,6 +68,14 @@ public class ScrollingMenu : MonoBehaviour
 
 	public Image instructionTextImage5;
 
+	public Transform instructionTextB;
+
+	public Text instructionTextB1;
+
+	public Text instructionTextB2;
+
+	public Text instructionTextB3;
+
 	public GameObject controlInstructions;
 
 	public GameObject scrollingMenuButtonGo;
@@ -107,6 +115,14 @@ public class ScrollingMenu : MonoBehaviour
 	public bool loadingLoadouts;
 
 	public NuggetSlot nuggetSlot;
+
+	public int minTraits;
+
+	public int minRewards;
+
+	public int activeTraitCount;
+
+	public int activeRewardCount;
 
 	private List<Unlock> listUnlocks = new List<Unlock>();
 
@@ -169,6 +185,13 @@ public class ScrollingMenu : MonoBehaviour
 			this.instructionText4 = this.instructionText.Find("InstructionText4").GetComponent<Text>();
 			this.instructionTextImage5 = this.instructionText.Find("InstructionTextImage5").GetComponent<Image>();
 		}
+		else
+		{
+			this.instructionTextB = this.tr.Find("InstructionTextB").transform;
+			this.instructionTextB1 = this.instructionTextB.Find("InstructionText1").GetComponent<Text>();
+			this.instructionTextB2 = this.instructionTextB.Find("InstructionText2").GetComponent<Text>();
+			this.instructionTextB3 = this.instructionTextB.Find("InstructionText3").GetComponent<Text>();
+		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			this.detailsText.resizeTextForBestFit = false;
@@ -184,6 +207,8 @@ public class ScrollingMenu : MonoBehaviour
 			gameObject.transform.SetParent(this.content.transform);
 			gameObject.SetActive(false);
 		}
+		this.minTraits = 12;
+		this.minRewards = 36;
 	}
 
 	private IEnumerator JustOpenedYield()
@@ -336,6 +361,12 @@ public class ScrollingMenu : MonoBehaviour
 			this.detailsText.GetComponent<RectTransform>().sizeDelta = new Vector2(557.3f, 779f);
 			this.detailsText.GetComponent<RectTransform>().localPosition = new Vector2(0f, -76f);
 		}
+		if (!this.isPersonal)
+		{
+			this.instructionTextB1.text = string.Empty;
+			this.instructionTextB2.text = string.Empty;
+			this.instructionTextB3.text = string.Empty;
+		}
 		this.titleText.color = Color.white;
 		string text = this.menuType;
 		switch (text)
@@ -345,12 +376,12 @@ public class ScrollingMenu : MonoBehaviour
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)(Unlock.challengeCount + 1);
 			this.SortUnlocks(this.gc.sessionDataBig.challengeUnlocks, "Challenge");
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "Floors":
 			this.titleText.text = this.gc.nameDB.GetName("Floors", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.floorCount;
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "Items":
 			this.titleText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -367,13 +398,13 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.numButtons = (float)Unlock.itemCount;
 			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "FreeItems":
 			this.titleText.text = this.gc.nameDB.GetName("ItemTeleporter", "Item");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.itemCount;
 			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "CharacterSelect":
 		{
 			this.titleText.text = this.gc.nameDB.GetName("CharacterSelectScrolling", "Interface");
@@ -386,7 +417,7 @@ public class ScrollingMenu : MonoBehaviour
 			RectTransform component = this.detailsText.GetComponent<RectTransform>();
 			component.anchoredPosition = new Vector2(0f, this.MinDetailsScroll);
 			this.controlInstructions.SetActive(true);
-			goto IL_0D1B;
+			goto IL_0D56;
 		}
 		case "Loadouts":
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -458,7 +489,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.SortUnlocks(this.loadoutList, "Loadout");
 			this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 			this.numButtons = 5f;
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "TraitUnlocks":
 			this.titleText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -475,7 +506,7 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.numButtons = (float)Unlock.traitCount;
 			this.SortUnlocks(this.gc.sessionDataBig.traitUnlocks, "Trait");
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "Traits":
 			if (this.gc.coopMode)
 			{
@@ -519,7 +550,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.numButtons = 4f;
 			}
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "Rewards":
 			if (this.gc.coopMode)
 			{
@@ -548,20 +579,20 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = 4f;
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "Achievements":
 			this.titleText.text = this.gc.nameDB.GetName("Achievements", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.achievementCount;
-			goto IL_0D1B;
+			goto IL_0D56;
 		case "LevelFeelings":
 			this.titleText.text = this.gc.nameDB.GetName("LevelFeelings", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = 3f;
-			goto IL_0D1B;
+			goto IL_0D56;
 		}
 		this.numButtons = 24f;
-		IL_0D1B:
+		IL_0D56:
 		if (this.numButtons <= this.numButtonsOnScreen)
 		{
 			this.scrollBar.gameObject.SetActive(false);
@@ -707,7 +738,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 							num5++;
 						}
-						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !this.CanHaveTrait(unlock2)) && num5 < 500);
+						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.notActive || !this.CanHaveTrait(unlock2)) && num5 < 500);
 					}
 				}
 				else
@@ -717,7 +748,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 						num5++;
 					}
-					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !this.CanHaveTrait(unlock2)) && num5 < 500);
+					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.notActive || !this.CanHaveTrait(unlock2)) && num5 < 500);
 				}
 				if (num5 == 500)
 				{
@@ -807,10 +838,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_1941:
+			IL_1994:
 			num4++;
 			continue;
-			goto IL_1941;
+			goto IL_1994;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -1010,6 +1041,14 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
+			if (myUnlock.notActive)
+			{
+				myButtonHelper.scrollingHighlighted4 = true;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted4 = false;
+			}
 			SpriteState spriteState3 = default(SpriteState);
 			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
 			myButtonHelper.button.spriteState = spriteState3;
@@ -1125,6 +1164,14 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
+			if (myUnlock.notActive)
+			{
+				myButtonHelper.scrollingHighlighted4 = true;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted4 = false;
+			}
 			SpriteState spriteState3 = default(SpriteState);
 			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
 			myButtonHelper.button.spriteState = spriteState3;
@@ -1309,9 +1356,18 @@ public class ScrollingMenu : MonoBehaviour
 			Vector3 localPosition = this.instructionText1.rectTransform.localPosition;
 			Vector3 localPosition2 = this.instructionText2.rectTransform.localPosition;
 			Vector3 localPosition3 = this.instructionText3.rectTransform.localPosition;
-			this.instructionText1.rectTransform.localPosition = new Vector3(0f, localPosition.y, localPosition.z);
-			this.instructionText2.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
-			this.instructionText3.rectTransform.localPosition = new Vector3(0f, localPosition3.y, localPosition3.z);
+			if (this.isPersonal)
+			{
+				this.instructionText1.rectTransform.localPosition = new Vector3(0f, localPosition.y, localPosition.z);
+				this.instructionText2.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
+				this.instructionText3.rectTransform.localPosition = new Vector3(0f, localPosition3.y, localPosition3.z);
+			}
+			else
+			{
+				this.instructionText1.rectTransform.localPosition = new Vector3(54f, localPosition.y, localPosition.z);
+				this.instructionText2.rectTransform.localPosition = new Vector3(54f, localPosition2.y, localPosition2.z);
+				this.instructionText3.rectTransform.localPosition = new Vector3(54f, localPosition3.y, localPosition3.z);
+			}
 			this.instructionTextImage1.gameObject.SetActive(false);
 			this.instructionTextImage2.gameObject.SetActive(true);
 			this.instructionTextImage3.gameObject.SetActive(true);
@@ -1349,6 +1405,96 @@ public class ScrollingMenu : MonoBehaviour
 				}
 			}
 		}
+		if (!this.isPersonal)
+		{
+			this.UpdateActiveCount();
+		}
+	}
+
+	public void UpdateActiveCount()
+	{
+		if (this.menuType == "TraitUnlocks")
+		{
+			this.activeTraitCount = 0;
+			int num = 0;
+			for (int i = 0; i < this.gc.sessionDataBig.traitUnlocks.Count; i++)
+			{
+				if (!this.gc.sessionDataBig.traitUnlocks[i].notActive && this.gc.sessionDataBig.traitUnlocks[i].unlocked)
+				{
+					this.activeTraitCount++;
+				}
+				if (this.gc.sessionDataBig.traitUnlocks[i].unlocked)
+				{
+					num++;
+				}
+			}
+			this.minTraits = (num - 12) / 3 + 12;
+			if (!this.isPersonal)
+			{
+				if (this.agent.controllerType == "Keyboard")
+				{
+					this.instructionTextB1.text = this.gc.nameDB.GetName("PoolTraits1", "Interface");
+				}
+				else
+				{
+					this.instructionTextB1.text = string.Empty;
+				}
+				this.instructionTextB2.text = this.gc.nameDB.GetName("PoolTraits2", "Interface") + " " + this.activeTraitCount;
+				this.instructionTextB3.text = this.gc.nameDB.GetName("PoolTraits3", "Interface") + " " + this.minTraits;
+			}
+		}
+		if (this.menuType == "Items")
+		{
+			this.activeRewardCount = 0;
+			int num2 = 0;
+			for (int j = 0; j < this.gc.sessionDataBig.itemUnlocks.Count; j++)
+			{
+				if (!this.gc.sessionDataBig.itemUnlocks[j].notActive && this.gc.sessionDataBig.itemUnlocks[j].unlocked)
+				{
+					this.activeRewardCount++;
+				}
+				if (this.gc.sessionDataBig.itemUnlocks[j].unlocked)
+				{
+					num2++;
+				}
+			}
+			this.minRewards = (num2 - 36) / 3 + 36;
+			if (!this.isPersonal)
+			{
+				if (this.agent.controllerType == "Keyboard")
+				{
+					this.instructionTextB1.text = this.gc.nameDB.GetName("PoolRewards1", "Interface");
+				}
+				else
+				{
+					this.instructionTextB1.text = string.Empty;
+				}
+				this.instructionTextB2.text = this.gc.nameDB.GetName("PoolRewards2", "Interface") + " " + this.activeRewardCount;
+				this.instructionTextB3.text = this.gc.nameDB.GetName("PoolRewards3", "Interface") + " " + this.minRewards;
+			}
+		}
+	}
+
+	public void ActiveCountFlash()
+	{
+		if (!this.isPersonal)
+		{
+			base.StartCoroutine(this.ActiveCountFlash2());
+		}
+	}
+
+	private IEnumerator ActiveCountFlash2()
+	{
+		this.instructionTextB1.color = Color.red;
+		this.instructionTextB2.color = Color.red;
+		this.instructionTextB3.color = Color.red;
+		yield return null;
+		yield return null;
+		yield return null;
+		this.instructionTextB1.color = Color.white;
+		this.instructionTextB2.color = Color.white;
+		this.instructionTextB3.color = Color.white;
+		yield break;
 	}
 
 	public void UpdateOtherVisibleMenus(string menuType)
@@ -1647,6 +1793,7 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.gc.unlocks.SubtractNuggets(scrollingButtonUnlock.cost);
 					this.gc.unlocks.DoUnlock(myButton.scrollingButtonType, "Item");
+					this.UpdateActiveCount();
 					this.gc.audioHandler.Play(this.agent, "BuyUnlock");
 					int num = 0;
 					while ((float)num < this.numButtons)
@@ -1664,6 +1811,37 @@ public class ScrollingMenu : MonoBehaviour
 			else if (!scrollingButtonUnlock.unlocked)
 			{
 				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
+			else if (scrollingButtonUnlock.unlocked)
+			{
+				bool flag = true;
+				if (!scrollingButtonUnlock.notActive && this.activeRewardCount <= this.minRewards)
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+					this.ActiveCountFlash();
+					flag = false;
+				}
+				if (flag)
+				{
+					if (scrollingButtonUnlock.notActive)
+					{
+						scrollingButtonUnlock.notActive = false;
+					}
+					else
+					{
+						scrollingButtonUnlock.notActive = true;
+					}
+					this.gc.audioHandler.Play(this.gc.playerAgent, "ClickButton");
+					int num2 = 0;
+					while ((float)num2 < this.numButtons)
+					{
+						this.SetupItemUnlocks(this.buttons[num2], this.listUnlocks[num2]);
+						num2++;
+					}
+					this.UpdateOtherVisibleMenus(this.menuType);
+					this.UpdateActiveCount();
+					this.gc.unlocks.SaveUnlockData();
+				}
 			}
 		}
 		else if (this.menuType == "FreeItems")
@@ -1710,16 +1888,17 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					unlock = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.loadouts4[0], "Item");
 				}
-				int num2 = 0;
-				int num3 = this.gc.sessionDataBig.nuggets;
+				int num3 = 0;
+				int num4 = this.gc.sessionDataBig.nuggets;
 				if (unlock != null)
 				{
-					num2 = unlock.cost2;
-					num3 += num2;
+					num3 = unlock.cost2;
+					num4 += num3;
 				}
-				if (myButton.scrollingButtonUnlock.cost2 <= num3)
+				if (myButton.scrollingButtonUnlock.cost2 <= num4)
 				{
-					this.gc.unlocks.SubtractNuggets(myButton.scrollingButtonUnlock.cost2 - num2);
+					this.gc.unlocks.SubtractNuggets(myButton.scrollingButtonUnlock.cost2 - num3);
+					this.gc.sessionDataBig.loadoutNuggetsSpent = myButton.scrollingButtonUnlock.cost2;
 					foreach (ButtonHelper buttonHelper5 in this.buttons)
 					{
 						buttonHelper5.scrollingHighlighted = false;
@@ -1761,6 +1940,7 @@ public class ScrollingMenu : MonoBehaviour
 			else
 			{
 				this.gc.unlocks.AddNuggets(myButton.scrollingButtonUnlock.cost2);
+				this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
 				myButton.scrollingHighlighted = false;
 				SpriteState spriteState8 = default(SpriteState);
 				spriteState8.highlightedSprite = myButton.solidObjectButton;
@@ -1793,12 +1973,13 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.gc.unlocks.SubtractNuggets(scrollingButtonUnlock3.cost);
 					this.gc.unlocks.DoUnlock(myButton.scrollingButtonType, "Trait");
+					this.UpdateActiveCount();
 					this.gc.audioHandler.Play(this.agent, "BuyUnlock");
-					int num4 = 0;
-					while ((float)num4 < this.numButtons)
+					int num5 = 0;
+					while ((float)num5 < this.numButtons)
 					{
-						this.SetupTraitUnlocks(this.buttons[num4], this.listUnlocks[num4]);
-						num4++;
+						this.SetupTraitUnlocks(this.buttons[num5], this.listUnlocks[num5]);
+						num5++;
 					}
 					this.UpdateOtherVisibleMenus(this.menuType);
 				}
@@ -1810,6 +1991,37 @@ public class ScrollingMenu : MonoBehaviour
 			else if (!scrollingButtonUnlock3.unlocked)
 			{
 				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
+			else if (scrollingButtonUnlock3.unlocked)
+			{
+				bool flag2 = true;
+				if (!scrollingButtonUnlock3.notActive && this.activeTraitCount <= this.minTraits)
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
+					this.ActiveCountFlash();
+					flag2 = false;
+				}
+				if (flag2)
+				{
+					if (scrollingButtonUnlock3.notActive)
+					{
+						scrollingButtonUnlock3.notActive = false;
+					}
+					else
+					{
+						scrollingButtonUnlock3.notActive = true;
+					}
+					this.gc.audioHandler.Play(this.gc.playerAgent, "ClickButton");
+					int num6 = 0;
+					while ((float)num6 < this.numButtons)
+					{
+						this.SetupTraitUnlocks(this.buttons[num6], this.listUnlocks[num6]);
+						num6++;
+					}
+					this.UpdateOtherVisibleMenus(this.menuType);
+					this.UpdateActiveCount();
+					this.gc.unlocks.SaveUnlockData();
+				}
 			}
 		}
 		else if (this.menuType == "Rewards")
@@ -2052,6 +2264,24 @@ public class ScrollingMenu : MonoBehaviour
 		if (this.agent.controllerType == "Gamepad")
 		{
 			this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+			if ((this.menuType == "TraitUnlocks" || this.menuType == "Items") && !this.isPersonal)
+			{
+				if (myButton.scrollingButtonUnlock.unlocked)
+				{
+					if (myButton.scrollingButtonUnlock.notActive)
+					{
+						this.instructionText2.text = this.gc.nameDB.GetName("AddToPool", "Interface");
+					}
+					else
+					{
+						this.instructionText2.text = this.gc.nameDB.GetName("RemoveFromPool", "Interface");
+					}
+				}
+				else
+				{
+					this.instructionText2.text = this.gc.nameDB.GetName("ScrollingInstr4", "Interface");
+				}
+			}
 		}
 	}
 
@@ -2328,6 +2558,10 @@ public class ScrollingMenu : MonoBehaviour
 				}
 			}
 			yield return null;
+			if (this.agent != null)
+			{
+				openedScrollingMenuPersonal = this.agent.mainGUI.openedScrollingMenuPersonal;
+			}
 		}
 		yield break;
 	}

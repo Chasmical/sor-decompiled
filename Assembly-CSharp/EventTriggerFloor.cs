@@ -12,6 +12,9 @@ public class EventTriggerFloor : ObjectReal
 	[SyncVar]
 	public string triggerState;
 
+	[SyncVar]
+	public int triggerCount;
+
 	public string triggerType;
 
 	public Agent triggerAgent;
@@ -172,6 +175,7 @@ public class EventTriggerFloor : ObjectReal
 			}
 			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, myAgent, "Normal", myAgent);
 			this.NetworktriggerState = "FightStarted";
+			this.NetworktriggerCount = list.Count;
 			base.StartCoroutine(this.ArenaCoroutine(myAgent, list, list2, door));
 		}
 		else
@@ -252,6 +256,10 @@ public class EventTriggerFloor : ObjectReal
 			{
 				int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 				agent4.SayDialogue("CheerFightOver_" + num2);
+				if (agent4.relationships.GetRelCode(myAgent) == relStatus.Neutral)
+				{
+					agent4.relationships.SetRel(myAgent, "Friendly");
+				}
 			}
 		}
 		for (int n = 0; n < arenaAgentList.Count; n++)
@@ -326,12 +334,26 @@ public class EventTriggerFloor : ObjectReal
 		}
 	}
 
+	public int NetworktriggerCount
+	{
+		get
+		{
+			return this.triggerCount;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.triggerCount, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.Write(this.triggerState);
+			writer.WritePackedUInt32((uint)this.triggerCount);
 			return true;
 		}
 		bool flag2 = false;
@@ -343,6 +365,15 @@ public class EventTriggerFloor : ObjectReal
 				flag2 = true;
 			}
 			writer.Write(this.triggerState);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.triggerCount);
 		}
 		if (!flag2)
 		{
@@ -357,12 +388,17 @@ public class EventTriggerFloor : ObjectReal
 		if (initialState)
 		{
 			this.triggerState = reader.ReadString();
+			this.triggerCount = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.triggerState = reader.ReadString();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.triggerCount = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

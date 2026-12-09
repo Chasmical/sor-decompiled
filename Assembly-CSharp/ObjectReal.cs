@@ -210,6 +210,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool powerBoxShutDown;
 
+	public bool onShadowLayer;
+
+	public bool onPrisonEdge;
+
 	public int fireDamage;
 
 	public bool destroying;

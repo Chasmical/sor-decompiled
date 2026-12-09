@@ -54,7 +54,7 @@ public class PlayfieldObjectInteractions
 					{
 						flag = true;
 					}
-					if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack && !objectReal.meleeCanPass)
+					if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && (objectReal.prisonObject == 0 || objectReal.onPrisonEdge) && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack && !objectReal.meleeCanPass)
 					{
 						if (combineType == "Combine")
 						{

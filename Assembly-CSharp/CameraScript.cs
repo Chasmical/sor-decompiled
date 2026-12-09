@@ -732,7 +732,29 @@ public class CameraScript : MonoBehaviour
 			}
 			else
 			{
-				myAgent.targetImage.spr.SetSprite(myAgent.targetImage.spr.GetSpriteIdByName("Target"));
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					if (myAgent.isPlayer == 1)
+					{
+						myAgent.targetImage.spr.SetSprite(myAgent.targetImage.spr.GetSpriteIdByName("TargetP1"));
+					}
+					else if (myAgent.isPlayer == 2)
+					{
+						myAgent.targetImage.spr.SetSprite(myAgent.targetImage.spr.GetSpriteIdByName("TargetP2"));
+					}
+					else if (myAgent.isPlayer == 3)
+					{
+						myAgent.targetImage.spr.SetSprite(myAgent.targetImage.spr.GetSpriteIdByName("TargetP3"));
+					}
+					else if (myAgent.isPlayer == 4)
+					{
+						myAgent.targetImage.spr.SetSprite(myAgent.targetImage.spr.GetSpriteIdByName("TargetP4"));
+					}
+				}
+				else
+				{
+					myAgent.targetImage.spr.SetSprite(myAgent.targetImage.spr.GetSpriteIdByName("Target"));
+				}
 				myAgent.target.targetOffset = 0f;
 			}
 			if (myAgent.targetImage.spr.CurrentSprite.name != "TargetHighlight")

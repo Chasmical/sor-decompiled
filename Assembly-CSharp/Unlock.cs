@@ -44,6 +44,8 @@ public class Unlock : IComparable<Unlock>
 
 	public bool onlyInCharacterCreation;
 
+	public bool notActive;
+
 	public int progressCount;
 
 	public List<string> progressList = new List<string>();

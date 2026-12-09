@@ -1156,7 +1156,7 @@ public class AgentHitbox : MonoBehaviour
 				break;
 			}
 			string text2 = "Eyes";
-			if (this.agent.agentName == "Custom" || this.agent.agentOriginalName == "Custom")
+			if (this.agent.agentName == "Custom" || (this.agent.agentOriginalName == "Custom" && !this.gc.challenges.Contains("NewCharacterEveryLevel")))
 			{
 				if (!this.agent.isDummy && this.gc.levelType == "HomeBase" && this.agent.isPlayer != 0)
 				{
@@ -1518,7 +1518,7 @@ public class AgentHitbox : MonoBehaviour
 			this.facialHairWB.gameObject.SetActive(false);
 			this.facialHairType = "None";
 		}
-		if (this.facialHairType == "None")
+		if (this.facialHairType == "None" || this.facialHairType == string.Empty || this.facialHairType == null)
 		{
 			this.facialHair.gameObject.SetActive(false);
 			this.facialHairWB.gameObject.SetActive(false);
@@ -1657,7 +1657,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 			}
 		}
-		if (this.agent.agentOriginalName == "Custom" && this.agent.isPlayer != 0)
+		if ((this.agent.agentName == "Custom" || (this.agent.agentOriginalName == "Custom" && !this.gc.challenges.Contains("NewCharacterEveryLevel"))) && this.agent.isPlayer != 0)
 		{
 			this.chooseFacialHairType(this.agent.agentName);
 		}

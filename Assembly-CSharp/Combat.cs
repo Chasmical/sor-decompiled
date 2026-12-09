@@ -405,7 +405,7 @@ public class Combat : NetworkBehaviour
 		}
 		else
 		{
-			if (opponent.objectAgent && opponent.assignedObjectReal.bulletsCanPass)
+			if (opponent.objectAgent && opponent.assignedObjectReal.bulletsCanPass && this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponProjectile)
 			{
 				this.agent.inventory.ChooseWeapon(true);
 				this.choseMeleeForLowObject = true;

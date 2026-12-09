@@ -2121,6 +2121,10 @@ public class LoadLevel : MonoBehaviour
 								{
 									vector10 = Vector2.zero;
 								}
+								if (!this.gc.tileInfo.IsOverlapping(new Vector2(vector10.x, vector10.y + 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector10.x, vector10.y - 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector10.x + 0.64f, vector10.y), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector10.x - 0.64f, vector10.y), "Wall"))
+								{
+									vector10 = Vector2.zero;
+								}
 								if (this.gc.tileInfo.IsOverlapping(vector10, "ObjectRealSprite", 0.64f))
 								{
 									vector10 = Vector2.zero;
@@ -2280,6 +2284,10 @@ public class LoadLevel : MonoBehaviour
 							{
 								TileData tileData7 = this.gc.tileInfo.GetTileData(vector11);
 								if (this.gc.tileInfo.GetTileData(new Vector2(vector11.x, vector11.y + 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector11.x + 0.64f, vector11.y)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector11.x, vector11.y - 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector11.x - 0.64f, vector11.y)).owner == 0)
+								{
+									vector11 = Vector2.zero;
+								}
+								if (!this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x, vector11.y + 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x, vector11.y - 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x + 0.64f, vector11.y), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x - 0.64f, vector11.y), "Wall"))
 								{
 									vector11 = Vector2.zero;
 								}
@@ -6956,6 +6964,18 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
 		this.gc.alienFX.ReturnToNormal();
+		if (this.gc.sessionDataBig.loadoutNuggetsSpent > 0)
+		{
+			if (myLevel == 101 || myLevel == 0)
+			{
+				this.gc.sessionDataBig.nuggets += this.gc.sessionDataBig.loadoutNuggetsSpent;
+				this.gc.sessionDataBig.loadouts1.Clear();
+				this.gc.sessionDataBig.loadouts2.Clear();
+				this.gc.sessionDataBig.loadouts3.Clear();
+				this.gc.sessionDataBig.loadouts4.Clear();
+			}
+			this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
+		}
 		if (this.gc.serverPlayer)
 		{
 			if (this.gc.sessionDataBig.customData1 != null)
@@ -7156,6 +7176,11 @@ public class LoadLevel : MonoBehaviour
 		this.gc.audioHandler.StopAllSounds();
 		this.gc.audioHandler.MusicStop();
 		this.gc.alienFX.ReturnToNormal();
+		if (this.gc.sessionDataBig.loadoutNuggetsSpent > 0)
+		{
+			this.gc.sessionDataBig.nuggets += this.gc.sessionDataBig.loadoutNuggetsSpent;
+			this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
+		}
 		try
 		{
 			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);

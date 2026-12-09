@@ -347,6 +347,25 @@ public class Door : ObjectReal
 		{
 			this.OpenDoor(null);
 		}
+		if (this.prisonObject != 0)
+		{
+			if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, this.tr.position.z)).prison == 0)
+			{
+				this.onPrisonEdge = true;
+			}
+			else if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, this.tr.position.z)).prison == 0)
+			{
+				this.onPrisonEdge = true;
+			}
+			else if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, this.tr.position.z)).prison == 0)
+			{
+				this.onPrisonEdge = true;
+			}
+			else if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, this.tr.position.z)).prison == 0)
+			{
+				this.onPrisonEdge = true;
+			}
+		}
 		yield break;
 	}
 
@@ -1451,6 +1470,10 @@ public class Door : ObjectReal
 						if (agent.ownerID == 0)
 						{
 							agent.prisoner = 0;
+							if (agent.zombified)
+							{
+								agent.NetworkstartingChunk = 0;
+							}
 							agent.prisonEscape = this.prisonObject;
 							agent.cantSleep = true;
 							agent.agentActive = true;

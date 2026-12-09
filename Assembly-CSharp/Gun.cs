@@ -204,7 +204,7 @@ public class Gun : MonoBehaviour
 			{
 				this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
-				if (this.agent.controllerType == "Keyboard")
+				if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 				{
 					bullet.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 				}
@@ -459,7 +459,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
-			if (this.agent.controllerType == "Keyboard")
+			if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 			{
 				this.gunContainerMovement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 			}

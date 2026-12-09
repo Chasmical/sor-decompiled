@@ -537,10 +537,39 @@ public class QuestMarker : NetworkBehaviour
 
 	public void QuestUpdate()
 	{
-		if (this.giver)
+		if (this.quest.questStatusCode == questStatusType.NotAccepted && this.target && this.quest.hasQuestGiver)
 		{
+			if (this.gc.quests.questSheet.otherAgent != null)
+			{
+				this.mySprite.SetSprite(this.targetSpriteYellow);
+				this.mySprite.color = this.vis;
+				this.smallImage.sprite = this.targetSmallYellow;
+				this.smallImage.color = this.vis;
+				this.smallImage2.sprite = this.targetSmallYellow;
+				this.smallImage2.color = this.vis;
+				this.colorVis = true;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+			else
+			{
+				this.mySprite.color = this.invis;
+				this.smallImage.color = this.invis;
+				this.smallImage2.color = this.invis;
+				this.colorVis = false;
+				this.colorInvis = true;
+				if (this.questMarkerText != null)
+				{
+					this.questMarkerText.canvasGroup.alpha = 0f;
+				}
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
 		}
-		if (this.quest.questStatusCode != this.curQuestStatusCode || this.previousDiscovered != this.quest.discovered || this.previousPlayerSeen != this.playerSeen || this.specialQuestCheck || !this.gc.serverPlayer)
+		else if (this.quest.questStatusCode != this.curQuestStatusCode || this.previousDiscovered != this.quest.discovered || this.previousPlayerSeen != this.playerSeen || this.specialQuestCheck || !this.gc.serverPlayer)
 		{
 			if (this.quest.questStatusCode == questStatusType.NotAccepted && this.giver && this.playerSeen)
 			{
@@ -549,20 +578,6 @@ public class QuestMarker : NetworkBehaviour
 				this.smallImage.sprite = this.missionMarkerSmall;
 				this.smallImage.color = this.vis;
 				this.smallImage2.sprite = this.missionMarkerSmall;
-				this.smallImage2.color = this.vis;
-				this.colorVis = true;
-				this.colorInvis = false;
-				this.curQuestStatusCode = this.quest.questStatusCode;
-				this.previousDiscovered = this.quest.discovered;
-				this.previousPlayerSeen = this.playerSeen;
-			}
-			else if (this.quest.questStatusCode == questStatusType.NotAccepted && this.target && this.quest.hasQuestGiver && this.gc.quests.questSheet.otherAgent != null)
-			{
-				this.mySprite.SetSprite(this.targetSpriteYellow);
-				this.mySprite.color = this.vis;
-				this.smallImage.sprite = this.targetSmallYellow;
-				this.smallImage.color = this.vis;
-				this.smallImage2.sprite = this.targetSmallYellow;
 				this.smallImage2.color = this.vis;
 				this.colorVis = true;
 				this.colorInvis = false;
@@ -907,11 +922,11 @@ public class QuestMarker : NetworkBehaviour
 					}
 					else if (this.quest != null)
 					{
-						if (this.quest.questType == "PrisonBreak" && agent2.prisoner == 0)
+						if (this.quest.questType == "PrisonBreak" && agent2.prisoner == 0 && !this.giver && !this.ender)
 						{
 							global::UnityEngine.Object.Destroy(base.gameObject);
 						}
-						else if (this.quest.questType == "Rescue" && agent2.prisoner == 0 && !this.rescuePart2)
+						else if (this.quest.questType == "Rescue" && agent2.prisoner == 0 && !this.rescuePart2 && !this.giver && !this.ender)
 						{
 							this.rescuePart2 = true;
 							if (this.quest.questGiver == null)

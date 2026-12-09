@@ -685,11 +685,6 @@ public class InvDatabase : MonoBehaviour
 				invItem.invItemCount = 1;
 				invItem.SetupDetails(false);
 				this.AddItem(invItem);
-				InvItem invItem2 = new InvItem();
-				invItem2.invItemName = "Banana";
-				invItem2.invItemCount = 1;
-				invItem2.SetupDetails(false);
-				this.AddItem(invItem2);
 			}
 			else
 			{
@@ -2363,7 +2358,7 @@ public class InvDatabase : MonoBehaviour
 		Movement component = item2.GetComponent<Movement>();
 		if (this.agent.isPlayer > 0)
 		{
-			if (this.agent.controllerType == "Keyboard")
+			if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 			{
 				component.RotateToMouse(this.agent.agentCamera.actualCamera);
 			}
@@ -2377,7 +2372,7 @@ public class InvDatabase : MonoBehaviour
 			component.RotateToObject(this.agent.opponent.go);
 		}
 		float num;
-		if (this.agent.controllerType == "Keyboard")
+		if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 		{
 			num = component.GetDistanceMouse(this.go, this.agent.agentCamera.actualCamera);
 		}
@@ -2509,7 +2504,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (this.agent.isPlayer > 0)
 				{
-					if (this.agent.controllerType == "Keyboard")
+					if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 					{
 						component.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 					}
@@ -2526,7 +2521,7 @@ public class InvDatabase : MonoBehaviour
 				{
 					component.RotateToObjectOffsetTr(this.agent.opponent.go);
 				}
-				if (this.agent.controllerType == "Keyboard")
+				if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 				{
 					num2 = component.GetDistanceMouse(this.go, this.agent.agentCamera.actualCamera);
 				}
@@ -3648,7 +3643,7 @@ public class InvDatabase : MonoBehaviour
 			foreach (InvItem invItem3 in list)
 			{
 				int num2 = invItem3.itemFunctions.DetermineHealthChange(invItem3, this.agent);
-				if ((this.agent.health <= this.agent.healthMax - (float)num2 || this.gc.challenges.Contains("LowHealth")) && invItem3.healthChange > num)
+				if ((this.agent.health <= this.agent.healthMax - (float)num2 || (this.gc.challenges.Contains("LowHealth") && this.agent.health != this.agent.healthMax)) && invItem3.healthChange > num)
 				{
 					invItem2 = invItem3;
 					num = num2;

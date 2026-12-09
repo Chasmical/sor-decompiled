@@ -936,6 +936,10 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					return;
 				}
+				if (!this.myMelee.agent.DontHitAlignedCheck(agent3))
+				{
+					return;
+				}
 				if (this.myMelee.agent != agent3 && this.myMelee.agent.agentSpriteTransform.localScale.x != 3f && agent3.agentSpriteTransform.localScale.x != 3f && this.myMelee.agent.agentSpriteTransform.localScale.x > 0.34f && agent3.agentSpriteTransform.localScale.x > 0.34f && !this.myMelee.invItem.meleeNoHit && this.HasLOSMelee(melee.agent))
 				{
 					melee.meleeHitbox.objectList.Add(base.gameObject);
@@ -1124,7 +1128,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						num6 = 200;
 						TileData tileData = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if (tileData.wallMaterial != wallMaterialType.Steel)
+						if (tileData.wallMaterial != wallMaterialType.Steel && tileData.wallMaterial != wallMaterialType.Glass)
 						{
 							this.hitWall = false;
 						}

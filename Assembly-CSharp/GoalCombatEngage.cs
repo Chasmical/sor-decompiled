@@ -25,13 +25,16 @@ public class GoalCombatEngage : Goal
 		base.Process();
 		this.agent.inCombat = true;
 		this.agent.SetOpponent((Agent)this.battlingAgent);
-		if (!this.agent.hasDanger)
+		if (!this.agent.curTileData.arenaFloor)
 		{
-			this.gc.spawnerMain.SpawnDanger(this.agent, "ReallyMinor", "Large");
-		}
-		if (!this.battlingAgent.hasDanger)
-		{
-			this.gc.spawnerMain.SpawnDanger(this.battlingAgent, "ReallyMinor", "Large");
+			if (!this.agent.hasDanger)
+			{
+				this.gc.spawnerMain.SpawnDanger(this.agent, "ReallyMinor", "Large");
+			}
+			if (!this.battlingAgent.hasDanger)
+			{
+				this.gc.spawnerMain.SpawnDanger(this.battlingAgent, "ReallyMinor", "Large");
+			}
 		}
 	}
 

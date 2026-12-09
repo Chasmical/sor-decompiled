@@ -401,6 +401,8 @@ public class PlayerControl : MonoBehaviour
 
 	public bool cantRightClick;
 
+	public bool changingKeyboardGamepad;
+
 	private bool realStarted;
 
 	private bool analogNewsUpdating1;
@@ -1193,6 +1195,55 @@ public class PlayerControl : MonoBehaviour
 					this.rewiredPlayer[2].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 					this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 				}
+				if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard" || this.gc.sessionDataBig.player1Controller == "Keyboard")
+				{
+					this.rewiredPlayer[0].controllers.ClearControllersOfType<Joystick>();
+				}
+				if (this.changingKeyboardGamepad)
+				{
+					if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard" || this.gc.sessionDataBig.player1Controller == "Keyboard")
+					{
+						this.rewiredPlayer[0].controllers.ClearControllersOfType<Joystick>();
+						this.rewiredPlayer[1].controllers.ClearControllersOfType<Joystick>();
+						this.rewiredPlayer[2].controllers.ClearControllersOfType<Joystick>();
+						this.rewiredPlayer[3].controllers.ClearControllersOfType<Joystick>();
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[1])
+						{
+							this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
+						}
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[2])
+						{
+							this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
+						}
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[3])
+						{
+							this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
+						}
+					}
+					else
+					{
+						this.rewiredPlayer[0].controllers.ClearControllersOfType<Joystick>();
+						this.rewiredPlayer[1].controllers.ClearControllersOfType<Joystick>();
+						this.rewiredPlayer[2].controllers.ClearControllersOfType<Joystick>();
+						this.rewiredPlayer[3].controllers.ClearControllersOfType<Joystick>();
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[0])
+						{
+							this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[0]], true);
+						}
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[1])
+						{
+							this.rewiredPlayer[1].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[1]], true);
+						}
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[2])
+						{
+							this.rewiredPlayer[2].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[2]], true);
+						}
+						if (ReInput.controllers.joystickCount > this.gc.sessionDataBig.joystickAssignments[3])
+						{
+							this.rewiredPlayer[3].controllers.AddController(ReInput.controllers.Joysticks[this.gc.sessionDataBig.joystickAssignments[3]], true);
+						}
+					}
+				}
 			}
 		}
 		else
@@ -1903,7 +1954,7 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.pressedDecreaseMusicVol = true;
 							}
-							if (this.rewiredPlayer[0].GetButtonDown("NextLevel"))
+							if (this.rewiredPlayer[0].GetButtonDown("NextLevel") && this.gc.consoleVersion)
 							{
 								this.gc.sessionDataBig.curLevel = 4;
 								this.gc.sessionDataBig.curLevelEndless = 4;
@@ -2895,6 +2946,11 @@ public class PlayerControl : MonoBehaviour
 					{
 						this.gc.loadLevel.NextLevel();
 					}
+				}
+				if (Time.timeScale == 0f && this.pressedSpecialAbilityTime[j] > 0f)
+				{
+					this.pressedSpecialAbilityTime[j] = 0f;
+					this.player[j].statusEffects.ReleasedSpecialAbility();
 				}
 			}
 			this.pressedCancel[j] = false;

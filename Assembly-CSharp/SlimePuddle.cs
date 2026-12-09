@@ -27,6 +27,7 @@ public class SlimePuddle : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
+		this.onShadowLayer = true;
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.usingObjectColliderChild = true;
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();

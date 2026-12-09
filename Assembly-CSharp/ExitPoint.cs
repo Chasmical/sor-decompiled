@@ -96,6 +96,10 @@ public class ExitPoint : ObjectReal
 					myAgent.GetComponent<CircleCollider2D>().enabled = false;
 					myAgent.statusEffects.Disappear();
 					myAgent.objectMult.Disappear();
+					if (this.gc.serverPlayer && myAgent.danger != null)
+					{
+						myAgent.danger.DestroyLate();
+					}
 					myAgent.inventory.RechargeItemsFully();
 					myAgent.fakeDead = true;
 					myAgent.stopTime = true;
@@ -134,6 +138,10 @@ public class ExitPoint : ObjectReal
 									this.gc.playerAgent2.GetComponent<CircleCollider2D>().enabled = false;
 									this.gc.playerAgent2.statusEffects.Disappear();
 									myAgent.objectMult.Disappear();
+									if (this.gc.serverPlayer && myAgent.danger != null)
+									{
+										myAgent.danger.DestroyLate();
+									}
 									this.gc.playerAgent2.stopTime = true;
 								}
 								base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
@@ -159,6 +167,10 @@ public class ExitPoint : ObjectReal
 									this.gc.playerAgent.GetComponent<CircleCollider2D>().enabled = false;
 									this.gc.playerAgent.statusEffects.Disappear();
 									myAgent.objectMult.Disappear();
+									if (this.gc.serverPlayer && myAgent.danger != null)
+									{
+										myAgent.danger.DestroyLate();
+									}
 									this.gc.playerAgent.stopTime = true;
 								}
 								base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
@@ -247,6 +259,10 @@ public class ExitPoint : ObjectReal
 				}
 				agent2.GetComponent<CircleCollider2D>().enabled = false;
 				agent2.statusEffects.Disappear();
+				if (this.gc.serverPlayer && agent2.danger != null)
+				{
+					agent2.danger.DestroyLate();
+				}
 				agent2.stopTime = true;
 			}
 		}

@@ -800,6 +800,7 @@
     <Compile Include="tileExistType.cs" />
     <Compile Include="TileInfo.cs" />
     <Compile Include="TileLogic.cs" />
+    <Compile Include="Timer.cs" />
     <Compile Include="tk2dAnimatedSprite.cs" />
     <Compile Include="tk2dAssetPlatform.cs" />
     <Compile Include="tk2dBaseSprite.cs" />

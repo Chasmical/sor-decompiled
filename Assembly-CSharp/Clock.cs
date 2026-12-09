@@ -109,6 +109,10 @@ public class Clock : MonoBehaviour
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");
 		}
+		else if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt == 2)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "CountdownEnd");
+		}
 		else if (this.gc.levelFeeling == "FindBombs" && prevSecondsInt < 22 && prevSecondsInt > 1)
 		{
 			this.gc.audioHandler.Play(this.gc.playerAgent, "Countdown");

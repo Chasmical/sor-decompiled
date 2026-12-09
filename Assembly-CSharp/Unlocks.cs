@@ -211,6 +211,22 @@ public class Unlocks : MonoBehaviour
 		return false;
 	}
 
+	public bool IsUnlockedAndActive(string unlockName, string unlockType)
+	{
+		foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+		{
+			if (unlock.unlockName == unlockName && unlock.unlockType == unlockType)
+			{
+				if (unlock.unlocked && !unlock.notActive)
+				{
+					return true;
+				}
+				return false;
+			}
+		}
+		return false;
+	}
+
 	public bool HasUnlock(string unlockName, string unlockType)
 	{
 		foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
@@ -770,6 +786,7 @@ public class Unlocks : MonoBehaviour
 		{
 			unlock5 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
 			unlock6 = this.AddUnlock(unlock5);
+			unlock6.cancellations.Add("CannibalizeRestoresHealth");
 		}
 		unlock5 = new Unlock("DontHitAligned", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
@@ -839,6 +856,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("MedicalProfessional", "Trait", false, num3, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
+		unlock6.cancellations.Add("BloodRestoresHealth");
 		unlock5 = new Unlock("RegenerateHealthWhenLow", "Trait", false, num4, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MedicalProfessional");
@@ -854,6 +872,8 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("GenericAgentsAligned", "Trait", false, num4, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("StartWithFollowers");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
+		unlock6.cancellations.Add("TheLaw");
 		unlock5 = new Unlock("IdentifyScience", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("StatusEffectsLonger", "Trait", false, num2, 0, num12);
@@ -899,6 +919,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Suspicious", "Trait", true, 0, 0, num20);
 		unlock6 = this.AddUnlock(unlock5);
+		unlock6.cancellations.Add("Naked");
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Likeable");
 		unlock6.onlyInCharacterCreation = true;
@@ -937,6 +958,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Cannibal");
 		unlock6.cancellations.Add("BloodRestoresHealth");
+		unlock6.cancellations.Add("BloodyMess");
 		unlock6.recommendations.Add("Cannibalize");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("NoFollowers", "Trait", false, 0, 0, num20);
@@ -948,6 +970,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("TheLaw", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Cop");
+		unlock6.cancellations.Add("GenericAgentsAligned");
 		unlock6.cancellations.Add("Naked");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("CantSpeakEnglish", "Trait", false, 0, 0, num21);
@@ -970,9 +993,10 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Gorilla");
 		unlock6.onlyInCharacterCreation = true;
-		unlock5 = new Unlock("Naked", "Trait", false, 0, 0, num20);
+		unlock5 = new Unlock("Naked", "Trait", false, 0, 0, num22);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("ShapeShifter");
+		unlock6.cancellations.Add("Suspicious");
 		unlock6.cancellations.Add("Likeable");
 		unlock6.cancellations.Add("TheLaw");
 		unlock6.cancellations.Add("EveryoneHatesZombie");
@@ -995,6 +1019,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Vampire");
 		unlock6.cancellations.Add("CannibalizeRestoresHealth");
+		unlock6.cancellations.Add("MedicalProfessional");
 		unlock6.recommendations.Add("Bite");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("InvisibleToCameras", "Trait", false, 0, 0, num12);
@@ -1035,6 +1060,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("EveryoneHatesZombie", "Trait", false, 0, 0, num24);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Zombie");
+		unlock6.cancellations.Add("GenericAgentsAligned");
 		unlock6.cancellations.Add("HatesBlahds");
 		unlock6.cancellations.Add("HatesCrepes");
 		unlock6.cancellations.Add("HatesGorilla");

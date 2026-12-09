@@ -226,7 +226,6 @@ public class CloneMachine : ObjectReal
 			list.Add("OfficeDrone");
 			list.Add("Guard");
 			list.Add("Bouncer");
-			list.Add("Slave");
 			list.Add("Slavemaster");
 			list.Add("Worker");
 			list.Add("Gorilla");

@@ -291,6 +291,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public int nuggets;
 
+	public int loadoutNuggetsSpent;
+
 	public string lastDailyRun;
 
 	public bool finishedTutorial;
@@ -336,6 +338,32 @@ public class SessionDataBig : MonoBehaviour
 	public int specialLevelFeeling;
 
 	public bool specialCharacterSizeFitting;
+
+	public bool trackpadMode;
+
+	public bool showPlayerIdentifier;
+
+	public bool timerOn;
+
+	public string multLANPlayerName;
+
+	public string multLANLevelSetting;
+
+	public string multInternetLevelSetting;
+
+	public string multHostPort;
+
+	public string multIPAddress;
+
+	public string multClientPort;
+
+	public string multGameTitle;
+
+	public string multPassword;
+
+	public int multPlayerLimit;
+
+	public string multFilter;
 
 	public SaveCharacterData[] homeBaseCustomCharacter;
 

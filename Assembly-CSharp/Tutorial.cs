@@ -55,6 +55,8 @@ public class Tutorial : MonoBehaviour
 
 	private bool didQuickHealth;
 
+	private bool enteringTutorialQuickHealth;
+
 	private bool spawnedRock;
 
 	private bool pickedUpRocks;
@@ -1550,10 +1552,11 @@ public class Tutorial : MonoBehaviour
 
 	public void QuickHealth()
 	{
-		if (this.tutorialPart == "QuickHealth" && !this.didQuickHealth)
+		if (!this.didQuickHealth)
 		{
 			this.steppedNearLaser = true;
 			this.didQuickHealth = true;
+			this.enteringTutorialQuickHealth = true;
 			base.StartCoroutine(this.TutorialQuickHealth());
 		}
 	}
@@ -1563,9 +1566,10 @@ public class Tutorial : MonoBehaviour
 		this.tutorialPart = "ThrowItemAtTarget";
 		yield return new WaitForSeconds(0.5f);
 		this.gc.mainGUI.ShowDialogueBox();
-		if (this.steppedNearLaser)
+		if (this.steppedNearLaser || this.enteringTutorialQuickHealth)
 		{
 			this.steppedNearLaser = false;
+			this.enteringTutorialQuickHealth = false;
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{
 				base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_ThrowItemAtTarget", "Dialogue")));
@@ -2341,7 +2345,11 @@ public class Tutorial : MonoBehaviour
 			invItem.contents.Add("ResistanceBase");
 			vector = new Vector2(55.3f, 32.8f);
 		}
-		if (itemName == "Rock" || itemName == "BaconCheeseburger")
+		else if (itemName == "Rock")
+		{
+			vector = new Vector2(47f, 62f);
+		}
+		else if (itemName == "BaconCheeseburger")
 		{
 			vector = new Vector2(48f, 62f);
 		}

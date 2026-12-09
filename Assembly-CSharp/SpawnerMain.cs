@@ -502,8 +502,7 @@ public class SpawnerMain : MonoBehaviour
 			Agent agent = this.gc.agentList[i];
 			if (component != agent)
 			{
-				component2.SetupRelationshipOriginal(agent);
-				agent.relationships.SetupRelationshipOriginal(component);
+				base.StartCoroutine(this.SetRelsLate(component2, component, agent));
 			}
 		}
 		if (!multPlayer)
@@ -555,6 +554,14 @@ public class SpawnerMain : MonoBehaviour
 			this.ActionsAfterAgentSpawn(component, agentSource, cameFromAgent, spawnType);
 		}
 		return component;
+	}
+
+	private IEnumerator SetRelsLate(Relationships rel, Agent agent, Agent otherAgent)
+	{
+		yield return null;
+		rel.SetupRelationshipOriginal(otherAgent);
+		otherAgent.relationships.SetupRelationshipOriginal(agent);
+		yield break;
 	}
 
 	public void TransformAgent(Agent myAgent, string agentType)
@@ -762,7 +769,10 @@ public class SpawnerMain : MonoBehaviour
 		component.transform.position = vector2;
 		if (component.OnFloor)
 		{
-			component.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
+			if (!component.onShadowLayer)
+			{
+				component.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
+			}
 			vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -0.3f);
 		}
 		component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
@@ -3455,10 +3465,13 @@ public class SpawnerMain : MonoBehaviour
 		objectInfo.playfieldObject = myPlayfieldObject;
 		objectInfo.myAgent = myAgent;
 		myPlayfieldObject.objectInfo[myAgent.isPlayer - 1] = objectInfo;
+		myPlayfieldObject.showingObjectInfo = true;
 		this.gc.objectInfoList.Add(objectInfo);
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
-			objectInfo.otherAgent = (Agent)myPlayfieldObject;
+			Agent agent = (Agent)myPlayfieldObject;
+			agent.agentHealthBar.ChangeHealth(false, false);
+			objectInfo.otherAgent = agent;
 			objectInfo.objectReal = null;
 		}
 		else
@@ -3486,7 +3499,7 @@ public class SpawnerMain : MonoBehaviour
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if (agent.invisible || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep"))
+			if ((agent.invisible && !agent.knockedOut && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep"))
 			{
 				flag = false;
 			}

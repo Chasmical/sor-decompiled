@@ -68,6 +68,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public bool scrollingHighlighted3;
 
+	public bool scrollingHighlighted4;
+
 	public Sprite solidObjectButton;
 
 	public Sprite solidObjectButton2;
@@ -87,6 +89,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 	public Sprite solidObjectButtonRed;
 
 	public Sprite solidObjectButtonRed2;
+
+	public Sprite solidObjectButtonGrey;
+
+	public Sprite solidObjectButtonGrey2;
 
 	public Sprite edgesNoTop;
 
@@ -139,6 +145,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		this.solidObjectButtonLocked2 = this.gr.gui[23];
 		this.solidObjectButtonRed = this.gr.gui[27];
 		this.solidObjectButtonRed2 = this.gr.gui[28];
+		this.solidObjectButtonGrey = this.gr.gui[51];
+		this.solidObjectButtonGrey2 = this.gr.gui[52];
 		this.edgesNoTop = this.gr.gui[36];
 		this.edgesNoTopOrBottom = this.gr.gui[37];
 		this.edgesNoBottom = this.gr.gui[34];
@@ -428,7 +436,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		{
 			if (this.agent.mainGUI.curSelected == this.selectable)
 			{
-				if (!this.scrollingHighlighted && !this.scrollingHighlighted2 && !this.scrollingHighlighted3 && this.button.interactable)
+				if (!this.scrollingHighlighted && !this.scrollingHighlighted2 && !this.scrollingHighlighted3 && !this.scrollingHighlighted4 && this.button.interactable)
 				{
 					this.image.sprite = this.solidObjectButton;
 				}
@@ -443,6 +451,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 				else if (this.scrollingHighlighted3)
 				{
 					this.image.sprite = this.solidObjectButtonRed;
+				}
+				else if (this.scrollingHighlighted4)
+				{
+					this.image.sprite = this.solidObjectButtonGrey;
 				}
 				else
 				{
@@ -495,6 +507,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 			{
 				this.image.sprite = this.solidObjectButtonRed2;
 			}
+			else if (this.scrollingHighlighted4)
+			{
+				this.image.sprite = this.solidObjectButtonGrey2;
+			}
 			else if (!this.button.interactable)
 			{
 				this.image.color = new Color32(30, 0, 0, 192);
@@ -515,6 +531,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		else if (this.scrollingHighlighted3)
 		{
 			this.image.sprite = this.solidObjectButtonRed2;
+		}
+		else if (this.scrollingHighlighted4)
+		{
+			this.image.sprite = this.solidObjectButtonGrey2;
 		}
 		else if (!this.button.interactable)
 		{

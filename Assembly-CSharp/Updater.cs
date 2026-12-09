@@ -398,6 +398,7 @@ public class Updater : MonoBehaviour
 		this.gc.stats.UpdateStats();
 		this.gc.fpsCounter.UpdateFPSCounter();
 		this.gc.cinematics.CinematicsUpdate();
+		this.gc.timer.UpdateTimer();
 	}
 
 	private void LateUpdate()

@@ -179,6 +179,10 @@ public class ObjectInfo : MonoBehaviour
 	public void DestroyMe()
 	{
 		this.playfieldObject.objectInfo[this.myAgent.isPlayer - 1] = null;
+		if (this.playfieldObject.objectInfo[0] == null && this.playfieldObject.objectInfo[1] == null && this.playfieldObject.objectInfo[2] == null && this.playfieldObject.objectInfo[3] == null)
+		{
+			this.playfieldObject.showingObjectInfo = false;
+		}
 		this.gc.objectInfoList.Remove(this);
 		base.gameObject.Recycle();
 	}

@@ -279,7 +279,7 @@ public class QuestSlot : MonoBehaviour
 		}
 		if (this.quest != null)
 		{
-			if (this.quest.questStatus == "Done" || this.quest.questStatus == "Failed")
+			if (this.quest.questStatus == "Done" || this.quest.questStatus == "Failed" || (this.quest != this.questSheet.questSlot[3].quest && this.questSheet.otherAgent != null))
 			{
 				this.canvasGroup.alpha = 0.25f;
 			}

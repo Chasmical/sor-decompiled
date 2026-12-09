@@ -121,6 +121,12 @@ public class GameController : MonoBehaviour
 
 	public NetworkManager networkManagerPrefab;
 
+	public GameResources gameResourcesPrefab;
+
+	public AudioHandler audioHandlerPrefab;
+
+	public ChunkLoad chunkLoadPrefab;
+
 	public Font munroFont;
 
 	public Font joystixFont;
@@ -387,6 +393,8 @@ public class GameController : MonoBehaviour
 
 	public FPSCounter fpsCounter;
 
+	public Timer timer;
+
 	public SaveLoad saveLoad;
 
 	public SaveGame saveGame;
@@ -541,6 +549,8 @@ public class GameController : MonoBehaviour
 
 	public GameObject edgeColliders;
 
+	public bool stopThreeDSounds;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -676,13 +686,35 @@ public class GameController : MonoBehaviour
 		Debug.Log("------- LOADED SCENE -------");
 		GameController.gameController = this;
 		this.permanentStarter = PermanentStarter.permanentStarter;
-		if (GameResources.gameResources != null)
+		if (GameObject.Find("GameResources") == null)
 		{
-			this.gameResources = GameResources.gameResources;
+			Debug.Log("Instantiate GameResources");
+			this.gameResources = global::UnityEngine.Object.Instantiate<GameResources>(this.gameResourcesPrefab);
+			this.gameResources.name = "GameResources";
 		}
 		else
 		{
-			this.gameResources = GameObject.Find("GameResources").GetComponent<GameResources>();
+			this.gameResources = GameResources.gameResources;
+		}
+		if (GameObject.Find("ChunkLoad") == null)
+		{
+			Debug.Log("Instantiate ChunkLoad");
+			this.chunkLoad = global::UnityEngine.Object.Instantiate<ChunkLoad>(this.chunkLoadPrefab);
+			this.chunkLoad.name = "ChunkLoad";
+		}
+		else
+		{
+			this.chunkLoad = GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>();
+		}
+		if (GameObject.Find("AudioHandler") == null)
+		{
+			Debug.Log("Instantiate AudioHandler");
+			this.audioHandler = global::UnityEngine.Object.Instantiate<AudioHandler>(this.audioHandlerPrefab);
+			this.audioHandler.name = "AudioHandler";
+		}
+		else
+		{
+			this.audioHandler = GameObject.Find("AudioHandler").GetComponent<AudioHandler>();
 		}
 		this.gameResources.gc = this;
 		this.updater = base.GetComponent<Updater>();
@@ -724,9 +756,7 @@ public class GameController : MonoBehaviour
 		this.playerControl = base.GetComponent<PlayerControl>();
 		this.challenges = this.sessionDataBig.challenges;
 		this.randomSelection = base.GetComponent<RandomSelection>();
-		this.chunkLoad = GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>();
 		this.chunkLoad.gc = this;
-		this.audioHandler = GameObject.Find("AudioHandler").GetComponent<AudioHandler>();
 		this.audioHandler.gc = this;
 		this.tileInfo = base.GetComponent<TileInfo>();
 		this.quests = base.GetComponent<Quests>();
@@ -734,6 +764,7 @@ public class GameController : MonoBehaviour
 		this.mouseCursorSet = base.GetComponent<MouseCursorSet>();
 		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
 		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
+		this.timer = this.mainGUI.transform.Find("Timer").GetComponent<Timer>();
 		this.stats = base.GetComponent<Stats>();
 		this.cinematics = base.GetComponent<Cinematics>();
 		this.tutorial = base.GetComponent<Tutorial>();
@@ -1571,6 +1602,10 @@ public class GameController : MonoBehaviour
 		this.playerAgent.targetImageThrow.agent = this.playerAgent;
 		if (this.coopMode || this.fourPlayerMode)
 		{
+			this.playerAgent.targetImageThrow.spr.SetSprite("TargetP1");
+		}
+		if (this.coopMode || this.fourPlayerMode)
+		{
 			if (this.playerAgent2.controllerTypeSpecific != "Keyboard")
 			{
 				this.playerAgent2.target = GameObject.Find("Target2").GetComponent<Target>();
@@ -1579,6 +1614,7 @@ public class GameController : MonoBehaviour
 				this.playerAgent2.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
 				this.playerAgent2.targetImage.agent = this.playerAgent2;
 				this.playerAgent2.targetImageThrow.agent = this.playerAgent2;
+				this.playerAgent2.targetImageThrow.spr.SetSprite("TargetP2");
 			}
 			if (this.fourPlayerMode)
 			{
@@ -1590,6 +1626,7 @@ public class GameController : MonoBehaviour
 					this.playerAgent3.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
 					this.playerAgent3.targetImage.agent = this.playerAgent3;
 					this.playerAgent3.targetImageThrow.agent = this.playerAgent3;
+					this.playerAgent3.targetImageThrow.spr.SetSprite("TargetP3");
 				}
 				if (this.playerAgent4.controllerTypeSpecific != "Keyboard")
 				{
@@ -1599,6 +1636,7 @@ public class GameController : MonoBehaviour
 					this.playerAgent4.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
 					this.playerAgent4.targetImage.agent = this.playerAgent4;
 					this.playerAgent4.targetImageThrow.agent = this.playerAgent4;
+					this.playerAgent4.targetImageThrow.spr.SetSprite("TargetP4");
 				}
 			}
 		}
@@ -1835,7 +1873,7 @@ public class GameController : MonoBehaviour
 				{
 					object obj7 = enumerator7.Current;
 					Transform transform7 = (Transform)obj7;
-					if (transform7.name == "Fader" || transform7.name == "MainMenu" || transform7.name == "DemoMenu" || transform7.name == "FPSCounter" || transform7.name == "FeedbackButton" || transform7.name == "VersionText" || transform7.name == "VersionText2" || transform7.name == "Divider" || transform7.name == "Curtains")
+					if (transform7.name == "Fader" || transform7.name == "MainMenu" || transform7.name == "DemoMenu" || transform7.name == "FPSCounter" || transform7.name == "Timer" || transform7.name == "FeedbackButton" || transform7.name == "VersionText" || transform7.name == "VersionText2" || transform7.name == "Divider" || transform7.name == "Curtains")
 					{
 						global::UnityEngine.Object.Destroy(transform7.gameObject);
 					}
@@ -1861,7 +1899,7 @@ public class GameController : MonoBehaviour
 					{
 						object obj8 = enumerator8.Current;
 						Transform transform8 = (Transform)obj8;
-						if (transform8.name == "Fader" || transform8.name == "MainMenu" || transform8.name == "DemoMenu" || transform8.name == "FPSCounter" || transform8.name == "FeedbackButton" || transform8.name == "VersionText" || transform8.name == "VersionText2" || transform8.name == "Divider" || transform8.name == "Curtains")
+						if (transform8.name == "Fader" || transform8.name == "MainMenu" || transform8.name == "DemoMenu" || transform8.name == "FPSCounter" || transform8.name == "Timer" || transform8.name == "FeedbackButton" || transform8.name == "VersionText" || transform8.name == "VersionText2" || transform8.name == "Divider" || transform8.name == "Curtains")
 						{
 							global::UnityEngine.Object.Destroy(transform8.gameObject);
 						}
@@ -1885,7 +1923,7 @@ public class GameController : MonoBehaviour
 					{
 						object obj9 = enumerator9.Current;
 						Transform transform9 = (Transform)obj9;
-						if (transform9.name == "Fader" || transform9.name == "MainMenu" || transform9.name == "DemoMenu" || transform9.name == "FPSCounter" || transform9.name == "FeedbackButton" || transform9.name == "VersionText" || transform9.name == "VersionText2" || transform9.name == "Divider" || transform9.name == "Curtains")
+						if (transform9.name == "Fader" || transform9.name == "MainMenu" || transform9.name == "DemoMenu" || transform9.name == "FPSCounter" || transform9.name == "Timer" || transform9.name == "FeedbackButton" || transform9.name == "VersionText" || transform9.name == "VersionText2" || transform9.name == "Divider" || transform9.name == "Curtains")
 						{
 							global::UnityEngine.Object.Destroy(transform9.gameObject);
 						}

@@ -265,4 +265,6 @@ public class Consts
 	public const float cameraSpeedSlow = 0.025f;
 
 	public const int agentIDLimit = 1000;
+
+	public const int nuggetLimit = 50;
 }

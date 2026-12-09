@@ -189,6 +189,15 @@ public class Laser : ObjectReal
 
 	public override void DestroyMe()
 	{
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (objectReal.objectName == "EventTriggerFloor" && objectReal.startingChunk == this.startingChunk)
+			{
+				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+				eventTriggerFloor.Networkfunctional = false;
+			}
+		}
 		base.DestroyMe();
 	}
 

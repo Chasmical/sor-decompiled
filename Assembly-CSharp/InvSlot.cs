@@ -436,10 +436,17 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 										break;
 									}
 								}
-								if (this.invInterface.draggedInvItem.CombineItems(invItem, i, "Combine", this.agent) && this.agent.controllerType != "Keyboard")
+								if (this.agent.controllerType != "Keyboard")
 								{
-									this.invInterface.HideTooltip();
-									this.invInterface.HideCursorText();
+									if (this.invInterface.draggedInvItem.CombineItems(invItem, i, "Combine", this.agent))
+									{
+										this.invInterface.HideTooltip();
+										this.invInterface.HideCursorText();
+									}
+									else
+									{
+										this.gc.audioHandler.Play(this.agent, "CantDo");
+									}
 								}
 								else
 								{

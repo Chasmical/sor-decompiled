@@ -332,6 +332,10 @@ public class ArcadeGUI : MonoBehaviour
 		this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1] = false;
 		this.agent.SetInvisible(true);
 		this.agent.statusEffects.Disappear(true);
+		if (this.gc.serverPlayer && this.agent.danger != null)
+		{
+			this.agent.danger.DestroyLate();
+		}
 		this.agent.Networkdead = true;
 		this.gc.playerAgentList.Remove(this.agent);
 		Agent agent = this.CanGiveCamera(true);

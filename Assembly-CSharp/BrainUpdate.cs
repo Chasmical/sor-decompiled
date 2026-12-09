@@ -1918,7 +1918,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					flag6 = false;
 				}
-				if (danger2.dangerTypeCode == dangerStatus.Gas && this.agent.statusEffects.hasStatusEffect("ResistGas"))
+				if (danger2.dangerTypeCode == dangerStatus.Gas && (this.agent.statusEffects.hasStatusEffect("ResistGas") || this.agent.hasEmployer))
 				{
 					flag6 = false;
 				}

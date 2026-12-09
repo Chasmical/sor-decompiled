@@ -13,7 +13,6 @@ public class Shelf : ObjectReal
 		this.shiftTowardWallsExclusive = true;
 		base.Networkinteractable = false;
 		this.blocksView = true;
-		this.observeDistance = 0.8f;
 		base.NetworknoLight = true;
 		this.shiftAmountEW = 0.32f;
 		this.shiftAmountN = 0.48f;

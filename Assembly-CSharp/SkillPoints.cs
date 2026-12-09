@@ -359,7 +359,7 @@ public class SkillPoints : MonoBehaviour
 			{
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "LevelUp", this.gc.nameDB.GetName("LevelUp", "Interface"));
 			}
-			if (this.agent.statusEffects.hasTrait("IncreaseStatEvery2Levels") && (this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12) && (this.agent.strengthStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.speedStatMod != 3))
+			if (this.agent.statusEffects.hasTrait("IncreaseStatEvery2Levels") && (this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 14 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 16 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 18 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 20) && (this.agent.strengthStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.speedStatMod != 3))
 			{
 				string text;
 				bool flag;

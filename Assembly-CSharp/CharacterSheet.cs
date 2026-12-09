@@ -307,6 +307,11 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		}
 	}
 
+	public void ResetScrollBar()
+	{
+		this.scrollBar.value = 1f;
+	}
+
 	private void Update()
 	{
 		if (Time.frameCount % 30 == 0 && this.canvas.enabled)

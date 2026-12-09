@@ -561,6 +561,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcSetupDeath;
 
+	private static int kCmdCmdDieAfterKnockout;
+
 	private static int kCmdCmdRespawnAsGhost;
 
 	private static int kRpcRpcRespawnAsGhost;
@@ -5431,6 +5433,20 @@ public class ObjectMult : NetworkBehaviour
 				this.CallCmdRespawnAsGhost();
 			}
 		}
+	}
+
+	[Command]
+	public void CmdDieAfterKnockout()
+	{
+		if (this.agent.knockedOut)
+		{
+		}
+		this.agent.NetworkknockedOut = false;
+		this.agent.sleepKnockedOut = false;
+		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
+		this.agent.agentHitboxScript.eyesWBGO.SetActive(true);
+		this.agent.agentHitboxScript.wholeBodyMode = 0;
+		this.agent.agentHitboxScript.SetWBSprites();
 	}
 
 	[Command]
@@ -11671,6 +11687,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdSetupDeath(reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
+	protected static void InvokeCmdCmdDieAfterKnockout(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDieAfterKnockout called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDieAfterKnockout();
+	}
+
 	protected static void InvokeCmdCmdRespawnAsGhost(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -14403,6 +14429,26 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(arrested);
 		networkWriter.Write(resurrect);
 		base.SendCommandInternal(networkWriter, 0, "CmdSetupDeath");
+	}
+
+	public void CallCmdDieAfterKnockout()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDieAfterKnockout called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDieAfterKnockout();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDieAfterKnockout);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdDieAfterKnockout");
 	}
 
 	public void CallCmdRespawnAsGhost()
@@ -19261,6 +19307,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappearNoDead, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappearNoDead));
 		ObjectMult.kCmdCmdSetupDeath = -382175546;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetupDeath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetupDeath));
+		ObjectMult.kCmdCmdDieAfterKnockout = 2109753573;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDieAfterKnockout, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDieAfterKnockout));
 		ObjectMult.kCmdCmdRespawnAsGhost = -2062584700;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRespawnAsGhost, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRespawnAsGhost));
 		ObjectMult.kCmdCmdReturnFromGhost = -1589086650;

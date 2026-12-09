@@ -57,10 +57,15 @@ public class AgentHealthBar : MonoBehaviour
 
 	public void ChangeHealth()
 	{
-		this.ChangeHealth(false);
+		this.ChangeHealth(false, true);
 	}
 
 	public void ChangeHealth(bool otherMultPlayer)
+	{
+		this.ChangeHealth(otherMultPlayer, true);
+	}
+
+	public void ChangeHealth(bool otherMultPlayer, bool setActiveTime)
 	{
 		if (!otherMultPlayer && this.agent.isPlayer != 0)
 		{
@@ -68,11 +73,14 @@ public class AgentHealthBar : MonoBehaviour
 		}
 		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram && !this.agent.invisible && !this.agent.rogueVisionInvisible)
 		{
-			if (this.agent.cantShowHealthBar <= 0f)
+			if (this.agent.cantShowHealthBar <= 0f || !setActiveTime)
 			{
 				this.isActive = true;
 				this.agent.agentHealthBarIsActive = true;
-				this.activeTime = this.defaultActiveTime;
+				if (setActiveTime)
+				{
+					this.activeTime = this.defaultActiveTime;
+				}
 			}
 			float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
 			if (num > 1f)
@@ -87,9 +95,13 @@ public class AgentHealthBar : MonoBehaviour
 	{
 		if (!this.agent.objectAgent && !this.agent.hologram && (this.gc.serverPlayer || !this.gc.clientControlling))
 		{
-			if (!this.agent.brain.active || this.agent.dead || this.agent.ghost || ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0))
+			if ((!this.agent.brain.active && !this.agent.showingObjectInfo) || (this.agent.dead || this.agent.ghost) || ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0))
 			{
 				this.isActive = false;
+			}
+			else if (this.agent.showingObjectInfo)
+			{
+				this.isActive = true;
 			}
 			else if (this.activeTime > 0f || this.agent.mostRecentGoal == "Battle" || this.agent.mostRecentGoal == "Flee")
 			{

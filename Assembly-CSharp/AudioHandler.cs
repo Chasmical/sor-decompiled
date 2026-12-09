@@ -43,8 +43,6 @@ public class AudioHandler : MonoBehaviour
 
 	public bool readInFiles;
 
-	public bool stopThreeDSounds;
-
 	public bool demoAllMusic;
 
 	public bool newCraig;
@@ -1145,7 +1143,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock")
+			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "ExplodeGiant")
 			{
 				this.gc.soundHelperList[i].clipLength = -1f;
 				this.soundsPlaying.Remove(this.gc.soundHelperList[i].clipName);
@@ -1156,6 +1154,23 @@ public class AudioHandler : MonoBehaviour
 				}
 			}
 		}
+		bool flag;
+		do
+		{
+			flag = false;
+			for (int j = 0; j < this.gc.soundHelperList.Count; j++)
+			{
+				if (this.gc.soundHelperList[j].clipName != "LevelUp" && this.gc.soundHelperList[j].clipName != "QuestFail" && this.gc.soundHelperList[j].clipName != "QuestComplete" && this.gc.soundHelperList[j].clipName != "BigUnlock" && this.gc.soundHelperList[j].clipName != "ExplodeGiant")
+				{
+					if (!this.gc.soundHelperList[j].destroying)
+					{
+						this.gc.soundHelperList[j].go.Recycle();
+					}
+					flag = true;
+				}
+			}
+		}
+		while (flag);
 	}
 
 	public void StopSoundsOnDeath(PlayfieldObject myObject)
@@ -2270,7 +2285,7 @@ public class AudioHandler : MonoBehaviour
 						}
 					}
 				}
-				if (!flag3 && this.stopThreeDSounds)
+				if (!flag3 && this.gc.stopThreeDSounds)
 				{
 					flag12 = false;
 				}

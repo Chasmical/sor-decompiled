@@ -22,6 +22,12 @@ public class SettingsSaveData
 
 	public string autoAim;
 
+	public bool trackpadMode;
+
+	public bool showPlayerIdentifier;
+
+	public bool timerOn;
+
 	public bool pvp;
 
 	public bool slowMotionMenus;
@@ -95,4 +101,24 @@ public class SettingsSaveData
 	public List<string> proTips = new List<string>();
 
 	public bool finishedEarlyProTips;
+
+	public string multLANPlayerName;
+
+	public string multLANLevelSetting;
+
+	public string multInternetLevelSetting;
+
+	public string multHostPort;
+
+	public string multIPAddress;
+
+	public string multClientPort;
+
+	public string multGameTitle;
+
+	public string multPassword;
+
+	public int multPlayerLimit;
+
+	public string multFilter;
 }

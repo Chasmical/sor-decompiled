@@ -772,7 +772,7 @@ public class Movement : MonoBehaviour
 		this.SetRecentlyKnockedBack(knockerObject);
 		this.playfieldObject.knockedByObject = knockerObject;
 		strength = this.FindKnockBackStrength(strength);
-		Quaternion rotation = this.tr.rotation;
+		float rotation = this.rb.rotation;
 		this.RotateToObject(otherObject);
 		Vector3 vector = Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right;
 		try
@@ -785,7 +785,7 @@ public class Movement : MonoBehaviour
 		Vector2 vector2 = -vector.normalized;
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector2 * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
-		this.tr.rotation = rotation;
+		this.rb.rotation = rotation;
 		this.BouncyPhysics(strength);
 	}
 

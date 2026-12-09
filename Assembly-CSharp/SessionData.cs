@@ -1081,19 +1081,41 @@ public class SessionData : MonoBehaviour
 			myAgent.shirtless = this.shirtless[playerNum];
 			myAgent.pantsless = this.pantsless[playerNum];
 			myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
+			try
+			{
+				myAgent.upperCrusty = this.upperCrusty[playerNum];
+			}
+			catch
+			{
+			}
+		}
+		else
+		{
+			try
+			{
+				bool flag = false;
+				for (int k = 0; k < myAgent.statusEffects.TraitList.Count; k++)
+				{
+					Trait trait = myAgent.statusEffects.TraitList[k];
+					if (trait.traitName == "UpperCrusty" && trait.addedInGame)
+					{
+						flag = true;
+					}
+				}
+				if (flag)
+				{
+					myAgent.upperCrusty = this.upperCrusty[playerNum];
+				}
+			}
+			catch
+			{
+			}
 		}
 		myAgent.confused = this.confused[playerNum];
 		myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
 		myAgent.mutinous = this.mutinous[playerNum];
 		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 		myAgent.scary = this.scary[playerNum];
-		try
-		{
-			myAgent.upperCrusty = this.upperCrusty[playerNum];
-		}
-		catch
-		{
-		}
 		if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
 		{
 			gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
@@ -1110,11 +1132,11 @@ public class SessionData : MonoBehaviour
 		{
 			if (myAgent.localPlayer)
 			{
-				foreach (Trait trait in myAgent.statusEffects.TraitList)
+				foreach (Trait trait2 in myAgent.statusEffects.TraitList)
 				{
-					if (!myAgent.statusEffects.hasStatusEffect(trait.traitName) && trait.addedInGame && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(trait.traitName))
+					if (!myAgent.statusEffects.hasStatusEffect(trait2.traitName) && trait2.addedInGame && !myAgent.statusEffects.myStatusEffectDisplay.HasPiece(trait2.traitName))
 					{
-						myAgent.statusEffects.myTraitDisplay.AddDisplayPiece(null, trait);
+						myAgent.statusEffects.myTraitDisplay.AddDisplayPiece(null, trait2);
 					}
 				}
 				foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)

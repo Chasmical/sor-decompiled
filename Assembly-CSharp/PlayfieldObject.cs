@@ -176,6 +176,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public ObjectInfo[] objectInfo;
 
+	public bool showingObjectInfo;
+
 	public StateIndicator stateIndicator;
 
 	public bool[] visibleToMultPlayer;

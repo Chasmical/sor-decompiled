@@ -41,6 +41,10 @@ public class GoalWalkToExit : Goal
 			this.agent.GetComponent<CircleCollider2D>().enabled = false;
 			this.agent.statusEffects.Disappear();
 			this.agent.objectMult.Disappear();
+			if (this.gc.serverPlayer && this.agent.danger != null)
+			{
+				this.agent.danger.DestroyLate();
+			}
 			this.agent.fakeDead = true;
 		}
 		else if (this.agent.pathing == 2)

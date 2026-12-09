@@ -152,7 +152,10 @@ public class InteractionHelper : MonoBehaviour
 							if (!flag && !objectReal.lowInteractionPriority)
 							{
 								flag3 = true;
-								flag = true;
+								if (objectReal.interactable)
+								{
+									flag = true;
+								}
 							}
 						}
 						if (gameObject.CompareTag("AgentSprite"))
@@ -206,9 +209,13 @@ public class InteractionHelper : MonoBehaviour
 								}
 								if (flag4)
 								{
-									if (this.interactionObject != gameObject && !this.agent.movement.HasLOSObject360(objectReal) && objectReal.objectName != "Door")
+									if (this.interactionObject != gameObject && !this.agent.movement.HasLOSObject360(objectReal) && objectReal.objectName != "Door" && objectReal.objectName != "Counter")
 									{
 										flag4 = false;
+									}
+									if (objectReal.objectName == "Counter")
+									{
+										flag2 = false;
 									}
 									if (flag2)
 									{

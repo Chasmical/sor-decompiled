@@ -496,6 +496,8 @@ public class Agent : PlayfieldObject
 
 	public bool guardingSomething;
 
+	public bool didStartReal;
+
 	public bool killerRobot;
 
 	public bool hasDangerMajorMinor;
@@ -769,6 +771,8 @@ public class Agent : PlayfieldObject
 	public List<Agent> freedAgents = new List<Agent>();
 
 	public List<Agent> tattledOnAgents = new List<Agent>();
+
+	public List<Agent> sawBiteList = new List<Agent>();
 
 	public int lastDamageVal;
 
@@ -1238,6 +1242,7 @@ public class Agent : PlayfieldObject
 		this.arenaFighting = false;
 		this.sitAndListenToJoke = false;
 		this.guardingSomething = false;
+		this.didStartReal = false;
 		this.curPosition = Vector2.zero;
 		this.curPosX = 0f;
 		this.curPosY = 0f;
@@ -1253,6 +1258,7 @@ public class Agent : PlayfieldObject
 		this.knockBackFrom = Vector3.zero;
 		this.freedAgents.Clear();
 		this.tattledOnAgents.Clear();
+		this.sawBiteList.Clear();
 		this.lastDamageVal = 0;
 		this.cantShowHealthBar = 0f;
 		this.pathing = 0;
@@ -1667,6 +1673,10 @@ public class Agent : PlayfieldObject
 				{
 					base.StartCoroutine(this.WaitToSetPlayerIdentifier());
 				}
+				else if (this.gc.sessionDataBig.showPlayerIdentifier)
+				{
+					component.SetSprite(component.GetSpriteIdByName("PlayerIdentifier1"));
+				}
 				else
 				{
 					component.gameObject.SetActive(false);
@@ -1870,6 +1880,7 @@ public class Agent : PlayfieldObject
 		}
 		this.objectSprite.agentColorDirty = true;
 		this.currentlySettingUpStats = false;
+		this.didStartReal = true;
 	}
 
 	private IEnumerator TurnOffAnimatorLate()
@@ -3382,7 +3393,7 @@ public class Agent : PlayfieldObject
 					this.gc.sessionDataBig.RetrieveInitialStats(this.isPlayer);
 				}
 			}
-			if (this.gc.sessionDataBig.curLevelEndless >= 1)
+			if (this.gc.sessionDataBig.curLevelEndless >= 1 && !this.agentName.Contains("Playerr"))
 			{
 				if (this.isPlayer == 1)
 				{
@@ -3396,7 +3407,14 @@ public class Agent : PlayfieldObject
 						}
 						if (flag2)
 						{
-							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], -1);
+							if (invItem3 != null)
+							{
+								this.inventory.AddItem(this.gc.sessionDataBig.loadouts1[i], invItem3.rewardCount);
+							}
+							else
+							{
+								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], -1);
+							}
 						}
 					}
 					this.gc.sessionDataBig.loadouts1.Clear();
@@ -3413,7 +3431,14 @@ public class Agent : PlayfieldObject
 						}
 						if (flag3)
 						{
-							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], -1);
+							if (invItem4 != null)
+							{
+								this.inventory.AddItem(this.gc.sessionDataBig.loadouts2[j], invItem4.rewardCount);
+							}
+							else
+							{
+								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], -1);
+							}
 						}
 					}
 					this.gc.sessionDataBig.loadouts2.Clear();
@@ -3432,7 +3457,14 @@ public class Agent : PlayfieldObject
 							}
 							if (flag4)
 							{
-								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], -1);
+								if (invItem5 != null)
+								{
+									this.inventory.AddItem(this.gc.sessionDataBig.loadouts3[k], invItem5.rewardCount);
+								}
+								else
+								{
+									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], -1);
+								}
 							}
 						}
 						this.gc.sessionDataBig.loadouts3.Clear();
@@ -3449,7 +3481,14 @@ public class Agent : PlayfieldObject
 							}
 							if (flag5)
 							{
-								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], -1);
+								if (invItem6 != null)
+								{
+									this.inventory.AddItem(this.gc.sessionDataBig.loadouts4[l], invItem6.rewardCount);
+								}
+								else
+								{
+									this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], -1);
+								}
 							}
 						}
 						this.gc.sessionDataBig.loadouts4.Clear();
@@ -3626,7 +3665,7 @@ public class Agent : PlayfieldObject
 
 	private IEnumerator SpawnDangerMajorMinorLate()
 	{
-		while (!this.gc.loadComplete)
+		while (!this.gc.loadComplete || !this.didStartReal)
 		{
 			yield return null;
 		}
@@ -4108,7 +4147,7 @@ public class Agent : PlayfieldObject
 	public override void Interact(Agent otherAgent)
 	{
 		base.Interact(otherAgent);
-		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && this.relationships.GetStrikes(this.interactingAgent) > 1f)
+		if (this.relationships.GetRelCode(this.interactingAgent) == relStatus.Annoyed && this.relationships.GetStrikes(this.interactingAgent) > 1f && (this.gang != this.interactingAgent.gangMugging || this.gang == 0))
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
 			if (tileData.owner != this.ownerID || this.ownerID == 0)
@@ -6656,7 +6695,7 @@ public class Agent : PlayfieldObject
 		switch (type)
 		{
 		case "Normal":
-			if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase"))
+			if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
 			{
 				num13 = num | num2 | num3 | num11;
 			}
@@ -6782,7 +6821,9 @@ public class Agent : PlayfieldObject
 		bool flag = true;
 		bool flag2 = this.statusEffects.hasTrait("DontHitAligned");
 		bool flag3 = otherAgent.statusEffects.hasTrait("DontHitAligned");
-		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")))
+		relStatus relCode = this.relationships.GetRelCode(otherAgent);
+		relStatus relCode2 = otherAgent.relationships.GetRelCode(this);
+		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")) && ((otherAgent.killForQuest == null && (relCode != relStatus.Hostile || otherAgent.isPlayer != 0) && (relCode2 != relStatus.Hostile || this.isPlayer != 0)) || (this.isPlayer != 0 && otherAgent.isPlayer != 0)))
 		{
 			return false;
 		}
@@ -6794,17 +6835,17 @@ public class Agent : PlayfieldObject
 				{
 					flag = false;
 				}
-				else if ((this.relationships.GetRelCode(otherAgent) == relStatus.Aligned || this.relationships.GetRelCode(otherAgent) == relStatus.Loyal || this.relationships.GetRelCode(otherAgent) == relStatus.Submissive) && (flag2 || flag3) && otherAgent.killForQuest == null && otherAgent.relationships.GetRelCode(this) != relStatus.Hostile)
+				else if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && otherAgent.killForQuest == null && relCode2 != relStatus.Hostile)
 				{
 					flag = false;
 				}
-				else if ((otherAgent.relationships.GetRelCode(this) == relStatus.Aligned || otherAgent.relationships.GetRelCode(this) == relStatus.Loyal || otherAgent.relationships.GetRelCode(this) == relStatus.Submissive) && (flag2 || flag3) && otherAgent.killForQuest == null && this.relationships.GetRelCode(otherAgent) != relStatus.Hostile)
+				else if ((relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && otherAgent.killForQuest == null && relCode != relStatus.Hostile)
 				{
 					flag = false;
 				}
 			}
 		}
-		if (this.employer != null && flag && (this.relationships.GetRelCode(otherAgent) == relStatus.Aligned || this.relationships.GetRelCode(otherAgent) == relStatus.Loyal || this.relationships.GetRelCode(otherAgent) == relStatus.Submissive) && this.employer.statusEffects.hasTrait("DontHitAligned") && otherAgent.killForQuest == null && otherAgent.relationships.GetRelCode(this) != relStatus.Hostile)
+		if (this.employer != null && flag && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && this.employer.statusEffects.hasTrait("DontHitAligned") && otherAgent.killForQuest == null && relCode2 != relStatus.Hostile)
 		{
 			flag = false;
 		}
@@ -7530,7 +7571,7 @@ public class Agent : PlayfieldObject
 			{
 				if (this.curTileData.wallMaterial != wallMaterialType.None && !this.curTileData.destroyedWall)
 				{
-					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel)
+					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass)
 					{
 						bool flag4 = false;
 						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)

@@ -468,7 +468,8 @@ public class LevelFeelings : MonoBehaviour
 	{
 		this.giantBombsExploded = true;
 		this.gc.mainGUI.fader2.GetComponent<Fader>().GiantExplosionFade();
-		this.gc.audioHandler.stopThreeDSounds = true;
+		this.gc.audioHandler.StopAllSounds();
+		this.gc.stopThreeDSounds = true;
 	}
 
 	public void EndLevelFeeling()

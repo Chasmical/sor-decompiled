@@ -103,6 +103,10 @@ public class GoalInvestigate : Goal
 			this.agent.GetComponent<CircleCollider2D>().enabled = false;
 			this.agent.statusEffects.Disappear();
 			this.agent.objectMult.Disappear();
+			if (this.gc.serverPlayer && this.agent.danger != null)
+			{
+				this.agent.danger.DestroyLate();
+			}
 			if (this.agent.protectingAgent != null)
 			{
 				this.agent.protectingAgent.hasProtector = false;
