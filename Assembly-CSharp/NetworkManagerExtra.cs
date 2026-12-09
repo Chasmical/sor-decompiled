@@ -133,23 +133,12 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			Debug.Log("Steam Initialized");
 		}
-		if (this.gc.consoleVersion)
-		{
-			this.gc.consoleFunctions.InitializeMultiplayer();
-		}
-		else if (this.gc.sessionDataBig.usingSteam)
-		{
-			this.lobbyIDS = new List<CSteamID>();
-			this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
-			this.Callback_lobbyList = Callback<LobbyMatchList_t>.Create(new Callback<LobbyMatchList_t>.DispatchDelegate(this.OnGetLobbiesList));
-			this.Callback_lobbyEnter = Callback<LobbyEnter_t>.Create(new Callback<LobbyEnter_t>.DispatchDelegate(this.OnLobbyEntered));
-			this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
-		}
 		this.usingNATTraversal = true;
 		if (!this.usingNATTraversal && !this.gc.consoleVersion && this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
+		bool flag = false;
 		Debug.Log("NetworkManager: Awake (First)");
 		if (!this.gc.debugMode)
 		{
@@ -158,6 +147,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		if (!this.gc.multiplayerMode && (this.gc.sessionData.gotData || this.gc.debugMode || this.gc.sessionDataBig.startedGame))
 		{
 			Debug.Log("NetworkManager Destroy");
+			flag = true;
 			global::UnityEngine.Object.Destroy(base.gameObject);
 		}
 		if (NetworkManagerExtra.networkManagerExtra == null)
@@ -179,9 +169,25 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		else if (NetworkManagerExtra.networkManagerExtra != this)
 		{
 			Debug.Log("NetworkManager Destroy");
+			flag = true;
 			global::UnityEngine.Object.Destroy(base.gameObject);
 		}
 		this.awoken = true;
+		if (!flag)
+		{
+			if (this.gc.consoleVersion)
+			{
+				this.gc.consoleFunctions.InitializeMultiplayer();
+			}
+			else if (this.gc.sessionDataBig.usingSteam)
+			{
+				this.lobbyIDS = new List<CSteamID>();
+				this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
+				this.Callback_lobbyList = Callback<LobbyMatchList_t>.Create(new Callback<LobbyMatchList_t>.DispatchDelegate(this.OnGetLobbiesList));
+				this.Callback_lobbyEnter = Callback<LobbyEnter_t>.Create(new Callback<LobbyEnter_t>.DispatchDelegate(this.OnLobbyEntered));
+				this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
+			}
+		}
 	}
 
 	public IEnumerator CheckIfClientConnected()

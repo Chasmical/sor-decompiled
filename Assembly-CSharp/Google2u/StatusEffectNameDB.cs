@@ -27,7 +27,7 @@ namespace Google2u
 			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "ClearAllTraits", "KnockedOut",
 			"KnockbackLess2", "KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit", "DontHitOwnKind",
 			"FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty", "FleshFeast_Chinese", "Zombify_Chinese", "Bloodlust_Chinese", "Addict_Chinese", "Withdrawal_Chinese", "Nicotine_Chinese",
-			"AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "HonorAmongThieves", "Ooze", "Euphoric", "WerewolfAwareness", "GoodTrader2", "fdfds"
+			"AboveTheLaw_Chinese", "CannibalizeRestoresHealth_Chinese", "HonorAmongThieves", "Ooze", "Euphoric", "WerewolfAwareness", "GoodTrader2", "FeelingLucky", "FeelingUnlucky", "fdfds"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -297,6 +297,8 @@ namespace Google2u
 			Euphoric,
 			WerewolfAwareness,
 			GoodTrader2,
+			FeelingLucky,
+			FeelingUnlucky,
 			fdfds
 		}
 	}

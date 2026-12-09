@@ -141,6 +141,7 @@ public class PathfindingAI : MonoBehaviour
 			{
 				if (this.agent.newTargetPosition || this.rePath)
 				{
+					this.agent.SetSimpleSmoothModifier();
 					this.targetPosition = this.agent.finalDestPosition;
 					this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
 				}
@@ -150,6 +151,7 @@ public class PathfindingAI : MonoBehaviour
 			{
 				if (this.agent.newTargetPosition || this.rePath)
 				{
+					this.agent.SetSimpleSmoothModifier();
 					this.targetPosition = this.agent.finalDestObject.curPosition;
 					this.seeker.StartPath(this.myPosition, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
 				}

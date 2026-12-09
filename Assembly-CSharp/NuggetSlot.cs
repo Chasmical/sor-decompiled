@@ -14,11 +14,14 @@ public class NuggetSlot : MonoBehaviour
 
 	private Text nuggetText;
 
+	public int previousNuggetCount;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.itemImage = base.gameObject.transform.GetChild(0).GetComponent<Image>();
 		this.nuggetText = base.gameObject.transform.GetChild(1).GetComponent<Text>();
+		this.previousNuggetCount = 99999;
 	}
 
 	private void Start()
@@ -32,7 +35,11 @@ public class NuggetSlot : MonoBehaviour
 
 	public void UpdateNuggetText()
 	{
-		this.nuggetText.text = string.Empty + this.gc.sessionDataBig.nuggets;
+		if (this.gc.sessionDataBig.nuggets != this.previousNuggetCount)
+		{
+			this.nuggetText.text = this.gc.sessionDataBig.nuggets.ToString();
+			this.previousNuggetCount = this.gc.sessionDataBig.nuggets;
+		}
 	}
 
 	private void Update()

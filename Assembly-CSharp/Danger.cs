@@ -34,6 +34,8 @@ public class Danger : MonoBehaviour
 
 	public bool destroyingLate;
 
+	public bool usingBox;
+
 	public List<GameObject> objectList = new List<GameObject>();
 
 	public GameController gc;
@@ -48,11 +50,19 @@ public class Danger : MonoBehaviour
 
 	public Item item;
 
+	public Vector2 curPosition;
+
 	public List<Agent> dangerTargets = new List<Agent>();
 
 	public List<Collider2D> colliderList = new List<Collider2D>();
 
-	public Collider2D myCollider;
+	public Collider2D dangerCollider;
+
+	public float dangerRadius;
+
+	public float dangerHalfWidth;
+
+	public float dangerHalfHeight;
 
 	private bool awoken;
 
@@ -76,10 +86,10 @@ public class Danger : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
 		this.go = base.gameObject;
-		this.myCollider = base.GetComponent<Collider2D>();
+		this.dangerCollider = base.GetComponent<Collider2D>();
 		if (this.gc.activePooling)
 		{
-			this.myCollider.enabled = false;
+			this.dangerCollider.enabled = false;
 		}
 		this.TempAwake();
 	}
@@ -115,7 +125,7 @@ public class Danger : MonoBehaviour
 		{
 			this.gc.dangerList.Add(this);
 		}
-		this.myCollider.enabled = true;
+		this.dangerCollider.enabled = true;
 		this.dangerType = string.Empty;
 		this.dangerTypeCode = dangerStatus.None;
 		this.dangerSize = string.Empty;
@@ -135,6 +145,7 @@ public class Danger : MonoBehaviour
 		this.colliderList.Clear();
 		this.destroying = false;
 		this.destroyingLate = false;
+		this.dangerRadius = 0f;
 	}
 
 	private void OnDisable()
@@ -145,7 +156,7 @@ public class Danger : MonoBehaviour
 	{
 		this.fakeActive = true;
 		this.gc.dangerList.Add(this);
-		this.myCollider.enabled = true;
+		this.dangerCollider.enabled = true;
 		this.OnEnable();
 	}
 
@@ -165,11 +176,11 @@ public class Danger : MonoBehaviour
 		this.EnterRange(other);
 	}
 
-	public void EnterRange(Collider2D myCollider)
+	public void EnterRange(Collider2D objectCollider)
 	{
-		if (myCollider.CompareTag("AgentSprite"))
+		if (objectCollider.CompareTag("AgentSprite"))
 		{
-			Agent component = myCollider.transform.parent.transform.parent.GetComponent<Agent>();
+			Agent component = objectCollider.transform.parent.transform.parent.GetComponent<Agent>();
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
 				return;
@@ -177,7 +188,7 @@ public class Danger : MonoBehaviour
 			if (!component.dangers.Contains(this))
 			{
 				component.dangers.Add(this);
-				this.colliderList.Add(myCollider);
+				this.colliderList.Add(objectCollider);
 				DangerRel dangerRel = new DangerRel();
 				dangerRel.myDanger = this;
 				component.dangerRels.Add(dangerRel);
@@ -185,9 +196,9 @@ public class Danger : MonoBehaviour
 				{
 					component.dangersAvoid.Add(this);
 				}
-				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !this.objectList.Contains(myCollider.gameObject))
+				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !this.objectList.Contains(objectCollider.gameObject))
 				{
-					this.objectList.Add(myCollider.gameObject);
+					this.objectList.Add(objectCollider.gameObject);
 				}
 				if (this.dangerType == "FireSpewer")
 				{
@@ -195,9 +206,9 @@ public class Danger : MonoBehaviour
 				}
 			}
 		}
-		else if (myCollider.CompareTag("ObjectReal"))
+		else if (objectCollider.CompareTag("ObjectReal"))
 		{
-			GameObject gameObject = myCollider.gameObject;
+			GameObject gameObject = objectCollider.gameObject;
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
 				return;
@@ -205,7 +216,7 @@ public class Danger : MonoBehaviour
 			if (this.playfieldObject != null && this.playfieldObject.rb != null && !this.objectList.Contains(gameObject) && this.playfieldObject.rb.velocity.magnitude <= 10f)
 			{
 				this.objectList.Add(gameObject);
-				this.colliderList.Add(myCollider);
+				this.colliderList.Add(objectCollider);
 				if (this.agent != null && this.dangerType == "Major")
 				{
 					this.gc.OwnCheck(this.agent, gameObject, "Normal", 0);
@@ -240,6 +251,25 @@ public class Danger : MonoBehaviour
 		}
 	}
 
+	public void EnterRangeAgent(Agent otherAgent)
+	{
+		if (!otherAgent.dangers.Contains(this))
+		{
+			otherAgent.dangers.Add(this);
+			DangerRel dangerRel = new DangerRel();
+			dangerRel.myDanger = this;
+			otherAgent.dangerRels.Add(dangerRel);
+		}
+	}
+
+	public void ExitRangeAgent(Agent otherAgent)
+	{
+		if (otherAgent.dangers.Contains(this))
+		{
+			otherAgent.dangers.Remove(this);
+		}
+	}
+
 	public void DestroyLate()
 	{
 		this.tr.SetParent(this.gc.dangersNest.transform);
@@ -266,6 +296,7 @@ public class Danger : MonoBehaviour
 	public void DestroyMe(bool noRecycle)
 	{
 		this.gc.dangerList.Remove(this);
+		this.gc.dangerListNoCollider.Remove(this);
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
@@ -293,7 +324,7 @@ public class Danger : MonoBehaviour
 		}
 		if (this.gc.activePooling)
 		{
-			this.myCollider.enabled = false;
+			this.dangerCollider.enabled = false;
 		}
 		if (!noRecycle && !this.destroying)
 		{

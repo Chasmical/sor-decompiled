@@ -622,7 +622,10 @@ public class Explosion : PlayfieldObject
 						{
 							item.movement.KnockBack(base.gameObject, 300f, this);
 						}
-						item.NetworkjustSpilled = false;
+						if (item.justSpilled)
+						{
+							item.NetworkjustSpilled = false;
+						}
 						if (this.agent != null)
 						{
 							if (item.startingOwner != 0 && this.gc.serverPlayer)

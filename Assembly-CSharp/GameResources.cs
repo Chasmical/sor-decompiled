@@ -412,6 +412,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("MayorHat", this.itemList[203]);
 		this.itemDic.Add("MayorBadge", this.itemList[204]);
 		this.itemDic.Add("ResearchGun", this.itemList[205]);
+		this.itemDic.Add("HotFud", this.itemList[206]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);
@@ -511,6 +512,7 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("ConfiscationCenter", this.objectList[96]);
 		this.objectDic.Add("Desk", this.objectList[97]);
 		this.objectDic.Add("Podium", this.objectList[98]);
+		this.objectDic.Add("SwitchBasic2", this.objectList[99]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);

@@ -595,47 +595,8 @@ public class Fire : PlayfieldObject
 				Debug.LogError("Fire OnTriggerEnter Error in Agent 2: " + component);
 			}
 		}
-		if (other.CompareTag("ObjectRealSprite") && !this.destroying)
+		if (!other.CompareTag("ObjectRealSprite") || !this.destroying)
 		{
-			ObjectReal objectReal = null;
-			try
-			{
-				if (!this.gc.serverPlayer)
-				{
-					return;
-				}
-				if (base.GetComponent<Collider2D>().name.Contains("ExtraSprite"))
-				{
-					objectReal = base.GetComponent<Collider2D>().transform.parent.transform.parent.GetComponent<ObjectReal>();
-				}
-				else
-				{
-					objectReal = base.GetComponent<Collider2D>().transform.parent.GetComponent<ObjectReal>();
-				}
-				if (objectReal == null)
-				{
-					return;
-				}
-				if (objectReal.spr == null)
-				{
-					return;
-				}
-			}
-			catch
-			{
-				Debug.LogError("Fire OnTriggerEnter Error in ObjectReal: " + objectReal);
-			}
-			try
-			{
-				if (objectReal.spr.GetComponent<MeshRenderer>().enabled && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && objectReal.destroyedByFire == null && !objectReal.fireProof && objectReal.movingObject)
-				{
-					Fire fire = this.gc.spawnerMain.SpawnFire(this, objectReal.go);
-				}
-			}
-			catch
-			{
-				Debug.LogError("Fire OnTriggerEnter Error in ObjectReal 2: " + objectReal);
-			}
 		}
 		if (other.CompareTag("ItemImage") && !this.destroying)
 		{
@@ -646,7 +607,7 @@ public class Fire : PlayfieldObject
 				{
 					if (component2.invItem.canCatchFire && !component2.destroying && component2.fire == null)
 					{
-						Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
+						Fire fire = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
 						component2.StartCoroutine(component2.DestroyInSecond());
 					}
 					else if (component2.invItem.canCatchFire && !component2.destroying && component2.fire != this)

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -11,7 +12,12 @@ public class SatelliteDish : ObjectReal
 	[SyncVar]
 	public bool broadcasted;
 
+	[SyncVar]
+	public bool broadcastedHappy;
+
 	private bool mustSpawnExplosionOnClients;
+
+	private List<int> chunksAffected = new List<int>();
 
 	public void SetVars()
 	{
@@ -28,9 +34,11 @@ public class SatelliteDish : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.chunksAffected = new List<int>();
 		this.mustSpawnExplosionOnClients = false;
 		this.NetworkadjustedSatellite = false;
 		this.Networkbroadcasted = false;
+		this.NetworkbroadcastedHappy = false;
 	}
 
 	protected override void Awake()
@@ -129,7 +137,14 @@ public class SatelliteDish : ObjectReal
 			{
 				if (!(myAction == "AdjustSatellite"))
 				{
-					if (myAction == "SatelliteBroadcast")
+					if (!(myAction == "SatelliteBroadcast"))
+					{
+						if (myAction == "SatelliteBroadcastHappy")
+						{
+							this.SatelliteBroadcastHappy();
+						}
+					}
+					else
 					{
 						this.SatelliteBroadcast();
 					}
@@ -239,6 +254,74 @@ public class SatelliteDish : ObjectReal
 		}
 	}
 
+	public void SatelliteBroadcastHappy()
+	{
+		if (this.gc.serverPlayer)
+		{
+			float num = 15.36f;
+			this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y - num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y - num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y + 8f));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y - 8f));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y + 8f));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y - 8f));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + 8f, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - 8f, this.tr.position.y + num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x + 8f, this.tr.position.y - num));
+			this.AddAffectedChunk(new Vector2(this.tr.position.x - 8f, this.tr.position.y - num));
+			for (int i = 0; i < this.chunksAffected.Count; i++)
+			{
+				List<Agent> agentList = this.gc.agentList;
+				for (int j = 0; j < agentList.Count; j++)
+				{
+					Agent agent = agentList[j];
+					if (agent.startingChunk == this.chunksAffected[i])
+					{
+						this.MakeAgentHappy(agent);
+					}
+				}
+			}
+			for (int k = 0; k < this.gc.activeBrainAgentList.Count; k++)
+			{
+				Agent agent2 = this.gc.activeBrainAgentList[k];
+				if (agent2.startingChunk == 0 && Vector2.Distance(agent2.curPosition, this.curPosition) < 24f)
+				{
+					this.MakeAgentHappy(agent2);
+				}
+			}
+			this.NetworkbroadcastedHappy = true;
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
+			this.NetworkbroadcastedHappy = true;
+		}
+	}
+
+	public void MakeAgentHappy(Agent myAgent)
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if ((agent.isPlayer != 0 || agent.hasEmployer) && myAgent.relationships.GetRel(agent) != "Hateful" && myAgent.relationships.GetRel(agent) != "Aligned" && myAgent.relationships.GetRel(agent) != "Loyal")
+			{
+				myAgent.relationships.SetRel(agent, "Friendly");
+			}
+		}
+	}
+
+	public void AddAffectedChunk(Vector2 myPos)
+	{
+		int chunkID = this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y)).chunkID;
+		if (!this.chunksAffected.Contains(chunkID) && chunkID != 0)
+		{
+			this.chunksAffected.Add(chunkID);
+		}
+	}
+
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
@@ -283,6 +366,19 @@ public class SatelliteDish : ObjectReal
 		}
 	}
 
+	public bool NetworkbroadcastedHappy
+	{
+		get
+		{
+			return this.broadcastedHappy;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.broadcastedHappy, 4194304U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
@@ -290,6 +386,7 @@ public class SatelliteDish : ObjectReal
 		{
 			writer.Write(this.adjustedSatellite);
 			writer.Write(this.broadcasted);
+			writer.Write(this.broadcastedHappy);
 			return true;
 		}
 		bool flag2 = false;
@@ -311,6 +408,15 @@ public class SatelliteDish : ObjectReal
 			}
 			writer.Write(this.broadcasted);
 		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.broadcastedHappy);
+		}
 		if (!flag2)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -325,6 +431,7 @@ public class SatelliteDish : ObjectReal
 		{
 			this.adjustedSatellite = reader.ReadBoolean();
 			this.broadcasted = reader.ReadBoolean();
+			this.broadcastedHappy = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -335,6 +442,10 @@ public class SatelliteDish : ObjectReal
 		if ((num & 2097152) != 0)
 		{
 			this.broadcasted = reader.ReadBoolean();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.broadcastedHappy = reader.ReadBoolean();
 		}
 	}
 }

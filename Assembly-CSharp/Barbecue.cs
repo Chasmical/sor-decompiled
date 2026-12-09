@@ -8,7 +8,6 @@ public class Barbecue : ObjectReal
 
 	public void SetVars()
 	{
-		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
@@ -47,6 +46,62 @@ public class Barbecue : ObjectReal
 		{
 			this.CreateFireParticles();
 		}
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		base.ShowObjectButtons();
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.objectMultObject.hasParticleEffect)
+		{
+			if (this.interactingAgent.inventory.HasItem("Fud"))
+			{
+				this.buttons.Add("GrillFud");
+			}
+			else
+			{
+				this.interactingAgent.SayDialogue("CantGrillFud");
+			}
+		}
+		else if (this.interactingAgent.inventory.HasItem("CigaretteLighter"))
+		{
+			this.buttons.Add("LightBarbecue");
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("CantOperateBarbecue");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "LightBarbecue")
+			{
+				this.StartFireInObject();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "GrillFud")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Grilling"));
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void FinishedOperating()
+	{
+		this.GrilledFud();
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
@@ -100,7 +155,20 @@ public class Barbecue : ObjectReal
 		else
 		{
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartFireInObject");
+			this.objectMultObject.NetworkhasParticleEffect = true;
 		}
+	}
+
+	public void GrilledFud()
+	{
+		InvItem invItem = this.interactingAgent.inventory.FindItem("Fud");
+		int invItemCount = invItem.invItemCount;
+		this.interactingAgent.inventory.DestroyItem(invItem);
+		InvItem invItem2 = new InvItem();
+		invItem2.invItemName = "HotFud";
+		invItem2.SetupDetails(false);
+		invItem2.invItemCount = invItemCount;
+		this.interactingAgent.inventory.AddItem(invItem2);
 	}
 
 	public void CreateFireParticles()

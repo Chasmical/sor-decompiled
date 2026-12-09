@@ -321,6 +321,13 @@ public class Unlocks : MonoBehaviour
 			unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
 			unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
 			unlockSaveData.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
+			try
+			{
+				unlockSaveData.storedItem = this.gc.sessionDataBig.storedItem;
+			}
+			catch
+			{
+			}
 			unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 			unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
 			unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
@@ -454,7 +461,7 @@ public class Unlocks : MonoBehaviour
 		{
 			try
 			{
-				UnlockSaveData unlockSaveData;
+				UnlockSaveData unlockSaveData = null;
 				if (this.gc.consoleVersion)
 				{
 					unlockSaveData = (UnlockSaveData)mySaveObject;
@@ -494,6 +501,13 @@ public class Unlocks : MonoBehaviour
 							this.gc.sessionDataBig.customCharacterSlots.Add(string.Empty);
 							this.gc.sessionDataBig.customCharacterSlotsDetails.Add(new SaveCharacterData());
 						}
+					}
+					try
+					{
+						this.gc.sessionDataBig.storedItem = unlockSaveData.storedItem;
+					}
+					catch
+					{
 					}
 					this.gc.sessionDataBig.totalDeaths = unlockSaveData.totalDeaths;
 					this.gc.sessionDataBig.totalWins = unlockSaveData.totalWins;
@@ -535,6 +549,13 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData2.unlocks = this.gc.sessionDataBig.unlocks;
 				unlockSaveData2.highScores = this.gc.sessionDataBig.highScores;
 				unlockSaveData2.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
+				try
+				{
+					unlockSaveData2.storedItem = this.gc.sessionDataBig.storedItem;
+				}
+				catch
+				{
+				}
 				unlockSaveData2.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData2.totalWins = this.gc.sessionDataBig.totalWins;
 				unlockSaveData2.nuggets = this.gc.sessionDataBig.nuggets;
@@ -1433,6 +1454,9 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("FriendPhone", "Item", false, num5, num9, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Boombox");
+		unlock7 = new Unlock("Necronomicon", "Item", false, num5, num9, num27);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("FriendPhone");
 		unlock7 = new Unlock("BaconCheeseburger", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;
@@ -1450,6 +1474,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Rock", "Item", true, 0, num6, num25);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
+		unlock8.onlyInCharacterCreation = true;
+		unlock7 = new Unlock("Fud", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;

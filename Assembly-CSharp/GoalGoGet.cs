@@ -24,6 +24,7 @@ public class GoalGoGet : Goal
 		GoalPickUp goalPickUp = new GoalPickUp();
 		goalPickUp.item = this.item;
 		this.brain.AddSubgoal(this, goalPickUp);
+		this.agent.SetTraversable("AttackFlee");
 	}
 
 	public override void Process()
@@ -51,5 +52,6 @@ public class GoalGoGet : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
+		this.agent.SetTraversable("Normal");
 	}
 }

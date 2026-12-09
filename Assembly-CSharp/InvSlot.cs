@@ -604,15 +604,18 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (Input.GetKey("left shift"))
 				{
-					if (InvSlot.autoSort)
+					if (this.item != null && !this.item.CantDrop(this.agent))
 					{
-						invDatabase.DropItem(this.database.newUsableItemList[this.slotNumber]);
+						if (InvSlot.autoSort)
+						{
+							invDatabase.DropItem(this.database.newUsableItemList[this.slotNumber]);
+						}
+						else
+						{
+							invDatabase.DropItem(this.slotNumber);
+						}
+						this.invInterface.HideTooltip();
 					}
-					else
-					{
-						invDatabase.DropItem(this.slotNumber);
-					}
-					this.invInterface.HideTooltip();
 				}
 				else
 				{
@@ -1553,12 +1556,17 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			else if (this.agent.interactionHelper.interactionObjectReal != null)
 			{
-				if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, string.Empty)))
+				if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, this.agent.interactionHelper.interactionObjectReal.objectName)))
 				{
 					bool flag3 = this.MoveFromChestToInventory();
 					if (flag3 && this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>().objectName != "LoadoutMachine")
 					{
 						this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
+					}
+					if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
+					{
+						this.gc.sessionDataBig.storedItem = null;
+						this.gc.unlocks.SaveUnlockData();
 					}
 					return flag3;
 				}
@@ -2148,16 +2156,32 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				else if (this.agent.interactionHelper.interactionObjectReal != null && this.agent.worldSpaceGUI.openedNPCChest)
 				{
-					int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "LoadoutMachine");
-					if (num2 != this.previousPrice)
+					if (this.agent.interactionHelper.interactionObjectReal.objectName == "LoadoutMachine")
 					{
-						this.toolbarNumText.text = "$" + num2;
+						int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "LoadoutMachine");
+						if (num2 != this.previousPrice)
+						{
+							this.toolbarNumText.text = "$" + num2;
+						}
+						if (num2 == 0)
+						{
+							this.toolbarNumText.text = "$" + num2;
+						}
+						this.previousPrice = num2;
 					}
-					if (num2 == 0)
+					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
 					{
-						this.toolbarNumText.text = "$" + num2;
+						int num3 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "ATMMachine");
+						if (num3 != this.previousPrice)
+						{
+							this.toolbarNumText.text = "$" + num3;
+						}
+						if (num3 == 0)
+						{
+							this.toolbarNumText.text = "$" + num3;
+						}
+						this.previousPrice = num3;
 					}
-					this.previousPrice = num2;
 				}
 				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
 				{
@@ -2273,27 +2297,27 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					this.database.newUsableItemList.Add(new InvItem());
 				}
-				int num3 = 20;
+				int num4 = 20;
 				if (this.agent.controllerType == "Keyboard")
 				{
-					num3 = 0;
+					num4 = 0;
 				}
 				foreach (InvItem invItem2 in list)
 				{
-					this.database.newUsableItemList[num3] = invItem2;
-					num3++;
-					if (num3 == 25)
+					this.database.newUsableItemList[num4] = invItem2;
+					num4++;
+					if (num4 == 25)
 					{
-						num3 = 0;
+						num4 = 0;
 					}
 				}
 				foreach (InvItem invItem3 in list2)
 				{
-					this.database.newUsableItemList[num3] = invItem3;
-					num3++;
-					if (num3 == 25)
+					this.database.newUsableItemList[num4] = invItem3;
+					num4++;
+					if (num4 == 25)
 					{
-						num3 = 0;
+						num4 = 0;
 					}
 				}
 				this.database.usableItemListCreated = true;
@@ -2309,30 +2333,30 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					if (this.agent.interactionHelper.interactionObjectReal.objectName == "CloneMachine")
 					{
-						int num4 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "CloneMachineItem");
-						if (this.previousPrice != num4)
+						int num5 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "CloneMachineItem");
+						if (this.previousPrice != num5)
 						{
-							this.toolbarNumText.text = "$" + num4;
+							this.toolbarNumText.text = "$" + num5;
 						}
-						this.previousPrice = num4;
+						this.previousPrice = num5;
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "AmmoDispenser")
 					{
 						AmmoDispenser ammoDispenser = (AmmoDispenser)this.agent.interactionHelper.interactionObjectReal;
-						float num5 = (float)this.item.invItemCount / (float)this.item.maxAmmo * (float)this.item.itemValue;
+						float num6 = (float)this.item.invItemCount / (float)this.item.maxAmmo * (float)this.item.itemValue;
 						if (ammoDispenser.hacked == 1)
 						{
 						}
-						int num6 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)((float)this.item.itemValue - num5), "AmmoDispenser"), 0, 9999);
-						if (num6 == 0 && this.item.invItemCount != this.item.maxAmmo)
+						int num7 = Mathf.Clamp(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, (int)((float)this.item.itemValue - num6), "AmmoDispenser"), 0, 9999);
+						if (num7 == 0 && this.item.invItemCount != this.item.maxAmmo)
 						{
-							num6 = 1;
+							num7 = 1;
 						}
-						if (this.previousPrice != num6)
+						if (this.previousPrice != num7)
 						{
-							this.toolbarNumText.text = "$" + num6;
+							this.toolbarNumText.text = "$" + num7;
 						}
-						this.previousPrice = num6;
+						this.previousPrice = num7;
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "Transmogrifier")
 					{
@@ -2341,17 +2365,26 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "PawnShopMachine")
 					{
-						int num7 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue, "PawnShopMachine");
+						int num8 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue, "PawnShopMachine");
 						PawnShopMachine pawnShopMachine = (PawnShopMachine)this.agent.interactionHelper.interactionObjectReal;
 						if (pawnShopMachine.hacked == 1)
 						{
-							num7 = (int)((float)num7 * 1.5f);
+							num8 = (int)((float)num8 * 1.5f);
 						}
-						if (this.previousPrice != num7)
+						if (this.previousPrice != num8)
 						{
-							this.toolbarNumText.text = "$" + num7;
+							this.toolbarNumText.text = "$" + num8;
 						}
-						this.previousPrice = num7;
+						this.previousPrice = num8;
+					}
+					else if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
+					{
+						int num9 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue, "ATMMachine");
+						if (this.previousPrice != num9)
+						{
+							this.toolbarNumText.text = "$" + num9;
+						}
+						this.previousPrice = num9;
 					}
 					else
 					{

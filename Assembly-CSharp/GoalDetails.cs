@@ -124,12 +124,14 @@ public class GoalDetails : MonoBehaviour
 				this.agent.SetEmployer(null);
 				this.agent.SetTraversable(string.Empty);
 				this.agent.SetFollowing(null);
+				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = false;
 			}
 			else
 			{
 				this.agent.job = "Follow";
 				this.agent.jobCode = jobType.Follow;
 				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
+				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = true;
 			}
 			this.goalTimer = 9999f;
 			this.goalTimer2 = 5f;

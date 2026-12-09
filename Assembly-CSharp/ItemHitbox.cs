@@ -169,7 +169,7 @@ public class ItemHitbox : MonoBehaviour
 		}
 		else if (this.item.gc.levelTheme == 5)
 		{
-			text = "Uptown";
+			text = "Mayor";
 		}
 		string text2 = string.Concat(new object[]
 		{

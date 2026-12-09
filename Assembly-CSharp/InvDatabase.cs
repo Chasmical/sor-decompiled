@@ -496,9 +496,9 @@ public class InvDatabase : MonoBehaviour
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if ((this.gc.levelShape == 0 && objectReal.owner == this.agent.ownerID && objectReal.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && objectReal.startingSector == this.agent.startingSector))
+				if ((this.gc.levelShape == 0 && (objectReal.owner == this.agent.ownerID || (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "Hotel")) && objectReal.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && objectReal.startingSector == this.agent.startingSector))
 				{
-					if (this.gc.levelShape == 0 && objectReal.objectName == "Door" && objectReal.prisonObject > 0)
+					if (this.gc.levelShape == 0 && objectReal.objectName == "Door" && (objectReal.prisonObject > 0 || (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "Hotel")))
 					{
 						Door door = (Door)objectReal;
 						if (!door.hasDetonator && door.extraVar != 10)
@@ -754,7 +754,14 @@ public class InvDatabase : MonoBehaviour
 				invItem3.ownerID = component.owner;
 			}
 			bool flag3 = true;
-			if (component.objectName == "Lamp" && this.gc.percentChance(40))
+			if (component.objectName == "Lamp")
+			{
+				if (this.gc.percentChance(70))
+				{
+					flag3 = false;
+				}
+			}
+			else if (component.objectName == "Gravestone" && this.gc.percentChance(70))
 			{
 				flag3 = false;
 			}
@@ -883,6 +890,11 @@ public class InvDatabase : MonoBehaviour
 							}
 						}
 					}
+				}
+				else if (this.objectReal.objectName == "ATMMachine" && this.gc.sessionDataBig.storedItem != null)
+				{
+					InvItem item = this.gc.saveGame.GetItem(this.gc.sessionDataBig.storedItem);
+					this.AddItem(item);
 				}
 			}
 			else
@@ -1203,8 +1215,6 @@ public class InvDatabase : MonoBehaviour
 					return "Sword";
 				case "LeafBlower":
 					return "Sledgehammer";
-				case "WaterPistol":
-					return "BaseballBat";
 				case "BFG":
 					return "Knife";
 				case "GuidedMissileLauncher":
@@ -1263,7 +1273,7 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem3 = new InvItem();
 		invItem3.invItemName = originalItem;
 		invItem3.SetupDetails(false);
-		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons"))
+		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons") && invItem3.invItemName != "WaterPistol")
 		{
 			return string.Empty;
 		}
@@ -2499,45 +2509,48 @@ public class InvDatabase : MonoBehaviour
 		bool flag3 = false;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
-			if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
+			if (!(invItem2.invItemName == "WaterPistol"))
 			{
-				if ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped))
+				if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
 				{
-					if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
+					if ((!invItem2.isArmor && !(invItem2.invItemName == "SlaveHelmet")) || (this.agent.isPlayer != 0 && !invItem2.equipped))
 					{
-						if (this.agent.isPlayer == 0 || stealingAgent.isPlayer != 0 || !invItem2.thiefCantSteal)
+						if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 						{
-							if (invItem2.questItem)
+							if (this.agent.isPlayer == 0 || stealingAgent.isPlayer != 0 || !invItem2.thiefCantSteal)
 							{
-								if (stealingAgent.isPlayer != 0)
+								if (invItem2.questItem)
 								{
-									text = invItem2.invItemName;
+									if (stealingAgent.isPlayer != 0)
+									{
+										text = invItem2.invItemName;
+									}
 								}
-							}
-							else if (invItem2.invItemName == "SafeCombination")
-							{
-								if (stealingAgent.isPlayer != 0)
+								else if (invItem2.invItemName == "SafeCombination")
 								{
-									flag = true;
+									if (stealingAgent.isPlayer != 0)
+									{
+										flag = true;
+									}
 								}
-							}
-							else if (invItem2.invItemName == "Key")
-							{
-								if (stealingAgent.isPlayer != 0)
+								else if (invItem2.invItemName == "Key")
 								{
-									flag2 = true;
+									if (stealingAgent.isPlayer != 0)
+									{
+										flag2 = true;
+									}
 								}
-							}
-							else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
-							{
-								if (stealingAgent.isPlayer != 0)
+								else if (invItem2.isArmorHead && invItem2.equipped && invItem2.invItemName != "SlaveHelmet")
 								{
-									flag3 = true;
+									if (stealingAgent.isPlayer != 0)
+									{
+										flag3 = true;
+									}
 								}
-							}
-							else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
-							{
-								list.Add(invItem2);
+								else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
+								{
+									list.Add(invItem2);
+								}
 							}
 						}
 					}

@@ -246,6 +246,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool noOwnCheck;
 
+	public bool failedUseObject;
+
+	public bool wasSwitch;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -436,6 +440,8 @@ public class ObjectReal : PlayfieldObject
 		this.breakForAthleteQuest = false;
 		this.noMetallicSound = false;
 		this.noOwnCheck = false;
+		this.failedUseObject = false;
+		this.wasSwitch = false;
 		this.fireDamage = 0;
 		this.destroying = false;
 		this.justDamaged = false;
@@ -1985,6 +1991,20 @@ public class ObjectReal : PlayfieldObject
 		}
 		while (!this.gc.loadComplete);
 		if (this.useForQuest == null && this.gc.serverPlayer)
+		{
+			this.RemoveMe();
+		}
+		yield break;
+	}
+
+	protected IEnumerator RemoveDestroyObjectIfNoQuest()
+	{
+		do
+		{
+			yield return null;
+		}
+		while (!this.gc.loadComplete);
+		if (this.destroyForQuest == null && this.gc.serverPlayer)
 		{
 			this.RemoveMe();
 		}

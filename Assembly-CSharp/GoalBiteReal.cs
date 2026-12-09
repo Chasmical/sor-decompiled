@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class GoalBiteReal : Goal
@@ -22,7 +23,7 @@ public class GoalBiteReal : Goal
 		this.agent.movement.RotateToAgent(this.agent.bitingTarget);
 		if (!this.currentlyBiting)
 		{
-			if (this.agent.bitingTarget.hasGettingBitByAgent)
+			if (this.agent.bitingTarget.hasGettingBitByAgent || Vector2.Distance(this.agent.tr.position, this.agent.bitingTarget.tr.position) > 0.8f)
 			{
 				this.brain.RemoveAllSubgoals(this);
 				base.SetGoalState("Completed");

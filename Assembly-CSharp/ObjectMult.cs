@@ -7420,10 +7420,6 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			string relFromInt = this.GetRelFromInt(relType);
-			if (this.agent.agentName == "Soldier")
-			{
-				Debug.Log(string.Concat(new object[] { "SOLDIER ", this.agent, " - ", otherAgentID }));
-			}
 			base.StartCoroutine(this.SetRelWhenAgentSpawned(otherAgentID, relFromInt));
 		}
 	}
@@ -8253,7 +8249,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				networkInstanceId5 = quest.questTarget3.objectNetID;
 			}
-			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num14, num15, quest.chunkTarget, quest.chosenChunkID, quest.triggerPoint);
+			this.CallTargetRetrieveQuests(base.connectionToClient, this.gc.quests.unchangingQuestList.Count, quest.questType, networkInstanceId, networkInstanceId2, networkInstanceId3, networkInstanceId4, networkInstanceId5, quest.questTargetName1, quest.questTargetName2, quest.questTargetName3, text, text2, text3, quest.questSlotNum, num14, num15, quest.chunkTarget, quest.chosenChunkID, quest.triggerPoint, quest.extraVar);
 		}
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -8459,7 +8455,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[TargetRpc]
-	public void TargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint)
+	public void TargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint, int extraVar)
 	{
 		if (this.gc.serverPlayer)
 		{
@@ -8568,6 +8564,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		quest.questSlot = this.agent.mainGUI.questSheetScript.questSlot[questSlotNum];
 		quest.triggerPoint = triggerPoint;
+		quest.extraVar = extraVar;
 	}
 
 	private IEnumerator RetrieveQuestsWaitForObject(NetworkInstanceId objectID, string purpose, Quest newQuest)
@@ -18016,7 +18013,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("TargetRPC TargetRetrieveQuests called on server.");
 			return;
 		}
-		((ObjectMult)obj).TargetRetrieveQuests(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).TargetRetrieveQuests(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcTargetCheckIfOnHomeBaseCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
@@ -20452,7 +20449,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGotAllQuests");
 	}
 
-	public void CallTargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint)
+	public void CallTargetRetrieveQuests(NetworkConnection targetConnection, int totalNumQuests, string questType, NetworkInstanceId questGiverID, NetworkInstanceId questEnderID, NetworkInstanceId questTarget1ID, NetworkInstanceId questTarget2ID, NetworkInstanceId questTarget3ID, string questTargetName1, string questTargetName2, string questTargetName3, string startingItemName, string rewardItemName, string targetItemName, int questSlotNum, int startingItemCount, int rewardItemCount, int chunkTarget, int chosenChunkID, int triggerPoint, int extraVar)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20488,6 +20485,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)chunkTarget);
 		networkWriter.WritePackedUInt32((uint)chosenChunkID);
 		networkWriter.WritePackedUInt32((uint)triggerPoint);
+		networkWriter.WritePackedUInt32((uint)extraVar);
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveQuests");
 	}
 

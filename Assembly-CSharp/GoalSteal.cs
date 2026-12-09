@@ -43,6 +43,11 @@ public class GoalSteal : Goal
 			this.agent.melee.CheckAttack(true);
 			this.agent.movement.PathStop();
 			this.brain.RemoveAllSubgoals(this);
+			this.agent.stealAttempts++;
+			if (this.agent.stealAttempts >= 3)
+			{
+				this.agent.SetDefaultGoal("WanderFar");
+			}
 		}
 		else if (Vector2.Distance(position, position2) > 13.44f)
 		{

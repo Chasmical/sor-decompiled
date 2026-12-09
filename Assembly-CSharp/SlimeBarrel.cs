@@ -43,6 +43,9 @@ public class SlimeBarrel : ObjectReal
 			base.NetworkobjectName = "SlimeBarrel";
 			base.RemoveMe();
 		}
+		else if (this.wasSwitch)
+		{
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

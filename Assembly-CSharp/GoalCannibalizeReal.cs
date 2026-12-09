@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class GoalCannibalizeReal : Goal
@@ -22,7 +23,7 @@ public class GoalCannibalizeReal : Goal
 		this.agent.movement.RotateToAgent(this.agent.cannibalizingTarget);
 		if (!this.currentlyCannibalizing)
 		{
-			if (this.agent.cannibalizingTarget.hasGettingBitByAgent)
+			if (this.agent.cannibalizingTarget.hasGettingBitByAgent || Vector2.Distance(this.agent.tr.position, this.agent.cannibalizingTarget.tr.position) > 0.8f)
 			{
 				this.brain.RemoveAllSubgoals(this);
 				base.SetGoalState("Completed");

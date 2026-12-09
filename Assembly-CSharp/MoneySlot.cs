@@ -18,11 +18,14 @@ public class MoneySlot : MonoBehaviour
 
 	private Text moneyText;
 
+	public int previousMoneyCount;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.itemImage = base.gameObject.transform.GetChild(0).GetComponent<Image>();
 		this.moneyText = base.gameObject.transform.GetChild(1).GetComponent<Text>();
+		this.previousMoneyCount = 99999;
 	}
 
 	private void Start()
@@ -64,13 +67,24 @@ public class MoneySlot : MonoBehaviour
 		if (this.database.money != null)
 		{
 			this.item = this.database.money;
-			this.moneyText.text = string.Empty + this.item.invItemCount;
+			if (this.item.invItemCount != this.previousMoneyCount)
+			{
+				this.moneyText.text = this.item.invItemCount.ToString();
+				this.previousMoneyCount = this.item.invItemCount;
+			}
 		}
 		else
 		{
 			this.item = null;
-			this.itemImage.enabled = false;
-			this.moneyText.text = "0";
+			if (this.itemImage.enabled)
+			{
+				this.itemImage.enabled = false;
+			}
+			if (this.previousMoneyCount != 0)
+			{
+				this.moneyText.text = "0";
+				this.previousMoneyCount = 0;
+			}
 		}
 	}
 }

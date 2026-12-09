@@ -2431,7 +2431,7 @@ public class AudioHandler : MonoBehaviour
 					this.soundList.Add(text);
 					this.soundsPlaying.Add(text);
 					this.soundsPlayingRecently.Add(text);
-					base.StartCoroutine(this.PlayClipAt(this.audioClipDic[text], clipName, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject));
+					this.PlayClipAt(this.audioClipDic[text], clipName, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
 				}
 			}
 		}
@@ -2524,7 +2524,7 @@ public class AudioHandler : MonoBehaviour
 		yield break;
 	}
 
-	private IEnumerator PlayClipAt(AudioClip clip, string clipName, Vector3 pos, float pitch, float vol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject)
+	public void PlayClipAt(AudioClip clip, string clipName, Vector3 pos, float pitch, float vol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject)
 	{
 		if (this.gc.splitScreen)
 		{
@@ -2625,16 +2625,20 @@ public class AudioHandler : MonoBehaviour
 		}
 		if (Time.timeScale == 0f)
 		{
-			while (soundHelper.audioSource.isPlaying)
-			{
-				yield return null;
-			}
-			if (!soundHelper.destroying)
-			{
-				soundHelper.gameObject.Recycle();
-			}
+			base.StartCoroutine(this.PlayClipAt2(soundHelper));
 		}
-		yield return null;
+	}
+
+	private IEnumerator PlayClipAt2(SoundHelper soundHelper)
+	{
+		while (soundHelper.audioSource.isPlaying)
+		{
+			yield return null;
+		}
+		if (!soundHelper.destroying)
+		{
+			soundHelper.gameObject.Recycle();
+		}
 		yield break;
 	}
 

@@ -195,7 +195,6 @@ public class RandomItems
 		randomList = component.CreateRandomList("Melee2", "Items", "Item");
 		component.CreateRandomElement(randomList, "Axe", 3);
 		component.CreateRandomElement(randomList, "Crowbar", 3);
-		component.CreateRandomElement(randomList, "Shovel", 3);
 		component.CreateRandomElement(randomList, "Sword", 3);
 		randomList = component.CreateRandomList("Melee3", "Items", "Item");
 		component.CreateRandomElement(randomList, "Sledgehammer", 3);
@@ -233,7 +232,6 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Wrench", 3);
 		randomList = component.CreateRandomList("Tool2", "Items", "Item");
 		component.CreateRandomElement(randomList, "MiniFridge", 3);
-		component.CreateRandomElement(randomList, "Shovel", 3);
 		component.CreateRandomElement(randomList, "FriendPhone", 3);
 		component.CreateRandomElement(randomList, "OilContainer", 3);
 		randomList = component.CreateRandomList("Tool3", "Items", "Item");
@@ -405,6 +403,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "WaterPistol", 3);
 		component.CreateRandomElement(randomList, "LeafBlower", 3);
 		component.CreateRandomElement(randomList, "FireExtinguisher", 3);
+		component.CreateRandomElement(randomList, "Necronomicon", 3);
 		randomList = component.CreateRandomList("ShopkeeperSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Food", 5);
 		component.CreateRandomElement(randomList, "Medical2", 5);
@@ -422,6 +421,8 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Tool3", 1);
 		randomList = component.CreateRandomList("DrugDealerSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Drugs", 3);
+		randomList = component.CreateRandomList("ClerkSpecialInv", "Items", "Item");
+		component.CreateRandomElement(randomList, "Food", 5);
 		randomList = component.CreateRandomList("BartenderSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Alcohol", 3);
 		component.CreateRandomElement(randomList, "Cocktail", 3);

@@ -26,6 +26,8 @@ namespace Light2D
 
 		public bool rogueLight;
 
+		public bool bulletChanges;
+
 		protected override void Start()
 		{
 			base.Start();
@@ -62,7 +64,7 @@ namespace Light2D
 
 		protected override void UpdateMeshData(bool forceUpdate = false)
 		{
-			if (forceUpdate || this.mustForceUpdate || this.rogueLight)
+			if (forceUpdate || this.mustForceUpdate || this.rogueLight || this.bulletChanges)
 			{
 				Matrix4x4 localToWorldMatrix = this.tr.localToWorldMatrix;
 				this._modelMatrix = localToWorldMatrix;
@@ -70,9 +72,8 @@ namespace Light2D
 				this._oldLightShape = this.Shape;
 				this.UpdatePosition();
 				this._isMeshDirty = true;
-				this.mustForceUpdate = false;
 			}
-			if (this.animatedLight || forceUpdate || this.alphaChanged)
+			if (this.animatedLight || forceUpdate || this.alphaChanged || this.mustForceUpdate)
 			{
 				this.UpdateColor();
 				if (!this.animatedSimple)
@@ -81,6 +82,7 @@ namespace Light2D
 				}
 				this._oldColor = this.Color;
 				this.alphaChanged = false;
+				this.mustForceUpdate = false;
 			}
 			if (this.Sprite != this._oldSprite || forceUpdate)
 			{

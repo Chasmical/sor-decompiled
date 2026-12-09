@@ -28,18 +28,26 @@ public class ObjectMouseBox : MonoBehaviour
 
 	private IEnumerator WaitToSetup()
 	{
-		while (this.objectReal == null)
+		while (this.objectReal == null && !this.gc.loadCompleteReally)
 		{
 			this.objectReal = base.transform.parent.GetComponent<ObjectReal>();
 			yield return null;
 		}
-		this.objectSprite = this.objectReal.objectSprite;
-		this.objectSprite.hasObjectMouseBox = true;
-		this.objectSprite.objectMouseBox = this;
-		this.tr.position = new Vector3(this.objectReal.tr.position.x, this.objectReal.tr.position.y, -9.5f);
-		if (this.objectReal.gc.consoleVersion)
+		if (this.objectReal != null)
 		{
-			base.gameObject.SetActive(false);
+			this.objectSprite = this.objectReal.objectSprite;
+			this.objectSprite.hasObjectMouseBox = true;
+			this.objectSprite.objectMouseBox = this;
+			this.tr.position = new Vector3(this.objectReal.tr.position.x, this.objectReal.tr.position.y, -9.5f);
+			if (this.objectReal.gc.consoleVersion)
+			{
+				base.gameObject.SetActive(false);
+			}
+		}
+		else
+		{
+			Debug.LogError("MouseBox Error (Parent): " + this.tr.parent);
+			Debug.LogError("MouseBox Error (Parent's Parent): " + this.tr.parent.transform.parent);
 		}
 		yield break;
 	}

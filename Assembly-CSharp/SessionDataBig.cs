@@ -305,6 +305,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<int> joystickAssignments;
 
+	public InvItemLight storedItem;
+
 	public int totalDeaths;
 
 	public int totalWins;

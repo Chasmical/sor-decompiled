@@ -89,7 +89,7 @@ public class ExitPoint : ObjectReal
 						this.gc.playerAgent.objectMult.CallCmdDemoOver();
 					}
 				}
-				else
+				else if (!this.gc.menuGUI.endedGame)
 				{
 					myAgent.finishedLevelImmediate = true;
 					if (myAgent.possessing)

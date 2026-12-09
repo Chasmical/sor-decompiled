@@ -84,6 +84,8 @@ public class InvItemLight
 
 	public bool noCountText;
 
+	public bool doesNoDamage;
+
 	public bool rapidFire;
 
 	public bool shortRangeProjectile;

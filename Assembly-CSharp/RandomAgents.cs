@@ -53,16 +53,19 @@ public class RandomAgents
 		randomList = component.CreateRandomList("ParkAgent", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Hobo", 7);
 		component.CreateRandomElement(randomList, "DrugDealer", 2);
+		component.CreateRandomElement(randomList, "OfficeDrone", 1);
 		component.CreateRandomElement(randomList, "Gorilla", 1);
 		component.CreateRandomElement(randomList, "Vampire", 1);
 		randomList = component.CreateRandomList("ParkHomeAgent", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Cannibal", 12);
 		component.CreateRandomElement(randomList, "Vampire", 3);
 		component.CreateRandomElement(randomList, "Gorilla", 3);
+		component.CreateRandomElement(randomList, "OfficeDrone", 3);
 		randomList = component.CreateRandomList("UptownHomeAgent", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "UpperCruster", 12);
 		component.CreateRandomElement(randomList, "Vampire", 3);
 		component.CreateRandomElement(randomList, "Mafia", 3);
+		component.CreateRandomElement(randomList, "OfficeDrone", 5);
 		randomList = component.CreateRandomList("CaveAgent", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Cannibal", 3);
 		component.CreateRandomElement(randomList, "Gorilla", 3);
@@ -83,6 +86,7 @@ public class RandomAgents
 		component.CreateRandomElement(randomList, "Scientist", 5);
 		component.CreateRandomElement(randomList, "Doctor", 5);
 		component.CreateRandomElement(randomList, "Mafia", 5);
+		component.CreateRandomElement(randomList, "OfficeDrone", 5);
 		randomList = component.CreateRandomList("HideoutAgent", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "DrugDealer", 3);
 		component.CreateRandomElement(randomList, "Gangbanger", 3);

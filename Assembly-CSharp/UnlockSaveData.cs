@@ -10,6 +10,8 @@ public class UnlockSaveData
 
 	public List<string> customCharacterSlots = new List<string>();
 
+	public InvItemLight storedItem;
+
 	public int totalDeaths;
 
 	public int totalWins;

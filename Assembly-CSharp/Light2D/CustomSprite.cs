@@ -49,6 +49,8 @@ namespace Light2D
 
 		protected Transform tr;
 
+		public bool didEnable;
+
 		public bool IsPartOfStaticBatch
 		{
 			get
@@ -59,30 +61,37 @@ namespace Light2D
 
 		protected virtual void OnEnable()
 		{
-			this._colors = new Color[4];
-			this._uv1 = new Vector2[4];
-			this._uv0 = new Vector2[4];
-			this._vertices = new Vector3[4];
-			this._triangles = new int[] { 2, 1, 0, 1, 2, 3 };
-			this._meshRenderer = base.GetComponent<MeshRenderer>();
-			this._meshFilter = base.GetComponent<MeshFilter>();
-			if (this._meshRenderer == null)
+			if (!this.didEnable)
 			{
-				this._meshRenderer = base.gameObject.AddComponent<MeshRenderer>();
-				Renderer meshRenderer = this._meshRenderer;
-				bool flag = false;
-				this._meshRenderer.receiveShadows = flag;
-				meshRenderer.castShadows = flag;
+				if (Application.isPlaying)
+				{
+					this.didEnable = true;
+				}
+				this._colors = new Color[4];
+				this._uv1 = new Vector2[4];
+				this._uv0 = new Vector2[4];
+				this._vertices = new Vector3[4];
+				this._triangles = new int[] { 2, 1, 0, 1, 2, 3 };
+				this._meshRenderer = base.GetComponent<MeshRenderer>();
+				this._meshFilter = base.GetComponent<MeshFilter>();
+				if (this._meshRenderer == null)
+				{
+					this._meshRenderer = base.gameObject.AddComponent<MeshRenderer>();
+					Renderer meshRenderer = this._meshRenderer;
+					bool flag = false;
+					this._meshRenderer.receiveShadows = flag;
+					meshRenderer.castShadows = flag;
+				}
+				if (this._meshFilter == null)
+				{
+					this._meshFilter = base.gameObject.AddComponent<MeshFilter>();
+				}
+				this.TryReleaseMesh();
+				this._meshFilter.sharedMesh = (this._mesh = new Mesh());
+				this._mesh.MarkDynamic();
+				this._mesh.name = "Generated Mesh (DONT change it)";
+				this.tr = base.transform;
 			}
-			if (this._meshFilter == null)
-			{
-				this._meshFilter = base.gameObject.AddComponent<MeshFilter>();
-			}
-			this.TryReleaseMesh();
-			this._meshFilter.sharedMesh = (this._mesh = new Mesh());
-			this._mesh.MarkDynamic();
-			this._mesh.name = "Generated Mesh (DONT change it)";
-			this.tr = base.transform;
 			this.UpdateMeshData(true);
 		}
 

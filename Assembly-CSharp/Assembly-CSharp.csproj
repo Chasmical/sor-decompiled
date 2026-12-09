@@ -190,6 +190,7 @@
     <Compile Include="bulletStatus.cs" />
     <Compile Include="Bush.cs" />
     <Compile Include="ButtonHelper.cs" />
+    <Compile Include="buttonType.cs" />
     <Compile Include="CameraHelper.cs" />
     <Compile Include="CameraScript.cs" />
     <Compile Include="Campfire.cs" />

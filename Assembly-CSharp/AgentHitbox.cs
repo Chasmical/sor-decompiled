@@ -3209,13 +3209,25 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
 					{
-						this.agent.movement.KnockBackBump(agent, 1.5f, agent);
-						agent.movement.KnockBackBump(this.agent, 10f, this.agent);
+						if (!this.agent.tempDontMove)
+						{
+							this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+						}
+						if (!agent.tempDontMove)
+						{
+							agent.movement.KnockBackBump(this.agent, 10f, this.agent);
+						}
 					}
 					else
 					{
-						this.agent.movement.KnockBackBump(agent, 1.5f, agent);
-						agent.movement.KnockBackBump(this.agent, 1.5f, this.agent);
+						if (!this.agent.tempDontMove)
+						{
+							this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+						}
+						if (!agent.tempDontMove)
+						{
+							agent.movement.KnockBackBump(this.agent, 1.5f, this.agent);
+						}
 					}
 				}
 			}

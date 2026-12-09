@@ -12,6 +12,8 @@ public class GoalLockpickDoorReal : Goal
 	public override void Activate()
 	{
 		base.Activate();
+		this.agent.goalDetails.goalTimer = 0f;
+		this.agent.goalDetails.goalTimer2 = 0f;
 	}
 
 	public override void Process()

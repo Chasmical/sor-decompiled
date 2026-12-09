@@ -128,4 +128,6 @@ public class Quest
 	public ChooseQuestButton chooseQuestButton2;
 
 	public int questNum;
+
+	public int extraVar;
 }

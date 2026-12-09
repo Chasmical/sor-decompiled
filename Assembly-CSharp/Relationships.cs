@@ -1614,20 +1614,36 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.agentName == "Slave" && otherAgent.agentName == "Slavemaster" && otherAgent.startingChunk == this.agent.startingChunk && this.agent.startingChunk != 0)
 		{
-			this.SetRelInitial(otherAgent, "Submissive");
-			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
-			if (!this.agent.slaveOwners.Contains(otherAgent) && this.gc.serverPlayer)
+			bool flag = false;
+			if (this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 			{
-				this.agent.slaveOwners.Add(otherAgent);
+				flag = true;
+			}
+			if (flag)
+			{
+				this.SetRelInitial(otherAgent, "Submissive");
+				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+				if (!this.agent.slaveOwners.Contains(otherAgent) && this.gc.serverPlayer)
+				{
+					this.agent.slaveOwners.Add(otherAgent);
+				}
 			}
 		}
 		if (this.agent.agentName == "Slavemaster" && otherAgent.agentName == "Slave" && otherAgent.startingChunk == this.agent.startingChunk && this.agent.startingChunk != 0)
 		{
-			this.SetRelInitial(otherAgent, "Aligned");
-			otherAgent.relationships.SetRelInitial(this.agent, "Submissive");
-			if (!otherAgent.slaveOwners.Contains(this.agent) && this.gc.serverPlayer)
+			bool flag2 = false;
+			if (otherAgent.inventory.equippedArmorHead != null && otherAgent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 			{
-				otherAgent.slaveOwners.Add(this.agent);
+				flag2 = true;
+			}
+			if (flag2)
+			{
+				this.SetRelInitial(otherAgent, "Aligned");
+				otherAgent.relationships.SetRelInitial(this.agent, "Submissive");
+				if (!otherAgent.slaveOwners.Contains(this.agent) && this.gc.serverPlayer)
+				{
+					otherAgent.slaveOwners.Add(this.agent);
+				}
 			}
 		}
 		if (this.agent.agentName == "Gangbanger")
@@ -1750,17 +1766,17 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.agentName == "Hologram" && otherAgent.isPlayer == 0)
 		{
-			bool flag = true;
+			bool flag3 = true;
 			List<Agent> playerAgentList = this.gc.playerAgentList;
 			for (int i = 0; i < playerAgentList.Count; i++)
 			{
 				string rel = otherAgent.relationships.GetRel(playerAgentList[i]);
 				if (rel == "Aligned" || rel == "Loyal" || rel == "Submissive")
 				{
-					flag = false;
+					flag3 = false;
 				}
 			}
-			if (flag)
+			if (flag3)
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1833,20 +1849,20 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
 		{
-			bool flag2 = false;
+			bool flag4 = false;
 			if (otherAgent.choseSecretHate && otherAgent.hasSecretHate)
 			{
-				flag2 = true;
+				flag4 = true;
 			}
 			else if (otherAgent.choseSecretHate && !otherAgent.hasSecretHate)
 			{
-				flag2 = false;
+				flag4 = false;
 			}
 			else if (!otherAgent.choseSecretHate && this.gc.percentChance(10))
 			{
-				flag2 = true;
+				flag4 = true;
 			}
-			if (flag2 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (flag4 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				otherAgent.relationships.SetSecretHate(this.agent);
 				otherAgent.choseSecretHate = true;
@@ -1980,7 +1996,7 @@ public class Relationships : MonoBehaviour
 			else if (num2 == 1f && !myRel.saidStrike1)
 			{
 				myRel.saidStrike1 = true;
-				if (this.gc.loadComplete && this.agent.isPlayer == 0 && !otherAgent.justSpawned && !this.agent.justSpawned && !this.agent.objectAgent && this.agent.mostRecentGoalCode != goalType.Battle)
+				if (this.gc.loadComplete && this.agent.isPlayer == 0 && !otherAgent.justSpawned && !this.agent.justSpawned && !this.agent.objectAgent && !otherAgent.settingRelsLate && this.agent.mostRecentGoalCode != goalType.Battle)
 				{
 					if (!this.agent.SomeoneSaying("Strike1") && !this.agent.currentlySettingUpStats && !otherAgent.currentlySettingUpStats && !this.resettingAllRelationships)
 					{
@@ -2010,7 +2026,7 @@ public class Relationships : MonoBehaviour
 				if (this.gc.loadComplete && myRel.annoyedCountdown == 10f && !myRel.saidStrike2)
 				{
 					myRel.saidStrike2 = true;
-					if (this.agent.isPlayer == 0 && !otherAgent.justSpawned && !this.agent.justSpawned && !this.agent.objectAgent && this.agent.mostRecentGoalCode != goalType.Battle)
+					if (this.agent.isPlayer == 0 && !otherAgent.justSpawned && !this.agent.justSpawned && !this.agent.objectAgent && !otherAgent.settingRelsLate && this.agent.mostRecentGoalCode != goalType.Battle)
 					{
 						if (!this.agent.SomeoneSaying("Strike2") && !this.agent.SomeoneSaying("Strike2Owner") && !this.agent.SomeoneSaying("AnnoyedGetOut") && !this.agent.currentlySettingUpStats && !otherAgent.currentlySettingUpStats && !this.resettingAllRelationships && !this.agent.objectMultExtra.hidden)
 						{
@@ -2862,7 +2878,7 @@ public class Relationships : MonoBehaviour
 		return this.curTeamSize;
 	}
 
-	public int FindThreat(Agent otherAgent)
+	public int FindThreat(Agent otherAgent, bool doingCalculation)
 	{
 		float num = 0f;
 		float num2 = 1f;
@@ -2871,10 +2887,11 @@ public class Relationships : MonoBehaviour
 		num2 += (float)teamSize * 1.5f;
 		num += (float)teamSize2 * 1.5f;
 		float num3 = num + num2;
-		return (int)(num / num3 * 100f);
+		int num4 = (int)(num / num3 * 100f);
+		return otherAgent.DetermineLuck(num4, "FindThreat", doingCalculation);
 	}
 
-	public int FindAskPercentage(Agent otherAgent)
+	public int FindAskPercentage(Agent otherAgent, bool doingCalculation)
 	{
 		float num = 0f;
 		switch (this.GetRelCode(otherAgent))
@@ -2889,7 +2906,8 @@ public class Relationships : MonoBehaviour
 			num = 50f;
 			break;
 		}
-		return (int)num;
+		int num2 = (int)num;
+		return otherAgent.DetermineLuck(num2, "FindAskPercentage", doingCalculation);
 	}
 
 	public void ProtectOwned(Agent otherAgent, Relationship myRelationship)
@@ -3472,7 +3490,7 @@ public class Relationships : MonoBehaviour
 			else if (ownCheckType != "Door")
 			{
 				relStatus relTypeCode3 = this.RelList2[otherAgent.agentID].relTypeCode;
-				if (((this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && (this.agent.startingChunk == num2 || this.agent.ownerID > 1000)) || (this.agent.enforcer && !otherAgent.aboveTheLaw && !otherAgent.upperCrusty)) && relTypeCode3 != relStatus.Aligned && relTypeCode3 != relStatus.Loyal)
+				if (((this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && (this.agent.startingChunk == num2 || this.agent.ownerID > 1000)) || (this.agent.enforcer && !otherAgent.aboveTheLaw && !otherAgent.upperCrusty) || (this.agent.enforcer && num == 888)) && relTypeCode3 != relStatus.Aligned && relTypeCode3 != relStatus.Loyal)
 				{
 					bool flag11 = false;
 					bool flag12 = false;
@@ -3522,7 +3540,7 @@ public class Relationships : MonoBehaviour
 							else
 							{
 								bool flag13 = false;
-								if (this.agent.enforcer && this.agent.guardingSomething && objectReal != null && objectReal.objectName == "PowerBox")
+								if (this.agent.enforcer && this.agent.guardingSomething && objectReal != null && (objectReal.objectName == "PowerBox" || objectReal.objectName == "ATMMachine"))
 								{
 									flag13 = true;
 								}

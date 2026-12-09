@@ -275,7 +275,8 @@ public class Gun : MonoBehaviour
 				}
 				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off" && bulletType != bulletStatus.ResearchGun)
 				{
-					if (this.gc.percentChance((num4 + 1 + num5) * 25) && i == 0)
+					int num6 = (num4 + 1 + num5) * 25;
+					if (this.gc.percentChance(num6) && i == 0)
 					{
 						playfieldObject = this.agent.movement.FindAimTarget();
 					}
@@ -419,29 +420,29 @@ public class Gun : MonoBehaviour
 					}
 				}
 			}
-			float num6 = bullet.tr.eulerAngles.z;
-			float num7 = (float)((4 - (num4 + 1 + num5)) * 4);
-			num6 += global::UnityEngine.Random.Range(-num7, num7);
+			float num7 = bullet.tr.eulerAngles.z;
+			float num8 = (float)((4 - (num4 + 1 + num5)) * 4);
+			num7 += global::UnityEngine.Random.Range(-num8, num8);
 			if (this.agent.killerRobot)
 			{
-				num6 = bullet.tr.rotation.z;
+				num7 = bullet.tr.rotation.z;
 			}
 			if (bulletType == bulletStatus.Shotgun)
 			{
-				float num8 = bullet.tr.eulerAngles.z;
+				float num9 = bullet.tr.eulerAngles.z;
 				if (i == 0)
 				{
-					num8 += (float)global::UnityEngine.Random.Range(-2, 2);
+					num9 += (float)global::UnityEngine.Random.Range(-2, 2);
 				}
 				else if (i == 1)
 				{
-					num8 += (float)global::UnityEngine.Random.Range(-4, -2);
+					num9 += (float)global::UnityEngine.Random.Range(-4, -2);
 				}
 				else if (i == 2)
 				{
-					num8 += (float)global::UnityEngine.Random.Range(2, 4);
+					num9 += (float)global::UnityEngine.Random.Range(2, 4);
 				}
-				bullet.movement.RotateToAngleTransform(num8);
+				bullet.movement.RotateToAngleTransform(num9);
 				list.Add(bullet);
 			}
 			bullet.movement.MoveForwardTransform(0.32f);
@@ -481,7 +482,10 @@ public class Gun : MonoBehaviour
 		}
 		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")))
 		{
-			this.gc.mainGUI.invInterface.DirtySlots();
+			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
+			{
+				this.gc.mainGUI.invInterface.DirtySlots();
+			}
 			myWeapon.invItemCount -= numBullets;
 			if (myWeapon.invItemCount <= 0)
 			{
@@ -1317,7 +1321,7 @@ public class Gun : MonoBehaviour
 		this.heldFire = false;
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			if (this.gc.playerControl.keyCheck("Attack", this.agent) && !this.agent.ghost)
+			if (this.gc.playerControl.keyCheck(buttonType.Attack, this.agent) && !this.agent.ghost)
 			{
 				flag = true;
 				this.holdingAttack = false;
@@ -1332,12 +1336,12 @@ public class Gun : MonoBehaviour
 				this.holdingAttack = false;
 				this.mainGUI.invInterface.justThrewItem = false;
 			}
-			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.holdingAttack && !this.mainGUI.showingTarget && this.gc.playerControl.keyCheckHeld("Attack", this.agent))
+			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.holdingAttack && !this.mainGUI.showingTarget && this.gc.playerControl.keyCheckHeld(buttonType.Attack, this.agent))
 			{
 				this.heldFire = true;
 				flag = true;
 			}
-			if (this.agent.agentInvDatabase.equippedSpecialAbility != null && this.agent.agentInvDatabase.equippedSpecialAbility.isWeapon && this.gc.playerControl.keyCheck("SpecialAbility", this.agent) && !this.agent.ghost)
+			if (this.agent.agentInvDatabase.equippedSpecialAbility != null && this.agent.agentInvDatabase.equippedSpecialAbility.isWeapon && this.gc.playerControl.keyCheck(buttonType.SpecialAbility, this.agent) && !this.agent.ghost)
 			{
 				flag = true;
 				this.holdingAttack = false;
@@ -1420,11 +1424,11 @@ public class Gun : MonoBehaviour
 		}
 		if (!this.agent.ghost && this.agent.controllerType != "Keyboard" && !this.mainGUI.showingInterface)
 		{
-			if (this.mainGUI.invInterface.thrownItem != null && this.gc.playerControl.keyCheck("Interact", this.agent))
+			if (this.mainGUI.invInterface.thrownItem != null && this.gc.playerControl.keyCheck(buttonType.Interact, this.agent))
 			{
 				this.ThrowItem();
 			}
-			if (this.agent.target != null && !this.agent.mainGUI.showingInterface && this.gc.playerControl.keyCheck("Interact", this.agent) && !this.agent.mainGUI.justClosedInventory && !this.agent.worldSpaceGUI.justClosedObjectButtons)
+			if (this.agent.target != null && !this.agent.mainGUI.showingInterface && this.gc.playerControl.keyCheck(buttonType.Interact, this.agent) && !this.agent.mainGUI.justClosedInventory && !this.agent.worldSpaceGUI.justClosedObjectButtons)
 			{
 				this.TargetObject();
 				this.mainGUI.invInterface.TargetAnywhere(this.agent.target.tr.position, true);

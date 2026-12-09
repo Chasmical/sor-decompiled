@@ -110,6 +110,10 @@ public class SpawnerFloor : Spawner
 					num5 = 66;
 					floorMaterialType = floorMaterialType.Checkerboard;
 					break;
+				case "Checkerboard2":
+					num5 = 1356;
+					floorMaterialType = floorMaterialType.Checkerboard2;
+					break;
 				case "OfficeFloor":
 					num5 = 456;
 					floorMaterialType = floorMaterialType.OfficeFloor;
@@ -295,7 +299,7 @@ public class SpawnerFloor : Spawner
 					break;
 				}
 				case "ConveyorBelt":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(base.transform.parent.GetComponent<Chunk>().description == "Mall")))
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme < 3 || !(base.transform.parent.GetComponent<Chunk>().description == "Mall")))
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -326,6 +330,10 @@ public class SpawnerFloor : Spawner
 					num5 = 712;
 					this.tileInfo.tileArray[num, num2].arenaFloor = true;
 					break;
+				case "BrickIndoor":
+					num5 = 1376;
+					floorMaterialType = floorMaterialType.BrickIndoor;
+					break;
 				case "ClearFloor":
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
@@ -333,7 +341,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0C6C:
+				IL_0CB0:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (this.ownedByID != 55)
@@ -377,7 +385,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0C6C;
+				goto IL_0CB0;
 			}
 		}
 		this.spawned = true;
@@ -422,26 +430,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_1219;
+							goto IL_125D;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_1219;
+							goto IL_125D;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_1219;
+							goto IL_125D;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_1219;
+							goto IL_125D;
 						}
 					}
 					text2 = "S";
-					IL_1219:
+					IL_125D:
 					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

@@ -161,16 +161,27 @@ public class LightTemp : MonoBehaviour
 	public void SetupLight()
 	{
 		this.wallsBlock = false;
+		bool flag = false;
 		if (this.animator != null)
 		{
 			this.animator.enabled = true;
 		}
-		this.fancyLight.transform.localPosition = Vector3.zero;
+		if (this.fancyLight != null)
+		{
+			flag = true;
+			this.fancyLight.transform.localPosition = Vector3.zero;
+			this.fancyLight.mustForceUpdate = false;
+			this.fancyLight.animatedLight = false;
+			this.fancyLight.animatedSimple = false;
+			this.fancyLight.alphaChanged = false;
+			this.fancyLight.rogueLight = false;
+			this.fancyLight.bulletChanges = false;
+		}
 		string text = this.lightType;
 		switch (text)
 		{
 		case "Lamp":
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.wallsBlock = true;
 			}
@@ -190,13 +201,13 @@ public class LightTemp : MonoBehaviour
 			break;
 		case "BulletGhostBlaster":
 			this.animator.Play("GhostBlasterLight");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "Explosion":
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.wallsBlock = true;
 				this.fancyLight.animatedLight = true;
@@ -204,7 +215,7 @@ public class LightTemp : MonoBehaviour
 			this.animator.Play("Explosion");
 			break;
 		case "GunFlash":
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.wallsBlock = true;
 				this.fancyLight.animatedLight = true;
@@ -213,60 +224,60 @@ public class LightTemp : MonoBehaviour
 			break;
 		case "Fire":
 			this.animator.Play("FireStart");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "BulletTranquilizer":
 			this.animator.Play("ShotgunBullet");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "BulletDart":
 			this.animator.Play("ShotgunBullet");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "BulletShrink":
 			this.animator.Play("Bullet");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "BulletFreezeRay":
 			this.animator.Play("Bullet");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "BulletTaser":
 			this.animator.Play("ShotgunBullet");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		case "BulletWaterPistol":
 			this.animator.Play("ShotgunBullet");
-			if (this.fancyLight != null)
+			if (flag)
 			{
 				this.fancyLight.animatedLight = true;
 			}
 			break;
 		}
 		this.tr.localScale = Vector3.one;
-		if (this.fancyLight != null)
+		if (flag)
 		{
 			base.StartCoroutine(this.LateLight());
 		}
-		if (!this.wallsBlock && this.fancyLight != null)
+		if (!this.wallsBlock && flag)
 		{
 			base.StartCoroutine(this.SetNoWallCollisions());
 		}

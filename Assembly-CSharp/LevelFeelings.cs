@@ -530,7 +530,12 @@ public class LevelFeelings : MonoBehaviour
 				vector = this.gc.tileInfo.FindRandLocationGeneral();
 			}
 			while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
-			string text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
+			string text = string.Empty;
+			do
+			{
+				text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
+			}
+			while (text == string.Empty || text == "OfficeDrone");
 			Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
 			agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 			agent.lowerItemChance = true;
@@ -767,6 +772,11 @@ public class LevelFeelings : MonoBehaviour
 			}
 			if (((deadList >= 10 || itemList > 10) && butlerBots == 0) || ((deadList >= 20 || itemList >= 20) && butlerBots == 1) || ((deadList >= 30 || itemList >= 30) && butlerBots == 2) || ((deadList >= 40 || itemList >= 40) && butlerBots == 3))
 			{
+				if (butlerBots == 0)
+				{
+					this.gc.spawnerMain.SpawnButlerBot();
+					butlerBots++;
+				}
 				this.gc.spawnerMain.SpawnButlerBot();
 				butlerBots++;
 			}

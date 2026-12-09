@@ -179,6 +179,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool noCountText;
 
+	public bool doesNoDamage;
+
 	public int rechargeAmount;
 
 	public int treasureVal;
@@ -392,6 +394,17 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.healthChange = 5;
+			this.shadowOffset = 1;
+			break;
+		case "HotFud":
+			this.LoadItemSprite("HotFud");
+			this.itemType = "Food";
+			this.Categories.Add("Food");
+			this.hierarchy = 0f;
+			this.itemValue = 15;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.healthChange = 15;
 			this.shadowOffset = 1;
 			break;
 		case "FirstAidKit":
@@ -2102,6 +2115,7 @@ public class InvItem : IComparable<InvItem>
 			this.dontSelectNPC = true;
 			this.shadowOffset = 2;
 			this.gunKnockback = 5;
+			this.doesNoDamage = true;
 			break;
 		case "Flamethrower":
 			this.LoadItemSprite("Flamethrower");
@@ -2140,6 +2154,7 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 2;
 			this.gunKnockback = 15;
 			this.thiefCantSteal = true;
+			this.doesNoDamage = true;
 			break;
 		case "GhostBlaster":
 			this.LoadItemSprite("GhostBlaster");
@@ -2157,6 +2172,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 2;
+			this.doesNoDamage = true;
 			break;
 		case "GuidedMissileLauncher":
 			this.LoadItemSprite("NoImage");
@@ -2192,6 +2208,7 @@ public class InvItem : IComparable<InvItem>
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 3;
 			this.gunKnockback = 10;
+			this.doesNoDamage = true;
 			break;
 		case "MachineGun":
 			this.LoadItemSprite("MachineGun");
@@ -2262,6 +2279,7 @@ public class InvItem : IComparable<InvItem>
 			this.characterExclusiveSpecificCharacter = "Scientist";
 			this.notInLoadoutMachine = true;
 			this.noCountText = true;
+			this.doesNoDamage = true;
 			break;
 		case "RocketLauncher":
 			this.LoadItemSprite("RocketLauncher");
@@ -2337,6 +2355,7 @@ public class InvItem : IComparable<InvItem>
 			this.thiefCantSteal = true;
 			this.shadowOffset = 2;
 			this.gunKnockback = 15;
+			this.doesNoDamage = true;
 			break;
 		case "SniperRifle":
 			this.LoadItemSprite("SniperRifle");
@@ -2375,6 +2394,7 @@ public class InvItem : IComparable<InvItem>
 			this.cantDropSpecificCharacter = "Slavemaster";
 			this.characterExclusiveSpecificCharacter = "Slavemaster";
 			this.notInLoadoutMachine = true;
+			this.doesNoDamage = true;
 			break;
 		case "TranquilizerGun":
 			this.LoadItemSprite("TranquilizerGun");
@@ -2393,6 +2413,7 @@ public class InvItem : IComparable<InvItem>
 			this.dontAutomaticallySelect = true;
 			this.thiefCantSteal = true;
 			this.shadowOffset = 2;
+			this.doesNoDamage = true;
 			break;
 		case "WaterPistol":
 			this.LoadItemSprite("WaterPistol");
@@ -2414,6 +2435,7 @@ public class InvItem : IComparable<InvItem>
 			this.cantBeCloned = true;
 			this.noRefills = true;
 			this.notInLoadoutMachine = true;
+			this.doesNoDamage = true;
 			break;
 		case "Axe":
 			this.LoadItemSprite("Axe");

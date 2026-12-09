@@ -169,6 +169,7 @@ public class ObjectInfo : MonoBehaviour
 		}
 		this.canvas.overrideSorting = true;
 		this.canvas.sortingOrder = -3;
+		this.gc.objectInfoListAll.Add(this);
 	}
 
 	private IEnumerator CheckDistance()
@@ -184,15 +185,35 @@ public class ObjectInfo : MonoBehaviour
 		yield break;
 	}
 
+	public void SetupForDestroy()
+	{
+		this.canvasGroup.alpha = 0f;
+		this.textCanvasGroup.alpha = 0f;
+		this.textCanvasGroup2.alpha = 0f;
+		this.curScale = this.curScale;
+		this.curPosY = -0.14f;
+	}
+
 	public void DestroyMe()
 	{
-		this.playfieldObject.objectInfo[this.myAgent.isPlayer - 1] = null;
-		if (this.playfieldObject.objectInfo[0] == null && this.playfieldObject.objectInfo[1] == null && this.playfieldObject.objectInfo[2] == null && this.playfieldObject.objectInfo[3] == null)
+		try
 		{
-			this.playfieldObject.showingObjectInfo = false;
+			this.playfieldObject.objectInfo[this.myAgent.isPlayer - 1] = null;
+			if (this.playfieldObject.objectInfo[0] == null && this.playfieldObject.objectInfo[1] == null && this.playfieldObject.objectInfo[2] == null && this.playfieldObject.objectInfo[3] == null)
+			{
+				this.playfieldObject.showingObjectInfo = false;
+			}
+		}
+		catch
+		{
 		}
 		this.gc.objectInfoList.Remove(this);
 		base.gameObject.Recycle();
+	}
+
+	private void OnDestroy()
+	{
+		this.gc.objectInfoListAll.Remove(this);
 	}
 
 	private void LateUpdate()
@@ -503,11 +524,7 @@ public class ObjectInfo : MonoBehaviour
 			}
 			if (this.canvasGroup.alpha <= 0f)
 			{
-				this.canvasGroup.alpha = 0f;
-				this.textCanvasGroup.alpha = 0f;
-				this.textCanvasGroup2.alpha = 0f;
-				this.curScale = this.curScale;
-				this.curPosY = -0.14f;
+				this.SetupForDestroy();
 				this.DestroyMe();
 			}
 		}

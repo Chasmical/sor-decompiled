@@ -396,6 +396,8 @@ public class GameController : MonoBehaviour
 
 	public List<Danger> dangerList = new List<Danger>();
 
+	public List<Danger> dangerListNoCollider = new List<Danger>();
+
 	public List<SoundHelper> soundHelperList = new List<SoundHelper>();
 
 	public List<Fire> firesList = new List<Fire>();
@@ -407,6 +409,8 @@ public class GameController : MonoBehaviour
 	public List<GameObject> floorDecalsList = new List<GameObject>();
 
 	public List<ObjectInfo> objectInfoList = new List<ObjectInfo>();
+
+	public List<ObjectInfo> objectInfoListAll = new List<ObjectInfo>();
 
 	public List<StatusText> statusTextList = new List<StatusText>();
 
@@ -3193,7 +3197,7 @@ public class GameController : MonoBehaviour
 		}
 		else
 		{
-			bool flag = this.challenges.Contains("QuickGame");
+			bool flag = this.sessionDataBig.challenges.Contains("QuickGame");
 			switch (this.sessionDataBig.curLevel)
 			{
 			case 1:
@@ -3349,7 +3353,7 @@ public class GameController : MonoBehaviour
 				this.floorName = this.nameDB.GetName("Floor6Name", "Interface");
 				break;
 			}
-			if (this.challenges.Contains("NoSlums") || this.challenges.Contains("NoIndustrial") || this.challenges.Contains("NoPark") || this.challenges.Contains("NoDowntown") || this.challenges.Contains("NoUptown") || this.challenges.Contains("RandomLevelThemes"))
+			if (this.sessionDataBig.challenges.Contains("NoSlums") || this.sessionDataBig.challenges.Contains("NoIndustrial") || this.sessionDataBig.challenges.Contains("NoPark") || this.sessionDataBig.challenges.Contains("NoDowntown") || this.sessionDataBig.challenges.Contains("NoUptown") || this.sessionDataBig.challenges.Contains("RandomLevelThemes"))
 			{
 				this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
 			}
@@ -3517,6 +3521,49 @@ public class GameController : MonoBehaviour
 			}
 		}
 		return false;
+	}
+
+	public void ChangeStockPrice(string changeType)
+	{
+		if (changeType != null)
+		{
+			if (!(changeType == "Positive"))
+			{
+				if (!(changeType == "Negative"))
+				{
+					if (!(changeType == "Negative2"))
+					{
+						if (changeType == "Random")
+						{
+							this.sessionData.currentStockPrice *= this.Choose<float>(0.9f, 0.95f, new float[] { 1.05f, 1.1f, 1.1f, 1.15f });
+						}
+					}
+					else
+					{
+						this.sessionData.currentStockPrice *= 0.85f;
+					}
+				}
+				else
+				{
+					this.sessionData.currentStockPrice *= 0.95f;
+				}
+			}
+			else
+			{
+				this.sessionData.currentStockPrice *= 1.15f;
+			}
+		}
+	}
+
+	public void SetMainStockPrice()
+	{
+		this.sessionData.stockPrice = this.sessionData.currentStockPrice;
+	}
+
+	public int FindStockMoney(int myMoney)
+	{
+		float num = this.sessionData.stockPrice * (float)myMoney;
+		return (int)num;
 	}
 
 	public void ScreenShake(float time, float offset, Vector2 myPos, Agent myAgent)

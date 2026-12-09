@@ -126,6 +126,13 @@ public class SaveGame : MonoBehaviour
 		invItem.isSafeCombination = myItem.isSafeCombination;
 		invItem.notInLoadoutMachine = myItem.notInLoadoutMachine;
 		invItem.noCountText = myItem.noCountText;
+		try
+		{
+			invItem.doesNoDamage = myItem.doesNoDamage;
+		}
+		catch
+		{
+		}
 		invItem.rechargeAmount = myItem.rechargeAmount;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
@@ -282,6 +289,13 @@ public class SaveGame : MonoBehaviour
 		try
 		{
 			invItemLight.noCountText = myItem.noCountText;
+		}
+		catch
+		{
+		}
+		try
+		{
+			invItemLight.doesNoDamage = myItem.doesNoDamage;
 		}
 		catch
 		{
@@ -752,6 +766,14 @@ public class SaveGame : MonoBehaviour
 			saveGameData.shirtless = this.gc.sessionData.shirtless;
 			saveGameData.pantsless = this.gc.sessionData.pantsless;
 			saveGameData.scary = this.gc.sessionData.scary;
+			try
+			{
+				saveGameData.feelingLucky = this.gc.sessionData.feelingLucky;
+				saveGameData.feelingUnlucky = this.gc.sessionData.feelingUnlucky;
+			}
+			catch
+			{
+			}
 			saveGameData.confused = this.gc.sessionData.confused;
 			saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
 			saveGameData.hardToSeeFromDistance = this.gc.sessionData.hardToSeeFromDistance;
@@ -770,6 +792,13 @@ public class SaveGame : MonoBehaviour
 			saveGameData.critChance = this.gc.sessionData.critChance;
 			saveGameData.employerNum = this.gc.sessionData.employerNum;
 			saveGameData.debtAmount = this.gc.sessionData.debtAmount;
+			try
+			{
+				saveGameData.investment = this.gc.sessionData.investment;
+			}
+			catch
+			{
+			}
 			try
 			{
 				saveGameData.levelsGained = this.gc.sessionData.levelsGained;
@@ -862,6 +891,14 @@ public class SaveGame : MonoBehaviour
 			saveGameData.bigQuestCountTheme = this.gc.sessionData.bigQuestCountTheme;
 			saveGameData.gangbangersKilled = this.gc.sessionData.gangbangersKilled;
 			saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
+			try
+			{
+				saveGameData.stockPrice = this.gc.sessionData.stockPrice;
+				saveGameData.currentStockPrice = this.gc.sessionData.currentStockPrice;
+			}
+			catch
+			{
+			}
 			saveGameData.skinColor = new Color32Light[30];
 			saveGameData.hairColor = new Color32Light[30];
 			saveGameData.facialHairColor = new Color32Light[30];
@@ -1045,6 +1082,14 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.shirtless = saveGameData.shirtless;
 				this.gc.sessionData.pantsless = saveGameData.pantsless;
 				this.gc.sessionData.scary = saveGameData.scary;
+				try
+				{
+					this.gc.sessionData.feelingLucky = saveGameData.feelingLucky;
+					this.gc.sessionData.feelingUnlucky = saveGameData.feelingUnlucky;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.confused = saveGameData.confused;
 				try
 				{
@@ -1069,6 +1114,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.critChance = saveGameData.critChance;
 				this.gc.sessionData.employerNum = saveGameData.employerNum;
 				this.gc.sessionData.debtAmount = saveGameData.debtAmount;
+				try
+				{
+					this.gc.sessionData.investment = saveGameData.investment;
+				}
+				catch
+				{
+				}
 				try
 				{
 					this.gc.sessionData.levelsGained = saveGameData.levelsGained;
@@ -1155,6 +1207,14 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.bigQuestCountTheme = saveGameData.bigQuestCountTheme;
 				this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
 				this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
+				try
+				{
+					this.gc.sessionData.stockPrice = saveGameData.stockPrice;
+					this.gc.sessionData.currentStockPrice = saveGameData.currentStockPrice;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.skinColor = new Color32[30];
 				this.gc.sessionData.hairColor = new Color32[30];
 				this.gc.sessionData.facialHairColor = new Color32[30];
@@ -1342,6 +1402,14 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.shirtless[playerColor] = saveGameData.shirtless[loadedPlayerColor];
 					this.gc.sessionData.pantsless[playerColor] = saveGameData.pantsless[loadedPlayerColor];
 					this.gc.sessionData.scary[playerColor] = saveGameData.scary[loadedPlayerColor];
+					try
+					{
+						this.gc.sessionData.feelingLucky[playerColor] = saveGameData.feelingLucky[loadedPlayerColor];
+						this.gc.sessionData.feelingUnlucky[playerColor] = saveGameData.feelingUnlucky[loadedPlayerColor];
+					}
+					catch
+					{
+					}
 					this.gc.sessionData.confused[playerColor] = saveGameData.confused[loadedPlayerColor];
 					try
 					{
@@ -1366,6 +1434,13 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.critChance[playerColor] = saveGameData.critChance[loadedPlayerColor];
 					this.gc.sessionData.employerNum[playerColor] = saveGameData.employerNum[loadedPlayerColor];
 					this.gc.sessionData.debtAmount[playerColor] = saveGameData.debtAmount[loadedPlayerColor];
+					try
+					{
+						this.gc.sessionData.investment[playerColor] = saveGameData.investment[loadedPlayerColor];
+					}
+					catch
+					{
+					}
 					try
 					{
 						this.gc.sessionData.levelsGained[playerColor] = saveGameData.levelsGained[loadedPlayerColor];
@@ -1439,6 +1514,14 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
 					this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
 					this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
+					try
+					{
+						this.gc.sessionData.stockPrice = saveGameData.stockPrice;
+						this.gc.sessionData.currentStockPrice = saveGameData.currentStockPrice;
+					}
+					catch
+					{
+					}
 					this.gc.sessionData.bigQuest = saveGameData.bigQuest;
 					this.gc.sessionData.bigQuestStatusGame = saveGameData.bigQuestStatusGame;
 					this.gc.sessionData.bigQuestStatusTheme = saveGameData.bigQuestStatusTheme;

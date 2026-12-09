@@ -41,6 +41,12 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public bool assassinTargetExtra;
 
+	[SyncVar]
+	public bool offeredOfficeDrone;
+
+	[SyncVar]
+	public bool cantDoMoreTasks;
+
 	public void RevertAllVars()
 	{
 		this.NetworkgameCode = string.Empty;
@@ -55,6 +61,8 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworksecretWerewolf = false;
 		this.NetworkassassinTarget = false;
 		this.NetworkassassinTargetExtra = false;
+		this.NetworkofferedOfficeDrone = false;
+		this.NetworkcantDoMoreTasks = false;
 	}
 
 	private void UNetVersion()
@@ -217,6 +225,32 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public bool NetworkofferedOfficeDrone
+	{
+		get
+		{
+			return this.offeredOfficeDrone;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.offeredOfficeDrone, 4096U);
+		}
+	}
+
+	public bool NetworkcantDoMoreTasks
+	{
+		get
+		{
+			return this.cantDoMoreTasks;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.cantDoMoreTasks, 8192U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -238,6 +272,8 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.secretWerewolf);
 			writer.Write(this.assassinTarget);
 			writer.Write(this.assassinTargetExtra);
+			writer.Write(this.offeredOfficeDrone);
+			writer.Write(this.cantDoMoreTasks);
 			return true;
 		}
 		bool flag = false;
@@ -349,6 +385,24 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.Write(this.assassinTargetExtra);
 		}
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.offeredOfficeDrone);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.cantDoMoreTasks);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -372,6 +426,8 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.secretWerewolf = reader.ReadBoolean();
 			this.assassinTarget = reader.ReadBoolean();
 			this.assassinTargetExtra = reader.ReadBoolean();
+			this.offeredOfficeDrone = reader.ReadBoolean();
+			this.cantDoMoreTasks = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -422,6 +478,14 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 2048) != 0)
 		{
 			this.assassinTargetExtra = reader.ReadBoolean();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.offeredOfficeDrone = reader.ReadBoolean();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.cantDoMoreTasks = reader.ReadBoolean();
 		}
 	}
 }

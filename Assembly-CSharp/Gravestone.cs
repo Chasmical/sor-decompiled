@@ -12,6 +12,7 @@ public class Gravestone : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.breakForAthleteQuest = true;
+		this.chestMoneyTier = 1;
 	}
 
 	public override void RevertAllVars()
@@ -49,9 +50,17 @@ public class Gravestone : ObjectReal
 			{
 				this.gc.unlocks.DoUnlock("Vampire", "Agent");
 			}
-			if (this.gc.serverPlayer && this.gc.percentChance(20))
+			if (this.gc.serverPlayer)
 			{
-				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0.96f, 1.28f, true, true), this, "Ghost", "Gravestone", this.lastHitByAgent);
+				int num = 20;
+				if (this.lastHitByAgent != null)
+				{
+					num = this.lastHitByAgent.DetermineLuck(num, "DestroyGravestone", true);
+				}
+				if (this.gc.percentChance(num))
+				{
+					Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0.96f, 1.28f, true, true), this, "Ghost", "Gravestone", this.lastHitByAgent);
+				}
 			}
 		}
 		base.DestroyMe(damagerObject);

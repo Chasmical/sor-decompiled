@@ -53,5 +53,7 @@ public enum floorMaterialType
 	SolidPlates,
 	MetalPlates,
 	Muted,
-	Facility
+	Facility,
+	Checkerboard2,
+	BrickIndoor
 }

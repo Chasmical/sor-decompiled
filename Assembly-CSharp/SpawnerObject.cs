@@ -46,9 +46,19 @@ public class SpawnerObject : Spawner
 				objectRealName = "Generator2";
 			}
 		}
-		if (objectRealName == "SwitchBasic" && this.gc.levelTheme == 2 && (chunk.description == "Hideout" || chunk.description == "Factory"))
+		bool flag2 = false;
+		if (objectRealName == "SwitchBasic")
 		{
-			objectRealName = "SlimeBarrel";
+			if (this.gc.levelTheme == 2 && (chunk.description == "Hideout" || chunk.description == "Factory"))
+			{
+				objectRealName = "SlimeBarrel";
+				flag2 = true;
+			}
+			else if (this.gc.levelTheme == 3 && (chunk.description == "Hideout" || chunk.description == "Factory"))
+			{
+				objectRealName = "ExplodingBarrel";
+				flag2 = true;
+			}
 		}
 		int num = 0;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
@@ -76,6 +86,7 @@ public class SpawnerObject : Spawner
 			gameObject.name = string.Concat(new object[] { objectRealName, " (", component.UID, ")" });
 			component.NetworkobjectName = objectRealName;
 			component.scenarioChoice = this.scenarioChoice;
+			component.wasSwitch = flag2;
 			string text = "Yes";
 			if (component.dontSpawn)
 			{
@@ -225,26 +236,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_09F8;
+						goto IL_0A51;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_09F8;
+						goto IL_0A51;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_09F8;
+						goto IL_0A51;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_09F8;
+						goto IL_0A51;
 					}
 				}
 				text2 = "S";
-				IL_09F8:
+				IL_0A51:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -359,7 +370,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0F31;
+							goto IL_0F8A;
 						}
 						if (colliderSize == "Long")
 						{
@@ -370,7 +381,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0F31;
+							goto IL_0F8A;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -384,7 +395,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0F31;
+							goto IL_0F8A;
 						}
 					}
 					if (boxCollider2D != null)
@@ -394,7 +405,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0F31:;
+					IL_0F8A:;
 				}
 				catch
 				{

@@ -45,6 +45,17 @@ public class Well : ObjectReal
 		this.objectCollider.offset = new Vector2(0f, -0.06f);
 		this.objectCollider.size = new Vector2(0.8f, 0.48f);
 		this.objectHitbox.size = new Vector2(0.72f, 0.56f);
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				if (this.gc.objectRealList[i].objectName == "Well" && this.gc.objectRealList[i] != this)
+				{
+					base.RemoveMe();
+					break;
+				}
+			}
+		}
 	}
 
 	public override void Interact(Agent agent)
@@ -67,6 +78,8 @@ public class Well : ObjectReal
 		base.DetermineButtons();
 		this.buttons.Add("TossCoin");
 		this.buttonPrices.Add(1);
+		this.buttons.Add("TossCoin2");
+		this.buttonPrices.Add(30);
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
@@ -80,6 +93,16 @@ public class Well : ObjectReal
 				{
 					Debug.Log("Tossed Coin");
 					this.tossedAgents.Add(this.interactingAgent);
+				}
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "TossCoin2")
+			{
+				if (base.moneySuccess(buttonPrice))
+				{
+					this.tossedAgents.Add(this.interactingAgent);
+					this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky");
 				}
 				base.StopInteraction();
 				return;
@@ -103,6 +126,10 @@ public class Well : ObjectReal
 		position = new Vector3(this.tr.position.x, this.tr.position.y - 0.24f, this.tr.position.z);
 		this.hole = this.gc.spawnerMain.SpawnHole(this, position, new Vector3(1.5f, 1.5f, 1f), Quaternion.identity, false, true);
 		this.hole.ObjectHoleAppear("Well");
+		if (this.lastHitByAgent != null && this.lastHitByAgent.isPlayer != 0)
+		{
+			this.lastHitByAgent.statusEffects.AddStatusEffect("FeelingUnlucky");
+		}
 	}
 
 	private void UNetVersion()

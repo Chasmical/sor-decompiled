@@ -749,12 +749,17 @@ public class PoolsScene : MonoBehaviour
 		GameObject gameObject;
 		if (this.agentIterator >= this.agentCount)
 		{
+			Debug.LogError(string.Concat(new object[] { "INSTANTIATE: ", this.agentIterator, " - ", this.agentCount }));
 			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 			this.agentListGo.Add(gameObject);
 			Agent component = gameObject.GetComponent<Agent>();
 			this.agentList.Add(component);
 			this.agentCount++;
 			flag = true;
+		}
+		else
+		{
+			Debug.LogError(string.Concat(new object[] { "RECYCLE: ", this.agentIterator, " - ", this.agentCount }));
 		}
 		gameObject = this.agentListGo[this.agentIterator];
 		gameObject.transform.position = spawnPosition;
@@ -806,10 +811,7 @@ public class PoolsScene : MonoBehaviour
 
 	public void RemoveAgent(Agent myAgent)
 	{
-		this.agentListGo.Remove(myAgent.go);
-		this.agentList.Remove(myAgent);
 		this.agentIterator--;
-		this.agentCount--;
 	}
 
 	public void ResetPoolAgent()

@@ -13,6 +13,8 @@ public class GoalHackSomethingReal : Goal
 	public override void Activate()
 	{
 		base.Activate();
+		this.agent.goalDetails.goalTimer = 0f;
+		this.agent.goalDetails.goalTimer2 = 0f;
 	}
 
 	public override void Process()
@@ -59,12 +61,14 @@ public class GoalHackSomethingReal : Goal
 				this.agent.SetEmployer(null);
 				this.agent.SetTraversable(string.Empty);
 				this.agent.SetFollowing(null);
+				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = false;
 			}
 			else
 			{
 				this.agent.job = "Follow";
 				this.agent.jobCode = jobType.Follow;
 				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
+				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = true;
 			}
 		}
 		this.agent.goalDetails.goalTimer2 = 0f;

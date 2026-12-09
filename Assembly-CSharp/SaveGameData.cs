@@ -46,6 +46,10 @@ public class SaveGameData
 
 	public bool[] scary;
 
+	public bool[] feelingLucky;
+
+	public bool[] feelingUnlucky;
+
 	public bool[] confused;
 
 	public bool[] upperCrusty;
@@ -81,6 +85,8 @@ public class SaveGameData
 	public int[] employerNum;
 
 	public int[] debtAmount;
+
+	public int[] investment;
 
 	public int[] levelsGained;
 
@@ -139,6 +145,10 @@ public class SaveGameData
 	public int gangbangersKilled;
 
 	public int gravestonesDestroyed;
+
+	public float stockPrice;
+
+	public float currentStockPrice;
 
 	public Color32Light[] skinColor;
 

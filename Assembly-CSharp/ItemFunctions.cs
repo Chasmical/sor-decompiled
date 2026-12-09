@@ -383,6 +383,27 @@ public class ItemFunctions
 				this.UseItemAnim(item, agent);
 			}
 			break;
+		case "HotFud":
+			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyBloodGivesHealth");
+			}
+			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+			}
+			else if (agent.health == agent.healthMax)
+			{
+				agent.SayDialogue("HealthFullCantUseItem");
+			}
+			else
+			{
+				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
+				item.database.SubtractFromItemCount(item, 1);
+				this.gc.audioHandler.Play(agent, "UseFood");
+				this.UseItemAnim(item, agent);
+			}
+			break;
 		case "OilContainer":
 			if (!this.gc.serverPlayer)
 			{
@@ -519,15 +540,39 @@ public class ItemFunctions
 			item.invInterface.ShowTarget(item);
 			break;
 		case "Necronomicon":
-		{
-			item.database.SubtractFromItemCount(item, 1);
-			for (int n = 0; n < 4; n++)
+			if (agent.CanHaveMoreFollowers(true))
 			{
-				Agent agent8 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, "Zombie", "Necronomicon", agent);
+				ObjectReal objectReal = null;
+				float num5 = 9999f;
+				for (int n = 0; n < this.gc.objectRealList.Count; n++)
+				{
+					ObjectReal objectReal2 = this.gc.objectRealList[n];
+					if (this.gc.objectRealList[n].objectName == "Gravestone")
+					{
+						float num6 = Vector2.Distance(objectReal2.curPosition, agent.curPosition);
+						if (num6 < num5)
+						{
+							objectReal = objectReal2;
+							num5 = num6;
+						}
+					}
+				}
+				if (num5 < 6f)
+				{
+					item.database.SubtractFromItemCount(item, 1);
+					for (int num7 = 0; num7 < 4; num7++)
+					{
+						Agent agent8 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
+					}
+					this.UseItemAnim(item, agent);
+				}
+				else
+				{
+					agent.SayDialogue("CantUseNecronomicon");
+					this.gc.audioHandler.Play(agent, "CantDo");
+				}
 			}
-			this.UseItemAnim(item, agent);
 			break;
-		}
 		case "Newspaper":
 			agent.mainGUI.ShowBigImage("Newspaper Text", "BaconCheeseburger", null, null);
 			break;
@@ -537,31 +582,31 @@ public class ItemFunctions
 		case "QuickEscapeTeleporter":
 		{
 			Vector3 vector = Vector3.zero;
-			int num5 = 0;
+			int num8 = 0;
 			do
 			{
 				vector = this.gc.tileInfo.FindRandLocation(agent);
-				num5++;
+				num8++;
 			}
-			while (Vector2.Distance(vector, agent.tr.position) < 20f && num5 < 10);
+			while (Vector2.Distance(vector, agent.tr.position) < 20f && num8 < 10);
 			if (vector == Vector3.zero)
 			{
-				num5 = 0;
+				num8 = 0;
 				do
 				{
 					vector = this.gc.tileInfo.FindRandLocation(agent);
-					num5++;
+					num8++;
 				}
-				while (Vector2.Distance(vector, agent.tr.position) < 10f && num5 < 10);
+				while (Vector2.Distance(vector, agent.tr.position) < 10f && num8 < 10);
 				if (vector == Vector3.zero)
 				{
-					num5 = 0;
+					num8 = 0;
 					do
 					{
 						vector = this.gc.tileInfo.FindRandLocation(agent);
-						num5++;
+						num8++;
 					}
-					while (num5 < 10);
+					while (num8 < 10);
 				}
 			}
 			if (vector == Vector3.zero)
@@ -630,54 +675,54 @@ public class ItemFunctions
 			}
 			if (!flag2)
 			{
-				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+				for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 				{
-					InvItem invItem = this.gc.agentList[num6].inventory.FindItem("SlaveHelmet");
-					if (invItem != null && this.gc.agentList[num6].slaveOwners.Contains(agent))
+					InvItem invItem = this.gc.agentList[num9].inventory.FindItem("SlaveHelmet");
+					if (invItem != null && this.gc.agentList[num9].slaveOwners.Contains(agent))
 					{
 						bool flag3 = false;
-						if (this.gc.agentList[num6].inventory.equippedArmorHead != null && this.gc.agentList[num6].slaveOwners.Count > 0 && this.gc.agentList[num6].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+						if (this.gc.agentList[num9].inventory.equippedArmorHead != null && this.gc.agentList[num9].slaveOwners.Count > 0 && this.gc.agentList[num9].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
-							if (this.gc.agentList[num6].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num9].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num6].inventory.UnequipArmorHead();
-								this.gc.agentList[num6].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num6].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num9].inventory.UnequipArmorHead();
+								this.gc.agentList[num9].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num9].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[num6].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[num6].isPlayer != 0 && !this.gc.agentList[num6].localPlayer && this.gc.multiplayerMode)
+							this.gc.agentList[num9].inventory.DestroyItem(invItem);
+							if (this.gc.serverPlayer && this.gc.agentList[num9].isPlayer != 0 && !this.gc.agentList[num9].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num6].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num9].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num6].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num9].statusEffects.ChangeHealth(-200f);
 							}
 							flag3 = true;
 							flag2 = true;
 						}
 						if (!flag3)
 						{
-							if (this.gc.agentList[num6].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num9].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num6].inventory.UnequipArmorHead();
-								this.gc.agentList[num6].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num6].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num9].inventory.UnequipArmorHead();
+								this.gc.agentList[num9].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num9].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[num6].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[num6].isPlayer != 0 && !this.gc.agentList[num6].localPlayer && this.gc.multiplayerMode)
+							this.gc.agentList[num9].inventory.DestroyItem(invItem);
+							if (this.gc.serverPlayer && this.gc.agentList[num9].isPlayer != 0 && !this.gc.agentList[num9].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num6].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num9].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num6].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num9].statusEffects.ChangeHealth(-200f);
 							}
-							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num6].tr.position, "Normal", true, -1, false, true);
+							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num9].tr.position, "Normal", true, -1, false, true);
 							flag2 = true;
 						}
-						this.gc.agentList[num6].slaveOwners.Clear();
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num6]);
+						this.gc.agentList[num9].slaveOwners.Clear();
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num9]);
 					}
 				}
 			}
@@ -861,11 +906,11 @@ public class ItemFunctions
 		}
 		if (agent.copBotAccosting != -1)
 		{
-			for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+			for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 			{
-				if (this.gc.agentList[num7].agentID == agent.copBotAccosting)
+				if (this.gc.agentList[num10].agentID == agent.copBotAccosting)
 				{
-					this.gc.agentList[num7].agentSecurityBeams.DroppedItem(item, agent);
+					this.gc.agentList[num10].agentSecurityBeams.DroppedItem(item, agent);
 				}
 			}
 		}

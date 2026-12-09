@@ -322,7 +322,7 @@ public class SecurityCam : ObjectReal
 		}
 		else if (this.operatingBarType == "TurningOffSecurityCam")
 		{
-			if (this.gc.percentChance(this.FindDisarmPercentage()))
+			if (this.gc.percentChance(this.FindDisarmPercentage(true)))
 			{
 				if (this.gc.serverPlayer)
 				{
@@ -387,7 +387,7 @@ public class SecurityCam : ObjectReal
 		else
 		{
 			this.buttons.Add("AttemptTurnOffSecurityCam");
-			this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
+			this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
 		}
 	}
 
@@ -467,9 +467,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map5B == null)
+			if (SecurityCam.<>f__switch$map5C == null)
 			{
-				SecurityCam.<>f__switch$map5B = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map5C = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -485,7 +485,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map5B.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map5C.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -595,13 +595,13 @@ public class SecurityCam : ObjectReal
 		}
 	}
 
-	public int FindDisarmPercentage()
+	public int FindDisarmPercentage(bool doingCalculation)
 	{
 		if (this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 		{
-			return 100;
+			return this.interactingAgent.DetermineLuck(100, "SecurityCam", doingCalculation);
 		}
-		return 50;
+		return this.interactingAgent.DetermineLuck(50, "SecurityCam", doingCalculation);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

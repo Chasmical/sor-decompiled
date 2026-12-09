@@ -199,8 +199,8 @@ public class Elevator : ObjectReal
 			if (buttonText == "ElevatorGoUp")
 			{
 				Agent interactingAgent = this.interactingAgent;
-				this.gc.exitPoint.TryToExit(this.interactingAgent);
 				base.StopInteraction();
+				this.gc.exitPoint.TryToExit(interactingAgent);
 				interactingAgent.mainGUI.invInterface.justPressedInteract = false;
 				return;
 			}

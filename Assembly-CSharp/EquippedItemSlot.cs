@@ -142,10 +142,16 @@ public class EquippedItemSlot : MonoBehaviour
 			}
 			if (this.item == null)
 			{
-				this.itemImage.enabled = false;
+				if (this.itemImage.enabled)
+				{
+					this.itemImage.enabled = false;
+				}
 				return;
 			}
-			this.itemImage.enabled = true;
+			if (!this.itemImage.enabled)
+			{
+				this.itemImage.enabled = true;
+			}
 			this.itemImage.sprite = this.item.itemIcon;
 			if ((this.slotType == "WeaponSlot" && (this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponThrown" || this.item.itemType == "WeaponMelee") && this.item.invItemName != "Fist") || (this.slotType == "ArmorSlot" && this.item.isArmor) || (this.slotType == "ArmorHeadSlot" && this.item.isArmorHead) || (this.slotType == "SpecialAbilitySlot" && this.item.stackable))
 			{
@@ -157,16 +163,19 @@ public class EquippedItemSlot : MonoBehaviour
 				{
 					this.countText.text = string.Empty;
 				}
-				this.countText.enabled = true;
+				if (!this.countText.enabled)
+				{
+					this.countText.enabled = true;
+				}
 				if (this.item.rechargeAmount > 0)
 				{
 					if (this.item.invItemCount > 1)
 					{
 						this.countText.color = Color.red;
 						this.countText.rectTransform.localScale = new Vector3(0.2f, 0.2f, 1f);
-						if (this.item.invItemCount == this.item.rechargeAmount)
+						if (this.item.invItemCount == this.item.rechargeAmount && this.item.rechargeAmount - 1 != this.previousCount)
 						{
-							this.countText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.countText.text = (this.item.rechargeAmount - 1).ToString();
 						}
 						if (this.item.invItemCount < this.previousCount)
 						{
@@ -175,7 +184,7 @@ public class EquippedItemSlot : MonoBehaviour
 							this.countText.text = string.Empty + num;
 						}
 					}
-					else
+					else if (this.countText.enabled)
 					{
 						this.countText.enabled = false;
 					}
@@ -208,7 +217,7 @@ public class EquippedItemSlot : MonoBehaviour
 					this.countText.rectTransform.localScale = new Vector3(0.15f, 0.15f, 1f);
 				}
 			}
-			else
+			else if (this.countText.enabled)
 			{
 				this.countText.enabled = false;
 			}
@@ -217,8 +226,14 @@ public class EquippedItemSlot : MonoBehaviour
 		else
 		{
 			this.item = null;
-			this.itemImage.enabled = false;
-			this.countText.enabled = false;
+			if (this.itemImage.enabled)
+			{
+				this.itemImage.enabled = false;
+			}
+			if (this.countText.enabled)
+			{
+				this.countText.enabled = false;
+			}
 		}
 	}
 }

@@ -213,26 +213,6 @@ public class Noise : PlayfieldObject
 		}
 	}
 
-	public IEnumerator FindPaths()
-	{
-		this.numAgentsHeard = 0;
-		this.numPathsMade = 0;
-		this.state = -1;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
-		{
-			Agent myAgent = this.gc.agentList[i];
-			float dist = this.movement.GetDistance(myAgent.go, this.go);
-			if (dist < this.noiseDistance && !myAgent.dead && myAgent.isPlayer == 0)
-			{
-				myAgent.noiseSeekerScript.Seek(this);
-				yield return null;
-				this.numAgentsHeard++;
-			}
-		}
-		yield return null;
-		yield break;
-	}
-
 	public void SetupNoise()
 	{
 		this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);

@@ -1046,8 +1046,16 @@ public class QuestMarker : NetworkBehaviour
 							this.rescuePart2 = true;
 							if (this.quest.questGiver == null)
 							{
-								playfieldObjectAgent2.questObjectMarker.questMarkerText.SetText("RescueMarker2");
-								this.gc.quests.CreateQuestMarker(this.gc.elevatorDown, this.quest, "QuestTarget");
+								if (this.quest.extraVar == 0)
+								{
+									playfieldObjectAgent2.questObjectMarker.questMarkerText.SetText("RescueMarker2");
+									this.gc.quests.CreateQuestMarker(this.gc.elevatorDown, this.quest, "QuestTarget");
+								}
+								else
+								{
+									playfieldObjectAgent2.questObjectMarker.questMarkerText.SetText("RescueMarker4");
+									this.gc.quests.CreateQuestMarker(this.gc.elevatorUp, this.quest, "QuestTarget");
+								}
 							}
 							else if (playfieldObjectAgent2.questObjectMarker.questMarkerText != null)
 							{

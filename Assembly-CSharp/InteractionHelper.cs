@@ -458,16 +458,22 @@ public class InteractionHelper : MonoBehaviour
 							{
 								if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 								{
-									Agent component4;
+									Agent agent2 = null;
 									if (this.interactionAgent != null)
 									{
-										component4 = this.interactionAgent;
+										agent2 = this.interactionAgent;
 									}
 									else
 									{
-										component4 = gameObject2.transform.parent.transform.parent.GetComponent<Agent>();
+										try
+										{
+											agent2 = gameObject2.transform.parent.transform.parent.GetComponent<Agent>();
+										}
+										catch
+										{
+										}
 									}
-									if (component4 != null && component4.isPlayer > 0 && !component4.ghost)
+									if (agent2 != null && agent2.isPlayer > 0 && !agent2.ghost)
 									{
 										flag8 = false;
 									}
@@ -753,7 +759,7 @@ public class InteractionHelper : MonoBehaviour
 			{
 				this.interactionItem = this.interactionObject.transform.parent.GetComponent<Item>();
 			}
-			else
+			else if (this.interactionObject.CompareTag("AgentSprite"))
 			{
 				this.interactionAgent = this.interactionObject.transform.parent.transform.parent.GetComponent<Agent>();
 			}
@@ -798,7 +804,7 @@ public class InteractionHelper : MonoBehaviour
 			}
 		}
 		bool flag2 = false;
-		if (!this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && this.TriggerList.Count > 0 && !this.agent.dead && this.gc.playerControl.keyCheck("Interact", this.agent))
+		if (!this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && this.TriggerList.Count > 0 && !this.agent.dead && this.gc.playerControl.keyCheck(buttonType.Interact, this.agent))
 		{
 			flag2 = true;
 			if (this.closestItem != null)
@@ -975,7 +981,7 @@ public class InteractionHelper : MonoBehaviour
 			{
 				flag5 = true;
 			}
-			else if (this.gc.playerControl.keyCheck("Interact", this.agent))
+			else if (this.gc.playerControl.keyCheck(buttonType.Interact, this.agent))
 			{
 				flag5 = true;
 			}

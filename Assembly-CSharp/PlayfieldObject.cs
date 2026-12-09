@@ -1305,30 +1305,23 @@ public class PlayfieldObject : NetworkBehaviour
 				if (!testOnly && agent2.agentID != agent.agentID)
 				{
 					int num6 = agent2.critChance;
-					if (agent2.inventory.HasItem("FourLeafClover"))
-					{
-						num6 += 3;
-					}
-					if (agent2.inventory.HasItem("FiveLeafClover"))
-					{
-						num6 += 5;
-					}
-					if (agent2.inventory.HasItem("SixLeafClover"))
-					{
-						num6 += 7;
-					}
 					if (agent2.statusEffects.hasTrait("IncreasedCritChance"))
 					{
 						num6 += 3;
 					}
+					num6 = agent2.DetermineLuck(num6, "CritChance", true);
 					if (global::UnityEngine.Random.Range(0, 100) <= num6 - 1 && (!(this.gc.levelType == "Tutorial") || !(text == "Explosion")))
 					{
 						num *= 2f;
 						agent.critted = true;
 					}
-					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies") && this.gc.percentChance(8))
+					if (agent2.statusEffects.hasTrait("ChanceToSlowEnemies"))
 					{
-						agent.statusEffects.AddStatusEffect("Slow");
+						int num7 = this.DetermineLuck(8, "ChanceToSlowEnemies", true);
+						if (this.gc.percentChance(num7))
+						{
+							agent.statusEffects.AddStatusEffect("Slow");
+						}
 					}
 				}
 			}
@@ -1373,14 +1366,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num = 200f;
 		}
-		int num7 = Mathf.Clamp((int)num, 1, 1000);
+		int num8 = Mathf.Clamp((int)num, 1, 1000);
 		if (damagerObject.isItem && text == "Throw" && num == 0f)
 		{
-			num7 = 0;
+			num8 = 0;
 		}
 		if (flag2 && flag && !testOnly)
 		{
-			if ((float)num7 < agent.health)
+			if ((float)num8 < agent.health)
 			{
 				bool flag9 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
@@ -1399,7 +1392,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
 					{
-						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num7, 5, 200));
+						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num8, 5, 200));
 					}
 					if (flag9)
 					{
@@ -1453,7 +1446,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			agent.damagedAmount = num7;
+			agent.damagedAmount = num8;
 			if (agent.agentName == "Slave")
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
@@ -1470,7 +1463,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (!testOnly)
 				{
 					objectReal.lastHitByAgent = agent2;
-					objectReal.damagedAmount = num7;
+					objectReal.damagedAmount = num8;
 					if (objectReal.useForQuest != null || objectReal.destroyForQuest != null)
 					{
 						this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
@@ -1478,20 +1471,20 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (!agent2.objectAgent && agent2.agentSpriteTransform.localScale.x > 1f)
 				{
-					num7 = 99;
+					num8 = 99;
 				}
 			}
 			else if (!testOnly)
 			{
 				objectReal.lastHitByAgent = null;
-				objectReal.damagedAmount = num7;
+				objectReal.damagedAmount = num8;
 			}
 		}
 		if (!flag5 || flag3 || fromClient)
 		{
-			return num7;
+			return num8;
 		}
-		this.tickEndDamage += num7;
+		this.tickEndDamage += num8;
 		this.tickEndObject = damagerObject;
 		this.tickEndRotation = damagerObject.tr.rotation;
 		if (fromClient)
@@ -1528,7 +1521,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void PressedButton(string buttonText, int buttonPrice)
 	{
-		if (this.interactingAgent != null && (this.interactingAgent.controllerType != "Keyboard" || (this.interactingAgent.controllerType == "Keyboard" && this.gc.playerControl.keyCheck("Interact", this.interactingAgent))) && this.interactingAgent.localPlayer)
+		if (this.interactingAgent != null && (this.interactingAgent.controllerType != "Keyboard" || (this.interactingAgent.controllerType == "Keyboard" && this.gc.playerControl.keyCheck(buttonType.Interact, this.interactingAgent))) && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.mainGUI.invInterface.justPressedInteract = true;
 		}
@@ -2173,29 +2166,8 @@ public class PlayfieldObject : NetworkBehaviour
 		else if (this.isBullet)
 		{
 			Bullet bullet = this.playfieldObjectBullet;
-			if (bullet.bulletType != bulletStatus.Normal && bullet.bulletType != bulletStatus.Shotgun && !bullet.particleEffectGetsDeattached)
+			if (bullet.bulletType == bulletStatus.Normal || bullet.bulletType == bulletStatus.Shotgun || !bullet.particleEffectGetsDeattached)
 			{
-				try
-				{
-					this.tr.Find("LightTemp(Clone)").gameObject.Recycle();
-				}
-				catch
-				{
-				}
-				try
-				{
-					this.tr.Find("LightTemp2(Clone)").gameObject.Recycle();
-				}
-				catch
-				{
-				}
-				try
-				{
-					this.tr.GetComponentInChildren<ParticleEffect>().gameObject.Recycle();
-				}
-				catch
-				{
-				}
 			}
 			this.go.Recycle();
 		}
@@ -2997,6 +2969,10 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num *= (float)myItem.invItemCount;
 		}
+		if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && transactionType == "ATMMachine")
+		{
+			num *= (float)myItem.invItemCount;
+		}
 		return this.determineMoneyCost((int)num, transactionType);
 	}
 
@@ -3027,6 +3003,10 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 1.25f;
 			}
+			if (this.playfieldObjectAgent.agentName == "Clerk" && this.playfieldObjectAgent.startingChunkRealDescription == "MovieTheater")
+			{
+				num *= 2.5f;
+			}
 			flag2 = true;
 			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
 			{
@@ -3035,6 +3015,9 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			break;
 		case "LoadoutMachine":
+			flag2 = true;
+			break;
+		case "ATMMachine":
 			flag2 = true;
 			break;
 		case "CloneMachineItem":
@@ -3137,6 +3120,15 @@ public class PlayfieldObject : NetworkBehaviour
 		case "BecomeUpperCruster":
 			num = 600f;
 			break;
+		case "Investment":
+			num = (float)this.gc.FindStockMoney(50);
+			break;
+		case "Investment2":
+			num = (float)this.gc.FindStockMoney(100);
+			break;
+		case "Investment3":
+			num = (float)this.gc.FindStockMoney(200);
+			break;
 		case "BuyKey":
 			num = 40f;
 			flag2 = true;
@@ -3232,6 +3224,15 @@ public class PlayfieldObject : NetworkBehaviour
 			num /= 2f;
 			flag = true;
 		}
+		else if (transactionType == "ATMMachine")
+		{
+			num /= 2f;
+			flag = true;
+			if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")))
+			{
+				num *= (float)myItem.invItemCount;
+			}
+		}
 		else if (this.playfieldObjectType == "Agent")
 		{
 			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
@@ -3251,6 +3252,168 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		moneyAmt = (int)num;
 		return moneyAmt;
+	}
+
+	public int DetermineLuck(int originalLuck, string luckType, bool cancelStatusEffects)
+	{
+		float num = (float)originalLuck;
+		if (this.playfieldObjectAgent != null && this.playfieldObjectAgent.isPlayer != 0)
+		{
+			float num2 = 0f;
+			float num3 = 0f;
+			float num4 = 0f;
+			float num5 = 0f;
+			float num6 = 0f;
+			switch (luckType)
+			{
+			case "CritChance":
+				num2 = 20f;
+				num3 = 2f;
+				num4 = 7f;
+				num5 = 2f;
+				num6 = 3f;
+				break;
+			case "ChanceToKnockWeapons":
+				num2 = 20f;
+				num3 = 7f;
+				num4 = 15f;
+				num5 = 7f;
+				num6 = 5f;
+				break;
+			case "ChanceToSlowEnemies":
+				num2 = 12f;
+				num3 = 4f;
+				num4 = 8f;
+				num5 = 4f;
+				num6 = 4f;
+				break;
+			case "GunAim":
+				num2 = 25f;
+				num3 = 25f;
+				num4 = 25f;
+				num5 = 15f;
+				num6 = 5f;
+				break;
+			case "DoorDetonator":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 10f;
+				num5 = 10f;
+				num6 = 10f;
+				break;
+			case "Hack":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 10f;
+				num5 = 10f;
+				num6 = 10f;
+				break;
+			case "DestroyGravestone":
+				num2 = -10f;
+				num3 = -10f;
+				num4 = -10f;
+				num5 = -10f;
+				num6 = -5f;
+				break;
+			case "SecurityCam":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 10f;
+				num5 = 10f;
+				num6 = 10f;
+				break;
+			case "SlotMachine":
+				num2 = 16f;
+				num3 = 16f;
+				num4 = 11f;
+				num5 = 11f;
+				num6 = 8f;
+				break;
+			case "TurnTables":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 10f;
+				num5 = 10f;
+				num6 = 10f;
+				break;
+			case "FindThreat":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 20f;
+				num5 = 10f;
+				num6 = 8f;
+				break;
+			case "FindAskPercentage":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 20f;
+				num5 = 10f;
+				num6 = 8f;
+				break;
+			case "Joke":
+				num2 = 40f;
+				num3 = 20f;
+				num4 = 20f;
+				num5 = 10f;
+				num6 = 10f;
+				break;
+			}
+			if (this.playfieldObjectAgent.feelingLucky)
+			{
+				StatusEffect statusEffect = null;
+				for (int i = 0; i < this.playfieldObjectAgent.statusEffects.StatusEffectList.Count; i++)
+				{
+					if (this.playfieldObjectAgent.statusEffects.StatusEffectList[i].statusEffectName == "FeelingLucky")
+					{
+						statusEffect = this.playfieldObjectAgent.statusEffects.StatusEffectList[i];
+						break;
+					}
+				}
+				if (statusEffect.curTime != 0)
+				{
+					num += num2 * (float)statusEffect.curTime / 60f;
+				}
+				num += num4;
+				if (num > 100f)
+				{
+					num = 100f;
+				}
+				else if (num < 0f)
+				{
+					num = 0f;
+				}
+			}
+			else if (this.playfieldObjectAgent.feelingUnlucky)
+			{
+				StatusEffect statusEffect2 = null;
+				for (int j = 0; j < this.playfieldObjectAgent.statusEffects.StatusEffectList.Count; j++)
+				{
+					if (this.playfieldObjectAgent.statusEffects.StatusEffectList[j].statusEffectName == "FeelingUnlucky")
+					{
+						statusEffect2 = this.playfieldObjectAgent.statusEffects.StatusEffectList[j];
+						break;
+					}
+				}
+				if (statusEffect2.curTime != 0)
+				{
+					num -= num3 * (float)statusEffect2.curTime / 60f;
+				}
+				num -= num5;
+				if (num > 100f)
+				{
+					num = 100f;
+				}
+				else if (num < 0f)
+				{
+					num = 0f;
+				}
+			}
+			if (this.playfieldObjectAgent.inventory.HasItem("FourLeafClover"))
+			{
+				num += num6;
+			}
+		}
+		return (int)num;
 	}
 
 	public IEnumerator Operating(Agent myAgent, InvItem item, float timeToUnlock, bool makeNoise, string barType)
@@ -3371,7 +3534,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					float num2 = timeToUnlock / originalTimeToUnlock;
 					myAgent.operatingBar.dTr.localScale = new Vector3(num2, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
-					if (this.firstTicks > 30 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
+					if (this.firstTicks > 30 && (this.gc.playerControl.keyCheck(buttonType.Cancel, myAgent) || this.gc.playerControl.keyCheck(buttonType.SpecialAbility, myAgent) || this.gc.playerControl.keyCheck(buttonType.Attack, myAgent)))
 					{
 						stoppedOperating = true;
 					}

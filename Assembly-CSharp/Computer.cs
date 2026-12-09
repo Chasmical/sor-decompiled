@@ -246,6 +246,10 @@ public class Computer : ObjectReal
 				{
 					this.buttons.Add("SatelliteBroadcast");
 				}
+				if (!satelliteDish.broadcastedHappy)
+				{
+					this.buttons.Add("SatelliteBroadcastHappy");
+				}
 				break;
 			}
 		}
@@ -368,6 +372,10 @@ public class Computer : ObjectReal
 			return;
 		case "SatelliteBroadcast":
 			this.SatelliteBroadcast(this.interactingAgent);
+			base.RefreshButtons();
+			return;
+		case "SatelliteBroadcastHappy":
+			this.SatelliteBroadcastHappy(this.interactingAgent);
 			base.RefreshButtons();
 			return;
 		case "TurnOffSecuritySystem":
@@ -591,6 +599,27 @@ public class Computer : ObjectReal
 		}
 	}
 
+	public void SatelliteBroadcastHappy(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "SatelliteDish" && (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0)))
+				{
+					SatelliteDish satelliteDish = (SatelliteDish)objectReal;
+					satelliteDish.SatelliteBroadcastHappy();
+					break;
+				}
+			}
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
+		}
+	}
+
 	public void TurnOffSecuritySystem(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
@@ -603,6 +632,7 @@ public class Computer : ObjectReal
 			base.SwitchLinkOperate("SwitchFloors", "Off", causerAgent);
 			base.SwitchLinkOperate("SawBlades", "Off", this.interactingAgent);
 			base.SwitchLinkOperate("Crushers", "Off", this.interactingAgent);
+			base.SwitchLinkOperate("FlameGrates", "Off", this.interactingAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 		}
 		else
@@ -624,6 +654,7 @@ public class Computer : ObjectReal
 			base.SwitchLinkOperate("SwitchFloors", "On", causerAgent);
 			base.SwitchLinkOperate("SawBlades", "On", this.interactingAgent);
 			base.SwitchLinkOperate("Crushers", "On", this.interactingAgent);
+			base.SwitchLinkOperate("FlameGrates", "On", this.interactingAgent);
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 		}
 		else
@@ -714,9 +745,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map54 == null)
+			if (Computer.<>f__switch$map55 == null)
 			{
-				Computer.<>f__switch$map54 = new Dictionary<string, int>(12)
+				Computer.<>f__switch$map55 = new Dictionary<string, int>(13)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -726,14 +757,15 @@ public class Computer : ObjectReal
 					{ "OpenTrapDoors", 5 },
 					{ "OperateCrushers", 6 },
 					{ "SatelliteBroadcast", 7 },
-					{ "TurnOffSecuritySystem", 8 },
-					{ "TurnOnSecuritySystem", 9 },
-					{ "UnlockSafe", 10 },
-					{ "InstallMalware", 11 }
+					{ "SatelliteBroadcastHappy", 8 },
+					{ "TurnOffSecuritySystem", 9 },
+					{ "TurnOnSecuritySystem", 10 },
+					{ "UnlockSafe", 11 },
+					{ "InstallMalware", 12 }
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map54.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map55.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -762,15 +794,18 @@ public class Computer : ObjectReal
 					this.SatelliteBroadcast(causerAgent);
 					break;
 				case 8:
-					this.TurnOffSecuritySystem(causerAgent);
+					this.SatelliteBroadcastHappy(causerAgent);
 					break;
 				case 9:
-					this.TurnOnSecuritySystem(causerAgent);
+					this.TurnOffSecuritySystem(causerAgent);
 					break;
 				case 10:
-					this.UnlockSafe(causerAgent);
+					this.TurnOnSecuritySystem(causerAgent);
 					break;
 				case 11:
+					this.UnlockSafe(causerAgent);
+					break;
+				case 12:
 					this.InstallMalware(causerAgent);
 					break;
 				}

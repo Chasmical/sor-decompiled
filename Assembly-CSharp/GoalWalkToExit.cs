@@ -8,6 +8,8 @@ public class GoalWalkToExit : Goal
 
 	public Vector3 myFinalDestPosition;
 
+	public bool escorting;
+
 	public GoalWalkToExit()
 	{
 		this.goalName = "WalkToExit";
@@ -21,6 +23,7 @@ public class GoalWalkToExit : Goal
 		this.agent.SetFinalDestPosition(this.myFinalDestPosition);
 		this.agent.SetFinalDestObject(this.myObject);
 		this.agent.pathing = 1;
+		this.agent.SetTraversable("AttackFlee");
 	}
 
 	public override void Process()
@@ -55,7 +58,7 @@ public class GoalWalkToExit : Goal
 				this.agent.danger.DestroyLate();
 			}
 			this.agent.fakeDead = true;
-			if (this.myObject == this.gc.startingPoint)
+			if (this.escorting)
 			{
 				this.agent.SetFollowing(null);
 				this.agent.SetEmployer(null);
@@ -75,5 +78,6 @@ public class GoalWalkToExit : Goal
 		base.Terminate();
 		this.agent.pathing = 0;
 		this.agent.movement.PathStop();
+		this.agent.SetTraversable("Normal");
 	}
 }

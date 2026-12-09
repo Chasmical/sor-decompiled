@@ -465,11 +465,12 @@ public class Movement : MonoBehaviour
 			vector.Normalize();
 			this.agent.agentHelperTr.localPosition = Vector3.zero;
 		}
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		for (int i = 0; i < activeBrainAgentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
+			Agent agent = activeBrainAgentList[i];
 			relStatus relCode = agent.relationships.GetRelCode(this.agent);
-			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.objectMultExtra.hidden && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral))
+			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.objectMultExtra.hidden && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
 				if (num3 < num2)
@@ -528,58 +529,62 @@ public class Movement : MonoBehaviour
 				}
 			}
 		}
-		for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		if (!this.agent.agentInvDatabase.equippedWeapon.doesNoDamage)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[l];
-			if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && this.isAgent && objectReal != null)
+			List<ObjectReal> objectRealList = this.gc.objectRealList;
+			for (int l = 0; l < objectRealList.Count; l++)
 			{
-				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
-				if (num8 < 13.44f)
+				ObjectReal objectReal = objectRealList[l];
+				if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && this.isAgent && objectReal != null)
 				{
-					GameObject go = objectReal.go;
-					Vector2 vector3 = objectReal.transform.position - this.tr.position;
-					float num9 = Vector2.Angle(vector3, vector);
-					float num10 = Mathf.Clamp(1f / num8 * 60f, 0f, 40f);
-					if (num9 < (num + num10) * 0.5f)
+					float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
+					if (num8 < 13.44f)
 					{
-						int num11 = Physics2D.RaycastNonAlloc(this.tr.position, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
-						float num12 = 1000000f;
-						for (int m = 0; m < num11; m++)
+						GameObject go = objectReal.go;
+						Vector2 vector3 = objectReal.transform.position - this.tr.position;
+						float num9 = Vector2.Angle(vector3, vector);
+						float num10 = Mathf.Clamp(1f / num8 * 60f, 0f, 40f);
+						if (num9 < (num + num10) * 0.5f)
 						{
-							RaycastHit2D raycastHit2D3 = this.hitsAlloc[m];
-							this.myCollider = raycastHit2D3.collider;
-							if (this.myCollider.CompareTag(this.tagWall))
+							int num11 = Physics2D.RaycastNonAlloc(this.tr.position, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+							float num12 = 1000000f;
+							for (int m = 0; m < num11; m++)
 							{
-								if (Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								RaycastHit2D raycastHit2D3 = this.hitsAlloc[m];
+								this.myCollider = raycastHit2D3.collider;
+								if (this.myCollider.CompareTag(this.tagWall))
 								{
-									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+									if (Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+									{
+										num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+									}
+								}
+								else if (this.myCollider.CompareTag(this.tagObjectReal))
+								{
+									ObjectReal component2 = raycastHit2D3.collider.GetComponent<ObjectReal>();
+									if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && component2 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+									{
+										num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+									}
+								}
+								else if (this.myCollider.CompareTag(this.tagAgentSprite))
+								{
+									Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
+									if (agent3.relationships.GetRelCode(this.agent) != relStatus.Hostile && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+									{
+										num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+									}
 								}
 							}
-							else if (this.myCollider.CompareTag(this.tagObjectReal))
+							for (int n = 0; n < num11; n++)
 							{
-								ObjectReal component2 = raycastHit2D3.collider.GetComponent<ObjectReal>();
-								if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && component2 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								RaycastHit2D raycastHit2D4 = this.hitsAlloc[n];
+								if (raycastHit2D4.collider.gameObject == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
 								{
-									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+									list.Add(objectReal);
+									objectReal.aimAtAngle = num9;
+									objectReal.aimAtDistance = num8;
 								}
-							}
-							else if (this.myCollider.CompareTag(this.tagAgentSprite))
-							{
-								Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
-								if (agent3.relationships.GetRelCode(this.agent) != relStatus.Hostile && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
-								{
-									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
-								}
-							}
-						}
-						for (int n = 0; n < num11; n++)
-						{
-							RaycastHit2D raycastHit2D4 = this.hitsAlloc[n];
-							if (raycastHit2D4.collider.gameObject == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
-							{
-								list.Add(objectReal);
-								objectReal.aimAtAngle = num9;
-								objectReal.aimAtDistance = num8;
 							}
 						}
 					}
@@ -1490,6 +1495,7 @@ public class Movement : MonoBehaviour
 	public void PathStop()
 	{
 		this.agent.finalDestPosition = Vector3.zero;
+		this.agent.previousFinalDestPosition = Vector3.zero;
 		this.agent.finalDestObject = null;
 		this.agent.blockedByDoor = null;
 		this.agent.isBlockedByDoor = false;

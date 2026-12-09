@@ -72,6 +72,8 @@ public class Agent : PlayfieldObject
 
 	public AgentSecurityBeams agentSecurityBeams;
 
+	public SimpleSmoothModifier simpleSmoothModifier;
+
 	public goalType mostRecentGoalCode;
 
 	[SyncVar]
@@ -594,6 +596,14 @@ public class Agent : PlayfieldObject
 
 	public bool availableBackupAgent;
 
+	public bool feelingLucky;
+
+	public bool feelingUnlucky;
+
+	public bool removedBigQuestMarkerSpecial;
+
+	public bool settingRelsLate;
+
 	public int losCheckAtIntervalsTime;
 
 	public int researchedAmount;
@@ -601,6 +611,8 @@ public class Agent : PlayfieldObject
 	public bool researchedFully;
 
 	public float distanceFromMayor = 99f;
+
+	public int gaveBlood;
 
 	public string bigQuest;
 
@@ -691,6 +703,8 @@ public class Agent : PlayfieldObject
 	public float pause;
 
 	public int timeInWall;
+
+	public int stealAttempts;
 
 	public int investigation;
 
@@ -1346,11 +1360,16 @@ public class Agent : PlayfieldObject
 		this.losCheckAtIntervals = false;
 		this.fleeDontMakeNoise = false;
 		this.specialAbilityAttack = false;
-		this.availableBackupAgent = true;
+		this.feelingLucky = false;
+		this.feelingUnlucky = false;
+		this.removedBigQuestMarkerSpecial = false;
+		this.settingRelsLate = false;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
-		this.researchedFully = true;
+		this.researchedFully = false;
+		this.availableBackupAgent = true;
 		this.distanceFromMayor = 99f;
+		this.gaveBlood = 0;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -1399,6 +1418,7 @@ public class Agent : PlayfieldObject
 		this.usingVoucher = false;
 		this.pause = 0f;
 		this.timeInWall = 0;
+		this.stealAttempts = 0;
 		this.investigation = 0;
 		this.investigationTarget = null;
 		this.investigateX = 0;
@@ -1656,8 +1676,6 @@ public class Agent : PlayfieldObject
 			this.agentHelperTr = this.tr.Find("AgentHelper").transform;
 			this.rogueLight = this.agentHitboxScript.transform.Find("RogueLight").GetComponent<LightSprite>();
 			this.rogueLight.rogueLight = true;
-			this.noiseSeeker = this.tr.Find("NoiseSeeker").GetComponent<Seeker>();
-			this.noiseSeekerScript = this.noiseSeeker.GetComponent<NoiseSeeker>();
 			this.wholeBody = this.agentHitbox.transform.Find("WholeBody").GetComponent<WholeBody>();
 			this.wholeBody.gc = this.gc;
 			this.wholeBody.agent = this;
@@ -1667,6 +1685,7 @@ public class Agent : PlayfieldObject
 			this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
 			base.StartCoroutine(this.TurnOffAnimatorLate());
 			this.agentMouseBoxRb = this.agentMouseBox.GetComponent<Rigidbody2D>();
+			this.simpleSmoothModifier = base.GetComponent<SimpleSmoothModifier>();
 		}
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
@@ -2879,6 +2898,10 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Beer", 0);
 				this.inventory.AddItemPlayerStart("HamSandwich", 0);
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
+				if (this.startingChunkRealDescription == "MovieTheater")
+				{
+					base.SetupSpecialInvDatabase();
+				}
 			}
 			else if (this.agentName == "Comedian")
 			{
@@ -3143,7 +3166,7 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Ghost")
 			{
-				this.SetStrength(0);
+				this.SetStrength(2);
 				this.SetEndurance(3);
 				this.SetAccuracy(0);
 				this.SetSpeed(0);
@@ -4292,7 +4315,7 @@ public class Agent : PlayfieldObject
 				Chair chair = (Chair)objectReal;
 				if (chair.sitterAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
 				{
-					if ((this.ownerID == chair.owner || this.ownerID == 0) && this.prisoner == chair.prisonObject && this.startingChunk != 0)
+					if ((this.ownerID == chair.owner || this.ownerID == 0 || !(this.startingChunkRealDescription != "MovieTheater")) && this.prisoner == chair.prisonObject && this.startingChunk != 0)
 					{
 						string text2 = this.gc.Choose<string>("NotSit", "Sit", new string[0]);
 						text2 = "Sit";
@@ -4387,8 +4410,11 @@ public class Agent : PlayfieldObject
 
 	public void SetPreviousDefaultGoal(string myGoal)
 	{
-		this.previousDefaultGoal = myGoal;
-		this.previousDefaultGoalCode = this.GetGoalCode(myGoal);
+		if (this.previousDefaultGoal != myGoal)
+		{
+			this.previousDefaultGoal = myGoal;
+			this.previousDefaultGoalCode = this.GetGoalCode(myGoal);
+		}
 	}
 
 	public goalType GetGoalCode(string myGoal)
@@ -4704,7 +4730,7 @@ public class Agent : PlayfieldObject
 		{
 			timeToUnlock *= 0.4f;
 		}
-		else if (this.statusEffects.hasTrait("OperateSlowly"))
+		if (this.statusEffects.hasTrait("OperateSlowly"))
 		{
 			timeToUnlock *= 1.75f;
 		}
@@ -5686,7 +5712,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(74)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(75)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5761,7 +5787,8 @@ public class Agent : PlayfieldObject
 					{ "ThreatenMayor", 70 },
 					{ "RunForOffice", 71 },
 					{ "LockpickDoor", 72 },
-					{ "HackSomething", 73 }
+					{ "HackSomething", 73 },
+					{ "OfferOfficeDrone", 74 }
 				};
 			}
 			int num;
@@ -5990,6 +6017,9 @@ public class Agent : PlayfieldObject
 					break;
 				case 73:
 					this.agentInteractions.HackSomething(this, causerAgent, extraObject);
+					break;
+				case 74:
+					this.agentInteractions.OfferOfficeDrone(this, causerAgent);
 					break;
 				}
 			}
@@ -7027,9 +7057,13 @@ public class Agent : PlayfieldObject
 
 	public void SetFinalDestPosition(Vector3 myPos)
 	{
-		this.finalDestPosition = myPos;
 		this.hasFinalDestPosition = true;
-		this.newTargetPosition = true;
+		this.finalDestPosition = myPos;
+		if (this.previousFinalDestPosition != myPos)
+		{
+			this.previousFinalDestPosition = this.finalDestPosition;
+			this.newTargetPosition = true;
+		}
 	}
 
 	public void SetFinalDestObject(PlayfieldObject myObject)
@@ -7042,7 +7076,35 @@ public class Agent : PlayfieldObject
 		else
 		{
 			this.hasFinalDestObject = true;
-			this.newTargetPosition = true;
+			if (this.previousFinalDestPosition.x != myObject.curPosition.x && this.previousFinalDestPosition.y != myObject.curPosition.y)
+			{
+				this.previousFinalDestPosition = myObject.curPosition;
+				this.newTargetPosition = true;
+			}
+		}
+	}
+
+	public void SetSimpleSmoothModifier()
+	{
+		bool flag = true;
+		if (this.warZoneAgent || this.inCombat || this.hasFollowing)
+		{
+			flag = false;
+		}
+		if (this.isPlayer != 0)
+		{
+			flag = true;
+		}
+		if (flag)
+		{
+			if (!this.simpleSmoothModifier.enabled)
+			{
+				this.simpleSmoothModifier.enabled = true;
+			}
+		}
+		else if (this.simpleSmoothModifier.enabled)
+		{
+			this.simpleSmoothModifier.enabled = false;
 		}
 	}
 
@@ -7223,6 +7285,15 @@ public class Agent : PlayfieldObject
 
 	public void Suicide()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"Suicide ",
+			this.gc.playerAgent.dead,
+			" - ",
+			this.gc.playerAgent.finishedLevelImmediate,
+			" - ",
+			this.gc.playerAgent.suicided
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && (!this.gc.playerAgent.dead || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
@@ -7278,6 +7349,7 @@ public class Agent : PlayfieldObject
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent = this.gc.playerAgentList[j];
+					Debug.Log(string.Concat(new object[] { "Suicide Coop: ", agent, " - ", agent.dead, " - ", agent.finishedLevelImmediate, " - ", agent.suicided, " - ", agent.isPlayer }));
 					if ((!agent.dead || agent.finishedLevelImmediate) && !agent.suicided)
 					{
 						agent.finishedLevel = false;
@@ -7317,6 +7389,13 @@ public class Agent : PlayfieldObject
 
 	public void SuicideMult()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"SuicideMult ",
+			this.gc.playerAgent.suicided,
+			" - ",
+			this.gc.playerAgent.suiciding
+		}));
 		if (!this.gc.playerAgent.suicided)
 		{
 			this.gc.playerAgent.finishedLevel = false;
@@ -8149,6 +8228,10 @@ public class Agent : PlayfieldObject
 		relStatus relCode = this.relationships.GetRelCode(otherAgent);
 		relStatus relCode2 = otherAgent.relationships.GetRelCode(this);
 		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")) && ((otherAgent.killForQuest == null && (relCode != relStatus.Hostile || this.isPlayer != 0) && (relCode2 != relStatus.Hostile || otherAgent.isPlayer != 0)) || (this.isPlayer != 0 && otherAgent.isPlayer != 0)))
+		{
+			return false;
+		}
+		if (this.isBigQuestObject && (this.bigQuestType == "Gangbanger" || this.bigQuestType == "GangbangerB" || this.bigQuestType == "Vampire" || this.bigQuestType == "Assassin"))
 		{
 			return false;
 		}

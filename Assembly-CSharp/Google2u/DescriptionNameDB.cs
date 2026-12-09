@@ -55,7 +55,8 @@ namespace Google2u
 			"Businessman_Chinese", "PoliceBaton_Chinese", "Cocaine_Chinese", "Steroids_Chinese", "IdentifyWand_Chinese", "Cannibalize_Chinese", "Enslave_Chinese", "ZombieSpit_Chinese", "Zombify_Chinese", "Addict_Chinese",
 			"Withdrawal_Chinese", "Nicotine_Chinese", "AboveTheLaw_Chinese", "SlaveHelmetRemote_Chinese", "LevelFeelingZombies1_Chinese", "LevelFeelingZombies2_Chinese", "FeelingGood_Chinese", "CanBorrowMoney_Chinese", "Handcuffs_Chinese", "TheLaw_Chinese",
 			"SlaveHelmet_Chinese", "HonorAmongThieves", "NiceSmelling", "LevelFeelingOoze1", "LevelFeelingOoze2", "LevelFeelingOoze_Desc", "LevelFeelingBounty1", "LevelFeelingBounty2", "LevelFeelingBounty_Desc", "LevelFeelingStatusEffectChange1",
-			"LevelFeelingStatusEffectChange2", "LevelFeelingStatusEffectChange_Desc", "WerewolfAwareness", "MayorHat", "MayorBadge", "Euphoric", "ResearchGun", "GoodTrader2"
+			"LevelFeelingStatusEffectChange2", "LevelFeelingStatusEffectChange_Desc", "WerewolfAwareness", "MayorHat", "MayorBadge", "Euphoric", "ResearchGun", "GoodTrader2", "HotFud", "FeelingLucky",
+			"FeelingUnlucky"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -605,7 +606,10 @@ namespace Google2u
 			MayorBadge,
 			Euphoric,
 			ResearchGun,
-			GoodTrader2
+			GoodTrader2,
+			HotFud,
+			FeelingLucky,
+			FeelingUnlucky
 		}
 	}
 }

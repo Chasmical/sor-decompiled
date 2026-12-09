@@ -214,13 +214,59 @@ public class QuestNotification : MonoBehaviour
 			else
 			{
 				this.messageOnScreen = true;
+				bool someoneOpenedQuestSheet = false;
 				if (this.gc.mainGUI.openedQuestSheet)
+				{
+					someoneOpenedQuestSheet = true;
+				}
+				if (this.gc.coopMode)
+				{
+					if (this.gc.mainGUI2.openedQuestSheet)
+					{
+						someoneOpenedQuestSheet = true;
+					}
+					if (this.gc.fourPlayerMode)
+					{
+						if (this.gc.mainGUI3.openedQuestSheet)
+						{
+							someoneOpenedQuestSheet = true;
+						}
+						if (this.gc.mainGUI4.openedQuestSheet)
+						{
+							someoneOpenedQuestSheet = true;
+						}
+					}
+				}
+				if (someoneOpenedQuestSheet)
 				{
 					yield return null;
 				}
 				else if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
-					if (completedAgent.mainGUI.showingInterface)
+					bool someoneShowingInterface = false;
+					if (this.gc.mainGUI.showingInterface)
+					{
+						someoneShowingInterface = true;
+					}
+					if (this.gc.coopMode)
+					{
+						if (this.gc.mainGUI2.showingInterface)
+						{
+							someoneShowingInterface = true;
+						}
+						if (this.gc.fourPlayerMode)
+						{
+							if (this.gc.mainGUI3.showingInterface)
+							{
+								someoneShowingInterface = true;
+							}
+							if (this.gc.mainGUI4.showingInterface)
+							{
+								someoneShowingInterface = true;
+							}
+						}
+					}
+					if (someoneShowingInterface)
 					{
 						yield return new WaitForSeconds(0.04f);
 					}
@@ -235,6 +281,24 @@ public class QuestNotification : MonoBehaviour
 				while (this.gc.mainGUI.interfaceAnimsPlaying != 0)
 				{
 					yield return null;
+				}
+			}
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				while (this.gc.mainGUI2.interfaceAnimsPlaying != 0)
+				{
+					yield return null;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					while (this.gc.mainGUI3.interfaceAnimsPlaying != 0)
+					{
+						yield return null;
+					}
+					while (this.gc.mainGUI4.interfaceAnimsPlaying != 0)
+					{
+						yield return null;
+					}
 				}
 			}
 			if (this.CanDisplayNotification())

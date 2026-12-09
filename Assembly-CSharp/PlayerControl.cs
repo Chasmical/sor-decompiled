@@ -2154,7 +2154,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.pressedStats[i] = true;
 						}
-						if (this.keyCheck("UseHealth", this.player[i]))
+						if (this.keyCheck(buttonType.UseHealth, this.player[i]))
 						{
 							this.pressedUseHealth[i] = true;
 						}
@@ -2563,11 +2563,11 @@ public class PlayerControl : MonoBehaviour
 					if (this.releasedInventory[j])
 					{
 					}
-					if (this.pressedInventory[j] && this.useItemCheck("Inventory", j + 1) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
+					if (this.pressedInventory[j] && this.useItemCheck(buttonType.Inventory, j + 1) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
 					{
 						this.mainGUI[j].ToggleInventory();
 					}
-					if (this.pressedStats[j] && this.useItemCheck("Stats", j + 1) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
+					if (this.pressedStats[j] && this.useItemCheck(buttonType.Stats, j + 1) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
 					{
 						this.mainGUI[j].ToggleCharacterSheet();
 					}
@@ -2816,7 +2816,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.releasedQuests[j])
 					{
-						if (this.player[j].controllerType != "Keyboard" && this.useItemCheck("Quests", j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled && this.pressedQuestsTime[j] > 0f && !this.gc.arcadeMode)
+						if (this.player[j].controllerType != "Keyboard" && this.useItemCheck(buttonType.Quests, j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled && this.pressedQuestsTime[j] > 0f && !this.gc.arcadeMode)
 						{
 							this.mainGUI[j].ToggleQuestSheet();
 						}
@@ -2826,7 +2826,7 @@ public class PlayerControl : MonoBehaviour
 					{
 						if (this.player[j].controllerType == "Keyboard" || this.mainGUI[j].openedBigImage || this.mainGUI[j].openedCharacterSheet || this.mainGUI[j].openedInventory || this.worldSpaceGUI[j].openedObjectButtons)
 						{
-							if (this.useItemCheck("Quests", j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
+							if (this.useItemCheck(buttonType.Quests, j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
 							{
 								this.mainGUI[j].ToggleQuestSheet();
 							}
@@ -2868,7 +2868,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.audioHandler.Play(this.player[j], "BeginCombine");
 							this.mainGUI[j].invInterface.HideTarget();
 						}
-						if (this.useItemCheck("Cancel", j + 1) && this.player[j].controllerType != "Keyboard")
+						if (this.useItemCheck(buttonType.Cancel, j + 1) && this.player[j].controllerType != "Keyboard")
 						{
 							this.CancelThings(j);
 						}
@@ -3765,7 +3765,7 @@ public class PlayerControl : MonoBehaviour
 		return !this.cantPressButtons && Input.GetMouseButtonUp(buttonNum);
 	}
 
-	public bool keyCheck(string button, Agent myAgent)
+	public bool keyCheck(buttonType button, Agent myAgent)
 	{
 		if (myAgent.isPlayer > 0 && myAgent.localPlayer && !myAgent.mainGUI.noInterfaceControl && !myAgent.mainGUI.noGameplayControl && !this.cantPressButtons && this.cantPressGameplayButtonsP[myAgent.isPlayer - 1] == 0 && this.cantPressGameplayButtonsPB[myAgent.isPlayer - 1] == 0)
 		{
@@ -3808,29 +3808,69 @@ public class PlayerControl : MonoBehaviour
 				num = Input.GetAxis("Joy4 Axis 3");
 			}
 			text = string.Empty;
-			if (isPlayer == 1)
-			{
-				if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard")
-				{
-					text = "K";
-				}
-				else
-				{
-					text = "J";
-				}
-			}
-			else
-			{
-				text = "J";
-			}
+			bool flag2 = isPlayer == 1 && this.gc.playerAgent.controllerTypeSpecific == "Keyboard";
 			if (this.mainGUI[isPlayer - 1].invInterface.justPressedAttackOnInterface)
 			{
 				return false;
 			}
+			string text2 = string.Empty;
+			switch (button)
+			{
+			case buttonType.Attack:
+				if (flag2)
+				{
+					text2 = "AttackK";
+				}
+				else
+				{
+					text2 = "AttackJ";
+				}
+				break;
+			case buttonType.Interact:
+				if (flag2)
+				{
+					text2 = "InteractK";
+				}
+				else
+				{
+					text2 = "InteractJ";
+				}
+				break;
+			case buttonType.UseHealth:
+				if (flag2)
+				{
+					text2 = "UseHealthK";
+				}
+				else
+				{
+					text2 = "UseHealthJ";
+				}
+				break;
+			case buttonType.Cancel:
+				if (flag2)
+				{
+					text2 = "CancelK";
+				}
+				else
+				{
+					text2 = "CancelJ";
+				}
+				break;
+			case buttonType.SpecialAbility:
+				if (flag2)
+				{
+					text2 = "SpecialAbilityK";
+				}
+				else
+				{
+					text2 = "SpecialAbilityJ";
+				}
+				break;
+			}
 			if (this.alternativeTriggerMode)
 			{
-				bool buttonDown = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(button + text);
-				if (button == "Attack" && (num < -0.01f || buttonDown) && this.useItemCheck(button, isPlayer))
+				bool buttonDown = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(text2);
+				if (button == buttonType.Attack && (num < -0.01f || buttonDown) && this.useItemCheck(button, isPlayer))
 				{
 					if (myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup.alpha != 0f && !myAgent.mainGUI.invInterface.itemButtons.activeSelf)
 					{
@@ -3844,7 +3884,7 @@ public class PlayerControl : MonoBehaviour
 								this.gc.SetTimeScale();
 							}
 						}
-						if (button == "Attack")
+						if (button == buttonType.Attack)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3852,7 +3892,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (myAgent.mainGUI.invInterface.thrownItem != null)
 					{
-						if (button == "Attack")
+						if (button == buttonType.Attack)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3860,7 +3900,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (myAgent.mainGUI.showingTarget)
 					{
-						if (button == "Attack")
+						if (button == buttonType.Attack)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3869,16 +3909,16 @@ public class PlayerControl : MonoBehaviour
 						return true;
 					}
 				}
-				if (buttonDown && this.useItemCheck(button, isPlayer - 1) && ((!(button == "Attack") && !(button == "UseHealth")) || !(myAgent.controllerType != "Keyboard")))
+				if (buttonDown && this.useItemCheck(button, isPlayer - 1) && ((button != buttonType.Attack && button != buttonType.UseHealth) || !(myAgent.controllerType != "Keyboard")))
 				{
 					return true;
 				}
-				if (button == "Attack" && num < -0.3f && !this.initialPressAttackTrigger[isPlayer - 1] && num <= this.lastRightTriggerVal[isPlayer - 1] && this.useItemCheck(button, isPlayer - 1))
+				if (button == buttonType.Attack && num < -0.3f && !this.initialPressAttackTrigger[isPlayer - 1] && num <= this.lastRightTriggerVal[isPlayer - 1] && this.useItemCheck(button, isPlayer - 1))
 				{
 					this.initialPressAttackTrigger[isPlayer - 1] = true;
 					return true;
 				}
-				if (button == "UseHealth" && num > 0.3f && !this.initialPressSpecialAbilityTrigger[isPlayer - 1] && num >= this.lastLeftTriggerVal[isPlayer - 1] && this.useItemCheck(button, isPlayer - 1))
+				if (button == buttonType.UseHealth && num > 0.3f && !this.initialPressSpecialAbilityTrigger[isPlayer - 1] && num >= this.lastLeftTriggerVal[isPlayer - 1] && this.useItemCheck(button, isPlayer - 1))
 				{
 					this.initialPressSpecialAbilityTrigger[isPlayer - 1] = true;
 					return true;
@@ -3891,7 +3931,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.initialPressSpecialAbilityTrigger[isPlayer - 1] = false;
 				}
-				if (button + text == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
+				if (text2 == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
 				{
 					if (num < -0.3f && this.lastRightTriggerVal[isPlayer - 1] >= -0.3f && !this.initialPressAttackTrigger[isPlayer - 1])
 					{
@@ -3901,7 +3941,7 @@ public class PlayerControl : MonoBehaviour
 					this.lastRightTriggerVal[isPlayer - 1] = num;
 					return false;
 				}
-				else if (button + text == this.leftTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
+				else if (text2 == this.leftTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
 				{
 					if (num > 0.3f && this.lastLeftTriggerVal[isPlayer - 1] <= 0.3f && !this.initialPressSpecialAbilityTrigger[isPlayer - 1])
 					{
@@ -3914,8 +3954,8 @@ public class PlayerControl : MonoBehaviour
 			}
 			else
 			{
-				bool flag2 = false;
-				bool buttonDown2 = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(button + text);
+				bool flag3 = false;
+				bool buttonDown2 = this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(text2);
 				if (buttonDown2 && this.useItemCheck(button, isPlayer) && myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup != null)
 				{
 					if (myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup.alpha != 0f && !myAgent.mainGUI.invInterface.itemButtons.activeSelf)
@@ -3930,7 +3970,7 @@ public class PlayerControl : MonoBehaviour
 								this.gc.SetTimeScale();
 							}
 						}
-						if (button == "Attack" && !flag2)
+						if (button == buttonType.Attack && !flag3)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3938,7 +3978,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (myAgent.mainGUI.invInterface.thrownItem != null)
 					{
-						if (button == "Attack" && !flag2)
+						if (button == buttonType.Attack && !flag3)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3946,7 +3986,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (myAgent.mainGUI.showingTarget)
 					{
-						if (button == "Attack" && !flag2)
+						if (button == buttonType.Attack && !flag3)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3955,13 +3995,13 @@ public class PlayerControl : MonoBehaviour
 						return true;
 					}
 				}
-				if (buttonDown2 && this.useItemCheck(button, isPlayer - 1) && (!(button == "Attack") || !(myAgent.controllerType != "Keyboard")))
+				if (buttonDown2 && this.useItemCheck(button, isPlayer - 1) && (button != buttonType.Attack || !(myAgent.controllerType != "Keyboard")))
 				{
 					return true;
 				}
 				if (buttonDown2 && this.useItemCheck(button, isPlayer - 1))
 				{
-					if (button == "Attack")
+					if (button == buttonType.Attack)
 					{
 						this.initialPressAttackTrigger[isPlayer - 1] = true;
 					}
@@ -3972,7 +4012,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					this.initialPressAttackTrigger[isPlayer - 1] = false;
 				}
-				if (button + text == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
+				if (text2 == this.rightTriggerKey[isPlayer - 1] && myAgent.controllerType != "Keyboard")
 				{
 					if (axis > 0.3f && this.lastRightTriggerVal[isPlayer - 1] <= 0.3f && !this.initialPressAttackTrigger[isPlayer - 1])
 					{
@@ -3987,7 +4027,7 @@ public class PlayerControl : MonoBehaviour
 		return false;
 	}
 
-	public bool keyCheckHeld(string button, Agent myAgent)
+	public bool keyCheckHeld(buttonType button, Agent myAgent)
 	{
 		int isPlayer = myAgent.isPlayer;
 		float num = 0f;
@@ -4028,47 +4068,87 @@ public class PlayerControl : MonoBehaviour
 			num = Input.GetAxis("Joy4 Axis 3");
 		}
 		text = string.Empty;
-		if (isPlayer == 1)
-		{
-			if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard")
-			{
-				text = "K";
-			}
-			else
-			{
-				text = "J";
-			}
-		}
-		else
-		{
-			text = "J";
-		}
+		bool flag2 = isPlayer == 1 && this.gc.playerAgent.controllerTypeSpecific == "Keyboard";
 		if (this.mainGUI[isPlayer - 1].invInterface.justPressedAttackOnInterface)
 		{
 			return false;
 		}
+		string text2 = string.Empty;
+		switch (button)
+		{
+		case buttonType.Attack:
+			if (flag2)
+			{
+				text2 = "AttackK";
+			}
+			else
+			{
+				text2 = "AttackJ";
+			}
+			break;
+		case buttonType.Interact:
+			if (flag2)
+			{
+				text2 = "InteractK";
+			}
+			else
+			{
+				text2 = "InteractJ";
+			}
+			break;
+		case buttonType.UseHealth:
+			if (flag2)
+			{
+				text2 = "UseHealthK";
+			}
+			else
+			{
+				text2 = "UseHealthJ";
+			}
+			break;
+		case buttonType.Cancel:
+			if (flag2)
+			{
+				text2 = "CancelK";
+			}
+			else
+			{
+				text2 = "CancelJ";
+			}
+			break;
+		case buttonType.SpecialAbility:
+			if (flag2)
+			{
+				text2 = "SpecialAbilityK";
+			}
+			else
+			{
+				text2 = "SpecialAbilityJ";
+			}
+			break;
+		}
 		if (this.alternativeTriggerMode)
 		{
-			if (button + text == this.rightTriggerKey[isPlayer - 1] && !flag && num < -0.3f)
+			if (text2 == this.rightTriggerKey[isPlayer - 1] && !flag && num < -0.3f)
 			{
 				return true;
 			}
-			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(button + text) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
 			{
 				return true;
 			}
 		}
 		else
 		{
-			if (button + text == this.rightTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("AttackTriggerJ") > 0.3f)
+			if (text2 == this.rightTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("AttackTriggerJ") > 0.3f)
 			{
 				return true;
 			}
-			if (button + text == this.leftTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("LeftTrigger") > 0.3f)
+			if (text2 == this.leftTriggerKey[isPlayer - 1] && !flag && this.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("LeftTrigger") > 0.3f)
 			{
 				return true;
 			}
-			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(button + text) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
+			if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButton(text2) && this.useItemCheck(button, isPlayer) && this.heldAttack[isPlayer - 1])
 			{
 				return true;
 			}
@@ -4076,7 +4156,7 @@ public class PlayerControl : MonoBehaviour
 		return false;
 	}
 
-	public bool useItemCheck(string button, int playerNum)
+	public bool useItemCheck(buttonType button, int playerNum)
 	{
 		return true;
 	}

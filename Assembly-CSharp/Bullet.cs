@@ -101,6 +101,8 @@ public class Bullet : PlayfieldObject
 
 	private int shrinkerID;
 
+	private int freezeRayID;
+
 	private int zombieSpitID;
 
 	private bool awoken;
@@ -173,6 +175,7 @@ public class Bullet : PlayfieldObject
 		this.rocketSpriteID = this.bulletSprite.GetSpriteIdByName("Rocket");
 		this.taserBulletID = this.bulletSprite.GetSpriteIdByName("TaserBullet");
 		this.shrinkerID = this.bulletSprite.GetSpriteIdByName("ShrinkerBullet");
+		this.freezeRayID = this.bulletSprite.GetSpriteIdByName("FreezeRayBullet");
 		this.zombieSpitID = this.bulletSprite.GetSpriteIdByName("ZombieSpitBullet");
 	}
 
@@ -655,7 +658,7 @@ public class Bullet : PlayfieldObject
 			this.speed = 10;
 			break;
 		case bulletStatus.FreezeRay:
-			this.bulletSprite.SetSprite(this.shrinkerID);
+			this.bulletSprite.SetSprite(this.freezeRayID);
 			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 10;

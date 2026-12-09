@@ -125,7 +125,7 @@ public class Turntables : ObjectReal
 		else
 		{
 			this.buttons.Add("SpinRecords");
-			this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage() + "%)");
+			this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
 		}
 	}
 
@@ -137,13 +137,13 @@ public class Turntables : ObjectReal
 		}
 	}
 
-	public int FindSpinRecordsPercentage()
+	public int FindSpinRecordsPercentage(bool doingCalculation)
 	{
 		if (this.interactingAgent.agentName == "Musician")
 		{
-			return 90;
+			return this.interactingAgent.DetermineLuck(90, "TurnTables", doingCalculation);
 		}
-		return 50;
+		return this.interactingAgent.DetermineLuck(50, "TurnTables", doingCalculation);
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
@@ -206,7 +206,7 @@ public class Turntables : ObjectReal
 		else
 		{
 			this.agentsSpun.Add(this.interactingAgent);
-			if (this.gc.percentChance(this.FindSpinRecordsPercentage()))
+			if (this.gc.percentChance(this.FindSpinRecordsPercentage(true)))
 			{
 				bool flag = false;
 				for (int i = 0; i < this.gc.agentList.Count; i++)

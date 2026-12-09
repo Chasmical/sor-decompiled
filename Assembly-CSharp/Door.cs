@@ -717,7 +717,7 @@ public class Door : ObjectReal
 			if (this.placedDetonatorInitial)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
-				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
+				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
 			}
 		}
 		else if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
@@ -725,7 +725,7 @@ public class Door : ObjectReal
 			if (this.placedDetonatorInitial)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
-				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage() + "%)");
+				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
 			}
 			else
 			{
@@ -819,9 +819,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map57 == null)
+			if (Door.<>f__switch$map58 == null)
 			{
-				Door.<>f__switch$map57 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map58 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -837,7 +837,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map57.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map58.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1205,7 +1205,7 @@ public class Door : ObjectReal
 						this.usedTutorialKey = true;
 					}
 				}
-				else if (this.wasLocked && !this.locked && this.prisonDoor > 0 && flag)
+				else if (this.wasLocked && !this.locked && ((this.prisonDoor > 0 && flag) || this.startingChunkRealDescription == "Hotel"))
 				{
 					base.DestroyKeyItem("Key");
 				}
@@ -1885,7 +1885,7 @@ public class Door : ObjectReal
 
 	public void AttemptDisarm()
 	{
-		if (this.gc.percentChance(this.FindDisarmPercentage()))
+		if (this.gc.percentChance(this.FindDisarmPercentage(true)))
 		{
 			this.Disarm();
 			this.OpenDoor(this.operatingAgent);
@@ -2036,13 +2036,13 @@ public class Door : ObjectReal
 		}
 	}
 
-	public int FindDisarmPercentage()
+	public int FindDisarmPercentage(bool doingCalculation)
 	{
 		if (this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 		{
-			return 100;
+			return this.interactingAgent.DetermineLuck(100, "DoorDetonator", doingCalculation);
 		}
-		return 50;
+		return this.interactingAgent.DetermineLuck(50, "DoorDetonator", doingCalculation);
 	}
 
 	public override void countdownReachedZero()
@@ -2255,7 +2255,7 @@ public class Door : ObjectReal
 		this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, true, true);
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.None;
-		if (this.wasLocked && !this.locked && flag)
+		if (this.wasLocked && !this.locked && (flag || this.startingChunkRealDescription == "Hotel"))
 		{
 			base.DestroyKeyItem("Key");
 		}

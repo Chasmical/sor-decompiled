@@ -49,7 +49,11 @@ public class Sign : ObjectReal
 		base.Start();
 		if (this.gc.serverPlayer)
 		{
-			if (this.startingChunkReal.shape == 10)
+			if (this.startingChunkRealDescription == "OfficeBuilding")
+			{
+				this.NetworksignLocation = 2;
+			}
+			else if (this.startingChunkReal.shape == 10)
 			{
 				this.NetworksignLocation = 0;
 			}
@@ -133,17 +137,28 @@ public class Sign : ObjectReal
 				{
 					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue"),
 					"\n\n",
-					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue"),
+					this.gc.nameDB.GetName("Sign_MayorFloor2", "Dialogue"),
 					"\n\n",
-					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue"),
+					this.gc.nameDB.GetName("Sign_MayorFloor3", "Dialogue"),
 					"\n\n",
-					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue")
+					this.gc.nameDB.GetName("Sign_MayorFloor4", "Dialogue")
 				});
 			}
 		}
 		else if (this.signLocation == 1)
 		{
 			text = this.gc.nameDB.GetName("Sign_FirstElevator", "Dialogue");
+		}
+		else if (this.signLocation == 2)
+		{
+			text = string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("Sign_InvestMoney", "Dialogue"),
+				"\n\n",
+				this.gc.nameDB.GetName("Sign_InvestMoney2", "Dialogue"),
+				"\n\n",
+				this.gc.nameDB.GetName("Sign_InvestMoney3", "Dialogue")
+			});
 		}
 		base.ShowBigImage(text, string.Empty, null);
 	}

@@ -73,6 +73,7 @@ public class GoalBattle : Goal
 				{
 					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
 					this.agent.statusEffects.AddStatusEffect(text);
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", "Syringe");
 					this.gc.audioHandler.Play(this.agent, "UseSyringe");
 					this.agent.combat.NetworktookDrugs = true;
 				}

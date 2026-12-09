@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class ATMMachine : ObjectReal
@@ -11,9 +13,11 @@ public class ATMMachine : ObjectReal
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
 		base.NetworkdamageThreshold = 30;
+		base.Networkhackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.noStrikesIfDestroyed = true;
 	}
 
 	public override void RevertAllVars()
@@ -25,18 +29,33 @@ public class ATMMachine : ObjectReal
 	{
 		base.Awake();
 		this.SetVars();
+		this.specialInvDatabase = this.tr.Find("SpecialInventory").GetComponent<InvDatabase>();
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.specialInvDatabase.RecycleAwake();
+		this.specialInvDatabase.RecycleStart();
 	}
 
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.FillWhenPossible());
 		base.MinimapDisplay();
+	}
+
+	private IEnumerator FillWhenPossible()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		yield return null;
+		this.specialInvDatabase.FillSpecialInv();
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -78,24 +97,52 @@ public class ATMMachine : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (!this.interactingAgent.interactionHelper.interactingFar)
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			this.buttons.Add("SpitOutMoney");
+		}
+		else
 		{
 			bool flag = false;
+			this.buttons.Add("StoreItem");
+			this.buttonPrices.Add(0);
+			this.buttonsExtra.Add(string.Empty);
+			if (this.specialInvDatabase.InvItemList[0].invItemName != string.Empty && this.specialInvDatabase.InvItemList[0].invItemName != null)
+			{
+				this.buttons.Add("RetrieveStoredItem");
+				this.buttonPrices.Add(0);
+				this.buttonsExtra.Add(string.Empty);
+			}
 			if (this.interactingAgent.statusEffects.hasStatusEffect("InDebt") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt2") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
 			{
 				this.buttons.Add("PayBackDebt");
 				this.buttonPrices.Add(this.interactingAgent.CalculateDebt());
+				this.buttonsExtra.Add(string.Empty);
 				flag = true;
+			}
+			if (this.gc.sessionData.investment[this.interactingAgent.isPlayer] != 0)
+			{
+				this.buttons.Add("WithdrawInvestment");
+				this.buttonPrices.Add(0);
+				this.buttonsExtra.Add(" - $" + this.gc.FindStockMoney(this.gc.sessionData.investment[this.interactingAgent.isPlayer]));
+				this.gc.spawnerMain.SpawnTalkText(this, string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("NA_StockPrice", "Dialogue"),
+					": $",
+					this.gc.sessionData.stockPrice.ToString("F2"),
+					" ",
+					this.gc.nameDB.GetName("ATMBeep", "Dialogue")
+				}), false);
 			}
 			if (this.interactingAgent.bigQuest == "Hobo")
 			{
 				this.buttons.Add("PutMoneyTowardHome");
 				this.buttonPrices.Add(base.determineMoneyCost("PutMoneyTowardHome"));
+				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
 			if (!flag)
 			{
-				this.interactingAgent.SayDialogue("NoReasonToUse");
 			}
 		}
 	}
@@ -103,26 +150,35 @@ public class ATMMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText != null)
+		switch (buttonText)
 		{
-			if (buttonText == "PayBackDebt")
-			{
-				this.PayBackDebt();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "FundResearch")
-			{
-				this.FundResearch();
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "PutMoneyTowardHome")
-			{
-				this.PutMoneyTowardHome();
-				base.StopInteraction();
-				return;
-			}
+		case "StoreItem":
+			base.ShowUseOn("StoreItem");
+			base.Say("ATMInstruction");
+			return;
+		case "RetrieveStoredItem":
+			base.ShowNPCChest();
+			return;
+		case "PayBackDebt":
+			this.PayBackDebt();
+			base.StopInteraction();
+			return;
+		case "WithdrawInvestment":
+			this.WithdrawInvestment();
+			base.StopInteraction();
+			return;
+		case "FundResearch":
+			this.FundResearch();
+			base.StopInteraction();
+			return;
+		case "PutMoneyTowardHome":
+			this.PutMoneyTowardHome();
+			base.StopInteraction();
+			return;
+		case "SpitOutMoney":
+			this.SpitOutMoney();
+			base.StopInteraction();
+			return;
 		}
 		base.StopInteraction();
 	}
@@ -136,7 +192,14 @@ public class ATMMachine : ObjectReal
 			{
 				if (!(myAction == "FundResearch2"))
 				{
-					if (myAction == "PutMoneyTowardHome2")
+					if (!(myAction == "PutMoneyTowardHome2"))
+					{
+						if (myAction == "SpitOutMoney")
+						{
+							this.SpitOutMoney();
+						}
+					}
+					else
 					{
 						this.PutMoneyTowardHome2();
 					}
@@ -194,6 +257,23 @@ public class ATMMachine : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("PaidDebtSelf");
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PayBackDebt2");
+		}
+	}
+
+	public void WithdrawInvestment()
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = "Money";
+		invItem.ItemSetup(true);
+		invItem.invItemCount = this.gc.FindStockMoney(this.gc.sessionData.investment[this.interactingAgent.isPlayer]);
+		if (!this.interactingAgent.inventory.hasEmptySlotForItem(invItem))
+		{
+			this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
+		}
+		else
+		{
+			this.gc.sessionData.investment[this.interactingAgent.isPlayer] = 0;
+			this.interactingAgent.inventory.AddItem(invItem);
 		}
 	}
 
@@ -258,6 +338,81 @@ public class ATMMachine : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("PutMoneyTowardHomeSelf");
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PutMoneyTowardHome2");
+		}
+	}
+
+	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
+	{
+		if (item.questItem || !(item.invItemName != "Money") || item.itemValue == 0 || item.CantDrop(this.interactingAgent))
+		{
+			return false;
+		}
+		if (!(combineType == "Combine"))
+		{
+			return true;
+		}
+		if (base.moneySuccess(base.determineMoneyCostSelling(item, item.itemValue, "ATMMachine")))
+		{
+			this.interactingAgent.inventory.DestroyItem(item);
+			this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
+			this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(item);
+			this.specialInvDatabase.ClearInventory(false);
+			this.specialInvDatabase.AddItem(item);
+			this.gc.unlocks.SaveUnlockData();
+			base.Say("ATMItemStored");
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+			base.StopInteraction();
+			return true;
+		}
+		return false;
+	}
+
+	public void SpitOutMoney()
+	{
+		if (this.interactingAgent.gc.serverPlayer)
+		{
+			base.Networkhackable = false;
+			InvItem invItem = new InvItem();
+			invItem.invItemName = "Money";
+			invItem.ItemSetup(false);
+			invItem.invItemCount = global::UnityEngine.Random.Range(10, 41);
+			Vector3 position = this.tr.position;
+			string direction = this.direction;
+			if (direction != null)
+			{
+				if (!(direction == "N"))
+				{
+					if (!(direction == "S"))
+					{
+						if (!(direction == "E"))
+						{
+							if (direction == "W")
+							{
+								position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+							}
+						}
+						else
+						{
+							position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+						}
+					}
+					else
+					{
+						position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+					}
+				}
+				else
+				{
+					position = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, this.tr.position.z);
+				}
+			}
+			Item item = this.gc.spawnerMain.SpillItem(position, invItem);
+			item.startingOwner = 888;
+		}
+		else
+		{
+			base.Networkhackable = false;
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SpitOutMoney");
 		}
 	}
 

@@ -522,7 +522,7 @@ public class Combat : NetworkBehaviour
 		bool flag3 = false;
 		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && this.canSee)
 		{
-			if (this.gc.weaponList.Count > 0 && this.agent.inventory.equippedWeapon.invItemName == "Fist" && !this.agent.ghost && this.gc.levelType != "Tutorial")
+			if (this.gc.weaponList.Count > 0 && this.agent.inventory.equippedWeapon.invItemName == "Fist" && !this.agent.ghost && !this.agent.zombified && this.gc.levelType != "Tutorial")
 			{
 				List<Item> weaponList = this.gc.weaponList;
 				for (int j = 0; j < weaponList.Count; j++)
@@ -896,7 +896,7 @@ public class Combat : NetworkBehaviour
 									flag = this.gc.percentChance(40);
 								}
 								flag8 = true;
-								if (this.agent.specialAbilityAttack && ((flag && this.gc.percentChance(20)) || this.specialAttackTime > 0f) && !this.agent.melee.attackAnimPlaying && (!(this.agent.agentName == "Athlete") || this.gc.serverPlayer))
+								if (this.agent.specialAbilityAttack && !this.agent.zombified && ((flag && this.gc.percentChance(20)) || this.specialAttackTime > 0f) && !this.agent.melee.attackAnimPlaying && (!(this.agent.agentName == "Athlete") || this.gc.serverPlayer))
 								{
 									flag = true;
 									flag10 = true;

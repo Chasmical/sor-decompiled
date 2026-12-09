@@ -1033,6 +1033,17 @@ public class StatusEffects : MonoBehaviour
 								this.gc.playerAgent.objectMult.CallRpcUnlockAll("Werewolf", "Agent");
 							}
 						}
+						else if (this.agent.agentName == "OfficeDrone")
+						{
+							if (this.agent.objectMultExtraVars.offeredOfficeDrone)
+							{
+								this.gc.ChangeStockPrice("Negative2");
+							}
+							else
+							{
+								this.gc.ChangeStockPrice("Negative");
+							}
+						}
 					}
 				}
 				if (this.agent.killedByAgent != null && this.agent.killedByAgent.invisible)
@@ -2318,7 +2329,8 @@ public class StatusEffects : MonoBehaviour
 		bool flag = false;
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			if (this.gc.playerAgentList[i] != this.agent && (!this.gc.playerAgentList[i].dead || this.gc.playerAgentList[i].fakeDead || this.gc.playerAgentList[i].knockedOut || this.gc.playerAgentList[i].resurrect) && !this.gc.playerAgentList[i].finishedLevelImmediate)
+			Agent agent = this.gc.playerAgentList[i];
+			if (this.gc.playerAgentList[i] != this.agent && (!agent.dead || agent.fakeDead || agent.knockedOut || agent.resurrect) && !agent.finishedLevelImmediate && !this.gc.menuGUI.endedGame)
 			{
 				flag = true;
 			}
@@ -2406,10 +2418,10 @@ public class StatusEffects : MonoBehaviour
 			}
 			else if (this.gc.fourPlayerMode)
 			{
-				Agent agent = this.agent.mainGUI.arcadeGUIScript.CanGiveCamera();
-				if (agent != null)
+				Agent agent2 = this.agent.mainGUI.arcadeGUIScript.CanGiveCamera();
+				if (agent2 != null)
 				{
-					this.gc.cameraScript.playerAgent = agent;
+					this.gc.cameraScript.playerAgent = agent2;
 				}
 			}
 			if (this.gc.coopMode)
@@ -2736,9 +2748,18 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.agent.agentName != "Zombie")
 			{
+				bool flag2 = false;
+				if (this.hasTrait("Diminutive"))
+				{
+					flag2 = true;
+				}
 				this.agent.transforming = true;
 				this.agent.agentHitboxScript.hasSetup = false;
 				this.gc.spawnerMain.TransformAgent(this.agent, "Zombie");
+				if (flag2)
+				{
+					this.AddTrait("Diminutive", true);
+				}
 				this.agent.agentHitboxScript.SetupBodyStrings();
 				this.agent.transforming = false;
 			}
@@ -2934,7 +2955,7 @@ public class StatusEffects : MonoBehaviour
 
 	public string ChooseRandomDrugDealerStatusEffect()
 	{
-		return this.gc.Choose<string>("Fast", "Strength", new string[] { "RegenerateHealth", "AlwaysCrit", "Invisible", "Resurrection", "ElectroTouch" });
+		return this.gc.Choose<string>("Fast", "Strength", new string[] { "RegenerateHealth", "AlwaysCrit", "Invisible", "Resurrection" });
 	}
 
 	public string GiveRandomBadStatusEffect()
@@ -2963,13 +2984,13 @@ public class StatusEffects : MonoBehaviour
 		{
 		case "AboveTheLaw":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Accurate":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Acid":
 			num2 = 2;
-			goto IL_05EB;
+			goto IL_061D;
 		case "AlwaysCrit":
 			if (flag)
 			{
@@ -2979,40 +3000,40 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 20;
 			}
-			goto IL_05EB;
+			goto IL_061D;
 		case "BadVision":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Confused":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Cyanide":
 			num2 = 2;
-			goto IL_05EB;
+			goto IL_061D;
 		case "DecreaseAllStats":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Dizzy":
 			num2 = 7;
-			goto IL_05EB;
+			goto IL_061D;
 		case "DizzyB":
 			num2 = 5;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Drunk":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Electrocuted":
 			num2 = 4;
-			goto IL_05EB;
+			goto IL_061D;
 		case "ElectroTouch":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Enraged":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "ExtraLife":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Fast":
 			if (flag)
 			{
@@ -3022,10 +3043,16 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 30;
 			}
-			goto IL_05EB;
+			goto IL_061D;
+		case "FeelingLucky":
+			num2 = 60;
+			goto IL_061D;
+		case "FeelingUnlucky":
+			num2 = 60;
+			goto IL_061D;
 		case "Frozen":
 			num2 = 10;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Giant":
 			if (this.hasTrait("ActualGiant"))
 			{
@@ -3035,34 +3062,34 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 20;
 			}
-			goto IL_05EB;
+			goto IL_061D;
 		case "HearingBlocked":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "InDebt":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "InDebt2":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "InDebt3":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "IncreaseAllStats":
 			num2 = 60;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Invincible":
 			num2 = 15;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Invisible":
 			num2 = 20;
-			goto IL_05EB;
+			goto IL_061D;
 		case "InvisibleLimited":
 			num2 = 10;
-			goto IL_05EB;
+			goto IL_061D;
 		case "InvisiblePermanent":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "KillerThrower":
 			if (flag)
 			{
@@ -3072,22 +3099,22 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 30;
 			}
-			goto IL_05EB;
+			goto IL_061D;
 		case "Loud":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "NiceSmelling":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Nicotine":
 			num2 = 20;
-			goto IL_05EB;
+			goto IL_061D;
 		case "NumbToPain":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "OnFire":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Paralyzed":
 			if (this.agent.agentName == "Robot")
 			{
@@ -3097,44 +3124,44 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 15;
 			}
-			goto IL_05EB;
+			goto IL_061D;
 		case "Poisoned":
 			num2 = 15;
-			goto IL_05EB;
+			goto IL_061D;
 		case "RegenerateHealth":
 			num2 = 15;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Resurrection":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Shrunk":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Slow":
 			num2 = 20;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Strength":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Tranquilized":
 			if (this.hasStatusEffect("Tranquilized"))
 			{
 				this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
 			}
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Weak":
 			num2 = 20;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Wet":
 			num2 = 30;
-			goto IL_05EB;
+			goto IL_061D;
 		case "Withdrawal":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		case "FeelingGood":
 			num2 = 40;
-			goto IL_05EB;
+			goto IL_061D;
 		case "WerewolfEffect":
 			if ((this.agent.isPlayer == 0 && this.agent.objectMultExtraVars.secretWerewolf) || this.agent.superSpecialAbility)
 			{
@@ -3144,13 +3171,13 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 15;
 			}
-			goto IL_05EB;
+			goto IL_061D;
 		case "ZombieSpirit":
 			num2 = 9999;
-			goto IL_05EB;
+			goto IL_061D;
 		}
 		num2 = 9999;
-		IL_05EB:
+		IL_061D:
 		if (this.hasTrait("StatusEffectsLonger") && num2 != 9999)
 		{
 			num2 = (int)((float)num2 * 1.5f);
@@ -3859,9 +3886,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map93 == null)
+			if (StatusEffects.<>f__switch$map95 == null)
 			{
-				StatusEffects.<>f__switch$map93 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map95 = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3891,7 +3918,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map93.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map95.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -4125,6 +4152,14 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "Fast":
 				this.agent.FindSpeed();
+				break;
+			case "FeelingLucky":
+				this.RemoveStatusEffect("FeelingUnlucky");
+				this.agent.feelingLucky = true;
+				break;
+			case "FeelingUnlucky":
+				this.RemoveStatusEffect("FeelingLucky");
+				this.agent.feelingUnlucky = true;
 				break;
 			case "Frozen":
 				this.agent.frozen = true;
@@ -4519,6 +4554,12 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "Fast":
 				this.agent.FindSpeed();
+				break;
+			case "FeelingLucky":
+				this.agent.feelingLucky = false;
+				break;
+			case "FeelingUnlucky":
+				this.agent.feelingUnlucky = false;
 				break;
 			case "Frozen":
 				if (!this.agent.dead)
@@ -5860,7 +5901,12 @@ public class StatusEffects : MonoBehaviour
 		bool someoneLaughed = false;
 		bool someoneGotAnnoyed = false;
 		bool someoneFollowing = false;
-		if (this.gc.percentChance(50) || this.agent.superSpecialAbility)
+		int myLuck = 50;
+		if (!this.agent.superSpecialAbility)
+		{
+			myLuck = this.agent.DetermineLuck(myLuck, "Joke", true);
+		}
+		if (this.gc.percentChance(myLuck) || this.agent.superSpecialAbility)
 		{
 			jokeLanded = true;
 		}

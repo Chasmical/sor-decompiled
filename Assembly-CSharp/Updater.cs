@@ -248,13 +248,11 @@ public class Updater : MonoBehaviour
 		{
 			if (myAgent.brain.active)
 			{
-				myAgent.danger.myCollider.enabled = true;
 				myAgent.dangerWasEnabled = true;
 			}
 		}
 		else if (myAgent.dangerWasEnabled && !myAgent.brain.active)
 		{
-			myAgent.danger.myCollider.enabled = false;
 			myAgent.dangerWasEnabled = false;
 		}
 	}

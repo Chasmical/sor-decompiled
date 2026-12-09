@@ -35,6 +35,22 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletFirePrefab;
 
+	public Bullet bulletTaserPrefab;
+
+	public Bullet bulletWaterPistolPrefab;
+
+	public Bullet bulletFreezeRayPrefab;
+
+	public Bullet bulletShrinkPrefab;
+
+	public Bullet bulletZombieSpitPrefab;
+
+	public Bullet bulletRocketPrefab;
+
+	public Bullet bulletTranquilizerPrefab;
+
+	public Bullet bulletGhostBlasterPrefab;
+
 	public Explosion explosionPrefab;
 
 	public Fire firePrefab;
@@ -351,6 +367,14 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletLeafBlowerPrefab.CreatePool(30);
 		this.bulletResearchGunPrefab.CreatePool(30);
 		this.bulletFirePrefab.CreatePool(30);
+		this.bulletTaserPrefab.CreatePool(5);
+		this.bulletWaterPistolPrefab.CreatePool(5);
+		this.bulletFreezeRayPrefab.CreatePool(5);
+		this.bulletShrinkPrefab.CreatePool(5);
+		this.bulletZombieSpitPrefab.CreatePool(5);
+		this.bulletRocketPrefab.CreatePool(5);
+		this.bulletTranquilizerPrefab.CreatePool(5);
+		this.bulletGhostBlasterPrefab.CreatePool(5);
 		this.explosionPrefab.CreatePool(10);
 		this.firePrefab.CreatePool(50);
 		this.gasPrefab.CreatePool(20);
@@ -414,7 +438,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleMeleeTrailPrefab.CreatePool(20);
 		this.particleObjectDestroyedPrefab.CreatePool(20);
 		this.particleSecurityCamBeamPrefab.CreatePool(30);
-		this.particleSecurityCamBeam2Prefab.CreatePool(30);
+		this.particleSecurityCamBeam2Prefab.CreatePool(48);
 		this.particleSecurityCamBeam3Prefab.CreatePool(30);
 		this.particleSecurityCamBeam4Prefab.CreatePool(30);
 		this.particleSecurityCamBeam5Prefab.CreatePool(30);
@@ -615,6 +639,7 @@ public class SpawnerMain : MonoBehaviour
 
 	private IEnumerator SetRelsLate(Agent agent, Relationships rel)
 	{
+		agent.settingRelsLate = true;
 		yield return null;
 		if (this.gc.serverPlayer && agent.playerColor != 0 && !agent.localPlayer)
 		{
@@ -632,11 +657,13 @@ public class SpawnerMain : MonoBehaviour
 				agent2.relationships.SetupRelationshipOriginal(agent);
 			}
 		}
+		agent.settingRelsLate = false;
 		yield break;
 	}
 
 	private IEnumerator SetRelsLate2(string transformationType, Agent myAgent)
 	{
+		myAgent.settingRelsLate = true;
 		if (myAgent.playerColor != 0 && !myAgent.localPlayer)
 		{
 			yield return null;
@@ -660,6 +687,7 @@ public class SpawnerMain : MonoBehaviour
 			base.StartCoroutine(myAgent.SpawnDangerMajorMinorLateMoreChecks());
 		}
 		this.gc.tileInfo.DirtyWalls();
+		myAgent.settingRelsLate = false;
 		yield break;
 	}
 
@@ -829,6 +857,7 @@ public class SpawnerMain : MonoBehaviour
 			break;
 		case "Necronomicon":
 		{
+			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
@@ -1095,36 +1124,57 @@ public class SpawnerMain : MonoBehaviour
 		Bullet bullet = null;
 		switch (bulletType)
 		{
+		case bulletStatus.Normal:
+			bullet = this.bulletNormalPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Shotgun:
+			bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Fire:
+			bullet = this.bulletFirePrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.GhostBlaster:
+			bullet = this.bulletGhostBlasterPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Rocket:
+			bullet = this.bulletRocketPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Tranquilizer:
+			bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Taser:
+			bullet = this.bulletTaserPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Dart:
+			bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.Shrink:
+			bullet = this.bulletShrinkPrefab.Spawn(bulletPos);
+			goto IL_0185;
+		case bulletStatus.FreezeRay:
+			bullet = this.bulletFreezeRayPrefab.Spawn(bulletPos);
+			goto IL_0185;
 		case bulletStatus.Water:
 			bullet = this.bulletWaterPrefab.Spawn(bulletPos);
-			break;
-		default:
-			switch (bulletType)
-			{
-			case bulletStatus.Normal:
-				bullet = this.bulletNormalPrefab.Spawn(bulletPos);
-				break;
-			case bulletStatus.Shotgun:
-				bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
-				break;
-			case bulletStatus.Fire:
-				bullet = this.bulletFirePrefab.Spawn(bulletPos);
-				break;
-			default:
-				bullet = this.bulletPrefab.Spawn(bulletPos);
-				break;
-			}
-			break;
+			goto IL_0185;
+		case bulletStatus.WaterPistol:
+			bullet = this.bulletWaterPistolPrefab.Spawn(bulletPos);
+			goto IL_0185;
 		case bulletStatus.LeafBlower:
 			bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
-			break;
+			goto IL_0185;
+		case bulletStatus.ZombieSpit:
+			bullet = this.bulletZombieSpitPrefab.Spawn(bulletPos);
+			goto IL_0185;
 		case bulletStatus.FireExtinguisher:
 			bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
-			break;
+			goto IL_0185;
 		case bulletStatus.ResearchGun:
 			bullet = this.bulletResearchGunPrefab.Spawn(bulletPos);
-			break;
+			goto IL_0185;
 		}
+		bullet = this.bulletPrefab.Spawn(bulletPos);
+		IL_0185:
 		bullet.bulletType = bulletType;
 		bullet.spr.transform.localScale = Vector3.one;
 		bullet.bulletNetID = bulletNetID;
@@ -1433,8 +1483,17 @@ public class SpawnerMain : MonoBehaviour
 		}
 		else if (bulletType == bulletStatus.GhostBlaster)
 		{
-			GameObject gameObject7 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
-			gameObject7.transform.SetParent(bullet.tr);
+			GameObject gameObject7 = null;
+			try
+			{
+				gameObject7 = bullet.tr.Find("P_BulletTrailGhostBlaster").gameObject;
+				gameObject7.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				gameObject7 = this.SpawnParticleEffect("BulletTrailGhostBlaster", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject7.transform.SetParent(bullet.tr);
+			}
 			gameObject7.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 			gameObject7.transform.localRotation = Quaternion.Euler(270f, 90f, 0f);
 			gameObject7.transform.localScale = Vector3.one;
@@ -1447,73 +1506,26 @@ public class SpawnerMain : MonoBehaviour
 		else
 		{
 			GameObject gameObject8 = null;
-			if (bulletType == bulletStatus.Tranquilizer)
+			try
 			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
+				gameObject8 = bullet.tr.GetChild(3).gameObject;
+				gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 			}
-			else if (bulletType == bulletStatus.Taser)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailTaser", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.Dart)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.WaterPistol)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.Shrink)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailShrinkRay", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.FreezeRay)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailFreezeRay", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.Fire)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.Water)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.Fireball)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.ZombieSpit)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrailZombieSpit", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else if (bulletType == bulletStatus.Rocket)
-			{
-				gameObject8 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
-			}
-			else
+			catch
 			{
 				try
 				{
-					gameObject8 = bullet.tr.Find("P_BulletTrail").gameObject;
+					gameObject8 = bullet.particles;
+					gameObject8.transform.SetParent(bullet.tr);
 					gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+					gameObject8.transform.localEulerAngles = Vector3.zero;
 				}
 				catch
 				{
-					try
-					{
-						gameObject8 = bullet.particles;
-						gameObject8.transform.SetParent(bullet.tr);
-						gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-						gameObject8.transform.localEulerAngles = Vector3.zero;
-					}
-					catch
-					{
-						gameObject8 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
-						gameObject8.transform.SetParent(bullet.tr);
-						gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-						gameObject8.transform.localEulerAngles = Vector3.zero;
-					}
+					gameObject8 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+					gameObject8.transform.SetParent(bullet.tr);
+					gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+					gameObject8.transform.localEulerAngles = Vector3.zero;
 				}
 			}
 			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
@@ -1539,6 +1551,7 @@ public class SpawnerMain : MonoBehaviour
 				try
 				{
 					bullet.lightTemp.fancyLightRenderer.enabled = true;
+					bullet.lightTemp.fancyLight.bulletChanges = true;
 				}
 				catch
 				{
@@ -1558,65 +1571,6 @@ public class SpawnerMain : MonoBehaviour
 				}
 			}
 			bullet.particles = gameObject8;
-		}
-		if (bulletType != bulletStatus.LeafBlower && bulletType != bulletStatus.Water && bulletType != bulletStatus.Fire && bulletType != bulletStatus.FireExtinguisher && bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun && bulletType != bulletStatus.ResearchGun)
-		{
-			string text = string.Empty;
-			switch (bulletType)
-			{
-			case bulletStatus.Normal:
-				text = "Normal";
-				break;
-			case bulletStatus.Shotgun:
-				text = "Shotgun";
-				break;
-			case bulletStatus.Fire:
-				text = "Fire";
-				break;
-			case bulletStatus.Fireball:
-				text = "Fireball";
-				break;
-			case bulletStatus.GhostBlaster:
-				text = "GhostBlaster";
-				break;
-			case bulletStatus.Rocket:
-				text = "Rocket";
-				break;
-			case bulletStatus.Tranquilizer:
-				text = "Tranquilizer";
-				break;
-			case bulletStatus.Taser:
-				text = "Taser";
-				break;
-			case bulletStatus.Dart:
-				text = "Dart";
-				break;
-			case bulletStatus.Shrink:
-				text = "Shrink";
-				break;
-			case bulletStatus.FreezeRay:
-				text = "FreezeRay";
-				break;
-			case bulletStatus.Water:
-				text = "Water";
-				break;
-			case bulletStatus.WaterPistol:
-				text = "WaterPistol";
-				break;
-			case bulletStatus.LeafBlower:
-				text = "LeafBlower";
-				break;
-			case bulletStatus.ZombieSpit:
-				text = "ZombieSpit";
-				break;
-			case bulletStatus.FireExtinguisher:
-				text = "FireExtinguisher";
-				break;
-			case bulletStatus.ResearchGun:
-				text = "ResearchGun";
-				break;
-			}
-			this.SpawnLightTemp(bulletPos, bullet, "Bullet" + text);
 		}
 		if (this.gc.challenges.Contains("RogueVision") && bullet.agent != null)
 		{
@@ -2279,7 +2233,10 @@ public class SpawnerMain : MonoBehaviour
 		component.transform.localPosition = Vector3.zero;
 		item2.animator.enabled = true;
 		item2.animator.Play("ItemJump 1", -1, 0f);
-		item2.NetworkjustSpilled = true;
+		if (!item2.justSpilled)
+		{
+			item2.NetworkjustSpilled = true;
+		}
 		int num = 40;
 		if (item.invItemName == "Wreckage" || item.invItemName == "Giblet")
 		{
@@ -2384,7 +2341,10 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.animator.Play("ItemStop", -1, 0f);
 		}
-		item2.NetworkjustSpilled = true;
+		if (!item2.justSpilled)
+		{
+			item2.NetworkjustSpilled = true;
+		}
 		item2.source = sourceObject;
 		int num = global::UnityEngine.Random.Range(70, 90);
 		if (spillAwayObject == null)
@@ -2780,6 +2740,7 @@ public class SpawnerMain : MonoBehaviour
 				Debug.LogError("PLAYFIELDOBJECT.DANGER ERROR " + playfieldObject);
 			}
 		}
+		bool flag2 = false;
 		if (!playfieldObject.hasDanger || flag)
 		{
 			dangerStatus dangerStatus = dangerStatus.None;
@@ -2793,14 +2754,17 @@ public class SpawnerMain : MonoBehaviour
 			case "ReallyMinor":
 				dangerStatus = dangerStatus.ReallyMinor;
 				num = 0.1f;
+				flag2 = true;
 				break;
 			case "Minor":
 				dangerStatus = dangerStatus.Minor;
 				num = 0.1f;
+				flag2 = true;
 				break;
 			case "MajorMinor":
 				dangerStatus = dangerStatus.MajorMinor;
 				num = 0.1f;
+				flag2 = true;
 				break;
 			case "Major":
 				dangerStatus = dangerStatus.Major;
@@ -2809,26 +2773,32 @@ public class SpawnerMain : MonoBehaviour
 			case "Gas":
 				dangerStatus = dangerStatus.Gas;
 				num = 0.02f;
+				flag2 = true;
 				break;
 			case "BadMusic1":
 				dangerStatus = dangerStatus.BadMusic1;
 				num = 0.02f;
+				flag2 = true;
 				break;
 			case "BadMusic2":
 				dangerStatus = dangerStatus.BadMusic2;
 				num = 0.02f;
+				flag2 = true;
 				break;
 			case "Fire":
 				dangerStatus = dangerStatus.Fire;
 				num = 0.02f;
+				flag2 = true;
 				break;
 			case "Prison":
 				dangerStatus = dangerStatus.Prison;
 				num = 0.06f;
+				flag2 = true;
 				break;
 			case "Targeted":
 				dangerStatus = dangerStatus.Targeted;
 				num = 0.06f;
+				flag2 = true;
 				break;
 			case "Hole":
 				dangerStatus = dangerStatus.Hole;
@@ -2837,6 +2807,7 @@ public class SpawnerMain : MonoBehaviour
 			case "Water":
 				dangerStatus = dangerStatus.Water;
 				num = 0.06f;
+				flag2 = true;
 				break;
 			case "ConveyorBelt":
 				dangerStatus = dangerStatus.ConveyorBelt;
@@ -2892,9 +2863,11 @@ public class SpawnerMain : MonoBehaviour
 			}
 			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
 			Danger danger = this.dangerPrefab;
+			bool flag3 = false;
 			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "ConveyorBeltSize" || dangerSize == "TrackSize" || dangerSize == "Varied")
 			{
 				danger = this.dangerBoxColliderPrefab;
+				flag3 = true;
 			}
 			Danger danger2 = danger.Spawn(vector);
 			if (dangerType == "Prison")
@@ -2911,6 +2884,7 @@ public class SpawnerMain : MonoBehaviour
 			danger2.dangerSize = dangerSize;
 			danger2.dangerSizeCode = dangerSizeType;
 			danger2.startingChunk = playfieldObject.startingChunk;
+			danger2.usingBox = flag3;
 			if (playfieldObject.danger != null)
 			{
 				if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent" && playfieldObject.danger.dangerType != "MajorMinor")
@@ -2941,22 +2915,36 @@ public class SpawnerMain : MonoBehaviour
 			{
 				danger2.item = (Item)playfieldObject;
 			}
+			if (flag2)
+			{
+				danger2.GetComponent<Collider2D>().enabled = false;
+				this.gc.dangerListNoCollider.Add(danger2);
+			}
+			else
+			{
+				danger2.GetComponent<Collider2D>().enabled = true;
+			}
 			switch (dangerSize)
 			{
 			case "Normal":
-				danger2.GetComponent<CircleCollider2D>().radius = 0.76f;
+				danger2.dangerRadius = 0.76f;
+				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				break;
 			case "Medium":
-				danger2.GetComponent<CircleCollider2D>().radius = 1f;
+				danger2.dangerRadius = 1f;
+				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				break;
 			case "Large":
-				danger2.GetComponent<CircleCollider2D>().radius = 1.6f;
+				danger2.dangerRadius = 1.6f;
+				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				break;
 			case "Huge":
-				danger2.GetComponent<CircleCollider2D>().radius = 6f;
+				danger2.dangerRadius = 6f;
+				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				break;
 			case "Spooked":
-				danger2.GetComponent<CircleCollider2D>().radius = 10.24f;
+				danger2.dangerRadius = 10.24f;
+				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				break;
 			case "AnnoyedAgent":
 				if (playfieldObject.startingChunkReal.shape < 5)
@@ -2976,6 +2964,8 @@ public class SpawnerMain : MonoBehaviour
 					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
 				}
 				danger2.tr.position = playfieldObject.startingChunkReal.transform.position;
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			case "ChunkSize":
 				if (playfieldObject.startingChunkReal.shape < 5)
@@ -2994,6 +2984,8 @@ public class SpawnerMain : MonoBehaviour
 				{
 					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
 				}
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			case "ChunkSizePlus":
 				if (playfieldObject.startingChunkReal.shape < 5)
@@ -3012,25 +3004,36 @@ public class SpawnerMain : MonoBehaviour
 				{
 					danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 30.48f);
 				}
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			case "HoleSize":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.GetComponent<BoxCollider2D>().size.x + 1.28f, playfieldObject.GetComponent<BoxCollider2D>().size.y + 1.28f);
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			case "ConveyorBeltSize":
 			{
 				ConveyorBelt conveyorBelt = (ConveyorBelt)playfieldObject;
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(conveyorBelt.noWalkZone.size.x, conveyorBelt.noWalkZone.size.y);
 				danger2.transform.position = conveyorBelt.noWalkZone.transform.position;
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			}
 			case "TrackSize":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(this.gc.loadLevel.levelSizePixels, 1.28f);
 				danger2.tr.position = new Vector2(this.gc.loadLevel.levelSizePixels / 2f, playfieldObject.tr.position.y);
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			case "Varied":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
+				danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+				danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 				break;
 			}
+			danger2.curPosition = danger2.tr.position;
 			switch (dangerType)
 			{
 			case "ReallyMinor":
@@ -3127,6 +3130,11 @@ public class SpawnerMain : MonoBehaviour
 				{
 					playfieldObject.danger.dangerType = "Minor";
 					playfieldObject.danger.dangerTypeCode = dangerStatus.Minor;
+				}
+				playfieldObject.danger.GetComponent<Collider2D>().enabled = false;
+				if (!this.gc.dangerListNoCollider.Contains(playfieldObject.danger))
+				{
+					this.gc.dangerListNoCollider.Add(playfieldObject.danger);
 				}
 			}
 			return null;

@@ -223,22 +223,11 @@ public class SlotMachine : ObjectReal
 			this.objectInvDatabase.money.invItemCount += gambleAmt;
 			int num = 48;
 			num += this.advantage;
-			if (this.interactingAgent.inventory.HasItem("FourLeafClover"))
-			{
-				num += 8;
-			}
-			if (this.interactingAgent.inventory.HasItem("FiveLeafClover"))
-			{
-				num += 16;
-			}
-			if (this.interactingAgent.inventory.HasItem("SixLeafClover"))
-			{
-				num += 24;
-			}
 			if (num > 72)
 			{
 				num = 72;
 			}
+			num = this.interactingAgent.DetermineLuck(num, "SlotMachine", true);
 			bool flag = this.gc.percentChance(num);
 			if (flag)
 			{

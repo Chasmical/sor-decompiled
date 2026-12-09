@@ -139,8 +139,21 @@ public class GasVent : ObjectReal
 				{
 					if (this.gc.agentList[l].startingChunk == this.startingChunk)
 					{
-						this.gc.agentList[l].inventory.startingHeadPiece = "GasMask";
-						this.gc.agentList[l].inventory.AddStartingHeadPiece2("GasMask");
+						if (this.gc.agentList[l].inventory.equippedArmorHead != null)
+						{
+							InvItem invItem = this.gc.agentList[l].inventory.FindItem(this.gc.agentList[l].inventory.equippedArmorHead.invItemName);
+							this.gc.agentList[l].inventory.DestroyItem(invItem);
+							InvItem invItem2 = new InvItem();
+							invItem2.invItemName = "GasMask";
+							invItem2.SetupDetails(false);
+							invItem2.invItemCount = invItem2.initCount;
+							this.gc.agentList[l].inventory.EquipArmorHead(invItem2);
+						}
+						else
+						{
+							this.gc.agentList[l].inventory.startingHeadPiece = "GasMask";
+							this.gc.agentList[l].inventory.AddStartingHeadPiece2("GasMask");
+						}
 					}
 				}
 			}

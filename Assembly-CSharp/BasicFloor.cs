@@ -129,6 +129,10 @@ public class BasicFloor : MonoBehaviour
 					num9 = 66;
 					floorMaterialType = floorMaterialType.Checkerboard;
 					break;
+				case "Checkerboard2":
+					num9 = 1356;
+					floorMaterialType = floorMaterialType.Checkerboard2;
+					break;
 				case "OfficeFloor":
 					num9 = 456;
 					floorMaterialType = floorMaterialType.OfficeFloor;
@@ -342,6 +346,10 @@ public class BasicFloor : MonoBehaviour
 					num9 = 712;
 					this.tileInfo.tileArray[num5, num6].arenaFloor = true;
 					break;
+				case "BrickIndoor":
+					num9 = 1376;
+					floorMaterialType = floorMaterialType.BrickIndoor;
+					break;
 				case "ClearFloor":
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
@@ -349,7 +357,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0C25:
+				IL_0C69:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -393,7 +401,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0C25;
+				goto IL_0C69;
 			}
 		}
 		spawner.spawned = true;
@@ -430,26 +438,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_115B;
+							goto IL_119F;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_115B;
+							goto IL_119F;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_115B;
+							goto IL_119F;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_115B;
+							goto IL_119F;
 						}
 					}
 					text = "S";
-					IL_115B:
+					IL_119F:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

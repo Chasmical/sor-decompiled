@@ -57,6 +57,10 @@ public class SessionData : MonoBehaviour
 
 	public bool[] mutinous;
 
+	public bool[] feelingLucky;
+
+	public bool[] feelingUnlucky;
+
 	public float[] hardToSeeFromDistance;
 
 	public float[] timeSinceLastTookDrugs;
@@ -88,6 +92,8 @@ public class SessionData : MonoBehaviour
 	public int[] employerNum;
 
 	public int[] debtAmount;
+
+	public int[] investment;
 
 	public int[] levelsGained;
 
@@ -148,6 +154,10 @@ public class SessionData : MonoBehaviour
 	public int gangbangersKilled;
 
 	public int gravestonesDestroyed;
+
+	public float stockPrice;
+
+	public float currentStockPrice;
 
 	public Color32[] skinColor;
 
@@ -246,6 +256,8 @@ public class SessionData : MonoBehaviour
 			this.shirtless = new bool[30];
 			this.pantsless = new bool[30];
 			this.scary = new bool[30];
+			this.feelingLucky = new bool[30];
+			this.feelingUnlucky = new bool[30];
 			this.confused = new bool[30];
 			this.upperCrusty = new bool[30];
 			this.enslavedByPlayer = new bool[30];
@@ -266,6 +278,7 @@ public class SessionData : MonoBehaviour
 			this.critChance = new int[30];
 			this.employerNum = new int[30];
 			this.debtAmount = new int[30];
+			this.investment = new int[30];
 			this.levelsGained = new int[30];
 			this.deathMethod = new string[30];
 			this.deathMethodItem = new string[30];
@@ -330,6 +343,8 @@ public class SessionData : MonoBehaviour
 			this.availableAgentsNewCharacterEveryLevel = new List<string>();
 			this.continues = 3;
 			this.levelTheme = -1;
+			this.stockPrice = 1f;
+			this.currentStockPrice = 1f;
 		}
 	}
 
@@ -497,6 +512,8 @@ public class SessionData : MonoBehaviour
 		this.shirtless[playerNum] = agent.shirtless;
 		this.pantsless[playerNum] = agent.pantsless;
 		this.scary[playerNum] = agent.scary;
+		this.feelingLucky[playerNum] = agent.feelingLucky;
+		this.feelingUnlucky[playerNum] = agent.feelingUnlucky;
 		this.confused[playerNum] = agent.confused;
 		this.upperCrusty[playerNum] = agent.upperCrusty;
 		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
@@ -1279,6 +1296,8 @@ public class SessionData : MonoBehaviour
 			myAgent.mutinous = this.mutinous[playerNum];
 			myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 			myAgent.scary = this.scary[playerNum];
+			myAgent.feelingLucky = this.feelingLucky[playerNum];
+			myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
 		}
 		catch
 		{
@@ -1380,11 +1399,12 @@ public class SessionData : MonoBehaviour
 	{
 	}
 
-	public void ClearDebt()
+	public void ClearDebtAndInvestments()
 	{
 		for (int i = 0; i < 30; i++)
 		{
 			this.debtAmount[i] = 0;
+			this.investment[i] = 0;
 		}
 	}
 
@@ -1410,6 +1430,8 @@ public class SessionData : MonoBehaviour
 		this.availableAgentsNewCharacterEveryLevel.Clear();
 		this.continues = 3;
 		this.levelTheme = -1;
+		this.stockPrice = 1f;
+		this.currentStockPrice = 1f;
 		gameController.levelTheme = 0;
 		gameController.levelType = "Normal";
 		this.gameCode = string.Empty;
@@ -1440,6 +1462,7 @@ public class SessionData : MonoBehaviour
 		this.gravestonesDestroyed = 0;
 		this.critChance[i] = 0;
 		this.debtAmount[i] = 0;
+		this.investment[i] = 0;
 		this.levelsGained[i] = 0;
 		this.deathMethod[i] = string.Empty;
 		this.deathMethodItem[i] = string.Empty;
@@ -1483,6 +1506,8 @@ public class SessionData : MonoBehaviour
 		this.shirtless[i] = false;
 		this.pantsless[i] = false;
 		this.scary[i] = false;
+		this.feelingLucky[i] = false;
+		this.feelingUnlucky[i] = false;
 		this.confused[i] = false;
 		this.upperCrusty[i] = false;
 		this.enslavedByPlayer[i] = false;
@@ -1523,6 +1548,13 @@ public class SessionData : MonoBehaviour
 			catch
 			{
 				Debug.LogError("Error Clearing BigQuests");
+			}
+			try
+			{
+				this.debtAmount[i - 1] = 0;
+			}
+			catch
+			{
 			}
 		}
 		this.modMeleeSkill[i] = 0;

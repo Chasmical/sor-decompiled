@@ -1195,7 +1195,7 @@ public class QuestSlot : MonoBehaviour
 				}
 			}
 		}
-		if (this.questSheet.lastOpenedByPlayer.controllerType != "Keyboard" || (this.questSheet.lastOpenedByPlayer.controllerType == "Keyboard" && this.gc.playerControl.keyCheck("Interact", this.questSheet.lastOpenedByPlayer)))
+		if (this.questSheet.lastOpenedByPlayer.controllerType != "Keyboard" || (this.questSheet.lastOpenedByPlayer.controllerType == "Keyboard" && this.gc.playerControl.keyCheck(buttonType.Interact, this.questSheet.lastOpenedByPlayer)))
 		{
 			this.questSheet.lastOpenedByPlayer.mainGUI.invInterface.justClosedInterface = true;
 		}

@@ -1824,7 +1824,10 @@ public class Item : PlayfieldObject
 		}
 		else if ((this.gc.serverPlayer && magnitude <= 4f) || (!this.gc.serverPlayer && !this.airborne))
 		{
-			this.Networkairborne = false;
+			if (this.airborne)
+			{
+				this.Networkairborne = false;
+			}
 			this.wasAirborne = true;
 			this.beingThrown = false;
 			if ((this.isRealItem && this.go.layer != 18) || (this.isWreckage && this.go.layer != 16))
@@ -1857,7 +1860,10 @@ public class Item : PlayfieldObject
 			if (magnitude <= 0.5f)
 			{
 				this.source = null;
-				this.NetworkjustSpilled = false;
+				if (this.justSpilled)
+				{
+					this.NetworkjustSpilled = false;
+				}
 				if (!this.isRealItem && this.itemCollider.enabled)
 				{
 					this.itemCollider.enabled = false;
@@ -1875,7 +1881,10 @@ public class Item : PlayfieldObject
 		}
 		else if ((this.gc.serverPlayer && magnitude > 4f && this.beingThrown) || (!this.gc.serverPlayer && this.airborne))
 		{
-			this.Networkairborne = true;
+			if (!this.airborne)
+			{
+				this.Networkairborne = true;
+			}
 			if (this.go.layer != 19)
 			{
 				this.go.layer = 19;
