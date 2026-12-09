@@ -754,6 +754,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdFollowerAlert;
 
+	private static int kCmdCmdMindControl;
+
 	private static int kRpcRpcSetGangMugging;
 
 	private static int kRpcRpcSetGangMuggingOff;
@@ -1135,6 +1137,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.bodyGuarded = false;
 		this.oma.hasCourierPackage = false;
 		this.oma.previouslyHadCourierPackage = false;
+		this.oma.guardTarget = false;
 		this.previousEmployerID = NetworkInstanceId.Invalid;
 		this.previousFollowingID = NetworkInstanceId.Invalid;
 		this.previousOpponentID = NetworkInstanceId.Invalid;
@@ -1454,7 +1457,7 @@ public class ObjectMult : ObjectMultPlayfield
 		if (this.gc.multiplayerMode && this.gc.loadComplete)
 		{
 			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-			if (aimObject != null && bullet.bulletType != bulletStatus.Rocket && bullet.bulletType != bulletStatus.Water2 && bullet.bulletType != bulletStatus.FireExtinguisher)
+			if (aimObject != null && bullet.bulletType != bulletStatus.Rocket && bullet.bulletType != bulletStatus.MindControl && bullet.bulletType != bulletStatus.Water2 && bullet.bulletType != bulletStatus.FireExtinguisher)
 			{
 				Agent component = aimObject.GetComponent<Agent>();
 				if (component != null)
@@ -1569,6 +1572,11 @@ public class ObjectMult : ObjectMultPlayfield
 				this.agent.gun.spawnBullet(bulletStatus.ZombieSpit, null, bulletNetID, true);
 				this.gc.audioHandler.Stop(this.agent, "ZombieSpitCharge");
 				this.gc.audioHandler.Play(this.agent, "ZombieSpitFire");
+			}
+			else if (this.agent.statusEffects.hasSpecialAbility("MindControl"))
+			{
+				this.agent.gun.spawnBullet(bulletStatus.MindControl, null, bulletNetID, true);
+				this.gc.audioHandler.Play(this.agent, "MindControlFire");
 			}
 			else if (this.agent.statusEffects.hasSpecialAbility("WaterCannon"))
 			{
@@ -4090,6 +4098,9 @@ public class ObjectMult : ObjectMultPlayfield
 			case "PowerSap":
 				b = 12;
 				break;
+			case "MindControl":
+				b = 13;
+				break;
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -4159,6 +4170,9 @@ public class ObjectMult : ObjectMultPlayfield
 			break;
 		case 12:
 			text = "PowerSap";
+			break;
+		case 13:
+			text = "MindControl";
 			break;
 		}
 		return text;
@@ -10051,6 +10065,17 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	[Command]
+	public void CmdMindControl(NetworkInstanceId otherAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.relationships.MindControl(this.agent);
+		}
+	}
+
 	public void SetGangMugging()
 	{
 		if (this.gc.multiplayerMode)
@@ -11781,6 +11806,10 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 				}
 			}
+			else if (questMarkerType == "Guard")
+			{
+				base.StartCoroutine(this.RpcCreateBigQuestMarker2(myPlayerID, questMarkerType));
+			}
 			else if (questMarkerType == "Firefighter")
 			{
 				if (this.gc.playerAgent.bigQuest == "Firefighter" && myPlayerID != NetworkInstanceId.Invalid)
@@ -11837,6 +11866,44 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 			}
 		}
+	}
+
+	private IEnumerator RpcCreateBigQuestMarker2(NetworkInstanceId myPlayerID, string questMarkerType)
+	{
+		if (questMarkerType == "Guard" && this.gc.playerAgent.bigQuest == "Guard")
+		{
+			Debug.LogError("1");
+			if (myPlayerID != NetworkInstanceId.Invalid)
+			{
+				GameObject myGo = null;
+				myGo = ClientScene.FindLocalObject(myPlayerID);
+				Debug.LogError(string.Concat(new object[] { "2: ", myGo, " - ", myPlayerID }));
+				while (myGo == null)
+				{
+					yield return null;
+					myGo = ClientScene.FindLocalObject(myPlayerID);
+					Debug.LogError(string.Concat(new object[] { "3: ", myGo, " - ", myPlayerID }));
+				}
+				this.gc.playerAgent.oma.NetworkbigQuestTarget1 = "x";
+				Debug.LogError("4: " + myGo);
+				Agent myPlayer = myGo.GetComponent<Agent>();
+				if (!myPlayer.oma.guardTarget)
+				{
+					myPlayer.guardTargetKill = true;
+				}
+				if (!this.gc.quests.bigQuestObjectList.Contains(myPlayer))
+				{
+					this.gc.quests.bigQuestObjectList.Add(myPlayer);
+				}
+				myPlayer.isBigQuestObject = true;
+				myPlayer.bigQuestType = "Guard";
+				myPlayer.showBigQuestMarker = true;
+				myPlayer.bigQuestMarkerAlwaysSeen = true;
+				myPlayer.SpawnNewMapMarker();
+				myPlayer.bigQuestObjectCountTotalTemp++;
+			}
+		}
+		yield break;
 	}
 
 	[ClientRpc]
@@ -16826,6 +16893,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdFollowerAlert(reader.ReadNetworkId());
 	}
 
+	protected static void InvokeCmdCmdMindControl(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMindControl called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMindControl(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdSpawnNoise(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -20361,6 +20438,27 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(otherAgentID);
 		base.SendCommandInternal(networkWriter, 0, "CmdFollowerAlert");
+	}
+
+	public void CallCmdMindControl(NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMindControl called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMindControl(otherAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMindControl);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdMindControl");
 	}
 
 	public void CallCmdSpawnNoise(Vector2 noisePos, float noiseVolume, NetworkInstanceId sourceObjectID, string noiseType, NetworkInstanceId searchAgentSourceID, bool dontAttract, NetworkInstanceId targetAgentID)
@@ -26689,6 +26787,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckSlaveOwners));
 		ObjectMult.kCmdCmdFollowerAlert = 1277357231;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFollowerAlert, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFollowerAlert));
+		ObjectMult.kCmdCmdMindControl = 796969404;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMindControl, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMindControl));
 		ObjectMult.kCmdCmdSpawnNoise = -110673618;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnNoise, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnNoise));
 		ObjectMult.kCmdCmdSpawnAgent = -122921703;

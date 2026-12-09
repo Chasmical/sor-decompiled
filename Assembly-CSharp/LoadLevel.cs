@@ -10650,6 +10650,11 @@ public class LoadLevel : MonoBehaviour
 							bool flag3 = false;
 							Vector3 vector = new Vector2(this.chunkSize * (float)num - this.halfTileSize + this.halfChunkSize + num14, -this.chunkSize * (float)num2 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize + num15);
 							int num16 = 0;
+							bool flag4 = false;
+							bool flag5 = false;
+							bool flag6 = false;
+							bool flag7 = false;
+							bool flag8 = false;
 							while (!flag2)
 							{
 								if (num16 > 50 && this.gc.sessionDataBig.useOnlyChunkPackChunks)
@@ -10672,24 +10677,24 @@ public class LoadLevel : MonoBehaviour
 								}
 								if (mapChunk2.customLevelChunk)
 								{
-									bool flag4 = false;
+									bool flag9 = false;
 									foreach (ChunkData chunkData2 in this.chunkListBasic)
 									{
 										if (chunkData2.chunkName == mapChunk2.chunkName)
 										{
 											chunkData = chunkData2;
-											flag4 = true;
+											flag9 = true;
 											break;
 										}
 									}
-									if (!flag4)
+									if (!flag9)
 									{
 										foreach (ChunkData chunkData3 in this.customLevel.chunkList)
 										{
 											if (chunkData3.chunkName == mapChunk2.chunkName)
 											{
 												chunkData = chunkData3;
-												flag4 = true;
+												flag9 = true;
 												break;
 											}
 										}
@@ -10707,60 +10712,93 @@ public class LoadLevel : MonoBehaviour
 									ChunkData chunkData4 = this.chunkListBasic[num17];
 									if (this.gc.levelTheme == 4)
 									{
-										if (num3 == 0 && !this.placedDeportationCenter)
+										if (!this.placedDeportationCenter && !flag4)
 										{
+											flag4 = true;
+											List<ChunkData> list = new List<ChunkData>();
 											for (int k = 0; k < this.chunkListBasic.Count; k++)
 											{
-												if (this.chunkListBasic[k].description == "DeportationCenter")
+												if (this.chunkListBasic[k].description == "DeportationCenter" && num3 == this.chunkListBasic[k].shape)
 												{
-													chunkData4 = this.chunkListBasic[k];
+													list.Add(this.chunkListBasic[k]);
 												}
 											}
+											if (list.Count > 0)
+											{
+												chunkData4 = list[global::UnityEngine.Random.Range(0, list.Count)];
+											}
 										}
-										else if (num3 == 0 && !this.placedConfiscationCenter)
+										else if (!this.placedConfiscationCenter && !flag5)
 										{
+											flag5 = true;
+											List<ChunkData> list2 = new List<ChunkData>();
 											for (int l = 0; l < this.chunkListBasic.Count; l++)
 											{
-												if (this.chunkListBasic[l].description == "ConfiscationCenter")
+												if (this.chunkListBasic[l].description == "ConfiscationCenter" && num3 == this.chunkListBasic[l].shape)
 												{
-													chunkData4 = this.chunkListBasic[l];
+													list2.Add(this.chunkListBasic[l]);
 												}
+											}
+											if (list2.Count > 0)
+											{
+												chunkData4 = list2[global::UnityEngine.Random.Range(0, list2.Count)];
 											}
 										}
 									}
 									else if (this.gc.levelTheme == 5)
 									{
-										if (num3 == 0 && !this.placedPodiumPark && this.LevelContainsMayor())
+										if (!this.placedPodiumPark && this.LevelContainsMayor() && !flag6)
 										{
+											flag6 = true;
+											List<ChunkData> list3 = new List<ChunkData>();
 											for (int m = 0; m < this.chunkListBasic.Count; m++)
 											{
-												if (this.chunkListBasic[m].description == "PodiumPark")
+												if (this.chunkListBasic[m].description == "PodiumPark" && num3 == this.chunkListBasic[m].shape)
 												{
-													chunkData4 = this.chunkListBasic[m];
+													list3.Add(this.chunkListBasic[m]);
 													text = "Normal";
 													text2 = "Normal";
-													num4 = 0;
+													if (num3 == 0 || num3 == 6)
+													{
+														num4 = 0;
+													}
 												}
 											}
+											if (list3.Count > 0)
+											{
+												chunkData4 = list3[global::UnityEngine.Random.Range(0, list3.Count)];
+											}
 										}
-										else if (num3 == 6 && !this.placedMayorOffice && this.LevelContainsMayor())
+										else if (!this.placedMayorOffice && this.LevelContainsMayor() && !flag7)
 										{
+											flag7 = true;
+											List<ChunkData> list4 = new List<ChunkData>();
 											for (int n = 0; n < this.chunkListBasic.Count; n++)
 											{
-												if (this.chunkListBasic[n].description == "MayorOffice")
+												if (this.chunkListBasic[n].description == "MayorOffice" && num3 == this.chunkListBasic[n].shape)
 												{
-													chunkData4 = this.chunkListBasic[n];
+													list4.Add(this.chunkListBasic[n]);
 												}
 											}
+											if (list4.Count > 0)
+											{
+												chunkData4 = list4[global::UnityEngine.Random.Range(0, list4.Count)];
+											}
 										}
-										else if (num3 == 6 && !this.placedMayorHouse && this.LevelContainsMayor())
+										else if (!this.placedMayorHouse && this.LevelContainsMayor() && !flag8)
 										{
+											flag8 = true;
+											List<ChunkData> list5 = new List<ChunkData>();
 											for (int num18 = 0; num18 < this.chunkListBasic.Count; num18++)
 											{
-												if (this.chunkListBasic[num18].description == "MayorHouse")
+												if (this.chunkListBasic[num18].description == "MayorHouse" && num3 == this.chunkListBasic[num18].shape)
 												{
-													chunkData4 = this.chunkListBasic[num18];
+													list5.Add(this.chunkListBasic[num18]);
 												}
+											}
+											if (list5.Count > 0)
+											{
+												chunkData4 = list5[global::UnityEngine.Random.Range(0, list5.Count)];
 											}
 										}
 									}
@@ -10996,8 +11034,8 @@ public class LoadLevel : MonoBehaviour
 								}
 								if (this.gc.levelShape == 2)
 								{
-									bool flag5 = num12 != 0 || this.gc.percentChance(30);
-									if (flag5)
+									bool flag10 = num12 != 0 || this.gc.percentChance(30);
+									if (flag10)
 									{
 										if (!mapChunk2.exitN)
 										{
@@ -11050,8 +11088,8 @@ public class LoadLevel : MonoBehaviour
 											}
 										}
 									}
-									flag5 = num12 != 0 || this.gc.percentChance(30);
-									if (flag5)
+									flag10 = num12 != 0 || this.gc.percentChance(30);
+									if (flag10)
 									{
 										if (!mapChunk2.exitS)
 										{
@@ -11104,8 +11142,8 @@ public class LoadLevel : MonoBehaviour
 											}
 										}
 									}
-									flag5 = num12 != 0 || this.gc.percentChance(30);
-									if (flag5)
+									flag10 = num12 != 0 || this.gc.percentChance(30);
+									if (flag10)
 									{
 										if (!mapChunk2.exitE)
 										{
@@ -11158,8 +11196,8 @@ public class LoadLevel : MonoBehaviour
 											}
 										}
 									}
-									flag5 = num12 != 0 || this.gc.percentChance(30);
-									if (flag5)
+									flag10 = num12 != 0 || this.gc.percentChance(30);
+									if (flag10)
 									{
 										if (!mapChunk2.exitW)
 										{
@@ -11339,7 +11377,7 @@ public class LoadLevel : MonoBehaviour
 										component3.difficultyLevel = 3;
 										text3 = "ScenarioDifficulty3";
 									}
-									bool flag6 = false;
+									bool flag11 = false;
 									IEnumerator enumerator4 = gameObject3.transform.GetEnumerator();
 									try
 									{
@@ -11349,7 +11387,7 @@ public class LoadLevel : MonoBehaviour
 											Transform transform3 = (Transform)obj2;
 											if (transform3.name == text3 && transform3.childCount > 0)
 											{
-												flag6 = true;
+												flag11 = true;
 											}
 										}
 									}
@@ -11361,7 +11399,7 @@ public class LoadLevel : MonoBehaviour
 											disposable2.Dispose();
 										}
 									}
-									if (flag6)
+									if (flag11)
 									{
 										if (component3.shape == 6 && this.gc.percentChance(80) && !component3.quested)
 										{

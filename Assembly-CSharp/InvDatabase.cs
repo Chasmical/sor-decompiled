@@ -3942,7 +3942,11 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			if (this.agent.agentName == "Gorilla" || this.agent.agentName == "Zombie")
+			if (this.agent.statusEffects.hasTrait("CantAttack"))
+			{
+				this.agent.SayDialogue("CantAttack");
+			}
+			else if (this.agent.agentName == "Gorilla" || this.agent.agentName == "Zombie")
 			{
 				this.agent.SayDialogue("CantUseGuns");
 			}
@@ -3971,7 +3975,7 @@ public class InvDatabase : MonoBehaviour
 
 	public bool DetermineIfCanUseWeapon(InvItem item)
 	{
-		return ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer);
+		return ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantAttack"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer);
 	}
 
 	public void EquipArmor(InvItem item)
@@ -4693,7 +4697,7 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || newItem.Categories.Contains("NotRealWeapons")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!newItem.dontSelectNPC || this.agent.isPlayer != 0) && newItem.invItemCount > 0)
+			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || newItem.Categories.Contains("NotRealWeapons")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantAttack") && (!newItem.dontSelectNPC || this.agent.isPlayer != 0) && newItem.invItemCount > 0)
 			{
 				this.EquipWeapon(newItem);
 			}
@@ -4742,6 +4746,11 @@ public class InvDatabase : MonoBehaviour
 			flag3 = true;
 		}
 		if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+		{
+			noGuns = true;
+			flag = true;
+		}
+		if (this.agent.statusEffects.hasTrait("CantAttack"))
 		{
 			noGuns = true;
 			flag = true;
@@ -5280,6 +5289,9 @@ public class InvDatabase : MonoBehaviour
 		{
 		}
 		if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+		{
+		}
+		if (this.agent.statusEffects.hasTrait("CantAttack"))
 		{
 		}
 		this.weaponList.Clear();

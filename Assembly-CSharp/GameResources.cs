@@ -505,6 +505,7 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("CourierPackage", this.itemList[230]);
 		this.itemDic.Add("DeliveryApp", this.itemList[231]);
 		this.itemDic.Add("CourierPackageBroken", this.itemList[232]);
+		this.itemDic.Add("MindControl", this.itemList[233]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);

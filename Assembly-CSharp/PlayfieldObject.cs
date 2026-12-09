@@ -253,6 +253,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public bool spawnedExplosion;
 
+	public bool spawnedBigQuestMarkerRecently;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -1286,6 +1288,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.hiredHackerHacking = false;
 		this.justStoppedOperating = false;
 		this.spawnedExplosion = false;
+		this.spawnedBigQuestMarkerRecently = false;
 		this.hasStatusText = 0;
 		this.nonLethal = false;
 		this.buttonsHaveTooltips = false;
@@ -1997,6 +2000,11 @@ public class PlayfieldObject : MonoBehaviour
 				else if (agent2.statusEffects.hasTrait("StrongFists"))
 				{
 					num *= 1.4f;
+				}
+				if (agent2.statusEffects.hasTrait("CantAttack"))
+				{
+					num = 0f;
+					flag8 = true;
 				}
 			}
 			if (!flag9 && flag6)
@@ -5370,7 +5378,16 @@ public class PlayfieldObject : MonoBehaviour
 				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
 			}
 			this.MinimapDisplay(true);
+			base.StartCoroutine(this.SpawnedBigQuestMarkerRecently());
 		}
+		yield break;
+	}
+
+	private IEnumerator SpawnedBigQuestMarkerRecently()
+	{
+		this.spawnedBigQuestMarkerRecently = true;
+		yield return null;
+		this.spawnedBigQuestMarkerRecently = false;
 		yield break;
 	}
 

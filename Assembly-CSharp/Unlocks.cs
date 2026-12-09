@@ -145,7 +145,7 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("Agent_Firefighter");
 		this.ClearAchievementLight("Agent_Mafia");
 		this.ClearAchievementLight("Agent_RobotPlayer");
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
 			this.ClearAchievementLight("Agent_Bouncer");
 			this.ClearAchievementLight("Agent_Courier");
@@ -195,7 +195,7 @@ public class Unlocks : MonoBehaviour
 
 	public void DoUnlockEarly2(string unlockName, string unlockType)
 	{
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
 			this.DoUnlock(unlockName, unlockType);
 		}
@@ -203,7 +203,7 @@ public class Unlocks : MonoBehaviour
 
 	public void DoUnlockProgressEarly(string unlockName, string unlockType, int progressCountAddition)
 	{
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
 			this.DoUnlockProgress(unlockName, unlockType, progressCountAddition);
 		}
@@ -1409,14 +1409,20 @@ public class Unlocks : MonoBehaviour
 		unlock4.recommendations.Add("Shakedowner");
 		unlock3 = new Unlock("RobotPlayer", "Agent", false, 0, 0, 0);
 		unlock4 = this.AddUnlock(unlock3);
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
-			unlock3 = new Unlock("Bouncer", "Agent", false, 0, 0, 0);
+			unlock3 = new Unlock("Bouncer", "Agent", true, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
 			unlock4.recommendations.Add("Bodyguard");
-			unlock3 = new Unlock("Courier", "Agent", false, 0, 0, 0);
+			unlock3 = new Unlock("Courier", "Agent", true, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
 			unlock4.recommendations.Add("RollerSkates");
+			unlock3 = new Unlock("Alien", "Agent", true, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock3 = new Unlock("Guard", "Agent", true, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock3 = new Unlock("DrugDealer", "Agent", true, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
 		}
 		this.AddUnlock("Assassin_BQ", "BigQuest", false);
 		this.AddUnlock("Athlete_BQ", "BigQuest", false);
@@ -1445,7 +1451,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Firefighter_BQ", "BigQuest", false);
 		this.AddUnlock("Mafia_BQ", "BigQuest", false);
 		this.AddUnlock("RobotPlayer_BQ", "BigQuest", false);
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
 			this.AddUnlock("Bouncer_BQ", "BigQuest", false);
 			this.AddUnlock("Courier_BQ", "BigQuest", false);
@@ -1542,7 +1548,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("RobotPlayer");
 		unlock6.recommendations.Add("Rechargeable");
 		unlock6.recommendations.Add("Electronic");
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
 			unlock5 = new Unlock("ProtectiveShell", "Ability", true, 0, 0, num13);
 			unlock6 = this.AddUnlock(unlock5);
@@ -2154,7 +2160,7 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.specialAbilities.Add("PowerSap");
 		unlock8.unavailable = true;
-		if (this.gc.newChars)
+		if (this.gc.dcContent)
 		{
 			unlock7 = new Unlock("Bodyguard", "Trait", false, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);

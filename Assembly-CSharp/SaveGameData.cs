@@ -60,6 +60,8 @@ public class SaveGameData
 
 	public bool[] scary2;
 
+	public bool[] ownersNotHostile;
+
 	public bool[] feelingLucky;
 
 	public bool[] feelingUnlucky;

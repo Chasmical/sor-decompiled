@@ -118,6 +118,8 @@ public class Bullet : PlayfieldObject
 
 	private int zombieSpitID;
 
+	private int mindControlID;
+
 	private bool awoken;
 
 	private bool doTempAwake;
@@ -199,6 +201,7 @@ public class Bullet : PlayfieldObject
 		this.shrinkerID = this.bulletSprite.GetSpriteIdByName("ShrinkerBullet");
 		this.freezeRayID = this.bulletSprite.GetSpriteIdByName("FreezeRayBullet");
 		this.zombieSpitID = this.bulletSprite.GetSpriteIdByName("ZombieSpitBullet");
+		this.mindControlID = this.bulletSprite.GetSpriteIdByName("MindControlBullet");
 	}
 
 	public void TempAwake()
@@ -887,6 +890,12 @@ public class Bullet : PlayfieldObject
 			this.damage = 16;
 			this.speed = 25;
 			break;
+		case bulletStatus.MindControl:
+			this.bulletSprite.SetSprite(this.mindControlID);
+			this.meshRenderer.enabled = true;
+			this.damage = 0;
+			this.speed = 17;
+			break;
 		}
 	}
 
@@ -1067,6 +1076,9 @@ public class Bullet : PlayfieldObject
 		case bulletStatus.Revolver:
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
+		case bulletStatus.MindControl:
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
 		}
 	}
 
@@ -1230,6 +1242,11 @@ public class Bullet : PlayfieldObject
 										gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitZombieSpit", this.tr.position, this.tr.eulerAngles.z);
 										this.gc.audioHandler.Play(this, "BulletHitWall");
 									}
+									else if (this.bulletType == bulletStatus.MindControl)
+									{
+										gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitMindControl", this.tr.position, this.tr.eulerAngles.z);
+										this.gc.audioHandler.Play(this, "BulletHitWall");
+									}
 								}
 							}
 						}
@@ -1297,7 +1314,7 @@ public class Bullet : PlayfieldObject
 			{
 			}
 		}
-		if (this.bulletType == bulletStatus.Rocket && !this.exploding)
+		if ((this.bulletType == bulletStatus.Rocket || this.bulletType == bulletStatus.MindControl) && !this.exploding)
 		{
 			bool flag = true;
 			if (!this.mustExplode)
@@ -1321,7 +1338,15 @@ public class Bullet : PlayfieldObject
 			if (flag)
 			{
 				this.exploding = true;
-				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, this.mustExplode, false, this.explosionOwner);
+				Explosion explosion;
+				if (this.bulletType == bulletStatus.MindControl)
+				{
+					explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "MindControl", false, -1, this.mustExplode, false, this.explosionOwner);
+				}
+				else
+				{
+					explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, this.mustExplode, false, this.explosionOwner);
+				}
 				explosion.tr.eulerAngles = this.tr.eulerAngles;
 				explosion.explosionHelperTr.transform.Translate(Vector3.up * -0.32f, Space.Self);
 				if (this.explosionFromNonLocalPlayer)

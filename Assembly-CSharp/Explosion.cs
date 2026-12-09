@@ -310,6 +310,18 @@ public class Explosion : PlayfieldObject
 			this.gc.FreezeFrames(1);
 			break;
 		}
+		case "MindControl":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
+			this.circleCollider2D.radius = 1.92f;
+			GameObject gameObject11 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionMindControl", this.tr.position, 0f);
+			gameObject11.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
+			this.gc.FreezeFrames(1);
+			break;
+		}
 		}
 		if (!this.immediateHit)
 		{
@@ -386,7 +398,7 @@ public class Explosion : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, null, null, this.agent);
 			}
-			else if (this.explosionType == "EMP" || this.explosionType == "Dizzy" || this.explosionType == "Warp" || this.explosionType == "PowerSap")
+			else if (this.explosionType == "EMP" || this.explosionType == "Dizzy" || this.explosionType == "Warp" || this.explosionType == "PowerSap" || this.explosionType == "MindControl")
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.agent);
 			}
@@ -418,6 +430,10 @@ public class Explosion : PlayfieldObject
 		else if (this.explosionType == "PowerSap")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeEMP");
+		}
+		else if (this.explosionType == "MindControl")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeMindControl");
 		}
 		else if (this.explosionType == "Dizzy")
 		{
@@ -1174,7 +1190,7 @@ public class Explosion : PlayfieldObject
 										}
 										foreach (Agent agent5 in agent3.slaveOwners)
 										{
-											if (agent5.movement.HasLOSObjectNormal(this.agent))
+											if (this.agent.agentInteractions.SlaveFreeHostile(agent5, this.agent, true))
 											{
 												agent5.relationships.SetRel(this.agent, "Hateful");
 												agent5.relationships.SetRelHate(this.agent, 5);
@@ -1310,6 +1326,13 @@ public class Explosion : PlayfieldObject
 									}
 									this.damage = 0;
 								}
+							}
+						}
+						else if (this.explosionType == "MindControl")
+						{
+							if (this.agent != agent3 && !fromClient)
+							{
+								agent3.relationships.MindControl(this.agent);
 							}
 						}
 						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect)

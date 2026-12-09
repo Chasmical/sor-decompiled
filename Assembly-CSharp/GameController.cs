@@ -99,7 +99,7 @@ public class GameController : MonoBehaviour
 
 	public bool allowLevelEditor;
 
-	public bool newChars;
+	public bool dcContent;
 
 	public int __________________;
 

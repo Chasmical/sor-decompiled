@@ -21,5 +21,6 @@ public enum bulletStatus
 	ZombieSpit,
 	FireExtinguisher,
 	ResearchGun,
-	Revolver
+	Revolver,
+	MindControl
 }

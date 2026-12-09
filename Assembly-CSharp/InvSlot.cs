@@ -1355,7 +1355,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (!this.item.equipped)
 			{
 				this.database.EquipWeapon(this.item);
-				if (this.slotNumber < this.database.playerInvSlots && (!(this.item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || this.item.Categories.Contains("NonViolent")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons2") || !this.item.isWeapon) && this.curItemList[this.slotNumber].invItemName == null)
+				if (this.slotNumber < this.database.playerInvSlots && (!(this.item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || this.item.Categories.Contains("NonViolent")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons2") || !this.item.isWeapon) && (!this.agent.statusEffects.hasTrait("CantAttack") || !this.item.isWeapon) && this.curItemList[this.slotNumber].invItemName == null)
 				{
 					this.invInterface.HideTooltip();
 				}

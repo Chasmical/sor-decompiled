@@ -794,7 +794,7 @@ public class BulletHitbox : MonoBehaviour
 							if (!window.hitWindowOnce)
 							{
 								bool flag4 = true;
-								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
+								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket && this.myBullet.bulletType != bulletStatus.MindControl)
 								{
 									flag4 = false;
 								}
@@ -1064,7 +1064,7 @@ public class BulletHitbox : MonoBehaviour
 								this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.myBullet.tr.position, this.myBullet.tr.eulerAngles.z);
 							}
 							bool flag8 = true;
-							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
+							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket && this.myBullet.bulletType != bulletStatus.MindControl)
 							{
 								flag8 = false;
 							}
@@ -1145,7 +1145,7 @@ public class BulletHitbox : MonoBehaviour
 									this.myBullet.doingFakeHit = true;
 								}
 							}
-							if (this.myBullet.bulletType == bulletStatus.Rocket && !this.myBullet.doingFakeHit)
+							if ((this.myBullet.bulletType == bulletStatus.Rocket || this.myBullet.bulletType == bulletStatus.MindControl) && !this.myBullet.doingFakeHit)
 							{
 								agent3.hitByRocket = new Vector3(this.myBullet.tr.eulerAngles.x, this.myBullet.tr.eulerAngles.y, this.myBullet.tr.eulerAngles.z);
 								if (this.gc.serverPlayer && agent3.localPlayer)
@@ -1346,7 +1346,7 @@ public class BulletHitbox : MonoBehaviour
 							if (this.myBullet.bulletType != bulletStatus.Fire && (!agent3.dead || (this.myBullet.bulletType != bulletStatus.FireExtinguisher && this.myBullet.bulletType != bulletStatus.Water2)) && this.myBullet.bulletType != bulletStatus.ResearchGun)
 							{
 								bool flag12 = true;
-								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket)
+								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsPassThroughObjects") && this.myBullet.bulletType != bulletStatus.Rocket && this.myBullet.bulletType != bulletStatus.MindControl)
 								{
 									flag12 = false;
 								}

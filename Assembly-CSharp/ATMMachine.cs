@@ -31,6 +31,18 @@ public class ATMMachine : ObjectReal
 		}
 	}
 
+	public bool collectedPart
+	{
+		get
+		{
+			return this.ora.bool3;
+		}
+		set
+		{
+			this.ora.bool3 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -46,6 +58,7 @@ public class ATMMachine : ObjectReal
 		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		this.noStrikesIfDestroyed = true;
+		this.vendingMachine = true;
 	}
 
 	public override void RevertAllVars()
@@ -54,6 +67,7 @@ public class ATMMachine : ObjectReal
 		this.didSpitOutMoney = false;
 		this.readyForDelivery = false;
 		this.destroyingItem = false;
+		this.collectedPart = false;
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -126,6 +140,7 @@ public class ATMMachine : ObjectReal
 		{
 			base.ShowObjectButtons();
 		}
+		base.FinishedOperating();
 	}
 
 	public override void DetermineButtons()
@@ -807,6 +822,17 @@ public class ATMMachine : ObjectReal
 		{
 			this.gc.playerAgent.objectMult.CallRpcRecreateQuestMarker(this.objectNetID);
 		}
+	}
+
+	public override void CollectPart()
+	{
+		base.CollectPart();
+		this.collectedPart = true;
+	}
+
+	public override bool CollectedPart()
+	{
+		return this.collectedPart;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

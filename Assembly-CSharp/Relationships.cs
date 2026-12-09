@@ -3043,7 +3043,7 @@ public class Relationships : MonoBehaviour
 								{
 									this.AlignmentCheck(otherAgent, relationship, false);
 									this.DeadBodyCheck(otherAgent, relationship);
-									if (!otherAgent.objectMultAgent._dead && (this.agent.oma._modProtectsProperty == 1 || (otherAgent.curTileData.prison > 0 && (!otherAgent.curTileData.panicRoom || this.agent.mostRecentGoalCode == goalType.Follow) && otherAgent.startingChunk != this.agent.startingChunk)))
+									if (!otherAgent.objectMultAgent._dead && ((this.agent.oma._modProtectsProperty == 1 && !otherAgent.ownersNotHostile) || (otherAgent.curTileData.prison > 0 && (!otherAgent.curTileData.panicRoom || this.agent.mostRecentGoalCode == goalType.Follow) && otherAgent.startingChunk != this.agent.startingChunk)))
 									{
 										this.ProtectOwned(otherAgent, relationship);
 									}
@@ -3116,7 +3116,7 @@ public class Relationships : MonoBehaviour
 					relationship.distance = 30f;
 				}
 			}
-			if ((this.agent.oma._modProtectsProperty == 2 || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged && !otherAgent.enforcer) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f && otherAgent.hasLosMayor)) && !otherAgent.objectMultAgent._dead && !otherAgent.invisible && !otherAgent.ghost && !this.agent.angryAtMayor)
+			if ((this.agent.ModProtectsProperty2Check(otherAgent) || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged && !otherAgent.enforcer) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f && otherAgent.hasLosMayor)) && !otherAgent.objectMultAgent._dead && !otherAgent.invisible && !otherAgent.ghost && !this.agent.angryAtMayor)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || this.agent.answeringDoor)
 				{
@@ -4415,7 +4415,7 @@ public class Relationships : MonoBehaviour
 				TileData curTileData = otherAgent.curTileData;
 				relStatus relCode4 = this.GetRelCode(otherAgent);
 				Door door2 = (Door)objectReal;
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relCode4 != relStatus.Friendly && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (this.agent.oma._modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relCode4 != relStatus.Friendly && relCode4 != relStatus.Aligned && relCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode4 != relStatus.Submissive && (!door2.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && ((this.agent.oma._modProtectsProperty == 1 && !otherAgent.ownersNotHostile) || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{
@@ -4665,6 +4665,19 @@ public class Relationships : MonoBehaviour
 					}
 				}
 			}
+		}
+	}
+
+	public void MindControl(Agent myPlayer)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.SetRel(myPlayer, "Submissive");
+			base.StartCoroutine(this.joinPartyDelay(myPlayer, string.Empty));
+		}
+		else
+		{
+			myPlayer.objectMult.CallCmdMindControl(this.agent.objectNetID);
 		}
 	}
 

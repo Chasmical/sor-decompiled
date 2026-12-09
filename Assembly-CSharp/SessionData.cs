@@ -59,6 +59,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] scary2;
 
+	public bool[] ownersNotHostile;
+
 	public bool[] confused;
 
 	public bool[] diminutive;
@@ -311,6 +313,7 @@ public class SessionData : MonoBehaviour
 			this.pantsless = new bool[30];
 			this.scary = new bool[30];
 			this.scary2 = new bool[30];
+			this.ownersNotHostile = new bool[30];
 			this.feelingLucky = new bool[30];
 			this.feelingUnlucky = new bool[30];
 			this.confused = new bool[30];
@@ -640,6 +643,13 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.scary2[playerNum] = agent.scary2;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.ownersNotHostile[playerNum] = agent.ownersNotHostile;
 		}
 		catch
 		{
@@ -1822,6 +1832,7 @@ public class SessionData : MonoBehaviour
 			myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
 			myAgent.scary = this.scary[playerNum];
 			myAgent.scary2 = this.scary2[playerNum];
+			myAgent.ownersNotHostile = this.ownersNotHostile[playerNum];
 		}
 		catch
 		{
@@ -2296,6 +2307,7 @@ public class SessionData : MonoBehaviour
 		this.pantsless[i] = false;
 		this.scary[i] = false;
 		this.scary2[i] = false;
+		this.ownersNotHostile[i] = false;
 		this.feelingLucky[i] = false;
 		this.feelingUnlucky[i] = false;
 		this.confused[i] = false;

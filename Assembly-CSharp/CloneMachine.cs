@@ -44,6 +44,18 @@ public class CloneMachine : ObjectReal
 		}
 	}
 
+	public bool collectedPart
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -63,6 +75,7 @@ public class CloneMachine : ObjectReal
 		{
 			this.itemLimit = 999999;
 		}
+		this.vendingMachine = true;
 	}
 
 	public override void RevertAllVars()
@@ -72,6 +85,7 @@ public class CloneMachine : ObjectReal
 		this.itemsClonedClient = 0;
 		this.peopleCloned = 0;
 		this.hacked = false;
+		this.collectedPart = false;
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -129,6 +143,7 @@ public class CloneMachine : ObjectReal
 		{
 			base.ShowObjectButtons();
 		}
+		base.FinishedOperating();
 	}
 
 	public override void DetermineButtons()
@@ -330,6 +345,17 @@ public class CloneMachine : ObjectReal
 		}
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
 		base.PlayAnim("MachineOperate", causerAgent);
+	}
+
+	public override void CollectPart()
+	{
+		base.CollectPart();
+		this.collectedPart = true;
+	}
+
+	public override bool CollectedPart()
+	{
+		return this.collectedPart;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

@@ -1097,6 +1097,9 @@ public class InvItem : IComparable<InvItem>
 		case "Lunge":
 			this.LoadItemSprite("Lunge");
 			break;
+		case "MindControl":
+			this.LoadItemSprite("MindControl");
+			break;
 		case "Possess":
 			this.LoadItemSprite("Possess");
 			this.lowCountThreshold = 100;

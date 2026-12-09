@@ -205,6 +205,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool isWindow;
 
+	public bool vendingMachine;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -1139,7 +1141,14 @@ public class ObjectReal : PlayfieldObject
 					{
 						if (!(myAction == "HackingToolHack"))
 						{
-							if (myAction == "HackExplode")
+							if (!(myAction == "HackExplode"))
+							{
+								if (myAction == "CollectPart")
+								{
+									this.CollectPart();
+								}
+							}
+							else
 							{
 								this.HackExplode(causerAgent);
 								this.noMoreObjectActions = true;
@@ -1210,6 +1219,26 @@ public class ObjectReal : PlayfieldObject
 		{
 			agent.objectMult.ObjectAction(this.objectNetID, "HackingToolHack");
 		}
+	}
+
+	public virtual void CollectPart()
+	{
+		this.gc.audioHandler.Play(this.interactingAgent, "SelectItem");
+		if (this.gc.serverPlayer)
+		{
+			this.MakeNonFunctional(this.interactingAgent);
+			this.gc.spawnerMain.SpawnStatusText(this.interactingAgent, "ItemPickup", "ShipPart", "Interface");
+		}
+		else
+		{
+			base.functional = false;
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CollectPart");
+		}
+	}
+
+	public virtual bool CollectedPart()
+	{
+		return false;
 	}
 
 	public override void Interact(Agent agent)
@@ -2829,7 +2858,19 @@ public class ObjectReal : PlayfieldObject
 		base.PressedButton(buttonText, buttonPrice);
 		if (buttonText != null)
 		{
-			if (buttonText == "HackExplode")
+			if (!(buttonText == "HackExplode"))
+			{
+				if (buttonText == "CollectPart")
+				{
+					base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Collecting"));
+					this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
+					this.gc.audioHandler.Play(this, "Hack");
+					this.SpawnParticleEffect("Hack", this.tr.position);
+					this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+					this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+				}
+			}
+			else
 			{
 				this.HackExplode(this.interactingAgent);
 			}
@@ -2845,6 +2886,32 @@ public class ObjectReal : PlayfieldObject
 		else
 		{
 			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.vendingMachine && this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3)
+		{
+			this.buttons.Add("CollectPart");
+		}
+	}
+
+	public override void FinishedOperating()
+	{
+		base.FinishedOperating();
+		if (!this.interactingAgent.interactionHelper.interactingFar)
+		{
+			string operatingBarType = this.operatingBarType;
+			if (operatingBarType != null)
+			{
+				if (operatingBarType == "Collecting")
+				{
+					this.CollectPart();
+					base.StopInteraction();
+				}
+			}
 		}
 	}
 

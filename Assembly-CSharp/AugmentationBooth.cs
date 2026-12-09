@@ -9,6 +9,18 @@ public class AugmentationBooth : ObjectReal
 
 	public List<string> finalTraitList = new List<string>();
 
+	public bool collectedPart
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -22,11 +34,13 @@ public class AugmentationBooth : ObjectReal
 		this.electronic = true;
 		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
+		this.vendingMachine = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.collectedPart = false;
 		this.potentialTraitList = new List<string>();
 		this.finalTraitList = new List<string>();
 	}
@@ -175,6 +189,17 @@ public class AugmentationBooth : ObjectReal
 			}
 		}
 		base.StopInteraction();
+	}
+
+	public override void CollectPart()
+	{
+		base.CollectPart();
+		this.collectedPart = true;
+	}
+
+	public override bool CollectedPart()
+	{
+		return this.collectedPart;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

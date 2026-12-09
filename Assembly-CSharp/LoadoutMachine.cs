@@ -11,6 +11,18 @@ public class LoadoutMachine : ObjectReal
 
 	public InvDatabase inventory4;
 
+	public bool collectedPart
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -24,11 +36,13 @@ public class LoadoutMachine : ObjectReal
 		this.electronic = true;
 		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
+		this.vendingMachine = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.collectedPart = false;
 		this.inventory1.RevertAllVars();
 		this.inventory2.RevertAllVars();
 		this.inventory3.RevertAllVars();
@@ -130,6 +144,7 @@ public class LoadoutMachine : ObjectReal
 		{
 			base.ShowObjectButtons();
 		}
+		base.FinishedOperating();
 	}
 
 	public override void DetermineButtons()
@@ -181,6 +196,17 @@ public class LoadoutMachine : ObjectReal
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneSelf");
 		}
+	}
+
+	public override void CollectPart()
+	{
+		base.CollectPart();
+		this.collectedPart = true;
+	}
+
+	public override bool CollectedPart()
+	{
+		return this.collectedPart;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

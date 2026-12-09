@@ -2183,6 +2183,10 @@ public class AudioHandler : MonoBehaviour
 			case "ZombieSpitFire":
 				flag2 = true;
 				break;
+			case "MindControlFire":
+				text = "ZombieSpitFire";
+				flag2 = true;
+				break;
 			case "ChainsawSwing":
 				text = "ChainsawSwing2";
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -2279,6 +2283,9 @@ public class AudioHandler : MonoBehaviour
 				num4 = 100;
 				break;
 			case "ExplodeEMP":
+				text = "ExplosionEMP";
+				break;
+			case "ExplodeMindControl":
 				text = "ExplosionEMP";
 				break;
 			case "ExplodeGiant":

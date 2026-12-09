@@ -265,10 +265,13 @@ public class CharacterSelect : MonoBehaviour
 		this.slotAgentTypes.Add("Firefighter");
 		this.slotAgentTypes.Add("Mafia");
 		this.slotAgentTypes.Add("RobotPlayer");
-		if (GameController.gameController.newChars)
+		if (GameController.gameController.dcContent)
 		{
 			this.slotAgentTypes.Add("Bouncer");
 			this.slotAgentTypes.Add("Courier");
+			this.slotAgentTypes.Add("Alien");
+			this.slotAgentTypes.Add("Guard");
+			this.slotAgentTypes.Add("DrugDealer");
 		}
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");

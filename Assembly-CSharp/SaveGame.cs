@@ -913,6 +913,13 @@ public class SaveGame : MonoBehaviour
 					}
 					try
 					{
+						saveGameData.ownersNotHostile = this.gc.sessionData.ownersNotHostile;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.feelingLucky = this.gc.sessionData.feelingLucky;
 						saveGameData.feelingUnlucky = this.gc.sessionData.feelingUnlucky;
 					}
@@ -1513,6 +1520,13 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.scary2 = saveGameData.scary2;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.ownersNotHostile = saveGameData.ownersNotHostile;
 				}
 				catch
 				{
@@ -2142,6 +2156,13 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.scary2[playerColor] = saveGameData.scary2[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.ownersNotHostile[playerColor] = saveGameData.ownersNotHostile[loadedPlayerColor];
 			}
 			catch
 			{

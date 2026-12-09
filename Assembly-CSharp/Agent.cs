@@ -655,6 +655,10 @@ public class Agent : PlayfieldObject
 
 	public bool startedDeliveries;
 
+	public bool ownersNotHostile;
+
+	public bool guardTargetKill;
+
 	public int deliveriesMade;
 
 	public int pickpocketedTimes;
@@ -1853,6 +1857,8 @@ public class Agent : PlayfieldObject
 		this.haunted = false;
 		this.finishedBigQuestRun = false;
 		this.startedDeliveries = false;
+		this.ownersNotHostile = false;
+		this.guardTargetKill = false;
 		this.deliveriesMade = 0;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
@@ -3462,6 +3468,8 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(2);
 				this.SetAccuracy(3);
 				this.SetSpeed(1);
+				this.statusEffects.GiveSpecialAbility("MindControl");
+				this.statusEffects.AddTrait("CantAttack");
 				this.statusEffects.AddTrait("CantSpeakEnglish");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
@@ -3641,7 +3649,6 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.moneyTier = 0;
 				this.butlerBot = true;
-				base.hackable = true;
 				if (this.defaultGoal == string.Empty)
 				{
 					this.SetDefaultGoal("RobotClean");
@@ -4057,6 +4064,8 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
+				this.statusEffects.AddTrait("OwnersNotHostile");
+				this.statusEffects.AddTrait("HardToSeeFromDistance");
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
@@ -4352,7 +4361,6 @@ public class Agent : PlayfieldObject
 				this.modToughness = 1;
 				this.modVigilant = 0;
 				this.moneyTier = 0;
-				base.hackable = true;
 				this.SetDefaultGoal("Wander");
 				this.AddDesire("Supplies");
 				this.AddDesire("Technology");
@@ -5775,6 +5783,9 @@ public class Agent : PlayfieldObject
 				break;
 			case "ProtectiveShell":
 				list.Add("Defense");
+				break;
+			case "MindControl":
+				list.Add("Social");
 				break;
 			}
 			List<string> list2 = new List<string>();
@@ -7314,7 +7325,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map11 = new Dictionary<string, int>(93)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(94)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -7408,7 +7419,8 @@ public class Agent : PlayfieldObject
 					{ "Shakedown", 89 },
 					{ "PayCops", 90 },
 					{ "ReviveBodyguard", 91 },
-					{ "GetCourierPackage", 92 }
+					{ "GetCourierPackage", 92 },
+					{ "GuardSequence", 93 }
 				};
 			}
 			int num;
@@ -7694,6 +7706,9 @@ public class Agent : PlayfieldObject
 					break;
 				case 92:
 					this.agentInteractions.GetCourierPackage(this, causerAgent);
+					break;
+				case 93:
+					this.agentInteractions.GuardSequence(this, causerAgent);
 					break;
 				}
 			}
@@ -10665,6 +10680,11 @@ public class Agent : PlayfieldObject
 		yield return null;
 		this.jobTransitioning = false;
 		yield break;
+	}
+
+	public bool ModProtectsProperty2Check(Agent otherAgent)
+	{
+		return this.oma.modProtectsProperty == 2 || (this.oma.modProtectsProperty == 1 && otherAgent.ownersNotHostile);
 	}
 
 	public bool DontHitAlignedCheck(Agent otherAgent)

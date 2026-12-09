@@ -279,13 +279,16 @@ public class MeleeHitbox : MonoBehaviour
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
 				}
 				IL_0332:
-				if (agent.inhuman)
+				if (agent.damagedAmount > 0)
 				{
-					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
-				}
-				else
-				{
-					this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
+					if (agent.inhuman)
+					{
+						this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
+					}
+					else
+					{
+						this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
+					}
 				}
 				if ((this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer) || (agent.isPlayer > 0 && agent.localPlayer))
 				{
@@ -302,17 +305,17 @@ public class MeleeHitbox : MonoBehaviour
 						if (hitSoundType2 == "Normal")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-							goto IL_04CD;
+							goto IL_04D9;
 						}
 						if (hitSoundType2 == "WerewolfSlash")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_04CD;
+							goto IL_04D9;
 						}
 					}
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				}
-				IL_04CD:
+				IL_04D9:
 				if (agent.inhuman)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowMed", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
@@ -336,16 +339,16 @@ public class MeleeHitbox : MonoBehaviour
 						if (hitSoundType3 == "Normal")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-							goto IL_065B;
+							goto IL_0667;
 						}
 						if (hitSoundType3 == "WerewolfSlash")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-							goto IL_065B;
+							goto IL_0667;
 						}
 					}
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-					IL_065B:
+					IL_0667:
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				}
 				if (agent.inhuman)
@@ -1111,7 +1114,7 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						else if ((!agent3.dead || agent3.justDied) && !agent3.disappeared)
 						{
-							num3 = (float)(agent3.damagedAmount * 20);
+							num3 = (float)Mathf.Clamp(agent3.damagedAmount * 20, 80, 9999);
 						}
 						else if (!agent3.disappeared)
 						{

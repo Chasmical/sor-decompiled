@@ -31,6 +31,18 @@ public class PawnShopMachine : ObjectReal
 		}
 	}
 
+	public bool collectedPart
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -52,6 +64,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			this.moneyLimit = 999999;
 		}
+		this.vendingMachine = true;
 	}
 
 	public override void RevertAllVars()
@@ -60,6 +73,7 @@ public class PawnShopMachine : ObjectReal
 		this.hacked = 0;
 		this.moneyEarned = 0f;
 		this.moneyEarnedClient = 0f;
+		this.collectedPart = false;
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -127,6 +141,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			base.ShowObjectButtons();
 		}
+		base.FinishedOperating();
 	}
 
 	public override void DetermineButtons()
@@ -192,6 +207,17 @@ public class PawnShopMachine : ObjectReal
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreasePawnShopMachinePrices");
 		}
+	}
+
+	public override void CollectPart()
+	{
+		base.CollectPart();
+		this.collectedPart = true;
+	}
+
+	public override bool CollectedPart()
+	{
+		return this.collectedPart;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

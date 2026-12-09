@@ -1968,7 +1968,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (this.agent.secretShapeShifter)
+			if (this.agent.secretShapeShifter && !this.agent.fellInHole)
 			{
 				if (this.gc.serverPlayer)
 				{
@@ -5625,6 +5625,12 @@ public class StatusEffects : MonoBehaviour
 					this.agent.inventory.UnequipWeapon();
 				}
 				break;
+			case "CantAttack":
+				if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.DetermineIfCanUseWeapon(this.agent.inventory.equippedWeapon))
+				{
+					this.agent.inventory.UnequipWeapon();
+				}
+				break;
 			case "Confused":
 				this.agent.confused = true;
 				break;
@@ -6216,6 +6222,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "DeliverPackage":
 				this.agent.startedDeliveries = true;
+				break;
+			case "OwnersNotHostile":
+				this.agent.ownersNotHostile = true;
 				break;
 			}
 		}
@@ -6936,6 +6945,9 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			}
+			case "OwnersNotHostile":
+				this.agent.ownersNotHostile = false;
+				break;
 			}
 		}
 	}
@@ -9005,6 +9017,10 @@ public class StatusEffects : MonoBehaviour
 			this.agent.inventory.UnequipWeapon();
 		}
 		if (this.hasTrait("CantUseWeapons2") && this.agent.inventory.equippedWeapon != null)
+		{
+			this.agent.inventory.UnequipWeapon();
+		}
+		if (this.hasTrait("CantAttack") && this.agent.inventory.equippedWeapon != null)
 		{
 			this.agent.inventory.UnequipWeapon();
 		}
@@ -11679,6 +11695,28 @@ public class StatusEffects : MonoBehaviour
 					this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
 				}
 				break;
+			case "MindControl":
+			{
+				this.gc.audioHandler.Play(this.agent, "MindControlFire");
+				Bullet bullet = this.agent.gun.spawnBullet(bulletStatus.MindControl, null, -1, true);
+				this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 30, this.agent);
+				}
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
+				if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
+				{
+					this.agent.melee.meleeContainerMovement.RotateToMouseTrOffset(this.agent.agentCamera.actualCamera);
+				}
+				else
+				{
+					this.agent.melee.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad());
+				}
+				this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+				break;
+			}
 			}
 		}
 	}

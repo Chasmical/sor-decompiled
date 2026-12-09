@@ -181,6 +181,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _previouslyHadCourierPackage;
 
+	public bool _guardTarget;
+
 	public int _sittingDir;
 
 	public int _healthMax;
@@ -1631,6 +1633,8 @@ public class ObjectMultAgent : ObjectMult
 			return 19;
 		case "ProtectiveShell":
 			return 20;
+		case "MindControl":
+			return 21;
 		}
 		return 0;
 	}
@@ -1681,6 +1685,8 @@ public class ObjectMultAgent : ObjectMult
 			return "PowerSap";
 		case 20:
 			return "ProtectiveShell";
+		case 21:
+			return "MindControl";
 		default:
 			return string.Empty;
 		}
@@ -2677,6 +2683,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 3221225471U) | (Convert.ToUInt32(value) << 30));
 			this._previouslyHadCourierPackage = value;
+		}
+	}
+
+	public bool guardTarget
+	{
+		get
+		{
+			this.guardTarget = ((this.boolsPack2 >> 31) & 1U) != 0U;
+			return ((this.boolsPack2 >> 31) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 2147483647U) | (Convert.ToUInt32(value) << 31));
+			this._guardTarget = value;
 		}
 	}
 

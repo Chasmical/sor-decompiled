@@ -373,11 +373,11 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			return false;
 		}
-		if ((myUnlock.unlockName == "BigBullets" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons2" || myUnlock.unlockName == "ReloadWeaponsNewLevel" || myUnlock.unlockName == "BulletsCauseFire" || myUnlock.unlockName == "BulletsPassThroughObjects" || myUnlock.unlockName == "BulletsDestroyOtherBullets") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantUseGuns")))
+		if ((myUnlock.unlockName == "BigBullets" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons2" || myUnlock.unlockName == "ReloadWeaponsNewLevel" || myUnlock.unlockName == "BulletsCauseFire" || myUnlock.unlockName == "BulletsPassThroughObjects" || myUnlock.unlockName == "BulletsDestroyOtherBullets") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantAttack") || this.agent.statusEffects.hasTrait("CantUseGuns")))
 		{
 			return false;
 		}
-		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeHoldDeflectsBullets" || myUnlock.unlockName == "MeleeHoldDeflectsBullets2") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2")))
+		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeHoldDeflectsBullets" || myUnlock.unlockName == "MeleeHoldDeflectsBullets2") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || this.agent.statusEffects.hasTrait("CantAttack")))
 		{
 			return false;
 		}
@@ -1634,7 +1634,7 @@ public class ScrollingMenu : MonoBehaviour
 			List<string> list = new List<string>();
 			if (!this.agent.statusEffects.hasTrait("Rechargeable") && !this.agent.statusEffects.hasTrait("Rechargeable2"))
 			{
-				if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns"))
+				if (this.agent.accuracyStatMod < 3 && !this.gc.challenges.Contains("NoGuns") && !this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && !this.agent.statusEffects.hasTrait("CantUseGuns") && !this.agent.statusEffects.hasTrait("CantAttack"))
 				{
 					list.Add("AccuracyTrait");
 				}

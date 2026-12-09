@@ -5833,7 +5833,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				float num13 = 0f;
 				foreach (LevelEditorTile levelEditorTile3 in list)
 				{
-					if (!flag2 && levelEditorTile3.groupNum == 0 && levelEditorTile3.tileName != string.Empty && levelEditorTile3.tileFilled)
+					if (!flag2 && levelEditorTile3.groupNum == 0 && (levelEditorTile3.tileName != string.Empty || levelEditorTile3.tileType == "PatrolPoints") && levelEditorTile3.tileFilled)
 					{
 						levelEditorTile2 = levelEditorTile3;
 						num13 = levelEditorTile3.posX;
@@ -5925,7 +5925,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		foreach (LevelEditorTile levelEditorTile7 in this.levelEditorTiles)
 		{
-			if (levelEditorTile7.tileType != "Walls" && levelEditorTile7.tileType != "Floors" && levelEditorTile7.tileName != string.Empty && levelEditorTile7.tileFilled)
+			if (levelEditorTile7.tileType != "Walls" && levelEditorTile7.tileType != "Floors" && (levelEditorTile7.tileName != string.Empty || levelEditorTile7.tileType == "PatrolPoints") && levelEditorTile7.tileFilled)
 			{
 				SpawnerBasic spawnerBasic2 = new SpawnerBasic();
 				spawnerBasic2 = this.FillSpawner(spawnerBasic2, levelEditorTile7);
@@ -10171,7 +10171,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					}
 				}
 			}
-			else if (spawnerBasic3.spawnerName != string.Empty && spawnerBasic3.spawnerName != "FakeObject")
+			else if ((spawnerBasic3.spawnerName != string.Empty || spawnerBasic3.spawnerType == "PatrolPoint") && spawnerBasic3.spawnerName != "FakeObject")
 			{
 				bool flag3 = true;
 				if (flag3)
@@ -11136,9 +11136,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				{
 					text2,
 					"\n\n<color=yellow>",
-					this.gc.nameDB.GetName("PatrolNum", "Interface"),
+					this.gc.nameDB.GetName("TalkAgent", "Interface"),
 					":</color> ",
-					this.gc.nameDB.GetName("Help_PatrolID", "Interface")
+					this.gc.nameDB.GetName("Help_TalkAgent", "Interface")
 				});
 				Text text54 = this.helpScreenText;
 				text2 = text54.text;
@@ -12833,7 +12833,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								flag2 = false;
 								for (int m = 0; m < this.chunkDataLevelList.Count; m++)
 								{
-									if (this.chunkDataLevelList[m].chunkName != this.loadedChunkData.chunkName)
+									bool flag3 = false;
+									if (this.loadedChunkData != null && this.chunkDataLevelList[m].chunkName != this.loadedChunkData.chunkName)
+									{
+										flag3 = true;
+									}
+									if (flag3)
 									{
 										int num4 = 0;
 										for (int n = 0; n < this.chunkTiles.Count; n++)
@@ -12874,7 +12879,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 									list[num5].posY
 								}));
 							}
-							bool flag3 = true;
+							bool flag4 = true;
 							Debug.Log(string.Concat(new object[] { "Placing at: ", myTile.posX, ", ", myTile.posY }));
 							if (this.tileNameChunk.text == "Randomized11" || this.tileNameChunk.text == "Empty11" || this.tileNameChunk.text == "Randomized12" || this.tileNameChunk.text == "Empty12" || this.tileNameChunk.text == "Randomized22" || this.tileNameChunk.text == "Empty22")
 							{
@@ -12887,11 +12892,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								{
 									if (this.chunkDataLevelList[num6].chunkName == this.loadedChunkData.chunkName)
 									{
-										flag3 = false;
+										flag4 = false;
 										break;
 									}
 								}
-								if (flag3)
+								if (flag4)
 								{
 									this.chunkDataLevelList.Add(this.loadedChunkData);
 								}

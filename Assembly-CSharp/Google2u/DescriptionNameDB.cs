@@ -74,7 +74,8 @@ namespace Google2u
 			"Revolver", "BlockDebuffs", "NEEDSTRANSLATION", "Mafia", "Revenue", "OweCops1", "OweCops2", "MustPayCops", "Shakedowner", "Shakedowner2",
 			"Mugger", "Mugger2", "RobotPlayer", "PowerSap", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
 			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard_F", "BodyguardTether_F", "BloodTransfusionKit_F", "ProtectiveShell_F", "RollerSkates_F", "DeliverPackage_F", "DeliveryApp_F",
-			"CourierPackage", "CourierPackageBroken_F", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
+			"CourierPackage", "CourierPackageBroken_F", "Guard_F", "OwnersNotHostile_F", "CantAttack_F", "MindControl_F", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese",
+			"WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -809,6 +810,10 @@ namespace Google2u
 			DeliveryApp_F,
 			CourierPackage,
 			CourierPackageBroken_F,
+			Guard_F,
+			OwnersNotHostile_F,
+			CantAttack_F,
+			MindControl_F,
 			CannibalizeRestoresHealth_Chinese,
 			CannibalizeFaster_Chinese,
 			CannibalizeMoreHealth_Chinese,
