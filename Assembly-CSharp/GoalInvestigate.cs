@@ -40,6 +40,13 @@ public class GoalInvestigate : Goal
 			goalPathTo2.pathToPosition = this.agent.startingPosition;
 			this.brain.AddSubgoal(this, goalPathTo2);
 		}
+		else if (this.agent.investigation == 3)
+		{
+			GoalPathTo goalPathTo3 = new GoalPathTo();
+			goalPathTo3.pathToPosition = this.agent.startingPosition;
+			this.brain.AddSubgoal(this, goalPathTo3);
+		}
+		this.agent.SetTraversable("AttackFlee");
 	}
 
 	public override void Process()
@@ -71,7 +78,7 @@ public class GoalInvestigate : Goal
 			this.numSearches--;
 			this.onSearch = true;
 		}
-		else if (this.agent.investigation == 2 && this.numSearches == 0)
+		else if ((this.agent.investigation == 2 && this.numSearches == 0) || this.agent.investigation == 5)
 		{
 			this.agent.investigation = 3;
 			GoalPathTo goalPathTo2 = new GoalPathTo();
@@ -83,6 +90,9 @@ public class GoalInvestigate : Goal
 			this.brain.TerminateSubgoalType(this, "PathTo");
 			this.brain.RemoveSubgoalType(this, "PathTo");
 			this.agent.investigation = 3;
+			GoalPathTo goalPathTo3 = new GoalPathTo();
+			goalPathTo3.pathToPosition = this.agent.startingPosition;
+			this.brain.AddSubgoal(this, goalPathTo3);
 		}
 		if (this.agent.investigation == 3 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 0.64f)
 		{

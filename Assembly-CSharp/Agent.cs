@@ -374,8 +374,6 @@ public class Agent : PlayfieldObject
 
 	public bool tempDontMoveIncludingPlayer;
 
-	public bool tempRun;
-
 	public bool reversePatrol;
 
 	public bool confused;
@@ -473,6 +471,12 @@ public class Agent : PlayfieldObject
 	public bool loud;
 
 	public bool needsCurAngle;
+
+	public bool gangLeader;
+
+	public bool hasMugged;
+
+	public bool killerRobot;
 
 	public bool hasDangerMajorMinor;
 
@@ -592,6 +596,8 @@ public class Agent : PlayfieldObject
 
 	public List<Agent> formerSlaveOwners = new List<Agent>();
 
+	public List<Agent> gangMembers = new List<Agent>();
+
 	public Agent formerSlaveOwner;
 
 	public bool gaveFreeSlave;
@@ -601,6 +607,10 @@ public class Agent : PlayfieldObject
 	public int gang;
 
 	public int gangStalking;
+
+	public int gangMugging;
+
+	public int doingMugging;
 
 	public bool inCombat;
 
@@ -1128,11 +1138,14 @@ public class Agent : PlayfieldObject
 		this.prisonEscape = 0;
 		this.slaveOwners.Clear();
 		this.formerSlaveOwners.Clear();
+		this.gangMembers.Clear();
 		this.formerSlaveOwner = null;
 		this.gaveFreeSlave = false;
 		this.gotSlaveLegit = false;
 		this.gang = 0;
 		this.gangStalking = 0;
+		this.gangMugging = 0;
+		this.doingMugging = 0;
 		this.inCombat = false;
 		this.inFleeCombat = false;
 		this.wontFlee = false;
@@ -1179,6 +1192,8 @@ public class Agent : PlayfieldObject
 		this.deadFiveSeconds = false;
 		this.loud = false;
 		this.needsCurAngle = false;
+		this.gangLeader = false;
+		this.hasMugged = false;
 		this.curPosition = Vector2.zero;
 		this.curPosX = 0f;
 		this.curPosY = 0f;
@@ -1643,7 +1658,10 @@ public class Agent : PlayfieldObject
 		if (this.gc.multiplayerMode && !this.brainUpdate.startedBrain && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || !this.gc.serverPlayer))
 		{
 			this.SetBrainActive(true);
-			base.StartCoroutine(this.brainUpdate.StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+			if (!this.brainUpdate.startedBrain)
+			{
+				base.StartCoroutine(this.brainUpdate.StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+			}
 		}
 		if (!this.transforming && !this.possessing && !this.wasPossessing && !this.gc.serverPlayer && !this.localPlayer && this.agentHealthBar != null && this.playerColor == 0 && !this.isDummy && !base.name.Contains("Backup"))
 		{
@@ -2197,13 +2215,13 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Cop2")
 			{
-				this.SetStrength(1);
-				this.SetEndurance(1);
+				this.SetStrength(2);
+				this.SetEndurance(3);
 				this.SetAccuracy(3);
 				this.SetSpeed(3);
 				this.enforcer = true;
 				this.statusEffects.AddTrait("TheLaw");
-				this.modMeleeSkill = 1;
+				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
 				this.modVigilant = 1;
@@ -2212,6 +2230,8 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Supplies");
 				this.inventory.AddItemPlayerStart("PoliceBaton", 0);
 				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.startingHeadPiece = "Cop2Hat";
+				this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
 			}
 			else if (this.agentName == "Doctor")
 			{
@@ -2505,6 +2525,19 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.AddJob("IgnoreCrimes", 5);
 			}
+			else if (this.agentName == "Mafia")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(1);
+				this.SetAccuracy(2);
+				this.SetSpeed(1);
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 0;
+				this.inventory.startingHeadPiece = "Fedora";
+				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+			}
 			else if (this.agentName == "Magician")
 			{
 				this.SetStrength(0);
@@ -2678,6 +2711,7 @@ public class Agent : PlayfieldObject
 				this.modVigilant = 0;
 				this.preventsMindControl = true;
 				this.preventStatusEffects = true;
+				this.killerRobot = true;
 				if (this.defaultGoal == string.Empty)
 				{
 					this.SetDefaultGoal("RobotFollow");
@@ -2886,9 +2920,9 @@ public class Agent : PlayfieldObject
 			else if (this.agentName == "UpperCruster")
 			{
 				this.SetStrength(0);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(1);
+				this.SetEndurance(2);
+				this.SetAccuracy(0);
+				this.SetSpeed(2);
 				this.statusEffects.AddTrait("MoreSkillPoints2");
 				this.statusEffects.AddTrait("MoreTraitChoices");
 				this.statusEffects.AddTrait("IncreaseStatEvery2Levels");
@@ -2896,12 +2930,14 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 0;
 				this.modToughness = 0;
 				this.modVigilant = 0;
+				this.mustFlee = true;
+				this.moneyTier = 11;
 				this.AddJob("Ruckus", 5);
 				this.AddDesire("Food");
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Whiskey", 0);
-				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 			}
 			else if (this.agentName == "Vampire")
 			{
@@ -3335,6 +3371,8 @@ public class Agent : PlayfieldObject
 			return goalType.WanderInOwnedProperty;
 		case "WanderFar":
 			return goalType.WanderFar;
+		case "Dance":
+			return goalType.Dance;
 		}
 		return goalType.None;
 	}
@@ -3863,7 +3901,7 @@ public class Agent : PlayfieldObject
 
 	public void LoadDialogue()
 	{
-		for (int i = 0; i < 54; i++)
+		for (int i = 0; i < 55; i++)
 		{
 			DialogueType dialogueType = new DialogueType();
 			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
@@ -4027,6 +4065,9 @@ public class Agent : PlayfieldObject
 				break;
 			case 52:
 				dialogueType.className = "UpperCruster";
+				break;
+			case 53:
+				dialogueType.className = "Mafia";
 				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");
@@ -4285,7 +4326,7 @@ public class Agent : PlayfieldObject
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.talkText != null && agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && this.ownerID != 0)
+			if (agent.hasTalkText && agent.startingChunk == this.startingChunk && agent.ownerID == this.ownerID && this.ownerID != 0)
 			{
 				if (myMessage == "AnnoyedGetOut")
 				{
@@ -4458,7 +4499,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(35)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(37)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -4474,27 +4515,29 @@ public class Agent : PlayfieldObject
 					{ "BuySafeCombination", 11 },
 					{ "SuccessfulBribe", 12 },
 					{ "BribeQuestMoney", 13 },
-					{ "BribeCops", 14 },
-					{ "Threaten", 15 },
-					{ "AssistMe", 16 },
-					{ "HireAsProtection", 17 },
-					{ "HireUnofficially", 18 },
-					{ "GetSlave", 19 },
-					{ "YoureFree", 20 },
-					{ "YouCanGo", 21 },
-					{ "OfferDrink", 22 },
-					{ "BribeQuestItem", 23 },
-					{ "UseHypnotizer", 24 },
-					{ "UseHypnotizer2", 25 },
-					{ "UseHaterator", 26 },
-					{ "UseAmmoStealer", 27 },
-					{ "UseAmmoStealer2", 28 },
-					{ "ArrestAgent", 29 },
-					{ "CancelArrest", 30 },
-					{ "EnslaveAgent", 31 },
-					{ "CancelEnslave", 32 },
-					{ "FinishedOperatingSlave", 33 },
-					{ "TieSlaveHelmetToRemote", 34 }
+					{ "MugMoney", 14 },
+					{ "BribeCops", 15 },
+					{ "Threaten", 16 },
+					{ "AssistMe", 17 },
+					{ "HireAsProtection", 18 },
+					{ "HireUnofficially", 19 },
+					{ "GetSlave", 20 },
+					{ "YoureFree", 21 },
+					{ "YouCanGo", 22 },
+					{ "OfferDrink", 23 },
+					{ "BribeQuestItem", 24 },
+					{ "MugItem", 25 },
+					{ "UseHypnotizer", 26 },
+					{ "UseHypnotizer2", 27 },
+					{ "UseHaterator", 28 },
+					{ "UseAmmoStealer", 29 },
+					{ "UseAmmoStealer2", 30 },
+					{ "ArrestAgent", 31 },
+					{ "CancelArrest", 32 },
+					{ "EnslaveAgent", 33 },
+					{ "CancelEnslave", 34 },
+					{ "FinishedOperatingSlave", 35 },
+					{ "TieSlaveHelmetToRemote", 36 }
 				};
 			}
 			int num;
@@ -4545,66 +4588,72 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.BribeQuestMoney(this, causerAgent);
 					break;
 				case 14:
-					this.agentInteractions.BribeCops(this, causerAgent);
+					this.agentInteractions.MugMoney(this, causerAgent);
 					break;
 				case 15:
-					this.agentInteractions.Threaten(this, causerAgent);
+					this.agentInteractions.BribeCops(this, causerAgent);
 					break;
 				case 16:
-					this.agentInteractions.AssistMe(this, causerAgent);
+					this.agentInteractions.Threaten(this, causerAgent);
 					break;
 				case 17:
-					this.agentInteractions.HireAsProtection(this, causerAgent);
+					this.agentInteractions.AssistMe(this, causerAgent);
 					break;
 				case 18:
-					this.agentInteractions.HireUnofficially(this, causerAgent);
+					this.agentInteractions.HireAsProtection(this, causerAgent);
 					break;
 				case 19:
-					this.agentInteractions.GetSlave(this, causerAgent);
+					this.agentInteractions.HireUnofficially(this, causerAgent);
 					break;
 				case 20:
-					this.agentInteractions.YoureFree(this, causerAgent);
+					this.agentInteractions.GetSlave(this, causerAgent);
 					break;
 				case 21:
-					this.agentInteractions.YouCanGo(this, causerAgent);
+					this.agentInteractions.YoureFree(this, causerAgent);
 					break;
 				case 22:
-					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
+					this.agentInteractions.YouCanGo(this, causerAgent);
 					break;
 				case 23:
-					this.agentInteractions.BribeQuestItem(this, causerAgent);
+					this.agentInteractions.OfferDrink(this, extraString, causerAgent);
 					break;
 				case 24:
-					this.agentInteractions.UseHypnotizer(this, causerAgent);
+					this.agentInteractions.BribeQuestItem(this, causerAgent);
 					break;
 				case 25:
-					this.agentInteractions.UseHypnotizer2(this, causerAgent);
+					this.agentInteractions.MugItem(this, causerAgent);
 					break;
 				case 26:
-					this.agentInteractions.UseHaterator(this, causerAgent);
+					this.agentInteractions.UseHypnotizer(this, causerAgent);
 					break;
 				case 27:
-					this.agentInteractions.UseAmmoStealer(this, causerAgent);
+					this.agentInteractions.UseHypnotizer2(this, causerAgent);
 					break;
 				case 28:
-					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
+					this.agentInteractions.UseHaterator(this, causerAgent);
 					break;
 				case 29:
-					this.agentInteractions.ArrestAgent(this);
+					this.agentInteractions.UseAmmoStealer(this, causerAgent);
 					break;
 				case 30:
-					this.agentInteractions.CancelArrest(this);
+					this.agentInteractions.UseAmmoStealer2(this, causerAgent, extraFloat);
 					break;
 				case 31:
-					this.agentInteractions.EnslaveAgent(this);
+					this.agentInteractions.ArrestAgent(this);
 					break;
 				case 32:
-					this.agentInteractions.CancelEnslave(this);
+					this.agentInteractions.CancelArrest(this);
 					break;
 				case 33:
-					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					this.agentInteractions.EnslaveAgent(this);
 					break;
 				case 34:
+					this.agentInteractions.CancelEnslave(this);
+					break;
+				case 35:
+					this.agentInteractions.FinishedOperatingSlave(this, causerAgent);
+					break;
+				case 36:
 					this.agentInteractions.TieSlaveHelmetToRemote(this, causerAgent, extraFloat);
 					break;
 				}
@@ -5007,6 +5056,22 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
+		if (this.gangMugging != 0)
+		{
+			for (int l = 0; l < this.gc.agentList.Count; l++)
+			{
+				Agent agent = this.gc.agentList[l];
+				if (agent.gang == this.gangMugging && Vector2.Distance(agent.curPosition, this.curPosition) < 13.44f)
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportHatefulClose");
+					}
+					text = "CantTeleportHatefulClose";
+					break;
+				}
+			}
+		}
 		if (text != "Yes" && sayDialogue)
 		{
 			this.gc.audioHandler.Play(this, "CantDo");
@@ -5374,7 +5439,7 @@ public class Agent : PlayfieldObject
 						}
 					}
 				}
-				if (quest == null && !flag2)
+				if (quest == null && !flag2 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					float num = 3f;
 					if (Vector2.Distance(this.gc.exitPoint.tr.position, this.tr.position) < num + 3f)
@@ -5811,6 +5876,19 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	public void TattleOnAgent(Agent myAgent)
+	{
+		base.StartCoroutine(this.TattleOnAgent2(myAgent));
+	}
+
+	private IEnumerator TattleOnAgent2(Agent myAgent)
+	{
+		this.tattledOnAgents.Add(myAgent);
+		yield return new WaitForSeconds(30f);
+		this.tattledOnAgents.Remove(myAgent);
+		yield break;
 	}
 
 	public void SetOpponent(Agent myOpponent)
@@ -7083,7 +7161,7 @@ public class Agent : PlayfieldObject
 			{
 			}
 		}
-		if (!this.objectAgent && (this.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !this.dead && this.brain.active)
+		if (!this.objectAgent && (this.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !this.dead && (this.brain.active || !this.gc.serverPlayer))
 		{
 			this.SetImageAngle();
 		}

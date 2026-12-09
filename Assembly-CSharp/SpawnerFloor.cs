@@ -186,8 +186,8 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.WoodSlats;
 					break;
 				case "Bridge":
-					num5 = 964;
 					floorMaterialType = floorMaterialType.Bridge;
+					this.tileInfo.tileArray[num, num2].bridge = true;
 					break;
 				case "IceRink":
 					num5 = 984;
@@ -205,6 +205,26 @@ public class SpawnerFloor : Spawner
 					this.tileInfo.tileArray[num, num2].water = true;
 					this.floorLayer = 0;
 					floorMaterialType = floorMaterialType.Canal;
+					break;
+				case "CityParkFloor":
+					num5 = 1044;
+					floorMaterialType = floorMaterialType.CityParkFloor;
+					break;
+				case "CleanTiles":
+					num5 = 1064;
+					floorMaterialType = floorMaterialType.CleanTiles;
+					break;
+				case "DirtyTiles":
+					num5 = 1084;
+					floorMaterialType = floorMaterialType.DirtyTiles;
+					break;
+				case "DanceFloorRaised":
+					num5 = 1124;
+					floorMaterialType = floorMaterialType.DanceFloorRaised;
+					break;
+				case "CleanTilesRaised":
+					num5 = 1104;
+					floorMaterialType = floorMaterialType.CleanTilesRaised;
 					break;
 				case "Hole":
 					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
@@ -259,31 +279,34 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.Ice;
 					break;
 				}
-				IL_099C:
+				IL_0A59:
 				if (floorName == "ClearFloor")
 				{
 					this.ownedByID = 88;
 					this.SetExtraFloorParams(num, num2, floorMaterialType);
 				}
-				else if (this.floorLayer == 0)
+				else if (!(floorName == "Bridge"))
 				{
-					this.tilemapFloors.SetTile(num, num2, 0, 1);
-					this.tileInfo.tileArray[num, num2].floorMaterialOffset = num5;
-					this.SetExtraFloorParams(num, num2, floorMaterialType);
-				}
-				else if (this.floorLayer == 1)
-				{
-					this.tilemapFloors3.SetTile(num, num2, 0, 1);
-					this.tileInfo.tileArray[num, num2].floorMaterialOffset3 = num5;
-				}
-				else if (this.floorLayer == 2)
-				{
-					this.tilemapFloors4.SetTile(num, num2, 0, 1);
-					this.tileInfo.tileArray[num, num2].floorMaterialOffset4 = num5;
+					if (this.floorLayer == 0)
+					{
+						this.tilemapFloors.SetTile(num, num2, 0, 1);
+						this.tileInfo.tileArray[num, num2].floorMaterialOffset = num5;
+						this.SetExtraFloorParams(num, num2, floorMaterialType);
+					}
+					else if (this.floorLayer == 1)
+					{
+						this.tilemapFloors3.SetTile(num, num2, 0, 1);
+						this.tileInfo.tileArray[num, num2].floorMaterialOffset3 = num5;
+					}
+					else if (this.floorLayer == 2)
+					{
+						this.tilemapFloors4.SetTile(num, num2, 0, 1);
+						this.tileInfo.tileArray[num, num2].floorMaterialOffset4 = num5;
+					}
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_099C;
+				goto IL_0A59;
 			}
 		}
 		this.spawned = true;
@@ -296,90 +319,69 @@ public class SpawnerFloor : Spawner
 		{
 			this.gc.spawnerMain.SpawnHole(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
 		}
-		else if (floorName == "Water")
+		else if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
 		{
 			this.gc.spawnerMain.SpawnWater(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
 		}
 		else if (!(floorName == "Ice"))
 		{
-			if (floorName == "ConveyorBelt")
+			if (!(floorName == "Bridge") && !(floorName == "CityParkFloor"))
 			{
-				Chunk chunk = base.transform.parent.GetComponent<Chunk>();
-				if (chunk == null)
+				if (floorName == "ConveyorBelt")
 				{
-					chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
-				}
-				string text = this.direction;
-				string text2;
-				if (text != null)
-				{
-					if (text == "N")
+					Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+					if (chunk == null)
 					{
-						text2 = "N";
-						goto IL_0D02;
+						chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
 					}
-					if (text == "S")
+					string text = this.direction;
+					string text2;
+					if (text != null)
 					{
-						text2 = "S";
-						goto IL_0D02;
-					}
-					if (text == "E")
-					{
-						text2 = "E";
-						goto IL_0D02;
-					}
-					if (text == "W")
-					{
-						text2 = "W";
-						goto IL_0D02;
-					}
-				}
-				text2 = "S";
-				IL_0D02:
-				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
-				{
-					if (!(text2 == "N"))
-					{
-						if (!(text2 == "S"))
+						if (text == "N")
 						{
-							if (!(text2 == "E"))
-							{
-								if (text2 == "W")
-								{
-									text2 = "E";
-								}
-							}
-							else
-							{
-								text2 = "W";
-							}
+							text2 = "N";
+							goto IL_0E19;
 						}
-						else
+						if (text == "S")
 						{
 							text2 = "S";
+							goto IL_0E19;
+						}
+						if (text == "E")
+						{
+							text2 = "E";
+							goto IL_0E19;
+						}
+						if (text == "W")
+						{
+							text2 = "W";
+							goto IL_0E19;
 						}
 					}
-					else
+					text2 = "S";
+					IL_0E19:
+					if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
-						text2 = "N";
-					}
-				}
-				if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
-				{
-					if (!(text2 == "N"))
-					{
-						if (!(text2 == "S"))
+						if (!(text2 == "N"))
 						{
-							if (!(text2 == "E"))
+							if (!(text2 == "S"))
 							{
-								if (text2 == "W")
+								if (!(text2 == "E"))
+								{
+									if (text2 == "W")
+									{
+										text2 = "E";
+									}
+								}
+								else
 								{
 									text2 = "W";
 								}
 							}
 							else
 							{
-								text2 = "E";
+								text2 = "S";
 							}
 						}
 						else
@@ -387,22 +389,22 @@ public class SpawnerFloor : Spawner
 							text2 = "N";
 						}
 					}
-					else
+					if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
 					{
-						text2 = "S";
-					}
-				}
-				if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
-				{
-					if (!(text2 == "N"))
-					{
-						if (!(text2 == "S"))
+						if (!(text2 == "N"))
 						{
-							if (!(text2 == "E"))
+							if (!(text2 == "S"))
 							{
-								if (text2 == "W")
+								if (!(text2 == "E"))
 								{
-									text2 = "S";
+									if (text2 == "W")
+									{
+										text2 = "W";
+									}
+								}
+								else
+								{
+									text2 = "E";
 								}
 							}
 							else
@@ -412,65 +414,71 @@ public class SpawnerFloor : Spawner
 						}
 						else
 						{
-							text2 = "E";
+							text2 = "S";
 						}
 					}
-					else
+					if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
 					{
-						text2 = "W";
+						if (!(text2 == "N"))
+						{
+							if (!(text2 == "S"))
+							{
+								if (!(text2 == "E"))
+								{
+									if (text2 == "W")
+									{
+										text2 = "S";
+									}
+								}
+								else
+								{
+									text2 = "N";
+								}
+							}
+							else
+							{
+								text2 = "E";
+							}
+						}
+						else
+						{
+							text2 = "W";
+						}
+					}
+					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true).gameObject;
+					ConveyorBelt component2 = gameObject2.GetComponent<ConveyorBelt>();
+					for (int i = 0; i < list.Count; i++)
+					{
+						list[i].direction = text2;
+						list2[i].transform.SetParent(gameObject2.transform);
+						component2.imageList.Add(list2[i]);
 					}
 				}
-				GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true).gameObject;
-				for (int i = 0; i < list.Count; i++)
+				else
 				{
-					list[i].direction = text2;
-					list2[i].transform.SetParent(gameObject2.transform);
-					if (text2 == "N")
+					if (this.ownerID != 0 && this.ownedByID == 0)
 					{
-						list2[i].GetComponent<tk2dSpriteAnimator>().Play("North");
+						this.ownedByID = this.ownerID;
 					}
-					if (text2 == "S")
+					else if (this.ownedByID == 0)
 					{
-						list2[i].GetComponent<tk2dSpriteAnimator>().Play("South");
+						this.ownedByID = 1;
 					}
-					if (text2 == "E")
+					if (this.ownedByID != 0)
 					{
-						list2[i].GetComponent<tk2dSpriteAnimator>().Play("East");
+						Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
+						GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+						BoxCollider2D component3 = gameObject3.GetComponent<BoxCollider2D>();
+						if (base.transform.rotation.z > 0f)
+						{
+							component3.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
+						}
+						else
+						{
+							component3.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
+						}
+						gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
 					}
-					if (text2 == "W")
-					{
-						list2[i].GetComponent<tk2dSpriteAnimator>().Play("West");
-					}
-					if (text2 == "E" || text2 == "W")
-					{
-						list[i].floorMaterialOffset4 = 648;
-					}
-				}
-			}
-			else
-			{
-				if (this.ownerID != 0 && this.ownedByID == 0)
-				{
-					this.ownedByID = this.ownerID;
-				}
-				else if (this.ownedByID == 0)
-				{
-					this.ownedByID = 1;
-				}
-				if (this.ownedByID != 0)
-				{
-					Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
-					GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-					BoxCollider2D component2 = gameObject3.GetComponent<BoxCollider2D>();
-					if (base.transform.rotation.z > 0f)
-					{
-						component2.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
-					}
-					else
-					{
-						component2.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
-					}
-					gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
 				}
 			}
 		}

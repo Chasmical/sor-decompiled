@@ -100,24 +100,6 @@ public class Water : PlayfieldObject
 		yield break;
 	}
 
-	private void OnTriggerEnter2D(Collider2D other)
-	{
-		this.EnterRange(other.gameObject);
-	}
-
-	private void OnTriggerExit2D(Collider2D other)
-	{
-		this.ExitRange(other.gameObject);
-	}
-
-	public void EnterRange(GameObject myObject)
-	{
-	}
-
-	public void ExitRange(GameObject myObject)
-	{
-	}
-
 	public void SpreadPoisonWait(string statusEffect)
 	{
 		base.StartCoroutine(this.SpreadPoisonWait2(statusEffect));

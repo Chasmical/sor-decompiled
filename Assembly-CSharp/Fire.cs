@@ -105,6 +105,7 @@ public class Fire : PlayfieldObject
 		this.timeLeft = 10f;
 		this.timeToOilSpreadBase = 0.25f;
 		this.timeToOilSpread = this.timeToOilSpreadBase;
+		this.go.layer = 23;
 		this.agent = null;
 		this.hasAgent = false;
 		this.fireID = 0;
@@ -510,6 +511,11 @@ public class Fire : PlayfieldObject
 			if (component2.invItem.canCatchFire && !component2.destroying && component2.fire == null)
 			{
 				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
+				component2.StartCoroutine(component2.DestroyInSecond());
+			}
+			else if (component2.invItem.canCatchFire && !component2.destroying && component2.fire != this)
+			{
+				component2.StartCoroutine(component2.DestroyInSecond());
 			}
 		}
 	}

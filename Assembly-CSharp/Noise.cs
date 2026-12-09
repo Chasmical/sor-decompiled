@@ -156,6 +156,7 @@ public class Noise : PlayfieldObject
 		if (this.gc.showDebugInfo)
 		{
 			base.GetComponent<MeshRenderer>().enabled = true;
+			base.GetComponent<tk2dSprite>().enabled = true;
 		}
 		this.path = null;
 		this.numAgentsHeard = 0;

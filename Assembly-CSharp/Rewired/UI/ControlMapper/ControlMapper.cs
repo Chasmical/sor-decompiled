@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using Rewired.Utils;
 using UnityEngine;
 using UnityEngine.Events;
@@ -248,6 +247,42 @@ namespace Rewired.UI.ControlMapper
 		[Tooltip("Show the Assigned Controllers group? If joystick auto-assignment is enabled in the Rewired Input Manager and the max joysticks per player is set to any value other than 1, the Assigned Controllers group will always be displayed.")]
 		private bool _showAssignedControllers = true;
 
+		private Action _ScreenClosedEvent;
+
+		private Action _ScreenOpenedEvent;
+
+		private Action _PopupWindowOpenedEvent;
+
+		private Action _PopupWindowClosedEvent;
+
+		private Action _InputPollingStartedEvent;
+
+		private Action _InputPollingEndedEvent;
+
+		[SerializeField]
+		[Tooltip("Event sent when the UI is closed.")]
+		private UnityEvent _onScreenClosed;
+
+		[SerializeField]
+		[Tooltip("Event sent when the UI is opened.")]
+		private UnityEvent _onScreenOpened;
+
+		[SerializeField]
+		[Tooltip("Event sent when a popup window is closed.")]
+		private UnityEvent _onPopupWindowClosed;
+
+		[SerializeField]
+		[Tooltip("Event sent when a popup window is opened.")]
+		private UnityEvent _onPopupWindowOpened;
+
+		[SerializeField]
+		[Tooltip("Event sent when polling for input has started.")]
+		private UnityEvent _onInputPollingStarted;
+
+		[SerializeField]
+		[Tooltip("Event sent when polling for input has ended.")]
+		private UnityEvent _onInputPollingEnded;
+
 		private static ControlMapper Instance;
 
 		private bool initialized;
@@ -280,6 +315,8 @@ namespace Rewired.UI.ControlMapper
 
 		private float blockInputOnFocusEndTime;
 
+		private bool isPollingForInput;
+
 		private ControlMapper.InputMapping pendingInputMapping;
 
 		private ControlMapper.AxisCalibrator pendingAxisCalibration;
@@ -290,11 +327,149 @@ namespace Rewired.UI.ControlMapper
 
 		private Action _restoreDefaultsDelegate;
 
-		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
-		public event Action ScreenClosedEvent;
+		public event Action ScreenClosedEvent
+		{
+			add
+			{
+				this._ScreenClosedEvent = (Action)Delegate.Combine(this._ScreenClosedEvent, value);
+			}
+			remove
+			{
+				this._ScreenClosedEvent = (Action)Delegate.Remove(this._ScreenClosedEvent, value);
+			}
+		}
 
-		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
-		public event Action ScreenOpenedEvent;
+		public event Action ScreenOpenedEvent
+		{
+			add
+			{
+				this._ScreenOpenedEvent = (Action)Delegate.Combine(this._ScreenOpenedEvent, value);
+			}
+			remove
+			{
+				this._ScreenOpenedEvent = (Action)Delegate.Remove(this._ScreenOpenedEvent, value);
+			}
+		}
+
+		public event Action PopupWindowClosedEvent
+		{
+			add
+			{
+				this._PopupWindowClosedEvent = (Action)Delegate.Combine(this._PopupWindowClosedEvent, value);
+			}
+			remove
+			{
+				this._PopupWindowClosedEvent = (Action)Delegate.Remove(this._PopupWindowClosedEvent, value);
+			}
+		}
+
+		public event Action PopupWindowOpenedEvent
+		{
+			add
+			{
+				this._PopupWindowOpenedEvent = (Action)Delegate.Combine(this._PopupWindowOpenedEvent, value);
+			}
+			remove
+			{
+				this._PopupWindowOpenedEvent = (Action)Delegate.Remove(this._PopupWindowOpenedEvent, value);
+			}
+		}
+
+		public event Action InputPollingStartedEvent
+		{
+			add
+			{
+				this._InputPollingStartedEvent = (Action)Delegate.Combine(this._InputPollingStartedEvent, value);
+			}
+			remove
+			{
+				this._InputPollingStartedEvent = (Action)Delegate.Remove(this._InputPollingStartedEvent, value);
+			}
+		}
+
+		public event Action InputPollingEndedEvent
+		{
+			add
+			{
+				this._InputPollingEndedEvent = (Action)Delegate.Combine(this._InputPollingEndedEvent, value);
+			}
+			remove
+			{
+				this._InputPollingEndedEvent = (Action)Delegate.Remove(this._InputPollingEndedEvent, value);
+			}
+		}
+
+		public event UnityAction onScreenClosed
+		{
+			add
+			{
+				this._onScreenClosed.AddListener(value);
+			}
+			remove
+			{
+				this._onScreenClosed.RemoveListener(value);
+			}
+		}
+
+		public event UnityAction onScreenOpened
+		{
+			add
+			{
+				this._onScreenOpened.AddListener(value);
+			}
+			remove
+			{
+				this._onScreenOpened.RemoveListener(value);
+			}
+		}
+
+		public event UnityAction onPopupWindowClosed
+		{
+			add
+			{
+				this._onPopupWindowClosed.AddListener(value);
+			}
+			remove
+			{
+				this._onPopupWindowClosed.RemoveListener(value);
+			}
+		}
+
+		public event UnityAction onPopupWindowOpened
+		{
+			add
+			{
+				this._onPopupWindowOpened.AddListener(value);
+			}
+			remove
+			{
+				this._onPopupWindowOpened.RemoveListener(value);
+			}
+		}
+
+		public event UnityAction onInputPollingStarted
+		{
+			add
+			{
+				this._onInputPollingStarted.AddListener(value);
+			}
+			remove
+			{
+				this._onInputPollingStarted.RemoveListener(value);
+			}
+		}
+
+		public event UnityAction onInputPollingEnded
+		{
+			add
+			{
+				this._onInputPollingEnded.AddListener(value);
+			}
+			remove
+			{
+				this._onInputPollingEnded.RemoveListener(value);
+			}
+		}
 
 		public InputManager rewiredInputManager
 		{
@@ -1066,7 +1241,7 @@ namespace Rewired.UI.ControlMapper
 		{
 			if (!ReInput.isReady)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Rewired has not been initialized! Are you missing a Rewired Input Manager in your scene?");
+				Debug.LogError("Rewired Control Mapper: Rewired has not been initialized! Are you missing a Rewired Input Manager in your scene?");
 				return;
 			}
 			this.SubscribeMenuControlInputEvents();
@@ -1087,7 +1262,7 @@ namespace Rewired.UI.ControlMapper
 				this._rewiredInputManager = global::UnityEngine.Object.FindObjectOfType<InputManager>();
 				if (this._rewiredInputManager == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: A Rewired Input Manager was not assigned in the inspector or found in the current scene! Control Mapper will not function.");
+					Debug.LogError("Rewired Control Mapper: A Rewired Input Manager was not assigned in the inspector or found in the current scene! Control Mapper will not function.");
 					return;
 				}
 			}
@@ -1097,48 +1272,48 @@ namespace Rewired.UI.ControlMapper
 			ControlMapper.Instance = this;
 			if (this.prefabs == null || !this.prefabs.Check())
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: All prefabs must be assigned in the inspector!");
+				Debug.LogError("Rewired Control Mapper: All prefabs must be assigned in the inspector!");
 				return;
 			}
 			if (this.references == null || !this.references.Check())
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: All references must be assigned in the inspector!");
+				Debug.LogError("Rewired Control Mapper: All references must be assigned in the inspector!");
 				return;
 			}
 			this.references.inputGridLayoutElement = this.references.inputGridContainer.GetComponent<LayoutElement>();
 			if (this.references.inputGridLayoutElement == null)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: InputGridContainer is missing LayoutElement component!");
+				Debug.LogError("Rewired Control Mapper: InputGridContainer is missing LayoutElement component!");
 				return;
 			}
 			if (this._showKeyboard && this._keyboardInputFieldCount < 1)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Keyboard Input Fields must be at least 1!");
+				Debug.LogWarning("Rewired Control Mapper: Keyboard Input Fields must be at least 1!");
 				this._keyboardInputFieldCount = 1;
 			}
 			if (this._showMouse && this._mouseInputFieldCount < 1)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Mouse Input Fields must be at least 1!");
+				Debug.LogWarning("Rewired Control Mapper: Mouse Input Fields must be at least 1!");
 				this._mouseInputFieldCount = 1;
 			}
 			if (this._showControllers && this._controllerInputFieldCount < 1)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Controller Input Fields must be at least 1!");
+				Debug.LogWarning("Rewired Control Mapper: Controller Input Fields must be at least 1!");
 				this._controllerInputFieldCount = 1;
 			}
 			if (this._maxControllersPerPlayer < 0)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Max Controllers Per Player must be at least 0 (no limit)!");
+				Debug.LogWarning("Rewired Control Mapper: Max Controllers Per Player must be at least 0 (no limit)!");
 				this._maxControllersPerPlayer = 0;
 			}
 			if (this._useThemeSettings && this._themeSettings == null)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: To use theming, Theme Settings must be set in the inspector! Theming has been disabled.");
+				Debug.LogWarning("Rewired Control Mapper: To use theming, Theme Settings must be set in the inspector! Theming has been disabled.");
 				this._useThemeSettings = false;
 			}
 			if (this._language == null)
 			{
-				global::UnityEngine.Debug.LogError("Rawired UI: Language must be set in the inspector!");
+				Debug.LogError("Rawired UI: Language must be set in the inspector!");
 				return;
 			}
 			this._language.Initialize();
@@ -1544,7 +1719,7 @@ namespace Rewired.UI.ControlMapper
 			ElementAssignmentConflictCheck elementAssignmentConflictCheck;
 			if (!this.CreateConflictCheck(mapping, assignment, out elementAssignmentConflictCheck))
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Error creating conflict check!");
+				Debug.LogError("Rewired Control Mapper: Error creating conflict check!");
 				this.CloseWindow(windowId);
 				return;
 			}
@@ -1611,8 +1786,10 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			this.InputPollingStarted();
 			if (window.timer.finished)
 			{
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 				return;
 			}
@@ -1622,6 +1799,7 @@ namespace Rewired.UI.ControlMapper
 				window.SetContentText(Mathf.CeilToInt(window.timer.remaining).ToString(), 1);
 				return;
 			}
+			this.InputPollingStopped();
 			if (ReInput.controllers.IsControllerAssigned(ControllerType.Joystick, controllerPollingInfo.controllerId) && !this.currentPlayer.controllers.ContainsController(ControllerType.Joystick, controllerPollingInfo.controllerId))
 			{
 				this.ShowControllerAssignmentConflictWindow(controllerPollingInfo.controllerId);
@@ -1645,6 +1823,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			this.InputPollingStarted();
 			if (!window.timer.finished)
 			{
 				window.SetContentText(Mathf.CeilToInt(window.timer.remaining).ToString(), 1);
@@ -1688,8 +1867,10 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			this.InputPollingStarted();
 			if (window.timer.finished)
 			{
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 				return;
 			}
@@ -1711,10 +1892,12 @@ namespace Rewired.UI.ControlMapper
 			if (!this.HasElementAssignmentConflicts(this.currentPlayer, this.pendingInputMapping, elementAssignment, false))
 			{
 				this.pendingInputMapping.map.ReplaceOrCreateElementMap(elementAssignment);
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 			}
 			else
 			{
+				this.InputPollingStopped();
 				this.ShowElementAssignmentConflictWindow(elementAssignment, false);
 			}
 		}
@@ -1734,8 +1917,10 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			this.InputPollingStarted();
 			if (window.timer.finished)
 			{
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 				return;
 			}
@@ -1762,10 +1947,12 @@ namespace Rewired.UI.ControlMapper
 			if (!this.HasElementAssignmentConflicts(this.currentPlayer, this.pendingInputMapping, elementAssignment, false))
 			{
 				this.pendingInputMapping.map.ReplaceOrCreateElementMap(elementAssignment);
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 			}
 			else
 			{
+				this.InputPollingStopped();
 				this.ShowElementAssignmentConflictWindow(elementAssignment, false);
 			}
 		}
@@ -1785,8 +1972,10 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			this.InputPollingStarted();
 			if (window.timer.finished)
 			{
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 				return;
 			}
@@ -1828,10 +2017,12 @@ namespace Rewired.UI.ControlMapper
 			if (!this.HasElementAssignmentConflicts(this.currentPlayer, this.pendingInputMapping, elementAssignment, true))
 			{
 				this.pendingInputMapping.map.ReplaceOrCreateElementMap(elementAssignment);
+				this.InputPollingStopped();
 				this.CloseWindow(windowId);
 			}
 			else
 			{
+				this.InputPollingStopped();
 				this.ShowElementAssignmentConflictWindow(elementAssignment, true);
 			}
 		}
@@ -1851,6 +2042,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
+			this.InputPollingStarted();
 			if (!window.timer.finished)
 			{
 				window.SetContentText(Mathf.CeilToInt(window.timer.remaining).ToString(), 1);
@@ -1897,6 +2089,7 @@ namespace Rewired.UI.ControlMapper
 				}
 			}
 			this.EndAxisCalibration();
+			this.InputPollingStopped();
 			this.CloseWindow(windowId);
 		}
 
@@ -3216,7 +3409,7 @@ namespace Rewired.UI.ControlMapper
 			Text componentInSelfOrChildren = UnityTools.GetComponentInSelfOrChildren<Text>(gameObject);
 			if (componentInSelfOrChildren == null)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Label prefab is missing Text component!");
+				Debug.LogError("Rewired Control Mapper: Label prefab is missing Text component!");
 				return null;
 			}
 			componentInSelfOrChildren.text = labelText;
@@ -3270,7 +3463,7 @@ namespace Rewired.UI.ControlMapper
 		{
 			if (prefab == null)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Prefab is null!");
+				Debug.LogError("Rewired Control Mapper: Prefab is null!");
 				return null;
 			}
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
@@ -3289,13 +3482,13 @@ namespace Rewired.UI.ControlMapper
 		{
 			if (gameObject == null)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: GameObject is null!");
+				Debug.LogError("Rewired Control Mapper: GameObject is null!");
 				return null;
 			}
 			RectTransform component = gameObject.GetComponent<RectTransform>();
 			if (component == null)
 			{
-				global::UnityEngine.Debug.LogError("Rewired Control Mapper: GameObject does not have a RectTransform component!");
+				Debug.LogError("Rewired Control Mapper: GameObject does not have a RectTransform component!");
 				return gameObject;
 			}
 			if (parent != null)
@@ -3411,6 +3604,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			this.windowManager.CancelAll();
 			this.ChildWindowClosed();
+			this.InputPollingStopped();
 		}
 
 		private void ChildWindowOpened()
@@ -3420,6 +3614,14 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			this.SetIsFocused(false);
+			if (this._PopupWindowOpenedEvent != null)
+			{
+				this._PopupWindowOpenedEvent();
+			}
+			if (this._onPopupWindowOpened != null)
+			{
+				this._onPopupWindowOpened.Invoke();
+			}
 		}
 
 		private void ChildWindowClosed()
@@ -3429,6 +3631,14 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			this.SetIsFocused(true);
+			if (this._PopupWindowClosedEvent != null)
+			{
+				this._PopupWindowClosedEvent();
+			}
+			if (this._onPopupWindowClosed != null)
+			{
+				this._onPopupWindowClosed.Invoke();
+			}
 		}
 
 		private bool HasElementAssignmentConflicts(Player player, ControlMapper.InputMapping mapping, ElementAssignment assignment, bool skipOtherPlayers)
@@ -3767,9 +3977,13 @@ namespace Rewired.UI.ControlMapper
 			this.SelectDefaultMapCategory(false);
 			this.SetDefaultUISelection();
 			this.Redraw(true, false);
-			if (this.ScreenOpenedEvent != null)
+			if (this._ScreenOpenedEvent != null)
 			{
-				this.ScreenOpenedEvent();
+				this._ScreenOpenedEvent();
+			}
+			if (this._onScreenOpened != null)
+			{
+				this._onScreenOpened.Invoke();
 			}
 		}
 
@@ -3790,9 +4004,13 @@ namespace Rewired.UI.ControlMapper
 			this.Clear();
 			this.canvas.SetActive(false);
 			this.SetUISelection(null);
-			if (this.ScreenClosedEvent != null)
+			if (this._ScreenClosedEvent != null)
 			{
-				this.ScreenClosedEvent();
+				this._ScreenClosedEvent();
+			}
+			if (this._onScreenClosed != null)
+			{
+				this._onScreenClosed.Invoke();
 			}
 		}
 
@@ -3802,6 +4020,7 @@ namespace Rewired.UI.ControlMapper
 			this.lastUISelection = null;
 			this.pendingInputMapping = null;
 			this.pendingAxisCalibration = null;
+			this.InputPollingStopped();
 		}
 
 		private void ClearCompletely()
@@ -3870,6 +4089,7 @@ namespace Rewired.UI.ControlMapper
 			this.pendingAxisCalibration = null;
 			this.inputFieldActivatedDelegate = null;
 			this.inputFieldInvertToggleStateChangedDelegate = null;
+			this.isPollingForInput = false;
 		}
 
 		public void Reset()
@@ -4017,7 +4237,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ReInput.mapping.GetAction(actionId) == null)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
+				Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
 				return;
 			}
 			foreach (Player player in ReInput.players.AllPlayers)
@@ -4038,7 +4258,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ReInput.mapping.GetAction(actionId) == null)
 			{
-				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
+				Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
 				return;
 			}
 			foreach (Player player in ReInput.players.AllPlayers)
@@ -4133,6 +4353,40 @@ namespace Rewired.UI.ControlMapper
 			return pendingInputMapping != null && (pendingInputMapping.axisRange != AxisRange.Full || this._showSplitAxisInputFields || pollingInfo.elementType != ControllerElementType.Button);
 		}
 
+		private void InputPollingStarted()
+		{
+			bool flag = this.isPollingForInput;
+			this.isPollingForInput = true;
+			if (!flag)
+			{
+				if (this._InputPollingStartedEvent != null)
+				{
+					this._InputPollingStartedEvent();
+				}
+				if (this._onInputPollingStarted != null)
+				{
+					this._onInputPollingStarted.Invoke();
+				}
+			}
+		}
+
+		private void InputPollingStopped()
+		{
+			bool flag = this.isPollingForInput;
+			this.isPollingForInput = false;
+			if (flag)
+			{
+				if (this._InputPollingEndedEvent != null)
+				{
+					this._InputPollingEndedEvent();
+				}
+				if (this._onInputPollingEnded != null)
+				{
+					this._onInputPollingEnded.Invoke();
+				}
+			}
+		}
+
 		public static void ApplyTheme(ThemedElement.ElementInfo[] elementInfo)
 		{
 			if (ControlMapper.Instance == null)
@@ -4177,13 +4431,13 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (gameObject == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: gameObject is null!");
+					Debug.LogError("Rewired Control Mapper: gameObject is null!");
 					return;
 				}
 				this.selectable = gameObject.GetComponent<Selectable>();
 				if (this.selectable == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Selectable is null!");
+					Debug.LogError("Rewired Control Mapper: Selectable is null!");
 					return;
 				}
 				this.gameObject = gameObject;
@@ -4197,7 +4451,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (selectable == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Selectable is null!");
+					Debug.LogError("Rewired Control Mapper: Selectable is null!");
 					return;
 				}
 				this.selectable = selectable;
@@ -4340,17 +4594,17 @@ namespace Rewired.UI.ControlMapper
 				}
 				if (this.selectable == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: UI Element is missing Selectable component!");
+					Debug.LogError("Rewired Control Mapper: UI Element is missing Selectable component!");
 					flag = false;
 				}
 				if (this.rectTransform == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: UI Element is missing RectTransform component!");
+					Debug.LogError("Rewired Control Mapper: UI Element is missing RectTransform component!");
 					flag = false;
 				}
 				if (this.uiElementInfo == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: UI Element is missing UIElementInfo component!");
+					Debug.LogError("Rewired Control Mapper: UI Element is missing UIElementInfo component!");
 					flag = false;
 				}
 				return flag;
@@ -4671,7 +4925,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (gameObject == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: gameObject is null!");
+					Debug.LogError("Rewired Control Mapper: gameObject is null!");
 					return;
 				}
 				this.text = UnityTools.GetComponentInSelfOrChildren<Text>(gameObject);
@@ -4762,7 +5016,7 @@ namespace Rewired.UI.ControlMapper
 				bool flag = true;
 				if (this.text == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Button is missing Text child component!");
+					Debug.LogError("Rewired Control Mapper: Button is missing Text child component!");
 					flag = false;
 				}
 				this.gameObject = this.text.gameObject;
@@ -5612,11 +5866,11 @@ namespace Rewired.UI.ControlMapper
 					{
 						if (this.axisRange == AxisRange.Positive)
 						{
-							text += " +";
+							text = this.pollingInfo.elementIdentifier.positiveName;
 						}
 						else if (this.axisRange == AxisRange.Negative)
 						{
-							text += " -";
+							text = this.pollingInfo.elementIdentifier.negativeName;
 						}
 					}
 					return text;
@@ -6673,7 +6927,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (windowPrefab == null)
 				{
-					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Window Prefab is null!");
+					Debug.LogError("Rewired Control Mapper: Window Prefab is null!");
 					return null;
 				}
 				Window window = this.InstantiateWindow(name, windowPrefab);

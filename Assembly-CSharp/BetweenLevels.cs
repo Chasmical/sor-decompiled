@@ -12,7 +12,7 @@ public class BetweenLevels : MonoBehaviour
 		Resources.UnloadUnusedAssets();
 		if (!GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>().multiplayerMode)
 		{
-			SceneManager.LoadScene("MainGame");
+			SceneManager.LoadSceneAsync("MainGame");
 		}
 		else
 		{

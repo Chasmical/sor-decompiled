@@ -160,6 +160,8 @@ public class Item : PlayfieldObject
 
 	public bool hasLightTemp;
 
+	public ItemHitboxStay itemHitboxStay;
+
 	private bool cantExitWater;
 
 	public virtual void UseItem()
@@ -181,6 +183,7 @@ public class Item : PlayfieldObject
 		this.itemImageReal = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageRealTransform = this.itemImageReal.GetComponent<Transform>();
 		this.itemHitbox = base.transform.GetChild(0).GetComponent<ItemHitbox>();
+		this.itemHitboxStay = this.itemHitbox.GetComponent<ItemHitboxStay>();
 		this.movement = base.GetComponent<Movement>();
 		this.itemCollider = base.GetComponent<CircleCollider2D>();
 		if (!this.gc.serverPlayer)
@@ -344,6 +347,8 @@ public class Item : PlayfieldObject
 					this.objectSprite.itemHitbox.enabled = true;
 				}
 			}
+			this.fire = null;
+			this.burnt = false;
 			this.animator.enabled = false;
 			this.belongsToUID = 0;
 			this.owner = null;
@@ -1464,6 +1469,16 @@ public class Item : PlayfieldObject
 		}
 	}
 
+	public IEnumerator DestroyInSecond()
+	{
+		yield return new WaitForSeconds(1f);
+		if (!this.destroying)
+		{
+			this.DestroyMe();
+		}
+		yield break;
+	}
+
 	private void SetLightBrightness()
 	{
 		if (this.onCamera)
@@ -1706,7 +1721,14 @@ public class Item : PlayfieldObject
 			{
 				if (this.isRealItem)
 				{
-					this.go.layer = 18;
+					if (this.isFactoryItem)
+					{
+						this.go.layer = 21;
+					}
+					else
+					{
+						this.go.layer = 18;
+					}
 					if (!this.cantPickUp)
 					{
 						this.SetCantPickUp(false);

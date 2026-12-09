@@ -7,9 +7,15 @@ public class Generator : ObjectReal
 {
 	private bool mustSpawnExplosionOnClients;
 
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private PlayfieldObject savedDamagerObject;
 
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -27,6 +33,13 @@ public class Generator : ObjectReal
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		this.animateSpriteID = this.spr.GetSpriteIdByName("Generator");
+		this.animateSpriteID2 = this.spr.GetSpriteIdByName("GeneratorB");
 	}
 
 	public override void Interact(Agent agent)
@@ -201,13 +214,15 @@ public class Generator : ObjectReal
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.spr.CurrentSprite.name == "Generator")
+				if (this.animationFrame == 0)
 				{
-					base.ChangeSprite("GeneratorB");
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
 				}
 				else
 				{
-					base.ChangeSprite("Generator");
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
 				}
 				this.animationCountdown = 0.5f;
 			}

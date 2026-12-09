@@ -49,6 +49,7 @@ public class SaveGame : MonoBehaviour
 		invItem.rapidFire = myItem.rapidFire;
 		invItem.noRefills = myItem.noRefills;
 		invItem.itemType = myItem.itemType;
+		invItem.weaponCode = myItem.weaponCode;
 		invItem.specificChunk = myItem.specificChunk;
 		invItem.specificSector = myItem.specificSector;
 		invItem.healthChange = myItem.healthChange;
@@ -153,6 +154,7 @@ public class SaveGame : MonoBehaviour
 			rapidFire = myItem.rapidFire,
 			noRefills = myItem.noRefills,
 			itemType = myItem.itemType,
+			weaponCode = myItem.weaponCode,
 			specificChunk = myItem.specificChunk,
 			specificSector = myItem.specificSector,
 			healthChange = myItem.healthChange,

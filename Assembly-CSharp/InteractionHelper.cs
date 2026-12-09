@@ -341,7 +341,7 @@ public class InteractionHelper : MonoBehaviour
 							if (component3.brain.Goals.Count > 0)
 							{
 								string rel = component3.relationships.GetRel(this.agent);
-								if (component3.dead || (component3.mostRecentGoal == "Battle" && component3.questGiverQuest == null) || (component3.mostRecentGoal == "Flee" && component3.questGiverQuest == null && rel != "Aligned") || (component3.mostRecentGoal == "FleeDanger" && component3.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && component3.isPlayer == 0) || component3.canWarn != null || component3.frozen)
+								if (component3.dead || (component3.mostRecentGoal == "Battle" && component3.questGiverQuest == null) || (component3.mostRecentGoal == "Flee" && component3.questGiverQuest == null && rel != "Aligned") || (component3.mostRecentGoal == "FleeDanger" && component3.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && component3.isPlayer == 0) || (component3.canWarn != null && !component3.gangLeader) || component3.frozen)
 								{
 									flag7 = false;
 								}
@@ -454,7 +454,7 @@ public class InteractionHelper : MonoBehaviour
 				else
 				{
 					string rel = counterAgent.relationships.GetRel(this.agent);
-					if ((counterAgent.mostRecentGoal == "Battle" && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoal == "Flee" && counterAgent.questGiverQuest == null && rel != "Aligned") || (counterAgent.mostRecentGoal == "FleeDanger" && counterAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && counterAgent.isPlayer == 0) || counterAgent.job == "Ruckus" || counterAgent.canWarn != null || counterAgent.frozen || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0)
+					if ((counterAgent.mostRecentGoal == "Battle" && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoal == "Flee" && counterAgent.questGiverQuest == null && rel != "Aligned") || (counterAgent.mostRecentGoal == "FleeDanger" && counterAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && counterAgent.isPlayer == 0) || (counterAgent.job == "Ruckus" || (counterAgent.canWarn != null && !counterAgent.gangLeader)) || counterAgent.frozen || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0)
 					{
 						flag = false;
 					}
@@ -568,7 +568,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoal == "Battle" && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoal == "Flee" && otherAgent.questGiverQuest == null && rel != "Aligned") || (otherAgent.mostRecentGoal == "FleeDanger" && otherAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && otherAgent.isPlayer == 0) || (otherAgent.job == "Ruckus" || otherAgent.canWarn != null || otherAgent.frozen || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost))
+		if ((otherAgent.mostRecentGoal == "Battle" && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoal == "Flee" && otherAgent.questGiverQuest == null && rel != "Aligned") || (otherAgent.mostRecentGoal == "FleeDanger" && otherAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && otherAgent.isPlayer == 0) || (otherAgent.job == "Ruckus" || (otherAgent.canWarn != null && !otherAgent.gangLeader)) || (otherAgent.frozen || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost))
 		{
 			return false;
 		}

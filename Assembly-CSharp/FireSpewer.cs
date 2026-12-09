@@ -357,6 +357,7 @@ public class FireSpewer : ObjectReal
 				}
 			}
 		}
+		base.StartCoroutine(base.SpawnObjectAgentAtStart());
 		if (this.gc.serverPlayer)
 		{
 			this.SetupDanger();
@@ -830,7 +831,7 @@ public class FireSpewer : ObjectReal
 				if (this.timeSinceLastBullet <= 0f)
 				{
 					this.timeSinceLastBullet = 0.05f;
-					Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Fire", this);
+					Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 					float num = 0f;
 					string direction = this.direction;
 					if (direction != null)

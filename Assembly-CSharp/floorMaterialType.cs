@@ -41,5 +41,10 @@ public enum floorMaterialType
 	Pool,
 	Canal,
 	FlamePit,
-	ConveyorBelt
+	ConveyorBelt,
+	CityParkFloor,
+	CleanTiles,
+	DirtyTiles,
+	DanceFloorRaised,
+	CleanTilesRaised
 }

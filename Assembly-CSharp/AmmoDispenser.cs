@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -8,7 +9,15 @@ public class AmmoDispenser : ObjectReal
 	[SyncVar]
 	public int hacked;
 
+	public bool doAnimate;
+
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -31,6 +40,22 @@ public class AmmoDispenser : ObjectReal
 	{
 		base.Start();
 		base.MinimapDisplay();
+		base.StartCoroutine(this.SetAnimationFrames());
+	}
+
+	private IEnumerator SetAnimationFrames()
+	{
+		while (this.direction == string.Empty)
+		{
+			yield return null;
+		}
+		if (this.direction == "S")
+		{
+			this.doAnimate = true;
+			this.animateSpriteID = this.spr.GetSpriteIdByName("AmmoDispenser");
+			this.animateSpriteID2 = this.spr.GetSpriteIdByName("AmmoDispenser2");
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -213,18 +238,20 @@ public class AmmoDispenser : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.direction == "S" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
+		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.spr.CurrentSprite.name == "AmmoDispenser" && this.functional)
+				if (this.animationFrame == 0 && this.functional)
 				{
-					base.ChangeSprite("AmmoDispenser2");
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
 				}
 				else
 				{
-					base.ChangeSprite("AmmoDispenser");
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
 				}
 				this.animationCountdown = 0.2f;
 			}
@@ -233,7 +260,10 @@ public class AmmoDispenser : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		this.AnimationSequence();
+		if (this.doAnimate)
+		{
+			this.AnimationSequence();
+		}
 	}
 
 	private void UNetVersion()

@@ -2867,7 +2867,13 @@ public class InvDatabase : MonoBehaviour
 
 	public void EquipArmorHead(InvItem item, bool sfx)
 	{
-		this.gc.mainGUI.invInterface.DirtySlots();
+		try
+		{
+			this.gc.mainGUI.invInterface.DirtySlots();
+		}
+		catch
+		{
+		}
 		if (item == null)
 		{
 			return;

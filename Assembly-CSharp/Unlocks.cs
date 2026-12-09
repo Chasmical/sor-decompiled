@@ -624,6 +624,9 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf", "Agent", false);
 		this.AddUnlock("Wrestler", "Agent", false);
 		this.AddUnlock("Zombie", "Agent", false);
+		this.AddUnlock("Mafia", "Agent", false);
+		this.AddUnlock("UpperCruster", "Agent", false);
+		this.AddUnlock("Cop2", "Agent", false);
 		this.AddUnlock("Actor_Q", "BigQuest", true);
 		this.AddUnlock("Alien_Q", "BigQuest", true);
 		this.AddUnlock("Artist_Q", "BigQuest", true);
@@ -1222,6 +1225,8 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("BaseballBat", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Wrench", "Item", true, 0, num6, num25);
+		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("Axe", "Item", true, 0, num7, num25);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("Crowbar", "Item", true, 0, num6, num25);
@@ -1427,6 +1432,12 @@ public class Unlocks : MonoBehaviour
 			}
 			break;
 		case "Floor3":
+			if (myUnlock.progressList.Count >= 5)
+			{
+				return true;
+			}
+			break;
+		case "Floor4":
 			if (myUnlock.progressList.Count >= 5)
 			{
 				return true;
@@ -1667,8 +1678,24 @@ public class Unlocks : MonoBehaviour
 			break;
 		}
 		case "Floor4":
-			text = this.gc.nameDB.GetName("ComingSoon", "Interface");
+		{
+			text = this.gc.nameDB.GetName("CompleteFloor3With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+			string text2 = text;
+			text = string.Concat(new object[]
+			{
+				text2,
+				"\n\n<color=cyan>",
+				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+				"</color>\n",
+				myUnlock.progressList.Count,
+				" / 5"
+			});
+			for (int l = 0; l < myUnlock.progressList.Count; l++)
+			{
+				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[l], "Agent");
+			}
 			break;
+		}
 		case "Floor5":
 			text = this.gc.nameDB.GetName("ComingSoon", "Interface");
 			break;

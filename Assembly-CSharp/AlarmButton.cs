@@ -9,6 +9,9 @@ public class AlarmButton : ObjectReal
 	[SyncVar]
 	public bool switchOn;
 
+	[SyncVar]
+	public int numSpawns;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -24,16 +27,19 @@ public class AlarmButton : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		this.lastHitByAgent = this.interactingAgent;
-		if (agent.agentName == "UpperCruster" || !this.hackable)
+		if (!base.isBroken())
 		{
-			this.ToggleSwitch(this.interactingAgent, null);
+			this.lastHitByAgent = this.interactingAgent;
+			if (agent.agentName == "UpperCruster" || !this.hackable)
+			{
+				this.ToggleSwitch(this.interactingAgent, null);
+			}
+			else
+			{
+				base.Say("CantUseAlarmButton");
+			}
+			base.StopInteraction();
 		}
-		else
-		{
-			this.interactingAgent.SayDialogue("CantUseAlarmButton");
-		}
-		base.StopInteraction();
 	}
 
 	public override void InteractFar(Agent agent)
@@ -51,6 +57,14 @@ public class AlarmButton : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("AllAccessAlarmButton");
+		}
+	}
+
+	public override void FinishedOperating()
+	{
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			base.ShowObjectButtons();
 		}
 	}
 
@@ -82,6 +96,16 @@ public class AlarmButton : ObjectReal
 		this.noMoreObjectActions = false;
 	}
 
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			base.DestroyLightReal();
+		}
+	}
+
 	public void DetermineCloserAgent()
 	{
 		if (this.lastHitByAgent == null)
@@ -102,33 +126,69 @@ public class AlarmButton : ObjectReal
 
 	public void ToggleSwitch(Agent causerAgent, Agent criminal)
 	{
-		if (!this.switchOn)
+		if (this.gc.serverPlayer)
 		{
-			if (this.gc.serverPlayer)
+			if (causerAgent.isPlayer != 0)
 			{
-				this.NetworkswitchOn = true;
-				this.DetermineCloserAgent();
-				this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
+				bool flag = false;
+				if (causerAgent.isPlayer != 0)
+				{
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent = this.gc.agentList[i];
+						if (agent.hasEmployer && agent.employer == causerAgent)
+						{
+							flag = true;
+						}
+					}
+				}
+				if (flag)
+				{
+					base.Say("AlarmAlreadyActive");
+					base.StopInteraction();
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this, "ClickButton");
+					this.SpawnEnforcer(causerAgent, criminal);
+					this.NetworknumSpawns = this.numSpawns + 1;
+					if (this.numSpawns >= 8)
+					{
+						this.MakeNonFunctional(causerAgent);
+					}
+				}
+			}
+			else if (!this.switchOn)
+			{
+				if (!this.switchOn)
+				{
+					base.StartCoroutine(this.SetSwitchOn());
+				}
 				if (!this.destroyed || this.destroying)
 				{
-					base.SetObjectSprite("SwitchBasicOff");
 					this.gc.audioHandler.Play(this, "ClickButton");
 				}
-				base.StartCoroutine(this.WaitToBecomeActive());
-				this.SpawnEnforcer(causerAgent, criminal);
-			}
-			else
-			{
-				this.objectSprite.SetHighlight("Off");
-				this.NetworkswitchOn = true;
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ToggleSwitch");
+				if (this.functional)
+				{
+					this.DetermineCloserAgent();
+					this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
+					base.StartCoroutine(this.WaitToBecomeActive());
+					this.SpawnEnforcer(causerAgent, criminal);
+				}
 			}
 		}
 		else
 		{
-			this.interactingAgent.SayDialogue("AlarmAlreadyActive");
-			base.StopInteraction();
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ToggleSwitch");
 		}
+	}
+
+	private IEnumerator SetSwitchOn()
+	{
+		this.NetworkswitchOn = true;
+		yield return new WaitForSeconds(0.5f);
+		this.NetworkswitchOn = false;
+		yield break;
 	}
 
 	public void SpawnEnforcer(Agent causerAgent, Agent criminal)
@@ -137,17 +197,18 @@ public class AlarmButton : ObjectReal
 		float num = 99999f;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (this.gc.objectRealList[i].objectName == "PoliceBox")
+			ObjectReal objectReal2 = this.gc.objectRealList[i];
+			if (objectReal2.objectName == "PoliceBox")
 			{
-				float num2 = Vector2.Distance(this.gc.objectRealList[i].tr.position, this.tr.position);
+				float num2 = Vector2.Distance(objectReal2.tr.position, this.tr.position);
 				if (num2 < num)
 				{
 					num = num2;
-					objectReal = this.gc.objectRealList[i];
+					objectReal = objectReal2;
 				}
 			}
 		}
-		if (objectReal != null)
+		if (objectReal != null && objectReal.functional)
 		{
 			PoliceBox policeBox = (PoliceBox)objectReal;
 			policeBox.SpawnEnforcer(criminal, causerAgent);
@@ -199,12 +260,26 @@ public class AlarmButton : ObjectReal
 		}
 	}
 
+	public int NetworknumSpawns
+	{
+		get
+		{
+			return this.numSpawns;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.numSpawns, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.Write(this.switchOn);
+			writer.WritePackedUInt32((uint)this.numSpawns);
 			return true;
 		}
 		bool flag2 = false;
@@ -216,6 +291,15 @@ public class AlarmButton : ObjectReal
 				flag2 = true;
 			}
 			writer.Write(this.switchOn);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.numSpawns);
 		}
 		if (!flag2)
 		{
@@ -230,12 +314,17 @@ public class AlarmButton : ObjectReal
 		if (initialState)
 		{
 			this.switchOn = reader.ReadBoolean();
+			this.numSpawns = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.switchOn = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.numSpawns = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

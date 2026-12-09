@@ -91,7 +91,7 @@ public class DartTrap : ObjectReal
 			return;
 		}
 		Debug.Log("FireDart");
-		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Dart", this);
+		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Dart, this);
 		string direction = this.direction;
 		if (direction != null)
 		{

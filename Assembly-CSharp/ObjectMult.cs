@@ -613,6 +613,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdOwnCheckSlaveOwners;
 
+	private static int kRpcRpcSetGangMugging;
+
+	private static int kRpcRpcSetGangMuggingOff;
+
 	private static int kCmdCmdSpawnNoise;
 
 	private static int kCmdCmdSpawnAgent;
@@ -1010,7 +1014,7 @@ public class ObjectMult : NetworkBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-			if (aimObject != null && bullet.bulletType != "Rocket")
+			if (aimObject != null && bullet.bulletType != bulletStatus.Rocket)
 			{
 				if (this.gc.serverPlayer)
 				{
@@ -1110,7 +1114,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			if (this.agent.agentName == "Zombie" || this.agent.statusEffects.hasSpecialAbility("ZombieSpit"))
 			{
-				this.agent.gun.spawnBullet("ZombieSpit", null, bulletNetID, true);
+				this.agent.gun.spawnBullet(bulletStatus.ZombieSpit, null, bulletNetID, true);
 			}
 		}
 		else
@@ -5634,7 +5638,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			this.gc.sessionData.usedChunks.Add((int)usedChunksArray[i]);
 		}
-		this.gc.loadLevel.loadStuff2();
+		this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.loadStuff2());
 	}
 
 	private IEnumerator WaitToSetupMore2()
@@ -6922,6 +6926,47 @@ public class ObjectMult : NetworkBehaviour
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			base.StartCoroutine(component.agentInteractions.OwnCheckSlaveOwners(component, this.agent));
+		}
+	}
+
+	public void SetGangMugging()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.CallRpcSetGangMugging(this.agent.gang);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetGangMugging(int myGang)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.gang = myGang;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].gangMugging = myGang;
+			}
+		}
+	}
+
+	public void SetGangMuggingOff()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			this.CallRpcSetGangMuggingOff();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcSetGangMuggingOff()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].gangMugging = 0;
+			}
 		}
 	}
 
@@ -9843,7 +9888,7 @@ public class ObjectMult : NetworkBehaviour
 					}
 				}
 			}
-			if (!this.gc.serverPlayer && this.agent != null)
+			if (!this.gc.serverPlayer && this.agent != null && this.gc.loadCompleteEarly)
 			{
 				if (!this.agent.localPlayer)
 				{
@@ -15934,6 +15979,26 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcSetRel(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeRpcRpcSetGangMugging(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetGangMugging called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetGangMugging((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetGangMuggingOff(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetGangMuggingOff called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetGangMuggingOff();
+	}
+
 	protected static void InvokeRpcRpcPlayObjectAnim(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -17768,6 +17833,37 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSetRel");
 	}
 
+	public void CallRpcSetGangMugging(int myGang)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetGangMugging called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetGangMugging);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)myGang);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetGangMugging");
+	}
+
+	public void CallRpcSetGangMuggingOff()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetGangMuggingOff called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetGangMuggingOff);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetGangMuggingOff");
+	}
+
 	public void CallRpcPlayObjectAnim(NetworkInstanceId objectID, int animNum)
 	{
 		if (!NetworkServer.active)
@@ -19162,6 +19258,10 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendChatMessage, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendChatMessage));
 		ObjectMult.kRpcRpcSetRel = 1347929212;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetRel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetRel));
+		ObjectMult.kRpcRpcSetGangMugging = -1285246038;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetGangMugging, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetGangMugging));
+		ObjectMult.kRpcRpcSetGangMuggingOff = 868804965;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetGangMuggingOff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetGangMuggingOff));
 		ObjectMult.kRpcRpcPlayObjectAnim = 77911785;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayObjectAnim, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayObjectAnim));
 		ObjectMult.kRpcRpcAgentFlash = -474435312;

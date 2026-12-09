@@ -22,8 +22,16 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < agentFixedUpdateList.Count; i++)
 		{
 			Agent agent = agentFixedUpdateList[i];
-			agent.AgentFixedUpdate();
-			agent.combat.FixedUpdateCombat();
+			try
+			{
+				agent.AgentFixedUpdate();
+				agent.combat.FixedUpdateCombat();
+				agent.pathfindingAI.FixedUpdatePathfindingAI();
+			}
+			catch
+			{
+				Debug.LogError("Error in FixedUpdate Agents: " + agent);
+			}
 		}
 	}
 
@@ -42,67 +50,67 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < agentList.Count; i++)
 		{
 			Agent agent = agentList[i];
-			agent.AgentOnCamera();
-			if (agent.onCamera && !agent.wasOnCamera)
+			try
 			{
-				agent.wasOnCamera = true;
-				agent.agentHitboxScript.headAnim.enabled = true;
-				agent.agentHitboxScript.armsAnim.enabled = true;
-				agent.agentHitboxScript.legsAnim.enabled = true;
-			}
-			else if (!agent.onCamera && agent.wasOnCamera)
-			{
-				agent.wasOnCamera = false;
-				agent.agentHitboxScript.headAnim.enabled = false;
-				agent.agentHitboxScript.armsAnim.enabled = false;
-				agent.agentHitboxScript.legsAnim.enabled = false;
-			}
-			agent.statusEffects.StatusEffectsUpdate();
-			if (agent.brain.active || agent.dead)
-			{
-				agent.AgentUpdate();
-				if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				agent.AgentOnCamera();
+				if (agent.onCamera && !agent.wasOnCamera)
 				{
-					agent.melee.meleeHitbox.MeleeHitboxUpdate();
+					agent.wasOnCamera = true;
+					agent.agentHitboxScript.headAnim.enabled = true;
+					agent.agentHitboxScript.armsAnim.enabled = true;
+					agent.agentHitboxScript.legsAnim.enabled = true;
 				}
-			}
-			if (agent.brain.active)
-			{
-				agent.relationships.UpdateRelationships();
-				if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				else if (!agent.onCamera && agent.wasOnCamera)
 				{
-					agent.gun.GunUpdate();
+					agent.wasOnCamera = false;
+					agent.agentHitboxScript.headAnim.enabled = false;
+					agent.agentHitboxScript.armsAnim.enabled = false;
+					agent.agentHitboxScript.legsAnim.enabled = false;
 				}
-				if (agent.isPlayer == 0 && !agent.objectAgent)
+				agent.statusEffects.StatusEffectsUpdate();
+				if (agent.brain.active || agent.dead || !this.gc.serverPlayer)
 				{
-					agent.pathfindingAI.UpdatePathfindingAI();
+					agent.AgentUpdate();
+					if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+					{
+						agent.melee.meleeHitbox.MeleeHitboxUpdate();
+					}
 				}
-				agent.combat.UpdateCombat();
-				agent.goalDetails.UpdateGoalDetails();
-			}
-			if (agent.agentHealthBarIsActive)
-			{
-				agent.agentHealthBar.UpdateAgentHealthBar();
-			}
-			if ((agent.onCamera || agent.agentHitboxScript.mustRefresh) && !agent.objectAgent)
-			{
-				agent.agentHitboxScript.UpdateAnim();
-			}
-			if (agent.hasDanger)
-			{
-				try
+				if (agent.brain.active)
+				{
+					agent.relationships.UpdateRelationships();
+					if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+					{
+						agent.gun.GunUpdate();
+					}
+					if (agent.isPlayer == 0 && !agent.objectAgent)
+					{
+						agent.pathfindingAI.UpdatePathfindingAI();
+					}
+					agent.combat.UpdateCombat();
+					agent.goalDetails.UpdateGoalDetails();
+				}
+				if (agent.agentHealthBarIsActive)
+				{
+					agent.agentHealthBar.UpdateAgentHealthBar();
+				}
+				if ((agent.onCamera || agent.agentHitboxScript.mustRefresh) && !agent.objectAgent)
+				{
+					agent.agentHitboxScript.UpdateAnim();
+				}
+				if (agent.hasDanger)
 				{
 					this.DangerChecks(agent);
 				}
-				catch
+				if (this.gc.multiplayerMode)
 				{
-					Debug.LogError("Problem Checking Danger: " + agent);
+					agent.objectMult.UpdateObjectMult();
+					agent.objectMultPlayfield.UpdateObjectMultPlayfield();
 				}
 			}
-			if (this.gc.multiplayerMode)
+			catch
 			{
-				agent.objectMult.UpdateObjectMult();
-				agent.objectMultPlayfield.UpdateObjectMultPlayfield();
+				Debug.LogError("Error in Update Agents: " + agent);
 			}
 		}
 	}
@@ -126,25 +134,34 @@ public class Updater : MonoBehaviour
 
 	public void UpdateObjectReals()
 	{
-		List<ObjectReal> objectRealListActive = this.gc.objectRealListActive;
-		for (int i = 0; i < objectRealListActive.Count; i++)
-		{
-			objectRealListActive[i].ObjectRealOnCamera();
-		}
 		List<ObjectReal> objectRealListUpdate = this.gc.objectRealListUpdate;
-		for (int j = 0; j < objectRealListUpdate.Count; j++)
+		for (int i = 0; i < objectRealListUpdate.Count; i++)
 		{
-			objectRealListUpdate[j].ObjectUpdate();
+			try
+			{
+				objectRealListUpdate[i].ObjectUpdate();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update ObjectReals (1): " + objectRealListUpdate[i]);
+			}
 		}
 		if (this.gc.multiplayerMode)
 		{
 			List<ObjectReal> objectRealList = this.gc.objectRealList;
-			for (int k = 0; k < objectRealList.Count; k++)
+			for (int j = 0; j < objectRealList.Count; j++)
 			{
-				ObjectReal objectReal = objectRealList[k];
-				if (!objectReal.notRealObject)
+				ObjectReal objectReal = objectRealList[j];
+				try
 				{
-					objectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
+					if (!objectReal.notRealObject)
+					{
+						objectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
+					}
+				}
+				catch
+				{
+					Debug.LogError("Error in Update ObjectReals (2): " + objectReal);
 				}
 			}
 		}
@@ -160,19 +177,33 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < itemList.Count; i++)
 		{
 			Item item = itemList[i];
-			item.ItemOnCamera();
-			item.UpdateItem();
-			if (this.gc.multiplayerMode)
+			try
 			{
-				item.objectMultPlayfield.UpdateObjectMultPlayfield();
+				item.ItemOnCamera();
+				item.UpdateItem();
+				if (this.gc.multiplayerMode)
+				{
+					item.objectMultPlayfield.UpdateObjectMultPlayfield();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Items: " + item);
 			}
 		}
 		List<Item> wreckageList = this.gc.wreckageList;
 		for (int j = 0; j < wreckageList.Count; j++)
 		{
 			Item item2 = wreckageList[j];
-			item2.ItemOnCamera();
-			item2.UpdateItem();
+			try
+			{
+				item2.ItemOnCamera();
+				item2.UpdateItem();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Wreckage: " + item2);
+			}
 		}
 	}
 
@@ -182,29 +213,64 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < soundHelperList.Count; i++)
 		{
 			SoundHelper soundHelper = soundHelperList[i];
-			soundHelper.UpdateSoundHelper();
+			try
+			{
+				soundHelper.UpdateSoundHelper();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Sound Helpers: " + soundHelper);
+			}
 		}
 		List<Danger> dangerList = this.gc.dangerList;
 		for (int j = 0; j < dangerList.Count; j++)
 		{
 			Danger danger = dangerList[j];
-			danger.UpdateDanger();
+			try
+			{
+				danger.UpdateDanger();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Dangers: " + danger);
+			}
 		}
 		List<Noise> noiseList = this.gc.noiseList;
 		for (int k = 0; k < noiseList.Count; k++)
 		{
 			Noise noise = noiseList[k];
-			noise.UpdateNoise();
+			try
+			{
+				noise.UpdateNoise();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Noises: " + noise);
+			}
 		}
 		List<Fire> firesList = this.gc.firesList;
 		for (int l = 0; l < firesList.Count; l++)
 		{
-			firesList[l].UpdateFire();
+			try
+			{
+				firesList[l].UpdateFire();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Fires: " + firesList[l]);
+			}
 		}
 		List<Gas> gasesList = this.gc.gasesList;
 		for (int m = 0; m < gasesList.Count; m++)
 		{
-			gasesList[m].UpdateGas();
+			try
+			{
+				gasesList[m].UpdateGas();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Gases: " + gasesList[m]);
+			}
 		}
 	}
 
@@ -248,30 +314,37 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < agentList.Count; i++)
 		{
 			Agent agent = agentList[i];
-			if (agent.tickEndDamage > 0)
+			try
 			{
-				agent.TickEndDamage();
+				if (agent.tickEndDamage > 0)
+				{
+					agent.TickEndDamage();
+				}
+				if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh || !this.gc.serverPlayer)
+				{
+					agent.AgentLateUpdate();
+				}
+				if (agent.onCamera && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				{
+					agent.melee.MeleeLateUpdate();
+					agent.gun.GunLateUpdate();
+				}
+				if (agent.onCamera)
+				{
+					agent.combat.LateUpdateCombat();
+				}
+				if (agent.agentHealthBarIsActive)
+				{
+					agent.agentHealthBar.LateUpdateAgentHealthBar();
+				}
+				if (agent.onCamera)
+				{
+					agent.objectSprite.LateUpdateObjectSprite();
+				}
 			}
-			if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh)
+			catch
 			{
-				agent.AgentLateUpdate();
-			}
-			if (agent.onCamera && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
-			{
-				agent.melee.MeleeLateUpdate();
-				agent.gun.GunLateUpdate();
-			}
-			if (agent.onCamera)
-			{
-				agent.combat.LateUpdateCombat();
-			}
-			if (agent.agentHealthBarIsActive)
-			{
-				agent.agentHealthBar.LateUpdateAgentHealthBar();
-			}
-			if (agent.onCamera)
-			{
-				agent.objectSprite.LateUpdateObjectSprite();
+				Debug.LogError("Error in LateUpdate Agents: " + agent);
 			}
 		}
 	}
@@ -282,28 +355,50 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < objectRealListLateUpdate.Count; i++)
 		{
 			ObjectReal objectReal = objectRealListLateUpdate[i];
-			objectReal.ObjectLateUpdate();
+			try
+			{
+				objectReal.ObjectLateUpdate();
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate ObjectReals (1): " + objectReal);
+			}
 		}
 		List<ObjectReal> objectRealListActive = this.gc.objectRealListActive;
 		for (int j = 0; j < objectRealListActive.Count; j++)
 		{
 			ObjectReal objectReal2 = objectRealListActive[j];
-			if (objectReal2.tickEndDamage > 0)
+			try
 			{
-				objectReal2.TickEndDamage();
+				objectReal2.ObjectRealOnCamera();
+				if (objectReal2.tickEndDamage > 0)
+				{
+					objectReal2.TickEndDamage();
+				}
+				if ((!objectReal2.notRealObject && objectReal2.onCamera) || objectReal2.destroying)
+				{
+					objectReal2.objectSprite.LateUpdateObjectSprite();
+				}
 			}
-			if ((!objectReal2.notRealObject && objectReal2.onCamera) || objectReal2.destroying)
+			catch
 			{
-				objectReal2.objectSprite.LateUpdateObjectSprite();
+				Debug.LogError("Error in LateUpdate ObjectReals (2):  " + objectReal2);
 			}
 		}
 		List<ObjectSprite> extraObjectSprites = this.gc.extraObjectSprites;
 		for (int k = 0; k < extraObjectSprites.Count; k++)
 		{
 			ObjectSprite objectSprite = extraObjectSprites[k];
-			if (objectSprite.objectReal.onCamera)
+			try
 			{
-				objectSprite.LateUpdateObjectSprite();
+				if (objectSprite.objectReal.onCamera)
+				{
+					objectSprite.LateUpdateObjectSprite();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate ObjectReals (3): " + objectSprite);
 			}
 		}
 	}
@@ -314,22 +409,36 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < itemList.Count; i++)
 		{
 			Item item = itemList[i];
-			item.ItemLateUpdate();
-			item.movement.LateUpdateMovement();
-			if (item.onCamera)
+			try
 			{
-				item.objectSprite.LateUpdateObjectSprite();
+				item.ItemLateUpdate();
+				item.movement.LateUpdateMovement();
+				if (item.onCamera)
+				{
+					item.objectSprite.LateUpdateObjectSprite();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate Items: " + item);
 			}
 		}
 		List<Item> wreckageList = this.gc.wreckageList;
 		for (int j = 0; j < wreckageList.Count; j++)
 		{
 			Item item2 = wreckageList[j];
-			item2.ItemLateUpdate();
-			item2.movement.LateUpdateMovement();
-			if (item2.onCamera && this.gc.serverPlayer)
+			try
 			{
-				item2.objectSprite.LateUpdateObjectSprite();
+				item2.ItemLateUpdate();
+				item2.movement.LateUpdateMovement();
+				if (item2.onCamera && this.gc.serverPlayer)
+				{
+					item2.objectSprite.LateUpdateObjectSprite();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate Wreckages: " + item2);
 			}
 		}
 	}
@@ -340,12 +449,26 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < bulletList.Count; i++)
 		{
 			Bullet bullet = bulletList[i];
-			bullet.LateUpdateBullet();
+			try
+			{
+				bullet.LateUpdateBullet();
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate Bullets: " + bullet);
+			}
 		}
 		List<Gas> gasesList = this.gc.gasesList;
 		for (int j = 0; j < gasesList.Count; j++)
 		{
-			gasesList[j].LateUpdateGas();
+			try
+			{
+				gasesList[j].LateUpdateGas();
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate Gases: " + gasesList[j]);
+			}
 		}
 	}
 

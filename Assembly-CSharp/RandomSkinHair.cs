@@ -222,6 +222,11 @@ public class RandomSkinHair
 		component.CreateRandomElement(randomList, "FemaleStyles", 3);
 		randomList = component.CreateRandomList("Cop_HairColor", "HairColors", string.Empty);
 		component.CreateRandomElement(randomList, "NormalColors", 3);
+		randomList = component.CreateRandomList("Cop2_HairType", "HairTypes", string.Empty);
+		component.CreateRandomElement(randomList, "MaleStyles", 3);
+		component.CreateRandomElement(randomList, "FemaleStyles", 3);
+		randomList = component.CreateRandomList("Cop2_HairColor", "HairColors", string.Empty);
+		component.CreateRandomElement(randomList, "NormalColors", 3);
 		randomList = component.CreateRandomList("Doctor_HairType", "HairTypes", string.Empty);
 		component.CreateRandomElement(randomList, "MaleStyles", 3);
 		component.CreateRandomElement(randomList, "FemaleStyles", 3);
@@ -277,6 +282,10 @@ public class RandomSkinHair
 		component.CreateRandomElement(randomList, "MaleStyles", 3);
 		component.CreateRandomElement(randomList, "FemaleStyles", 3);
 		randomList = component.CreateRandomList("Janitor_HairColor", "HairColors", string.Empty);
+		component.CreateRandomElement(randomList, "NormalColors", 3);
+		randomList = component.CreateRandomList("Mafia_HairType", "HairTypes", string.Empty);
+		component.CreateRandomElement(randomList, "MaleStyles", 3);
+		randomList = component.CreateRandomList("Mafia_HairColor", "HairColors", string.Empty);
 		component.CreateRandomElement(randomList, "NormalColors", 3);
 		randomList = component.CreateRandomList("Mortician_HairType", "HairTypes", string.Empty);
 		component.CreateRandomElement(randomList, "MaleStyles", 3);
@@ -345,6 +354,11 @@ public class RandomSkinHair
 		component.CreateRandomElement(randomList, "MaleStyles", 3);
 		component.CreateRandomElement(randomList, "FemaleStyles", 3);
 		randomList = component.CreateRandomList("Thief_HairColor", "HairColors", string.Empty);
+		component.CreateRandomElement(randomList, "NormalColors", 3);
+		randomList = component.CreateRandomList("UpperCruster_HairType", "HairTypes", string.Empty);
+		component.CreateRandomElement(randomList, "MaleStyles", 3);
+		component.CreateRandomElement(randomList, "FemaleStyles", 3);
+		randomList = component.CreateRandomList("UpperCruster_HairColor", "HairColors", string.Empty);
 		component.CreateRandomElement(randomList, "NormalColors", 3);
 		randomList = component.CreateRandomList("Vampire_HairType", "HairTypes", string.Empty);
 		component.CreateRandomElement(randomList, "MaleStyles", 3);

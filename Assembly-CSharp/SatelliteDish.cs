@@ -7,9 +7,17 @@ public class SatelliteDish : ObjectReal
 {
 	private bool mustSpawnExplosionOnClients;
 
+	public bool doAnimate;
+
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private PlayfieldObject savedDamagerObject;
 
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -27,6 +35,14 @@ public class SatelliteDish : ObjectReal
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.16f, this.spr.transform.position.z);
+		this.objectCollider.offset = new Vector2(0f, 0.04f);
+		this.objectCollider.size = new Vector2(0.96f, 0.32f);
 	}
 
 	public override void Interact(Agent agent)
@@ -216,7 +232,6 @@ public class SatelliteDish : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		this.AnimationSequence();
 		if (this.timer > 0f)
 		{
 			this.timer -= Time.deltaTime;

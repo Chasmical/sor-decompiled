@@ -70,7 +70,6 @@ public class Altar : ObjectReal
 			{
 				if (this.offeringsMade >= this.offeringLimit)
 				{
-					this.interactingAgent.SayDialogue("NoMoreOfferings");
 					this.gc.audioHandler.Play(this, "CantDo");
 					base.StopInteraction();
 				}

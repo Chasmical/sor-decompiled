@@ -7,8 +7,6 @@ using UnityEngine.Networking;
 
 public class Crusher : ObjectReal
 {
-	private string movementDirection;
-
 	public Agent causerAgent;
 
 	public bool crushing;
@@ -28,6 +26,10 @@ public class Crusher : ObjectReal
 	public Vector3 dangerHelperPosition;
 
 	public Transform crusherCoil;
+
+	public BoxCollider2D crusherCoilCollider;
+
+	public MeshRenderer crusherCoilRenderer;
 
 	private List<PlayfieldObject> myCollisionObjects = new List<PlayfieldObject>();
 
@@ -90,6 +92,8 @@ public class Crusher : ObjectReal
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.crusherCoil = this.tr.Find("CrusherCoil").transform;
+		this.crusherCoilCollider = this.crusherCoil.GetComponent<BoxCollider2D>();
+		this.crusherCoilRenderer = this.crusherCoil.transform.Find("CrusherCoilSprite").GetComponent<MeshRenderer>();
 		this.crusherCoilOriginalPosition = this.crusherCoil.transform.position;
 		this.crushSpeed = 12f;
 		this.hasUpdate = true;
@@ -143,8 +147,10 @@ public class Crusher : ObjectReal
 		this.movingObjectItemCollider.enabled = false;
 		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
 		this.objectSpriteNotActive = true;
-		this.objectSprite.go.SetActive(false);
-		this.crusherCoil.gameObject.SetActive(false);
+		this.objectMeshRenderer.enabled = false;
+		this.objectHitbox.enabled = false;
+		this.crusherCoilRenderer.enabled = false;
+		this.crusherCoilCollider.enabled = false;
 		if (this.gc.challenges.Contains("LowHealth"))
 		{
 			base.NetworkhazardDamage = 20;
@@ -466,8 +472,10 @@ public class Crusher : ObjectReal
 			this.movingObjectItemCollider.enabled = true;
 			this.crusherCoil.GetComponent<BoxCollider2D>().enabled = true;
 			this.objectSpriteNotActive = false;
-			this.objectSprite.go.SetActive(true);
-			this.crusherCoil.gameObject.SetActive(true);
+			this.objectMeshRenderer.enabled = true;
+			this.objectHitbox.enabled = true;
+			this.crusherCoilRenderer.enabled = true;
+			this.crusherCoilCollider.enabled = true;
 			this.causerAgent = myAgent;
 			base.Networkinteractable = false;
 			base.Networkhackable = false;
@@ -517,8 +525,10 @@ public class Crusher : ObjectReal
 		}
 		this.myCollisionObjects.Clear();
 		this.objectSpriteNotActive = true;
-		this.objectSprite.go.SetActive(false);
-		this.crusherCoil.gameObject.SetActive(false);
+		this.objectMeshRenderer.enabled = false;
+		this.objectHitbox.enabled = false;
+		this.crusherCoilRenderer.enabled = false;
+		this.crusherCoilCollider.enabled = false;
 		this.gc.audioHandler.Fade(this, "PushTrapRetract");
 	}
 
@@ -623,7 +633,7 @@ public class Crusher : ObjectReal
 		if (this.collidersDontDisappearActiveObject && !this.destroying && !this.destroyed)
 		{
 			this.rb.simulated = isSimulated;
-			this.objectSprite.rb.simulated = true;
+			this.objectSprite.rb.simulated = isSimulated;
 		}
 		else
 		{
@@ -701,7 +711,6 @@ public class Crusher : ObjectReal
 		{
 			if (this.state == 1)
 			{
-				Vector2 vector2 = Vector2.zero;
 				string direction = this.direction;
 				if (direction != null)
 				{
@@ -713,27 +722,28 @@ public class Crusher : ObjectReal
 							{
 								if (direction == "W")
 								{
-									vector2 -= Vector2.right;
+									float num = vector.x - Time.deltaTime * this.crushSpeed;
+									this.tr.position = new Vector3(num, vector.y, -2f + vector.y * 100f / 100000f);
 								}
 							}
 							else
 							{
-								vector2 += Vector2.right;
+								float num = vector.x + Time.deltaTime * this.crushSpeed;
+								this.tr.position = new Vector3(num, vector.y, -2f + vector.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							vector2 -= Vector2.up;
+							float num = vector.y - Time.deltaTime * this.crushSpeed;
+							this.tr.position = new Vector3(vector.x, num, -2f + num * 100f / 100000f);
 						}
 					}
 					else
 					{
-						vector2 += Vector2.up;
+						float num = vector.y + Time.deltaTime * this.crushSpeed;
+						this.tr.position = new Vector3(vector.x, num, -2f + num * 100f / 100000f);
 					}
 				}
-				this.tr.Translate(vector2 * Time.deltaTime * this.crushSpeed);
-				vector = this.tr.position;
-				this.tr.position = new Vector3(vector.x, vector.y, -2f + vector.y * 100f / 100000f);
 				vector = this.tr.position;
 				this.dangerHelper.tr.position = this.dangerHelperPosition;
 				string direction2 = this.direction;
@@ -834,7 +844,6 @@ public class Crusher : ObjectReal
 			}
 			else if (this.state == 3)
 			{
-				Vector2 vector3 = Vector2.zero;
 				string direction3 = this.direction;
 				if (direction3 != null)
 				{
@@ -846,27 +855,28 @@ public class Crusher : ObjectReal
 							{
 								if (direction3 == "W")
 								{
-									vector3 += Vector2.right;
+									float num2 = vector.x + Time.deltaTime * this.crushSpeed;
+									this.tr.position = new Vector3(num2, vector.y, -2f + vector.y * 100f / 100000f);
 								}
 							}
 							else
 							{
-								vector3 -= Vector2.right;
+								float num2 = vector.x - Time.deltaTime * this.crushSpeed;
+								this.tr.position = new Vector3(num2, vector.y, -2f + vector.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							vector3 += Vector2.up;
+							float num2 = vector.y + Time.deltaTime * this.crushSpeed;
+							this.tr.position = new Vector3(vector.x, num2, -2f + num2 * 100f / 100000f);
 						}
 					}
 					else
 					{
-						vector3 -= Vector2.up;
+						float num2 = vector.y - Time.deltaTime * this.crushSpeed;
+						this.tr.position = new Vector3(vector.x, num2, -2f + num2 * 100f / 100000f);
 					}
 				}
-				this.tr.Translate(vector3 * Time.deltaTime * this.crushSpeed);
-				vector = this.tr.position;
-				this.tr.position = new Vector3(vector.x, vector.y, -2f + vector.y * 100f / 100000f);
 				vector = this.tr.position;
 				this.dangerHelper.tr.position = this.dangerHelperPosition;
 				string direction4 = this.direction;

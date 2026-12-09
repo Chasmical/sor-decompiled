@@ -32,6 +32,8 @@ public class TileData
 
 	public bool poisonWaterFake;
 
+	public bool bridge;
+
 	public List<string> poisonWaterType = new List<string>();
 
 	public Water waterReal;

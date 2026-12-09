@@ -136,10 +136,12 @@
     <Compile Include="BoulderSmall.cs" />
     <Compile Include="Brain.cs" />
     <Compile Include="BrainUpdate.cs" />
+    <Compile Include="BridgeObject.cs" />
     <Compile Include="BuffDisplay.cs" />
     <Compile Include="Bullet.cs" />
     <Compile Include="BulletCollider.cs" />
     <Compile Include="BulletHitbox.cs" />
+    <Compile Include="bulletStatus.cs" />
     <Compile Include="Bush.cs" />
     <Compile Include="ButtonHelper.cs" />
     <Compile Include="CameraHelper.cs" />
@@ -205,6 +207,7 @@
     <Compile Include="ExitPoint.cs" />
     <Compile Include="ExplodingBarrel.cs" />
     <Compile Include="Explosion.cs" />
+    <Compile Include="FactoryItem.cs" />
     <Compile Include="Fader.cs" />
     <Compile Include="Fan.cs" />
     <Compile Include="FanMoving.cs" />
@@ -218,6 +221,7 @@
     <Compile Include="FlamingBarrel.cs" />
     <Compile Include="floorMaterialType.cs" />
     <Compile Include="FollowButtonHelper.cs" />
+    <Compile Include="FontCacher.cs" />
     <Compile Include="FPSCounter.cs" />
     <Compile Include="FreeItemMachine.cs" />
     <Compile Include="G2USample\AIManager.cs" />
@@ -241,6 +245,7 @@
     <Compile Include="GoalCombatEngage.cs" />
     <Compile Include="GoalCurious.cs" />
     <Compile Include="GoalCuriousObject.cs" />
+    <Compile Include="GoalDance.cs" />
     <Compile Include="GoalDetails.cs" />
     <Compile Include="GoalDoJob.cs" />
     <Compile Include="GoalDoNothing.cs" />
@@ -322,6 +327,7 @@
     <Compile Include="ItemButton.cs" />
     <Compile Include="ItemFunctions.cs" />
     <Compile Include="ItemHitbox.cs" />
+    <Compile Include="ItemHitboxStay.cs" />
     <Compile Include="Job.cs" />
     <Compile Include="jobType.cs" />
     <Compile Include="Jukebox.cs" />
@@ -570,6 +576,7 @@
     <Compile Include="PatrolPointInterest.cs" />
     <Compile Include="PauseFreeCamera.cs" />
     <Compile Include="PawnShopMachine.cs" />
+    <Compile Include="PermanentStarter.cs" />
     <Compile Include="Pipe.cs" />
     <Compile Include="Plant.cs" />
     <Compile Include="PlayerControl.cs" />
@@ -578,6 +585,7 @@
     <Compile Include="PlayfieldObject.cs" />
     <Compile Include="PlayfieldObjectInteractions.cs" />
     <Compile Include="PoliceBox.cs" />
+    <Compile Include="PoolsScene.cs" />
     <Compile Include="PoolTable.cs" />
     <Compile Include="PowerBox.cs" />
     <Compile Include="PrisonBroken.cs" />

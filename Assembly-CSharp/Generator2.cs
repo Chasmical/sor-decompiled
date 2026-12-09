@@ -6,9 +6,15 @@ public class Generator2 : ObjectReal
 {
 	private bool mustSpawnExplosionOnClients;
 
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private PlayfieldObject savedDamagerObject;
 
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -33,6 +39,8 @@ public class Generator2 : ObjectReal
 		base.Start();
 		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.36f, this.tr.position.z);
 		base.SpawnParticleEffect("SmokePuffs", vector);
+		this.animateSpriteID = this.spr.GetSpriteIdByName("Generator2");
+		this.animateSpriteID2 = this.spr.GetSpriteIdByName("Generator2B");
 	}
 
 	public override void Interact(Agent agent)
@@ -203,13 +211,15 @@ public class Generator2 : ObjectReal
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.spr.CurrentSprite.name == "Generator2")
+				if (this.animationFrame == 0)
 				{
-					base.ChangeSprite("Generator2B");
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
 				}
 				else
 				{
-					base.ChangeSprite("Generator2");
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
 				}
 				this.animationCountdown = 0.5f;
 			}

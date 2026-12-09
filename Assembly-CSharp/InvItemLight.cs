@@ -82,6 +82,8 @@ public class InvItemLight
 
 	public string itemType;
 
+	public weaponType weaponCode;
+
 	public int specificChunk;
 
 	public int specificSector;

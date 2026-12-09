@@ -9,12 +9,15 @@ using StreamingInstall;
 using TextSystems;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Users;
 
 public class GameController : MonoBehaviour
 {
 	public static GameController gameController;
+
+	private PermanentStarter permanentStarter;
 
 	public string version;
 
@@ -37,6 +40,8 @@ public class GameController : MonoBehaviour
 	public bool consoleVersion;
 
 	public bool switchVersion;
+
+	public bool chineseVersion;
 
 	public bool demoMode;
 
@@ -81,6 +86,8 @@ public class GameController : MonoBehaviour
 	public bool holeLevel;
 
 	public string levelFeeling;
+
+	public bool loadPoolsScene;
 
 	public bool level4Ready;
 
@@ -145,6 +152,8 @@ public class GameController : MonoBehaviour
 	public bool finishedLevel;
 
 	public bool splitScreen;
+
+	public bool levelEnded;
 
 	public Agent ghostPlayer;
 
@@ -282,6 +291,8 @@ public class GameController : MonoBehaviour
 
 	public List<ObjectReal> objectRealListAnimator = new List<ObjectReal>();
 
+	public List<ObjectReal> objectRealListAnimatedSprite = new List<ObjectReal>();
+
 	public List<ObjectReal> objectRealListUpdate = new List<ObjectReal>();
 
 	public List<ObjectReal> objectRealListLateUpdate = new List<ObjectReal>();
@@ -295,6 +306,8 @@ public class GameController : MonoBehaviour
 	public List<ObjectReal> chestList = new List<ObjectReal>();
 
 	public List<Window> windowList = new List<Window>();
+
+	public List<ConveyorBelt> conveyorBeltList = new List<ConveyorBelt>();
 
 	public List<ObjectSprite> extraObjectSprites = new List<ObjectSprite>();
 
@@ -379,6 +392,8 @@ public class GameController : MonoBehaviour
 	public SessionDataBig sessionDataBig;
 
 	public Unlocks unlocks;
+
+	public PoolsScene poolsScene;
 
 	public Stats stats;
 
@@ -648,6 +663,7 @@ public class GameController : MonoBehaviour
 	{
 		Debug.Log("------- LOADED SCENE -------");
 		GameController.gameController = this;
+		this.permanentStarter = PermanentStarter.permanentStarter;
 		if (GameResources.gameResources != null)
 		{
 			this.gameResources = GameResources.gameResources;
@@ -701,7 +717,8 @@ public class GameController : MonoBehaviour
 		this.quests = base.GetComponent<Quests>();
 		this.musicPlayer = base.GetComponent<AudioSource>();
 		this.mouseCursorSet = base.GetComponent<MouseCursorSet>();
-		this.fpsCounter = GameObject.Find("FPSCounter").GetComponent<FPSCounter>();
+		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
+		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
 		this.stats = base.GetComponent<Stats>();
 		this.cinematics = base.GetComponent<Cinematics>();
 		this.tutorial = base.GetComponent<Tutorial>();
@@ -716,7 +733,6 @@ public class GameController : MonoBehaviour
 		this.cameraScriptS1 = this.cameraContainerS1.transform.GetChild(0).GetComponent<CameraScript>();
 		this.cameraContainerS2 = GameObject.Find("CameraContainerS2");
 		this.cameraScriptS2 = this.cameraContainerS2.transform.GetChild(0).GetComponent<CameraScript>();
-		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
 		this.worldSpaceGUI = GameObject.Find("WorldSpaceGUI").GetComponent<WorldSpaceGUI>();
 		this.nonClickableGUI = GameObject.Find("NonClickableGUI").GetComponent<NonClickableGUI>();
 		if (this.demoMode)
@@ -904,18 +920,14 @@ public class GameController : MonoBehaviour
 		if (this.multiplayerMode && this.debugMode)
 		{
 			Debug.Log("Instantiate NetworkManager (GameController)");
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
-			gameObject3.name = "NetworkManager";
-			gameObject3.GetComponent<NetworkManagerExtra>().RealAwake();
+			this.InstantiateNetworkManager();
 		}
 		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
 		{
 			if (GameObject.Find("NetworkManager") == null)
 			{
 				Debug.Log("Instantiate NetworkManager (GameController)");
-				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
-				gameObject4.name = "NetworkManager";
-				gameObject4.GetComponent<NetworkManagerExtra>().RealAwake();
+				this.InstantiateNetworkManager();
 			}
 			this.menuGUI.titleScreen = true;
 			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
@@ -939,10 +951,10 @@ public class GameController : MonoBehaviour
 		Debug.Log("GC Network Manager Setup");
 		if (NetworkManagerExtra.networkManagerExtra == null)
 		{
-			GameObject gameObject5 = GameObject.Find("NetworkManager");
-			if (gameObject5 != null)
+			GameObject gameObject3 = GameObject.Find("NetworkManager");
+			if (gameObject3 != null)
 			{
-				this.networkManagerExtra = gameObject5.GetComponent<NetworkManagerExtra>();
+				this.networkManagerExtra = gameObject3.GetComponent<NetworkManagerExtra>();
 			}
 		}
 		else
@@ -1078,6 +1090,16 @@ public class GameController : MonoBehaviour
 		yield break;
 	}
 
+	public void InstantiateNetworkManager()
+	{
+		if (!this.consoleVersion)
+		{
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<NetworkManager>(this.networkManagerPrefab).gameObject;
+			gameObject.name = "NetworkManager";
+			gameObject.GetComponent<NetworkManagerExtra>().RealAwake();
+		}
+	}
+
 	public void SetControllersAndLighting()
 	{
 		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
@@ -1150,6 +1172,23 @@ public class GameController : MonoBehaviour
 			Debug.Log("WaitForRealStart");
 		}
 		yield return new WaitForSeconds(0.1f);
+		this.permanentStarter = PermanentStarter.permanentStarter;
+		if (this.permanentStarter != null)
+		{
+		}
+		if (this.loadPoolsScene)
+		{
+			if (!this.sessionDataBig.loadedPoolsScene)
+			{
+				yield return SceneManager.LoadSceneAsync("Pools", LoadSceneMode.Additive);
+				this.sessionDataBig.loadedPoolsScene = true;
+			}
+			GameObject[] poolsSceneArray = SceneManager.GetSceneByName("Pools").GetRootGameObjects();
+			if (poolsSceneArray.Length > 0)
+			{
+				this.poolsScene = poolsSceneArray[0].GetComponent<PoolsScene>();
+			}
+		}
 		if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
 		{
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));

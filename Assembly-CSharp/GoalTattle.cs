@@ -33,7 +33,7 @@ public class GoalTattle : Goal
 		if (this.alarmButton.switchOn)
 		{
 			base.SetGoalState("Completed");
-			this.agent.tattledOnAgents.Add(this.fleeingAgent);
+			this.agent.TattleOnAgent(this.fleeingAgent);
 		}
 		else if (this.alarmButton.destroyed)
 		{

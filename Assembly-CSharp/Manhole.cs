@@ -37,7 +37,7 @@ public class Manhole : ObjectReal
 		Vector3 position = this.tr.position;
 		position = new Vector3(this.tr.position.x, this.tr.position.y - 0.24f, this.tr.position.z);
 		this.hole = this.gc.spawnerMain.SpawnHole(this, position, new Vector3(1.5f, 1.5f, 1f), Quaternion.identity, false);
-		this.hole.spr.SetSprite("WellHole");
+		this.hole.spr.SetSprite("ManholeHole");
 		this.hole.smallHole = true;
 		this.hole.noWalkZone.size = new Vector2(1.12f, 1.12f);
 		this.hole.noWalkZone.GetComponent<MeshRenderer>().enabled = true;

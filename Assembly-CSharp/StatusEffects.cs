@@ -348,7 +348,7 @@ public class StatusEffects : MonoBehaviour
 			if (this.agent.health + healthNum > 0f || this.agent.dead)
 			{
 				bool flag5 = false;
-				if (flag2 && damagerObject.bulletType == "GhostBlaster")
+				if (flag2 && damagerObject.bulletType == bulletStatus.GhostBlaster)
 				{
 					this.agent.objectSprite.Flash("GhostBlaster");
 					flag5 = true;
@@ -3291,9 +3291,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map81 == null)
+			if (StatusEffects.<>f__switch$map7F == null)
 			{
-				StatusEffects.<>f__switch$map81 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map7F = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3323,7 +3323,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map81.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map7F.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -7547,7 +7547,7 @@ public class StatusEffects : MonoBehaviour
 									this.gc.audioHandler.Play(this.agent, "ZombieSpitFire");
 									this.agent.objectMult.chargingSpecialLunge = false;
 									this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
-									Bullet bullet = this.agent.gun.spawnBullet("ZombieSpit", null, -1, true);
+									Bullet bullet = this.agent.gun.spawnBullet(bulletStatus.ZombieSpit, null, -1, true);
 									this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
 									if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 									{

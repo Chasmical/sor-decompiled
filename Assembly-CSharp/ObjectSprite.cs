@@ -139,6 +139,8 @@ public class ObjectSprite : MonoBehaviour
 
 	public bool mustRefreshColor;
 
+	public bool didSetRendererOffInitial;
+
 	public bool agentColorDirtyInitial;
 
 	private string cursorObjectRealRealName = string.Empty;
@@ -931,7 +933,7 @@ public class ObjectSprite : MonoBehaviour
 	public void SetAgentOff(int agentNum)
 	{
 		List<Renderer> agentSpriteRendererListH = this.agentHitbox.agentSpriteRendererListH;
-		if (!this.agentColorDirty && this.gc.loadCompleteReally)
+		if (!this.agentColorDirty && this.gc.loadCompleteReally && this.didSetRendererOffInitial)
 		{
 			for (int i = 0; i < agentSpriteRendererListH.Count; i++)
 			{
@@ -942,6 +944,7 @@ public class ObjectSprite : MonoBehaviour
 		}
 		else
 		{
+			this.didSetRendererOffInitial = true;
 			if (!this.agentColorDirtyInitial)
 			{
 				this.agentColorDirty = false;
@@ -979,23 +982,23 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_0407;
+						goto IL_0419;
 					case "Arm1":
 						tk2dSprite.color = this.agentHitbox.skinColor;
-						goto IL_0407;
+						goto IL_0419;
 					case "Arm2":
 						tk2dSprite.color = this.agentHitbox.skinColor;
-						goto IL_0407;
+						goto IL_0419;
 					case "Hair":
 						tk2dSprite.color = this.agentHitbox.hairColor;
 						if (this.agent.zombified && this.agent.agentOriginalName == "Gorilla")
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_0407;
+						goto IL_0419;
 					case "FacialHair":
 						tk2dSprite.color = this.agentHitbox.facialHairColor;
-						goto IL_0407;
+						goto IL_0419;
 					case "Body":
 						if (this.agent.shirtless)
 						{
@@ -1005,7 +1008,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.bodyColor;
 						}
-						goto IL_0407;
+						goto IL_0419;
 					case "Leg1":
 						if (this.agent.pantsless)
 						{
@@ -1015,7 +1018,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_0407;
+						goto IL_0419;
 					case "Leg2":
 						if (this.agent.pantsless)
 						{
@@ -1025,14 +1028,14 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_0407;
+						goto IL_0419;
 					case "Eyes":
 						tk2dSprite.color = this.agentHitbox.eyesColor;
-						goto IL_0407;
+						goto IL_0419;
 					}
 					tk2dSprite.color = this.playFieldObject.gc.normalColor;
 				}
-				IL_0407:
+				IL_0419:
 				agentSpriteRendererListH[j].enabled = false;
 				this.agentHitbox.agentSpriteRendererList[j].sharedMaterial = this.agentHitbox.offMaterials[j];
 				this.curShader[agentNum] = "Off";
@@ -1713,16 +1716,9 @@ public class ObjectSprite : MonoBehaviour
 							this.agentColorDirty = true;
 						}
 					}
-					else if (this.agent != null)
+					else if (this.agent != null && this.agent.hasGettingBitByAgent)
 					{
-						if (this.playFieldObject.objectName == "Doctor")
-						{
-							Debug.LogError("HM " + this.agent.hasBitingAgent);
-						}
-						if (this.agent.hasGettingBitByAgent)
-						{
-							this.SetRenderer("Off");
-						}
+						this.SetRenderer("Off");
 					}
 				}
 				else
@@ -1761,6 +1757,10 @@ public class ObjectSprite : MonoBehaviour
 			else if (this.frozen && this.curShader[0] != "Frozen")
 			{
 				this.SetRenderer("Frozen");
+			}
+			else if (!this.didSetRendererOffInitial)
+			{
+				this.SetRenderer("Off");
 			}
 		}
 		else if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -1922,6 +1922,10 @@ public class ObjectSprite : MonoBehaviour
 				else if (this.frozen && this.curShader[0] != "Frozen")
 				{
 					this.SetRenderer("Frozen");
+				}
+				else if (!this.didSetRendererOffInitial)
+				{
+					this.SetRenderer("Off");
 				}
 			}
 		}

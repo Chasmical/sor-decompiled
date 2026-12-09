@@ -116,7 +116,7 @@ public class Movement : MonoBehaviour
 
 	public void SetPositionToObject(GameObject otherObject)
 	{
-		this.tr.position = new Vector3(otherObject.transform.position.x, otherObject.transform.position.y, base.transform.position.z);
+		this.tr.position = new Vector3(otherObject.transform.position.x, otherObject.transform.position.y, this.tr.position.z);
 	}
 
 	public void SetPositionToMouse(tk2dCamera myCamera)
@@ -942,6 +942,7 @@ public class Movement : MonoBehaviour
 		{
 			yield return new WaitForSeconds(Mathf.Clamp(strength / 300f, 0.2f, 0.5f));
 			this.agent.bouncy = false;
+			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 			this.myCircleCollider.sharedMaterial = this.normalPhysics;
 			if (this.agent.onIce)
 			{

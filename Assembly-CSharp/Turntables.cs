@@ -15,6 +15,7 @@ public class Turntables : ObjectReal
 		this.pickUppable = true;
 		base.NetworkdamageThreshold = 15;
 		this.customShadow = true;
+		this.fourDirection = true;
 		this.electronic = true;
 	}
 
@@ -159,6 +160,35 @@ public class Turntables : ObjectReal
 		if (damageAmount >= (float)this.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		base.DestroyMe(damagerObject);
+		this.CheckMusicOff();
+	}
+
+	public void CheckMusicOff()
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.startingChunk == this.startingChunk && !objectReal.destroyed && !objectReal.destroying && objectReal.objectRealRealName == "Speaker")
+				{
+					objectReal.MakeNonFunctional(null);
+				}
+			}
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				Agent agent = this.gc.agentList[j];
+				if (agent.defaultGoalCode == goalType.Dance && agent.startingChunk == this.startingChunk)
+				{
+					agent.SetDefaultGoal("WanderFar");
+				}
+			}
 		}
 	}
 

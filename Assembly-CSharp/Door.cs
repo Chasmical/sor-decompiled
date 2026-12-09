@@ -653,9 +653,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map58 == null)
+			if (Door.<>f__switch$map56 == null)
 			{
-				Door.<>f__switch$map58 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map56 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -671,7 +671,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map58.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map56.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -966,8 +966,6 @@ public class Door : ObjectReal
 				{
 					this.gc.audioHandler.Play(this, "DoorOpen");
 				}
-				this.graphUpdateScene.setTag = 2;
-				this.graphUpdateScene.Apply();
 				this.gc.tileInfo.DirtyWalls();
 				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, true);
 				base.StartCoroutine(this.OpenDoorAnim());
@@ -1005,12 +1003,8 @@ public class Door : ObjectReal
 				if ((this.wasLocked || this.doorType == "DoorNoEntry") && this.outsideDoor)
 				{
 					this.graphUpdateScene.setTag = 8;
+					this.graphUpdateScene.Apply();
 				}
-				else
-				{
-					this.graphUpdateScene.setTag = 0;
-				}
-				this.graphUpdateScene.Apply();
 				if (this.prisonObject > 0 && !this.prisonWallDown)
 				{
 					Door.freerAgent = myAgent;
@@ -1256,16 +1250,9 @@ public class Door : ObjectReal
 						this.graphUpdateScene.Apply();
 					}
 				}
-				else
+				else if ((this.wasLocked || this.doorType == "DoorNoEntry") && this.outsideDoor)
 				{
-					if ((this.wasLocked || this.doorType == "DoorNoEntry") && this.outsideDoor)
-					{
-						this.graphUpdateScene.setTag = 8;
-					}
-					else
-					{
-						this.graphUpdateScene.setTag = 2;
-					}
+					this.graphUpdateScene.setTag = 8;
 					this.graphUpdateScene.Apply();
 				}
 				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, false);

@@ -95,6 +95,7 @@ public class TalkText : MonoBehaviour
 	public void DestroyMe()
 	{
 		this.playfieldObject.talkText = null;
+		this.playfieldObject.hasTalkText = false;
 		base.gameObject.Recycle();
 	}
 

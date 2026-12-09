@@ -217,6 +217,9 @@ public class LightTemp : MonoBehaviour
 		case "BulletFreezeRay":
 			this.animator.Play("Bullet");
 			break;
+		case "BulletTaser":
+			this.animator.Play("ShotgunBullet");
+			break;
 		case "BulletWaterPistol":
 			this.animator.Play("ShotgunBullet");
 			break;

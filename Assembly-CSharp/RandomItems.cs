@@ -14,6 +14,10 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "MoneyAmt1", 14);
 		component.CreateRandomElement(randomList, "MoneyAmt2", 2);
 		component.CreateRandomElement(randomList, "MoneyAmt3", 1);
+		randomList = component.CreateRandomList("MoneyTier11", "Items", "Item");
+		component.CreateRandomElement(randomList, "MoneyAmt2", 14);
+		component.CreateRandomElement(randomList, "MoneyAmt3", 4);
+		component.CreateRandomElement(randomList, "MoneyAmt4", 2);
 		randomList = component.CreateRandomList("MoneyTier2", "Items", "Item");
 		component.CreateRandomElement(randomList, "MoneyAmt2", 3);
 		component.CreateRandomElement(randomList, "MoneyAmt3", 3);

@@ -286,10 +286,21 @@ public class ProTip : MonoBehaviour
 			this.SetupEscText();
 		}
 		Resources.UnloadUnusedAssets();
+		if (this.gc.loadPoolsScene)
+		{
+			this.gc.poolsScene.ResetPool();
+		}
 		yield return null;
 		if (!this.gc.multiplayerMode)
 		{
-			SceneManager.LoadScene("BetweenLevels");
+			if (this.gc.loadPoolsScene)
+			{
+				this.gc.poolsScene.SwitchScene();
+			}
+			else
+			{
+				SceneManager.LoadSceneAsync("MainGame");
+			}
 		}
 		else
 		{

@@ -72,6 +72,8 @@ public class TileInfo : MonoBehaviour
 
 	public List<Vector2> simpleObjectPositions = new List<Vector2>();
 
+	public bool noLightColliders;
+
 	private List<TileData> conveyorBeltList = new List<TileData>();
 
 	private int conveyorBeltPosition;
@@ -134,6 +136,10 @@ public class TileInfo : MonoBehaviour
 		this.tileLogic = this.gc.GetComponent<TileLogic>();
 		this.hitsAlloc = new Collider2D[100];
 		this.hitsAlloc2 = new Collider2D[100];
+		if (this.gc.lightingType != "Full")
+		{
+			this.noLightColliders = true;
+		}
 	}
 
 	private void Start()
@@ -569,7 +575,14 @@ public class TileInfo : MonoBehaviour
 			}
 			else if (tileData.water)
 			{
-				this.tilemapFloors.SetTile(x, y, 0, tileNum + tileData.floorMaterialOffset);
+				if (tileNum == 1)
+				{
+					this.tilemapFloors.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors.SetTile(x, y, 0, tileNum + tileData.floorMaterialOffset);
+				}
 			}
 			else if (tileData.ice)
 			{
@@ -616,7 +629,14 @@ public class TileInfo : MonoBehaviour
 			}
 			else if (tileData2.ice)
 			{
-				this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3);
+				if (tileNum == 1)
+				{
+					this.tilemapFloors3.SetTile(x, y, 0, tileNum + this.tileArray[x, y].floorMaterialOffset3 + int.Parse(this.gc.rnd.RandomSelect("FloorTiles", "RandomFloorsWalls")));
+				}
+				else
+				{
+					this.tilemapFloors3.SetTile(x, y, 0, tileNum + tileData2.floorMaterialOffset3);
+				}
 			}
 			else if (this.tileArray[x, y].conveyorBelt)
 			{
@@ -1322,12 +1342,40 @@ public class TileInfo : MonoBehaviour
 						Collider2D collider2D3 = this.hitsAlloc[k];
 						if (collider2D3.CompareTag("Wall"))
 						{
-							global::UnityEngine.Object.Destroy(collider2D3.gameObject);
+							collider2D3.gameObject.SetActive(false);
 						}
 					}
 				}
 				GameObject gameObject = this.loadLevel.wallNormalFrontPrefab;
-				if (tileData.wallMaterial == wallMaterialType.None)
+				if (this.noLightColliders)
+				{
+					gameObject = this.loadLevel.wallNormalNoLightPrefab;
+					if (tileData.wallMaterial == wallMaterialType.None)
+					{
+						gameObject = this.loadLevel.wallNormalFrontNoLightPrefab;
+					}
+					else if (tileData.wallMaterial == wallMaterialType.Normal)
+					{
+						gameObject = this.loadLevel.wallNormalFrontNoLightPrefab;
+					}
+					else if (tileData.wallMaterial == wallMaterialType.Wood)
+					{
+						gameObject = this.loadLevel.wallWoodFrontNoLightPrefab;
+					}
+					else if (tileData.wallMaterial == wallMaterialType.Border)
+					{
+						gameObject = this.loadLevel.wallBorderFrontNoLightPrefab;
+					}
+					else if (tileData.wallMaterial == wallMaterialType.Steel)
+					{
+						gameObject = this.loadLevel.wallSteelFrontNoLightPrefab;
+					}
+					else if (tileData.wallMaterial == wallMaterialType.Glass)
+					{
+						gameObject = this.loadLevel.wallGlassFrontNoLightPrefab;
+					}
+				}
+				else if (tileData.wallMaterial == wallMaterialType.None)
 				{
 					gameObject = this.loadLevel.wallNormalFrontPrefab;
 				}
@@ -1353,12 +1401,20 @@ public class TileInfo : MonoBehaviour
 				}
 				Vector3 tilePosition = this.tilemapWalls.GetTilePosition(x, y);
 				Vector2 vector = new Vector2(tilePosition.x + 0.32f, tilePosition.y + 0.32f);
-				GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.identity);
+				GameObject gameObject2;
+				if (this.gc.loadPoolsScene)
+				{
+					gameObject2 = this.gc.poolsScene.SpawnWall(true, tileData.wallMaterial, vector);
+				}
+				else
+				{
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.identity);
+					gameObject2.transform.SetParent(this.gc.wallsNest.transform);
+				}
 				if (!this.gc.serverPlayer)
 				{
 					this.gc.wallsList.Add(gameObject2);
 				}
-				gameObject2.transform.SetParent(this.gc.wallsNest.transform);
 				gameObject2.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject.name });
 				tileData.wallSide = wallSideType.Front;
 				if (tileData.wallMaterial == wallMaterialType.Border || tileData.wallMaterial == wallMaterialType.Steel)
@@ -1418,12 +1474,40 @@ public class TileInfo : MonoBehaviour
 							Collider2D collider2D5 = this.hitsAlloc[m];
 							if (collider2D5.CompareTag("Wall"))
 							{
-								global::UnityEngine.Object.Destroy(collider2D5.gameObject);
+								collider2D5.gameObject.SetActive(false);
 							}
 						}
 					}
 					GameObject gameObject3 = this.loadLevel.wallNormalPrefab;
-					if (tileData.wallMaterial == wallMaterialType.None)
+					if (this.noLightColliders)
+					{
+						gameObject3 = this.loadLevel.wallNormalNoLightPrefab;
+						if (tileData.wallMaterial == wallMaterialType.None)
+						{
+							gameObject3 = this.loadLevel.wallNormalNoLightPrefab;
+						}
+						else if (tileData.wallMaterial == wallMaterialType.Normal)
+						{
+							gameObject3 = this.loadLevel.wallNormalNoLightPrefab;
+						}
+						else if (tileData.wallMaterial == wallMaterialType.Wood)
+						{
+							gameObject3 = this.loadLevel.wallWoodNoLightPrefab;
+						}
+						else if (tileData.wallMaterial == wallMaterialType.Border)
+						{
+							gameObject3 = this.loadLevel.wallBorderNoLightPrefab;
+						}
+						else if (tileData.wallMaterial == wallMaterialType.Steel)
+						{
+							gameObject3 = this.loadLevel.wallSteelNoLightPrefab;
+						}
+						else if (tileData.wallMaterial == wallMaterialType.Glass)
+						{
+							gameObject3 = this.loadLevel.wallGlassNoLightPrefab;
+						}
+					}
+					else if (tileData.wallMaterial == wallMaterialType.None)
 					{
 						gameObject3 = this.loadLevel.wallNormalPrefab;
 					}
@@ -1449,12 +1533,20 @@ public class TileInfo : MonoBehaviour
 					}
 					Vector2 vector2 = this.tilemapWalls.GetTilePosition(x, y);
 					Vector2 vector3 = new Vector2(vector2.x + 0.32f, vector2.y + 0.32f);
-					GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector3, Quaternion.identity);
+					GameObject gameObject4;
+					if (this.gc.loadPoolsScene)
+					{
+						gameObject4 = this.gc.poolsScene.SpawnWall(false, tileData.wallMaterial, vector3);
+					}
+					else
+					{
+						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector3, Quaternion.identity);
+						gameObject4.transform.SetParent(this.gc.wallsNest.transform);
+					}
 					if (!this.gc.serverPlayer)
 					{
 						this.gc.wallsList.Add(gameObject4);
 					}
-					gameObject4.transform.SetParent(this.gc.wallsNest.transform);
 					gameObject4.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject3.name });
 					tileData.wallSide = wallSideType.Top;
 					if (tileData.wallMaterial == wallMaterialType.Border || tileData.wallMaterial == wallMaterialType.Steel)
@@ -1663,7 +1755,10 @@ public class TileInfo : MonoBehaviour
 		{
 			gameObject.GetComponent<GraphUpdateScene>().Apply();
 		}
-		global::UnityEngine.Object.Destroy(gameObject);
+		if (gameObject != null)
+		{
+			gameObject.SetActive(false);
+		}
 		if (this.gc.serverPlayer)
 		{
 			for (int i = 0; i < this.gc.firesList.Count; i++)
@@ -3303,6 +3398,16 @@ public class TileInfo : MonoBehaviour
 			this.wallsDirtied = false;
 		}
 		yield break;
+	}
+
+	public bool WaterNearby(Vector3 myPos)
+	{
+		return this.gc.levelTheme >= 2 && (this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y + 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y - 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).water || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y)).water);
+	}
+
+	public bool BridgeNearby(Vector3 myPos)
+	{
+		return this.gc.levelTheme == 3 && (this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y + 0.64f)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y + 0.64f)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x + 0.64f, myPos.y)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x, myPos.y - 0.64f)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y - 0.64f)).bridge || this.gc.tileInfo.GetTileData(new Vector2(myPos.x - 0.64f, myPos.y)).bridge);
 	}
 
 	public void CreateLake(Vector2 pos, int expandLevel, int expandLimit, string lakeType)

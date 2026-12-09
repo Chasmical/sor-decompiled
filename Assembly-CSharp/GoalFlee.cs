@@ -21,7 +21,7 @@ public class GoalFlee : Goal
 		this.agent.inFleeCombat = true;
 		this.agent.opponent = this.fleeingAgent;
 		this.agent.hasOpponent = true;
-		if (this.agent.agentName == "UpperCruster" && !this.agent.tattledOnAgents.Contains(this.fleeingAgent))
+		if (this.agent.agentName == "UpperCruster" && !this.fleeingAgent.enforcer && !this.agent.tattledOnAgents.Contains(this.fleeingAgent))
 		{
 			AlarmButton alarmButton = null;
 			float num = 99999f;

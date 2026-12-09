@@ -192,7 +192,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public string hazardType;
 
-	public string bulletType;
+	public bulletStatus bulletType;
 
 	public float observeDistance;
 
@@ -236,6 +236,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool dangerWasEnabled;
 
+	public bool hasTalkText;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -273,6 +275,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public bool onCamera;
 
 	public bool wasOnCamera;
+
+	public bool tempRun;
 
 	public List<string> potentialQuestTypes = new List<string>();
 
@@ -564,11 +568,11 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			num = (float)component2.damage;
 			text = "Bullet";
-			if (component2.bulletType == "Fire" || component2.bulletType == "Fireball")
+			if (component2.bulletType == bulletStatus.Fire || component2.bulletType == bulletStatus.Fireball)
 			{
 				text = "Fire";
 			}
-			if (component2.bulletType == "Shotgun" && (this.tickEndObject == null || this.tickEndObject.bulletType == "Shotgun"))
+			if (component2.bulletType == bulletStatus.Shotgun && (this.tickEndObject == null || this.tickEndObject.bulletType == bulletStatus.Shotgun))
 			{
 				flag4 = true;
 			}
@@ -1592,23 +1596,22 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		if (!this.removingObjectRealLate)
 		{
+			ObjectReal myObjectReal = (ObjectReal)this;
 			this.removingObjectRealLate = true;
+			this.gc.objectRealListAnimatedSprite.Add(myObjectReal);
 			while (this.objectSprite.flashTime > 0f && this.onCamera)
 			{
 				yield return null;
 			}
-			if (!this.onCamera)
-			{
-				this.objectSprite.flashTime = 0f;
-				this.objectSprite.mustRefreshColor = true;
-				this.objectSprite.SetRenderer("Off");
-				this.objectSprite.RefreshRenderer();
-			}
-			ObjectReal myObjectReal = (ObjectReal)this;
+			this.objectSprite.flashTime = 0f;
+			this.objectSprite.mustRefreshColor = true;
+			this.objectSprite.SetRenderer("Off");
+			this.objectSprite.RefreshRenderer();
 			myObjectReal.onCamera = false;
 			this.gc.objectRealList.Remove(myObjectReal);
 			this.gc.objectRealListActive.Remove(myObjectReal);
 			this.gc.objectRealListAnimator.Remove(myObjectReal);
+			this.gc.objectRealListAnimatedSprite.Remove(myObjectReal);
 			this.gc.objectRealListUpdate.Remove(myObjectReal);
 			this.gc.quests.RemoveObjectFromQuestLists(myObjectReal);
 			if (this.playfieldObjectReal.extraSprites.Count > 0)
@@ -1820,9 +1823,38 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.go.Recycle();
 		}
+		else if (base.CompareTag("Bullet"))
+		{
+			Bullet bullet = (Bullet)this;
+			if (bullet.bulletType != bulletStatus.Normal && bullet.bulletType != bulletStatus.Shotgun && bullet.bulletType != bulletStatus.Fire && bullet.bulletType != bulletStatus.Water && bullet.bulletType != bulletStatus.LeafBlower)
+			{
+				try
+				{
+					this.tr.Find("LightTemp(Clone)").gameObject.Recycle();
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.tr.Find("LightTemp2(Clone)").gameObject.Recycle();
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.tr.GetComponentInChildren<ParticleEffect>().gameObject.Recycle();
+				}
+				catch
+				{
+				}
+			}
+			this.go.Recycle();
+		}
 		else
 		{
-			if (!base.CompareTag("Item") && !base.CompareTag("Wreckage") && !base.CompareTag("Bullet") && !base.CompareTag("Explosion") && !base.CompareTag("Fire"))
+			if (!base.CompareTag("Item") && !base.CompareTag("Wreckage") && !base.CompareTag("Explosion") && !base.CompareTag("Fire"))
 			{
 				if (!base.CompareTag("Gas"))
 				{
@@ -1980,6 +2012,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.gc.objectRealList.Remove(component);
 			this.gc.objectRealListActive.Remove(component);
 			this.gc.objectRealListAnimator.Remove(component);
+			this.gc.objectRealListAnimatedSprite.Remove(component);
 			this.gc.objectRealListUpdate.Remove(component);
 			this.gc.quests.RemoveObjectFromQuestLists(component);
 			if (this.playfieldObjectReal.extraSprites.Count > 0)
@@ -2254,6 +2287,10 @@ public class PlayfieldObject : NetworkBehaviour
 		if (component.lightSprite != null)
 		{
 			component.lightSprite.gameObject.SetActive(false);
+		}
+		if (component.talkText != null)
+		{
+			component.talkText.DestroyMe();
 		}
 		this.gc.spawnerMain.SetLighting(this);
 		component.objectSprite.SetHighlight("Off");

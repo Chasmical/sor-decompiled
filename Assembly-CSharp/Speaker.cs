@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine.Networking;
 
 public class Speaker : ObjectReal
@@ -11,7 +12,24 @@ public class Speaker : ObjectReal
 		this.pickUppable = true;
 		base.NetworkdamageThreshold = 15;
 		this.customShadow = true;
+		this.fourDirection = true;
 		this.electronic = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		base.StartCoroutine(this.StartSpeakerPlayLate());
+	}
+
+	private IEnumerator StartSpeakerPlayLate()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.SpeakerPlay();
+		yield break;
 	}
 
 	public void SpeakerPlay()
@@ -38,6 +56,35 @@ public class Speaker : ObjectReal
 		if (damageAmount >= (float)this.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		base.DestroyMe(damagerObject);
+		this.CheckMusicOff();
+	}
+
+	public void CheckMusicOff()
+	{
+		if (this.gc.serverPlayer)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.startingChunk == this.startingChunk && !objectReal.destroyed && !objectReal.destroying && objectReal.objectRealRealName == "Speaker")
+				{
+					return;
+				}
+			}
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				Agent agent = this.gc.agentList[j];
+				if (agent.defaultGoalCode == goalType.Dance && agent.startingChunk == this.startingChunk)
+				{
+					agent.SetDefaultGoal("WanderFar");
+				}
+			}
 		}
 	}
 

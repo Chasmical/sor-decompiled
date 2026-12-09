@@ -39,6 +39,10 @@ public class GoalFollow : Goal
 				this.brain.AddSubgoal(this, goalPathToObject);
 			}
 		}
+		if (this.agent.gang != 0)
+		{
+			this.agent.SetTraversable("NoDoors");
+		}
 	}
 
 	public override void Process()

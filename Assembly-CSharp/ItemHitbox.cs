@@ -21,27 +21,6 @@ public class ItemHitbox : MonoBehaviour
 		this.animator.enabled = false;
 	}
 
-	private void OnTriggerStay2D(Collider2D other)
-	{
-		if (this.item.isRealItem && !this.item.isFactoryItem && other.CompareTag("AgentSprite") && (this.item.rb.velocity.magnitude < 4f || !this.item.airborne))
-		{
-			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
-			if (this.item.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
-			{
-				return;
-			}
-			if (!this.item.gc.serverPlayer && !component.localPlayer)
-			{
-				return;
-			}
-			if ((!(this.item.owner == component) || this.item.rb.velocity.magnitude <= 1f) && !component.dead && !component.ghost && Vector2.Distance(component.tr.position, base.transform.position) < 0.4f && !this.objectList.Contains(other.gameObject) && !component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped)
-			{
-				this.objectList.Add(other.gameObject);
-				this.item.TouchMe(component);
-			}
-		}
-	}
-
 	private void OnTriggerEnter2D(Collider2D other)
 	{
 		if (this.item.isRealItem)

@@ -306,7 +306,7 @@ public class MineCart : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		Vector2 vector = Vector2.zero;
+		Vector3 position = this.tr.position;
 		string text = this.movementDirection;
 		if (text != null)
 		{
@@ -318,31 +318,31 @@ public class MineCart : ObjectReal
 					{
 						if (text == "W")
 						{
-							vector -= Vector2.right;
+							float num = position.x - Time.deltaTime * 10f;
+							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 						}
 					}
 					else
 					{
-						vector += Vector2.right;
+						float num = position.x + Time.deltaTime * 10f;
+						this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 					}
 				}
 				else
 				{
-					vector -= Vector2.up;
+					float num = position.y - Time.deltaTime * 10f;
+					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 				}
 			}
 			else
 			{
-				vector += Vector2.up;
+				float num = position.y + Time.deltaTime * 10f;
+				this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 			}
 		}
-		this.tr.Translate(vector * Time.deltaTime * 10f);
-		Vector3 vector2 = this.tr.position;
-		this.tr.position = new Vector3(vector2.x, vector2.y, -2f + vector2.y * 100f / 100000f);
-		vector2 = this.tr.position;
 		if (this.movementDirection == "E")
 		{
-			if (vector2.x >= 115.2f)
+			if (position.x >= 115.2f)
 			{
 				this.tr.position = this.originalPosition;
 				if (this.fire != null)
@@ -351,7 +351,7 @@ public class MineCart : ObjectReal
 				}
 			}
 		}
-		else if (this.movementDirection == "W" && vector2.x <= -12.799999f)
+		else if (this.movementDirection == "W" && position.x <= -12.799999f)
 		{
 			this.tr.position = this.originalPosition;
 			if (this.fire != null)

@@ -516,7 +516,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			base.transform.Find("FollowButtons").gameObject.SetActive(false);
 			base.transform.Find("GiveFeedback").gameObject.SetActive(false);
-			base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 70f);
+			base.transform.Find("Quit").gameObject.SetActive(false);
 			IEnumerator enumerator = base.transform.GetEnumerator();
 			try
 			{
@@ -526,7 +526,7 @@ public class MenuGUI : MonoBehaviour
 					Transform transform = (Transform)obj;
 					if (transform.GetComponent<MenuButtonHelper>())
 					{
-						transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 35f);
+						transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 70f);
 					}
 				}
 			}
@@ -539,9 +539,9 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 			base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
-				.sizeDelta = new Vector2(500f, 390f);
+				.sizeDelta = new Vector2(500f, 355f);
 			base.transform.Find("MainButtons").Find("PanelEdges").GetComponent<RectTransform>()
-				.sizeDelta = new Vector2(510f, 400f);
+				.sizeDelta = new Vector2(510f, 365f);
 			this.settingsContent.transform.Find("GraphicsButton").gameObject.SetActive(false);
 			this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
 			this.settingsContent.transform.Find("AudioButton").transform.localPosition = new Vector2(this.settingsContent.transform.Find("AudioButton").transform.localPosition.x, this.settingsContent.transform.Find("AudioButton").transform.localPosition.y + 80f);
@@ -674,6 +674,13 @@ public class MenuGUI : MonoBehaviour
 			this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("FanTranslationsInstructions").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition = new Vector2(this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.x, this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.y + 80f);
+			this.dailyRunScreenContent.transform.Find("StartDailyRunButton").transform.localPosition = new Vector2(this.dailyRunScreenContent.transform.Find("StartDailyRunButton").transform.localPosition.x, this.dailyRunScreenContent.transform.Find("StartDailyRunButton").transform.localPosition.y - 80f);
+			this.dailyRunScreenContent.transform.Find("DailyRunLeaderboardsButton").gameObject.SetActive(false);
+		}
+		if (this.gc.chineseVersion)
+		{
+			base.transform.Find("GameLogo").transform.Find("LogoSprite").gameObject.SetActive(false);
+			base.transform.Find("GameLogo").transform.Find("LogoChinese").gameObject.SetActive(true);
 		}
 	}
 
@@ -2373,7 +2380,14 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
+		if (this.titleScreen)
+		{
+			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
+		}
+		else
+		{
+			this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>();
+		}
 	}
 
 	public void OpenSettingsGraphics()
@@ -4544,6 +4558,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
 		this.gc.proTip.loadTotal = 8f;
 		this.gc.proTip.loadAmount = 1f;
+		Debug.Log("25%");
 		this.gc.proTip.IncreaseLoadAmount();
 		this.gc.proTip.SetupEscText();
 		this.resumeGame.GetComponent<Button>().interactable = true;
@@ -4863,6 +4878,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
 		this.gc.proTip.loadTotal = 8f;
 		this.gc.proTip.loadAmount = 1f;
+		Debug.Log("25%");
 		this.gc.proTip.IncreaseLoadAmount();
 		this.gc.proTip.SetupEscText();
 		this.resumeGame.GetComponent<Button>().interactable = true;
@@ -9082,7 +9098,14 @@ public class MenuGUI : MonoBehaviour
 		case "ReadThisButton":
 			if (this.gc.consoleVersion)
 			{
-				text = "Quit";
+				if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+				{
+					text = "StartNewGame";
+				}
+				else
+				{
+					text = "ResumeGame";
+				}
 			}
 			else if (this.gc.demoMode)
 			{
@@ -9095,7 +9118,21 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Home";
 			break;
 		case "GiveFeedback":
-			text = "Quit";
+			if (this.gc.consoleVersion)
+			{
+				if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
+				{
+					text = "StartNewGame";
+				}
+				else
+				{
+					text = "ResumeGame";
+				}
+			}
+			else
+			{
+				text = "Quit";
+			}
 			text2 = "Home";
 			break;
 		case "Quit":
@@ -9126,7 +9163,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "GameStartMenu";
 			break;
 		case "StartDailyRunButton":
-			text = "DailyRunLeaderboardsButton";
+			if (this.gc.consoleVersion)
+			{
+				text = "GoBackButtonDailyRun";
+			}
+			else
+			{
+				text = "DailyRunLeaderboardsButton";
+			}
 			text2 = "DailyRun";
 			break;
 		case "DailyRunLeaderboardsButton":
@@ -9978,13 +10022,27 @@ public class MenuGUI : MonoBehaviour
 		switch (name)
 		{
 		case "ResumeGame":
-			text = "Quit";
+			if (this.gc.consoleVersion)
+			{
+				text = "ReadThisButton";
+			}
+			else
+			{
+				text = "Quit";
+			}
 			text2 = "Home";
 			break;
 		case "StartNewGame":
 			if (this.titleScreen && !this.canResumeSavedGame)
 			{
-				text = "Quit";
+				if (this.gc.consoleVersion)
+				{
+					text = "ReadThisButton";
+				}
+				else
+				{
+					text = "Quit";
+				}
 			}
 			else if (this.gc.demoMode)
 			{
@@ -10055,7 +10113,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "DailyRun";
 			break;
 		case "GoBackButtonDailyRun":
-			text = "DailyRunLeaderboardsButton";
+			if (this.gc.consoleVersion)
+			{
+				text = "StartDailyRunButton";
+			}
+			else
+			{
+				text = "DailyRunLeaderboardsButton";
+			}
 			text2 = "DailyRun";
 			break;
 		case "MultiplayerHostButton":

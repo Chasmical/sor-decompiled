@@ -182,6 +182,7 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("Well", this.objectPrefabList[95]);
 		this.objectPrefabDic.Add("Window", this.objectPrefabList[96]);
 		this.objectPrefabDic.Add("WindowBulletproof", this.objectPrefabList[97]);
+		this.objectPrefabDic.Add("BridgeObject", this.objectPrefabList[98]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);
@@ -538,6 +539,12 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("WorkerSE", this.bodyList[65]);
 		this.bodyDic.Add("WrestlerSE", this.bodyList[66]);
 		this.bodyDic.Add("ZombieSE", this.bodyList[67]);
+		this.bodyDic.Add("MafiaS", this.bodyList[68]);
+		this.bodyDic.Add("MafiaSE", this.bodyList[69]);
+		this.bodyDic.Add("Cop2S", this.bodyList[70]);
+		this.bodyDic.Add("Cop2SE", this.bodyList[71]);
+		this.bodyDic.Add("UpperCrusterS", this.bodyList[72]);
+		this.bodyDic.Add("UpperCrusterSE", this.bodyList[73]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
 		this.bodyGDic.Add("G_AthleteS", this.bodyGList[1]);
 		this.bodyGDic.Add("G_BartenderS", this.bodyGList[2]);
@@ -567,6 +574,9 @@ public class GameResources : MonoBehaviour
 		this.bodyGDic.Add("G_WerewolfBS", this.bodyGList[26]);
 		this.bodyGDic.Add("G_WorkerS", this.bodyGList[27]);
 		this.bodyGDic.Add("G_WrestlerS", this.bodyGList[28]);
+		this.bodyGDic.Add("G_MafiaS", this.bodyGList[29]);
+		this.bodyGDic.Add("G_Cop2S", this.bodyGList[30]);
+		this.bodyGDic.Add("G_UpperCrusterS", this.bodyGList[31]);
 		this.hairDic.Add("AfroS", this.hairList[0]);
 		this.hairDic.Add("AfroS_U", this.hairList[1]);
 		this.hairDic.Add("AssassinMaskS", this.hairList[2]);
@@ -702,6 +712,10 @@ public class GameResources : MonoBehaviour
 		this.headPiecesDic.Add("SoldierHelmetSE", this.headPiecesList[19]);
 		this.headPiecesDic.Add("SunglassesSE", this.headPiecesList[20]);
 		this.headPiecesDic.Add("ThiefHatSE", this.headPiecesList[21]);
+		this.headPiecesDic.Add("FedoraS", this.headPiecesList[22]);
+		this.headPiecesDic.Add("FedoraSE", this.headPiecesList[23]);
+		this.headPiecesDic.Add("Cop2HatS", this.headPiecesList[24]);
+		this.headPiecesDic.Add("Cop2HatSE", this.headPiecesList[25]);
 		this.headDic.Add("Head", this.headList[0]);
 		this.headDic.Add("HeadCannibal", this.headList[1]);
 		this.headDic.Add("HeadSE", this.headList[2]);

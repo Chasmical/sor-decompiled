@@ -684,6 +684,9 @@ public class AudioHandler : MonoBehaviour
 				this.gc.sessionDataBig.musicTrackDic.Add("Track_A_Tutorial_Start", this.musicTrackRealList[10]);
 				this.gc.sessionDataBig.musicTrackDic.Add("Home_Base_v2", this.musicTrackRealList[11]);
 				this.gc.sessionDataBig.musicTrackDic.Add("Track_Hype_v4", this.musicTrackRealList[12]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level4_1", this.musicTrackRealList[13]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level4_2", this.musicTrackRealList[14]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level4_3", this.musicTrackRealList[15]);
 			}
 			else
 			{
@@ -780,6 +783,15 @@ public class AudioHandler : MonoBehaviour
 					break;
 				case 9:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
+					break;
+				case 10:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_1"];
+					break;
+				case 11:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_2"];
+					break;
+				case 12:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_3"];
 					break;
 				default:
 					if (curTrack != -10)
@@ -1176,7 +1188,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			}
 		}
-		if (this.gc.SFXOn && (this.gc.loadCompleteReally || (this.gc.loadComplete && this.gc.menuGUI.onMenu) || this.gc.menuGUI.titleScreen || this.playMust) && !flag)
+		if (this.gc.SFXOn && (this.gc.loadCompleteReally || (this.gc.loadComplete && this.gc.menuGUI.onMenu) || this.gc.menuGUI.titleScreen || this.playMust) && !flag && !this.gc.levelEnded)
 		{
 			if (this.gc.sessionDataBig.mustSelectCharacter && !this.playMust)
 			{

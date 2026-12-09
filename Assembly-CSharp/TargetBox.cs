@@ -105,7 +105,10 @@ public class TargetBox : MonoBehaviour
 			if (playfieldObject.playfieldObjectType == "ObjectReal")
 			{
 				ObjectSprite objectSprite = playfieldObject.objectSprite;
-				this.SwitchSprite();
+				if (objectSprite != this.curObjectSprite)
+				{
+					this.SwitchSprite();
+				}
 				this.curObjectSprite = objectSprite;
 				this.targetImage.agent.target.playfieldObject = playfieldObject;
 				objectSprite.targetOver[this.targetImage.agent.isPlayer - 1] = true;
@@ -114,7 +117,10 @@ public class TargetBox : MonoBehaviour
 			else if (playfieldObject.playfieldObjectType == "Item")
 			{
 				ObjectSprite objectSprite2 = playfieldObject.objectSprite;
-				this.SwitchSprite();
+				if (objectSprite2 != this.curObjectSprite)
+				{
+					this.SwitchSprite();
+				}
 				this.curObjectSprite = objectSprite2;
 				this.targetImage.agent.target.playfieldObject = playfieldObject;
 				objectSprite2.targetOver[this.targetImage.agent.isPlayer - 1] = true;
@@ -126,7 +132,10 @@ public class TargetBox : MonoBehaviour
 				if (!agent.objectAgent)
 				{
 					ObjectSprite objectSprite3 = playfieldObject.objectSprite;
-					this.SwitchSprite();
+					if (objectSprite3 != this.curObjectSprite)
+					{
+						this.SwitchSprite();
+					}
 					this.curObjectSprite = objectSprite3;
 					this.targetImage.agent.target.playfieldObject = playfieldObject;
 					objectSprite3.targetOver[this.targetImage.agent.isPlayer - 1] = true;

@@ -26,6 +26,10 @@ public class GoalFleeDanger : Goal
 		{
 			this.agent.SetTraversable("NoLasers");
 		}
+		else if (this.agent.prisoner == 0 && this.agent.curTileData.floorMaterial != floorMaterialType.None)
+		{
+			this.agent.SetTraversable("IgnoreFireSpewer");
+		}
 		else if (this.dangerType == "Prison")
 		{
 			this.agent.SetTraversable("IgnoreFireSpewer");

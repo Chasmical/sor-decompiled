@@ -38,6 +38,7 @@ public class Fader : MonoBehaviour
 	public void FadeOut()
 	{
 		this.AddLetterboxSides();
+		this.gc.levelEnded = true;
 		base.GetComponent<Animator>().enabled = true;
 		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().speed = 2.5f;
@@ -58,6 +59,7 @@ public class Fader : MonoBehaviour
 	public void CurtainsClose()
 	{
 		this.AddLetterboxSides();
+		this.gc.levelEnded = true;
 		base.GetComponent<Animator>().enabled = true;
 		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().speed = 2.5f;

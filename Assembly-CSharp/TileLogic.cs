@@ -19,9 +19,17 @@ public class TileLogic : MonoBehaviour
 
 	public void SetupWalls(int x, int y)
 	{
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		bool flag = this.ti.WallExist(x + 1, y, tileExistType.SameType);
+		bool flag2 = this.ti.WallExist(x - 1, y, tileExistType.SameType);
+		bool flag3 = this.ti.WallExist(x, y + 1, tileExistType.SameType);
+		bool flag4 = this.ti.WallExist(x, y - 1, tileExistType.SameType);
+		bool flag5 = this.ti.WallExist(x - 1, y - 1, tileExistType.SameType);
+		bool flag6 = this.ti.WallExist(x + 1, y - 1, tileExistType.SameType);
+		bool flag7 = this.ti.WallExist(x - 1, y + 1, tileExistType.SameType);
+		bool flag8 = this.ti.WallExist(x + 1, y + 1, tileExistType.SameType);
+		if (!flag && !flag2 && !flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 0);
 				this.ti.setWallTop(x, y + 1, 0);
@@ -44,9 +52,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.M);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && !flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 1);
@@ -57,7 +65,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.None);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 5);
 				this.ti.setWallTop(x, y + 1, 21);
@@ -68,7 +76,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.None);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (!this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType))
+			else if (!flag6 && !flag5)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 41);
@@ -80,9 +88,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && !flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 2);
 				this.ti.setWallTop(x, y + 1, 2);
@@ -93,7 +101,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.None);
 				this.ti.setWallOverS(x, y + 1, borderType.E);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 6);
 				this.ti.setWallTop(x, y + 1, 22);
@@ -116,9 +124,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.E);
 			}
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && !flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 3);
 				this.ti.setWallTop(x, y + 1, 3);
@@ -129,7 +137,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.None);
 				this.ti.setWallOverS(x, y + 1, borderType.W);
 			}
-			else if (this.ti.WallExist(x - 1, y - 1, tileExistType.SameType))
+			else if (flag5)
 			{
 				this.ti.setWall(x, y, 7);
 				this.ti.setWallTop(x, y + 1, 23);
@@ -152,9 +160,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.W);
 			}
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		else if (!flag && !flag2 && flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 0);
 				this.ti.setWallTop(x, y + 1, 8);
@@ -177,9 +185,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.M);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 9);
@@ -190,7 +198,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.All);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 5);
 				this.ti.setWallTop(x, y + 1, 29);
@@ -201,7 +209,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.All);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (!this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType))
+			else if (!flag6 && !flag5)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 45);
@@ -213,9 +221,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 2);
 				this.ti.setWallTop(x, y + 1, 10);
@@ -226,7 +234,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.E);
 				this.ti.setWallOverS(x, y + 1, borderType.E);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 6);
 				this.ti.setWallTop(x, y + 1, 30);
@@ -249,9 +257,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.E);
 			}
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType))
+		if (!flag && flag2 && flag3)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 3);
 				this.ti.setWallTop(x, y + 1, 11);
@@ -262,7 +270,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.W);
 				this.ti.setWallOverS(x, y + 1, borderType.W);
 			}
-			else if (this.ti.WallExist(x - 1, y - 1, tileExistType.SameType))
+			else if (flag5)
 			{
 				this.ti.setWall(x, y, 7);
 				this.ti.setWallTop(x, y + 1, 31);
@@ -285,9 +293,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.W);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType))
+		if (flag && flag2 && flag3 && !flag8 && !flag7)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 13);
@@ -298,7 +306,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.M);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 5);
 				this.ti.setWallTop(x, y + 1, 33);
@@ -321,9 +329,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.EW);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3 && !flag8 && !flag7)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 2);
 				this.ti.setWallTop(x, y + 1, 14);
@@ -334,7 +342,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.M);
 				this.ti.setWallOverS(x, y + 1, borderType.E);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 6);
 				this.ti.setWallTop(x, y + 1, 34);
@@ -357,9 +365,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.E);
 			}
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && flag3 && !flag8 && !flag7)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 3);
 				this.ti.setWallTop(x, y + 1, 15);
@@ -370,7 +378,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.M);
 				this.ti.setWallOverS(x, y + 1, borderType.W);
 			}
-			else if (this.ti.WallExist(x - 1, y - 1, tileExistType.SameType))
+			else if (flag5)
 			{
 				this.ti.setWall(x, y, 7);
 				this.ti.setWallTop(x, y + 1, 35);
@@ -393,9 +401,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.W);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && !flag8 && flag7)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 18);
@@ -406,7 +414,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.W);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+			else if (flag6)
 			{
 				this.ti.setWall(x, y, 5);
 				this.ti.setWallTop(x, y + 1, 38);
@@ -429,9 +437,9 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag8 && !flag7)
 		{
-			if (!this.ti.WallExist(x, y - 1, tileExistType.SameType))
+			if (!flag4)
 			{
 				this.ti.setWall(x, y, 1);
 				this.ti.setWallTop(x, y + 1, 19);
@@ -442,7 +450,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverN(x, y + 1, borderType.E);
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
-			else if (this.ti.WallExist(x - 1, y - 1, tileExistType.SameType))
+			else if (flag5)
 			{
 				this.ti.setWall(x, y, 5);
 				this.ti.setWallTop(x, y + 1, 39);
@@ -465,7 +473,7 @@ public class TileLogic : MonoBehaviour
 				this.ti.setWallOverS(x, y + 1, borderType.All);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+		if (flag && flag2 && !flag3 && flag4 && flag5 && !flag6)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 56);
@@ -476,7 +484,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.None);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+		else if (flag && flag2 && !flag3 && flag4 && !flag5 && flag6)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 57);
@@ -487,7 +495,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.None);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && flag5 && !flag6)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 58);
@@ -498,7 +506,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.All);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && !flag5 && flag6)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 59);
@@ -509,7 +517,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.All);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		if (flag && flag2 && flag3 && flag4 && flag5 && !flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 54);
@@ -520,7 +528,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.W);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && !flag5 && flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 55);
@@ -531,7 +539,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.E);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3 && !flag4 && !flag5 && flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 14);
@@ -542,7 +550,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.E);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && flag3 && !flag4 && flag5 && !flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 15);
@@ -553,7 +561,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.W);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && !flag5 && flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 36);
@@ -564,7 +572,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.W);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && flag5 && !flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 37);
@@ -575,7 +583,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.E);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && flag5 && !flag6 && !flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 52);
@@ -586,7 +594,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && flag2 && flag3 && flag4 && !flag5 && flag6 && !flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 53);
@@ -597,7 +605,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3 && !flag4 && !flag5 && !flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 14);
@@ -608,7 +616,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.E);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && !this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && flag3 && !flag4 && !flag5 && !flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 15);
@@ -619,7 +627,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.W);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3 && flag4 && flag5 && !flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 6);
 			this.ti.setWallTop(x, y + 1, 34);
@@ -630,7 +638,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.E);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && flag3 && flag4 && !flag5 && flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 7);
 			this.ti.setWallTop(x, y + 1, 35);
@@ -641,7 +649,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.W);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3 && flag4 && !flag5 && flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 6);
 			this.ti.setWallTop(x, y + 1, 34);
@@ -652,7 +660,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.E);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && flag3 && flag4 && flag5 && !flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 7);
 			this.ti.setWallTop(x, y + 1, 35);
@@ -663,7 +671,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.W);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && !flag3 && flag4 && flag5 && !flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 5);
 			this.ti.setWallTop(x, y + 1, 38);
@@ -674,7 +682,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.W);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && !flag3 && flag4 && !flag5 && flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 5);
 			this.ti.setWallTop(x, y + 1, 39);
@@ -685,7 +693,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.E);
 			this.ti.setWallOverS(x, y + 1, borderType.All);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && flag3 && flag4 && !flag5 && flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 3);
 			this.ti.setWallTop(x, y + 1, 50);
@@ -696,7 +704,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.W);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && flag3 && flag4 && flag5 && !flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 2);
 			this.ti.setWallTop(x, y + 1, 51);
@@ -707,7 +715,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.M);
 			this.ti.setWallOverS(x, y + 1, borderType.E);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.SameType) && !this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (flag && !flag2 && !flag3 && flag4 && !flag5 && flag6 && flag7 && !flag8)
 		{
 			this.ti.setWall(x, y, 6);
 			this.ti.setWallTop(x, y + 1, 22);
@@ -718,7 +726,7 @@ public class TileLogic : MonoBehaviour
 			this.ti.setWallOverN(x, y + 1, borderType.None);
 			this.ti.setWallOverS(x, y + 1, borderType.E);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.SameType) && this.ti.WallExist(x - 1, y, tileExistType.SameType) && !this.ti.WallExist(x, y + 1, tileExistType.SameType) && this.ti.WallExist(x, y - 1, tileExistType.SameType) && this.ti.WallExist(x - 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x + 1, y - 1, tileExistType.SameType) && !this.ti.WallExist(x - 1, y + 1, tileExistType.SameType) && this.ti.WallExist(x + 1, y + 1, tileExistType.SameType))
+		else if (!flag && flag2 && !flag3 && flag4 && flag5 && !flag6 && !flag7 && flag8)
 		{
 			this.ti.setWall(x, y, 7);
 			this.ti.setWallTop(x, y + 1, 23);
@@ -956,7 +964,15 @@ public class TileLogic : MonoBehaviour
 
 	public void SetupShadows(int x, int y)
 	{
-		if (!this.ti.WallExist(x + 1, y, tileExistType.Shadow) && !this.ti.WallExist(x, y - 1, tileExistType.Shadow) && !this.ti.WallExist(x + 1, y - 1, tileExistType.Shadow))
+		bool flag = this.ti.WallExist(x + 1, y, tileExistType.Shadow);
+		bool flag2 = this.ti.WallExist(x - 1, y, tileExistType.Shadow);
+		bool flag3 = this.ti.WallExist(x, y + 1, tileExistType.Shadow);
+		bool flag4 = this.ti.WallExist(x, y - 1, tileExistType.Shadow);
+		bool flag5 = this.ti.WallExist(x - 1, y - 1, tileExistType.Shadow);
+		bool flag6 = this.ti.WallExist(x + 1, y - 1, tileExistType.Shadow);
+		bool flag7 = this.ti.WallExist(x - 1, y + 1, tileExistType.Shadow);
+		bool flag8 = this.ti.WallExist(x + 1, y + 1, tileExistType.Shadow);
+		if (!flag && !flag4 && !flag6)
 		{
 			this.ti.setShadow(x + 1, y, 9);
 			TileData tileData = this.ti.tileArray[x, y];
@@ -965,11 +981,11 @@ public class TileLogic : MonoBehaviour
 				this.ti.setShadow(x + 1, y, 28);
 			}
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.Shadow) && this.ti.WallExist(x, y - 1, tileExistType.Shadow))
+		if (!flag && flag4)
 		{
 			this.ti.setShadow(x + 1, y, 7);
 		}
-		if (!this.ti.WallExist(x + 1, y + 1, tileExistType.Shadow) && !this.ti.WallExist(x + 1, y, tileExistType.Shadow) && !this.ti.WallExist(x, y + 1, tileExistType.Shadow))
+		if (!flag8 && !flag && !flag3)
 		{
 			TileData tileData2 = this.ti.tileArray[x, y];
 			this.ti.setShadow(x + 1, y + 1, 10);
@@ -978,31 +994,31 @@ public class TileLogic : MonoBehaviour
 				this.ti.setShadow(x + 1, y + 1, 29);
 			}
 		}
-		if (this.ti.WallExist(x + 1, y + 1, tileExistType.Shadow) && !this.ti.WallExist(x + 1, y, tileExistType.Shadow))
+		if (flag8 && !flag)
 		{
 			this.ti.setShadow(x + 1, y + 1, 10);
 		}
-		if (!this.ti.WallExist(x, y + 1, tileExistType.Shadow) && this.ti.WallExist(x - 1, y, tileExistType.Shadow))
+		if (!flag3 && flag2)
 		{
 			this.ti.setShadow(x, y + 1, 5);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.Shadow) && !this.ti.WallExist(x, y + 1, tileExistType.Shadow) && !this.ti.WallExist(x - 1, y, tileExistType.Shadow))
+		if (flag && !flag3 && !flag2)
 		{
 			this.ti.setShadow(x, y + 1, 11);
 		}
-		if (!this.ti.WallExist(x - 1, y, tileExistType.Shadow) && !this.ti.WallExist(x, y + 1, tileExistType.Shadow))
+		if (!flag2 && !flag3)
 		{
 			this.ti.setShadow(x, y + 1, 11);
 		}
-		if (this.ti.WallExist(x - 1, y + 1, tileExistType.Shadow) && !this.ti.WallExist(x, y + 1, tileExistType.Shadow))
+		if (flag7 && !flag3)
 		{
 			this.ti.setShadow(x, y + 1, 12);
 		}
-		if (!this.ti.WallExist(x + 1, y, tileExistType.Shadow) && this.ti.WallExist(x + 1, y - 1, tileExistType.Shadow))
+		if (!flag && flag6)
 		{
 			this.ti.setShadow(x + 1, y, 12);
 		}
-		if (this.ti.WallExist(x + 1, y, tileExistType.Shadow) && this.ti.WallExist(x + 1, y + 1, tileExistType.Shadow) && !this.ti.WallExist(x, y + 1, tileExistType.Shadow))
+		if (flag && flag8 && !flag3)
 		{
 			this.ti.setShadow(x + 1, y + 1, 30);
 		}

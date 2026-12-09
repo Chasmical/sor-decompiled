@@ -59,9 +59,12 @@ namespace Google2u
 			"Intro_2", "Intro_3", "Intro_4", "Intro_5", "Intro_6", "Intro_7", "Intro_8", "Intro_9", "Intro_10", "Intro_11",
 			"CompletedAllLevels", "CompletedAllLevels2", "CompletedAllLevels3", "CompletedAllLevelsDemo", "CompletedAllLevelsDemo2", "CompletedAllLevelsDemo3", "NEWSTUFF", "Tut_TranquilizedResistanceLeader", "Tut_RockedResistanceLeader", "Tut_BananaPeeledResistanceLeader",
 			"Tut_DidntTakeLaserDamage", "Tut_BlewUpTV", "NA_OnlyCannibalizeGivesHealth", "NA_CannibalizeFull", "ResistanceLeaderGiveTutorialHB", "Cannibal_Interact_1", "Assassin_Interact_1", "Businessman_Interact_1", "Comedian_Interact_1", "NA_LetGoSlave",
-			"NA_LetGoLowHealth", "Zombie_CantSpeakEnglish", "Zombie_NonEnglish", "NA_CantSpeakEnglish", "Zombie_CantUseGuns", "Zombie_InteractB_1", "NA_BloodTappedOut", "Businessman_DrugsTooWeak", "Soldier_Joined", "NA_CantUseCigaretteLighter",
-			"Sign_Park", "Sign_Park2", "Sign_Park3", "NA_CantTossAnotherCoin", "NA_HealthFullCantUseItem", "Werewolf_CantTransformWerewolf", "Soldier_WontJoinB", "NA_SlaveInteraction", "NA_Mutiny", "NA_NeedsRecharge",
-			"NA_GivingQuestItemSlave", "NA_CantPath", "NA_CantUseGuns", "NA_CantUseWeapons", "NA_CantUseWeapons2", "Blorg", "Blaa", "uytuytuyt"
+			"NA_LetGoLowHealth", "Zombie_CantSpeakEnglish", "Zombie_NonEnglish", "NA_CantSpeakEnglish", "NA_CantOperatePoliceBox", "Cop2_Strike1", "Cop2_Strike2", "Cop2_Interact_1", "Cop2_Interact_2", "Cop2_Interact_3",
+			"Cop2_Interact_4", "Cop2_Interact_5", "Cop2_InteractB_1", "Zombie_CantUseGuns", "Zombie_InteractB_1", "NA_BloodTappedOut", "Businessman_DrugsTooWeak", "Soldier_Joined", "NA_CantUseCigaretteLighter", "Sign_Park",
+			"Sign_Park2", "Sign_Park3", "NA_CantTossAnotherCoin", "NA_HealthFullCantUseItem", "Werewolf_CantTransformWerewolf", "Soldier_WontJoinB", "NA_SlaveInteraction", "NA_Mutiny", "NA_NeedsRecharge", "NA_GivingQuestItemSlave",
+			"NA_CantPath", "NA_CantUseGuns", "NA_CantUseWeapons", "NA_CantUseWeapons2", "Bouncer_CanKeepWeaponsSafe", "AlarmAlreadyActive", "CantUseAlarmButton", "Mafia_Mug", "Mafia_CopsNearby", "NA_OfferingMustBeInBuilding",
+			"UpperCruster_Interact_1", "UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5", "UpperCruster_FleeDanger_1",
+			"UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -648,6 +651,15 @@ namespace Google2u
 			Zombie_CantSpeakEnglish,
 			Zombie_NonEnglish,
 			NA_CantSpeakEnglish,
+			NA_CantOperatePoliceBox,
+			Cop2_Strike1,
+			Cop2_Strike2,
+			Cop2_Interact_1,
+			Cop2_Interact_2,
+			Cop2_Interact_3,
+			Cop2_Interact_4,
+			Cop2_Interact_5,
+			Cop2_InteractB_1,
 			Zombie_CantUseGuns,
 			Zombie_InteractB_1,
 			NA_BloodTappedOut,
@@ -669,9 +681,30 @@ namespace Google2u
 			NA_CantUseGuns,
 			NA_CantUseWeapons,
 			NA_CantUseWeapons2,
-			Blorg,
-			Blaa,
-			uytuytuyt
+			Bouncer_CanKeepWeaponsSafe,
+			AlarmAlreadyActive,
+			CantUseAlarmButton,
+			Mafia_Mug,
+			Mafia_CopsNearby,
+			NA_OfferingMustBeInBuilding,
+			UpperCruster_Interact_1,
+			UpperCruster_Interact_2,
+			UpperCruster_Interact_3,
+			UpperCruster_Interact_4,
+			UpperCruster_FleeBattle_1,
+			UpperCruster_FleeBattle_2,
+			UpperCruster_FleeBattle_3,
+			UpperCruster_FleeBattle_4,
+			UpperCruster_FleeBattle_5,
+			UpperCruster_FleeDanger_1,
+			UpperCruster_FleeDanger_2,
+			UpperCruster_FleeDanger_3,
+			UpperCruster_FleeDanger_4,
+			UpperCruster_FleeDanger_5,
+			Mafia_Interact_1,
+			Mafia_Interact_2,
+			Mafia_Interact_3,
+			Mafia_Interact_4
 		}
 	}
 }

@@ -1357,10 +1357,23 @@ public class Relationships : MonoBehaviour
 			{
 			}
 		}
-		if (this.agent.agentName == "Bouncer" && otherAgent.startingChunk == this.agent.startingChunk && otherAgent.ownerID > 0)
+		if (this.agent.agentName == "Mafia" && otherAgent.agentName == "Mafia")
 		{
 			this.SetRelInitial(otherAgent, "Aligned");
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+		}
+		if (this.agent.agentName == "Bouncer" && otherAgent.startingChunk == this.agent.startingChunk)
+		{
+			if (otherAgent.ownerID > 0)
+			{
+				this.SetRelInitial(otherAgent, "Aligned");
+				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+			}
+			else if (otherAgent.prisoner == 0)
+			{
+				this.SetRelInitial(otherAgent, "Friendly");
+				otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
+			}
 		}
 		if (this.agent.agentName == "Guard" && otherAgent.startingChunk == this.agent.startingChunk && otherAgent.ownerID > 0)
 		{
@@ -1920,6 +1933,25 @@ public class Relationships : MonoBehaviour
 		}
 	}
 
+	public void LeavePartyAfterSeconds(float mySeconds)
+	{
+		base.StartCoroutine(this.LeavePartyAfterSeconds2(mySeconds));
+	}
+
+	private IEnumerator LeavePartyAfterSeconds2(float mySeconds)
+	{
+		yield return new WaitForSeconds(mySeconds);
+		this.agent.job = string.Empty;
+		this.agent.jobCode = jobType.None;
+		this.agent.jobBig = string.Empty;
+		this.agent.jobBigCode = jobType.None;
+		this.agent.SetFollowing(null);
+		this.agent.SetEmployer(null);
+		this.agent.SetTraversable(string.Empty);
+		this.agent.killsForEmployer = 0;
+		yield break;
+	}
+
 	public void GetRelationship2(Agent otherAgent, Relationship[] arrayToFill)
 	{
 		for (int i = 0; i < this.RelList.Count; i++)
@@ -1950,7 +1982,7 @@ public class Relationships : MonoBehaviour
 			relationship.LOS360CheckResult = false;
 			if ((!otherAgent.invisible || relationship.sawBecomeHidden) && !otherAgent.ghost && (!otherAgent.underBox || relationship.sawUnderBox || otherAgent.walking) && this.agent.movement.InVisionBoundsAgent(otherAgent))
 			{
-				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && otherAgent.curOwnerTile == this.agent.ownerID && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.objectMult.modProtectsProperty != 0 && otherAgent.curOwnerTile == this.agent.ownerID && otherAgent.curChunk == this.agent.startingChunk) || otherAgent.frozen || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.dead || this.agent.followingNum == otherAgent.agentID))
+				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && otherAgent.curOwnerTile == this.agent.ownerID && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.objectMult.modProtectsProperty != 0 && otherAgent.curOwnerTile == this.agent.ownerID && otherAgent.curChunk == this.agent.startingChunk) || otherAgent.frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.dead || this.agent.followingNum == otherAgent.agentID))
 				{
 					relationship.distance = Vector2.Distance(this.agent.curPosition, otherAgent.curPosition);
 					if (relationship.distance < this.agent.LOSRange / otherAgent.hardToSeeFromDistance)
@@ -2039,7 +2071,7 @@ public class Relationships : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.objectMult.modProtectsProperty == 2 && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost)
+			if ((this.agent.objectMult.modProtectsProperty == 2 || (this.agent.gangLeader && !this.agent.hasMugged)) && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || this.agent.answeringDoor)
 				{
@@ -2055,9 +2087,19 @@ public class Relationships : MonoBehaviour
 			}
 			else if (this.agent.justWarnedID == otherAgent.agentID)
 			{
-				if (this.agent.talkText != null && (this.agent.talkText.myText.text == this.gc.nameDB.GetName(this.agent.agentName + "_AnnoyedGetOut", "Dialogue") || this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_AnnoyedGetOut", "Dialogue")))
+				if (this.agent.talkText != null)
 				{
-					this.agent.Say(string.Empty);
+					if (this.agent.gangLeader)
+					{
+						if (this.agent.talkText.myText.text == this.gc.nameDB.GetName(this.agent.agentName + "_Mug", "Dialogue") || this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_Mug", "Dialogue"))
+						{
+							this.agent.Say(string.Empty);
+						}
+					}
+					else if (this.agent.talkText.myText.text == this.gc.nameDB.GetName(this.agent.agentName + "_AnnoyedGetOut", "Dialogue") || this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_AnnoyedGetOut", "Dialogue"))
+					{
+						this.agent.Say(string.Empty);
+					}
 				}
 				this.agent.justWarnedID = -1;
 			}
@@ -2331,23 +2373,72 @@ public class Relationships : MonoBehaviour
 		relStatus relTypeCode = myRelationship.relTypeCode;
 		TileData curTileData = otherAgent.curTileData;
 		bool flag = false;
-		if ((relTypeCode == relStatus.Neutral || relTypeCode == relStatus.Annoyed) && this.agent.ownerID != 0 && ((curTileData.owner == this.agent.ownerID && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
+		if (this.agent.gangLeader && this.agent.doingMugging != 0 && otherAgent.agentID != this.agent.doingMugging)
 		{
-			if (!otherAgent.inventory.HasItem("PropertyDeed"))
+			return;
+		}
+		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.gangLeader)) && ((this.agent.ownerID != 0 && ((curTileData.owner == this.agent.ownerID && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang))) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f))
+		{
+			bool flag2 = true;
+			bool flag3 = false;
+			if (!otherAgent.inventory.HasItem("PropertyDeed") || this.agent.gangLeader)
 			{
-				if (relTypeCode != relStatus.Annoyed)
+				if (!this.agent.gangLeader)
 				{
-					this.SetRel(otherAgent, "Annoyed");
+					if (relTypeCode != relStatus.Annoyed)
+					{
+						this.SetRel(otherAgent, "Annoyed");
+					}
+					if (myRelationship.relStrikes != 2)
+					{
+						myRelationship.relStrikes = 2;
+					}
+					this.gc.spawnerMain.SpawnDanger(this.agent, "Targeted", "AnnoyedAgent", otherAgent);
 				}
-				if (myRelationship.relStrikes != 2)
+				else
 				{
-					myRelationship.relStrikes = 2;
+					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+					{
+						this.gc.playerAgentList[i].gangMugging = this.agent.gang;
+					}
+					for (int j = 0; j < this.agent.gangMembers.Count; j++)
+					{
+						Agent agent = this.agent.gangMembers[j];
+						agent.objectMult.SetGangMugging();
+						if (agent.gang == this.agent.gang)
+						{
+							if (agent.agentID != this.agent.agentID)
+							{
+								agent.SetFollowing(this.agent);
+							}
+							if (agent.someoneInteracting)
+							{
+								flag2 = false;
+								flag3 = true;
+							}
+						}
+					}
 				}
-				this.gc.spawnerMain.SpawnDanger(this.agent, "Targeted", "AnnoyedAgent", otherAgent);
-				myRelationship.annoyedCountdown -= 0.1f;
-				if (!this.agent.SomeoneSaying("AnnoyedGetOut") && this.agent.listeningToAgentsJoke == null && this.agent.mostRecentGoalCode != goalType.DoNothing)
+				if (flag2)
 				{
-					this.agent.SayDialogue("AnnoyedGetOut");
+					if (myRelationship.annoyedCountdown > 0f)
+					{
+						myRelationship.annoyedCountdown -= 0.1f;
+					}
+					if (this.agent.listeningToAgentsJoke == null && this.agent.mostRecentGoalCode != goalType.DoNothing)
+					{
+						if (this.agent.gangLeader)
+						{
+							if (!this.agent.SomeoneSaying("Mug") && myRelationship.annoyedCountdown > 0f)
+							{
+								this.agent.SayDialogue("Mug");
+							}
+						}
+						else if (!this.agent.SomeoneSaying("AnnoyedGetOut"))
+						{
+							this.agent.SayDialogue("AnnoyedGetOut");
+						}
+					}
 				}
 				this.agent.cantSleep = true;
 				if (this.protectOwnedNoiseNum == 0)
@@ -2367,11 +2458,60 @@ public class Relationships : MonoBehaviour
 				{
 					this.agent.canWarnBestDist = myRelationship.distance;
 					this.agent.canWarn = otherAgent;
+					if (this.agent.gangLeader)
+					{
+						this.agent.doingMugging = otherAgent.agentID;
+					}
 					this.agent.justWarnedID = otherAgent.agentID;
 					if (myRelationship.annoyedCountdown <= 0f && this.agent.listeningToAgentsJoke == null)
 					{
-						this.SetRelHate(otherAgent, 5);
-						this.agent.SetJustHitByAgent(otherAgent);
+						bool flag4 = true;
+						if (this.agent.gangLeader)
+						{
+							if (this.EnforcerCheck() != null)
+							{
+								flag4 = false;
+								if (myRelationship.annoyedCountdown != -5f)
+								{
+									this.agent.SayDialogue("CopsNearby");
+									myRelationship.annoyedCountdown = -5f;
+								}
+							}
+							if (flag3)
+							{
+								flag4 = false;
+							}
+						}
+						if (flag4)
+						{
+							this.agent.Say(string.Empty);
+							this.SetRelHate(otherAgent, 5);
+							if (this.agent.gangLeader)
+							{
+								for (int k = 0; k < this.agent.gangMembers.Count; k++)
+								{
+									if (this.agent.gangMembers[k] != this.agent)
+									{
+										this.agent.gangMembers[k].relationships.SetRelHate(otherAgent, 5);
+									}
+									this.agent.gangMembers[k].hasMugged = true;
+								}
+								for (int l = 0; l < this.agent.gc.playerAgentList.Count; l++)
+								{
+									this.agent.gc.playerAgentList[l].gangMugging = 0;
+								}
+								this.agent.objectMult.SetGangMuggingOff();
+								this.agent.doingMugging = 0;
+								if (myRelationship.hasLOS360)
+								{
+									this.agent.SetJustHitByAgent(otherAgent);
+								}
+							}
+							else
+							{
+								this.agent.SetJustHitByAgent(otherAgent);
+							}
+						}
 					}
 				}
 			}
@@ -2386,9 +2526,19 @@ public class Relationships : MonoBehaviour
 		}
 		if (flag && this.agent.justWarnedID == otherAgent.agentID)
 		{
-			if (this.agent.talkText != null && (this.agent.talkText.myText.text == this.gc.nameDB.GetName(this.agent.agentName + "_AnnoyedGetOut", "Dialogue") || this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_AnnoyedGetOut", "Dialogue")))
+			if (this.agent.talkText != null)
 			{
-				this.agent.Say(string.Empty);
+				if (this.agent.gangLeader)
+				{
+					if (this.agent.talkText.myText.text == this.gc.nameDB.GetName(this.agent.agentName + "_Mug", "Dialogue") || this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_Mug", "Dialogue"))
+					{
+						this.agent.Say(string.Empty);
+					}
+				}
+				else if (this.agent.talkText.myText.text == this.gc.nameDB.GetName(this.agent.agentName + "_AnnoyedGetOut", "Dialogue") || this.agent.talkText.myText.text == this.gc.nameDB.GetName("NA_AnnoyedGetOut", "Dialogue"))
+				{
+					this.agent.Say(string.Empty);
+				}
 			}
 			this.agent.justWarnedID = -1;
 		}

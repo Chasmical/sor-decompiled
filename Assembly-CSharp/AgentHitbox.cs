@@ -1734,11 +1734,11 @@ public class AgentHitbox : MonoBehaviour
 						this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + this.agent.playerDir));
 						if (this.agent.inventory.defaultArmorHead.behindHair && !this.notHairStyle2)
 						{
-							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z + 1.5E-06f);
+							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z + 1E-06f);
 						}
 						else
 						{
-							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 1E-06f);
+							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 2E-06f);
 						}
 						if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 						{
@@ -1759,11 +1759,11 @@ public class AgentHitbox : MonoBehaviour
 					this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + this.agent.playerDir));
 					if (this.agent.inventory.equippedArmorHead.behindHair && !this.notHairStyle2)
 					{
-						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z + 1.5E-06f);
+						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z + 1E-06f);
 					}
 					else
 					{
-						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 1E-06f);
+						this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z - 2E-06f);
 					}
 					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
 					{
@@ -2164,6 +2164,13 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.ChangeHitBox("Normal");
 		}
+		if (this.agent.frozen)
+		{
+			this.headAnim.speed = 0f;
+			this.bodyAnim.speed = 0f;
+			this.armsAnim.speed = 0f;
+			this.legsAnim.speed = 0f;
+		}
 		if (num3 == 0 && this.wholeBodyMode == 1 && this.agent.interactingAgent != null)
 		{
 			this.agent.StopInteraction();
@@ -2405,7 +2412,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 				if (this.agent.inventory.defaultArmorHead.behindHair && !this.notHairStyle2)
 				{
-					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z + 1.5E-06f);
+					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z + 1E-06f);
 				}
 				else
 				{
@@ -2456,7 +2463,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 				if (this.agent.inventory.defaultArmorHead.behindHair && !this.notHairStyle2)
 				{
-					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z + 1.5E-06f);
+					this.headPieceWB.transform.position = new Vector3(this.headPieceWBTr.position.x, this.headPieceWBTr.position.y, this.hairWBTR.position.z + 1E-06f);
 				}
 				else
 				{

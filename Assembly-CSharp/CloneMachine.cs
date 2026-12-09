@@ -243,6 +243,8 @@ public class CloneMachine : ObjectReal
 			if (this.gc.level4Ready)
 			{
 				list.Add("UpperCruster");
+				list.Add("Mafia");
+				list.Add("Cop2");
 			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}

@@ -140,6 +140,7 @@ public class FireballSpitter : ObjectReal
 			{
 			}
 		}
+		base.StartCoroutine(base.SpawnObjectAgentAtStart());
 	}
 
 	public void SetupDanger()
@@ -508,7 +509,7 @@ public class FireballSpitter : ObjectReal
 
 	public void SpitFireball(int bulletNetID)
 	{
-		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Fireball", this);
+		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fireball, this);
 		this.gc.audioHandler.Play(this, "SpitFireball");
 		float num = 0f;
 		string direction = this.direction;

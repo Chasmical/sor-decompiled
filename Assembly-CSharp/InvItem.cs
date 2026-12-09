@@ -727,6 +727,14 @@ public class InvItem : IComparable<InvItem>
 			this.behindHair = false;
 			this.cantShowHair = true;
 			break;
+		case "Cop2Hat":
+			this.LoadItemSprite("Cop2Hat");
+			this.itemType = "Wearable";
+			this.isArmorHead = true;
+			this.permanentHeadPiece = true;
+			this.behindHair = false;
+			this.cantShowHair = true;
+			break;
 		case "DoctorHeadLamp":
 			this.LoadItemSprite("DoctorHeadLamp");
 			this.itemType = "Wearable";
@@ -734,6 +742,14 @@ public class InvItem : IComparable<InvItem>
 			this.permanentHeadPiece = true;
 			this.behindHair = false;
 			this.cantShowHair = false;
+			break;
+		case "Fedora":
+			this.LoadItemSprite("Fedora");
+			this.itemType = "Wearable";
+			this.isArmorHead = true;
+			this.permanentHeadPiece = true;
+			this.behindHair = false;
+			this.cantShowHair = true;
 			break;
 		case "FireproofSuit":
 			this.LoadItemSprite("FireproofSuit");

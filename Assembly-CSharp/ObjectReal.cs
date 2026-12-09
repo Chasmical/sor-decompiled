@@ -96,6 +96,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool beingAttacked;
 
+	public Vector3 particleStoppingPoint;
+
 	public bool destroyedSimpleObject;
 
 	public bool objectWall;
@@ -336,6 +338,10 @@ public class ObjectReal : PlayfieldObject
 		if (this.hasUpdate)
 		{
 			this.gc.objectRealListUpdate.Add(this);
+		}
+		if (this.animates)
+		{
+			this.gc.objectRealListAnimatedSprite.Add(this);
 		}
 		if (this.hasLateUpdate)
 		{
@@ -758,7 +764,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (num > 0)
 				{
-					if (damagerObject.bulletType == "GhostBlaster")
+					if (damagerObject.bulletType == bulletStatus.GhostBlaster)
 					{
 						this.objectSprite.Flash("GhostBlaster");
 					}
@@ -780,7 +786,7 @@ public class ObjectReal : PlayfieldObject
 						this.lastHitByAgent.objectMult.CallCmdDamageObject(this.objectNetID, num);
 						if (this.damageImmediateOnClient)
 						{
-							this.DamagedObject(damagerObject, this.damageTotal);
+							this.DamagedObject(damagerObject, (float)num);
 						}
 						if ((float)num + this.damageTotal >= (float)this.damageThreshold && !this.dontDestroyImmediateOnClient)
 						{
@@ -1227,6 +1233,16 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public void ChangeSpriteByID(int newSpriteID)
+	{
+		this.spr.SetSprite(newSpriteID);
+		if (this.objectSprite.curHighlight[0] != "Off" || this.objectSprite.curHighlight[1] != "Off" || this.objectSprite.curHighlight[2] != "Off" || this.objectSprite.curHighlight[3] != "Off")
+		{
+			this.objectSprite.RefreshRenderer();
+			this.RefreshShader();
+		}
+	}
+
 	public void SpawnParticleEffect(string effectType, Vector3 particlePosition)
 	{
 		this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, 0f).GetComponent<ParticleEffect>();
@@ -1573,6 +1589,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealList.Remove(this);
 		this.gc.objectRealListActive.Remove(this);
 		this.gc.objectRealListAnimator.Remove(this);
+		this.gc.objectRealListAnimatedSprite.Remove(this);
 		this.gc.objectRealListUpdate.Remove(this);
 		this.gc.quests.RemoveObjectFromQuestLists(this);
 		if (this.graphUpdateScene.GetBounds().center != Vector3.zero)
@@ -1590,6 +1607,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealList.Remove(this);
 		this.gc.objectRealListActive.Remove(this);
 		this.gc.objectRealListAnimator.Remove(this);
+		this.gc.objectRealListAnimatedSprite.Remove(this);
 		this.gc.objectRealListUpdate.Remove(this);
 		this.gc.quests.RemoveObjectFromQuestLists(this);
 		if (this.graphUpdateScene.GetBounds().size != Vector3.zero)
@@ -1983,6 +2001,14 @@ public class ObjectReal : PlayfieldObject
 			{
 				agent.pathfindingAI.rePath = true;
 			}
+		}
+	}
+
+	public void Say(string myMessage)
+	{
+		if (!this.destroying && !this.destroyed)
+		{
+			this.gc.spawnerMain.SpawnTalkText(this, this.gc.nameDB.GetName(myMessage, "Dialogue"), false);
 		}
 	}
 

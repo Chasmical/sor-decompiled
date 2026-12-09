@@ -631,6 +631,8 @@ public class CharacterCreation : MonoBehaviour
 		if (this.gc.level4Ready)
 		{
 			this.bodyTypes.Add("UpperCruster");
+			this.bodyTypes.Add("Mafia");
+			this.bodyTypes.Add("Cop2");
 		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
@@ -664,6 +666,8 @@ public class CharacterCreation : MonoBehaviour
 		if (this.gc.level4Ready)
 		{
 			this.bodyTypes.Add("G_UpperCruster");
+			this.bodyTypes.Add("G_Mafia");
+			this.bodyTypes.Add("G_Cop2");
 		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");
@@ -805,6 +809,8 @@ public class CharacterCreation : MonoBehaviour
 		this.startingHeadPieces.Add("Sunglasses");
 		this.startingHeadPieces.Add("HackerGlasses");
 		this.startingHeadPieces.Add("ThiefHat");
+		this.startingHeadPieces.Add("Fedora");
+		this.startingHeadPieces.Add("Cop2Hat");
 	}
 
 	private IEnumerator JustOpenedYield()

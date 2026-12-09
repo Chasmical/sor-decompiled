@@ -548,7 +548,7 @@ public class FireHydrant : ObjectReal
 			if (this.timeSinceLastBullet <= 0f)
 			{
 				this.timeSinceLastBullet = 0.05f;
-				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Water", this);
+				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Water, this);
 				float num = 0f;
 				string direction = this.direction;
 				switch (direction)

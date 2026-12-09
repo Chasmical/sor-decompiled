@@ -4,6 +4,8 @@ using UnityEngine.Networking;
 
 public class PoliceBox : ObjectReal
 {
+	public bool hackedParameters;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -18,6 +20,7 @@ public class PoliceBox : ObjectReal
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.electronic = true;
+		base.NetworkfireProof = true;
 	}
 
 	protected override void Start()
@@ -58,12 +61,12 @@ public class PoliceBox : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("HackerFunction");
+			this.buttons.Add("HackTeleporterParameters");
 		}
 		else if (this.interactingAgent.inventory.HasItem("Wrench"))
 		{
 			this.buttons.Add("UseWrenchToDeactivate");
-			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -20");
 		}
 		else
 		{
@@ -79,6 +82,12 @@ public class PoliceBox : ObjectReal
 			if (buttonText == "UseWrenchToDeactivate")
 			{
 				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+				return;
+			}
+			if (buttonText == "HackTeleporterParameters")
+			{
+				this.HackTeleporterParameters(this.interactingAgent);
+				base.StopInteraction();
 				return;
 			}
 		}
@@ -100,13 +109,20 @@ public class PoliceBox : ObjectReal
 
 	public override void FinishedOperating()
 	{
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null)
+		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			if (invItemName == "Wrench")
+			base.ShowObjectButtons();
+		}
+		else
+		{
+			string invItemName = this.operatingItem.invItemName;
+			if (invItemName != null)
 			{
-				this.UseWrenchToDeactivate();
-				base.StopInteraction();
+				if (invItemName == "Wrench")
+				{
+					this.UseWrenchToDeactivate();
+					base.StopInteraction();
+				}
 			}
 		}
 	}
@@ -116,7 +132,7 @@ public class PoliceBox : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.MakeNonFunctional(this.interactingAgent);
-			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
+			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 20);
 			this.interactingAgent.skillPoints.AddPoints("TamperPoliceBoxPoints");
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 		}
@@ -128,15 +144,16 @@ public class PoliceBox : ObjectReal
 		}
 	}
 
-	public void HackerFunction(Agent causerAgent)
+	public void HackTeleporterParameters(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
 		{
 			base.Networkhackable = false;
+			this.hackedParameters = true;
 		}
 		else
 		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "HackerFunction");
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "HackTeleporterParameters");
 		}
 	}
 
@@ -169,12 +186,26 @@ public class PoliceBox : ObjectReal
 		}
 		string text = "Cop2";
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "PoliceBox", causerAgent);
-		if (criminal != null)
+		if (this.hackedParameters)
+		{
+			agent.statusEffects.ChangeHealth(-200f);
+		}
+		else if (criminal != null)
 		{
 			agent.investigationTarget = criminal;
 			agent.investigatePosition = criminal.tr.position;
 			agent.SetDefaultGoal("Investigate");
 			agent.investigation = 1;
+			agent.relationships.SetRelHate(criminal, 5);
+			criminal.relationships.SetRelHate(agent, 5);
+			agent.inventory.AddRandWeapon();
+		}
+		else if (causerAgent != null && causerAgent.isPlayer != 0)
+		{
+			agent.relationships.StartCoroutine(agent.relationships.joinPartyDelay(causerAgent, "HireAsProtection"));
+			agent.relationships.LeavePartyAfterSeconds(10f);
+			agent.SetDefaultGoal("Investigate");
+			agent.investigation = 5;
 		}
 	}
 

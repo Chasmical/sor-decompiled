@@ -25,5 +25,6 @@ public enum goalType
 	Cinematic,
 	Guard,
 	WanderInOwnedProperty,
-	WanderFar
+	WanderFar,
+	Dance
 }

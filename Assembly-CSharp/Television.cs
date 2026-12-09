@@ -5,9 +5,17 @@ using UnityEngine.Networking;
 
 public class Television : ObjectReal
 {
+	public bool doAnimate;
+
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private bool isHighVolume;
 
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -25,6 +33,32 @@ public class Television : ObjectReal
 		this.electronic = true;
 		this.animates = true;
 		this.hasUpdate = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		base.StartCoroutine(this.SetAnimationFrames());
+	}
+
+	private IEnumerator SetAnimationFrames()
+	{
+		while (this.direction == string.Empty)
+		{
+			yield return null;
+		}
+		if (this.direction != "N")
+		{
+			this.doAnimate = true;
+			string text = string.Empty;
+			if (this.direction == "E" || this.direction == "W")
+			{
+				text = this.direction;
+			}
+			this.animateSpriteID = this.spr.GetSpriteIdByName("Television" + text);
+			this.animateSpriteID2 = this.spr.GetSpriteIdByName("Television" + text + "2");
+		}
+		yield break;
 	}
 
 	public override void InteractFar(Agent agent)
@@ -215,23 +249,20 @@ public class Television : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
+		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				string text = string.Empty;
-				if (this.direction == "E" || this.direction == "W")
+				if (this.animationFrame == 0 && this.functional)
 				{
-					text = this.direction;
-				}
-				if (this.spr.CurrentSprite.name == "Television" + text && this.functional)
-				{
-					base.ChangeSprite("Television" + text + "2");
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
 				}
 				else
 				{
-					base.ChangeSprite("Television" + text);
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
 				}
 				this.animationCountdown = 0.1f;
 			}
@@ -240,7 +271,10 @@ public class Television : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		this.AnimationSequence();
+		if (this.doAnimate)
+		{
+			this.AnimationSequence();
+		}
 	}
 
 	private void UNetVersion()

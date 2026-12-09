@@ -20,6 +20,12 @@ public class RandomLights
 		component.CreateRandomElement(randomList, "BlueLight", 1);
 		component.CreateRandomElement(randomList, "PurpleLight", 1);
 		component.CreateRandomElement(randomList, "CyanLight", 1);
+		randomList = component.CreateRandomList("DanceFloorLight", "Lights", string.Empty);
+		component.CreateRandomElement(randomList, "RedLight", 1);
+		component.CreateRandomElement(randomList, "PinkLight", 1);
+		component.CreateRandomElement(randomList, "BlueLight", 1);
+		component.CreateRandomElement(randomList, "PurpleLight", 1);
+		component.CreateRandomElement(randomList, "CyanLight", 1);
 		randomList = component.CreateRandomList("CasinoLight", "Lights", string.Empty);
 		component.CreateRandomElement(randomList, "RedLight", 1);
 		component.CreateRandomElement(randomList, "PinkLight", 1);

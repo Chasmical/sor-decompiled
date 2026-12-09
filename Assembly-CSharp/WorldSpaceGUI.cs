@@ -119,6 +119,8 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public Transform worldSpaceGUIAltScalerTR;
 
+	public float previousZoomFactor;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -1244,6 +1246,7 @@ public class WorldSpaceGUI : MonoBehaviour
 					invSlot.ExitSlot();
 				}
 			}
+			this.mainGUI.curSelected = null;
 			this.openedChest = false;
 			this.openedChest2 = false;
 			if (!this.gc.loadComplete)
@@ -1344,6 +1347,7 @@ public class WorldSpaceGUI : MonoBehaviour
 					invSlot.ExitSlot();
 				}
 			}
+			this.mainGUI.curSelected = null;
 			this.openedNPCChest = false;
 			if (!this.gc.loadComplete)
 			{
@@ -1441,7 +1445,7 @@ public class WorldSpaceGUI : MonoBehaviour
 				num6 = this.mainGUI.agent.agentCamera.originalCamera.transform.position.y + num8 / 2f - 2.5f;
 				num7 = this.mainGUI.agent.agentCamera.originalCamera.transform.position.y - num8 / 2f + 2.5f;
 			}
-			if (this.agent.agentCamera.previousZoomFactor != this.agent.agentCamera.actualCamera.ZoomFactor)
+			if (this.previousZoomFactor != this.agent.agentCamera.actualCamera.ZoomFactor)
 			{
 				this.worldSpaceGUIScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
 				if (this.agent == this.gc.playerAgent)
@@ -1463,7 +1467,7 @@ public class WorldSpaceGUI : MonoBehaviour
 					this.worldSpaceGUIP4ScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
 				}
 			}
-			this.agent.agentCamera.previousZoomFactor = this.agent.agentCamera.actualCamera.ZoomFactor;
+			this.previousZoomFactor = this.agent.agentCamera.actualCamera.ZoomFactor;
 			if (this.chest.activeSelf && !this.gc.coopMode && !this.gc.fourPlayerMode && this.openedChest)
 			{
 				this.chest.transform.position = new Vector3(num + 0.32f, num2 - 1.48f, -9f);

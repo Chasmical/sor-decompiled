@@ -20,7 +20,15 @@ public class Computer : ObjectReal
 	[SyncVar]
 	public bool canPoison;
 
+	public bool doAnimate;
+
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -43,6 +51,32 @@ public class Computer : ObjectReal
 			base.StartCoroutine(this.DetermineIfCanPoison());
 		}
 		this.hasUpdate = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		base.StartCoroutine(this.SetAnimationFrames());
+	}
+
+	private IEnumerator SetAnimationFrames()
+	{
+		while (this.direction == string.Empty)
+		{
+			yield return null;
+		}
+		if (this.direction != "N")
+		{
+			this.doAnimate = true;
+			string text = string.Empty;
+			if (this.direction == "E" || this.direction == "W")
+			{
+				text = this.direction;
+			}
+			this.animateSpriteID = this.spr.GetSpriteIdByName("Computer" + text);
+			this.animateSpriteID2 = this.spr.GetSpriteIdByName("Computer" + text + "2");
+		}
+		yield break;
 	}
 
 	private IEnumerator DetermineIfCanPoison()
@@ -519,9 +553,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map56 == null)
+			if (Computer.<>f__switch$map54 == null)
 			{
-				Computer.<>f__switch$map56 = new Dictionary<string, int>(9)
+				Computer.<>f__switch$map54 = new Dictionary<string, int>(9)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -535,7 +569,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map56.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map54.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -644,13 +678,15 @@ public class Computer : ObjectReal
 			}
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.spr.CurrentSprite.name == "Computer" + text && this.functional)
+				if (this.animationFrame == 0 && this.functional)
 				{
-					base.ChangeSprite("Computer" + text + "2");
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
 				}
 				else
 				{
-					base.ChangeSprite("Computer" + text);
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
 				}
 				this.animationCountdown = 0.2f;
 			}

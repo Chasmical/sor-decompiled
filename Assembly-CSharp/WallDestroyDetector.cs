@@ -362,7 +362,10 @@ public class WallDestroyDetector : MonoBehaviour
 			this.circleCollider.enabled = false;
 			this.rb.simulated = false;
 			this.rb.Sleep();
-			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+			if (!this.agent.bouncy)
+			{
+				this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+			}
 		}
 	}
 

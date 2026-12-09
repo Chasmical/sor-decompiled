@@ -489,7 +489,7 @@ public class Turret : ObjectReal
 		{
 			this.opponent = ClientScene.FindLocalObject(opponentID).GetComponent<Agent>();
 		}
-		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, "Normal", this);
+		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Normal, this);
 		bullet.movement.RotateToObjectOffset(this.opponent.go);
 		bullet.movement.MoveForwardTransform(0.48f);
 		this.gc.audioHandler.Play(this, "MachineGunFire");

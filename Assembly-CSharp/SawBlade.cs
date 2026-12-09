@@ -42,7 +42,15 @@ public class SawBlade : ObjectReal
 
 	public static List<Agent> recentlyHitAgents;
 
+	public bool doAnimate;
+
+	public int animateSpriteID;
+
+	public int animateSpriteID2;
+
 	private float animationCountdown;
+
+	private int animationFrame;
 
 	protected override void Awake()
 	{
@@ -207,6 +215,23 @@ public class SawBlade : ObjectReal
 			this.SetupDanger();
 		}
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
+		base.StartCoroutine(this.SetAnimationFrames());
+	}
+
+	private IEnumerator SetAnimationFrames()
+	{
+		while (this.direction == string.Empty)
+		{
+			yield return null;
+		}
+		string dir = string.Empty;
+		if (this.direction == "E" || this.direction == "W")
+		{
+			dir = "E";
+		}
+		this.animateSpriteID = this.spr.GetSpriteIdByName("SawBlade" + dir);
+		this.animateSpriteID2 = this.spr.GetSpriteIdByName("SawBlade" + dir + "2");
+		yield break;
 	}
 
 	public void SetupDanger()
@@ -474,20 +499,17 @@ public class SawBlade : ObjectReal
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				string text = string.Empty;
-				if (this.direction == "E" || this.direction == "W")
+				if (this.animationFrame == 0 && this.functional)
 				{
-					text = "E";
-				}
-				if (this.spr.CurrentSprite.name == "SawBlade" + text && this.functional)
-				{
-					base.ChangeSprite("SawBlade" + text + "2");
+					base.ChangeSpriteByID(this.animateSpriteID2);
+					this.animationFrame = 1;
 				}
 				else
 				{
-					base.ChangeSprite("SawBlade" + text);
+					base.ChangeSpriteByID(this.animateSpriteID);
+					this.animationFrame = 0;
 				}
-				this.animationCountdown = 0.05f;
+				this.animationCountdown = 0.1f;
 			}
 		}
 	}
@@ -532,7 +554,6 @@ public class SawBlade : ObjectReal
 		{
 			this.simulatedRb = isSimulated;
 		}
-		this.rb.simulated = isSimulated;
 		if (!isSimulated)
 		{
 			this.rb.Sleep();
@@ -566,8 +587,7 @@ public class SawBlade : ObjectReal
 				{
 					this.SimulateRb(true, true);
 				}
-				Vector3 vector = this.tr.position;
-				Vector2 vector2 = Vector2.zero;
+				Vector3 position = this.tr.position;
 				string text = this.movementDirection;
 				if (text != null)
 				{
@@ -579,43 +599,44 @@ public class SawBlade : ObjectReal
 							{
 								if (text == "W")
 								{
-									vector2 -= Vector2.right;
-									if (vector.x < this.westLimit)
+									if (position.x < this.westLimit)
 									{
 										this.MyCollision(null);
 									}
+									float num = position.x - Time.deltaTime * 3f;
+									this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 								}
 							}
 							else
 							{
-								vector2 += Vector2.right;
-								if (vector.x > this.eastLimit)
+								if (position.x > this.eastLimit)
 								{
 									this.MyCollision(null);
 								}
+								float num = position.x + Time.deltaTime * 3f;
+								this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							vector2 -= Vector2.up;
-							if (vector.y < this.southLimit)
+							if (position.y < this.southLimit)
 							{
 								this.MyCollision(null);
 							}
+							float num = position.y - Time.deltaTime * 3f;
+							this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 						}
 					}
 					else
 					{
-						vector2 += Vector2.up;
-						if (vector.y > this.northLimit)
+						if (position.y > this.northLimit)
 						{
 							this.MyCollision(null);
 						}
+						float num = position.y + Time.deltaTime * 3f;
+						this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 					}
 				}
-				this.tr.Translate(vector2 * Time.deltaTime * 3f, Space.World);
-				vector = this.tr.position;
-				this.tr.position = new Vector3(vector.x, vector.y, -2f + vector.y * 100f / 100000f);
 			}
 			this.sawBladeTrack.position = this.sawBladeTrackOriginalPos;
 		}
