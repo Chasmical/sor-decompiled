@@ -3359,6 +3359,10 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (this.gc.quests.CheckIfBigQuestObject(this))
 		{
+			if (this.nonQuestObjectMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
+			}
 			this.MinimapDisplay();
 		}
 		yield break;

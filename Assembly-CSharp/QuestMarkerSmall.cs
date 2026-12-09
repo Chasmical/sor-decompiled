@@ -44,6 +44,8 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public QuestSlot questSlot;
 
+	public QuestSlotBig questSlotBig;
+
 	public Text myText;
 
 	public GameObject myTextGo;
@@ -371,49 +373,77 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		}
 		if (this.questSlot == null)
 		{
-			this.questSlot = this.questSheet.questSlot[3];
+			if (this.isBigQuest)
+			{
+				this.questSlotBig = this.questSheet.questSlotBig;
+			}
+			else
+			{
+				this.questSlot = this.questSheet.questSlot[3];
+			}
 		}
 		if (!(this.questSheet.otherAgent != null) || !(this.questSlot != this.questSheet.questSlot[3]))
 		{
-			this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
-			this.myLine = new VectorLine("Test", list, this.questSlot.lineTexture, 5f);
-			this.myLine.SetCanvas(this.questSheet.canvas);
-			this.myLine.material = this.questSlot.lineMaterial;
-			this.questSlot.questLines.Add(this.myLine);
+			if (this.isBigQuest)
+			{
+				this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
+				this.myLine = new VectorLine("Test", list, this.questSlotBig.lineTexture, 5f);
+				this.myLine.SetCanvas(this.questSheet.canvas);
+				this.myLine.material = this.questSlotBig.lineMaterial;
+				this.questSlotBig.questLines.Add(this.myLine);
+			}
+			else
+			{
+				this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
+				this.myLine = new VectorLine("Test", list, this.questSlot.lineTexture, 5f);
+				this.myLine.SetCanvas(this.questSheet.canvas);
+				this.myLine.material = this.questSlot.lineMaterial;
+				this.questSlot.questLines.Add(this.myLine);
+			}
 			this.lineExists = true;
 		}
 	}
 
 	public void ModifyLine()
 	{
-		string slotColor = this.questSlot.slotColor;
-		if (slotColor != null)
+		if (this.isBigQuest)
 		{
-			if (slotColor == "Red")
+			this.myLine.color = this.orange;
+			this.questSlotBig.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlotBig.questColorIndicatorTr.localPosition.y, this.questSlotBig.questColorIndicatorTr.localPosition.z);
+		}
+		else
+		{
+			string slotColor = this.questSlot.slotColor;
+			if (slotColor != null)
 			{
-				this.myLine.color = Color.red;
-				goto IL_016F;
-			}
-			if (slotColor == "Blue")
-			{
-				this.myLine.color = Color.cyan;
-				goto IL_016F;
-			}
-			if (slotColor == "Magenta")
-			{
-				this.myLine.color = Color.magenta;
-				goto IL_016F;
-			}
-			if (slotColor == "Yellow")
-			{
-				this.myLine.color = Color.yellow;
-				this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
-				goto IL_016F;
+				if (!(slotColor == "Red"))
+				{
+					if (!(slotColor == "Blue"))
+					{
+						if (!(slotColor == "Magenta"))
+						{
+							if (slotColor == "Yellow")
+							{
+								this.myLine.color = Color.yellow;
+								this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+							}
+						}
+						else
+						{
+							this.myLine.color = Color.magenta;
+						}
+					}
+					else
+					{
+						this.myLine.color = Color.cyan;
+					}
+				}
+				else
+				{
+					this.myLine.color = Color.red;
+				}
 			}
 		}
-		this.myLine.color = this.orange;
-		this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
-		IL_016F:
 		this.myLine.points2.Clear();
 		this.myLine.points2.Add(new Vector2(this.questColorIndicatorTr.position.x, this.questColorIndicatorTr.position.y));
 		this.myLine.points2.Add(new Vector2(this.tr.position.x, this.tr.position.y));
@@ -422,7 +452,25 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void RemoveLine()
 	{
-		if (this.questSlot != null && this.myLine != null && this.lineExists)
+		if (this.isBigQuest)
+		{
+			if (this.myLine != null && this.lineExists)
+			{
+				try
+				{
+					if (this.myLine.points2.Count != 0)
+					{
+						this.myLine.points2.Clear();
+						this.myLine.Draw();
+						this.lineExists = false;
+					}
+				}
+				catch
+				{
+				}
+			}
+		}
+		else if (this.questSlot != null && this.myLine != null && this.lineExists)
 		{
 			try
 			{
@@ -499,21 +547,43 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 					}
 					if (this.lineExists)
 					{
-						if (this.showingLine && ((this.questSlot.quest != null && this.questSlot.questBackground.enabled) || this.isBigQuest))
-						{
-							this.ModifyLine();
-						}
-						if (this.questSlot.questSheet.canvasGroup.alpha != 1f || this.questMarker.colorInvis)
+						if (this.isBigQuest)
 						{
 							if (this.showingLine)
 							{
-								this.RemoveLine();
-								this.showingLine = false;
+								this.ModifyLine();
+							}
+							if (this.questSlotBig.questSheet.canvasGroup.alpha != 1f || this.questMarker.colorInvis)
+							{
+								if (this.showingLine)
+								{
+									this.RemoveLine();
+									this.showingLine = false;
+								}
+							}
+							else
+							{
+								this.showingLine = true;
 							}
 						}
 						else
 						{
-							this.showingLine = true;
+							if (this.showingLine && this.questSlot.quest != null && this.questSlot.questBackground.enabled)
+							{
+								this.ModifyLine();
+							}
+							if (this.questSlot.questSheet.canvasGroup.alpha != 1f || this.questMarker.colorInvis)
+							{
+								if (this.showingLine)
+								{
+									this.RemoveLine();
+									this.showingLine = false;
+								}
+							}
+							else
+							{
+								this.showingLine = true;
+							}
 						}
 					}
 				}

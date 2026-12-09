@@ -201,12 +201,12 @@ public class QuestMarkerText : NetworkBehaviour
 		}
 		if (this.isBigQuest)
 		{
+			this.SetText(string.Empty);
 			string text2 = this.bigQuestType;
 			if (text2 != null)
 			{
-				if (text2 == "Gangbanger")
+				if (!(text2 == "Gangbanger"))
 				{
-					this.SetText("KillMarker");
 				}
 			}
 		}
@@ -214,7 +214,14 @@ public class QuestMarkerText : NetworkBehaviour
 
 	public void SetText(string newText)
 	{
-		this.myText.text = this.gc.nameDB.GetName(newText, "Interface");
+		if (newText == string.Empty)
+		{
+			this.myText.text = string.Empty;
+		}
+		else
+		{
+			this.myText.text = this.gc.nameDB.GetName(newText, "Interface");
+		}
 		this.NetworkcurrentText = newText;
 		this.previousText = newText;
 	}

@@ -544,6 +544,10 @@ public class Agent : PlayfieldObject
 
 	public bool spawnedAnotherButlerBot;
 
+	public int bigQuestObjectCountTemp;
+
+	public int bigQuestObjectCountTotalTemp;
+
 	public string previousStatusEffectChange;
 
 	public float timeSinceCleaned;
@@ -1220,6 +1224,8 @@ public class Agent : PlayfieldObject
 		this.hasSecretKiller = false;
 		this.destroySlaveHelmetNoCauser = false;
 		this.spawnedAnotherButlerBot = false;
+		this.bigQuestObjectCountTemp = 0;
+		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
 		this.timeSinceCleaned = 0f;
 		this.zombieSpiritAgent = null;
@@ -1912,9 +1918,9 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 12");
 			}
 		}
-		if (this.isPlayer != 0 && !this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] != "QuestCompleted" && (this.gc.sessionDataBig.curLevel == 1 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 7 || this.gc.sessionDataBig.curLevel == 10 || this.gc.sessionDataBig.curLevel == 13))
+		if (this.isPlayer != 0)
 		{
-			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestInProgress";
+			base.StartCoroutine(this.SetBigQuestStatus());
 		}
 		this.interest = null;
 		this.patrolPointInterest = null;
@@ -2216,6 +2222,15 @@ public class Agent : PlayfieldObject
 		this.gc.minimapBig.SetPlayerMarkerActive(this, this.playerColor);
 		base.StartCoroutine(this.WaitToRetrieveTraits());
 		base.InvokeRepeating("GetPing", -0.1f, 1f);
+	}
+
+	private IEnumerator SetBigQuestStatus()
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		yield break;
 	}
 
 	public void GetPing()

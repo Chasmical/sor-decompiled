@@ -30,6 +30,10 @@ public class QuestSlotBig : MonoBehaviour
 
 	public Text optionalText;
 
+	public Image questColorIndicator;
+
+	public Transform questColorIndicatorTr;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -41,6 +45,8 @@ public class QuestSlotBig : MonoBehaviour
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.optionalText = base.transform.Find("OptionalText").GetComponent<Text>();
 		this.optionalText.text = this.gc.nameDB.GetName("BigQuest", "Interface") + " (" + this.gc.nameDB.GetName("Optional", "Interface") + ")";
+		this.questColorIndicator = base.transform.Find("QuestColorIndicator").GetComponent<Image>();
+		this.questColorIndicatorTr = this.questColorIndicator.transform;
 	}
 
 	public string GetLevelName()
@@ -64,7 +70,6 @@ public class QuestSlotBig : MonoBehaviour
 
 	public void GetQuestInfo()
 	{
-		this.agent = this.questSheet.openedByPlayer;
 		this.canvasGroup.alpha = 0f;
 	}
 

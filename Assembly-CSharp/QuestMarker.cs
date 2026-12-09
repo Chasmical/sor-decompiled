@@ -503,11 +503,16 @@ public class QuestMarker : NetworkBehaviour
 						}
 					}
 				}
+				bool flag3 = false;
 				if (this.nonQuestObject && this.myObject.isBigQuestObject)
 				{
 					this.nonQuestObjectSprite = this.gr.minimapImages[15];
-					this.mySprite.SetSprite(this.targetSpriteOrange);
-					this.mySprite.color = this.vis;
+					if (flag3)
+					{
+						this.mySprite.SetSprite(this.targetSpriteOrange);
+						this.mySprite.color = this.vis;
+						this.questMarkerText.myText.color = this.orange;
+					}
 					this.smallImage.sprite = this.nonQuestObjectSprite;
 					this.smallImage2.sprite = this.nonQuestObjectSprite;
 					if (this.playerSeen)
@@ -524,7 +529,6 @@ public class QuestMarker : NetworkBehaviour
 					this.colorInvis = false;
 					this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
 					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
-					this.questMarkerText.myText.color = this.orange;
 				}
 				else if (this.playerSeen && this.nonQuestObject && !this.myObject.isBigQuestObject)
 				{
@@ -539,8 +543,12 @@ public class QuestMarker : NetworkBehaviour
 					if (this.myObject.isBigQuestObject)
 					{
 						this.nonQuestAgentSprite = this.gr.minimapImages[15];
-						this.mySprite.SetSprite(this.targetSpriteOrange);
-						this.mySprite.color = this.vis;
+						if (flag3)
+						{
+							this.mySprite.SetSprite(this.targetSpriteOrange);
+							this.mySprite.color = this.vis;
+							this.questMarkerText.myText.color = this.orange;
+						}
 						this.smallImage.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						if (this.playerSeen)
@@ -557,7 +565,6 @@ public class QuestMarker : NetworkBehaviour
 						this.colorInvis = false;
 						this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
-						this.questMarkerText.myText.color = this.orange;
 					}
 					else if (this.myObject.objectName == "Robot")
 					{

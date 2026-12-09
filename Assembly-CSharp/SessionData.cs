@@ -283,8 +283,6 @@ public class SessionData : MonoBehaviour
 			this.bigQuestStatusTheme = new string[30];
 			for (int j = 0; j < 30; j++)
 			{
-				this.bigQuestStatusGame[j] = "QuestInProgress";
-				this.bigQuestStatusTheme[j] = "QuestInProgress";
 			}
 			this.skinColor = new Color32[30];
 			this.skinColorName = new string[30];

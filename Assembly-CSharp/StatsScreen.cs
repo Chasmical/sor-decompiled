@@ -243,54 +243,6 @@ public class StatsScreen : MonoBehaviour
 			this.agent.skillPoints.AddPoints("TimeBonus");
 		}
 		bool flag3 = this.gc.challenges.Contains("QuickGame");
-		if (this.agent.objectMultExtraVars.bigQuestObjectCountTotal != 0 && !flag3)
-		{
-			if (this.agent.objectMultExtraVars.bigQuestObjectCount == this.agent.objectMultExtraVars.bigQuestObjectCountTotal)
-			{
-				if ((this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || this.gc.sessionDataBig.curLevel == 15) && !flag3)
-				{
-					if (this.gc.sessionData.bigQuestStatusTheme[this.agent.isPlayer - 1] == "QuestFailed")
-					{
-						this.agent.skillPoints.AddPoints("BigQuestBonusFloor");
-					}
-					else
-					{
-						switch (this.gc.levelTheme)
-						{
-						case 0:
-							this.agent.skillPoints.AddPoints("BigQuestBonusSlums");
-							break;
-						case 1:
-							this.agent.skillPoints.AddPoints("BigQuestBonusIndustrial");
-							break;
-						case 2:
-							this.agent.skillPoints.AddPoints("BigQuestBonusPark");
-							break;
-						case 3:
-							this.agent.skillPoints.AddPoints("BigQuestBonusDowntown");
-							break;
-						case 4:
-							this.agent.skillPoints.AddPoints("BigQuestBonusUptown");
-							break;
-						}
-					}
-				}
-				else
-				{
-					this.agent.skillPoints.AddPoints("BigQuestBonusFloor");
-				}
-				bool flag4 = false;
-				if (flag4)
-				{
-					this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
-				}
-			}
-			else
-			{
-				this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestFailed";
-				this.gc.sessionData.bigQuestStatusTheme[this.agent.isPlayer - 1] = "QuestFailed";
-			}
-		}
 		this.gc.unlocks.DoUnlock("CompleteAnyLevel", "Extra");
 		if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes") && !this.gc.challenges.Contains("QuickGame"))
 		{
@@ -397,7 +349,7 @@ public class StatsScreen : MonoBehaviour
 		}
 		foreach (Agent agent in this.gc.playerAgentList)
 		{
-			bool flag5 = true;
+			bool flag4 = true;
 			if (agent.localPlayer)
 			{
 				for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -405,12 +357,12 @@ public class StatsScreen : MonoBehaviour
 					Agent agent2 = this.gc.agentList[i];
 					if (agent2.isPlayer == 0 && !agent2.dead && this.agent.employer == null && !this.agent.objectAgent && agent2.relationships.GetRel(agent) != "Hateful")
 					{
-						flag5 = false;
+						flag4 = false;
 						break;
 					}
 				}
 			}
-			if (flag5)
+			if (flag4)
 			{
 				this.gc.unlocks.DoUnlock("EveryoneHatesYou", "Challenge");
 				break;

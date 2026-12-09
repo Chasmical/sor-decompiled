@@ -2233,6 +2233,10 @@ public class Quests : MonoBehaviour
 		{
 			gameObject.name = markerType + " (" + newQuest.questType + ")";
 		}
+		else if (myObject.isBigQuestObject)
+		{
+			gameObject.name = "BigQuestTarget (" + myObject.objectName + ")";
+		}
 		else
 		{
 			gameObject.name = markerType + " (" + myObject.objectName + ")";
@@ -2392,7 +2396,7 @@ public class Quests : MonoBehaviour
 				component2.isBigQuest = true;
 				component3.isBigQuest = true;
 				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-				gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
+				gameObject4.name = "BigQuestTarget (" + homeBaseMarkerType + ")";
 				gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 				questMarkerText.playfieldObject = myObject;
@@ -2410,7 +2414,7 @@ public class Quests : MonoBehaviour
 				component2.isBigQuest = true;
 				component3.isBigQuest = true;
 				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-				gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
+				gameObject4.name = "BigQuestTarget (" + homeBaseMarkerType + ")";
 				gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 				questMarkerText.playfieldObject = myObject;
@@ -4513,31 +4517,16 @@ public class Quests : MonoBehaviour
 
 	public bool CheckIfBigQuestObject(PlayfieldObject myObject)
 	{
-		if (this.gc.arcadeMode)
-		{
-			return false;
-		}
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-		{
-			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer)
-			{
-			}
-		}
+		return false;
+	}
+
+	public bool CheckIfBigQuestComplete(Agent myPlayer)
+	{
 		return false;
 	}
 
 	public void BigQuestUpdate()
 	{
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-		{
-			this.gc.playerAgentList[i].objectMultExtraVars.NetworkbigQuestObjectCount = 0;
-			this.gc.playerAgentList[i].objectMultExtraVars.NetworkbigQuestObjectCountTotal = 0;
-		}
-		for (int j = 0; j < this.bigQuestObjectList.Count; j++)
-		{
-			PlayfieldObject playfieldObject = this.bigQuestObjectList[j];
-		}
 	}
 
 	private void Update()
