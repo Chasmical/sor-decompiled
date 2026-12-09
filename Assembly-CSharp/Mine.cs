@@ -25,6 +25,7 @@ public class Mine : ObjectReal
 		this.electronic = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.hasUpdate = true;
+		this.mouseable = false;
 	}
 
 	public override void RevertAllVars()

@@ -126,6 +126,7 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
 		this.statsScreen.agent = this.agent;
+		this.ResetScrollBar();
 	}
 
 	public void UpdateStats()

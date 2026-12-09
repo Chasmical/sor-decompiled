@@ -105,7 +105,7 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = true;
 						agent.agentHitboxScript.armsAnim.enabled = true;
 						agent.agentHitboxScript.legsAnim.enabled = true;
-						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision") && !agent.objectMultExtra.hidden && (!agent.invisible || agent.isPlayer != 0))
+						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision") && !agent.objectMultExtra.hidden && (!agent.invisible || agent.isPlayer != 0) && !agent.disappeared)
 						{
 							agent.lightReal.fancyLightGo.SetActive(true);
 						}
@@ -120,7 +120,7 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = false;
 						agent.agentHitboxScript.armsAnim.enabled = false;
 						agent.agentHitboxScript.legsAnim.enabled = false;
-						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision") && !agent.objectMultExtra.hidden && (!agent.invisible || agent.isPlayer != 0))
+						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision") && !agent.objectMultExtra.hidden && (!agent.invisible || agent.isPlayer != 0) && !agent.disappeared)
 						{
 							agent.lightReal.fancyLightGo.SetActive(false);
 						}
@@ -137,7 +137,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_0276;
+							goto IL_028C;
 						}
 					}
 					try
@@ -159,7 +159,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_0276:
+					IL_028C:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();
@@ -654,7 +654,14 @@ public class Updater : MonoBehaviour
 		List<WeaponSelectImage> weaponSelectImageList = this.gc.weaponSelectImageList;
 		for (int j = 0; j < weaponSelectImageList.Count; j++)
 		{
-			weaponSelectImageList[j].LateUpdateWeaponSelectImage();
+			try
+			{
+				weaponSelectImageList[j].LateUpdateWeaponSelectImage();
+			}
+			catch
+			{
+				Debug.LogError("Error in LateUpdate WeaponSelectImage: " + weaponSelectImageList[j]);
+			}
 		}
 	}
 }

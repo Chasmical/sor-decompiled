@@ -479,7 +479,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else if (!this.gc.challenges.Contains("InfiniteAmmo") && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")))
+		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")))
 		{
 			this.gc.mainGUI.invInterface.DirtySlots();
 			myWeapon.invItemCount -= numBullets;

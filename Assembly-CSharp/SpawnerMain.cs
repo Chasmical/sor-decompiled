@@ -353,7 +353,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletFirePrefab.CreatePool(30);
 		this.explosionPrefab.CreatePool(10);
 		this.firePrefab.CreatePool(50);
-		this.gasPrefab.CreatePool(10);
+		this.gasPrefab.CreatePool(20);
 		this.itemPrefab.CreatePool(50);
 		this.factoryObjectPrefab.CreatePool(30);
 		this.wreckagePrefab.CreatePool(100);
@@ -670,55 +670,83 @@ public class SpawnerMain : MonoBehaviour
 
 	public void TransformAgent(Agent myAgent, string agentType, string transformationType)
 	{
-		if (transformationType != "Possessing" && transformationType != "Transforming")
+		try
 		{
-			for (int i = myAgent.statusEffects.TraitList.Count; i > 0; i--)
+			if (transformationType != "Possessing" && transformationType != "Transforming")
 			{
-				myAgent.statusEffects.RemoveTrait(myAgent.statusEffects.TraitList[i - 1].traitName);
+				for (int i = myAgent.statusEffects.TraitList.Count; i > 0; i--)
+				{
+					myAgent.statusEffects.RemoveTrait(myAgent.statusEffects.TraitList[i - 1].traitName);
+				}
 			}
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "TransformAgent Error in RemoveTrait: ", myAgent, " - ", agentType, " - ", transformationType }));
 		}
 		myAgent.StartCoroutine(myAgent.JustSpawned());
 		myAgent.NetworkagentName = agentType;
 		if (myAgent.isPlayer != 0 && myAgent.localPlayer)
 		{
-			SaveCharacterData saveCharacterData = null;
-			if (this.gc.sessionDataBig.customData1 != null && myAgent.isPlayer == 1)
+			try
 			{
-				saveCharacterData = this.gc.sessionDataBig.customData1;
+				SaveCharacterData saveCharacterData = null;
+				if (this.gc.sessionDataBig.customData1 != null && myAgent.isPlayer == 1)
+				{
+					saveCharacterData = this.gc.sessionDataBig.customData1;
+				}
+				else if (this.gc.sessionDataBig.customData2 != null && myAgent.isPlayer == 2)
+				{
+					saveCharacterData = this.gc.sessionDataBig.customData2;
+				}
+				else if (this.gc.sessionDataBig.customData3 != null && myAgent.isPlayer == 3)
+				{
+					saveCharacterData = this.gc.sessionDataBig.customData3;
+				}
+				else if (this.gc.sessionDataBig.customData4 != null && myAgent.isPlayer == 4)
+				{
+					saveCharacterData = this.gc.sessionDataBig.customData4;
+				}
+				myAgent.customCharacterData = saveCharacterData;
 			}
-			else if (this.gc.sessionDataBig.customData2 != null && myAgent.isPlayer == 2)
+			catch
 			{
-				saveCharacterData = this.gc.sessionDataBig.customData2;
+				Debug.LogError(string.Concat(new object[] { "TransformAgent SessionData Error: ", myAgent, " - ", agentType, " - ", transformationType }));
 			}
-			else if (this.gc.sessionDataBig.customData3 != null && myAgent.isPlayer == 3)
-			{
-				saveCharacterData = this.gc.sessionDataBig.customData3;
-			}
-			else if (this.gc.sessionDataBig.customData4 != null && myAgent.isPlayer == 4)
-			{
-				saveCharacterData = this.gc.sessionDataBig.customData4;
-			}
-			myAgent.customCharacterData = saveCharacterData;
 		}
 		myAgent.SetupAgentStats(transformationType);
 		myAgent.agentHitboxScript.prevDir = string.Empty;
 		myAgent.agentHitboxScript.SetupFeatures();
-		if (myAgent.isPlayer > 0 && myAgent.localPlayer && myAgent.healthBar.gameObject.activeSelf && this.gc.nonClickableGUI.gameObject.activeSelf)
+		try
 		{
-			myAgent.healthBar.StartCoroutine(myAgent.healthBar.SetupFaceAfterTick());
-		}
-		if (myAgent.localPlayer && myAgent.agentName != "Custom")
-		{
-			foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
+			if (myAgent.isPlayer > 0 && myAgent.localPlayer && myAgent.healthBar.gameObject.activeSelf && this.gc.nonClickableGUI.gameObject.activeSelf)
 			{
-				if (randomElement.rName == myAgent.agentHitboxScript.hairType)
+				myAgent.healthBar.StartCoroutine(myAgent.healthBar.SetupFaceAfterTick());
+			}
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "TransformAgent HealthBar Error: ", myAgent, " - ", agentType, " - ", transformationType }));
+		}
+		try
+		{
+			if (myAgent.localPlayer && myAgent.agentName != "Custom")
+			{
+				foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 				{
-					myAgent.agentHitboxScript.hairColor = AgentHitbox.white;
-					myAgent.agentHitboxScript.hairColorName = "White";
-					myAgent.objectMult.NetworkhairColor = "White";
-					break;
+					if (randomElement.rName == myAgent.agentHitboxScript.hairType)
+					{
+						myAgent.agentHitboxScript.hairColor = AgentHitbox.white;
+						myAgent.agentHitboxScript.hairColorName = "White";
+						myAgent.objectMult.NetworkhairColor = "White";
+						break;
+					}
 				}
 			}
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "TransformAgent HairColor Error: ", myAgent, " - ", agentType, " - ", transformationType }));
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -2075,7 +2103,15 @@ public class SpawnerMain : MonoBehaviour
 		if (flag)
 		{
 			Danger danger = this.SpawnDanger(gas, "Gas", "ChunkSize");
-			danger.tr.position = sourceObject.startingChunkReal.transform.position;
+			try
+			{
+				danger.tr.position = sourceObject.startingChunkReal.transform.position;
+			}
+			catch
+			{
+				Debug.LogError("Gas SourceObject Error: " + sourceObject);
+				danger.DestroyMe(false);
+			}
 		}
 		this.SpawnNoise(vector, 1f, null, null, gas.agent);
 		if (sourceObject.objectName == "GasVent")

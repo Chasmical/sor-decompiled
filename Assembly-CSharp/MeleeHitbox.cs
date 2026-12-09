@@ -74,6 +74,7 @@ public class MeleeHitbox : MonoBehaviour
 		this.myMelee.canMove = true;
 		this.myMelee.specialLunge = false;
 		this.myMelee.meshRendererMelee.enabled = false;
+		this.myMelee.meshRendererMeleeH.enabled = false;
 		this.myMelee.boxCollider2D.enabled = false;
 		this.myMelee.depletedDuringThisAttack = false;
 		this.myMelee.HideMelee();

@@ -5093,9 +5093,16 @@ public class ObjectMult : NetworkBehaviour
 			string[] array = new string[component.statusEffects.TraitList.Count];
 			for (int i = 0; i < component.statusEffects.TraitList.Count; i++)
 			{
-				if (!component.statusEffects.hasStatusEffect(component.statusEffects.TraitList[i].traitName))
+				try
 				{
-					array[i] = component.statusEffects.TraitList[i].traitName;
+					if (!component.statusEffects.hasStatusEffect(component.statusEffects.TraitList[i].traitName))
+					{
+						array[i] = component.statusEffects.TraitList[i].traitName;
+					}
+				}
+				catch
+				{
+					Debug.LogError("CmdRetrieveTraits Error" + component);
 				}
 			}
 			this.CallTargetRetrieveTraits(base.connectionToClient, myAgentID, array);
@@ -9446,6 +9453,7 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
 	{
+		Debug.Log(string.Concat(new object[] { "CmdLoadSavedClient: ", characterName, " - ", traitArray.Length, " - ", statusEffectArray.Length }));
 		this.agent.multNextCharacter = characterName;
 		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
 		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray);
@@ -9454,6 +9462,7 @@ public class ObjectMult : NetworkBehaviour
 	[ClientRpc]
 	public void RpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
 	{
+		Debug.Log(string.Concat(new object[] { "RpcLoadSavedClient: ", characterName, " - ", traitArray.Length, " - ", statusEffectArray.Length }));
 		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
 		if (this.agent.agentRealName.Contains("E_"))
 		{

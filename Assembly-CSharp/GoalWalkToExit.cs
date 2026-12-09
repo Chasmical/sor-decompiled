@@ -44,6 +44,7 @@ public class GoalWalkToExit : Goal
 				}
 			}
 			this.agent.reachedExit = true;
+			this.agent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
 			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
 			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
 			this.agent.GetComponent<CircleCollider2D>().enabled = false;

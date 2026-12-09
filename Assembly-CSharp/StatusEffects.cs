@@ -1617,8 +1617,9 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (!this.gc.percentChance(1) || !this.gc.serverPlayer || this.agent.isPlayer != 0 || this.agent.objectMultExtraVars.secretWerewolf || this.agent.inhuman || this.agent.ghost || this.agent.objectAgent || this.agent.agentName != "ShapeShifter")
+			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && this.agent.agentName != "ShapeShifter")
 			{
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.agent.tr.position, this.agent, "ShapeShifter", "SecretShapeshifter", this.agent);
 			}
 		}
 		if (this.agent.resurrect && this.agent.zombified && this.agent.agentName != "Zombie")
@@ -1653,10 +1654,10 @@ public class StatusEffects : MonoBehaviour
 		}
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer && agent.interactionHelper.isActiveAndEnabled)
+			Agent agent2 = this.gc.playerAgentList[i];
+			if (agent2.localPlayer && agent2.interactionHelper.isActiveAndEnabled)
 			{
-				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+				agent2.interactionHelper.StartCoroutine(agent2.interactionHelper.RefreshMe());
 			}
 		}
 		if (this.agent.slippedOnBananaPeel && this.gc.serverPlayer && this.agent.lastHitByAgent != null && this.agent.dead)
@@ -1891,35 +1892,35 @@ public class StatusEffects : MonoBehaviour
 				List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
 				for (int n = 0; n < activeBrainAgentList.Count; n++)
 				{
-					Agent agent2 = activeBrainAgentList[n];
-					if (agent2 != justHitByAgent && !agent2.dead)
+					Agent agent3 = activeBrainAgentList[n];
+					if (agent3 != justHitByAgent && !agent3.dead)
 					{
-						Relationship relationship = agent2.relationships.RelDic[justHitByAgent.UID];
-						if ((((agent2.movement.HasLOSObject360(justHitByAgent) || (agent2.gang == this.agent.gang && this.agent.gang != 0)) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent2.isPlayer == 0 && !agent2.isBigQuestObject && !agent2.ghost && !agent2.objectAgent && !agent2.zombified && !agent2.inhuman && !agent2.dead) || (agent2.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent2.dead)) && !agent2.QuestInvolvementFull())
+						Relationship relationship = agent3.relationships.RelDic[justHitByAgent.UID];
+						if ((((agent3.movement.HasLOSObject360(justHitByAgent) || (agent3.gang == this.agent.gang && this.agent.gang != 0)) && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !justHitByAgent.invisible && agent3.isPlayer == 0 && !agent3.isBigQuestObject && !agent3.ghost && !agent3.objectAgent && !agent3.zombified && !agent3.inhuman && !agent3.dead) || (agent3.gang == this.agent.gang && this.agent.gang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent3.dead)) && !agent3.QuestInvolvementFull())
 						{
-							agent2.objectMultExtraVars.NetworkassassinTargetExtra = true;
-							if (!this.gc.quests.bigQuestObjectList.Contains(agent2))
+							agent3.objectMultExtraVars.NetworkassassinTargetExtra = true;
+							if (!this.gc.quests.bigQuestObjectList.Contains(agent3))
 							{
-								this.gc.quests.bigQuestObjectList.Add(agent2);
+								this.gc.quests.bigQuestObjectList.Add(agent3);
 							}
-							agent2.isBigQuestObject = true;
-							agent2.bigQuestType = "Assassin";
-							agent2.showBigQuestMarker = true;
-							agent2.bigQuestMarkerAlwaysSeen = true;
-							agent2.SpawnNewMapMarker();
-							agent2.bigQuestObjectCountTotalTemp++;
-							this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Assassin");
+							agent3.isBigQuestObject = true;
+							agent3.bigQuestType = "Assassin";
+							agent3.showBigQuestMarker = true;
+							agent3.bigQuestMarkerAlwaysSeen = true;
+							agent3.SpawnNewMapMarker();
+							agent3.bigQuestObjectCountTotalTemp++;
+							this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent3.objectNetID, "Assassin");
 						}
 					}
 				}
 			}
 			for (int num2 = 0; num2 < list2.Count; num2++)
 			{
-				Agent agent3 = list2[num2];
-				agent3.gang = 0;
-				agent3.gangLeader = false;
-				agent3.gangMembers.Clear();
-				this.gc.tileInfo.DoWandererRepathSpecific(agent3);
+				Agent agent4 = list2[num2];
+				agent4.gang = 0;
+				agent4.gangLeader = false;
+				agent4.gangMembers.Clear();
+				this.gc.tileInfo.DoWandererRepathSpecific(agent4);
 			}
 		}
 		if (this.gc.serverPlayer && this.agent.danger != null)
@@ -3433,7 +3434,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				foreach (StatusEffect statusEffect in this.StatusEffectList)
 				{
-					if (statusEffect.statusEffectName == statusEffectName)
+					if (statusEffect != null && statusEffect.statusEffectName == statusEffectName)
 					{
 						flag5 = true;
 						statusEffect.curTime = num;
@@ -6891,8 +6892,17 @@ public class StatusEffects : MonoBehaviour
 		{
 			if (this.agent.isPlayer == 0)
 			{
-				this.gc.backupAgent0.relationships.CopyImportantStats(this.agent);
-				this.gc.backupAgent0.relationships.CopyRelationships(this.agent);
+				for (int j = 0; j < this.gc.backupAgent0.Count; j++)
+				{
+					if (this.gc.backupAgent0[j].availableBackupAgent)
+					{
+						this.gc.backupAgent0[j].availableBackupAgent = false;
+						this.agent.myBackupAgent = this.gc.backupAgent0[j];
+						break;
+					}
+				}
+				this.agent.myBackupAgent.relationships.CopyImportantStats(this.agent);
+				this.agent.myBackupAgent.relationships.CopyRelationships(this.agent);
 			}
 			else if (this.agent.isPlayer == 1)
 			{
@@ -6917,8 +6927,17 @@ public class StatusEffects : MonoBehaviour
 		}
 		else if (this.agent.isPlayer == 0)
 		{
-			this.gc.backupAgent0.relationships.CopyImportantStats(this.agent);
-			this.gc.backupAgent0.relationships.CopyRelationships(this.agent);
+			for (int k = 0; k < this.gc.backupAgent0.Count; k++)
+			{
+				if (this.gc.backupAgent0[k].availableBackupAgent)
+				{
+					this.gc.backupAgent0[k].availableBackupAgent = false;
+					this.agent.myBackupAgent = this.gc.backupAgent0[k];
+					break;
+				}
+			}
+			this.agent.myBackupAgent.relationships.CopyImportantStats(this.agent);
+			this.agent.myBackupAgent.relationships.CopyRelationships(this.agent);
 		}
 		else if (this.agent.playerColor == 1)
 		{
@@ -6965,17 +6984,17 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.gc.serverPlayer)
 		{
-			for (int j = 0; j < this.haters.Count; j++)
+			for (int l = 0; l < this.haters.Count; l++)
 			{
-				this.haters[j].relationships.SetRel(this.agent, "Hateful");
-				this.haters[j].relationships.AddRelHate(this.agent, 5);
-				this.agent.relationships.SetRel(this.haters[j], "Hateful");
-				this.agent.relationships.AddRelHate(this.haters[j], 5);
+				this.haters[l].relationships.SetRel(this.agent, "Hateful");
+				this.haters[l].relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(this.haters[l], "Hateful");
+				this.agent.relationships.AddRelHate(this.haters[l], 5);
 			}
-			for (int k = 0; k < this.annoyeders.Count; k++)
+			for (int m = 0; m < this.annoyeders.Count; m++)
 			{
-				this.annoyeders[k].relationships.SetRel(this.agent, "Annoyed");
-				this.annoyeders[k].relationships.SetStrikes(this.agent, 2);
+				this.annoyeders[m].relationships.SetRel(this.agent, "Annoyed");
+				this.annoyeders[m].relationships.SetStrikes(this.agent, 2);
 			}
 		}
 		if (flag)
@@ -7122,7 +7141,9 @@ public class StatusEffects : MonoBehaviour
 			this.agent.relationships.RestoreBackupRelationships(this.agent);
 			if (this.agent.isPlayer == 0)
 			{
-				this.agent.relationships.CopyImportantStats(this.gc.backupAgent0);
+				this.agent.relationships.CopyImportantStats(this.agent.myBackupAgent);
+				this.agent.myBackupAgent.availableBackupAgent = true;
+				this.agent.myBackupAgent = null;
 			}
 			else if (this.agent.isPlayer == 1)
 			{
@@ -7146,7 +7167,9 @@ public class StatusEffects : MonoBehaviour
 			this.agent.relationships.RestoreBackupRelationships(this.agent);
 			if (this.agent.playerColor == 0)
 			{
-				this.agent.relationships.CopyImportantStats(this.gc.backupAgent0);
+				this.agent.relationships.CopyImportantStats(this.agent.myBackupAgent);
+				this.agent.myBackupAgent.availableBackupAgent = true;
+				this.agent.myBackupAgent = null;
 			}
 			else if (this.agent.playerColor == 1)
 			{
@@ -7615,6 +7638,9 @@ public class StatusEffects : MonoBehaviour
 			case "Cannibalize":
 				this.SpecialAbilityInterfaceCheck();
 				break;
+			case "Charge":
+				this.agent.specialAbilityAttack = true;
+				break;
 			case "ChloroformHankie":
 				this.RechargeSpecialAbility(abilityName);
 				this.SpecialAbilityInterfaceCheck();
@@ -7629,6 +7655,9 @@ public class StatusEffects : MonoBehaviour
 				this.RechargeSpecialAbility(abilityName);
 				this.SpecialAbilityInterfaceCheck();
 				break;
+			case "Lunge":
+				this.agent.specialAbilityAttack = true;
+				break;
 			case "Possess":
 				this.RechargeSpecialAbility(abilityName);
 				this.SpecialAbilityInterfaceCheck();
@@ -7637,7 +7666,10 @@ public class StatusEffects : MonoBehaviour
 				this.SpecialAbilityInterfaceCheck();
 				break;
 			case "WerewolfTransform":
-				this.RechargeSpecialAbility(abilityName);
+				if (this.agent.isPlayer != 0)
+				{
+					this.RechargeSpecialAbility(abilityName);
+				}
 				break;
 			}
 		}
@@ -8700,7 +8732,7 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						goto IL_0558;
+						goto IL_056D;
 					}
 					if (invItemName == "InvisibleLimitedItem")
 					{
@@ -8718,7 +8750,7 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						goto IL_0558;
+						goto IL_056D;
 					}
 					if (invItemName == "Possess")
 					{
@@ -8740,7 +8772,7 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						goto IL_0558;
+						goto IL_056D;
 					}
 					if (invItemName == "WerewolfTransform")
 					{
@@ -8755,16 +8787,19 @@ public class StatusEffects : MonoBehaviour
 								{
 									this.CreateBuffText("Recharged", this.agent.objectNetID);
 									this.gc.audioHandler.Play(this.agent, "Recharge");
-									this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+									if (this.agent.isPlayer != 0)
+									{
+										this.agent.inventory.buffDisplay.specialAbilitySlot.MakeUsable();
+									}
 								}
 							}
 						}
-						goto IL_0558;
+						goto IL_056D;
 					}
 				}
 				yield return new WaitForSeconds(0.1f);
 			}
-			IL_0558:
+			IL_056D:
 			if (!waited)
 			{
 				yield return null;

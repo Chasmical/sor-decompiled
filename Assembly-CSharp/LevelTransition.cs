@@ -104,6 +104,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.activeBrainAgentListIDs.Clear();
 		this.gc.agentFixedUpdateList.Clear();
 		this.gc.butlerBotList.Clear();
+		this.gc.backupAgent0.Clear();
 		if (this.gc.dummyAgent != null)
 		{
 			global::UnityEngine.Object.Destroy(this.gc.dummyAgent.gameObject);
@@ -767,7 +768,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_228F;
+					goto IL_229F;
 				}
 			}
 			try
@@ -791,7 +792,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_228F:
+			IL_229F:
 			if (this.gc.fourPlayerMode)
 			{
 				try

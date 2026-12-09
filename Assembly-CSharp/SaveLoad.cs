@@ -14,6 +14,8 @@ public class SaveLoad : MonoBehaviour
 
 	public List<string> controlsToBeCleared = new List<string>();
 
+	public int couldNotCreateFile;
+
 	public bool loadedSettings;
 
 	public bool loadedTechSettings;
@@ -63,7 +65,7 @@ public class SaveLoad : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 28");
 		this.buildsToBeCleared.Add("Free 31");
 		this.buildsToBeCleared.Add("Free 36");
-		this.buildsToBeCleared.Add("Free 53");
+		this.buildsToBeCleared.Add("Free 54");
 		this.controlsToBeCleared.Add("IGF Alpha");
 		this.controlsToBeCleared.Add("Alpha 2");
 		this.controlsToBeCleared.Add("Alpha 3");
@@ -102,7 +104,7 @@ public class SaveLoad : MonoBehaviour
 		this.controlsToBeCleared.Add("Free 28");
 		this.controlsToBeCleared.Add("Free 31");
 		this.controlsToBeCleared.Add("Free 36");
-		this.controlsToBeCleared.Add("Free 53");
+		this.controlsToBeCleared.Add("Free 54");
 		this.controlsToBeCleared.Add("Alpha 20");
 		this.controlsToBeCleared.Add("Alpha 20b");
 		this.controlsToBeCleared.Add("Alpha 20c");
@@ -601,7 +603,7 @@ public class SaveLoad : MonoBehaviour
 				}
 			}
 		}
-		else
+		else if (this.couldNotCreateFile < 5)
 		{
 			this.CreateTechSettingsFile();
 		}
@@ -809,6 +811,7 @@ public class SaveLoad : MonoBehaviour
 		{
 			Debug.LogError("Couldn't create new file!");
 			this.LoadSettingsNoFile();
+			this.couldNotCreateFile++;
 		}
 		this.gc.playerControl.resetControls = true;
 	}
@@ -856,6 +859,7 @@ public class SaveLoad : MonoBehaviour
 		{
 			Debug.LogError("Couldn't create new file!");
 			this.LoadSettingsNoFile();
+			this.couldNotCreateFile++;
 		}
 		this.LoadTechSettings(false);
 		if (this.gc.demoMode)

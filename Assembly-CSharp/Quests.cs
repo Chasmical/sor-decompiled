@@ -298,7 +298,6 @@ public class Quests : MonoBehaviour
 												}
 												if (flag10)
 												{
-													Debug.LogError("HERE2");
 													agent2.potentialQuestTypes.Add("Kill");
 													if (!list.Contains("Kill"))
 													{
@@ -903,10 +902,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1E23:
+					IL_1E19:
 					num++;
 					continue;
-					goto IL_1E23;
+					goto IL_1E19;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -5718,7 +5717,7 @@ public class Quests : MonoBehaviour
 							agent.objectMultExtraVars.NetworkbigQuestTarget2 = string.Empty;
 							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
 						}
-						else if (num4 == 0 || num5 == 0)
+						else if ((num4 == 0 || num5 == 0) && agent.objectMultExtraVars.bigQuestObjectCountTotal != 0)
 						{
 							agent.setUpBigQuestDetails = false;
 							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
@@ -5890,7 +5889,14 @@ public class Quests : MonoBehaviour
 					}
 					if (!flag2 || !flag3)
 					{
-						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+						if (this.gc.loadCompleteReally)
+						{
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+						}
+						else
+						{
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 0;
+						}
 					}
 					else
 					{
@@ -5987,7 +5993,7 @@ public class Quests : MonoBehaviour
 								num16++;
 							}
 						}
-						if (num16 == 0)
+						if (num16 == 0 && agent.objectMultExtraVars.bigQuestObjectCountTotal != 0)
 						{
 							agent.setUpBigQuestDetails = false;
 							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
@@ -6107,7 +6113,14 @@ public class Quests : MonoBehaviour
 					}
 					if (!flag7)
 					{
-						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+						if (this.gc.loadCompleteReally)
+						{
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+						}
+						else
+						{
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 0;
+						}
 					}
 					else
 					{
@@ -6760,7 +6773,7 @@ public class Quests : MonoBehaviour
 								num78++;
 							}
 						}
-						if (num78 == 0)
+						if (num78 == 0 && agent.objectMultExtraVars.bigQuestObjectCountTotal != 0)
 						{
 							agent.setUpBigQuestDetails = false;
 							agent.objectMultExtraVars.NetworkbigQuestTarget1 = string.Empty;
@@ -6922,7 +6935,14 @@ public class Quests : MonoBehaviour
 					}
 					if (!flag14)
 					{
-						agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+						if (this.gc.loadCompleteReally)
+						{
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 999;
+						}
+						else
+						{
+							agent.objectMultExtraVars.NetworkbigQuestObjectCountTotal = 0;
+						}
 					}
 					else
 					{

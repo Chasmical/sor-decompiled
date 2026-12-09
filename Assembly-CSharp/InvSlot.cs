@@ -1096,7 +1096,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		else if (this.slotType == "QuestItem")
 		{
 			this.myImage.color = new Color32(192, 192, 192, 128);
-			this.itemImage.color = new Color32(this.br, this.br, this.br, byte.MaxValue);
+			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
 			{
 				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
@@ -1499,7 +1499,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				return false;
 			}
 		}
-		else if (this.item != null)
+		else if (this.item != null && this.agent.localPlayer)
 		{
 			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 			{

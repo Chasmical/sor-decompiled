@@ -161,15 +161,15 @@ public class Elevator : ObjectReal
 		{
 			if (!this.gc.quests.CanHaveBigQuest(this.interactingAgent.agentName))
 			{
-				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("LevelClear", "Interface");
+				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=lime>" + this.gc.nameDB.GetName("LevelClear", "Interface") + "</color>";
 			}
 			else if (this.gc.quests.CheckIfBigQuestFinishedElevator(this.interactingAgent))
 			{
-				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("LevelClear", "Interface");
+				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=lime>" + this.gc.nameDB.GetName("LevelClear", "Interface") + "</color>";
 			}
 			else
 			{
-				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("BigQuestIncomplete", "Interface");
+				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=orange>" + this.gc.nameDB.GetName("BigQuestIncomplete", "Interface") + "</color>";
 			}
 		}
 	}

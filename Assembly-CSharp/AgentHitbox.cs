@@ -478,7 +478,7 @@ public class AgentHitbox : MonoBehaviour
 		this.arm2WBH = this.arm2WB.transform.Find("Arm2H").GetComponent<tk2dSprite>();
 		this.leg1WBH = this.leg1WB.transform.Find("Leg1H").GetComponent<tk2dSprite>();
 		this.leg2WBH = this.leg2WB.transform.Find("Leg2H").GetComponent<tk2dSprite>();
-		this.heldItemWBH = this.heldItem.transform.Find("HeldItemH").GetComponent<tk2dSprite>();
+		this.heldItemWBH = this.heldItemWB.transform.Find("HeldItemH").GetComponent<tk2dSprite>();
 		this.attachmentImage = base.transform.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.eyesWBGO = this.eyesWB.gameObject;
 		this.heldItemRenderer = this.heldItem.GetComponent<Renderer>();

@@ -199,7 +199,7 @@ public class ReadChunks : MonoBehaviour
 
 	public void SaveChunkInPrefab(Chunk myChunk, ChunkData data)
 	{
-		ChunkLoad component = base.GetComponent<ChunkLoad>();
+		ChunkLoadBasic component = base.GetComponent<ChunkLoadBasic>();
 		data.chunkName = myChunk.name;
 		data.shape = myChunk.shape;
 		data.description = myChunk.description;
@@ -222,7 +222,7 @@ public class ReadChunks : MonoBehaviour
 
 	public void SaveAllChunksInPrefab()
 	{
-		ChunkLoad component = base.GetComponent<ChunkLoad>();
+		ChunkLoadBasic component = base.GetComponent<ChunkLoadBasic>();
 		foreach (ChunkData chunkData in component.chunkListBasic)
 		{
 			GameObject gameObject = GameObject.Find(chunkData.chunkName);
@@ -379,7 +379,7 @@ public class ReadChunks : MonoBehaviour
 					Debug.LogError(chunkData.chunkName);
 					fileStream.Close();
 				}
-				this.gc.chunkLoad.chunkListBasic.Add(chunkData);
+				this.gc.chunkLoadBasic.chunkListBasic.Add(chunkData);
 			}
 			catch
 			{

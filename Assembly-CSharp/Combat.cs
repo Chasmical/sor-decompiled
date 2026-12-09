@@ -522,6 +522,44 @@ public class Combat : NetworkBehaviour
 		bool flag3 = false;
 		if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && this.canSee)
 		{
+			if (this.gc.weaponList.Count > 0 && this.agent.inventory.equippedWeapon.invItemName == "Fist")
+			{
+				List<Item> weaponList = this.gc.weaponList;
+				for (int j = 0; j < weaponList.Count; j++)
+				{
+					Item item = weaponList[j];
+					if (!item.fellInHole && this.agent.curPosX - 3f < item.curPosition.x && this.agent.curPosX + 3f > item.curPosition.x && this.agent.curPosY - 3f < item.curPosition.y && this.agent.curPosY + 3f > item.curPosition.y && this.agent.movement.HasLOSObject360(item) && this.agent.inventory.DetermineIfCanUseWeapon(item.invItem))
+					{
+						flag3 = true;
+						this.agent.SetFinalDestObject(item);
+						this.agent.SetFinalDestPosition(item.curPosition);
+						if (this.agent.pathing != 2)
+						{
+							this.agent.pathing = 1;
+						}
+						this.advanceRetreat = 0;
+						this.strafe = 0;
+						this.avoidDanger = null;
+						this.moveAwayFromAgent = null;
+						this.moveAwayFromInCombatAgent = null;
+						this.hasAvoidDanger = false;
+						this.hasMoveAwayFromAgent = false;
+						this.hasMoveAwayFromInCombatAgent = false;
+						if (Vector2.Distance(this.agent.curPosition, item.curPosition) < 0.64f)
+						{
+							if (this.gc.serverPlayer)
+							{
+								item.Interact(this.agent);
+							}
+							else
+							{
+								this.gc.playerAgent.objectMult.CallCmdNPCPickUp(this.agent.objectNetID, item.objectNetID);
+							}
+						}
+						break;
+					}
+				}
+			}
 			bool flag4 = false;
 			if ((opponent.isPlayer == 0 || opponent.outOfControl) && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && !flag3)
 			{
@@ -621,9 +659,9 @@ public class Combat : NetworkBehaviour
 					Danger danger = null;
 					float num3 = 1000000f;
 					List<Danger> dangersAvoid = this.agent.dangersAvoid;
-					for (int j = 0; j < dangersAvoid.Count; j++)
+					for (int k = 0; k < dangersAvoid.Count; k++)
 					{
-						Danger danger2 = dangersAvoid[j];
+						Danger danger2 = dangersAvoid[k];
 						if (danger2.avoidInCombat)
 						{
 							float num4 = Vector2.Distance(danger2.tr.position, this.agent.curPosLateUpdate);
@@ -653,9 +691,9 @@ public class Combat : NetworkBehaviour
 				bool flag6 = false;
 				bool flag7 = false;
 				List<Agent> agentList = this.gc.agentList;
-				for (int k = 0; k < agentList.Count; k++)
+				for (int l = 0; l < agentList.Count; l++)
 				{
-					Agent agent3 = agentList[k];
+					Agent agent3 = agentList[l];
 					if (agent3.brain.active && !agent3.dead && agent3.agentID != this.agent.agentID && agent3.agentID != opponent.agentID)
 					{
 						float num7 = Vector2.Distance(agent3.curPosLateUpdate, this.agent.curPosLateUpdate);
@@ -1020,9 +1058,9 @@ public class Combat : NetworkBehaviour
 					Danger danger3 = null;
 					float num16 = 1000000f;
 					List<Danger> dangersAvoid2 = this.agent.dangersAvoid;
-					for (int l = 0; l < dangersAvoid2.Count; l++)
+					for (int m = 0; m < dangersAvoid2.Count; m++)
 					{
-						Danger danger4 = dangersAvoid2[l];
+						Danger danger4 = dangersAvoid2[m];
 						if (danger4.avoidInCombat)
 						{
 							float num17 = Vector2.Distance(danger4.tr.position, this.agent.curPosLateUpdate);

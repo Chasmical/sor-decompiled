@@ -3717,7 +3717,12 @@ public class InvDatabase : MonoBehaviour
 		if (this.gc.loadComplete)
 		{
 			yield return null;
-			if (item.slotNum != -1)
+			bool canContinue = true;
+			if (this.agent != null && !this.agent.localPlayer)
+			{
+				canContinue = false;
+			}
+			if (canContinue && item.slotNum != -1)
 			{
 				InvSlot invSlot = this.agent.mainGUI.invInterface.Slots[item.slotNum];
 				if (!this.agent.worldSpaceGUI.openedUseOn)

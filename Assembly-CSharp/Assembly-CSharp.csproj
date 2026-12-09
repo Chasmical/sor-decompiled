@@ -205,6 +205,7 @@
     <Compile Include="Chunk.cs" />
     <Compile Include="ChunkData.cs" />
     <Compile Include="ChunkLoad.cs" />
+    <Compile Include="ChunkLoadBasic.cs" />
     <Compile Include="Cinematics.cs" />
     <Compile Include="cInputDemoBoss.cs" />
     <Compile Include="cInputDemoBullet.cs" />

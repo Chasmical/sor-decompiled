@@ -592,6 +592,8 @@ public class Agent : PlayfieldObject
 
 	public bool specialAbilityAttack;
 
+	public bool availableBackupAgent;
+
 	public int losCheckAtIntervalsTime;
 
 	public int researchedAmount;
@@ -809,6 +811,8 @@ public class Agent : PlayfieldObject
 	public Agent killedByAgentIndirect;
 
 	public Agent zombifiedByAgent;
+
+	public Agent myBackupAgent;
 
 	public bool killedOnClient;
 
@@ -1342,6 +1346,7 @@ public class Agent : PlayfieldObject
 		this.losCheckAtIntervals = false;
 		this.fleeDontMakeNoise = false;
 		this.specialAbilityAttack = false;
+		this.availableBackupAgent = true;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
 		this.researchedFully = true;
@@ -1452,6 +1457,7 @@ public class Agent : PlayfieldObject
 		this.killedByAgent = null;
 		this.killedByAgentIndirect = null;
 		this.zombifiedByAgent = null;
+		this.myBackupAgent = null;
 		this.killedOnClient = false;
 		this.killsForEmployer = 0;
 		this.cantSleep = false;
@@ -2822,7 +2828,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Axe", 0);
 				this.inventory.AddItemPlayerStart("BearTrap", 5);
 				this.cantChallengeToFight = true;
-				if (!this.warZoneAgent)
+				if (!this.warZoneAgent && this.gc.levelType != "HomeBase")
 				{
 					this.losCheckAtIntervals = true;
 				}
@@ -3258,7 +3264,10 @@ public class Agent : PlayfieldObject
 					this.AddDesire("Alcohol");
 					this.inventory.AddItemPlayerStart("Whiskey", 0);
 					this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
-					this.losCheckAtIntervals = true;
+					if (this.gc.levelType != "HomeBase")
+					{
+						this.losCheckAtIntervals = true;
+					}
 				}
 			}
 			else if (this.agentName == "Hologram")
@@ -3787,7 +3796,10 @@ public class Agent : PlayfieldObject
 				this.canChallengeToFight = true;
 				this.inventory.AddItemPlayerStart("Cologne", 1);
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
-				this.losCheckAtIntervals = true;
+				if (this.gc.levelType != "HomeBase")
+				{
+					this.losCheckAtIntervals = true;
+				}
 			}
 			else if (this.agentName == "Werewolf")
 			{
@@ -3846,6 +3858,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Money");
 				this.agentHitboxScript.legsColor = new Color32(108, 108, 108, byte.MaxValue);
 				this.usesNewHead = true;
+				this.wontFlee = true;
 			}
 			else if (this.agentName == "Worker")
 			{
@@ -6211,6 +6224,7 @@ public class Agent : PlayfieldObject
 		{
 			yield return new WaitForSeconds(0.5f);
 		}
+		this.melee.meleeHitbox.SetDisabled();
 		this.tr.position = pos;
 		if (this.gc.loadComplete && (this.gc.coopMode || this.gc.fourPlayerMode))
 		{
@@ -6230,6 +6244,15 @@ public class Agent : PlayfieldObject
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
 			this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
 		}
 		base.StartCoroutine(this.TeleportEndFailSafe());
 		if (this.localPlayer)
@@ -6251,10 +6274,20 @@ public class Agent : PlayfieldObject
 	private IEnumerator TeleportEndFailSafe()
 	{
 		this.justEndedTeleport = true;
+		this.melee.meleeHitbox.SetDisabled();
 		yield return null;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
 			this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
 		}
 		this.teleporting = false;
 		yield return null;
@@ -6411,7 +6444,7 @@ public class Agent : PlayfieldObject
 					{
 						this.SayDialogue("CantTeleportDangerousLevel");
 					}
-					text = "CantTeleportDangerousLevel";
+					text = "CantTeleportDangerousLevel2";
 				}
 				else if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count != 0) && !flag)
 				{

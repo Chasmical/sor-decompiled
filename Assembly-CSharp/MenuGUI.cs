@@ -91,6 +91,8 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject twitchSignIn;
 
+	public GameObject firstSaveNotification;
+
 	public GameObject firstControllerSelect;
 
 	public GameObject firstGraphicsSelect;
@@ -435,6 +437,7 @@ public class MenuGUI : MonoBehaviour
 		this.settingsTwitchContent = this.settingsTwitch.transform.Find("ScrollView").transform.Find("Content").gameObject;
 		this.yesNoScreen = base.transform.Find("YesNoScreen").gameObject;
 		this.notification = base.transform.Find("Notification").gameObject;
+		this.firstSaveNotification = base.transform.Find("FirstSaveNotification").gameObject;
 		this.firstControllerSelect = base.transform.Find("FirstControllerSelect").gameObject;
 		this.controlSetup = base.transform.Find("ControlSetup").gameObject;
 		this.controlSetupContent = this.controlSetup.transform.Find("ScrollView").transform.Find("Content").gameObject;
@@ -918,6 +921,7 @@ public class MenuGUI : MonoBehaviour
 			this.multiplayerJoin.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerJoin", "Interface") + " -";
 			this.multiplayerLAN.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerLAN", "Interface") + " -";
 			this.multiplayerSettings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
+			this.firstSaveNotification.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstSaveNotification", "Interface");
 			this.firstControllerSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
 			this.soundtrackButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
@@ -1342,6 +1346,10 @@ public class MenuGUI : MonoBehaviour
 					this.gc.saveLoad.SaveTechSettings(true);
 					this.FirstStartStuff();
 				}
+			}
+			else if (this.gc.saveLoad.couldNotCreateFile >= 5)
+			{
+				this.OpenFirstSaveNotification();
 			}
 			else if (text != string.Empty)
 			{
@@ -4143,6 +4151,41 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.OpenReadThis();
+	}
+
+	public void OpenFirstSaveNotification()
+	{
+		this.firstSaveNotification.gameObject.SetActive(true);
+		this.firstSaveNotification.transform.Find("OKButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("OKButton", "Interface");
+		this.gc.ChangeFont();
+	}
+
+	public void CloseFirstSaveNotification()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.firstSaveNotification.gameObject.SetActive(false);
+		IEnumerator enumerator = this.firstControllerSelect.transform.GetEnumerator();
+		try
+		{
+			while (enumerator.MoveNext())
+			{
+				object obj = enumerator.Current;
+				Transform transform = (Transform)obj;
+				if (transform.GetComponent<MenuButtonHelper>())
+				{
+					transform.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		this.OpenFirstControllerSelect();
 	}
 
 	public void OpenFirstControllerSelect()

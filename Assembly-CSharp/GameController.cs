@@ -140,6 +140,8 @@ public class GameController : MonoBehaviour
 
 	public ChunkLoad chunkLoadPrefab;
 
+	public ChunkLoadBasic chunkLoadBasicPrefab;
+
 	public ConsoleFunctions consoleFunctionsPrefab;
 
 	public XboxFunctions xboxFunctionsPrefab;
@@ -192,7 +194,7 @@ public class GameController : MonoBehaviour
 
 	public Agent finishedLevelPlayer;
 
-	public Agent backupAgent0;
+	public List<Agent> backupAgent0 = new List<Agent>();
 
 	public Agent backupAgent1;
 
@@ -445,6 +447,8 @@ public class GameController : MonoBehaviour
 	public LoadLevel loadLevel;
 
 	public ChunkLoad chunkLoad;
+
+	public ChunkLoadBasic chunkLoadBasic;
 
 	public ReadChunks readChunks;
 
@@ -809,6 +813,21 @@ public class GameController : MonoBehaviour
 			this.gameResources.RealAwake();
 			this.gameResources.SetupDics();
 		}
+		if (this.basicSpawns)
+		{
+			if (GameObject.Find("ChunkLoadBasic") == null)
+			{
+				Debug.Log("Instantiate ChunkLoadBasic");
+				this.chunkLoadBasic = global::UnityEngine.Object.Instantiate<ChunkLoadBasic>(this.chunkLoadBasicPrefab);
+				this.chunkLoadBasic.name = "ChunkLoadBasic";
+				this.chunkLoadBasic.RealAwake();
+			}
+			else
+			{
+				this.chunkLoadBasic = GameObject.Find("ChunkLoadBasic").GetComponent<ChunkLoadBasic>();
+				this.chunkLoadBasic.RealAwake();
+			}
+		}
 		if (GameObject.Find("ChunkLoad") == null)
 		{
 			Debug.Log("Instantiate ChunkLoad");
@@ -838,15 +857,18 @@ public class GameController : MonoBehaviour
 			this.audioHandler.SetupDics();
 		}
 		this.gameResources.gc = this;
-		this.readChunks = this.chunkLoad.GetComponent<ReadChunks>();
-		this.basicSpawn = this.chunkLoad.GetComponent<BasicSpawn>();
-		this.basicWall = this.chunkLoad.GetComponent<BasicWall>();
-		this.basicFloor = this.chunkLoad.GetComponent<BasicFloor>();
-		this.basicAgent = this.chunkLoad.GetComponent<BasicAgent>();
-		this.basicObject = this.chunkLoad.GetComponent<BasicObject>();
-		this.basicItem = this.chunkLoad.GetComponent<BasicItem>();
-		this.basicLight = this.chunkLoad.GetComponent<BasicLight>();
-		this.basicPatrolPoint = this.chunkLoad.GetComponent<BasicPatrolPoint>();
+		if (this.basicSpawns)
+		{
+			this.readChunks = this.chunkLoadBasic.GetComponent<ReadChunks>();
+			this.basicSpawn = this.chunkLoadBasic.GetComponent<BasicSpawn>();
+			this.basicWall = this.chunkLoadBasic.GetComponent<BasicWall>();
+			this.basicFloor = this.chunkLoadBasic.GetComponent<BasicFloor>();
+			this.basicAgent = this.chunkLoadBasic.GetComponent<BasicAgent>();
+			this.basicObject = this.chunkLoadBasic.GetComponent<BasicObject>();
+			this.basicItem = this.chunkLoadBasic.GetComponent<BasicItem>();
+			this.basicLight = this.chunkLoadBasic.GetComponent<BasicLight>();
+			this.basicPatrolPoint = this.chunkLoadBasic.GetComponent<BasicPatrolPoint>();
+		}
 		this.updater = this.scriptObject.GetComponent<Updater>();
 		this.levelTransition = this.scriptObject.GetComponent<LevelTransition>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
@@ -1181,7 +1203,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_1142;
+								goto IL_11C8;
 							}
 						}
 						try
@@ -1196,7 +1218,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_1142:;
+						IL_11C8:;
 					}
 					catch
 					{
@@ -1973,15 +1995,18 @@ public class GameController : MonoBehaviour
 				this.playerAgent4.mainGUI.characterSelectScript.RealStart();
 			}
 			this.playerAgent.mainGUI.characterSelectScript.RealStart();
-			this.readChunks.GetInfo();
-			this.basicSpawn.GetInfo();
-			this.basicWall.GetInfo();
-			this.basicFloor.GetInfo();
-			this.basicAgent.GetInfo();
-			this.basicObject.GetInfo();
-			this.basicItem.GetInfo();
-			this.basicLight.GetInfo();
-			this.basicPatrolPoint.GetInfo();
+			if (this.basicSpawns)
+			{
+				this.readChunks.GetInfo();
+				this.basicSpawn.GetInfo();
+				this.basicWall.GetInfo();
+				this.basicFloor.GetInfo();
+				this.basicAgent.GetInfo();
+				this.basicObject.GetInfo();
+				this.basicItem.GetInfo();
+				this.basicLight.GetInfo();
+				this.basicPatrolPoint.GetInfo();
+			}
 			this.minimap.SetMinimapPosition();
 		}
 		else
@@ -2880,9 +2905,15 @@ public class GameController : MonoBehaviour
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		Agent component = gameObject.GetComponent<Agent>();
 		component.name = "DummyAgent";
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent0 = gameObject2.GetComponent<Agent>();
-		this.backupAgent0.name = "BackupAgent0";
+		int num = 10;
+		for (int i = 0; i < num; i++)
+		{
+			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+			Agent component2 = gameObject2.GetComponent<Agent>();
+			this.backupAgent0.Add(component2);
+			component2.name = "BackupAgent0_" + i;
+			component2.availableBackupAgent = true;
+		}
 		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent1 = gameObject3.GetComponent<Agent>();
 		this.backupAgent1.name = "BackupAgent1";
@@ -2902,9 +2933,12 @@ public class GameController : MonoBehaviour
 		this.agentDicWithBackups.Remove(component.agentID);
 		this.agentListWithBackups.Remove(component);
 		this.playfieldObjectDic.Remove(component.UID);
-		this.agentDic.Remove(this.backupAgent0.agentID);
-		this.agentList.Remove(this.backupAgent0);
-		this.playfieldObjectDic.Remove(this.backupAgent0.UID);
+		for (int j = 0; j < this.backupAgent0.Count; j++)
+		{
+			this.agentDic.Remove(this.backupAgent0[j].agentID);
+			this.agentList.Remove(this.backupAgent0[j]);
+			this.playfieldObjectDic.Remove(this.backupAgent0[j].UID);
+		}
 		this.agentDic.Remove(this.backupAgent1.agentID);
 		this.agentList.Remove(this.backupAgent1);
 		this.playfieldObjectDic.Remove(this.backupAgent1.UID);
@@ -2919,15 +2953,18 @@ public class GameController : MonoBehaviour
 		this.playfieldObjectDic.Remove(this.backupAgent4.UID);
 		List<Agent> list = new List<Agent>();
 		list.Add(component);
-		list.Add(this.backupAgent0);
+		for (int k = 0; k < this.backupAgent0.Count; k++)
+		{
+			list.Add(this.backupAgent0[k]);
+		}
 		list.Add(this.backupAgent1);
 		list.Add(this.backupAgent2);
 		list.Add(this.backupAgent3);
 		list.Add(this.backupAgent4);
-		for (int i = 0; i < list.Count; i++)
+		for (int l = 0; l < list.Count; l++)
 		{
-			Agent agent = list[i];
-			if (i == 0)
+			Agent agent = list[l];
+			if (l == 0)
 			{
 				agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 				agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;

@@ -510,83 +510,90 @@ public class SaveGame : MonoBehaviour
 
 	public void IsValid2(bool foundFile, object mySaveObject, bool isMultiplayer, bool isClient)
 	{
-		if (foundFile)
+		try
 		{
-			string text = "SavedGame";
-			if (isMultiplayer)
+			if (foundFile)
 			{
-				if (isClient)
-				{
-					text = "SavedGameClient";
-				}
-				else
-				{
-					text = "SavedGameHost";
-				}
-			}
-			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			SaveGameData saveGameData;
-			if (this.gc.consoleVersion)
-			{
-				saveGameData = (SaveGameData)mySaveObject;
-			}
-			else
-			{
-				string text2 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
-				{
-					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
-				}
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }), FileMode.Open);
-				saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
-				fileStream.Close();
-			}
-			if (isMultiplayer)
-			{
-				if (saveGameData.multiplayerMode)
-				{
-					this.isValidMultiplayerCheck = true;
-				}
-				else
-				{
-					this.isValidMultiplayerCheck = false;
-				}
-			}
-			if (!saveGameData.invalidate)
-			{
+				string text = "SavedGame";
 				if (isMultiplayer)
 				{
-					if (!isClient)
+					if (isClient)
 					{
-						this.gc.menuGUI.onlineHostSaveValid = 2;
+						text = "SavedGameClient";
 					}
 					else
 					{
-						this.gc.menuGUI.onlineClientSaveValid = 2;
+						text = "SavedGameHost";
 					}
+				}
+				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+				SaveGameData saveGameData;
+				if (this.gc.consoleVersion)
+				{
+					saveGameData = (SaveGameData)mySaveObject;
 				}
 				else
 				{
-					this.gc.menuGUI.offlineSaveValid = 2;
+					string text2 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+					{
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }), FileMode.Open);
+					saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
 				}
-				return;
+				if (isMultiplayer)
+				{
+					if (saveGameData.multiplayerMode)
+					{
+						this.isValidMultiplayerCheck = true;
+					}
+					else
+					{
+						this.isValidMultiplayerCheck = false;
+					}
+				}
+				if (!saveGameData.invalidate)
+				{
+					if (isMultiplayer)
+					{
+						if (!isClient)
+						{
+							this.gc.menuGUI.onlineHostSaveValid = 2;
+						}
+						else
+						{
+							this.gc.menuGUI.onlineClientSaveValid = 2;
+						}
+					}
+					else
+					{
+						this.gc.menuGUI.offlineSaveValid = 2;
+					}
+					return;
+				}
 			}
-		}
-		if (isMultiplayer)
-		{
-			if (!isClient)
+			if (isMultiplayer)
 			{
-				this.gc.menuGUI.onlineHostSaveValid = 1;
+				if (!isClient)
+				{
+					this.gc.menuGUI.onlineHostSaveValid = 1;
+				}
+				else
+				{
+					this.gc.menuGUI.onlineClientSaveValid = 1;
+				}
 			}
 			else
 			{
-				this.gc.menuGUI.onlineClientSaveValid = 1;
+				this.gc.menuGUI.offlineSaveValid = 1;
 			}
 		}
-		else
+		catch
 		{
-			this.gc.menuGUI.offlineSaveValid = 1;
+			Debug.LogError("Error in IsValid2");
 		}
 	}
 

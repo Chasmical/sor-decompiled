@@ -899,24 +899,27 @@ public class ItemFunctions
 
 	public void UseItemAnim(InvItem item, Agent agent)
 	{
-		this.MyStart();
-		if (item.slotNum != -1)
+		if (agent.localPlayer)
 		{
-			InvSlot invSlot = agent.mainGUI.invInterface.Slots[item.slotNum];
-			if (agent.controllerType == "Keyboard")
+			this.MyStart();
+			if (item.slotNum != -1)
 			{
-				this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot.tr.position, invSlot.itemImage.sprite, agent.mainGUI);
-			}
-			else
-			{
-				if (agent.mainGUI.openedInventory)
+				InvSlot invSlot = agent.mainGUI.invInterface.Slots[item.slotNum];
+				if (agent.controllerType == "Keyboard")
 				{
 					this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot.tr.position, invSlot.itemImage.sprite, agent.mainGUI);
 				}
-				if (item.slotNum >= 20 && (!(agent.controllerType != "Keyboard") || !agent.mainGUI.openedInventory))
+				else
 				{
-					InvSlot invSlot2 = agent.mainGUI.invInterface.Slots[item.slotNum + 5];
-					this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot2.tr.position, invSlot2.itemImage.sprite, agent.mainGUI);
+					if (agent.mainGUI.openedInventory)
+					{
+						this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot.tr.position, invSlot.itemImage.sprite, agent.mainGUI);
+					}
+					if (item.slotNum >= 20 && (!(agent.controllerType != "Keyboard") || !agent.mainGUI.openedInventory))
+					{
+						InvSlot invSlot2 = agent.mainGUI.invInterface.Slots[item.slotNum + 5];
+						this.gc.spawnerMain.SpawnUIAnim("UseItem", invSlot2.tr.position, invSlot2.itemImage.sprite, agent.mainGUI);
+					}
 				}
 			}
 		}

@@ -1564,16 +1564,17 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void MakeChestNonInteractable()
 	{
-		base.GetComponent<ObjectReal>().NetworknoLight = true;
+		ObjectReal component = base.GetComponent<ObjectReal>();
+		component.NetworknoLight = true;
 		this.NetworknoHighlighting = true;
-		base.GetComponent<ObjectReal>().objectRealRealName = this.gc.nameDB.GetName(this.objectName, "Object") + " " + this.gc.nameDB.GetName("Empty", "Object");
-		base.GetComponent<ObjectReal>().objectRealRealName2 = this.gc.nameDB.GetName(this.objectName, "Object") + "\n" + this.gc.nameDB.GetName("Empty", "Object");
+		component.objectRealRealName = this.gc.nameDB.GetName(this.objectName, "Object") + " " + this.gc.nameDB.GetName("Empty", "Object");
+		component.objectRealRealName2 = this.gc.nameDB.GetName(this.objectName, "Object") + "\n" + this.gc.nameDB.GetName("Empty", "Object");
 		if (this.lightReal != null)
 		{
 			this.lightReal.gameObject.SetActive(false);
 			this.gc.spawnerMain.SetLighting(this);
 		}
-		if (this.nonQuestObjectMarker != null && !this.isBigQuestObject)
+		if (this.nonQuestObjectMarker != null && (!this.isBigQuestObject || !component.breakForAthleteQuest))
 		{
 			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
 		}
@@ -3067,6 +3068,14 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "HoboAssist":
 			num = (float)(20 + (num3 - 1) * 2);
+			flag = true;
+			break;
+		case "ThiefAssist":
+			num = (float)(25 + (num3 - 1) * 2);
+			flag = true;
+			break;
+		case "HackerAssist":
+			num = (float)(30 + (num3 - 1) * 2);
 			flag = true;
 			break;
 		case "GangbangerHire":

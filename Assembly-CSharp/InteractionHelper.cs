@@ -414,9 +414,9 @@ public class InteractionHelper : MonoBehaviour
 						}
 						if (gameObject2 == this.closestObject && this.closestItem == null && flag7)
 						{
+							PlayfieldObject playfieldObject = null;
 							try
 							{
-								PlayfieldObject playfieldObject;
 								if (this.interactionAgent != null)
 								{
 									playfieldObject = this.interactionAgent;
@@ -437,11 +437,25 @@ public class InteractionHelper : MonoBehaviour
 								{
 									playfieldObject = gameObject2.transform.parent.transform.parent.GetComponent<PlayfieldObject>();
 								}
-								bool flag8 = true;
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-1 ", gameObject2, " - ", playfieldObject }));
+							}
+							bool flag8 = true;
+							try
+							{
 								if (playfieldObject.objectName == "Counter" || playfieldObject.objectName == "Bars")
 								{
 									flag8 = this.canInteractCounter(playfieldObject);
 								}
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-2 ", gameObject2, " - ", playfieldObject }));
+							}
+							try
+							{
 								if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 								{
 									Agent component4;
@@ -458,6 +472,13 @@ public class InteractionHelper : MonoBehaviour
 										flag8 = false;
 									}
 								}
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-3 ", gameObject2, " - ", playfieldObject }));
+							}
+							try
+							{
 								if (this.agent.localPlayer && playfieldObject.interactable && !playfieldObject.tempNoInteractions && flag8 && playfieldObject.interactingAgent == null && playfieldObject.objectSprite.curShader[this.agent.isPlayer - 1] != "Normal" && playfieldObject.commander == null && !playfieldObject.someoneInteracting)
 								{
 									if (!this.gc.cinematic)
@@ -469,7 +490,7 @@ public class InteractionHelper : MonoBehaviour
 							}
 							catch
 							{
-								Debug.LogError("InteractionHelper Error 8");
+								Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-4 ", gameObject2, " - ", playfieldObject }));
 							}
 						}
 						else

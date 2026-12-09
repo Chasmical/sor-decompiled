@@ -98,7 +98,6 @@ public class PathfindingAI : MonoBehaviour
 
 	public void DoMustChangeDirection()
 	{
-		base.StartCoroutine(this.DoMustChangeDirection2());
 	}
 
 	private IEnumerator DoMustChangeDirection2()
@@ -192,29 +191,14 @@ public class PathfindingAI : MonoBehaviour
 				this.confusedDirTime = global::UnityEngine.Random.Range(1f, 2.5f);
 			}
 		}
-		if (this.hasPath && !this.agent.jumped)
+		if (this.hasPath && !this.agent.jumped && (this.agent.onCamera || this.gc.multiplayerMode))
 		{
-			if (this.agent.onCamera || this.gc.multiplayerMode)
+			float num = Mathf.Atan2(this.dir.y, this.dir.x) * 57.29578f;
+			this.previousRot_z = num;
+			Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+			if (!this.agent.turning)
 			{
-				float num = Mathf.Atan2(this.dir.y, this.dir.x) * 57.29578f;
-				if (!this.previousOnCamera)
-				{
-					this.DoMustChangeDirection();
-				}
-				if (Mathf.Abs(num - this.previousRot_z) > 0.0001f || !this.previousOnCamera || this.mustChangeDirection || this.gc.multiplayerMode || Time.timeScale < 1f)
-				{
-					this.previousRot_z = num;
-					Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
-					if (!this.agent.turning)
-					{
-						this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num, Time.deltaTime * 10f);
-					}
-				}
-				this.previousOnCamera = true;
-			}
-			else
-			{
-				this.previousOnCamera = false;
+				this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num, Time.deltaTime * 10f);
 			}
 		}
 	}

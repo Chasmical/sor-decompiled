@@ -29,6 +29,8 @@ public class Melee : PlayfieldObject
 
 	public MeshRenderer meshRendererMelee;
 
+	public MeshRenderer meshRendererMeleeH;
+
 	public MeshRenderer meshRendererArm1;
 
 	public MeshRenderer meshRendererArm2;
@@ -173,6 +175,7 @@ public class Melee : PlayfieldObject
 		this.realArm1 = this.agent.transform.GetChild(0).transform.GetChild(0).GetComponent<AgentHitbox>().arm1.GetComponent<Renderer>();
 		this.realArm2 = this.agent.transform.GetChild(0).transform.GetChild(0).GetComponent<AgentHitbox>().arm2.GetComponent<Renderer>();
 		this.meshRendererMelee = this.meshRendererArm1.transform.GetChild(0).GetComponent<MeshRenderer>();
+		this.meshRendererMeleeH = this.meshRendererMelee.transform.GetChild(0).GetComponent<MeshRenderer>();
 		this.arm1Sprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.arm2Sprite = base.transform.GetChild(1).GetComponent<tk2dSprite>();
 		this.meleeSprite = this.arm1Sprite.transform.GetChild(0).GetComponent<tk2dSprite>();
@@ -1044,6 +1047,7 @@ public class Melee : PlayfieldObject
 		else
 		{
 			this.meshRendererMelee.enabled = false;
+			this.meshRendererMeleeH.enabled = false;
 			this.meleeSprite.transform.localScale = new Vector3(1f, 1f, 1f);
 		}
 		this.visibleTime = 100f;
@@ -1053,6 +1057,7 @@ public class Melee : PlayfieldObject
 	public void HideMelee()
 	{
 		this.meshRendererMelee.enabled = false;
+		this.meshRendererMeleeH.enabled = false;
 		this.meshRendererArm1.enabled = false;
 		this.meshRendererArm2.enabled = false;
 		if (this.agent.inventory.equippedWeapon == null || !(this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile") || !this.throwing)

@@ -559,7 +559,6 @@ public class BrainUpdate : MonoBehaviour
 						{
 							Debug.LogError(string.Concat(new object[] { "LastSaw Error: ", this.agent, " - ", agent5 }));
 						}
-						this.agent.losCheckAtIntervals = false;
 						if (this.agent.losCheckAtIntervals && this.agent.isPlayer == 0)
 						{
 							this.agent.losCheckAtIntervalsTime++;
@@ -2160,6 +2159,10 @@ public class BrainUpdate : MonoBehaviour
 					flag6 = false;
 				}
 				if (danger2.dangerTypeCode == dangerStatus.Fire && this.agent.agentName == "Firefighter")
+				{
+					flag6 = false;
+				}
+				if (this.agent.transforming)
 				{
 					flag6 = false;
 				}

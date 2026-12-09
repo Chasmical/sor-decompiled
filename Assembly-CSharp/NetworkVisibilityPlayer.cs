@@ -264,21 +264,28 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 			yield return new WaitForSeconds(1f);
 			foreach (NetworkConnection networkConnection in this.agent.networkIdentity.observers)
 			{
-				if ((networkConnection.playerControllers.Count == 0 || networkConnection.clientOwnedObjects.Count == 0) && net2 != null && netConnection != null)
+				try
 				{
-					Debug.Log("Removed PlayerController 0 Connection");
-					if (NetworkVisibilityPlayer.primaryObserversList.Contains(netConnection))
+					if ((networkConnection.playerControllers.Count == 0 || networkConnection.clientOwnedObjects.Count == 0) && net2 != null && netConnection != null)
 					{
-						NetworkVisibilityPlayer.primaryObserversList.Remove(netConnection);
-						foreach (Agent agent in this.gc.playerAgentList)
+						Debug.Log("Removed PlayerController 0 Connection");
+						if (NetworkVisibilityPlayer.primaryObserversList.Contains(netConnection))
 						{
-							for (int i = 0; i < NetworkVisibilityPlayer.primaryObserversList.Count; i++)
+							NetworkVisibilityPlayer.primaryObserversList.Remove(netConnection);
+							foreach (Agent agent in this.gc.playerAgentList)
 							{
-								agent.networkVisibility.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[i]);
+								for (int i = 0; i < NetworkVisibilityPlayer.primaryObserversList.Count; i++)
+								{
+									agent.networkVisibility.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[i]);
+								}
+								agent.networkIdentity.RebuildObservers(false);
 							}
-							agent.networkIdentity.RebuildObservers(false);
 						}
 					}
+				}
+				catch
+				{
+					Debug.LogError("CheckBadConnectionAgain Error - " + networkConnection);
 				}
 			}
 			this.checkingBadConnectionAgain = false;

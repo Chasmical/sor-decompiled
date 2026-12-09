@@ -194,6 +194,10 @@ public class QuestSheet : MonoBehaviour
 				this.instructionText1.text = string.Empty;
 				this.instructionText.gameObject.SetActive(false);
 			}
+			else if (this.teleportMessage == "CantTeleportDangerousLevel")
+			{
+				this.instructionText1.text = this.gc.nameDB.GetName(this.teleportMessage, "Interface") + " (" + this.gc.nameDB.GetName("LevelFeeling" + this.gc.levelFeeling + "_Name", "Interface") + ")";
+			}
 			else
 			{
 				this.instructionText1.text = this.gc.nameDB.GetName(this.teleportMessage, "Interface");

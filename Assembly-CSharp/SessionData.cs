@@ -1510,16 +1510,20 @@ public class SessionData : MonoBehaviour
 		this.deathKiller[i] = string.Empty;
 		this.agentOriginalName[i] = string.Empty;
 		this.previousAgentName[i] = string.Empty;
-		try
+		if (i > 0)
 		{
-			this.bigQuest[i] = string.Empty;
-			this.bigQuestStatusGame[i] = string.Empty;
-			this.bigQuestStatusTheme[i] = string.Empty;
-			this.bigQuestCountGame[i] = 0;
-			this.bigQuestCountTheme[i] = 0;
-		}
-		catch
-		{
+			try
+			{
+				this.bigQuest[i - 1] = string.Empty;
+				this.bigQuestStatusGame[i - 1] = string.Empty;
+				this.bigQuestStatusTheme[i - 1] = string.Empty;
+				this.bigQuestCountGame[i - 1] = 0;
+				this.bigQuestCountTheme[i - 1] = 0;
+			}
+			catch
+			{
+				Debug.LogError("Error Clearing BigQuests");
+			}
 		}
 		this.modMeleeSkill[i] = 0;
 		this.modGunSkill[i] = 0;

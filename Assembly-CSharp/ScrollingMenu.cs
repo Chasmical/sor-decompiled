@@ -786,6 +786,7 @@ public class ScrollingMenu : MonoBehaviour
 					num3 += this.yOffset;
 					if (this.numButtons == 0f)
 					{
+						this.agent.skillPoints.levelsGained = 0;
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
 							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
@@ -797,11 +798,7 @@ public class ScrollingMenu : MonoBehaviour
 								base.StartCoroutine(this.NextLevelDelay());
 							}
 						}
-						else if (this.gc.fourPlayerMode)
-						{
-							base.StartCoroutine(this.PersonalMenuDelay());
-						}
-						else if (this.gc.coopMode)
+						else if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
 							base.StartCoroutine(this.PersonalMenuDelay());
 						}
@@ -865,10 +862,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_1A66:
+			IL_1A65:
 			num4++;
 			continue;
-			goto IL_1A66;
+			goto IL_1A65;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -893,7 +890,7 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			this.gc.unlocks.SaveUnlockData();
 		}
-		if (this.agent.controllerType == "Gamepad")
+		if (this.agent.controllerType == "Gamepad" && this.buttons.Count > 0)
 		{
 			this.agent.mainGUI.curSelected = this.buttons[0].GetComponent<Selectable>();
 			this.agent.mainGUI.curSelectedChild = 0;

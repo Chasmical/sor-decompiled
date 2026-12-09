@@ -635,19 +635,34 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				this.networkConnectionList.Count
 			}));
 			List<NetworkConnection> clearConnections = new List<NetworkConnection>();
-			for (int l = 0; l < NetworkServer.connections.Count; l++)
+			try
 			{
-				if (!this.networkConnectionList.Contains(NetworkServer.connections[l]))
+				for (int l = 0; l < NetworkServer.connections.Count; l++)
 				{
-					clearConnections.Add(NetworkServer.connections[l]);
-					Debug.Log(string.Concat(new object[]
+					if (!this.networkConnectionList.Contains(NetworkServer.connections[l]))
 					{
-						"Adding ClearConnection: ",
-						NetworkServer.connections[l],
-						" - ",
-						NetworkServer.connections[l].hostId
-					}));
+						clearConnections.Add(NetworkServer.connections[l]);
+						try
+						{
+							Debug.Log("Adding ClearConnection-1: " + NetworkServer.connections[l]);
+							Debug.Log("Adding ClearConnection-2: " + NetworkServer.connections[l].hostId);
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"ClearConnection Log Error: ",
+								NetworkServer.connections[l],
+								" - ",
+								l
+							}));
+						}
+					}
 				}
+			}
+			catch
+			{
+				Debug.LogError("ClearConnection List Error:");
 			}
 			for (int m = 0; m < clearConnections.Count; m++)
 			{

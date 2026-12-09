@@ -294,8 +294,14 @@ public class LoadLevel : MonoBehaviour
 		this.tilemapOutsideE.transform.position = new Vector3(102.4f, 0f, -0.003f);
 		this.tilemapOverlays.transform.position = new Vector3(0f, 0f, -5f);
 		this.minimap = GameObject.Find("Minimap").GetComponent<Minimap>();
-		this.chunkList = this.gc.chunkLoad.chunkList;
-		this.chunkListBasic = this.gc.chunkLoad.chunkListBasic;
+		if (this.gc.chunkLoad != null)
+		{
+			this.chunkList = this.gc.chunkLoad.chunkList;
+		}
+		if (this.gc.chunkLoadBasic != null)
+		{
+			this.chunkListBasic = this.gc.chunkLoadBasic.chunkListBasic;
+		}
 		this.mapChunkArray = new MapChunk[this.levelSizeAxis, this.levelSizeAxis];
 		this.levelSizePixels = (float)(this.levelSizeAxis * 16) * 0.64f;
 		this.levelSize = 0;
@@ -402,6 +408,7 @@ public class LoadLevel : MonoBehaviour
 
 	public IEnumerator loadStuff2()
 	{
+		Debug.Log("LoadStuff2");
 		if (this.gc.loadPoolsScene)
 		{
 			while (this.gc.poolsScene == null)
@@ -9709,6 +9716,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.gc.SetDailyRunText();
+		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 		int curLevel = this.gc.sessionDataBig.curLevel;
 		if (curLevel != 0)
 		{
