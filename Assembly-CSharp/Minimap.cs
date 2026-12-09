@@ -389,6 +389,20 @@ public class Minimap : MonoBehaviour
 		}
 	}
 
+	public void SetPlayerMarkersActiveSinglePlayer()
+	{
+		this.playerMarker.gameObject.SetActive(true);
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.playerMarker2.gameObject.SetActive(true);
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			this.playerMarker3.gameObject.SetActive(true);
+			this.playerMarker4.gameObject.SetActive(true);
+		}
+	}
+
 	public void SetPlayerMarkerActive(Agent myAgent, int playerMarkerNum)
 	{
 		if (myAgent.oma.finishedLevel)

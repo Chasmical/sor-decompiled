@@ -2726,6 +2726,11 @@ public class GameController : MonoBehaviour
 			this.minimap.SetMinimapPosition();
 			this.minimap.SetupPlayerMarkers();
 			this.minimapBig.SetupPlayerMarkers();
+			if (this.sessionDataBig.restoringGame)
+			{
+				this.minimap.SetPlayerMarkersActiveSinglePlayer();
+				this.minimapBig.SetPlayerMarkersActiveSinglePlayer();
+			}
 		}
 		else
 		{
