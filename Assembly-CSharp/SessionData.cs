@@ -432,7 +432,14 @@ public class SessionData : MonoBehaviour
 		this.modVigilant[playerNum] = agent.modVigilant;
 		if (agent.employer != null)
 		{
-			this.employerNum[playerNum] = agent.employer.isPlayer;
+			if (gameController.multiplayerMode)
+			{
+				this.employerNum[playerNum] = agent.employer.playerColor;
+			}
+			else
+			{
+				this.employerNum[playerNum] = agent.employer.isPlayer;
+			}
 		}
 		this.statusEffectList[playerNum] = agent.statusEffects.StatusEffectList;
 		this.traitList[playerNum] = agent.statusEffects.TraitList;

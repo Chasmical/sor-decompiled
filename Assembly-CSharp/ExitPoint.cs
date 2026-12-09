@@ -27,7 +27,7 @@ public class ExitPoint : ObjectReal
 
 	public void DoExitUnlocks()
 	{
-		this.gc.unlocks.SetAchievement("CompleteLevel2");
+		this.gc.unlocks.DoUnlock("CompleteLevel2", "Extra");
 		this.gc.unlocks.DoUnlock("Endless", "Challenge");
 		if (this.gc.challenges.Contains("TimeLimit"))
 		{

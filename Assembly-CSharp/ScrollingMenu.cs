@@ -1213,10 +1213,15 @@ public class ScrollingMenu : MonoBehaviour
 			this.instructionTextImage2.gameObject.SetActive(true);
 			this.instructionTextImage3.gameObject.SetActive(true);
 			this.instructionTextImage4.gameObject.SetActive(true);
-			if (this.isPersonal)
+			if (this.isPersonal && this.menuType == "CharacterSelect")
 			{
 				this.instructionText4.text = this.gc.nameDB.GetName("ScrollingInstr6", "Interface");
 				this.instructionTextImage5.gameObject.SetActive(true);
+			}
+			else if (this.isPersonal)
+			{
+				this.instructionText4.text = string.Empty;
+				this.instructionTextImage5.gameObject.SetActive(false);
 			}
 		}
 		if (this.menuType == "Traits" || this.menuType == "Floors")

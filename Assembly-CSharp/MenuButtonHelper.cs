@@ -258,9 +258,9 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = "Español";
 		}
-		else if (base.name == "PortugueseButton")
+		else if (base.name == "BrazilianButton")
 		{
-			this.myText.text = "Português";
+			this.myText.text = "Português (Brasil)";
 		}
 		else if (base.name == "RussianButton")
 		{

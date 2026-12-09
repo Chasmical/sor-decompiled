@@ -1653,7 +1653,7 @@ public class GameController : MonoBehaviour
 
 	public void ChangeFont()
 	{
-		if (this.sessionDataBig.gameLanguage == "portuguese" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.fanTranslationsOn)
+		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.fanTranslationsOn)
 		{
 			this.changeFont = true;
 			Text[] array = this.mainGUI.transform.GetComponentsInChildren<Text>(true);

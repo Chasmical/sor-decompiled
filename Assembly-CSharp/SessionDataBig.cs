@@ -173,6 +173,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool fanTranslationsOn;
 
+	public string regionSetting;
+
 	public string proTipText;
 
 	public string generatingFloorText;
@@ -234,6 +236,8 @@ public class SessionDataBig : MonoBehaviour
 	public List<string> newTraitQueue;
 
 	public List<Unlock> unlocks;
+
+	public List<Unlock> extraUnlocks;
 
 	public List<Unlock> homeBaseUnlocks;
 

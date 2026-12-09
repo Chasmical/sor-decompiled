@@ -143,16 +143,13 @@ public class InteractionHelper : MonoBehaviour
 								{
 									component2 = gameObject.transform.parent.GetComponent<Agent>();
 								}
-								if (!component2.knockedOut || component2.isPlayer <= 0)
+								if (component2.dead)
 								{
-									if (component2.dead)
-									{
-										flag = false;
-									}
-									else if (this.interactionAgent != component2 && !this.agent.movement.HasLOSObject360(component2) && !component2.ghost)
-									{
-										flag = false;
-									}
+									flag = false;
+								}
+								else if (this.interactionAgent != component2 && !this.agent.movement.HasLOSObject360(component2) && !component2.ghost)
+								{
+									flag = false;
 								}
 							}
 							if (flag)
@@ -244,7 +241,7 @@ public class InteractionHelper : MonoBehaviour
 							if (component5.brain.Goals.Count > 0)
 							{
 								string rel = component5.relationships.GetRel(this.agent);
-								if ((component5.dead && (!component5.knockedOut || component5.isPlayer <= 0)) || (component5.mostRecentGoal == "Battle" && component5.questGiverQuest == null) || (component5.mostRecentGoal == "Flee" && component5.questGiverQuest == null && rel != "Aligned") || (component5.mostRecentGoal == "FleeDanger" && component5.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && component5.isPlayer == 0) || component5.canWarn != null || component5.frozen)
+								if (component5.dead || (component5.mostRecentGoal == "Battle" && component5.questGiverQuest == null) || (component5.mostRecentGoal == "Flee" && component5.questGiverQuest == null && rel != "Aligned") || (component5.mostRecentGoal == "FleeDanger" && component5.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && component5.isPlayer == 0) || component5.canWarn != null || component5.frozen)
 								{
 									flag4 = false;
 								}
@@ -289,7 +286,7 @@ public class InteractionHelper : MonoBehaviour
 								{
 									component7 = gameObject2.transform.parent.GetComponent<Agent>();
 								}
-								if (component7 != null && component7.isPlayer > 0 && !component7.ghost && (!component7.knockedOut || component7.isPlayer <= 0))
+								if (component7 != null && component7.isPlayer > 0 && !component7.ghost)
 								{
 									flag5 = false;
 								}
@@ -433,20 +430,17 @@ public class InteractionHelper : MonoBehaviour
 	public bool CanInteractWithAgent(Agent otherAgent)
 	{
 		string rel = otherAgent.relationships.GetRel(this.agent);
-		if (!otherAgent.knockedOut || otherAgent.isPlayer <= 0)
+		if (otherAgent.dead)
 		{
-			if (otherAgent.dead)
-			{
-				return false;
-			}
-			if (otherAgent.brain.Goals.Count == 0)
-			{
-				return false;
-			}
-			if ((otherAgent.mostRecentGoal == "Battle" && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoal == "Flee" && otherAgent.questGiverQuest == null && rel != "Aligned") || (otherAgent.mostRecentGoal == "FleeDanger" && otherAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && otherAgent.isPlayer == 0) || (otherAgent.job == "Ruckus" || otherAgent.canWarn != null || otherAgent.frozen || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost && !otherAgent.knockedOut))
-			{
-				return false;
-			}
+			return false;
+		}
+		if (otherAgent.brain.Goals.Count == 0)
+		{
+			return false;
+		}
+		if ((otherAgent.mostRecentGoal == "Battle" && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoal == "Flee" && otherAgent.questGiverQuest == null && rel != "Aligned") || (otherAgent.mostRecentGoal == "FleeDanger" && otherAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && otherAgent.isPlayer == 0) || (otherAgent.job == "Ruckus" || otherAgent.canWarn != null || otherAgent.frozen || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost))
+		{
+			return false;
 		}
 		if (!this.agent.CanUnderstandEachOther(otherAgent, true))
 		{
@@ -498,7 +492,7 @@ public class InteractionHelper : MonoBehaviour
 			else if (myObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)myObject;
-				if (!agent.dead || (agent.knockedOut && agent.isPlayer != 0))
+				if (!agent.dead)
 				{
 					this.agent.objectMult.InteractSuccess(agent);
 					agent.interactingAgent = this.agent;

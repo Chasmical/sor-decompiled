@@ -89,17 +89,50 @@ public class Cinematics : MonoBehaviour
 			Vector3 localPosition = component.rectTransform.localPosition;
 			component.rectTransform.localPosition = new Vector3(-40f, localPosition.y, localPosition.z);
 			component2.gameObject.SetActive(false);
-			this.upText = this.gc.menuGUI.FixText(list[3]);
-			this.downText = this.gc.menuGUI.FixText(list[2]);
-			this.leftText = this.gc.menuGUI.FixText(list[0]);
-			this.rightText = this.gc.menuGUI.FixText(list[1]);
-			this.interactText = this.gc.menuGUI.FixText(list[5]);
-			this.inventoryText = this.gc.menuGUI.FixText(list[6]);
-			this.questSheetText = this.gc.menuGUI.FixText(list[7]);
-			this.characterSheetText = this.gc.menuGUI.FixText(list[8]);
-			this.useHealthText = this.gc.menuGUI.FixText(list[4]);
-			this.extraInfoText = this.gc.menuGUI.FixText(list[10]);
-			this.quickTeleportText = this.gc.menuGUI.FixText(list[9]);
+			if (firstMapInCategory.GetFirstButtonMapWithAction("MoveUpK") != null)
+			{
+				this.upText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("MoveUpK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("MoveDownK") != null)
+			{
+				this.downText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("MoveDownK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("MoveLeftK") != null)
+			{
+				this.leftText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("MoveLeftK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("MoveRightK") != null)
+			{
+				this.rightText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("MoveRightK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("InteractK") != null)
+			{
+				this.interactText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("InteractK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("InventoryK") != null)
+			{
+				this.inventoryText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("InventoryK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("QuestsK") != null)
+			{
+				this.questSheetText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("QuestsK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("StatsK") != null)
+			{
+				this.characterSheetText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("StatsK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("UseHealthK") != null)
+			{
+				this.useHealthText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("UseHealthK").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("ExtraInfo") != null)
+			{
+				this.extraInfoText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("ExtraInfo").elementIdentifierName);
+			}
+			if (firstMapInCategory.GetFirstButtonMapWithAction("TeleportToObjective") != null)
+			{
+				this.quickTeleportText = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("TeleportToObjective").elementIdentifierName);
+			}
 		}
 		else
 		{
@@ -144,17 +177,44 @@ public class Cinematics : MonoBehaviour
 			Vector3 localPosition2 = component.rectTransform.localPosition;
 			component.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
 			component2.gameObject.SetActive(true);
-			this.interactText = this.gc.menuGUI.FixText(list2[6]);
-			this.inventoryText = this.gc.menuGUI.FixText(list2[8]);
-			this.questSheetText = this.gc.menuGUI.FixText(list2[9]);
-			this.characterSheetText = this.gc.menuGUI.FixText(list2[10]);
+			if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+			{
+				this.interactText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+			{
+				this.inventoryText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+			{
+				this.questSheetText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+			{
+				this.characterSheetText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName);
+			}
 			this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
 			this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
-			this.cycleWeapon1Text = this.gc.menuGUI.FixText(list2[4]);
-			this.cycleWeapon2Text = this.gc.menuGUI.FixText(list2[5]);
-			this.useHealthText = this.gc.menuGUI.FixText(list2[7]);
-			this.extraInfoText = this.gc.menuGUI.FixText(list2[6]);
-			this.quickTeleportText = this.gc.menuGUI.FixText(list2[9]);
+			if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
+			{
+				this.cycleWeapon1Text = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
+			{
+				this.cycleWeapon2Text = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
+			{
+				this.useHealthText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+			{
+				this.extraInfoText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+			}
+			if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+			{
+				this.quickTeleportText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+			}
 		}
 		this.gc.playerControl.cantPressGameplayButtonsP[0] = 1;
 		this.gc.playerControl.cantPressGameplayButtonsP[1] = 1;

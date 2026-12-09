@@ -4123,7 +4123,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ"))
+						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
 							Selectable selectable = this.findSelectable("N");
 							if (this.curSelected != selectable)
@@ -4157,7 +4157,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ"))
+						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
 							Selectable selectable2 = this.findSelectable("S");
 							if (this.curSelected != selectable2)
@@ -4361,7 +4361,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.statsScreenScript.DoScroll(1f);
 			}
 		}
-		if (this.openedScrollingMenuPersonal)
+		if (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.menuType == "CharacterSelect")
 		{
 			if (this.dPadDir("S") && this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ"))
 			{

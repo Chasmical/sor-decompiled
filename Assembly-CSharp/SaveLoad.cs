@@ -118,6 +118,7 @@ public class SaveLoad : MonoBehaviour
 				twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings,
 				twitchRewards = this.gc.sessionDataBig.twitchRewards,
 				fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn,
+				regionSetting = this.gc.sessionDataBig.regionSetting,
 				proTips = this.gc.sessionDataBig.proTips,
 				earlyProTips = this.gc.sessionDataBig.earlyProTips,
 				finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips
@@ -223,6 +224,7 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.twitchLevelFeelings = settingsSaveData.twitchLevelFeelings;
 				this.gc.sessionDataBig.twitchRewards = settingsSaveData.twitchRewards;
 				this.gc.sessionDataBig.fanTranslationsOn = settingsSaveData.fanTranslationsOn;
+				this.gc.sessionDataBig.regionSetting = settingsSaveData.regionSetting;
 				this.gc.sessionDataBig.proTips = settingsSaveData.proTips;
 				this.gc.sessionDataBig.earlyProTips = settingsSaveData.earlyProTips;
 				this.gc.sessionDataBig.finishedEarlyProTips = settingsSaveData.finishedEarlyProTips;
@@ -354,6 +356,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
 		this.gc.sessionDataBig.twitchRewards = true;
 		this.gc.sessionDataBig.fanTranslationsOn = false;
+		this.gc.sessionDataBig.regionSetting = "Far";
 		Resolution[] resolutions = Screen.resolutions;
 		int num = 0;
 		foreach (Resolution resolution in resolutions)
@@ -426,7 +429,8 @@ public class SaveLoad : MonoBehaviour
 				twitchTraits = true,
 				twitchLevelFeelings = true,
 				twitchRewards = true,
-				fanTranslationsOn = false
+				fanTranslationsOn = false,
+				regionSetting = "Far"
 			});
 			fileStream.Close();
 			this.LoadSettings();

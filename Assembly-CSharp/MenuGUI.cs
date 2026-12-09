@@ -1123,7 +1123,7 @@ public class MenuGUI : MonoBehaviour
 				text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
 				break;
 			case "ClientPlayerNameButton":
-				text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+				text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
 				break;
 			case "LANPlayerNameButton":
 				text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
@@ -1179,7 +1179,7 @@ public class MenuGUI : MonoBehaviour
 				GameObject.Find("HostPasswordField").GetComponent<InputField>().text = text;
 				break;
 			case "ClientPlayerNameButton":
-				GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text = text;
+				this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text = text;
 				break;
 			case "LANPlayerNameButton":
 				GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = text;
@@ -1619,11 +1619,24 @@ public class MenuGUI : MonoBehaviour
 		else
 		{
 			this.SetFilterText();
-			this.multiplayerJoinContent.transform.FindChild("RegionButton").gameObject.SetActive(false);
+			this.matchRegion = this.gc.sessionDataBig.regionSetting;
+			if (this.matchRegion == string.Empty || this.matchRegion == null)
+			{
+				this.matchRegion = "Far";
+				this.gc.sessionDataBig.regionSetting = "Far";
+			}
+			this.SetRegionText();
 		}
-		GameObject.Find("ClientPlayerNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("ClientPlayerNamePlaceholder", "Interface");
+		this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("ClientPlayerNamePlaceholder", "Interface");
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").GetComponent<Selectable>();
+		if (this.gc.freeVersion)
+		{
+			this.curSelected = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").GetComponent<Selectable>();
+		}
+		else
+		{
+			this.curSelected = this.multiplayerJoinContent.transform.FindChild("RegionButton").GetComponent<Selectable>();
+		}
 		Transform transform = this.gameBrowser.transform.FindChild("GameBrowserHeadings").transform;
 		transform.FindChild("PasswordProtectedHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("PasswordProtectedHeading", "Interface");
 		transform.FindChild("NumPlayersHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("NumPlayersHeading", "Interface");
@@ -1633,11 +1646,11 @@ public class MenuGUI : MonoBehaviour
 		transform.FindChild("MutatorsHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
 		transform.FindChild("VersionNumHeading").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
 		this.RefreshMatches();
-		if (GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
+		if (this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
-				GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
 			}
 			else
 			{
@@ -1645,7 +1658,7 @@ public class MenuGUI : MonoBehaviour
 				this.notificationType = "NotLoggedIntoSteam";
 				this.OpenNotification();
 			}
-			GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
+			this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
 		}
 	}
 
@@ -2440,7 +2453,7 @@ public class MenuGUI : MonoBehaviour
 		this.SetControllerTypeText();
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
-		this.controlSetupContent.transform.FindChild("ControllerTypeButton").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("P2MustUseGamepad", "Interface") + ")";
+		this.controlSetupContent.transform.FindChild("ControlSetup2Button").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("P2MustUseGamepad", "Interface") + ")";
 		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
 		this.curNumChoices = 18f;
 		this.curScrollBar = this.controlSetup.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
@@ -3268,9 +3281,9 @@ public class MenuGUI : MonoBehaviour
 							GameObject.Find("HostPasswordField").GetComponent<InputField>().DeactivateInputField();
 						}
 					}
-					if (this.multiplayerJoin.activeSelf && Input.GetKeyDown(KeyCode.Tab) && GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().isFocused)
+					if (this.multiplayerJoin.activeSelf && Input.GetKeyDown(KeyCode.Tab) && this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().isFocused)
 					{
-						GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().DeactivateInputField();
+						this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().DeactivateInputField();
 					}
 					if (this.multiplayerLAN.activeSelf && Input.GetKeyDown(KeyCode.Tab))
 					{
@@ -4070,7 +4083,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatchUnet(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion)
 	{
-		string text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		string text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatch = myMatch;
 		if (!myMatch.isPrivate)
 		{
@@ -4082,7 +4095,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatchSteam(CSteamID myMatch, string myMatchPassword, string myMatchVersion)
 	{
-		string text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		string text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatchSteam = myMatch;
 		this.previousCurSelected = this.curSelected;
 		this.PressedJoinMatch(myMatchPassword, myMatchVersion);
@@ -4090,7 +4103,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatch(string myMatchPassword, string myMatchVersion)
 	{
-		string text = GameObject.Find("ClientPlayerNameField").GetComponent<InputField>().text;
+		string text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentPassword = myMatchPassword;
 		if (!this.gc.networkManagerExtra.usingSteam)
 		{
@@ -4428,33 +4441,61 @@ public class MenuGUI : MonoBehaviour
 	public void SetRegionText()
 	{
 		Text component = this.multiplayerJoinContent.transform.FindChild("RegionButton").transform.FindChild("Text2").GetComponent<Text>();
-		string text = this.matchRegion;
-		if (text != null)
+		if (this.gc.freeVersion)
 		{
-			if (!(text == "ClosestRegion"))
+			string text = this.matchRegion;
+			if (text != null)
 			{
-				if (!(text == "US"))
+				if (!(text == "ClosestRegion"))
 				{
-					if (!(text == "EU"))
+					if (!(text == "US"))
 					{
-						if (text == "AP")
+						if (!(text == "EU"))
 						{
-							component.text = "AP";
+							if (text == "AP")
+							{
+								component.text = "AP";
+							}
+						}
+						else
+						{
+							component.text = "EU";
 						}
 					}
 					else
 					{
-						component.text = "EU";
+						component.text = "US";
 					}
 				}
 				else
 				{
-					component.text = "US";
+					component.text = this.gc.nameDB.GetName("ClosestRegion", "Interface");
 				}
 			}
-			else
+		}
+		else
+		{
+			string text2 = this.matchRegion;
+			if (text2 != null)
 			{
-				component.text = this.gc.nameDB.GetName("ClosestRegion", "Interface");
+				if (!(text2 == "Far"))
+				{
+					if (!(text2 == "Worldwide"))
+					{
+						if (text2 == "Close")
+						{
+							component.text = this.gc.nameDB.GetName("RegionClose", "Interface");
+						}
+					}
+					else
+					{
+						component.text = this.gc.nameDB.GetName("RegionWorldwide", "Interface");
+					}
+				}
+				else
+				{
+					component.text = this.gc.nameDB.GetName("RegionFar", "Interface");
+				}
 			}
 		}
 	}
@@ -4462,45 +4503,79 @@ public class MenuGUI : MonoBehaviour
 	public void PressedIncreaseRegion()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
-		if (this.matchRegion == "ClosestRegion")
+		if (this.gc.freeVersion)
 		{
-			this.matchRegion = "US";
+			if (this.matchRegion == "ClosestRegion")
+			{
+				this.matchRegion = "US";
+			}
+			else if (this.matchRegion == "US")
+			{
+				this.matchRegion = "EU";
+			}
+			else if (this.matchRegion == "EU")
+			{
+				this.matchRegion = "AP";
+			}
+			else if (this.matchRegion == "AP")
+			{
+				this.matchRegion = "ClosestRegion";
+			}
 		}
-		else if (this.matchRegion == "US")
+		else if (this.matchRegion == "Far")
 		{
-			this.matchRegion = "EU";
+			this.matchRegion = "Worldwide";
 		}
-		else if (this.matchRegion == "EU")
+		else if (this.matchRegion == "Worldwide")
 		{
-			this.matchRegion = "AP";
+			this.matchRegion = "Close";
 		}
-		else if (this.matchRegion == "AP")
+		else if (this.matchRegion == "Close")
 		{
-			this.matchRegion = "ClosestRegion";
+			this.matchRegion = "Far";
 		}
+		this.gc.sessionDataBig.regionSetting = this.matchRegion;
 		this.SetRegionText();
+		this.gc.saveLoad.SaveSettings();
 	}
 
 	public void PressedDecreaseRegion()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
-		if (this.matchRegion == "ClosestRegion")
+		if (this.gc.freeVersion)
 		{
-			this.matchRegion = "AP";
+			if (this.matchRegion == "ClosestRegion")
+			{
+				this.matchRegion = "AP";
+			}
+			else if (this.matchRegion == "AP")
+			{
+				this.matchRegion = "EU";
+			}
+			else if (this.matchRegion == "EU")
+			{
+				this.matchRegion = "US";
+			}
+			else if (this.matchRegion == "US")
+			{
+				this.matchRegion = "ClosestRegion";
+			}
 		}
-		else if (this.matchRegion == "AP")
+		else if (this.matchRegion == "Far")
 		{
-			this.matchRegion = "EU";
+			this.matchRegion = "Close";
 		}
-		else if (this.matchRegion == "EU")
+		else if (this.matchRegion == "Worldwide")
 		{
-			this.matchRegion = "US";
+			this.matchRegion = "Far";
 		}
-		else if (this.matchRegion == "US")
+		else if (this.matchRegion == "Close")
 		{
-			this.matchRegion = "ClosestRegion";
+			this.matchRegion = "Worldwide";
 		}
+		this.gc.sessionDataBig.regionSetting = this.matchRegion;
 		this.SetRegionText();
+		this.gc.saveLoad.SaveSettings();
 	}
 
 	public void SetFilterText()
@@ -8244,6 +8319,17 @@ public class MenuGUI : MonoBehaviour
 			text = "HostNameButton";
 			text2 = "MultiplayerHost";
 			break;
+		case "RegionButton":
+			if (this.gc.freeVersion)
+			{
+				text = "RefreshGamesButton";
+			}
+			else
+			{
+				text = "FilterButton";
+			}
+			text2 = "MultiplayerJoin";
+			break;
 		case "ClientPlayerNameButton":
 			if (this.gc.freeVersion || this.forNow)
 			{
@@ -8259,16 +8345,19 @@ public class MenuGUI : MonoBehaviour
 			text = "RefreshGamesButton";
 			text2 = "MultiplayerJoin";
 			break;
-		case "RegionButton":
-			text = "RefreshGamesButton";
-			text2 = "MultiplayerJoin";
-			break;
 		case "RefreshGamesButton":
 			text = "GameBrowserTop";
 			text2 = "MultiplayerJoin";
 			break;
 		case "GoBackButtonMultiplayerJoin":
-			text = "ClientPlayerNameButton";
+			if (this.gc.freeVersion)
+			{
+				text = "ClientPlayerNameButton";
+			}
+			else
+			{
+				text = "RegionButton";
+			}
 			text2 = "MultiplayerJoin";
 			break;
 		case "LANPlayerNameButton":
@@ -8618,10 +8707,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Languages";
 			break;
 		case "SpanishButton":
-			text = "PortugueseButton";
+			text = "BrazilianButton";
 			text2 = "Languages";
 			break;
-		case "PortugueseButton":
+		case "BrazilianButton":
 			text = "RussianButton";
 			text2 = "Languages";
 			break;
@@ -8974,20 +9063,34 @@ public class MenuGUI : MonoBehaviour
 			text = "StartHostMatchButton";
 			text2 = "MultiplayerHost";
 			break;
+		case "RegionButton":
+			if (this.gc.freeVersion)
+			{
+				text = "RefreshGamesButton";
+			}
+			else
+			{
+				text = "GoBackButtonMultiplayerJoin";
+			}
+			text2 = "MultiplayerJoin";
+			break;
 		case "ClientPlayerNameButton":
 			text = "GoBackButtonMultiplayerJoin";
 			text2 = "MultiplayerJoin";
 			break;
 		case "FilterButton":
-			text = "ClientPlayerNameButton";
+			if (this.gc.freeVersion)
+			{
+				text = "ClientPlayerNameButton";
+			}
+			else
+			{
+				text = "RegionButton";
+			}
 			text2 = "MultiplayerJoin";
 			break;
 		case "RefreshGamesButton":
 			text = "FilterButton";
-			text2 = "MultiplayerJoin";
-			break;
-		case "RegionButton":
-			text = "RefreshGamesButton";
 			text2 = "MultiplayerJoin";
 			break;
 		case "GoBackButtonMultiplayerJoin":
@@ -9345,12 +9448,12 @@ public class MenuGUI : MonoBehaviour
 			text = "GermanButton";
 			text2 = "Languages";
 			break;
-		case "PortugueseButton":
+		case "BrazilianButton":
 			text = "SpanishButton";
 			text2 = "Languages";
 			break;
 		case "RussianButton":
-			text = "PortugueseButton";
+			text = "BrazilianButton";
 			text2 = "Languages";
 			break;
 		case "FrenchButton":
@@ -10196,8 +10299,8 @@ public class MenuGUI : MonoBehaviour
 		case "SpanishButton":
 			this.PressedChangeLanguage("spanish");
 			break;
-		case "PortugueseButton":
-			this.PressedChangeLanguage("portuguese");
+		case "BrazilianButton":
+			this.PressedChangeLanguage("brazilian");
 			break;
 		case "RussianButton":
 			this.PressedChangeLanguage("russian");

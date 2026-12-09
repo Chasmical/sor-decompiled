@@ -171,7 +171,14 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						NetworkVisibilityPlayer.primaryObserversList.Add(networkConnection);
 						this.doRebuildPlayerAgents = true;
 					}
-					if (networkConnection.playerControllers.Count == 0)
+					if (networkConnection.playerControllers == null)
+					{
+						Debug.Log("NetConnection Null");
+						base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+						NetworkVisibilityPlayer.primaryObserversList.Remove(networkConnection);
+						this.doRebuildPlayerAgents = true;
+					}
+					else if (networkConnection.playerControllers.Count == 0 || networkConnection.clientOwnedObjects.Count == 0)
 					{
 						Debug.Log("PlayerController 0 on Connection");
 						base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
@@ -212,7 +219,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 			yield return new WaitForSeconds(1f);
 			foreach (NetworkConnection networkConnection in this.agent.networkIdentity.observers)
 			{
-				if (networkConnection.playerControllers.Count == 0 && net2 != null && netConnection != null)
+				if ((networkConnection.playerControllers.Count == 0 || networkConnection.clientOwnedObjects.Count == 0) && net2 != null && netConnection != null)
 				{
 					Debug.Log("Removed PlayerController 0 Connection");
 					if (NetworkVisibilityPlayer.primaryObserversList.Contains(netConnection))

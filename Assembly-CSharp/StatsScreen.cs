@@ -211,14 +211,14 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.agent.skillPoints.AddPoints("TimeBonus");
 		}
-		this.gc.unlocks.SetAchievement("CompleteAnyLevel");
+		this.gc.unlocks.DoUnlock("CompleteAnyLevel", "Extra");
 		if (this.gc.sessionDataBig.curLevelEndless == 3)
 		{
-			this.gc.unlocks.SetAchievement("CompleteLevel1");
+			this.gc.unlocks.DoUnlock("CompleteLevel1", "Extra");
 		}
 		if (this.gc.sessionDataBig.curLevelEndless == 6)
 		{
-			this.gc.unlocks.SetAchievement("CompleteLevel2");
+			this.gc.unlocks.DoUnlock("CompleteLevel2", "Extra");
 		}
 		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 		if (flag && this.gc.stats.hostiled[agentNum] == 0)

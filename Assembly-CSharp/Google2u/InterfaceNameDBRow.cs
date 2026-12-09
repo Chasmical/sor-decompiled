@@ -15,7 +15,7 @@ namespace Google2u
 
 		public string _German;
 
-		public string _Portuguese;
+		public string _Brazilian;
 
 		public string _French;
 
@@ -23,14 +23,14 @@ namespace Google2u
 
 		public string _Korean;
 
-		public InterfaceNameDBRow(string __STRING_ID, string __English, string __Translation, string __Spanish, string __Chinese, string __German, string __Portuguese, string __French, string __Russian, string __Korean)
+		public InterfaceNameDBRow(string __STRING_ID, string __English, string __Translation, string __Spanish, string __Chinese, string __German, string __Brazilian, string __French, string __Russian, string __Korean)
 		{
 			this._English = __English.Trim();
 			this._Translation = __Translation.Trim();
 			this._Spanish = __Spanish.Trim();
 			this._Chinese = __Chinese.Trim();
 			this._German = __German.Trim();
-			this._Portuguese = __Portuguese.Trim();
+			this._Brazilian = __Brazilian.Trim();
 			this._French = __French.Trim();
 			this._Russian = __Russian.Trim();
 			this._Korean = __Korean.Trim();
@@ -73,7 +73,7 @@ namespace Google2u
 				text = this._German.ToString();
 				break;
 			case 5:
-				text = this._Portuguese.ToString();
+				text = this._Brazilian.ToString();
 				break;
 			case 6:
 				text = this._French.ToString();
@@ -108,8 +108,8 @@ namespace Google2u
 			case "_German":
 				text = this._German.ToString();
 				break;
-			case "_Portuguese":
-				text = this._Portuguese.ToString();
+			case "_Brazilian":
+				text = this._Brazilian.ToString();
 				break;
 			case "_French":
 				text = this._French.ToString();
@@ -132,7 +132,7 @@ namespace Google2u
 			text = text + "{_Spanish : " + this._Spanish.ToString() + "} ";
 			text = text + "{_Chinese : " + this._Chinese.ToString() + "} ";
 			text = text + "{_German : " + this._German.ToString() + "} ";
-			text = text + "{_Portuguese : " + this._Portuguese.ToString() + "} ";
+			text = text + "{_Brazilian : " + this._Brazilian.ToString() + "} ";
 			text = text + "{_French : " + this._French.ToString() + "} ";
 			text = text + "{_Russian : " + this._Russian.ToString() + "} ";
 			return text + "{_Korean : " + this._Korean.ToString() + "} ";

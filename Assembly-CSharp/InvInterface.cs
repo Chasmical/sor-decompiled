@@ -385,6 +385,11 @@ public class InvInterface : MonoBehaviour
 		this.tooltipText2[1] = this.tooltipWorldSpace.transform.GetChild(3).GetComponent<Text>();
 		this.tooltipText3[1] = this.tooltipWorldSpace.transform.GetChild(4).GetComponent<Text>();
 		this.tooltipText4[1] = this.tooltipWorldSpace.transform.GetChild(5).GetComponent<Text>();
+		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		{
+			this.tooltipText1[0].resizeTextForBestFit = false;
+			this.tooltipText1[1].resizeTextForBestFit = false;
+		}
 		if (this.mainGUI.agent.controllerTypeSpecific != "Keyboard")
 		{
 			for (int i = 0; i < 2; i++)

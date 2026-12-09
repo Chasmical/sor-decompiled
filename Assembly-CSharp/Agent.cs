@@ -388,6 +388,8 @@ public class Agent : PlayfieldObject
 
 	public bool slippedOnBananaPeel;
 
+	public bool clientQuitting;
+
 	public float timeSinceSpawn;
 
 	public int countdownToInvisible;
@@ -1541,9 +1543,13 @@ public class Agent : PlayfieldObject
 		}
 		this.agentHitboxScript.eyesColor = Color.white;
 		bool flag = false;
-		if (((this.isPlayer > 0 && this.localPlayer) || (this.gc.serverPlayer && this.npcFromPreviousLevel > 0) || this.gc.sessionData.filled[this.playerColor]) && this.gc.sessionData.gotData && (!this.gc.fourPlayerMode || this.gc.sessionData.fourPlayerActive[this.isPlayer - 1]) && !this.transforming && !this.possessing && !this.wasPossessing)
+		if (((this.isPlayer > 0 && this.localPlayer) || (this.gc.serverPlayer && this.npcFromPreviousLevel > 0) || this.gc.sessionData.filled[this.playerColor]) && this.gc.sessionData.gotData && !this.transforming && !this.possessing && !this.wasPossessing)
 		{
 			flag = true;
+			if (this.gc.fourPlayerMode && this.isPlayer > 0 && this.gc.sessionData.fourPlayerActive[this.isPlayer - 1])
+			{
+				flag = false;
+			}
 			if ((this.isPlayer > 0 || this.playerColor != 0) && this.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
 				if (!this.gc.multiplayerMode)
@@ -1720,7 +1726,7 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(1);
 				this.SetSpeed(1);
-				if (this.gc.levelType != "HomeBase")
+				if (this.gc.levelType != "HomeBase" || this.isDummy)
 				{
 					this.statusEffects.AddTrait("Addict");
 				}

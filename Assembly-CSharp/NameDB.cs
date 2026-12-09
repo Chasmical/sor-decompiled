@@ -233,8 +233,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text = this.GetRowAgent(myName)._Spanish;
 							break;
-						case "portuguese":
-							text = this.GetRowAgent(myName)._Portuguese;
+						case "brazilian":
+							text = this.GetRowAgent(myName)._Brazilian;
 							break;
 						case "russian":
 							text = this.GetRowAgent(myName)._Russian;
@@ -278,8 +278,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text3 = this.GetRowItem(myName)._Spanish;
 							break;
-						case "portuguese":
-							text3 = this.GetRowItem(myName)._Portuguese;
+						case "brazilian":
+							text3 = this.GetRowItem(myName)._Brazilian;
 							break;
 						case "russian":
 							text3 = this.GetRowItem(myName)._Russian;
@@ -323,8 +323,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text5 = this.GetRowObject(myName)._Spanish;
 							break;
-						case "portuguese":
-							text5 = this.GetRowObject(myName)._Portuguese;
+						case "brazilian":
+							text5 = this.GetRowObject(myName)._Brazilian;
 							break;
 						case "russian":
 							text5 = this.GetRowObject(myName)._Russian;
@@ -368,8 +368,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text7 = this.GetRowStatusEffect(myName)._Spanish;
 							break;
-						case "portuguese":
-							text7 = this.GetRowStatusEffect(myName)._Portuguese;
+						case "brazilian":
+							text7 = this.GetRowStatusEffect(myName)._Brazilian;
 							break;
 						case "russian":
 							text7 = this.GetRowStatusEffect(myName)._Russian;
@@ -413,8 +413,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text9 = this.GetRowInterface(myName)._Spanish;
 							break;
-						case "portuguese":
-							text9 = this.GetRowInterface(myName)._Portuguese;
+						case "brazilian":
+							text9 = this.GetRowInterface(myName)._Brazilian;
 							break;
 						case "russian":
 							text9 = this.GetRowInterface(myName)._Russian;
@@ -458,8 +458,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text11 = this.GetRowDialogue(myName)._Spanish;
 							break;
-						case "portuguese":
-							text11 = this.GetRowDialogue(myName)._Portuguese;
+						case "brazilian":
+							text11 = this.GetRowDialogue(myName)._Brazilian;
 							break;
 						case "russian":
 							text11 = this.GetRowDialogue(myName)._Russian;
@@ -506,8 +506,8 @@ public class NameDB : MonoBehaviour
 						case "spanish":
 							text13 = this.GetRowUnlock(myName)._Spanish;
 							break;
-						case "portuguese":
-							text13 = this.GetRowUnlock(myName)._Portuguese;
+						case "brazilian":
+							text13 = this.GetRowUnlock(myName)._Brazilian;
 							break;
 						case "russian":
 							text13 = this.GetRowUnlock(myName)._Russian;
@@ -555,8 +555,8 @@ public class NameDB : MonoBehaviour
 					case "spanish":
 						text15 = this.GetRowDescription(myName)._Spanish;
 						break;
-					case "portuguese":
-						text15 = this.GetRowDescription(myName)._Portuguese;
+					case "brazilian":
+						text15 = this.GetRowDescription(myName)._Brazilian;
 						break;
 					case "russian":
 						text15 = this.GetRowDescription(myName)._Russian;

@@ -4,6 +4,8 @@ using System.Collections.Generic;
 [Serializable]
 public class Unlock : IComparable<Unlock>
 {
+	public static int extraCount;
+
 	public static int homeBaseCount;
 
 	public static int agentCount;

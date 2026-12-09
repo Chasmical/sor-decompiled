@@ -1032,8 +1032,31 @@ public class PlayerControl : MonoBehaviour
 				this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(true, ControllerType.Joystick, "Gamepad", "Default");
 			}
 		}
+		else if (this.gc.playerAgent.controllerTypeSpecific != "Keyboard")
+		{
+			this.rewiredPlayer[0].controllers.ClearAllControllers();
+			if (ReInput.controllers.joystickCount > 0)
+			{
+				if (ReInput.controllers.Joysticks[0] != null)
+				{
+					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[0], true);
+					ReInput.userDataStore.Load();
+					Debug.Log("Normal");
+				}
+				else if (ReInput.controllers.Joysticks.Count > 1 && ReInput.controllers.Joysticks[1] != null)
+				{
+					this.rewiredPlayer[0].controllers.AddController(ReInput.controllers.Joysticks[1], true);
+					ReInput.userDataStore.Load();
+					Debug.Log("Other");
+				}
+			}
+			this.rewiredPlayer[1].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
+			this.rewiredPlayer[2].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
+			this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
+		}
 		else
 		{
+			this.rewiredPlayer[0].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
 			this.rewiredPlayer[1].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
 			this.rewiredPlayer[2].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
 			this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
@@ -1918,7 +1941,7 @@ public class PlayerControl : MonoBehaviour
 				{
 					if (!this.gc.mainGUI.questNotification.showingWinMessage)
 					{
-						if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode)
+						if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
 						{
 							if ((!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
 							{
@@ -1932,7 +1955,7 @@ public class PlayerControl : MonoBehaviour
 								}
 							}
 						}
-						else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
+						else if ((this.gc.coopMode || this.gc.fourPlayerMode) && ((this.player[0].dead && !this.player[0].fakeDead) || this.player[0].ghost) && ((this.player[1].dead && !this.player[1].fakeDead) || this.player[1].ghost) && this.gc.mainGUI.questNotification.deathAnimationComplete && (!this.gc.alphasMode || !this.gc.freeVersion) && !this.gc.demoMode)
 						{
 							this.gc.loadLevel.RestartGame(0);
 						}

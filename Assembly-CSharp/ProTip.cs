@@ -298,6 +298,27 @@ public class ProTip : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator QuitLate()
+	{
+		yield return null;
+		yield return null;
+		yield return null;
+		yield return null;
+		if (this.gc.sessionDataBig.multGameType == "LAN")
+		{
+			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultLAN");
+		}
+		else if (this.gc.serverPlayer)
+		{
+			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultHost");
+		}
+		else
+		{
+			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
+		}
+		yield break;
+	}
+
 	private void Update()
 	{
 		if (this.textTimer > 0f)
@@ -310,18 +331,7 @@ public class ProTip : MonoBehaviour
 		}
 		if (this.protipOnScreen && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Joystick1Button6)))
 		{
-			if (this.gc.sessionDataBig.multGameType == "LAN")
-			{
-				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultLAN");
-			}
-			else if (this.gc.serverPlayer)
-			{
-				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultHost");
-			}
-			else
-			{
-				this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
-			}
+			base.StartCoroutine(this.QuitLate());
 		}
 	}
 }

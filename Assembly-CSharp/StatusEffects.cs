@@ -397,6 +397,7 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		bool flag8 = false;
+		bool flag9 = false;
 		if (flag6)
 		{
 			if (this.agent.dead && this.agent.fakeDead)
@@ -460,14 +461,12 @@ public class StatusEffects : MonoBehaviour
 				}
 				if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.agent.isPlayer > 0)
 				{
-					bool flag9 = false;
+					bool flag10 = false;
 					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 					{
 						Agent agent2 = this.gc.playerAgentList[j];
-						if (agent2 != this.agent && (!agent2.dead || agent2.resurrect) && !agent2.ghost && !agent2.fakeDead && !flag9)
+						if (!(agent2 != this.agent) || (agent2.dead && !agent2.resurrect) || agent2.ghost || agent2.fakeDead || !flag10)
 						{
-							base.StartCoroutine(this.agent.DisplayPlayerIndicator(3f));
-							flag9 = true;
 						}
 					}
 				}
@@ -527,7 +526,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.agent.lightReal.tr.localPosition = new Vector3(0f, -0.2f, 0f);
 				}
-				bool flag10 = true;
+				bool flag11 = true;
 				if (this.agent.justHitByAgent2 || this.agent.killedByAgentIndirect)
 				{
 					if (this.agent.justHitByAgent2)
@@ -547,7 +546,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						agent3 = this.agent.killedByAgent.employer;
 					}
-					flag10 = this.IsInnocent(agent3);
+					flag11 = this.IsInnocent(agent3);
 				}
 				if (!flag7)
 				{
@@ -557,7 +556,7 @@ public class StatusEffects : MonoBehaviour
 						if (this.agent.isPlayer == 0 && this.agent.killedByAgent.isPlayer != 0)
 						{
 							this.gc.stats.AddToStat(this.agent, "IndirectlyKilled", 1);
-							if (flag10)
+							if (flag11)
 							{
 								this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
 							}
@@ -568,7 +567,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (this.agent.isPlayer == 0 && !this.agent.resurrect && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
 						{
-							if (flag10)
+							if (flag11)
 							{
 								this.agent.killedByAgent.skillPoints.AddPoints("IndirectlyKillInnocent");
 							}
@@ -592,7 +591,7 @@ public class StatusEffects : MonoBehaviour
 								else
 								{
 									this.gc.stats.AddToStat(this.agent.killedByAgent, "Killed", 1);
-									if (flag10)
+									if (flag11)
 									{
 										this.gc.stats.AddToStat(this.agent.killedByAgent, "InnocentsKilled", 1);
 									}
@@ -609,7 +608,7 @@ public class StatusEffects : MonoBehaviour
 							{
 								if (this.agent.deathMethod == "Arrested")
 								{
-									if (flag10)
+									if (flag11)
 									{
 										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPointsInnocent");
 									}
@@ -618,7 +617,7 @@ public class StatusEffects : MonoBehaviour
 										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPoints");
 									}
 								}
-								else if (flag10)
+								else if (flag11)
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KnockOutPointsInnocent");
 								}
@@ -632,7 +631,7 @@ public class StatusEffects : MonoBehaviour
 								if (this.agent.deathMethod == "Bite")
 								{
 								}
-								if (flag10)
+								if (flag11)
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KillPointsInnocent");
 								}
@@ -653,7 +652,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.agent.justHitByAgent2.killsForEmployer++;
 							this.gc.stats.AddToStat(this.agent.justHitByAgent2.employer, "IndirectlyKilled", 1);
-							if (flag10)
+							if (flag11)
 							{
 								this.agent.justHitByAgent2.employer.skillPoints.AddPoints("IndirectlyKillInnocent");
 							}
@@ -721,6 +720,10 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.NetworkknockedOut = false;
 			this.agent.sleepKnockedOut = false;
+			if (this.gc.levelType == "Tutorial")
+			{
+				flag9 = true;
+			}
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 			this.agent.relationships.SetAllRel2("Dead");
 			this.agent.job = string.Empty;
@@ -813,14 +816,14 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			else if ((this.agent.health <= -20f || healthNum <= -20f || this.agent.bloodyMessed) && this.gc.bloodEnabled && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.disappeared && !flag5)
+			else if ((this.agent.health <= -20f || healthNum <= -20f || (this.gc.levelType == "Tutorial" && healthNum <= -10f) || flag9 || this.agent.bloodyMessed) && this.gc.bloodEnabled && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.disappeared && !flag5)
 			{
-				bool flag11 = true;
+				bool flag12 = true;
 				if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.melee.successfullyBackstabbed)
 				{
-					flag11 = false;
+					flag12 = false;
 				}
-				if (flag11 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7))))
+				if (flag12 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag7))))
 				{
 					if (this.gc.multiplayerMode)
 					{
@@ -6141,8 +6144,16 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.deadTime += Time.deltaTime;
 		}
-		if (!this.agent.knockedOut || this.agent.knockedOutTime < 10f)
+		if (this.agent.knockedOut && this.agent.knockedOutTime < 10f && this.agent.localPlayer)
 		{
+			if (this.agent.isPlayer > 0)
+			{
+				this.agent.knockedOutTime += Time.deltaTime;
+			}
+			if (this.agent.knockedOutTime >= 10f)
+			{
+				this.Resurrect(true);
+			}
 		}
 		if (this.agent.bitingAgent && this.agent.localPlayer)
 		{

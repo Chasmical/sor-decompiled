@@ -103,11 +103,15 @@ public class Unlocks : MonoBehaviour
 					{
 						this.SetAchievement(unlockType + "_" + unlockName);
 					}
-					if (unlockType == "Trait")
+					else if (unlockType == "Extra")
+					{
+						this.SetAchievement(unlockName);
+					}
+					else if (unlockType == "Trait")
 					{
 						this.gc.sessionDataBig.newTraitQueue.Add(unlockName);
 					}
-					if (unlockType == "Item")
+					else if (unlockType == "Item")
 					{
 						this.gc.sessionDataBig.newRewardQueue.Add(unlockName);
 					}
@@ -282,6 +286,10 @@ public class Unlocks : MonoBehaviour
 					this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
 					this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
 					this.gc.sessionDataBig.viewedReadThis = unlockSaveData.viewedReadThis;
+					if (this.gc.sessionDataBig.nuggets > 50)
+					{
+						this.gc.sessionDataBig.nuggets = 50;
+					}
 				}
 				fileStream.Close();
 				this.LoadInitialUnlocks();
@@ -385,6 +393,10 @@ public class Unlocks : MonoBehaviour
 	public void AddNuggets(int numNuggets)
 	{
 		this.gc.sessionDataBig.nuggets += numNuggets;
+		if (this.gc.sessionDataBig.nuggets > 50)
+		{
+			this.gc.sessionDataBig.nuggets = 50;
+		}
 		this.SaveUnlockData();
 	}
 
@@ -398,6 +410,10 @@ public class Unlocks : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.gc.sessionDataBig.unlocks.Clear();
+		this.AddUnlock("CompleteTutorial", "Extra", false);
+		this.AddUnlock("CompleteAnyLevel", "Extra", false);
+		this.AddUnlock("CompleteLevel1", "Extra", false);
+		this.AddUnlock("CompleteLevel2", "Extra", false);
 		this.AddUnlock("Floor1", "Floor", true);
 		this.AddUnlock("Floor2", "Floor", false);
 		this.AddUnlock("Floor3", "Floor", false);
@@ -781,6 +797,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("FriendPhone", "Item", false, num5, num10);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Boombox");
+		GameController.gameController.sessionDataBig.extraUnlocks.Clear();
 		GameController.gameController.sessionDataBig.agentUnlocks.Clear();
 		GameController.gameController.sessionDataBig.homeBaseUnlocks.Clear();
 		GameController.gameController.sessionDataBig.bigQuestUnlocks.Clear();
@@ -790,6 +807,7 @@ public class Unlocks : MonoBehaviour
 		GameController.gameController.sessionDataBig.itemUnlocks.Clear();
 		GameController.gameController.sessionDataBig.loadoutUnlocks.Clear();
 		GameController.gameController.sessionDataBig.achievementUnlocks.Clear();
+		Unlock.extraCount = 0;
 		Unlock.homeBaseCount = 0;
 		Unlock.agentCount = 0;
 		Unlock.bigQuestCount = 0;
@@ -804,6 +822,10 @@ public class Unlocks : MonoBehaviour
 			string unlockType = unlock7.unlockType;
 			switch (unlockType)
 			{
+			case "Extra":
+				GameController.gameController.sessionDataBig.extraUnlocks.Add(unlock7);
+				Unlock.extraCount++;
+				break;
 			case "HomeBase":
 				GameController.gameController.sessionDataBig.homeBaseUnlocks.Add(unlock7);
 				Unlock.homeBaseCount++;
@@ -840,6 +862,23 @@ public class Unlocks : MonoBehaviour
 				GameController.gameController.sessionDataBig.achievementUnlocks.Add(unlock7);
 				Unlock.achievementCount++;
 				break;
+			}
+		}
+		if (SteamManager.Initialized)
+		{
+			foreach (Unlock unlock8 in this.gc.sessionDataBig.unlocks)
+			{
+				if (unlock8.unlocked)
+				{
+					if (unlock8.unlockType == "Agent" || unlock8.unlockType == "Floor")
+					{
+						this.SetAchievement(unlock8.unlockType + "_" + unlock8.unlockName);
+					}
+					else if (unlock8.unlockType == "Extra")
+					{
+						this.SetAchievement(unlock8.unlockName);
+					}
+				}
 			}
 		}
 	}

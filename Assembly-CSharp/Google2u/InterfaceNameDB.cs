@@ -102,7 +102,7 @@ namespace Google2u
 			"StartButton4", "GeneratingHomeFromTutorial", "ServerQuit", "MultMsg_WantsToGo", "MultMsg_NeedsMoreTime", "Steam", "ExtraInfo", "ModifierKey", "MenuKey", "Chat",
 			"QuestsGamepad", "QuickHealthGamepad", "InteractGamepad", "KeyboardMouse", "FreeItemsInstr", "MultMsg_AddedChallenge", "MultMsg_RemovedChallenge", "Home", "HostOnly", "CantTeleportGhost",
 			"Esc", "FilterButton", "Chat_HelpInvite", "MultMsg_ClearedAllChallenges", "MultMsg_LevelEndTimeout", "MultMsg_LevelEndTimeout2", "MultMsg_LevelEndTimeout3", "MultMsg_WaitingForCharacterSelections", "FloorUnlocked", "StartOnline",
-			"Reward", "Testfdffsd", "Blahhhhhh"
+			"Reward", "RegionClose", "RegionFar", "RegionWorldwide", "Testfdffsd", "Blahhhhhh"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1116,6 +1116,9 @@ namespace Google2u
 			FloorUnlocked,
 			StartOnline,
 			Reward,
+			RegionClose,
+			RegionFar,
+			RegionWorldwide,
 			Testfdffsd,
 			Blahhhhhh
 		}

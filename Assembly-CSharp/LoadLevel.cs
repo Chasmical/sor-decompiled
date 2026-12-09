@@ -1653,72 +1653,114 @@ public class LoadLevel : MonoBehaviour
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
 		{
 			ObjectReal value = keyValuePair.Value;
-			if (value.lightReal != null)
+			try
 			{
-				value.SetLightBrightness();
+				if (value.lightReal != null)
+				{
+					value.SetLightBrightness();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Couldn't find object and set light brightness");
 			}
 		}
 		if (this.gc.serverPlayer)
 		{
-			if (this.hasQuests)
+			try
 			{
-				this.quests.setupQuests();
+				if (this.hasQuests)
+				{
+					this.quests.setupQuests();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Couldn't set up quests");
 			}
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				if (this.gc.objectRealList[i].chestType == "Treasure")
+				try
 				{
-					this.gc.objectRealList[i].FillChestAfterQuestAssigned();
+					if (this.gc.objectRealList[i].chestType == "Treasure")
+					{
+						this.gc.objectRealList[i].FillChestAfterQuestAssigned();
+					}
+				}
+				catch
+				{
+					Debug.LogError("Couldn't find object and fill chest");
 				}
 			}
 			List<Agent> list = new List<Agent>();
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
-				Agent agent = this.gc.agentList[j];
-				if (agent.isPlayer == 0 && agent.startingChunkReal != null && agent.prisoner > 0 && agent.ownerID == 0)
+				try
 				{
-					if (agent.rescueForQuest != null || agent.killForQuest != null)
+					Agent agent = this.gc.agentList[j];
+					if (agent.isPlayer == 0 && agent.startingChunkReal != null && agent.prisoner > 0 && agent.ownerID == 0)
 					{
-						for (int k = 0; k < this.gc.agentList.Count; k++)
+						if (agent.rescueForQuest != null || agent.killForQuest != null)
 						{
-							Agent agent2 = this.gc.agentList[k];
-							if (agent2.startingChunk == agent.startingChunk && agent2.prisoner == agent.prisoner && agent2.ownerID > 0 && agent != agent2)
+							for (int k = 0; k < this.gc.agentList.Count; k++)
 							{
-								list.Add(agent2);
+								Agent agent2 = this.gc.agentList[k];
+								if (agent2.startingChunk == agent.startingChunk && agent2.prisoner == agent.prisoner && agent2.ownerID > 0 && agent != agent2)
+								{
+									list.Add(agent2);
+								}
 							}
 						}
-					}
-					else if (agent.startingChunkRealDescription != "Prison" && agent.startingChunkRealDescription != "Lab" && agent.startingChunkRealDescription != "PoliceStation")
-					{
-						list.Add(agent);
+						else if (agent.startingChunkRealDescription != "Prison" && agent.startingChunkRealDescription != "Lab" && agent.startingChunkRealDescription != "PoliceStation")
+						{
+							list.Add(agent);
+						}
 					}
 				}
-			}
-			do
-			{
-				using (List<Agent>.Enumerator enumerator2 = list.GetEnumerator())
+				catch
 				{
-					if (enumerator2.MoveNext())
-					{
-						Agent agent3 = enumerator2.Current;
-						list.Remove(agent3);
-						agent3.DestroyMe();
-					}
+					Debug.LogError("Failed to remove prison agents at start of game");
 				}
 			}
-			while (list.Count > 0);
+			try
+			{
+				do
+				{
+					using (List<Agent>.Enumerator enumerator2 = list.GetEnumerator())
+					{
+						if (enumerator2.MoveNext())
+						{
+							Agent agent3 = enumerator2.Current;
+							list.Remove(agent3);
+							agent3.DestroyMe();
+						}
+					}
+				}
+				while (list.Count > 0);
+			}
+			catch
+			{
+				Debug.LogError("Failed to destroy all prison agents");
+			}
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal")
 			{
 				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
-					Agent agent4 = this.gc.agentList[l];
-					if (agent4.isPlayer == 0 && agent4.questGiverQuest == null && agent4.questEnderQuest == null && agent4.rescueForQuest == null)
+					try
 					{
-						for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+						Agent agent4 = this.gc.agentList[l];
+						if (agent4.isPlayer == 0 && agent4.questGiverQuest == null && agent4.questEnderQuest == null && agent4.rescueForQuest == null)
 						{
-							agent4.relationships.SetRel(this.gc.playerAgentList[m], "Hateful");
-							agent4.relationships.SetRelHate(this.gc.playerAgentList[m], 5);
+							for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+							{
+								agent4.relationships.SetRel(this.gc.playerAgentList[m], "Hateful");
+								agent4.relationships.SetRelHate(this.gc.playerAgentList[m], 5);
+							}
 						}
+					}
+					catch
+					{
+						Debug.LogError("Couldn't set up Everyone Hates You rel properly");
 					}
 				}
 			}
@@ -1726,38 +1768,59 @@ public class LoadLevel : MonoBehaviour
 			this.totalAISpeedOffset = 0f;
 			for (int n = 0; n < this.gc.agentList.Count; n++)
 			{
-				Agent agent5 = this.gc.agentList[n];
-				base.StartCoroutine(agent5.brainUpdate.StartBrain(this.totalAISpeedOffset));
-				this.totalAISpeedOffset += 0.016f;
+				try
+				{
+					Agent agent5 = this.gc.agentList[n];
+					base.StartCoroutine(agent5.brainUpdate.StartBrain(this.totalAISpeedOffset));
+					this.totalAISpeedOffset += 0.016f;
+				}
+				catch
+				{
+					Debug.LogError("Couldn't start brain");
+				}
 			}
 			for (int num = 0; num < this.gc.agentList.Count; num++)
 			{
-				Agent agent6 = this.gc.agentList[num];
-				if (agent6.isPlayer == 0)
+				try
 				{
-					if (agent6.prisoner == 0)
+					Agent agent6 = this.gc.agentList[num];
+					if (agent6.isPlayer == 0)
 					{
-						agent6.inventory.FillAgent();
+						if (agent6.prisoner == 0)
+						{
+							agent6.inventory.FillAgent();
+						}
+						agent6.inventory.ChooseWeapon();
+						agent6.inventory.ChooseArmor();
+						agent6.inventory.ChooseArmorHead();
 					}
-					agent6.inventory.ChooseWeapon();
-					agent6.inventory.ChooseArmor();
-					agent6.inventory.ChooseArmorHead();
+				}
+				catch
+				{
+					Debug.LogError("Couldn't do ChooseWeapon etc. for agent");
 				}
 			}
 			for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 			{
-				Agent agent7 = this.gc.agentList[num2];
-				if (agent7.rescueForQuest != null)
+				try
 				{
-					agent7.objectMult.NetworkmustBeInnocent = true;
+					Agent agent7 = this.gc.agentList[num2];
+					if (agent7.rescueForQuest != null)
+					{
+						agent7.objectMult.NetworkmustBeInnocent = true;
+					}
+					else if (agent7.killForQuest != null)
+					{
+						agent7.objectMult.NetworkmustBeGuilty = true;
+					}
+					else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != string.Empty && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerID == 9999 && agent7.ownerID > 0)))
+					{
+						agent7.objectMult.NetworkmustBeGuilty = true;
+					}
 				}
-				else if (agent7.killForQuest != null)
+				catch
 				{
-					agent7.objectMult.NetworkmustBeGuilty = true;
-				}
-				else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != string.Empty && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerID == 9999 && agent7.ownerID > 0)))
-				{
-					agent7.objectMult.NetworkmustBeGuilty = true;
+					Debug.LogError("Couldn't do guilty thing");
 				}
 			}
 		}
@@ -1767,9 +1830,16 @@ public class LoadLevel : MonoBehaviour
 		}
 		Resources.UnloadUnusedAssets();
 		GC.Collect();
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		try
 		{
-			this.gc.minimap.transform.SetParent(GameObject.Find("CoopMinimapSpot").transform);
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.minimap.transform.SetParent(GameObject.Find("CoopMinimapSpot").transform);
+			}
+		}
+		catch
+		{
+			Debug.LogError("Couldn't set minimap parent");
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -1872,7 +1942,7 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionDataBig.tutorialSeeDoctor = false;
 					this.gc.tutorialSeeDoctor = true;
 				}
-				this.gc.unlocks.SetAchievement("CompleteTutorial");
+				this.gc.unlocks.DoUnlock("CompleteTutorial", "Extra");
 			}
 			Debug.Log("FADE4");
 			this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
@@ -2231,7 +2301,7 @@ public class LoadLevel : MonoBehaviour
 	{
 		if (this.gc.serverPlayer)
 		{
-			for (int i = 6; i < 20; i++)
+			for (int i = 6; i < 30; i++)
 			{
 				if (this.gc.sessionData.filled[i])
 				{
@@ -4704,16 +4774,26 @@ public class LoadLevel : MonoBehaviour
 		{
 		}
 		this.gc.playerControl.cantPressButtons = true;
-		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		if (this.gc.multiplayerMode && this.gc.playerAgent != null)
 		{
-			this.gc.playerAgent.objectMult.CallRpcServerQuit();
+			if (this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMult.CallRpcServerQuit();
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.QuitToMainMenu();
+			}
 		}
 		this.gc.mainTimeScale = 0f;
 	}
 
 	private IEnumerator QuitToMainMenu2()
 	{
-		yield return null;
+		if (!this.gc.proTip.protipOnScreen)
+		{
+			yield return null;
+		}
 		if (!this.gc.multiplayerMode)
 		{
 			Debug.Log("Instantiate NetworkManager (LoadLevel)");

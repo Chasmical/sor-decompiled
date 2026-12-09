@@ -7489,6 +7489,7 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdQuitToMainMenu()
 	{
+		this.agent.clientQuitting = true;
 	}
 
 	[ClientRpc]

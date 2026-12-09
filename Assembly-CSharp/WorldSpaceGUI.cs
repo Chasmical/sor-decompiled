@@ -623,18 +623,45 @@ public class WorldSpaceGUI : MonoBehaviour
 						}
 						component14.sprite = this.gc.playerControl.buttonAnalogL;
 						component15.sprite = this.gc.playerControl.buttonAnalogR;
-						component16.sprite = this.gc.menuGUI.GetButtonSprite(list[16]);
-						component17.sprite = this.gc.menuGUI.GetButtonSprite(list[15]);
-						component18.sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
-						component19.sprite = this.gc.menuGUI.GetButtonSprite(list[8]);
-						component20.sprite = this.gc.menuGUI.GetButtonSprite(list[9]);
-						component21.sprite = this.gc.menuGUI.GetButtonSprite(list[7]);
-						component22.sprite = this.gc.menuGUI.GetButtonSprite(list[10]);
+						component16.sprite = this.gc.playerControl.buttonRT;
+						component17.sprite = this.gc.playerControl.buttonLT;
+						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+						{
+							component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+						{
+							component19.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+						{
+							component20.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
+						{
+							component21.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+						{
+							component22.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName);
+						}
 						component23.sprite = this.gc.playerControl.buttonDPad;
-						component24.sprite = this.gc.menuGUI.GetButtonSprite(list[4]);
-						component25.sprite = this.gc.menuGUI.GetButtonSprite(list[5]);
-						component26.sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
-						component27.sprite = this.gc.menuGUI.GetButtonSprite(list[9]);
+						if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
+						{
+							component24.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
+						{
+							component25.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+						{
+							component26.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+						{
+							component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+						}
 						this.mainGUI.invInterface.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.menuGUI.GetButtonSprite(list[7]);
 						this.mainGUI.invInterface.instructionTextImage3.sprite = this.gc.playerControl.buttonDPad;
@@ -673,21 +700,42 @@ public class WorldSpaceGUI : MonoBehaviour
 					"</color> - ",
 					this.gc.nameDB.GetName("StartingMove", "Interface")
 				});
-				component4.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[5]) + "</color> - " + this.gc.nameDB.GetName("StartingInteract", "Interface");
-				component5.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[6]) + "</color> - " + this.gc.nameDB.GetName("StartingInventory", "Interface");
-				component6.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[7]) + "</color> - " + this.gc.nameDB.GetName("StartingQuests", "Interface");
-				component7.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[8]) + "</color> - " + this.gc.nameDB.GetName("StartingStats", "Interface");
+				if (controllerMap2.GetFirstButtonMapWithAction("InteractK") != null)
+				{
+					component4.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("InteractK").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingInteract", "Interface");
+				}
+				if (controllerMap2.GetFirstButtonMapWithAction("InventoryK") != null)
+				{
+					component5.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("InventoryK").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingInventory", "Interface");
+				}
+				if (controllerMap2.GetFirstButtonMapWithAction("QuestsK") != null)
+				{
+					component6.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("QuestsK").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingQuests", "Interface");
+				}
+				if (controllerMap2.GetFirstButtonMapWithAction("StatsK") != null)
+				{
+					component7.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("StatsK").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingStats", "Interface");
+				}
 				component8.text = "<color=yellow>" + this.gc.nameDB.GetName("StartingNums", "Interface") + "</color> - " + this.gc.nameDB.GetName("StartingToolbar", "Interface");
 				component9.text = "<color=yellow>" + this.gc.nameDB.GetName("StartingMouseWheel", "Interface") + "</color> - " + this.gc.nameDB.GetName("StartingCycle", "Interface");
-				component10.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[4]) + "</color> - " + this.gc.nameDB.GetName("StartingUseHealth", "Interface");
-				component11.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[10]) + "</color> - " + this.gc.nameDB.GetName("StartingExtraInfo", "Interface");
+				if (controllerMap2.GetFirstButtonMapWithAction("UseHealthK") != null)
+				{
+					component10.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("UseHealthK").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingUseHealth", "Interface");
+				}
+				if (controllerMap2.GetFirstButtonMapWithAction("ExtraInfo") != null)
+				{
+					component11.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("ExtraInfo").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingExtraInfo", "Interface");
+				}
 				if (!this.gc.coopMode)
 				{
-					component12.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[9]) + "</color> - " + this.gc.nameDB.GetName("StartingTeleportToObjective2", "Interface");
+					if (controllerMap2.GetFirstButtonMapWithAction("TeleportToObjective") != null)
+					{
+						component12.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("TeleportToObjective").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingTeleportToObjective2", "Interface");
+					}
 				}
-				else
+				else if (controllerMap2.GetFirstButtonMapWithAction("TeleportToObjective") != null)
 				{
-					component12.text = "<color=yellow>" + this.gc.menuGUI.FixText(list2[9]) + "</color> - " + this.gc.nameDB.GetName("StartingTeleportToOtherPlayer", "Interface");
+					component12.text = "<color=yellow>" + this.gc.menuGUI.FixText(controllerMap2.GetFirstButtonMapWithAction("TeleportToObjective").elementIdentifierName) + "</color> - " + this.gc.nameDB.GetName("StartingTeleportToOtherPlayer", "Interface");
 				}
 				component13.text = string.Empty;
 				list2.Clear();

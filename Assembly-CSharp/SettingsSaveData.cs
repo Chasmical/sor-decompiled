@@ -84,6 +84,8 @@ internal class SettingsSaveData
 
 	public bool fanTranslationsOn;
 
+	public string regionSetting;
+
 	public List<string> earlyProTips = new List<string>();
 
 	public List<string> proTips = new List<string>();

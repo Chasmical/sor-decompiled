@@ -2378,7 +2378,7 @@ public class Tutorial : MonoBehaviour
 									this.Teleported();
 								}
 							}
-							else if (this.agent.tr.position.x <= 40f && this.agent.tr.position.y >= 50.5f)
+							else if (this.agent.tr.position.x <= 41f && this.agent.tr.position.y >= 50.5f)
 							{
 								this.UseItemInToolbar();
 							}

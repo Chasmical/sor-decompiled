@@ -130,6 +130,8 @@ public class CharacterSelect : MonoBehaviour
 
 	public int elevatorLevel;
 
+	public bool unlockedNewCharacters;
+
 	public float pauseCountdown;
 
 	private void Awake()
@@ -325,6 +327,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.unlocked[i] = true;
 				this.slotAgent[i].transform.FindChild("DisabledImage").gameObject.SetActive(false);
+				this.unlockedNewCharacters = true;
 			}
 		}
 	}
@@ -1847,16 +1850,19 @@ public class CharacterSelect : MonoBehaviour
 					}
 				}
 			}
-			this.gc.sessionDataBig.CShairType = this.hairType;
-			this.gc.sessionDataBig.CShairColor = this.hairColor;
-			this.gc.sessionDataBig.CSfacialHairColor = this.facialHairColor;
-			this.gc.sessionDataBig.CSfacialHairType = this.facialHairType;
-			this.gc.sessionDataBig.CSskinColor = this.skinColor;
-			this.gc.sessionDataBig.CShairColor32 = this.hairColor32;
-			this.gc.sessionDataBig.CSfacialHairColor32 = this.facialHairColor32;
-			this.gc.sessionDataBig.CSskinColor32 = this.skinColor32;
-			this.gc.sessionDataBig.CSarmorBehindHair = this.armorBehindHair;
-			this.gc.sessionDataBig.CScantShowHair = this.cantShowHair;
+			if (!this.unlockedNewCharacters)
+			{
+				this.gc.sessionDataBig.CShairType = this.hairType;
+				this.gc.sessionDataBig.CShairColor = this.hairColor;
+				this.gc.sessionDataBig.CSfacialHairColor = this.facialHairColor;
+				this.gc.sessionDataBig.CSfacialHairType = this.facialHairType;
+				this.gc.sessionDataBig.CSskinColor = this.skinColor;
+				this.gc.sessionDataBig.CShairColor32 = this.hairColor32;
+				this.gc.sessionDataBig.CSfacialHairColor32 = this.facialHairColor32;
+				this.gc.sessionDataBig.CSskinColor32 = this.skinColor32;
+				this.gc.sessionDataBig.CSarmorBehindHair = this.armorBehindHair;
+				this.gc.sessionDataBig.CScantShowHair = this.cantShowHair;
+			}
 			if (this.gc.mainGUI.doingInitialCharacterSelect)
 			{
 				this.gc.nonClickableGUI.gameObject.SetActive(true);

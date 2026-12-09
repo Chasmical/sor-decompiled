@@ -644,6 +644,10 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 				Debug.Log("Disconnecting Agent (2): " + disconnectingAgent);
 			}
+			if (disconnectingAgent != null && disconnectingAgent.clientQuitting)
+			{
+				waitTime = 8f;
+			}
 			waitTime += Time.deltaTime;
 		}
 		bool doReconnectMethod = false;
@@ -781,6 +785,19 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		for (int i = 0; i < NetworkServer.connections.Count; i++)
 		{
 			if (NetworkServer.connections[i] != null)
+			{
+				num++;
+			}
+		}
+		return num;
+	}
+
+	public int FindNumPlayersMethod2()
+	{
+		int num = 0;
+		for (int i = 0; i < this.colorsAvailable.Count; i++)
+		{
+			if (!this.colorsAvailable[i])
 			{
 				num++;
 			}
@@ -976,6 +993,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			if (SteamManager.Initialized)
 			{
+				if (this.gc.sessionDataBig.regionSetting == "Far")
+				{
+					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
+				}
+				else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
+				{
+					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
+				}
+				else if (this.gc.sessionDataBig.regionSetting == "Close")
+				{
+					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
+				}
 				SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
 			}
 			else

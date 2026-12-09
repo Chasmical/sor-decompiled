@@ -331,360 +331,359 @@ public class AgentInteractions
 		{
 			this.AddButton("ReviveTakeHealth");
 		}
-		else if (agent.isPlayer > 0 && agent.knockedOut && !interactingAgent.ghost)
+		else if (agent.isPlayer <= 0 || !agent.knockedOut || interactingAgent.ghost)
 		{
-			this.AddButton("Revive");
-		}
-		else if (agent.isPlayer <= 0)
-		{
-			if ((agent.rescueForQuest != null || agent.objectMult.rescuingForQuest) && agent.agentName != "Slave")
+			if (agent.isPlayer <= 0)
 			{
-				if (agent.agentName == "Gorilla")
+				if ((agent.rescueForQuest != null || agent.objectMult.rescuingForQuest) && agent.agentName != "Slave")
 				{
-					agent.SayDialogue("InteractB");
-				}
-				else
-				{
-					agent.SayDialogue("Interact");
-				}
-				agent.gc.audioHandler.Play(agent, "AgentTalk");
-				agent.movement.RotateToObject(interactingAgent.go);
-			}
-			else
-			{
-				string agentName3 = agent.agentName;
-				switch (agentName3)
-				{
-				case "Bartender":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.specialInvDatabase != null)
+					if (agent.agentName == "Gorilla")
 					{
-						this.AddButton("Buy");
-						if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
-						{
-							this.AddButton("UseVoucher");
-						}
-					}
-					if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
-					{
-						this.AddButton("BorrowMoney");
-					}
-					if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
-					{
-						this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
-					}
-					goto IL_1B63;
-				case "Bouncer":
-				{
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					string rel2 = agent.relationships.GetRel(interactingAgent);
-					if (rel2 == "Friendly" || rel2 == "Aligned" || rel2 == "LightAligned")
-					{
-						agent.SayDialogue("DontNeedMoney");
+						agent.SayDialogue("InteractB");
 					}
 					else
 					{
 						agent.SayDialogue("Interact");
-						if (interactingAgent.inventory.HasItem("Beer"))
-						{
-							this.AddButton("BribeBeer");
-						}
-						else if (interactingAgent.inventory.HasItem("Whiskey"))
-						{
-							this.AddButton("BribeWhiskey");
-						}
-						this.AddButton("Bribe", agent.determineMoneyCost(this.DetermineBribeCost(agent)));
 					}
-					goto IL_1B63;
+					agent.gc.audioHandler.Play(agent, "AgentTalk");
+					agent.movement.RotateToObject(interactingAgent.go);
 				}
-				case "Celebrity":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.employer == null)
+				else
+				{
+					string agentName3 = agent.agentName;
+					switch (agentName3)
 					{
-						this.AddButton("Hire as Celebrity", agent.determineMoneyCost(50, "Job"));
-					}
-					else
+					case "Bartender":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.specialInvDatabase != null)
+						{
+							this.AddButton("Buy");
+							if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
+							{
+								this.AddButton("UseVoucher");
+							}
+						}
+						if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
+						{
+							this.AddButton("BorrowMoney");
+						}
+						if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
+						{
+							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
+						}
+						goto IL_1B58;
+					case "Bouncer":
 					{
-						this.AddButton("SweetTalk");
-						this.AddButton("StandGuard");
-					}
-					goto IL_1B63;
-				case "Cop":
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (!interactingAgent.enforcer)
-					{
-						if (interactingAgent.statusEffects.hasTrait("AboveTheLaw"))
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						string rel2 = agent.relationships.GetRel(interactingAgent);
+						if (rel2 == "Friendly" || rel2 == "Aligned" || rel2 == "LightAligned")
 						{
 							agent.SayDialogue("DontNeedMoney");
 						}
 						else
 						{
 							agent.SayDialogue("Interact");
-							this.AddButton("BribeCops", agent.determineMoneyCost(this.DetermineBribeCopsCost(agent)));
-						}
-					}
-					else
-					{
-						agent.SayDialogue("InteractB");
-					}
-					goto IL_1B63;
-				case "Doctor":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					this.AddButton("Heal", agent.determineMoneyCost(60));
-					goto IL_1B63;
-				case "DrugDealer":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.specialInvDatabase != null)
-					{
-						this.AddButton("Buy");
-						if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
-						{
-							this.AddButton("UseVoucher");
-						}
-					}
-					if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
-					{
-						this.AddButton("BorrowMoney");
-					}
-					if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
-					{
-						this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
-					}
-					goto IL_1B63;
-				case "Gangbanger":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.employer == null)
-					{
-						if (interactingAgent.agentName != "Gangbanger")
-						{
-							if (interactingAgent.inventory.HasItem("HiringVoucher"))
+							if (interactingAgent.inventory.HasItem("Beer"))
 							{
-								this.AddButton("HireAsProtection", 6666);
+								this.AddButton("BribeBeer");
 							}
-							this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
-						}
-						else
-						{
-							this.AddButton("JoinMe");
-						}
-					}
-					goto IL_1B63;
-				case "GangbangerB":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.employer == null)
-					{
-						if (interactingAgent.agentName != "GangbangerB")
-						{
-							if (interactingAgent.inventory.HasItem("HiringVoucher"))
+							else if (interactingAgent.inventory.HasItem("Whiskey"))
 							{
-								this.AddButton("HireAsProtection", 6666);
+								this.AddButton("BribeWhiskey");
 							}
-							this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
+							this.AddButton("Bribe", agent.determineMoneyCost(this.DetermineBribeCost(agent)));
 						}
-						else
-						{
-							this.AddButton("JoinMe");
-						}
+						goto IL_1B58;
 					}
-					goto IL_1B63;
-				case "Ghost":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					goto IL_1B63;
-				case "Gorilla":
-					if (interactingAgent.agentName == "Gorilla" || interactingAgent.inventory.HasItem("Translator") || agent.inventory.HasItem("Translator"))
-					{
-						agent.SayDialogue("InteractB");
+					case "Celebrity":
+						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
 						if (agent.employer == null)
 						{
-							if (interactingAgent.agentName != "Gorilla")
+							this.AddButton("Hire as Celebrity", agent.determineMoneyCost(50, "Job"));
+						}
+						else
+						{
+							this.AddButton("SweetTalk");
+							this.AddButton("StandGuard");
+						}
+						goto IL_1B58;
+					case "Cop":
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (!interactingAgent.enforcer)
+						{
+							if (interactingAgent.statusEffects.hasTrait("AboveTheLaw"))
+							{
+								agent.SayDialogue("DontNeedMoney");
+							}
+							else
+							{
+								agent.SayDialogue("Interact");
+								this.AddButton("BribeCops", agent.determineMoneyCost(this.DetermineBribeCopsCost(agent)));
+							}
+						}
+						else
+						{
+							agent.SayDialogue("InteractB");
+						}
+						goto IL_1B58;
+					case "Doctor":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						this.AddButton("Heal", agent.determineMoneyCost(60));
+						goto IL_1B58;
+					case "DrugDealer":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.specialInvDatabase != null)
+						{
+							this.AddButton("Buy");
+							if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
+							{
+								this.AddButton("UseVoucher");
+							}
+						}
+						if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
+						{
+							this.AddButton("BorrowMoney");
+						}
+						if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
+						{
+							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
+						}
+						goto IL_1B58;
+					case "Gangbanger":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.employer == null)
+						{
+							if (interactingAgent.agentName != "Gangbanger")
 							{
 								if (interactingAgent.inventory.HasItem("HiringVoucher"))
 								{
 									this.AddButton("HireAsProtection", 6666);
 								}
-								this.AddButton("HireAsProtection", 6789);
+								this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
 							}
 							else
 							{
 								this.AddButton("JoinMe");
 							}
 						}
-					}
-					else
-					{
+						goto IL_1B58;
+					case "GangbangerB":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						agent.movement.RotateToObject(interactingAgent.go);
-					}
-					goto IL_1B63;
-				case "Guard":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					goto IL_1B63;
-				case "Hacker":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					agent.movement.RotateToObject(interactingAgent.go);
-					goto IL_1B63;
-				case "Hobo":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.employer == null)
-					{
-						if (interactingAgent.inventory.HasItem("HiringVoucher"))
+						if (agent.employer == null)
 						{
-							this.AddButton("AssistMe", 6666);
-						}
-						this.AddButton("AssistMe", agent.determineMoneyCost(20, "Job"));
-					}
-					else
-					{
-						this.AddButton("CauseRuckus");
-					}
-					goto IL_1B63;
-				case "Judge":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					this.AddButton("IgnoreCrimesForLife", agent.determineMoneyCost(50));
-					goto IL_1B63;
-				case "ResistanceLeader":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					goto IL_1B63;
-				case "Scientist":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					this.AddButton("Identify", agent.determineMoneyCost(20));
-					goto IL_1B63;
-				case "Shopkeeper":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.specialInvDatabase != null)
-					{
-						this.AddButton("Buy");
-						if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
-						{
-							this.AddButton("UseVoucher");
-						}
-					}
-					if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
-					{
-						this.AddButton("BorrowMoney");
-					}
-					if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
-					{
-						this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
-					}
-					goto IL_1B63;
-				case "Slave":
-					if (agent.slaveOwners.Contains(interactingAgent))
-					{
-						agent.SayDialogue("Interact");
-						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						this.AddButton("YoureFree");
-					}
-					else if (agent.formerSlaveOwner == interactingAgent)
-					{
-						agent.SayDialogue("InteractC");
-						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						agent.movement.RotateToObject(interactingAgent.go);
-					}
-					else if (agent.slaveOwners.Count > 0)
-					{
-						agent.SayDialogue("Interact");
-						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						bool flag9 = false;
-						foreach (InvItem invItem2 in interactingAgent.inventory.InvItemList)
-						{
-							if (invItem2.invItemName == "SlaveHelmetRemover")
+							if (interactingAgent.agentName != "GangbangerB")
 							{
-								flag9 = true;
-								this.AddButton("RemoveHelmetSlaveHelmetRemover");
+								if (interactingAgent.inventory.HasItem("HiringVoucher"))
+								{
+									this.AddButton("HireAsProtection", 6666);
+								}
+								this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
+							}
+							else
+							{
+								this.AddButton("JoinMe");
 							}
 						}
-						if (!flag9)
-						{
-							foreach (InvItem invItem3 in interactingAgent.inventory.InvItemList)
-							{
-								if (invItem3.invItemName == "Wrench")
-								{
-									this.AddButton("RemoveHelmetWrench", " (" + interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
-									flag9 = true;
-								}
-								if (invItem3.invItemName == "Saw")
-								{
-									this.AddButton("RemoveHelmetSaw", " (" + interactingAgent.inventory.FindItem("Saw").invItemCount + ") -30");
-									flag9 = true;
-								}
-							}
-						}
-					}
-					else
-					{
-						agent.SayDialogue("InteractB");
-						agent.gc.audioHandler.Play(agent, "AgentTalk");
-					}
-					goto IL_1B63;
-				case "Slavemaster":
-					if (interactingAgent.slaveOwners.Contains(agent))
-					{
-						agent.SayDialogue("InteractB");
-						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						this.AddButton("SlaveBuyFreedom", agent.determineMoneyCost(this.DetermineSlavePurchaseCost(agent)));
-					}
-					else
-					{
+						goto IL_1B58;
+					case "Ghost":
 						agent.SayDialogue("Interact");
 						agent.gc.audioHandler.Play(agent, "AgentTalk");
-						if (agent.relationships.GetRel(interactingAgent) == "Aligned")
+						goto IL_1B58;
+					case "Gorilla":
+						if (interactingAgent.agentName == "Gorilla" || interactingAgent.inventory.HasItem("Translator") || agent.inventory.HasItem("Translator"))
 						{
-							this.AddButton("GiveMeSlave");
+							agent.SayDialogue("InteractB");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							if (agent.employer == null)
+							{
+								if (interactingAgent.agentName != "Gorilla")
+								{
+									if (interactingAgent.inventory.HasItem("HiringVoucher"))
+									{
+										this.AddButton("HireAsProtection", 6666);
+									}
+									this.AddButton("HireAsProtection", 6789);
+								}
+								else
+								{
+									this.AddButton("JoinMe");
+								}
+							}
 						}
 						else
 						{
-							this.AddButton("PurchaseSlave", agent.determineMoneyCost(this.DetermineSlavePurchaseCost(agent)));
+							agent.SayDialogue("Interact");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							agent.movement.RotateToObject(interactingAgent.go);
 						}
-					}
-					goto IL_1B63;
-				case "Soldier":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					if (agent.employer == null)
-					{
-						if (interactingAgent.inventory.HasItem("HiringVoucher"))
+						goto IL_1B58;
+					case "Guard":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						goto IL_1B58;
+					case "Hacker":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						agent.movement.RotateToObject(interactingAgent.go);
+						goto IL_1B58;
+					case "Hobo":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.employer == null)
 						{
-							this.AddButton("HireAsProtectionVoucher");
+							if (interactingAgent.inventory.HasItem("HiringVoucher"))
+							{
+								this.AddButton("AssistMe", 6666);
+							}
+							this.AddButton("AssistMe", agent.determineMoneyCost(20, "Job"));
 						}
-						this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
+						else
+						{
+							this.AddButton("CauseRuckus");
+						}
+						goto IL_1B58;
+					case "Judge":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						this.AddButton("IgnoreCrimesForLife", agent.determineMoneyCost(50));
+						goto IL_1B58;
+					case "ResistanceLeader":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						goto IL_1B58;
+					case "Scientist":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						this.AddButton("Identify", agent.determineMoneyCost(20));
+						goto IL_1B58;
+					case "Shopkeeper":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.specialInvDatabase != null)
+						{
+							this.AddButton("Buy");
+							if (interactingAgent.inventory.HasItem("FreeItemVoucher"))
+							{
+								this.AddButton("UseVoucher");
+							}
+						}
+						if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
+						{
+							this.AddButton("BorrowMoney");
+						}
+						if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
+						{
+							this.AddButton("PayBackDebt", interactingAgent.CalculateDebt());
+						}
+						goto IL_1B58;
+					case "Slave":
+						if (agent.slaveOwners.Contains(interactingAgent))
+						{
+							agent.SayDialogue("Interact");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							this.AddButton("YoureFree");
+						}
+						else if (agent.formerSlaveOwner == interactingAgent)
+						{
+							agent.SayDialogue("InteractC");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							agent.movement.RotateToObject(interactingAgent.go);
+						}
+						else if (agent.slaveOwners.Count > 0)
+						{
+							agent.SayDialogue("Interact");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							bool flag9 = false;
+							foreach (InvItem invItem2 in interactingAgent.inventory.InvItemList)
+							{
+								if (invItem2.invItemName == "SlaveHelmetRemover")
+								{
+									flag9 = true;
+									this.AddButton("RemoveHelmetSlaveHelmetRemover");
+								}
+							}
+							if (!flag9)
+							{
+								foreach (InvItem invItem3 in interactingAgent.inventory.InvItemList)
+								{
+									if (invItem3.invItemName == "Wrench")
+									{
+										this.AddButton("RemoveHelmetWrench", " (" + interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+										flag9 = true;
+									}
+									if (invItem3.invItemName == "Saw")
+									{
+										this.AddButton("RemoveHelmetSaw", " (" + interactingAgent.inventory.FindItem("Saw").invItemCount + ") -30");
+										flag9 = true;
+									}
+								}
+							}
+						}
+						else
+						{
+							agent.SayDialogue("InteractB");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+						}
+						goto IL_1B58;
+					case "Slavemaster":
+						if (interactingAgent.slaveOwners.Contains(agent))
+						{
+							agent.SayDialogue("InteractB");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							this.AddButton("SlaveBuyFreedom", agent.determineMoneyCost(this.DetermineSlavePurchaseCost(agent)));
+						}
+						else
+						{
+							agent.SayDialogue("Interact");
+							agent.gc.audioHandler.Play(agent, "AgentTalk");
+							if (agent.relationships.GetRel(interactingAgent) == "Aligned")
+							{
+								this.AddButton("GiveMeSlave");
+							}
+							else
+							{
+								this.AddButton("PurchaseSlave", agent.determineMoneyCost(this.DetermineSlavePurchaseCost(agent)));
+							}
+						}
+						goto IL_1B58;
+					case "Soldier":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						if (agent.employer == null)
+						{
+							if (interactingAgent.inventory.HasItem("HiringVoucher"))
+							{
+								this.AddButton("HireAsProtectionVoucher");
+							}
+							this.AddButton("HireAsProtection", agent.determineMoneyCost(50, "Job"));
+						}
+						goto IL_1B58;
+					case "Thief":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						agent.movement.RotateToObject(interactingAgent.go);
+						if (agent.employer == null)
+						{
+						}
+						goto IL_1B58;
+					case "Worker":
+						agent.SayDialogue("Interact");
+						agent.gc.audioHandler.Play(agent, "AgentTalk");
+						goto IL_1B58;
 					}
-					goto IL_1B63;
-				case "Thief":
 					agent.SayDialogue("Interact");
 					agent.gc.audioHandler.Play(agent, "AgentTalk");
 					agent.movement.RotateToObject(interactingAgent.go);
-					if (agent.employer == null)
-					{
-					}
-					goto IL_1B63;
-				case "Worker":
-					agent.SayDialogue("Interact");
-					agent.gc.audioHandler.Play(agent, "AgentTalk");
-					goto IL_1B63;
 				}
-				agent.SayDialogue("Interact");
-				agent.gc.audioHandler.Play(agent, "AgentTalk");
-				agent.movement.RotateToObject(interactingAgent.go);
 			}
 		}
-		IL_1B63:
+		IL_1B58:
 		if (flag6 && !this.buttons.Contains("Attack"))
 		{
 			int num2 = agent.FindNumFollowingCanAttack(interactingAgent);

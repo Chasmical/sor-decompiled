@@ -412,15 +412,18 @@ public class BrainUpdate : MonoBehaviour
 
 	public void TurnOffCollision()
 	{
-		this.collidersEnabled = false;
-		this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
-		this.agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
-		this.agent.agentCollider.enabled = false;
-		this.agent.agentHitbox.enabled = false;
-		this.agent.agentItemCollider.enabled = false;
-		this.agent.dangerDetector.enabled = false;
-		this.agent.wallDestroyDetectorCollider.enabled = false;
-		this.agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
+		if (this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial")
+		{
+			this.collidersEnabled = false;
+			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+			this.agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+			this.agent.agentCollider.enabled = false;
+			this.agent.agentHitbox.enabled = false;
+			this.agent.agentItemCollider.enabled = false;
+			this.agent.dangerDetector.enabled = false;
+			this.agent.wallDestroyDetectorCollider.enabled = false;
+			this.agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
+		}
 	}
 
 	public void TurnOnCollision()

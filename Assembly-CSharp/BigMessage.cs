@@ -53,7 +53,10 @@ public class BigMessage : MonoBehaviour
 				list.Add(actionElementMap.elementIdentifierName);
 			}
 			this.instructionText.gameObject.SetActive(true);
-			this.instructionText1.text = this.gc.menuGUI.FixText(list[5]) + " - " + this.gc.nameDB.GetName("Continue", "Interface");
+			if (firstMapInCategory.GetFirstButtonMapWithAction("InteractK") != null)
+			{
+				this.instructionText1.text = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("InteractK").elementIdentifierName) + " - " + this.gc.nameDB.GetName("Continue", "Interface");
+			}
 			Vector3 localPosition = this.instructionText1.rectTransform.localPosition;
 			this.instructionText1.rectTransform.localPosition = new Vector3(-40f, localPosition.y, localPosition.z);
 			this.instructionTextImage1.gameObject.SetActive(false);
@@ -82,7 +85,10 @@ public class BigMessage : MonoBehaviour
 					{
 						list2.Add(actionElementMap2.elementIdentifierName);
 					}
-					this.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(list2[6]);
+					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+					{
+						this.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+					}
 				}
 			}
 			catch
