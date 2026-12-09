@@ -373,14 +373,14 @@ public class Gun : MonoBehaviour
 
 	public void SubtractBullets(int numBullets, InvItem myWeapon)
 	{
-		myWeapon.invItemCount -= numBullets;
-		if (myWeapon.invItemCount <= 0)
+		if (myWeapon.rechargeAmount > 0)
 		{
-			if (myWeapon.rechargeAmount > 0)
-			{
-				this.agent.inventory.RechargeItem(myWeapon, true);
-			}
-			else
+			this.agent.inventory.RechargeItem(myWeapon, true);
+		}
+		else
+		{
+			myWeapon.invItemCount -= numBullets;
+			if (myWeapon.invItemCount <= 0)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)

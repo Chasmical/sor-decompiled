@@ -44,42 +44,39 @@ public class Bars : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.serverPlayer)
+		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars"))
 		{
-			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars"))
+			base.SetObjectSprite("BarsNS20");
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.24f, 0.64f);
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+		}
+		else if (this.direction == "E" || this.direction == "W")
+		{
+			base.SetObjectSprite("BarsNS20");
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.24f, 0.64f);
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+		}
+		else
+		{
+			this.objectCollider.size = new Vector2(0.64f, 0.2f);
+			this.objectCollider.offset = new Vector2(0f, 0.02f);
+		}
+		base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
+		base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+		this.counterAgent = null;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
 			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else if (this.direction == "E" || this.direction == "W")
-			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else
-			{
-				this.objectCollider.size = new Vector2(0.64f, 0.2f);
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-			}
-			base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-			base.NetworkstartingBoxColliderSize = this.objectCollider.size;
-			this.counterAgent = null;
-			for (int i = 0; i < this.gc.agentList.Count; i++)
-			{
-				Agent agent = this.gc.agentList[i];
-				if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
-				{
-					this.counterAgent = agent;
-					this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
-					break;
-				}
+				this.counterAgent = agent;
+				this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
+				break;
 			}
 		}
-		else if (this.counterAgentID != NetworkInstanceId.Invalid)
+		if (!this.gc.serverPlayer && this.counterAgentID != NetworkInstanceId.Invalid)
 		{
 			base.StartCoroutine(this.WaitForCounterAgentSpawn());
 		}

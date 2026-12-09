@@ -89,6 +89,9 @@ public class GoalDoJob : Goal
 		if (this.agent.pathing == 2)
 		{
 			this.brain.RemoveAllSubgoals(this);
+			this.agent.job = string.Empty;
+			this.agent.jobBig = string.Empty;
+			this.agent.SayDialogue("CantPath");
 		}
 		else if (this.assignedPos != Vector3.zero && this.agent.blockedByDoor == null && this.agent.finalDestPosition == Vector3.zero)
 		{

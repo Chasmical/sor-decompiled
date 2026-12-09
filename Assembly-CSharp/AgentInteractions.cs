@@ -2381,6 +2381,10 @@ public class AgentInteractions
 		agent.employer = null;
 		agent.SetTraversable(string.Empty);
 		agent.formerSlaveOwner = agent.slaveOwners[0];
+		if (!agent.formerSlaveOwners.Contains(agent.slaveOwners[0]))
+		{
+			agent.formerSlaveOwners.Add(agent.slaveOwners[0]);
+		}
 		agent.slaveOwners.Clear();
 		agent.mutinous = false;
 		agent.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
@@ -2400,7 +2404,7 @@ public class AgentInteractions
 
 	public void QuitEmploymentCheck(Agent agent)
 	{
-		if (agent.employer != null && agent.health <= agent.healthMax / 4f && agent.rescueForQuest == null && !agent.settingNewHealth && (agent.agentName == "Gangbanger" || agent.agentName == "GangbangerB"))
+		if (agent.employer != null && agent.health <= agent.healthMax / 4f && agent.rescueForQuest == null && !agent.settingNewHealth && agent.slaveOwners.Count == 0 && !agent.canGoBetweenLevels)
 		{
 			agent.SayDialogue("LetGoLowHealth");
 			agent.agentInteractions.LetGo(agent, agent.employer);
@@ -2804,7 +2808,10 @@ public class AgentInteractions
 		agent.gc.playerControl.Vibrate(agent.gettingArrestedByAgent.isPlayer, 0.15f, 0.2f);
 		agent.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.2f);
 		agent.enslavedByPlayer = true;
-		agent.gettingArrestedByAgent.skillPoints.AddPoints("Enslaved");
+		if (!agent.formerSlaveOwners.Contains(agent.gettingArrestedByAgent))
+		{
+			agent.gettingArrestedByAgent.skillPoints.AddPoints("Enslaved");
+		}
 		if (!agent.mutinous && agent.gc.percentChance(25))
 		{
 			agent.mutinous = true;

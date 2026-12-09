@@ -345,7 +345,6 @@ public class Item : PlayfieldObject
 		{
 			this.FakeStart();
 		}
-		this.gc.spawnerMain.SetLighting(this);
 	}
 
 	public void FakeStart()
@@ -354,6 +353,7 @@ public class Item : PlayfieldObject
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		}
+		this.gc.spawnerMain.SetLighting(this);
 		if (this.itemName == "BearTrapPark" && this.lightTemp != null)
 		{
 			this.lightTemp.tr.localScale = new Vector3(2f, 2f, 1f);

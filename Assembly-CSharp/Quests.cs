@@ -2790,14 +2790,17 @@ public class Quests : MonoBehaviour
 					Agent agent2 = this.gc.agentList[j];
 					if (quest.chunkTarget == agent2.startingChunk && agent2.ownerID == agent.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard")
 					{
-						if (!agent2.dead || agent2.teleporting || agent2.resurrect)
+						if (agent2.dead && !agent2.resurrect && !agent2.teleporting)
+						{
+							if (agent2.questTrigger == 0 && agent2.GetComponentInChildren<QuestMarker>() != null)
+							{
+								agent2.questTrigger = 1;
+								global::UnityEngine.Object.Destroy(agent2.GetComponentInChildren<QuestMarker>().gameObject);
+							}
+						}
+						else
 						{
 							flag = true;
-						}
-						else if (agent2.questTrigger == 0 && agent2.GetComponentInChildren<QuestMarker>() != null)
-						{
-							agent2.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(agent2.GetComponentInChildren<QuestMarker>().gameObject);
 						}
 					}
 				}

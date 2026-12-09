@@ -25,7 +25,10 @@ public class WasteBasket : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		base.StartCoroutine(base.RemoveUseObjectIfNoQuest());
+		if (this.gc.levelType != "HomeBase")
+		{
+			base.StartCoroutine(base.RemoveUseObjectIfNoQuest());
+		}
 	}
 
 	public override void Interact(Agent agent)

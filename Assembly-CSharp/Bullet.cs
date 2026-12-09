@@ -873,7 +873,10 @@ public class Bullet : PlayfieldObject
 		catch
 		{
 		}
-		base.StartCoroutine(this.FakeDestroyMe2());
+		if (this.go.activeSelf)
+		{
+			base.StartCoroutine(this.FakeDestroyMe2());
+		}
 	}
 
 	private IEnumerator FakeDestroyMe2()

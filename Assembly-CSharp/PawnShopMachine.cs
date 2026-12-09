@@ -122,7 +122,7 @@ public class PawnShopMachine : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (!item.questItem && item.invItemName != "Money" && item.itemValue != 0)
+		if (!item.questItem && item.invItemName != "Money" && item.itemValue != 0 && !item.CantDrop(this.interactingAgent))
 		{
 			if (combineType == "Combine")
 			{

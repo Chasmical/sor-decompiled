@@ -256,6 +256,10 @@ public class Combat : NetworkBehaviour
 					{
 						flag = false;
 					}
+					if (this.agent.opponent.gettingArrestedByAgent != null || this.agent.opponent.objectMult.gettingBitByAgent != null)
+					{
+						flag = false;
+					}
 					if (flag && !this.agent.bouncy && !this.moveAwayFromAgent)
 					{
 						this.agent.melee.Attack(this.agent.opponent);
@@ -738,6 +742,10 @@ public class Combat : NetworkBehaviour
 							flag5 = false;
 						}
 					}
+					if (opponent.gettingArrestedByAgent != null || opponent.objectMult.gettingBitByAgent != null)
+					{
+						flag = false;
+					}
 					if (((flag && !this.agent.bouncy && !this.moveAwayFromAgent) || this.agent.justKnocked > 0f || (relationship2.relType != "Hateful" && !opponent.objectAgent)) && flag5 && this.gc.levelType != "Tutorial")
 					{
 						this.meleeStrength = 0;
@@ -890,6 +898,10 @@ public class Combat : NetworkBehaviour
 					{
 						flag = this.gc.percentChance((int)(75f * this.gunPercentMod));
 					}
+					if (opponent.gettingArrestedByAgent != null || opponent.objectMult.gettingBitByAgent != null)
+					{
+						flag = false;
+					}
 					if (flag && !this.agent.bouncy)
 					{
 						if (this.agent.movement.HasShotLine(opponent))
@@ -986,6 +998,10 @@ public class Combat : NetworkBehaviour
 				{
 					flag = this.gc.percentChance(60);
 				}
+				if (opponent.gettingArrestedByAgent != null || opponent.objectMult.gettingBitByAgent != null)
+				{
+					flag = false;
+				}
 				if (flag && !this.agent.bouncy && !this.moveAwayFromAgent && this.gc.levelType != "Tutorial")
 				{
 					this.meleeStrength = 0;
@@ -1033,6 +1049,10 @@ public class Combat : NetworkBehaviour
 					else if (this.agent.modGunSkill == 2)
 					{
 						flag = this.gc.percentChance((int)(75f * this.gunPercentMod));
+					}
+					if (opponent.gettingArrestedByAgent != null || opponent.objectMult.gettingBitByAgent != null)
+					{
+						flag = false;
 					}
 					if (flag && !this.agent.bouncy && this.agent.movement.HasShotLine(opponent))
 					{
@@ -1091,6 +1111,10 @@ public class Combat : NetworkBehaviour
 				else if (this.agent.modGunSkill == 2)
 				{
 					flag = this.gc.percentChance((int)(75f * this.gunPercentMod));
+				}
+				if (opponent.gettingArrestedByAgent != null || opponent.objectMult.gettingBitByAgent != null)
+				{
+					flag = false;
 				}
 				if (flag && !this.agent.bouncy && this.agent.movement.HasShotLine(opponent))
 				{

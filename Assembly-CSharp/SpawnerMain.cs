@@ -1522,6 +1522,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.GetComponent<Movement>().Spill((float)num, null, spillAwayObject.go);
 		}
+		item2.FakeStart();
 		return item2;
 	}
 

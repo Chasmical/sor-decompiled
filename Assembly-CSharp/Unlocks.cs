@@ -269,6 +269,7 @@ public class Unlocks : MonoBehaviour
 		this.buildsToBeCleared.Add("Alpha 15b15");
 		this.buildsToBeCleared.Add("Free 16");
 		this.buildsToBeCleared.Add("Free 19");
+		this.buildsToBeCleared.Add("Free 28");
 	}
 
 	public void LoadUnlockData()

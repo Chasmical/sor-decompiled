@@ -526,6 +526,8 @@ public class Agent : PlayfieldObject
 
 	public List<Agent> slaveOwners = new List<Agent>();
 
+	public List<Agent> formerSlaveOwners = new List<Agent>();
+
 	public Agent formerSlaveOwner;
 
 	public bool gaveFreeSlave;
@@ -998,6 +1000,7 @@ public class Agent : PlayfieldObject
 		this.windowClaim = 0;
 		this.prisonEscape = 0;
 		this.slaveOwners.Clear();
+		this.formerSlaveOwners.Clear();
 		this.formerSlaveOwner = null;
 		this.gaveFreeSlave = false;
 		this.gotSlaveLegit = false;

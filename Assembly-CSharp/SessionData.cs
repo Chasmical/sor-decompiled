@@ -831,6 +831,7 @@ public class SessionData : MonoBehaviour
 				invItem9.invItemCount = 3;
 			}
 		}
+		myAgent.inventory.RechargeItemsFully();
 		gameController = null;
 	}
 

@@ -2170,7 +2170,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (objectReal.objectName == "Door" && ownCheckType != "AgentBody")
+			if (objectReal.objectName == "Door" && ownCheckType != "AgentBody" && this.agent.employer == null)
 			{
 				flag2 = true;
 			}
