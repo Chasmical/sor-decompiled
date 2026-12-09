@@ -153,7 +153,7 @@ public class InteractionHelper : MonoBehaviour
 						if (num < this.highestDistanceObject || flag3 || flag2)
 						{
 							bool flag4 = true;
-							if (gameObject.CompareTag("ObjectRealSprite"))
+							if (gameObject.CompareTag("ObjectRealSprite") && objectReal != null)
 							{
 								if (!objectReal.interactable || objectReal.fire != null || objectReal.tempNoInteractions)
 								{
@@ -188,7 +188,7 @@ public class InteractionHelper : MonoBehaviour
 									}
 								}
 							}
-							if (gameObject.CompareTag("AgentSprite") || flag2)
+							if ((gameObject.CompareTag("AgentSprite") || flag2) && agent != null)
 							{
 								if (agent.dead)
 								{

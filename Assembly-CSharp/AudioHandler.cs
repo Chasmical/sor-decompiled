@@ -283,7 +283,12 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("WerewolfTransform", Resources.Load<AudioClip>("WerewolfTransform"));
 			this.audioClipDic.Add("WerewolfTransformBack", Resources.Load<AudioClip>("WerewolfTransformBack"));
 			this.audioClipDic.Add("ElectroZap", Resources.Load<AudioClip>("ElectroZap"));
+			this.audioClipDic.Add("ElectroZap2", Resources.Load<AudioClip>("ElectroZap2"));
 			this.audioClipDic.Add("PourOil", Resources.Load<AudioClip>("PourOil"));
+			this.audioClipDic.Add("PourOil2", Resources.Load<AudioClip>("PourOil2"));
+			this.audioClipDic.Add("PourOil3", Resources.Load<AudioClip>("PourOil3"));
+			this.audioClipDic.Add("PourOil4", Resources.Load<AudioClip>("PourOil4"));
+			this.audioClipDic.Add("PourOil5", Resources.Load<AudioClip>("PourOil5"));
 			this.audioClipDic.Add("ExplodeWater", Resources.Load<AudioClip>("ExplodeWater"));
 			this.audioClipDic.Add("ExplodeSlime", Resources.Load<AudioClip>("ExplodeSlime"));
 			this.audioClipDic.Add("ExplodeGiant", Resources.Load<AudioClip>("ExplodeGiant"));
@@ -295,15 +300,20 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("Hide", Resources.Load<AudioClip>("Hide"));
 			this.audioClipDic.Add("UnHide", Resources.Load<AudioClip>("UnHide"));
 			this.audioClipDic.Add("BiteCannibal", Resources.Load<AudioClip>("BiteCannibal"));
+			this.audioClipDic.Add("BiteCannibal2", Resources.Load<AudioClip>("BiteCannibal2"));
+			this.audioClipDic.Add("BiteCannibal3", Resources.Load<AudioClip>("BiteCannibal3"));
 			this.audioClipDic.Add("CannibalFinish", Resources.Load<AudioClip>("CannibalFinish"));
 			this.audioClipDic.Add("JumpIntoWater", Resources.Load<AudioClip>("JumpIntoWater"));
 			this.audioClipDic.Add("JumpOutWater", Resources.Load<AudioClip>("JumpOutWater"));
 			this.audioClipDic.Add("SilencedGun", Resources.Load<AudioClip>("SilencedGun"));
+			this.audioClipDic.Add("SilencedGun2", Resources.Load<AudioClip>("SilencedGun2"));
+			this.audioClipDic.Add("SilencedGun3", Resources.Load<AudioClip>("SilencedGun3"));
 			this.audioClipDic.Add("AgentEnslave", Resources.Load<AudioClip>("AgentEnslave"));
 			this.audioClipDic.Add("UseBlindenizer", Resources.Load<AudioClip>("UseBlindenizer"));
 			this.audioClipDic.Add("UseEarwarpWhistle", Resources.Load<AudioClip>("UseEarwarpWhistle"));
 			this.audioClipDic.Add("Paralyzer", Resources.Load<AudioClip>("Paralyzer"));
 			this.audioClipDic.Add("SawBladeHit", Resources.Load<AudioClip>("SawBladeHit"));
+			this.audioClipDic.Add("SawBladeHit2", Resources.Load<AudioClip>("SawBladeHit2"));
 			this.audioClipDic.Add("TaserFire", Resources.Load<AudioClip>("TaserFire"));
 			this.audioClipDic.Add("TaserFireFail", Resources.Load<AudioClip>("TaserFireFail"));
 			this.audioClipDic.Add("TaserHitAgent", Resources.Load<AudioClip>("TaserHitAgent"));
@@ -321,8 +331,16 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("RobotWalk", Resources.Load<AudioClip>("RobotWalk"));
 			this.audioClipDic.Add("Countdown", Resources.Load<AudioClip>("Countdown"));
 			this.audioClipDic.Add("AgentReviveZombie", Resources.Load<AudioClip>("AgentReviveZombie"));
-			this.audioClipDic.Add("ZombieSpitPrepare", Resources.Load<AudioClip>("ZombieSpitPrepare"));
+			this.audioClipDic.Add("ZombieSpitCharge", Resources.Load<AudioClip>("ZombieSpitCharge"));
 			this.audioClipDic.Add("ZombieSpitFire", Resources.Load<AudioClip>("ZombieSpitFire"));
+			this.audioClipDic.Add("UseCigarettes", Resources.Load<AudioClip>("UseCigarettes"));
+			this.audioClipDic.Add("UseItemTeleporter", Resources.Load<AudioClip>("UseItemTeleporter"));
+			this.audioClipDic.Add("UseItemTeleporter2", Resources.Load<AudioClip>("UseItemTeleporter2"));
+			this.audioClipDic.Add("UseItemTeleporter3", Resources.Load<AudioClip>("UseItemTeleporter3"));
+			this.audioClipDic.Add("UseCologne", Resources.Load<AudioClip>("UseCologne"));
+			this.audioClipDic.Add("WithdrawalDamage", Resources.Load<AudioClip>("WithdrawalDamage"));
+			this.audioClipDic.Add("Poisoned", Resources.Load<AudioClip>("Poisoned"));
+			this.audioClipDic.Add("PoisonDamage", Resources.Load<AudioClip>("PoisonDamage"));
 		}
 		else
 		{
@@ -534,7 +552,12 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("WerewolfTransform"));
 			base.StartCoroutine(this.LoadFile("WerewolfTransformBack"));
 			base.StartCoroutine(this.LoadFile("ElectroZap"));
+			base.StartCoroutine(this.LoadFile("ElectroZap2"));
 			base.StartCoroutine(this.LoadFile("PourOil"));
+			base.StartCoroutine(this.LoadFile("PourOil2"));
+			base.StartCoroutine(this.LoadFile("PourOil3"));
+			base.StartCoroutine(this.LoadFile("PourOil4"));
+			base.StartCoroutine(this.LoadFile("PourOil5"));
 			base.StartCoroutine(this.LoadFile("ExplodeWater"));
 			base.StartCoroutine(this.LoadFile("ExplodeSlime"));
 			base.StartCoroutine(this.LoadFile("ExplodeGiant"));
@@ -546,15 +569,20 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("Hide"));
 			base.StartCoroutine(this.LoadFile("UnHide"));
 			base.StartCoroutine(this.LoadFile("BiteCannibal"));
+			base.StartCoroutine(this.LoadFile("BiteCannibal2"));
+			base.StartCoroutine(this.LoadFile("BiteCannibal3"));
 			base.StartCoroutine(this.LoadFile("CannibalFinish"));
 			base.StartCoroutine(this.LoadFile("JumpIntoWater"));
 			base.StartCoroutine(this.LoadFile("JumpOutWater"));
 			base.StartCoroutine(this.LoadFile("SilencedGun"));
+			base.StartCoroutine(this.LoadFile("SilencedGun2"));
+			base.StartCoroutine(this.LoadFile("SilencedGun3"));
 			base.StartCoroutine(this.LoadFile("AgentEnslave"));
 			base.StartCoroutine(this.LoadFile("UseBlindenizer"));
 			base.StartCoroutine(this.LoadFile("UseEarwarpWhistle"));
 			base.StartCoroutine(this.LoadFile("Paralyzer"));
 			base.StartCoroutine(this.LoadFile("SawBladeHit"));
+			base.StartCoroutine(this.LoadFile("SawBladeHit2"));
 			base.StartCoroutine(this.LoadFile("TaserFire"));
 			base.StartCoroutine(this.LoadFile("TaserFireFail"));
 			base.StartCoroutine(this.LoadFile("TaserHitAgent"));
@@ -572,8 +600,16 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("RobotWalk"));
 			base.StartCoroutine(this.LoadFile("Countdown"));
 			base.StartCoroutine(this.LoadFile("AgentReviveZombie"));
-			base.StartCoroutine(this.LoadFile("ZombieSpitPrepare"));
+			base.StartCoroutine(this.LoadFile("ZombieSpitCharge"));
 			base.StartCoroutine(this.LoadFile("ZombieSpitFire"));
+			base.StartCoroutine(this.LoadFile("UseCigarettes"));
+			base.StartCoroutine(this.LoadFile("UseItemTeleporter"));
+			base.StartCoroutine(this.LoadFile("UseItemTeleporter2"));
+			base.StartCoroutine(this.LoadFile("UseItemTeleporter3"));
+			base.StartCoroutine(this.LoadFile("UseCologne"));
+			base.StartCoroutine(this.LoadFile("WithdrawalDamage"));
+			base.StartCoroutine(this.LoadFile("Poisoned"));
+			base.StartCoroutine(this.LoadFile("PoisonDamage"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1289,6 +1325,7 @@ public class AudioHandler : MonoBehaviour
 				flag = true;
 				break;
 			case "PourOil":
+				text = this.gc.Choose<string>("PourOil", "PourOil2", new string[] { "PourOil3", "PourOil4", "PourOil5" });
 				flag = true;
 				flag7 = true;
 				break;
@@ -1308,8 +1345,7 @@ public class AudioHandler : MonoBehaviour
 				flag = true;
 				break;
 			case "SilencedGun":
-				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+				text = this.gc.Choose<string>("SilencedGun", "SilencedGun2", new string[] { "SilencedGun3" });
 				flag = true;
 				break;
 			case "SpitFireball":
@@ -1344,10 +1380,6 @@ public class AudioHandler : MonoBehaviour
 				flag6 = true;
 				break;
 			case "ZombieSpitFire":
-				if (!this.newCraig)
-				{
-					text = "TranquilizerFire";
-				}
 				flag = true;
 				break;
 			case "ChainsawSwing":
@@ -1501,6 +1533,7 @@ public class AudioHandler : MonoBehaviour
 				num3 = 0.1f;
 				break;
 			case "ElectroZap":
+				text = this.gc.Choose<string>("ElectroZap", "ElectroZap2", new string[0]);
 				if (!this.newCraig)
 				{
 					text = "MeleeHitAgentLarge";
@@ -1525,11 +1558,7 @@ public class AudioHandler : MonoBehaviour
 			case "LungePrepare":
 				flag7 = true;
 				break;
-			case "ZombieSpitPrepare":
-				if (!this.newCraig)
-				{
-					text = "LungePrepare";
-				}
+			case "ZombieSpitCharge":
 				flag7 = true;
 				break;
 			case "LungeSwing":
@@ -1558,6 +1587,7 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "SawBladeHit":
+				text = this.gc.Choose<string>("SawBladeHit", "SawBladeHit2", new string[0]);
 				if (!this.newCraig)
 				{
 					text = "MeleeHitAgentCutSmall";
@@ -1619,6 +1649,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "BiteCannibal":
 			{
+				text = this.gc.Choose<string>("BiteCannibal", "BiteCannibal2", new string[] { "BiteCannibal3" });
 				if (!this.newCraig)
 				{
 					text = "UseFood";
@@ -1681,12 +1712,27 @@ public class AudioHandler : MonoBehaviour
 				flag = true;
 				flag3 = true;
 				break;
+			case "UseItemTeleporter":
+				text = this.gc.Choose<string>("UseItemTeleporter", "UseItemTeleporter2", new string[] { "UseItemTeleporter3" });
+				flag = true;
+				flag3 = true;
+				break;
 			case "UseBlindenizer":
 				flag = true;
 				flag3 = true;
 				flag7 = true;
 				break;
+			case "UseCigarettes":
+				flag = true;
+				flag3 = true;
+				flag7 = true;
+				break;
 			case "UseCocaine":
+				flag = true;
+				flag3 = true;
+				flag7 = true;
+				break;
+			case "UseCologne":
 				flag = true;
 				flag3 = true;
 				flag7 = true;
@@ -1715,6 +1761,11 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "WithdrawalStart":
+				flag = true;
+				flag3 = true;
+				break;
+			case "WithdrawalDamage":
+				num2 = 0.6f;
 				flag = true;
 				flag3 = true;
 				break;
@@ -1938,10 +1989,6 @@ public class AudioHandler : MonoBehaviour
 				flag3 = true;
 				break;
 			case "AgentReviveZombie":
-				if (!this.newCraig)
-				{
-					text = "Recharge";
-				}
 				flag3 = true;
 				break;
 			case "AgentRuckus":

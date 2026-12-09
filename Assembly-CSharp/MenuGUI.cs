@@ -1617,15 +1617,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (SteamManager.Initialized)
 			{
-				if (SteamFriends.GetPersonaName() == "ALI213")
-				{
-					this.notificationType = "PirateVersion";
-					this.OpenNotification();
-				}
-				else
-				{
-					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
-				}
+				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
 			}
 			else
 			{
@@ -1709,15 +1701,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (SteamManager.Initialized)
 			{
-				if (SteamFriends.GetPersonaName() == "ALI213")
-				{
-					this.notificationType = "PirateVersion";
-					this.OpenNotification();
-				}
-				else
-				{
-					this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
-				}
+				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
 			}
 			else
 			{

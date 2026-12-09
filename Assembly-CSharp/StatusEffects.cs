@@ -472,7 +472,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0)
 				{
-					if (this.agent.justHitByAgent2.zombified)
+					if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.zombified)
 					{
 						this.agent.zombifiedByAgent = this.agent.justHitByAgent2;
 					}
@@ -2945,6 +2945,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (this.agent.health > (float)num2 && !firstTick)
 						{
+							this.gc.audioHandler.Play(this.agent, "WithdrawalDamage");
 							this.agent.deathMethod = "Withdrawal";
 							this.ChangeHealth(-1f);
 						}
@@ -2954,10 +2955,10 @@ public class StatusEffects : MonoBehaviour
 						showTextOnRemoval = false;
 						break;
 					}
-					IL_056F:
+					IL_0594:
 					if (this.agent.tranqTime != 11 || this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
-						goto IL_073A;
+						goto IL_075F;
 					}
 					this.agent.NetworkknockedOut = true;
 					this.gc.tileInfo.DirtyWalls();
@@ -2976,12 +2977,12 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
 						this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
-						goto IL_073A;
+						goto IL_075F;
 					}
-					goto IL_073A;
-					goto IL_056F;
+					goto IL_075F;
+					goto IL_0594;
 				}
-				IL_073A:
+				IL_075F:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -3064,7 +3065,7 @@ public class StatusEffects : MonoBehaviour
 						this.myStatusEffectDisplay.RemoveDisplayPiece(statusEffect, null);
 						this.myStatusEffectDisplay.RefreshStatusEffectText();
 					}
-					if ((!this.agent.dead || statusEffectName == "Resurrection") && showText)
+					if ((!this.agent.dead || statusEffectName == "Resurrection") && statusEffectName != "WerewolfEffect" && showText)
 					{
 						this.CreateDebuffText(statusEffectName, cameFromClient);
 						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
@@ -5799,35 +5800,38 @@ public class StatusEffects : MonoBehaviour
 				if (relationship != null)
 				{
 					string initialRelType = relationship.initialRelType;
-					Relationship relationship2 = agent.relationships.GetRelationship(agent3);
-					string initialRelType2 = relationship2.initialRelType;
-					if (initialRelType == "Aligned" || initialRelType == "Loyal")
+					if (agent != null)
 					{
-						agent3.relationships.SetRelHate(agent, 0);
-						agent.relationships.SetRelHate(agent3, 0);
-						if (initialRelType == "Aligned")
-						{
-							agent3.relationships.SetRel(agent, "Aligned");
-							agent.relationships.SetRel(agent3, "Aligned");
-						}
-						else if (initialRelType == "Loyal")
-						{
-							agent3.relationships.SetRel(agent, "Loyal");
-							agent.relationships.SetRel(agent3, "Loyal");
-						}
-						this.haters.Add(agent3);
-					}
-					else
-					{
-						if (initialRelType != "Submissive" && initialRelType != "Hateful")
+						Relationship relationship2 = agent.relationships.GetRelationship(agent3);
+						string initialRelType2 = relationship2.initialRelType;
+						if (initialRelType == "Aligned" || initialRelType == "Loyal")
 						{
 							agent3.relationships.SetRelHate(agent, 0);
-							agent3.relationships.SetRel(agent, initialRelType);
-						}
-						if (initialRelType2 != "Submissive" && initialRelType2 != "Hateful")
-						{
 							agent.relationships.SetRelHate(agent3, 0);
-							agent.relationships.SetRel(agent3, initialRelType2);
+							if (initialRelType == "Aligned")
+							{
+								agent3.relationships.SetRel(agent, "Aligned");
+								agent.relationships.SetRel(agent3, "Aligned");
+							}
+							else if (initialRelType == "Loyal")
+							{
+								agent3.relationships.SetRel(agent, "Loyal");
+								agent.relationships.SetRel(agent3, "Loyal");
+							}
+							this.haters.Add(agent3);
+						}
+						else
+						{
+							if (initialRelType != "Submissive" && initialRelType != "Hateful")
+							{
+								agent3.relationships.SetRelHate(agent, 0);
+								agent3.relationships.SetRel(agent, initialRelType);
+							}
+							if (initialRelType2 != "Submissive" && initialRelType2 != "Hateful")
+							{
+								agent.relationships.SetRelHate(agent3, 0);
+								agent.relationships.SetRel(agent3, initialRelType2);
+							}
 						}
 					}
 				}
@@ -7331,7 +7335,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "ZombieSpit":
 				this.agent.objectMult.chargingSpecialLunge = true;
-				this.gc.audioHandler.Play(this.agent, "ZombieSpitPrepare");
+				this.gc.audioHandler.Play(this.agent, "ZombieSpitCharge");
 				break;
 			}
 		}
@@ -7427,7 +7431,7 @@ public class StatusEffects : MonoBehaviour
 							if (specialAbility == "ZombieSpit")
 							{
 								this.agent.objectMult.chargingSpecialLunge = false;
-								this.gc.audioHandler.Stop(this.agent, "ZombieSpitPrepare");
+								this.gc.audioHandler.FadeOnClients(this.agent, "ZombieSpitCharge");
 								if (this.agent.controllerType == "Keyboard")
 								{
 									this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;

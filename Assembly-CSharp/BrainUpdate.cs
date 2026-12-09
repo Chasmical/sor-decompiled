@@ -1135,6 +1135,11 @@ public class BrainUpdate : MonoBehaviour
 					{
 						num = 20f;
 					}
+					if (goalFleeDanger.danger.agent != null && goalFleeDanger.agent.invisible)
+					{
+						num = 0f;
+						flag4 = true;
+					}
 				}
 				if (goalFleeDanger.dangerType == "Prison")
 				{
@@ -1215,9 +1220,13 @@ public class BrainUpdate : MonoBehaviour
 					{
 						flag7 = true;
 					}
-					if (danger2.dangerType == "MajorMinor" && this.agent.relationships.GetRel(danger2.agent) == "Hateful")
+					if (danger2.dangerType == "MajorMinor")
 					{
-						flag6 = false;
+						Relationship relationship2 = this.agent.relationships.GetRelationship(danger2.agent);
+						if (relationship2 != null && (relationship2.relType == "Hateful" || (danger2.agent.hiddenInObject != null && !relationship2.sawBecomeHidden) || (danger2.agent.underBox && !relationship2.sawUnderBox) || danger2.agent.invisible))
+						{
+							flag6 = false;
+						}
 					}
 				}
 				if (danger2.dangerType == "MajorMinor" && ((this.agent.employer != null && (this.agent.employer == danger2.agent || flag7)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null))
@@ -1962,15 +1971,15 @@ public class BrainUpdate : MonoBehaviour
 					}
 					if (this.tempGoalBattle.battlingAgent.isPlayer > 0)
 					{
-						Relationship relationship2 = this.agent.relationships.RelDic[this.tempGoalBattle.battlingAgent.UID];
-						if (!relationship2.didAnger)
+						Relationship relationship3 = this.agent.relationships.RelDic[this.tempGoalBattle.battlingAgent.UID];
+						if (!relationship3.didAnger)
 						{
-							relationship2.didAnger = true;
+							relationship3.didAnger = true;
 							this.gc.stats.AddToStat(this.tempGoalBattle.battlingAgent, "Angered", 1);
 						}
-						if (!relationship2.didHostile)
+						if (!relationship3.didHostile)
 						{
-							relationship2.didHostile = true;
+							relationship3.didHostile = true;
 							this.gc.stats.AddToStat(this.tempGoalBattle.battlingAgent, "Hostiled", 1);
 						}
 					}

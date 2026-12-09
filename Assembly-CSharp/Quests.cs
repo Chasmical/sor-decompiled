@@ -1866,15 +1866,7 @@ public class Quests : MonoBehaviour
 				{
 					if (this.gc.serverPlayer || !agent5.dead)
 					{
-						if (agent5.GetComponentInChildren<QuestMarker>() == null)
-						{
-							this.CreateQuestMarker(agent5, newQuest, "QuestTarget");
-						}
-						else if (agent5.GetComponentInChildren<QuestMarker>().quest == null)
-						{
-							this.CreateQuestMarker(agent5, newQuest, "QuestTarget");
-						}
-						else if (agent5.GetComponentInChildren<QuestMarker>().nonQuestAgent)
+						if (agent5.questObjectMarker == null)
 						{
 							this.CreateQuestMarker(agent5, newQuest, "QuestTarget");
 						}
@@ -1902,15 +1894,7 @@ public class Quests : MonoBehaviour
 				ObjectReal value2 = keyValuePair2.Value;
 				if (newQuest.chunkTarget == value2.startingChunk && value2.objectName == objectReal4.objectName)
 				{
-					if (value2.GetComponentInChildren<QuestMarker>() == null)
-					{
-						this.CreateQuestMarker(value2, newQuest, "QuestTarget");
-					}
-					else if (value2.GetComponentInChildren<QuestMarker>().quest == null)
-					{
-						this.CreateQuestMarker(value2, newQuest, "QuestTarget");
-					}
-					else if (value2.GetComponentInChildren<QuestMarker>().nonQuestObject)
+					if (value2.questObjectMarker == null)
 					{
 						this.CreateQuestMarker(value2, newQuest, "QuestTarget");
 					}
@@ -1929,15 +1913,7 @@ public class Quests : MonoBehaviour
 				{
 					if (this.gc.serverPlayer || !value3.destroyed)
 					{
-						if (value3.GetComponentInChildren<QuestMarker>() == null)
-						{
-							this.CreateQuestMarker(value3, newQuest, "QuestTarget");
-						}
-						else if (value3.GetComponentInChildren<QuestMarker>().quest == null)
-						{
-							this.CreateQuestMarker(value3, newQuest, "QuestTarget");
-						}
-						else if (value3.GetComponentInChildren<QuestMarker>().nonQuestObject)
+						if (value3.questObjectMarker == null)
 						{
 							this.CreateQuestMarker(value3, newQuest, "QuestTarget");
 						}
@@ -1951,20 +1927,9 @@ public class Quests : MonoBehaviour
 			for (int k = 0; k < this.gc.agentList.Count; k++)
 			{
 				Agent agent7 = this.gc.agentList[k];
-				if (newQuest.chunkTarget == agent7.startingChunk && agent7.prisoner > 0)
+				if (newQuest.chunkTarget == agent7.startingChunk && agent7.prisoner > 0 && agent7.questObjectMarker == null)
 				{
-					if (agent7.GetComponentInChildren<QuestMarker>() == null)
-					{
-						this.CreateQuestMarker(agent7, newQuest, "QuestTarget");
-					}
-					else if (agent7.GetComponentInChildren<QuestMarker>().quest == null)
-					{
-						this.CreateQuestMarker(agent7, newQuest, "QuestTarget");
-					}
-					else if (agent7.GetComponentInChildren<QuestMarker>().nonQuestAgent)
-					{
-						this.CreateQuestMarker(agent7, newQuest, "QuestTarget");
-					}
+					this.CreateQuestMarker(agent7, newQuest, "QuestTarget");
 				}
 			}
 		}
@@ -2827,14 +2792,14 @@ public class Quests : MonoBehaviour
 					{
 						num2 = agent.ownerID;
 					}
-					if (((!agent2.zombified && agent2.startingChunk != 0 && agent2.startingChunk != 0 && quest.chunkTarget == agent2.startingChunk && agent2.ownerID == num2) || (agent2.zombified && agent2.initialStartingChunk != 0 && agent2.ownerID != 0 && quest.chunkTarget == agent2.initialStartingChunk && agent2.ownerID == num2) || (agent2.zombified && agent2.startingChunk != 0 && agent2.ownerID != 0 && quest.chunkTarget == agent2.startingChunk && agent2.ownerID == num2)) && agent2.agentName != "Bouncer" && agent2.agentName != "Guard")
+					if (((!agent2.zombified && agent2.startingChunk != 0 && agent2.ownerID != 0 && quest.chunkTarget == agent2.startingChunk && agent2.ownerID == num2) || (agent2.zombified && agent2.initialStartingChunk != 0 && agent2.ownerID != 0 && quest.chunkTarget == agent2.initialStartingChunk && agent2.ownerID == num2) || (agent2.zombified && agent2.startingChunk != 0 && agent2.ownerID != 0 && quest.chunkTarget == agent2.startingChunk && agent2.ownerID == num2)) && agent2.agentName != "Bouncer" && agent2.agentName != "Guard")
 					{
 						if ((agent2.dead && (!agent2.resurrect || agent2.zombified) && !agent2.teleporting) || agent2.zombified)
 						{
-							if (agent2.questTrigger == 0 && agent2.GetComponentInChildren<QuestMarker>() != null)
+							if (agent2.questTrigger == 0 && agent2.questObjectMarker != null)
 							{
 								agent2.questTrigger = 1;
-								global::UnityEngine.Object.Destroy(agent2.GetComponentInChildren<QuestMarker>().gameObject);
+								global::UnityEngine.Object.Destroy(agent2.questObjectMarker.gameObject);
 							}
 						}
 						else
@@ -2951,9 +2916,9 @@ public class Quests : MonoBehaviour
 							base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
 						}
 					}
-					if (agent.GetComponentInChildren<QuestMarker>() != null)
+					if (agent.questObjectMarker != null)
 					{
-						global::UnityEngine.Object.Destroy(agent.GetComponentInChildren<QuestMarker>().gameObject);
+						global::UnityEngine.Object.Destroy(agent.questObjectMarker.gameObject);
 					}
 				}
 				else if (this.gc.playerAgent.inventory.HasItem(quest.questTargetName1))
@@ -3202,10 +3167,10 @@ public class Quests : MonoBehaviour
 						{
 							flag = true;
 						}
-						else if (value6.questTrigger == 0 && value6.GetComponentInChildren<QuestMarker>() != null)
+						else if (value6.questTrigger == 0 && value6.questObjectMarker != null)
 						{
 							value6.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(value6.GetComponentInChildren<QuestMarker>().gameObject);
+							global::UnityEngine.Object.Destroy(value6.questObjectMarker.gameObject);
 						}
 					}
 				}
@@ -3523,10 +3488,10 @@ public class Quests : MonoBehaviour
 					Agent agent5 = this.gc.agentList[num17];
 					if (quest.chunkTarget == agent5.startingChunk)
 					{
-						if (agent5.dead && !agent5.resurrect && !agent5.teleporting && agent5.questTrigger == 0 && (agent5.prisoner > 0 || agent5.prisonEscape > 0) && agent5.GetComponentInChildren<QuestMarker>() != null)
+						if (agent5.dead && !agent5.resurrect && !agent5.teleporting && agent5.questTrigger == 0 && (agent5.prisoner > 0 || agent5.prisonEscape > 0) && agent5.questObjectMarker != null)
 						{
 							agent5.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(agent5.GetComponentInChildren<QuestMarker>().gameObject);
+							global::UnityEngine.Object.Destroy(agent5.questObjectMarker.gameObject);
 							if (!agent5.dead)
 							{
 								agent5.SpawnNewMapMarker();
@@ -3543,10 +3508,10 @@ public class Quests : MonoBehaviour
 						{
 							flag = true;
 						}
-						else if (agent5.questTrigger == 0 && (!agent5.dead || agent5.teleporting || agent5.resurrect) && agent5.GetComponentInChildren<QuestMarker>() != null)
+						else if (agent5.questTrigger == 0 && (!agent5.dead || agent5.teleporting || agent5.resurrect) && agent5.questObjectMarker != null)
 						{
 							agent5.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(agent5.GetComponentInChildren<QuestMarker>().gameObject);
+							global::UnityEngine.Object.Destroy(agent5.questObjectMarker.gameObject);
 							if (!agent5.dead)
 							{
 								agent5.SpawnNewMapMarker();

@@ -1592,7 +1592,10 @@ public class ScrollingMenu : MonoBehaviour
 				invItem.invItemName = scrollingButtonUnlock2.unlockName;
 				invItem.SetupDetails(false);
 				invItem.invItemCount = invItem.initCount;
+				this.agent.inventory.DontPlayPickupSounds(true);
 				this.agent.agentInvDatabase.AddItemOrDrop(invItem);
+				this.agent.inventory.DontPlayPickupSounds(false);
+				this.gc.audioHandler.Play(this.agent, "UseItemTeleporter");
 			}
 			else
 			{

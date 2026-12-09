@@ -196,7 +196,7 @@ public class PathfindingAI : MonoBehaviour
 					bool flag = false;
 					if (this.agent.tempRun)
 					{
-						flag = !(mostRecentGoal == "Patrol") || this.agent.runBackToPosition || this.agent.goBackToPosition;
+						flag = (!(mostRecentGoal == "Patrol") || this.agent.runBackToPosition || this.agent.goBackToPosition) && (!this.agent.zombified || !(this.agent.employer == null));
 					}
 					if (this.agent.confused)
 					{

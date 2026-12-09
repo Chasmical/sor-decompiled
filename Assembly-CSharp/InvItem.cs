@@ -403,7 +403,7 @@ public class InvItem : IComparable<InvItem>
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
-			this.rewardCount = 1;
+			this.rewardCount = 3;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "Fast";

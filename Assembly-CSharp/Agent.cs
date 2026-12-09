@@ -1712,9 +1712,6 @@ public class Agent : PlayfieldObject
 							list.Add(unlock2.unlockName);
 						}
 					}
-					list.Clear();
-					list.Add("Hobo");
-					list.Add("Zombie");
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
 					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
 					if (!this.gc.fourPlayerMode || !this.gc.sessionDataBig.threePlayer || this.isPlayer != 4)

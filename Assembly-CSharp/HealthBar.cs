@@ -182,6 +182,7 @@ public class HealthBar : MonoBehaviour
 		this.face.transform.Find("Hair").GetComponent<Image>().color = this.agent.agentHitboxScript.hairColor;
 		if (this.agent.agentHitboxScript.hairType != null)
 		{
+			Debug.Log("HERE: " + this.agent.agentHitboxScript.hairType);
 			Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.agent.agentHitboxScript.hairType + "S").width, (float)Resources.Load<Texture>(this.agent.agentHitboxScript.hairType + "S").height);
 			this.face.transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		}

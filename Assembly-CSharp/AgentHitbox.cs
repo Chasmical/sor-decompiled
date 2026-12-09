@@ -1117,6 +1117,10 @@ public class AgentHitbox : MonoBehaviour
 				{
 					this.agent.agentOriginalName = "Zombie";
 				}
+				else if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && !this.gc.loadComplete)
+				{
+					this.agent.agentOriginalName = "Zombie";
+				}
 				this.agentBodyStrings.Add(this.agent.agentOriginalName + text);
 			}
 			else
@@ -1475,6 +1479,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.agent.agentOriginalName = "Zombie";
 			}
+			else if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && !this.gc.loadComplete)
+			{
+				this.agent.agentOriginalName = "Zombie";
+			}
 		}
 		if (!this.hasSetup)
 		{
@@ -1485,15 +1493,30 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.chooseHairType(this.agent.agentName);
 			}
+			else if (this.agent.zombified && this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && !this.gc.loadComplete)
+			{
+				this.chooseHairType(this.agent.agentName);
+			}
 		}
 		if (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie"))
 		{
 			this.chooseFacialHairType(this.agent.agentName);
 		}
-		this.SetCantShowHairUnderHeadPiece();
-		if (!this.hasSetup && (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie")))
+		else if (this.agent.zombified && this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && !this.gc.loadComplete)
 		{
-			this.chooseHairColor(this.agent.agentName, false);
+			this.chooseFacialHairType(this.agent.agentName);
+		}
+		this.SetCantShowHairUnderHeadPiece();
+		if (!this.hasSetup)
+		{
+			if (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie"))
+			{
+				this.chooseHairColor(this.agent.agentName, false);
+			}
+			else if (this.agent.zombified && this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && !this.gc.loadComplete)
+			{
+				this.chooseHairColor(this.agent.agentName, false);
+			}
 		}
 		if (this.agent.isPlayer > 0 && !this.hasSetup && this.agent.localPlayer && !this.gc.fourPlayerMode)
 		{

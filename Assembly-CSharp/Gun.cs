@@ -597,7 +597,7 @@ public class Gun : MonoBehaviour
 				}
 				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Play(this.agent, "PistolFire");
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
 				}
 				else
 				{
@@ -621,7 +621,7 @@ public class Gun : MonoBehaviour
 				}
 				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Play(this.agent, "ShotgunFire");
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
 				}
 				else
 				{
@@ -645,7 +645,7 @@ public class Gun : MonoBehaviour
 				}
 				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Play(this.agent, "MachineGunFire");
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
 				}
 				else
 				{
@@ -747,7 +747,7 @@ public class Gun : MonoBehaviour
 				}
 				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Play(this.agent, "RocketLauncherFire");
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
 				}
 				else
 				{
@@ -824,7 +824,7 @@ public class Gun : MonoBehaviour
 				}
 				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Play(this.agent, "ShrinkRayFire");
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
 				}
 				else
 				{
@@ -848,7 +848,7 @@ public class Gun : MonoBehaviour
 				}
 				if (invItem.contents.Contains("Silencer") && this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Play(this.agent, "FreezeRayFire");
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
 				}
 				else
 				{

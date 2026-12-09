@@ -1010,26 +1010,19 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			if (SteamManager.Initialized)
 			{
-				if (SteamFriends.GetPersonaName() == "ALI213")
+				if (this.gc.sessionDataBig.regionSetting == "Far")
 				{
-					this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("PirateVersion", "Interface");
+					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
 				}
-				else
+				else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
 				{
-					if (this.gc.sessionDataBig.regionSetting == "Far")
-					{
-						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
-					}
-					else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
-					{
-						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
-					}
-					else if (this.gc.sessionDataBig.regionSetting == "Close")
-					{
-						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
-					}
-					SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
+					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
 				}
+				else if (this.gc.sessionDataBig.regionSetting == "Close")
+				{
+					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
+				}
+				SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
 			}
 			else
 			{

@@ -126,6 +126,7 @@ public class ItemFunctions
 						agent2.statusEffects.AddStatusEffect("BadVision");
 					}
 				}
+				this.gc.audioHandler.Play(agent, "UseBlindenizer");
 			}
 			if (agent.localPlayer)
 			{
@@ -253,6 +254,7 @@ public class ItemFunctions
 			{
 				item.database.SubtractFromItemCount(item, 1);
 				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent);
+				this.gc.audioHandler.Play(agent, "UseCigarettes");
 				if (agent.statusEffects.hasTrait("Addict"))
 				{
 					agent.SayDialogue("DrugsTooWeak");
@@ -287,6 +289,7 @@ public class ItemFunctions
 		case "Cologne":
 			item.database.SubtractFromItemCount(item, 1);
 			agent.statusEffects.AddStatusEffect(item.statusEffect);
+			this.gc.audioHandler.Play(agent, "UseCologne");
 			this.UseItemAnim(item, agent);
 			break;
 		case "CritterUpper":
@@ -470,6 +473,7 @@ public class ItemFunctions
 						agent6.statusEffects.AddStatusEffect("HearingBlocked");
 					}
 				}
+				this.gc.audioHandler.Play(agent, "UseEarwarpWhistle");
 			}
 			if (agent.localPlayer)
 			{
