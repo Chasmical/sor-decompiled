@@ -7217,7 +7217,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				this.gc.playerAgentList[i].copBotAccosting = 0;
+				this.gc.playerAgentList[i].copBotAccosting = -1;
 			}
 		}
 	}

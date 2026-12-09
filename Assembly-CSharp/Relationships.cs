@@ -2662,7 +2662,7 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.copBot)
 		{
-			if (this.agent.doingMugging == -1 && otherAgent.copBotAccosting == 0)
+			if (this.agent.doingMugging == -1 && otherAgent.copBotAccosting == -1)
 			{
 				if (!this.agent.agentSecurityBeams.CheckAccost(otherAgent))
 				{
@@ -2833,7 +2833,7 @@ public class Relationships : MonoBehaviour
 							}
 							else if (this.agent.copBot)
 							{
-								otherAgent.copBotAccosting = 0;
+								otherAgent.copBotAccosting = -1;
 								myRelationship.annoyedCountdown = 10f;
 								this.agent.objectMult.SetCopBotAccostingOff();
 								this.agent.doingMugging = -1;
@@ -2889,7 +2889,7 @@ public class Relationships : MonoBehaviour
 			Agent agent = this.gc.agentList[i];
 			if (agent.copBotAccosting == this.agent.agentID)
 			{
-				agent.copBotAccosting = 0;
+				agent.copBotAccosting = -1;
 				Relationship relationship = this.GetRelationship(agent);
 				relationship.annoyedCountdown = 10f;
 				this.agent.objectMult.SetCopBotAccostingOff();

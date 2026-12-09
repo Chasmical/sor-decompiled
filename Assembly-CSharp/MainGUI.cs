@@ -500,12 +500,19 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.agent == this.gc.playerAgent)
 		{
 			this.controlMapper = GameObject.Find("ControlMapper");
+			if (!this.gc.consoleVersion)
+			{
+				this.controlMapperCanvas = this.controlMapper.transform.Find("Canvas").transform;
+				this.menuGUI.controlMapper = this.controlMapper.GetComponent<ControlMapper>();
+				this.menuGUI.controlMapperCanvas = this.controlMapperCanvas;
+			}
+			else
+			{
+				this.controlMapper.gameObject.SetActive(false);
+			}
 			this.controlMapper2 = GameObject.Find("ControlMapper2");
-			this.controlMapperCanvas = this.controlMapper.transform.Find("Canvas").transform;
 			this.controlMapper2Canvas = this.controlMapper2.transform.Find("Canvas").transform;
-			this.menuGUI.controlMapper = this.controlMapper.GetComponent<ControlMapper>();
 			this.menuGUI.controlMapper2 = this.controlMapper2.GetComponent<ControlMapper>();
-			this.menuGUI.controlMapperCanvas = this.controlMapperCanvas;
 			this.menuGUI.controlMapper2Canvas = this.controlMapper2Canvas;
 		}
 		this.invInterface.HideItemButtons();

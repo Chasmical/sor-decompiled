@@ -423,6 +423,8 @@ public class GameController : MonoBehaviour
 
 	public AnalyticsFunctions analyticsFunctions;
 
+	public Movie movie;
+
 	public LevelFeelings levelFeelingsScript;
 
 	public TwitchFunctions twitchFunctions;
@@ -508,8 +510,6 @@ public class GameController : MonoBehaviour
 	public Elevator elevatorUp;
 
 	public Elevator elevatorDown;
-
-	public Movie movie;
 
 	public NameDB nameDB;
 
@@ -779,6 +779,11 @@ public class GameController : MonoBehaviour
 		this.alienFX = base.GetComponent<AlienFX>();
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
 		this.analyticsFunctions = base.GetComponent<AnalyticsFunctions>();
+		this.movie = GameObject.Find("Movie").GetComponent<Movie>();
+		if (this.consoleVersion)
+		{
+			GameObject.Find("MovieCamera").gameObject.SetActive(false);
+		}
 		this.levelFeelingsScript = base.GetComponent<LevelFeelings>();
 		this.twitchFunctions = base.GetComponent<TwitchFunctions>();
 		this.cameraContainer = GameObject.Find("CameraContainer");
@@ -848,7 +853,6 @@ public class GameController : MonoBehaviour
 		this.DialogueNames = gameObject2.GetComponent<DialogueNameDB>();
 		this.DescriptionNames = gameObject2.GetComponent<DescriptionNameDB>();
 		this.UnlockNames = gameObject2.GetComponent<UnlockNameDB>();
-		this.movie = GameObject.Find("Movie").GetComponent<Movie>();
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		this.agentsNest = GameObject.Find("Agents");
 		this.itemsNest = GameObject.Find("Items");

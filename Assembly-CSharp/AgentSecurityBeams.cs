@@ -396,7 +396,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 				{
 					if (this.gc.agentList[i].copBotAccosting == this.agent.agentID)
 					{
-						this.gc.agentList[i].copBotAccosting = 0;
+						this.gc.agentList[i].copBotAccosting = -1;
 						Relationship relationship = this.agent.relationships.RelList2[this.gc.agentList[i].agentID];
 						relationship.annoyedCountdown = 10f;
 						this.gc.agentList[i].objectMult.SetCopBotAccostingOff();
@@ -444,7 +444,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			if (this.targets == "NonLocals")
 			{
-				if (myAgent.isPlayer != 0 && (myAgent.copBotAccosting == 0 || myAgent.copBotAccosting == this.agent.agentID))
+				if (myAgent.isPlayer != 0 && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
 				{
 					if (this.securityType == "Normal")
 					{
@@ -461,12 +461,12 @@ public class AgentSecurityBeams : NetworkBehaviour
 			}
 			else if (this.targets == "Locals")
 			{
-				if (myAgent.isPlayer == 0 && (myAgent.copBotAccosting == 0 || myAgent.copBotAccosting == this.agent.agentID))
+				if (myAgent.isPlayer == 0 && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
 				{
 					flag = true;
 				}
 			}
-			else if (this.targets == "Everyone" && (myAgent.copBotAccosting == 0 || myAgent.copBotAccosting == this.agent.agentID))
+			else if (this.targets == "Everyone" && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
 			{
 				flag = true;
 			}
@@ -499,7 +499,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (this.securityType == "Normal" && (item.Categories.Contains("Drugs") || item.Categories.Contains("Alcohol")))
 		{
 			this.agent.relationships.SetRelHate(otherAgent, 5);
-			otherAgent.copBotAccosting = 0;
+			otherAgent.copBotAccosting = -1;
 			Relationship relationship = this.agent.relationships.RelList2[otherAgent.agentID];
 			relationship.annoyedCountdown = 10f;
 			this.agent.objectMult.SetCopBotAccostingOff();

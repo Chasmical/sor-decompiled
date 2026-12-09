@@ -650,9 +650,9 @@ public class Agent : PlayfieldObject
 
 	public int gangMugging;
 
-	public int doingMugging;
+	public int doingMugging = -1;
 
-	public int copBotAccosting;
+	public int copBotAccosting = -1;
 
 	public bool inCombat;
 
@@ -1205,6 +1205,7 @@ public class Agent : PlayfieldObject
 		this.gangStalking = 0;
 		this.gangMugging = 0;
 		this.doingMugging = -1;
+		this.copBotAccosting = -1;
 		this.inCombat = false;
 		this.inFleeCombat = false;
 		this.wontFlee = false;
@@ -4981,7 +4982,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || otherAgent.copBotAccosting == this.agentID || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || this.copBotAccosting == otherAgent.agentID || otherAgent.copBotAccosting == this.agentID || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)
@@ -5770,7 +5771,7 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		else if (this.copBotAccosting != 0)
+		else if (this.copBotAccosting != -1)
 		{
 			for (int m = 0; m < this.gc.agentList.Count; m++)
 			{
