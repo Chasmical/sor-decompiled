@@ -12,6 +12,14 @@ public class Brain : MonoBehaviour
 
 	public bool active;
 
+	public void RevertAllVars()
+	{
+		this.Goals.Clear();
+		this.active = false;
+		base.StopAllCoroutines();
+		base.CancelInvoke();
+	}
+
 	private void Start()
 	{
 		Goal goal = new Goal();
@@ -19,6 +27,11 @@ public class Brain : MonoBehaviour
 		goal.goalCode = goalType.InitialGoal;
 		goal.brain = this;
 		this.Goals.Add(goal);
+	}
+
+	public void RecycleStart()
+	{
+		this.Start();
 	}
 
 	public void ProcessSubgoals(Goal goal)

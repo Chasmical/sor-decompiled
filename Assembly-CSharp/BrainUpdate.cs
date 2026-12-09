@@ -97,6 +97,16 @@ public class BrainUpdate : MonoBehaviour
 
 	private bool doingNearbyChecks;
 
+	public void RevertAllVars()
+	{
+		this.startedBrain = false;
+		this.chunkStatic = false;
+		this.levelTypeNormal = false;
+		this.slowAIWait = 0;
+		this.collidersEnabled = false;
+		this.doingNearbyChecks = false;
+	}
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -106,6 +116,18 @@ public class BrainUpdate : MonoBehaviour
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.collidersEnabled = true;
+		if (this.gc.staticChunk != string.Empty)
+		{
+			this.chunkStatic = true;
+		}
+		if (this.gc.levelType == "Normal")
+		{
+			this.levelTypeNormal = true;
+		}
+	}
+
+	public void RecycleStart()
+	{
 		if (this.gc.staticChunk != string.Empty)
 		{
 			this.chunkStatic = true;

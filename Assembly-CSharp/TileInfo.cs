@@ -1480,7 +1480,7 @@ public class TileInfo : MonoBehaviour
 							if (collider2D4.CompareTag("Wall"))
 							{
 								BoxCollider2D component3 = collider2D4.GetComponent<BoxCollider2D>();
-								component3.size = new Vector2(0.64f, 0.72f);
+								component3.size = new Vector2(0.641f, 0.72f);
 								component3.offset = new Vector2(0f, 0.04f);
 								this.SetWallNearFrontY2(x, y, component3);
 								if (!this.gc.loadComplete)
@@ -1585,7 +1585,7 @@ public class TileInfo : MonoBehaviour
 					if (this.justSetWallTop)
 					{
 						BoxCollider2D component4 = gameObject4.GetComponent<BoxCollider2D>();
-						component4.size = new Vector2(0.64f, 0.72f);
+						component4.size = new Vector2(0.641f, 0.72f);
 						component4.offset = new Vector2(0f, 0.04f);
 						this.SetWallNearFrontY2(x, y, component4);
 					}
@@ -1643,7 +1643,7 @@ public class TileInfo : MonoBehaviour
 		int wallTileBeforeOffset = this.tileArray[x, y].wallTileBeforeOffset;
 		if (wallTileBeforeOffset == 1 || wallTileBeforeOffset == 5 || wallTileBeforeOffset == 24 || wallTileBeforeOffset == 25 || wallTileBeforeOffset == 28 || wallTileBeforeOffset == 29 || wallTileBeforeOffset == 30 || wallTileBeforeOffset == 31 || wallTileBeforeOffset == 32 || wallTileBeforeOffset == 33 || wallTileBeforeOffset == 34 || wallTileBeforeOffset == 35)
 		{
-			component.size = new Vector2(0.64f, component.size.y);
+			component.size = new Vector2(0.641f, component.size.y);
 			component.offset = new Vector2(0f, component.offset.y);
 		}
 		else if (wallTileBeforeOffset == 0 || wallTileBeforeOffset == 4 || wallTileBeforeOffset == 9 || wallTileBeforeOffset == 10 || wallTileBeforeOffset == 11 || wallTileBeforeOffset == 13 || wallTileBeforeOffset == 14 || wallTileBeforeOffset == 15 || wallTileBeforeOffset == 26 || wallTileBeforeOffset == 27)

@@ -76,6 +76,36 @@ public class ProTip : MonoBehaviour
 			yield return null;
 		}
 		this.protipOnScreen = true;
+		this.SetupProtips();
+		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode)
+		{
+			base.gameObject.SetActive(false);
+		}
+		else
+		{
+			base.gameObject.SetActive(true);
+			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
+			if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null))
+			{
+				this.loadTotal = 8f;
+				this.loadAmount = 1f;
+				this.IncreaseLoadAmount();
+			}
+			else
+			{
+				Text text = this.myText;
+				text.text = text.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+			}
+		}
+		if (this.gc.multiplayerMode)
+		{
+			this.SetupEscText();
+		}
+		yield break;
+	}
+
+	public void SetupProtips()
+	{
 		if (this.proTips.Count == 0 && !this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.debugMode)
 		{
 			for (int i = 1; i < 1000; i++)
@@ -100,31 +130,6 @@ public class ProTip : MonoBehaviour
 				}
 			}
 		}
-		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode)
-		{
-			base.gameObject.SetActive(false);
-		}
-		else
-		{
-			base.gameObject.SetActive(true);
-			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
-			if ((this.gc.multiplayerMode && this.gc.levelType != "HomeBase") || (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null))
-			{
-				this.loadTotal = 8f;
-				this.loadAmount = 1f;
-				this.IncreaseLoadAmount();
-			}
-			else
-			{
-				Text text3 = this.myText;
-				text3.text = text3.text + "\n\n" + this.gc.sessionDataBig.proTipText;
-			}
-		}
-		if (this.gc.multiplayerMode)
-		{
-			this.SetupEscText();
-		}
-		yield break;
 	}
 
 	public void ClearProTip()
@@ -256,6 +261,10 @@ public class ProTip : MonoBehaviour
 		}
 		else
 		{
+			if (this.gc.noSceneChanges)
+			{
+				this.SetupProtips();
+			}
 			int num = global::UnityEngine.Random.Range(0, this.proTips.Count);
 			this.gc.findFloorName();
 			generatingFloorText = this.gc.nameDB.GetName("GeneratingFloor", "Interface");

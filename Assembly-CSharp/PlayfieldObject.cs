@@ -363,7 +363,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.soundHelper = null;
 		this.fire = null;
 		this.destroyedByFire = null;
-		this.lightReal = null;
 		this.lightRealSpecial = null;
 		this.lightTemp = null;
 		this.questObjectMarker = null;
@@ -2087,6 +2086,10 @@ public class PlayfieldObject : NetworkBehaviour
 									}
 								}
 							}
+						}
+						if (this.gc.agentPools)
+						{
+							this.gc.poolsScene.RemoveAgent(component);
 						}
 						global::UnityEngine.Object.Destroy(this.go);
 						return;

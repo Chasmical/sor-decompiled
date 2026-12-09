@@ -984,7 +984,7 @@ public class Agent : PlayfieldObject
 
 	private static int kCmdCmdTellServerMyIdentity = -904340797;
 
-	public void ResetAllVars()
+	public new void RevertAllVars()
 	{
 		this.NetworkplayerUniqueID = string.Empty;
 		this.NetworkplayerUniqueNum = 0;
@@ -997,6 +997,7 @@ public class Agent : PlayfieldObject
 		this.walking = false;
 		this.NetworkmultWalking = false;
 		this.NetworkagentName = string.Empty;
+		this.agentOriginalName = string.Empty;
 		this.Networkdead = false;
 		this.NetworkknockedOut = false;
 		this.Networksleeping = false;
@@ -1023,6 +1024,7 @@ public class Agent : PlayfieldObject
 		this.preventsMindControl = false;
 		this.preventStatusEffects = false;
 		this.NetworkisOperating = false;
+		this.NetworkcurrentHealth = 0;
 		this.multExitedLevel = false;
 		this.multNextCharacter = string.Empty;
 		this.clientPing = 0;
@@ -1039,6 +1041,7 @@ public class Agent : PlayfieldObject
 		this.enduranceStatMod = 0;
 		this.speedMax = 0;
 		this.speedStatMod = 0;
+		this.specialWalkSpeed = 0;
 		this.strength = 20;
 		this.strengthMax = 20;
 		this.strengthStatMod = 0;
@@ -1127,6 +1130,8 @@ public class Agent : PlayfieldObject
 		this.possessing = false;
 		this.transforming = false;
 		this.wasPossessing = false;
+		this.wasPossessed = false;
+		this.wasPossessed2 = false;
 		this.possessingAndDestroying = false;
 		this.inhuman = false;
 		this.enforcer = false;
@@ -1142,6 +1147,30 @@ public class Agent : PlayfieldObject
 		this.aboutToCombust = false;
 		this.glowDirty = false;
 		this.currentlySettingUpStats = false;
+		this.readyForObjects = false;
+		this.isHoisting = false;
+		this.clientQuitting = false;
+		this.clientBeingKicked = false;
+		this.enslavedByPlayer = false;
+		this.mutinous = false;
+		this.hasSecretHate = false;
+		this.choseSecretHate = false;
+		this.onIce = false;
+		this.hasLight = false;
+		this.checkedRogueVision = false;
+		this.hasRogueVision = false;
+		this.lightingTypeMedNon = false;
+		this.killerRobot = false;
+		this.copBot = false;
+		this.hasDangerMajorMinor = false;
+		this.justStartedGameClient = false;
+		this.gotAdministerTreatment = false;
+		this.startedLocalPlayer = false;
+		this.zombieSpiritAgent = null;
+		this.hasProtector = false;
+		this.protectingAgent = null;
+		this.zombieReaction = string.Empty;
+		this.timeSinceSpawn = 0f;
 		this.bloodTaken = 0;
 		this.cannibalizedAmount = 0;
 		this.countdownToInvisible = 0;
@@ -1151,11 +1180,11 @@ public class Agent : PlayfieldObject
 		this.bitingAgent = null;
 		this.arrestingAgent = null;
 		this.gettingArrestedByAgent = null;
+		this.stealingFromAgent = null;
 		this.formerPossessor = null;
 		this.listeningToAgentsJoke = null;
 		this.listeningToAgentsJokeNPC = null;
 		this.hoistingObject = null;
-		this.isHoisting = false;
 		this.rogueVisionSeenDead = false;
 		this.dontStopForDanger = false;
 		this.spawnedInChunk = false;
@@ -1211,6 +1240,8 @@ public class Agent : PlayfieldObject
 		this.doingMugging = -1;
 		this.copBotAccosting = -1;
 		this.inCombat = false;
+		this.inCombatRecently = false;
+		this.inCombatRecentlyTime = 0f;
 		this.inFleeCombat = false;
 		this.wontFlee = false;
 		this.mustFlee = false;
@@ -1228,6 +1259,7 @@ public class Agent : PlayfieldObject
 		this.killedByAgent = null;
 		this.killedByAgentIndirect = null;
 		this.zombifiedByAgent = null;
+		this.killedOnClient = false;
 		this.killsForEmployer = 0;
 		this.cantSleep = false;
 		this.battlingBeforeTrip = false;
@@ -1249,8 +1281,11 @@ public class Agent : PlayfieldObject
 		this.mostRecentLandPos2 = Vector3.zero;
 		this.mostRecentLandPosLight = Vector3.zero;
 		this.mostRecentLandPosLight2 = Vector3.zero;
+		this.previousPosTileDataCheck = Vector3.zero;
 		this.isDummy = false;
 		this.previousActiveState = false;
+		this.curRightAngle = Vector2.zero;
+		this.curPosLateUpdate = Vector2.zero;
 		this.zombieWhenDead = false;
 		this.nearWater = false;
 		this.agentHealthBarIsActive = false;
@@ -1270,6 +1305,12 @@ public class Agent : PlayfieldObject
 		this.curPosX = 0f;
 		this.curPosY = 0f;
 		this.previousPosition = Vector2.zero;
+		this.previousPositionTick = Vector3.zero;
+		this.chargeDirection = Vector2.zero;
+		this.jumpDirection = Vector2.zero;
+		this.jumpEuler = Vector3.zero;
+		this.jumpSpeed = 0f;
+		this.justLanded = false;
 		this.curAngle = 0f;
 		this.previousAngle = 0f;
 		this.previousPreviousAngle = 0f;
@@ -1283,7 +1324,9 @@ public class Agent : PlayfieldObject
 		this.tattledOnAgents.Clear();
 		this.sawBiteList.Clear();
 		this.lastDamageVal = 0;
-		this.cantShowHealthBar = 0f;
+		this.cantShowHealthBar = 1f;
+		this.swimWater = null;
+		this.swimWaterID = 0;
 		this.pathing = 0;
 		this.turning = false;
 		this.curQuest = null;
@@ -1311,12 +1354,21 @@ public class Agent : PlayfieldObject
 		this.strengthStatDefault = 0;
 		this.speedStatDefault = 0;
 		this.accuracyStatDefault = 0;
+		this.curQuest = null;
+		this.questGiverQuest = null;
+		this.questEnderQuest = null;
+		this.killForQuest = null;
+		this.rescueForQuest = null;
 		this.myDialogueList.Clear();
 		this.myDialogueType.Clear();
 		this.annoyedGetOut = string.Empty;
 		this.strike1 = string.Empty;
 		this.strike2 = string.Empty;
 		this.strike2Owner = string.Empty;
+		this.brain.RevertAllVars();
+		this.statusEffects.RevertAllVars();
+		this.pathfindingAI.RevertAllVars();
+		this.agentSecurityBeams.RevertAllVars();
 	}
 
 	protected override void Awake()
@@ -1404,6 +1456,30 @@ public class Agent : PlayfieldObject
 		{
 			this.hasLight = true;
 		}
+	}
+
+	public new void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.agentID = this.gc.agentCount++;
+		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
+		{
+			this.gc.agentDic.Add(this.agentID, this);
+			this.gc.agentList.Add(this);
+			this.gc.agentDicWithBackups.Add(this.agentID, this);
+			this.gc.agentListWithBackups.Add(this);
+		}
+		else if (base.name != "DummyAgent")
+		{
+			this.gc.agentDicWithBackups.Add(this.agentID, this);
+			this.gc.agentListWithBackups.Add(this);
+		}
+		else
+		{
+			this.gc.dummyAgent = this;
+			this.isDummy = true;
+		}
+		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 	}
 
 	public override void OnStartLocalPlayer()
@@ -1918,6 +1994,21 @@ public class Agent : PlayfieldObject
 		{
 			Debug.Log(string.Concat(new object[] { "DIDSTARTREAL: ", this, " - ", this.playerUniqueID, " - ", this.playerColor, " - ", this.isPlayer }));
 		}
+	}
+
+	public void RecycleStart()
+	{
+		this.transforming = true;
+		this.agentHitboxScript.hasSetup = false;
+		this.gc.spawnerMain.TransformAgent(this, this.agentName);
+		this.agentHitboxScript.SetupBodyStrings();
+		this.transforming = false;
+		this.gc.spawnerMain.SetLighting(this);
+		this.objectSprite.RecycleStart();
+		this.brain.RecycleStart();
+		this.brainUpdate.RecycleStart();
+		this.pathfindingAI.RecycleStart();
+		this.combat.RecycleStart();
 	}
 
 	private IEnumerator EnterWaterWhenLoaded()

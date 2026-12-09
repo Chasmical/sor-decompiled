@@ -102,6 +102,8 @@ public class GameController : MonoBehaviour
 
 	public bool objectPools;
 
+	public bool agentPools;
+
 	public int __________________;
 
 	public bool player2Joy;

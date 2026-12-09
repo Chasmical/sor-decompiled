@@ -68,6 +68,32 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public float stoppingPointDistance;
 
+	public void RevertAllVars()
+	{
+		string empty = string.Empty;
+		string empty2 = string.Empty;
+		this.particlesOn = false;
+		this.particlesChanging = false;
+		this.agentsInView = new List<Agent>();
+		this.particles = new List<GameObject>();
+		this.particlesTr = new List<Transform>();
+		this.particleSystems = new List<ParticleSystem>();
+		this.beam = new List<Transform>();
+		this.beamDirHelper = new List<Transform>();
+		this.beamMovement = new List<Movement>();
+		this.beamDirection = new List<int>();
+		this.hitsAlloc = new RaycastHit2D[20];
+		this.numBeams = 0;
+		this.blindSpotDistance = 0f;
+		this.particleShapeTimer = 0;
+		this.countdownToNoise = 0f;
+		this.spottedSomeone = false;
+		this.agentsPreviouslyInView = false;
+		this.rogueVisionOn = false;
+		this.curAgentPos = Vector3.zero;
+		base.StopAllCoroutines();
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;

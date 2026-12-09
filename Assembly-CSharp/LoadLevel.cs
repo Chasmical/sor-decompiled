@@ -462,6 +462,14 @@ public class LoadLevel : MonoBehaviour
 			" - ",
 			this.gc.rnd.loadedRandomnessEarly
 		}));
+		Debug.Log(string.Concat(new object[]
+		{
+			"LEVEL NUM: ",
+			this.gc.sessionDataBig.curLevel,
+			" - ",
+			this.gc.sessionDataBig.curLevelEndless,
+			" (Endless)"
+		}));
 		if (!this.gc.rnd.loadedRandomnessEarly)
 		{
 			this.gc.rnd.LoadRandomnessEarly();

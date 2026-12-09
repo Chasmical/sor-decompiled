@@ -39,6 +39,27 @@ public class Relationships : MonoBehaviour
 
 	private bool defaultGoalCuriousObject;
 
+	public void RevertAllVars()
+	{
+		this.RelList.Clear();
+		this.RelDic.Clear();
+		this.RelList2.Clear();
+		for (int i = 0; i < 1000; i++)
+		{
+			this.RelList2.Add(new Relationship());
+		}
+		this.hateList.Clear();
+		this.loyalList.Clear();
+		this.alignedList.Clear();
+		this.alignedLoyalList.Clear();
+		this.lastSawGoalSpecial = false;
+		this.curTeamSize = 0;
+		this.timeSinceLastTeamSizeCheck = 0f;
+		this.protectOwnedNoiseNum = 0;
+		this.checkedDefaultGoal = false;
+		this.defaultGoalCuriousObject = false;
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;

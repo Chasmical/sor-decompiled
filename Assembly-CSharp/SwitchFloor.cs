@@ -125,8 +125,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountE++;
 			Vector2 zero = Vector2.zero;
 			zero = new Vector2(this.tr.position.x + (float)this.stepCountE * 0.64f, this.tr.position.y);
-			GameObject gameObject = this.gc.tileInfo.IsOverlappingBlocker(zero);
-			if (gameObject != null)
+			if (this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y)).wallMaterial != wallMaterialType.None)
 			{
 				flag = true;
 			}
@@ -137,8 +136,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountW++;
 			Vector2 zero2 = Vector2.zero;
 			zero2 = new Vector2(this.tr.position.x - (float)this.stepCountW * 0.64f, this.tr.position.y);
-			GameObject gameObject2 = this.gc.tileInfo.IsOverlappingBlocker(zero2);
-			if (gameObject2 != null)
+			if (this.gc.tileInfo.GetTileData(new Vector2(zero2.x, zero2.y)).wallMaterial != wallMaterialType.None)
 			{
 				flag = true;
 			}
@@ -149,8 +147,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountN++;
 			Vector2 zero3 = Vector2.zero;
 			zero3 = new Vector2(this.tr.position.x, this.tr.position.y + (float)this.stepCountN * 0.64f + 0.08f);
-			GameObject gameObject3 = this.gc.tileInfo.IsOverlappingBlocker(zero3);
-			if (gameObject3 != null)
+			if (this.gc.tileInfo.GetTileData(new Vector2(zero3.x, zero3.y)).wallMaterial != wallMaterialType.None)
 			{
 				flag = true;
 			}
@@ -161,8 +158,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountS++;
 			Vector2 zero4 = Vector2.zero;
 			zero4 = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCountS * 0.64f);
-			GameObject gameObject4 = this.gc.tileInfo.IsOverlappingBlocker(zero4);
-			if (gameObject4 != null)
+			if (this.gc.tileInfo.GetTileData(new Vector2(zero4.x, zero4.y)).wallMaterial != wallMaterialType.None)
 			{
 				flag = true;
 			}

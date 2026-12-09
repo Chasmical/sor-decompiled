@@ -97,7 +97,6 @@ public class InvDatabase : MonoBehaviour
 
 	public void RevertAllVars()
 	{
-		this.agent = null;
 		this.buffDisplay = null;
 		this.InvItemList = new List<InvItem>();
 		this.sortedItemList = new List<InvItem>();
@@ -112,7 +111,6 @@ public class InvDatabase : MonoBehaviour
 		this.toolbarSlots = 5;
 		this.npcInvSlots = 5;
 		this.chestInvSlots = 3;
-		this.equippedWeapon = null;
 		this.equippedSpecialAbility = null;
 		this.equippedArmor = null;
 		this.equippedArmorHead = null;
@@ -121,8 +119,18 @@ public class InvDatabase : MonoBehaviour
 		this.addingStartingHeadPiece = false;
 		this.addingStartingArmor = false;
 		this.invInterface = null;
-		this.lastEquippedWeapon = null;
-		this.lastEquippedWeaponType = string.Empty;
+		if (this.agent != null)
+		{
+			this.equippedWeapon = this.fist;
+			this.lastEquippedWeapon = this.fist;
+			this.lastEquippedWeaponType = this.fist.itemType;
+		}
+		else
+		{
+			this.equippedWeapon = null;
+			this.lastEquippedWeapon = null;
+			this.lastEquippedWeaponType = string.Empty;
+		}
 		this.justPlayedPickup = false;
 		this.createdInventory = false;
 		this.weaponSelectText = null;

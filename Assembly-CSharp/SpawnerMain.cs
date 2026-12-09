@@ -457,7 +457,15 @@ public class SpawnerMain : MonoBehaviour
 		{
 			gameObject = this.agentPrefab;
 		}
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 270f));
+		GameObject gameObject2;
+		if (this.gc.agentPools)
+		{
+			gameObject2 = this.gc.poolsScene.SpawnAgent(agentType, vector);
+		}
+		else
+		{
+			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 270f));
+		}
 		Agent component = gameObject2.GetComponent<Agent>();
 		gameObject2.name = string.Concat(new object[] { agentType, " (", component.UID, ")" });
 		component.NetworkagentName = agentType;

@@ -164,6 +164,14 @@ public class PoolsScene : MonoBehaviour
 
 	public Dictionary<string, ObjectRealPool> objectRealPoolDic = new Dictionary<string, ObjectRealPool>();
 
+	public List<GameObject> agentListGo = new List<GameObject>();
+
+	public List<Agent> agentList = new List<Agent>();
+
+	public int agentIterator;
+
+	public int agentCount;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -543,8 +551,8 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetPool()
 	{
-		Vector2 vector = new Vector2(0.64f, 0.44f);
-		Vector2 vector2 = new Vector2(0.64f, 0.64f);
+		Vector2 vector = new Vector2(0.641f, 0.44f);
+		Vector2 vector2 = new Vector2(0.641f, 0.641f);
 		Vector2 vector3 = new Vector2(0f, 0.1f);
 		Vector2 zero = Vector2.zero;
 		Vector2 vector4 = new Vector2(0f, 0.56f);
@@ -731,6 +739,83 @@ public class PoolsScene : MonoBehaviour
 			}
 			value.objectIterator = 0;
 		}
+	}
+
+	public GameObject SpawnAgent(string agentName, Vector3 spawnPosition)
+	{
+		bool flag = false;
+		GameObject gameObject;
+		if (this.agentIterator >= this.agentCount)
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+			this.agentListGo.Add(gameObject);
+			Agent component = gameObject.GetComponent<Agent>();
+			this.agentList.Add(component);
+			this.agentCount++;
+			flag = true;
+		}
+		gameObject = this.agentListGo[this.agentIterator];
+		gameObject.transform.position = spawnPosition;
+		gameObject.SetActive(true);
+		if (!flag)
+		{
+			Agent agent = this.agentList[this.agentIterator];
+			agent.NetworkagentName = agentName;
+			agent.RecycleAwake();
+			agent.RecycleStart();
+		}
+		this.agentIterator++;
+		return gameObject;
+	}
+
+	public void RemoveAgent(Agent myAgent)
+	{
+		this.agentListGo.Remove(myAgent.go);
+		this.agentList.Remove(myAgent);
+		this.agentIterator--;
+		this.agentCount--;
+	}
+
+	public void ResetPoolAgent()
+	{
+		for (int i = 0; i < this.agentIterator; i++)
+		{
+			this.agentListGo[i].SetActive(false);
+			Agent agent = this.agentList[i];
+			agent.inventory.RevertAllVars();
+			agent.objectSprite.RevertAllVars();
+			agent.combat.RevertAllVars();
+			agent.relationships.RevertAllVars();
+			agent.brainUpdate.RevertAllVars();
+			agent.RevertAllVars();
+			agent.gun.enabled = true;
+			agent.melee.enabled = true;
+			agent.bulletsCanPass = false;
+			agent.meleeCanPass = false;
+			agent.FindSpeed();
+			if (agent.fellInHole)
+			{
+				agent.SetOverHole(false);
+				agent.NetworkfellInHole = false;
+				agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
+			}
+			if (agent.lightReal != null)
+			{
+				agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+				agent.lightReal.gameObject.SetActive(true);
+			}
+			agent.EnableColliderIfPossible();
+			agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+			agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			agent.agentSprite.gameObject.SetActive(true);
+			agent.agentHitboxScript.shadowGO.SetActive(true);
+			this.gc.tileInfo.DirtyWalls();
+			agent.agentHitboxScript.wholeBodyMode = 1;
+			agent.agentHitboxScript.hasSetup = false;
+			agent.agentHitboxScript.SetupBodyStrings();
+		}
+		this.agentIterator = 0;
 	}
 
 	public void SwitchScene()

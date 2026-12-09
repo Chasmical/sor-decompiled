@@ -68,7 +68,15 @@ public class SpawnerAgent : Spawner
 			agentName = "Cop2";
 		}
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, 0f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject;
+		if (this.gc.agentPools)
+		{
+			gameObject = this.gc.poolsScene.SpawnAgent(agentName, vector);
+		}
+		else
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.agentPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		}
 		Agent component = gameObject.GetComponent<Agent>();
 		gameObject.name = string.Concat(new object[] { agentName, " (", component.UID, ")" });
 		component.NetworkagentName = agentName;
@@ -117,6 +125,7 @@ public class SpawnerAgent : Spawner
 			{
 				Debug.LogError(component + " out of bounds in " + component.startingChunkReal);
 				this.spawned = true;
+				Debug.LogError("DESTROY2");
 				global::UnityEngine.Object.Destroy(base.gameObject);
 				component.DestroyMe();
 				return;
@@ -162,16 +171,16 @@ public class SpawnerAgent : Spawner
 		{
 		case "N":
 			text = "N";
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "S":
 			text = "S";
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "E":
 			text = "E";
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "W":
 			text = "W";
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -188,7 +197,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -205,7 +214,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -222,7 +231,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -239,7 +248,7 @@ public class SpawnerAgent : Spawner
 				text = "S";
 				break;
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		case "NE":
 		{
 			int num5 = global::UnityEngine.Random.Range(0, 2);
@@ -258,7 +267,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		}
 		case "NW":
 		{
@@ -278,7 +287,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		}
 		case "SE":
 		{
@@ -298,7 +307,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		}
 		case "SW":
 		{
@@ -318,7 +327,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		}
 		case "NS":
 		{
@@ -338,7 +347,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		}
 		case "EW":
 		{
@@ -358,7 +367,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "E";
 			}
-			goto IL_0B73;
+			goto IL_0BAA;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -379,7 +388,7 @@ public class SpawnerAgent : Spawner
 			text = "N";
 			break;
 		}
-		IL_0B73:
+		IL_0BAA:
 		if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
 		{
 			if (!(text == "N"))

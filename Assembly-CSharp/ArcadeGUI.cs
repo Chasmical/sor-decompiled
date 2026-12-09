@@ -372,7 +372,7 @@ public class ArcadeGUI : MonoBehaviour
 	public IEnumerator SelectedCharacter2(string characterClass)
 	{
 		yield return null;
-		this.agent.ResetAllVars();
+		this.agent.RevertAllVars();
 		this.agent.statusEffects.RemoveAllStatusEffects();
 		this.agent.statusEffects.RemoveAllTraits();
 		if (!this.gc.debugMode)
@@ -426,9 +426,14 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
 		this.agent.StartCoroutine(this.agent.JustSpawnedFourPlayer());
 		this.agent.relationships.RelList.Clear();
+		this.agent.relationships.RelList2.Clear();
 		this.agent.relationships.RelDic.Clear();
 		this.agent.relationships.ResetAllRelationships();
 		this.agent.relationships.SetupRelationshipList();
+		this.agent.relationships.hateList.Clear();
+		this.agent.relationships.loyalList.Clear();
+		this.agent.relationships.alignedList.Clear();
+		this.agent.relationships.alignedLoyalList.Clear();
 		this.agent.agentHitboxScript.hasSetup = false;
 		this.gc.spawnerMain.TransformAgent(this.agent, characterClass);
 		this.agent.agentSprite.gameObject.SetActive(true);

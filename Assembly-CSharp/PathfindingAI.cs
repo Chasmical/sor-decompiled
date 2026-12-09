@@ -56,6 +56,20 @@ public class PathfindingAI : MonoBehaviour
 
 	protected float lastFoundWaypointTime = -9999f;
 
+	public void RevertAllVars()
+	{
+		this.myFinalDestPosition = Vector2.zero;
+		this.myFinalDestObject = null;
+		this.rePath = false;
+		this.myPosition = Vector3.zero;
+		this.path = null;
+		this.pathNull = true;
+		this.previousRot_z = 0f;
+		this.previousOnCamera = false;
+		this.mustChangeDirection = false;
+		base.StopAllCoroutines();
+	}
+
 	public void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -72,6 +86,11 @@ public class PathfindingAI : MonoBehaviour
 		this.agent = base.GetComponent<Agent>();
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.tr = base.transform;
+		base.StartCoroutine(this.UpdateTargetPosition());
+	}
+
+	public void RecycleStart()
+	{
 		base.StartCoroutine(this.UpdateTargetPosition());
 	}
 
@@ -125,6 +144,24 @@ public class PathfindingAI : MonoBehaviour
 					{
 						this.targetPosition = this.agent.finalDestPosition;
 						this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+						if (this.agent.UID == 155)
+						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"U1: ",
+								this.agent,
+								" - ",
+								this.hasPath,
+								" - ",
+								this.agent.pathing,
+								" - ",
+								this.pathNull,
+								" - ",
+								this.agent.newTargetPosition,
+								" - ",
+								this.rePath
+							}));
+						}
 					}
 					this.agent.newTargetPosition = false;
 				}

@@ -80,7 +80,14 @@ public class LevelTransition : MonoBehaviour
 			{
 				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].agentHealthBar.gameObject);
 			}
-			global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].gameObject);
+			if (!this.gc.agentPools || this.gc.agentListWithBackups[j].isPlayer != 0)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].gameObject);
+			}
+		}
+		if (this.gc.agentPools)
+		{
+			this.gc.poolsScene.ResetPoolAgent();
 		}
 		this.gc.agentList.Clear();
 		this.gc.agentListWithBackups.Clear();
@@ -97,20 +104,17 @@ public class LevelTransition : MonoBehaviour
 		for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
 		{
 			ObjectReal objectReal = this.gc.objectRealListWithDestroyed[k];
-			if (!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools)
+			if (objectReal.talkText != null)
 			{
-				if (objectReal.talkText != null)
-				{
-					objectReal.talkText.DestroyMe();
-				}
-				if (objectReal.stateIndicator != null)
-				{
-					objectReal.stateIndicator.StateIndicatorOff();
-				}
-				if (objectReal && !objectReal.dontRecycleOrDestroy)
-				{
-					global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
-				}
+				objectReal.talkText.DestroyMe();
+			}
+			if (objectReal.stateIndicator != null)
+			{
+				objectReal.stateIndicator.StateIndicatorOff();
+			}
+			if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools) && objectReal && !objectReal.dontRecycleOrDestroy)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
 			}
 		}
 		if (this.gc.objectPools)
@@ -445,7 +449,7 @@ public class LevelTransition : MonoBehaviour
 		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
 		{
 			PlayfieldObject value = keyValuePair.Value;
-			if (value != null && !value.dontDestroyOnLevelEnd && value.playfieldObjectType == "Agent")
+			if (value != null && !value.dontDestroyOnLevelEnd && value.playfieldObjectType == "Agent" && !this.gc.agentPools)
 			{
 				global::UnityEngine.Object.Destroy(value);
 			}

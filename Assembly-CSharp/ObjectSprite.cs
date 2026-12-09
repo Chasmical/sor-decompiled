@@ -153,25 +153,6 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.spr.SetSprite(this.originalSprite);
 		}
-		this.gc = null;
-		this.mainGUI = null;
-		this.invInterface = null;
-		this.worldSpaceGUI = null;
-		this.playFieldObject = null;
-		this.objectReal = null;
-		this.agent = null;
-		this.agentHitbox = null;
-		this.objectHitbox = null;
-		this.itemHitbox = null;
-		this.item = null;
-		this.spr = null;
-		this.sprH = null;
-		this.sprGo = null;
-		this.sprGoH = null;
-		this.sprTr = null;
-		this.sprTrH = null;
-		this.objectRenderer = null;
-		this.objectRendererH = null;
 		this.objectOff = null;
 		this.objectLightUp = null;
 		this.itemOff = null;
@@ -181,8 +162,20 @@ public class ObjectSprite : MonoBehaviour
 		this.player3Highlight = false;
 		this.player4Highlight = false;
 		this.curHighlight = new string[4];
+		this.curHighlight[0] = "Off";
+		this.curHighlight[1] = "Off";
+		this.curHighlight[2] = "Off";
+		this.curHighlight[3] = "Off";
 		this.curShader = new string[4];
+		this.curShader[0] = "Off";
+		this.curShader[1] = "Off";
+		this.curShader[2] = "Off";
+		this.curShader[3] = "Off";
 		this.bigHighlight = new string[4];
+		this.bigHighlight[0] = "BigHighlightOff";
+		this.bigHighlight[1] = "BigHighlightOff";
+		this.bigHighlight[2] = "BigHighlightOff";
+		this.bigHighlight[3] = "BigHighlightOff";
 		this.flashTime = -1f;
 		this.flashingRepeatedly = false;
 		this.flashRepeatedlyOn = false;

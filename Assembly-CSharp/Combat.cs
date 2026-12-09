@@ -91,6 +91,46 @@ public class Combat : NetworkBehaviour
 
 	public bool clientSaysStop;
 
+	public void RevertAllVars()
+	{
+		this.inMeleeRange = false;
+		this.NetworkinGunRange = false;
+		this.advanceRetreat = 0;
+		this.strafe = 0;
+		this.avoidDanger = null;
+		this.moveAwayFromAgent = null;
+		this.moveAwayFromInCombatAgent = null;
+		this.hasAvoidDanger = false;
+		this.hasMoveAwayFromAgent = false;
+		this.hasMoveAwayFromInCombatAgent = false;
+		this.holdingAttack = 0f;
+		this.AIHold = 0f;
+		this.meleeStrength = 0;
+		this.canChangeDirection = false;
+		this.forwardBackChoice = 0;
+		this.NetworkcanSee = false;
+		this.personalCooldown = 0f;
+		this.meleeJustHitCooldown = 0f;
+		this.meleeJustHitTimeStart = 0f;
+		this.meleeJustHitCloseCooldown = 0f;
+		this.meleeJustHitCloseTimeStart = 0f;
+		this.meleeJustBlockedCooldown = 0f;
+		this.meleeJustBlockedTimeStart = 0f;
+		this.rapidFireTime = 0f;
+		this.rapidFireWeapon = null;
+		this.distOffset = 0f;
+		this.gunPercentMod = 0f;
+		this.choseMeleeForLowObject = false;
+		this.NetworkmeleeOpponentNum = 0;
+		this.previousMeleeOpponent = null;
+		this.clientMelee = false;
+		this.clientBattle = false;
+		this.clientCanSee = false;
+		this.clientLastSawPosition = Vector3.zero;
+		this.onSearch = false;
+		this.clientSaysStop = false;
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -128,6 +168,11 @@ public class Combat : NetworkBehaviour
 			this.meleeJustHitCloseTimeStart = 0.3f;
 			this.meleeJustBlockedTimeStart = 0.8f;
 		}
+	}
+
+	public void RecycleStart()
+	{
+		this.Start();
 	}
 
 	public void ClientMelee()

@@ -27,19 +27,19 @@ public class StatusEffects : MonoBehaviour
 
 	public bool playedPlayerDeath;
 
-	private bool dontDoBloodExplosion;
+	public bool dontDoBloodExplosion;
 
-	private bool slaveHelmetGonnaBlow;
+	public bool slaveHelmetGonnaBlow;
 
 	public bool justRevived;
 
-	private bool killProfiterActivated;
+	public bool killProfiterActivated;
 
 	public float timeSinceLastDamaged;
 
-	private bool removingAllStatusEffects;
+	public bool removingAllStatusEffects;
 
-	private bool removingAllTraits;
+	public bool removingAllTraits;
 
 	private GameObject electrocutionParticles;
 
@@ -55,9 +55,9 @@ public class StatusEffects : MonoBehaviour
 
 	public int numPeopleJokeBeforeJoin = -1;
 
-	private List<Agent> haters = new List<Agent>();
+	public List<Agent> haters = new List<Agent>();
 
-	private List<Agent> annoyeders = new List<Agent>();
+	public List<Agent> annoyeders = new List<Agent>();
 
 	public List<Trait> tempTraitList = new List<Trait>();
 
@@ -69,11 +69,43 @@ public class StatusEffects : MonoBehaviour
 
 	public PlayfieldObject specialAttackAimObject;
 
-	private bool startedSpecialAbilityInterfaceCheck;
+	public bool startedSpecialAbilityInterfaceCheck;
 
-	private bool startedRechargeSpecialAbility;
+	public bool startedRechargeSpecialAbility;
 
-	private bool rechargesSpecialAbility;
+	public bool rechargesSpecialAbility;
+
+	public void RevertAllVars()
+	{
+		this.StatusEffectList.Clear();
+		this.TraitList.Clear();
+		this.playedPlayerDeath = false;
+		this.dontDoBloodExplosion = false;
+		this.slaveHelmetGonnaBlow = false;
+		this.justRevived = false;
+		this.killProfiterActivated = false;
+		this.timeSinceLastDamaged = 0f;
+		this.removingAllStatusEffects = false;
+		this.removingAllTraits = false;
+		this.justExitedBox = false;
+		this.justTempExitedBox = false;
+		this.makingJoke = false;
+		this.jokeAgents.Clear();
+		this.numPeopleToldJoke = 0;
+		this.numPeopleJokeBeforeJoin = 0;
+		this.tempTraitList.Clear();
+		this.recentlyPossessed = false;
+		this.storedTransformHealth = 0f;
+		this.zombieResurrecting = false;
+		this.specialAttackAimObject = null;
+		this.haters.Clear();
+		this.annoyeders.Clear();
+		this.startedSpecialAbilityInterfaceCheck = false;
+		this.rechargesSpecialAbility = false;
+		this.startedRechargeSpecialAbility = false;
+		base.StopAllCoroutines();
+		base.CancelInvoke();
+	}
 
 	private void Awake()
 	{

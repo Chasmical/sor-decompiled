@@ -428,37 +428,30 @@ public class Updater : MonoBehaviour
 		for (int i = 0; i < agentList.Count; i++)
 		{
 			Agent agent = agentList[i];
-			try
+			if (agent.tickEndDamage > 0)
 			{
-				if (agent.tickEndDamage > 0)
-				{
-					agent.TickEndDamage();
-				}
-				if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh || !this.gc.serverPlayer)
-				{
-					agent.AgentLateUpdate();
-				}
-				if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
-				{
-					agent.melee.MeleeLateUpdate();
-					agent.gun.GunLateUpdate();
-				}
-				if (agent.onCamera)
-				{
-					agent.combat.LateUpdateCombat();
-				}
-				if (agent.agentHealthBarIsActive)
-				{
-					agent.agentHealthBar.LateUpdateAgentHealthBar();
-				}
-				if (agent.onCamera)
-				{
-					agent.objectSprite.LateUpdateObjectSprite();
-				}
+				agent.TickEndDamage();
 			}
-			catch
+			if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh || !this.gc.serverPlayer)
 			{
-				Debug.LogError("Error in LateUpdate Agents: " + agent);
+				agent.AgentLateUpdate();
+			}
+			if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+			{
+				agent.melee.MeleeLateUpdate();
+				agent.gun.GunLateUpdate();
+			}
+			if (agent.onCamera)
+			{
+				agent.combat.LateUpdateCombat();
+			}
+			if (agent.agentHealthBarIsActive)
+			{
+				agent.agentHealthBar.LateUpdateAgentHealthBar();
+			}
+			if (agent.onCamera)
+			{
+				agent.objectSprite.LateUpdateObjectSprite();
 			}
 		}
 	}
