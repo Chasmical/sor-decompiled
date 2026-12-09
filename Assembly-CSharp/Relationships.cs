@@ -156,28 +156,47 @@ public class Relationships : MonoBehaviour
 				this.agent.interests.Add(interest);
 			}
 		}
-		foreach (PatrolPoint patrolPoint in this.gc.patrolPointList)
+		if (this.agent.patrolNum == 0 && this.agent.defaultGoalCode == goalType.Patrol)
 		{
-			if (this.agent.patrolNum == patrolPoint.patrolNum && this.agent.startingChunk == patrolPoint.startingChunk && this.agent.curPatrolPoint == -1)
+			PatrolPoint patrolPoint = null;
+			float num = 9999f;
+			for (int i = 0; i < this.gc.patrolPointList.Count; i++)
 			{
-				float num = 999999f;
-				PatrolPoint patrolPoint2 = null;
-				foreach (PatrolPoint patrolPoint3 in this.gc.patrolPointList)
+				PatrolPoint patrolPoint2 = this.gc.patrolPointList[i];
+				float num2 = Vector2.Distance(this.agent.tr.position, patrolPoint2.tr.position);
+				if (num2 < num && patrolPoint2.startingChunk == this.agent.startingChunk)
 				{
-					if (this.agent.patrolNum == patrolPoint3.patrolNum && this.agent.startingChunk == patrolPoint3.startingChunk)
+					patrolPoint = patrolPoint2;
+					num = num2;
+				}
+			}
+			if (patrolPoint != null)
+			{
+				this.agent.patrolNum = patrolPoint.patrolNum;
+			}
+		}
+		foreach (PatrolPoint patrolPoint3 in this.gc.patrolPointList)
+		{
+			if (this.agent.patrolNum == patrolPoint3.patrolNum && this.agent.startingChunk == patrolPoint3.startingChunk && this.agent.curPatrolPoint == -1)
+			{
+				float num3 = 999999f;
+				PatrolPoint patrolPoint4 = null;
+				foreach (PatrolPoint patrolPoint5 in this.gc.patrolPointList)
+				{
+					if (this.agent.patrolNum == patrolPoint5.patrolNum && this.agent.startingChunk == patrolPoint5.startingChunk)
 					{
 						PatrolPointInterest patrolPointInterest = new PatrolPointInterest();
-						patrolPointInterest.patrolPoint = patrolPoint3;
+						patrolPointInterest.patrolPoint = patrolPoint5;
 						this.agent.patrolPointInterests.Add(patrolPointInterest);
 						this.agent.totalPatrolPoints++;
-						if (Vector2.Distance(this.agent.tr.position, patrolPoint3.tr.position) < num)
+						if (Vector2.Distance(this.agent.tr.position, patrolPoint5.tr.position) < num3)
 						{
-							num = Vector2.Distance(this.agent.tr.position, patrolPoint3.tr.position);
-							patrolPoint2 = patrolPoint3;
+							num3 = Vector2.Distance(this.agent.tr.position, patrolPoint5.tr.position);
+							patrolPoint4 = patrolPoint5;
 						}
 					}
 				}
-				this.agent.curPatrolPoint = patrolPoint2.pointNum;
+				this.agent.curPatrolPoint = patrolPoint4.pointNum;
 			}
 		}
 		if (this.agent.interests.Count == 0 && this.agent.defaultGoal == "CuriousObject" && this.agent.ownerID > 0)
@@ -2004,7 +2023,7 @@ public class Relationships : MonoBehaviour
 						}
 						if (!this.agent.statusEffects.hasStatusEffect("OweCops1"))
 						{
-							this.agent.statusEffects.AddStatusEffect("OweCops1", false);
+							this.agent.statusEffects.AddStatusEffect("OweCops1", false, true);
 						}
 					}
 					else if (agent.statusEffects.hasStatusEffect("OweCops2"))
@@ -2015,7 +2034,7 @@ public class Relationships : MonoBehaviour
 						}
 						if (!this.agent.statusEffects.hasStatusEffect("OweCops2"))
 						{
-							this.agent.statusEffects.AddStatusEffect("OweCops2", false);
+							this.agent.statusEffects.AddStatusEffect("OweCops2", false, true);
 						}
 					}
 					else

@@ -184,12 +184,12 @@ namespace Google2u
 			"Help_Campaigns1", "Help_ChunkPacks1", "Help_ChunkPacks2", "Help_ChunkPacks3", "GameChooses", "DoNothing", "Idle", "Guard", "Patrol", "Dance",
 			"IceSkate", "Swim", "ListenToJokeNPC", "Joke", "Sit", "CuriousObject", "Wander", "WanderInOwnedProperty", "WanderFar", "Intermittent",
 			"Constant", "WeaponDetector", "LockedMaterialRandom", "LockedNormal", "LockedSteel", "DoorNoEntry", "LockDetonatorNoRandom", "DetonatorRandom", "LockDetonator", "Arena",
-			"PanicRoom", "North", "South", "East", "West", "CompletedCustomCampaign", "MultCustomCampaign", "MultChunkPack", "DifferentCustomContent", "MultCustomContentMenuButton",
-			"RemoveCustomContent", "CreateMe", "PressEscMainMenu", "Explosive", "Alarm", "Help_AllowTeleport", "AllowTeleport", "CantTeleportCustom", "ExtraVarString", "ExtraVarString2",
-			"ExtraVarString3", "EnterLevelTitle", "EnterText", "HasText", "RefreshChunksInLevels", "RefreshChunksInLevelsYesNo", "RefreshChunksInCampaigns", "RefreshChunksInCampaignsYesNo", "RefreshChunksInChunkPacks", "RefreshChunksInChunkPacksYesNo",
-			"RefreshLevelsInCampaigns", "RefreshLevelsInCampaignsYesNo", "RefreshChunkPacksInCampaigns", "RefreshChunkPacksInCampaignsYesNo", "RefreshedChunkPacksInCampaigns", "RefreshedChunksInLevels", "RefreshedChunksInCampaigns", "RefreshedLevelsInCampaigns", "RefreshedChunksInChunkPacks", "RefreshedChunkPacks",
-			"ChunkPackModeButton", "ChunkPackModeButton_Instr", "NotEnoughChunkPack", "LoadChunkPacksToCampaignButton", "ExtractChunkPacks", "ExtractChunkPacksYesNo", "ExtractedChunkPacks", "ExtractedNoChunkPacks", "NoChunkPacksToExtract", "Help_UseOnlyChunkPacks",
-			"UseOnlyChunkPacks", "RefreshChunkPacksYesNo", "RefreshChunkPacks", "ItemCount", "Help_ItemCount", "StartChunkPackGame"
+			"PanicRoom", "North", "South", "East", "West", "TalkAgent", "CompletedCustomCampaign", "MultCustomCampaign", "MultChunkPack", "DifferentCustomContent",
+			"MultCustomContentMenuButton", "RemoveCustomContent", "CreateMe", "PressEscMainMenu", "Explosive", "Alarm", "Help_AllowTeleport", "AllowTeleport", "CantTeleportCustom", "ExtraVarString",
+			"ExtraVarString2", "ExtraVarString3", "EnterLevelTitle", "EnterText", "HasText", "RefreshChunksInLevels", "RefreshChunksInLevelsYesNo", "RefreshChunksInCampaigns", "RefreshChunksInCampaignsYesNo", "RefreshChunksInChunkPacks",
+			"RefreshChunksInChunkPacksYesNo", "RefreshLevelsInCampaigns", "RefreshLevelsInCampaignsYesNo", "RefreshChunkPacksInCampaigns", "RefreshChunkPacksInCampaignsYesNo", "RefreshedChunkPacksInCampaigns", "RefreshedChunksInLevels", "RefreshedChunksInCampaigns", "RefreshedLevelsInCampaigns", "RefreshedChunksInChunkPacks",
+			"RefreshedChunkPacks", "ChunkPackModeButton", "ChunkPackModeButton_Instr", "NotEnoughChunkPack", "LoadChunkPacksToCampaignButton", "ExtractChunkPacks", "ExtractChunkPacksYesNo", "ExtractedChunkPacks", "ExtractedNoChunkPacks", "NoChunkPacksToExtract",
+			"Help_UseOnlyChunkPacks", "UseOnlyChunkPacks", "RefreshChunkPacksYesNo", "RefreshChunkPacks", "ItemCount", "Help_ItemCount", "StartChunkPackGame"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -2027,6 +2027,7 @@ namespace Google2u
 			South,
 			East,
 			West,
+			TalkAgent,
 			CompletedCustomCampaign,
 			MultCustomCampaign,
 			MultChunkPack,

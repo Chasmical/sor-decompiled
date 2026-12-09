@@ -178,6 +178,7 @@ public class SpawnerObject : Spawner
 					component.extraVarString = this.extraVarString;
 					component.extraVarString2 = this.extraVarString2;
 					component.extraVarString3 = this.extraVarString3;
+					component.extraVarString4 = this.extraVarString4;
 				}
 				catch
 				{
@@ -251,26 +252,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_0ADD;
+						goto IL_0AEA;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_0ADD;
+						goto IL_0AEA;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_0ADD;
+						goto IL_0AEA;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_0ADD;
+						goto IL_0AEA;
 					}
 				}
 				text2 = "S";
-				IL_0ADD:
+				IL_0AEA:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -385,7 +386,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_1016;
+							goto IL_1023;
 						}
 						if (colliderSize == "Long")
 						{
@@ -396,7 +397,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_1016;
+							goto IL_1023;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -410,7 +411,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_1016;
+							goto IL_1023;
 						}
 					}
 					if (boxCollider2D != null)
@@ -420,7 +421,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_1016:;
+					IL_1023:;
 				}
 				catch
 				{

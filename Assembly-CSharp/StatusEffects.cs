@@ -4347,7 +4347,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			if (this.hasStatusEffect("FeelingGood"))
 			{
-				this.AddStatusEffect("FeelingGood", false);
+				this.AddStatusEffect("FeelingGood", false, true);
 			}
 			else if (this.hasStatusEffect("Withdrawal"))
 			{
@@ -5064,7 +5064,7 @@ public class StatusEffects : MonoBehaviour
 									}
 									else if (!this.hasStatusEffect("Withdrawal") && !this.hasStatusEffect("FeelingGood") && !this.agent.dead && !this.agent.ghost)
 									{
-										this.AddStatusEffect("FeelingGood", false);
+										this.AddStatusEffect("FeelingGood", false, true);
 									}
 								}
 								else
@@ -6751,7 +6751,7 @@ public class StatusEffects : MonoBehaviour
 			case "Withdrawal":
 				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && this.hasTrait("Addict") && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)))
 				{
-					this.AddStatusEffect("FeelingGood");
+					this.AddStatusEffect("FeelingGood", true, true);
 				}
 				this.agent.FindSpeed();
 				break;
@@ -6760,7 +6760,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (!this.agent.wasPossessing)
 					{
-						this.AddStatusEffect("Withdrawal");
+						this.AddStatusEffect("Withdrawal", true, true);
 					}
 					if (this.agent.oma.superSpecialAbility && (this.agent.agentName == "Businessman" || this.agent.wasPossessing))
 					{

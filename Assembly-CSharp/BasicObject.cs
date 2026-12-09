@@ -187,6 +187,7 @@ public class BasicObject : MonoBehaviour
 					component.extraVarString = spawner.extraVarString;
 					component.extraVarString2 = spawner.extraVarString2;
 					component.extraVarString3 = spawner.extraVarString3;
+					component.extraVarString4 = spawner.extraVarString4;
 				}
 				catch
 				{
@@ -260,26 +261,26 @@ public class BasicObject : MonoBehaviour
 					if (direction == "N")
 					{
 						text2 = "N";
-						goto IL_0A57;
+						goto IL_0A64;
 					}
 					if (direction == "S")
 					{
 						text2 = "S";
-						goto IL_0A57;
+						goto IL_0A64;
 					}
 					if (direction == "E")
 					{
 						text2 = "E";
-						goto IL_0A57;
+						goto IL_0A64;
 					}
 					if (direction == "W")
 					{
 						text2 = "W";
-						goto IL_0A57;
+						goto IL_0A64;
 					}
 				}
 				text2 = "S";
-				IL_0A57:
+				IL_0A64:
 				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -394,7 +395,7 @@ public class BasicObject : MonoBehaviour
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0F90;
+							goto IL_0F9D;
 						}
 						if (colliderSize == "Long")
 						{
@@ -405,7 +406,7 @@ public class BasicObject : MonoBehaviour
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0F90;
+							goto IL_0F9D;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -419,7 +420,7 @@ public class BasicObject : MonoBehaviour
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0F90;
+							goto IL_0F9D;
 						}
 					}
 					if (boxCollider2D != null)
@@ -429,7 +430,7 @@ public class BasicObject : MonoBehaviour
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0F90:;
+					IL_0F9D:;
 				}
 				catch
 				{

@@ -1714,7 +1714,7 @@ public class WorldSpaceGUI : MonoBehaviour
 	{
 		if (!this.openedObjectButtons && !this.openedUseOn)
 		{
-			if (this.interactionObject != null && !this.openedChest && !this.openedNPCChest && !this.mainGUI.openedScrollingMenu && !this.mainGUI.openedScrollingMenuPersonal && !this.mainGUI.openedOperatingBar)
+			if (this.interactionObject != null && !this.openedChest && !this.openedNPCChest && !this.mainGUI.openedScrollingMenu && !this.mainGUI.openedScrollingMenuPersonal && !this.mainGUI.openedOperatingBar && !this.mainGUI.openedBigImage)
 			{
 				this.interactionObject = null;
 				this.agent.interactionHelper.interactionObject = null;

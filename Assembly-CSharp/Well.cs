@@ -101,7 +101,7 @@ public class Well : ObjectReal
 				if (base.moneySuccess(buttonPrice))
 				{
 					this.tossedAgents.Add(this.interactingAgent);
-					this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky");
+					this.interactingAgent.statusEffects.AddStatusEffect("FeelingLucky", true, true);
 				}
 				base.StopInteraction();
 				return;
@@ -127,7 +127,7 @@ public class Well : ObjectReal
 		this.hole.ObjectHoleAppear("Well");
 		if (this.lastHitByAgent != null && this.lastHitByAgent.isPlayer != 0)
 		{
-			this.lastHitByAgent.statusEffects.AddStatusEffect("FeelingUnlucky");
+			this.lastHitByAgent.statusEffects.AddStatusEffect("FeelingUnlucky", true, true);
 		}
 	}
 }

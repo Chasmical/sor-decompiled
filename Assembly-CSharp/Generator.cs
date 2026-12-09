@@ -10,6 +10,10 @@ public class Generator : ObjectReal
 
 	public int animateSpriteID2;
 
+	public bool noOwnCheckCountdown;
+
+	public PlayfieldObject countdownCauser;
+
 	private PlayfieldObject savedDamagerObject;
 
 	private float animationCountdown;
@@ -44,6 +48,8 @@ public class Generator : ObjectReal
 		this.animateSpriteID2 = 0;
 		this.savedDamagerObject = null;
 		base.GetComponent<Animator>().enabled = false;
+		this.noOwnCheckCountdown = false;
+		this.countdownCauser = null;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 		base.CancelInvoke();
@@ -105,6 +111,7 @@ public class Generator : ObjectReal
 			base.InvokeRepeating("Countdown", 0.01f, 1f);
 			base.interactable = false;
 			this.savedDamagerObject = damagerObject;
+			this.countdownCauser = this.savedDamagerObject;
 		}
 	}
 
@@ -226,7 +233,11 @@ public class Generator : ObjectReal
 		{
 			Debug.Log("Spawn Generator Explosion");
 			this.spawnedExplosion = true;
-			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
+			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
+			if (this.noOwnCheckCountdown)
+			{
+				explosion.noOwnCheck = true;
+			}
 		}
 		this.gc.audioHandler.Stop(this, "GeneratorHiss");
 	}
@@ -299,7 +310,9 @@ public class Generator : ObjectReal
 				}
 				else
 				{
-					this.DestroyMe(null);
+					this.noOwnCheckCountdown = true;
+					this.savedDamagerObject = this.countdownCauser;
+					this.DestroyMe(this.countdownCauser);
 				}
 			}
 		}

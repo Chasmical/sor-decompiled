@@ -52,6 +52,8 @@ public class LevelEditorTile
 
 	public string extraVarString3;
 
+	public string extraVarString4;
+
 	public int multipleInChunk;
 
 	public int prison;

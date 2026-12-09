@@ -1795,7 +1795,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
-		this.agent.worldSpaceGUI.HideEverything();
+		if (otherObject.playfieldObjectAgent != null && otherObject.playfieldObjectAgent.isPlayer != 0)
+		{
+			this.agent.worldSpaceGUI.HideEverything();
+		}
 		this.bigImage.GetComponent<Canvas>().enabled = true;
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{

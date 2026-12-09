@@ -269,6 +269,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public string extraVarString3;
 
+	public string extraVarString4;
+
 	public int questTrigger;
 
 	public GameObject audioObject;

@@ -3424,7 +3424,7 @@ public class Agent : PlayfieldObject
 				}
 				if ((this.statusEffects.hasTrait("Shakedowner") || this.statusEffects.hasTrait("Shakedowner2")) && !this.isDummy && !this.shapeShifter && this.isPlayer != 0)
 				{
-					this.statusEffects.AddStatusEffect("Revenue", false);
+					this.statusEffects.AddStatusEffect("Revenue", false, true);
 				}
 				foreach (string text2 in this.customCharacterData.items)
 				{
@@ -4203,7 +4203,7 @@ public class Agent : PlayfieldObject
 				this.statusEffects.AddTrait("MoreFollowers");
 				if (!this.isDummy && !this.shapeShifter && this.isPlayer != 0)
 				{
-					this.statusEffects.AddStatusEffect("Revenue", false);
+					this.statusEffects.AddStatusEffect("Revenue", false, true);
 				}
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;

@@ -699,7 +699,7 @@ public class InvDatabase : MonoBehaviour
 			num3 = int.Parse(this.rnd.RandomSelect("AgentSecondItemChance", "Others"));
 			num2 = int.Parse(this.rnd.RandomSelect("AgentThirdItemChance", "Others"));
 		}
-		if ((this.agent.extraVarString == string.Empty || this.agent.extraVarString == "Randomized") && (this.agent.extraVarString2 == string.Empty || this.agent.extraVarString2 == "Randomized") && (this.agent.extraVarString3 == string.Empty || this.agent.extraVarString3 == "Randomized"))
+		if ((this.agent.extraVarString == string.Empty || this.agent.extraVarString == null || this.agent.extraVarString == "Randomized") && (this.agent.extraVarString2 == string.Empty || this.agent.extraVarString2 == null || this.agent.extraVarString2 == "Randomized") && (this.agent.extraVarString3 == string.Empty || this.agent.extraVarString3 == null || this.agent.extraVarString3 == "Randomized"))
 		{
 			this.AddRandWeapon();
 			num++;
@@ -730,15 +730,15 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != "Randomized")
+			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != null && this.agent.extraVarString != "Randomized")
 			{
 				this.AddItemReal(this.agent.extraVarString);
 			}
-			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != "Randomized")
+			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != null && this.agent.extraVarString2 != "Randomized")
 			{
 				this.AddItemReal(this.agent.extraVarString2);
 			}
-			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != "Randomized")
+			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != null && this.agent.extraVarString3 != "Randomized")
 			{
 				this.AddItemReal(this.agent.extraVarString3);
 			}
@@ -815,7 +815,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				flag3 = true;
 			}
-			if (component.extraVarString == string.Empty && component.extraVarString2 == string.Empty && component.extraVarString3 == string.Empty)
+			if ((component.extraVarString == string.Empty || component.extraVarString == null) && (component.extraVarString2 == string.Empty || component.extraVarString2 == null) && (component.extraVarString3 == string.Empty || component.extraVarString3 == null))
 			{
 				if (!afterQuestAssigned && !flag3)
 				{
@@ -845,7 +845,7 @@ public class InvDatabase : MonoBehaviour
 			}
 			else
 			{
-				if (component.extraVarString != string.Empty)
+				if (component.extraVarString != string.Empty && component.extraVarString != null)
 				{
 					invItem = this.AddItemReal(component.extraVarString);
 					if (component.owner > 0)
@@ -853,7 +853,7 @@ public class InvDatabase : MonoBehaviour
 						invItem.stealable = true;
 					}
 				}
-				if (component.extraVarString2 != string.Empty)
+				if (component.extraVarString2 != string.Empty && component.extraVarString2 != null)
 				{
 					invItem2 = this.AddItemReal(component.extraVarString2);
 					if (component.owner > 0)
@@ -861,7 +861,7 @@ public class InvDatabase : MonoBehaviour
 						invItem2.stealable = true;
 					}
 				}
-				if (component.extraVarString3 != string.Empty)
+				if (component.extraVarString3 != string.Empty && component.extraVarString3 != null)
 				{
 					invItem3 = this.AddItemReal(component.extraVarString3);
 					if (component.owner > 0)
@@ -4845,7 +4845,7 @@ public class InvDatabase : MonoBehaviour
 					list.Add(invItem);
 				}
 			}
-			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.electronic || !invItem.Categories.Contains("Food")) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && invItem.invItemName != "BloodBag" && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
+			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.electronic || (!invItem.Categories.Contains("Food") && !invItem.Categories.Contains("Health"))) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && invItem.invItemName != "BloodBag" && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
 			{
 				list.Add(invItem);
 			}

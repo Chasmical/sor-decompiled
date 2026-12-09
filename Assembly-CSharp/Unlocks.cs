@@ -2119,6 +2119,8 @@ public class Unlocks : MonoBehaviour
 		unlock8.recommendations.Add("PowerSap");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.upgrade = "Rechargeable2";
+		unlock8.cantLose = true;
+		unlock8.cantSwap = true;
 		unlock7 = new Unlock("Rechargeable2", "Trait", false, 0, 0, num15);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("RobotPlayer");
@@ -2129,6 +2131,8 @@ public class Unlocks : MonoBehaviour
 		unlock8.recommendations.Add("PowerSap");
 		unlock8.isUpgrade = true;
 		unlock8.unavailable = true;
+		unlock8.cantLose = true;
+		unlock8.cantSwap = true;
 		unlock7 = new Unlock("Electronic", "Trait", false, 0, 0, num21);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("RobotPlayer");

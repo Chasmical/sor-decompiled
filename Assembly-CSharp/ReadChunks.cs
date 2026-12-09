@@ -195,6 +195,7 @@ public class ReadChunks : MonoBehaviour
 			spawnerBasic.extraVarString = component.extraVarString;
 			spawnerBasic.extraVarString2 = component.extraVarString2;
 			spawnerBasic.extraVarString3 = component.extraVarString3;
+			spawnerBasic.extraVarString4 = component.extraVarString4;
 		}
 		catch
 		{
@@ -295,6 +296,7 @@ public class ReadChunks : MonoBehaviour
 			newSpawner.extraVarString = originalSpawner.extraVarString;
 			newSpawner.extraVarString2 = originalSpawner.extraVarString2;
 			newSpawner.extraVarString3 = originalSpawner.extraVarString3;
+			newSpawner.extraVarString4 = originalSpawner.extraVarString4;
 		}
 		catch
 		{

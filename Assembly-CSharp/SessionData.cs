@@ -1900,7 +1900,7 @@ public class SessionData : MonoBehaviour
 				if (myAgent.statusEffects.hasStatusEffect("InDebt"))
 				{
 					myAgent.statusEffects.RemoveStatusEffect("InDebt");
-					myAgent.statusEffects.AddStatusEffect("InDebt2", false);
+					myAgent.statusEffects.AddStatusEffect("InDebt2", false, true);
 					if (myAgent.localPlayer)
 					{
 						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
@@ -1909,7 +1909,7 @@ public class SessionData : MonoBehaviour
 				else if (myAgent.statusEffects.hasStatusEffect("InDebt2"))
 				{
 					myAgent.statusEffects.RemoveStatusEffect("InDebt2");
-					myAgent.statusEffects.AddStatusEffect("InDebt3", false);
+					myAgent.statusEffects.AddStatusEffect("InDebt3", false, true);
 					if (myAgent.localPlayer)
 					{
 						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
@@ -1920,7 +1920,7 @@ public class SessionData : MonoBehaviour
 					if (myAgent.statusEffects.hasStatusEffect("OweCops1"))
 					{
 						myAgent.statusEffects.RemoveStatusEffect("OweCops1");
-						myAgent.statusEffects.AddStatusEffect("OweCops2", false);
+						myAgent.statusEffects.AddStatusEffect("OweCops2", false, true);
 						if (myAgent.localPlayer)
 						{
 							myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
@@ -1928,7 +1928,7 @@ public class SessionData : MonoBehaviour
 					}
 					else if (!myAgent.statusEffects.hasStatusEffect("OweCops2"))
 					{
-						myAgent.statusEffects.AddStatusEffect("OweCops1", false);
+						myAgent.statusEffects.AddStatusEffect("OweCops1", false, true);
 						if (myAgent.localPlayer)
 						{
 							myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();

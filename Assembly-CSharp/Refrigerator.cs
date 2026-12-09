@@ -42,6 +42,8 @@ public class Refrigerator : ObjectReal
 		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.electronic = true;
+		this.canChargeRobot = true;
 		this.canExplosiveStimulate = true;
 		if (this.gc.levelType == "HomeBase")
 		{
