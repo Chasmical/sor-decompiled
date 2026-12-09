@@ -14,6 +14,8 @@ public class TileData
 
 	public bool hole;
 
+	public bool solidObject;
+
 	public bool conveyorBelt;
 
 	public bool tracks;
@@ -23,6 +25,8 @@ public class TileData
 	public bool dangerousToWalk;
 
 	public bool water;
+
+	public bool waterEdge;
 
 	public bool ice;
 
@@ -40,9 +44,13 @@ public class TileData
 
 	public bool bridge;
 
+	public bool panicRoom;
+
 	public List<string> poisonWaterType = new List<string>();
 
 	public Water waterReal;
+
+	public int waterRealID;
 
 	public string direction = string.Empty;
 

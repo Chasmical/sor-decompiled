@@ -39,6 +39,10 @@ public class GoalIdle : Goal
 				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			}
 		}
+		if (this.gc.justEndedLockdown)
+		{
+			base.SetGoalState("Completed");
+		}
 	}
 
 	public override void Terminate()

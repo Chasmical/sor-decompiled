@@ -354,12 +354,79 @@ public class Spawner : MonoBehaviour
 				this.type = "HideoutAgentIndustrial";
 			}
 		}
-		else if (this.gc.levelTheme == 2 && base.name == "ShadyInteriorLight")
+		else if (this.gc.levelTheme == 2)
 		{
-			Chunk component4 = base.transform.parent.GetComponent<Chunk>();
-			if (component4.description == "Hideout" || component4.description == "Factory")
+			if (base.name == "ShadyInteriorLight")
 			{
-				this.type = "ShadyInteriorLightLevel3";
+				Chunk component4 = base.transform.parent.GetComponent<Chunk>();
+				if (component4.description == "Hideout" || component4.description == "Factory")
+				{
+					this.type = "ShadyInteriorLightLevel3";
+				}
+			}
+		}
+		else if (this.gc.levelTheme == 4 && base.name == "Bartender")
+		{
+			this.type = "Clerk";
+		}
+		if (this.type == "SlumsAgent")
+		{
+			Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+			if (chunk == null)
+			{
+				chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+			}
+			if (this.gc.levelTheme == 3)
+			{
+				this.type = "DowntownAgent";
+			}
+			else if (this.gc.levelTheme == 4 && chunk.description != "DeportationCenter" && chunk.description != "Zoo")
+			{
+				this.type = "UptownAgent";
+			}
+		}
+		else if (this.type == "DowntownAgent")
+		{
+			Chunk chunk2 = base.transform.parent.GetComponent<Chunk>();
+			if (chunk2 == null)
+			{
+				chunk2 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+			}
+			if (this.gc.levelTheme == 1)
+			{
+				this.type = "SlumsAgent";
+			}
+			else if (this.gc.levelTheme == 4)
+			{
+				this.type = "UptownAgent";
+			}
+		}
+		else if (this.type == "UptownAgent")
+		{
+			Chunk chunk3 = base.transform.parent.GetComponent<Chunk>();
+			if (chunk3 == null)
+			{
+				chunk3 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+			}
+			if (this.gc.levelTheme == 1)
+			{
+				this.type = "SlumsAgent";
+			}
+			else if (this.gc.levelTheme == 3)
+			{
+				this.type = "DowntownAgent";
+			}
+		}
+		else if (this.type == "Hooligans" && this.gc.levelTheme == 4)
+		{
+			Chunk chunk4 = base.transform.parent.GetComponent<Chunk>();
+			if (chunk4 == null)
+			{
+				chunk4 = base.transform.parent.transform.parent.GetComponent<Chunk>();
+			}
+			if (chunk4.description != "DeportationCenter" && chunk4.description != "Zoo")
+			{
+				this.type = "UptownAgent";
 			}
 		}
 		if (flag)

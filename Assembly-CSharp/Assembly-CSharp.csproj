@@ -306,6 +306,7 @@
     <Compile Include="GoalFollow.cs" />
     <Compile Include="GoalGoGet.cs" />
     <Compile Include="GoalGuard.cs" />
+    <Compile Include="GoalHide.cs" />
     <Compile Include="GoalIceSkate.cs" />
     <Compile Include="GoalIdle.cs" />
     <Compile Include="GoalInteract.cs" />
@@ -334,6 +335,7 @@
     <Compile Include="GoalSleepReal.cs" />
     <Compile Include="goalStatus.cs" />
     <Compile Include="GoalSteal.cs" />
+    <Compile Include="GoalSwim.cs" />
     <Compile Include="GoalTattle.cs" />
     <Compile Include="goalType.cs" />
     <Compile Include="GoalUseObject.cs" />

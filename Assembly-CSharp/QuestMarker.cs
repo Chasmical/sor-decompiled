@@ -340,7 +340,22 @@ public class QuestMarker : NetworkBehaviour
 		this.targetSmallMagenta = this.gr.minimapImages[9];
 		try
 		{
-			this.nonQuestSprite = this.gr.objectDic[this.tr.parent.GetComponent<PlayfieldObject>().objectName];
+			if (this.tr.parent.GetComponent<PlayfieldObject>().objectName == "EventTriggerFloor")
+			{
+				EventTriggerFloor component = this.tr.parent.GetComponent<EventTriggerFloor>();
+				if (component.triggerType == "DeportationCenter")
+				{
+					this.nonQuestSprite = this.gr.objectDic["DeportationCenter"];
+				}
+				else if (component.triggerType == "ConfiscationCenter")
+				{
+					this.nonQuestSprite = this.gr.objectDic["ConfiscationCenter"];
+				}
+			}
+			else
+			{
+				this.nonQuestSprite = this.gr.objectDic[this.tr.parent.GetComponent<PlayfieldObject>().objectName];
+			}
 		}
 		catch
 		{

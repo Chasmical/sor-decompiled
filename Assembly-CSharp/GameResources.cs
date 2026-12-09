@@ -488,6 +488,8 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("LockdownWall", this.objectList[92]);
 		this.objectDic.Add("ATMMachine", this.objectList[93]);
 		this.objectDic.Add("SecurityBot", this.objectList[94]);
+		this.objectDic.Add("DeportationCenter", this.objectList[95]);
+		this.objectDic.Add("ConfiscationCenter", this.objectList[96]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);

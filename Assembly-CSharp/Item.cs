@@ -933,7 +933,17 @@ public class Item : PlayfieldObject
 			{
 				WaterPump waterPump = (WaterPump)damagerObject;
 				waterPump.SpreadPoisonStart(this.invItem, false);
-				waterPump.lake.SpreadPoisonStart(this.invItem, false);
+				if (waterPump.lake != null)
+				{
+					waterPump.lake.SpreadPoisonStart(this.invItem, false);
+				}
+				else if (waterPump.lakeList.Count > 0)
+				{
+					for (int i = 0; i < waterPump.lakeList.Count; i++)
+					{
+						waterPump.lakeList[i].SpreadPoisonStart(this.invItem, false);
+					}
+				}
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 				this.DestroyMeFromClient();
 			}
@@ -996,11 +1006,11 @@ public class Item : PlayfieldObject
 					this.stateIndicator.StateIndicatorOff();
 				}
 				this.itemImage.SetSprite(this.itemImage.GetSpriteIdByName("BoomboxBroken"));
-				for (int i = 0; i < this.gc.noiseList.Count; i++)
+				for (int j = 0; j < this.gc.noiseList.Count; j++)
 				{
-					if (this.gc.noiseList[i].playfieldObject != null && this.gc.noiseList[i].playfieldObject.objectName == "Boombox")
+					if (this.gc.noiseList[j].playfieldObject != null && this.gc.noiseList[j].playfieldObject.objectName == "Boombox")
 					{
-						this.gc.noiseList[i].DestroyMe();
+						this.gc.noiseList[j].DestroyMe();
 					}
 				}
 				this.StopItemAudio();

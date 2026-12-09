@@ -1686,6 +1686,24 @@ public class PlayerControl : MonoBehaviour
 					this.gc.sessionDataBig.curLevelEndless = 8;
 					this.gc.loadLevel.NextLevel();
 				}
+				else if (Input.GetKeyDown(KeyCode.F10))
+				{
+					this.gc.sessionDataBig.curLevel = 9;
+					this.gc.sessionDataBig.curLevelEndless = 9;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F11))
+				{
+					this.gc.sessionDataBig.curLevel = 10;
+					this.gc.sessionDataBig.curLevelEndless = 10;
+					this.gc.loadLevel.NextLevel();
+				}
+				else if (Input.GetKeyDown(KeyCode.F12))
+				{
+					this.gc.sessionDataBig.curLevel = 11;
+					this.gc.sessionDataBig.curLevelEndless = 11;
+					this.gc.loadLevel.NextLevel();
+				}
 			}
 			if (this.gc.demoMode)
 			{
@@ -2913,6 +2931,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.nonClickableGUI.HideGUI();
 							this.gc.versionText2.gameObject.SetActive(false);
 							this.gc.dailyRunText.gameObject.SetActive(false);
+							this.gc.fpsCounter.gameObject.SetActive(false);
 							if (this.gc.coopMode || this.gc.fourPlayerMode)
 							{
 								this.gc.mainGUI2.toolbar.SetActive(false);
@@ -2932,6 +2951,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.nonClickableGUI.ShowGUI();
 							this.gc.versionText2.gameObject.SetActive(true);
 							this.gc.dailyRunText.gameObject.SetActive(true);
+							this.gc.fpsCounter.gameObject.SetActive(true);
 							if (this.gc.coopMode || this.gc.fourPlayerMode)
 							{
 								this.gc.mainGUI2.toolbar.SetActive(true);

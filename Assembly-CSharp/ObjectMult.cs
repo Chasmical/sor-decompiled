@@ -6673,6 +6673,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
 		IL_1D33:
+		Debug.Log(text2);
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
 
@@ -6713,79 +6714,80 @@ public class ObjectMult : NetworkBehaviour
 	{
 		string chatPlayerColor = this.GetChatPlayerColor(this.agent.playerColor);
 		string text = string.Empty;
-		switch (myMessage)
+		if (myMessage != null)
 		{
-		case "Welcome":
-			text = this.gc.nameDB.GetName("Chat_Welcome", "Interface");
-			break;
-		case "/help":
-			text = string.Concat(new string[]
+			if (!(myMessage == "Welcome"))
 			{
-				string.Empty,
-				this.gc.nameDB.GetName("Chat_HelpKick", "Interface"),
-				"\n",
-				this.gc.nameDB.GetName("Chat_HelpMe", "Interface"),
-				"\n",
-				this.gc.nameDB.GetName("Chat_HelpTeleport", "Interface"),
-				"\n",
-				this.gc.nameDB.GetName("Chat_HelpWho", "Interface"),
-				"\n",
-				this.gc.nameDB.GetName("Chat_HelpInvite", "Interface")
-			});
-			break;
-		case "/ping":
-			text = this.gc.playerAgent.clientPing.ToString();
-			break;
-		case "/who":
-		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-			{
-				string chatPlayerColor2 = this.GetChatPlayerColor(this.gc.playerAgentList[i].playerColor);
-				if (i > 0)
+				if (!(myMessage == "/help"))
 				{
-					text += "\n";
+					if (!(myMessage == "/ping"))
+					{
+						if (!(myMessage == "/who"))
+						{
+							if (!(myMessage == "/invite"))
+							{
+								if (myMessage == "/cheat")
+								{
+									if (!this.gc.sessionDataBig.cheatMode)
+									{
+									}
+								}
+							}
+							else if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && SteamManager.Initialized)
+							{
+								SteamFriends.ActivateGameOverlay("LobbyInvite");
+							}
+						}
+						else
+						{
+							for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+							{
+								string chatPlayerColor2 = this.GetChatPlayerColor(this.gc.playerAgentList[i].playerColor);
+								if (i > 0)
+								{
+									text += "\n";
+								}
+								string text2 = text;
+								text = string.Concat(new string[]
+								{
+									text2,
+									"<color=",
+									chatPlayerColor2,
+									">",
+									this.gc.playerAgentList[i].playerUniqueID,
+									"</color>"
+								});
+								if (this.gc.playerAgentList[i].agentRealName != "E_" && this.gc.playerAgentList[i].agentRealName != string.Empty && this.gc.playerAgentList[i].agentRealName != null)
+								{
+									text = text + " (" + this.gc.playerAgentList[i].agentRealName + ")";
+								}
+							}
+						}
+					}
+					else
+					{
+						text = this.gc.playerAgent.clientPing.ToString();
+					}
 				}
-				string text2 = text;
-				text = string.Concat(new string[]
+				else
 				{
-					text2,
-					"<color=",
-					chatPlayerColor2,
-					">",
-					this.gc.playerAgentList[i].playerUniqueID,
-					"</color>"
-				});
-				if (this.gc.playerAgentList[i].agentRealName != "E_" && this.gc.playerAgentList[i].agentRealName != string.Empty && this.gc.playerAgentList[i].agentRealName != null)
-				{
-					text = text + " (" + this.gc.playerAgentList[i].agentRealName + ")";
+					text = string.Concat(new string[]
+					{
+						string.Empty,
+						this.gc.nameDB.GetName("Chat_HelpKick", "Interface"),
+						"\n",
+						this.gc.nameDB.GetName("Chat_HelpMe", "Interface"),
+						"\n",
+						this.gc.nameDB.GetName("Chat_HelpWho", "Interface"),
+						"\n",
+						this.gc.nameDB.GetName("Chat_HelpInvite", "Interface")
+					});
 				}
 			}
-			break;
-		}
-		case "/teleport":
-			if (this.gc.levelType != "HomeBase")
+			else
 			{
-				Vector3 vector = Vector3.zero;
-				do
-				{
-					vector = this.gc.tileInfo.FindRandLocation(this.agent);
-				}
-				while (Vector2.Distance(vector, this.agent.tr.position) < 20f);
-				this.agent.Teleport(vector);
-				this.agent.agentCamera.fastLerpTime = 1f;
+				text = this.gc.nameDB.GetName("Chat_Welcome", "Interface");
 			}
-			break;
-		case "/invite":
-			if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && SteamManager.Initialized)
-			{
-				SteamFriends.ActivateGameOverlay("LobbyInvite");
-			}
-			break;
-		case "/cheat":
-			if (!this.gc.sessionDataBig.cheatMode)
-			{
-			}
-			break;
 		}
 		if (myMessage.Contains("/me "))
 		{
@@ -7503,6 +7505,10 @@ public class ObjectMult : NetworkBehaviour
 				{
 					this.gc.tileInfo.tilemapFloors4.SetTile((int)lakeArray[i].x, (int)lakeArray[i].y, 0, tile - 88);
 				}
+				else if (tile >= 1284 && tile <= 1303)
+				{
+					this.gc.tileInfo.tilemapFloors4.SetTile((int)lakeArray[i].x, (int)lakeArray[i].y, 0, tile - 260);
+				}
 			}
 			else if (lakeColor == "Green")
 			{
@@ -7518,6 +7524,10 @@ public class ObjectMult : NetworkBehaviour
 			else if (tile >= 688 && tile <= 711)
 			{
 				this.gc.tileInfo.tilemapFloors4.SetTile((int)lakeArray[i].x, (int)lakeArray[i].y, 0, tile + 88);
+			}
+			else if (tile >= 1024 && tile <= 1043)
+			{
+				this.gc.tileInfo.tilemapFloors4.SetTile((int)lakeArray[i].x, (int)lakeArray[i].y, 0, tile + 260);
 			}
 			else if (tile >= 800 && tile <= 823)
 			{
@@ -9735,7 +9745,15 @@ public class ObjectMult : NetworkBehaviour
 
 	public void CheckTimeSinceLastPing()
 	{
-		Debug.Log("CheckTimeSinceLastPing " + this.agent);
+		Debug.Log(string.Concat(new object[]
+		{
+			"CheckTimeSinceLastPing ",
+			this.agent,
+			" - ",
+			this.agent.playerColor,
+			" - ",
+			this.agent.playerUniqueID
+		}));
 		this.gc.networkManagerExtra.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
 		base.StartCoroutine(this.CheckTimeSinceLastPing2());
 	}
@@ -9755,15 +9773,55 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (this.gc.networkManagerExtra.timeSinceLastPing[i] >= 0f)
 		{
-			Debug.Log(string.Concat(new object[]
+			try
 			{
-				this.agent,
-				" - ",
-				this.agent.playerUniqueID,
-				" - Too long since last ping, disconnecting"
-			}));
-			this.agent.clientQuitting = true;
-			this.gc.networkManagerExtra.DisconnectReal(i);
+				Debug.Log(string.Concat(new object[]
+				{
+					this.agent,
+					" - ",
+					i,
+					" - ",
+					this.agent.playerUniqueID,
+					" - ",
+					this.agent.isPlayer,
+					" - ",
+					this.agent.playerColor,
+					" - ",
+					this.agent.localPlayer,
+					" - ",
+					this.gc.networkManagerExtra.agentList[i],
+					" - Too long since last ping, disconnecting"
+				}));
+			}
+			catch
+			{
+				Debug.Log(string.Concat(new object[]
+				{
+					this.agent,
+					" - ",
+					i,
+					" - ",
+					this.agent.playerUniqueID,
+					" - ",
+					this.agent.isPlayer,
+					" - ",
+					this.agent.playerColor,
+					" - ",
+					this.agent.localPlayer,
+					" -  - Too long since last ping, disconnecting"
+				}));
+			}
+			if (this.agent != this.gc.playerAgent && this.agent.name != "Playerr" && this.agent.isPlayer != 1 && !this.agent.localPlayer)
+			{
+				this.agent.clientQuitting = true;
+			}
+			for (int j = 0; j < this.gc.networkManagerExtra.agentList.Count; j++)
+			{
+				if (this.agent == this.gc.networkManagerExtra.agentList[j])
+				{
+					this.gc.networkManagerExtra.DisconnectReal(j);
+				}
+			}
 		}
 		else
 		{

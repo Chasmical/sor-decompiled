@@ -23,8 +23,12 @@ public class GoalWander : Goal
 		{
 			this.agent.SetTraversable("Normal");
 		}
+		if (this.agent.doingMugging != -1)
+		{
+			this.agent.relationships.StopMugging();
+		}
 		GoalPathTo goalPathTo = new GoalPathTo();
-		if (this.agent.agentName == "Cop")
+		if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "CopBot")
 		{
 			if (this.agent.guardingSomething)
 			{

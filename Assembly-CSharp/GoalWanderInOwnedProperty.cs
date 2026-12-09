@@ -23,6 +23,10 @@ public class GoalWanderInOwnedProperty : Goal
 		{
 			this.agent.SetTraversable("Normal");
 		}
+		if (this.agent.doingMugging != -1)
+		{
+			this.agent.relationships.StopMugging();
+		}
 		GoalPathTo goalPathTo = new GoalPathTo();
 		if (this.agent.agentName == "Cop")
 		{
@@ -30,7 +34,7 @@ public class GoalWanderInOwnedProperty : Goal
 		}
 		else
 		{
-			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent, true);
+			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent, true, true);
 		}
 		this.myPos = goalPathTo.pathToPosition;
 		this.brain.AddSubgoal(this, goalPathTo);

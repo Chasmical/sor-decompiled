@@ -31,6 +31,7 @@ public class SpawnerFloor : Spawner
 		int num2 = 0;
 		List<TileData> list = new List<TileData>();
 		List<GameObject> list2 = new List<GameObject>();
+		List<Vector2> list3 = new List<Vector2>();
 		if (floorName == "Water" && (this.gc.sessionDataBig.curLevel == 8 || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2)))
 		{
 			floorName = "Ice";
@@ -59,9 +60,13 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.None;
 					break;
 				case "Normal":
-					if (this.gc.levelTheme >= 3)
+					if (this.gc.levelTheme == 3)
 					{
 						num5 = 924;
+					}
+					else if (this.gc.levelTheme == 4)
+					{
+						num5 = 1184;
 					}
 					else
 					{
@@ -197,8 +202,9 @@ public class SpawnerFloor : Spawner
 				case "Pool":
 					num5 = 1024;
 					this.tileInfo.tileArray[num, num2].water = true;
-					this.floorLayer = 0;
+					this.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Pool;
+					list3.Add(new Vector2((float)num, (float)num2));
 					break;
 				case "Canal":
 					if (!this.gc.canalHoles)
@@ -307,6 +313,7 @@ public class SpawnerFloor : Spawner
 					this.tileInfo.tileArray[num, num2].organic = true;
 					this.floorLayer = 2;
 					floorMaterialType = floorMaterialType.Water;
+					list3.Add(new Vector2((float)num, (float)num2));
 					break;
 				case "Ice":
 					num5 = 712;
@@ -320,7 +327,7 @@ public class SpawnerFloor : Spawner
 					this.tileInfo.tileArray[num, num2].arenaFloor = true;
 					break;
 				}
-				IL_0BF5:
+				IL_0C3D:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (this.ownedByID != 55)
@@ -341,16 +348,26 @@ public class SpawnerFloor : Spawner
 					{
 						this.tilemapFloors3.SetTile(num, num2, 0, 1);
 						this.tileInfo.tileArray[num, num2].floorMaterialOffset3 = num5;
+						this.tileInfo.tileArray[num, num2].floorMaterial3 = floorMaterialType;
+						if (this.tileInfo.tileArray[num, num2].prison == 0)
+						{
+							this.tileInfo.tileArray[num, num2].prison = this.prison;
+						}
 					}
 					else if (this.floorLayer == 2)
 					{
 						this.tilemapFloors4.SetTile(num, num2, 0, 1);
 						this.tileInfo.tileArray[num, num2].floorMaterialOffset4 = num5;
+						this.tileInfo.tileArray[num, num2].floorMaterial4 = floorMaterialType;
+						if (this.tileInfo.tileArray[num, num2].prison == 0)
+						{
+							this.tileInfo.tileArray[num, num2].prison = this.prison;
+						}
 					}
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0BF5;
+				goto IL_0C3D;
 			}
 		}
 		this.spawned = true;
@@ -365,7 +382,17 @@ public class SpawnerFloor : Spawner
 		}
 		else if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
 		{
-			this.gc.spawnerMain.SpawnWater(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
+			Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+			if (chunk == null)
+			{
+				chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+			}
+			Water water = this.gc.spawnerMain.SpawnWater(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, chunk);
+			for (int i = 0; i < list3.Count; i++)
+			{
+				this.tileInfo.tileArray[(int)list3[i].x, (int)list3[i].y].waterReal = water;
+				this.tileInfo.tileArray[(int)list3[i].x, (int)list3[i].y].waterRealID = water.UID;
+			}
 		}
 		else if (!(floorName == "Ice"))
 		{
@@ -373,10 +400,10 @@ public class SpawnerFloor : Spawner
 			{
 				if (floorName == "ConveyorBelt")
 				{
-					Chunk chunk = base.transform.parent.GetComponent<Chunk>();
-					if (chunk == null)
+					Chunk chunk2 = base.transform.parent.GetComponent<Chunk>();
+					if (chunk2 == null)
 					{
-						chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+						chunk2 = base.transform.parent.transform.parent.GetComponent<Chunk>();
 					}
 					string text = this.direction;
 					string text2;
@@ -385,27 +412,27 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_0FF3;
+							goto IL_11C4;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_0FF3;
+							goto IL_11C4;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_0FF3;
+							goto IL_11C4;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_0FF3;
+							goto IL_11C4;
 						}
 					}
 					text2 = "S";
-					IL_0FF3:
-					if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
+					IL_11C4:
+					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))
 						{
@@ -433,7 +460,7 @@ public class SpawnerFloor : Spawner
 							text2 = "N";
 						}
 					}
-					if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
+					if (chunk2.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))
 						{
@@ -461,7 +488,7 @@ public class SpawnerFloor : Spawner
 							text2 = "S";
 						}
 					}
-					if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
+					if (chunk2.chunkRotate == 1 && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))
 						{
@@ -489,13 +516,13 @@ public class SpawnerFloor : Spawner
 							text2 = "W";
 						}
 					}
-					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true, chunk).gameObject;
+					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true, chunk2).gameObject;
 					ConveyorBelt component2 = gameObject2.GetComponent<ConveyorBelt>();
-					for (int i = 0; i < list.Count; i++)
+					for (int j = 0; j < list.Count; j++)
 					{
-						list[i].direction = text2;
-						list2[i].transform.SetParent(gameObject2.transform);
-						component2.imageList.Add(list2[i]);
+						list[j].direction = text2;
+						list2[j].transform.SetParent(gameObject2.transform);
+						component2.imageList.Add(list2[j]);
 					}
 				}
 				else

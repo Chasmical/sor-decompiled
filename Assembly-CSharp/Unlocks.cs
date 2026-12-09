@@ -1260,15 +1260,23 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("Boombox");
 		unlock7 = new Unlock("BaconCheeseburger", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Banana", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Whiskey", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
+		unlock8.onlyInCharacterCreation = true;
+		unlock7 = new Unlock("Beer", "Item", true, 0, num6, num25);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Rock", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Shuriken", "Item", true, 0, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
@@ -1286,6 +1294,7 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("Crowbar", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Cigarettes", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
@@ -1335,6 +1344,7 @@ public class Unlocks : MonoBehaviour
 		GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Clear();
 		GameController.gameController.sessionDataBig.abilityUnlocks.Clear();
 		GameController.gameController.sessionDataBig.itemUnlocks.Clear();
+		GameController.gameController.sessionDataBig.freeItemUnlocks.Clear();
 		GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Clear();
 		GameController.gameController.sessionDataBig.loadoutUnlocks.Clear();
 		GameController.gameController.sessionDataBig.achievementUnlocks.Clear();
@@ -1397,7 +1407,14 @@ public class Unlocks : MonoBehaviour
 				Unlock.abilityCount++;
 				break;
 			case "Item":
-				if (unlock9.onlyInCharacterCreation)
+				if (unlock9.onlyInCharacterCreation && unlock9.freeItem)
+				{
+					GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock9);
+					GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock9);
+					Unlock.itemCountFree++;
+					Unlock.itemCountCharacterCreation++;
+				}
+				else if (unlock9.onlyInCharacterCreation)
 				{
 					GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock9);
 					Unlock.itemCountCharacterCreation++;
@@ -1406,8 +1423,10 @@ public class Unlocks : MonoBehaviour
 				{
 					GameController.gameController.sessionDataBig.itemUnlocks.Add(unlock9);
 					GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock9);
+					GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock9);
 					Unlock.itemCount++;
 					Unlock.itemCountCharacterCreation++;
+					Unlock.itemCountFree++;
 				}
 				break;
 			case "Loadout":
@@ -1493,6 +1512,12 @@ public class Unlocks : MonoBehaviour
 			}
 			break;
 		case "Floor4":
+			if (myUnlock.progressList.Count >= 5)
+			{
+				return true;
+			}
+			break;
+		case "Floor5":
 			if (myUnlock.progressList.Count >= 5)
 			{
 				return true;
@@ -1752,8 +1777,24 @@ public class Unlocks : MonoBehaviour
 			break;
 		}
 		case "Floor5":
-			text = this.gc.nameDB.GetName("ComingSoon", "Interface");
+		{
+			text = this.gc.nameDB.GetName("CompleteFloor4With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+			string text2 = text;
+			text = string.Concat(new object[]
+			{
+				text2,
+				"\n\n<color=cyan>",
+				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+				"</color>\n",
+				myUnlock.progressList.Count,
+				" / 5"
+			});
+			for (int m = 0; m < myUnlock.progressList.Count; m++)
+			{
+				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[m], "Agent");
+			}
 			break;
+		}
 		}
 		return text;
 	}

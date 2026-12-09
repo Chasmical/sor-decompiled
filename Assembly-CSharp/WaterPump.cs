@@ -1,9 +1,13 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.Networking;
 
 public class WaterPump : ObjectReal
 {
 	public Water lake;
+
+	public List<Water> lakeList = new List<Water>();
 
 	protected override void Awake()
 	{
@@ -19,6 +23,27 @@ public class WaterPump : ObjectReal
 	{
 		base.Start();
 		base.StartCoroutine(base.RemoveIfNextToObject());
+		if (this.gc.levelTheme == 4)
+		{
+			base.StartCoroutine(this.FindPools());
+		}
+	}
+
+	private IEnumerator FindPools()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		for (int i = 0; i < this.gc.watersList.Count; i++)
+		{
+			if (this.gc.watersList[i].startingChunk == this.startingChunk)
+			{
+				this.lakeList.Add(this.gc.watersList[i]);
+				this.gc.watersList[i].waterPump = this;
+			}
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -79,7 +104,17 @@ public class WaterPump : ObjectReal
 				invItem.contents.Add(extraString);
 			}
 			invItem.SetupDetails(true);
-			this.lake.SpreadPoisonStart(invItem, false);
+			if (this.lake != null)
+			{
+				this.lake.SpreadPoisonStart(invItem, false);
+			}
+			else if (this.lakeList.Count > 0)
+			{
+				for (int i = 0; i < this.lakeList.Count; i++)
+				{
+					this.lakeList[i].SpreadPoisonStart(invItem, false);
+				}
+			}
 			this.SpreadPoisonStart(invItem, false);
 		}
 		this.noMoreObjectActions = false;
@@ -108,7 +143,19 @@ public class WaterPump : ObjectReal
 		this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
 		if (this.gc.serverPlayer)
 		{
-			this.lake.SpreadPoisonStart(this.operatingItem, false);
+			if (this.lake != null)
+			{
+				this.lake.SpreadPoisonStart(this.operatingItem, false);
+			}
+			else if (this.lakeList.Count > 0)
+			{
+				for (int i = 0; i < this.lakeList.Count; i++)
+				{
+					this.lakeList[i].SpreadPoisonStart(this.operatingItem, false);
+				}
+				Danger danger = this.gc.spawnerMain.SpawnDanger(this.lakeList[0], "Water", "ChunkSize");
+				danger.tr.position = this.startingChunkReal.transform.position;
+			}
 		}
 		else if (this.operatingItem.invItemName.Contains("Syringe") || this.operatingItem.invItemName == "Cocktail")
 		{

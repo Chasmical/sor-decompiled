@@ -101,6 +101,15 @@ public class Shelf : ObjectReal
 		{
 			this.observeLocation = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, this.tr.position.z);
 		}
+		else if (this.direction == "E")
+		{
+			this.observeLocation = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+		}
+		else if (this.direction == "W")
+		{
+			this.observeLocation = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+		}
+		this.observeDistance = 0.8f;
 	}
 
 	private IEnumerator ReverseDirection()

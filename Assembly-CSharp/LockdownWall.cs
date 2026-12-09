@@ -14,6 +14,12 @@ public class LockdownWall : ObjectReal
 
 	private MeshRenderer meshRendererSprite2;
 
+	private MeshRenderer meshRendererSprite3;
+
+	public bool doingAnim;
+
+	public GameObject lightObstacle;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -27,6 +33,7 @@ public class LockdownWall : ObjectReal
 		base.NetworkfireProof = true;
 		this.collidersDontDisappear = true;
 		this.customShadow = true;
+		this.noShadow = true;
 		this.mouseable = false;
 		this.simpleObject = true;
 		this.objectWall = true;
@@ -35,6 +42,8 @@ public class LockdownWall : ObjectReal
 		this.gc.lockdownWallList.Add(this);
 		this.meshRendererSprite1 = this.tr.Find("Sprite1").GetComponent<MeshRenderer>();
 		this.meshRendererSprite2 = this.tr.Find("Sprite2").GetComponent<MeshRenderer>();
+		this.meshRendererSprite3 = this.tr.Find("Sprite3").GetComponent<MeshRenderer>();
+		this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 	}
 
 	protected override void Start()
@@ -63,6 +72,13 @@ public class LockdownWall : ObjectReal
 
 	private IEnumerator SetSpriteDelay()
 	{
+		if (!this.gc.serverPlayer)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
 		yield return null;
 		this.SetLockdownSprite();
 		yield return null;
@@ -81,32 +97,13 @@ public class LockdownWall : ObjectReal
 	{
 		if (this.direction == "E" || this.direction == "W")
 		{
-			base.SetObjectSprite("LockdownWallNS");
-			this.meshRendererSprite1.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS");
-			this.meshRendererSprite2.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS");
-			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "LockdownWall") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "LockdownWall"))
-			{
-				base.SetObjectSprite("LockdownWallNS2");
-				this.meshRendererSprite1.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS2");
-				this.meshRendererSprite2.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS2");
-			}
-			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "LockdownWall"))
-			{
-				base.SetObjectSprite("LockdownWallNS3");
-				this.meshRendererSprite1.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS3");
-				this.meshRendererSprite2.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS3");
-			}
-			else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "LockdownWall"))
-			{
-				base.SetObjectSprite("LockdownWallNS");
-				this.meshRendererSprite1.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS");
-				this.meshRendererSprite2.GetComponent<tk2dSprite>().SetSprite("LockdownWallNS");
-			}
+			this.objectCollider.offset = new Vector2(0f, -0.08f);
+			this.objectCollider.size = new Vector2(0.64f, 0.88f);
 			this.objectSprite.objectHitbox.size = new Vector2(0.4f, 0.64f);
 		}
 		else
 		{
-			this.objectCollider.size = new Vector2(0.64f, 0.4f);
+			this.objectCollider.size = new Vector2(0.96f, 0.4f);
 			this.objectCollider.offset = new Vector2(0f, 0.02f);
 			this.objectSprite.objectHitbox.size = new Vector2(0.64f, 0.52f);
 		}
@@ -120,14 +117,22 @@ public class LockdownWall : ObjectReal
 		this.gc.lockdown = true;
 		this.objectCollider.enabled = true;
 		this.objectSprite.objectHitbox.enabled = true;
-		this.objectSprite.meshRenderer.enabled = true;
+		this.objectSprite.objectRenderer.enabled = true;
 		this.graphUpdateScene.Apply();
+		this.objectShadowCustom.gameObject.SetActive(true);
 	}
 
 	public void SetWallUpAnim()
 	{
 		this.gc.lockdown = true;
-		this.objectCollider.enabled = true;
+		try
+		{
+			this.objectCollider.enabled = true;
+		}
+		catch
+		{
+			Debug.LogError("GRR: " + this);
+		}
 		this.objectSprite.objectHitbox.enabled = true;
 		this.graphUpdateScene.Apply();
 		base.StartCoroutine(this.SetWallUpAnim2());
@@ -135,13 +140,21 @@ public class LockdownWall : ObjectReal
 
 	private IEnumerator SetWallUpAnim2()
 	{
-		this.meshRendererSprite1.enabled = true;
-		yield return new WaitForSeconds(0.05f);
+		while (this.doingAnim)
+		{
+			yield return null;
+		}
+		this.doingAnim = true;
+		this.objectShadowCustom.gameObject.SetActive(true);
 		this.meshRendererSprite1.enabled = false;
 		this.meshRendererSprite2.enabled = true;
 		yield return new WaitForSeconds(0.05f);
 		this.meshRendererSprite2.enabled = false;
-		this.objectSprite.meshRenderer.enabled = true;
+		this.meshRendererSprite3.enabled = true;
+		yield return new WaitForSeconds(0.05f);
+		this.meshRendererSprite3.enabled = false;
+		this.objectSprite.objectRenderer.enabled = true;
+		this.doingAnim = false;
 		yield break;
 	}
 
@@ -151,7 +164,9 @@ public class LockdownWall : ObjectReal
 		this.graphUpdateScene.Apply();
 		this.objectCollider.enabled = false;
 		this.objectSprite.objectHitbox.enabled = false;
-		this.objectSprite.meshRenderer.enabled = false;
+		this.objectSprite.objectRenderer.enabled = false;
+		this.meshRendererSprite1.enabled = true;
+		this.objectShadowCustom.gameObject.SetActive(false);
 	}
 
 	public void SetWallDownAnim()
@@ -165,13 +180,21 @@ public class LockdownWall : ObjectReal
 
 	private IEnumerator SetWallDownAnim2()
 	{
+		while (this.doingAnim)
+		{
+			yield return null;
+		}
+		this.doingAnim = true;
+		this.objectSprite.objectRenderer.enabled = false;
+		this.meshRendererSprite3.enabled = true;
+		yield return new WaitForSeconds(0.05f);
+		this.meshRendererSprite3.enabled = false;
 		this.meshRendererSprite2.enabled = true;
 		yield return new WaitForSeconds(0.05f);
 		this.meshRendererSprite2.enabled = false;
 		this.meshRendererSprite1.enabled = true;
-		yield return new WaitForSeconds(0.05f);
-		this.meshRendererSprite1.enabled = false;
-		this.objectSprite.meshRenderer.enabled = false;
+		this.objectShadowCustom.gameObject.SetActive(false);
+		this.doingAnim = false;
 		yield break;
 	}
 

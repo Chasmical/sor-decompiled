@@ -69,6 +69,7 @@ public class Laser : ObjectReal
 		this.defaultShader = this.gc.normalShader;
 		base.StartCoroutine(this.SetSizeAndShape());
 		base.StartCoroutine(this.WaitForActive());
+		base.SetTileOwner();
 	}
 
 	public IEnumerator WaitForActive()

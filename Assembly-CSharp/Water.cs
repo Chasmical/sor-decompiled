@@ -96,6 +96,10 @@ public class Water : PlayfieldObject
 			{
 				this.SpreadPoisonStart(null, true);
 			}
+			if (this.danger != null)
+			{
+				this.danger.DestroyLate();
+			}
 		}
 		yield break;
 	}
@@ -183,11 +187,11 @@ public class Water : PlayfieldObject
 				{
 					int tile = this.gc.tileInfo.tilemapFloors4.GetTile((int)this.waterTiles[l].x, (int)this.waterTiles[l].y, 0);
 					byte b = 0;
-					if (tile >= 688 && tile <= 711)
+					if ((tile >= 688 && tile <= 711) || (tile >= 1024 && tile <= 1043))
 					{
 						b = 0;
 					}
-					else if (tile >= 776 && tile <= 799)
+					else if ((tile >= 776 && tile <= 799) || (tile >= 1284 && tile <= 1303))
 					{
 						b = 1;
 					}
@@ -243,10 +247,14 @@ public class Water : PlayfieldObject
 			int tile = this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0);
 			if (effectType == "Clean")
 			{
-				if (tile >= 776 && tile <= 799 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
+				if (((tile >= 776 && tile <= 799) || (tile >= 1284 && tile <= 1303)) && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
 				{
 					this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
-					if (!this.gc.watersList[0].poisonedWholeLevel)
+					if (tile >= 1284 && tile <= 1303)
+					{
+						this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 260);
+					}
+					else if (!this.gc.watersList[0].poisonedWholeLevel)
 					{
 						this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 88);
 					}
@@ -269,10 +277,11 @@ public class Water : PlayfieldObject
 			}
 			else if (effectType == string.Empty)
 			{
-				if (tile >= 688 && tile <= 711 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake)
+				if (((tile >= 688 && tile <= 711) || (tile >= 1024 && tile <= 1043)) && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake)
 				{
 					this.gc.tileInfo.tileArray[posX, posY].poisonWaterFake = true;
 					this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
+					this.gc.tileInfo.tileArray[posX, posY].waterRealID = this.UID;
 					flag = true;
 				}
 				else if (firstSpread)
@@ -280,11 +289,19 @@ public class Water : PlayfieldObject
 					flag = true;
 				}
 			}
-			else if (tile >= 688 && tile <= 711 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
+			else if (((tile >= 688 && tile <= 711) || (tile >= 1024 && tile <= 1043)) && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
 			{
 				this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
-				this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 88);
+				if (tile >= 1024 && tile <= 1043)
+				{
+					this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 260);
+				}
+				else
+				{
+					this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 88);
+				}
 				this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
+				this.gc.tileInfo.tileArray[posX, posY].waterRealID = this.UID;
 				flag = true;
 			}
 			else if (tile >= 800 && tile <= 823 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
@@ -292,6 +309,7 @@ public class Water : PlayfieldObject
 				this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
 				this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 24);
 				this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
+				this.gc.tileInfo.tileArray[posX, posY].waterRealID = this.UID;
 				flag = true;
 			}
 			else if (firstSpread)

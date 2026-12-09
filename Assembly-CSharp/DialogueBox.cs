@@ -213,7 +213,7 @@ public class DialogueBox : MonoBehaviour
 			this.slotAgent.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = myAgent.agentHitboxScript.legsColor;
 		}
 		bool flag = false;
-		foreach (RandomElement randomElement in myAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+		foreach (RandomElement randomElement in myAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 		{
 			if (randomElement.rName == myAgent.agentHitboxScript.hairType)
 			{

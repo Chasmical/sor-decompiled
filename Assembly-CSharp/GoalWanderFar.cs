@@ -17,6 +17,10 @@ public class GoalWanderFar : Goal
 		GoalPathTo goalPathTo = new GoalPathTo();
 		Vector3 vector = Vector3.zero;
 		bool flag = true;
+		if (this.agent.doingMugging != -1)
+		{
+			this.agent.relationships.StopMugging();
+		}
 		if (this.agent.wanderFarDest == Vector3.zero)
 		{
 			if (this.agent.gang != 0)
@@ -92,10 +96,6 @@ public class GoalWanderFar : Goal
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (this.agent.agentName == "Slave" && agent.agentName == "Mafia")
-					{
-						Debug.LogError(string.Concat(new object[] { "HERE 2 ", this.agent, " - ", agent }));
-					}
 					if (agent.gang == this.agent.gang && !agent.dead && agent != this.agent)
 					{
 						agent.wanderFarDest = vector;

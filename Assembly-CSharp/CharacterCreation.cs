@@ -638,7 +638,6 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.gc.level5Ready)
 		{
-			this.bodyTypes.Add("ButlerBot");
 			this.bodyTypes.Add("CopBot");
 		}
 		this.bodyTypes.Add("G_Assassin");
@@ -680,7 +679,6 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.gc.level5Ready)
 		{
-			this.bodyTypes.Add("G_ButlerBot");
 			this.bodyTypes.Add("G_CopBot");
 		}
 		this.bodyColors.Add("White");
@@ -735,6 +733,7 @@ public class CharacterCreation : MonoBehaviour
 		this.hairTypes.Add("Hoodie");
 		this.hairTypes.Add("GorillaHead");
 		this.hairTypes.Add("RobotHead");
+		this.hairTypes.Add("CopBotHead");
 		this.hairTypes.Add("WerewolfHead");
 		this.facialHairTypes.Add("None");
 		this.facialHairTypes.Add("Mustache");
@@ -3824,7 +3823,7 @@ public class CharacterCreation : MonoBehaviour
 		Color32 color4 = this.dummyAgent.agentHitboxScript.hairColor;
 		this.dummyAgent.agentHitboxScript.facialHairColorName = this.dummyAgent.agentHitboxScript.hairColorName;
 		this.dummyAgent.agentHitboxScript.facialHairColor = this.dummyAgent.agentHitboxScript.hairColor;
-		foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+		foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 		{
 			if (randomElement.rName == text3)
 			{
@@ -3847,10 +3846,12 @@ public class CharacterCreation : MonoBehaviour
 		if (flag2)
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("Head").gameObject.SetActive(false);
+			this.slotAgent.transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(false);
 		}
 		else
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
+			this.slotAgent.transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(true);
 		}
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S"];
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color3;
@@ -3911,7 +3912,7 @@ public class CharacterCreation : MonoBehaviour
 			this.slotAgent.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text5 + "S"];
 		}
 		bool flag3 = false;
-		foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+		foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 		{
 			if (randomElement2.rName == text3)
 			{

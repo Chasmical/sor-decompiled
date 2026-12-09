@@ -60,17 +60,18 @@ namespace Google2u
 			"CompletedAllLevels", "CompletedAllLevels2", "CompletedAllLevels3", "CompletedAllLevelsDemo", "CompletedAllLevelsDemo2", "CompletedAllLevelsDemo3", "NEWSTUFF", "Tut_TranquilizedResistanceLeader", "Tut_RockedResistanceLeader", "Tut_BananaPeeledResistanceLeader",
 			"Tut_DidntTakeLaserDamage", "Tut_BlewUpTV", "NA_OnlyCannibalizeGivesHealth", "NA_CannibalizeFull", "ResistanceLeaderGiveTutorialHB", "Cannibal_Interact_1", "Assassin_Interact_1", "Businessman_Interact_1", "Comedian_Interact_1", "NA_LetGoSlave",
 			"NA_LetGoLowHealth", "Zombie_CantSpeakEnglish", "Zombie_NonEnglish", "NA_CantSpeakEnglish", "NA_CantOperatePoliceBox", "Cop2_Strike1", "Cop2_Strike2", "Cop2_Interact_1", "Cop2_Interact_2", "Cop2_Interact_3",
-			"Cop2_Interact_4", "Cop2_Interact_5", "Cop2_InteractB_1", "Zombie_CantUseGuns", "Zombie_InteractB_1", "NA_BloodTappedOut", "Businessman_DrugsTooWeak", "Soldier_Joined", "NA_CantUseCigaretteLighter", "Sign_Park",
-			"Sign_Park2", "Sign_Park3", "NA_CantTossAnotherCoin", "NA_HealthFullCantUseItem", "Werewolf_CantTransformWerewolf", "Soldier_WontJoinB", "NA_SlaveInteraction", "NA_Mutiny", "NA_NeedsRecharge", "NA_GivingQuestItemSlave",
-			"NA_CantPath", "NA_CantUseGuns", "NA_CantUseWeapons", "NA_CantUseWeapons2", "Bouncer_CanKeepWeaponsSafe", "AlarmAlreadyActive", "CantUseAlarmButton", "Mafia_Mug", "Mafia_CopsNearby", "NA_OfferingMustBeInBuilding",
-			"UpperCruster_Interact_1", "UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5", "UpperCruster_FleeDanger_1",
-			"UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4", "Athlete_AskToStartFight", "Athlete_AskToStartFightMultiple",
-			"Athlete_CanStartArenaFight", "Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete", "NA_BecameUpperCruster",
-			"NA_AlreadyUpperCruster", "NA_WontJoinA", "NA_WontJoinB", "NA_WontJoinC", "NA_WontJoinD", "NA_WontJoinE", "NA_CantOperateLaserEmitter", "NA_LikeMusic_1", "NA_LikeMusic_2", "NA_LikeMusic_3",
-			"NA_LikeMusic_4", "NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1", "NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3", "NA_ReallyHateMusic_4", "NA_CheerFight_1",
-			"NA_CheerFight_2", "NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3", "NA_CheerFightOver_4", "Musician_Interact_1", "Musician_DontTouchTurntables", "NA_SpeakersBusted",
-			"NA_AlreadySpunRecords", "NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD", "Soldier_WontJoinE", "Thief_InteractB_1", "NA_AskLeaveTownSucceeded", "NA_AskLeaveTownFailed",
-			"NA_ThreatenedScaredLeaveTown", "NA_WontAdministerTreatment"
+			"Cop2_Interact_4", "Cop2_InteractB_1", "Zombie_CantUseGuns", "Zombie_InteractB_1", "NA_BloodTappedOut", "Businessman_DrugsTooWeak", "Soldier_Joined", "NA_CantUseCigaretteLighter", "Sign_Park", "Sign_Park2",
+			"Sign_Park3", "NA_CantTossAnotherCoin", "NA_HealthFullCantUseItem", "Werewolf_CantTransformWerewolf", "Soldier_WontJoinB", "NA_SlaveInteraction", "NA_Mutiny", "NA_NeedsRecharge", "NA_GivingQuestItemSlave", "NA_CantPath",
+			"NA_CantUseGuns", "NA_CantUseWeapons", "NA_CantUseWeapons2", "Bouncer_CanKeepWeaponsSafe", "AlarmAlreadyActive", "CantUseAlarmButton", "Mafia_Mug", "Mafia_CopsNearby", "NA_OfferingMustBeInBuilding", "UpperCruster_Interact_1",
+			"UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5", "UpperCruster_FleeDanger_1", "UpperCruster_FleeDanger_2",
+			"UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4", "Athlete_AskToStartFight", "Athlete_AskToStartFightMultiple", "Athlete_CanStartArenaFight",
+			"Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete", "NA_BecameUpperCruster", "NA_AlreadyUpperCruster",
+			"NA_WontJoinA", "NA_WontJoinB", "NA_WontJoinC", "NA_WontJoinD", "NA_WontJoinE", "NA_CantOperateLaserEmitter", "NA_LikeMusic_1", "NA_LikeMusic_2", "NA_LikeMusic_3", "NA_LikeMusic_4",
+			"NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1", "NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3", "NA_ReallyHateMusic_4", "NA_CheerFight_1", "NA_CheerFight_2",
+			"NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3", "NA_CheerFightOver_4", "Musician_Interact_1", "Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords",
+			"NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD", "Soldier_WontJoinE", "Thief_InteractB_1", "NA_AskLeaveTownSucceeded", "NA_AskLeaveTownFailed", "NA_ThreatenedScaredLeaveTown",
+			"NA_WontAdministerTreatment", "NA_CantTeleportLockdown", "CopBot_Mug", "CopBot_MugID", "CopBot_TeleportedItems", "CopBot_DroppedItemAccosting", "CopBot_RobotNoJoke", "Clerk_CanPassDeportationCenter", "Clerk_DontNeedMoney", "Clerk_NoDeportationUpperCrusty",
+			"NA_AskLeaveTownSlave"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -664,7 +665,6 @@ namespace Google2u
 			Cop2_Interact_2,
 			Cop2_Interact_3,
 			Cop2_Interact_4,
-			Cop2_Interact_5,
 			Cop2_InteractB_1,
 			Zombie_CantUseGuns,
 			Zombie_InteractB_1,
@@ -764,7 +764,17 @@ namespace Google2u
 			NA_AskLeaveTownSucceeded,
 			NA_AskLeaveTownFailed,
 			NA_ThreatenedScaredLeaveTown,
-			NA_WontAdministerTreatment
+			NA_WontAdministerTreatment,
+			NA_CantTeleportLockdown,
+			CopBot_Mug,
+			CopBot_MugID,
+			CopBot_TeleportedItems,
+			CopBot_DroppedItemAccosting,
+			CopBot_RobotNoJoke,
+			Clerk_CanPassDeportationCenter,
+			Clerk_DontNeedMoney,
+			Clerk_NoDeportationUpperCrusty,
+			NA_AskLeaveTownSlave
 		}
 	}
 }

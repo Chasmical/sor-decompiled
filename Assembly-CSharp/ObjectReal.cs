@@ -278,6 +278,8 @@ public class ObjectReal : PlayfieldObject
 
 	public Agent agentHiding;
 
+	public TileData curTileData;
+
 	public string objectType;
 
 	public string colliderSize;
@@ -331,6 +333,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		this.objectMultObject = base.GetComponent<ObjectMultObject>();
 		this.playfieldObjectReal = this;
+		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 	}
 
 	protected virtual void Start()
@@ -397,11 +400,15 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.OnFloor)
 		{
-			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-			if (tileData.hole || tileData.conveyorBelt || tileData.water)
+			if (this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.water)
 			{
 				this.RemoveMe();
 			}
+			this.curTileData.solidObject = true;
+		}
+		if (this.notRealObject)
+		{
+			this.curTileData.solidObject = true;
 		}
 		if (this.simpleObject && this.gc.serverPlayer)
 		{
@@ -1822,6 +1829,21 @@ public class ObjectReal : PlayfieldObject
 			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 			component.emission.enabled = false;
 		}
+	}
+
+	public void SetTileOwner()
+	{
+		base.StartCoroutine(this.SetTileOwner2());
+	}
+
+	private IEnumerator SetTileOwner2()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.curTileData.owner = this.owner;
+		yield break;
 	}
 
 	public virtual void TossObjectPickUp()

@@ -42,6 +42,10 @@ public class Consts
 
 	public const float cameraSightCone = 50f;
 
+	public const float securityBotSightRange = 7f;
+
+	public const float securityBotSightCone = 50f;
+
 	public const float cameraRotationAmount = 45f;
 
 	public const float aimAssistCone = 45f;

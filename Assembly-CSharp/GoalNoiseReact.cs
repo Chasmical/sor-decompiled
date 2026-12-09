@@ -149,7 +149,7 @@ public class GoalNoiseReact : Goal
 				flag5 = true;
 			}
 			bool flag10 = false;
-			if (!flag6 && this.agent.modVigilant == 1 && this.agent.job == string.Empty && this.agent.prisoner == 0 && !flag8 && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor)
+			if (!flag6 && (this.agent.modVigilant == 1 || this.agent.modVigilant == 3) && this.agent.job == string.Empty && this.agent.prisoner == 0 && (!flag8 || this.agent.modVigilant == 3) && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor)
 			{
 				flag10 = true;
 				GoalCurious goalCurious = new GoalCurious();
@@ -345,7 +345,7 @@ public class GoalNoiseReact : Goal
 				this.brain.AddSubgoal(this, goalRotateToPosition6);
 			}
 		}
-		if (flag6 && (!this.agent.dontLeavePost || this.noise.volume == 3f) && !flag5 && this.noise.searchAgentSource != null)
+		if (flag6 && (!this.agent.dontLeavePost || this.noise.volume == 3f || this.noise.volume == 4f) && !flag5 && this.noise.searchAgentSource != null)
 		{
 			this.brain.TerminateSubgoalType(this, "Pause");
 			this.brain.RemoveSubgoalType(this, "Pause");

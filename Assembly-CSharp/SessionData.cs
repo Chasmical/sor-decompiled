@@ -185,6 +185,8 @@ public class SessionData : MonoBehaviour
 
 	public Dictionary<string, RandomList> randomListTable;
 
+	public Dictionary<string, RandomList> randomListTableStatic;
+
 	public List<string> availableAgentsNewCharacterEveryLevel;
 
 	public string nextLevelFeeling;
@@ -295,6 +297,7 @@ public class SessionData : MonoBehaviour
 			this.fourPlayerActive = new bool[4];
 			this.usedChunks = new List<int>();
 			this.randomListTable = new Dictionary<string, RandomList>();
+			this.randomListTableStatic = new Dictionary<string, RandomList>();
 			this.availableAgentsNewCharacterEveryLevel = new List<string>();
 		}
 	}
@@ -371,6 +374,7 @@ public class SessionData : MonoBehaviour
 			this.syringeColorsAvailable = gameController.syringeColorsAvailable;
 			this.questItemsGiven = gameController.quests.questItemsGiven;
 			this.randomListTable = gameController.rnd.randomListTable;
+			this.randomListTableStatic = gameController.rnd.randomListTableStatic;
 			int num = 6;
 			if (playerNum == 2)
 			{

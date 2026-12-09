@@ -171,6 +171,10 @@ public class LoadLevel : MonoBehaviour
 
 	public bool readyForSetupMore2;
 
+	public bool placedDeportationCenter;
+
+	public bool placedConfiscationCenter;
+
 	public List<OneOfEachTracker> oneOfEachList = new List<OneOfEachTracker>();
 
 	public bool hasSetLevelTheme;
@@ -994,7 +998,7 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.levelTheme == 4 && this.gc.staticChunk == string.Empty)
+		if (this.gc.levelTheme == 4 && this.gc.staticChunk == string.Empty && this.gc.serverPlayer)
 		{
 			this.gc.tileInfo.PlaceLockdownWalls();
 		}
@@ -1739,7 +1743,7 @@ public class LoadLevel : MonoBehaviour
 							Vector2 vector3 = new Vector2((this.gc.tileInfo.lakeE - this.gc.tileInfo.lakeW) / 0.64f + 0.32f, (this.gc.tileInfo.lakeN - this.gc.tileInfo.lakeS) / 0.64f + 0.32f);
 							if (text == "Water")
 							{
-								Water water = this.gc.spawnerMain.SpawnWater(null, vector2, vector3, base.transform.rotation, true);
+								Water water = this.gc.spawnerMain.SpawnWater(null, vector2, vector3, base.transform.rotation, true, null);
 								water.lakeNTile = this.gc.tileInfo.lakeNTile;
 								water.lakeSTile = this.gc.tileInfo.lakeSTile;
 								water.lakeETile = this.gc.tileInfo.lakeETile;
@@ -3444,7 +3448,7 @@ public class LoadLevel : MonoBehaviour
 								}
 							}
 						}
-						else if (agent.startingChunkRealDescription != "Prison" && agent.startingChunkRealDescription != "Lab" && agent.startingChunkRealDescription != "PoliceStation" && agent.startingChunkRealDescription != "Farm")
+						else if (agent.startingChunkRealDescription != "Prison" && agent.startingChunkRealDescription != "Lab" && agent.startingChunkRealDescription != "PoliceStation" && agent.startingChunkRealDescription != "Farm" && agent.startingChunkRealDescription != "Zoo")
 						{
 							list.Add(agent);
 						}
@@ -3600,6 +3604,7 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 			Debug.Log("SETUPMORE4_9");
+			this.gc.tileInfo.DetermineSwimInfo();
 		}
 		if (this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode)
 		{
@@ -5448,13 +5453,13 @@ public class LoadLevel : MonoBehaviour
 						int num32 = 0;
 						if (mapChunk2.special == string.Empty && mapChunk2.functionType == string.Empty)
 						{
-							if ((num14 == 0 || (this.gc.levelTheme == 3 && num14 < 2) || (this.squareMap && num14 < 4)) && num16 < 50)
+							if ((num14 == 0 || (this.gc.levelTheme == 3 && num14 < 2) || (this.gc.levelTheme == 4 && num14 < 4)) && num16 < 50)
 							{
 								num31 = 1;
 								num32 = 4;
 								num16++;
 							}
-							else if ((num13 == 0 || (this.gc.levelTheme == 3 && num13 < 2) || (this.squareMap && num13 < 4)) && num15 < 50)
+							else if ((num13 == 0 || (this.gc.levelTheme == 3 && num13 < 2) || (this.gc.levelTheme == 4 && num13 < 4)) && num15 < 50)
 							{
 								num31 = 1;
 								num32 = this.gc.Choose<int>(0, 1, new int[] { 2, 3 });
@@ -6246,6 +6251,29 @@ public class LoadLevel : MonoBehaviour
 							{
 								int num36 = global::UnityEngine.Random.Range(0, this.chunkList.Count);
 								GameObject gameObject2 = this.chunkList[num36];
+								if (this.gc.levelTheme == 4)
+								{
+									if (num22 == 0 && !this.placedDeportationCenter)
+									{
+										for (int num37 = 0; num37 < this.chunkList.Count; num37++)
+										{
+											if (this.chunkList[num37].GetComponent<Chunk>().description == "DeportationCenter")
+											{
+												gameObject2 = this.chunkList[num37];
+											}
+										}
+									}
+									else if (num22 == 0 && !this.placedConfiscationCenter)
+									{
+										for (int num38 = 0; num38 < this.chunkList.Count; num38++)
+										{
+											if (this.chunkList[num38].GetComponent<Chunk>().description == "ConfiscationCenter")
+											{
+												gameObject2 = this.chunkList[num38];
+											}
+										}
+									}
+								}
 								Chunk component = gameObject2.GetComponent<Chunk>();
 								if (gameObject2 == null)
 								{
@@ -6622,31 +6650,42 @@ public class LoadLevel : MonoBehaviour
 								component3.chunkEdgeE += 10.24f;
 								component3.chunkEdgeW -= 10.24f;
 							}
+							if (this.gc.levelTheme == 4)
+							{
+								if (component3.description == "DeportationCenter")
+								{
+									this.placedDeportationCenter = true;
+								}
+								else if (component3.description == "ConfiscationCenter")
+								{
+									this.placedConfiscationCenter = true;
+								}
+							}
 							if (num17 < totalQuests && component3.description != "Generic" && component3.description != "Graveyard" && component3.description != "Bathroom")
 							{
-								int num37 = 0;
+								int num39 = 0;
 								if (this.gc.debugMode && this.gc.sessionDataBig.curLevelEndless <= 3 && this.gc.levelTheme > 0)
 								{
-									num37 = this.gc.levelTheme * 3;
+									num39 = this.gc.levelTheme * 3;
 								}
-								int num38;
+								int num40;
 								if (this.gc.serverPlayer)
 								{
-									num38 = this.gc.sessionDataBig.curLevelEndless + num37 + this.FindExtraPlayers();
-									if (num38 > 10)
+									num40 = this.gc.sessionDataBig.curLevelEndless + num39 + this.FindExtraPlayers();
+									if (num40 > 10)
 									{
-										num38 = 10;
+										num40 = 10;
 									}
-									this.clientDifficulty = num38;
+									this.clientDifficulty = num40;
 								}
 								else
 								{
-									num38 = this.clientDifficulty;
+									num40 = this.clientDifficulty;
 								}
 								string text3 = this.gc.rnd.RandomSelect(string.Concat(new object[]
 								{
 									"ScenarioDifficultyLevel",
-									num38,
+									num40,
 									"Quest_",
 									num17 + 1
 								}), "Scenarios");
@@ -6665,10 +6704,12 @@ public class LoadLevel : MonoBehaviour
 								else if (text3 == "ScenarioDifficulty4")
 								{
 									component3.difficultyLevel = 3;
+									text3 = "ScenarioDifficulty3";
 								}
 								else if (text3 == "ScenarioDifficulty5")
 								{
 									component3.difficultyLevel = 3;
+									text3 = "ScenarioDifficulty3";
 								}
 								bool flag5 = false;
 								IEnumerator enumerator2 = gameObject3.transform.GetEnumerator();
@@ -6719,14 +6760,14 @@ public class LoadLevel : MonoBehaviour
 		if (this.gc.holeLevel)
 		{
 			GameObject holeChunk = this.gc.chunkLoad.holeChunk;
-			for (int num39 = 0; num39 < this.levelSizeAxis; num39++)
+			for (int num41 = 0; num41 < this.levelSizeAxis; num41++)
 			{
-				for (int num40 = 0; num40 < this.levelSizeAxis; num40++)
+				for (int num42 = 0; num42 < this.levelSizeAxis; num42++)
 				{
-					if (this.mapChunkArray[num39, num40].chunkID == 0)
+					if (this.mapChunkArray[num41, num42].chunkID == 0)
 					{
 						GameObject gameObject36 = global::UnityEngine.Object.Instantiate<GameObject>(holeChunk, base.transform.position, base.transform.rotation);
-						gameObject36.transform.position = new Vector2(gameObject36.transform.position.x + this.chunkSize * (float)num39 - this.halfTileSize + this.halfChunkSize, gameObject36.transform.position.y - this.chunkSize * (float)num40 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
+						gameObject36.transform.position = new Vector2(gameObject36.transform.position.x + this.chunkSize * (float)num41 - this.halfTileSize + this.halfChunkSize, gameObject36.transform.position.y - this.chunkSize * (float)num42 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
 						gameObject36.name = "HoleChunk";
 						gameObject36.transform.parent = this.gc.chunksNest.transform;
 						gameObject36.transform.localScale = new Vector3(0.01f, 0.01f, 1f);
@@ -6736,7 +6777,7 @@ public class LoadLevel : MonoBehaviour
 						gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkW = false;
 						try
 						{
-							if (this.mapChunkArray[num39 + 1, num40].chunkID != 0)
+							if (this.mapChunkArray[num41 + 1, num42].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkE = true;
 							}
@@ -6746,7 +6787,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39 - 1, num40].chunkID != 0)
+							if (this.mapChunkArray[num41 - 1, num42].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkW = true;
 							}
@@ -6756,7 +6797,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39, num40 + 1].chunkID != 0)
+							if (this.mapChunkArray[num41, num42 + 1].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkS = true;
 							}
@@ -6766,7 +6807,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39, num40 - 1].chunkID != 0)
+							if (this.mapChunkArray[num41, num42 - 1].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkN = true;
 							}
@@ -6776,7 +6817,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39 + 1, num40 - 1].chunkID != 0)
+							if (this.mapChunkArray[num41 + 1, num42 - 1].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkNE = true;
 							}
@@ -6786,7 +6827,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39 - 1, num40 - 1].chunkID != 0)
+							if (this.mapChunkArray[num41 - 1, num42 - 1].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkNW = true;
 							}
@@ -6796,7 +6837,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39 + 1, num40 + 1].chunkID != 0)
+							if (this.mapChunkArray[num41 + 1, num42 + 1].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkSE = true;
 							}
@@ -6806,7 +6847,7 @@ public class LoadLevel : MonoBehaviour
 						}
 						try
 						{
-							if (this.mapChunkArray[num39 - 1, num40 + 1].chunkID != 0)
+							if (this.mapChunkArray[num41 - 1, num42 + 1].chunkID != 0)
 							{
 								gameObject36.transform.Find("Border").GetComponent<SpawnerWall>().chunkSW = true;
 							}
@@ -6814,7 +6855,7 @@ public class LoadLevel : MonoBehaviour
 						catch
 						{
 						}
-						gameObject36.name = string.Concat(new object[] { num39, ", ", num40, " - " });
+						gameObject36.name = string.Concat(new object[] { num41, ", ", num42, " - " });
 					}
 				}
 			}
@@ -6892,7 +6933,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					return false;
 				}
-				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Arcade" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
+				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Arcade" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church" || component.description == "GatedCommunity" || component.description == "Mansion" || component.description == "Bathhouse" || component.description == "Zoo" || component.description == "PrivateClub" || component.description == "ConfiscationCenter" || component.description == "DeportationCenter" || component.description == "PoliceOutpost" || component.description == "HouseUptown")
 				{
 					return false;
 				}
@@ -6914,7 +6955,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (component.description != "Generic")
 			{
-				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Arcade" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
+				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Arcade" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church" || component.description == "GatedCommunity" || component.description == "Mansion" || component.description == "Bathhouse" || component.description == "Zoo" || component.description == "PrivateClub" || component.description == "ConfiscationCenter" || component.description == "DeportationCenter" || component.description == "PoliceOutpost" || component.description == "HouseUptown")
 				{
 					return false;
 				}
@@ -6934,7 +6975,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelTheme == 2)
 		{
-			if (component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Arcade" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church")
+			if (component.description == "Arena" || component.description == "DanceClub" || component.description == "MusicHall" || component.description == "Arcade" || component.description == "Hotel" || component.description == "IceRink" || component.description == "Mall" || component.description == "MovieTheater" || component.description == "TVStation" || component.description == "CityPark" || component.description == "Church" || component.description == "GatedCommunity" || component.description == "Mansion" || component.description == "Bathhouse" || component.description == "Zoo" || component.description == "PrivateClub" || component.description == "ConfiscationCenter" || component.description == "DeportationCenter" || component.description == "PoliceOutpost" || component.description == "HouseUptown")
 			{
 				return false;
 			}
@@ -7007,7 +7048,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (component.description != "Generic")
 			{
-				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Shack" || component.description == "Lab" || component.description == "Prison" || component.description == "Armory" || component.description == "Apartments" || component.description == "OfficeBuilding" || component.description == "DrugDen" || component.description == "House" || component.description == "Hospital" || component.description == "Bank" || component.description == "TVStation")
+				if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Shack" || component.description == "Lab" || component.description == "Prison" || component.description == "Armory" || component.description == "Apartments" || component.description == "OfficeBuilding" || component.description == "DrugDen" || component.description == "House" || component.description == "Hospital" || component.description == "Bank" || component.description == "TVStation" || component.description == "GatedCommunity" || component.description == "Mansion" || component.description == "Bathhouse" || component.description == "Zoo" || component.description == "PrivateClub" || component.description == "ConfiscationCenter" || component.description == "DeportationCenter" || component.description == "PoliceOutpost" || component.description == "HouseUptown")
 				{
 					return false;
 				}
@@ -7027,15 +7068,23 @@ public class LoadLevel : MonoBehaviour
 		}
 		else if (this.gc.levelTheme == 4 && component.description != "Generic")
 		{
-			if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm" || component.description == "Shack" || component.description == "Lab" || component.description == "Prison" || component.description == "Armory" || component.description == "Apartments" || component.description == "OfficeBuilding" || component.description == "DrugDen" || component.description == "House" || component.description == "Hospital" || component.description == "Bank" || component.description == "TVStation")
+			if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Farm" || component.description == "Shack" || component.description == "Prison" || component.description == "Armory" || component.description == "Apartments" || component.description == "OfficeBuilding" || component.description == "DrugDen" || component.description == "House" || component.description == "Casino" || component.description == "Bar" || component.description == "Arcade" || component.description == "MovieTheater" || component.description == "Arena" || component.description == "DanceClub" || component.description == "Hotel" || component.description == "Hideout" || component.description == "TVStation")
 			{
 				return false;
 			}
-			if (num >= 3 && component.description == "Temp")
+			if (num >= 5 && component.description == "HouseUptown")
 			{
 				return false;
 			}
-			if (num >= 2 && (component.description == "Bar" || component.description == "Casino" || component.description == "Hotel"))
+			if (num >= 3 && component.description == "PoliceOutpost")
+			{
+				return false;
+			}
+			if (num >= 2 && (component.description == "MusicHall" || component.description == "GatedCommunity" || component.description == "PrivateClub" || component.description == "Bathroom"))
+			{
+				return false;
+			}
+			if (num >= 1 && !this.squareMap && (component.description == "Bank" || component.description == "Graveyard" || component.description == "Hideout" || component.description == "Shop" || component.description == "SlaveShop" || component.description == "IceRink" || component.description == "TVStation" || component.description == "Church" || component.description == "CityPark" || component.description == "Mall" || component.description == "Mansion" || component.description == "Bathhouse" || component.description == "Zoo" || component.description == "DeportationCenter" || component.description == "PoliceStation" || component.description == "ConfiscationCenter"))
 			{
 				return false;
 			}

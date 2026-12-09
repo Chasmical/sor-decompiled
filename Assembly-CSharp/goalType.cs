@@ -31,5 +31,7 @@ public enum goalType
 	ListenToJokeNPC,
 	Sit,
 	Steal,
-	IceSkate
+	IceSkate,
+	Swim,
+	Hide
 }

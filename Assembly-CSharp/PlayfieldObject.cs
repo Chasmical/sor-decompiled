@@ -2365,6 +2365,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.spawnerMain.SetLighting(this);
 		component.objectSprite.SetHighlight("Off");
 		this.objectSprite.flashingRepeatedly = false;
+		component.curTileData.solidObject = false;
 		this.gc.tileInfo.DirtyWalls();
 		this.objectSprite.dangerous = false;
 		this.objectSprite.useWithItem[0] = false;
@@ -2671,6 +2672,12 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "BribeCops":
 			num = (float)(40 + num3 * 5);
+			break;
+		case "BribeDeportation":
+			num = (float)(50 + num3 * 5);
+			break;
+		case "BribeDeportationItem":
+			flag2 = true;
 			break;
 		case "Mug":
 			num = (float)(50 + num3 * 5);

@@ -271,19 +271,23 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer: ", conn, " - ", playerControllerId }));
 		this.gc = GameController.gameController;
-		Coroutine coroutine = null;
 		if (this.playerNum == 0 && this.gc.menuGUI.startingGame)
 		{
-			coroutine = base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId));
+			Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId));
+			if (coroutine != null)
+			{
+				this.myCoroutineList.Add(coroutine);
+				this.myCoroutineNames.Add("OnServerAddPlayer2");
+			}
 		}
 		else
 		{
-			this.OnServerAddPlayer3(conn, playerControllerId);
-		}
-		if (coroutine != null)
-		{
-			this.myCoroutineList.Add(coroutine);
-			this.myCoroutineNames.Add("OnServerAddPlayer2");
+			Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer3(conn, playerControllerId));
+			if (coroutine != null)
+			{
+				this.myCoroutineList.Add(coroutine);
+				this.myCoroutineNames.Add("OnServerAddPlayer3");
+			}
 		}
 	}
 
@@ -295,11 +299,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			yield return null;
 		}
 		this.canAddPlayer = false;
-		this.OnServerAddPlayer3(conn, playerControllerId);
+		this.OnServerAddPlayer2_2(conn, playerControllerId);
 		yield break;
 	}
 
-	public void OnServerAddPlayer3(NetworkConnection conn, short playerControllerId)
+	public void OnServerAddPlayer2_2(NetworkConnection conn, short playerControllerId)
+	{
+		Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer3(conn, playerControllerId));
+		this.myCoroutineList.Add(coroutine);
+		this.myCoroutineNames.Add("OnServerAddPlayer3");
+	}
+
+	private IEnumerator OnServerAddPlayer3(NetworkConnection conn, short playerControllerId)
 	{
 		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer3: ", conn, " - ", playerControllerId }));
 		Debug.Log("ADDED PLAYER");
@@ -309,7 +320,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			Debug.Log("conn: " + this.networkConnectionList[i]);
 		}
-		bool flag = false;
+		bool foundPreviousConnection = false;
 		for (int j = 0; j < this.networkConnectionList.Count; j++)
 		{
 			if (conn == this.networkConnectionList[j])
@@ -320,7 +331,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					this.playerNum = j + 2;
 				}
 				Debug.Log("PLAYER NUM CHOSEN: " + this.playerNum);
-				flag = true;
+				foundPreviousConnection = true;
 				break;
 			}
 		}
@@ -328,20 +339,32 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.isServerTest = true;
 		if (this.playerNum == 0)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.playerPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
-			this.gc.CreateMultPlayerAgent(gameObject, 1);
-			Agent component = gameObject.GetComponent<Agent>();
+			GameObject player = global::UnityEngine.Object.Instantiate<GameObject>(base.playerPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+			this.gc.CreateMultPlayerAgent(player, 1);
+			Agent myAgent = player.GetComponent<Agent>();
 			this.playerNum += 3;
-			component.NetworkplayerColor = 1;
+			myAgent.NetworkplayerColor = 1;
 			this.colorsAvailable[0] = false;
-			Debug.Log("IsPlayer (Host): " + component.isPlayer);
-			component.NetworkagentName = this.nextCharacter[0];
-			component.agentRealName = this.gc.nameDB.GetName(component.agentName, "Agent");
-			component.GetComponent<ObjectMult>().NetworkhostPlayer = true;
+			Debug.Log(string.Concat(new object[] { "IsPlayer (Host): ", myAgent, " - ", myAgent.isPlayer }));
+			myAgent.NetworkagentName = this.nextCharacter[0];
+			myAgent.agentRealName = this.gc.nameDB.GetName(myAgent.agentName, "Agent");
+			myAgent.GetComponent<ObjectMult>().NetworkhostPlayer = true;
 			this.currentNum++;
 			this.networkConnectionList[0] = conn;
-			this.agentList.Add(component);
-			NetworkServer.AddPlayerForConnection(conn, gameObject, playerControllerId);
+			this.agentList.Add(myAgent);
+			NetworkServer.AddPlayerForConnection(conn, player, playerControllerId);
+			if (!myAgent.startedLocalPlayer)
+			{
+				Debug.LogError("DIDN'T START LOCALPLAYER PROPERLY");
+				yield return null;
+				yield return new WaitForSeconds(1f);
+				while (!myAgent.startedLocalPlayer)
+				{
+					NetworkServer.AddPlayerForConnection(conn, player, playerControllerId);
+					yield return null;
+					yield return new WaitForSeconds(1f);
+				}
+			}
 			if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamMatchmaking.SetLobbyData(this.myLobby, "levelName", this.gc.floorNameNum);
@@ -373,16 +396,26 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else if (this.gc.multiplayerMode)
 		{
-			Coroutine coroutine = base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, flag, this.playerNum));
-			this.myCoroutineList.Add(coroutine);
-			this.myCoroutineNames.Add("WaitUntilLoadComplete");
+			this.OnServerAddPlayer3_2(conn, playerControllerId, foundPreviousConnection, this.playerNum);
 		}
+		yield break;
+	}
+
+	public void OnServerAddPlayer3_2(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum)
+	{
+		Coroutine coroutine = base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, foundPreviousConnection, this.playerNum));
+		this.myCoroutineList.Add(coroutine);
+		this.myCoroutineNames.Add("WaitUntilLoadComplete");
 	}
 
 	private IEnumerator WaitUntilLoadComplete(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum)
 	{
 		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
-		while (!this.gc.loadCompleteEarly)
+		while (!this.gc.loadCompleteEarly || this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		while (!this.gc.playerAgent.didStartReal || !this.gc.playerAgent.startedLocalPlayer)
 		{
 			yield return null;
 		}
@@ -491,7 +524,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			Agent agent = this.gc.spawnerMain.SpawnAgent(vector, text, num);
 			this.gc.AddMultPlayerDetails(agent.gameObject, agent.playerColor + 1);
-			Debug.Log("IsPlayer (Client): " + agent.isPlayer);
+			Debug.Log(string.Concat(new object[] { "IsPlayer (Client): ", agent, " - ", agent.isPlayer, " - ", num, " - ", agent.UID }));
 			this.agentList.Add(agent);
 			Relationships component = agent.GetComponent<Relationships>();
 			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
@@ -552,7 +585,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				Debug.Log("Disconnect: " + list2[m].hostId);
 				list2[m].Disconnect();
 			}
-			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", agent, " - ", agent.playerUniqueID, " - ", agent.playerUniqueNum }));
+			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", agent, " - ", agent.playerUniqueID, " - ", agent.playerUniqueNum, " - ", agent.UID }));
 			agent.objectMult.RetrieveLoadLevelStuff(conn);
 			if (this.gc.sessionDataBig.usingSteam)
 			{
@@ -819,10 +852,20 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		try
 		{
 			Agent agent = this.agentList[i];
-			Debug.Log("DisconnectReal");
-			if (agent == this.gc.playerAgent)
+			Debug.Log(string.Concat(new object[] { "DisconnectReal ", agent, " - ", i }));
+			if (agent == this.gc.playerAgent || agent.name == "Playerr" || agent.isPlayer == 1 || agent.localPlayer)
 			{
-				Debug.Log("Host Disconnect Attempt?");
+				Debug.Log(string.Concat(new object[]
+				{
+					"Host Disconnect Attempt? ",
+					agent,
+					" - ",
+					this.gc.playerAgent,
+					" - ",
+					agent.isPlayer,
+					" - ",
+					agent.localPlayer
+				}));
 				List<int> list = new List<int>();
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{

@@ -58,6 +58,15 @@ public class EventTriggerFloor : ObjectReal
 				base.StartCoroutine(this.SetArenaWallsInitialState());
 			}
 		}
+		else if (this.startingChunkRealDescription == "DeportationCenter")
+		{
+			this.triggerType = "DeportationCenter";
+		}
+		else if (this.startingChunkRealDescription == "ConfiscationCenter")
+		{
+			this.triggerType = "ConfiscationCenter";
+			base.MinimapDisplay();
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)

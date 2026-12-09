@@ -66,6 +66,13 @@ public class SatelliteDish : ObjectReal
 		base.InvokeRepeating("Countdown", 0.01f, 1f);
 		base.Networkinteractable = false;
 		this.savedDamagerObject = damagerObject;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].agentName == "CopBot")
+			{
+				this.gc.agentList[i].agentSecurityBeams.DisableBeams();
+			}
+		}
 	}
 
 	public override void DetermineButtons()

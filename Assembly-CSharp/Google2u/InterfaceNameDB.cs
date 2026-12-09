@@ -114,11 +114,12 @@ namespace Google2u
 			"ClickToCreateCharacter", "RightClickToChangeCharacter", "EditCharacter", "ExceededPoints", "CharacterExceeded", "Randomize", "CantSaveCharacterData", "CantLoadCharacterData", "CantCreateCharacterFile", "Endurance_D",
 			"Strength_D", "Speed_D", "Accuracy_D", "Cancels", "Recommends", "SortByButton", "ClearCharacterButton", "SortByName", "SortByPointValue", "CharacterCreation",
 			"LoadCharacterTitle", "OnlyPasswordProtected", "LeaveWeaponsBehind", "UseWrenchToDeactivate", "AllAccessAlarmButton", "HackTeleporterParameters", "MugMoney", "MugItem", "MugSlave", "MakeOffering",
-			"PayEntranceFee", "SignUpToFight", "PayOutFight", "BecomeUpperCruster", "TinyBuildPresents", "AGameBy", "LevelFeelingZombies_Name_Chinese", "TamperLaserEmitterPoints", "PlayBadMusic", "PlayBadMusic2",
-			"SpinRecords", "JukeboxPlay", "HackJukebox", "ShuttingDown", "HackPowerBox", "ShutDownPowerBox", "FourPlayerCameraButton_Instr", "PoolRewards1", "PoolRewards2", "PoolRewards3",
-			"PoolTraits1", "PoolTraits2", "PoolTraits3", "AddToPool", "RemoveFromPool", "TrackpadModeButton", "TrackpadModeButton_Instr", "ShowPlayerIdentifierButton", "ShowPlayerIdentifierButton_Instr", "TimerOnButton",
-			"TimerOnButton_Instr", "TurnOffGas", "AllFollow", "DeactivateHelmet", "BlowUpHelmet", "TamperRobotAim", "ThreatenLeaveTown", "AskLeaveTown", "KillPointsRival", "IndirectlyKillRival",
-			"MultMsg_CompletedQuest2Everyone", "AutoAimButton", "AutoAimButton_Instr", "Deactivate", "AdministerTreatment", "BorderlessWindowButton", "BorderlessWindowButton_Instr", "gfg"
+			"PayEntranceFee", "SignUpToFight", "PayOutFight", "BecomeUpperCruster", "TinyBuildPresents", "AGameBy", "LevelFeelingZombies_Name_Chinese", "TamperLaserEmitterPoints", "BribeDeportation", "BribeDeportationItem",
+			"PlayBadMusic", "PlayBadMusic2", "SpinRecords", "JukeboxPlay", "HackJukebox", "ShuttingDown", "HackPowerBox", "ShutDownPowerBox", "FourPlayerCameraButton_Instr", "PoolRewards1",
+			"PoolRewards2", "PoolRewards3", "PoolTraits1", "PoolTraits2", "PoolTraits3", "AddToPool", "RemoveFromPool", "TrackpadModeButton", "TrackpadModeButton_Instr", "ShowPlayerIdentifierButton",
+			"ShowPlayerIdentifierButton_Instr", "TimerOnButton", "TimerOnButton_Instr", "TurnOffGas", "AllFollow", "DeactivateHelmet", "BlowUpHelmet", "TamperRobotAim", "ThreatenLeaveTown", "AskLeaveTown",
+			"KillPointsRival", "IndirectlyKillRival", "MultMsg_CompletedQuest2Everyone", "AutoAimButton", "AutoAimButton_Instr", "Deactivate", "AdministerTreatment", "BorderlessWindowButton", "BorderlessWindowButton_Instr", "CantTeleportLockdown",
+			"MugDrugsAlcohol", "MugID", "gfg"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1259,6 +1260,8 @@ namespace Google2u
 			AGameBy,
 			LevelFeelingZombies_Name_Chinese,
 			TamperLaserEmitterPoints,
+			BribeDeportation,
+			BribeDeportationItem,
 			PlayBadMusic,
 			PlayBadMusic2,
 			SpinRecords,
@@ -1298,6 +1301,9 @@ namespace Google2u
 			AdministerTreatment,
 			BorderlessWindowButton,
 			BorderlessWindowButton_Instr,
+			CantTeleportLockdown,
+			MugDrugsAlcohol,
+			MugID,
 			gfg
 		}
 	}

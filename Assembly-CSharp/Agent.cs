@@ -510,6 +510,8 @@ public class Agent : PlayfieldObject
 
 	public bool gotAdministerTreatment;
 
+	public bool startedLocalPlayer;
+
 	public Agent zombieSpiritAgent;
 
 	public bool hasProtector;
@@ -787,6 +789,10 @@ public class Agent : PlayfieldObject
 	public int lastDamageVal;
 
 	public float cantShowHealthBar;
+
+	public Water swimWater;
+
+	public int swimWaterID;
 
 	public int pathing;
 
@@ -1403,6 +1409,8 @@ public class Agent : PlayfieldObject
 			this.gc.CreateMultPlayerAgent(base.gameObject, 1);
 			this.objectMult.PingServerRegularly();
 		}
+		this.startedLocalPlayer = true;
+		Debug.Log(string.Concat(new object[] { "Did OnStartLocalPlayer: ", this, " - ", this.playerUniqueID, " - ", base.isServer, " - ", this.localPlayer }));
 	}
 
 	[Client]
@@ -1429,6 +1437,7 @@ public class Agent : PlayfieldObject
 		{
 			base.name = "Playerr";
 		}
+		Debug.Log(string.Concat(new object[] { "Set Identity: ", this, " - ", base.name, " - ", base.isLocalPlayer }));
 	}
 
 	private string MakeUniqueIdentity()
@@ -1892,8 +1901,29 @@ public class Agent : PlayfieldObject
 			this.agentSecurityBeams.enabled = false;
 		}
 		this.objectSprite.agentColorDirty = true;
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.EnterWaterWhenLoaded());
+		}
 		this.currentlySettingUpStats = false;
 		this.didStartReal = true;
+		if (this.gc.multiplayerMode && this.playerColor != 0)
+		{
+			Debug.Log(string.Concat(new object[] { "DIDSTARTREAL: ", this, " - ", this.playerUniqueID, " - ", this.playerColor, " - ", this.isPlayer }));
+		}
+	}
+
+	private IEnumerator EnterWaterWhenLoaded()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.curTileData.water)
+		{
+			this.agentHitboxScript.EnterWater();
+		}
+		yield break;
 	}
 
 	private IEnumerator TurnOffAnimatorLate()
@@ -2313,7 +2343,7 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(2);
-				if (this.gc.levelType != "HomeBase" || this.isDummy)
+				if ((this.gc.levelType != "HomeBase" || this.isDummy) && this.isPlayer != 0)
 				{
 					this.statusEffects.AddTrait("Addict");
 				}
@@ -2481,7 +2511,7 @@ public class Agent : PlayfieldObject
 				this.modMeleeSkill = 2;
 				this.modGunSkill = 2;
 				this.modToughness = 1;
-				this.modVigilant = 1;
+				this.modVigilant = 3;
 				this.AddJob("IgnoreCrimes", 5);
 				this.AddDesire("Weapons");
 				this.AddDesire("Supplies");
@@ -2499,7 +2529,7 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "CopBot")
 			{
-				this.SetStrength(3);
+				this.SetStrength(2);
 				this.SetEndurance(0);
 				this.SetAccuracy(3);
 				this.SetSpeed(0);
@@ -2516,7 +2546,7 @@ public class Agent : PlayfieldObject
 				this.SetDefaultGoal("Wander");
 				this.AddDesire("Supplies");
 				this.AddDesire("Technology");
-				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
+				this.agentHitboxScript.legsColor = new Color32(64, 87, 111, byte.MaxValue);
 				this.inhuman = true;
 				this.usesNewHead = true;
 			}
@@ -3405,6 +3435,20 @@ public class Agent : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnDangerMajorMinorLate());
 		}
+		if (this.gc.serverPlayer)
+		{
+			foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["UptownAgent"].elementList)
+			{
+				if (randomElement.rName == this.agentName)
+				{
+					if (this.gc.levelTheme >= 4 && !this.statusEffects.hasTrait("UpperCrusty") && !this.gc.loadComplete && this.isPlayer == 0 && !this.isDummy && this.employer == null)
+					{
+						this.statusEffects.AddTrait("UpperCrusty");
+					}
+					break;
+				}
+			}
+		}
 		if (this.agentName != "Zombie")
 		{
 			this.agentOriginalName = this.agentName;
@@ -3856,6 +3900,10 @@ public class Agent : PlayfieldObject
 			return goalType.Steal;
 		case "IceSkate":
 			return goalType.IceSkate;
+		case "Swim":
+			return goalType.Swim;
+		case "Hide":
+			return goalType.Hide;
 		}
 		return goalType.None;
 	}
@@ -6339,6 +6387,30 @@ public class Agent : PlayfieldObject
 		return jobType;
 	}
 
+	public void CauseLockdown()
+	{
+		float num = 99999f;
+		AlarmButton alarmButton = null;
+		for (int i = 0; i < this.gc.objectRealListWithDestroyed.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealListWithDestroyed[i];
+			if (objectReal.objectName == "AlarmButton" && objectReal != null)
+			{
+				AlarmButton alarmButton2 = (AlarmButton)objectReal;
+				float num2 = Vector2.Distance(this.curPosition, objectReal.curPosition);
+				if (num2 < num && !alarmButton2.noLockdown)
+				{
+					alarmButton = alarmButton2;
+					num = num2;
+				}
+			}
+		}
+		if (alarmButton != null)
+		{
+			alarmButton.DoLockdown();
+		}
+	}
+
 	public void Trip(Item causerObject)
 	{
 		this.statusEffects.ExitBox(false);
@@ -6581,6 +6653,10 @@ public class Agent : PlayfieldObject
 	{
 		this.tattledOnAgents.Add(myAgent);
 		yield return new WaitForSeconds(30f);
+		while (this.gc.lockdown)
+		{
+			yield return null;
+		}
 		this.tattledOnAgents.Remove(myAgent);
 		yield break;
 	}
@@ -6948,21 +7024,57 @@ public class Agent : PlayfieldObject
 		switch (type)
 		{
 		case "Normal":
-			if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
+			if (this.mostRecentGoalCode == goalType.WalkToExit)
 			{
-				num13 = num | num2 | num3 | num11;
+				if (this.enforcer)
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num6 | num11;
+				}
+				else
+				{
+					num13 = num | num2 | num3;
+				}
+			}
+			else if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
+			{
+				if (this.defaultGoalCode == goalType.Swim)
+				{
+					num13 = num | num2 | num3 | num11 | num10;
+				}
+				else
+				{
+					num13 = num | num2 | num3 | num11;
+				}
 			}
 			else if (this.ownerID == 0 && this.employer == null && !this.zombified)
 			{
-				num13 = num | num2 | num3;
+				if (this.defaultGoalCode == goalType.Swim)
+				{
+					num13 = num | num2 | num3 | num10;
+				}
+				else
+				{
+					num13 = num | num2 | num3;
+				}
 			}
 			else if (this.employer != null || (this.zombified && this.employer != null))
 			{
-				num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
+				if (this.enforcer)
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num6 | num8 | num10 | num11;
+				}
+				else
+				{
+					num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
+				}
 			}
 			else if ((this.zombified && this.employer == null) || this.ghost)
 			{
 				num13 = num | num2 | num3 | num9 | num8 | num10 | num11 | num12;
+			}
+			else if (this.defaultGoalCode == goalType.Swim)
+			{
+				num13 = num | num2 | num3 | num9 | num5 | num11 | num10;
 			}
 			else
 			{

@@ -30,6 +30,12 @@ public class SpawnerLight : Spawner
 
 	private Color32 cyanGreenColor;
 
+	private Color32 poolColor;
+
+	private Color32 zooColor;
+
+	private Color32 homeColorUptown;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -51,6 +57,9 @@ public class SpawnerLight : Spawner
 		this.cyanColor = new Color32(0, 113, 159, 200);
 		this.greenColor = new Color32(0, 159, 60, 200);
 		this.cyanGreenColor = new Color32(0, 180, 143, 200);
+		this.poolColor = new Color32(0, 213, byte.MaxValue, 85);
+		this.zooColor = new Color32(0, byte.MaxValue, 181, 85);
+		this.homeColorUptown = new Color32(205, 173, 219, 85);
 		if (!this.gc.serverPlayer)
 		{
 			this.spawned = true;
@@ -116,7 +125,14 @@ public class SpawnerLight : Spawner
 					component.lightReal2Color = this.labColor;
 					break;
 				case "HomeLight":
-					component.lightReal2Color = this.homeColor;
+					if (this.gc.levelTheme == 4)
+					{
+						component.lightReal2Color = this.homeColorUptown;
+					}
+					else
+					{
+						component.lightReal2Color = this.homeColor;
+					}
 					break;
 				case "KitchenLight":
 					component.lightReal2Color = this.whiteColor;
@@ -136,6 +152,15 @@ public class SpawnerLight : Spawner
 				case "FarmLight":
 					component.lightReal2Color = this.homeColor;
 					component.fancyLight.Sprite = component.pointLightSpecial;
+					break;
+				case "PoolLight":
+					component.lightReal2Color = this.poolColor;
+					break;
+				case "ZooLight":
+					component.lightReal2Color = this.zooColor;
+					break;
+				case "PrivateClubLight":
+					component.lightReal2Color = this.homeColor;
 					break;
 				}
 			}

@@ -419,7 +419,7 @@ public class InvDatabase : MonoBehaviour
 					if (this.gc.levelShape == 0 && value.objectName == "Door" && value.prisonObject > 0)
 					{
 						Door door = (Door)value;
-						if (!door.hasDetonator)
+						if (!door.hasDetonator && door.extraVar != 10)
 						{
 							if (flag)
 							{
@@ -2324,9 +2324,12 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (this.agent.isPlayer == 0 || stealingAgent.isPlayer != 0 || !invItem2.thiefCantSteal)
 						{
-							if (invItem2.questItem && this.agent.isPlayer == 0)
+							if (invItem2.questItem)
 							{
-								text = invItem2.invItemName;
+								if (this.agent.isPlayer == 0)
+								{
+									text = invItem2.invItemName;
+								}
 							}
 							else if (invItem2.invItemName == "SafeCombination" && this.agent.isPlayer == 0)
 							{
@@ -3998,14 +4001,33 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.InvItemList[i].Categories.Contains("Drugs") || this.InvItemList[i].Categories.Contains("Alcohol"))
 			{
-				this.DropItem(this.InvItemList[i], false, this.FindTeleportItemLocation());
+				Vector2 vector = this.FindTeleportItemLocation();
+				if (vector != Vector2.zero)
+				{
+					this.DropItem(this.InvItemList[i], false, vector);
+				}
+				else
+				{
+					this.DropItem(this.InvItemList[i], false);
+				}
 			}
 		}
 	}
 
 	public Vector2 FindTeleportItemLocation()
 	{
-		return new Vector2(50f, 50f);
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			if (this.gc.objectRealList[i].objectName == "EventTriggerFloor")
+			{
+				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)this.gc.objectRealList[i];
+				if (eventTriggerFloor.triggerType == "ConfiscationCenter")
+				{
+					return eventTriggerFloor.tr.position;
+				}
+			}
+		}
+		return Vector2.zero;
 	}
 
 	public InvItem FindItemWithCount(string itemName, int itemCount)
@@ -4130,7 +4152,10 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem AddItem(string itemName, int itemCount, List<string> contents, List<int> chunks, List<int> sectors, int slotNumber, bool notNew, bool puttingBack, int fromClientOrServer, int itemNetID, bool equipped, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, int autoSortToolbarSlot, bool itemAlreadyExists)
 	{
-		this.gc.mainGUI.invInterface.DirtySlots();
+		if (this.gc.mainGUI != null)
+		{
+			this.gc.mainGUI.invInterface.DirtySlots();
+		}
 		if (itemName == "Nugget")
 		{
 			this.gc.unlocks.AddNuggets(itemCount);

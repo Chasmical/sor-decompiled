@@ -687,6 +687,8 @@ public class AudioHandler : MonoBehaviour
 				this.gc.sessionDataBig.musicTrackDic.Add("Level4_1", this.musicTrackRealList[13]);
 				this.gc.sessionDataBig.musicTrackDic.Add("Level4_2", this.musicTrackRealList[14]);
 				this.gc.sessionDataBig.musicTrackDic.Add("Level4_3", this.musicTrackRealList[15]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level5_1", this.musicTrackRealList[16]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level5_2", this.musicTrackRealList[17]);
 			}
 			else
 			{
@@ -799,6 +801,12 @@ public class AudioHandler : MonoBehaviour
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_3"];
 						break;
 					case 13:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_1"];
+						break;
+					case 14:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_2"];
+						break;
+					case 15:
 						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
 						break;
 					}
@@ -843,6 +851,12 @@ public class AudioHandler : MonoBehaviour
 					break;
 				case 12:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_3"];
+					break;
+				case 13:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_1"];
+					break;
+				case 14:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level5_2"];
 					break;
 				default:
 					if (curTrack != -10)

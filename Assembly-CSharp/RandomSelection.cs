@@ -8,6 +8,8 @@ public class RandomSelection : MonoBehaviour
 
 	public Dictionary<string, RandomList> randomListTable = new Dictionary<string, RandomList>();
 
+	public Dictionary<string, RandomList> randomListTableStatic = new Dictionary<string, RandomList>();
+
 	public bool setupRandomness;
 
 	public int tier1Standard;
@@ -49,12 +51,14 @@ public class RandomSelection : MonoBehaviour
 		if (this.gc.sessionData.gotData && !this.gc.multiplayerMode && !this.gc.sessionDataBig.restoringGame)
 		{
 			this.randomListTable = this.gc.sessionData.randomListTable;
+			this.randomListTableStatic = this.gc.sessionData.randomListTableStatic;
 		}
 		else if (!this.setupRandomness)
 		{
 			if (this.gc.sessionData.gotData && this.gc.multiplayerMode && !this.gc.sessionDataBig.restoringGame)
 			{
 				this.randomListTable = this.gc.sessionData.randomListTable;
+				this.randomListTableStatic = this.gc.sessionData.randomListTableStatic;
 			}
 			RandomItems randomItems = new RandomItems();
 			RandomObjectItems randomObjectItems = new RandomObjectItems();
@@ -126,13 +130,21 @@ public class RandomSelection : MonoBehaviour
 	public RandomList CreateRandomList(string rName, string rCategory, string rObjectType)
 	{
 		RandomList randomList = new RandomList();
+		RandomList randomList2 = new RandomList();
 		if (!this.gc.multiplayerMode || !this.gc.sessionData.gotData || this.gc.sessionDataBig.restoringGame || !(rCategory != "RandomFloorWall") || !(rCategory != "Scenarios") || !(rCategory != "Walls") || !(rCategory != "Basic"))
 		{
 			this.randomListTable.Add(rName, randomList);
+			if (!this.randomListTableStatic.ContainsKey(rName))
+			{
+				this.randomListTableStatic.Add(rName, randomList2);
+			}
 		}
 		randomList.rName = rName;
 		randomList.rCategory = rCategory;
 		randomList.rObjectType = rObjectType;
+		randomList2.rName = rName;
+		randomList2.rCategory = rCategory;
+		randomList2.rObjectType = rObjectType;
 		return randomList;
 	}
 
@@ -149,6 +161,8 @@ public class RandomSelection : MonoBehaviour
 		{
 			rList.elementList.Insert(global::UnityEngine.Random.Range(0, rList.elementList.Count + 1), randomElement);
 		}
+		RandomList randomList = this.gc.rnd.randomListTableStatic[rList.rName];
+		randomList.elementList.Add(randomElement);
 		return randomElement;
 	}
 

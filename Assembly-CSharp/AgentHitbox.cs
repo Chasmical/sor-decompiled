@@ -299,6 +299,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 skinRobot;
 
+	public static Color32 skinCopBot;
+
 	public static Color32 skinWerewolf;
 
 	public static Color32 skinZombie1;
@@ -373,6 +375,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinBlack = new Color32(128, 80, 7, byte.MaxValue);
 			AgentHitbox.skinGorilla = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinRobot = new Color32(23, 76, 90, byte.MaxValue);
+			AgentHitbox.skinCopBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinZombie1 = new Color32(60, 195, 73, byte.MaxValue);
 			AgentHitbox.skinZombie2 = new Color32(40, 159, 51, byte.MaxValue);
@@ -1285,6 +1288,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.skinColorChoice = "RobotSkin";
 			}
+			else if (agentName == "CopBot")
+			{
+				this.skinColorChoice = "CopBotSkin";
+			}
 			else if (agentName == "Vampire")
 			{
 				this.skinColorChoice = this.rnd.RandomSelect("VampireSkinColor", "SkinColors");
@@ -1342,6 +1349,9 @@ public class AgentHitbox : MonoBehaviour
 			break;
 		case "RobotSkin":
 			color = AgentHitbox.skinRobot;
+			break;
+		case "CopBotSkin":
+			color = AgentHitbox.skinCopBot;
 			break;
 		case "WerewolfSkin":
 			color = AgentHitbox.skinWerewolf;
@@ -1434,7 +1444,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetUsesNewHead()
 	{
-		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead")
+		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "CopBotHead")
 		{
 			this.agent.usesNewHead = true;
 		}
@@ -1474,7 +1484,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public string chooseFacialHairType(string agentName)
 	{
-		foreach (RandomElement randomElement in this.rnd.randomListTable["CanHaveFacialHairStyles"].elementList)
+		foreach (RandomElement randomElement in this.rnd.randomListTableStatic["CanHaveFacialHairStyles"].elementList)
 		{
 			if (randomElement.rName == this.hairType || (this.agent.isPlayer > 0 && this.gc.levelType != "Tutorial" && !this.gc.sessionDataBig.dailyRun && !this.agent.transforming && (!this.gc.fourPlayerMode || !this.agent.justSpawnedFourPlayer)))
 			{
@@ -1563,7 +1573,7 @@ public class AgentHitbox : MonoBehaviour
 		this.facialHairColorName = this.hairColorName;
 		if (!returnChosenColor)
 		{
-			foreach (RandomElement randomElement in this.rnd.randomListTable["NotHairStyles"].elementList)
+			foreach (RandomElement randomElement in this.rnd.randomListTableStatic["NotHairStyles"].elementList)
 			{
 				if (randomElement.rName == this.hairType)
 				{
@@ -1583,7 +1593,7 @@ public class AgentHitbox : MonoBehaviour
 	public void SetCantShowHairUnderHeadPiece()
 	{
 		this.cantShowHairUnderHeadPiece = false;
-		foreach (RandomElement randomElement in this.rnd.randomListTable["CantShowUnderHeadPiece"].elementList)
+		foreach (RandomElement randomElement in this.rnd.randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 		{
 			if (randomElement.rName == this.hairType)
 			{
@@ -1591,7 +1601,7 @@ public class AgentHitbox : MonoBehaviour
 				break;
 			}
 		}
-		foreach (RandomElement randomElement2 in this.rnd.randomListTable["NotHairStyles"].elementList)
+		foreach (RandomElement randomElement2 in this.rnd.randomListTableStatic["NotHairStyles"].elementList)
 		{
 			if (randomElement2.rName == this.hairType)
 			{
@@ -1629,7 +1639,7 @@ public class AgentHitbox : MonoBehaviour
 		bool flag = false;
 		if (this.agent.agentName == "Custom" && this.agent.customCharacterData != null)
 		{
-			foreach (RandomElement randomElement in this.rnd.randomListTable["NotHairStyles"].elementList)
+			foreach (RandomElement randomElement in this.rnd.randomListTableStatic["NotHairStyles"].elementList)
 			{
 				if (randomElement.rName == this.agent.customCharacterData.hairType)
 				{
@@ -3119,6 +3129,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
 		}
+		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;
 		this.agent.justGotUp = true;
 		this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
@@ -3134,6 +3145,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
 		}
+		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;
 		this.agent.justGotUp = true;
 		if (this.agent.overHole)
@@ -3202,7 +3214,10 @@ public class AgentHitbox : MonoBehaviour
 		if (!this.agent.jumped)
 		{
 			this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
-			base.StartCoroutine(this.SetAgentSpritePosLate());
+			if (this.go.activeSelf)
+			{
+				base.StartCoroutine(this.SetAgentSpritePosLate());
+			}
 		}
 		Vector3 localPosition = this.agent.depthMask.transform.localPosition;
 		if (this.agent.agentSpriteTransform.localScale.x > 1f)

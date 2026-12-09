@@ -21,6 +21,7 @@ public class Bush : ObjectReal
 		this.chargeSpecialDestroy = true;
 		base.NetworknoLight = true;
 		this.lowInteractionPriority = true;
+		this.noInterest = true;
 	}
 
 	public override void Interact(Agent agent)

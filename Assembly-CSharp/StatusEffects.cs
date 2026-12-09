@@ -3536,9 +3536,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map80 == null)
+			if (StatusEffects.<>f__switch$map7F == null)
 			{
-				StatusEffects.<>f__switch$map80 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map7F = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3568,7 +3568,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map80.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map7F.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -3937,7 +3937,7 @@ public class StatusEffects : MonoBehaviour
 				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
 					Agent agent6 = this.gc.agentList[n];
-					if (agent6 != this.agent && agent6.relationships.GetRel(this.agent) == "Neutral" && (agent6.objectMult.modProtectsProperty != 1 || agent6.dontLeavePost))
+					if (agent6 != this.agent && agent6.relationships.GetRel(this.agent) == "Neutral" && !agent6.inhuman && (agent6.objectMult.modProtectsProperty != 1 || agent6.dontLeavePost))
 					{
 						agent6.relationships.SetRel(this.agent, "Friendly");
 					}
@@ -5496,6 +5496,11 @@ public class StatusEffects : MonoBehaviour
 				if (agent3.statusEffects.hasTrait("CantSpeakEnglish") && flag && !agent3.CanUnderstandEachOther(this.agent, true))
 				{
 					agent3.SayDialogue("QuestionMarks");
+					flag = false;
+				}
+				if (agent3.copBot)
+				{
+					agent3.SayDialogue("RobotNoJoke", true);
 					flag = false;
 				}
 				if (flag)

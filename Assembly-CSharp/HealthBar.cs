@@ -185,7 +185,14 @@ public class HealthBar : MonoBehaviour
 
 	public void SetupFace()
 	{
-		this.face.transform.Find("Head").GetComponent<Image>().color = this.agent.agentHitboxScript.skinColor;
+		if (this.agent.usesNewHead)
+		{
+			this.face.transform.Find("Head").GetComponent<Image>().color = AgentHitbox.skinClear;
+		}
+		else
+		{
+			this.face.transform.Find("Head").GetComponent<Image>().color = this.agent.agentHitboxScript.skinColor;
+		}
 		this.face.transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"];
 		this.face.transform.Find("Hair").GetComponent<Image>().color = this.agent.agentHitboxScript.hairColor;
 		if (this.agent.agentHitboxScript.hairType != null)
@@ -203,7 +210,11 @@ public class HealthBar : MonoBehaviour
 			this.face.transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[this.agent.agentHitboxScript.facialHairType + "S"];
 		}
 		this.face.transform.Find("FacialHair").GetComponent<Image>().color = this.agent.agentHitboxScript.facialHairColor;
-		if (this.agent.agentName == "ShapeShifter")
+		if (this.agent.usesNewHead)
+		{
+			this.face.transform.Find("Eyes").GetComponent<Image>().color = AgentHitbox.skinClear;
+		}
+		else if (this.agent.agentName == "ShapeShifter")
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 		}

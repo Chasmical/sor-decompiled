@@ -948,7 +948,7 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text + "S"];
 			bool flag = false;
 			bool flag2 = false;
-			foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+			foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 			{
 				if (randomElement.rName == this.hairType[curPlayer.isPlayer - 1, n])
 				{
@@ -978,10 +978,12 @@ public class CharacterSelect : MonoBehaviour
 			if (flag2)
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(false);
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(false);
 			}
 			else
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(true);
 			}
 			Vector2 vector2 = new Vector2(this.gr.hairDic[text + "S"].bounds.size.x * 100f, this.gr.hairDic[text + "S"].bounds.size.y * 100f);
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
@@ -1079,7 +1081,7 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text2 + "S"];
 			}
 			bool flag3 = false;
-			foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+			foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 			{
 				if (randomElement2.rName == text)
 				{
@@ -1231,7 +1233,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				color3 = this.dummyAgent.agentHitboxScript.hairColor;
 			}
-			foreach (RandomElement randomElement3 in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+			foreach (RandomElement randomElement3 in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 			{
 				if (randomElement3.rName == text3)
 				{
@@ -1254,10 +1256,12 @@ public class CharacterSelect : MonoBehaviour
 			if (flag5)
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(false);
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(false);
 			}
 			else
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(true);
 			}
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S"];
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color2;
@@ -1339,7 +1343,7 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text5 + "S"];
 			}
 			bool flag3 = false;
-			foreach (RandomElement randomElement4 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+			foreach (RandomElement randomElement4 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 			{
 				if (randomElement4.rName == this.dummyAgent.agentHitboxScript.hairType)
 				{
@@ -1606,7 +1610,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			bool flag7 = false;
 			bool flag8 = false;
-			foreach (RandomElement randomElement5 in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+			foreach (RandomElement randomElement5 in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 			{
 				if (randomElement5.rName == text7)
 				{
@@ -1636,10 +1640,12 @@ public class CharacterSelect : MonoBehaviour
 			if (flag8)
 			{
 				gameObject2.transform.Find("Head").transform.Find("Head").gameObject.SetActive(false);
+				gameObject2.transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(false);
 			}
 			else
 			{
 				gameObject2.transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
+				gameObject2.transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(true);
 			}
 			Vector2 vector2 = new Vector2(this.gr.hairDic[text7 + "S"].bounds.size.x * 100f, this.gr.hairDic[text7 + "S"].bounds.size.y * 100f);
 			gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
@@ -1746,7 +1752,7 @@ public class CharacterSelect : MonoBehaviour
 			gameObject2.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(gameObject.transform.Find("Head").transform.Find("HeadPiece").gameObject.activeSelf);
 			gameObject2.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = gameObject.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite;
 			bool flag3 = false;
-			foreach (RandomElement randomElement6 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+			foreach (RandomElement randomElement6 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 			{
 				if (randomElement6.rName == text7)
 				{
@@ -2041,7 +2047,7 @@ public class CharacterSelect : MonoBehaviour
 				gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text4 + "S"];
 			}
 			gameObject.transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
-			foreach (RandomElement randomElement in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
+			foreach (RandomElement randomElement in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 			{
 				if (this.dummyAgent.inventory.defaultArmorHead != null)
 				{
@@ -2229,7 +2235,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				bool flag = false;
 				bool flag2 = false;
-				foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+				foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 				{
 					if (randomElement.rName == this.hairType[curPlayer.isPlayer - 1, num])
 					{
@@ -2253,10 +2259,12 @@ public class CharacterSelect : MonoBehaviour
 				if (flag2)
 				{
 					gameObject.transform.Find("Head").transform.Find("Head").gameObject.SetActive(false);
+					gameObject.transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(false);
 				}
 				else
 				{
 					gameObject.transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
+					gameObject.transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(true);
 				}
 				gameObject.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = color;
 			}

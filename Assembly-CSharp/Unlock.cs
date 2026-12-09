@@ -26,6 +26,8 @@ public class Unlock : IComparable<Unlock>
 
 	public static int itemCountCharacterCreation;
 
+	public static int itemCountFree;
+
 	public static int loadoutCount;
 
 	public static int achievementCount;
@@ -43,6 +45,8 @@ public class Unlock : IComparable<Unlock>
 	public bool nowAvailable;
 
 	public bool onlyInCharacterCreation;
+
+	public bool freeItem;
 
 	public bool notActive;
 

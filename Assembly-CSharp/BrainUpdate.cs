@@ -1906,7 +1906,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 				if (!flag6)
 				{
-					if (danger2.dangerTypeCode == dangerStatus.Prison || danger2.dangerTypeCode == dangerStatus.Gas || danger2.dangerTypeCode == dangerStatus.Fire || danger2.dangerTypeCode == dangerStatus.Targeted || danger2.dangerTypeCode == dangerStatus.BadMusic1 || danger2.dangerTypeCode == dangerStatus.BadMusic2)
+					if (danger2.dangerTypeCode == dangerStatus.Prison || danger2.dangerTypeCode == dangerStatus.Gas || danger2.dangerTypeCode == dangerStatus.Fire || danger2.dangerTypeCode == dangerStatus.Targeted || danger2.dangerTypeCode == dangerStatus.BadMusic1 || danger2.dangerTypeCode == dangerStatus.BadMusic2 || danger2.dangerTypeCode == dangerStatus.Water)
 					{
 						flag6 = true;
 					}
@@ -1928,11 +1928,15 @@ public class BrainUpdate : MonoBehaviour
 						flag6 = true;
 					}
 				}
-				if ((danger2.dangerTypeCode == dangerStatus.Gas || danger2.dangerTypeCode == dangerStatus.Fire || danger2.dangerTypeCode == dangerStatus.BadMusic1 || danger2.dangerTypeCode == dangerStatus.BadMusic2) && (danger2.startingChunk != this.agent.startingChunk || this.agent.hasEmployer) && !this.tileInfo.IsIndoors(this.agent.curPosition))
+				if ((danger2.dangerTypeCode == dangerStatus.Gas || danger2.dangerTypeCode == dangerStatus.Fire || danger2.dangerTypeCode == dangerStatus.BadMusic1 || danger2.dangerTypeCode == dangerStatus.BadMusic2 || danger2.dangerTypeCode == dangerStatus.Water) && (danger2.startingChunk != this.agent.startingChunk || this.agent.hasEmployer) && !this.tileInfo.IsIndoors(this.agent.curPosition))
 				{
 					flag6 = false;
 				}
 				if (danger2.dangerTypeCode == dangerStatus.Gas && (this.agent.statusEffects.hasStatusEffect("ResistGas") || this.agent.hasEmployer))
+				{
+					flag6 = false;
+				}
+				if (danger2.dangerTypeCode == dangerStatus.Water && (this.agent.defaultGoalCode != goalType.Swim || this.agent.hasEmployer))
 				{
 					flag6 = false;
 				}
@@ -1959,10 +1963,6 @@ public class BrainUpdate : MonoBehaviour
 				{
 					flag6 = false;
 				}
-				if (danger2.dangerTypeCode == dangerStatus.Water)
-				{
-					flag6 = false;
-				}
 				bool flag7 = false;
 				if (danger2.agent != null)
 				{
@@ -1985,6 +1985,10 @@ public class BrainUpdate : MonoBehaviour
 					flag4 = true;
 				}
 				if (danger2.prison != this.agent.prisoner && danger2.prison != this.agent.prisonEscape && this.agent.ownerID == 0)
+				{
+					flag6 = false;
+				}
+				if (danger2.dangerTypeCode == dangerStatus.MajorMinor && danger2.prison != this.agent.prisoner)
 				{
 					flag6 = false;
 				}
@@ -2488,14 +2492,18 @@ public class BrainUpdate : MonoBehaviour
 			for (int num25 = 0; num25 < dangerList.Count; num25++)
 			{
 				Danger danger4 = dangerList[num25];
-				if ((danger4.dangerTypeCode == dangerStatus.Gas || danger4.dangerTypeCode == dangerStatus.Fire || danger4.dangerTypeCode == dangerStatus.BadMusic1 || danger4.dangerTypeCode == dangerStatus.BadMusic2) && danger4.startingChunk == this.agent.startingChunk)
+				if ((danger4.dangerTypeCode == dangerStatus.Gas || danger4.dangerTypeCode == dangerStatus.Fire || danger4.dangerTypeCode == dangerStatus.BadMusic1 || danger4.dangerTypeCode == dangerStatus.BadMusic2 || danger4.dangerTypeCode == dangerStatus.Water) && danger4.startingChunk == this.agent.startingChunk)
 				{
 					bool flag18 = true;
 					if (danger4.dangerTypeCode == dangerStatus.Fire && danger4.playfieldObject != null && !this.tileInfo.IsIndoors(danger4.playfieldObject.tr.position))
 					{
 						flag18 = false;
 					}
-					if (danger4.dangerTypeCode == dangerStatus.Gas && this.agent.statusEffects.hasStatusEffect("ResistGas"))
+					if (danger4.dangerTypeCode == dangerStatus.Gas && (this.agent.statusEffects.hasStatusEffect("ResistGas") || this.agent.hasEmployer))
+					{
+						flag18 = false;
+					}
+					if (danger4.dangerTypeCode == dangerStatus.Water && this.agent.hasEmployer)
 					{
 						flag18 = false;
 					}
@@ -2688,6 +2696,15 @@ public class BrainUpdate : MonoBehaviour
 			{
 				num3 = num;
 				goalType = goalType.IceSkate;
+			}
+		}
+		if (this.agent.defaultGoalCode == goalType.Swim && num3 < 1.1f)
+		{
+			num = 1.1f;
+			if (num >= num3)
+			{
+				num3 = num;
+				goalType = goalType.Swim;
 			}
 		}
 		if (this.agent.defaultGoalCode == goalType.Joke && num3 < 1.1f)
@@ -3339,6 +3356,15 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.agentActive = false;
 			}
 			break;
+		case goalType.Swim:
+			if (goalType != this.brain.Goals[0].goalCode)
+			{
+				this.CancelSearchStaticStateIndicator();
+				GoalSwim goalSwim = new GoalSwim();
+				this.SwitchGoal(goalSwim);
+				this.agent.agentActive = false;
+			}
+			break;
 		}
 		this.agent.justHitByAgent = this.gc.dummyAgent;
 		this.agent.hasJustHitByAgent = false;
@@ -3358,91 +3384,94 @@ public class BrainUpdate : MonoBehaviour
 		{
 		case "Battle":
 			this.agent.mostRecentGoalCode = goalType.Battle;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Flee":
 			this.agent.mostRecentGoalCode = goalType.Flee;
-			goto IL_048E;
+			goto IL_04B1;
 		case "FleeDanger":
 			this.agent.mostRecentGoalCode = goalType.FleeDanger;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Tattle":
 			this.agent.mostRecentGoalCode = goalType.Tattle;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Follow":
 			this.agent.mostRecentGoalCode = goalType.Follow;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Interact":
 			this.agent.mostRecentGoalCode = goalType.Interact;
-			goto IL_048E;
+			goto IL_04B1;
 		case "WalkToExit":
 			this.agent.mostRecentGoalCode = goalType.WalkToExit;
-			goto IL_048E;
+			goto IL_04B1;
 		case "DoJob":
 			this.agent.mostRecentGoalCode = goalType.DoJob;
-			goto IL_048E;
+			goto IL_04B1;
 		case "NoiseReact":
 			this.agent.mostRecentGoalCode = goalType.NoiseReact;
-			goto IL_048E;
+			goto IL_04B1;
 		case "WaitForDangerEnd":
 			this.agent.mostRecentGoalCode = goalType.WaitForDangerEnd;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Patrol":
 			this.agent.mostRecentGoalCode = goalType.Patrol;
-			goto IL_048E;
+			goto IL_04B1;
 		case "CuriousObject":
 			this.agent.mostRecentGoalCode = goalType.CuriousObject;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Investigage":
 			this.agent.mostRecentGoalCode = goalType.Investigate;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Wander":
 			this.agent.mostRecentGoalCode = goalType.Wander;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Sleep":
 			this.agent.mostRecentGoalCode = goalType.Sleep;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Sit":
 			this.agent.mostRecentGoalCode = goalType.Sit;
-			goto IL_048E;
+			goto IL_04B1;
 		case "DoNothing":
 			this.agent.mostRecentGoalCode = goalType.DoNothing;
-			goto IL_048E;
+			goto IL_04B1;
 		case "RobotFollow":
 			this.agent.mostRecentGoalCode = goalType.RobotFollow;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Idle":
 			this.agent.mostRecentGoalCode = goalType.Idle;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Cinematic":
 			this.agent.mostRecentGoalCode = goalType.Cinematic;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Guard":
 			this.agent.mostRecentGoalCode = goalType.Guard;
-			goto IL_048E;
+			goto IL_04B1;
 		case "WanderFar":
 			this.agent.mostRecentGoalCode = goalType.WanderFar;
-			goto IL_048E;
+			goto IL_04B1;
 		case "WanderInOwnedProperty":
 			this.agent.mostRecentGoalCode = goalType.WanderInOwnedProperty;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Dance":
 			this.agent.mostRecentGoalCode = goalType.Dance;
-			goto IL_048E;
+			goto IL_04B1;
 		case "IceSkate":
 			this.agent.mostRecentGoalCode = goalType.IceSkate;
-			goto IL_048E;
+			goto IL_04B1;
+		case "Swim":
+			this.agent.mostRecentGoalCode = goalType.Swim;
+			goto IL_04B1;
 		case "Joke":
 			this.agent.mostRecentGoalCode = goalType.Joke;
-			goto IL_048E;
+			goto IL_04B1;
 		case "ListenToJokeNPC":
 			this.agent.mostRecentGoalCode = goalType.ListenToJokeNPC;
-			goto IL_048E;
+			goto IL_04B1;
 		case "Steal":
 			this.agent.mostRecentGoalCode = goalType.Steal;
-			goto IL_048E;
+			goto IL_04B1;
 		}
 		this.agent.mostRecentGoalCode = goalType.None;
-		IL_048E:
+		IL_04B1:
 		if (this.agent.mostRecentGoalCode == goalType.Battle || this.agent.mostRecentGoalCode == goalType.Flee || this.agent.mostRecentGoalCode == goalType.RobotFollow)
 		{
 			this.agent.relationships.lastSawGoalSpecial = true;
@@ -3556,6 +3585,9 @@ public class BrainUpdate : MonoBehaviour
 			return;
 		case "IceSkate":
 			this.agent.NetworkmostRecentGoalByte = 28;
+			return;
+		case "Swim":
+			this.agent.NetworkmostRecentGoalByte = 29;
 			return;
 		}
 		this.agent.NetworkmostRecentGoalByte = 0;
@@ -3680,6 +3712,10 @@ public class BrainUpdate : MonoBehaviour
 		case 28:
 			this.agent.mostRecentGoal = "IceSkate";
 			this.agent.mostRecentGoalCode = goalType.IceSkate;
+			break;
+		case 29:
+			this.agent.mostRecentGoal = "Swim";
+			this.agent.mostRecentGoalCode = goalType.Swim;
 			break;
 		default:
 			this.agent.mostRecentGoal = string.Empty;

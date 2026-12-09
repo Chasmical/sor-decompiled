@@ -38,7 +38,7 @@ public class GoalPatrol : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.movement.GetDistance(this.agent.go, this.patrolPoint.go) <= 0.6f)
+		if (this.agent.movement.GetDistance(this.agent.go, this.patrolPoint.go) <= 0.72f)
 		{
 			if (this.agent.runBackToPosition || this.agent.goBackToPosition)
 			{
@@ -53,7 +53,7 @@ public class GoalPatrol : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
-		if (this.agent.movement.GetDistance(this.agent.go, this.patrolPoint.go) <= 0.6f)
+		if (this.agent.movement.GetDistance(this.agent.go, this.patrolPoint.go) <= 0.72f)
 		{
 			if (!this.agent.reversePatrol)
 			{

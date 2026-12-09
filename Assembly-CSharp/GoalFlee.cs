@@ -17,6 +17,7 @@ public class GoalFlee : Goal
 		base.Activate();
 		bool flag = false;
 		bool flag2 = false;
+		bool flag3 = false;
 		string empty = string.Empty;
 		this.agent.inFleeCombat = true;
 		this.agent.SetOpponent(this.fleeingAgent);
@@ -30,7 +31,7 @@ public class GoalFlee : Goal
 				{
 					float num2 = Vector2.Distance(this.agent.tr.position, this.gc.objectRealList[i].tr.position);
 					AlarmButton alarmButton2 = (AlarmButton)this.gc.objectRealList[i];
-					if (num2 < num && num2 < 20f && !alarmButton2.switchOn)
+					if (num2 < num && num2 < 20f && !alarmButton2.switchOn && alarmButton2.prisonObject == this.agent.prisoner)
 					{
 						num = num2;
 						alarmButton = alarmButton2;
@@ -46,7 +47,7 @@ public class GoalFlee : Goal
 				this.brain.AddSubgoal(this, goalTattle);
 			}
 		}
-		if (!flag && !flag2)
+		if (!flag && !flag2 && !flag3)
 		{
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = this.gc.tileInfo.FindFleeAgentLocation(this.agent, this.fleeingAgent);

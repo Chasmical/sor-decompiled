@@ -283,6 +283,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<Unlock> itemUnlocksCharacterCreation;
 
+	public List<Unlock> freeItemUnlocks;
+
 	public List<Unlock> loadoutUnlocks;
 
 	public List<Unlock> achievementUnlocks;
@@ -448,6 +450,7 @@ public class SessionDataBig : MonoBehaviour
 			this.floorUnlocks = new List<Unlock>();
 			this.itemUnlocks = new List<Unlock>();
 			this.itemUnlocksCharacterCreation = new List<Unlock>();
+			this.freeItemUnlocks = new List<Unlock>();
 			this.loadoutUnlocks = new List<Unlock>();
 			this.achievementUnlocks = new List<Unlock>();
 			this.traitUnlocks = new List<Unlock>();

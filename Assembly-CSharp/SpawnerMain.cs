@@ -620,7 +620,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (myAgent.localPlayer && myAgent.agentName != "Custom")
 		{
-			foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
+			foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
 			{
 				if (randomElement.rName == myAgent.agentHitboxScript.hairType)
 				{
@@ -2129,7 +2129,7 @@ public class SpawnerMain : MonoBehaviour
 		return component;
 	}
 
-	public Water SpawnWater(PlayfieldObject playfieldObject, Vector3 waterPos, Vector3 waterScale, Quaternion waterRot, bool spawnDanger)
+	public Water SpawnWater(PlayfieldObject playfieldObject, Vector3 waterPos, Vector3 waterScale, Quaternion waterRot, bool spawnDanger, Chunk myChunk)
 	{
 		Vector3 vector = new Vector3(waterPos.x, waterPos.y, -0.7f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.waterPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
@@ -2148,6 +2148,12 @@ public class SpawnerMain : MonoBehaviour
 		component3.gameObject.SetActive(false);
 		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
+		if (myChunk != null)
+		{
+			component.hasStartingChunkReal = true;
+			component.NetworkstartingChunk = myChunk.chunkID;
+			component.startingChunkReal = myChunk;
+		}
 		return component;
 	}
 

@@ -402,8 +402,8 @@ public class ScrollingMenu : MonoBehaviour
 		case "FreeItems":
 			this.titleText.text = this.gc.nameDB.GetName("ItemTeleporter", "Item");
 			this.nuggetSlot.gameObject.SetActive(false);
-			this.numButtons = (float)Unlock.itemCount;
-			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
+			this.numButtons = (float)Unlock.itemCountFree;
+			this.SortUnlocks(this.gc.sessionDataBig.freeItemUnlocks, "Item");
 			goto IL_0D56;
 		case "CharacterSelect":
 		{

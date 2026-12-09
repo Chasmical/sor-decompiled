@@ -21,6 +21,9 @@ public class AgentSecurityBeams : NetworkBehaviour
 	[SyncVar]
 	public string securityType;
 
+	[SyncVar]
+	public bool beamsEnabled;
+
 	public bool particlesOn;
 
 	public bool particlesChanging;
@@ -61,6 +64,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public LayerMask myLayerMaskEfficient;
 
+	public Vector3 curAgentPos;
+
 	public float stoppingPointDistance;
 
 	private void Awake()
@@ -78,6 +83,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		this.blindSpotDistance = 0.96f;
 		if (this.gc.serverPlayer)
 		{
+			this.NetworkbeamsEnabled = true;
 			this.Networktargets = "NonLocals";
 			if (this.securityType == string.Empty || this.securityType == null)
 			{
@@ -110,6 +116,12 @@ public class AgentSecurityBeams : NetworkBehaviour
 		this.RemoveParticles(true, false);
 	}
 
+	public void DisableBeams()
+	{
+		this.NetworkbeamsEnabled = false;
+		this.SwitchOff();
+	}
+
 	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject)
 	{
 		Vector2 vector = playfieldObject.tr.position - this.tr.position;
@@ -122,8 +134,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 		Vector2 vector = Vector2.zero;
 		this.beamDirHelper[beamNum].localPosition = new Vector3(0f, this.blindSpotDistance, 0f);
 		vector = this.beamDirHelper[beamNum].position - this.tr.position;
-		int num = Physics2D.RaycastNonAlloc(this.agent.curPosition, vector.normalized, this.hitsAlloc, 9f, this.myLayerMask);
-		float num2 = 9f;
+		int num = Physics2D.RaycastNonAlloc(this.curAgentPos, vector.normalized, this.hitsAlloc, 7f, this.myLayerMask);
+		float num2 = 7f;
 		Vector2 vector2 = Vector2.zero;
 		for (int i = 0; i < num; i++)
 		{
@@ -131,29 +143,43 @@ public class AgentSecurityBeams : NetworkBehaviour
 			if (raycastHit2D.collider.CompareTag("Wall"))
 			{
 				Vector3 position = raycastHit2D.collider.transform.position;
-				if (Vector2.Distance(this.agent.curPosition, position) < num2)
+				if (Vector2.Distance(this.curAgentPos, position) < num2)
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = position;
 				}
 			}
-			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
+			else if (raycastHit2D.collider.CompareTag("ObjectReal"))
 			{
 				bool flag = false;
+				if (raycastHit2D.collider.tag == "Wall")
+				{
+					flag = true;
+				}
+				Vector3 position2 = raycastHit2D.collider.transform.position;
+				if (flag && Vector2.Distance(this.curAgentPos, position2) < num2)
+				{
+					num2 = raycastHit2D.distance;
+					vector2 = position2;
+				}
+			}
+			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
+			{
+				bool flag2 = false;
 				ObjectReal objectReal = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
 				if (objectReal == null)
 				{
 					objectReal = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<ObjectReal>();
 				}
-				if ((objectReal.objectName == "Door" && objectReal.objectSprite.meshRenderer.enabled) || objectReal.objectName == "Window" || objectReal.blocksView)
+				if ((objectReal.objectName == "Door" && objectReal.objectSprite.meshRenderer.enabled) || objectReal.objectName == "Window" || objectReal.objectName == "Bars" || objectReal.objectName == "BarbedWire" || objectReal.blocksView)
 				{
-					flag = true;
+					flag2 = true;
 				}
-				Vector3 position2 = raycastHit2D.collider.transform.position;
-				if (flag && Vector2.Distance(this.agent.curPosition, position2) < num2)
+				Vector3 position3 = raycastHit2D.collider.transform.position;
+				if (flag2 && Vector2.Distance(this.agent.curPosition, position3) < num2)
 				{
 					num2 = raycastHit2D.distance;
-					vector2 = position2;
+					vector2 = position3;
 				}
 			}
 		}
@@ -328,7 +354,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 		GameObject gameObject = this.particles[i];
 		Transform transform2 = this.particlesTr[i];
 		ParticleSystem particleSystem = this.particleSystems[i];
-		transform.position = this.agent.curPosition;
+		this.curAgentPos = this.agent.tr.position;
+		transform.position = this.curAgentPos;
 		Vector2 vector = this.FindStoppingPoint(i);
 		this.blindSpotDistance = 0.96f + this.agent.rb.velocity.magnitude / 4f;
 		if (vector != Vector2.zero)
@@ -339,9 +366,9 @@ public class AgentSecurityBeams : NetworkBehaviour
 		}
 		else
 		{
-			transform.localScale = new Vector3(transform.localScale.x, 4.5f, transform.localScale.z);
-			particleSystem.emission.rateOverTime = 450f;
-			particleSystem.shape.length = 9f - this.blindSpotDistance;
+			transform.localScale = new Vector3(transform.localScale.x, 3.5f, transform.localScale.z);
+			particleSystem.emission.rateOverTime = 350f;
+			particleSystem.shape.length = 7f - this.blindSpotDistance;
 		}
 		transform2.position = transform.position;
 		transform2.Translate(Vector3.forward * this.blindSpotDistance, Space.Self);
@@ -357,7 +384,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.particlesOn = true;
 		}
-		else if (this.agent.mostRecentGoalCode != goalType.Wander && this.agent.mostRecentGoalCode != goalType.WanderFar && this.agent.mostRecentGoalCode != goalType.Follow && this.agent.mostRecentGoalCode != goalType.NoiseReact)
+		else if (!this.beamsEnabled || (this.agent.mostRecentGoalCode != goalType.Wander && this.agent.mostRecentGoalCode != goalType.WanderFar && this.agent.mostRecentGoalCode != goalType.Follow && this.agent.mostRecentGoalCode != goalType.NoiseReact))
 		{
 			if (!this.particlesChanging && this.particlesOn)
 			{
@@ -370,6 +397,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 					if (this.gc.agentList[i].copBotAccosting == this.agent.agentID)
 					{
 						this.gc.agentList[i].copBotAccosting = 0;
+						Relationship relationship = this.agent.relationships.RelList2[this.gc.agentList[i].agentID];
+						relationship.annoyedCountdown = 10f;
 						this.gc.agentList[i].objectMult.SetCopBotAccostingOff();
 					}
 				}
@@ -445,7 +474,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (flag)
 		{
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);
-			if (num < 9f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && (this.securityType == "Normal" || this.securityType == "ID") && this.countdownToNoise <= 0f)
+			if (num < 7f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner && (this.securityType == "Normal" || this.securityType == "ID") && this.countdownToNoise <= 0f)
 			{
 				return true;
 			}
@@ -455,7 +484,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public void DoAccost(Agent myAgent)
 	{
-		if (myAgent.copBotAccosting != this.agent.agentID)
+		if (myAgent.copBotAccosting != this.agent.agentID || this.agent.doingMugging == -1)
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "HighVolume");
 			myAgent.copBotAccosting = this.agent.agentID;
@@ -471,6 +500,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.agent.relationships.SetRelHate(otherAgent, 5);
 			otherAgent.copBotAccosting = 0;
+			Relationship relationship = this.agent.relationships.RelList2[otherAgent.agentID];
+			relationship.annoyedCountdown = 10f;
 			this.agent.objectMult.SetCopBotAccostingOff();
 			this.agent.doingMugging = -1;
 			this.agent.SayDialogue("DroppedItemAccosting", true);
@@ -512,12 +543,26 @@ public class AgentSecurityBeams : NetworkBehaviour
 		}
 	}
 
+	public bool NetworkbeamsEnabled
+	{
+		get
+		{
+			return this.beamsEnabled;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.beamsEnabled, 4U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		if (forceAll)
 		{
 			writer.Write(this.targets);
 			writer.Write(this.securityType);
+			writer.Write(this.beamsEnabled);
 			return true;
 		}
 		bool flag = false;
@@ -539,6 +584,15 @@ public class AgentSecurityBeams : NetworkBehaviour
 			}
 			writer.Write(this.securityType);
 		}
+		if ((base.syncVarDirtyBits & 4U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.beamsEnabled);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -552,6 +606,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.targets = reader.ReadString();
 			this.securityType = reader.ReadString();
+			this.beamsEnabled = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -562,6 +617,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if ((num & 2) != 0)
 		{
 			this.securityType = reader.ReadString();
+		}
+		if ((num & 4) != 0)
+		{
+			this.beamsEnabled = reader.ReadBoolean();
 		}
 	}
 }

@@ -2221,8 +2221,17 @@ public class Quests : MonoBehaviour
 		else if (myObject.playfieldObjectType == "ObjectReal")
 		{
 			ObjectReal objectReal = (ObjectReal)myObject;
-			component2.NetworkmarkerName = objectReal.objectRealRealName;
-			component3.NetworkmarkerName = objectReal.objectRealRealName;
+			if (objectReal.objectName == "EventTriggerFloor")
+			{
+				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+				component2.NetworkmarkerName = this.gc.nameDB.GetName(eventTriggerFloor.triggerType, "Object");
+				component3.NetworkmarkerName = this.gc.nameDB.GetName(eventTriggerFloor.triggerType, "Object");
+			}
+			else
+			{
+				component2.NetworkmarkerName = objectReal.objectRealRealName;
+				component3.NetworkmarkerName = objectReal.objectRealRealName;
+			}
 		}
 		else if (myObject.playfieldObjectType == "Item")
 		{

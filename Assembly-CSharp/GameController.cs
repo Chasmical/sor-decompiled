@@ -553,6 +553,8 @@ public class GameController : MonoBehaviour
 
 	public bool justDidLockdown;
 
+	public bool justEndedLockdown;
+
 	public GameObject edgeColliders;
 
 	public bool stopThreeDSounds;
