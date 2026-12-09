@@ -530,8 +530,8 @@ public class Bullet : PlayfieldObject
 			break;
 		case "ZombieSpit":
 			component.SetSprite(component.GetSpriteIdByName("ZombieSpitBullet"));
-			this.damage = 0;
-			this.speed = 10;
+			this.damage = 10;
+			this.speed = 17;
 			break;
 		}
 	}

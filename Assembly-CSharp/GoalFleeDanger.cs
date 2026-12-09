@@ -69,6 +69,15 @@ public class GoalFleeDanger : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		this.dangerType = "Stop";
+		for (int i = 0; i < this.agent.dangerRels.Count; i++)
+		{
+			DangerRel dangerRel = this.agent.dangerRels[i];
+			if (dangerRel.myDanger == this.danger && dangerRel.seen)
+			{
+				dangerRel.seen = false;
+			}
+		}
 		if (this.dangerType == "Gas" || this.dangerType == "Prison")
 		{
 			this.agent.SetTraversable("Normal");

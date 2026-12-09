@@ -105,7 +105,7 @@ public class MineCart : ObjectReal
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.tempDontMove = false;
+					component.SetTempDontMove(false);
 					component.tempRun = false;
 				}
 			}
@@ -360,11 +360,11 @@ public class MineCart : ObjectReal
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					if (this.MustStop(component))
 					{
-						component.tempDontMove = true;
+						component.SetTempDontMove(true);
 					}
 					else
 					{
-						component.tempDontMove = false;
+						component.SetTempDontMove(false);
 					}
 				}
 			}

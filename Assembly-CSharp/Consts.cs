@@ -64,7 +64,7 @@ public class Consts
 
 	public const float hearingRange = 100f;
 
-	public const float zombieNoticeDistance = 5.4f;
+	public const float zombieNoticeDistance = 6.72f;
 
 	public const int gamepadAttackDirectionThreshold = 60;
 

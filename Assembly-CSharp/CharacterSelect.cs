@@ -1276,40 +1276,54 @@ public class CharacterSelect : MonoBehaviour
 					"</color>\n"
 				});
 			}
-			Text text7 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-			text7.text = text7.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " - </color>\n";
-			foreach (Trait trait in this.dummyAgent.statusEffects.TraitList)
+			if (this.dummyAgent.statusEffects.TraitList.Count > 0)
 			{
-				Text text8 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				string text6 = text8.text;
-				text8.text = string.Concat(new string[]
+				Text text7 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text7.text = text7.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " - </color>\n";
+				foreach (Trait trait in this.dummyAgent.statusEffects.TraitList)
 				{
-					text6,
-					"<color=cyan>",
-					this.gc.nameDB.GetName(trait.traitName, "StatusEffect"),
-					"</color>\n<color=white>",
-					this.gc.nameDB.GetName(trait.traitName, "Description"),
-					"</color>\n"
-				});
+					Text text8 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+					string text6 = text8.text;
+					text8.text = string.Concat(new string[]
+					{
+						text6,
+						"<color=cyan>",
+						this.gc.nameDB.GetName(trait.traitName, "StatusEffect"),
+						"</color>\n<color=white>",
+						this.gc.nameDB.GetName(trait.traitName, "Description"),
+						"</color>\n"
+					});
+				}
 			}
-			Text text9 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-			text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
+			bool flag5 = false;
 			foreach (InvItem invItem in this.dummyAgent.inventory.InvItemList)
 			{
 				if (invItem.invItemName != null && invItem.invItemName != string.Empty)
 				{
-					Text text10 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-					text10.text += invItem.invItemRealName;
-					if (invItem.invItemCount > 1 && invItem.itemType != "WeaponProjectile" && invItem.itemType != "WeaponMelee" && !invItem.isArmor && !invItem.isArmorHead)
+					flag5 = true;
+				}
+			}
+			if (flag5)
+			{
+				Text text9 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
+				foreach (InvItem invItem2 in this.dummyAgent.inventory.InvItemList)
+				{
+					if (invItem2.invItemName != null && invItem2.invItemName != string.Empty)
 					{
-						Text text11 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-						string text6 = text11.text;
-						text11.text = string.Concat(new object[] { text6, " (", invItem.invItemCount, ")\n" });
-					}
-					else
-					{
-						Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-						text12.text += "\n";
+						Text text10 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+						text10.text += invItem2.invItemRealName;
+						if (invItem2.invItemCount > 1 && invItem2.itemType != "WeaponProjectile" && invItem2.itemType != "WeaponMelee" && !invItem2.isArmor && !invItem2.isArmorHead)
+						{
+							Text text11 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+							string text6 = text11.text;
+							text11.text = string.Concat(new object[] { text6, " (", invItem2.invItemCount, ")\n" });
+						}
+						else
+						{
+							Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+							text12.text += "\n";
+						}
 					}
 				}
 			}

@@ -2353,6 +2353,10 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if ((!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
 					{
+						if (this.agent.zombified && agent.isPlayer == 0)
+						{
+							agent.zombieWhenDead = true;
+						}
 						if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 						{
 							agent.Damage(this.agent, false);
@@ -2360,10 +2364,6 @@ public class AgentHitbox : MonoBehaviour
 						else
 						{
 							agent.Damage(this.agent, fromClient);
-						}
-						if (this.agent.zombified && agent.isPlayer == 0)
-						{
-							agent.zombieWhenDead = true;
 						}
 						if (!fromClient)
 						{

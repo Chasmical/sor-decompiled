@@ -642,7 +642,7 @@ public class Crusher : ObjectReal
 						if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 						{
 							Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-							component.tempDontMove = false;
+							component.SetTempDontMove(false);
 							component.tempRun = true;
 						}
 					}
@@ -663,11 +663,11 @@ public class Crusher : ObjectReal
 							Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
 							if (this.MustStop(component2))
 							{
-								component2.tempDontMove = true;
+								component2.SetTempDontMove(true);
 							}
 							else
 							{
-								component2.tempDontMove = false;
+								component2.SetTempDontMove(false);
 							}
 						}
 					}

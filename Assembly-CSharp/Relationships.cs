@@ -1326,7 +1326,7 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.statusEffects.hasTrait("EveryoneHatesZombie") && this.gc.levelType == "Normal")
 		{
-			if (this.agent.isPlayer == 0 && !otherAgent.zombified)
+			if (this.agent.isPlayer == 0 && !otherAgent.zombified && otherAgent.agentName != "Zombie")
 			{
 				string text = "DontCare";
 				if (otherAgent.zombieReaction == "Scared")
@@ -1348,12 +1348,24 @@ public class Relationships : MonoBehaviour
 						text = "Hateful";
 					}
 				}
-				this.agent.relationships.SetRelInitial(otherAgent, "Hateful");
-				this.agent.relationships.SetRelHate(otherAgent, 25);
-				if (text == "Hateful")
+				if (otherAgent.ghost || otherAgent.inhuman || (otherAgent.rescueForQuest != null && this.gc.levelFeeling != "Zombies"))
 				{
-					otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
-					otherAgent.relationships.SetRelHate(this.agent, 5);
+					this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
+					otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
+				}
+				else
+				{
+					this.agent.relationships.SetRelInitial(otherAgent, "Hateful");
+					this.agent.relationships.SetRelHate(otherAgent, 25);
+					if (text == "Hateful")
+					{
+						otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+						otherAgent.relationships.SetRelHate(this.agent, 5);
+					}
+					else
+					{
+						otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
+					}
 				}
 			}
 			else
@@ -1378,7 +1390,7 @@ public class Relationships : MonoBehaviour
 						text2 = "Hateful";
 					}
 				}
-				if ((text2 == "Hateful" || text2 == "Scared") && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.zombified)
+				if ((text2 == "Hateful" || text2 == "Scared") && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && !otherAgent.inhuman && !otherAgent.zombified && otherAgent.agentName != "Zombie")
 				{
 					if (text2 == "Hateful")
 					{
@@ -1393,7 +1405,7 @@ public class Relationships : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal")
+		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && !otherAgent.zombified)
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 			otherAgent.relationships.SetRelHate(this.agent, 5);

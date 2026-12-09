@@ -2806,9 +2806,10 @@ public class Agent : PlayfieldObject
 				this.SetSpeed(0);
 				this.statusEffects.GiveSpecialAbility("ZombieSpit");
 				this.statusEffects.AddTrait("Zombify");
-				this.statusEffects.AddTrait("ZombieArmy");
+				this.statusEffects.AddTrait("FleshFeast");
 				this.statusEffects.AddTrait("EveryoneHatesZombie");
 				this.statusEffects.AddTrait("DontHitOwnKind");
+				this.statusEffects.AddTrait("ZombieArmy");
 				this.statusEffects.AddTrait("CantSpeakEnglish");
 				this.statusEffects.AddTrait("CantUseGuns");
 				if (this.agentOriginalName == string.Empty || this.agentOriginalName == null || this.agentOriginalName.Contains("Playerr"))
@@ -2824,7 +2825,6 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Weapons");
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
-				this.inventory.AddItemPlayerStart("FoodProcessor", 0);
 				this.agentHitboxScript.eyesColor = Color.yellow;
 				this.hasDangerMajorMinor = true;
 			}
@@ -3233,6 +3233,18 @@ public class Agent : PlayfieldObject
 			num *= 0.6f;
 		}
 		return num;
+	}
+
+	public void SetTempDontMove(bool myType)
+	{
+		if (this.zombified && this.employer == null)
+		{
+			this.tempDontMove = false;
+		}
+		else
+		{
+			this.tempDontMove = myType;
+		}
 	}
 
 	public float FindOperatingTime(PlayfieldObject operatingOnObject, float timeToUnlock)

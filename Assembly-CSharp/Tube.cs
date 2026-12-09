@@ -655,7 +655,7 @@ public class Tube : ObjectReal
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.tempDontMove = false;
+					component.SetTempDontMove(false);
 					component.tempRun = false;
 				}
 			}
@@ -732,7 +732,7 @@ public class Tube : ObjectReal
 					component.pathfindingAI.rePath = true;
 					if (this.MustStop(component))
 					{
-						component.tempDontMove = true;
+						component.SetTempDontMove(true);
 					}
 				}
 			}
@@ -781,7 +781,7 @@ public class Tube : ObjectReal
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.tempDontMove = false;
+					component.SetTempDontMove(false);
 					component.tempRun = false;
 				}
 			}

@@ -634,7 +634,7 @@ public class FireSpewer : ObjectReal
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.tempDontMove = false;
+					component.SetTempDontMove(false);
 					component.tempRun = false;
 				}
 			}
@@ -748,7 +748,7 @@ public class FireSpewer : ObjectReal
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.tempDontMove = false;
+					component.SetTempDontMove(false);
 					component.tempRun = false;
 				}
 			}
@@ -785,7 +785,7 @@ public class FireSpewer : ObjectReal
 						if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 						{
 							Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-							component.tempDontMove = false;
+							component.SetTempDontMove(false);
 							component.tempRun = true;
 						}
 					}
@@ -801,7 +801,7 @@ public class FireSpewer : ObjectReal
 							component2.pathfindingAI.rePath = true;
 							if (this.MustStop(component2))
 							{
-								component2.tempDontMove = true;
+								component2.SetTempDontMove(true);
 							}
 						}
 					}
@@ -866,7 +866,7 @@ public class FireSpewer : ObjectReal
 								Agent component3 = this.dangerHelper.danger.colliderList[k].transform.parent.transform.parent.GetComponent<Agent>();
 								if (this.MustStop(component3))
 								{
-									component3.tempDontMove = true;
+									component3.SetTempDontMove(true);
 								}
 							}
 						}

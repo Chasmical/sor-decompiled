@@ -511,7 +511,7 @@ public class FireHydrant : ObjectReal
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.tempDontMove = false;
+					component.SetTempDontMove(false);
 					component.tempRun = false;
 				}
 			}

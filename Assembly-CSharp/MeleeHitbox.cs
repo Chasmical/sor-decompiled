@@ -724,11 +724,15 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						agent2.melee.meleeHitbox.objectList.Add(base.gameObject);
 						agent2.melee.meleeHitbox.objectList.Add(this.myMelee.agent.spr.gameObject);
-						agent2.Damage(this.myMelee, fromClient);
 						if (this.myMelee.agent.zombified && agent2.isPlayer == 0)
 						{
 							agent2.zombieWhenDead = true;
 						}
+						if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
+						{
+							this.myMelee.agent.statusEffects.ChangeHealth(2f);
+						}
+						agent2.Damage(this.myMelee, fromClient);
 						if (agent2.justDied && this.myMelee.agent.isPlayer > 0 && !this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionCinematic && this.gc.percentChance(25))
 						{
 							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
@@ -959,11 +963,11 @@ public class MeleeHitbox : MonoBehaviour
 							agent3.deathKiller = this.myMelee.agent.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
-								agent3.statusEffects.ChangeHealth(-1f);
 								if (this.myMelee.agent.zombified && agent3.isPlayer == 0)
 								{
 									agent3.zombieWhenDead = true;
 								}
+								agent3.statusEffects.ChangeHealth(-1f);
 							}
 						}
 						else if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent3.inventory.equippedWeapon.invItemName != "Fist")
@@ -977,11 +981,11 @@ public class MeleeHitbox : MonoBehaviour
 							this.myMelee.agent.deathKiller = agent3.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
-								this.myMelee.agent.statusEffects.ChangeHealth(-1f);
 								if (agent3.zombified && this.myMelee.agent.isPlayer == 0)
 								{
 									this.myMelee.agent.zombieWhenDead = true;
 								}
+								this.myMelee.agent.statusEffects.ChangeHealth(-1f);
 							}
 						}
 					}

@@ -364,6 +364,7 @@ public class BulletHitbox : MonoBehaviour
 						agent.statusEffects.AddStatusEffect("ZombieSpirit", true, this.myBullet.agent);
 						agent.zombieWhenDead = true;
 					}
+					agent.Damage(this.myBullet, fromClient);
 					if (this.gc.serverPlayer)
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);

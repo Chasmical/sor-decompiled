@@ -712,7 +712,7 @@ public class StatusEffects : MonoBehaviour
 								this.agent.startingChunkReal.finalQuest.killedOnQuest[this.agent.killedByAgent.isPlayer] = true;
 							}
 						}
-						if (this.agent.isPlayer == 0 && !this.agent.resurrect && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
+						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
 						{
 							if (flag12)
 							{
@@ -749,7 +749,7 @@ public class StatusEffects : MonoBehaviour
 								}
 							}
 						}
-						if (this.agent.isPlayer == 0 && !this.agent.resurrect && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
+						if (this.agent.isPlayer == 0 && (!this.agent.resurrect || this.agent.zombified) && this.agent.relationships.RelDic[this.agent.killedByAgent.UID].relType != "Aligned")
 						{
 							if (this.agent.knockedOut)
 							{
@@ -793,7 +793,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						this.agent.killForQuest.playerTally[this.agent.justHitByAgent2.isPlayer - 1]++;
 					}
-					if (this.agent.justHitByAgent2 != null && this.agent.isPlayer == 0 && !this.agent.justHitByAgent2.resurrect)
+					if (this.agent.justHitByAgent2 != null && this.agent.isPlayer == 0 && (!this.agent.justHitByAgent2.resurrect || this.agent.justHitByAgent2.zombified))
 					{
 						if (this.agent.justHitByAgent2.employer != null)
 						{

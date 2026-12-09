@@ -965,7 +965,7 @@ public class BrainUpdate : MonoBehaviour
 							}
 							num8 = num11;
 						}
-						if (this.agent.employer != null && !agent3.objectAgent && agent3.isPlayer == 0 && !this.agent.zombified)
+						if (this.agent.employer != null && !agent3.objectAgent && agent3.isPlayer == 0)
 						{
 							if (agent3.brain.Goals[0].goalName == "Flee")
 							{
@@ -977,7 +977,7 @@ public class BrainUpdate : MonoBehaviour
 								num10 = 0f;
 							}
 						}
-						if (this.agent.zombified && !agent3.objectAgent && this.agent.employer == null && distance > 5.4f)
+						if (this.agent.zombified && !agent3.objectAgent && this.agent.employer == null && distance > 6.72f)
 						{
 							num9 = 0f;
 						}
@@ -1209,9 +1209,16 @@ public class BrainUpdate : MonoBehaviour
 					flag6 = false;
 				}
 				bool flag7 = false;
-				if (danger2.agent != null && danger2.agent.isPlayer != 0)
+				if (danger2.agent != null)
 				{
-					flag7 = true;
+					if (danger2.agent.isPlayer != 0)
+					{
+						flag7 = true;
+					}
+					if (danger2.dangerType == "MajorMinor" && this.agent.relationships.GetRel(danger2.agent) == "Hateful")
+					{
+						flag6 = false;
+					}
 				}
 				if (danger2.dangerType == "MajorMinor" && ((this.agent.employer != null && (this.agent.employer == danger2.agent || flag7)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null))
 				{

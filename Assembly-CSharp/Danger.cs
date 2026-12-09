@@ -149,7 +149,7 @@ public class Danger : MonoBehaviour
 			this.colliderList.Remove(other);
 			if (this.dangerType == "FireSpewer")
 			{
-				component.tempDontMove = false;
+				component.SetTempDontMove(false);
 				component.tempRun = false;
 			}
 		}
