@@ -1126,9 +1126,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map6A == null)
+			if (Door.<>f__switch$map70 == null)
 			{
-				Door.<>f__switch$map6A = new Dictionary<string, int>(12)
+				Door.<>f__switch$map70 = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -1145,7 +1145,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map6A.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map70.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1522,9 +1522,12 @@ public class Door : ObjectReal
 					this.graphUpdateScene.setTag = 8;
 					this.graphUpdateScene.Apply();
 				}
-				if (base.prisonObject > 0 && !this.prisonWallDown)
+				if (base.prisonObject > 0)
 				{
-					Door.freerAgent = myAgent;
+					if (!this.prisonWallDown)
+					{
+						Door.freerAgent = myAgent;
+					}
 					this.FreeFromPrison("Door");
 					if (this.locked && this.extraVar != 10)
 					{
@@ -1987,6 +1990,7 @@ public class Door : ObjectReal
 
 	public void FreeFromPrison(string openedType)
 	{
+		Debug.Log(string.Concat(new object[] { "FreeFromPrison: ", this, " - ", base.prisonObject, " - ", this.prisonWallDown }));
 		if (this.gc.serverPlayer)
 		{
 			for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -2017,7 +2021,7 @@ public class Door : ObjectReal
 								danger.tr.position = this.startingChunkReal.transform.position;
 								danger.curPosition = danger.tr.position;
 							}
-							if (this.gc.percentChance(25) && agent.ownerID == 0 && !agent.dead)
+							if (this.gc.percentChance(25) && agent.ownerID == 0 && !agent.dead && !agent.zombified)
 							{
 								agent.SayDialogue("PrisonEscape", true);
 							}
@@ -2613,9 +2617,12 @@ public class Door : ObjectReal
 		{
 			flag = true;
 		}
-		if (this.locked && base.prisonObject > 0 && !this.prisonWallDown)
+		if (this.locked && base.prisonObject > 0)
 		{
-			Door.freerAgent = this.lastHitByAgent;
+			if (!this.prisonWallDown)
+			{
+				Door.freerAgent = this.lastHitByAgent;
+			}
 			this.FreeFromPrison("Door");
 		}
 		if (this.hasDetonator)

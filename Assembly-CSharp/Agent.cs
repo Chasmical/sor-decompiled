@@ -3204,7 +3204,7 @@ public class Agent : PlayfieldObject
 		}
 		if (!flag)
 		{
-			if (this.gc.challenges.Contains("Sandbox") && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
+			if ((this.gc.challenges.Contains("Sandbox") || this.gc.oneTimeVersion) && this.isPlayer != 0 && !this.inventory.HasItem("ItemTeleporter") && !this.gc.sessionData.gotData)
 			{
 				this.inventory.AddItemPlayerStart("ItemTeleporter", 0);
 			}
@@ -4003,6 +4003,12 @@ public class Agent : PlayfieldObject
 				{
 					this.inventory.AddItemPlayerStart("BaseballBat", 0);
 					this.inventory.AddItemPlayerStart("Pistol", 0);
+				}
+				if (this.gc.oneTimeVersion)
+				{
+					this.inventory.AddItemPlayerStart("MolotovCocktail", 5);
+					this.inventory.AddItemPlayerStart("RagePoison", 2);
+					this.inventory.AddItemPlayerStart("FriendPhone", 5);
 				}
 				this.inventory.startingHeadPiece = "HackerGlasses";
 				this.agentHitboxScript.legsColor = this.legsColorBlue;
@@ -4915,6 +4921,13 @@ public class Agent : PlayfieldObject
 				this.SetSpeed(0);
 			}
 		}
+		if (this.gc.oneTimeVersion)
+		{
+			this.inventory.AddItemPlayerStart("Money", 500);
+			this.inventory.AddItemPlayerStart("Beer", 5);
+			this.inventory.AddItemPlayerStart("Banana", 5);
+			this.inventory.AddItemPlayerStart("FirstAidKit", 5);
+		}
 		if (this.transforming || this.possessing || this.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
 			this.setInitialCategories = false;
@@ -5791,7 +5804,7 @@ public class Agent : PlayfieldObject
 		{
 			this.healthMax = (float)(80 + this.enduranceStatMod * 20);
 		}
-		if ((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus && !this.halfEndurancePlus2) || (this.possessing && !this.normalEndurance))
+		if (((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus && !this.halfEndurancePlus2) || (this.possessing && !this.normalEndurance)) && !this.isBackup)
 		{
 			this.healthMax = Mathf.Round(this.healthMax / 3f);
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
@@ -7550,6 +7563,7 @@ public class Agent : PlayfieldObject
 				this.tr.position = pos;
 				this.rb.velocity = Vector2.zero;
 				this.movement.StopChargingForward();
+				this.SetBitingAgent(null);
 				this.gc.audioHandler.Play(this, "Spawn");
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
 				this.gc.tileInfo.DirtyWalls();
@@ -10836,7 +10850,7 @@ public class Agent : PlayfieldObject
 			if (!this.ghost && (this.bouncy || this.chargingForward))
 			{
 				float magnitude = this.rb.velocity.magnitude;
-				if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
+				if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.revertingMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
 				{
 					this.wallDestroyDetector.RaycastCollisions();
 				}
@@ -10860,7 +10874,7 @@ public class Agent : PlayfieldObject
 					{
 						this.go.layer = 20;
 						this.wallDestroyDetector.DisableIfPossible();
-						base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
+						base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector(false));
 					}
 				}
 				else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10)
@@ -10868,7 +10882,7 @@ public class Agent : PlayfieldObject
 					this.wallDestroyDetector.wallsStop = false;
 					this.go.layer = 20;
 					this.wallDestroyDetector.DisableIfPossible();
-					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
+					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector(false));
 				}
 			}
 			if (this.dizzy && !flag && !this.fakeDead && !this.frozen && !this.hasGettingArrestedByAgent && !this.hasGettingBitByAgent && (this.gc.serverPlayer || this.clientOutOfControl))

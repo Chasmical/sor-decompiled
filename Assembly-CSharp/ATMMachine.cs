@@ -147,7 +147,7 @@ public class ATMMachine : ObjectReal
 				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
-			if (this.interactingAgent.bigQuest == "Hobo")
+			if (this.interactingAgent.bigQuest == "Hobo" && this.gc.levelTheme != 5)
 			{
 				this.buttons.Add("PutMoneyTowardHome");
 				this.buttonPrices.Add(base.determineMoneyCost("PutMoneyTowardHome"));

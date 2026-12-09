@@ -388,11 +388,13 @@ public class EventTriggerFloor : ObjectReal
 		{
 			arenaAgentList[n].arenaFighting = false;
 			arenaAgentList[n].wallDestroyDetector.DisableIfPossible();
+			base.StartCoroutine(arenaAgentList[n].wallDestroyDetector.RevertWallDestroyDetector(true));
 		}
 		for (int num3 = 0; num3 < playerTeamList.Count; num3++)
 		{
 			playerTeamList[num3].arenaFighting = false;
 			playerTeamList[num3].wallDestroyDetector.DisableIfPossible();
+			base.StartCoroutine(playerTeamList[num3].wallDestroyDetector.RevertWallDestroyDetector(true));
 		}
 		if (allDead && !this.wallsBroken)
 		{

@@ -3842,6 +3842,10 @@ public class Quests : MonoBehaviour
 							{
 								flag8 = true;
 							}
+							else if (agent.fellInHole)
+							{
+								quest.triggerPoint = 0;
+							}
 						}
 						if (flag8)
 						{
@@ -4961,7 +4965,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_3740:
+			IL_3758:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -5000,7 +5004,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_3740;
+			goto IL_3758;
 		}
 	}
 
@@ -7741,7 +7745,7 @@ public class Quests : MonoBehaviour
 			{
 				Agent agent27 = (Agent)playfieldObject;
 				bool flag15 = false;
-				if (agent27.prisoner == 0 || agent27.dead || agent27.zombified)
+				if (agent27.prisoner == 0 || agent27.prisonEscape != 0 || agent27.dead || agent27.zombified)
 				{
 					flag15 = true;
 				}

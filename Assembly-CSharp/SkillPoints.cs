@@ -500,62 +500,107 @@ public class SkillPoints : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnStatusText(this.agent, "LevelUp", "LevelUp", "Interface");
 				}
-				if (this.agent.statusEffects.hasTrait("IncreaseStatEvery2Levels") && (this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 14 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 16 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 18 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 20) && (this.agent.strengthStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.enduranceStatMod != 3 || this.agent.speedStatMod != 3))
+				if (this.agent.statusEffects.hasTrait("IncreaseStatEvery2Levels"))
 				{
-					string text;
-					bool flag;
-					do
+					Agent agent = this.agent;
+					if (this.agent.possessing || this.agent.transforming)
 					{
-						text = this.gc.Choose<string>("Strength", "Endurance", new string[] { "Accuracy", "Speed" });
-						flag = true;
-						if (text == "Strength" && this.agent.strengthStatMod == 3)
+						if (!this.gc.multiplayerMode)
 						{
-							flag = false;
-						}
-						else if (text == "Endurance" && this.agent.enduranceStatMod == 3)
-						{
-							flag = false;
-						}
-						else if (text == "Accuracy" && this.agent.accuracyStatMod == 3)
-						{
-							flag = false;
-						}
-						else if (text == "Speed" && this.agent.speedStatMod == 3)
-						{
-							flag = false;
-						}
-					}
-					while (!flag);
-					if (text != null)
-					{
-						if (!(text == "Strength"))
-						{
-							if (!(text == "Endurance"))
+							if (this.agent.isPlayer == 1)
 							{
-								if (!(text == "Accuracy"))
-								{
-									if (text == "Speed")
-									{
-										this.agent.SetSpeed(this.agent.speedStatMod + 1, true);
-										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
-									}
-								}
-								else
-								{
-									this.agent.SetAccuracy(this.agent.accuracyStatMod + 1, true);
-									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
-								}
+								agent = this.gc.backupAgent1;
 							}
-							else
+							if (this.agent.isPlayer == 2)
 							{
-								this.agent.SetEndurance(this.agent.enduranceStatMod + 1, true);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
+								agent = this.gc.backupAgent2;
+							}
+							if (this.agent.isPlayer == 3)
+							{
+								agent = this.gc.backupAgent3;
+							}
+							if (this.agent.isPlayer == 4)
+							{
+								agent = this.gc.backupAgent4;
 							}
 						}
 						else
 						{
-							this.agent.SetStrength(this.agent.strengthStatMod + 1, true);
-							this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
+							if (this.agent.playerColor == 1)
+							{
+								agent = this.gc.backupAgent1;
+							}
+							if (this.agent.playerColor == 2)
+							{
+								agent = this.gc.backupAgent2;
+							}
+							if (this.agent.playerColor == 3)
+							{
+								agent = this.gc.backupAgent3;
+							}
+							if (this.agent.playerColor == 4)
+							{
+								agent = this.gc.backupAgent4;
+							}
+						}
+					}
+					if ((this.gc.sessionData.skillLevel[this.agent.isPlayer] == 2 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 4 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 6 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 8 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 10 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 12 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 14 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 16 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 18 || this.gc.sessionData.skillLevel[this.agent.isPlayer] == 20) && (agent.strengthStatMod != 3 || agent.enduranceStatMod != 3 || agent.accuracyStatMod != 3 || agent.speedStatMod != 3))
+					{
+						string text;
+						bool flag;
+						do
+						{
+							text = this.gc.Choose<string>("Strength", "Endurance", new string[] { "Accuracy", "Speed" });
+							flag = true;
+							if (text == "Strength" && agent.strengthStatMod == 3)
+							{
+								flag = false;
+							}
+							else if (text == "Endurance" && agent.enduranceStatMod == 3)
+							{
+								flag = false;
+							}
+							else if (text == "Accuracy" && agent.accuracyStatMod == 3)
+							{
+								flag = false;
+							}
+							else if (text == "Speed" && agent.speedStatMod == 3)
+							{
+								flag = false;
+							}
+						}
+						while (!flag);
+						if (text != null)
+						{
+							if (!(text == "Strength"))
+							{
+								if (!(text == "Endurance"))
+								{
+									if (!(text == "Accuracy"))
+									{
+										if (text == "Speed")
+										{
+											agent.SetSpeed(agent.speedStatMod + 1, true);
+											this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", string.Empty);
+										}
+									}
+									else
+									{
+										agent.SetAccuracy(agent.accuracyStatMod + 1, true);
+										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", string.Empty);
+									}
+								}
+								else
+								{
+									agent.SetEndurance(agent.enduranceStatMod + 1, true);
+									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", string.Empty);
+								}
+							}
+							else
+							{
+								agent.SetStrength(agent.strengthStatMod + 1, true);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", string.Empty);
+							}
 						}
 					}
 				}

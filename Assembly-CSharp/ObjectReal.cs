@@ -1166,7 +1166,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (agent.gc.serverPlayer)
 		{
-			if (!agent.oma.superSpecialAbility && !agent.statusEffects.hasTrait("HackingMakesNoSound"))
+			if (!agent.oma.superSpecialAbility && !agent.statusEffects.hasTrait("HackingMakesNoSound") && !agent.gc.oneTimeVersion)
 			{
 				if (!agent.statusEffects.hasTrait("OperateSecretly"))
 				{
@@ -2730,7 +2730,12 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
-			if (!this.spawnedExplosion)
+			if (base.objectName == "Door")
+			{
+				Door door = (Door)this;
+				door.DoorDetonatorExplode();
+			}
+			else if (!this.spawnedExplosion)
 			{
 				this.spawnedExplosion = true;
 				if (!this.objectSprite.go.activeSelf)

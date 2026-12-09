@@ -63,7 +63,7 @@ public class GoalBattle : Goal
 					flag = true;
 				}
 			}
-			if (this.agent.combat.canTakeDrugs && this.agent.opponent != null && !this.agent.opponent.objectAgent)
+			if (this.agent.combat.canTakeDrugs && !this.gc.oneTimeVersion && this.agent.opponent != null && !this.agent.opponent.objectAgent)
 			{
 				this.timeInCombat++;
 				if (!this.agent.oma.combatTookDrugs && this.timeInCombat > this.takeDrugsThreshold)

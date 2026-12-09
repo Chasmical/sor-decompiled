@@ -448,6 +448,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public tk2dSpriteCollectionData itemSprites;
 
+	public tk2dSpriteCollectionData floorSprites;
+
 	private Color32 defaultColor;
 
 	private Color32 labColor;
@@ -3057,6 +3059,8 @@ public class SpawnerMain : MonoBehaviour
 		BombFalling bombFalling = this.bombFallingPrefab.Spawn(vector);
 		bombFalling.DoEnable();
 		bombFalling.tr.parent = this.bombsFallingTransform;
+		bombFalling.curPosition = vector;
+		bombFalling.objectName = "BombFalling";
 		Danger danger = this.SpawnDanger(bombFalling, "Major", "Huge");
 		bombFalling.danger = null;
 		danger.tr.position = bombFalling.tr.position;
@@ -3076,15 +3080,20 @@ public class SpawnerMain : MonoBehaviour
 		invItem.invItemName = itemName;
 		invItem.invItemCount = 1;
 		invItem.ItemSetup(false);
-		return this.SpawnItem(itemPos, invItem, false);
+		return this.SpawnItem(itemPos, invItem, false, null);
 	}
 
 	public Item SpawnItem(Vector3 itemPos, InvItem item)
 	{
-		return this.SpawnItem(itemPos, item, false);
+		return this.SpawnItem(itemPos, item, false, null);
 	}
 
 	public Item SpawnItem(Vector3 itemPos, InvItem item, bool actionsAfterDrop)
+	{
+		return this.SpawnItem(itemPos, item, actionsAfterDrop, null);
+	}
+
+	public Item SpawnItem(Vector3 itemPos, InvItem item, bool actionsAfterDrop, Agent owner)
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2;
@@ -3104,6 +3113,7 @@ public class SpawnerMain : MonoBehaviour
 		item2.itemName = item.invItemName;
 		item2.itemCount = item.invItemCount;
 		item2.objectName = item.invItemName;
+		item2.owner = owner;
 		if (item.contents.Count > 0)
 		{
 			item2.firstContents = item.contents[0];
@@ -3149,14 +3159,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_02DA;
+				goto IL_02E2;
 			}
 		}
 		component2.radius = 0.16f;
 		component2.offset = new Vector2(0f, 0f);
 		component3.radius = 0.32f;
 		component3.offset = new Vector2(0f, 0f);
-		IL_02DA:
+		IL_02E2:
 		if (actionsAfterDrop)
 		{
 			item2.ActionsAfterDrop();
@@ -3799,6 +3809,7 @@ public class SpawnerMain : MonoBehaviour
 		bool flag2 = false;
 		bool flag3 = false;
 		bool flag4 = false;
+		bool flag5 = false;
 		if (!playfieldObject.hasDanger || flag)
 		{
 			dangerStatus dangerStatus = dangerStatus.None;
@@ -3828,6 +3839,18 @@ public class SpawnerMain : MonoBehaviour
 				dangerStatus = dangerStatus.Major;
 				num = 0.02f;
 				flag4 = true;
+				if (playfieldObject.isItem)
+				{
+					if (playfieldObject.playfieldObjectItem.itemName == "TimeBomb")
+					{
+						flag2 = true;
+						flag5 = true;
+					}
+				}
+				else if (playfieldObject.objectName == "BombFalling")
+				{
+					flag2 = true;
+				}
 				break;
 			case "Gas":
 				dangerStatus = dangerStatus.Gas;
@@ -3985,9 +4008,13 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (flag2)
 			{
-				if (flag3 || flag4)
+				if ((flag3 || flag4) && !flag5)
 				{
 					danger2.GetComponent<Collider2D>().enabled = false;
+				}
+				else if (flag5)
+				{
+					danger2.GetComponent<Collider2D>().enabled = true;
 				}
 				this.gc.dangerListNoCollider.Add(danger2);
 			}
@@ -3999,35 +4026,35 @@ public class SpawnerMain : MonoBehaviour
 			{
 			case "Normal":
 				danger2.dangerRadius = 0.76f;
-				if (!flag2)
+				if (!flag2 || flag5)
 				{
 					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				}
 				break;
 			case "Medium":
 				danger2.dangerRadius = 1f;
-				if (!flag2)
+				if (!flag2 || flag5)
 				{
 					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				}
 				break;
 			case "Large":
 				danger2.dangerRadius = 1.6f;
-				if (!flag2)
+				if (!flag2 || flag5)
 				{
 					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				}
 				break;
 			case "Huge":
 				danger2.dangerRadius = 6f;
-				if (!flag2)
+				if (!flag2 || flag5)
 				{
 					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				}
 				break;
 			case "Spooked":
 				danger2.dangerRadius = 10.24f;
-				if (!flag2)
+				if (!flag2 || flag5)
 				{
 					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 				}
@@ -4133,6 +4160,10 @@ public class SpawnerMain : MonoBehaviour
 				if (danger2.item == null)
 				{
 					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				}
+				else if (danger2.item.itemName == "TimeBomb")
+				{
+					danger2.dangerHate = 0;
 				}
 				break;
 			case "Gas":

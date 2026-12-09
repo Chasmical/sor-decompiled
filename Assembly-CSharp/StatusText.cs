@@ -93,27 +93,35 @@ public class StatusText : MonoBehaviour
 		{
 			return;
 		}
-		Vector3 vector = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.12f + 0.52f * (float)this.textOffset + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), this.playfieldObject.tr.position.z);
+		Vector3 zero = Vector3.zero;
+		if (this.playfieldObject.objectSprite.tr.localScale.x > 1f)
+		{
+			zero = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 0.9f + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), this.playfieldObject.tr.position.z);
+		}
+		else
+		{
+			zero = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.12f + 0.52f * (float)this.textOffset + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), this.playfieldObject.tr.position.z);
+		}
 		if (this.gc.finishedLevel && (this.gc.coopMode || this.gc.fourPlayerMode) && this.playfieldObject.playfieldObjectAgent != null && this.playfieldObject.playfieldObjectAgent.isPlayer != 0)
 		{
 			if (this.playfieldObject.playfieldObjectAgent.isPlayer == 1)
 			{
-				vector = new Vector3(vector.x - 3f, vector.y, vector.z);
+				zero = new Vector3(zero.x - 3f, zero.y, zero.z);
 			}
 			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 2)
 			{
-				vector = new Vector3(vector.x + 3f, vector.y, vector.z);
+				zero = new Vector3(zero.x + 3f, zero.y, zero.z);
 			}
 			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 3)
 			{
-				vector = new Vector3(vector.x - 3f, vector.y - 6f, vector.z);
+				zero = new Vector3(zero.x - 3f, zero.y - 6f, zero.z);
 			}
 			else if (this.playfieldObject.playfieldObjectAgent.isPlayer == 4)
 			{
-				vector = new Vector3(vector.x + 3f, vector.y - 6f, vector.z);
+				zero = new Vector3(zero.x + 3f, zero.y - 6f, zero.z);
 			}
 		}
-		this.tr.position = vector;
+		this.tr.position = zero;
 		if (this.gc.fourPlayerMode && this.gc.splitScreen)
 		{
 			this.tr.localScale = new Vector3(0.8f, 0.8f, 1f);

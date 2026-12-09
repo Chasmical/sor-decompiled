@@ -128,6 +128,8 @@ public class GameController : MonoBehaviour
 
 	public bool agentPools;
 
+	public bool oneTimeVersion;
+
 	public bool level4Ready;
 
 	public bool level5Ready;
@@ -1163,13 +1165,13 @@ public class GameController : MonoBehaviour
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		if (this.levelEditing)
 		{
-			if (this.menuGUI.transform.Find("LevelEditor"))
+			if (this.mainGUI.transform.Find("LevelEditor"))
 			{
-				this.levelEditor = this.menuGUI.transform.Find("LevelEditor").GetComponent<LevelEditor>();
+				this.levelEditor = this.mainGUI.transform.Find("LevelEditor").GetComponent<LevelEditor>();
 			}
 			else
 			{
-				this.levelEditor = global::UnityEngine.Object.Instantiate<LevelEditor>(this.levelEditorPrefab, this.menuGUI.transform).GetComponent<LevelEditor>();
+				this.levelEditor = global::UnityEngine.Object.Instantiate<LevelEditor>(this.levelEditorPrefab, this.mainGUI.transform).GetComponent<LevelEditor>();
 			}
 			this.staticChunk = "TestChunk";
 		}
@@ -1177,7 +1179,14 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
-				this.menuGUI.transform.Find("LevelEditor").gameObject.SetActive(false);
+				this.mainGUI.transform.Find("LevelEditor").gameObject.SetActive(false);
+			}
+			catch
+			{
+			}
+			try
+			{
+				GameObject.Find("LevelEditorTileMaps").gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -1841,6 +1850,10 @@ public class GameController : MonoBehaviour
 		else if (!this.debugMode)
 		{
 			this.lightingType = "Full";
+		}
+		if (this.levelEditing)
+		{
+			this.lightingType = "None";
 		}
 	}
 
@@ -3590,7 +3603,12 @@ public class GameController : MonoBehaviour
 				}
 				break;
 			case 2:
-				if (flag)
+				if (this.oneTimeVersion)
+				{
+					this.floorNameNum = "3-1";
+					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+				}
+				else if (flag)
 				{
 					this.floorNameNum = "1-2";
 					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
@@ -3602,7 +3620,12 @@ public class GameController : MonoBehaviour
 				}
 				break;
 			case 3:
-				if (flag)
+				if (this.oneTimeVersion)
+				{
+					this.floorNameNum = "4-1";
+					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+				}
+				else if (flag)
 				{
 					this.floorNameNum = "2-1";
 					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";

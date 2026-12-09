@@ -2489,8 +2489,7 @@ public class InvDatabase : MonoBehaviour
 				vector = teleportingItemLocation;
 			}
 			Vector3 vector2 = new Vector3(vector.x + global::UnityEngine.Random.Range(0f, 0.08f), vector.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
-			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop);
-			item2.owner = base.GetComponent<Agent>();
+			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop, base.GetComponent<Agent>());
 			if (!actionsAfterDrop)
 			{
 				item2.SetCantPickUp(false);
@@ -2561,8 +2560,7 @@ public class InvDatabase : MonoBehaviour
 				vector = teleportingItemLocation;
 			}
 			Vector3 vector2 = new Vector3(vector.x + global::UnityEngine.Random.Range(0f, 0.08f), vector.y + global::UnityEngine.Random.Range(0f, 0.08f), this.tr.position.z);
-			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop);
-			item2.owner = base.GetComponent<Agent>();
+			item2 = this.gc.spawnerMain.SpawnItem(vector2, item, actionsAfterDrop, base.GetComponent<Agent>());
 			if (!actionsAfterDrop)
 			{
 				item2.SetCantPickUp(false);
@@ -4694,18 +4692,34 @@ public class InvDatabase : MonoBehaviour
 						foreach (InvItem invItem6 in list)
 						{
 							int num5 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
-							if (this.agent.health <= this.agent.healthMax - (float)num5)
+							bool flag2 = false;
+							if (num == num5 && num != 0)
 							{
-								if (num5 > num)
+								if (invItem6.Categories.Contains("Alcohol"))
 								{
-									invItem2 = invItem6;
-									num = num5;
+									flag2 = true;
+								}
+								if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
+								{
+									invItem2 = null;
+									num = 0;
 								}
 							}
-							else if (num5 < num2)
+							if (!flag2)
 							{
-								invItem3 = invItem6;
-								num2 = num5;
+								if (this.agent.health <= this.agent.healthMax - (float)num5)
+								{
+									if (num5 > num)
+									{
+										invItem2 = invItem6;
+										num = num5;
+									}
+								}
+								else if (num5 < num2)
+								{
+									invItem3 = invItem6;
+									num2 = num5;
+								}
 							}
 						}
 					}
@@ -4714,10 +4728,26 @@ public class InvDatabase : MonoBehaviour
 						foreach (InvItem invItem7 in list)
 						{
 							int num6 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
-							if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num)
+							bool flag3 = false;
+							if (num == num6 && num != 0)
 							{
-								invItem2 = invItem7;
-								num = num6;
+								if (invItem7.Categories.Contains("Alcohol"))
+								{
+									flag3 = true;
+								}
+								if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
+								{
+									invItem2 = null;
+									num = 0;
+								}
+							}
+							if (!flag3)
+							{
+								if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num)
+								{
+									invItem2 = invItem7;
+									num = num6;
+								}
 							}
 						}
 					}

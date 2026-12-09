@@ -259,7 +259,7 @@ public class LevelFeelings : MonoBehaviour
 	{
 		try
 		{
-			if (!this.gc.challenges.Contains("NoLevelFeelings") && !this.CanceledAllLevelFeelings())
+			if (!this.gc.challenges.Contains("NoLevelFeelings") && !this.CanceledAllLevelFeelings() && !this.gc.oneTimeVersion)
 			{
 				if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
 				{

@@ -1775,7 +1775,7 @@ public class Movement : MonoBehaviour
 			this.gc.audioHandler.StopOnClients(this.agent, "ChargePrepare");
 			this.agent.go.layer = 20;
 			this.agent.wallDestroyDetector.DisableIfPossible();
-			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector());
+			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector(true));
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 			{
 				this.stopChargingFailSafeCoroutine = base.StartCoroutine(this.StopChargingFailSafe());

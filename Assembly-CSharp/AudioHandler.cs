@@ -880,6 +880,17 @@ public class AudioHandler : MonoBehaviour
 		{
 			curTrack = this.gc.sessionDataBig.curLevel;
 		}
+		if (this.gc.oneTimeVersion)
+		{
+			if (this.gc.sessionDataBig.curLevel == 2)
+			{
+				curTrack = 7;
+			}
+			else if (this.gc.sessionDataBig.curLevel == 3)
+			{
+				curTrack = 10;
+			}
+		}
 		if (!this.readInFiles || this.readInFiles)
 		{
 			if (this.gc.demoMode)

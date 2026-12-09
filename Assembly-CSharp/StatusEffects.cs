@@ -321,20 +321,23 @@ public class StatusEffects : MonoBehaviour
 							}
 						}
 					}
-					if (this.hasTrait("ChanceAttacksDoZeroDamage2"))
+					if (!this.agent.suicided)
 					{
-						int num3 = this.agent.DetermineLuck(10, "ChanceAttacksDoZeroDamage", true);
-						if (this.gc.percentChance(num3))
+						if (this.hasTrait("ChanceAttacksDoZeroDamage2"))
 						{
-							healthNum = 0f;
+							int num3 = this.agent.DetermineLuck(10, "ChanceAttacksDoZeroDamage", true);
+							if (this.gc.percentChance(num3))
+							{
+								healthNum = 0f;
+							}
 						}
-					}
-					else if (this.hasTrait("ChanceAttacksDoZeroDamage"))
-					{
-						int num4 = this.agent.DetermineLuck(5, "ChanceAttacksDoZeroDamage", true);
-						if (this.gc.percentChance(num4))
+						else if (this.hasTrait("ChanceAttacksDoZeroDamage"))
 						{
-							healthNum = 0f;
+							int num4 = this.agent.DetermineLuck(5, "ChanceAttacksDoZeroDamage", true);
+							if (this.gc.percentChance(num4))
+							{
+								healthNum = 0f;
+							}
 						}
 					}
 					if (this.gc.serverPlayer)
@@ -1837,6 +1840,11 @@ public class StatusEffects : MonoBehaviour
 			this.agent.gun.thrownItemTarget.SetActive(false);
 		}
 		if (this.agent.inventory.equippedArmorHead != null && this.agent.zombified && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+		{
+			this.agent.resurrect = false;
+			this.agent.zombified = false;
+		}
+		if (this.agent.oma.secretShapeShifter)
 		{
 			this.agent.resurrect = false;
 			this.agent.zombified = false;
@@ -4714,7 +4722,7 @@ public class StatusEffects : MonoBehaviour
 			List<Trait> list = new List<Trait>();
 			foreach (Trait trait in this.TraitList)
 			{
-				if (!trait.addedInGame)
+				if (!trait.addedInGame && trait.traitName != "IncreaseStatEvery2Levels")
 				{
 					list.Add(trait);
 				}
@@ -4743,9 +4751,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.dontHate = false;
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapA9 == null)
+			if (StatusEffects.<>f__switch$mapAF == null)
 			{
-				StatusEffects.<>f__switch$mapA9 = new Dictionary<string, int>(35)
+				StatusEffects.<>f__switch$mapAF = new Dictionary<string, int>(35)
 				{
 					{ "Accurate", 0 },
 					{ "AlwaysCrit", 1 },
@@ -4785,7 +4793,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapA9.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapAF.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -6166,6 +6174,15 @@ public class StatusEffects : MonoBehaviour
 	public IEnumerator AddStatusEffectDelayed(string myStatusEffect, Agent myAgent)
 	{
 		yield return new WaitForSeconds(5f);
+		if (this.agent.fellInHole || this.agent.teleporting)
+		{
+			while (this.agent.fellInHole || this.agent.teleporting)
+			{
+				yield return null;
+			}
+			yield return null;
+			yield return null;
+		}
 		if (!this.agent.dead)
 		{
 			string text = this.AddStatusEffectSpecial(myStatusEffect, myAgent, myAgent, false);
@@ -9971,7 +9988,7 @@ public class StatusEffects : MonoBehaviour
 							}
 							if (!(specialAbility == "Toss"))
 							{
-								goto IL_0DBA;
+								goto IL_0DCA;
 							}
 							try
 							{
@@ -10015,7 +10032,7 @@ public class StatusEffects : MonoBehaviour
 									if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
 									{
 										Agent agent3 = this.agent.interactionHelper.TriggerList[k].GetComponent<ObjectSprite>().agent;
-										if (!agent3.dead && !agent3.ghost && !this.agent.ghost && !agent3.hologram && (!(agent3.mostRecentGoal == "Battle") || !(agent3.opponent == this.agent)) && agent3.isPlayer == 0 && !agent3.enforcer && !agent3.inhuman && !agent3.zombified && !agent3.melee.attackAnimPlaying && !agent3.statusEffects.hasStatusEffect("Invincible") && !agent3.hasGettingBitByAgent && !agent3.hasGettingArrestedByAgent && this.agent.movement.HasLOSObject(agent3, "360", false, true) && agent3.go.activeSelf)
+										if (!agent3.dead && !agent3.ghost && !this.agent.ghost && !agent3.hologram && (!(agent3.mostRecentGoal == "Battle") || !(agent3.opponent == this.agent)) && agent3.isPlayer == 0 && (!agent3.enforcer || !this.hasTrait("TheLaw")) && !agent3.inhuman && !agent3.zombified && !agent3.melee.attackAnimPlaying && !agent3.statusEffects.hasStatusEffect("Invincible") && !agent3.hasGettingBitByAgent && !agent3.hasGettingArrestedByAgent && this.agent.movement.HasLOSObject(agent3, "360", false, true) && agent3.go.activeSelf)
 										{
 											string rel2 = agent3.relationships.GetRel(this.agent);
 											float num5 = Vector2.Distance(this.agent.tr.position, agent3.tr.position);
@@ -10149,7 +10166,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			return null;
 		}
-		IL_0DBA:
+		IL_0DCA:
 		return null;
 	}
 
@@ -10181,7 +10198,7 @@ public class StatusEffects : MonoBehaviour
 					case "Bite":
 					{
 						bool flag = false;
-						if (this.agent.health < this.agent.healthMax)
+						if (this.agent.health < this.agent.healthMax || this.agent.oma.superSpecialAbility || this.hasTrait("BiteFullHealth"))
 						{
 							if (this.agent.bitingAgent == null && this.CanShowSpecialAbilityIndicator())
 							{

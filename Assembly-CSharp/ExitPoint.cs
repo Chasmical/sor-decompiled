@@ -90,7 +90,7 @@ public class ExitPoint : ObjectReal
 
 	public bool DetermineIfCanExit()
 	{
-		return this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox");
+		return this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox") || this.gc.oneTimeVersion;
 	}
 
 	public void TryToExit(Agent myAgent)

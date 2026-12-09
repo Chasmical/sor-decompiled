@@ -523,6 +523,10 @@ public class LoadLevel : MonoBehaviour
 		else
 		{
 			this.randomSeedNum++;
+			if (this.gc.oneTimeVersion)
+			{
+				this.randomSeedNum++;
+			}
 			Debug.Log("Letter Seed: " + this.randomSeedLetter);
 			Debug.Log("Num Seed: " + this.randomSeedNum);
 			global::UnityEngine.Random.InitState(this.randomSeedNum);
@@ -838,94 +842,97 @@ public class LoadLevel : MonoBehaviour
 				}
 				Chunk chunk = null;
 				GameObject gameObject2 = null;
-				if (this.gc.basicSpawns)
+				if (!this.gc.levelEditing)
 				{
-					ChunkData chunkData = null;
-					for (int num6 = 0; num6 < this.chunkListBasic.Count; num6++)
+					if (this.gc.basicSpawns)
 					{
-						if (this.chunkListBasic[num6].chunkName == this.gc.staticChunk)
+						ChunkData chunkData = null;
+						for (int num6 = 0; num6 < this.chunkListBasic.Count; num6++)
 						{
-							chunkData = this.chunkListBasic[num6];
-							break;
+							if (this.chunkListBasic[num6].chunkName == this.gc.staticChunk)
+							{
+								chunkData = this.chunkListBasic[num6];
+								break;
+							}
+						}
+						gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
+						Chunk component = gameObject2.GetComponent<Chunk>();
+						gameObject2.name = chunkData.chunkName;
+						component.shape = chunkData.shape;
+						component.description = chunkData.description;
+						component.functionType = chunkData.functionType;
+						component.spawnerList = chunkData.spawnerList;
+						chunk = component;
+						for (int num7 = 0; num7 < component.spawnerList.Count; num7++)
+						{
+							SpawnerBasic spawnerBasic = new SpawnerBasic();
+							this.gc.readChunks.CopySpawnerData(component.spawnerList[num7], spawnerBasic);
+							spawnerBasic.spawnerID = this.gc.spawnerCount++;
+							this.gc.spawnerBasicList.Add(spawnerBasic);
+							this.gc.loadLevel.spawnersBasic.Add(spawnerBasic);
+							spawnerBasic.startingChunk = 0;
+							spawnerBasic.startingChunkReal = chunk;
 						}
 					}
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.readChunks.chunkPrefab, base.transform.position, base.transform.rotation);
-					Chunk component = gameObject2.GetComponent<Chunk>();
-					gameObject2.name = chunkData.chunkName;
-					component.shape = chunkData.shape;
-					component.description = chunkData.description;
-					component.functionType = chunkData.functionType;
-					component.spawnerList = chunkData.spawnerList;
-					chunk = component;
-					for (int num7 = 0; num7 < component.spawnerList.Count; num7++)
+					else
 					{
-						SpawnerBasic spawnerBasic = new SpawnerBasic();
-						this.gc.readChunks.CopySpawnerData(component.spawnerList[num7], spawnerBasic);
-						spawnerBasic.spawnerID = this.gc.spawnerCount++;
-						this.gc.spawnerBasicList.Add(spawnerBasic);
-						this.gc.loadLevel.spawnersBasic.Add(spawnerBasic);
-						spawnerBasic.startingChunk = 0;
-						spawnerBasic.startingChunkReal = chunk;
+						gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, base.transform.position, base.transform.rotation);
+						chunk = gameObject2.GetComponent<Chunk>();
 					}
-				}
-				else
-				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, base.transform.position, base.transform.rotation);
-					chunk = gameObject2.GetComponent<Chunk>();
-				}
-				if (gameObject2.name.Contains("Long") || gameObject2.name.Contains("Huge"))
-				{
-					gameObject2.transform.position = new Vector2(13.76f, 13.76f);
-				}
-				else
-				{
-					gameObject2.transform.position = new Vector2(9.6f + this.halfTileSize, 5.44f);
-				}
-				gameObject2.name = "ChunkStatic";
-				gameObject2.transform.SetParent(this.gc.chunksNest.transform);
-				gameObject2.transform.localScale = new Vector3(0.01f, 0.01f, 1f);
-				this.staticChunk = gameObject2.GetComponent<Chunk>();
-				IEnumerator enumerator4 = gameObject2.transform.GetEnumerator();
-				try
-				{
-					while (enumerator4.MoveNext())
+					if (gameObject2.name.Contains("Long") || gameObject2.name.Contains("Huge"))
 					{
-						object obj3 = enumerator4.Current;
-						Transform transform3 = (Transform)obj3;
-						if (transform3.GetComponent<Scenario>())
+						gameObject2.transform.position = new Vector2(13.76f, 13.76f);
+					}
+					else
+					{
+						gameObject2.transform.position = new Vector2(9.6f + this.halfTileSize, 5.44f);
+					}
+					gameObject2.name = "ChunkStatic";
+					gameObject2.transform.SetParent(this.gc.chunksNest.transform);
+					gameObject2.transform.localScale = new Vector3(0.01f, 0.01f, 1f);
+					this.staticChunk = gameObject2.GetComponent<Chunk>();
+					IEnumerator enumerator4 = gameObject2.transform.GetEnumerator();
+					try
+					{
+						while (enumerator4.MoveNext())
 						{
-							transform3.gameObject.SetActive(true);
+							object obj3 = enumerator4.Current;
+							Transform transform3 = (Transform)obj3;
+							if (transform3.GetComponent<Scenario>())
+							{
+								transform3.gameObject.SetActive(true);
+							}
 						}
 					}
-				}
-				finally
-				{
-					IDisposable disposable3;
-					if ((disposable3 = enumerator4 as IDisposable) != null)
+					finally
 					{
-						disposable3.Dispose();
+						IDisposable disposable3;
+						if ((disposable3 = enumerator4 as IDisposable) != null)
+						{
+							disposable3.Dispose();
+						}
 					}
-				}
-				chunk.chunkID = 0;
-				chunk.chunkX = 1;
-				chunk.chunkY = 1;
-				int num8 = this.gc.Choose<int>(0, 1, new int[0]);
-				string text3 = this.gc.Choose<string>("Normal", "Reverse", new string[0]);
-				string text4 = this.gc.Choose<string>("Normal", "Reverse", new string[0]);
-				if (num8 == 1)
-				{
-					gameObject2.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
-					chunk.chunkRotate = num8;
-				}
-				if (text3 == "Reverse")
-				{
-					gameObject2.transform.localScale = new Vector3(-0.01f, 0.01f, 1f);
-					chunk.chunkDirX = text3;
-				}
-				if (text4 == "Reverse")
-				{
-					gameObject2.transform.localScale = new Vector3(gameObject2.transform.localScale.x, -0.01f, 1f);
-					chunk.chunkDirY = text4;
+					chunk.chunkID = 0;
+					chunk.chunkX = 1;
+					chunk.chunkY = 1;
+					int num8 = this.gc.Choose<int>(0, 1, new int[0]);
+					string text3 = this.gc.Choose<string>("Normal", "Reverse", new string[0]);
+					string text4 = this.gc.Choose<string>("Normal", "Reverse", new string[0]);
+					if (num8 == 1)
+					{
+						gameObject2.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
+						chunk.chunkRotate = num8;
+					}
+					if (text3 == "Reverse")
+					{
+						gameObject2.transform.localScale = new Vector3(-0.01f, 0.01f, 1f);
+						chunk.chunkDirX = text3;
+					}
+					if (text4 == "Reverse")
+					{
+						gameObject2.transform.localScale = new Vector3(gameObject2.transform.localScale.x, -0.01f, 1f);
+						chunk.chunkDirY = text4;
+					}
 				}
 				base.StartCoroutine(this.FillFloors());
 			}
@@ -1952,6 +1959,17 @@ public class LoadLevel : MonoBehaviour
 			{
 			}
 		}
+		if (this.gc.oneTimeVersion)
+		{
+			if (this.gc.sessionDataBig.curLevelEndless == 2)
+			{
+				this.gc.levelTheme = 2;
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 3)
+			{
+				this.gc.levelTheme = 3;
+			}
+		}
 		this.SetNormalLighting();
 		Debug.Log("Set Level Theme: " + this.gc.levelTheme);
 	}
@@ -2894,7 +2912,14 @@ public class LoadLevel : MonoBehaviour
 								if (findingFactoryLake)
 								{
 									water.factory = factoryChunk;
-									water.SpreadPoisonWait(this.gc.playerAgent.statusEffects.ChooseRandomStatusEffectLake());
+									if (this.gc.oneTimeVersion)
+									{
+										water.SpreadPoisonWait("Giant");
+									}
+									else
+									{
+										water.SpreadPoisonWait(this.gc.playerAgent.statusEffects.ChooseRandomStatusEffectLake());
+									}
 								}
 							}
 							if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
@@ -6203,7 +6228,7 @@ public class LoadLevel : MonoBehaviour
 			for (int num14 = 0; num14 < this.gc.agentList.Count; num14++)
 			{
 				Agent agent13 = this.gc.agentList[num14];
-				if (this.gc.percentChance(1) && this.gc.serverPlayer && agent13.isPlayer == 0 && !agent13.oma.secretWerewolf && !agent13.inhuman && !agent13.ghost && !agent13.objectAgent && !agent13.warZoneAgent && agent13.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && !agent13.statusEffects.hasSpecialAbility("Possess") && this.gc.levelType != "HomeBase" && !agent13.wasPossessed && !agent13.usesNewHead && !this.gc.loadLevel.shapeshifterSpawned && this.gc.percentChance(50))
+				if (this.gc.percentChance(1) && this.gc.serverPlayer && agent13.isPlayer == 0 && !agent13.oma.secretWerewolf && !agent13.inhuman && !agent13.ghost && !agent13.objectAgent && !agent13.warZoneAgent && agent13.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && !agent13.statusEffects.hasSpecialAbility("Possess") && this.gc.levelType != "HomeBase" && !agent13.wasPossessed && !agent13.usesNewHead && !this.gc.loadLevel.shapeshifterSpawned && !this.gc.oneTimeVersion && this.gc.percentChance(50))
 				{
 					agent13.secretShapeShifter = true;
 					agent13.oma.secretShapeShifter = true;
@@ -6881,7 +6906,7 @@ public class LoadLevel : MonoBehaviour
 
 	public bool WaterToIce()
 	{
-		return (!this.quickGame && (this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 11 || this.gc.sessionDataBig.curLevel == 14)) || (this.quickGame && (this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10)) || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2);
+		return !this.gc.oneTimeVersion && ((!this.quickGame && (this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 11 || this.gc.sessionDataBig.curLevel == 14)) || (this.quickGame && (this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10)) || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2));
 	}
 
 	public void HomeBaseAgentSpawns()
@@ -7430,6 +7455,18 @@ public class LoadLevel : MonoBehaviour
 			if (this.gc.levelTheme == 5)
 			{
 				this.levelSizeMax = 30;
+			}
+			if (this.gc.oneTimeVersion)
+			{
+				if (this.gc.levelTheme == 3)
+				{
+					this.levelSizeMax = 50;
+				}
+				else
+				{
+					this.levelSizeMax = 30;
+				}
+				this.gc.quests.questTriesTotal = 4;
 			}
 			if (this.gc.arcadeMode && this.gc.quests.questTriesTotal == 4)
 			{

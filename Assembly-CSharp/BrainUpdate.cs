@@ -601,13 +601,20 @@ public class BrainUpdate : MonoBehaviour
 										for (int num4 = 0; num4 < deadAgentList.Count; num4++)
 										{
 											Agent agent6 = deadAgentList[num4];
-											if (agent6.dead && !agent6.resurrect && !agent6.ghost && !agent6.disappeared && !agent6.inhuman && !agent6.cantCannibalize && !agent6.hasGettingBitByAgent && this.agent.prisoner == agent6.prisoner && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent6.curTileData.chunkID) && (!(agent6.agentName == "Cannibal") || !agent6.KnockedOut()) && !agent6.arrested && !agent6.invisible && this.agent.curPosX - 5f < agent6.curPosX && this.agent.curPosX + 5f > agent6.curPosX && this.agent.curPosY - 5f < agent6.curPosY && this.agent.curPosY + 5f > agent6.curPosY && this.agent.movement.HasLOSAgent(agent6) && agent6.fire == null)
+											try
 											{
-												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
-												this.agent.SetDefaultGoal("Cannibalize");
-												this.agent.SetCannibalizingTarget(agent6);
-												this.agent.losCheckAtIntervals = false;
-												break;
+												if (agent6.dead && !agent6.resurrect && !agent6.ghost && !agent6.disappeared && !agent6.inhuman && !agent6.cantCannibalize && !agent6.hasGettingBitByAgent && this.agent.prisoner == agent6.prisoner && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent6.curTileData.chunkID) && (!(agent6.agentName == "Cannibal") || !agent6.KnockedOut()) && !agent6.arrested && !agent6.invisible && this.agent.curPosX - 5f < agent6.curPosX && this.agent.curPosX + 5f > agent6.curPosX && this.agent.curPosY - 5f < agent6.curPosY && this.agent.curPosY + 5f > agent6.curPosY && this.agent.movement.HasLOSAgent(agent6) && agent6.fire == null)
+												{
+													this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
+													this.agent.SetDefaultGoal("Cannibalize");
+													this.agent.SetCannibalizingTarget(agent6);
+													this.agent.losCheckAtIntervals = false;
+													break;
+												}
+											}
+											catch
+											{
+												Debug.LogError(string.Concat(new object[] { "Cannibalize Error: ", this.agent, " - ", agent6 }));
 											}
 										}
 									}
@@ -2229,7 +2236,7 @@ public class BrainUpdate : MonoBehaviour
 			if (this.brain.Goals[0].goalCode == goalType.FleeDanger)
 			{
 				GoalFleeDanger goalFleeDanger = (GoalFleeDanger)this.brain.Goals[0];
-				if ((goalFleeDanger.dangerTypeCode == dangerStatus.Minor || goalFleeDanger.dangerTypeCode == dangerStatus.MajorMinor) && Vector2.Distance(this.agent.curPosition, goalFleeDanger.dangerPos) < 21.6f)
+				if ((goalFleeDanger.dangerTypeCode == dangerStatus.Minor || goalFleeDanger.dangerTypeCode == dangerStatus.MajorMinor || goalFleeDanger.dangerTypeCode == dangerStatus.Major) && Vector2.Distance(this.agent.curPosition, goalFleeDanger.dangerPos) < 21.6f)
 				{
 					bool flag5 = false;
 					bool flag6 = false;
@@ -3553,7 +3560,7 @@ public class BrainUpdate : MonoBehaviour
 		case goalType.Flee:
 			if (goalType != this.brain.Goals[0].goalCode)
 			{
-				if (this.agent.mostRecentGoalCode != goalType.Flee && this.agent.isPlayer == 0 && !this.tempGoalFlee.fleeingAgent.objectAgent && this.agent.SayDialogue("FleeBattle") == string.Empty)
+				if (this.agent.mostRecentGoalCode != goalType.Flee && this.agent.isPlayer == 0 && !this.tempGoalFlee.fleeingAgent.objectAgent && !this.agent.hasStealingFromAgent && this.agent.SayDialogue("FleeBattle") == string.Empty)
 				{
 					this.agent.Say(string.Empty);
 				}

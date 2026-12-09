@@ -2758,6 +2758,10 @@ public class TileInfo : MonoBehaviour
 				}
 				if (tileData.prison > 0)
 				{
+					if (objectReal.objectName == "Door")
+					{
+						Debug.Log(string.Concat(new object[] { "Set Door Prison: ", objectReal, " - ", tileData.prison }));
+					}
 					objectReal.prisonObject = tileData.prison;
 				}
 			}
@@ -2786,6 +2790,7 @@ public class TileInfo : MonoBehaviour
 				TileData tileData3 = this.tileArray[num5, num6];
 				if (tileData3.prison > 0)
 				{
+					Debug.Log(string.Concat(new object[] { "Set Agent Prisoner: ", agent, " - ", tileData3.prison }));
 					agent.prisoner = tileData3.prison;
 				}
 			}

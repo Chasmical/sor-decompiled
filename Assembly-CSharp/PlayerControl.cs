@@ -2297,7 +2297,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.pressedTeleportToObjective = true;
 						}
-						if (this.gc.debugControls)
+						if (this.gc.debugControls && !this.gc.levelEditing)
 						{
 							if (Input.GetButtonDown("Teleport"))
 							{

@@ -35,6 +35,16 @@ public class WallDestroyDetector : MonoBehaviour
 
 	public List<ObjectReal> destroyedObjects = new List<ObjectReal>();
 
+	public float revertingMagnitude;
+
+	public Vector2 agentPosColliding;
+
+	public TileData wallColliding;
+
+	public bool tilesDestroyed;
+
+	public Collider2D wallCollider;
+
 	public LayerMask myLayerMask;
 
 	public void RevertAllVars()
@@ -48,6 +58,11 @@ public class WallDestroyDetector : MonoBehaviour
 		this.previousPreviousMagnitude = -1f;
 		this.curFrameCount = 0;
 		this.destroyedObjects.Clear();
+		this.revertingMagnitude = 0f;
+		this.agentPosColliding = Vector2.zero;
+		this.wallColliding = null;
+		this.tilesDestroyed = false;
+		this.wallCollider = null;
 	}
 
 	private void Awake()
@@ -145,6 +160,10 @@ public class WallDestroyDetector : MonoBehaviour
 						this.previousMagnitude = magnitude;
 					}
 				}
+				if (this.revertingMagnitude > magnitude)
+				{
+					magnitude = this.revertingMagnitude;
+				}
 				this.SetBreakModifier(magnitude);
 				if (this.gc.serverPlayer || this.agent.isPlayer == 0)
 				{
@@ -164,6 +183,7 @@ public class WallDestroyDetector : MonoBehaviour
 							GameObject gameObject = other.gameObject;
 							Door.freerAgent = this.agent.lastHitByAgent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, Vector3.zero, true, this.agent.lastHitByAgent, false, true, false, this.agent);
+							this.tilesDestroyed = true;
 							this.gc.audioHandler.Play(this.agent, "WallDestroy");
 							if (tileData.wallMaterial == wallMaterialType.Glass)
 							{
@@ -201,7 +221,7 @@ public class WallDestroyDetector : MonoBehaviour
 								this.wallsStop = true;
 								this.agent.go.layer = 20;
 								this.DisableIfPossible();
-								base.StartCoroutine(this.RevertWallDestroyDetector());
+								base.StartCoroutine(this.RevertWallDestroyDetector(true));
 							}
 						}
 					}
@@ -216,7 +236,7 @@ public class WallDestroyDetector : MonoBehaviour
 							this.wallsStop = true;
 							this.agent.go.layer = 20;
 							this.DisableIfPossible();
-							base.StartCoroutine(this.RevertWallDestroyDetector());
+							base.StartCoroutine(this.RevertWallDestroyDetector(false));
 							if (this.agent.chargingForward)
 							{
 								this.agent.movement.StopChargingForward();
@@ -340,7 +360,7 @@ public class WallDestroyDetector : MonoBehaviour
 					this.wallsStop = true;
 					this.agent.go.layer = 20;
 					this.DisableIfPossible();
-					base.StartCoroutine(this.RevertWallDestroyDetector());
+					base.StartCoroutine(this.RevertWallDestroyDetector(false));
 					if (this.agent.chargingForward)
 					{
 						this.agent.movement.StopChargingForward();
@@ -360,7 +380,7 @@ public class WallDestroyDetector : MonoBehaviour
 			{
 				this.agent.go.layer = 20;
 				this.DisableIfPossible();
-				base.StartCoroutine(this.RevertWallDestroyDetector());
+				base.StartCoroutine(this.RevertWallDestroyDetector(true));
 				this.agent.movement.StopChargingForward();
 			}
 		}
@@ -375,25 +395,53 @@ public class WallDestroyDetector : MonoBehaviour
 
 	public void DisableIfPossible()
 	{
-		if (!this.agent.chargingForward && this.agent.agentSpriteTransform.localScale.x <= 1f)
-		{
-			this.circleCollider.enabled = false;
-			this.rb.simulated = false;
-			this.rb.Sleep();
-			if (!this.agent.bouncy && !this.agent.arenaFighting)
-			{
-				this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
-			}
-		}
 	}
 
-	public IEnumerator RevertWallDestroyDetector()
+	public IEnumerator RevertWallDestroyDetector(bool isImmediate)
 	{
-		yield return null;
-		yield return null;
-		this.previousMagnitude = -1f;
-		this.previousPreviousMagnitude = -1f;
-		this.mySmallerDetectorCollider.enabled = false;
+		if (this.revertingMagnitude == 0f)
+		{
+			if (this.previousPreviousMagnitude > this.previousMagnitude)
+			{
+				this.revertingMagnitude = this.previousPreviousMagnitude;
+			}
+			else
+			{
+				this.revertingMagnitude = this.previousMagnitude;
+			}
+			if (this.agent.rb.velocity.magnitude > this.revertingMagnitude)
+			{
+				this.revertingMagnitude = this.agent.rb.velocity.magnitude;
+			}
+			if (!isImmediate)
+			{
+				yield return null;
+				yield return null;
+			}
+			this.revertingMagnitude = 0f;
+			this.agentPosColliding = Vector2.zero;
+			this.wallColliding = null;
+			this.tilesDestroyed = false;
+			this.wallCollider = null;
+			if (!this.agent.chargingForward && this.agent.agentSpriteTransform.localScale.x <= 1f)
+			{
+				this.circleCollider.enabled = false;
+				this.rb.simulated = false;
+				this.rb.Sleep();
+				if (!this.agent.bouncy && !this.agent.arenaFighting)
+				{
+					this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+				}
+			}
+			if (isImmediate)
+			{
+				yield return null;
+				yield return null;
+			}
+			this.previousMagnitude = -1f;
+			this.previousPreviousMagnitude = -1f;
+			this.mySmallerDetectorCollider.enabled = false;
+		}
 		yield break;
 	}
 }

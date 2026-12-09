@@ -300,22 +300,5 @@ public class LockdownWall : ObjectReal
 		this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
 		this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
 		base.DestroyMe(damagerObject);
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
-		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "Door")
-			{
-				Door door = (Door)objectReal;
-				if (door.locked && door.prisonDoor == base.prisonObject && door.startingChunk == base.startingChunk)
-				{
-					if (door.prisonObject > 0 && !door.prisonWallDown)
-					{
-						Door.freerAgent = this.lastHitByAgent;
-						door.FreeFromPrison("Wall");
-					}
-					door.prisonWallDown = true;
-				}
-			}
-		}
 	}
 }

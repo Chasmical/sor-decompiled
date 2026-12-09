@@ -541,17 +541,33 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdSetStrength;
 
+	private static int kRpcRpcSetStrengthBackup;
+
+	private static int kCmdCmdSetStrengthBackup;
+
 	private static int kRpcRpcSetAccuracy;
 
 	private static int kCmdCmdSetAccuracy;
+
+	private static int kRpcRpcSetAccuracyBackup;
+
+	private static int kCmdCmdSetAccuracyBackup;
 
 	private static int kRpcRpcSetEndurance;
 
 	private static int kCmdCmdSetEndurance;
 
+	private static int kRpcRpcSetEnduranceBackup;
+
+	private static int kCmdCmdSetEnduranceBackup;
+
 	private static int kRpcRpcSetSpeed;
 
 	private static int kCmdCmdSetSpeed;
+
+	private static int kRpcRpcSetSpeedBackup;
+
+	private static int kCmdCmdSetSpeedBackup;
 
 	private static int kCmdCmdChangeHealth;
 
@@ -5434,13 +5450,34 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void SetStrength(int strengthNum)
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.multiplayerMode)
 		{
-			this.CallRpcSetStrength(strengthNum);
-		}
-		else
-		{
-			this.CallCmdSetStrength(strengthNum);
+			if (this.agent.isBackup)
+			{
+				try
+				{
+					Agent fromBackupAgent = this.GetFromBackupAgent();
+					if (this.gc.serverPlayer)
+					{
+						fromBackupAgent.objectMult.CallRpcSetStrengthBackup(strengthNum);
+					}
+					else
+					{
+						fromBackupAgent.objectMult.CallCmdSetStrengthBackup(strengthNum);
+					}
+				}
+				catch
+				{
+				}
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.CallRpcSetStrength(strengthNum);
+			}
+			else
+			{
+				this.CallCmdSetStrength(strengthNum);
+			}
 		}
 	}
 
@@ -5460,15 +5497,66 @@ public class ObjectMult : ObjectMultPlayfield
 		this.CallRpcSetStrength(strengthNum);
 	}
 
+	[ClientRpc]
+	public void RpcSetStrengthBackup(int strengthNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			try
+			{
+				Agent backupAgent = this.GetBackupAgent();
+				backupAgent.SetStrength(strengthNum);
+			}
+			catch
+			{
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSetStrengthBackup(int strengthNum)
+	{
+		try
+		{
+			Agent backupAgent = this.GetBackupAgent();
+			backupAgent.SetStrength(strengthNum);
+			this.CallRpcSetStrengthBackup(strengthNum);
+		}
+		catch
+		{
+		}
+	}
+
 	public void SetAccuracy(int accuracyNum)
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.multiplayerMode)
 		{
-			this.CallRpcSetAccuracy(accuracyNum);
-		}
-		else
-		{
-			this.CallCmdSetAccuracy(accuracyNum);
+			if (this.agent.isBackup)
+			{
+				try
+				{
+					Agent fromBackupAgent = this.GetFromBackupAgent();
+					if (this.gc.serverPlayer)
+					{
+						fromBackupAgent.objectMult.CallRpcSetAccuracyBackup(accuracyNum);
+					}
+					else
+					{
+						fromBackupAgent.objectMult.CallCmdSetAccuracyBackup(accuracyNum);
+					}
+				}
+				catch
+				{
+				}
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.CallRpcSetAccuracy(accuracyNum);
+			}
+			else
+			{
+				this.CallCmdSetAccuracy(accuracyNum);
+			}
 		}
 	}
 
@@ -5488,15 +5576,66 @@ public class ObjectMult : ObjectMultPlayfield
 		this.CallRpcSetAccuracy(accuracyNum);
 	}
 
+	[ClientRpc]
+	public void RpcSetAccuracyBackup(int accuracyNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			try
+			{
+				Agent backupAgent = this.GetBackupAgent();
+				backupAgent.SetAccuracy(accuracyNum);
+			}
+			catch
+			{
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSetAccuracyBackup(int accuracyNum)
+	{
+		try
+		{
+			Agent backupAgent = this.GetBackupAgent();
+			backupAgent.SetAccuracy(accuracyNum);
+			this.CallRpcSetAccuracyBackup(accuracyNum);
+		}
+		catch
+		{
+		}
+	}
+
 	public void SetEndurance(int enduranceNum)
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.multiplayerMode)
 		{
-			this.CallRpcSetEndurance(enduranceNum);
-		}
-		else
-		{
-			this.CallCmdSetEndurance(enduranceNum);
+			if (this.agent.isBackup)
+			{
+				try
+				{
+					Agent fromBackupAgent = this.GetFromBackupAgent();
+					if (this.gc.serverPlayer)
+					{
+						fromBackupAgent.objectMult.CallRpcSetEnduranceBackup(enduranceNum);
+					}
+					else
+					{
+						fromBackupAgent.objectMult.CallCmdSetEnduranceBackup(enduranceNum);
+					}
+				}
+				catch
+				{
+				}
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.CallRpcSetEndurance(enduranceNum);
+			}
+			else
+			{
+				this.CallCmdSetEndurance(enduranceNum);
+			}
 		}
 	}
 
@@ -5516,15 +5655,66 @@ public class ObjectMult : ObjectMultPlayfield
 		this.CallRpcSetEndurance(enduranceNum);
 	}
 
+	[ClientRpc]
+	public void RpcSetEnduranceBackup(int enduranceNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			try
+			{
+				Agent backupAgent = this.GetBackupAgent();
+				backupAgent.SetEndurance(enduranceNum);
+			}
+			catch
+			{
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSetEnduranceBackup(int enduranceNum)
+	{
+		try
+		{
+			Agent backupAgent = this.GetBackupAgent();
+			backupAgent.SetEndurance(enduranceNum);
+			this.CallRpcSetEnduranceBackup(enduranceNum);
+		}
+		catch
+		{
+		}
+	}
+
 	public void SetSpeed(int speedNum)
 	{
-		if (this.gc.serverPlayer)
+		if (this.gc.multiplayerMode)
 		{
-			this.CallRpcSetSpeed(speedNum);
-		}
-		else
-		{
-			this.CallCmdSetSpeed(speedNum);
+			if (this.agent.isBackup)
+			{
+				try
+				{
+					Agent fromBackupAgent = this.GetFromBackupAgent();
+					if (this.gc.serverPlayer)
+					{
+						fromBackupAgent.objectMult.CallRpcSetSpeedBackup(speedNum);
+					}
+					else
+					{
+						fromBackupAgent.objectMult.CallCmdSetSpeedBackup(speedNum);
+					}
+				}
+				catch
+				{
+				}
+			}
+			else if (this.gc.serverPlayer)
+			{
+				this.CallRpcSetSpeed(speedNum);
+			}
+			else
+			{
+				this.CallCmdSetSpeed(speedNum);
+			}
 		}
 	}
 
@@ -5542,6 +5732,86 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		this.agent.SetSpeed(speedNum);
 		this.CallRpcSetSpeed(speedNum);
+	}
+
+	[ClientRpc]
+	public void RpcSetSpeedBackup(int speedNum)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			try
+			{
+				Agent backupAgent = this.GetBackupAgent();
+				backupAgent.SetSpeed(speedNum);
+			}
+			catch
+			{
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSetSpeedBackup(int speedNum)
+	{
+		try
+		{
+			Agent backupAgent = this.GetBackupAgent();
+			backupAgent.SetSpeed(speedNum);
+			this.CallRpcSetSpeedBackup(speedNum);
+		}
+		catch
+		{
+		}
+	}
+
+	public Agent GetBackupAgent()
+	{
+		if (this.agent.playerColor == 1)
+		{
+			return this.gc.backupAgent1;
+		}
+		if (this.agent.playerColor == 2)
+		{
+			return this.gc.backupAgent2;
+		}
+		if (this.agent.playerColor == 3)
+		{
+			return this.gc.backupAgent3;
+		}
+		if (this.agent.playerColor == 4)
+		{
+			return this.gc.backupAgent4;
+		}
+		return null;
+	}
+
+	public Agent GetFromBackupAgent()
+	{
+		int num = 0;
+		if (this.agent == this.gc.backupAgent1)
+		{
+			num = 1;
+		}
+		if (this.agent == this.gc.backupAgent2)
+		{
+			num = 2;
+		}
+		if (this.agent == this.gc.backupAgent3)
+		{
+			num = 3;
+		}
+		if (this.agent == this.gc.backupAgent4)
+		{
+			num = 4;
+		}
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if (this.gc.playerAgentList[i].playerColor == num)
+			{
+				return this.gc.playerAgentList[i];
+			}
+		}
+		return null;
 	}
 
 	public void ChangeHealth(float healthNum, PlayfieldObject damagerObject, NetworkInstanceId cameFromClient, float finalHealthNum)
@@ -15105,6 +15375,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdSetStrength((int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeCmdCmdSetStrengthBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetStrengthBackup called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetStrengthBackup((int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeCmdCmdSetAccuracy(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -15113,6 +15393,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdSetAccuracy((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSetAccuracyBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetAccuracyBackup called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetAccuracyBackup((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdSetEndurance(NetworkBehaviour obj, NetworkReader reader)
@@ -15125,6 +15415,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdSetEndurance((int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeCmdCmdSetEnduranceBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetEnduranceBackup called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetEnduranceBackup((int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeCmdCmdSetSpeed(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -15133,6 +15433,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdSetSpeed((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdSetSpeedBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetSpeedBackup called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetSpeedBackup((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdChangeHealth(NetworkBehaviour obj, NetworkReader reader)
@@ -17943,6 +18253,27 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdSetStrength");
 	}
 
+	public void CallCmdSetStrengthBackup(int strengthNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetStrengthBackup called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetStrengthBackup(strengthNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetStrengthBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)strengthNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetStrengthBackup");
+	}
+
 	public void CallCmdSetAccuracy(int accuracyNum)
 	{
 		if (!NetworkClient.active)
@@ -17962,6 +18293,27 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt32((uint)accuracyNum);
 		base.SendCommandInternal(networkWriter, 0, "CmdSetAccuracy");
+	}
+
+	public void CallCmdSetAccuracyBackup(int accuracyNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetAccuracyBackup called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetAccuracyBackup(accuracyNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetAccuracyBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)accuracyNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetAccuracyBackup");
 	}
 
 	public void CallCmdSetEndurance(int enduranceNum)
@@ -17985,6 +18337,27 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdSetEndurance");
 	}
 
+	public void CallCmdSetEnduranceBackup(int enduranceNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetEnduranceBackup called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetEnduranceBackup(enduranceNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetEnduranceBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)enduranceNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetEnduranceBackup");
+	}
+
 	public void CallCmdSetSpeed(int speedNum)
 	{
 		if (!NetworkClient.active)
@@ -18004,6 +18377,27 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt32((uint)speedNum);
 		base.SendCommandInternal(networkWriter, 0, "CmdSetSpeed");
+	}
+
+	public void CallCmdSetSpeedBackup(int speedNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetSpeedBackup called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetSpeedBackup(speedNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetSpeedBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)speedNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetSpeedBackup");
 	}
 
 	public void CallCmdChangeHealth(int healthNum, string damagerObjectName, int finalHealthNum, byte extraVar)
@@ -20358,6 +20752,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcSetStrength((int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeRpcRpcSetStrengthBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetStrengthBackup called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetStrengthBackup((int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeRpcRpcSetAccuracy(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -20366,6 +20770,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcSetAccuracy((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetAccuracyBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetAccuracyBackup called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetAccuracyBackup((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcRpcSetEndurance(NetworkBehaviour obj, NetworkReader reader)
@@ -20378,6 +20792,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcSetEndurance((int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeRpcRpcSetEnduranceBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetEnduranceBackup called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetEnduranceBackup((int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeRpcRpcSetSpeed(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -20386,6 +20810,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcSetSpeed((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcSetSpeedBackup(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSetSpeedBackup called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSetSpeedBackup((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcRpcChangePlayerHealthBar(NetworkBehaviour obj, NetworkReader reader)
@@ -22520,6 +22954,22 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcSetStrength");
 	}
 
+	public void CallRpcSetStrengthBackup(int strengthNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetStrengthBackup called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetStrengthBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)strengthNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetStrengthBackup");
+	}
+
 	public void CallRpcSetAccuracy(int accuracyNum)
 	{
 		if (!NetworkServer.active)
@@ -22534,6 +22984,22 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt32((uint)accuracyNum);
 		this.SendRPCInternal(networkWriter, 0, "RpcSetAccuracy");
+	}
+
+	public void CallRpcSetAccuracyBackup(int accuracyNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetAccuracyBackup called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetAccuracyBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)accuracyNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetAccuracyBackup");
 	}
 
 	public void CallRpcSetEndurance(int enduranceNum)
@@ -22552,6 +23018,22 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcSetEndurance");
 	}
 
+	public void CallRpcSetEnduranceBackup(int enduranceNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetEnduranceBackup called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetEnduranceBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)enduranceNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetEnduranceBackup");
+	}
+
 	public void CallRpcSetSpeed(int speedNum)
 	{
 		if (!NetworkServer.active)
@@ -22566,6 +23048,22 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt32((uint)speedNum);
 		this.SendRPCInternal(networkWriter, 0, "RpcSetSpeed");
+	}
+
+	public void CallRpcSetSpeedBackup(int speedNum)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSetSpeedBackup called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSetSpeedBackup);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)speedNum);
+		this.SendRPCInternal(networkWriter, 0, "RpcSetSpeedBackup");
 	}
 
 	public void CallRpcChangePlayerHealthBar(float myHealth)
@@ -24740,12 +25238,20 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdHideGun));
 		ObjectMult.kCmdCmdSetStrength = -1811152940;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetStrength, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetStrength));
+		ObjectMult.kCmdCmdSetStrengthBackup = -1180749130;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetStrengthBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetStrengthBackup));
 		ObjectMult.kCmdCmdSetAccuracy = -1439209332;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetAccuracy, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetAccuracy));
+		ObjectMult.kCmdCmdSetAccuracyBackup = -787009170;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetAccuracyBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetAccuracyBackup));
 		ObjectMult.kCmdCmdSetEndurance = -1722108716;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetEndurance, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetEndurance));
+		ObjectMult.kCmdCmdSetEnduranceBackup = -732813386;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetEnduranceBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetEnduranceBackup));
 		ObjectMult.kCmdCmdSetSpeed = -1667518060;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetSpeed, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetSpeed));
+		ObjectMult.kCmdCmdSetSpeedBackup = -1231907722;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetSpeedBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetSpeedBackup));
 		ObjectMult.kCmdCmdChangeHealth = -1968337093;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdChangeHealth, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdChangeHealth));
 		ObjectMult.kCmdCmdChangeHealthNPC = 458232230;
@@ -25022,12 +25528,20 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyExtraLight, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyExtraLight));
 		ObjectMult.kRpcRpcSetStrength = 685390398;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetStrength, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetStrength));
+		ObjectMult.kRpcRpcSetStrengthBackup = 212759968;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetStrengthBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetStrengthBackup));
 		ObjectMult.kRpcRpcSetAccuracy = 1057334006;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetAccuracy, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetAccuracy));
+		ObjectMult.kRpcRpcSetAccuracyBackup = 606499928;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetAccuracyBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetAccuracyBackup));
 		ObjectMult.kRpcRpcSetEndurance = -1638676566;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetEndurance, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetEndurance));
+		ObjectMult.kRpcRpcSetEnduranceBackup = -483704308;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetEnduranceBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetEnduranceBackup));
 		ObjectMult.kRpcRpcSetSpeed = -1718902934;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetSpeed, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetSpeed));
+		ObjectMult.kRpcRpcSetSpeedBackup = 1636977100;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetSpeedBackup, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetSpeedBackup));
 		ObjectMult.kRpcRpcChangePlayerHealthBar = 136970785;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangePlayerHealthBar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangePlayerHealthBar));
 		ObjectMult.kRpcRpcChangeHealth = -1884904943;

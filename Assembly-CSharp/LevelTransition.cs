@@ -285,6 +285,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.agentListWithBackups.Clear();
 		this.gc.agentDic.Clear();
 		this.gc.agentDicWithBackups.Clear();
+		this.gc.deadAgentList.Clear();
 		this.gc.lastSawAgentList.Clear();
 		this.gc.activeBrainAgentList.Clear();
 		this.gc.activeBrainAgentListIDs.Clear();
@@ -1174,7 +1175,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_3128;
+					goto IL_3138;
 				}
 			}
 			try
@@ -1198,7 +1199,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_3128:
+			IL_3138:
 			if (this.gc.fourPlayerMode)
 			{
 				try

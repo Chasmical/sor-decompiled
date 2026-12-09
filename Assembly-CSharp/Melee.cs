@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -142,6 +143,10 @@ public class Melee : PlayfieldObject
 
 	public bool attackAnimPlaying;
 
+	private Coroutine disableFailSafeCoroutine;
+
+	private int failSafeCount;
+
 	public bool refreshWeapon;
 
 	public new void RevertAllVars()
@@ -181,6 +186,8 @@ public class Melee : PlayfieldObject
 		this.specialEquippedName = string.Empty;
 		this.equippedItemName = string.Empty;
 		this.specialAbilityName = string.Empty;
+		this.disableFailSafeCoroutine = null;
+		this.failSafeCount = 0;
 	}
 
 	protected override void Awake()
@@ -1156,6 +1163,13 @@ public class Melee : PlayfieldObject
 		}
 		this.visibleTime = 100f;
 		this.visibleMelee = invItem;
+		if (this.disableFailSafeCoroutine != null)
+		{
+			base.StopCoroutine(this.disableFailSafeCoroutine);
+			this.disableFailSafeCoroutine = null;
+		}
+		this.failSafeCount++;
+		this.disableFailSafeCoroutine = base.StartCoroutine(this.DisableFailsafe());
 	}
 
 	public void HideMelee()
@@ -1191,6 +1205,18 @@ public class Melee : PlayfieldObject
 		{
 			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 		}
+	}
+
+	private IEnumerator DisableFailsafe()
+	{
+		int myFailSafeCount = this.failSafeCount;
+		yield return new WaitForSeconds(1f);
+		if (myFailSafeCount == this.failSafeCount && (this.canDamage || !this.canMove || this.meleeColliders.go.activeSelf || this.meshRendererMelee.enabled))
+		{
+			this.meleeHitbox.SetDisabled();
+			Debug.LogError("Melee Failsafe Trigger Error: " + this.agent);
+		}
+		yield break;
 	}
 
 	public void CheckAttack(bool specialAbility)

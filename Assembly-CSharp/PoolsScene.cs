@@ -2719,6 +2719,7 @@ public class PoolsScene : MonoBehaviour
 			myAgent.objectMult.StopAllCoroutines();
 			myAgent.objectMultAgent.StopAllCoroutines();
 			myAgent.inventory.StopAllCoroutines();
+			myAgent.melee.StopAllCoroutines();
 			if (myAgent.hasSpecialInvDatabase && myAgent.specialInvDatabase != null)
 			{
 				myAgent.specialInvDatabase.StopAllCoroutines();
