@@ -354,6 +354,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcInteractFail;
 
+	private static int kCmdCmdNPCPickUp;
+
+	private static int kRpcRpcInteractFar;
+
 	private static int kCmdCmdStartOperating;
 
 	private static int kCmdCmdStopOperating;
@@ -2423,6 +2427,45 @@ public class ObjectMult : NetworkBehaviour
 			}
 			Debug.Log(string.Concat(new object[] { "RPCFAIL ", playfieldObject, " - ", this.agent }));
 			this.agent.interactionHelper.interactionObject = null;
+		}
+	}
+
+	[Command]
+	public void CmdNPCPickUp(NetworkInstanceId agentID, NetworkInstanceId itemID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentID);
+		GameObject gameObject2 = NetworkServer.FindLocalObject(itemID);
+		if (gameObject != null && gameObject2 != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			Item component2 = gameObject2.GetComponent<Item>();
+			component2.Interact(component);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcInteractFar(NetworkInstanceId myNetID)
+	{
+		if (this.agent.localPlayer && !this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myNetID);
+			if (gameObject != null)
+			{
+				if (gameObject.GetComponent<PlayfieldObject>().isObjectReal)
+				{
+					ObjectReal component = gameObject.GetComponent<ObjectReal>();
+					component.InteractFar(this.agent);
+					component.FinishedOperating();
+				}
+				else
+				{
+					Agent component2 = gameObject.GetComponent<Agent>();
+					component2.FinishedOperating();
+					component2.InteractFar(this.agent);
+					component2.DetermineButtons();
+					component2.ShowObjectButtons();
+				}
+			}
 		}
 	}
 
@@ -12064,6 +12107,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdBecomeNotHidden();
 	}
 
+	protected static void InvokeCmdCmdNPCPickUp(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdNPCPickUp called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdNPCPickUp(reader.ReadNetworkId(), reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdStartOperating(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -14023,6 +14076,28 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBecomeNotHidden);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		base.SendCommandInternal(networkWriter, 0, "CmdBecomeNotHidden");
+	}
+
+	public void CallCmdNPCPickUp(NetworkInstanceId agentID, NetworkInstanceId itemID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdNPCPickUp called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdNPCPickUp(agentID, itemID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdNPCPickUp);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(agentID);
+		networkWriter.Write(itemID);
+		base.SendCommandInternal(networkWriter, 0, "CmdNPCPickUp");
 	}
 
 	public void CallCmdStartOperating()
@@ -16723,6 +16798,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcInteractFail(reader.ReadNetworkId());
 	}
 
+	protected static void InvokeRpcRpcInteractFar(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcInteractFar called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcInteractFar(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeRpcRpcObjectAction(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18309,6 +18394,22 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myNetID);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractFail");
+	}
+
+	public void CallRpcInteractFar(NetworkInstanceId myNetID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcInteractFar called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcInteractFar);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myNetID);
+		this.SendRPCInternal(networkWriter, 0, "RpcInteractFar");
 	}
 
 	public void CallRpcObjectAction(NetworkInstanceId objectID, string myAction)
@@ -20524,6 +20625,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBecomeHidden, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBecomeHidden));
 		ObjectMult.kCmdCmdBecomeNotHidden = -1251936025;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBecomeNotHidden, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBecomeNotHidden));
+		ObjectMult.kCmdCmdNPCPickUp = 1719160366;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdNPCPickUp, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdNPCPickUp));
 		ObjectMult.kCmdCmdStartOperating = 915015758;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartOperating, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartOperating));
 		ObjectMult.kCmdCmdStopOperating = -1054416848;
@@ -20786,6 +20889,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccessLoadItemsFromChestAndInventory, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccessLoadItemsFromChestAndInventory));
 		ObjectMult.kRpcRpcInteractFail = -131728807;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractFail, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractFail));
+		ObjectMult.kRpcRpcInteractFar = -1251175300;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractFar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractFar));
 		ObjectMult.kRpcRpcObjectAction = 1019119162;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectAction, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectAction));
 		ObjectMult.kRpcRpcObjectActionExtraString = 1881238951;

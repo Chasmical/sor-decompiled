@@ -590,6 +590,8 @@ public class Agent : PlayfieldObject
 
 	public bool fleeDontMakeNoise;
 
+	public bool specialAbilityAttack;
+
 	public int losCheckAtIntervalsTime;
 
 	public int researchedAmount;
@@ -1339,6 +1341,7 @@ public class Agent : PlayfieldObject
 		this.superSpecialAbility = false;
 		this.losCheckAtIntervals = false;
 		this.fleeDontMakeNoise = false;
+		this.specialAbilityAttack = false;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
 		this.researchedFully = true;
@@ -3051,6 +3054,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Syringe", 0);
 				base.SetupSpecialInvDatabase();
 				this.agentHitboxScript.legsColor = new Color32(37, 77, 142, byte.MaxValue);
+				this.combat.canTakeDrugs = true;
 			}
 			else if (this.agentName == "Farmer")
 			{
@@ -4747,7 +4751,14 @@ public class Agent : PlayfieldObject
 		}
 		else if (this.objectMult.chargingSpecialLunge || this.objectMult.chargingSpecialCharge)
 		{
-			num2 = 3;
+			if (this.isPlayer != 0)
+			{
+				num2 = 3;
+			}
+			else
+			{
+				num2 = 4;
+			}
 		}
 		if (num2 == 0)
 		{
@@ -4794,6 +4805,11 @@ public class Agent : PlayfieldObject
 				num = this.melee.meleeContainerTr.eulerAngles.z;
 				flag2 = true;
 			}
+		}
+		else if (num2 == 4)
+		{
+			num = this.combat.chargingAngle;
+			flag2 = true;
 		}
 		if (this.isPlayer > 0)
 		{
@@ -5657,7 +5673,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(73)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(74)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5731,7 +5747,8 @@ public class Agent : PlayfieldObject
 					{ "BribeMayorBadge", 69 },
 					{ "ThreatenMayor", 70 },
 					{ "RunForOffice", 71 },
-					{ "LockpickDoor", 72 }
+					{ "LockpickDoor", 72 },
+					{ "HackSomething", 73 }
 				};
 			}
 			int num;
@@ -5957,6 +5974,9 @@ public class Agent : PlayfieldObject
 					break;
 				case 72:
 					this.agentInteractions.LockpickDoor(this, causerAgent, extraObject);
+					break;
+				case 73:
+					this.agentInteractions.HackSomething(this, causerAgent, extraObject);
 					break;
 				}
 			}
@@ -8635,6 +8655,10 @@ public class Agent : PlayfieldObject
 			}
 			this.setInitialJustHitByAgent = true;
 		}
+		if (this.combat.specialAttackTime > 0f)
+		{
+			this.statusEffects.HeldSpecialAbility();
+		}
 	}
 
 	public void AgentFixedUpdate()
@@ -8686,6 +8710,13 @@ public class Agent : PlayfieldObject
 			else if (this.isPlayer > 0 && !this.dead && this.localPlayer)
 			{
 				this.movement.PlayerMovement();
+			}
+			else if (this.isPlayer == 0 && this.gc.serverPlayer && this.chargingForward)
+			{
+				float num = this.tr.eulerAngles.z - 90f;
+				Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+				this.rb.AddForce(this.chargeDirection * 54f);
+				this.chargeDirection = vector;
 			}
 		}
 	}

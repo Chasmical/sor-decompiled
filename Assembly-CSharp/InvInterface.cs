@@ -2379,6 +2379,33 @@ public class InvInterface : MonoBehaviour
 					}
 				}
 			}
+			else if (this.mainGUI.agent.target.targetType == "HackSomething")
+			{
+				for (int m = 0; m < this.gc.objectRealList.Count; m++)
+				{
+					ObjectReal objectReal3 = this.gc.objectRealList[m];
+					if (objectReal3.hackable && objectReal3.functional)
+					{
+						objectReal3.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+						if (this.mainGUI.targetObject.TargetObject(objectReal3, string.Empty))
+						{
+							objectReal3.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+						}
+					}
+				}
+				for (int n = 0; n < this.gc.agentList.Count; n++)
+				{
+					Agent agent2 = this.gc.agentList[n];
+					if ((agent2.hackable || agent2.slaveOwners.Count > 0) && !agent2.dead)
+					{
+						agent2.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+						if (this.mainGUI.targetObject.TargetObject(agent2, string.Empty))
+						{
+							agent2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+						}
+					}
+				}
+			}
 		}
 	}
 

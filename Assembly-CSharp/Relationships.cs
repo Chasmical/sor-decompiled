@@ -3681,7 +3681,7 @@ public class Relationships : MonoBehaviour
 			}
 			else if (followType == "Hack")
 			{
-				if (this.agent.following.isOperating || this.agent.interactingAgent != null)
+				if (this.agent.following.isOperating || this.agent.interactingAgent != null || this.agent.following.isPlayer == 0)
 				{
 					gettingHacked = true;
 					if (this.agent.movement.HasLOSAgent(this.agent.following))

@@ -165,6 +165,7 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.itemList.Remove(item);
 			this.gc.moneyList.Remove(item);
+			this.gc.weaponList.Remove(item);
 		}
 		this.gc.itemDic.Clear();
 		while (this.gc.wreckageList.Count > 0)
@@ -766,7 +767,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_227C;
+					goto IL_228F;
 				}
 			}
 			try
@@ -790,7 +791,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_227C:
+			IL_228F:
 			if (this.gc.fourPlayerMode)
 			{
 				try

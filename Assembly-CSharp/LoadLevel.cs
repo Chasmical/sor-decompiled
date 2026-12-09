@@ -2429,6 +2429,15 @@ public class LoadLevel : MonoBehaviour
 					objectReal3.startingChunkReal.importantObjects.Add(objectReal3);
 				}
 			}
+			for (int n = 0; n < this.gc.agentList.Count; n++)
+			{
+				Agent agent2 = this.gc.agentList[n];
+				if (agent2.important)
+				{
+					this.gc.importantObjectList.Add(agent2);
+					agent2.startingChunkReal.importantObjects.Add(agent2);
+				}
+			}
 		}
 		base.Invoke("SetupMore3", 0.1f);
 		yield break;
@@ -4669,18 +4678,29 @@ public class LoadLevel : MonoBehaviour
 									this.gc.rnd.RandomSelect("ParkAgent", "Agents"),
 									"UpperCruster"
 								});
+								if (this.gc.percentChance(10))
+								{
+									agentType2 = "Thief";
+								}
 							}
 							else
 							{
-								if (this.gc.levelTheme == 0 && hasPoliceBoxes)
+								if (this.gc.levelTheme == 0)
 								{
+									if (hasPoliceBoxes)
+									{
+										if (this.gc.percentChance(10))
+										{
+											agentType2 = "Firefighter";
+										}
+										else
+										{
+											agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[0]);
+										}
+									}
 									if (this.gc.percentChance(10))
 									{
-										agentType2 = "Firefighter";
-									}
-									else
-									{
-										agentType2 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[0]);
+										agentType2 = "Thief";
 									}
 								}
 								if (this.gc.levelTheme == 1)
@@ -4697,6 +4717,10 @@ public class LoadLevel : MonoBehaviour
 									{
 										agentType2 = this.gc.Choose<string>("Hobo", "Worker", new string[0]);
 									}
+									if (this.gc.percentChance(10))
+									{
+										agentType2 = "Thief";
+									}
 								}
 								else if (this.gc.levelTheme == 2)
 								{
@@ -4707,6 +4731,10 @@ public class LoadLevel : MonoBehaviour
 									else
 									{
 										agentType2 = this.gc.rnd.RandomSelect("ParkAgent", "Agents");
+									}
+									if (this.gc.percentChance(10))
+									{
+										agentType2 = "Thief";
 									}
 								}
 								else if (this.gc.levelTheme == 3)
@@ -4723,6 +4751,10 @@ public class LoadLevel : MonoBehaviour
 									{
 										agentType2 = "Thief";
 									}
+									if (this.gc.percentChance(5))
+									{
+										agentType2 = "Vampire";
+									}
 								}
 								else if (this.gc.levelTheme == 4)
 								{
@@ -4733,6 +4765,10 @@ public class LoadLevel : MonoBehaviour
 									else
 									{
 										agentType2 = this.gc.Choose<string>("UpperCruster", "UpperCruster", new string[0]);
+									}
+									if (this.gc.percentChance(5))
+									{
+										agentType2 = "Vampire";
 									}
 								}
 								else if (this.gc.levelTheme == 5)

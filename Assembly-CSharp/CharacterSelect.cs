@@ -197,11 +197,7 @@ public class CharacterSelect : MonoBehaviour
 		this.unlockedInFreeVersion.Add("Vampire");
 		this.unlockedInFreeVersion.Add("Wrestler");
 		this.unlockedInFreeVersion.Add("Assassin");
-		this.unlockedInFreeVersion.Add("Comedian");
-		this.unlockedInFreeVersion.Add("Athlete");
 		this.unlockedInFreeVersion.Add("ShapeShifter");
-		this.unlockedInFreeVersion.Add("Businessman");
-		this.unlockedInFreeVersion.Add("Werewolf");
 		this.canvas = base.GetComponent<Canvas>();
 		this.characterLoaded = new bool[8];
 		this.attemptedCharacterLoad = new bool[8];

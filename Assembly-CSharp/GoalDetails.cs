@@ -88,8 +88,11 @@ public class GoalDetails : MonoBehaviour
 			this.goalTimer = 2f;
 			this.goalTimer2 = 9999f;
 		}
-		this.gc.spawnerMain.SpawnNoise(this.agent.assignedObject.tr.position, 0.5f, null, null, this.agent);
-		this.gc.OwnCheck(this.agent, this.agent.assignedObject.go, "Operating", 0);
+		if (this.agent.assignedObject != null)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.agent.assignedObject.tr.position, 0.5f, null, null, this.agent);
+			this.gc.OwnCheck(this.agent, this.agent.assignedObject.go, "Operating", 0);
+		}
 		if (this.goalTimer <= 0f)
 		{
 			if (this.agent.assignedObject != null)
@@ -122,8 +125,90 @@ public class GoalDetails : MonoBehaviour
 				this.agent.SetTraversable(string.Empty);
 				this.agent.SetFollowing(null);
 			}
+			else
+			{
+				this.agent.job = "Follow";
+				this.agent.jobCode = jobType.Follow;
+				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
+			}
 			this.goalTimer = 9999f;
 			this.goalTimer2 = 5f;
+		}
+	}
+
+	public void HackSomethingReal()
+	{
+		if (this.goalTimer2 <= 0f)
+		{
+			this.agent.gc.audioHandler.Play(this.agent, "Operating");
+			this.agent.NetworkisOperating = true;
+			this.goalTimer = 2f;
+			this.goalTimer2 = 9999f;
+		}
+		if (this.agent.assignedObject != null)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0.5f, null, null, this.agent);
+			this.gc.OwnCheck(this.agent, this.agent.assignedObject.go, "Operating", 0);
+		}
+		else if (this.agent.assignedAgent != null)
+		{
+			this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0.5f, null, null, this.agent);
+			if (this.agent.assignedAgent.agentName == "Slave")
+			{
+				Agent assignedAgent = this.agent.assignedAgent;
+				base.StartCoroutine(assignedAgent.agentInteractions.OwnCheckSlaveOwners(assignedAgent, this.agent));
+			}
+		}
+		if (this.goalTimer <= 0f)
+		{
+			bool flag = true;
+			if (this.agent.assignedObject != null || this.agent.assignedAgent != null)
+			{
+				if (this.agent.employer != null)
+				{
+					if (this.agent.employer.interactionHelper != null && this.agent.employer.interactionHelper.interactionObject != null)
+					{
+						flag = false;
+					}
+					if (flag && this.goalTimer != -9999f)
+					{
+						if (this.agent.employer.localPlayer)
+						{
+							if (this.agent.assignedObject != null)
+							{
+								this.agent.assignedObject.TempNoOperating();
+								this.agent.assignedObject.InteractFar(this.agent.employer);
+								this.agent.assignedObject.FinishedOperating();
+							}
+							else
+							{
+								this.agent.assignedAgent.FinishedOperating();
+								this.agent.assignedAgent.InteractFar(this.agent.employer);
+								this.agent.assignedAgent.DetermineButtons();
+								this.agent.assignedAgent.ShowObjectButtons();
+							}
+						}
+						else if (this.agent.assignedObject != null)
+						{
+							this.agent.employer.objectMult.CallRpcInteractFar(this.agent.assignedObject.objectNetID);
+						}
+						else
+						{
+							this.agent.employer.objectMult.CallRpcInteractFar(this.agent.assignedAgent.objectNetID);
+						}
+						this.goalTimer = -9999f;
+					}
+				}
+				this.agent.NetworkisOperating = false;
+				this.gc.audioHandler.StopOnClients(this.agent, "Operating");
+			}
+			if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+			}
 		}
 	}
 

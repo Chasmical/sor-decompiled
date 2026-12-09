@@ -324,6 +324,8 @@ public class GameController : MonoBehaviour
 
 	public List<Item> moneyList = new List<Item>();
 
+	public List<Item> weaponList = new List<Item>();
+
 	public List<PlayfieldObject> objectModifyEnvironmentList = new List<PlayfieldObject>();
 
 	public Dictionary<int, Noise> noiseDic = new Dictionary<int, Noise>();

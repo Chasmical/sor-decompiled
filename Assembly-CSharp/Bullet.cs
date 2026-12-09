@@ -1301,53 +1301,10 @@ public class Bullet : PlayfieldObject
 			}
 			else if (this.bulletType == bulletStatus.GhostBlaster)
 			{
-				this.tr.position = this.agent.tr.position;
-				this.agent.gun.visibleTime = 4f;
-				if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
+				try
 				{
-					if (this.agent.isPlayer != 0 && this.agent.outOfControl)
-					{
-						this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
-					}
-					else if (this.agent.isPlayer != 0)
-					{
-						Vector3 vector3 = this.agent.gun.holdAttackAimPoint - this.tr.position;
-						vector3.Normalize();
-						float num4 = Mathf.Atan2(vector3.y, vector3.x) * 57.29578f;
-						Quaternion quaternion = Quaternion.Euler(0f, 0f, num4 - 90f);
-						this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
-					}
-					else if (this.gc.serverPlayer)
-					{
-						this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
-					}
-					else
-					{
-						this.movement.RotateToPositionOffsetTr(this.agent.melee.attackObject.tr.position);
-					}
-				}
-				else if (this.agent.controllerType == "Keyboard")
-				{
-					this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
-				}
-				else if (this.agent.target.AttackTowardTarget())
-				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
-				}
-				else
-				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
-				}
-				Vector2 vector4 = this.FindStoppingPoint();
-				if (vector4 != Vector2.zero)
-				{
-					this.movement.MoveForwardTransform(this.stoppingPointDistance / 2f);
-					this.tr.localScale = new Vector3(this.tr.localScale.x, this.stoppingPointDistance / 2f, this.tr.localScale.z);
-					this.particles.GetComponent<ParticleSystem>().emissionRate = this.stoppingPointDistance * 150f;
-					this.particles.GetComponent<ParticleSystem>().shape.length = this.stoppingPointDistance - 0.32f;
-				}
-				else
-				{
+					this.tr.position = this.agent.tr.position;
+					this.agent.gun.visibleTime = 4f;
 					if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
 					{
 						if (this.agent.isPlayer != 0 && this.agent.outOfControl)
@@ -1356,11 +1313,11 @@ public class Bullet : PlayfieldObject
 						}
 						else if (this.agent.isPlayer != 0)
 						{
-							Vector3 vector5 = this.agent.gun.holdAttackAimPoint - this.tr.position;
-							vector5.Normalize();
-							float num5 = Mathf.Atan2(vector5.y, vector5.x) * 57.29578f;
-							Quaternion quaternion2 = Quaternion.Euler(0f, 0f, num5 - 90f);
-							this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion2, Time.deltaTime * 15f);
+							Vector3 vector3 = this.agent.gun.holdAttackAimPoint - this.tr.position;
+							vector3.Normalize();
+							float num4 = Mathf.Atan2(vector3.y, vector3.x) * 57.29578f;
+							Quaternion quaternion = Quaternion.Euler(0f, 0f, num4 - 90f);
+							this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
 						}
 						else if (this.gc.serverPlayer)
 						{
@@ -1383,62 +1340,113 @@ public class Bullet : PlayfieldObject
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
 					}
-					this.movement.MoveForwardTransform(6.72f);
-					this.tr.localScale = new Vector3(this.tr.localScale.x, 6.72f, this.tr.localScale.z);
-					this.particles.GetComponent<ParticleSystem>().emissionRate = 2015.9999f;
-					this.particles.GetComponent<ParticleSystem>().shape.length = 13.12f;
-				}
-				this.particles.transform.position = this.agent.tr.position;
-				this.particles.transform.Translate(Vector3.forward * 0.32f, Space.Self);
-				bool flag2 = false;
-				this.timeToDamage += Time.deltaTime;
-				if (this.timeToDamage >= 0.05f)
-				{
-					flag2 = true;
-					this.timeToDamage = 0f;
-				}
-				if (this.gc.multiplayerMode)
-				{
-					this.timeToSendAimPoint += Time.deltaTime;
-					if (this.timeToSendAimPoint >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
+					Vector2 vector4 = this.FindStoppingPoint();
+					if (vector4 != Vector2.zero)
 					{
-						Vector3 vector6 = Vector3.zero;
-						if (this.agent.controllerType == "Keyboard")
+						this.movement.MoveForwardTransform(this.stoppingPointDistance / 2f);
+						this.tr.localScale = new Vector3(this.tr.localScale.x, this.stoppingPointDistance / 2f, this.tr.localScale.z);
+						this.particles.GetComponent<ParticleSystem>().emissionRate = this.stoppingPointDistance * 150f;
+						this.particles.GetComponent<ParticleSystem>().shape.length = this.stoppingPointDistance - 0.32f;
+					}
+					else
+					{
+						if ((!this.agent.localPlayer || this.agent.outOfControl) && !this.agent.objectAgent)
 						{
-							vector6 = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+							if (this.agent.isPlayer != 0 && this.agent.outOfControl)
+							{
+								this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
+							}
+							else if (this.agent.isPlayer != 0)
+							{
+								Vector3 vector5 = this.agent.gun.holdAttackAimPoint - this.tr.position;
+								vector5.Normalize();
+								float num5 = Mathf.Atan2(vector5.y, vector5.x) * 57.29578f;
+								Quaternion quaternion2 = Quaternion.Euler(0f, 0f, num5 - 90f);
+								this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion2, Time.deltaTime * 15f);
+							}
+							else if (this.gc.serverPlayer)
+							{
+								this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
+							}
+							else
+							{
+								this.movement.RotateToPositionOffsetTr(this.agent.melee.attackObject.tr.position);
+							}
+						}
+						else if (this.agent.controllerType == "Keyboard")
+						{
+							this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 						}
 						else if (this.agent.target.AttackTowardTarget())
 						{
-							vector6 = this.agent.target.tr.position;
+							this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
 						}
 						else
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
-							this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
-							vector6 = this.dirHelper.position;
 						}
-						this.agent.objectMult.SendHoldAttackAimPoint(vector6);
+						this.movement.MoveForwardTransform(6.72f);
+						this.tr.localScale = new Vector3(this.tr.localScale.x, 6.72f, this.tr.localScale.z);
+						this.particles.GetComponent<ParticleSystem>().emissionRate = 2015.9999f;
+						this.particles.GetComponent<ParticleSystem>().shape.length = 13.12f;
+					}
+					this.particles.transform.position = this.agent.tr.position;
+					this.particles.transform.Translate(Vector3.forward * 0.32f, Space.Self);
+					bool flag2 = false;
+					this.timeToDamage += Time.deltaTime;
+					if (this.timeToDamage >= 0.05f)
+					{
+						flag2 = true;
+						this.timeToDamage = 0f;
+					}
+					if (this.gc.multiplayerMode)
+					{
+						this.timeToSendAimPoint += Time.deltaTime;
+						if (this.timeToSendAimPoint >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
+						{
+							Vector3 vector6 = Vector3.zero;
+							if (this.agent.controllerType == "Keyboard")
+							{
+								vector6 = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
+							}
+							else if (this.agent.target.AttackTowardTarget())
+							{
+								vector6 = this.agent.target.tr.position;
+							}
+							else
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
+								this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
+								vector6 = this.dirHelper.position;
+							}
+							this.agent.objectMult.SendHoldAttackAimPoint(vector6);
+							this.timeToSendAimPoint = 0f;
+						}
+					}
+					if (this.stoppingPointObject != null && flag2)
+					{
+						this.RayHit(this.stoppingPointObject);
+					}
+					if (this.timeSinceLaunch >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
+					{
+						this.bulletFireStopped = true;
+						this.agent.objectMult.StopHoldAttack();
+						this.DestroyMe();
+					}
+					if (this.agent.gun.stopHoldAttack)
+					{
+						this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
+						this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
+						this.agent.gun.stopHoldAttack = false;
+						this.bulletFireStopped = true;
+						this.timeSinceLaunch = 0f;
 						this.timeToSendAimPoint = 0f;
+						this.DestroyMe();
 					}
 				}
-				if (this.stoppingPointObject != null && flag2)
+				catch
 				{
-					this.RayHit(this.stoppingPointObject);
-				}
-				if (this.timeSinceLaunch >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))
-				{
-					this.bulletFireStopped = true;
-					this.agent.objectMult.StopHoldAttack();
-					this.DestroyMe();
-				}
-				if (this.agent.gun.stopHoldAttack)
-				{
-					this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
-					this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
-					this.agent.gun.stopHoldAttack = false;
-					this.bulletFireStopped = true;
-					this.timeSinceLaunch = 0f;
-					this.timeToSendAimPoint = 0f;
+					Debug.LogError("Ghost Gibber Error");
 					this.DestroyMe();
 				}
 			}

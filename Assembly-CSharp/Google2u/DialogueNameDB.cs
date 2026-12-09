@@ -66,15 +66,15 @@ namespace Google2u
 			"NA_OfferingMustBeInBuilding", "UpperCruster_Interact_1", "UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5",
 			"UpperCruster_FleeDanger_1", "UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4", "Athlete_AskToStartFight",
 			"Athlete_AskToStartFightMultiple", "Athlete_CanStartArenaFight", "Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete",
-			"NA_BecameUpperCruster", "NA_AlreadyUpperCruster", "NA_WontJoinA", "NA_WontJoinB", "NA_WontJoinC", "NA_WontJoinD", "NA_WontJoinE", "NA_CantOperateLaserEmitter", "Firefighter_Interact_1", "NA_LikeMusic_1",
-			"NA_LikeMusic_2", "NA_LikeMusic_3", "NA_LikeMusic_4", "NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1", "NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3",
-			"NA_ReallyHateMusic_4", "NA_CheerFight_1", "NA_CheerFight_2", "NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3", "NA_CheerFightOver_4", "Musician_Interact_1",
-			"Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords", "NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD", "Soldier_WontJoinE", "Thief_InteractB_1",
-			"NA_AskLeaveTownSucceeded", "NA_AskLeaveTownFailed", "NA_ThreatenedScaredLeaveTown", "NA_WontAdministerTreatment", "NA_CantTeleportLockdown", "CopBot_Mug", "CopBot_MugID", "CopBot_MugWeapons", "CopBot_TeleportedItems", "CopBot_DroppedItemAccosting",
-			"CopBot_RobotNoJoke", "CopBot_LaptopDetected", "CopBot_GettingHacked", "Clerk_CanPassDeportationCenter", "Clerk_DontNeedMoney", "Clerk_NoDeportationUpperCrusty", "NA_AskLeaveTownSlave", "NA_PaidDebtSelf", "NA_NoReasonToUse", "Sign_Uptown",
-			"Sign_Uptown2", "Sign_Uptown3", "Sign_Uptown4", "Alien_Interact_1", "Alien_NonEnglish", "NA_FundedResearch", "NA_FundedResearchSelf", "NA_PutMoneyTowardHome", "NA_PutMoneyTowardHomeSelf", "NA_PromotedToSupercop",
-			"NA_CuredAddiction", "NA_FightChallenge", "NA_FightChallenge2", "NA_NotFair", "CopBot_Interact_1", "NA_CantMakeSpeech", "NA_MugMayor", "NA_CantTeleportMayor", "NA_CantPutMoreMoneyTowardHome", "hfghgfh",
-			"hjytut"
+			"NA_BecameUpperCruster", "NA_AlreadyUpperCruster", "NA_WontJoinA", "NA_WontJoinB", "NA_WontJoinC", "NA_WontJoinD", "NA_WontJoinE", "NA_CantOperateLaserEmitter", "Firefighter_Interact_1", "Thief_Joined",
+			"Hacker_Joined", "NA_LikeMusic_1", "NA_LikeMusic_2", "NA_LikeMusic_3", "NA_LikeMusic_4", "NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1",
+			"NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3", "NA_ReallyHateMusic_4", "NA_CheerFight_1", "NA_CheerFight_2", "NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3",
+			"NA_CheerFightOver_4", "Musician_Interact_1", "Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords", "NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD",
+			"Soldier_WontJoinE", "Thief_InteractB_1", "NA_AskLeaveTownSucceeded", "NA_AskLeaveTownFailed", "NA_ThreatenedScaredLeaveTown", "NA_WontAdministerTreatment", "NA_CantTeleportLockdown", "CopBot_Mug", "CopBot_MugID", "CopBot_MugWeapons",
+			"CopBot_TeleportedItems", "CopBot_DroppedItemAccosting", "CopBot_RobotNoJoke", "CopBot_LaptopDetected", "CopBot_GettingHacked", "Clerk_CanPassDeportationCenter", "Clerk_DontNeedMoney", "Clerk_NoDeportationUpperCrusty", "NA_AskLeaveTownSlave", "NA_PaidDebtSelf",
+			"NA_NoReasonToUse", "Sign_Uptown", "Sign_Uptown2", "Sign_Uptown3", "Sign_Uptown4", "Alien_Interact_1", "Alien_NonEnglish", "NA_FundedResearch", "NA_FundedResearchSelf", "NA_PutMoneyTowardHome",
+			"NA_PutMoneyTowardHomeSelf", "NA_PromotedToSupercop", "NA_CuredAddiction", "NA_FightChallenge", "NA_FightChallenge2", "NA_NotFair", "CopBot_Interact_1", "NA_CantMakeSpeech", "NA_MugMayor", "NA_CantTeleportMayor",
+			"NA_CantPutMoreMoneyTowardHome", "hfghgfh", "hjytut"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -736,6 +736,8 @@ namespace Google2u
 			NA_WontJoinE,
 			NA_CantOperateLaserEmitter,
 			Firefighter_Interact_1,
+			Thief_Joined,
+			Hacker_Joined,
 			NA_LikeMusic_1,
 			NA_LikeMusic_2,
 			NA_LikeMusic_3,

@@ -131,7 +131,15 @@ public class Elevator : ObjectReal
 		}
 		else if (this.elevatorLocation == 1)
 		{
-			base.ShowObjectButtons();
+			if (this.gc.exitPoint.DetermineIfCanExit())
+			{
+				base.ShowObjectButtons();
+			}
+			else
+			{
+				this.interactingAgent.SayDialogue("ElevatorWontGoUp");
+				base.StopInteraction();
+			}
 		}
 		else
 		{

@@ -525,7 +525,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						this.TurnOnCollision();
 					}
-					if (!this.agent.dead && !this.agent.frozen && !this.agent.hasGettingBitByAgent && !this.agent.objectMultExtra.hidden)
+					if (!this.agent.dead && !this.agent.frozen && !this.agent.hasGettingBitByAgent && !this.agent.chargingForward && !this.agent.objectMultExtra.hidden)
 					{
 						this.agent.SetBrainActive(true);
 						this.agent.canWarn = null;

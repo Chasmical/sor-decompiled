@@ -599,9 +599,9 @@ public class Item : PlayfieldObject
 				{
 					this.SetCantPickUp(true);
 				}
-				if (this.invItem.invItemName == "Money")
+				if (this.invItem.invItemName == "Money" || this.invItem.isWeapon)
 				{
-					base.StartCoroutine(this.DetermineIfOnMoneyList());
+					base.StartCoroutine(this.DetermineIfOnList());
 				}
 				if (!base.RogueVisionCheck())
 				{
@@ -622,17 +622,27 @@ public class Item : PlayfieldObject
 		}
 	}
 
-	public IEnumerator DetermineIfOnMoneyList()
+	public IEnumerator DetermineIfOnList()
 	{
-		yield return null;
-		bool canAddToMoneyList = true;
-		if (this.source != null && this.source.isAgent && this.source.playfieldObjectAgent.isPlayer != 0)
+		yield return new WaitForSeconds(2f);
+		if (this.go.activeSelf && !this.fellInHole)
 		{
-			canAddToMoneyList = false;
-		}
-		if (canAddToMoneyList)
-		{
-			this.gc.moneyList.Add(this);
+			bool flag = true;
+			if (this.source != null && this.source.isAgent && this.source.playfieldObjectAgent.isPlayer != 0)
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				if (this.invItem.isWeapon && !this.invItem.Categories.Contains("NotRealWeapons"))
+				{
+					this.gc.weaponList.Add(this);
+				}
+				else if (this.invItem.invItemName == "Money")
+				{
+					this.gc.moneyList.Add(this);
+				}
+			}
 		}
 		yield break;
 	}
@@ -1553,6 +1563,7 @@ public class Item : PlayfieldObject
 		}
 		if (this.fire != null && !this.fire.destroying)
 		{
+			this.fire.tr.SetParent(this.gc.firesNest.transform);
 			this.fire.timeLeft = 0f;
 			this.fire.DestroyMe();
 		}

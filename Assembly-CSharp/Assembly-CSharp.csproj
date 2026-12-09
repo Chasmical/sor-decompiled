@@ -314,6 +314,8 @@
     <Compile Include="GoalFollow.cs" />
     <Compile Include="GoalGoGet.cs" />
     <Compile Include="GoalGuard.cs" />
+    <Compile Include="GoalHackSomething.cs" />
+    <Compile Include="GoalHackSomethingReal.cs" />
     <Compile Include="GoalHide.cs" />
     <Compile Include="GoalIceSkate.cs" />
     <Compile Include="GoalIdle.cs" />

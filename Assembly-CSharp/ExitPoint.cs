@@ -57,11 +57,16 @@ public class ExitPoint : ObjectReal
 		}
 	}
 
+	public bool DetermineIfCanExit()
+	{
+		return this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox");
+	}
+
 	public void TryToExit(Agent myAgent)
 	{
 		if (myAgent.isPlayer > 0 && !myAgent.dead)
 		{
-			if (this.gc.quests.floorComplete || this.gc.debugMode || this.gc.debugControls || this.gc.challenges.Contains("Sandbox"))
+			if (this.DetermineIfCanExit())
 			{
 				if (((!this.gc.freeVersion && !this.gc.level6Ready && this.gc.sessionDataBig.curLevel == 15) || (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6) || (!this.gc.level6Ready && this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevel == 10)) && !this.gc.menuGUI.endedGame && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
 				{

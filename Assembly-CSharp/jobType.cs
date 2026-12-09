@@ -7,5 +7,6 @@ public enum jobType
 	GoHere,
 	Ruckus,
 	Attack,
-	LockpickDoor
+	LockpickDoor,
+	HackSomething
 }

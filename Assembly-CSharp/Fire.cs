@@ -404,78 +404,85 @@ public class Fire : PlayfieldObject
 			this.destroyingOnClient = true;
 		}
 		this.gc.audioHandler.Stop(this, "FirePersist");
-		if (this.burningObject != null && this.gc.serverPlayer && (this.burningObjectObjectReal || this.burningObjectItem || this.burningObjectAgent || this.burningObjectWall))
+		if (this.burningObject != null && this.gc.serverPlayer)
 		{
-			if (this.burningObjectObjectReal)
+			if (this.burningObjectItem)
 			{
-				ObjectReal component = this.burningObject.transform.GetComponent<ObjectReal>();
-				component.destroyedByFire = this;
-				component.fire = null;
-				component.objectMultObject.NetworkonFire = false;
-				if (this.puttingOutFire)
+				this.tr.SetParent(this.gc.firesNest.transform);
+			}
+			if (this.burningObjectObjectReal || this.burningObjectItem || this.burningObjectAgent || this.burningObjectWall)
+			{
+				if (this.burningObjectObjectReal)
 				{
-					component.destroyedByFire = null;
-					component.burnt = false;
-					if (component.objectAgent != null)
+					ObjectReal component = this.burningObject.transform.GetComponent<ObjectReal>();
+					component.destroyedByFire = this;
+					component.fire = null;
+					component.objectMultObject.NetworkonFire = false;
+					if (this.puttingOutFire)
 					{
-						component.objectAgent.onFireServer = false;
-						for (int j = 0; j < this.gc.agentList.Count; j++)
+						component.destroyedByFire = null;
+						component.burnt = false;
+						if (component.objectAgent != null)
 						{
-							if (this.gc.agentList[j].agentName == "Firefighter")
+							component.objectAgent.onFireServer = false;
+							for (int j = 0; j < this.gc.agentList.Count; j++)
 							{
-								this.gc.agentList[j].relationships.SetRel(component.objectAgent, "Neutral");
-								this.gc.agentList[j].relationships.SetRelHate(component.objectAgent, 0);
+								if (this.gc.agentList[j].agentName == "Firefighter")
+								{
+									this.gc.agentList[j].relationships.SetRel(component.objectAgent, "Neutral");
+									this.gc.agentList[j].relationships.SetRelHate(component.objectAgent, 0);
+								}
 							}
 						}
 					}
-				}
-				else if (this.burningObject.transform.GetComponent<Window>() != null)
-				{
-					this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
-				}
-				else if (component.fireDoesntDestroy)
-				{
-					component.destroyedByFire = null;
-				}
-				else
-				{
-					component.DestroyMe();
-				}
-			}
-			else if (this.burningObjectAgent)
-			{
-				this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
-				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-			}
-			if (this.burningObjectItem)
-			{
-				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-				Item component2 = this.burningObject.GetComponent<Item>();
-				component2.destroyedByFire = this;
-				component2.fire = null;
-				if (!component2.fellInHole)
-				{
-					if (this.puttingOutFire)
+					else if (this.burningObject.transform.GetComponent<Window>() != null)
 					{
-						component2.destroyedByFire = null;
+						this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
+					}
+					else if (component.fireDoesntDestroy)
+					{
+						component.destroyedByFire = null;
 					}
 					else
 					{
-						component2.DestroyMe();
+						component.DestroyMe();
 					}
 				}
-			}
-			else if (this.burningObjectWall && !this.puttingOutFire)
-			{
-				Door.freerAgent = this.agent;
-				this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
-				this.gc.audioHandler.Play(this, "WallDestroyOnClients");
-				this.burningObject.gameObject.layer = 1;
-				this.burningObject.GetComponent<GraphUpdateScene>().Apply();
-				this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
-				if (this.agent != null && this.agent.isPlayer > 0 && this.agent.localPlayer)
+				else if (this.burningObjectAgent)
 				{
-					this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+					this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
+					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+				}
+				if (this.burningObjectItem)
+				{
+					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+					Item component2 = this.burningObject.GetComponent<Item>();
+					component2.destroyedByFire = this;
+					component2.fire = null;
+					if (!component2.fellInHole)
+					{
+						if (this.puttingOutFire)
+						{
+							component2.destroyedByFire = null;
+						}
+						else
+						{
+							component2.DestroyMe();
+						}
+					}
+				}
+				else if (this.burningObjectWall && !this.puttingOutFire)
+				{
+					Door.freerAgent = this.agent;
+					this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
+					this.gc.audioHandler.Play(this, "WallDestroyOnClients");
+					this.burningObject.gameObject.layer = 1;
+					this.burningObject.GetComponent<GraphUpdateScene>().Apply();
+					this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
+					if (this.agent != null && this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+					}
 				}
 			}
 		}
@@ -542,81 +549,115 @@ public class Fire : PlayfieldObject
 		if (other.CompareTag("Agent") && !this.destroying)
 		{
 			Agent component = other.GetComponent<Agent>();
-			if (this.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
+			try
 			{
-				return;
-			}
-			if (!this.gc.serverPlayer && !component.localPlayer)
-			{
-				return;
-			}
-			if (component.dead && !component.burnt && !component.disappeared && (component.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !component.resurrect)
-			{
-				this.gc.spawnerMain.SpawnFire(component, component.go);
-				component.statusEffects.ChangeHealth(0f);
-			}
-			else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram && !this.gc.cinematic)
-			{
-				if (!Fire.recentlyHitAgents.Contains(component))
+				if (this.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
 				{
-					component.Damage(this);
-					base.StartCoroutine(this.RecentlyHit(component));
+					return;
 				}
-				this.gc.audioHandler.Play(component, "Singe");
-				component.movement.KnockBackSameForEveryone(base.gameObject, 75f, this);
-				Fire.AgentCollisions.Add(component);
-				if (this.objectReal != null && this.objectReal.objectName == "Door")
+				if (!this.gc.serverPlayer && !component.localPlayer)
 				{
-					Door door = (Door)this.objectReal;
-					door.OpenDoor(component);
+					return;
 				}
-				base.StartCoroutine(this.AgentCollisionTimer(component));
-				this.AddTimesDamaged(component);
+			}
+			catch
+			{
+				Debug.LogError("Fire OnTriggerEnter Error in Agent: " + component);
+			}
+			try
+			{
+				if (component.dead && !component.burnt && !component.disappeared && (component.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !component.resurrect)
+				{
+					this.gc.spawnerMain.SpawnFire(component, component.go);
+					component.statusEffects.ChangeHealth(0f);
+				}
+				else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram && !this.gc.cinematic)
+				{
+					if (!Fire.recentlyHitAgents.Contains(component))
+					{
+						component.Damage(this);
+						base.StartCoroutine(this.RecentlyHit(component));
+					}
+					this.gc.audioHandler.Play(component, "Singe");
+					component.movement.KnockBackSameForEveryone(this.go, 75f, this);
+					Fire.AgentCollisions.Add(component);
+					if (this.objectReal != null && this.objectReal.objectName == "Door")
+					{
+						Door door = (Door)this.objectReal;
+						door.OpenDoor(component);
+					}
+					base.StartCoroutine(this.AgentCollisionTimer(component));
+					this.AddTimesDamaged(component);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Fire OnTriggerEnter Error in Agent 2: " + component);
 			}
 		}
 		if (other.CompareTag("ObjectRealSprite") && !this.destroying)
 		{
-			if (!this.gc.serverPlayer)
+			ObjectReal objectReal = null;
+			try
 			{
-				return;
+				if (!this.gc.serverPlayer)
+				{
+					return;
+				}
+				if (base.GetComponent<Collider2D>().name.Contains("ExtraSprite"))
+				{
+					objectReal = base.GetComponent<Collider2D>().transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = base.GetComponent<Collider2D>().transform.parent.GetComponent<ObjectReal>();
+				}
+				if (objectReal == null)
+				{
+					return;
+				}
+				if (objectReal.spr == null)
+				{
+					return;
+				}
 			}
-			ObjectReal objectReal;
-			if (base.GetComponent<Collider2D>().name.Contains("ExtraSprite"))
+			catch
 			{
-				objectReal = base.GetComponent<Collider2D>().transform.parent.transform.parent.GetComponent<ObjectReal>();
+				Debug.LogError("Fire OnTriggerEnter Error in ObjectReal: " + objectReal);
 			}
-			else
+			try
 			{
-				objectReal = base.GetComponent<Collider2D>().transform.parent.GetComponent<ObjectReal>();
+				if (objectReal.spr.GetComponent<MeshRenderer>().enabled && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && objectReal.destroyedByFire == null && !objectReal.fireProof && objectReal.movingObject)
+				{
+					Fire fire = this.gc.spawnerMain.SpawnFire(this, objectReal.go);
+				}
 			}
-			if (objectReal == null)
+			catch
 			{
-				return;
-			}
-			if (objectReal.spr == null)
-			{
-				return;
-			}
-			if (objectReal.spr.GetComponent<MeshRenderer>().enabled && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && objectReal.destroyedByFire == null && !objectReal.fireProof && objectReal.movingObject)
-			{
-				Fire fire = this.gc.spawnerMain.SpawnFire(this, objectReal.go);
+				Debug.LogError("Fire OnTriggerEnter Error in ObjectReal 2: " + objectReal);
 			}
 		}
 		if (other.CompareTag("ItemImage") && !this.destroying)
 		{
 			Item component2 = other.transform.parent.GetComponent<Item>();
-			if (!this.gc.serverPlayer)
+			try
 			{
-				return;
+				if (this.gc.serverPlayer)
+				{
+					if (component2.invItem.canCatchFire && !component2.destroying && component2.fire == null)
+					{
+						Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
+						component2.StartCoroutine(component2.DestroyInSecond());
+					}
+					else if (component2.invItem.canCatchFire && !component2.destroying && component2.fire != this)
+					{
+						component2.StartCoroutine(component2.DestroyInSecond());
+					}
+				}
 			}
-			if (component2.invItem.canCatchFire && !component2.destroying && component2.fire == null)
+			catch
 			{
-				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
-				component2.StartCoroutine(component2.DestroyInSecond());
-			}
-			else if (component2.invItem.canCatchFire && !component2.destroying && component2.fire != this)
-			{
-				component2.StartCoroutine(component2.DestroyInSecond());
+				Debug.LogError("Fire OnTriggerEnter Error in Item: " + component2);
 			}
 		}
 	}
@@ -653,19 +694,14 @@ public class Fire : PlayfieldObject
 				this.timeLeft = 0f;
 				if (!this.destroying)
 				{
-					this.DestroyMe();
-				}
-			}
-			else if (!this.destroying)
-			{
-				try
-				{
-					if (this.hasBurningObject)
+					try
 					{
+						this.DestroyMe();
 					}
-				}
-				catch
-				{
+					catch
+					{
+						Debug.LogError("Fire DestroyMe Error 1: " + this);
+					}
 				}
 			}
 			if (this.timeLeft > 0f)
@@ -674,11 +710,18 @@ public class Fire : PlayfieldObject
 				this.timeToOilSpread -= Time.deltaTime;
 				if (this.timeLeft <= 5f && !this.fireHasSpread && this.canSpread)
 				{
-					if (this.generation < 6 && this.gc.serverPlayer)
+					try
 					{
-						base.StartCoroutine(this.FireSpread());
+						if (this.generation < 6 && this.gc.serverPlayer)
+						{
+							base.StartCoroutine(this.FireSpread());
+						}
+						this.fireHasSpread = true;
 					}
-					this.fireHasSpread = true;
+					catch
+					{
+						Debug.LogError("Fire Spread Error 1: " + this);
+					}
 				}
 				if (this.timeLeft <= 5f && this.neverGoOut)
 				{
@@ -691,30 +734,58 @@ public class Fire : PlayfieldObject
 				}
 				if (this.timeLeft <= 0f && !this.destroying)
 				{
-					this.DestroyMe();
+					try
+					{
+						this.DestroyMe();
+					}
+					catch
+					{
+						Debug.LogError("Fire DestroyMe Error 2: " + this);
+					}
 				}
 				else if (this.timeToOilSpread <= 0f && !this.hasSpreadOil)
 				{
-					this.timeToOilSpread = this.timeToOilSpreadBase;
-					this.FireSpreadOil();
-					this.hasSpreadOil = true;
+					try
+					{
+						this.timeToOilSpread = this.timeToOilSpreadBase;
+						this.FireSpreadOil();
+						this.hasSpreadOil = true;
+					}
+					catch
+					{
+						Debug.LogError("Fire Spread Error 2: " + this);
+					}
 				}
 			}
 		}
 		else if (!this.clientDestroyed && this.destroying)
 		{
-			this.clientDestroyed = true;
-			this.DestroyMe();
+			try
+			{
+				this.clientDestroyed = true;
+				this.DestroyMe();
+			}
+			catch
+			{
+				Debug.LogError("Fire DestroyMe Error 3: " + this);
+			}
 		}
 		else if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
 		{
-			if (this.burningObjectAgent || this.burningObjectItem)
+			try
 			{
-				this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+				if (this.burningObjectAgent || this.burningObjectItem)
+				{
+					this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
+				}
+				else
+				{
+					this.tr.position = this.burningObject.transform.position;
+				}
 			}
-			else
+			catch
 			{
-				this.tr.position = this.burningObject.transform.position;
+				Debug.LogError(string.Concat(new object[] { "Fire Transform Error: ", this, " - ", this.burningObject }));
 			}
 		}
 	}

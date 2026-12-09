@@ -1617,7 +1617,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (!this.gc.percentChance(1) || this.gc.serverPlayer)
+			if (!this.gc.percentChance(1) || !this.gc.serverPlayer || this.agent.isPlayer != 0 || this.agent.objectMultExtraVars.secretWerewolf || this.agent.inhuman || this.agent.ghost || this.agent.objectAgent || this.agent.agentName != "ShapeShifter")
 			{
 			}
 		}
@@ -2926,6 +2926,11 @@ public class StatusEffects : MonoBehaviour
 	public string ChooseRandomDartStatusEffect()
 	{
 		return this.gc.Choose<string>("Poisoned", "Slow", new string[] { "Acid", "Weak", "DecreaseAllStats", "Confused" });
+	}
+
+	public string ChooseRandomDrugDealerStatusEffect()
+	{
+		return this.gc.Choose<string>("Fast", "Strength", new string[] { "RegenerateHealth", "AlwaysCrit", "Invisible", "Resurrection", "ElectroTouch" });
 	}
 
 	public string GiveRandomBadStatusEffect()
@@ -8528,27 +8533,67 @@ public class StatusEffects : MonoBehaviour
 							}
 						}
 					}
-					else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.7f)
+					else
 					{
-						this.agent.melee.specialLunge = true;
-						this.agent.objectMult.chargingSpecialLunge = false;
-						this.agent.melee.CheckAttack(false);
-						this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
-						this.gc.audioHandler.Play(this.agent, "LungeSwing");
-						this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+						bool flag = false;
+						float num2 = 0.7f;
+						if (this.agent.isPlayer == 0)
+						{
+							if (this.agent.combat.specialAttackTime2 > num2)
+							{
+								flag = true;
+								this.agent.combat.specialAttackTime = 0f;
+								this.agent.combat.specialAttackTime2 = 0f;
+							}
+						}
+						else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num2)
+						{
+							flag = true;
+							this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+						}
+						if (flag)
+						{
+							this.agent.melee.specialLunge = true;
+							this.agent.objectMult.chargingSpecialLunge = false;
+							this.agent.melee.CheckAttack(false);
+							this.gc.audioHandler.Play(this.agent, "LungeSwing");
+							this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+						}
 					}
 				}
-				else if ((!this.agent.superSpecialAbility && this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.7f) || (this.agent.superSpecialAbility && this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > 0.35f))
+				else
 				{
-					this.gc.audioHandler.Play(this.agent, "ChargeLaunch");
-					this.agent.wallDestroyDetector.EnableIfPossible();
-					this.agent.movement.StartChargingForward();
-					this.agent.objectMult.chargingSpecialCharge = false;
-					this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
-				}
-				else if (this.agent.controllerType == "Keyboard")
-				{
-					this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+					bool flag2 = false;
+					float num3 = 0.7f;
+					if (this.agent.superSpecialAbility)
+					{
+						num3 = 0.35f;
+					}
+					if (this.agent.isPlayer == 0)
+					{
+						if (this.agent.combat.specialAttackTime2 > num3)
+						{
+							flag2 = true;
+							this.agent.combat.specialAttackTime = 0f;
+							this.agent.combat.specialAttackTime2 = 0f;
+						}
+					}
+					else if (this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] > num3)
+					{
+						flag2 = true;
+						this.gc.playerControl.pressedSpecialAbilityTime[this.agent.isPlayer - 1] = 0f;
+					}
+					if (flag2)
+					{
+						this.gc.audioHandler.Play(this.agent, "ChargeLaunch");
+						this.agent.wallDestroyDetector.EnableIfPossible();
+						this.agent.movement.StartChargingForward();
+						this.agent.objectMult.chargingSpecialCharge = false;
+					}
+					else if (this.agent.isPlayer != 0 && this.agent.controllerType == "Keyboard")
+					{
+						this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+					}
 				}
 			}
 		}

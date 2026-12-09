@@ -232,7 +232,7 @@ public class PathfindingAI : MonoBehaviour
 		{
 			return;
 		}
-		if ((!this.gc.serverPlayer && !this.agent.combat.clientBattle && !this.gc.clientControlling && !this.agent.clientOutOfControl) || !this.agent.brain.active)
+		if ((!this.gc.serverPlayer && !this.agent.combat.clientBattle && !this.gc.clientControlling && !this.agent.clientOutOfControl) || !this.agent.brain.active || this.agent.chargingForward)
 		{
 			return;
 		}
@@ -282,7 +282,7 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.agent.walking = false;
 				}
-				IL_0285:
+				IL_0295:
 				if (this.agent.jumped)
 				{
 					this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
@@ -369,6 +369,6 @@ public class PathfindingAI : MonoBehaviour
 		{
 			this.agent.walking = false;
 		}
-		goto IL_0285;
+		goto IL_0295;
 	}
 }

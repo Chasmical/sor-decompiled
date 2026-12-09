@@ -1499,6 +1499,18 @@ public class Movement : MonoBehaviour
 
 	public void StartChargingForward()
 	{
+		if (this.agent.isPlayer == 0 && this.gc.serverPlayer)
+		{
+			if (this.agent.brain.Goals.Count > 0)
+			{
+				this.agent.brain.Goals[0].Terminate();
+			}
+			if (this.agent.brain.Goals.Count > 0)
+			{
+				this.agent.brain.RemoveAllSubgoals(this.agent.brain.Goals[0]);
+			}
+			this.agent.brain.Goals.Clear();
+		}
 		this.agent.chargingForward = true;
 		this.agent.wallDestroyDetector.transform.localPosition = new Vector3(0.24f, 0f, 0f);
 		this.agent.wallDestroyDetector.circleCollider.radius = 0.24f;
@@ -1506,11 +1518,16 @@ public class Movement : MonoBehaviour
 		{
 			this.agent.wallDestroyDetector.circleCollider.radius = 0.64f;
 		}
+		bool flag = false;
+		if (this.agent.isPlayer != 0 && this.agent.target.AttackTowardTarget())
+		{
+			flag = true;
+		}
 		if (this.agent.controllerType == "Keyboard")
 		{
 			this.agent.movement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
 		}
-		else if (this.agent.target.AttackTowardTarget())
+		else if (flag)
 		{
 			this.agent.rb.rotation = this.agent.target.transform.eulerAngles.z + 90f;
 		}

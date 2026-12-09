@@ -3228,7 +3228,7 @@ public class InvDatabase : MonoBehaviour
 				this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 			}
 		}
-		if (((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer))
+		if (this.DetermineIfCanUseWeapon(item))
 		{
 			if (!item.equipped && item.invItemCount > 0)
 			{
@@ -3300,6 +3300,11 @@ public class InvDatabase : MonoBehaviour
 				this.gc.audioHandler.Play(this.agent, "CantDo");
 			}
 		}
+	}
+
+	public bool DetermineIfCanUseWeapon(InvItem item)
+	{
+		return ((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer);
 	}
 
 	public void EquipArmor(InvItem item)

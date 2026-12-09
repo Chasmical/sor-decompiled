@@ -49,6 +49,11 @@ public class GoalDoJob : Goal
 			GoalLockpickDoor goalLockpickDoor = new GoalLockpickDoor();
 			this.brain.AddSubgoal(this, goalLockpickDoor);
 		}
+		else if (this.curJob == "HackSomething")
+		{
+			GoalHackSomething goalHackSomething = new GoalHackSomething();
+			this.brain.AddSubgoal(this, goalHackSomething);
+		}
 		else if (this.curJob == "GoHere")
 		{
 			if (this.agent.slaveOwners.Count > 0)

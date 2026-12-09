@@ -13,6 +13,10 @@ public class GoalBattle : Goal
 
 	public Relationship relationship;
 
+	public int timeInCombat;
+
+	public int takeDrugsThreshold;
+
 	public GoalBattle()
 	{
 		this.goalName = "Battle";
@@ -37,6 +41,7 @@ public class GoalBattle : Goal
 		{
 			this.agent.SetTraversable("AttackingDangerousObject");
 		}
+		this.takeDrugsThreshold = global::UnityEngine.Random.Range(5, 16);
 	}
 
 	public override void Process()
@@ -60,6 +65,17 @@ public class GoalBattle : Goal
 			if (this.gc.levelTheme == 4 && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && !this.agent.curTileData.lockdownWall && !this.agent.curTileData.dangerousToWalk && (AlarmButton.lockdownTimer < 10f || !this.gc.lockdown))
 			{
 				this.agent.CauseLockdown();
+			}
+			if (this.agent.combat.canTakeDrugs)
+			{
+				this.timeInCombat++;
+				if (!this.agent.combat.tookDrugs && this.timeInCombat > this.takeDrugsThreshold)
+				{
+					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
+					this.agent.statusEffects.AddStatusEffect(text);
+					this.gc.audioHandler.Play(this.agent, "UseSyringe");
+					this.agent.combat.NetworktookDrugs = true;
+				}
 			}
 			if ((Vector2.Distance(this.agent.tr.position, this.relationship.lastSawPosition) <= 0.64f && !this.relationship.HasLOS("360") && this.numSearches > 0 && !flag2) || (flag2 && flag))
 			{

@@ -8,7 +8,7 @@ public class PlayfieldObjectInteractions
 		if (playfieldObject.CompareTag("Agent"))
 		{
 			Agent agent = (Agent)playfieldObject;
-			if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack" || agent.commander.target.targetType == "LockpickDoor") && otherObject != null)
+			if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack" || agent.commander.target.targetType == "LockpickDoor" || agent.commander.target.targetType == "HackSomething") && otherObject != null)
 			{
 				if (otherObject.CompareTag("Agent"))
 				{
@@ -16,34 +16,50 @@ public class PlayfieldObjectInteractions
 					if (agent != agent2 && !agent2.invisible && !agent2.ghost && agent.relationships.RelDic.ContainsKey(agent2.UID))
 					{
 						Relationship relationship = agent.relationships.RelDic[agent2.UID];
-						if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified) && !agent.gc.tileInfo.DifferentLockdownZones(agent2.curTileData, agent.curTileData))
+						if (agent.commander.target.targetType == "HackSomething")
 						{
-							if (combineType == "Combine")
+							if ((agent2.slaveOwners.Count > 0 || ((agent2.killerRobot || agent2.copBot) && agent2.hackable)) && !agent2.dead)
 							{
-								for (int i = 0; i < agent.gc.agentList.Count; i++)
+								if (combineType == "Combine")
 								{
-									Agent agent3 = agent.gc.agentList[i];
-									if (((agent3.employer != null && agent3.employer == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.employer) && agent3.CanUnderstandEachOther(agent3.employer, false)) || (agent3.commander != null && agent3.commander == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.commander) && agent3.CanUnderstandEachOther(agent3.commander, false))) && (agent.agentInteractions.allAttack || agent3 == agent))
+									agent2.agentInteractions.HackSomething(agent, agent.commander, agent2);
+									agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
+								}
+								return true;
+							}
+							return false;
+						}
+						else
+						{
+							if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified) && !agent.gc.tileInfo.DifferentLockdownZones(agent2.curTileData, agent.curTileData))
+							{
+								if (combineType == "Combine")
+								{
+									for (int i = 0; i < agent.gc.agentList.Count; i++)
 									{
-										int teamSize = agent3.relationships.GetTeamSize(false);
-										int teamSize2 = agent2.relationships.GetTeamSize(false);
-										float num = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
-										float num2 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
-										if (num > num2 || agent3.slaveOwners.Count > 0 || agent3.zombified)
+										Agent agent3 = agent.gc.agentList[i];
+										if (((agent3.employer != null && agent3.employer == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.employer) && agent3.CanUnderstandEachOther(agent3.employer, false)) || (agent3.commander != null && agent3.commander == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.commander) && agent3.CanUnderstandEachOther(agent3.commander, false))) && (agent.agentInteractions.allAttack || agent3 == agent))
 										{
-											agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
-											agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
-										}
-										else
-										{
-											agent3.SayDialogue("WontAttack");
+											int teamSize = agent3.relationships.GetTeamSize(false);
+											int teamSize2 = agent2.relationships.GetTeamSize(false);
+											float num = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
+											float num2 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
+											if (num > num2 || agent3.slaveOwners.Count > 0 || agent3.zombified)
+											{
+												agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
+												agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
+											}
+											else
+											{
+												agent3.SayDialogue("WontAttack");
+											}
 										}
 									}
 								}
+								return true;
 							}
-							return true;
+							return false;
 						}
-						return false;
 					}
 				}
 				else if (otherObject.CompareTag("ObjectReal"))
@@ -65,6 +81,19 @@ public class PlayfieldObjectInteractions
 							if (combineType == "Combine")
 							{
 								agent.agentInteractions.LockpickDoor(agent, agent.commander, objectReal);
+								agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
+							}
+							return true;
+						}
+						return false;
+					}
+					else if (agent.commander.target.targetType == "HackSomething")
+					{
+						if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.hackable && objectReal.functional && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.someoneInteracting)
+						{
+							if (combineType == "Combine")
+							{
+								agent.agentInteractions.HackSomething(agent, agent.commander, objectReal);
 								agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
 							}
 							return true;

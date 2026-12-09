@@ -298,6 +298,7 @@ public class Quests : MonoBehaviour
 												}
 												if (flag10)
 												{
+													Debug.LogError("HERE2");
 													agent2.potentialQuestTypes.Add("Kill");
 													if (!list.Contains("Kill"))
 													{
@@ -902,10 +903,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1E19:
+					IL_1E23:
 					num++;
 					continue;
-					goto IL_1E19;
+					goto IL_1E23;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
