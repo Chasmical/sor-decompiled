@@ -572,7 +572,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 80;
+			this.itemValue = 100;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
@@ -2846,7 +2846,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 32f;
-			this.itemValue = 20;
+			this.itemValue = 15;
 			this.initCount = 2;
 			this.rewardCount = 3;
 			this.stackable = true;
@@ -2882,7 +2882,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 28f;
-			this.itemValue = 20;
+			this.itemValue = 15;
 			this.initCount = 5;
 			this.rewardCount = 6;
 			this.stackable = true;

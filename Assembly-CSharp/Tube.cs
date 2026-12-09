@@ -799,7 +799,7 @@ public class Tube : ObjectReal
 
 	public void SpitItem()
 	{
-		if (!this.functional)
+		if (!this.functional || !this.gc.loadComplete)
 		{
 			return;
 		}

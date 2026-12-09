@@ -31,6 +31,8 @@ public class Turret : ObjectReal
 
 	private Movement movement;
 
+	public bool superTurret;
+
 	private static int kRpcRpcFireGun = 1691583012;
 
 	public void SetVars()
@@ -71,6 +73,7 @@ public class Turret : ObjectReal
 		this.agentsWhoObjectHates = new List<Agent>();
 		this.agentsInView = new List<Agent>();
 		this.camerasViewing = new List<int>();
+		this.superTurret = false;
 		base.StopAllCoroutines();
 	}
 
@@ -90,6 +93,13 @@ public class Turret : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
+		{
+			this.superTurret = true;
+			base.NetworkdamageThreshold = 30;
+			base.ChangeSprite("Turret2");
+			base.ChangeObjectRealName(this.gc.nameDB.GetName("Turret2", "Object"));
+		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		if ((tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
 		{
@@ -585,7 +595,14 @@ public class Turret : ObjectReal
 				this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
 				if (this.timeSinceLastBullet <= 0f)
 				{
-					this.timeSinceLastBullet = 0.3f;
+					if (this.superTurret)
+					{
+						this.timeSinceLastBullet = 0.2f;
+					}
+					else
+					{
+						this.timeSinceLastBullet = 0.3f;
+					}
 					this.FireGun(-1, NetworkInstanceId.Invalid);
 					if (!this.agentsWhoObjectHates.Contains(this.opponent))
 					{

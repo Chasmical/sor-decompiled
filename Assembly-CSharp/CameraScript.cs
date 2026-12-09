@@ -1212,7 +1212,7 @@ public class CameraScript : MonoBehaviour
 			this.zoomLevel = 0.9f;
 			if (this.gc.mainGUI.openedCreditsList)
 			{
-				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x - 4.5f, this.cameraHelperMovement.transform.position.y, this.cameraHelperMovement.transform.position.z);
+				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x - 4.1f, this.cameraHelperMovement.transform.position.y, this.cameraHelperMovement.transform.position.z);
 			}
 		}
 		else if (this.gc.multiplayerMode && !this.playerAgent.localPlayer)
@@ -1442,7 +1442,7 @@ public class CameraScript : MonoBehaviour
 						num14 = Mathf.Abs(num16 - num18);
 						num15 = Mathf.Abs(num17 - num19);
 					}
-					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && (((num14 > num10 || num15 > num12) && !this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreenMode == "Split" && !this.gc.splitScreen)) && !this.gc.loadLevel.restartingGame && !this.gc.cinematic)
+					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && (((num14 > num10 || num15 > num12) && !this.gc.noCameraSwitch && !this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreenMode == "Split" && !this.gc.splitScreen)) && !this.gc.loadLevel.restartingGame && !this.gc.cinematic)
 					{
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.gameObject.SetActive(false);
@@ -1481,6 +1481,7 @@ public class CameraScript : MonoBehaviour
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
 							this.gc.minimap.SetMinimapPosition();
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
+							this.gc.CameraSwitch();
 						}
 					}
 					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen && !this.gc.loadLevel.restartingGame && !this.gc.cinematic)
@@ -1622,7 +1623,7 @@ public class CameraScript : MonoBehaviour
 							}
 						}
 					}
-					if (!this.gc.fourPlayerMode && ((num14 < num11 && num15 < num13) || this.gc.cinematic) && this.gc.splitScreen && (this.gc.splitScreenMode == "FullAndSplit" || this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase" || this.gc.cinematic) && !this.gc.loadLevel.restartingGame)
+					if (!this.gc.fourPlayerMode && ((num14 < num11 && num15 < num13 && !this.gc.noCameraSwitch) || this.gc.cinematic) && this.gc.splitScreen && (this.gc.splitScreenMode == "FullAndSplit" || this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase" || this.gc.cinematic) && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);

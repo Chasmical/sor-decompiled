@@ -562,6 +562,9 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealList.Add(this);
 		this.gc.objectRealListWithDestroyed.Add(this);
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		this.activeObject = false;
+		this.Networkdestroyed = false;
+		this.setInitialActiveness = false;
 		if (this.objectSprite != null)
 		{
 			this.objectSprite.RecycleAwake();
@@ -1228,6 +1231,18 @@ public class ObjectReal : PlayfieldObject
 				else
 				{
 					text = "SwitchBasic";
+				}
+			}
+			else if (this.objectName == "Turret")
+			{
+				Turret turret = (Turret)this;
+				if (turret.superTurret)
+				{
+					text = "Turret2";
+				}
+				else
+				{
+					text = "Turret";
 				}
 			}
 			else

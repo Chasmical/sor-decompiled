@@ -112,6 +112,18 @@ public class Podium : ObjectReal
 		{
 			Agent interactingAgent = this.interactingAgent;
 			this.gc.ending.enabled = true;
+			if (this.interactingAgent.possessing)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.interactingAgent.statusEffects.DepossessStart(this.interactingAgent.inventory.FindItem("Depossessor"), false);
+					this.interactingAgent.objectMult.SpecialAbility("Depossess", null);
+				}
+				else
+				{
+					this.interactingAgent.objectMult.SpecialAbility("DepossessStart", null);
+				}
+			}
 			this.gc.ending.StartCinematics(interactingAgent);
 		}
 		else

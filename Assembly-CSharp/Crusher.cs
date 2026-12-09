@@ -207,7 +207,7 @@ public class Crusher : ObjectReal
 		{
 			base.NetworkhazardDamage = 20;
 		}
-		if (this.gc.levelTheme == 1)
+		if (this.gc.levelTheme == 1 || this.gc.levelTheme == 2)
 		{
 			this.continuous = true;
 			if (this.gc.serverPlayer)

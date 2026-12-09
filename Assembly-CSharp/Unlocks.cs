@@ -854,6 +854,7 @@ public class Unlocks : MonoBehaviour
 		unlock2.cancellations.Add("NoLevelFeelings");
 		unlock = new Unlock("NewCharacterEveryLevel", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("SuperSpecialCharacters");
 		unlock = new Unlock("RocketLaunchers", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
 		unlock2.cancellations.Add("NoMelee");
@@ -926,10 +927,13 @@ public class Unlocks : MonoBehaviour
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("NoD_Bounty", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoCustomCharacters", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
 		if (this.gc.level6Ready)
 		{
 			unlock = new Unlock("SuperSpecialCharacters", "Challenge", true);
 			unlock2 = this.AddUnlock(unlock);
+			unlock2.cancellations.Add("NewCharacterEveryLevel");
 		}
 		this.AddUnlock("Assassin", "Agent", false);
 		this.AddUnlock("Athlete", "Agent", false);
@@ -1346,7 +1350,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Stealth");
-		unlock5 = new Unlock("TeleportAnytime", "Trait", false, num5, 0, num15);
+		unlock5 = new Unlock("TeleportAnytime", "Trait", false, num4, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.unavailable = false;
 		unlock6.categories.Add("Movement");

@@ -630,6 +630,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcSendChatMessage;
 
+	private static int kCmdCmdSendChatMessageEmote;
+
+	private static int kRpcRpcSendChatMessageEmote;
+
 	private static int kRpcRpcSetRel;
 
 	private static int kCmdCmdOwnCheckPosition;
@@ -6103,10 +6107,26 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.Networkdisappeared = false;
 			this.agent.agentSprite.gameObject.SetActive(true);
-			this.agent.agentHitboxScript.shadowGO.SetActive(true);
-			if (this.agent.lightReal != null)
+			if (this.agent.RogueVisionCheck())
 			{
-				this.agent.lightReal.gameObject.SetActive(true);
+				if (!this.agent.underWater)
+				{
+					this.agent.agentHitboxScript.shadowGO.SetActive(true);
+				}
+				if (this.agent.lightReal != null)
+				{
+					this.agent.lightReal.gameObject.SetActive(true);
+				}
+			}
+			if (this.agent.underWater)
+			{
+				this.agent.agentSpriteAnimator.enabled = true;
+				this.agent.agentSpriteAnimator.Play("AgentSpriteFloat", -1, 0f);
+				if (this.agent.depthMask.activeSelf)
+				{
+					this.agent.depthMask.SetActive(false);
+					this.agent.depthMask.SetActive(true);
+				}
 			}
 			this.agent.SetJustHitByAgent(this.gc.dummyAgent);
 			if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")
@@ -7235,7 +7255,14 @@ public class ObjectMult : NetworkBehaviour
 		case "Welcome":
 			if (this.gc.consoleVersion)
 			{
-				text = this.gc.nameDB.GetName("Chat_Welcome_Console", "Interface");
+				if (this.gc.switchVersion || this.gc.xboxVersion)
+				{
+					text = this.gc.nameDB.GetName("Chat_Welcome_SwitchXbox", "Interface");
+				}
+				else if (this.gc.ps4Version)
+				{
+					text = this.gc.nameDB.GetName("Chat_Welcome_PS4", "Interface");
+				}
 			}
 			else
 			{
@@ -7474,6 +7501,38 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
 			this.ShowChatMessage(myMessage);
+		}
+	}
+
+	public void SendChatMessageEmote(string myMessage)
+	{
+		this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMult.CallRpcSendChatMessageEmote(myMessage);
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.CallCmdSendChatMessageEmote(myMessage);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdSendChatMessageEmote(string myMessage)
+	{
+		this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
+		this.CallRpcSendChatMessageEmote(myMessage);
+	}
+
+	[ClientRpc]
+	public void RpcSendChatMessageEmote(string myMessage)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
 		}
 	}
 
@@ -13249,6 +13308,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdSendChatMessage(reader.ReadString());
 	}
 
+	protected static void InvokeCmdCmdSendChatMessageEmote(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSendChatMessageEmote called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSendChatMessageEmote(reader.ReadString());
+	}
+
 	protected static void InvokeCmdCmdOwnCheckPosition(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -16241,6 +16310,27 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdSendChatMessage");
 	}
 
+	public void CallCmdSendChatMessageEmote(string myMessage)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSendChatMessageEmote called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSendChatMessageEmote(myMessage);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSendChatMessageEmote);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myMessage);
+		base.SendCommandInternal(networkWriter, 0, "CmdSendChatMessageEmote");
+	}
+
 	public void CallCmdOwnCheckPosition(Vector2 myPosition, int strikes)
 	{
 		if (!NetworkClient.active)
@@ -17970,6 +18060,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcSendChatMessage(reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcSendChatMessageEmote(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcSendChatMessageEmote called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcSendChatMessageEmote(reader.ReadString());
 	}
 
 	protected static void InvokeRpcRpcSetRel(NetworkBehaviour obj, NetworkReader reader)
@@ -20112,6 +20212,22 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSendChatMessage");
 	}
 
+	public void CallRpcSendChatMessageEmote(string myMessage)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcSendChatMessageEmote called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcSendChatMessageEmote);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myMessage);
+		this.SendRPCInternal(networkWriter, 0, "RpcSendChatMessageEmote");
+	}
+
 	public void CallRpcSetRel(NetworkInstanceId otherAgentID, int relType)
 	{
 		if (!NetworkServer.active)
@@ -21603,6 +21719,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatAnnouncement, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatAnnouncement));
 		ObjectMult.kCmdCmdSendChatMessage = 851477880;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatMessage, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatMessage));
+		ObjectMult.kCmdCmdSendChatMessageEmote = 1250932448;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatMessageEmote, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatMessageEmote));
 		ObjectMult.kCmdCmdOwnCheckPosition = -1982220806;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckPosition, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckPosition));
 		ObjectMult.kCmdCmdOwnCheck = -1440417359;
@@ -21851,6 +21969,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendChatAnnouncement, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendChatAnnouncement));
 		ObjectMult.kRpcRpcSendChatMessage = -407405854;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendChatMessage, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendChatMessage));
+		ObjectMult.kRpcRpcSendChatMessageEmote = 126587830;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSendChatMessageEmote, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSendChatMessageEmote));
 		ObjectMult.kRpcRpcSetRel = 1347929212;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSetRel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSetRel));
 		ObjectMult.kRpcRpcSetGangMugging = -1285246038;

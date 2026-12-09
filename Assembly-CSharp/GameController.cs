@@ -719,6 +719,8 @@ public class GameController : MonoBehaviour
 
 	public bool gettingInvitedToGame;
 
+	public bool noCameraSwitch;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -814,6 +816,8 @@ public class GameController : MonoBehaviour
 	private bool doLoadUnlockDataDebug;
 
 	private CSteamID inviteLobby;
+
+	private Coroutine cameraSwitchCoroutine;
 
 	public float selectedTimeScale = 1f;
 
@@ -3106,7 +3110,7 @@ public class GameController : MonoBehaviour
 
 	public void SetVersionText()
 	{
-		if (this.version.Contains("special"))
+		if (this.version.Contains("special") || this.consoleVersion)
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(false);
@@ -3877,6 +3881,21 @@ public class GameController : MonoBehaviour
 		return (int)num;
 	}
 
+	public IEnumerator FireAgentCollisionTimer(Agent myAgent)
+	{
+		yield return new WaitForSeconds(0.05f);
+		Fire.AgentCollisions.Remove(myAgent);
+		yield break;
+	}
+
+	public IEnumerator FireRecentlyHit(Agent myAgent)
+	{
+		Fire.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(0.5f);
+		Fire.recentlyHitAgents.Remove(myAgent);
+		yield break;
+	}
+
 	public void ScreenShake(float time, float offset, Vector2 myPos, Agent myAgent)
 	{
 		if (this.splitScreen)
@@ -3954,6 +3973,26 @@ public class GameController : MonoBehaviour
 		{
 			this.cameraScript.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
 		}
+	}
+
+	public void CameraSwitch()
+	{
+		try
+		{
+			base.StopCoroutine(this.cameraSwitchCoroutine);
+		}
+		catch
+		{
+		}
+		this.cameraSwitchCoroutine = base.StartCoroutine(this.CameraSwitch2());
+	}
+
+	private IEnumerator CameraSwitch2()
+	{
+		this.noCameraSwitch = true;
+		yield return new WaitForSeconds(4f);
+		this.noCameraSwitch = false;
+		yield break;
 	}
 
 	public void SetTimeScale()

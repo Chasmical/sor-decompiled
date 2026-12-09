@@ -18,7 +18,8 @@ namespace Google2u
 			"Gangbanger_WontJoinA", "Gangbanger_WontJoinB", "Gangbanger_WontJoinC", "Gangbanger_WontJoinD", "Gangbanger_WontJoinE", "Gangbanger_CantCome", "Gangbanger_Rescue", "GangbangerB_Interact_1", "GangbangerB_Interact_2", "GangbangerB_Interact_3",
 			"GangbangerB_Interact_4", "GangbangerB_Interact_5", "GangbangerB_Joined", "GangbangerB_LetGo", "GangbangerB_LetGoLowHealth", "GangbangerB_WontAttack", "GangbangerB_WontJoinA", "GangbangerB_WontJoinB", "GangbangerB_WontJoinC", "GangbangerB_WontJoinD",
 			"GangbangerB_WontJoinE", "GangbangerB_CantCome", "GangbangerB_Rescue", "Genie_Appear_1", "Genie_Appear_2", "Genie_Appear_3", "Ghost_Interact_1", "Guard_Interact_1", "Guard_FleeBattle_1", "Guard_FleeBattle_2",
-			"Guard_FleeBattle_3", "Guard_FleeBattle_4", "Guard_FleeBattle_5", "Guard_NoiseReact_1", "Guard_NoiseReact_2", "Guard_NoiseReact_3", "Guard_NoiseReact_4", "Hacker_Interact_1", "Hobo_FleeBattle_1", "Hobo_FleeBattle_2",
+			"Guard_FleeBattle_3", "Guard_FleeBattle_4", "Guard_FleeBattle_5", "Guard_NoiseReact_1", "Guard_NoiseReact_2", "Guard_NoiseReact_3", "Guard_NoiseReact_4", "Guard2_Interact_1", "Guard2_FleeBattle_1", "Guard2_FleeBattle_2",
+			"Guard2_FleeBattle_3", "Guard2_FleeBattle_4", "Guard2_FleeBattle_5", "Guard2_NoiseReact_1", "Guard2_NoiseReact_2", "Guard2_NoiseReact_3", "Guard2_NoiseReact_4", "Hacker_Interact_1", "Hobo_FleeBattle_1", "Hobo_FleeBattle_2",
 			"Hobo_FleeBattle_3", "Hobo_FleeBattle_4", "Hobo_FleeBattle_5", "Hobo_FleeDanger_1", "Hobo_FleeDanger_2", "Hobo_FleeDanger_3", "Hobo_FleeDanger_4", "Hobo_FleeDanger_5", "Hobo_Interact_1", "Hobo_Interact_2",
 			"Hobo_Interact_3", "Hobo_Interact_4", "Hobo_Interact_5", "Hobo_NoiseReact_1", "Hobo_NoiseReact_2", "Hobo_NoiseReact_3", "Hobo_NoiseReact_4", "Hobo_NoiseReact_5", "Hobo_StartBattle_1", "Hobo_StartBattle_2",
 			"Hobo_StartBattle_3", "Hobo_StartBattle_4", "Hobo_StartBattle_5", "Hobo_Donated_1", "Hobo_Donated_2", "Hobo_Donated_3", "Hobo_Joined", "Hobo_LetGo", "Hobo_Ruckus_1", "Hobo_WontJoinA",
@@ -94,9 +95,9 @@ namespace Google2u
 			"NA_VampireCrowdWin3", "Werewolf_Win1", "Werewolf_Win2", "Werewolf_Win3", "Werewolf_Win4", "Werewolf_Win5", "Wrestler_Win1", "Wrestler_Win2", "Wrestler_Win3", "Wrestler_Win4",
 			"NA_WrestlerCrowdWin1", "NA_WrestlerCrowdWin2", "Zombie_Win1", "Zombie_Win2", "Zombie_Win3", "Zombie_Win4", "Zombie_Win5", "NA_ZombieCrowdWin1", "NA_ZombieCrowdWin2", "NA_ZombieCrowdWin3",
 			"Zombie_Win6", "EndingStoleHat", "EndingAskedForHat", "EndingWonElection", "EndingThreatenedMayor", "EndingBoughtHat", "EndingDead", "EndingKnockedOut", "EndingZombified", "EndingDeadWithResurrect",
-			"EndingPlayedEvidence", "EndingDialog1", "EndingDialog2", "EndingDialog3", "EndingDialog4", "EndingDialog5", "EndingDialog6", "EndingDialog7", "HatGoneEndingDialog1", "HatGoneEndingDialog2",
-			"HatGoneEndingDialog3", "HatGoneEndingDialog4", "HatGoneEndingDialog5", "EndingNoOneNearby1", "EndingNoOneNearby2", "EndingDialogCustom", "NeedMoreControllers", "NA_NoRecordsToPlay", "NA_GotFreeItem", "NA_CantUpgradeTrait",
-			"NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent", "NA_CantAugmentPossessing"
+			"EndingArrested", "EndingPlayedEvidence", "EndingDialog1", "EndingDialog2", "EndingDialog3", "EndingDialog4", "EndingDialog5", "EndingDialog6", "EndingDialog7", "HatGoneEndingDialog1",
+			"HatGoneEndingDialog2", "HatGoneEndingDialog3", "HatGoneEndingDialog4", "HatGoneEndingDialog5", "EndingNoOneNearby1", "EndingNoOneNearby2", "EndingDialogCustom", "NeedMoreControllers", "NA_NoRecordsToPlay", "NA_GotFreeItem",
+			"NA_CantUpgradeTrait", "NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent", "NA_CantAugmentPossessing", "NA_BarbecueBurntOut"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -276,6 +277,16 @@ namespace Google2u
 			Guard_NoiseReact_2,
 			Guard_NoiseReact_3,
 			Guard_NoiseReact_4,
+			Guard2_Interact_1,
+			Guard2_FleeBattle_1,
+			Guard2_FleeBattle_2,
+			Guard2_FleeBattle_3,
+			Guard2_FleeBattle_4,
+			Guard2_FleeBattle_5,
+			Guard2_NoiseReact_1,
+			Guard2_NoiseReact_2,
+			Guard2_NoiseReact_3,
+			Guard2_NoiseReact_4,
 			Hacker_Interact_1,
 			Hobo_FleeBattle_1,
 			Hobo_FleeBattle_2,
@@ -1029,6 +1040,7 @@ namespace Google2u
 			EndingKnockedOut,
 			EndingZombified,
 			EndingDeadWithResurrect,
+			EndingArrested,
 			EndingPlayedEvidence,
 			EndingDialog1,
 			EndingDialog2,
@@ -1052,7 +1064,8 @@ namespace Google2u
 			NA_CantRemoveTrait,
 			NA_CantChangeTraitRandom,
 			NA_CantChangeTraitRandomEquivalent,
-			NA_CantAugmentPossessing
+			NA_CantAugmentPossessing,
+			NA_BarbecueBurntOut
 		}
 	}
 }

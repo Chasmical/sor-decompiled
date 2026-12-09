@@ -218,6 +218,8 @@ public class LockdownWall : ObjectReal
 		this.objectSprite.objectHitbox.enabled = false;
 		this.objectSprite.objectRenderer.enabled = false;
 		this.meshRendererSprite1.enabled = true;
+		this.meshRendererSprite2.enabled = false;
+		this.meshRendererSprite3.enabled = false;
 		this.objectShadowCustom.gameObject.SetActive(false);
 	}
 

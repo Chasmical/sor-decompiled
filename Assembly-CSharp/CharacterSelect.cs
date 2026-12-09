@@ -2454,9 +2454,18 @@ public class CharacterSelect : MonoBehaviour
 			int num = 0;
 			GameObject gameObject = null;
 			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-			foreach (string text in this.slotAgentTypes)
+			string text = this.curSelected[curPlayer.isPlayer - 1];
+			if (text == "Cop2")
 			{
-				if (text == this.curSelected[curPlayer.isPlayer - 1])
+				text = "Cop";
+			}
+			else if (text == "UpperCruster")
+			{
+				text = "Hobo";
+			}
+			foreach (string text2 in this.slotAgentTypes)
+			{
+				if (text2 == text)
 				{
 					gameObject = this.slotAgent[num];
 					break;
@@ -2464,12 +2473,12 @@ public class CharacterSelect : MonoBehaviour
 				num++;
 			}
 			int num2 = 0;
-			string text2 = string.Empty;
-			foreach (string text3 in this.hairTypes)
+			string text3 = string.Empty;
+			foreach (string text4 in this.hairTypes)
 			{
-				if (text3 == this.hairType[curPlayer.isPlayer - 1, num])
+				if (text4 == this.hairType[curPlayer.isPlayer - 1, num])
 				{
-					text2 = this.hairType[curPlayer.isPlayer - 1, num];
+					text3 = this.hairType[curPlayer.isPlayer - 1, num];
 					break;
 				}
 				num2++;
@@ -2490,11 +2499,11 @@ public class CharacterSelect : MonoBehaviour
 					num2 = this.hairTypes.Count - 1;
 				}
 			}
-			string text4 = this.hairTypes[num2];
-			this.hairType[curPlayer.isPlayer - 1, num] = text4;
+			string text5 = this.hairTypes[num2];
+			this.hairType[curPlayer.isPlayer - 1, num] = text5;
 			if (curPlayer.isPlayer > 0)
 			{
-				gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text4 + "S"];
+				gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text5 + "S"];
 			}
 			gameObject.transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
 			foreach (RandomElement randomElement in this.dummyAgent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
@@ -2507,7 +2516,7 @@ public class CharacterSelect : MonoBehaviour
 					}
 					else if (randomElement.rName == this.hairType[curPlayer.isPlayer - 1, num] && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 					{
-						gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text4 + "S_U"];
+						gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text5 + "S_U"];
 						break;
 					}
 				}
@@ -2532,9 +2541,18 @@ public class CharacterSelect : MonoBehaviour
 			int num = 0;
 			GameObject gameObject = null;
 			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-			foreach (string text in this.slotAgentTypes)
+			string text = this.curSelected[curPlayer.isPlayer - 1];
+			if (text == "Cop2")
 			{
-				if (text == this.curSelected[curPlayer.isPlayer - 1])
+				text = "Cop";
+			}
+			else if (text == "UpperCruster")
+			{
+				text = "Hobo";
+			}
+			foreach (string text2 in this.slotAgentTypes)
+			{
+				if (text2 == text)
 				{
 					gameObject = this.slotAgent[num];
 					break;
@@ -2542,12 +2560,12 @@ public class CharacterSelect : MonoBehaviour
 				num++;
 			}
 			int num2 = 0;
-			string text2 = string.Empty;
-			foreach (string text3 in this.facialHairTypes)
+			string text3 = string.Empty;
+			foreach (string text4 in this.facialHairTypes)
 			{
-				if (text3 == this.facialHairType[curPlayer.isPlayer - 1, num])
+				if (text4 == this.facialHairType[curPlayer.isPlayer - 1, num])
 				{
-					text2 = this.facialHairType[curPlayer.isPlayer - 1, num];
+					text3 = this.facialHairType[curPlayer.isPlayer - 1, num];
 					break;
 				}
 				num2++;
@@ -2568,19 +2586,19 @@ public class CharacterSelect : MonoBehaviour
 					num2 = this.facialHairTypes.Count - 1;
 				}
 			}
-			string text4 = this.facialHairTypes[num2];
-			this.facialHairType[curPlayer.isPlayer - 1, num] = text4;
+			string text5 = this.facialHairTypes[num2];
+			this.facialHairType[curPlayer.isPlayer - 1, num] = text5;
 			gameObject.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
 			if (curPlayer.isPlayer > 0)
 			{
-				if (text4 == "None")
+				if (text5 == "None")
 				{
 					gameObject.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 				}
 				else
 				{
 					gameObject.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
-					gameObject.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[text4 + "S"];
+					gameObject.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[text5 + "S"];
 				}
 			}
 			this.SetupSlotAgent(48, this.slotAgentTypes[num], curPlayer);
@@ -2603,9 +2621,18 @@ public class CharacterSelect : MonoBehaviour
 			int num = 0;
 			GameObject gameObject = null;
 			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-			foreach (string text in this.slotAgentTypes)
+			string text = this.curSelected[curPlayer.isPlayer - 1];
+			if (text == "Cop2")
 			{
-				if (text == this.curSelected[curPlayer.isPlayer - 1])
+				text = "Cop";
+			}
+			else if (text == "UpperCruster")
+			{
+				text = "Hobo";
+			}
+			foreach (string text2 in this.slotAgentTypes)
+			{
+				if (text2 == text)
 				{
 					gameObject = this.slotAgent[num];
 					break;
@@ -2613,12 +2640,12 @@ public class CharacterSelect : MonoBehaviour
 				num++;
 			}
 			int num2 = 0;
-			string text2 = string.Empty;
-			foreach (string text3 in this.hairColors)
+			string text3 = string.Empty;
+			foreach (string text4 in this.hairColors)
 			{
-				if (text3 == this.hairColor[curPlayer.isPlayer - 1, num])
+				if (text4 == this.hairColor[curPlayer.isPlayer - 1, num])
 				{
-					text2 = this.hairColor[curPlayer.isPlayer - 1, num];
+					text3 = this.hairColor[curPlayer.isPlayer - 1, num];
 					break;
 				}
 				num2++;
@@ -2639,11 +2666,11 @@ public class CharacterSelect : MonoBehaviour
 					num2 = this.hairColors.Count - 1;
 				}
 			}
-			string text4 = this.hairColors[num2];
-			this.hairColor[curPlayer.isPlayer - 1, num] = text4;
-			this.facialHairColor[curPlayer.isPlayer - 1, num] = text4;
+			string text5 = this.hairColors[num2];
+			this.hairColor[curPlayer.isPlayer - 1, num] = text5;
+			this.facialHairColor[curPlayer.isPlayer - 1, num] = text5;
 			Color32 color = Color.red;
-			switch (text4)
+			switch (text5)
 			{
 			case "White":
 				color = AgentHitbox.white;
@@ -2738,9 +2765,18 @@ public class CharacterSelect : MonoBehaviour
 			int num = 0;
 			GameObject gameObject = null;
 			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-			foreach (string text in this.slotAgentTypes)
+			string text = this.curSelected[curPlayer.isPlayer - 1];
+			if (text == "Cop2")
 			{
-				if (text == this.curSelected[curPlayer.isPlayer - 1])
+				text = "Cop";
+			}
+			else if (text == "UpperCruster")
+			{
+				text = "Hobo";
+			}
+			foreach (string text2 in this.slotAgentTypes)
+			{
+				if (text2 == text)
 				{
 					gameObject = this.slotAgent[num];
 					break;
@@ -2748,7 +2784,7 @@ public class CharacterSelect : MonoBehaviour
 				num++;
 			}
 			int num2 = 0;
-			string text2 = string.Empty;
+			string text3 = string.Empty;
 			List<string> list;
 			if (this.slotAgentTypes[num] == "Zombie")
 			{
@@ -2758,11 +2794,11 @@ public class CharacterSelect : MonoBehaviour
 			{
 				list = this.skinColors;
 			}
-			foreach (string text3 in list)
+			foreach (string text4 in list)
 			{
-				if (text3 == this.skinColor[curPlayer.isPlayer - 1, num])
+				if (text4 == this.skinColor[curPlayer.isPlayer - 1, num])
 				{
-					text2 = this.skinColor[curPlayer.isPlayer - 1, num];
+					text3 = this.skinColor[curPlayer.isPlayer - 1, num];
 					break;
 				}
 				num2++;
@@ -2783,10 +2819,10 @@ public class CharacterSelect : MonoBehaviour
 					num2 = list.Count - 1;
 				}
 			}
-			string text4 = list[num2];
-			this.skinColor[curPlayer.isPlayer - 1, num] = text4;
+			string text5 = list[num2];
+			this.skinColor[curPlayer.isPlayer - 1, num] = text5;
 			Color32 color = Color.red;
-			switch (text4)
+			switch (text5)
 			{
 			case "WhiteSkin":
 				color = AgentHitbox.skinWhite;
@@ -2864,29 +2900,29 @@ public class CharacterSelect : MonoBehaviour
 				{
 					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.eyesColor;
 				}
-				string text5 = "Eyes";
+				string text6 = "Eyes";
 				if (this.slotAgentTypes[num] == "Custom")
 				{
-					text5 = this.dummyAgent.customCharacterData.eyesType;
-					if (text5 == string.Empty || text5 == null)
+					text6 = this.dummyAgent.customCharacterData.eyesType;
+					if (text6 == string.Empty || text6 == null)
 					{
-						text5 = "Eyes";
+						text6 = "Eyes";
 					}
 				}
 				else if (this.slotAgentTypes[num] == "Cannibal")
 				{
-					text5 = "EyesCannibal";
+					text6 = "EyesCannibal";
 				}
 				else if (this.slotAgentTypes[num] == "Zombie")
 				{
-					text5 = "EyesZombie";
+					text6 = "EyesZombie";
 				}
-				if (text5 == "EyesCannibal")
+				if (text6 == "EyesCannibal")
 				{
 					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
 					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
 				}
-				else if (text5 == "EyesZombie")
+				else if (text6 == "EyesZombie")
 				{
 					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
 					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
@@ -2894,7 +2930,7 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
-					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text5 + "S"];
+					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text6 + "S"];
 				}
 				gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = color;
 				gameObject.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
@@ -2938,7 +2974,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				Debug.Log("BadAccept - Two");
 			}
-			else if (this.selectedInvSlot[playerNum].slotNumber >= 40 && this.gc.multiplayerMode && flag2 && !this.gc.debugMode)
+			else if (this.selectedInvSlot[playerNum].slotNumber >= 40 && this.gc.multiplayerMode && ((flag2 && !this.gc.debugMode) || this.gc.challenges.Contains("NoCustomCharacters")))
 			{
 				this.gc.audioHandler.PlayMust(this.agent, "CantDo");
 			}

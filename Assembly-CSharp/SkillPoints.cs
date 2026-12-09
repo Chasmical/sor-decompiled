@@ -87,7 +87,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			else
 			{
-				myPoints = 20;
+				myPoints = 10;
 			}
 			break;
 		case "KnockOutPoints":
@@ -108,7 +108,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			else
 			{
-				myPoints = 20;
+				myPoints = 10;
 			}
 			break;
 		case "KillPointsRival":
@@ -132,7 +132,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			else
 			{
-				myPoints = 20;
+				myPoints = 10;
 			}
 			break;
 		case "IndirectlyKill":
@@ -153,7 +153,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			else
 			{
-				myPoints = 15;
+				myPoints = 10;
 			}
 			break;
 		case "IndirectlyKillRival":
@@ -195,7 +195,41 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "StealPointsNegative":
-			if (extraNum == 1)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			{
+				if (extraNum == 1)
+				{
+					myPoints = -5;
+				}
+				else if (extraNum == 2)
+				{
+					myPoints = -10;
+				}
+				else if (extraNum == 3)
+				{
+					myPoints = -15;
+				}
+			}
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			{
+				myPoints = 0;
+			}
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			{
+				if (extraNum == 1)
+				{
+					myPoints = 10;
+				}
+				else if (extraNum == 2)
+				{
+					myPoints = 20;
+				}
+				else if (extraNum == 3)
+				{
+					myPoints = 30;
+				}
+			}
+			else if (extraNum == 1)
 			{
 				myPoints = -10;
 			}
@@ -388,6 +422,14 @@ public class SkillPoints : MonoBehaviour
 					myPoints = (int)((float)myPoints * 1.5f);
 				}
 			}
+			float num2 = 0.075f;
+			int num3 = Mathf.Clamp(this.gc.sessionDataBig.curLevelEndless, 1, 16);
+			if (this.gc.sessionDataBig.challenges.Contains("QuickGame"))
+			{
+				num2 *= 1.5f;
+				num3 = Mathf.Clamp(this.gc.sessionDataBig.curLevelEndless, 1, 11);
+			}
+			myPoints = (int)((float)myPoints * (1f + (float)(num3 - 1) * num2));
 			this.gc.sessionData.skillPoints[this.agent.isPlayer] += myPoints;
 			Color32 color;
 			if (myPoints < 0)

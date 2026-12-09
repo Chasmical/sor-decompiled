@@ -4456,17 +4456,17 @@ public class LoadLevel : MonoBehaviour
 							{
 								Vector2 vector5 = new Vector2((chunk.chunkLeash1Tr.x + chunk.chunkLeash2Tr.x + chunk.chunkLeash3Tr.x + chunk.chunkLeash4Tr.x) / 4f, (chunk.chunkLeash1Tr.y + chunk.chunkLeash2Tr.y + chunk.chunkLeash3Tr.y + chunk.chunkLeash4Tr.y) / 4f);
 								ObjectReal objectReal28 = this.gc.spawnerMain.spawnObjectReal(vector5, null, "AmbientObject");
-								objectReal28.GetComponent<AmbientObject>().ambientAudio = text7 + "_Huge";
+								objectReal28.GetComponent<AmbientObject>().NetworkambientAudioForObject = text7 + "_Huge";
 							}
 							else if (chunk.shape == 5)
 							{
 								ObjectReal objectReal29 = this.gc.spawnerMain.spawnObjectReal(chunk.chunkLeash1Tr, null, "AmbientObject");
-								objectReal29.GetComponent<AmbientObject>().ambientAudio = text7 + "_Long";
+								objectReal29.GetComponent<AmbientObject>().NetworkambientAudioForObject = text7 + "_Long";
 							}
 							else
 							{
 								ObjectReal objectReal30 = this.gc.spawnerMain.spawnObjectReal(chunk.chunkLeash1Tr, null, "AmbientObject");
-								objectReal30.GetComponent<AmbientObject>().ambientAudio = text7;
+								objectReal30.GetComponent<AmbientObject>().NetworkambientAudioForObject = text7;
 							}
 						}
 					}
@@ -5109,7 +5109,14 @@ public class LoadLevel : MonoBehaviour
 							int numGuards2 = global::UnityEngine.Random.Range(2, 4);
 							for (int j5 = 0; j5 < numGuards2; j5++)
 							{
-								agentType3 = "Guard";
+								if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
+								{
+									agentType3 = "Guard2";
+								}
+								else
+								{
+									agentType3 = "Guard";
+								}
 								Agent myGuard2 = this.gc.spawnerMain.SpawnAgent(myLocation3, null, agentType3);
 								myGuard2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 								myGuard2.SetDefaultGoal("WanderFar");
@@ -6514,7 +6521,6 @@ public class LoadLevel : MonoBehaviour
 					agent2.SetDefaultGoal("CuriousObject");
 					agent2.relationships.SetupInterests();
 					agent2.startingAngle = 270;
-					this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "SetSeedMarker");
 					break;
 				case "ShapeShifter":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);
@@ -10438,7 +10444,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.startedGame = false;
 		this.gc.sessionDataBig.passwordProtection = false;
 		this.gc.sessionDataBig.dailyRun = false;
-		this.gc.sessionDataBig.nextLevelType = "Normal";
+		this.gc.sessionDataBig.nextLevelType = string.Empty;
 		this.gc.sessionDataBig.coopMode = false;
 		this.gc.sessionDataBig.fourPlayerMode = false;
 		this.gc.sessionDataBig.threePlayer = false;
@@ -10630,6 +10636,14 @@ public class LoadLevel : MonoBehaviour
 		{
 			try
 			{
+				if (this.gc.playerAgent.transforming)
+				{
+					this.gc.playerAgent.statusEffects.WerewolfTransformBack(false);
+				}
+				else if (this.gc.playerAgent.possessing)
+				{
+					this.gc.playerAgent.statusEffects.Depossess(this.gc.playerAgent.inventory.FindItem("Depossessor"), false);
+				}
 				this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
 				this.gc.saveGame.Save();
 			}

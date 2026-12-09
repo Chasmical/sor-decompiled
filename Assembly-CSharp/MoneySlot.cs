@@ -76,16 +76,14 @@ public class MoneySlot : MonoBehaviour
 		}
 		if (this.database.money != null)
 		{
-			this.item = this.database.money;
-			if (this.item.invItemCount != this.previousMoneyCount)
+			if (this.database.money.invItemCount != this.previousMoneyCount)
 			{
-				this.moneyText.text = this.item.invItemCount.ToString();
-				this.previousMoneyCount = this.item.invItemCount;
+				this.moneyText.text = this.database.money.invItemCount.ToString();
+				this.previousMoneyCount = this.database.money.invItemCount;
 			}
 		}
 		else
 		{
-			this.item = null;
 			if (this.itemImage.enabled)
 			{
 				this.itemImage.enabled = false;

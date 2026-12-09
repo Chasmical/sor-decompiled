@@ -12,7 +12,7 @@ public class Gravestone : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.breakForAthleteQuest = true;
-		this.chestMoneyTier = 11;
+		this.chestMoneyTier = 12;
 	}
 
 	public override void RevertAllVars()

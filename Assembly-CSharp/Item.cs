@@ -843,7 +843,7 @@ public class Item : PlayfieldObject
 							this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 							this.DestroyMeFromClient();
 						}
-						if (!component2.disappeared)
+						if (!component2.disappeared && !component2.sleeping && component2.objectMultExtra.sittingDir == 0)
 						{
 							if (this.itemObject != null)
 							{
@@ -856,7 +856,7 @@ public class Item : PlayfieldObject
 							this.gc.playerControl.Vibrate(component2.isPlayer, 0.1f, 0.075f);
 						}
 					}
-					else if (!component2.disappeared)
+					else if (!component2.disappeared && !component2.sleeping && component2.objectMultExtra.sittingDir == 0)
 					{
 						component2.movement.KnockBack(this.go, Mathf.Clamp(this.rb.velocity.magnitude / 4f * 50f, 0f, 150f), component2);
 					}
@@ -1081,7 +1081,7 @@ public class Item : PlayfieldObject
 				if (damagerObject.CompareTag("Agent"))
 				{
 					Agent agent = (Agent)damagerObject;
-					if (!agent.dead && !agent.sleeping && !this.underwater && !agent.underWater)
+					if (!agent.dead && !agent.sleeping && agent.objectMultExtra.sittingDir == 0 && !this.underwater && !agent.underWater)
 					{
 						agent.Trip(this);
 						this.gc.audioHandler.Play(agent, "Slip");

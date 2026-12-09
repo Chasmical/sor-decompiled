@@ -44,7 +44,7 @@ public class MeleeHitbox : MonoBehaviour
 		this.objectList = new List<GameObject>();
 		this.hitWall = false;
 		this.hitWall2 = 0;
-		this.canHitMore = false;
+		this.canHitMore = true;
 		this.justHitWindow = false;
 	}
 

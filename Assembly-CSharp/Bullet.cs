@@ -1286,6 +1286,10 @@ public class Bullet : PlayfieldObject
 		else if (myObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myObject;
+			if (agent.objectMultExtra.hidden)
+			{
+				agent.statusEffects.BecomeNotHidden();
+			}
 			if (agent.ghost || agent.agentName == "Werewolf" || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified)
 			{
 				agent.Damage(this);

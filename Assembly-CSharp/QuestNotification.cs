@@ -229,22 +229,19 @@ public class QuestNotification : MonoBehaviour
 				{
 					someoneOpenedQuestSheet = true;
 				}
-				if (this.gc.coopMode)
+				if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI2.openedQuestSheet)
 				{
-					if (this.gc.mainGUI2.openedQuestSheet)
+					someoneOpenedQuestSheet = true;
+				}
+				if (this.gc.fourPlayerMode)
+				{
+					if (this.gc.mainGUI3.openedQuestSheet)
 					{
 						someoneOpenedQuestSheet = true;
 					}
-					if (this.gc.fourPlayerMode)
+					if (this.gc.mainGUI4.openedQuestSheet)
 					{
-						if (this.gc.mainGUI3.openedQuestSheet)
-						{
-							someoneOpenedQuestSheet = true;
-						}
-						if (this.gc.mainGUI4.openedQuestSheet)
-						{
-							someoneOpenedQuestSheet = true;
-						}
+						someoneOpenedQuestSheet = true;
 					}
 				}
 				if (someoneOpenedQuestSheet)
@@ -684,6 +681,15 @@ public class QuestNotification : MonoBehaviour
 			}
 			else if (unlockType == "BigQuest")
 			{
+				string text2 = unlockName;
+				if (unlockName == "Cop2_BQ")
+				{
+					text2 = "Cop_BQ";
+				}
+				else if (unlockName == "UpperCruster_BQ")
+				{
+					text2 = "Hobo_BQ";
+				}
 				string text = unlockMessage;
 				unlockMessage = string.Concat(new string[]
 				{
@@ -691,7 +697,7 @@ public class QuestNotification : MonoBehaviour
 					"<color=yellow>",
 					this.gc.nameDB.GetName("BigQuestCompleted", "Interface"),
 					"</color><color=white> \"",
-					this.gc.nameDB.GetName(unlockName, "Unlock"),
+					this.gc.nameDB.GetName(text2, "Unlock"),
 					"\"</color>"
 				});
 			}
@@ -717,7 +723,7 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.showingBigQuestCompleteMessage = true;
 				this.showingWinMessage = true;
-				string text2 = string.Concat(new string[]
+				string text3 = string.Concat(new string[]
 				{
 					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
 					"\n\n",
@@ -725,7 +731,7 @@ public class QuestNotification : MonoBehaviour
 					"\n\n",
 					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
 				});
-				this.gc.mainGUI.ShowBigMessage(text2, string.Empty, string.Empty, null);
+				this.gc.mainGUI.ShowBigMessage(text3, string.Empty, string.Empty, null);
 				this.showedBigQuestCompleteMessage = true;
 				this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
 			}
@@ -825,16 +831,25 @@ public class QuestNotification : MonoBehaviour
 					{
 						this.myText.text = "<color=orange>";
 					}
-					Text text3 = this.myText;
-					text3.text = text3.text + " (" + this.gc.nameDB.GetName("Player" + myAgent.isPlayer, "Interface") + ") </color>";
+					Text text4 = this.myText;
+					text4.text = text4.text + " (" + this.gc.nameDB.GetName("Player" + myAgent.isPlayer, "Interface") + ") </color>";
 				}
 				else
 				{
 					this.myText.text = string.Empty;
 				}
-				Text text4 = this.myText;
-				text4.text = text4.text + this.gc.nameDB.GetName("BigQuestCompleted", "Interface") + "...";
-				this.myText2.text = this.gc.nameDB.GetName(unlockName, "Unlock") + "!";
+				string text5 = unlockName;
+				if (unlockName == "Cop2_BQ")
+				{
+					text5 = "Cop_BQ";
+				}
+				else if (unlockName == "UpperCruster_BQ")
+				{
+					text5 = "Hobo_BQ";
+				}
+				Text text6 = this.myText;
+				text6.text = text6.text + this.gc.nameDB.GetName("BigQuestCompleted", "Interface") + "...";
+				this.myText2.text = this.gc.nameDB.GetName(text5, "Unlock") + "!";
 			}
 			this.rewardText.gameObject.SetActive(false);
 			this.itemImage.gameObject.SetActive(false);

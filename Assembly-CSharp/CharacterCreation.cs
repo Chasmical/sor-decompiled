@@ -618,6 +618,7 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("Generic");
 		this.bodyTypes.Add("Gorilla");
 		this.bodyTypes.Add("Guard");
+		this.bodyTypes.Add("Guard2");
 		this.bodyTypes.Add("Hacker");
 		this.bodyTypes.Add("Hobo");
 		this.bodyTypes.Add("OfficeDrone");

@@ -10,6 +10,8 @@ public class GoalWalkToExit : Goal
 
 	public bool escorting;
 
+	public bool startedIndoors;
+
 	public GoalWalkToExit()
 	{
 		this.goalName = "WalkToExit";
@@ -23,12 +25,26 @@ public class GoalWalkToExit : Goal
 		this.agent.SetFinalDestPosition(this.myFinalDestPosition);
 		this.agent.SetFinalDestObject(this.myObject);
 		this.agent.pathing = 1;
-		this.agent.SetTraversable("AttackFlee");
+		if (this.gc.tileInfo.IsIndoors(this.agent.curPosition))
+		{
+			this.startedIndoors = true;
+			this.agent.SetTraversable("AttackFlee");
+		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 	}
 
 	public override void Process()
 	{
 		base.Process();
+		if (this.startedIndoors && !this.gc.tileInfo.IsIndoors(this.agent.curPosition))
+		{
+			this.agent.SetTraversable("Normal");
+			this.startedIndoors = false;
+			this.agent.pathfindingAI.rePath = true;
+		}
 		this.agent.SetFinalDestPosition(this.myFinalDestPosition);
 		this.agent.SetFinalDestObject(this.myObject);
 		if (this.agent.pathing != 2)

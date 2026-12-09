@@ -115,6 +115,19 @@ public class Minimap : MonoBehaviour
 			this.playerMarker5.gameObject.SetActive(false);
 			this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
 			this.playerMarker2.gameObject.SetActive(false);
+			if (this.gc.multiplayerMode)
+			{
+				if (base.name.Contains("Big"))
+				{
+					this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[1];
+					this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[2];
+				}
+				else
+				{
+					this.playerMarker3.GetComponent<Image>().sprite = this.gr.minimapImages[1];
+					this.playerMarker4.GetComponent<Image>().sprite = this.gr.minimapImages[2];
+				}
+			}
 		}
 		else if (this.gc.fourPlayerMode)
 		{

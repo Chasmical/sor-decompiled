@@ -153,8 +153,20 @@ public class Ending : MonoBehaviour
 				else if (objectReal.objectName == "FireHydrant" && !objectReal.destroyed)
 				{
 					FireHydrant fireHydrant = (FireHydrant)objectReal;
-					fireHydrant.Networkstate = 0;
+					fireHydrant.MakeNonFunctional(null);
 				}
+			}
+			while (this.gc.firesList.Count > 0)
+			{
+				Fire fire = this.gc.firesList[0];
+				try
+				{
+					fire.DestroyMe();
+				}
+				catch
+				{
+				}
+				this.gc.firesList.Remove(fire);
 			}
 			for (int l = 0; l < this.gc.itemList.Count; l++)
 			{
@@ -302,6 +314,8 @@ public class Ending : MonoBehaviour
 					agent.podiumPos = vector;
 					agent.SetFinalDestObject(null);
 					agent.pathing = 1;
+					agent.SetTraversable("AttackFlee");
+					agent.dontWalkGang = false;
 					agent.StartCoroutine(this.WalkToPodium(agent));
 					agent.objectMultExtraVars.NetworkendingCrowdAgent = 1;
 				}
@@ -1013,10 +1027,33 @@ public class Ending : MonoBehaviour
 				}
 			}
 		}
+		List<Agent> list = new List<Agent>();
+		for (int j = 0; j < this.crowdAgentsListening.Count; j++)
+		{
+			if (!this.crowdAgentsListening[j].statusEffects.hasTrait("CantSpeakEnglish"))
+			{
+				list.Add(this.crowdAgentsListening[j]);
+			}
+		}
+		if (list.Count < numPeople)
+		{
+			list.Clear();
+			for (int k = 0; k < this.crowdAgentsListening.Count; k++)
+			{
+				list.Add(this.crowdAgentsListening[k]);
+			}
+		}
 		int num = 0;
 		do
 		{
-			this.randomCrowdPerson1 = this.crowdAgentsListening[global::UnityEngine.Random.Range(0, this.crowdAgentsListening.Count)];
+			if (num > 25)
+			{
+				this.randomCrowdPerson1 = this.crowdAgentsListening[global::UnityEngine.Random.Range(0, this.crowdAgentsListening.Count)];
+			}
+			else
+			{
+				this.randomCrowdPerson1 = list[global::UnityEngine.Random.Range(0, list.Count)];
+			}
 			num++;
 		}
 		while (this.randomCrowdPerson1 == null && num < 50);
@@ -1025,7 +1062,14 @@ public class Ending : MonoBehaviour
 		{
 			do
 			{
-				this.randomCrowdPerson2 = this.crowdAgentsListening[global::UnityEngine.Random.Range(0, this.crowdAgentsListening.Count)];
+				if (num > 25)
+				{
+					this.randomCrowdPerson2 = this.crowdAgentsListening[global::UnityEngine.Random.Range(0, this.crowdAgentsListening.Count)];
+				}
+				else
+				{
+					this.randomCrowdPerson2 = list[global::UnityEngine.Random.Range(0, list.Count)];
+				}
 				if (this.randomCrowdPerson1 == this.randomCrowdPerson2)
 				{
 					this.randomCrowdPerson2 = null;
@@ -1039,7 +1083,14 @@ public class Ending : MonoBehaviour
 		{
 			do
 			{
-				this.randomCrowdPerson3 = this.crowdAgentsListening[global::UnityEngine.Random.Range(0, this.crowdAgentsListening.Count)];
+				if (num > 25)
+				{
+					this.randomCrowdPerson3 = this.crowdAgentsListening[global::UnityEngine.Random.Range(0, this.crowdAgentsListening.Count)];
+				}
+				else
+				{
+					this.randomCrowdPerson3 = list[global::UnityEngine.Random.Range(0, list.Count)];
+				}
 				if (this.randomCrowdPerson1 == this.randomCrowdPerson3 || this.randomCrowdPerson2 == this.randomCrowdPerson3)
 				{
 					this.randomCrowdPerson3 = null;
@@ -1109,6 +1160,7 @@ public class Ending : MonoBehaviour
 	{
 		while (!myWalkingAgent.walking)
 		{
+			myWalkingAgent.SetTraversable("AttackFlee");
 			yield return null;
 		}
 		while (myWalkingAgent.walking)

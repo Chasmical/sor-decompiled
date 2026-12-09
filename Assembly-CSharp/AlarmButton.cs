@@ -372,7 +372,7 @@ public class AlarmButton : ObjectReal
 					}
 				}
 			}
-			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot")
+			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "Zombies" && !this.gc.challenges.Contains("ZombieMutator"))
 			{
 				if (!this.gc.lockdown)
 				{

@@ -1820,7 +1820,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
 			}
 		}
-		if (this.agent.agentName == "Guard")
+		if (this.agent.agentName == "Guard" || this.agent.agentName == "Guard2")
 		{
 			if (otherAgent.startingChunk == this.agent.startingChunk && this.agent.startingChunk != 0 && otherAgent.ownerID == this.agent.ownerID && otherAgent.ownerID != 0)
 			{
@@ -2303,143 +2303,157 @@ public class Relationships : MonoBehaviour
 				yield return null;
 			}
 		}
-		this.agent.job = "Follow";
-		this.agent.jobCode = jobType.Follow;
-		this.agent.SetFollowing(otherAgent);
-		this.agent.SetEmployer(otherAgent);
-		this.agent.SetTraversable(string.Empty);
-		this.agent.SetFormerEmployer(otherAgent);
-		this.JoinParty(otherAgent, joinType);
-		if (joinType == "HireAsProtection")
+		if (this.CanJoinParty(otherAgent))
 		{
-			if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
+			this.agent.job = "Follow";
+			this.agent.jobCode = jobType.Follow;
+			this.agent.SetFollowing(otherAgent);
+			this.agent.SetEmployer(otherAgent);
+			this.agent.SetTraversable(string.Empty);
+			this.agent.SetFormerEmployer(otherAgent);
+			this.JoinParty(otherAgent, joinType);
+			if (joinType == "HireAsProtection")
 			{
-				this.agent.relationships.SetRel(otherAgent, "Loyal");
+				if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
+				{
+					this.agent.relationships.SetRel(otherAgent, "Loyal");
+				}
+				this.agent.killsForEmployer = 0;
 			}
-			this.agent.killsForEmployer = 0;
-		}
-		else if (joinType == "HireUnofficially")
-		{
-			otherAgent.GetComponent<Relationships>().SetRel(this.agent, "Aligned");
-			this.agent.relationships.SetRel(otherAgent, "Aligned");
-		}
-		else if (joinType == "GetZombie")
-		{
-			otherAgent.GetComponent<Relationships>().SetRel(this.agent, "Aligned");
-			this.agent.relationships.SetRel(otherAgent, "Aligned");
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			else if (joinType == "HireUnofficially")
 			{
-				Agent agent = this.gc.agentList[i];
-				if (agent != otherAgent && agent != this.agent && (agent.isPlayer != 0 || agent.employer != null))
-				{
-					this.agent.relationships.SetRel(agent, "Aligned");
-					agent.relationships.SetRel(this.agent, "Aligned");
-				}
+				otherAgent.GetComponent<Relationships>().SetRel(this.agent, "Aligned");
+				this.agent.relationships.SetRel(otherAgent, "Aligned");
 			}
-		}
-		else if (joinType == "GetSlave")
-		{
-			if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
+			else if (joinType == "GetZombie")
 			{
-				this.agent.relationships.SetRel(otherAgent, "Submissive");
-			}
-			List<Agent> playerAgentList = this.gc.playerAgentList;
-			for (int j = 0; j < playerAgentList.Count; j++)
-			{
-				Agent agent2 = playerAgentList[j];
-				if (agent2 != otherAgent)
+				otherAgent.GetComponent<Relationships>().SetRel(this.agent, "Aligned");
+				this.agent.relationships.SetRel(otherAgent, "Aligned");
+				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					this.agent.relationships.SetRel(agent2, "Neutral");
-				}
-			}
-			for (int k = 0; k < this.gc.agentList.Count; k++)
-			{
-				Agent agent3 = this.gc.agentList[k];
-				if (agent3.slaveOwners.Contains(otherAgent) && agent3 != this.agent)
-				{
-					this.agent.relationships.SetRel(agent3, "Loyal");
-					agent3.relationships.SetRel(this.agent, "Loyal");
-				}
-				else if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < agent3.LOSRange / this.agent.hardToSeeFromDistance && agent3 != this.agent && agent3.relationships.GetRelationship(this.agent).hasLOS && agent3.relationships.GetRel(this.agent) == "Hateful")
-				{
-					this.agent.relationships.SetRel(agent3, "Neutral");
-					agent3.relationships.SetRel(this.agent, "Neutral");
-				}
-			}
-			this.agent.slaveOwners.Clear();
-			this.agent.slaveOwners.Add(otherAgent);
-			this.agent.canGoBetweenLevels = true;
-			this.agent.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
-			this.agent.SetGettingArrestedByAgent(null);
-		}
-		for (int l = 0; l < this.gc.agentList.Count; l++)
-		{
-			Agent agent4 = this.gc.agentList[l];
-			if (agent4 != this.agent && agent4 != otherAgent && (agent4.employer != null || (agent4.isPlayer != 0 && agent4 != this.agent.employer)) && this.agent.relationships.GetRelCode(agent4) != relStatus.Aligned && agent4.relationships.GetRelCode(this.agent) != relStatus.Aligned && (this.agent.relationships.GetRelCode(otherAgent) == relStatus.Aligned || this.agent.relationships.GetRelCode(otherAgent) == relStatus.Loyal || this.agent.relationships.GetRel(otherAgent) == "Submissive"))
-			{
-				if (this.agent.relationships.GetRel(otherAgent) == "Submissive")
-				{
-					this.agent.relationships.SetRelHate(agent4, 0);
-					agent4.relationships.SetRelHate(this.agent, 0);
-					this.agent.relationships.SetRel(agent4, "Submissive");
-					agent4.relationships.SetRel(this.agent, "Submissive");
-				}
-				else if (agent4.relationships.GetRelCode(otherAgent) == relStatus.Loyal)
-				{
-					this.agent.relationships.SetRelHate(agent4, 0);
-					agent4.relationships.SetRelHate(this.agent, 0);
-					this.agent.relationships.SetRel(agent4, "Loyal");
-					agent4.relationships.SetRel(this.agent, "Loyal");
-				}
-				else if (agent4.relationships.GetRelCode(otherAgent) == relStatus.Aligned)
-				{
-					this.agent.relationships.SetRelHate(agent4, 0);
-					agent4.relationships.SetRelHate(this.agent, 0);
-					this.agent.relationships.SetRel(agent4, "Loyal");
-					agent4.relationships.SetRel(this.agent, "Loyal");
-				}
-			}
-			if (otherAgent.objectMultExtraVars.superSpecialAbility)
-			{
-				if (otherAgent.agentName == "Gangbanger" && this.agent.agentName == "GangbangerB" && agent4.agentName == "Gangbanger")
-				{
-					for (int m = 0; m < this.gc.agentList.Count; m++)
+					Agent agent = this.gc.agentList[i];
+					if (agent != otherAgent && agent != this.agent && (agent.isPlayer != 0 || agent.employer != null))
 					{
-						Agent agent5 = this.gc.agentList[m];
-						if (agent5.agentName == "GangbangerB" && agent4.relationships.GetRelCode(agent5) == relStatus.Hostile)
-						{
-							agent5.relationships.SetRelHate(agent4, 0);
-							agent4.relationships.SetRelHate(agent5, 0);
-							agent5.relationships.SetRel(agent4, "Loyal");
-							agent4.relationships.SetRel(agent5, "Loyal");
-						}
-					}
-				}
-				else if (otherAgent.agentName == "GangbangerB" && this.agent.agentName == "Gangbanger" && agent4.agentName == "GangbangerB")
-				{
-					for (int n = 0; n < this.gc.agentList.Count; n++)
-					{
-						Agent agent6 = this.gc.agentList[n];
-						if (agent6.agentName == "Gangbanger" && agent4.relationships.GetRelCode(agent6) == relStatus.Hostile)
-						{
-							agent6.relationships.SetRelHate(agent4, 0);
-							agent4.relationships.SetRelHate(agent6, 0);
-							agent6.relationships.SetRel(agent4, "Loyal");
-							agent4.relationships.SetRel(agent6, "Loyal");
-						}
+						this.agent.relationships.SetRel(agent, "Aligned");
+						agent.relationships.SetRel(this.agent, "Aligned");
 					}
 				}
 			}
-		}
-		for (int num = 0; num < this.gc.agentList.Count; num++)
-		{
-			Agent agent7 = this.gc.agentList[num];
-			if (agent7.slaveOwners.Contains(this.agent) && agent7.slaveOwners.Count == 1)
+			else if (joinType == "GetSlave")
 			{
-				agent7.SetFollowing(this.agent);
+				if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
+				{
+					this.agent.relationships.SetRel(otherAgent, "Submissive");
+				}
+				List<Agent> playerAgentList = this.gc.playerAgentList;
+				for (int j = 0; j < playerAgentList.Count; j++)
+				{
+					Agent agent2 = playerAgentList[j];
+					if (agent2 != otherAgent)
+					{
+						this.agent.relationships.SetRel(agent2, "Neutral");
+					}
+				}
+				for (int k = 0; k < this.gc.agentList.Count; k++)
+				{
+					Agent agent3 = this.gc.agentList[k];
+					if (agent3.slaveOwners.Contains(otherAgent) && agent3 != this.agent)
+					{
+						this.agent.relationships.SetRel(agent3, "Loyal");
+						agent3.relationships.SetRel(this.agent, "Loyal");
+					}
+					else if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < agent3.LOSRange / this.agent.hardToSeeFromDistance && agent3 != this.agent && agent3.relationships.GetRelationship(this.agent).hasLOS && agent3.relationships.GetRel(this.agent) == "Hateful")
+					{
+						this.agent.relationships.SetRel(agent3, "Neutral");
+						agent3.relationships.SetRel(this.agent, "Neutral");
+					}
+				}
+				this.agent.slaveOwners.Clear();
+				this.agent.slaveOwners.Add(otherAgent);
+				this.agent.canGoBetweenLevels = true;
+				this.agent.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
+				this.agent.SetGettingArrestedByAgent(null);
+			}
+			for (int l = 0; l < this.gc.agentList.Count; l++)
+			{
+				Agent agent4 = this.gc.agentList[l];
+				if (agent4 != this.agent && agent4 != otherAgent && (agent4.employer != null || (agent4.isPlayer != 0 && agent4 != this.agent.employer)) && this.agent.relationships.GetRelCode(agent4) != relStatus.Aligned && agent4.relationships.GetRelCode(this.agent) != relStatus.Aligned && (this.agent.relationships.GetRelCode(otherAgent) == relStatus.Aligned || this.agent.relationships.GetRelCode(otherAgent) == relStatus.Loyal || this.agent.relationships.GetRel(otherAgent) == "Submissive"))
+				{
+					if (this.agent.relationships.GetRel(otherAgent) == "Submissive")
+					{
+						this.agent.relationships.SetRelHate(agent4, 0);
+						agent4.relationships.SetRelHate(this.agent, 0);
+						this.agent.relationships.SetRel(agent4, "Submissive");
+						agent4.relationships.SetRel(this.agent, "Submissive");
+					}
+					else if (agent4.relationships.GetRelCode(otherAgent) == relStatus.Loyal)
+					{
+						this.agent.relationships.SetRelHate(agent4, 0);
+						agent4.relationships.SetRelHate(this.agent, 0);
+						this.agent.relationships.SetRel(agent4, "Loyal");
+						agent4.relationships.SetRel(this.agent, "Loyal");
+					}
+					else if (agent4.relationships.GetRelCode(otherAgent) == relStatus.Aligned)
+					{
+						this.agent.relationships.SetRelHate(agent4, 0);
+						agent4.relationships.SetRelHate(this.agent, 0);
+						this.agent.relationships.SetRel(agent4, "Loyal");
+						agent4.relationships.SetRel(this.agent, "Loyal");
+					}
+				}
+				if (otherAgent.objectMultExtraVars.superSpecialAbility)
+				{
+					if (otherAgent.agentName == "Gangbanger" && this.agent.agentName == "GangbangerB" && agent4.agentName == "Gangbanger")
+					{
+						for (int m = 0; m < this.gc.agentList.Count; m++)
+						{
+							Agent agent5 = this.gc.agentList[m];
+							if (agent5.agentName == "GangbangerB" && agent4.relationships.GetRelCode(agent5) == relStatus.Hostile)
+							{
+								agent5.relationships.SetRelHate(agent4, 0);
+								agent4.relationships.SetRelHate(agent5, 0);
+								agent5.relationships.SetRel(agent4, "Loyal");
+								agent4.relationships.SetRel(agent5, "Loyal");
+							}
+						}
+					}
+					else if (otherAgent.agentName == "GangbangerB" && this.agent.agentName == "Gangbanger" && agent4.agentName == "GangbangerB")
+					{
+						for (int n = 0; n < this.gc.agentList.Count; n++)
+						{
+							Agent agent6 = this.gc.agentList[n];
+							if (agent6.agentName == "Gangbanger" && agent4.relationships.GetRelCode(agent6) == relStatus.Hostile)
+							{
+								agent6.relationships.SetRelHate(agent4, 0);
+								agent4.relationships.SetRelHate(agent6, 0);
+								agent6.relationships.SetRel(agent4, "Loyal");
+								agent4.relationships.SetRel(agent6, "Loyal");
+							}
+						}
+					}
+				}
+			}
+			for (int num = 0; num < this.gc.agentList.Count; num++)
+			{
+				Agent agent7 = this.gc.agentList[num];
+				if (agent7.slaveOwners.Contains(this.agent) && agent7.slaveOwners.Count == 1)
+				{
+					agent7.SetFollowing(this.agent);
+				}
 			}
 		}
 		yield break;
+	}
+
+	public bool CanJoinParty(Agent interactingAgent)
+	{
+		relStatus relCode = this.GetRelCode(interactingAgent);
+		if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
+		{
+			return true;
+		}
+		Debug.LogError(string.Concat(new object[] { "Agent hostile/annoyed at potential employer: ", this, " - ", interactingAgent, " - ", relCode }));
+		return false;
 	}
 
 	public void JoinParty(Agent interactingAgent)
@@ -2449,79 +2463,82 @@ public class Relationships : MonoBehaviour
 
 	public void JoinParty(Agent interactingAgent, string joinType)
 	{
-		if (this.agent.npcFromPreviousLevel <= 0 || this.gc.timeSinceLoad >= 5f)
+		if (this.CanJoinParty(interactingAgent))
 		{
-			this.agent.settingNewHealth = true;
-			if (interactingAgent != null)
+			if (this.agent.npcFromPreviousLevel <= 0 || this.gc.timeSinceLoad >= 5f)
 			{
-				if (interactingAgent.statusEffects.hasTrait("FollowersExtraHealth"))
+				this.agent.settingNewHealth = true;
+				if (interactingAgent != null)
 				{
-					this.agent.halfEndurancePlus = true;
-				}
-				else if (interactingAgent.statusEffects.hasTrait("FollowersExtraHealth2"))
-				{
-					this.agent.halfEndurancePlus2 = true;
+					if (interactingAgent.statusEffects.hasTrait("FollowersExtraHealth"))
+					{
+						this.agent.halfEndurancePlus = true;
+					}
+					else if (interactingAgent.statusEffects.hasTrait("FollowersExtraHealth2"))
+					{
+						this.agent.halfEndurancePlus2 = true;
+					}
+					else
+					{
+						this.agent.halfEndurance = true;
+					}
 				}
 				else
 				{
 					this.agent.halfEndurance = true;
 				}
-			}
-			else
-			{
-				this.agent.halfEndurance = true;
-			}
-			this.agent.SetEndurance(this.agent.enduranceStatMod);
-			if (joinType != "GetSlave")
-			{
-				this.agent.StartCoroutine(this.agent.SetHealthDelay(this.agent.healthMax));
-			}
-		}
-		if (interactingAgent.aboveTheLaw)
-		{
-			this.agent.statusEffects.AddStatusEffect("AboveTheLaw");
-		}
-		for (int i = 0; i < this.gc.agentList.Count; i++)
-		{
-			Agent agent = this.gc.agentList[i];
-			if (this.agent.relationships.GetRel(agent) != "Hateful" && agent.relationships.GetRel(this.agent) != "Hateful" && this.agent.relationships.GetRel(agent) != "Aligned" && agent.relationships.GetRel(this.agent) != "Aligned")
-			{
-				if (this.agent.questGiverQuest != null && (this.agent.relationships.GetRel(agent) == "Annoyed" || agent.relationships.GetRel(this.agent) == "Annoyed"))
+				this.agent.SetEndurance(this.agent.enduranceStatMod);
+				if (joinType != "GetSlave")
 				{
-					this.agent.relationships.SetRel(agent, "Neutral");
-					agent.relationships.SetRel(this.agent, "Neutral");
+					this.agent.StartCoroutine(this.agent.SetHealthDelay(this.agent.healthMax));
 				}
-				if (agent.relationships.GetRel(interactingAgent) == "Friendly")
+			}
+			if (interactingAgent.aboveTheLaw)
+			{
+				this.agent.statusEffects.AddStatusEffect("AboveTheLaw");
+			}
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (this.agent.relationships.GetRel(agent) != "Hateful" && agent.relationships.GetRel(this.agent) != "Hateful" && this.agent.relationships.GetRel(agent) != "Aligned" && agent.relationships.GetRel(this.agent) != "Aligned")
 				{
-					this.agent.relationships.SetRel(agent, "Friendly");
-					agent.relationships.SetRel(this.agent, "Friendly");
-				}
-				if (this.agent.relationships.GetRel(interactingAgent) == "Aligned" || this.agent.relationships.GetRel(interactingAgent) == "Loyal")
-				{
-					if (agent.relationships.GetRel(interactingAgent) == "Loyal")
+					if (this.agent.questGiverQuest != null && (this.agent.relationships.GetRel(agent) == "Annoyed" || agent.relationships.GetRel(this.agent) == "Annoyed"))
 					{
-						if (agent.employer == interactingAgent || this.agent.employer == interactingAgent)
-						{
-							this.agent.relationships.SetRel(agent, "Loyal");
-							agent.relationships.SetRel(this.agent, "Loyal");
-						}
-						else
-						{
-							this.agent.relationships.SetRel(agent, "Friendly");
-							agent.relationships.SetRel(this.agent, "Friendly");
-						}
+						this.agent.relationships.SetRel(agent, "Neutral");
+						agent.relationships.SetRel(this.agent, "Neutral");
 					}
-					if (agent.relationships.GetRel(interactingAgent) == "Aligned")
+					if (agent.relationships.GetRel(interactingAgent) == "Friendly")
 					{
-						if (agent.employer == interactingAgent || this.agent.employer == interactingAgent)
+						this.agent.relationships.SetRel(agent, "Friendly");
+						agent.relationships.SetRel(this.agent, "Friendly");
+					}
+					if (this.agent.relationships.GetRel(interactingAgent) == "Aligned" || this.agent.relationships.GetRel(interactingAgent) == "Loyal")
+					{
+						if (agent.relationships.GetRel(interactingAgent) == "Loyal")
 						{
-							this.agent.relationships.SetRel(agent, "Loyal");
-							agent.relationships.SetRel(this.agent, "Loyal");
+							if (agent.employer == interactingAgent || this.agent.employer == interactingAgent)
+							{
+								this.agent.relationships.SetRel(agent, "Loyal");
+								agent.relationships.SetRel(this.agent, "Loyal");
+							}
+							else
+							{
+								this.agent.relationships.SetRel(agent, "Friendly");
+								agent.relationships.SetRel(this.agent, "Friendly");
+							}
 						}
-						else
+						if (agent.relationships.GetRel(interactingAgent) == "Aligned")
 						{
-							this.agent.relationships.SetRel(agent, "Friendly");
-							agent.relationships.SetRel(this.agent, "Friendly");
+							if (agent.employer == interactingAgent || this.agent.employer == interactingAgent)
+							{
+								this.agent.relationships.SetRel(agent, "Loyal");
+								agent.relationships.SetRel(this.agent, "Loyal");
+							}
+							else
+							{
+								this.agent.relationships.SetRel(agent, "Friendly");
+								agent.relationships.SetRel(this.agent, "Friendly");
+							}
 						}
 					}
 				}
@@ -2755,6 +2772,15 @@ public class Relationships : MonoBehaviour
 									this.agent.relationships.SetRel(otherAgent, "Hateful");
 									this.agent.relationships.SetRelHate(otherAgent, 5);
 									this.agent.objectMult.NetworkmustBeGuilty = true;
+									for (int i = 0; i < this.gc.agentList.Count; i++)
+									{
+										Agent agent = this.gc.agentList[i];
+										relStatus relCode = this.agent.relationships.GetRelCode(agent);
+										if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive) && (agent.startingChunk == this.agent.startingChunk || Vector2.Distance(this.agent.tr.position, agent.tr.position) < 10.8f))
+										{
+											agent.objectMult.NetworkmustBeGuilty = true;
+										}
+									}
 									if (this.agent.bountyHunter)
 									{
 										this.agent.inventory.ChooseWeapon();

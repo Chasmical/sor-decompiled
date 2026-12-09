@@ -102,6 +102,10 @@ public class MouseCursorSet : MonoBehaviour
 	{
 		if (!this.gc.gameEventsStarted || !this.realStarted || this.gc.consoleVersion)
 		{
+			if (!this.gc.consoleVersion && this.gc.menuGUI.onMenu)
+			{
+				this.SetCursor("Normal");
+			}
 			return;
 		}
 		if (this.gc.cinematic)

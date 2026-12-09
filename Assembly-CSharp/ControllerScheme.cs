@@ -70,4 +70,6 @@ public class ControllerScheme
 	public string menu;
 
 	public string chat;
+
+	public string chatA;
 }

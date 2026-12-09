@@ -2937,9 +2937,19 @@ public class InvInterface : MonoBehaviour
 		if (this.gc.playerControl.mouseButtonDown(0) && this.mainGUI.agent.controllerType == "Keyboard")
 		{
 			string invItemName = this.draggedInvItem.invItemName;
+			List<string> list = new List<string>();
+			for (int i = 0; i < this.draggedInvItem.contents.Count; i++)
+			{
+				list.Add(this.draggedInvItem.contents[i]);
+			}
 			this.gc.audioHandler.preventPlaying.Add("SelectItem");
+			this.gc.audioHandler.preventPlaying.Add("TakeMoney");
 			this.PutDraggedItemBack();
 			InvItem invItem = this.database.FindItem(invItemName);
+			if (list.Count > 0)
+			{
+				invItem = this.database.FindItem(invItemName, list);
+			}
 			if (invItem != null)
 			{
 				this.database.DropItem(invItem);

@@ -188,7 +188,6 @@ public class InvDatabase : MonoBehaviour
 		this.moneyEmpty = new InvItem();
 		this.money.invItemName = "Money";
 		this.money.SetupDetails(false);
-		this.money.invItemCount = 0;
 		this.tempSlot = new InvItem();
 	}
 
@@ -554,12 +553,12 @@ public class InvDatabase : MonoBehaviour
 							else if (door.distributedKey == null && door.locked)
 							{
 								bool flag3 = true;
-								if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
+								if (this.agent.agentName == "Guard" || this.agent.agentName == "Guard2" || this.agent.agentName == "Bouncer")
 								{
 									for (int j = 0; j < this.gc.agentList.Count; j++)
 									{
 										Agent agent = this.gc.agentList[j];
-										if (agent != this.agent && agent.ownerID == this.agent.ownerID && agent.startingChunk == this.agent.startingChunk && agent.agentName != "Guard" && agent.agentName != "Bouncer" && agent.prisoner == 0 && !agent.objectAgent && (agent.prisoner == 0 || agent.prisoner != door.prisonObject))
+										if (agent != this.agent && agent.ownerID == this.agent.ownerID && agent.startingChunk == this.agent.startingChunk && agent.agentName != "Guard" && agent.agentName != "Guard2" && agent.agentName != "Bouncer" && agent.prisoner == 0 && !agent.objectAgent && (agent.prisoner == 0 || agent.prisoner != door.prisonObject))
 										{
 											flag3 = false;
 										}
@@ -600,12 +599,12 @@ public class InvDatabase : MonoBehaviour
 							{
 								flag4 = true;
 							}
-							if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
+							if (this.agent.agentName == "Guard" || this.agent.agentName == "Guard2" || this.agent.agentName == "Bouncer")
 							{
 								for (int k = 0; k < this.gc.agentList.Count; k++)
 								{
 									Agent agent2 = this.gc.agentList[k];
-									if (agent2 != this.agent && agent2.ownerID == this.agent.ownerID && agent2.startingSector == this.agent.startingSector && agent2.chunkFunctionType == "Key" && agent2.agentName != "Guard" && agent2.agentName != "Bouncer" && !agent2.objectAgent && (agent2.prisoner == 0 || agent2.prisoner != door2.prisonObject))
+									if (agent2 != this.agent && agent2.ownerID == this.agent.ownerID && agent2.startingSector == this.agent.startingSector && agent2.chunkFunctionType == "Key" && agent2.agentName != "Guard" && agent2.agentName != "Guard2" && agent2.agentName != "Bouncer" && !agent2.objectAgent && (agent2.prisoner == 0 || agent2.prisoner != door2.prisonObject))
 									{
 										flag4 = false;
 									}
@@ -641,12 +640,12 @@ public class InvDatabase : MonoBehaviour
 						else if (safe.distributedKey == null)
 						{
 							bool flag5 = true;
-							if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
+							if (this.agent.agentName == "Guard" || this.agent.agentName == "Guard2" || this.agent.agentName == "Bouncer")
 							{
 								for (int l = 0; l < this.gc.agentList.Count; l++)
 								{
 									Agent agent3 = this.gc.agentList[l];
-									if (agent3 != this.agent && agent3.ownerID == this.agent.ownerID && agent3.startingChunk == this.agent.startingChunk && agent3.agentName != "Guard" && agent3.agentName != "Bouncer" && agent3.prisoner == 0 && !agent3.objectAgent && (agent3.prisoner == 0 || agent3.prisoner != safe.prisonObject))
+									if (agent3 != this.agent && agent3.ownerID == this.agent.ownerID && agent3.startingChunk == this.agent.startingChunk && agent3.agentName != "Guard" && agent3.agentName != "Guard2" && agent3.agentName != "Bouncer" && agent3.prisoner == 0 && !agent3.objectAgent && (agent3.prisoner == 0 || agent3.prisoner != safe.prisonObject))
 									{
 										flag5 = false;
 									}
@@ -1296,7 +1295,31 @@ public class InvDatabase : MonoBehaviour
 		{
 			num = (int)((float)num * 0.66666f);
 		}
-		return num;
+		return this.MoneyAdjustForPlayers(num);
+	}
+
+	public int MoneyAdjustForPlayers(int moneyAmt)
+	{
+		float num = (float)moneyAmt;
+		int num2 = 0;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			num2++;
+		}
+		if (num2 == 2)
+		{
+			num *= 1.5f;
+		}
+		else if (num2 == 3)
+		{
+			num *= 1.8f;
+		}
+		else if (num2 == 4)
+		{
+			num *= 2f;
+		}
+		moneyAmt = (int)num;
+		return moneyAmt;
 	}
 
 	public void PickUpItem()
@@ -1702,9 +1725,9 @@ public class InvDatabase : MonoBehaviour
 
 	public void PlayPickupSound(PlayfieldObject myObject, InvItem myItem)
 	{
-		if (myItem.invItemName == "Money" && this.gc.audioHandler.newCraig)
+		if (myItem.invItemName == "Money")
 		{
-			this.gc.audioHandler.Play(myObject, "TakeMoney");
+			this.gc.audioHandler.Play(myObject, "BuyItem");
 		}
 		else
 		{
@@ -4487,6 +4510,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (invItem.invItemName == "Money")
 			{
+				if (this.agent != null && this.agent.isPlayer != 0)
+				{
+					Debug.Log(string.Concat(new object[] { "MoneyCheck SetMoney: ", this.agent, " - ", invItem.invItemCount }));
+				}
 				this.money = invItem;
 				flag = true;
 			}
@@ -4553,6 +4580,33 @@ public class InvDatabase : MonoBehaviour
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
 			if (this.InvItemList[i].invItemName == itemName)
+			{
+				return this.InvItemList[i];
+			}
+		}
+		if (this.tempSlot.invItemName == itemName)
+		{
+			return this.tempSlot;
+		}
+		return null;
+	}
+
+	public InvItem FindItem(string itemName, List<string> itemContents)
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			bool flag = true;
+			if (this.InvItemList[i].contents.Count > 0)
+			{
+				for (int j = 0; j < itemContents.Count; j++)
+				{
+					if (!this.InvItemList[i].contents.Contains(itemContents[j]))
+					{
+						flag = false;
+					}
+				}
+			}
+			if (this.InvItemList[i].invItemName == itemName && flag)
 			{
 				return this.InvItemList[i];
 			}

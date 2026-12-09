@@ -188,6 +188,10 @@ public class Fire : PlayfieldObject
 		{
 			this.SetParticlesAndLight();
 		}
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.SetBurningObject());
+		}
 	}
 
 	private void OnDisable()
@@ -207,16 +211,22 @@ public class Fire : PlayfieldObject
 		if (this.gc.multiplayerMode)
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
-			if (!this.gc.serverPlayer && this.burningObjectID != NetworkInstanceId.Invalid)
+		}
+	}
+
+	private IEnumerator SetBurningObject()
+	{
+		yield return null;
+		if (this.burningObjectID != NetworkInstanceId.Invalid)
+		{
+			this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
+			if (this.burningObject != null)
 			{
-				this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
-				if (this.burningObject != null)
-				{
-					this.hasBurningObject = true;
-					this.DetermineBurningObjectType();
-				}
+				this.hasBurningObject = true;
+				this.DetermineBurningObjectType();
 			}
 		}
+		yield break;
 	}
 
 	public void DetermineBurningObjectType()
@@ -579,14 +589,6 @@ public class Fire : PlayfieldObject
 	{
 	}
 
-	private IEnumerator RecentlyHit(Agent myAgent)
-	{
-		Fire.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.5f);
-		Fire.recentlyHitAgents.Remove(myAgent);
-		yield break;
-	}
-
 	public void OnTriggerEnter2D(Collider2D other)
 	{
 		if (other.CompareTag("Agent") && !this.destroying)
@@ -619,7 +621,7 @@ public class Fire : PlayfieldObject
 					if (!Fire.recentlyHitAgents.Contains(component))
 					{
 						component.Damage(this);
-						base.StartCoroutine(this.RecentlyHit(component));
+						this.gc.StartCoroutine(this.gc.FireRecentlyHit(component));
 					}
 					this.gc.audioHandler.Play(component, "Singe");
 					component.movement.KnockBackSameForEveryone(this.go, 75f, this);
@@ -629,7 +631,7 @@ public class Fire : PlayfieldObject
 						Door door = (Door)this.objectReal;
 						door.OpenDoor(component);
 					}
-					base.StartCoroutine(this.AgentCollisionTimer(component));
+					this.gc.StartCoroutine(this.gc.FireAgentCollisionTimer(component));
 					this.AddTimesDamaged(component);
 				}
 			}
@@ -680,13 +682,6 @@ public class Fire : PlayfieldObject
 		{
 			myAgent.objectMult.CallCmdFireAddTimesDamaged(this.objectNetID);
 		}
-	}
-
-	private IEnumerator AgentCollisionTimer(Agent myAgent)
-	{
-		yield return new WaitForSeconds(0.05f);
-		Fire.AgentCollisions.Remove(myAgent);
-		yield break;
 	}
 
 	public void UpdateFire()
@@ -745,6 +740,14 @@ public class Fire : PlayfieldObject
 					catch
 					{
 						Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 2: ", this, " - ", this.UID }));
+						if (this.particles != null)
+						{
+							this.particles.GetComponent<ParticleSystem>().Stop();
+							this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+						}
+						this.gc.firesList.Remove(this);
+						global::UnityEngine.Object.Destroy(base.gameObject);
+						return;
 					}
 				}
 				else if (this.timeToOilSpread <= 0f && !this.hasSpreadOil)
@@ -758,6 +761,14 @@ public class Fire : PlayfieldObject
 					catch
 					{
 						Debug.LogError(string.Concat(new object[] { "Fire Spread Error 2: ", this, " - ", this.UID }));
+						if (this.particles != null)
+						{
+							this.particles.GetComponent<ParticleSystem>().Stop();
+							this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
+						}
+						this.gc.firesList.Remove(this);
+						global::UnityEngine.Object.Destroy(base.gameObject);
+						return;
 					}
 				}
 			}

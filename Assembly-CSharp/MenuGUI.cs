@@ -2171,13 +2171,13 @@ public class MenuGUI : MonoBehaviour
 		this.dailyRunMutator3 = string.Empty;
 		Unlock unlock = null;
 		Unlock unlock2 = null;
-		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 21)];
+		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 22)];
 		this.dailyRunMutator = unlock3.unlockName;
 		if (this.dailyRunMutatorCount > 1)
 		{
 			do
 			{
-				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 21)];
+				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 22)];
 				this.dailyRunMutator2 = unlock.unlockName;
 			}
 			while (this.dailyRunMutator2 == this.dailyRunMutator || unlock.cancellations.Contains(this.dailyRunMutator));
@@ -2186,7 +2186,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			do
 			{
-				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 21)];
+				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 22)];
 				this.dailyRunMutator3 = unlock2.unlockName;
 			}
 			while (this.dailyRunMutator3 == this.dailyRunMutator || unlock2.cancellations.Contains(this.dailyRunMutator) || this.dailyRunMutator3 == this.dailyRunMutator2 || unlock2.cancellations.Contains(this.dailyRunMutator2));
@@ -5200,7 +5200,7 @@ public class MenuGUI : MonoBehaviour
 			this.yesNoType = "SkipEndingPrompt";
 			this.OpenYesNoScreen();
 		}
-		else if (!this.endedGame && !this.gc.mainGUI.openedCharacterSelect)
+		else if (!this.endedGame && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver)
 		{
 			this.yesNoType = "EndGame";
 			this.OpenYesNoScreen();
@@ -7092,6 +7092,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		}
+		this.gc.noCameraSwitch = false;
 		this.Set2PlayerCameraText();
 	}
 
@@ -7110,6 +7111,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		}
+		this.gc.noCameraSwitch = false;
 		this.Set2PlayerCameraText();
 	}
 
@@ -7154,6 +7156,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
 		}
+		this.gc.noCameraSwitch = false;
 		this.Set4PlayerCameraText();
 	}
 
@@ -7168,6 +7171,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Split";
 		}
+		this.gc.noCameraSwitch = false;
 		this.Set4PlayerCameraText();
 	}
 
@@ -11015,14 +11019,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "GameStartMenu";
 			break;
 		case "StartDailyRunButton":
-			if (this.gc.consoleVersion)
-			{
-				text = "GoBackButtonDailyRun";
-			}
-			else
-			{
-				text = "DailyRunLeaderboardsButton";
-			}
+			text = "GoBackButtonDailyRun";
 			text2 = "DailyRun";
 			break;
 		case "DailyRunLeaderboardsButton":
@@ -12036,14 +12033,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "DailyRun";
 			break;
 		case "GoBackButtonDailyRun":
-			if (this.gc.consoleVersion)
-			{
-				text = "StartDailyRunButton";
-			}
-			else
-			{
-				text = "DailyRunLeaderboardsButton";
-			}
+			text = "StartDailyRunButton";
 			text2 = "DailyRun";
 			break;
 		case "MultiplayerHostButton":

@@ -621,81 +621,101 @@ public class StatsScreen : MonoBehaviour
 		int num3 = 0;
 		int num4 = 0;
 		int num5 = 0;
-		bool flag = false;
+		int num6 = 0;
+		int num7 = 0;
+		int num8 = 0;
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.isPlayer == 0 && !agent.inhuman && agent.prisoner == 0 && agent.agentName != "ShapeShifter" && agent.agentName != "Alien")
+			if (agent.isPlayer == 0 && !agent.inhuman && agent.prisoner == 0 && agent.agentName != "ShapeShifter" && agent.agentName != "Alien" && !agent.ghost && !agent.warZoneAgent)
 			{
 				Relationship relationship = agent.relationships.GetRelationship(this.agent);
 				relStatus relTypeCode = relationship.relTypeCode;
 				relStatus initialRelTypeCode = relationship.initialRelTypeCode;
-				int num6 = 0;
-				if (!agent.dead)
+				int num9 = 0;
+				if (!agent.dead || agent.reachedExit)
 				{
-					if ((relTypeCode == relStatus.Friendly || relTypeCode == relStatus.Loyal || relTypeCode == relStatus.Aligned) && initialRelTypeCode != relStatus.Friendly && initialRelTypeCode != relStatus.Loyal && initialRelTypeCode != relStatus.Aligned)
+					if (relTypeCode == relStatus.Friendly && initialRelTypeCode != relStatus.Friendly)
 					{
-						num6 = 1;
+						num9 = 1;
+						num2++;
+					}
+					else if (relTypeCode == relStatus.Friendly && initialRelTypeCode == relStatus.Friendly)
+					{
+						if (num8 == 4)
+						{
+							num9 = 1;
+							num5++;
+							num8 = 0;
+						}
+						else
+						{
+							num8++;
+						}
+					}
+					else if ((relTypeCode == relStatus.Loyal || relTypeCode == relStatus.Aligned) && initialRelTypeCode != relStatus.Loyal && initialRelTypeCode != relStatus.Aligned)
+					{
+						num9 = 1;
 						num2++;
 					}
 					else if ((relTypeCode == relStatus.Annoyed || relTypeCode == relStatus.Hostile) && initialRelTypeCode != relStatus.Annoyed && initialRelTypeCode != relStatus.Hostile)
 					{
-						num6 = -1;
+						num9 = -1;
 						num3--;
 					}
-					if (num6 == 0 && agent.agentName == this.agent.agentName)
+					if (num9 == 0 && agent.agentName == this.agent.agentName)
 					{
 						if (agent.agentName == "Zombie")
 						{
-							num6 = 1;
+							num9 = 1;
 							num4++;
 						}
-						else if (flag)
+						else if (num7 == 3)
 						{
-							num6 = 1;
+							num9 = 1;
 							num4++;
-							flag = false;
+							num7 = 0;
 						}
 						else
 						{
-							flag = true;
+							num7++;
 						}
 					}
-					if (num6 == 0)
+					if (num9 == 0)
 					{
 						if (this.gc.multiplayerMode)
 						{
-							num6 += agent.changeElectionPoints;
+							num9 += agent.changeElectionPoints;
 						}
 						else if (this.agent.isPlayer == 1)
 						{
-							num6 += agent.changeElectionPoints;
+							num9 += agent.changeElectionPoints;
 						}
 						else if (this.agent.isPlayer == 2)
 						{
-							num6 += agent.changeElectionPoints2;
+							num9 += agent.changeElectionPoints2;
 						}
 						else if (this.agent.isPlayer == 3)
 						{
-							num6 += agent.changeElectionPoints3;
+							num9 += agent.changeElectionPoints3;
 						}
 						else if (this.agent.isPlayer == 4)
 						{
-							num6 += agent.changeElectionPoints4;
+							num9 += agent.changeElectionPoints4;
 						}
-						num5 += num6;
+						num6 += num9;
 					}
 				}
-				else if (agent.dead && (initialRelTypeCode == relStatus.Annoyed || initialRelTypeCode == relStatus.Hostile))
+				else if (agent.dead && (initialRelTypeCode == relStatus.Annoyed || (initialRelTypeCode == relStatus.Hostile && !agent.zombified)))
 				{
-					num6 = 1;
+					num9 = 1;
 					num3++;
 				}
-				num += num6;
+				num += num9;
 			}
 		}
-		int num7 = -this.gc.stats.destruction[agentNum] / 5;
-		int num8 = -this.gc.stats.innocentsKilled[agentNum];
+		int num10 = -this.gc.stats.destruction[agentNum] / 5;
+		int num11 = -this.gc.stats.innocentsKilled[agentNum];
 		if (this.agent.missionElectionBonus)
 		{
 		}
@@ -705,9 +725,9 @@ public class StatsScreen : MonoBehaviour
 			Debug.Log("Friend: " + num2);
 			Debug.Log("Enemy: " + num3);
 			Debug.Log("SameName: " + num4);
-			Debug.Log("ChangedElection: " + num5);
-			Debug.Log("Destruction: " + num7);
-			Debug.Log("Innocents Killed: " + num8);
+			Debug.Log("ChangedElection: " + num6);
+			Debug.Log("Destruction: " + num10);
+			Debug.Log("Innocents Killed: " + num11);
 			Debug.Log("Election Score: " + num);
 		}
 	}
@@ -1192,6 +1212,17 @@ public class StatsScreen : MonoBehaviour
 						"<color=yellow>",
 						this.gc.nameDB.GetName("StatsInstr1", "Interface"),
 						" E ",
+						this.gc.nameDB.GetName("StatsInstr2", "Interface"),
+						"</color>"
+					});
+				}
+				else if (this.gc.ps4Version)
+				{
+					this.instructionText.text = string.Concat(new string[]
+					{
+						"<color=yellow>",
+						this.gc.nameDB.GetName("StatsInstr1", "Interface"),
+						" X ",
 						this.gc.nameDB.GetName("StatsInstr2", "Interface"),
 						"</color>"
 					});

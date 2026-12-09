@@ -1122,7 +1122,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			bool flag = true;
 			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 			{
-				if ((this.gc.soundHelperList[i].clipName == "DoorKnock" || this.gc.soundHelperList[i].clipName == "AgentOK" || this.gc.soundHelperList[i].clipName == "AgentJoin" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "ShowInterface" || this.gc.soundHelperList[i].clipName == "RapOnWindow" || this.gc.soundHelperList[i].clipName == "SelectItem" || this.gc.soundHelperList[i].clipName == "Operating" || this.gc.soundHelperList[i].clipName == "AgentRevive" || this.gc.soundHelperList[i].clipName == "SecurityShutdown" || this.gc.soundHelperList[i].clipName == "Heal" || this.gc.soundHelperList[i].clipName == "BeginCombine" || this.gc.soundHelperList[i].clipName == "HighVolume" || this.gc.soundHelperList[i].clipName == "SellItem" || this.gc.soundHelperList[i].clipName == "TakeMoney" || this.gc.soundHelperList[i].clipName == "ToiletPurge" || this.gc.soundHelperList[i].clipName == "InstallMalware" || this.gc.soundHelperList[i].clipName == "SatelliteBroadcast" || this.gc.soundHelperList[i].clipName == "SatelliteAdjust" || this.gc.soundHelperList[i].clipName == "ToiletTeleportIn" || this.gc.soundHelperList[i].clipName == "SpinRecordSuccess" || this.gc.soundHelperList[i].clipName == "SpinRecordFail" || this.gc.soundHelperList[i].clipName == "ATMDeposit" || this.gc.soundHelperList[i].clipName == "ThrowMoneyInWell") && this.gc.soundHelperList[i].clipTicks == 0)
+				if ((this.gc.soundHelperList[i].clipName == "DoorKnock" || this.gc.soundHelperList[i].clipName == "AgentOK" || this.gc.soundHelperList[i].clipName == "AgentJoin" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "ShowInterface" || this.gc.soundHelperList[i].clipName == "RapOnWindow" || this.gc.soundHelperList[i].clipName == "SelectItem" || this.gc.soundHelperList[i].clipName == "Operating" || this.gc.soundHelperList[i].clipName == "AgentRevive" || this.gc.soundHelperList[i].clipName == "SecurityShutdown" || this.gc.soundHelperList[i].clipName == "Heal" || this.gc.soundHelperList[i].clipName == "BeginCombine" || this.gc.soundHelperList[i].clipName == "HighVolume" || this.gc.soundHelperList[i].clipName == "SellItem" || this.gc.soundHelperList[i].clipName == "TakeMoney" || this.gc.soundHelperList[i].clipName == "ToiletPurge" || this.gc.soundHelperList[i].clipName == "InstallMalware" || this.gc.soundHelperList[i].clipName == "SatelliteBroadcast" || this.gc.soundHelperList[i].clipName == "SatelliteAdjust" || this.gc.soundHelperList[i].clipName == "ToiletTeleportIn" || this.gc.soundHelperList[i].clipName == "SpinRecordSuccess" || this.gc.soundHelperList[i].clipName == "SpinRecordFail" || this.gc.soundHelperList[i].clipName == "ATMDeposit" || this.gc.soundHelperList[i].clipName == "ThrowMoneyInWell" || this.gc.soundHelperList[i].clipName == "ChatMessage" || this.gc.soundHelperList[i].clipName == "BuyItem") && this.gc.soundHelperList[i].clipTicks == 0)
 				{
 					flag = false;
 				}
@@ -1376,7 +1376,7 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void HideChest(Agent interactingAgent)
 	{
-		if (this.openedChest && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney"))
+		if (this.openedChest && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
 		}
@@ -1518,7 +1518,27 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public bool RightClickWorldSpaceGUI()
 	{
-		if (this.gc.playerControl.mouseButtonDown(1) && this.agent.controllerType == "Keyboard" && this.openedObjectButtons)
+		bool flag = false;
+		if (this.gc.mainGUI.openedQuestSheet)
+		{
+			flag = true;
+		}
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI2.openedQuestSheet)
+		{
+			flag = true;
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			if (this.gc.mainGUI3.openedQuestSheet)
+			{
+				flag = true;
+			}
+			if (this.gc.mainGUI4.openedQuestSheet)
+			{
+				flag = true;
+			}
+		}
+		if (this.gc.playerControl.mouseButtonDown(1) && this.agent.controllerType == "Keyboard" && this.openedObjectButtons && !flag)
 		{
 			this.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
 			return true;

@@ -642,6 +642,8 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("FirefighterSE", this.bodyList[93]);
 		this.bodyDic.Add("MayorS", this.bodyList[94]);
 		this.bodyDic.Add("MayorSE", this.bodyList[95]);
+		this.bodyDic.Add("Guard2S", this.bodyList[96]);
+		this.bodyDic.Add("Guard2SE", this.bodyList[97]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
 		this.bodyGDic.Add("G_AthleteS", this.bodyGList[1]);
 		this.bodyGDic.Add("G_BartenderS", this.bodyGList[2]);

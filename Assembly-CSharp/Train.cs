@@ -38,6 +38,7 @@ public class Train : ObjectReal
 		this.fourDirection = true;
 		base.Networkinteractable = false;
 		this.hazardType = "NoFlee";
+		base.NetworkfireProof = true;
 		this.fireDoesntDestroy = true;
 		base.NetworkhazardDamage = 30;
 		this.damageOnTouch = true;

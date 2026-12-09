@@ -146,7 +146,12 @@ public class CloneMachine : ObjectReal
 			}
 			if (buttonText == "CloneRandomPerson")
 			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true))
+				bool flag = false;
+				if (this.hiredHackerHacking)
+				{
+					flag = true;
+				}
+				if (this.interactingAgent.CanHaveMoreFollowers(true, false, flag))
 				{
 					this.CloneRandomPerson(this.interactingAgent);
 				}

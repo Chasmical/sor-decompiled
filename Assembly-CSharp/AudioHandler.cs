@@ -429,6 +429,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("GeneratorHiss", this.audioClipRealList[342]);
 			this.audioClipDic.Add("Success", this.audioClipRealList[343]);
 			this.audioClipDic.Add("ClubMusic", this.audioClipRealList[344]);
+			this.audioClipDic.Add("ThrowMoneyInWell", this.audioClipRealList[345]);
 		}
 		else
 		{
@@ -1598,11 +1599,11 @@ public class AudioHandler : MonoBehaviour
 				num4 = 20;
 				break;
 			case "GrillOperate":
-				flag6 = true;
-				num4 = 12;
-				flag7 = true;
+				flag4 = true;
+				flag8 = true;
 				break;
 			case "LampPostAmbience":
+				num2 = 0.7f;
 				flag6 = true;
 				num4 = 12;
 				flag7 = true;
@@ -1640,6 +1641,7 @@ public class AudioHandler : MonoBehaviour
 				flag6 = true;
 				num4 = 16;
 				flag7 = true;
+				flag8 = true;
 				break;
 			case "ParkAmbience":
 				flag6 = true;
@@ -2580,7 +2582,7 @@ public class AudioHandler : MonoBehaviour
 			case "QuestCompleteBig":
 				flag2 = true;
 				flag3 = true;
-				flag8 = true;
+				flag8 = false;
 				break;
 			case "QuestAccept":
 				flag2 = true;

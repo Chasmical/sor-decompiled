@@ -190,10 +190,13 @@ public class CreditsList : MonoBehaviour
 		text33.text += "\nRyan Meyer";
 		Text text34 = this.myText;
 		text34.text += "\nThomas O'Connor";
-		Text text35 = this.myText;
-		text35.text = text35.text + "\n\n\n<color=lime>- " + this.gc.nameDB.GetName("SpecialThanks", "Interface") + " -</color>";
-		Text text36 = this.myText;
-		text36.text += "\n\nComing Soon!";
+		if (this.gc.sessionDataBig.gameLanguage == "english")
+		{
+			Text text35 = this.myText;
+			text35.text = text35.text + "\n\n\n<color=lime>- " + this.gc.nameDB.GetName("SpecialThanks", "Interface") + " -</color>";
+			Text text36 = this.myText;
+			text36.text += "\n\nComing Soon!";
+		}
 	}
 
 	public void RollCredits()

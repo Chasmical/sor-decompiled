@@ -609,9 +609,11 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.bigQuest[playerNum] = agent.bigQuest;
+			Debug.Log(string.Concat(new object[] { "Storing BigQuest: ", playerNum, " - ", agent, " - ", agent.bigQuest }));
 		}
 		catch
 		{
+			Debug.LogError(string.Concat(new object[] { "Couldn't Store BigQuest: ", playerNum, " - ", agent, " - ", agent.bigQuest }));
 		}
 		try
 		{
@@ -713,7 +715,7 @@ public class SessionData : MonoBehaviour
 			for (int num3 = 0; num3 < this.invItemList[playerNum].Count; num3++)
 			{
 				InvItem invItem2 = this.invItemList[playerNum][num3];
-				if (invItem2.destroyAtLevelEnd)
+				if (invItem2.destroyAtLevelEnd || invItem2.questItem)
 				{
 					agent.inventory.DestroyItem(invItem2);
 					this.invItemList[playerNum][num3] = new InvItem();
@@ -829,9 +831,11 @@ public class SessionData : MonoBehaviour
 			try
 			{
 				myAgent.bigQuest = this.bigQuest[playerNum];
+				Debug.Log(string.Concat(new object[] { "Set BigQuest from SessionData: ", playerNum, " - ", myAgent, " - ", myAgent.bigQuest }));
 			}
 			catch
 			{
+				Debug.LogError(string.Concat(new object[] { "Couldn't retrieve Big Quest: ", playerNum, " - ", myAgent }));
 			}
 			myAgent.modMeleeSkill = this.modMeleeSkill[playerNum];
 			myAgent.modGunSkill = this.modGunSkill[playerNum];
@@ -1159,10 +1163,18 @@ public class SessionData : MonoBehaviour
 				invItem10.invInterface = myAgent.mainGUI.invInterface;
 				if (invItem10.invItemName == "Money")
 				{
-					myAgent.inventory.money = invItem10;
+					Debug.Log(string.Concat(new object[] { "Money Test: ", myAgent, " - ", invItem10.invItemCount }));
+					base.StartCoroutine(this.SetInventoryMoney(myAgent, invItem10));
 				}
 			}
 			this.invItemList[playerNum] = null;
+			Debug.Log(string.Concat(new object[]
+			{
+				"Money Test 2: ",
+				myAgent,
+				" - ",
+				myAgent.inventory.money.invItemCount
+			}));
 		}
 		catch
 		{
@@ -1311,6 +1323,19 @@ public class SessionData : MonoBehaviour
 			Debug.LogError("FAILED RETRIEVEINVENTORY 13");
 		}
 		gameController = null;
+	}
+
+	private IEnumerator SetInventoryMoney(Agent myAgent, InvItem myInvItem)
+	{
+		GameController gc = GameController.gameController;
+		while (!gc.loadCompleteReally)
+		{
+			yield return null;
+		}
+		Debug.Log(string.Concat(new object[] { "Money Test 3: ", myAgent, " - ", myInvItem.invItemCount }));
+		myAgent.inventory.money = myInvItem;
+		myAgent.inventory.MoneyCheck();
+		yield break;
 	}
 
 	public void RetrieveStatusEffects(int playerNum, Agent npcAgent)
@@ -1566,7 +1591,7 @@ public class SessionData : MonoBehaviour
 		{
 			if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
 			{
-				gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
+				myAgent.StartCoroutine(myAgent.SpawnDangerMajorMinorLate());
 			}
 		}
 		catch

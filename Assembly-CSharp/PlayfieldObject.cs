@@ -1390,27 +1390,26 @@ public class PlayfieldObject : NetworkBehaviour
 						}
 					}
 				}
-				if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage2"))
+				if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage") || agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage2"))
 				{
-					float num11 = num;
+					float num11 = 1.2f;
+					if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage2"))
+					{
+						num11 = 1.4f;
+					}
+					float num12 = num;
+					int num13 = 0;
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
 						Agent agent4 = this.gc.agentList[j];
 						if (agent4.hasEmployer && agent4.employer == agent2 && Vector2.Distance(agent4.tr.position, agent.tr.position) < 10.24f)
 						{
-							num += num11 * 1.4f - num11;
-						}
-					}
-				}
-				else if (agent2.statusEffects.hasTrait("MoreFollowersCauseMoreDamage"))
-				{
-					float num12 = num;
-					for (int k = 0; k < this.gc.agentList.Count; k++)
-					{
-						Agent agent5 = this.gc.agentList[k];
-						if (agent5.hasEmployer && agent5.employer == agent2 && Vector2.Distance(agent5.tr.position, agent.tr.position) < 10.24f)
-						{
-							num += num12 * 1.2f - num12;
+							num += num12 * num11 - num12;
+							num13++;
+							if (num13 >= 3)
+							{
+								break;
+							}
 						}
 					}
 				}
@@ -1447,25 +1446,25 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.inventory.DepleteArmor("Head", (int)(num * 2f));
 				}
 			}
-			if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
+			if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer") || agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
 			{
-				for (int l = 0; l < this.gc.agentList.Count; l++)
+				int num14 = 0;
+				float num15 = 1.2f;
+				if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
 				{
-					Agent agent6 = this.gc.agentList[l];
-					if (agent6.hasEmployer && agent6.employer == agent && Vector2.Distance(agent6.tr.position, agent.tr.position) < 10.24f)
-					{
-						num /= 1.4f;
-					}
+					num15 = 1.4f;
 				}
-			}
-			else if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer"))
-			{
-				for (int m = 0; m < this.gc.agentList.Count; m++)
+				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
-					Agent agent7 = this.gc.agentList[m];
-					if (agent7.hasEmployer && agent7.employer == agent && Vector2.Distance(agent7.tr.position, agent.tr.position) < 10.24f)
+					Agent agent5 = this.gc.agentList[k];
+					if (agent5.hasEmployer && agent5.employer == agent && Vector2.Distance(agent5.tr.position, agent.tr.position) < 10.24f)
 					{
-						num /= 1.2f;
+						num /= num15;
+						num14++;
+						if (num14 >= 3)
+						{
+							break;
+						}
 					}
 				}
 			}
@@ -1489,14 +1488,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num = 200f;
 		}
-		int num13 = Mathf.Clamp((int)num, 1, 1000);
+		int num16 = Mathf.Clamp((int)num, 1, 1000);
 		if (damagerObject.isItem && text == "Throw" && num == 0f)
 		{
-			num13 = 0;
+			num16 = 0;
 		}
 		if (flag2 && flag && !testOnly)
 		{
-			if ((float)num13 < agent.health)
+			if ((float)num16 < agent.health)
 			{
 				bool flag10 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
@@ -1515,33 +1514,33 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
 					{
-						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num13, 5, 200));
+						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num16, 5, 200));
 					}
 					if (flag10)
 					{
 						List<Agent> agentList2 = this.gc.agentList;
-						for (int n = 0; n < agentList2.Count; n++)
+						for (int l = 0; l < agentList2.Count; l++)
 						{
-							Agent agent8 = agentList2[n];
-							if ((agent8.brain.active || agent8.isPlayer > 0) && agent.agentID != agent8.agentID && !agent8.dead && !agent8.ghost && agent.prisoner == agent8.prisoner && Vector2.Distance(agent.curPosition, agent8.curPosition) < agent8.LOSRange / agent.hardToSeeFromDistance)
+							Agent agent6 = agentList2[l];
+							if ((agent6.brain.active || agent6.isPlayer > 0) && agent.agentID != agent6.agentID && !agent6.dead && !agent6.ghost && agent.prisoner == agent6.prisoner && Vector2.Distance(agent.curPosition, agent6.curPosition) < agent6.LOSRange / agent.hardToSeeFromDistance)
 							{
-								relStatus relCode3 = agent.relationships.GetRelCode(agent8);
+								relStatus relCode3 = agent.relationships.GetRelCode(agent6);
 								if (relCode3 != relStatus.Aligned)
 								{
 									if (relCode3 != relStatus.Loyal)
 									{
-										goto IL_1E4F;
+										goto IL_1D85;
 									}
 								}
 								try
 								{
-									agent8.relationships.AlignmentCheck(agent);
+									agent6.relationships.AlignmentCheck(agent);
 								}
 								catch
 								{
 								}
 							}
-							IL_1E4F:;
+							IL_1D85:;
 						}
 					}
 				}
@@ -1580,7 +1579,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			agent.damagedAmount = num13;
+			agent.damagedAmount = num16;
 			if (agent.agentName == "Slave")
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
@@ -1597,7 +1596,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (!testOnly)
 				{
 					objectReal.lastHitByAgent = agent2;
-					objectReal.damagedAmount = num13;
+					objectReal.damagedAmount = num16;
 					if (objectReal.useForQuest != null || objectReal.destroyForQuest != null)
 					{
 						this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
@@ -1605,20 +1604,20 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				if (!agent2.objectAgent && agent2.agentSpriteTransform.localScale.x > 1f)
 				{
-					num13 = 99;
+					num16 = 99;
 				}
 			}
 			else if (!testOnly)
 			{
 				objectReal.lastHitByAgent = null;
-				objectReal.damagedAmount = num13;
+				objectReal.damagedAmount = num16;
 			}
 		}
 		if (!flag5 || flag3 || fromClient)
 		{
-			return num13;
+			return num16;
 		}
-		this.tickEndDamage += num13;
+		this.tickEndDamage += num16;
 		this.tickEndObject = damagerObject;
 		this.tickEndRotation = damagerObject.tr.rotation;
 		if (fromClient)
@@ -3183,43 +3182,43 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 	}
 
-	public float moneyCostDurabilityAmmo(InvItem myItem, int moneyAmt, float moneyAmtFloat, string transactionType)
+	public float MoneyCostDurabilityAmmo(InvItem myItem, int moneyAmt, float moneyAmtFloat, string transactionType)
 	{
 		if (this.objectName != "AmmoDispenser" || this.objectName == "PawnShopMachine" || transactionType == "PortableSellOMatic")
 		{
 			if (myItem.itemType == "WeaponProjectile" && myItem.rechargeAmount == 0)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.maxAmmo;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.3f;
+					moneyAmtFloat = (float)moneyAmt * 0.1f;
 				}
 				moneyAmtFloat += (float)(myItem.contents.Count * 30);
 			}
 			else if (myItem.itemType == "WeaponMelee")
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.3f;
+					moneyAmtFloat = (float)moneyAmt * 0.1f;
 				}
 				moneyAmtFloat += (float)(myItem.contents.Count * 30);
 			}
 			else if (myItem.isArmor)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.3f;
+					moneyAmtFloat = (float)moneyAmt * 0.1f;
 				}
 				moneyAmtFloat += (float)Mathf.Clamp((myItem.contents.Count - 1) * 30, 0, 100);
 			}
 			else if (myItem.isArmorHead)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.initCount;
-				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)
+				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
 				{
-					moneyAmtFloat = (float)moneyAmt * 0.3f;
+					moneyAmtFloat = (float)moneyAmt * 0.1f;
 				}
 				moneyAmtFloat += (float)Mathf.Clamp((myItem.contents.Count - 1) * 30, 0, 100);
 			}
@@ -3240,7 +3239,7 @@ public class PlayfieldObject : NetworkBehaviour
 	public int determineMoneyCost(InvItem myItem, int moneyAmt, string transactionType)
 	{
 		float num = (float)moneyAmt;
-		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
+		num = this.MoneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
 		if (myItem.itemType == "WeaponThrown" && transactionType == "LoadoutMachine")
 		{
 			num *= (float)myItem.invItemCount;
@@ -3587,19 +3586,35 @@ public class PlayfieldObject : NetworkBehaviour
 		float num = (float)moneyAmt;
 		bool flag = false;
 		int num2 = Mathf.Clamp(this.gc.sessionDataBig.curLevel, 1, 15);
-		num = this.moneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
+		num = this.MoneyCostDurabilityAmmo(myItem, moneyAmt, num, transactionType);
 		if (transactionType == "PortableSellOMatic")
 		{
+			bool flag2 = false;
 			if (this.playfieldObjectAgent.bigQuest == "Shopkeeper" && this.playfieldObjectAgent.objectMultExtraVars.bigQuestTarget1 == myItem.invItemName)
 			{
 				num *= 2.5f;
+				flag2 = true;
 			}
-			num /= 2.5f;
+			if ((myItem.itemType == "WeaponProjectile" || myItem.itemType == "WeaponMelee") && !flag2)
+			{
+				num /= 4f;
+			}
+			else
+			{
+				num /= 3f;
+			}
 			flag = true;
 		}
 		else if (transactionType == "PawnShopMachine")
 		{
-			num /= 2f;
+			if (myItem.itemType == "WeaponProjectile" || myItem.itemType == "WeaponMelee")
+			{
+				num /= 4f;
+			}
+			else
+			{
+				num /= 2.5f;
+			}
 			flag = true;
 		}
 		else if (transactionType == "ATMMachine")
@@ -3857,6 +3872,10 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				this.gc.audioHandler.Play(myAgent, "OperatingArrest");
 			}
+			else if (barType == "Grilling")
+			{
+				this.gc.audioHandler.Play(myAgent, "GrillOperate");
+			}
 			else
 			{
 				this.gc.audioHandler.Play(myAgent, "Operating");
@@ -4022,6 +4041,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 				this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
+				this.gc.audioHandler.StopOnClients(myAgent, "GrillOperate");
 				myAgent.NetworkisOperating = false;
 				if (!this.gc.serverPlayer)
 				{
@@ -4052,6 +4072,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 					this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
+					this.gc.audioHandler.StopOnClients(myAgent, "GrillOperate");
 					myAgent.NetworkisOperating = false;
 					if (!this.gc.serverPlayer)
 					{
@@ -4066,6 +4087,7 @@ public class PlayfieldObject : NetworkBehaviour
 					Debug.LogError("Error in Operating Bar 3");
 					this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 					this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
+					this.gc.audioHandler.StopOnClients(myAgent, "GrillOperate");
 					myAgent.NetworkisOperating = false;
 					if (!this.gc.serverPlayer)
 					{
@@ -4228,7 +4250,11 @@ public class PlayfieldObject : NetworkBehaviour
 				this.gc.audioHandler.Play(this.interactingAgent, "CantDo");
 				return false;
 			}
-			if (this.objectName == "ATMMachine")
+			if (this.objectName == "Well")
+			{
+				this.gc.audioHandler.Play(this.mainGUI.agent, "ThrowMoneyInWell");
+			}
+			else if (this.objectName == "ATMMachine")
 			{
 				this.gc.audioHandler.Play(this.mainGUI.agent, "ATMDeposit");
 			}

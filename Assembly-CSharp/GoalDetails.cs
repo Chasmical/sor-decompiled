@@ -178,12 +178,15 @@ public class GoalDetails : MonoBehaviour
 						{
 							if (this.agent.assignedObject != null)
 							{
-								this.agent.assignedObject.hiredHackerHacking = true;
-								this.agent.assignedObject.TempNoOperating();
-								this.agent.assignedObject.InteractFar(this.agent.employer);
-								this.agent.assignedObject.FinishedOperating();
+								if (!this.agent.assignedObject.destroyed && !this.agent.assignedObject.functional)
+								{
+									this.agent.assignedObject.hiredHackerHacking = true;
+									this.agent.assignedObject.TempNoOperating();
+									this.agent.assignedObject.InteractFar(this.agent.employer);
+									this.agent.assignedObject.FinishedOperating();
+								}
 							}
-							else
+							else if (!this.agent.assignedAgent.dead)
 							{
 								this.agent.assignedAgent.hiredHackerHacking = true;
 								this.agent.assignedAgent.FinishedOperating();

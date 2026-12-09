@@ -413,6 +413,8 @@ public class Agent : PlayfieldObject
 
 	public bool transforming;
 
+	public bool wasTransforming;
+
 	public bool wasPossessing;
 
 	public bool wasPossessed;
@@ -630,6 +632,8 @@ public class Agent : PlayfieldObject
 	public bool justHypnotized;
 
 	public bool toiletTeleporting;
+
+	public bool stoleStuff;
 
 	public int stunLocked;
 
@@ -1207,6 +1211,8 @@ public class Agent : PlayfieldObject
 
 	private static int kCmdCmdTellServerMyIdentity = -904340797;
 
+	private static int kTargetRpcTargetVerify;
+
 	private static int kTargetRpcTargetGetOut;
 
 	public new void RevertAllVars()
@@ -1358,6 +1364,7 @@ public class Agent : PlayfieldObject
 		this.electrocuted = false;
 		this.shapeShifter = false;
 		this.possessing = false;
+		this.wasTransforming = false;
 		this.transforming = false;
 		this.wasPossessing = false;
 		this.wasPossessed = false;
@@ -1446,6 +1453,7 @@ public class Agent : PlayfieldObject
 		this.currentlyCannibalizing = false;
 		this.justHypnotized = false;
 		this.toiletTeleporting = false;
+		this.stoleStuff = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -1957,6 +1965,7 @@ public class Agent : PlayfieldObject
 		this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
 		this.NetworkplayerUniqueID = this.MakeUniqueIdentity();
 		this.NetworkplayerUniqueNum = int.Parse(this.objectNetID.ToString());
+		Debug.Log("Client: CmdTellServerMyIdentity");
 		if (this.gc.sessionDataBig.usingSteam)
 		{
 			this.CallCmdTellServerMyIdentity(this.playerUniqueID, this.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
@@ -2002,23 +2011,35 @@ public class Agent : PlayfieldObject
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
+				Debug.Log("Password Disconnect: " + this);
 			}
 			else if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.steamID))
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
+				Debug.Log("Ban Disconnect: " + this);
 			}
 		}
 		if (flag)
 		{
-			for (int i = 0; i < this.gc.networkManagerExtra.networkConnectionList.Count; i++)
+			try
 			{
-				if (this.gc.networkManagerExtra.networkConnectionList[i] == base.connectionToClient)
+				this.gc.networkManagerExtra.verifiedList[this.playerColor - 1] = true;
+				if (this != this.gc.playerAgent)
 				{
-					this.gc.networkManagerExtra.verifiedList[i] = true;
-					Debug.Log("Player verified: " + this);
-					break;
+					this.CallTargetVerify(base.connectionToClient);
 				}
+				Debug.Log(string.Concat(new object[]
+				{
+					"Player verified: ",
+					this,
+					" - ",
+					this.playerColor - 1
+				}));
+			}
+			catch
+			{
+				Debug.LogError("Error verifying player: " + this.playerColor);
 			}
 		}
 	}
@@ -2028,6 +2049,13 @@ public class Agent : PlayfieldObject
 		yield return new WaitForSeconds(1f);
 		this.gc.playerAgent.objectMult.KickPlayer(this.playerUniqueID, doBan);
 		yield break;
+	}
+
+	[TargetRpc]
+	public void TargetVerify(NetworkConnection targetConnection)
+	{
+		Debug.Log("Verified by host");
+		this.gc.networkManagerExtra.clientVerified = true;
 	}
 
 	[TargetRpc]
@@ -3596,6 +3624,27 @@ public class Agent : PlayfieldObject
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
 			}
+			else if (this.agentName == "Guard2")
+			{
+				this.SetStrength(2);
+				this.SetEndurance(2);
+				this.SetAccuracy(3);
+				this.SetSpeed(2);
+				this.modMeleeSkill = 2;
+				this.modGunSkill = 2;
+				this.modToughness = 1;
+				this.modVigilant = 2;
+				this.AddJob("Bribe", 5);
+				this.AddDesire("Weapons");
+				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.startingHeadPiece = "Sunglasses";
+				if (this.defaultGoal == string.Empty)
+				{
+					this.SetDefaultGoal("Guard");
+				}
+				this.canChallengeToFight = true;
+				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
+			}
 			else if (this.agentName == "Hacker")
 			{
 				this.SetStrength(0);
@@ -4394,7 +4443,10 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 0;
 				this.modToughness = 2;
 				this.modVigilant = 0;
-				this.inventory.AddStartingArmor("CodPiece");
+				if (!(this.gc.levelType == "HomeBase") || this.isPlayer != 0 || this.isDummy)
+				{
+					this.inventory.AddStartingArmor("CodPiece");
+				}
 				this.inventory.AddItemPlayerStart("Steroids", 0);
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 				this.shirtless = true;
@@ -4572,6 +4624,7 @@ public class Agent : PlayfieldObject
 			{
 				this.bigQuest = "Hobo";
 			}
+			Debug.Log("Set BigQuest: " + this.bigQuest);
 		}
 		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.isPlayer == 0 && !this.isDummy && !this.inhuman))
 		{
@@ -4998,7 +5051,7 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
-	private IEnumerator SpawnDangerMajorMinorLate()
+	public IEnumerator SpawnDangerMajorMinorLate()
 	{
 		while (!this.gc.loadComplete || !this.didStartReal)
 		{
@@ -5936,7 +5989,7 @@ public class Agent : PlayfieldObject
 
 	public void LoadDialogue()
 	{
-		for (int i = 0; i < 59; i++)
+		for (int i = 0; i < 60; i++)
 		{
 			DialogueType dialogueType = new DialogueType();
 			this.gc.sessionDataBig.dialogueTypes.Add(dialogueType);
@@ -6119,6 +6172,9 @@ public class Agent : PlayfieldObject
 			case 58:
 				dialogueType.className = "Mayor";
 				break;
+			case 59:
+				dialogueType.className = "Guard2";
+				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");
 			this.RefreshDialogue(dialogueType, "FleeBattle");
@@ -6297,7 +6353,7 @@ public class Agent : PlayfieldObject
 				break;
 			}
 		bool flag4 = true;
-		if (this.isPlayer == 0 && this.statusEffects.hasTrait("CantSpeakEnglish"))
+		if (this.isPlayer == 0 && this.statusEffects.hasTrait("CantSpeakEnglish") && !this.gc.ending.enabled)
 		{
 			flag4 = false;
 			if (this.CanUnderstandEachOther(this.gc.playerAgent, true))
@@ -6438,7 +6494,7 @@ public class Agent : PlayfieldObject
 
 	public bool CanUnderstandEachOther(Agent otherAgent, bool nonEnglishSpeakingCheck)
 	{
-		if (this.gc.levelType == "HomeBase")
+		if (this.gc.levelType == "HomeBase" || this.gc.ending.enabled)
 		{
 			return true;
 		}
@@ -6466,14 +6522,38 @@ public class Agent : PlayfieldObject
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)
 	{
-		return this.CanHaveMoreFollowers(sayCantJoin, false);
+		return this.CanHaveMoreFollowers(sayCantJoin, false, false);
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin, bool atLeastOne)
 	{
+		return this.CanHaveMoreFollowers(sayCantJoin, atLeastOne, false);
+	}
+
+	public bool CanHaveMoreFollowers(bool sayCantJoin, bool atLeastOne, bool swappingFollowers)
+	{
 		bool flag = false;
 		int num = this.FindNumFollowing(this);
-		if (this.statusEffects.hasTrait("MoreFollowers") && num < 3)
+		if (swappingFollowers)
+		{
+			if (this.statusEffects.hasTrait("MoreFollowers") && num < 4)
+			{
+				flag = true;
+			}
+			else if (this.statusEffects.hasTrait("ZombieArmy") && num < 6)
+			{
+				flag = true;
+			}
+			else if (this.statusEffects.hasTrait("NoFollowers") && !atLeastOne)
+			{
+				flag = false;
+			}
+			else if (num < 2)
+			{
+				flag = true;
+			}
+		}
+		else if (this.statusEffects.hasTrait("MoreFollowers") && num < 3)
 		{
 			flag = true;
 		}
@@ -7332,15 +7412,23 @@ public class Agent : PlayfieldObject
 	public string CanTeleport(bool sayDialogue)
 	{
 		string text = "Yes";
-		if (this.statusEffects.hasTrait("TeleportAnytime"))
+		if (!this.statusEffects.hasTrait("TeleportAnytime"))
 		{
-			return text;
-		}
-		for (int i = 0; i < this.gc.agentList.Count; i++)
-		{
-			if (this.gc.agentList[i].rescueForQuest != null && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
+			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				if (this.gc.agentList[i].rescueForQuest.questStatus != "Failed" && this.gc.agentList[i].rescueForQuest.questStatus != "Done")
+				if (this.gc.agentList[i].rescueForQuest != null && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
+				{
+					if (this.gc.agentList[i].rescueForQuest.questStatus != "Failed" && this.gc.agentList[i].rescueForQuest.questStatus != "Done")
+					{
+						if (sayDialogue)
+						{
+							this.SayDialogue("CantTeleportRescuing");
+						}
+						text = "CantTeleportRescuing";
+						break;
+					}
+				}
+				else if (!this.gc.serverPlayer && this.gc.agentList[i].objectMult.rescuingForQuest && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
 				{
 					if (sayDialogue)
 					{
@@ -7349,15 +7437,6 @@ public class Agent : PlayfieldObject
 					text = "CantTeleportRescuing";
 					break;
 				}
-			}
-			else if (!this.gc.serverPlayer && this.gc.agentList[i].objectMult.rescuingForQuest && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
-			{
-				if (sayDialogue)
-				{
-					this.SayDialogue("CantTeleportRescuing");
-				}
-				text = "CantTeleportRescuing";
-				break;
 			}
 		}
 		if (!(this.bigQuest == "Slavemaster") || this.objectMultExtraVars.bigQuestObjectCount == 0)
@@ -7379,7 +7458,7 @@ public class Agent : PlayfieldObject
 		{
 			if (!this.ghost)
 			{
-				if (this.bigQuest == "Hacker" && this.objectMultExtraVars.bigQuestObjectCount > 0)
+				if (this.bigQuest == "Hacker" && this.objectMultExtraVars.bigQuestObjectCount > 0 && !this.statusEffects.hasTrait("TeleportAnytime"))
 				{
 					if (sayDialogue)
 					{
@@ -7387,7 +7466,7 @@ public class Agent : PlayfieldObject
 					}
 					text = "CantTeleportDangerousLevel2";
 				}
-				else if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count != 0) && !flag)
+				else if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count != 0) && !flag && !this.statusEffects.hasTrait("TeleportAnytime"))
 				{
 					if (sayDialogue)
 					{
@@ -7400,7 +7479,7 @@ public class Agent : PlayfieldObject
 					text = "No";
 					sayDialogue = false;
 				}
-				else if (this.gc.tileInfo.IsIndoors(this.tr.position, false))
+				else if (this.gc.tileInfo.IsIndoors(this.tr.position, false) && !this.statusEffects.hasTrait("TeleportAnytime"))
 				{
 					if (sayDialogue)
 					{
@@ -7408,7 +7487,7 @@ public class Agent : PlayfieldObject
 					}
 					text = "CantTeleportIndoors";
 				}
-				else if (this.gc.lockdown)
+				else if (this.gc.lockdown && !this.statusEffects.hasTrait("TeleportAnytime"))
 				{
 					if (sayDialogue)
 					{
@@ -7416,7 +7495,7 @@ public class Agent : PlayfieldObject
 					}
 					text = "CantTeleportLockdown";
 				}
-				else if (this.gc.levelTheme == 5)
+				else if (this.gc.levelTheme == 5 && !this.statusEffects.hasTrait("TeleportAnytime"))
 				{
 					if (sayDialogue)
 					{
@@ -8202,6 +8281,7 @@ public class Agent : PlayfieldObject
 
 	public void Trip(Item causerObject)
 	{
+		this.agentHitboxScript.MustRefresh();
 		this.statusEffects.ExitBox(false);
 		this.agentHitboxScript.wholeBodyMode = 2;
 		this.movement.StopChargingForward();
@@ -8226,6 +8306,7 @@ public class Agent : PlayfieldObject
 		{
 			return;
 		}
+		this.agentHitboxScript.MustRefresh();
 		this.objectMult.Jump();
 		this.statusEffects.ExitBox(false);
 		this.movement.StopChargingForward();
@@ -8500,12 +8581,13 @@ public class Agent : PlayfieldObject
 		if (myEmployer == null)
 		{
 			this.hasEmployer = false;
+			this.employer = null;
 		}
-		else
+		else if (this.relationships.CanJoinParty(myEmployer))
 		{
 			this.hasEmployer = true;
+			this.employer = myEmployer;
 		}
-		this.employer = myEmployer;
 	}
 
 	public void SetEmployerNullLate()
@@ -9180,7 +9262,12 @@ public class Agent : PlayfieldObject
 		bool flag3 = otherAgent.statusEffects.hasTrait("DontHitAligned");
 		relStatus relCode = this.relationships.GetRelCode(otherAgent);
 		relStatus relCode2 = otherAgent.relationships.GetRelCode(this);
-		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")) && ((otherAgent.killForQuest == null && (relCode != relStatus.Hostile || this.isPlayer != 0) && (relCode2 != relStatus.Hostile || otherAgent.isPlayer != 0)) || (this.isPlayer != 0 && otherAgent.isPlayer != 0)))
+		bool flag4 = false;
+		if (otherAgent.killForQuest != null && otherAgent.killForQuest.questStatusCode != questStatusType.Completed && otherAgent.killForQuest.questStatusCode != questStatusType.Done)
+		{
+			flag4 = true;
+		}
+		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")) && ((!flag4 && (relCode != relStatus.Hostile || this.isPlayer != 0) && (relCode2 != relStatus.Hostile || otherAgent.isPlayer != 0)) || (this.isPlayer != 0 && otherAgent.isPlayer != 0)))
 		{
 			return false;
 		}
@@ -9196,17 +9283,17 @@ public class Agent : PlayfieldObject
 				{
 					flag = false;
 				}
-				else if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && otherAgent.killForQuest == null && relCode2 != relStatus.Hostile)
+				else if ((relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && !flag4 && relCode2 != relStatus.Hostile)
 				{
 					flag = false;
 				}
-				else if ((relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && otherAgent.killForQuest == null && relCode != relStatus.Hostile)
+				else if ((relCode2 == relStatus.Aligned || relCode2 == relStatus.Loyal || relCode2 == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && (flag2 || flag3) && !flag4 && relCode != relStatus.Hostile)
 				{
 					flag = false;
 				}
 			}
 		}
-		if (this.employer != null && flag && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && this.employer.statusEffects.hasTrait("DontHitAligned") && otherAgent.killForQuest == null && relCode2 != relStatus.Hostile)
+		if (this.employer != null && flag && (relCode == relStatus.Aligned || relCode == relStatus.Loyal || relCode == relStatus.Submissive || (this.isPlayer != 0 && otherAgent.isPlayer != 0)) && this.employer.statusEffects.hasTrait("DontHitAligned") && !flag4 && relCode2 != relStatus.Hostile)
 		{
 			flag = false;
 		}
@@ -10183,6 +10270,8 @@ public class Agent : PlayfieldObject
 	static Agent()
 	{
 		NetworkBehaviour.RegisterCommandDelegate(typeof(Agent), Agent.kCmdCmdTellServerMyIdentity, new NetworkBehaviour.CmdDelegate(Agent.InvokeCmdCmdTellServerMyIdentity));
+		Agent.kTargetRpcTargetVerify = -2027497211;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(Agent), Agent.kTargetRpcTargetVerify, new NetworkBehaviour.CmdDelegate(Agent.InvokeRpcTargetVerify));
 		Agent.kTargetRpcTargetGetOut = 1838067876;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(Agent), Agent.kTargetRpcTargetGetOut, new NetworkBehaviour.CmdDelegate(Agent.InvokeRpcTargetGetOut));
 		NetworkCRC.RegisterBehaviour("Agent", 0);
@@ -10486,6 +10575,16 @@ public class Agent : PlayfieldObject
 		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
 	}
 
+	protected static void InvokeRpcTargetVerify(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetVerify called on server.");
+			return;
+		}
+		((Agent)obj).TargetVerify(ClientScene.readyConnection);
+	}
+
 	protected static void InvokeRpcTargetGetOut(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -10494,6 +10593,26 @@ public class Agent : PlayfieldObject
 			return;
 		}
 		((Agent)obj).TargetGetOut(ClientScene.readyConnection, reader.ReadBoolean());
+	}
+
+	public void CallTargetVerify(NetworkConnection targetConnection)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetVerify called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetVerify called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)Agent.kTargetRpcTargetVerify);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetVerify");
 	}
 
 	public void CallTargetGetOut(NetworkConnection targetConnection, bool doBan)

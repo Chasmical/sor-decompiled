@@ -196,19 +196,27 @@ public class ProTip : MonoBehaviour
 			}
 			else
 			{
-				Text text2 = this.myText;
-				string text3 = text2.text;
-				text2.text = string.Concat(new object[]
+				if (this.loadAmount <= 2f && !this.gc.serverPlayer && this.gc.multiplayerMode)
 				{
-					text3,
-					"\n",
-					(int)(this.loadAmount / this.loadTotal * 100f),
-					"%"
-				});
+					Text text2 = this.myText;
+					text2.text = text2.text + "\n" + this.gc.nameDB.GetName("WaitingForHostGenerateFloor", "Interface");
+				}
+				else
+				{
+					Text text3 = this.myText;
+					string text4 = text3.text;
+					text3.text = string.Concat(new object[]
+					{
+						text4,
+						"\n",
+						(int)(this.loadAmount / this.loadTotal * 100f),
+						"%"
+					});
+				}
 				if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
 				{
-					Text text4 = this.myText;
-					text4.text = text4.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+					Text text5 = this.myText;
+					text5.text = text5.text + "\n\n" + this.gc.sessionDataBig.proTipText;
 				}
 			}
 		}

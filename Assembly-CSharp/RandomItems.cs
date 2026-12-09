@@ -11,17 +11,21 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "MoneyTier2", component.tier2Standard);
 		component.CreateRandomElement(randomList, "MoneyTier3", component.tier3Standard);
 		randomList = component.CreateRandomList("MoneyTier1", "Items", "Item");
-		component.CreateRandomElement(randomList, "MoneyAmt1", 14);
+		component.CreateRandomElement(randomList, "MoneyAmt1", 17);
 		component.CreateRandomElement(randomList, "MoneyAmt2", 2);
 		component.CreateRandomElement(randomList, "MoneyAmt3", 1);
 		randomList = component.CreateRandomList("MoneyTier11", "Items", "Item");
 		component.CreateRandomElement(randomList, "MoneyAmt2", 14);
 		component.CreateRandomElement(randomList, "MoneyAmt3", 4);
 		component.CreateRandomElement(randomList, "MoneyAmt4", 2);
+		randomList = component.CreateRandomList("MoneyTier12", "Items", "Item");
+		component.CreateRandomElement(randomList, "MoneyAmt2", 4);
+		component.CreateRandomElement(randomList, "MoneyAmt2", 14);
+		component.CreateRandomElement(randomList, "MoneyAmt3", 2);
 		randomList = component.CreateRandomList("MoneyTier2", "Items", "Item");
 		component.CreateRandomElement(randomList, "MoneyAmt2", 3);
-		component.CreateRandomElement(randomList, "MoneyAmt3", 3);
-		component.CreateRandomElement(randomList, "MoneyAmt4", 2);
+		component.CreateRandomElement(randomList, "MoneyAmt3", 2);
+		component.CreateRandomElement(randomList, "MoneyAmt4", 1);
 		randomList = component.CreateRandomList("MoneyTier3", "Items", "Item");
 		component.CreateRandomElement(randomList, "MoneyAmt4", 4);
 		component.CreateRandomElement(randomList, "MoneyAmt5", 2);
@@ -523,5 +527,8 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Food3", 2);
 		randomList = component.CreateRandomList("RandomItemsEveryLevelTool", "Items", "Item");
 		component.CreateRandomElement(randomList, "DefaultChallenge", 6);
+		randomList = component.CreateRandomList("MoneySpillChance", "Items", "Item");
+		component.CreateRandomElement(randomList, "Yes", 10);
+		component.CreateRandomElement(randomList, "No", 20);
 	}
 }

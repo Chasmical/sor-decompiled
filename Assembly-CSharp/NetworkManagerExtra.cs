@@ -42,6 +42,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public float timeInLevel;
 
+	public bool clientVerified;
+
 	public bool awoken;
 
 	public List<NetworkConnection> networkConnectionList = new List<NetworkConnection>();
@@ -1090,7 +1092,6 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			Debug.Log(string.Concat(new object[] { agent.playerUniqueID, " - ", agent.playerColor, " - Disconnected" }));
 			if (this.networkConnectionList[i] != null)
 			{
-				this.networkConnectionList[i].Disconnect();
 			}
 			this.networkConnectionList[i] = null;
 			this.agentListSolid[i] = null;
@@ -1178,7 +1179,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 							if (this.agentList[k] == null)
 							{
 								this.agentList.Remove(this.agentList[k]);
-								Debug.LogError("Remove " + k);
+								Debug.Log("Remove " + k);
 								break;
 							}
 						}
@@ -1229,7 +1230,14 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			Debug.Log("DISCONNECTED FROM SERVER");
 			if (!this.gc.menuGUI.titleScreen)
 			{
-				this.gc.loadLevel.QuitToMainMenu("Disconnected");
+				if (this.clientVerified)
+				{
+					this.gc.loadLevel.QuitToMainMenu("Disconnected");
+				}
+				else
+				{
+					this.gc.loadLevel.QuitToMainMenu("WrongPassword");
+				}
 			}
 		}
 	}

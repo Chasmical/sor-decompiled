@@ -1537,10 +1537,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			else if (this.agent.interactionHelper.interactionAgent != null)
 			{
 				string text = "AgentItemSale";
-				int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text);
 				if (this.agent.interactionHelper.interactionAgent.inventory == this.invInterface.chestDatabase)
 				{
+					text = "ArtOfTheDealSale";
 				}
+				int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text);
 				if (this.agent.interactionHelper.interactionAgent.moneySuccess(num))
 				{
 					bool flag = false;

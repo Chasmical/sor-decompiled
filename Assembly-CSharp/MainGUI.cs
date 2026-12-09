@@ -681,6 +681,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.HideBigImage();
 		}
+		if (this.openedBigMessage)
+		{
+			this.HideBigMessage();
+		}
 		if (this.openedCharacterSelect)
 		{
 			this.HideCharacterSelect();
@@ -959,7 +963,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				Debug.LogError("Failed StopInteraction");
 			}
 		}
-		if (this.openedInventory && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine") && !this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem"))
+		if (this.openedInventory && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine") && !this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
 		}
@@ -1388,7 +1392,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowMinimap()
 	{
-		if (!this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && (!(this.gc.splitScreenMode == "Split") || !(this.gc.ghostPlayer == null))) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && (!(this.gc.splitScreenModeFourPlayer == "Split") || !(this.gc.ghostPlayer == null)))))
+		if (!this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && (!(this.gc.splitScreenMode == "Split") || !(this.gc.ghostPlayer == null))) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && (!(this.gc.splitScreenModeFourPlayer == "Split") || !(this.gc.ghostPlayer == null)))) && this.gc.levelType != "HomeBase")
 		{
 			this.gc.mainGUI.openedMinimap = true;
 			this.gc.minimap.go.SetActive(true);
@@ -4916,7 +4920,27 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		if (this.curSelected != null)
 		{
-			if (this.dPadDir("N") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2)
+			bool flag = false;
+			if (this.gc.mainGUI.openedQuestSheet)
+			{
+				flag = true;
+			}
+			if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI2.openedQuestSheet)
+			{
+				flag = true;
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				if (this.gc.mainGUI3.openedQuestSheet)
+				{
+					flag = true;
+				}
+				if (this.gc.mainGUI4.openedQuestSheet)
+				{
+					flag = true;
+				}
+			}
+			if (this.dPadDir("N") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2 && !flag)
 			{
 				Selectable selectable = this.findSelectable("N");
 				if (this.curSelected != selectable)
@@ -4925,7 +4949,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				this.curSelected = selectable;
 			}
-			if (this.dPadDir("S") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2)
+			if (this.dPadDir("S") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2 && !flag)
 			{
 				Selectable selectable2 = this.findSelectable("S");
 				if (this.curSelected != selectable2)

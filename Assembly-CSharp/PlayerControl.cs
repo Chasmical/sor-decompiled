@@ -163,6 +163,8 @@ public class PlayerControl : MonoBehaviour
 
 	public bool[] pressedChat;
 
+	public bool[] pressedChatA;
+
 	public bool[] pressedSelectUp;
 
 	public bool[] pressedSelectDown;
@@ -286,6 +288,8 @@ public class PlayerControl : MonoBehaviour
 	public string[] menuJStr;
 
 	public string[] chatStr;
+
+	public string[] chatAStr;
 
 	public bool rightClickSuccess;
 
@@ -566,6 +570,7 @@ public class PlayerControl : MonoBehaviour
 		this.releasedMenu = new bool[this.players];
 		this.heldMenu = new bool[this.players];
 		this.pressedChat = new bool[this.players];
+		this.pressedChatA = new bool[this.players];
 		this.pressedSelectUp = new bool[this.players];
 		this.pressedSelectDown = new bool[this.players];
 		this.pressedSelectLeft = new bool[this.players];
@@ -927,6 +932,7 @@ public class PlayerControl : MonoBehaviour
 		this.item5Str = new string[this.players];
 		this.menuJStr = new string[this.players];
 		this.chatStr = new string[this.players];
+		this.chatAStr = new string[this.players];
 		for (int i = 0; i < this.players; i++)
 		{
 			string text = string.Empty;
@@ -979,6 +985,7 @@ public class PlayerControl : MonoBehaviour
 			this.item5Str[i] = "Item5" + text;
 			this.menuJStr[i] = "MenuJ" + text;
 			this.chatStr[i] = "Chat" + text;
+			this.chatAStr[i] = "ChatA" + text;
 		}
 		this.doAnalogNewsChange = new bool[4];
 		this.analogNewsUpdateHelperRunning = new bool[4];
@@ -1527,6 +1534,7 @@ public class PlayerControl : MonoBehaviour
 			itemY = existingScheme.itemY,
 			menu = existingScheme.menu,
 			chat = existingScheme.chat,
+			chatA = existingScheme.chatA,
 			item1 = existingScheme.item1,
 			item2 = existingScheme.item2,
 			item3 = existingScheme.item3,
@@ -2182,6 +2190,14 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.pressedCancel[i] = true;
 						}
+						if (this.rewiredPlayer[i].GetButtonUp(this.cancelStr[i]))
+						{
+							this.releasedCancel[i] = true;
+						}
+						if (this.rewiredPlayer[i].GetButton(this.cancelStr[i]))
+						{
+							this.heldCancel[i] = true;
+						}
 						if (this.rewiredPlayer[i].GetButtonDown(this.specialAbilityStr[i]))
 						{
 							this.pressedSpecialAbility[i] = true;
@@ -2221,6 +2237,10 @@ public class PlayerControl : MonoBehaviour
 						if (this.rewiredPlayer[i].GetButton(this.questsStr[i]))
 						{
 							this.heldQuests[i] = true;
+						}
+						if (this.rewiredPlayer[i].GetButtonDown(this.chatAStr[i]))
+						{
+							this.pressedChatA[i] = true;
 						}
 						if (this.rewiredPlayer[i].GetButtonDown(this.statsStr[i]))
 						{
@@ -2877,6 +2897,13 @@ public class PlayerControl : MonoBehaviour
 						this.pressedSpecialAbilityTime[j] = 0f;
 						this.player[j].statusEffects.ReleasedSpecialAbility();
 					}
+					if (this.pressedChatA[j] && this.gc.multiplayerMode)
+					{
+						this.player[j].interactionHelper.interactionObject = this.player[j].go;
+						this.player[j].worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("Emote", "Interface");
+						this.player[j].personalObjectButtonsType = "Emote";
+						this.player[j].Interact(this.player[j]);
+					}
 					if (this.heldQuests[j] && this.player[j].controllerType != "Keyboard" && !this.mainGUI[j].showingInterface && this.pressedQuestsTime[j] > 0f && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard" && !this.player[j].teleporting && !this.gc.arcadeMode)
 					{
 						this.pressedQuestsTime[j] += Time.deltaTime * (1f / Time.timeScale);
@@ -2924,6 +2951,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.releasedCancel[j])
 					{
+						this.pressedCancelTime[j] = 0f;
 					}
 					if (this.pressedCancel[j])
 					{
@@ -2943,6 +2971,10 @@ public class PlayerControl : MonoBehaviour
 						if (this.useItemCheck(buttonType.Cancel, j + 1) && this.player[j].controllerType != "Keyboard")
 						{
 							this.CancelThings(j);
+						}
+						if (!this.mainGUI[j].showingInterface && !this.player[j].isOperating && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard")
+						{
+							this.pressedCancelTime[j] += Time.deltaTime * (1f / Time.timeScale);
 						}
 					}
 					if (this.heldInteract[j] && !this.mainGUI[j].showingInterface && this.pressedInteractTime[j] > 0f && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard")
@@ -3401,6 +3433,7 @@ public class PlayerControl : MonoBehaviour
 			this.releasedMenu[j] = false;
 			this.heldMenu[j] = false;
 			this.pressedChat[j] = false;
+			this.pressedChatA[j] = false;
 			this.pressedSelectUp[j] = false;
 			this.pressedSelectDown[j] = false;
 			this.pressedSelectLeft[j] = false;
@@ -4476,6 +4509,13 @@ public class PlayerControl : MonoBehaviour
 					}
 					catch
 					{
+						try
+						{
+							this.player[i].StopInteraction();
+						}
+						catch
+						{
+						}
 					}
 				}
 			}

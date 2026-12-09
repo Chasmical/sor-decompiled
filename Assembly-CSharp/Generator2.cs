@@ -222,6 +222,7 @@ public class Generator2 : ObjectReal
 			Debug.Log("Spawn Generator2 Explosion");
 			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Huge", false, -1, false, true);
 		}
+		this.gc.audioHandler.Stop(this, "GeneratorHiss");
 	}
 
 	public override bool playerHasUsableItem(InvItem myItem)

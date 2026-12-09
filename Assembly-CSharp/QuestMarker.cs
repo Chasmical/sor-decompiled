@@ -421,7 +421,7 @@ public class QuestMarker : NetworkBehaviour
 		{
 			yield return null;
 		}
-		while (!this.gc.playerAgent.setupStats)
+		while (!this.gc.playerAgent.setupStats || (this.gc.playerAgent.agentName == "Playerr" && !this.gc.debugMode))
 		{
 			yield return null;
 		}

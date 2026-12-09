@@ -575,18 +575,24 @@ public class AgentSecurityBeams : NetworkBehaviour
 						return true;
 					}
 				}
-				else if (this.securityType == "Laptop")
+				else
 				{
-					if (this.agent.relationships.GetRelCode(myAgent) != relStatus.Hostile)
+					relStatus relCode = this.agent.relationships.GetRelCode(myAgent);
+					if (relCode != relStatus.Hostile && relCode != relStatus.Aligned)
 					{
-						this.agent.SayDialogue("LaptopDetected", true);
-						this.agent.relationships.SetRelHate(myAgent, 5);
+						if (this.securityType == "Laptop")
+						{
+							this.agent.SayDialogue("LaptopDetected", true);
+							this.agent.relationships.SetRel(myAgent, "Hateful");
+							this.agent.relationships.SetRelHate(myAgent, 5);
+						}
+						else if (this.securityType == "MayorTrigger")
+						{
+							this.agent.SayDialogue("MayorTrigger", true);
+							this.agent.relationships.SetRel(myAgent, "Hateful");
+							this.agent.relationships.SetRelHate(myAgent, 5);
+						}
 					}
-				}
-				else if (this.securityType == "MayorTrigger" && this.agent.relationships.GetRelCode(myAgent) != relStatus.Hostile)
-				{
-					this.agent.SayDialogue("MayorTrigger", true);
-					this.agent.relationships.SetRelHate(myAgent, 5);
 				}
 			}
 		}
