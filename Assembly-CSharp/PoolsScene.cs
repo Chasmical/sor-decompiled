@@ -2797,7 +2797,7 @@ public class PoolsScene : MonoBehaviour
 			objectRealPool.objectRealList.Add(objectReal);
 			objectRealPool.objectCount++;
 			flag = true;
-			if (!this.IsSimpleObject(gameObject) && !this.gc.clientControlling)
+			if (!this.gc.serverPlayer && !this.IsSimpleObject(gameObject) && !this.gc.clientControlling)
 			{
 				base.StartCoroutine(this.EnableWhenSyncVarsAvailable(objectReal, false));
 			}
@@ -2830,7 +2830,7 @@ public class PoolsScene : MonoBehaviour
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
-					if (!this.IsSimpleObject(gameObject))
+					if (!this.gc.serverPlayer && !this.IsSimpleObject(gameObject))
 					{
 						base.StartCoroutine(this.EnableWhenSyncVarsAvailable(objectReal, false));
 					}
@@ -2856,7 +2856,7 @@ public class PoolsScene : MonoBehaviour
 					}
 					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
 					objectReal.dirtyObject = true;
-					if (!this.IsSimpleObject(gameObject) && (!this.gc.loadLevel.startedSetupMore || objectReal.objectMultObject.objectName == "" || objectReal.objectMultObject.objectName == null))
+					if (!this.gc.serverPlayer && !this.IsSimpleObject(gameObject) && (!this.gc.loadLevel.startedSetupMore || objectReal.objectMultObject.objectName == "" || objectReal.objectMultObject.objectName == null))
 					{
 						base.StartCoroutine(this.EnableWhenSyncVarsAvailable(objectReal, true));
 					}
