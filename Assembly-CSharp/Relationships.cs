@@ -1520,9 +1520,9 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "Cop")
+		if (this.agent.agentName == "Cop" && this.agent.enforcer)
 		{
-			if (otherAgent.agentName == "Cop")
+			if (otherAgent.agentName == "Cop" && otherAgent.enforcer)
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
@@ -1534,7 +1534,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelHate(otherAgent, 5);
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
-			else if (otherAgent.agentName == "Cop2")
+			else if (otherAgent.agentName == "Cop2" && otherAgent.enforcer)
 			{
 				if (this.agent.isPlayer == 0 && !this.agent.canGoBetweenLevels)
 				{
@@ -1565,14 +1565,14 @@ public class Relationships : MonoBehaviour
 			{
 			}
 		}
-		if (this.agent.agentName == "Cop2")
+		if (this.agent.agentName == "Cop2" && this.agent.enforcer)
 		{
-			if (otherAgent.agentName == "Cop2")
+			if (otherAgent.agentName == "Cop2" && otherAgent.enforcer)
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.agentName == "Cop")
+			else if (otherAgent.agentName == "Cop" && otherAgent.enforcer)
 			{
 				if (otherAgent.isPlayer == 0 && !otherAgent.canGoBetweenLevels)
 				{
@@ -1614,12 +1614,12 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.agentName == "CopBot")
 		{
-			if (otherAgent.agentName == "Cop2")
+			if (otherAgent.agentName == "Cop2" && otherAgent.enforcer)
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.agentName == "Cop" && otherAgent.isPlayer == 0 && !otherAgent.canGoBetweenLevels)
+			else if (otherAgent.agentName == "Cop" && otherAgent.isPlayer == 0 && !otherAgent.canGoBetweenLevels && otherAgent.enforcer)
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");

@@ -2905,11 +2905,21 @@ public class SpawnerMain : MonoBehaviour
 		component.noWalkZone = component3;
 		if (spawnDanger)
 		{
-			Danger danger = this.gc.spawnerMain.SpawnDanger(component, "ConveyorBelt", "ConveyorBeltSize");
-			danger.noFlee = true;
-			component.danger = danger;
+			base.StartCoroutine(this.SpawnConveyorBeltDanger(component));
 		}
 		return component;
+	}
+
+	private IEnumerator SpawnConveyorBeltDanger(ConveyorBelt conveyorBelt)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		Danger myDanger = this.gc.spawnerMain.SpawnDanger(conveyorBelt, "ConveyorBelt", "ConveyorBeltSize");
+		myDanger.noFlee = true;
+		conveyorBelt.danger = myDanger;
+		yield break;
 	}
 
 	public Danger SpawnDanger(PlayfieldObject playfieldObject, string dangerType, string dangerSize)

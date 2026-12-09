@@ -1059,7 +1059,7 @@ public class Unlocks : MonoBehaviour
 		Unlock unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "MoreKnockingThroughWalls2";
-		unlock5 = new Unlock("MoreKnockingThroughWalls2", "Trait", true, 0, 0, 0);
+		unlock5 = new Unlock("MoreKnockingThroughWalls2", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
@@ -1100,7 +1100,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Guns");
 		unlock6.upgrade = "IncreasedCritChance2";
-		unlock5 = new Unlock("IncreasedCritChance2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("IncreasedCritChance2", "Trait", false, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Guns");
@@ -1112,7 +1112,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Guns");
 		unlock6.upgrade = "ChanceToSlowEnemies2";
-		unlock5 = new Unlock("ChanceToSlowEnemies2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("ChanceToSlowEnemies2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("IncreasedCritChance");
 		unlock6.categories.Add("Melee");
@@ -1125,7 +1125,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Movement");
 		unlock6.upgrade = "FastWhenHealthLow2";
-		unlock5 = new Unlock("FastWhenHealthLow2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("FastWhenHealthLow2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("ChanceToSlowEnemies");
 		unlock6.categories.Add("Defense");
@@ -1138,7 +1138,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Guns");
 		unlock6.upgrade = "MoreDamageWhenHealthLow2";
-		unlock5 = new Unlock("MoreDamageWhenHealthLow2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MoreDamageWhenHealthLow2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("FastWhenHealthLow");
 		unlock6.categories.Add("Melee");
@@ -1150,9 +1150,10 @@ public class Unlocks : MonoBehaviour
 		unlock6.unavailable = false;
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "ChanceAttacksDoZeroDamage2";
-		unlock5 = new Unlock("ChanceAttacksDoZeroDamage2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("ChanceAttacksDoZeroDamage2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
+		unlock6.isUpgrade = true;
 		unlock6.unavailable = true;
 		unlock5 = new Unlock("AttacksDamageAttacker", "Trait", false, num3, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1160,7 +1161,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.unavailable = false;
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "AttacksDamageAttacker2";
-		unlock5 = new Unlock("AttacksDamageAttacker2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("AttacksDamageAttacker2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
@@ -1173,7 +1174,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "FastMelee2";
-		unlock5 = new Unlock("FastMelee2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("FastMelee2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
@@ -1187,7 +1188,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "StrongFists2";
-		unlock5 = new Unlock("StrongFists2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("StrongFists2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
@@ -1196,7 +1197,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "MeleeLastLonger2";
-		unlock5 = new Unlock("MeleeLastLonger2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MeleeLastLonger2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
@@ -1206,7 +1207,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("MeleeLastLonger");
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "LongLunge2";
-		unlock5 = new Unlock("LongLunge2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("LongLunge2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MeleeLastLonger");
 		unlock6.categories.Add("Melee");
@@ -1217,7 +1218,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("LongLunge");
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "MeleeMobility2";
-		unlock5 = new Unlock("MeleeMobility2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MeleeMobility2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("LongLunge");
 		unlock6.categories.Add("Melee");
@@ -1235,7 +1236,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "BlocksSometimesHit2";
-		unlock5 = new Unlock("BlocksSometimesHit2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("BlocksSometimesHit2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
@@ -1244,7 +1245,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Defense");
-		unlock5 = new Unlock("MeleeHoldDeflectsBullets2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MeleeHoldDeflectsBullets2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Defense");
@@ -1254,7 +1255,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.upgrade = "MeleeDestroysWalls2";
-		unlock5 = new Unlock("MeleeDestroysWalls2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MeleeDestroysWalls2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
@@ -1264,7 +1265,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Movement");
 		unlock6.upgrade = "HardToShoot2";
-		unlock5 = new Unlock("HardToShoot2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("HardToShoot2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Movement");
@@ -1289,7 +1290,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Trade");
 		unlock6.unavailable = false;
 		unlock6.upgrade = "MoreAmmoInDroppedWeapons2";
-		unlock5 = new Unlock("MoreAmmoInDroppedWeapons2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MoreAmmoInDroppedWeapons2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Guns");
 		unlock6.categories.Add("Trade");
@@ -1334,7 +1335,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Stealth");
 		unlock6.upgrade = "HardToSeeFromDistance2";
-		unlock5 = new Unlock("HardToSeeFromDistance2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("HardToSeeFromDistance2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Stealth");
 		unlock6.isUpgrade = true;
@@ -1366,7 +1367,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Trade");
 		unlock6.categories.Add("Stealth");
 		unlock6.upgrade = "ThiefToolsMayNotSubtract2";
-		unlock5 = new Unlock("ThiefToolsMayNotSubtract2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("ThiefToolsMayNotSubtract2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Trade");
 		unlock6.categories.Add("Stealth");
@@ -1377,7 +1378,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("BadTrader");
 		unlock6.categories.Add("Trade");
 		unlock6.upgrade = "GoodTrader2";
-		unlock5 = new Unlock("GoodTrader2", "Trait", true, 0, 0, 0);
+		unlock5 = new Unlock("GoodTrader2", "Trait", true, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("BadTrader");
 		unlock6.categories.Add("Trade");
@@ -1388,7 +1389,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("GoodTrader");
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "LowCostJobs2";
-		unlock5 = new Unlock("LowCostJobs2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("LowCostJobs2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("GoodTrader");
 		unlock6.categories.Add("Social");
@@ -1398,7 +1399,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "FollowersExtraHealth2";
-		unlock5 = new Unlock("FollowersExtraHealth2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("FollowersExtraHealth2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Social");
 		unlock6.isUpgrade = true;
@@ -1412,7 +1413,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("MedicalProfessional");
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "RegenerateHealthWhenLow2";
-		unlock5 = new Unlock("RegenerateHealthWhenLow2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("RegenerateHealthWhenLow2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MedicalProfessional");
 		unlock6.categories.Add("Defense");
@@ -1428,7 +1429,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "ScareEnemiesEasier2";
-		unlock5 = new Unlock("ScareEnemiesEasier2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("ScareEnemiesEasier2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Social");
@@ -1455,7 +1456,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("MoreFollowers");
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "StartWithFollowers2";
-		unlock5 = new Unlock("StartWithFollowers2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("StartWithFollowers2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MoreFollowers");
 		unlock6.categories.Add("Social");
@@ -1475,7 +1476,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "RandomPeopleAligned2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("RandomPeopleAligned2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("RandomPeopleAligned2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("StartWithFollowers");
 		unlock6.cancellations.Add("EveryoneHatesZombie");
@@ -1489,7 +1490,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "MoreFollowersLessDamageToPlayer2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("MoreFollowersLessDamageToPlayer2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MoreFollowersLessDamageToPlayer2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Social");
@@ -1503,7 +1504,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "MoreFollowersCauseMoreDamage2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("MoreFollowersCauseMoreDamage2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MoreFollowersCauseMoreDamage2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Guns");
@@ -1520,7 +1521,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "HealthItemsGiveFollowersExtraHealth2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("HealthItemsGiveFollowersExtraHealth2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("HealthItemsGiveFollowersExtraHealth2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Social");
 		unlock6.isUpgrade = true;
@@ -1541,7 +1542,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "StatusEffectsLonger2";
-		unlock5 = new Unlock("StatusEffectsLonger2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("StatusEffectsLonger2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
@@ -1601,7 +1602,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.upgrade = "MoreTraitChoices2";
-		unlock5 = new Unlock("MoreTraitChoices2", "Trait", true, 0, 0, 0);
+		unlock5 = new Unlock("MoreTraitChoices2", "Trait", true, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.isUpgrade = true;
@@ -1626,7 +1627,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Social");
 		unlock6.categories.Add("Stealth");
 		unlock6.upgrade = "HonorAmongThieves2";
-		unlock5 = new Unlock("HonorAmongThieves2", "Trait", true, 0, 0, 0);
+		unlock5 = new Unlock("HonorAmongThieves2", "Trait", true, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Social");
@@ -1674,7 +1675,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Trade");
 		unlock6.upgrade = "ChanceFreeShopItem2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("ChanceFreeShopItem2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("ChanceFreeShopItem2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Trade");
 		unlock6.isUpgrade = true;
@@ -1684,7 +1685,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Trade");
 		unlock6.upgrade = "MoneyAtLevelStart2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("MoneyAtLevelStart2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("MoneyAtLevelStart2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Trade");
 		unlock6.isUpgrade = true;
@@ -1695,7 +1696,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Trade");
 		unlock6.upgrade = "VendorsDropShopItem2";
 		unlock6.unavailable = false;
-		unlock5 = new Unlock("VendorsDropShopItem2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("VendorsDropShopItem2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Trade");
 		unlock6.isUpgrade = true;
@@ -1755,7 +1756,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Defense");
 		unlock6.categories.Add("Trade");
 		unlock6.upgrade = "BananaLover2";
-		unlock5 = new Unlock("BananaLover2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("BananaLover2", "Trait", false, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Gorilla");
 		unlock6.onlyInCharacterCreation = true;
@@ -1816,7 +1817,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Guns");
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "Bloodlust2";
-		unlock5 = new Unlock("Bloodlust2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("Bloodlust2", "Trait", false, 0, 0, num17);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Werewolf");
 		unlock6.cancellations.Add("Cannibalize");
@@ -1845,7 +1846,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "ResistBulletsTrait2";
-		unlock5 = new Unlock("ResistBulletsTrait2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("ResistBulletsTrait2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Zombie");
 		unlock6.cancellations.Add("KnockbackMore");
@@ -1874,7 +1875,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "FleshFeast2";
-		unlock5 = new Unlock("FleshFeast2", "Trait", false, 0, 0, 0);
+		unlock5 = new Unlock("FleshFeast2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Zombie");
 		unlock6.onlyInCharacterCreation = true;

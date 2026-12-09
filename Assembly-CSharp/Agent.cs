@@ -3994,9 +3994,12 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(3);
 				this.statusEffects.GiveSpecialAbility("Possess");
-				this.statusEffects.AddTrait("Naked", true);
-				this.statusEffects.AddTrait("Diminutive", true);
-				this.statusEffects.AddTrait("NoFollowers");
+				if (!this.wasPossessing)
+				{
+					this.statusEffects.AddTrait("Naked", true);
+					this.statusEffects.AddTrait("Diminutive", true);
+					this.statusEffects.AddTrait("NoFollowers");
+				}
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;
@@ -4259,9 +4262,12 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(0);
 				this.statusEffects.GiveSpecialAbility("WerewolfTransform");
-				this.statusEffects.AddTrait("NoFollowers");
-				this.statusEffects.AddTrait("BadTrader");
-				this.statusEffects.AddTrait("KnockbackMore");
+				if (!this.transforming)
+				{
+					this.statusEffects.AddTrait("NoFollowers");
+					this.statusEffects.AddTrait("BadTrader");
+					this.statusEffects.AddTrait("KnockbackMore");
+				}
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 0;

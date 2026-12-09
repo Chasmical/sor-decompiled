@@ -240,7 +240,145 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool CanHaveTrait(Unlock myUnlock)
 	{
-		return !myUnlock.unavailable && (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.agent.statusEffects.hasTrait("KnockWeapons")) && (!(myUnlock.unlockName == "KnockbackLess") || !this.agent.statusEffects.hasTrait("KnockbackLess2")) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "BloodyMess") || this.gc.bloodEnabled) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && ((!(myUnlock.unlockName == "RandomPeopleAligned") && !(myUnlock.unlockName == "RandomPeopleAligned2")) || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MafiaAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "CannibalsNeutral") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "CannibalsNeutral") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && ((!(myUnlock.unlockName == "BigBullets") && !(myUnlock.unlockName == "MoreAmmoInDroppedWeapons") && !(myUnlock.unlockName == "MoreAmmoInDroppedWeapons2") && !(myUnlock.unlockName == "ReloadWeaponsNewLevel") && !(myUnlock.unlockName == "BulletsCauseFire") && !(myUnlock.unlockName == "BulletsPassThroughObjects") && !(myUnlock.unlockName == "BulletsDestroyOtherBullets")) || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && ((!(myUnlock.unlockName == "MeleeLastLonger") && !(myUnlock.unlockName == "MeleeHoldDeflectsBullets") && !(myUnlock.unlockName == "MeleeHoldDeflectsBullets2")) || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "HardToShoot2") || !this.gc.challenges.Contains("NoGuns")) && ((!(myUnlock.unlockName == "MeleeDestroysBullets") && !(myUnlock.unlockName == "MeleeDestroysBullets2")) || !this.gc.challenges.Contains("NoGuns")) && ((!(myUnlock.unlockName == "MeleeHoldDeflectsBullets") && !(myUnlock.unlockName == "MeleeHoldDeflectsBullets2")) || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "ReloadWeaponsNewLevel") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BulletsCauseFire") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BulletsPassThroughObjects") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BulletsDestroyOtherBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MoreAmmoInDroppedWeapons") || !this.gc.challenges.Contains("NoGuns")) && ((!(myUnlock.unlockName == "MeleeLastLonger") && !(myUnlock.unlockName == "MeleeLastLonger2")) || !this.gc.challenges.Contains("NoMelee")) && ((!(myUnlock.unlockName == "MeleeLastLonger") && !(myUnlock.unlockName == "MeleeLastLonger2")) || !this.gc.challenges.Contains("InfiniteMeleeDurability")) && ((!(myUnlock.unlockName == "ChanceToKnockWeapons") && !(myUnlock.unlockName == "ChanceToKnockWeapons2")) || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou")) && (!(myUnlock.unlockName == "MafiaAligned") || !this.gc.challenges.Contains("EveryoneHatesYou")) && (!(myUnlock.unlockName == "CannibalsNeutral") || !this.gc.challenges.Contains("EveryoneHatesYou"));
+		if (myUnlock.unavailable)
+		{
+			return false;
+		}
+		if (myUnlock.notOnClient && !this.gc.serverPlayer)
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "ChanceToKnockWeapons" && this.agent.statusEffects.hasTrait("KnockWeapons"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "KnockbackLess" && this.agent.statusEffects.hasTrait("KnockbackLess2"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "MoreFollowers" && this.agent.statusEffects.hasTrait("ZombieArmy"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BloodyMess" && this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BloodyMess" && this.agent.zombified)
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BloodyMess" && !this.gc.bloodEnabled)
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "GenericAgentsAligned" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "RandomPeopleAligned" || myUnlock.unlockName == "RandomPeopleAligned2") && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "MafiaAligned" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "CannibalsNeutral" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "CannibalsNeutral" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "MoreSkillPoints" && this.agent.statusEffects.hasTrait("MoreSkillPoints2"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "BigBullets" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons" || myUnlock.unlockName == "MoreAmmoInDroppedWeapons2" || myUnlock.unlockName == "ReloadWeaponsNewLevel" || myUnlock.unlockName == "BulletsCauseFire" || myUnlock.unlockName == "BulletsPassThroughObjects" || myUnlock.unlockName == "BulletsDestroyOtherBullets") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2") || (this.agent.statusEffects.hasTrait("CantUseGuns") && !this.agent.statusEffects.hasSpecialAbility("ZombieSpit"))))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeHoldDeflectsBullets" || myUnlock.unlockName == "MeleeHoldDeflectsBullets2") && (this.agent.statusEffects.hasTrait("CantUseWeapons") || this.agent.statusEffects.hasTrait("CantUseWeapons2")))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "HardToShoot" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "HardToShoot2" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "MeleeDestroysBullets" || myUnlock.unlockName == "MeleeDestroysBullets2") && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "MeleeHoldDeflectsBullets" || myUnlock.unlockName == "MeleeHoldDeflectsBullets2") && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "ReloadWeaponsNewLevel" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BigBullets" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BulletsCauseFire" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BulletsPassThroughObjects" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "BulletsDestroyOtherBullets" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "MoreAmmoInDroppedWeapons" && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeLastLonger2") && this.gc.challenges.Contains("NoMelee"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "MeleeLastLonger" || myUnlock.unlockName == "MeleeLastLonger2") && this.gc.challenges.Contains("InfiniteMeleeDurability"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "ChanceToKnockWeapons" || myUnlock.unlockName == "ChanceToKnockWeapons2") && this.gc.challenges.Contains("NoMelee") && this.gc.challenges.Contains("NoGuns"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "GenericAgentsAligned" && this.gc.challenges.Contains("EveryoneHatesYou"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "MafiaAligned" && this.gc.challenges.Contains("EveryoneHatesYou"))
+		{
+			return false;
+		}
+		if (myUnlock.unlockName == "CannibalsNeutral" && this.gc.challenges.Contains("EveryoneHatesYou"))
+		{
+			return false;
+		}
+		if (myUnlock.upgrade != string.Empty && myUnlock.upgrade != null)
+		{
+			for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+			{
+				if (this.agent.statusEffects.TraitList[i].traitName == myUnlock.upgrade)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
@@ -1083,7 +1221,9 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			"CATEGORIES: ",
 			this.agent,
-			" - ",
+			"(",
+			this.gc.sessionData.skillLevel[this.agent.isPlayer],
+			") - ",
 			this.agent.category1,
 			" - ",
 			this.agent.category2,
@@ -1096,6 +1236,7 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			flag = true;
 		}
+		int num4 = 0;
 		if (flag)
 		{
 			List<string> list = new List<string>();
@@ -1115,7 +1256,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				list.Add("SpeedTrait");
 			}
-			Debug.Log("TRAITNUM: " + traitNum);
+			Debug.Log("TRAITNUM (Special): " + traitNum);
 			if (traitNum == 0)
 			{
 				if (this.agent.specialAbility != string.Empty && this.agent.specialAbility != null)
@@ -1123,7 +1264,7 @@ public class ScrollingMenu : MonoBehaviour
 					string specialAbility = this.agent.specialAbility;
 					List<Unlock> list2 = new List<Unlock>();
 					list2.Clear();
-					int num4 = this.FindTraitTier();
+					num4 = this.FindTraitTier();
 					for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
 					{
 						Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
@@ -1166,6 +1307,28 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list2.Count == 0);
 					}
+					if (list2.Count == 0)
+					{
+						do
+						{
+							list2.Clear();
+							int num6 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+							if (num2 > 10)
+							{
+								num6 = this.FindTraitTier();
+							}
+							for (int l = 0; l < this.gc.sessionDataBig.traitUnlocks.Count; l++)
+							{
+								Unlock unlock4 = this.gc.sessionDataBig.traitUnlocks[l];
+								if (unlock4.specialAbilities.Count == 0 && unlock4.cost3 == num4)
+								{
+									list2.Add(unlock4);
+								}
+							}
+							num2++;
+						}
+						while (num2 < 500 && list2.Count == 0);
+					}
 					if (list2.Count > 0)
 					{
 						do
@@ -1179,7 +1342,14 @@ public class ScrollingMenu : MonoBehaviour
 							unlock = null;
 						}
 					}
-					Debug.Log("1: " + unlock);
+					if (unlock != null)
+					{
+						Debug.Log("1: " + unlock.unlockName);
+					}
+					else
+					{
+						Debug.Log("1: Trait null");
+					}
 				}
 				else
 				{
@@ -1187,22 +1357,44 @@ public class ScrollingMenu : MonoBehaviour
 					do
 					{
 						list3.Clear();
-						int num6 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+						int num7 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
 						if (num2 > 10)
 						{
-							num6 = this.FindTraitTier();
+							num7 = this.FindTraitTier();
 						}
-						for (int l = 0; l < this.gc.sessionDataBig.traitUnlocks.Count; l++)
+						for (int m = 0; m < this.gc.sessionDataBig.traitUnlocks.Count; m++)
 						{
-							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocks[l];
-							if (unlock4.specialAbilities.Count == 0 && unlock4.cost3 == num6 && (unlock4.categories.Contains(category) || unlock4.categories.Contains(category2) || unlock4.categories.Contains(category3)))
+							Unlock unlock5 = this.gc.sessionDataBig.traitUnlocks[m];
+							if (unlock5.specialAbilities.Count == 0 && unlock5.cost3 == num7 && (unlock5.categories.Contains(category) || unlock5.categories.Contains(category2) || unlock5.categories.Contains(category3)))
 							{
-								list3.Add(unlock4);
+								list3.Add(unlock5);
 							}
 						}
 						num2++;
 					}
 					while (num2 < 500 && list3.Count == 0);
+					if (list3.Count == 0)
+					{
+						do
+						{
+							list3.Clear();
+							int num8 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+							if (num2 > 10)
+							{
+								num8 = this.FindTraitTier();
+							}
+							for (int n = 0; n < this.gc.sessionDataBig.traitUnlocks.Count; n++)
+							{
+								Unlock unlock6 = this.gc.sessionDataBig.traitUnlocks[n];
+								if (unlock6.specialAbilities.Count == 0 && unlock6.cost3 == num4)
+								{
+									list3.Add(unlock6);
+								}
+							}
+							num2++;
+						}
+						while (num2 < 500 && list3.Count == 0);
+					}
 					if (list3.Count > 0)
 					{
 						do
@@ -1216,22 +1408,36 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						unlock = null;
 					}
-					Debug.Log("2: " + unlock);
+					if (unlock != null)
+					{
+						Debug.Log("2: " + unlock.unlockName);
+					}
+					else
+					{
+						Debug.Log("2: Trait null");
+					}
 				}
 			}
 			else if (traitNum == 1 && list.Count > 0)
 			{
 				string text2 = list[global::UnityEngine.Random.Range(0, list.Count)];
-				for (int m = 0; m < this.gc.sessionDataBig.unlocks.Count; m++)
+				for (int num9 = 0; num9 < this.gc.sessionDataBig.unlocks.Count; num9++)
 				{
-					Unlock unlock5 = this.gc.sessionDataBig.unlocks[m];
-					if (unlock5.unlockName == text2)
+					Unlock unlock7 = this.gc.sessionDataBig.unlocks[num9];
+					if (unlock7.unlockName == text2)
 					{
-						unlock = unlock5;
+						unlock = unlock7;
 						break;
 					}
 				}
-				Debug.Log("3: " + unlock);
+				if (unlock != null)
+				{
+					Debug.Log("3: " + unlock.unlockName);
+				}
+				else
+				{
+					Debug.Log("3: Trait null");
+				}
 			}
 			else
 			{
@@ -1239,17 +1445,17 @@ public class ScrollingMenu : MonoBehaviour
 				do
 				{
 					list4.Clear();
-					int num7 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+					int num10 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
 					if (num2 > 10)
 					{
-						num7 = this.FindTraitTier();
+						num10 = this.FindTraitTier();
 					}
-					for (int n = 0; n < this.gc.sessionDataBig.traitUnlocks.Count; n++)
+					for (int num11 = 0; num11 < this.gc.sessionDataBig.traitUnlocks.Count; num11++)
 					{
-						Unlock unlock6 = this.gc.sessionDataBig.traitUnlocks[n];
-						if (unlock6.specialAbilities.Count == 0 && unlock6.cost3 == num7)
+						Unlock unlock8 = this.gc.sessionDataBig.traitUnlocks[num11];
+						if (unlock8.specialAbilities.Count == 0 && unlock8.cost3 == num10)
 						{
-							list4.Add(unlock6);
+							list4.Add(unlock8);
 						}
 					}
 					num2++;
@@ -1268,29 +1474,55 @@ public class ScrollingMenu : MonoBehaviour
 						unlock = null;
 					}
 				}
-				Debug.Log("4: " + unlock);
+				if (unlock != null)
+				{
+					Debug.Log("4: " + unlock.unlockName);
+				}
+				else
+				{
+					Debug.Log("4: Trait null");
+				}
 			}
 		}
 		else
 		{
+			Debug.Log("TRAITNUM (Normal): " + traitNum);
 			List<Unlock> list5 = new List<Unlock>();
 			if (traitNum == 0)
 			{
 				do
 				{
 					list5.Clear();
-					int num4 = this.FindTraitTier();
-					for (int num8 = 0; num8 < this.gc.sessionDataBig.traitUnlocks.Count; num8++)
+					num4 = this.FindTraitTier();
+					for (int num12 = 0; num12 < this.gc.sessionDataBig.traitUnlocks.Count; num12++)
 					{
-						Unlock unlock7 = this.gc.sessionDataBig.traitUnlocks[num8];
-						if (unlock7.specialAbilities.Count == 0 && unlock7.cost3 == num4 && (unlock7.categories.Contains(category) || unlock7.categories.Contains(category2)))
+						Unlock unlock9 = this.gc.sessionDataBig.traitUnlocks[num12];
+						if (unlock9.specialAbilities.Count == 0 && unlock9.cost3 == num4 && (unlock9.categories.Contains(category) || unlock9.categories.Contains(category2)))
 						{
-							list5.Add(unlock7);
+							list5.Add(unlock9);
 						}
 					}
 					num2++;
 				}
 				while (num2 < 500 && list5.Count == 0);
+				if (list5.Count == 0)
+				{
+					do
+					{
+						list5.Clear();
+						num4 = this.FindTraitTier();
+						for (int num13 = 0; num13 < this.gc.sessionDataBig.traitUnlocks.Count; num13++)
+						{
+							Unlock unlock10 = this.gc.sessionDataBig.traitUnlocks[num13];
+							if (unlock10.specialAbilities.Count == 0 && unlock10.cost3 == num4)
+							{
+								list5.Add(unlock10);
+							}
+						}
+						num2++;
+					}
+					while (num2 < 500 && list5.Count == 0);
+				}
 				if (list5.Count > 0)
 				{
 					do
@@ -1304,25 +1536,50 @@ public class ScrollingMenu : MonoBehaviour
 						unlock = null;
 					}
 				}
-				Debug.Log("5: " + unlock);
+				if (unlock != null)
+				{
+					Debug.Log("5: " + unlock.unlockName);
+				}
+				else
+				{
+					Debug.Log("5: Trait null");
+				}
 			}
 			else if (traitNum == 1)
 			{
 				do
 				{
 					list5.Clear();
-					int num4 = this.FindTraitTier();
-					for (int num9 = 0; num9 < this.gc.sessionDataBig.traitUnlocks.Count; num9++)
+					num4 = this.FindTraitTier();
+					for (int num14 = 0; num14 < this.gc.sessionDataBig.traitUnlocks.Count; num14++)
 					{
-						Unlock unlock8 = this.gc.sessionDataBig.traitUnlocks[num9];
-						if (unlock8.specialAbilities.Count == 0 && unlock8.cost3 == num4 && (unlock8.categories.Contains(category) || unlock8.categories.Contains(category2) || unlock8.categories.Contains(category3)))
+						Unlock unlock11 = this.gc.sessionDataBig.traitUnlocks[num14];
+						if (unlock11.specialAbilities.Count == 0 && unlock11.cost3 == num4 && (unlock11.categories.Contains(category) || unlock11.categories.Contains(category2) || unlock11.categories.Contains(category3)))
 						{
-							list5.Add(unlock8);
+							list5.Add(unlock11);
 						}
 					}
 					num2++;
 				}
 				while (num2 < 500 && list5.Count == 0);
+				if (list5.Count == 0)
+				{
+					do
+					{
+						list5.Clear();
+						num4 = this.FindTraitTier();
+						for (int num15 = 0; num15 < this.gc.sessionDataBig.traitUnlocks.Count; num15++)
+						{
+							Unlock unlock12 = this.gc.sessionDataBig.traitUnlocks[num15];
+							if (unlock12.specialAbilities.Count == 0 && unlock12.cost3 == num4)
+							{
+								list5.Add(unlock12);
+							}
+						}
+						num2++;
+					}
+					while (num2 < 500 && list5.Count == 0);
+				}
 				if (list5.Count > 0)
 				{
 					do
@@ -1336,48 +1593,67 @@ public class ScrollingMenu : MonoBehaviour
 						unlock = null;
 					}
 				}
-				Debug.Log("6: " + unlock);
+				if (unlock != null)
+				{
+					Debug.Log("6: " + unlock.unlockName);
+				}
+				else
+				{
+					Debug.Log("6: Trait null");
+				}
 			}
 			else
 			{
 				bool flag2 = false;
 				if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
 				{
-					int num10 = 0;
-					while (num10 < this.gc.sessionDataBig.newTraitQueue.Count)
+					int num16 = 0;
+					while (num16 < this.gc.sessionDataBig.newTraitQueue.Count)
 					{
-						Unlock unlock9 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[num10], "Trait");
-						if (!this.agent.statusEffects.hasTrait(unlock9.unlockName) && this.CanHaveTrait(unlock9))
+						Unlock unlock13 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[num16], "Trait");
+						if (!this.agent.statusEffects.hasTrait(unlock13.unlockName) && this.CanHaveTrait(unlock13))
 						{
-							if (unlock9.notActive)
+							if (unlock13.notActive)
 							{
-								this.gc.sessionDataBig.newTraitQueue.RemoveAt(num10);
+								this.gc.sessionDataBig.newTraitQueue.RemoveAt(num16);
 								break;
 							}
-							unlock = unlock9;
-							this.gc.sessionDataBig.newTraitQueue.RemoveAt(num10);
+							unlock = unlock13;
+							this.gc.sessionDataBig.newTraitQueue.RemoveAt(num16);
 							flag2 = true;
 							break;
 						}
 						else
 						{
-							num10++;
+							num16++;
 						}
 					}
-					Debug.Log("7: " + unlock);
+					if (unlock != null && !this.TraitOK(unlock))
+					{
+						unlock = null;
+						flag2 = false;
+					}
+					if (unlock != null)
+					{
+						Debug.Log("7: " + unlock.unlockName);
+					}
+					else
+					{
+						Debug.Log("7: Trait null");
+					}
 				}
 				if (!flag2)
 				{
 					do
 					{
 						list5.Clear();
-						int num4 = this.FindTraitTier();
-						for (int num11 = 0; num11 < this.gc.sessionDataBig.traitUnlocks.Count; num11++)
+						num4 = this.FindTraitTier();
+						for (int num17 = 0; num17 < this.gc.sessionDataBig.traitUnlocks.Count; num17++)
 						{
-							Unlock unlock10 = this.gc.sessionDataBig.traitUnlocks[num11];
-							if (unlock10.specialAbilities.Count == 0 && unlock10.cost3 == num4 && !unlock10.categories.Contains(category) && !unlock10.categories.Contains(category2) && !unlock10.categories.Contains(category3))
+							Unlock unlock14 = this.gc.sessionDataBig.traitUnlocks[num17];
+							if (unlock14.specialAbilities.Count == 0 && unlock14.cost3 == num4 && !unlock14.categories.Contains(category) && !unlock14.categories.Contains(category2) && !unlock14.categories.Contains(category3))
 							{
-								list5.Add(unlock10);
+								list5.Add(unlock14);
 							}
 						}
 						num2++;
@@ -1396,7 +1672,14 @@ public class ScrollingMenu : MonoBehaviour
 							unlock = null;
 						}
 					}
-					Debug.Log("8: " + unlock);
+					if (unlock != null)
+					{
+						Debug.Log("8: " + unlock.unlockName);
+					}
+					else
+					{
+						Debug.Log("8: Trait null");
+					}
 				}
 			}
 		}
@@ -2762,7 +3045,7 @@ public class ScrollingMenu : MonoBehaviour
 							}
 						}
 					}
-					else
+					else if (myButton.scrollingButtonUnlock.cost3 < 0)
 					{
 						for (int k = 0; k < this.gc.sessionDataBig.traitUnlocksCharacterCreation.Count; k++)
 						{
@@ -2773,6 +3056,17 @@ public class ScrollingMenu : MonoBehaviour
 							}
 						}
 					}
+					else
+					{
+						for (int l = 0; l < this.gc.sessionDataBig.traitUnlocks.Count; l++)
+						{
+							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocks[l];
+							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && !this.agent.statusEffects.hasTrait(unlock4.unlockName))
+							{
+								list.Add(unlock4);
+							}
+						}
+					}
 					if (list.Count == 0)
 					{
 						this.agent.SayDialogue("CantChangeTraitRandomEquivalent");
@@ -2780,10 +3074,10 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.changeTraitRandomAdjust)))
 					{
-						Unlock unlock4 = list[global::UnityEngine.Random.Range(0, list.Count)];
+						Unlock unlock5 = list[global::UnityEngine.Random.Range(0, list.Count)];
 						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
-						this.agent.statusEffects.AddTrait(unlock4.unlockName);
-						Debug.Log("ChangeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + unlock4.unlockName);
+						this.agent.statusEffects.AddTrait(unlock5.unlockName);
+						Debug.Log("ChangeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + unlock5.unlockName);
 						this.gc.audioHandler.Play(this.agent, "AddTrait");
 						this.agent.mainGUI.HideScrollingMenuPersonal();
 					}

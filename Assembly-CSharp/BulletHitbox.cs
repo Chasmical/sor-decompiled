@@ -1278,13 +1278,16 @@ public class BulletHitbox : MonoBehaviour
 						this.DestroyBullet(hitObject);
 					}
 				}
-				else if (hitObject.CompareTag("BulletHitbox") && !this.myBullet.streamBullet && this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets"))
+				else if (hitObject.CompareTag("BulletHitbox") && !this.myBullet.streamBullet && this.myBullet.agent != null)
 				{
-					this.myBullet.BulletHitEffect(hitObject);
-					this.DestroyBullet(hitObject);
 					Bullet bullet = hitObject.GetComponent<BulletHitbox>().myBullet;
-					bullet.BulletHitEffect(base.gameObject);
-					bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+					if (this.myBullet.agent.statusEffects.hasTrait("BulletsDestroyOtherBullets") && this.myBullet.agent != bullet.agent)
+					{
+						this.myBullet.BulletHitEffect(hitObject);
+						this.DestroyBullet(hitObject);
+						bullet.BulletHitEffect(base.gameObject);
+						bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
+					}
 				}
 			}
 			return;
