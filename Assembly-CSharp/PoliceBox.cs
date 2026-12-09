@@ -209,6 +209,7 @@ public class PoliceBox : ObjectReal
 			causerAgent.hasProtector = true;
 			agent.SetDefaultGoal("Investigate");
 			agent.investigation = 5;
+			agent.inventory.AddRandWeapon();
 		}
 	}
 

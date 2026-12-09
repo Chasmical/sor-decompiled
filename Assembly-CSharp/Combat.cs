@@ -985,7 +985,12 @@ public class Combat : NetworkBehaviour
 					}
 					if (flag && !this.agent.bouncy)
 					{
-						if (this.agent.movement.HasShotLine(opponent))
+						PlayfieldObject playfieldObject = opponent;
+						if (opponent.objectAgent)
+						{
+							playfieldObject = opponent.assignedObjectReal;
+						}
+						if (this.agent.movement.HasShotLine(playfieldObject))
 						{
 							if (this.agent.inventory.equippedWeapon.rapidFire)
 							{
@@ -1135,17 +1140,25 @@ public class Combat : NetworkBehaviour
 					{
 						flag = false;
 					}
-					if (flag && !this.agent.bouncy && this.agent.movement.HasShotLine(opponent))
+					if (flag && !this.agent.bouncy)
 					{
-						if (this.agent.inventory.equippedWeapon.rapidFire)
+						PlayfieldObject playfieldObject = opponent;
+						if (opponent.objectAgent)
 						{
-							this.DoRapidFire();
+							playfieldObject = opponent.assignedObjectReal;
 						}
-						else
+						if (this.agent.movement.HasShotLine(playfieldObject))
 						{
-							this.agent.gun.CheckAttack(false);
+							if (this.agent.inventory.equippedWeapon.rapidFire)
+							{
+								this.DoRapidFire();
+							}
+							else
+							{
+								this.agent.gun.CheckAttack(false);
+							}
+							this.SetPersonalCooldown();
 						}
-						this.SetPersonalCooldown();
 					}
 				}
 			}
@@ -1197,17 +1210,25 @@ public class Combat : NetworkBehaviour
 				{
 					flag = false;
 				}
-				if (flag && !this.agent.bouncy && this.agent.movement.HasShotLine(opponent))
+				if (flag && !this.agent.bouncy)
 				{
-					if (this.agent.inventory.equippedWeapon.rapidFire)
+					PlayfieldObject playfieldObject = opponent;
+					if (opponent.objectAgent)
 					{
-						this.DoRapidFire();
+						playfieldObject = opponent.assignedObjectReal;
 					}
-					else
+					if (this.agent.movement.HasShotLine(playfieldObject))
 					{
-						this.agent.gun.CheckAttack(false);
+						if (this.agent.inventory.equippedWeapon.rapidFire)
+						{
+							this.DoRapidFire();
+						}
+						else
+						{
+							this.agent.gun.CheckAttack(false);
+						}
+						this.SetPersonalCooldown();
 					}
-					this.SetPersonalCooldown();
 				}
 			}
 		}

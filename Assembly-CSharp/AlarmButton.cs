@@ -163,8 +163,6 @@ public class AlarmButton : ObjectReal
 				}
 				if (this.functional)
 				{
-					this.DetermineCloserAgent();
-					this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
 					base.StartCoroutine(this.WaitToBecomeActive());
 					this.SpawnEnforcer(causerAgent, criminal);
 				}

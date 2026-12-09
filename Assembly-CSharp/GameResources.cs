@@ -473,6 +473,7 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("WasteBasket", this.objectList[84]);
 		this.objectDic.Add("Well", this.objectList[85]);
 		this.objectDic.Add("Window", this.objectList[86]);
+		this.objectDic.Add("WaterPump", this.objectList[87]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);

@@ -515,7 +515,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (!this.agent.resurrect)
 			{
-				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman)
+				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman && !this.agent.fellInHole)
 				{
 					if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.zombified)
 					{
@@ -934,10 +934,8 @@ public class StatusEffects : MonoBehaviour
 		}
 		else if (((this.agent.knockedOut && this.agent.health <= -10f) || (this.agent.fellInHole && this.agent.health <= 0f) || this.agent.burnt) && flag7)
 		{
-			bool flag15 = false;
 			if (this.agent.knockedOut)
 			{
-				flag15 = true;
 			}
 			this.agent.NetworkknockedOut = false;
 			this.agent.sleepKnockedOut = false;
@@ -992,8 +990,18 @@ public class StatusEffects : MonoBehaviour
 			else
 			{
 				this.agent.Say(string.Empty, true);
-				if (flag15 && this.agent.zombified)
+				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman && !this.agent.fellInHole)
 				{
+					if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.zombified)
+					{
+						this.agent.zombifiedByAgent = this.agent.justHitByAgent2;
+					}
+					this.agent.zombified = true;
+					this.agent.resurrect = true;
+					if (this.agent.nonQuestObjectMarker != null)
+					{
+						global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+					}
 					base.StartCoroutine(this.ResurrectSequence());
 				}
 			}
@@ -1033,12 +1041,12 @@ public class StatusEffects : MonoBehaviour
 			}
 			else if ((this.agent.health <= -20f || healthNum <= -20f || (this.gc.levelType == "Tutorial" && healthNum <= -10f) || flag10 || this.agent.bloodyMessed) && this.agent.dead && !this.agent.knockedOut && !this.agent.resurrect && !this.agent.fellInHole && !this.agent.inhuman && !this.agent.disappeared && !flag6)
 			{
-				bool flag16 = true;
+				bool flag15 = true;
 				if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.melee.successfullyBackstabbed && !this.agent.justHitByAgent2.statusEffects.hasTrait("BloodyMess"))
 				{
-					flag16 = false;
+					flag15 = false;
 				}
-				if (flag16 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag8))))
+				if (flag15 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag8))))
 				{
 					if (this.gc.multiplayerMode && !this.dontDoBloodExplosion)
 					{
@@ -1095,8 +1103,8 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.isPlayer == 0 && playerGettingPoints != null)
 		{
-			Relationship relationship = this.agent.relationships.RelDic[playerGettingPoints.UID];
-			if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship.initialRelType == "Hateful")
+			Relationship relationship = this.agent.relationships.RelList2[playerGettingPoints.agentID];
+			if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship.initialRelTypeCode == relStatus.Hostile)
 			{
 				flag = false;
 			}
@@ -1199,6 +1207,10 @@ public class StatusEffects : MonoBehaviour
 			hiddenInObject.agentHiding = this.agent;
 			this.agent.tr.position = new Vector2(hiddenInObject.tr.position.x, hiddenInObject.tr.position.y + 0.24f);
 			this.agent.rb.velocity = Vector2.zero;
+			if (hiddenInObject.objectName == "Manhole")
+			{
+				this.agent.agentHitbox.enabled = false;
+			}
 		}
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = false;
 		this.agent.agentItemColliderTr.gameObject.SetActive(false);
@@ -1258,6 +1270,10 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.hiddenInObject != null)
 		{
+			if (this.agent.hiddenInObject.objectName == "Manhole")
+			{
+				this.agent.agentHitbox.enabled = true;
+			}
 			this.agent.hiddenInObject.agentHiding = null;
 			this.agent.hiddenInObject = null;
 		}
@@ -2287,6 +2303,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.EnableColliderIfPossible();
 		this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentItemColliderTr.gameObject.SetActive(true);
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.Networkdisappeared = false;
 		this.agent.agentSprite.gameObject.SetActive(true);
@@ -3578,6 +3595,10 @@ public class StatusEffects : MonoBehaviour
 						this.agent.worldSpaceGUI.HideEverything();
 						this.agent.mainGUI.invInterface.HideTarget();
 						this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 1;
+						if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapons"))
+						{
+							this.agent.inventory.UnequipWeapon();
+						}
 					}
 				}
 				for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -3784,7 +3805,7 @@ public class StatusEffects : MonoBehaviour
 				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 				{
 					Agent agent7 = this.gc.agentList[num2];
-					if ((agent7.agentName == "Shopkeeper" || agent7.agentName == "Bartender" || agent7.agentName == "OfficeDrone") && agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && agent7.ownerID > 0)
+					if ((agent7.agentName == "Shopkeeper" || agent7.agentName == "Bartender" || agent7.agentName == "OfficeDrone" || agent7.agentName == "Clerk") && agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && agent7.ownerID > 0)
 					{
 						agent7.relationships.SetStrikes(this.agent, 1);
 					}

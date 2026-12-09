@@ -980,7 +980,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				agent.bloodyMessed = true;
 			}
-			if (agent2.invisible && !agent2.objectMultExtra.hidden)
+			if ((agent2.invisible && !agent2.objectMultExtra.hidden) || agent2.ghost)
 			{
 				agent2.gc.spawnerMain.SpawnDanger(agent2, "Targeted", "Spooked", agent);
 				relStatus relCode = agent2.relationships.GetRelCode(agent);
@@ -1197,7 +1197,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
 			}
-			if (agent.isPlayer == 0 && !agent.hasEmployer)
+			if (agent.isPlayer == 0 && !agent.hasEmployer && !agent.zombified)
 			{
 				agent2.objectMult.NetworkhasAttacked = true;
 			}

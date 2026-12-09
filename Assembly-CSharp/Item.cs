@@ -689,18 +689,26 @@ public class Item : PlayfieldObject
 				}
 				if (!component2.ghost && this.invItem.itemType != "NonItem")
 				{
-					if (!component2.dead)
+					bool flag = true;
+					if (this.thrower != null)
+					{
+						flag = this.thrower.DontHitAlignedCheck(component2);
+					}
+					if (!component2.dead && flag)
 					{
 						this.TouchMe(component2);
 					}
 					if (!component2.dead)
 					{
-						component2.Damage(this);
+						if (flag)
+						{
+							component2.Damage(this);
+						}
 						if (this.isRealItem && !this.invItem.noSoundOnAgentHit)
 						{
 							this.gc.audioHandler.Play(this, "MeleeHitAgentSmall");
 						}
-						if (this.thrower != null && this.thrower.statusEffects.hasStatusEffect("KillerThrower") && !this.Explode())
+						if (this.thrower != null && flag && this.thrower.statusEffects.hasStatusEffect("KillerThrower") && !this.Explode())
 						{
 							this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 							this.DestroyMeFromClient();
@@ -735,7 +743,10 @@ public class Item : PlayfieldObject
 							this.gc.FreezeFrames(1);
 						}
 					}
-					this.Damage(component2);
+					if (flag)
+					{
+						this.Damage(component2);
+					}
 					if (!component2.dontHate && component2 != this.thrower && this.thrower != null && component2.isPlayer == 0)
 					{
 						if (this.gc.levelType == "Tutorial")

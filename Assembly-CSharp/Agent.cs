@@ -6367,6 +6367,22 @@ public class Agent : PlayfieldObject
 		this.following = myFollowing;
 	}
 
+	public void SetTempRun(bool isOn, float runTime)
+	{
+		if (runTime != 0f && !this.tempRun && isOn)
+		{
+			base.StartCoroutine(this.SetTempRun2(runTime));
+		}
+		this.tempRun = isOn;
+	}
+
+	private IEnumerator SetTempRun2(float runTime)
+	{
+		yield return new WaitForSeconds(runTime);
+		this.tempRun = false;
+		yield break;
+	}
+
 	public bool AgentOnCamera()
 	{
 		if (this.isPlayer != 0 || !this.gc.serverPlayer)

@@ -622,7 +622,7 @@ public class FireSpewer : ObjectReal
 				{
 					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
-					agent.tempRun = false;
+					agent.SetTempRun(false, 0f);
 				}
 			}
 		}
@@ -740,7 +740,7 @@ public class FireSpewer : ObjectReal
 				{
 					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
-					agent.tempRun = false;
+					agent.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.DestroyMe(false);
@@ -796,7 +796,7 @@ public class FireSpewer : ObjectReal
 						{
 							Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
 							agent.SetTempDontMove(false);
-							agent.tempRun = true;
+							agent.SetTempRun(true, 0f);
 						}
 					}
 					this.agentsCanMove = true;

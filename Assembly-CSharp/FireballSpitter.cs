@@ -343,7 +343,7 @@ public class FireballSpitter : ObjectReal
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.SetTempDontMove(false);
-					component.tempRun = false;
+					component.SetTempRun(false, 0f);
 				}
 			}
 		}
@@ -470,7 +470,7 @@ public class FireballSpitter : ObjectReal
 				{
 					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.SetTempDontMove(false);
-					component.tempRun = false;
+					component.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;

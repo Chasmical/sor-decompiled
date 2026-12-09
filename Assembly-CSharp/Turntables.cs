@@ -31,7 +31,7 @@ public class Turntables : ObjectReal
 	{
 		base.Interact(agent);
 		Agent agent2 = this.MusicianWatching();
-		if (agent2 != null)
+		if (agent2 != null && agent2 != this.interactingAgent)
 		{
 			agent2.SayDialogue("DontTouchTurntables");
 			base.StopInteraction();

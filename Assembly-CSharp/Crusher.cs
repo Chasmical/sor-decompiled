@@ -726,6 +726,7 @@ public class Crusher : ObjectReal
 						{
 							Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
 							agent.SetTempDontMove(false);
+							agent.SetTempRun(true, 0f);
 							agent.tempRun = true;
 						}
 					}

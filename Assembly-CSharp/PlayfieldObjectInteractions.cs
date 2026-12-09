@@ -13,7 +13,7 @@ public class PlayfieldObjectInteractions
 				if (otherObject.CompareTag("Agent"))
 				{
 					Agent agent2 = (Agent)otherObject;
-					if (agent != agent2 && !agent2.invisible && agent.relationships.RelDic.ContainsKey(agent2.UID))
+					if (agent != agent2 && !agent2.invisible && !agent2.ghost && agent.relationships.RelDic.ContainsKey(agent2.UID))
 					{
 						Relationship relationship = agent.relationships.RelDic[agent2.UID];
 						if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified))

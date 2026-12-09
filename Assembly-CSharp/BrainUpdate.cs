@@ -292,16 +292,12 @@ public class BrainUpdate : MonoBehaviour
 				else if (!this.gc.serverPlayer && !this.gc.clientControlling)
 				{
 					this.agent.SetBrainActive(true);
-					if (Vector2.Distance(this.gc.playerAgent.curPosition, this.agent.curPosition) > 18f)
+					if (Vector2.Distance(this.gc.playerAgent.curPosition, this.agent.curPosition) <= 18f)
 					{
-						if (this.collidersEnabled)
+						if (!this.collidersEnabled)
 						{
-							this.TurnOffCollision();
+							this.TurnOnCollision();
 						}
-					}
-					else if (!this.collidersEnabled)
-					{
-						this.TurnOnCollision();
 					}
 				}
 				else if (this.agent.objectAgent || this.agent.hologram)
@@ -512,7 +508,7 @@ public class BrainUpdate : MonoBehaviour
 						for (int num4 = 0; num4 < activeBrainAgentList.Count; num4++)
 						{
 							Agent agent7 = activeBrainAgentList[num4];
-							if (this.agent.agentID != agent7.agentID && !agent7.dead && !agent7.ghost && this.agent.prisoner == agent7.prisoner)
+							if (this.agent.agentID != agent7.agentID && !agent7.dead && !agent7.ghost && !agent7.invisible && this.agent.prisoner == agent7.prisoner)
 							{
 								Relationship relationship = this.agent.relationships.RelList2[agent7.agentID];
 								if (agent7.isPlayer != 0 && Vector2.Distance(agent7.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent7))
@@ -1205,6 +1201,10 @@ public class BrainUpdate : MonoBehaviour
 			this.agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 			this.agent.agentCollider.enabled = false;
 			this.agent.agentHitbox.enabled = false;
+			if (this.agent.zombified)
+			{
+				Debug.LogError("OFF: " + this.agent);
+			}
 			this.agent.agentItemCollider.enabled = false;
 			this.agent.dangerDetector.enabled = false;
 			this.agent.wallDestroyDetectorCollider.enabled = false;
@@ -1249,7 +1249,32 @@ public class BrainUpdate : MonoBehaviour
 		if (!this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram)
 		{
 			this.agent.EnableColliderIfPossible();
-			this.agent.agentHitbox.enabled = true;
+			if (this.agent.objectMultExtra.hidden)
+			{
+				if (this.agent.hiddenInObject != null)
+				{
+					if (this.agent.hiddenInObject.objectName == "Manhole")
+					{
+						this.agent.agentHitbox.enabled = false;
+					}
+					else
+					{
+						this.agent.agentHitbox.enabled = true;
+					}
+				}
+				else
+				{
+					this.agent.agentHitbox.enabled = true;
+				}
+			}
+			else
+			{
+				this.agent.agentHitbox.enabled = true;
+				if (this.agent.zombified)
+				{
+					Debug.LogError("ON: " + this.agent);
+				}
+			}
 			if (!this.agent.dead)
 			{
 				this.agent.agentItemCollider.enabled = true;
@@ -1933,6 +1958,11 @@ public class BrainUpdate : MonoBehaviour
 		if (this.agent.defaultGoalCode == goalType.Steal && num3 < 10f)
 		{
 			num = 10f;
+			if (this.agent.stealingFromAgent.invisible)
+			{
+				num = 0f;
+				this.agent.SetDefaultGoal("WanderFar");
+			}
 			if (num >= num3)
 			{
 				num3 = num;

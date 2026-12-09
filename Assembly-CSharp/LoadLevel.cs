@@ -3269,7 +3269,7 @@ public class LoadLevel : MonoBehaviour
 						{
 							for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 							{
-								if (agent4.relationships.GetRel(this.gc.playerAgentList[n]) != "Aligned" && agent4.relationships.GetRel(this.gc.playerAgentList[n]) != "Loyal")
+								if (agent4.relationships.GetRel(this.gc.playerAgentList[n]) != "Aligned" && agent4.relationships.GetRel(this.gc.playerAgentList[n]) != "Loyal" && !agent4.zombified && !agent4.ghost)
 								{
 									agent4.relationships.SetRel(this.gc.playerAgentList[n], "Hateful");
 									agent4.relationships.SetRelHate(this.gc.playerAgentList[n], 5);

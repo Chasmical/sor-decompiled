@@ -340,8 +340,8 @@ public class InteractionHelper : MonoBehaviour
 							}
 							if (component3.brain.Goals.Count > 0)
 							{
-								string rel = component3.relationships.GetRel(this.agent);
-								if (component3.dead || (component3.mostRecentGoal == "Battle" && component3.questGiverQuest == null) || (component3.mostRecentGoal == "Flee" && component3.questGiverQuest == null && rel != "Aligned") || (component3.mostRecentGoal == "FleeDanger" && component3.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && component3.isPlayer == 0) || (component3.canWarn != null && !component3.gangLeader) || component3.frozen)
+								relStatus relCode = component3.relationships.GetRelCode(this.agent);
+								if (component3.dead || (component3.mostRecentGoalCode == goalType.Battle && component3.questGiverQuest == null) || (component3.mostRecentGoalCode == goalType.Flee && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.FleeDanger && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (relCode == relStatus.Hostile && component3.isPlayer == 0) || (component3.canWarn != null && !component3.gangLeader) || component3.frozen || component3.objectMultExtra.hidden)
 								{
 									flag7 = false;
 								}
@@ -453,8 +453,8 @@ public class InteractionHelper : MonoBehaviour
 				}
 				else
 				{
-					string rel = counterAgent.relationships.GetRel(this.agent);
-					if ((counterAgent.mostRecentGoal == "Battle" && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoal == "Flee" && counterAgent.questGiverQuest == null && rel != "Aligned") || (counterAgent.mostRecentGoal == "FleeDanger" && counterAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && counterAgent.isPlayer == 0) || (counterAgent.job == "Ruckus" || (counterAgent.canWarn != null && !counterAgent.gangLeader)) || counterAgent.frozen || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0)
+					relStatus relCode = counterAgent.relationships.GetRelCode(this.agent);
+					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0) || (counterAgent.job == "Ruckus" || (counterAgent.canWarn != null && !counterAgent.gangLeader)) || counterAgent.frozen || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0)
 					{
 						flag = false;
 					}
@@ -559,7 +559,7 @@ public class InteractionHelper : MonoBehaviour
 
 	public bool CanInteractWithAgent(Agent otherAgent)
 	{
-		string rel = otherAgent.relationships.GetRel(this.agent);
+		relStatus relCode = otherAgent.relationships.GetRelCode(this.agent);
 		if (otherAgent.dead)
 		{
 			return false;
@@ -568,7 +568,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoal == "Battle" && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoal == "Flee" && otherAgent.questGiverQuest == null && rel != "Aligned") || (otherAgent.mostRecentGoal == "FleeDanger" && otherAgent.questGiverQuest == null && rel != "Aligned") || (rel == "Hateful" && otherAgent.isPlayer == 0) || (otherAgent.job == "Ruckus" || (otherAgent.canWarn != null && !otherAgent.gangLeader)) || (otherAgent.frozen || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost))
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0) || (otherAgent.job == "Ruckus" || (otherAgent.canWarn != null && !otherAgent.gangLeader)) || (otherAgent.frozen || otherAgent.objectMultExtra.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost))
 		{
 			return false;
 		}

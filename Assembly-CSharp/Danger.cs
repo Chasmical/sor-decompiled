@@ -185,7 +185,7 @@ public class Danger : MonoBehaviour
 				}
 				if (this.dangerType == "FireSpewer")
 				{
-					component.tempRun = true;
+					component.SetTempRun(true, 0f);
 				}
 			}
 		}
@@ -225,7 +225,7 @@ public class Danger : MonoBehaviour
 			if (this.dangerType == "FireSpewer")
 			{
 				component.SetTempDontMove(false);
-				component.tempRun = false;
+				component.SetTempRun(false, 0f);
 			}
 		}
 		else if (other.CompareTag("ObjectReal"))

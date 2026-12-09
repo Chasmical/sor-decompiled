@@ -248,14 +248,14 @@ public class ConveyorBelt : PlayfieldObject
 			Agent component2 = myObject.GetComponent<Agent>();
 			this.agentsOnBelt.Remove(component2);
 			component2.SetOverHole(false);
-			component2.tempRun = false;
+			component2.SetTempRun(false, 0f);
 		}
 	}
 
 	public void AgentMove(Agent myAgent)
 	{
 		myAgent.rb.AddForce(this.myForce);
-		myAgent.tempRun = true;
+		myAgent.SetTempRun(true, 0f);
 	}
 
 	public void ItemMove(Item myItem)

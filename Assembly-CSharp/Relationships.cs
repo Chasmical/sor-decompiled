@@ -1255,6 +1255,10 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
+		if (this.agent.agentName == "Clerk" && ((this.agent.ownerID == otherAgent.ownerID && otherAgent.ownerID != 0 && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB")) || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		{
+			this.SetStrikes(otherAgent, 2);
+		}
 		if (this.agent.agentName == "Scientist" && (otherAgent.agentName == "Gorilla" || otherAgent.statusEffects.hasTrait("HatesScientist")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
@@ -1489,7 +1493,7 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 1);
 		}
-		else if ((this.agent.agentName == "Shopkeeper" || this.agent.agentName == "Bartender" || this.agent.agentName == "OfficeDrone" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && this.GetRel(otherAgent) == "Neutral" && otherAgent.statusEffects.hasTrait("Suspicious") && this.agent.ownerID > 0)
+		else if ((this.agent.agentName == "Shopkeeper" || this.agent.agentName == "Bartender" || this.agent.agentName == "OfficeDrone" || this.agent.agentName == "Clerk" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && this.GetRel(otherAgent) == "Neutral" && otherAgent.statusEffects.hasTrait("Suspicious") && this.agent.ownerID > 0)
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
@@ -1596,7 +1600,7 @@ public class Relationships : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && !otherAgent.zombified)
+		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && !otherAgent.zombified && !otherAgent.ghost)
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 			otherAgent.relationships.SetRelHate(this.agent, 5);

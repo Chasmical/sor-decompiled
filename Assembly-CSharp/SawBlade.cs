@@ -299,7 +299,7 @@ public class SawBlade : ObjectReal
 				{
 					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
-					agent.tempRun = false;
+					agent.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;

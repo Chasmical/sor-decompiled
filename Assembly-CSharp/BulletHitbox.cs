@@ -133,6 +133,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 				}
 				agent.movement.KnockBackBullet(this.myBullet.go, 7f, false, this.myBullet);
+				agent.SetTempRun(true, 1f);
 				agent.SetJustHitByAgent(this.myBullet.agent);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
