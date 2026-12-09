@@ -5070,10 +5070,6 @@ public class CharacterCreation : MonoBehaviour
 		{
 			return;
 		}
-		if (this.gc.menuGUI.feedbackFormGo == null)
-		{
-			this.gc.menuGUI.Awake();
-		}
 		if (this.selectedSpace == "Appearance" || this.selectedSpace == "Attributes" || this.selectedSpace == "BasicDetails" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "Notification" || this.selectedSpace == "ClearCharacterPrompt")
 		{
 			this.gc.menuGUI.GamepadNavigation();

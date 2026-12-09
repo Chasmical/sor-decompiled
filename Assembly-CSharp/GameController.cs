@@ -988,6 +988,7 @@ public class GameController : MonoBehaviour
 			this.debugControls = true;
 		}
 		this.nameDB.RealAwake();
+		this.ChangeFontProtip();
 		if (!this.sessionDataBig.loaded && !this.debugMode)
 		{
 			this.saveLoad.SetBuildsToBeCleared();
@@ -1271,6 +1272,8 @@ public class GameController : MonoBehaviour
 		{
 			this.menuGUI.SetResolutionAspect();
 		}
+		this.nameDB.RealAwake();
+		this.menuGUI.RealAwake();
 		if (this.multiplayerMode)
 		{
 			base.StartCoroutine(this.WaitForRealStart());
@@ -2391,6 +2394,17 @@ public class GameController : MonoBehaviour
 	{
 		this.sessionDataBig.newLanguageNextLevel = true;
 		this.sessionDataBig.gameLanguage = myLanguage;
+	}
+
+	public void ChangeFontProtip()
+	{
+		if (this.sessionDataBig.gameLanguage == "brazilian" || this.sessionDataBig.gameLanguage == "spanish" || this.sessionDataBig.gameLanguage == "french" || this.sessionDataBig.gameLanguage == "russian" || this.sessionDataBig.gameLanguage == "german" || this.sessionDataBig.fanTranslationsOn)
+		{
+			this.changeFont = true;
+			this.SetFont(this.proTip.transform.GetChild(0).transform.GetChild(0).GetComponent<Text>());
+			this.SetFont(this.proTip.transform.GetChild(0).Find("ProTipEscText").GetComponent<Text>());
+			this.SetFont(this.proTip.transform.GetChild(0).Find("ProTipEscTextJ").GetComponent<Text>());
+		}
 	}
 
 	public void ChangeFont()

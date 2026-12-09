@@ -351,7 +351,7 @@ public class MenuGUI : MonoBehaviour
 
 	public Selectable prevSelected;
 
-	public void Awake()
+	public void RealAwake()
 	{
 		if (this.awoken)
 		{
