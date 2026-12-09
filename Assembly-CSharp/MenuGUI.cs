@@ -5409,7 +5409,6 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.saveGame.CreateSavedGameClient();
 		}
-		Debug.LogError("CLIENT RESTORING: " + this.gc.clientRestoringCharacter);
 		this.gc.sessionDataBig.curLevel = 1;
 		Debug.Log("CURLEVEL_3: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 1;

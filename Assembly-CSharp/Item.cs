@@ -1500,8 +1500,14 @@ public class Item : PlayfieldObject
 			this.gc.objectModifyEnvironmentList.Remove(this);
 		}
 		this.itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
-		this.itemHitbox.objectList.Clear();
-		this.itemHitboxStay.objectList.Clear();
+		if (this.itemHitbox != null)
+		{
+			this.itemHitbox.objectList.Clear();
+		}
+		if (this.itemHitboxStay != null)
+		{
+			this.itemHitboxStay.objectList.Clear();
+		}
 		this.NetworkflashingRepeatedly = false;
 		this.Networkdangerous = false;
 		base.DestroyMe();

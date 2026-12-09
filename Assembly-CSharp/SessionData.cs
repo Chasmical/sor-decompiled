@@ -436,7 +436,7 @@ public class SessionData : MonoBehaviour
 			}
 		}
 		this.filled[playerNum] = true;
-		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (agent.isPlayer != 0 || agent.playerColor != 0) && gameController.multiplayerMode)
+		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (agent.isPlayer != 0 || agent.playerColor != 0) && gameController.multiplayerMode && isLevelEnd)
 		{
 			if (agent.playerColor == 1)
 			{
@@ -545,19 +545,22 @@ public class SessionData : MonoBehaviour
 		}
 		this.statusEffectList[playerNum] = agent.statusEffects.StatusEffectList;
 		this.traitList[playerNum] = agent.statusEffects.TraitList;
-		foreach (InvItem invItem in agent.inventory.InvItemList)
+		if (isLevelEnd)
 		{
-			invItem.agent = null;
-			invItem.database = null;
-			invItem.invInterface = null;
-			invItem.objectReal = null;
-		}
-		if (this.defaultArmorHead[playerNum] != null)
-		{
-			this.defaultArmorHead[playerNum].agent = null;
-			this.defaultArmorHead[playerNum].database = null;
-			this.defaultArmorHead[playerNum].invInterface = null;
-			this.defaultArmorHead[playerNum].objectReal = null;
+			foreach (InvItem invItem in agent.inventory.InvItemList)
+			{
+				invItem.agent = null;
+				invItem.database = null;
+				invItem.invInterface = null;
+				invItem.objectReal = null;
+			}
+			if (this.defaultArmorHead[playerNum] != null)
+			{
+				this.defaultArmorHead[playerNum].agent = null;
+				this.defaultArmorHead[playerNum].database = null;
+				this.defaultArmorHead[playerNum].invInterface = null;
+				this.defaultArmorHead[playerNum].objectReal = null;
+			}
 		}
 		this.invItemList[playerNum] = agent.inventory.InvItemList;
 		this.equippedWeapon[playerNum] = agent.inventory.equippedWeapon;
@@ -595,8 +598,8 @@ public class SessionData : MonoBehaviour
 					agent.inventory.DestroyItem(invItem2);
 				}
 			}
+			gameController = null;
 		}
-		gameController = null;
 	}
 
 	public void RetrieveSeeds()
@@ -1351,7 +1354,6 @@ public class SessionData : MonoBehaviour
 		myAgent.retrievedAllData = true;
 		if (gc.clientRestoringCharacter && myAgent.isPlayer == 1 && myAgent.localPlayer && !gc.serverPlayer)
 		{
-			Debug.LogError("LOAD SAVED CLIENT");
 			myAgent.objectMult.LoadSavedClient();
 			gc.clientRestoringCharacter = false;
 		}
