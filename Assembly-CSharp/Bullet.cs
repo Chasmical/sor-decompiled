@@ -153,15 +153,24 @@ public class Bullet : PlayfieldObject
 		this.bulletHitboxScript = base.transform.GetChild(0).GetComponent<BulletHitbox>();
 		this.bulletCollider = this.tr.Find("BulletCollider").GetComponent<BulletCollider>();
 		this.bulletHitboxColliderReal = this.bulletHitboxScript.GetComponent<CircleCollider2D>();
-		this.bulletColliderReal = this.bulletCollider.GetComponent<CircleCollider2D>();
+		if (this.bulletCollider != null)
+		{
+			this.bulletColliderReal = this.bulletCollider.GetComponent<CircleCollider2D>();
+		}
 		if (this.gc.scaledDown)
 		{
 			base.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
 		if (this.gc.activePooling)
 		{
-			this.bulletHitboxColliderReal.enabled = false;
-			this.bulletColliderReal.enabled = false;
+			if (this.bulletHitboxColliderReal != null)
+			{
+				this.bulletHitboxColliderReal.enabled = false;
+			}
+			if (this.bulletCollider != null)
+			{
+				this.bulletColliderReal.enabled = false;
+			}
 		}
 		if (this.gc.lightingType != "Full" && this.gc.loadComplete && base.name.Contains("Fire"))
 		{
@@ -208,8 +217,14 @@ public class Bullet : PlayfieldObject
 		}
 		if (!this.gc.activePooling)
 		{
-			this.bulletHitboxColliderReal.enabled = true;
-			this.bulletColliderReal.enabled = true;
+			try
+			{
+				this.bulletHitboxColliderReal.enabled = true;
+				this.bulletColliderReal.enabled = true;
+			}
+			catch
+			{
+			}
 			this.bulletID = this.gc.bulletCount++;
 			this.gc.bulletDic.Add(this.bulletID, this);
 			this.gc.bulletList.Add(this);
@@ -264,8 +279,14 @@ public class Bullet : PlayfieldObject
 	public override void FakeSetActive()
 	{
 		base.FakeSetActive();
-		this.bulletHitboxColliderReal.enabled = true;
-		this.bulletColliderReal.enabled = true;
+		try
+		{
+			this.bulletHitboxColliderReal.enabled = true;
+			this.bulletColliderReal.enabled = true;
+		}
+		catch
+		{
+		}
 		this.bulletID = this.gc.bulletCount++;
 		this.gc.bulletDic.Add(this.bulletID, this);
 		this.gc.bulletList.Add(this);
@@ -1182,8 +1203,14 @@ public class Bullet : PlayfieldObject
 		if (this.gc.activePooling)
 		{
 			this.meshRenderer.enabled = false;
-			this.bulletHitboxColliderReal.enabled = false;
-			this.bulletColliderReal.enabled = false;
+			try
+			{
+				this.bulletHitboxColliderReal.enabled = false;
+				this.bulletColliderReal.enabled = false;
+			}
+			catch
+			{
+			}
 		}
 		if (this.bulletType == bulletStatus.Rocket && !this.exploding)
 		{
@@ -1230,7 +1257,6 @@ public class Bullet : PlayfieldObject
 			base.StopCoroutine(this.floorCheckCoroutine);
 			this.floorCheckCoroutine = null;
 		}
-		this.tr.localScale = Vector3.one;
 		base.DestroyMe();
 	}
 
@@ -1283,7 +1309,6 @@ public class Bullet : PlayfieldObject
 	private IEnumerator FakeDestroyMe2()
 	{
 		yield return new WaitForSeconds(3f);
-		this.tr.localScale = Vector3.one;
 		base.DestroyMe();
 		yield break;
 	}

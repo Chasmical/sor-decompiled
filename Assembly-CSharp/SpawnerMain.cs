@@ -55,6 +55,108 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletGhostBlasterPrefab;
 
+	public Bullet bulletPrefab_S;
+
+	public Bullet bulletNormalPrefab_S;
+
+	public Bullet bulletShotgunPrefab_S;
+
+	public Bullet bulletWaterPrefab_S;
+
+	public Bullet bulletWater2Prefab_S;
+
+	public Bullet bulletFireExtinguisherPrefab_S;
+
+	public Bullet bulletLeafBlowerPrefab_S;
+
+	public Bullet bulletResearchGunPrefab_S;
+
+	public Bullet bulletFirePrefab_S;
+
+	public Bullet bulletTaserPrefab_S;
+
+	public Bullet bulletWaterPistolPrefab_S;
+
+	public Bullet bulletFreezeRayPrefab_S;
+
+	public Bullet bulletShrinkPrefab_S;
+
+	public Bullet bulletZombieSpitPrefab_S;
+
+	public Bullet bulletRocketPrefab_S;
+
+	public Bullet bulletTranquilizerPrefab_S;
+
+	public Bullet bulletGhostBlasterPrefab_S;
+
+	public Bullet bulletPrefab_M;
+
+	public Bullet bulletNormalPrefab_M;
+
+	public Bullet bulletShotgunPrefab_M;
+
+	public Bullet bulletWaterPrefab_M;
+
+	public Bullet bulletWater2Prefab_M;
+
+	public Bullet bulletFireExtinguisherPrefab_M;
+
+	public Bullet bulletLeafBlowerPrefab_M;
+
+	public Bullet bulletResearchGunPrefab_M;
+
+	public Bullet bulletFirePrefab_M;
+
+	public Bullet bulletTaserPrefab_M;
+
+	public Bullet bulletWaterPistolPrefab_M;
+
+	public Bullet bulletFreezeRayPrefab_M;
+
+	public Bullet bulletShrinkPrefab_M;
+
+	public Bullet bulletZombieSpitPrefab_M;
+
+	public Bullet bulletRocketPrefab_M;
+
+	public Bullet bulletTranquilizerPrefab_M;
+
+	public Bullet bulletGhostBlasterPrefab_M;
+
+	public Bullet bulletPrefab_B;
+
+	public Bullet bulletNormalPrefab_B;
+
+	public Bullet bulletShotgunPrefab_B;
+
+	public Bullet bulletWaterPrefab_B;
+
+	public Bullet bulletWater2Prefab_B;
+
+	public Bullet bulletFireExtinguisherPrefab_B;
+
+	public Bullet bulletLeafBlowerPrefab_B;
+
+	public Bullet bulletResearchGunPrefab_B;
+
+	public Bullet bulletFirePrefab_B;
+
+	public Bullet bulletTaserPrefab_B;
+
+	public Bullet bulletWaterPistolPrefab_B;
+
+	public Bullet bulletFreezeRayPrefab_B;
+
+	public Bullet bulletShrinkPrefab_B;
+
+	public Bullet bulletZombieSpitPrefab_B;
+
+	public Bullet bulletRocketPrefab_B;
+
+	public Bullet bulletTranquilizerPrefab_B;
+
+	public Bullet bulletGhostBlasterPrefab_B;
+
 	public Explosion explosionPrefab;
 
 	public Fire firePrefab;
@@ -237,6 +339,20 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleWallDestroyedPrefab;
 
+	public GameObject ownerPropertyColliderPrefab;
+
+	public GameObject floorPenaltyPrefab;
+
+	public GameObject holePrefab;
+
+	public GameObject holeNetworkPrefab;
+
+	public GameObject waterPrefab;
+
+	public GameObject conveyorBeltPrefab;
+
+	public GameObject conveyorBeltImagePrefab;
+
 	public Transform agentTransform;
 
 	public Transform bulletTransform;
@@ -260,20 +376,6 @@ public class SpawnerMain : MonoBehaviour
 	public Transform particleEffectTransform;
 
 	public Transform UIAnimTransform;
-
-	public GameObject ownerPropertyColliderPrefab;
-
-	public GameObject floorPenaltyPrefab;
-
-	public GameObject holePrefab;
-
-	public GameObject holeNetworkPrefab;
-
-	public GameObject waterPrefab;
-
-	public GameObject conveyorBeltPrefab;
-
-	public GameObject conveyorBeltImagePrefab;
 
 	public Material agentsMaterial;
 
@@ -380,6 +482,54 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletRocketPrefab.CreatePool(5);
 		this.bulletTranquilizerPrefab.CreatePool(5);
 		this.bulletGhostBlasterPrefab.CreatePool(5);
+		this.bulletPrefab_S.CreatePool(10);
+		this.bulletNormalPrefab_S.CreatePool(10);
+		this.bulletShotgunPrefab_S.CreatePool(10);
+		this.bulletWaterPrefab_S.CreatePool(10);
+		this.bulletWater2Prefab_S.CreatePool(10);
+		this.bulletFireExtinguisherPrefab_S.CreatePool(10);
+		this.bulletLeafBlowerPrefab_S.CreatePool(10);
+		this.bulletResearchGunPrefab_S.CreatePool(10);
+		this.bulletFirePrefab_S.CreatePool(10);
+		this.bulletTaserPrefab_S.CreatePool(3);
+		this.bulletWaterPistolPrefab_S.CreatePool(3);
+		this.bulletFreezeRayPrefab_S.CreatePool(3);
+		this.bulletShrinkPrefab_S.CreatePool(3);
+		this.bulletZombieSpitPrefab_S.CreatePool(3);
+		this.bulletRocketPrefab_S.CreatePool(3);
+		this.bulletTranquilizerPrefab_S.CreatePool(3);
+		this.bulletPrefab_M.CreatePool(10);
+		this.bulletNormalPrefab_M.CreatePool(10);
+		this.bulletShotgunPrefab_M.CreatePool(10);
+		this.bulletWaterPrefab_M.CreatePool(10);
+		this.bulletWater2Prefab_M.CreatePool(10);
+		this.bulletFireExtinguisherPrefab_M.CreatePool(10);
+		this.bulletLeafBlowerPrefab_M.CreatePool(10);
+		this.bulletResearchGunPrefab_M.CreatePool(10);
+		this.bulletFirePrefab_M.CreatePool(10);
+		this.bulletTaserPrefab_M.CreatePool(3);
+		this.bulletWaterPistolPrefab_M.CreatePool(3);
+		this.bulletFreezeRayPrefab_M.CreatePool(3);
+		this.bulletShrinkPrefab_M.CreatePool(3);
+		this.bulletZombieSpitPrefab_M.CreatePool(3);
+		this.bulletRocketPrefab_M.CreatePool(3);
+		this.bulletTranquilizerPrefab_M.CreatePool(3);
+		this.bulletPrefab_B.CreatePool(10);
+		this.bulletNormalPrefab_B.CreatePool(10);
+		this.bulletShotgunPrefab_B.CreatePool(10);
+		this.bulletWaterPrefab_B.CreatePool(10);
+		this.bulletWater2Prefab_B.CreatePool(10);
+		this.bulletFireExtinguisherPrefab_B.CreatePool(10);
+		this.bulletLeafBlowerPrefab_B.CreatePool(10);
+		this.bulletResearchGunPrefab_B.CreatePool(10);
+		this.bulletFirePrefab_B.CreatePool(10);
+		this.bulletTaserPrefab_B.CreatePool(3);
+		this.bulletWaterPistolPrefab_B.CreatePool(3);
+		this.bulletFreezeRayPrefab_B.CreatePool(3);
+		this.bulletShrinkPrefab_B.CreatePool(3);
+		this.bulletZombieSpitPrefab_B.CreatePool(3);
+		this.bulletRocketPrefab_B.CreatePool(3);
+		this.bulletTranquilizerPrefab_B.CreatePool(3);
 		this.explosionPrefab.CreatePool(10);
 		this.firePrefab.CreatePool(50);
 		this.gasPrefab.CreatePool(20);
@@ -1201,131 +1351,398 @@ public class SpawnerMain : MonoBehaviour
 	public Bullet SpawnBullet(Vector3 bulletPos, bulletStatus bulletType, PlayfieldObject myPlayfieldObject, int bulletNetID)
 	{
 		Bullet bullet = null;
-		switch (bulletType)
-		{
-		case bulletStatus.Normal:
-			bullet = this.bulletNormalPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Shotgun:
-			bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Fire:
-			bullet = this.bulletFirePrefab.Spawn(bulletPos);
-			bullet.streamBullet = true;
-			goto IL_0219;
-		case bulletStatus.GhostBlaster:
-			bullet = this.bulletGhostBlasterPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Rocket:
-			bullet = this.bulletRocketPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Tranquilizer:
-			bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Taser:
-			bullet = this.bulletTaserPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Dart:
-			bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Shrink:
-			bullet = this.bulletShrinkPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.FreezeRay:
-			bullet = this.bulletFreezeRayPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.Water:
-			bullet = this.bulletWaterPrefab.Spawn(bulletPos);
-			bullet.streamBullet = true;
-			goto IL_0219;
-		case bulletStatus.Water2:
-			bullet = this.bulletWater2Prefab.Spawn(bulletPos);
-			bullet.streamBullet = true;
-			goto IL_0219;
-		case bulletStatus.WaterPistol:
-			bullet = this.bulletWaterPistolPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.LeafBlower:
-			bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
-			bullet.streamBullet = true;
-			goto IL_0219;
-		case bulletStatus.ZombieSpit:
-			bullet = this.bulletZombieSpitPrefab.Spawn(bulletPos);
-			bullet.streamBullet = false;
-			goto IL_0219;
-		case bulletStatus.FireExtinguisher:
-			bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
-			bullet.streamBullet = true;
-			goto IL_0219;
-		case bulletStatus.ResearchGun:
-			bullet = this.bulletResearchGunPrefab.Spawn(bulletPos);
-			bullet.streamBullet = true;
-			goto IL_0219;
-		}
-		bullet = this.bulletPrefab.Spawn(bulletPos);
-		bullet.streamBullet = false;
-		IL_0219:
-		bullet.DoEnable();
-		bullet.bulletType = bulletType;
-		bullet.spr = bullet.bulletSprite;
-		bullet.spr.transform.localScale = Vector3.one;
-		bullet.bulletNetID = bulletNetID;
 		Agent agent = null;
+		ObjectReal objectReal = null;
 		bool flag = false;
 		bool flag2 = false;
+		float num = 1f;
 		if (myPlayfieldObject != null)
 		{
 			if (myPlayfieldObject.playfieldObjectType == "Agent")
 			{
 				flag = true;
 				agent = myPlayfieldObject.playfieldObjectAgent;
-				bullet.agent = agent;
-				bullet.cameFromCollider = agent.agentHitbox;
+				float x = agent.sprTr.localScale.x;
 				if (agent.agentSpriteTransform.localScale.x > 0.65f && agent.agentSpriteTransform.localScale.x < 0.67f)
 				{
 					flag2 = true;
 				}
-				if (flag2)
+				if (x > 1f)
 				{
-					bullet.tr.localScale = Vector3.one;
+					num = 3f;
+				}
+				else if (x < 1f && !flag2)
+				{
+					num = 0.333333f;
+				}
+				else if (agent.statusEffects.hasTrait("BigBullets"))
+				{
+					num = 2f;
 				}
 				else
 				{
-					bullet.tr.localScale = agent.agentSpriteTransform.localScale;
-				}
-				if (agent.statusEffects.hasTrait("BigBullets") && (agent.agentSpriteTransform.localScale.x == 1f || flag2))
-				{
-					bullet.tr.localScale *= 2f;
-				}
-				if (bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.ZombieSpit)
-				{
-					bullet.cameFromWeapon = agent.inventory.equippedSpecialAbility.invItemName;
-				}
-				else
-				{
-					bullet.cameFromWeapon = agent.inventory.equippedWeapon.invItemName;
+					num = 1f;
 				}
 			}
-			else if (myPlayfieldObject.playfieldObjectType == "ObjectReal")
+			else
 			{
-				ObjectReal playfieldObjectReal = myPlayfieldObject.playfieldObjectReal;
-				bullet.objectReal = playfieldObjectReal;
-				bullet.cameFromCollider = playfieldObjectReal.objectHitbox;
-				bullet.cameFromWeapon = myPlayfieldObject.objectName;
-				if (playfieldObjectReal.hasObjectAgent)
-				{
-					bullet.agent = playfieldObjectReal.objectAgent;
-				}
+				objectReal = myPlayfieldObject.playfieldObjectReal;
+			}
+		}
+		switch (bulletType)
+		{
+		case bulletStatus.Normal:
+			if (num == 3f)
+			{
+				bullet = this.bulletNormalPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletNormalPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletNormalPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletNormalPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Shotgun:
+			if (num == 3f)
+			{
+				bullet = this.bulletShotgunPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletShotgunPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletShotgunPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Fire:
+			if (num == 3f)
+			{
+				bullet = this.bulletFirePrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletFirePrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletFirePrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletFirePrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = true;
+			goto IL_0913;
+		case bulletStatus.GhostBlaster:
+			bullet = this.bulletGhostBlasterPrefab.Spawn(bulletPos);
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Rocket:
+			if (num == 3f)
+			{
+				bullet = this.bulletRocketPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletRocketPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletRocketPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletRocketPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Tranquilizer:
+			if (num == 3f)
+			{
+				bullet = this.bulletTranquilizerPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletTranquilizerPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletTranquilizerPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Taser:
+			if (num == 3f)
+			{
+				bullet = this.bulletTaserPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletTaserPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletTaserPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletTaserPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Dart:
+			if (num == 3f)
+			{
+				bullet = this.bulletTranquilizerPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletTranquilizerPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletTranquilizerPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Shrink:
+			if (num == 3f)
+			{
+				bullet = this.bulletShrinkPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletShrinkPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletShrinkPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletShrinkPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.FreezeRay:
+			if (num == 3f)
+			{
+				bullet = this.bulletFreezeRayPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletFreezeRayPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletFreezeRayPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletFreezeRayPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.Water:
+			if (num == 3f)
+			{
+				bullet = this.bulletWaterPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletWaterPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletWaterPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletWaterPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = true;
+			goto IL_0913;
+		case bulletStatus.Water2:
+			if (num == 3f)
+			{
+				bullet = this.bulletWater2Prefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletWater2Prefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletWater2Prefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletWater2Prefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = true;
+			goto IL_0913;
+		case bulletStatus.WaterPistol:
+			if (num == 3f)
+			{
+				bullet = this.bulletWaterPistolPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletWaterPistolPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletWaterPistolPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletWaterPistolPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.LeafBlower:
+			if (num == 3f)
+			{
+				bullet = this.bulletLeafBlowerPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletLeafBlowerPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletLeafBlowerPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = true;
+			goto IL_0913;
+		case bulletStatus.ZombieSpit:
+			if (num == 3f)
+			{
+				bullet = this.bulletZombieSpitPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletZombieSpitPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletZombieSpitPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletZombieSpitPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_0913;
+		case bulletStatus.FireExtinguisher:
+			if (num == 3f)
+			{
+				bullet = this.bulletFireExtinguisherPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletFireExtinguisherPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletFireExtinguisherPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = true;
+			goto IL_0913;
+		case bulletStatus.ResearchGun:
+			if (num == 3f)
+			{
+				bullet = this.bulletResearchGunPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletResearchGunPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletResearchGunPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletResearchGunPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = true;
+			goto IL_0913;
+		}
+		if (num == 3f)
+		{
+			bullet = this.bulletPrefab_B.Spawn(bulletPos);
+		}
+		else if (num == 2f)
+		{
+			bullet = this.bulletPrefab_M.Spawn(bulletPos);
+		}
+		else if (num == 0.333333f)
+		{
+			bullet = this.bulletPrefab_S.Spawn(bulletPos);
+		}
+		else
+		{
+			bullet = this.bulletPrefab.Spawn(bulletPos);
+		}
+		bullet.streamBullet = false;
+		IL_0913:
+		bullet.DoEnable();
+		bullet.bulletType = bulletType;
+		bullet.spr = bullet.bulletSprite;
+		bullet.bulletNetID = bulletNetID;
+		if (flag)
+		{
+			bullet.agent = agent;
+			bullet.cameFromCollider = agent.agentHitbox;
+			if (bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.ZombieSpit)
+			{
+				bullet.cameFromWeapon = agent.inventory.equippedSpecialAbility.invItemName;
+			}
+			else
+			{
+				bullet.cameFromWeapon = agent.inventory.equippedWeapon.invItemName;
+			}
+		}
+		else
+		{
+			bullet.objectReal = objectReal;
+			bullet.cameFromCollider = objectReal.objectHitbox;
+			bullet.cameFromWeapon = myPlayfieldObject.objectName;
+			if (objectReal.hasObjectAgent)
+			{
+				bullet.agent = objectReal.objectAgent;
 			}
 		}
 		bullet.SetupBullet();
@@ -1356,20 +1773,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (flag)
 			{
-				float x = agent.sprTr.localScale.x;
-				if (x != 1f && !flag2)
-				{
-					gameObject.transform.localScale = new Vector3(x, x, x);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				else
-				{
-					gameObject.transform.localScale = Vector3.one;
-				}
-				bullet.myParticleScale = gameObject.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject;
 			bullet.FloorChecks();
@@ -1414,20 +1819,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x2 = agent.sprTr.localScale.x;
-				if (x2 != 1f && !flag2)
-				{
-					gameObject2.transform.localScale = new Vector3(x2, x2, x2);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject2.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				else
-				{
-					gameObject2.transform.localScale = Vector3.one;
-				}
-				bullet.myParticleScale = gameObject2.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject2.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject2;
 			bullet.FloorChecks();
@@ -1465,20 +1858,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x3 = agent.sprTr.localScale.x;
-				if (x3 != 1f && !flag2)
-				{
-					gameObject3.transform.localScale = new Vector3(x3, x3, x3);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject3.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				else
-				{
-					gameObject3.transform.localScale = Vector3.one;
-				}
-				bullet.myParticleScale = gameObject3.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject3.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject3;
 			bullet.FloorChecks();
@@ -1516,20 +1897,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x4 = agent.sprTr.localScale.x;
-				if (x4 != 1f && !flag2)
-				{
-					gameObject4.transform.localScale = new Vector3(x4, x4, x4);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject4.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				else
-				{
-					gameObject4.transform.localScale = Vector3.one;
-				}
-				bullet.myParticleScale = gameObject4.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject4.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject4;
 			bullet.FloorChecks();
@@ -1547,20 +1916,8 @@ public class SpawnerMain : MonoBehaviour
 			gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 			if (agent != null)
 			{
-				float x5 = agent.sprTr.localScale.x;
-				if (x5 != 1f && !flag2)
-				{
-					gameObject5.transform.localScale = new Vector3(x5, x5, x5);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject5.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				else
-				{
-					gameObject5.transform.localScale = Vector3.one;
-				}
-				bullet.myParticleScale = gameObject5.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject5.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject5;
 			bullet.FloorChecks();
@@ -1592,19 +1949,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x6 = agent.sprTr.localScale.x;
-				gameObject6.transform.localScale = Vector3.one;
-				if (x6 != 1f && !flag2)
-				{
-					gameObject6.transform.localScale = new Vector3(x6, x6, x6);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject6.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				bullet.spr.transform.localScale *= 6f;
-				gameObject6.transform.localScale *= 3f;
-				bullet.myParticleScale = gameObject6.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject6.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject6;
 			ParticleEffect component5 = bullet.particles.GetComponent<ParticleEffect>();
@@ -1641,16 +1987,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x7 = agent.sprTr.localScale.x;
-				if (x7 != 1f && !flag2)
-				{
-					gameObject7.transform.localScale = new Vector3(x7, x7, x7);
-				}
-				else
-				{
-					gameObject7.transform.localScale = Vector3.one;
-				}
-				bullet.myParticleScale = gameObject7.transform.localScale.x;
+				bullet.myParticleScale = num;
+				gameObject7.transform.localScale = new Vector3(num, num, num);
 			}
 			bullet.particles = gameObject7;
 			bullet.FloorChecks();
@@ -1690,6 +2028,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				gameObject9 = bullet.tr.Find("P_BulletTrail").gameObject;
 				gameObject9.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+				gameObject9.transform.localScale = new Vector3(num, num, num);
 			}
 			catch
 			{
@@ -1699,6 +2038,7 @@ public class SpawnerMain : MonoBehaviour
 					gameObject9.transform.SetParent(bullet.tr);
 					gameObject9.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 					gameObject9.transform.localEulerAngles = Vector3.zero;
+					gameObject9.transform.localScale = new Vector3(num, num, num);
 				}
 				catch
 				{
@@ -1747,6 +2087,7 @@ public class SpawnerMain : MonoBehaviour
 					gameObject9.transform.SetParent(bullet.tr);
 					gameObject9.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 					gameObject9.transform.localEulerAngles = Vector3.zero;
+					gameObject9.transform.localScale = new Vector3(num, num, num);
 				}
 			}
 			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
@@ -1785,22 +2126,6 @@ public class SpawnerMain : MonoBehaviour
 				catch
 				{
 					Debug.LogError("Bullet has no LightTemp: " + bullet);
-				}
-			}
-			if (agent != null)
-			{
-				float x8 = agent.sprTr.localScale.x;
-				if (x8 != 1f && !flag2)
-				{
-					gameObject9.transform.localScale = new Vector3(x8, x8, x8);
-				}
-				else if (agent.statusEffects.hasTrait("BigBullets"))
-				{
-					gameObject9.transform.localScale = new Vector3(2f, 2f, 2f);
-				}
-				else
-				{
-					gameObject9.transform.localScale = Vector3.one;
 				}
 			}
 			bullet.particles = gameObject9;
@@ -4855,6 +5180,10 @@ public class SpawnerMain : MonoBehaviour
 					LightReal component = agent.agentSpriteTransform.Find("LightRealAgent").GetComponent<LightReal>();
 					component.agentLight = true;
 					component.tr.localScale = new Vector3(4f, 4f, 1f);
+					if (agent.dead)
+					{
+						component.tr.localPosition = new Vector3(0f, -0.2f, 0f);
+					}
 					if (agent.isPlayer > 0)
 					{
 						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y, component.transform.position.z - 0.5f);

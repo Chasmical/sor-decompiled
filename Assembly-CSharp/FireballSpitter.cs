@@ -47,8 +47,8 @@ public class FireballSpitter : ObjectReal
 		base.NetworkdamageThreshold = 200;
 		base.NetworkdamageAccumulates = false;
 		base.NetworkcantMakeFollowersAttack = true;
-		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
-		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
+		this.state0Time = 2f;
+		this.state1Time = 2f;
 		this.timeToNextstate = this.state0Time;
 		this.agentsCanMove = true;
 		this.objectCollider.enabled = false;
@@ -106,6 +106,9 @@ public class FireballSpitter : ObjectReal
 			yield return null;
 		}
 		this.originalPosition = this.tr.position;
+		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
+		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
+		this.timeToNextstate = this.state0Time;
 		float myDir = 0f;
 		string direction = this.direction;
 		if (direction != null)

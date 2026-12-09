@@ -2382,6 +2382,22 @@ public class CharacterCreation : MonoBehaviour
 			this.cancelButton.transform.Find("ButtonImage").gameObject.SetActive(true);
 			this.cancelButton2.transform.Find("ButtonImage").gameObject.SetActive(true);
 			this.loadButton.transform.Find("ButtonImage").gameObject.SetActive(true);
+			this.saveCharacterButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonStart;
+			this.deleteButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
+			this.sortByButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonY;
+			this.clearCharacterButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonX;
+			this.cancelButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonB;
+			this.cancelButton2.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonB;
+			this.loadButton.transform.Find("ButtonImage").GetComponent<Image>().sprite = this.gc.playerControl.buttonBack;
+			this.instructionTextImageLB.sprite = this.gc.playerControl.buttonLB;
+			this.instructionTextImageRB.sprite = this.gc.playerControl.buttonRB;
+			if (this.gc.consoleVersion)
+			{
+				this.basicDetails.transform.Find("InstructionTextBasicDetails").gameObject.SetActive(true);
+				this.basicDetails.transform.Find("InstructionTextBasicDetailsImage1").gameObject.SetActive(true);
+				this.basicDetails.transform.Find("InstructionTextBasicDetails").GetComponent<Text>().text = this.gc.nameDB.GetName("SetBasicDetails", "Interface");
+				this.basicDetails.transform.Find("InstructionTextBasicDetailsImage1").GetComponent<Image>().sprite = this.gc.playerControl.buttonA;
+			}
 		}
 	}
 

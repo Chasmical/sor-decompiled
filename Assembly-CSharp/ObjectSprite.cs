@@ -837,18 +837,22 @@ public class ObjectSprite : MonoBehaviour
 					if (myAgent.isPlayer == 1)
 					{
 						this.player1Highlight = false;
+						this.curShader[0] = "Off";
 					}
 					else if (myAgent.isPlayer == 2)
 					{
 						this.player2Highlight = false;
+						this.curShader[1] = "Off";
 					}
 					else if (myAgent.isPlayer == 3)
 					{
 						this.player3Highlight = false;
+						this.curShader[2] = "Off";
 					}
 					else if (myAgent.isPlayer == 4)
 					{
 						this.player4Highlight = false;
+						this.curShader[3] = "Off";
 					}
 				}
 				else
@@ -857,6 +861,10 @@ public class ObjectSprite : MonoBehaviour
 					this.player2Highlight = false;
 					this.player3Highlight = false;
 					this.player4Highlight = false;
+					this.curShader[0] = "Off";
+					this.curShader[1] = "Off";
+					this.curShader[2] = "Off";
+					this.curShader[3] = "Off";
 				}
 			}
 		}
@@ -1685,6 +1693,7 @@ public class ObjectSprite : MonoBehaviour
 					}
 					this.SetObjectHighlight(agentNum);
 					this.sprH.color = new Color32(ObjectSprite.greenHighlightColor.r, ObjectSprite.greenHighlightColor.g, ObjectSprite.greenHighlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+					this.mySpriteColor = spriteColor.ItemHighlight;
 				}
 				break;
 			case "UseWithItemB":
@@ -1713,6 +1722,7 @@ public class ObjectSprite : MonoBehaviour
 					}
 					this.SetObjectHighlight(agentNum);
 					this.sprH.color = new Color32(ObjectSprite.highlightColor.r, ObjectSprite.highlightColor.g, ObjectSprite.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
+					this.mySpriteColor = spriteColor.ItemHighlight;
 				}
 				break;
 			case "UseWithItem2":
@@ -1756,6 +1766,7 @@ public class ObjectSprite : MonoBehaviour
 									this.SetAgentHighlight(num2, agentNum);
 									tk2dSprite tk2dSprite = agentSpriteListH5[num2];
 									this.curShader[agentNum] = "UseWithItem2";
+									this.mySpriteColor = spriteColor.ItemHighlight;
 									tk2dSprite.color = new Color32(ObjectSprite.highlightColor.r, ObjectSprite.highlightColor.g, ObjectSprite.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 								}
 							}
@@ -1765,6 +1776,7 @@ public class ObjectSprite : MonoBehaviour
 					else if (this.isObject)
 					{
 						this.SetObjectHighlight(agentNum);
+						this.mySpriteColor = spriteColor.ItemHighlight;
 						this.sprH.color = new Color32(ObjectSprite.highlightColor.r, ObjectSprite.highlightColor.g, ObjectSprite.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
 						this.curShader[agentNum] = "UseWithItem2";
 					}

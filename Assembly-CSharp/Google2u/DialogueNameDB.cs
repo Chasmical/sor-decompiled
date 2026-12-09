@@ -94,7 +94,7 @@ namespace Google2u
 			"Zombie_Win5", "NA_ZombieCrowdWin1", "NA_ZombieCrowdWin2", "NA_ZombieCrowdWin3", "Zombie_Win6", "EndingStoleHat", "EndingAskedForHat", "EndingWonElection", "EndingThreatenedMayor", "EndingBoughtHat",
 			"EndingDead", "EndingKnockedOut", "EndingZombified", "EndingDeadWithResurrect", "EndingArrested", "EndingEnslaved", "EndingPlayedEvidence", "EndingDialog1", "EndingDialog2", "EndingDialog3",
 			"EndingDialog4", "EndingDialog5", "EndingDialog6", "EndingDialog7", "HatGoneEndingDialog1", "HatGoneEndingDialog2", "HatGoneEndingDialog3", "HatGoneEndingDialog4", "HatGoneEndingDialog5", "EndingNoOneNearby1",
-			"EndingNoOneNearby2", "EndingNoOneNearby3", "EndingDialogCustom", "NeedMoreControllers", "NA_NoRecordsToPlay", "NA_GotFreeItem", "NA_CantUpgradeTrait", "NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent",
+			"EndingNoOneNearby2", "EndingNoOneNearby3", "EndingDialogCustom", "NA_NeedMoreControllers", "NA_NoRecordsToPlay", "NA_GotFreeItem", "NA_CantUpgradeTrait", "NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent",
 			"NA_CantAugmentPossessing", "NA_BarbecueBurntOut", "NA_CantUseFireHydrant", "NA_CantSetSeed", "Firefighter_Win1", "Firefighter_Win2", "Firefighter_Win3", "Alien_Interact_1", "Athlete_Interact_1", "Athlete_Interact_2",
 			"Athlete_Interact_3", "Athlete_Interact_4", "Businessman_Interact_1", "Businessman_Interact_2", "Businessman_Interact_3", "Comedian_Interact_1", "Comedian_Interact_2", "Comedian_Interact_3", "Cannibal_Interact_1", "Cannibal_Interact_2",
 			"Cannibal_Interact_3", "Firefighter_Interact_1", "Firefighter_Interact_2", "Firefighter_Interact_3", "Firefighter_Interact_4", "Firefighter_Interact_5", "Guard_Interact_2", "Guard_Interact_3", "Guard_Interact_4", "Guard_Interact_5",
@@ -107,7 +107,7 @@ namespace Google2u
 			"Cop_FleeBattle_2", "Cop_FleeBattle_3", "Cop_FleeBattle_4", "Cop_FleeBattle_5", "Generic_FleeBattle_1", "Generic_FleeBattle_2", "Generic_FleeBattle_3", "Generic_FleeBattle_4", "Generic_FleeBattle_5", "Generic_FleeBattle_6",
 			"Generic_FleeBattle_7", "Generic_FleeBattle_8", "Generic_FleeBattle_9", "Generic_FleeBattle_10", "Protip_40", "Protip_41", "Protip_42", "Protip_43", "Protip_44", "Protip_45",
 			"Protip_46", "Protip_47", "Protip_48", "Protip_49", "Protip_50", "Protip_51", "Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese",
-			"Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese"
+			"Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1043,7 +1043,7 @@ namespace Google2u
 			EndingNoOneNearby2,
 			EndingNoOneNearby3,
 			EndingDialogCustom,
-			NeedMoreControllers,
+			NA_NeedMoreControllers,
 			NA_NoRecordsToPlay,
 			NA_GotFreeItem,
 			NA_CantUpgradeTrait,
@@ -1173,7 +1173,9 @@ namespace Google2u
 			Protip_53_Chinese,
 			Cannibal_Win1_Chinese,
 			Cannibal_Win2_Chinese,
-			NA_CannibalCrowdWin1_Chinese
+			NA_CannibalCrowdWin1_Chinese,
+			Gorilla_InteractHB_1,
+			Tut_UseItemInToolbarJDirectional_2
 		}
 	}
 }

@@ -2318,6 +2318,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.loadComplete = true;
 			this.gc.loadCompleteReally = true;
+			this.gc.saveGame.loadingSavedGame = false;
 			if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.sessionDataBig.newCharacter2 == string.Empty)
 			{
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent2, this.gc.sessionDataBig.newCharacter2);
@@ -4506,10 +4507,6 @@ public class LoadLevel : MonoBehaviour
 										text7 = "SpaAmbience";
 									}
 								}
-								else
-								{
-									text7 = "CasinoAmbience";
-								}
 							}
 							else
 							{
@@ -6077,6 +6074,7 @@ public class LoadLevel : MonoBehaviour
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		this.gc.loadComplete = true;
+		this.gc.saveGame.loadingSavedGame = false;
 		this.gc.saveLoad.SaveSettings();
 		if (!this.gc.serverPlayer)
 		{
@@ -6186,6 +6184,20 @@ public class LoadLevel : MonoBehaviour
 				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			global::UnityEngine.Random.InitState(this.randomSeedNum + i);
+		}
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			if (this.gc.playerAgentList[j].localPlayer)
+			{
+				this.gc.playerAgentList[j].SetBrainActive(true);
+			}
+			if (!this.gc.serverPlayer && !this.gc.playerAgentList[j].localPlayer)
+			{
+				this.gc.playerAgentList[j].agentHitboxScript.SetCantShowHairUnderHeadPiece();
+				this.gc.playerAgentList[j].agentHitboxScript.MustRefresh();
+				this.gc.playerAgentList[j].objectSprite.agentColorDirty = true;
+				this.gc.playerAgentList[j].objectSprite.SetRenderer("Off");
+			}
 		}
 		do
 		{
@@ -6746,41 +6758,8 @@ public class LoadLevel : MonoBehaviour
 							}
 						}
 					}
-					Agent agent2 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, this.gc.sessionData.agentName[i], i);
-					agent2.npcFromPreviousLevel = i;
-					agent2.agentHitboxScript.StartCoroutine(agent2.agentHitboxScript.SetupFeaturesLate());
-					agent2.canGoBetweenLevels = true;
-					bool flag = false;
-					if (this.gc.sessionData.equippedArmorHead[i] != null && this.gc.sessionData.equippedArmorHead[i].invItemName == "SlaveHelmet")
-					{
-						agent2.agentInteractions.GetSlave(agent2, agent);
-						flag = true;
-						agent2.mutinous = this.gc.sessionData.mutinous[i];
-						if (agent2.mutinous)
-						{
-							agent2.agentInteractions.MutinousTimer(agent2);
-						}
-					}
-					if (!flag)
-					{
-						string agentName = agent2.agentName;
-						if (agentName != null)
-						{
-							if (agentName == "Gorilla")
-							{
-								agent2.agentInteractions.HireAsProtection(agent2, agent);
-								goto IL_02B2;
-							}
-							if (agentName == "Slave")
-							{
-								agent2.agentInteractions.GetSlave(agent2, agent);
-								goto IL_02B2;
-							}
-						}
-						agent2.agentInteractions.HireUnofficially(agent2, agent);
-					}
+					base.StartCoroutine(this.SpawnEmployedAgent(agent, i));
 				}
-				IL_02B2:;
 			}
 		}
 		if (this.gc.levelType != "HomeBase")
@@ -6789,25 +6768,17 @@ public class LoadLevel : MonoBehaviour
 			{
 				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
-					Agent agent3 = this.gc.playerAgentList[k];
+					Agent agent2 = this.gc.playerAgentList[k];
 					int num = 0;
-					if (agent3.statusEffects.hasTrait("StartWithFollowers"))
+					if (agent2.statusEffects.hasTrait("StartWithFollowers"))
 					{
 						num = 1;
 					}
-					else if (agent3.statusEffects.hasTrait("StartWithFollowers2"))
+					else if (agent2.statusEffects.hasTrait("StartWithFollowers2"))
 					{
 						num = 2;
 					}
-					for (int l = 0; l < num; l++)
-					{
-						Agent agent4 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent3.tr.position, agent3, 0.32f, 0.96f, true, false), agent3, agent3.agentName, string.Empty, agent3);
-						agent4.agentInteractions.HireUnofficially(agent4, agent3);
-						agent4.canGoBetweenLevels = true;
-						agent4.inventory.DontPlayPickupSounds(true);
-						agent4.inventory.AddRandWeapon();
-						agent4.inventory.DontPlayPickupSounds(false);
-					}
+					base.StartCoroutine(this.SpawnStartingFollowers(agent2, num));
 				}
 			}
 			else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers"))
@@ -6819,6 +6790,79 @@ public class LoadLevel : MonoBehaviour
 				this.gc.playerAgent.objectMult.StartWithFollowers2();
 			}
 		}
+	}
+
+	public IEnumerator SpawnEmployedAgent(Agent employer, int i)
+	{
+		if (this.gc.multiplayerMode && !employer.localPlayer && employer != null)
+		{
+			while (!employer.readyToEnterLevel)
+			{
+				yield return null;
+			}
+		}
+		if (employer != null)
+		{
+			Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(employer.tr.position, employer, 0.32f, 0.96f, true, false), employer, this.gc.sessionData.agentName[i], i);
+			agent.npcFromPreviousLevel = i;
+			agent.agentHitboxScript.StartCoroutine(agent.agentHitboxScript.SetupFeaturesLate());
+			agent.canGoBetweenLevels = true;
+			bool flag = false;
+			if (this.gc.sessionData.equippedArmorHead[i] != null && this.gc.sessionData.equippedArmorHead[i].invItemName == "SlaveHelmet")
+			{
+				agent.agentInteractions.GetSlave(agent, employer);
+				flag = true;
+				agent.mutinous = this.gc.sessionData.mutinous[i];
+				if (agent.mutinous)
+				{
+					agent.agentInteractions.MutinousTimer(agent);
+				}
+			}
+			if (!flag)
+			{
+				string agentName = agent.agentName;
+				if (agentName != null)
+				{
+					if (agentName == "Gorilla")
+					{
+						agent.agentInteractions.HireAsProtection(agent, employer);
+						goto IL_025E;
+					}
+					if (agentName == "Slave")
+					{
+						agent.agentInteractions.GetSlave(agent, employer);
+						goto IL_025E;
+					}
+				}
+				agent.agentInteractions.HireUnofficially(agent, employer);
+			}
+		}
+		IL_025E:
+		yield break;
+	}
+
+	public IEnumerator SpawnStartingFollowers(Agent myAgent, int newFollowers)
+	{
+		if (this.gc.multiplayerMode && !myAgent.localPlayer && myAgent != null)
+		{
+			while (!myAgent.readyToEnterLevel)
+			{
+				yield return null;
+			}
+		}
+		if (myAgent != null)
+		{
+			for (int i = 0; i < newFollowers; i++)
+			{
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(myAgent.tr.position, myAgent, 0.32f, 0.96f, true, false), myAgent, myAgent.agentName, string.Empty, myAgent);
+				agent.agentInteractions.HireUnofficially(agent, myAgent);
+				agent.canGoBetweenLevels = true;
+				agent.inventory.DontPlayPickupSounds(true);
+				agent.inventory.AddRandWeapon();
+				agent.inventory.DontPlayPickupSounds(false);
+			}
+		}
+		yield break;
 	}
 
 	public IEnumerator SpawnEmployedAgentsWait()
@@ -10579,6 +10623,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.startedGame = false;
 		this.gc.sessionDataBig.passwordProtection = false;
 		this.gc.sessionDataBig.dailyRun = false;
+		this.gc.sessionDataBig.mustSelectCharacter = false;
 		this.gc.sessionDataBig.nextLevelType = string.Empty;
 		this.gc.sessionDataBig.coopMode = false;
 		this.gc.sessionDataBig.fourPlayerMode = false;

@@ -367,7 +367,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.cinematics.HideInterface();
 		this.gc.playerAgent.statusEffects.Disappear();
 		yield return new WaitForSeconds(0.2f);
-		this.gc.versionText2.gameObject.SetActive(true);
+		this.gc.SetVersionText();
 		yield return new WaitForSeconds(0.3f);
 		this.FirstDialogue();
 		yield break;
@@ -821,7 +821,6 @@ public class Tutorial : MonoBehaviour
 	{
 		this.killedShopkeeper = true;
 		string tempTutorialPart = this.tutorialPart;
-		yield return new WaitForSeconds(0.6f);
 		if (this.killedShopkeeper)
 		{
 			this.KilledShopkeeperCinematic();
@@ -841,6 +840,7 @@ public class Tutorial : MonoBehaviour
 				this.StartCurrentPart();
 			}
 		}
+		yield return new WaitForSeconds(0.1f);
 		yield break;
 	}
 
@@ -1083,7 +1083,7 @@ public class Tutorial : MonoBehaviour
 				this.gc.nameDB.GetName("Tut_UseItemInToolbarK_2", "Dialogue")
 			})));
 		}
-		else
+		else if (this.gc.xboxVersion)
 		{
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]
 			{
@@ -1092,6 +1092,17 @@ public class Tutorial : MonoBehaviour
 				this.gc.nameDB.GetName("WallBypasser", "Item"),
 				".  ",
 				this.gc.nameDB.GetName("Tut_UseItemInToolbarJ_2", "Dialogue")
+			})));
+		}
+		else
+		{
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("Tut_UseItemInToolbar_1", "Dialogue"),
+				" ",
+				this.gc.nameDB.GetName("WallBypasser", "Item"),
+				".  ",
+				this.gc.nameDB.GetName("Tut_UseItemInToolbarJDirectional_2", "Dialogue")
 			})));
 		}
 		yield return new WaitForSeconds(0.2f);

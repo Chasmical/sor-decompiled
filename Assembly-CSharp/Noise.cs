@@ -99,7 +99,7 @@ public class Noise : PlayfieldObject
 		this.awoken = true;
 		this.seeker = base.GetComponent<Seeker>();
 		this.movement = base.GetComponent<Movement>();
-		this.standardInitialPause = 0.18f;
+		this.standardInitialPause = 0.2f;
 		this.playfieldObjectNoise = this;
 		this.isNoise = true;
 		this.TempAwake();
@@ -329,7 +329,7 @@ public class Noise : PlayfieldObject
 						}
 					}
 				}
-				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && flag2 && agent.curTileData.floorMaterial != floorMaterialType.None)
+				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && agent.prisoner == 0 && flag2 && agent.curTileData.floorMaterial != floorMaterialType.None)
 				{
 					float num5 = Vector2.Distance(agent.tr.position, door.tr.position);
 					if (agent.questGiverQuest != null || agent.questEnderQuest != null)
@@ -343,6 +343,10 @@ public class Noise : PlayfieldObject
 						num4 = num5;
 					}
 				}
+			}
+			if (this.doorHelperAgent != null)
+			{
+				this.doorHelperAgent.brainUpdate.slowAIWait = 0;
 			}
 		}
 		if (this.type == "WindowHelper")
@@ -371,6 +375,7 @@ public class Noise : PlayfieldObject
 			{
 				this.windowHelperAgent.hasWindow = true;
 				base.StartCoroutine(this.HasWindowFalse(this.windowHelperAgent));
+				this.windowHelperAgent.brainUpdate.slowAIWait = 0;
 			}
 		}
 		base.StartCoroutine(this.OwnCheck());

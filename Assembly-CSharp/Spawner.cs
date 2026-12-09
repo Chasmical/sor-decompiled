@@ -590,10 +590,6 @@ public class Spawner : MonoBehaviour
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
-	private void OnDestroy()
-	{
-	}
-
 	private void Update()
 	{
 	}

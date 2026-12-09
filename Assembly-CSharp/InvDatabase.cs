@@ -336,7 +336,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.agent != null && !base.CompareTag("SpecialInvDatabase"))
 		{
-			this.RetrieveInventory();
+			base.StartCoroutine(this.RetrieveInventory());
 			this.SetBuffDisplayRef();
 		}
 	}
@@ -348,26 +348,17 @@ public class InvDatabase : MonoBehaviour
 
 	public void RecycleStartAgent()
 	{
-		this.RetrieveInventory();
+		base.StartCoroutine(this.RetrieveInventory());
 	}
 
-	public void RetrieveInventory()
+	public IEnumerator RetrieveInventory()
 	{
-		if (this.agent.name.Contains("Playerr"))
+		if (!this.gc.serverPlayer && this.agent.playerColor == 1)
 		{
-			Debug.Log(string.Concat(new object[]
+			while (this.agent.playerColor == 1)
 			{
-				"RetrieveInventory: ",
-				this.agent,
-				" - ",
-				this.agent.playerColor,
-				" - ",
-				this.agent.isPlayer,
-				" - ",
-				this.gc.sessionData.gotData,
-				" - ",
-				this.gc.sessionData.filled[this.agent.playerColor]
-			}));
+				yield return null;
+			}
 		}
 		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this.agent == this.gc.playerAgent)) && this.gc.sessionData.filled[this.agent.playerColor])
 		{
@@ -381,6 +372,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.gc.sessionData.RetrieveInventory(this.agent.npcFromPreviousLevel, this.agent);
 		}
+		yield break;
 	}
 
 	public void SetBuffDisplayRef()
@@ -1560,6 +1552,10 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.EquipArmorHead(invItem);
 			}
+		}
+		if (this.gc.serverPlayer && this.agent.isPlayer != 0)
+		{
+			this.agent.objectMultExtra.NetworkstartingHeadPiece = itemName;
 		}
 		this.SaveStartingItemSessionData(itemName);
 		this.agent.agentHitboxScript.MustRefresh();
@@ -3630,7 +3626,7 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (this.gc.multiplayerMode)
 				{
-					this.agent.objectMult.EquipItem(item);
+					this.agent.objectMult.EquipItem(item, sfx);
 				}
 				this.agent.melee.refreshWeapon = true;
 			}
@@ -3719,7 +3715,7 @@ public class InvDatabase : MonoBehaviour
 			base.StartCoroutine(this.EquipItemAnim(item));
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
 			{
-				this.agent.objectMult.EquipItem(item);
+				this.agent.objectMult.EquipItem(item, sfx);
 			}
 		}
 	}
@@ -3776,7 +3772,7 @@ public class InvDatabase : MonoBehaviour
 			base.StartCoroutine(this.EquipItemAnim(item));
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
 			{
-				this.agent.objectMult.EquipItem(item);
+				this.agent.objectMult.EquipItem(item, sfx);
 			}
 		}
 	}
@@ -3862,7 +3858,7 @@ public class InvDatabase : MonoBehaviour
 						}
 						if (!this.gc.serverPlayer && this.agent.localPlayer)
 						{
-							this.agent.objectMult.EquipItem(this.fist);
+							this.agent.objectMult.EquipItem(this.fist, sfx);
 						}
 					}
 				}

@@ -1353,7 +1353,7 @@ public class MeleeHitbox : MonoBehaviour
 						if ((tileData2.wallMaterial == wallMaterialType.Wood && num10 >= num11) || (tileData2.wallMaterial == wallMaterialType.Normal && num10 >= num12) || (tileData2.wallMaterial == wallMaterialType.Steel && num10 >= num15) || (tileData2.wallMaterial == wallMaterialType.Border && num10 >= num14) || (tileData2.wallMaterial == wallMaterialType.Glass && num10 >= num13) || (num10 == num15 && tileData2.wallMaterial != wallMaterialType.Steel) || (num10 == num14 && tileData2.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial != wallMaterialType.Steel && tileData2.wallMaterial != wallMaterialType.LockdownWall))
 						{
 							Door.freerAgent = this.myMelee.agent;
-							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, true, this.myMelee.agent);
+							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, Vector3.zero, true, this.myMelee.agent, false, true, false, this.myMelee.agent);
 							this.gc.audioHandler.Play(this.myMelee.agent, "WallDestroy");
 							if (hitObject.name.Contains("Glass"))
 							{

@@ -134,7 +134,7 @@ public class Bush : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (this.onCamera && this.canShake)
+		if (this.onCamera && this.canShake && this.gc.loadComplete)
 		{
 			if (this.shakeOn)
 			{

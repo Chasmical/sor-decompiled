@@ -1353,6 +1353,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.questSheetScript.StartCoroutine(this.questSheetScript.UpdateQuestRealTime());
 		}
+		if (this.agent.bigQuest == string.Empty || this.agent.bigQuest == null)
+		{
+			this.questSheetScript.questSlot[3].GetComponent<RectTransform>().localPosition = new Vector2(681f, 87f);
+		}
+		else
+		{
+			this.questSheetScript.questSlot[3].GetComponent<RectTransform>().localPosition = new Vector2(681f, -270f);
+		}
 		this.curSelected = this.questSheetScript.SelectActionButton();
 		this.invInterface.HideTarget();
 		if (this.agent.controllerType == "Keyboard")

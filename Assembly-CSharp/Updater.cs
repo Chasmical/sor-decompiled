@@ -105,6 +105,7 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = true;
 						agent.agentHitboxScript.armsAnim.enabled = true;
 						agent.agentHitboxScript.legsAnim.enabled = true;
+						agent.agentHitboxScript.MustRefresh();
 						if (!agent.onCameraOnce)
 						{
 							agent.OnCameraFirstTime();
@@ -129,7 +130,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_01B2;
+							goto IL_01BD;
 						}
 					}
 					try
@@ -151,7 +152,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_01B2:
+					IL_01BD:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();

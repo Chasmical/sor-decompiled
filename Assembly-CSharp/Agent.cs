@@ -2999,7 +2999,7 @@ public class Agent : PlayfieldObject
 			}
 			if ((this.isPlayer > 0 || this.playerColor != 0) && this.gc.challenges.Contains("NewCharacterEveryLevel"))
 			{
-				if (!this.gc.multiplayerMode)
+				if (!this.gc.multiplayerMode || this.gc.saveGame.loadingSavedGame)
 				{
 					List<string> list = new List<string>();
 					foreach (Unlock unlock2 in this.gc.sessionDataBig.unlocks)
@@ -4153,7 +4153,10 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Technology");
 				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
 				this.hasDangerMajorMinor = true;
-				this.extraLight = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f), this.tr);
+				if (!this.dead)
+				{
+					this.extraLight = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f), this.tr);
+				}
 				this.inhuman = true;
 				this.usesNewHead = true;
 				this.dontStopForDanger = true;
@@ -4781,7 +4784,10 @@ public class Agent : PlayfieldObject
 		}
 		if (this.agentName != "Custom" && !this.agentName.Contains("Playerr") && this.isPlayer != 0 && !this.possessing && !this.transforming)
 		{
-			this.bigQuest = this.agentName;
+			if (this.bigQuest == string.Empty || this.bigQuest == null)
+			{
+				this.bigQuest = this.agentName;
+			}
 			if (this.agentName == "Cop2")
 			{
 				this.bigQuest = "Cop";
@@ -4815,6 +4821,10 @@ public class Agent : PlayfieldObject
 				this.inventory.buffDisplay = this.gc.nonClickableGUI4.GetComponentInChildren<BuffDisplay>();
 			}
 			this.inventory.buffDisplay.AddSpecialAbility();
+		}
+		if (this.gc.multiplayerMode && this.objectMultExtra.startingHeadPiece != string.Empty && this.objectMultExtra.startingHeadPiece != null)
+		{
+			this.inventory.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
 		}
 		if (this.inventory.startingHeadPiece != string.Empty && (this.inventory.equippedArmorHead == null || base.name == "DummyAgent"))
 		{
@@ -5866,7 +5876,6 @@ public class Agent : PlayfieldObject
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[] { "E: ", this, " - ", this.opponent }));
 					this.SetOpponent(null);
 				}
 			}
@@ -6419,20 +6428,30 @@ public class Agent : PlayfieldObject
 
 	public string SayDialogue(string type)
 	{
-		return this.SayDialogue(false, type, false);
+		return this.SayDialogue(false, type, false, NetworkInstanceId.Invalid);
 	}
 
 	public string SayDialogue(bool playerSayToAll, string type)
 	{
-		return this.SayDialogue(playerSayToAll, type, false);
+		return this.SayDialogue(playerSayToAll, type, false, NetworkInstanceId.Invalid);
 	}
 
 	public string SayDialogue(string type, bool importantText)
 	{
-		return this.SayDialogue(false, type, importantText);
+		return this.SayDialogue(false, type, importantText, NetworkInstanceId.Invalid);
+	}
+
+	public string SayDialogue(string type, bool importantText, NetworkInstanceId myNetID)
+	{
+		return this.SayDialogue(false, type, importantText, myNetID);
 	}
 
 	public string SayDialogue(bool playerSayToAll, string type, bool importantText)
+	{
+		return this.SayDialogue(playerSayToAll, type, importantText, NetworkInstanceId.Invalid);
+	}
+
+	public string SayDialogue(bool playerSayToAll, string type, bool importantText, NetworkInstanceId myNetID)
 	{
 		DialogueType dialogueType = null;
 		for (int i = 0; i < this.gc.sessionDataBig.dialogueTypes.Count; i++)
@@ -6599,9 +6618,20 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (this.gc.multiplayerMode && this.gc.serverPlayer && ((this.isPlayer == 0 && !this.gc.cinematic) || playerSayToAll))
+		if (this.gc.multiplayerMode)
 		{
-			this.objectMult.CallRpcSayDialogue(type, importantText);
+			if (this.gc.serverPlayer && ((this.isPlayer == 0 && !this.gc.cinematic) || playerSayToAll))
+			{
+				if (myNetID == NetworkInstanceId.Invalid)
+				{
+					myNetID = this.gc.playerAgent.objectNetID;
+				}
+				this.objectMult.CallRpcSayDialogue(type, importantText, myNetID);
+			}
+			else if (myNetID == NetworkInstanceId.Invalid && !this.gc.serverPlayer && ((this.isPlayer == 0 && !this.gc.cinematic) || playerSayToAll))
+			{
+				this.gc.playerAgent.objectMult.CallCmdSayDialogue(type, importantText, this.objectNetID);
+			}
 		}
 		return text2;
 	}
@@ -7201,7 +7231,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.gc.multiplayerMode)
 		{
-			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, myAngle, doParent);
+			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, myAngle, doParent, this);
 		}
 		return gameObject;
 	}
@@ -7351,7 +7381,10 @@ public class Agent : PlayfieldObject
 		this.justDied2 = true;
 		this.statusEffects.StartCoroutine(this.statusEffects.JustDiedChange());
 		this.gun.gunContainerTr.transform.Find("GunContainer2").transform.localPosition = Vector3.zero;
-		this.gun.HideGun();
+		if (this.gun.visibleGun != null)
+		{
+			this.gun.HideGun();
+		}
 		this.statusEffects.ExitBox(false);
 		this.statusEffects.RemoveInvisibleLimited();
 		this.melee.meleeHitbox.SetDisabled();
@@ -8321,11 +8354,16 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
-	public IEnumerator StartedFire(Bullet myBullet)
+	public IEnumerator StartedFire(bulletStatus bulletType)
 	{
 		this.gun.timeSinceLastExtendedFire = 0f;
 		yield return new WaitForSeconds(0.15f);
-		if (this.gun.timeSinceLastExtendedFire > 0.1f || this.disappeared || this.teleporting)
+		float myTime = 0.1f;
+		if (!this.localPlayer && (!this.gc.serverPlayer || this.isPlayer != 0) && bulletType == bulletStatus.GhostBlaster)
+		{
+			myTime = 0.2f;
+		}
+		if (this.gun.timeSinceLastExtendedFire > myTime || this.disappeared || this.teleporting)
 		{
 			this.gc.audioHandler.Fade(this, "FlamethrowerFire");
 			this.gc.audioHandler.Fade(this, "FlamethrowerLoop");
@@ -9573,7 +9611,7 @@ public class Agent : PlayfieldObject
 				if (canTakeHealth)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
-					this.gc.audioHandler.Play(this, "Spawn");
+					this.gc.audioHandler.Play(this, "SpawnOnClients");
 				}
 			}
 		}
@@ -10248,6 +10286,10 @@ public class Agent : PlayfieldObject
 		else if (!this.underWater && this.depthMask.activeSelf && !this.jumped)
 		{
 			this.agentHitboxScript.ExitWater();
+		}
+		else if (this.underWater && this.depthMask.activeSelf && !this.jumped && this.gc.multiplayerMode && this.agentSpriteAnimator.GetCurrentAnimatorStateInfo(0).IsName("AgentSpriteNoAnim"))
+		{
+			this.agentHitboxScript.EnterWater();
 		}
 		if (this.dead && this.agentHitboxScript.dontHitItems && this.rb.velocity.magnitude <= 4f)
 		{

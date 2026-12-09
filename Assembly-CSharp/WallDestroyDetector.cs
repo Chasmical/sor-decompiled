@@ -164,7 +164,7 @@ public class WallDestroyDetector : MonoBehaviour
 						{
 							GameObject gameObject = other.gameObject;
 							Door.freerAgent = this.agent.lastHitByAgent;
-							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, true, this.agent.lastHitByAgent);
+							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, Vector3.zero, true, this.agent.lastHitByAgent, false, true, false, this.agent);
 							this.gc.audioHandler.Play(this.agent, "WallDestroy");
 							if (tileData.wallMaterial == wallMaterialType.Glass)
 							{
@@ -172,7 +172,7 @@ public class WallDestroyDetector : MonoBehaviour
 							}
 							gameObject.layer = 1;
 							other.GetComponent<GraphUpdateScene>().Apply();
-							if (this.gc.serverPlayer)
+							if (this.gc.serverPlayer || this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && this.agent.isPlayer != 0 && this.agent.localPlayer))
 							{
 								this.gc.spawnerMain.SpawnNoise(position, 1f, null, null, this.agent);
 							}

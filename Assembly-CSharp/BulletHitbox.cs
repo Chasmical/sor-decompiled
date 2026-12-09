@@ -109,7 +109,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
 				}
-				if (objectReal.damageAccumulates && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher)
+				if (objectReal.damageAccumulates && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher && ((this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Fireball) || (!objectReal.fireProof && !objectReal.fireDoesntDamage)))
 				{
 					hitObject.GetComponent<ObjectSprite>().Flash();
 				}

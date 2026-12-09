@@ -54,7 +54,7 @@ public class GoalBattle : Goal
 		{
 			bool flag = false;
 			bool flag2 = false;
-			if (this.gc.multiplayerMode && this.agent.opponent != null && this.agent.opponent.isPlayer != 0 && !this.agent.opponent.localPlayer)
+			if (this.gc.multiplayerMode && this.agent.opponent != null && this.agent.opponent.isPlayer != 0 && !this.agent.opponent.localPlayer && !this.agent.opponent.invisible)
 			{
 				flag2 = true;
 				flag = false;

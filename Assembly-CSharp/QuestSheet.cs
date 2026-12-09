@@ -259,7 +259,7 @@ public class QuestSheet : MonoBehaviour
 					{
 						list.Add(actionElementMap.elementIdentifierName);
 					}
-					this.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
+					this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
 				}
 			}
 			catch

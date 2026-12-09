@@ -811,7 +811,7 @@ public class SessionData : MonoBehaviour
 		GameController gameController = GameController.gameController;
 		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (myAgent.isPlayer != 0 || myAgent.playerColor != 0))
 		{
-			if (gameController.multiplayerMode)
+			if (gameController.multiplayerMode && !gameController.saveGame.loadingSavedGame)
 			{
 				myAgent.NetworkagentName = this.agentName[playerNum];
 				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
@@ -1300,6 +1300,10 @@ public class SessionData : MonoBehaviour
 			{
 				myAgent.inventory.defaultArmorHead = this.defaultArmorHead[playerNum];
 				myAgent.agentHitboxScript.prevDir = "XX";
+				if (gameController.serverPlayer && myAgent.isPlayer != 0 && myAgent.inventory.defaultArmorHead != null)
+				{
+					myAgent.objectMultExtra.NetworkstartingHeadPiece = myAgent.inventory.defaultArmorHead.invItemName;
+				}
 			}
 		}
 		catch

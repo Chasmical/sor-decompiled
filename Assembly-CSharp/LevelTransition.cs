@@ -1055,10 +1055,12 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.mainGUI.overInterface = false;
 			this.gc.worldSpaceGUI.overInterface = false;
+			this.gc.worldSpaceGUI.didSetStartingInfoRevert = false;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.mainGUI2.overInterface = false;
 				this.gc.worldSpaceGUI2.overInterface = false;
+				this.gc.worldSpaceGUI2.didSetStartingInfoRevert = false;
 			}
 			if (this.gc.fourPlayerMode)
 			{
@@ -1066,6 +1068,8 @@ public class LevelTransition : MonoBehaviour
 				this.gc.mainGUI4.overInterface = false;
 				this.gc.worldSpaceGUI3.overInterface = false;
 				this.gc.worldSpaceGUI4.overInterface = false;
+				this.gc.worldSpaceGUI3.didSetStartingInfoRevert = false;
+				this.gc.worldSpaceGUI4.didSetStartingInfoRevert = false;
 			}
 			if (this.gc.mainGUI.invInterface != null)
 			{
@@ -1123,7 +1127,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2F2B;
+					goto IL_2F6F;
 				}
 			}
 			try
@@ -1147,7 +1151,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2F2B:
+			IL_2F6F:
 			if (this.gc.fourPlayerMode)
 			{
 				try

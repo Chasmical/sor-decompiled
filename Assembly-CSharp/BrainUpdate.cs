@@ -1127,7 +1127,7 @@ public class BrainUpdate : MonoBehaviour
 
 	public bool InFastAIBounds(Agent myPlayer)
 	{
-		return myPlayer.curPosX > this.agent.curPosX - 13f && myPlayer.curPosX < this.agent.curPosX + 13f && myPlayer.curPosY > this.agent.curPosY - 8f && myPlayer.curPosY < this.agent.curPosY + 8f;
+		return myPlayer.curPosX > this.agent.curPosX - 13f && myPlayer.curPosX < this.agent.curPosX + 13f && myPlayer.curPosY > this.agent.curPosY - 10f && myPlayer.curPosY < this.agent.curPosY + 10f;
 	}
 
 	public void SetNearbyChunksObjects(int myChunkID)
@@ -2822,7 +2822,7 @@ public class BrainUpdate : MonoBehaviour
 					bool flag17 = false;
 					if (noise3.type == "DoorHelper")
 					{
-						if (this.agent.curTileData.chunkID != noise3.curTileData.chunkID || this.agent.curTileData.owner != noise3.curTileData.owner || noise3.doorHelperAgent != this.agent)
+						if (this.agent.curTileData.chunkID != noise3.curTileData.chunkID || this.agent.curTileData.owner != noise3.curTileData.owner || noise3.doorHelperAgent != this.agent || this.agent.prisoner != 0)
 						{
 							flag16 = false;
 							flag17 = true;

@@ -17,6 +17,8 @@ public class GameController : MonoBehaviour
 
 	public string version;
 
+	public string versionConsole;
+
 	public string versionDate;
 
 	public bool debugMode;
@@ -67,8 +69,6 @@ public class GameController : MonoBehaviour
 
 	public bool startInHomeBase;
 
-	public string levelType;
-
 	public int levelTheme;
 
 	public string staticChunk;
@@ -96,6 +96,8 @@ public class GameController : MonoBehaviour
 	public bool testMe;
 
 	public int __________________;
+
+	public string levelType;
 
 	public int staticChunkDifficulty;
 
@@ -1826,6 +1828,10 @@ public class GameController : MonoBehaviour
 
 	public void SetControllersAndLighting()
 	{
+		if (this.consoleVersion)
+		{
+			this.sessionDataBig.player1Controller = "Gamepad";
+		}
 		if (!this.sessionData.gotData && !this.debugMode && !this.sessionDataBig.startedGame)
 		{
 			this.player1Joy = true;
@@ -2256,6 +2262,21 @@ public class GameController : MonoBehaviour
 				this.playerAgent4.mainGUI.characterSelectScript.RealStart();
 			}
 			this.playerAgent.mainGUI.characterSelectScript.RealStart();
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent.mainGUI.statsScreenScript.SetFourPlayerVals();
+				this.playerAgent2.mainGUI.statsScreenScript.SetFourPlayerVals();
+				this.playerAgent3.mainGUI.statsScreenScript.SetFourPlayerVals();
+				this.playerAgent4.mainGUI.statsScreenScript.SetFourPlayerVals();
+			}
+			else
+			{
+				this.playerAgent.mainGUI.statsScreenScript.SetNormalVals();
+				if (this.coopMode)
+				{
+					this.playerAgent2.mainGUI.statsScreenScript.SetNormalVals();
+				}
+			}
 			if (this.basicSpawns)
 			{
 				this.readChunks.GetInfo();
@@ -3119,7 +3140,7 @@ public class GameController : MonoBehaviour
 
 	public void SetVersionText()
 	{
-		if (this.version.Contains("special") || this.consoleVersion)
+		if (this.version.Contains("special"))
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(false);
@@ -3143,13 +3164,13 @@ public class GameController : MonoBehaviour
 			{
 				this.versionText2.text = "Streets of Rogue";
 			}
-			else if (this.chineseVersion)
+			else if (this.consoleVersion)
 			{
-				this.versionText2.text = "地痞街区 " + this.version;
+				this.versionText2.text = this.versionConsole;
 			}
 			else
 			{
-				this.versionText2.text = "Streets of Rogue " + this.version;
+				this.versionText2.text = this.version;
 			}
 		}
 	}

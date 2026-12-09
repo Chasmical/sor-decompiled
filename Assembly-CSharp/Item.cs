@@ -89,6 +89,8 @@ public class Item : PlayfieldObject
 
 	public bool canCleanUp;
 
+	public bool boomboxPlaying;
+
 	public tk2dSprite itemImage;
 
 	public tk2dSprite itemImageReal;
@@ -260,13 +262,29 @@ public class Item : PlayfieldObject
 		this.itemCollider.enabled = false;
 		this.animator.enabled = false;
 		this.destroyingFromClient = false;
+		this.turnedIntoWreckage2 = false;
+		this.boomboxPlaying = false;
+		this.didExplode = false;
+		this.rogueVisionSeen = false;
+		this.rogueVisionInvisible = false;
+		this.fellInHole = false;
+		this.overHole = false;
+		this.onIce = false;
+		this.timeSinceSpawn = 0f;
 		this.tr.parent = this.gc.spawnerMain.itemTransform;
 		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		if (tileData.water)
 		{
 			this.animator.enabled = true;
-			this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+			if (!this.gc.loadComplete)
+			{
+				this.animator.Play("ItemFloat", -1, 0f);
+			}
+			else
+			{
+				this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+			}
 		}
 		else
 		{
@@ -279,14 +297,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_017C;
+				goto IL_01EA;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_017C:
+		IL_01EA:
 		this.FakeStart();
 	}
 
@@ -403,6 +421,7 @@ public class Item : PlayfieldObject
 		}
 		this.curPosition = this.tr.position;
 		this.destroySafeguard = false;
+		this.turnedIntoWreckage2 = false;
 		if (this.gc.serverPlayer)
 		{
 			try
@@ -483,12 +502,13 @@ public class Item : PlayfieldObject
 			this.rb.drag = 5f;
 			this.danger = null;
 			this.hasDanger = false;
-			this.turnedIntoWreckage2 = false;
 			this.canCleanUp = false;
+			this.boomboxPlaying = false;
 			this.timeInWall = 0;
 			this.destroyingFromClient = false;
 			this.didExplode = false;
 			this.dontStealFromGround = false;
+			this.timeSinceSpawn = 0f;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -606,7 +626,14 @@ public class Item : PlayfieldObject
 				else if (this.underwater)
 				{
 					this.animator.enabled = true;
-					this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+					if (!this.gc.loadComplete)
+					{
+						this.animator.Play("ItemFloat", -1, 0f);
+					}
+					else
+					{
+						this.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+					}
 				}
 				else
 				{
@@ -852,7 +879,7 @@ public class Item : PlayfieldObject
 						}
 						if (this.isRealItem && !this.invItem.noSoundOnAgentHit)
 						{
-							this.gc.audioHandler.Play(this, "MeleeHitAgentSmall");
+							this.gc.audioHandler.Play(this, "MeleeHitAgentSmallClients");
 						}
 						if (this.thrower != null && flag && this.thrower.statusEffects.hasStatusEffect("KillerThrower") && !this.Explode())
 						{
@@ -1121,7 +1148,7 @@ public class Item : PlayfieldObject
 				if (!agent2.dead || agent2.justDied)
 				{
 					this.invItem.addStatusEffect(agent2, this.owner);
-					this.gc.audioHandler.Play(this, "BearTrapSnap");
+					this.gc.audioHandler.Play(agent2, "BearTrapSnap");
 					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 					this.DestroyMeFromClient();
 				}
@@ -1134,7 +1161,7 @@ public class Item : PlayfieldObject
 				if (!agent3.dead || agent3.justDied)
 				{
 					this.invItem.addStatusEffect(agent3, this.owner);
-					this.gc.audioHandler.Play(this, "BearTrapSnap");
+					this.gc.audioHandler.Play(agent3, "BearTrapSnap");
 					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 					this.DestroyMeFromClient();
 				}
@@ -1172,7 +1199,7 @@ public class Item : PlayfieldObject
 				if (!agent4.dead || agent4.justDied)
 				{
 					this.invItem.addStatusEffect(agent4, this.owner);
-					this.gc.audioHandler.Play(this, "Paralyzer");
+					this.gc.audioHandler.Play(agent4, "Paralyzer");
 					this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 					if (this.owner != null && agent4.movement.HasLOSAgent360(this.owner))
 					{
@@ -1190,10 +1217,12 @@ public class Item : PlayfieldObject
 				if (agent5.inhuman)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent5.tr.position, this.tr.eulerAngles.z);
+					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent5.tr.position, this.tr.eulerAngles.z, false, agent5);
 				}
 				else
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent5.tr.position, this.tr.eulerAngles.z);
+					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHit", agent5.tr.position, this.tr.eulerAngles.z, false, agent5);
 				}
 				this.DestroyMeFromClient();
 			}
@@ -1202,15 +1231,17 @@ public class Item : PlayfieldObject
 			if (damagerObject != null && damagerObject.CompareTag("Agent"))
 			{
 				Agent agent6 = (Agent)damagerObject;
-				this.gc.audioHandler.Play(agent6, "MeleeHitAgentCutSmall");
+				this.gc.audioHandler.Play(agent6, "MeleeHitAgentCutSmallClients");
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 				if (agent6.inhuman)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent6.tr.position, this.tr.eulerAngles.z);
+					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent6.tr.position, this.tr.eulerAngles.z, false, agent6);
 				}
 				else
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHit", agent6.tr.position, this.tr.eulerAngles.z);
+					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHit", agent6.tr.position, this.tr.eulerAngles.z, false, agent6);
 				}
 				this.DestroyMeFromClient();
 			}
@@ -1955,9 +1986,10 @@ public class Item : PlayfieldObject
 					this.gc.objectModifyEnvironmentList.Add(this);
 				}
 			}
-			else
+			else if (!this.boomboxPlaying)
 			{
 				this.NetworkclientActionsAfterDrop = true;
+				this.boomboxPlaying = true;
 				this.gc.audioHandler.Play(this, "Boombox");
 				this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
 				this.animator.enabled = true;
@@ -2181,7 +2213,7 @@ public class Item : PlayfieldObject
 		else
 		{
 			this.animator.enabled = true;
-			if (comingFromSouth)
+			if (comingFromSouth || !this.gc.loadComplete)
 			{
 				this.animator.Play("ItemFloat", -1, 0f);
 			}
@@ -2192,7 +2224,10 @@ public class Item : PlayfieldObject
 			this.shadowGO.SetActive(false);
 			this.depthMask.SetActive(true);
 		}
-		this.gc.audioHandler.Play(this, "JumpIntoWater");
+		if (!this.isWreckage)
+		{
+			this.gc.audioHandler.Play(this, "JumpIntoWater");
+		}
 		string text = this.itemName;
 		if (text != null)
 		{

@@ -1675,7 +1675,10 @@ public class MenuGUI : MonoBehaviour
 					this.PressedJoinMatchSteam(inviteLobby, lobbyData3, lobbyData4);
 				}
 			}
-			this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+			if (!this.gc.loadLevel.quittingToMainMenu)
+			{
+				this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
+			}
 		}
 		if (this.titleScreen && !this.gc.demoMode)
 		{
@@ -9339,9 +9342,17 @@ public class MenuGUI : MonoBehaviour
 			return this.gc.playerControl.buttonLT;
 		case "L2 button":
 			return this.gc.playerControl.buttonLT;
+		case "ZL":
+			return this.gc.playerControl.buttonLT;
+		case "ZL button":
+			return this.gc.playerControl.buttonLT;
 		case "Right Trigger":
 			return this.gc.playerControl.buttonRT;
 		case "R2 button":
+			return this.gc.playerControl.buttonRT;
+		case "ZR":
+			return this.gc.playerControl.buttonRT;
+		case "ZR button":
 			return this.gc.playerControl.buttonRT;
 		case "Joystick1Button1":
 			return this.gc.playerControl.buttonB;
@@ -9371,11 +9382,33 @@ public class MenuGUI : MonoBehaviour
 			return this.gc.playerControl.buttonBack;
 		case "Back":
 			return this.gc.playerControl.buttonBack;
+		case "Back button":
+			return this.gc.playerControl.buttonBack;
+		case "back":
+			return this.gc.playerControl.buttonBack;
+		case "back button":
+			return this.gc.playerControl.buttonBack;
+		case "minus":
+			return this.gc.playerControl.buttonBack;
+		case "Minus":
+			return this.gc.playerControl.buttonBack;
+		case "minus button":
+			return this.gc.playerControl.buttonBack;
+		case "Minus button":
+			return this.gc.playerControl.buttonBack;
 		case "touch pad button":
-			return this.gc.playerControl.buttonA;
+			return this.gc.playerControl.buttonBack;
 		case "Joystick1Button7":
 			return this.gc.playerControl.buttonStart;
 		case "options button":
+			return this.gc.playerControl.buttonStart;
+		case "plus":
+			return this.gc.playerControl.buttonStart;
+		case "Plus":
+			return this.gc.playerControl.buttonStart;
+		case "plus button":
+			return this.gc.playerControl.buttonStart;
+		case "Plus button":
 			return this.gc.playerControl.buttonStart;
 		case "Joystick1Button4":
 			return this.gc.playerControl.buttonLB;
@@ -9383,11 +9416,19 @@ public class MenuGUI : MonoBehaviour
 			return this.gc.playerControl.buttonLB;
 		case "L1 button":
 			return this.gc.playerControl.buttonLB;
+		case "L":
+			return this.gc.playerControl.buttonLB;
+		case "L button":
+			return this.gc.playerControl.buttonLB;
 		case "Joystick1Button5":
 			return this.gc.playerControl.buttonRB;
 		case "Right Shoulder":
 			return this.gc.playerControl.buttonRB;
 		case "R1 button":
+			return this.gc.playerControl.buttonRB;
+		case "R":
+			return this.gc.playerControl.buttonRB;
+		case "R button":
 			return this.gc.playerControl.buttonRB;
 		case "Joystick1Button8":
 			return this.gc.playerControl.buttonAnalogL;

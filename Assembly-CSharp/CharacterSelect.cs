@@ -3859,7 +3859,6 @@ public class CharacterSelect : MonoBehaviour
 				{
 					if (Input.GetButtonDown("Menu") && this.gc.loadCompleteEarly && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter) && this.gc.levelType == "HomeBase" && !this.gc.mainGUI.openedCharacterCreation)
 					{
-						this.gc.sessionDataBig.mustSelectCharacter = false;
 						this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelect");
 					}
 					else if (Input.GetButtonDown("Menu") && this.gc.multiplayerMode && this.gc.loadCompleteEarly && !this.gc.loadComplete && !this.gc.mainGUI.openedCharacterCreation)

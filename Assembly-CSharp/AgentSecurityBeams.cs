@@ -131,6 +131,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.rogueVisionOn = true;
 		}
+		this.agent.ambientAudio = "CopBotCam";
 	}
 
 	public void SwitchOn()

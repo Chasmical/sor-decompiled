@@ -54,6 +54,10 @@ public class KillerPlant : ObjectReal
 		base.CancelInvoke();
 		base.StopAllCoroutines();
 		this.plantHeadSprite.SetSprite("KillerPlantHead");
+		this.plantHeadContainer.localEulerAngles = Vector3.zero;
+		this.plantHeadAnimator.speed = 1f;
+		this.plantHeadContainer.transform.rotation = Quaternion.identity;
+		this.plantHeadAnimator.Play("PlantNormal");
 		this.pathingHelper.RevertAllVars();
 	}
 

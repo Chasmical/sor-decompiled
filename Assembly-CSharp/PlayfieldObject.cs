@@ -1729,6 +1729,10 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
 		}
+		if (this.gc.serverPlayer && this.gc.multiplayerMode)
+		{
+			this.gc.playerAgent.objectMult.CallRpcMakeChestNonInteractable(this.objectNetID);
+		}
 	}
 
 	public void ShowNPCChest()
@@ -2331,6 +2335,7 @@ public class PlayfieldObject : NetworkBehaviour
 			if (bullet.bulletType == bulletStatus.Normal || bullet.bulletType == bulletStatus.Shotgun || !bullet.particleEffectGetsDeattached)
 			{
 			}
+			this.rb.Sleep();
 			this.go.Recycle();
 		}
 		else
@@ -2451,6 +2456,10 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					this.objectMultPlayfield.CallRpcDestroy();
 				}
+			}
+			if (this.isItem || this.isWreckage || this.isExplosion)
+			{
+				this.rb.Sleep();
 			}
 			this.go.Recycle();
 		}
@@ -2610,7 +2619,7 @@ public class PlayfieldObject : NetworkBehaviour
 						{
 							try
 							{
-								if (this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1])
+								if (this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1] || agent.verifiedAgent)
 								{
 									this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
 								}
@@ -3918,7 +3927,10 @@ public class PlayfieldObject : NetworkBehaviour
 			myAgent.mainGUI.HideInventory();
 			myAgent.worldSpaceGUI.HideUseOn(myAgent);
 			myAgent.worldSpaceGUI.HideObjectButtons();
-			myAgent.gun.HideGun();
+			if (myAgent.gun.visibleGun != null)
+			{
+				myAgent.gun.HideGun();
+			}
 			this.gc.tileInfo.DirtyWalls();
 			this.firstTicks = 0;
 			this.timeOperating = 0f;
@@ -3927,7 +3939,14 @@ public class PlayfieldObject : NetworkBehaviour
 				yield return new WaitForFixedUpdate();
 				try
 				{
-					if (!myAgent.interactionHelper.TriggerList.Contains(this.objectSprite.go) && !myAgent.interactionHelper.interactingFar)
+					if (this.gc.serverPlayer || this.isObjectReal)
+					{
+						if (!myAgent.interactionHelper.TriggerList.Contains(this.objectSprite.go) && !myAgent.interactionHelper.interactingFar)
+						{
+							stoppedOperating = true;
+						}
+					}
+					else if (Vector2.Distance(myAgent.curPosition, this.curPosition) > 2f && !myAgent.interactionHelper.interactingFar)
 					{
 						stoppedOperating = true;
 					}

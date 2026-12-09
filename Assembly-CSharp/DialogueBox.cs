@@ -181,7 +181,7 @@ public class DialogueBox : MonoBehaviour
 	public void ShowSlotAgent(Agent myAgent)
 	{
 		this.slotAgent.gameObject.SetActive(true);
-		if (myAgent.shirtless)
+		if (myAgent.defaultSwimming)
 		{
 			this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterSE"];
 		}
@@ -360,15 +360,12 @@ public class DialogueBox : MonoBehaviour
 			List<string> list2 = new List<string>();
 			try
 			{
+				this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
 				if (controllerMap != null)
 				{
 					foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
 					{
 						list2.Add(actionElementMap2.elementIdentifierName);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-					{
-						this.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
 					}
 				}
 			}

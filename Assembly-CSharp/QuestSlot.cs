@@ -709,7 +709,14 @@ public class QuestSlot : MonoBehaviour
 			}
 			if (this.quest.questStatus == "NotAccepted")
 			{
-				this.questStatus.text = this.gc.nameDB.GetName("QuestNotAccepted", "Interface");
+				if (this.quest == this.questSheet.questSlot[3].quest)
+				{
+					this.questStatus.text = string.Empty;
+				}
+				else
+				{
+					this.questStatus.text = this.gc.nameDB.GetName("QuestNotAccepted", "Interface");
+				}
 				this.buttonText.text = this.gc.nameDB.GetName("QuestButtonAccept", "Interface");
 			}
 			else if (this.quest.questStatus == "Accepted")
@@ -731,7 +738,14 @@ public class QuestSlot : MonoBehaviour
 			}
 			else if (this.quest.questStatus == "Completed")
 			{
-				this.questStatus.text = "<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+				if (this.quest == this.questSheet.questSlot[3].quest && this.questSheet.otherAgent != null)
+				{
+					this.questStatus.text = string.Empty;
+				}
+				else
+				{
+					this.questStatus.text = "<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+				}
 				if (this.questSheet.otherAgent != null)
 				{
 					if ((this.quest.questType == "Retrieve" || this.quest.questType == "DestroyAndRetrieve" || this.quest.questType == "KillAndRetrieve" || this.quest.questType == "RetrieveDontKill" || this.quest.questType == "MayorQuest") && !this.questSheet.openedByPlayer.inventory.HasItem(this.quest.targetItem.invItemName))
@@ -851,7 +865,7 @@ public class QuestSlot : MonoBehaviour
 			{
 				agent.SetupAgentStats(string.Empty);
 				this.slotAgent[n].gameObject.SetActive(true);
-				if (agent.shirtless)
+				if (agent.defaultSwimming)
 				{
 					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];
 				}
@@ -955,7 +969,7 @@ public class QuestSlot : MonoBehaviour
 				this.slotAgent[n].gameObject.SetActive(true);
 				try
 				{
-					if (agent.shirtless)
+					if (agent.defaultSwimming)
 					{
 						this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];
 					}

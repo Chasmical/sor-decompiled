@@ -1725,15 +1725,15 @@ public class TileInfo : MonoBehaviour
 
 	public void DestroyWallTileAtPosition(float x, float y, bool checkPrisonWallDown, Agent lastHitByAgent)
 	{
-		this.DestroyWallTileAtPosition(x, y, Vector3.zero, checkPrisonWallDown, lastHitByAgent, false);
+		this.DestroyWallTileAtPosition(x, y, Vector3.zero, checkPrisonWallDown, lastHitByAgent, false, false, false, null);
 	}
 
 	public void DestroyWallTileAtPosition(float x, float y, bool checkPrisonWallDown, Agent lastHitByAgent, bool burntDown)
 	{
-		this.DestroyWallTileAtPosition(x, y, Vector3.zero, checkPrisonWallDown, lastHitByAgent, burntDown);
+		this.DestroyWallTileAtPosition(x, y, Vector3.zero, checkPrisonWallDown, lastHitByAgent, burntDown, false, false, null);
 	}
 
-	public void DestroyWallTileAtPosition(float x, float y, Vector3 objectPos, bool checkPrisonWallDown, Agent lastHitByAgent, bool burntDown)
+	public void DestroyWallTileAtPosition(float x, float y, Vector3 objectPos, bool checkPrisonWallDown, Agent lastHitByAgent, bool burntDown, bool makeNoise, bool cameFromOtherPlayer, Agent agentBody)
 	{
 		float num = 0f;
 		if (this.gc.loadComplete)
@@ -1846,16 +1846,24 @@ public class TileInfo : MonoBehaviour
 					}
 					if (flag2)
 					{
-						lastHitByAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
+						lastHitByAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
 					}
 					else
 					{
-						this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
+						this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
 					}
 				}
 				else
 				{
-					this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown);
+					this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
+				}
+				if (makeNoise && cameFromOtherPlayer && agentBody != null)
+				{
+					this.gc.audioHandler.Play(agentBody, "WallDestroy");
+					if (text == "WallGlass")
+					{
+						this.gc.audioHandler.Play(agentBody, "WallDestroyGlass");
+					}
 				}
 			}
 			if (this.gc.serverPlayer && this.gc.levelFeeling == "Ooze")

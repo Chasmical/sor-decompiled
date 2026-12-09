@@ -140,6 +140,30 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.clientHasControl = false;
 		this.clientWithControl = null;
 		base.StopAllCoroutines();
+		if (this.gc.multiplayerMode)
+		{
+			try
+			{
+				if (!this.playfieldObject.doSmoothSync)
+				{
+					if (this.usingNetworkTransform)
+					{
+						base.GetComponent<NetworkTransform>().enabled = true;
+					}
+					else if (this.usingNetworkTransformMod)
+					{
+						base.GetComponent<NetworkTransformMod>().enabled = true;
+					}
+				}
+				else
+				{
+					this.playfieldObject.smoothSync.enabled = true;
+				}
+			}
+			catch
+			{
+			}
+		}
 	}
 
 	public void TempDisableNetworkTransform(PlayfieldObject myObject)
@@ -223,7 +247,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.lerpingPosition = true;
 		this.lerpingA = 10;
 		this.lerpingB = 0;
-		int myLerp = global::UnityEngine.Random.Range(0, 10000);
+		int myLerp = 0;
+		if (this.gc.loadComplete)
+		{
+			myLerp = global::UnityEngine.Random.Range(0, 10000);
+		}
 		this.currentLerp = myLerp;
 		bool stopEarly = false;
 		float myTime = 0.1f;
@@ -297,7 +325,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.clientWithControl = myClient;
 		this.lerpingA = 10;
 		this.lerpingB = 0;
-		int myLerp = global::UnityEngine.Random.Range(0, 10000);
+		int myLerp = 0;
+		if (this.gc.loadComplete)
+		{
+			myLerp = global::UnityEngine.Random.Range(0, 10000);
+		}
 		this.currentLerp = myLerp;
 		bool stopEarly = false;
 		do
@@ -549,7 +581,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 	}
 
-	public void SpawnParticleEffect(string effectType, Vector2 particlePosition, float myAngle, bool doParent)
+	public void SpawnParticleEffect(string effectType, Vector2 particlePosition, float myAngle, bool doParent, PlayfieldObject myObject)
 	{
 		if (this.gc.multiplayerMode)
 		{
@@ -583,7 +615,12 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.CallRpcSpawnParticleEffect(b, particlePosition, (int)myAngle, doParent);
+				NetworkInstanceId networkInstanceId = NetworkInstanceId.Invalid;
+				if (myObject != null)
+				{
+					networkInstanceId = myObject.objectNetID;
+				}
+				this.CallRpcSpawnParticleEffect(b, particlePosition, (int)myAngle, doParent, networkInstanceId);
 			}
 			else
 			{
@@ -636,7 +673,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcSpawnParticleEffect(byte effectTypeByte, Vector2 particlePosition, int myAngle, bool doParent)
+	public void RpcSpawnParticleEffect(byte effectTypeByte, Vector2 particlePosition, int myAngle, bool doParent, NetworkInstanceId cameFromClient)
 	{
 		bool flag = false;
 		if (this.agent != null && this.agent.localPlayer)
@@ -646,13 +683,22 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (!this.gc.serverPlayer && !flag)
 		{
 			string particleEffect = this.GetParticleEffect(effectTypeByte);
+			Vector2 vector = particlePosition;
+			if (cameFromClient != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject = ClientScene.FindLocalObject(cameFromClient);
+				if (gameObject != null)
+				{
+					vector = gameObject.transform.position;
+				}
+			}
 			if (this.objectReal != null && particleEffect != string.Empty)
 			{
-				this.objectReal.SpawnParticleEffect(particleEffect, particlePosition);
+				this.objectReal.SpawnParticleEffect(particleEffect, vector);
 			}
 			else if (this.agent != null && particleEffect != string.Empty)
 			{
-				this.agent.SpawnParticleEffect(particleEffect, particlePosition, (float)myAngle, doParent);
+				this.agent.SpawnParticleEffect(particleEffect, vector, (float)myAngle, doParent);
 			}
 		}
 	}
@@ -1392,7 +1438,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			Debug.LogError("RPC RpcSpawnParticleEffect called on server.");
 			return;
 		}
-		((ObjectMultPlayfield)obj).RpcSpawnParticleEffect((byte)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
+		((ObjectMultPlayfield)obj).RpcSpawnParticleEffect((byte)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadNetworkId());
 	}
 
 	protected static void InvokeRpcRpcSpawnStateIndicator(NetworkBehaviour obj, NetworkReader reader)
@@ -1574,7 +1620,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcFadeAudio");
 	}
 
-	public void CallRpcSpawnParticleEffect(byte effectTypeByte, Vector2 particlePosition, int myAngle, bool doParent)
+	public void CallRpcSpawnParticleEffect(byte effectTypeByte, Vector2 particlePosition, int myAngle, bool doParent, NetworkInstanceId cameFromClient)
 	{
 		if (!NetworkServer.active)
 		{
@@ -1590,6 +1636,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.Write(particlePosition);
 		networkWriter.WritePackedUInt32((uint)myAngle);
 		networkWriter.Write(doParent);
+		networkWriter.Write(cameFromClient);
 		this.SendRPCInternal(networkWriter, 0, "RpcSpawnParticleEffect");
 	}
 

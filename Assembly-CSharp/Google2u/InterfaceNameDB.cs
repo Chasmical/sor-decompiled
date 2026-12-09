@@ -139,7 +139,7 @@ namespace Google2u
 			"RemoveTrait", "RemoveTraitInstr", "ChangeTraitRandom", "ChangeTraitRandomInstr", "WrongPassword", "SplitStack", "SplitStack2", "SplitStack3", "HelloEmote", "Emote",
 			"FollowMeEmote", "LetsGoEmote", "TakeItEmote", "WaitHereEmote", "HelpEmote", "NeedHealingEmote", "NeedWeaponEmote", "ThankYouEmote", "YesEmote", "NoEmote",
 			"BanEmote", "KickEmote", "WaitingForHostGenerateFloor", "EnslaveBringEntrance", "ReRollLoadouts", "RefillWaterCannon", "ObjectsBurnt", "ClearSeed", "MultMsg_AddedSeed", "MultMsg_RemovedSeed",
-			"CurrentSeed", "NotLoggedIntoXbox", "NotLoggedIntoSwitch", "NotLoggedIntoPS4", "GameCredits", "CreditsMenu", "SlipThroughWindow", "CannibalEat_Chinese"
+			"CurrentSeed", "NotLoggedIntoXbox", "NotLoggedIntoSwitch", "NotLoggedIntoPS4", "GameCredits", "CreditsMenu", "SlipThroughWindow", "CannibalEat_Chinese", "SetBasicDetails"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1529,7 +1529,8 @@ namespace Google2u
 			GameCredits,
 			CreditsMenu,
 			SlipThroughWindow,
-			CannibalEat_Chinese
+			CannibalEat_Chinese,
+			SetBasicDetails
 		}
 	}
 }

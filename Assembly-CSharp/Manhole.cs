@@ -10,6 +10,9 @@ public class Manhole : ObjectReal
 	[SyncVar]
 	public bool opened;
 
+	[SyncVar]
+	public bool normalHole;
+
 	public Hole hole;
 
 	public void SetVars()
@@ -32,6 +35,7 @@ public class Manhole : ObjectReal
 		this.Networkopened = false;
 		this.hole = null;
 		this.objectSprite.meshRenderer.enabled = true;
+		this.NetworknormalHole = false;
 		base.StopAllCoroutines();
 		this.pathingHelper.RevertAllVars();
 	}
@@ -72,6 +76,10 @@ public class Manhole : ObjectReal
 		if (this.gc.serverPlayer && this.gc.levelFeeling == "WarZone")
 		{
 			base.StartCoroutine(this.HoleAppearAfterLoad());
+		}
+		else if (!this.gc.serverPlayer && this.normalHole)
+		{
+			this.objectRealRealName = this.gc.nameDB.GetName("Hole", "Object");
 		}
 	}
 
@@ -152,6 +160,11 @@ public class Manhole : ObjectReal
 			this.Networkopened = true;
 			base.SetSDangerousToWalk(true);
 			this.gc.audioHandler.Play(this, "ManholeOpen");
+			if (this.gc.levelFeeling == "WarZone")
+			{
+				this.objectRealRealName = this.gc.nameDB.GetName("Hole", "Object");
+				this.NetworknormalHole = true;
+			}
 		}
 	}
 
@@ -172,12 +185,26 @@ public class Manhole : ObjectReal
 		}
 	}
 
+	public bool NetworknormalHole
+	{
+		get
+		{
+			return this.normalHole;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.normalHole, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.Write(this.opened);
+			writer.Write(this.normalHole);
 			return true;
 		}
 		bool flag2 = false;
@@ -189,6 +216,15 @@ public class Manhole : ObjectReal
 				flag2 = true;
 			}
 			writer.Write(this.opened);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.normalHole);
 		}
 		if (!flag2)
 		{
@@ -203,12 +239,17 @@ public class Manhole : ObjectReal
 		if (initialState)
 		{
 			this.opened = reader.ReadBoolean();
+			this.normalHole = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.opened = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.normalHole = reader.ReadBoolean();
 		}
 	}
 }

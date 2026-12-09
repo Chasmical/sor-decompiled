@@ -407,7 +407,7 @@ public class Window : ObjectReal
 		this.gc.audioHandler.Play(this, "WindowDamage");
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.gc.playerAgent.objectMult.DestroyWall(this.tr.position, this.tr.position, false);
+			this.gc.playerAgent.objectMult.DestroyWall(this.tr.position, this.tr.position, false, false, null);
 		}
 		this.gc.tileInfo.DestroyWallTileAtPosition(this.tr.position.x, this.tr.position.y, true, this.lastHitByAgent);
 		this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, true);

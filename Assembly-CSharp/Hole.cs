@@ -100,6 +100,13 @@ public class Hole : PlayfieldObject
 
 	private IEnumerator ObjectHoleAppear2(string holeType)
 	{
+		if (!this.gc.serverPlayer)
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
+		}
 		base.gameObject.SetActive(true);
 		if (holeType == "Well")
 		{
@@ -113,7 +120,33 @@ public class Hole : PlayfieldObject
 		}
 		else if (holeType == "Manhole")
 		{
-			this.spr.SetSprite("ManholeHole");
+			if (this.gc.levelFeeling == "WarZone")
+			{
+				if (this.gc.levelTheme == 0)
+				{
+					this.spr.SetSprite("HoleDug1");
+				}
+				else if (this.gc.levelTheme == 1)
+				{
+					this.spr.SetSprite("HoleDug2");
+				}
+				else if (this.gc.levelTheme == 2)
+				{
+					this.spr.SetSprite("HoleDug3");
+				}
+				else if (this.gc.levelTheme == 3)
+				{
+					this.spr.SetSprite("HoleDug4");
+				}
+				else if (this.gc.levelTheme == 4)
+				{
+					this.spr.SetSprite("HoleDug5");
+				}
+			}
+			else
+			{
+				this.spr.SetSprite("ManholeHole");
+			}
 			this.smallHole = true;
 			this.noWalkZone.size = new Vector2(1.12f, 1.12f);
 			this.noWalkZone.GetComponent<MeshRenderer>().enabled = true;
@@ -256,7 +289,10 @@ public class Hole : PlayfieldObject
 					component.justDied2 = true;
 					component.statusEffects.StartCoroutine(component.statusEffects.JustDiedChange());
 					component.gun.gunContainerTr.transform.Find("GunContainer2").transform.localPosition = Vector3.zero;
-					component.gun.HideGun();
+					if (component.gun.visibleGun != null)
+					{
+						component.gun.HideGun();
+					}
 					component.statusEffects.ExitBox(false);
 					component.statusEffects.RemoveInvisibleLimited();
 					component.melee.meleeHitbox.SetDisabled();

@@ -696,7 +696,7 @@ public class CameraScript : MonoBehaviour
 
 	private IEnumerator ScreenShake(float time, float offset)
 	{
-		if (!this.gc.screenShakeDisabled)
+		if (!this.gc.screenShakeDisabled && this.gc.loadComplete)
 		{
 			this.shakeTime = time;
 			this.shakeNum++;
@@ -1475,10 +1475,13 @@ public class CameraScript : MonoBehaviour
 						this.dividerImage.enabled = true;
 						this.gc.splitScreen = true;
 						this.ChangeLayers(true);
-						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
-						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+						{
+							this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
+							this.cameraScriptS2.GetComponent<LightingSystem>().enabled = true;
+						}
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode)
@@ -1546,14 +1549,17 @@ public class CameraScript : MonoBehaviour
 						}
 						this.gc.splitScreen = true;
 						this.ChangeLayers(true);
-						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScriptS3.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScriptS4.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
-						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = true;
-						this.cameraScriptS3.GetComponent<LightingSystem>().enabled = true;
-						this.cameraScriptS4.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+						{
+							this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScriptS3.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScriptS4.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
+							this.cameraScriptS2.GetComponent<LightingSystem>().enabled = true;
+							this.cameraScriptS3.GetComponent<LightingSystem>().enabled = true;
+							this.cameraScriptS4.GetComponent<LightingSystem>().enabled = true;
+						}
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode)
@@ -1644,8 +1650,11 @@ public class CameraScript : MonoBehaviour
 						this.dividerImage.enabled = false;
 						this.gc.splitScreen = false;
 						this.ChangeLayers(true);
-						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+						{
+							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						}
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode && !this.gc.cinematic)
@@ -1705,8 +1714,11 @@ public class CameraScript : MonoBehaviour
 						this.player4Blocker.enabled = false;
 						this.gc.splitScreen = false;
 						this.ChangeLayers(true);
-						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+						{
+							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						}
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode && !this.gc.cinematic)
@@ -1976,8 +1988,11 @@ public class CameraScript : MonoBehaviour
 						this.ChangeLayers(true);
 						this.gc.cameraScript.actualCamera.ZoomFactor = 0.49999997f;
 						this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
-						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
-						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+						{
+							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
+							this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						}
 					}
 					if (base.name == "Camera")
 					{

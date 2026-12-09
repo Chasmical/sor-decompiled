@@ -1461,7 +1461,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro")
+			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro" && this.gc.soundHelperList[i].clipName != "EquipWeapon" && this.gc.soundHelperList[i].clipName != "EquipArmor" && this.gc.soundHelperList[i].clipName != "SelectItem" && this.gc.soundHelperList[i].clipName != "BuyItem" && this.gc.soundHelperList[i].clipName != "SellItem")
 			{
 				if (this.gc.soundHelperList[i].fadeOut >= 0f)
 				{
@@ -1479,7 +1479,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro")
+			if (this.gc.soundHelperList[i].clipName != "LevelUp" && this.gc.soundHelperList[i].clipName != "QuestFail" && this.gc.soundHelperList[i].clipName != "QuestComplete" && this.gc.soundHelperList[i].clipName != "BigUnlock" && this.gc.soundHelperList[i].clipName != "Spawn" && this.gc.soundHelperList[i].clipName != "SpawnOnClients" && this.gc.soundHelperList[i].clipName != "QuestCompleteBig" && this.gc.soundHelperList[i].clipName != "FloorClear" && this.gc.soundHelperList[i].clipName != "LevelIntro" && this.gc.soundHelperList[i].clipName != "EquipWeapon" && this.gc.soundHelperList[i].clipName != "EquipArmor" && this.gc.soundHelperList[i].clipName != "SelectItem" && this.gc.soundHelperList[i].clipName != "BuyItem" && this.gc.soundHelperList[i].clipName != "SellItem")
 			{
 				this.gc.soundHelperList[i].audioSource.UnPause();
 			}
@@ -1583,9 +1583,6 @@ public class AudioHandler : MonoBehaviour
 				num4 = 18;
 				flag7 = true;
 				break;
-			case "FireHydrantBreak":
-				flag8 = true;
-				break;
 			case "AirFiltrationAmbience":
 				flag6 = true;
 				num4 = 12;
@@ -1673,7 +1670,7 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "LaserAmbience":
-				num2 = 0.7f;
+				num2 = 1f;
 				flag6 = true;
 				num4 = 12;
 				flag7 = true;
@@ -2177,6 +2174,15 @@ public class AudioHandler : MonoBehaviour
 				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
 				flag8 = true;
 				break;
+			case "BearTrapSnap":
+				flag8 = true;
+				break;
+			case "ChargeLaunch":
+				flag8 = true;
+				break;
+			case "FallInHole":
+				flag8 = true;
+				break;
 			case "ItemFallInHole":
 				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
 				break;
@@ -2192,8 +2198,15 @@ public class AudioHandler : MonoBehaviour
 			case "Hypnotize":
 				flag8 = true;
 				break;
+			case "Paralyzer":
+				flag8 = true;
+				break;
+			case "Slip":
+				flag8 = true;
+				break;
 			case "ChargePrepare":
 				flag6 = true;
+				flag8 = true;
 				break;
 			case "BulletHitAgent":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -2235,6 +2248,9 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
+			case "Singe":
+				flag8 = true;
+				break;
 			case "ItemHitItem":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
@@ -2256,6 +2272,12 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "MeleeHitAgentSmall":
+				text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
+				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				break;
+			case "MeleeHitAgentSmallClients":
+				flag8 = true;
 				text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
@@ -2344,6 +2366,9 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "WindowDamage":
+				flag8 = true;
+				break;
+			case "ChargeIntoSolidWall":
 				flag8 = true;
 				break;
 			case "Bite":
@@ -2752,6 +2777,7 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				flag4 = true;
 				flag7 = true;
+				flag8 = true;
 				break;
 			case "AgentOK":
 				text = this.gc.Choose<string>("AgentOK", "AgentOK2", new string[0]);

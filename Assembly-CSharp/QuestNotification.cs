@@ -550,7 +550,6 @@ public class QuestNotification : MonoBehaviour
 		this.extraTextGamepad.gameObject.SetActive(false);
 		this.blocker.SetActive(false);
 		this.animator.Play("LevelStart", 0, 0f);
-		yield return new WaitForSeconds(0.05f);
 		this.gc.audioHandler.Play(this.gc.playerAgent, "LevelIntro");
 		yield break;
 	}

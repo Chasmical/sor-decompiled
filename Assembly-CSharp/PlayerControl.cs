@@ -785,7 +785,14 @@ public class PlayerControl : MonoBehaviour
 		this.SetInGameControllers();
 		if (this.gc.sessionDataBig.player1Controller == null)
 		{
-			this.gc.sessionDataBig.player1Controller = "Keyboard";
+			if (this.gc.consoleVersion)
+			{
+				this.gc.sessionDataBig.player1Controller = "Gamepad";
+			}
+			else
+			{
+				this.gc.sessionDataBig.player1Controller = "Keyboard";
+			}
 		}
 		if (this.gc.sessionDataBig.player2Controller == null)
 		{
@@ -4462,9 +4469,16 @@ public class PlayerControl : MonoBehaviour
 		{
 			this.StopVibration();
 		}
-		if (this.gc != null && this.gc.playerAgent != null && !this.gc.playerAgent.mainGUI.openedCharacterSelect && !this.gc.playerAgent.mainGUI.openedCharacterCreation)
+		if (this.gc != null && this.gc.playerAgent != null)
 		{
-			this.gc.playerAgent.mainGUI.overInterface = false;
+			if (!this.gc.playerAgent.mainGUI.openedCharacterSelect && !this.gc.playerAgent.mainGUI.openedCharacterCreation)
+			{
+				this.gc.playerAgent.mainGUI.overInterface = false;
+			}
+			if (this.gc.multiplayerMode)
+			{
+				base.StartCoroutine(this.gc.chatLog.RetainCurrentVal());
+			}
 		}
 	}
 

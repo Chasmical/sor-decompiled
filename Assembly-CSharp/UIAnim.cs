@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 public class UIAnim : MonoBehaviour
 {
+	public GameController gc;
+
 	public Transform tr;
 
 	public GameObject go;
@@ -20,6 +22,7 @@ public class UIAnim : MonoBehaviour
 
 	private void Awake()
 	{
+		this.gc = GameController.gameController;
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.animator = base.GetComponent<Animator>();

@@ -237,6 +237,13 @@ public class Door : ObjectReal
 		{
 			yield return null;
 		}
+		if (!this.gc.serverPlayer)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
 		if (!this.gc.serverPlayer && !this.gc.clientControlling)
 		{
 			base.StartCoroutine(this.WaitForDetails());
@@ -925,7 +932,7 @@ public class Door : ObjectReal
 		{
 			if (Door.<>f__switch$map5C == null)
 			{
-				Door.<>f__switch$map5C = new Dictionary<string, int>(11)
+				Door.<>f__switch$map5C = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -934,10 +941,11 @@ public class Door : ObjectReal
 					{ "KnockOnDoor", 4 },
 					{ "Lock", 5 },
 					{ "Unlock", 6 },
-					{ "PlaceDetonator", 7 },
-					{ "PlaceDetonatorCountdown", 8 },
-					{ "Disarm", 9 },
-					{ "AllowImmediateInteractions", 10 }
+					{ "UnlockFromHost", 7 },
+					{ "PlaceDetonator", 8 },
+					{ "PlaceDetonatorCountdown", 9 },
+					{ "Disarm", 10 },
+					{ "AllowImmediateInteractions", 11 }
 				};
 			}
 			int num;
@@ -967,15 +975,25 @@ public class Door : ObjectReal
 					this.Unlock();
 					break;
 				case 7:
-					this.PlaceDetonator();
+					if (this.doorType == "Hard")
+					{
+						base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
+					}
+					else
+					{
+						base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"));
+					}
 					break;
 				case 8:
-					this.PlaceDetonatorCountdown(causerAgent);
+					this.PlaceDetonator();
 					break;
 				case 9:
-					this.Disarm();
+					this.PlaceDetonatorCountdown(causerAgent);
 					break;
 				case 10:
+					this.Disarm();
+					break;
+				case 11:
 					this.AllowImmediateInteractions();
 					break;
 				}
@@ -1142,6 +1160,10 @@ public class Door : ObjectReal
 			}
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "AllowImmediateInteractions");
+			if (this.gc.serverPlayer && this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "UnlockFromHost");
+			}
 		}
 		else if (!this.destroyingDoor)
 		{

@@ -103,11 +103,13 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public bool justClosedObjectButtons;
 
-	private bool destroyStartingInfo;
+	public bool destroyStartingInfo;
 
-	private bool didSetStartingInfo;
+	public bool didSetStartingInfo;
 
-	private bool didSetStartingInfoPositions;
+	public bool didSetStartingInfoPositions;
+
+	public bool didSetStartingInfoRevert;
 
 	private bool dontPlayCloseSound;
 
@@ -613,6 +615,13 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 			yield return null;
 		}
+		if (this.agent.isPlayer != 1)
+		{
+			while (!this.gc.worldSpaceGUI.didSetStartingInfoRevert)
+			{
+				yield return null;
+			}
+		}
 		this.startingInfo.gameObject.SetActive(true);
 		this.startingInfo2.gameObject.SetActive(true);
 		GameObject myStartingInfo;
@@ -902,7 +911,7 @@ public class WorldSpaceGUI : MonoBehaviour
 						{
 							this.mainGUI.invInterface.tooltipButtonImage2[j].sprite = this.gc.playerControl.buttonDPad;
 							this.mainGUI.invInterface.tooltipButtonImage3[j].sprite = this.gc.playerControl.buttonRT;
-							this.mainGUI.invInterface.tooltipButtonImage[j].sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
+							this.mainGUI.invInterface.tooltipButtonImage[j].sprite = this.gc.playerControl.buttonA;
 						}
 					}
 				}
@@ -1001,6 +1010,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.startingInfo2.gameObject.SetActive(false);
 		}
 		this.didSetStartingInfo = true;
+		this.didSetStartingInfoRevert = true;
 		yield break;
 	}
 

@@ -3495,6 +3495,7 @@ public class Relationships : MonoBehaviour
 							noiseCrime.hasCriminal = true;
 						}
 						noiseCrime.victim = this.agent;
+						this.agent.brainUpdate.slowAIWait = 0;
 						if (this.gc.levelType == "Tutorial")
 						{
 							noiseCrime.strikes = 1;
@@ -3733,6 +3734,7 @@ public class Relationships : MonoBehaviour
 								}
 								noiseCrime.victim = this.agent;
 								noiseCrime.playfieldObject = agent;
+								this.agent.brainUpdate.slowAIWait = 0;
 								noise.noiseCrimes.Add(noiseCrime);
 								noise.noiseDistance = 7.4f;
 								noise.volume = 1f;
@@ -3822,6 +3824,7 @@ public class Relationships : MonoBehaviour
 									}
 									noiseCrime2.victim = this.agent;
 									noiseCrime2.playfieldObject = objectReal;
+									this.agent.brainUpdate.slowAIWait = 0;
 									if (this.gc.levelType == "Tutorial")
 									{
 										noiseCrime2.strikes = 1;

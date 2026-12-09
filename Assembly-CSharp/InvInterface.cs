@@ -3416,6 +3416,10 @@ public class InvInterface : MonoBehaviour
 		if (this.onSelectionBoxWorldSpace && this.mainGUI.interfaceAnimsPlaying == 0)
 		{
 			this.selectionBoxWorldSpaceCanvas.enabled = true;
+			if (!this.selectionBoxWorldSpaceAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP1"))
+			{
+				this.selectionBoxWorldSpaceAnimator.Play("SelectionBoxP1", -1, 0f);
+			}
 			this.selectionBoxWorldSpaceAnimator.enabled = true;
 		}
 		else

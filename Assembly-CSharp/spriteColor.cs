@@ -5,5 +5,6 @@ public enum spriteColor
 	None,
 	Highlight,
 	Flash,
-	RedHighlight
+	RedHighlight,
+	ItemHighlight
 }

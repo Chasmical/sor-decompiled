@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7250,6 +7251,7 @@ public class Quests : MonoBehaviour
 								component.NetworksupplyCrate = "Scientist";
 								component.scientistForBigQuest = agent;
 								component.AddSuppliesLate();
+								component.GetComponent<GraphUpdateScene>().Apply();
 								if (this.gc.loadCompleteReally)
 								{
 									this.gc.spawnerMain.SpawnParticleEffect("Spawn", component.tr.position, 0f);
@@ -7263,6 +7265,7 @@ public class Quests : MonoBehaviour
 							component2.NetworksupplyCrate = "Scientist";
 							component2.scientistForBigQuest = agent;
 							component2.AddSuppliesLate();
+							component2.GetComponent<GraphUpdateScene>().Apply();
 							if (this.gc.loadCompleteReally)
 							{
 								this.gc.spawnerMain.SpawnParticleEffect("Spawn", component2.tr.position, 0f);

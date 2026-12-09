@@ -3273,6 +3273,14 @@ public class InvItem : IComparable<InvItem>
 	public void UseItem()
 	{
 		this.itemFunctions.UseItem(this, this.agent);
+		try
+		{
+			this.gc = GameController.gameController;
+			this.gc.StartCoroutine(this.TooltipCheck(this.agent));
+		}
+		catch
+		{
+		}
 	}
 
 	public void ShowPickingUpText(Agent myAgent)

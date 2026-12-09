@@ -59,7 +59,6 @@ public class Chatlog : NetworkBehaviour
 
 	public void PlayerEntersInput()
 	{
-		Debug.LogError("INPUT");
 		if (this.inputField.text != string.Empty)
 		{
 			this.gc.playerAgent.objectMult.SendChatMessage(this.inputField.text);
@@ -104,13 +103,24 @@ public class Chatlog : NetworkBehaviour
 		}
 	}
 
-	private IEnumerator ScrollToBottom()
+	public IEnumerator ScrollToBottom()
 	{
 		this.scrollBar.value = 0f;
 		for (int i = 0; i < 10; i++)
 		{
 			yield return null;
 			this.scrollBar.value = 0f;
+		}
+		yield break;
+	}
+
+	public IEnumerator RetainCurrentVal()
+	{
+		float myVal = this.scrollBar.value;
+		for (int i = 0; i < 10; i++)
+		{
+			yield return null;
+			this.scrollBar.value = myVal;
 		}
 		yield break;
 	}

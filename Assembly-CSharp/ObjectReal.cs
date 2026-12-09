@@ -971,7 +971,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			if (!agent.objectMultExtraVars.superSpecialAbility && !agent.statusEffects.hasTrait("HackingMakesNoSound"))
 			{
-				base.StartCoroutine(this.HackOwnCheck());
+				if (!agent.statusEffects.hasTrait("OperateSecretly"))
+				{
+					base.StartCoroutine(this.HackOwnCheck());
+				}
 				if (agent.gc.percentChance(50))
 				{
 					this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
@@ -1602,7 +1605,7 @@ public class ObjectReal : PlayfieldObject
 		this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect(effectType, particlePosition, 0f).GetComponent<ParticleEffect>();
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, 0f, false);
+			this.objectMultPlayfield.SpawnParticleEffect(effectType, particlePosition, 0f, false, this);
 		}
 	}
 

@@ -1325,8 +1325,17 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
-				SteamMatchmaking.LeaveLobby(this.myLobby);
-				this.myLobby = CSteamID.Nil;
+				try
+				{
+					if (SteamManager.Initialized)
+					{
+						SteamMatchmaking.LeaveLobby(this.myLobby);
+						this.myLobby = CSteamID.Nil;
+					}
+				}
+				catch
+				{
+				}
 			}
 		}
 		catch
@@ -1346,8 +1355,17 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			else if (managerIsHost)
 			{
-				SteamMatchmaking.LeaveLobby(this.myLobby);
-				this.myLobby = CSteamID.Nil;
+				try
+				{
+					if (SteamManager.Initialized)
+					{
+						SteamMatchmaking.LeaveLobby(this.myLobby);
+						this.myLobby = CSteamID.Nil;
+					}
+				}
+				catch
+				{
+				}
 			}
 			if (this.gc.consoleVersion)
 			{

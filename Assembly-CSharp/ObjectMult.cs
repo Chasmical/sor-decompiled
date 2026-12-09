@@ -196,6 +196,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private bool destroyingWallsBurntDown;
 
+	private bool destroyingWallsMakeNoise;
+
+	private Agent destroyingWallsAgentBody;
+
 	private List<Vector2> destroyingWallsPos = new List<Vector2>();
 
 	private List<Vector2> destroyingWallsObjectPos = new List<Vector2>();
@@ -276,6 +280,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcAttackProjectilePos;
 
+	private static int kRpcRpcStartedFireGhostBlaster;
+
 	private static int kCmdCmdAttackProjectilePosMore;
 
 	private static int kRpcRpcAttackProjectilePosMore;
@@ -341,6 +347,10 @@ public class ObjectMult : NetworkBehaviour
 	private static int kCmdCmdAgentJumpBattle;
 
 	private static int kRpcRpcAgentJump;
+
+	private static int kCmdCmdGoUnderwater;
+
+	private static int kCmdCmdLandOnLand;
 
 	private static int kCmdCmdKnockBack;
 
@@ -421,6 +431,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kCmdCmdTakeItemFromChest;
 
 	private static int kRpcRpcTakeItemFromChest;
+
+	private static int kRpcRpcMakeChestNonInteractable;
 
 	private static int kCmdCmdTakeItemFromShop;
 
@@ -511,6 +523,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kCmdCmdHideGun;
 
 	private static int kRpcRpcHideGun;
+
+	private static int kRpcRpcDestroyExtraLight;
 
 	private static int kCmdCmdChangeHealth;
 
@@ -641,6 +655,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kRpcRpcSay;
 
 	private static int kRpcRpcSayDialogue;
+
+	private static int kCmdCmdSayDialogue;
 
 	private static int kCmdCmdSendChatAnnouncement;
 
@@ -1054,21 +1070,26 @@ public class ObjectMult : NetworkBehaviour
 
 	public void MultAttackMelee(PlayfieldObject aimObject, bool specialAbility)
 	{
+		this.MultAttackMelee(aimObject, specialAbility, false);
+	}
+
+	public void MultAttackMelee(PlayfieldObject aimObject, bool specialAbility, bool specialLunge)
+	{
 		if (this.gc.multiplayerMode)
 		{
 			if (aimObject != null)
 			{
 				if (this.gc.serverPlayer)
 				{
-					this.CallRpcAttackMeleeObject(aimObject.objectNetID, specialAbility);
+					this.CallRpcAttackMeleeObject(aimObject.objectNetID, specialAbility, specialLunge);
 				}
 				else if (this.agent.localPlayer)
 				{
-					this.CallCmdAttackMeleeObject(aimObject.objectNetID, specialAbility);
+					this.CallCmdAttackMeleeObject(aimObject.objectNetID, specialAbility, specialLunge);
 				}
 				else
 				{
-					this.gc.playerAgent.objectMult.CallCmdNPCAttackMeleeObject(this.agent.objectNetID, aimObject.objectNetID);
+					this.gc.playerAgent.objectMult.CallCmdNPCAttackMeleeObject(this.agent.objectNetID, aimObject.objectNetID, specialLunge);
 				}
 			}
 			else
@@ -1080,21 +1101,21 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.melee.meleeContainer2Tr.localPosition = localPosition;
 				if (this.gc.serverPlayer)
 				{
-					this.CallRpcAttackMeleePos(vector, specialAbility);
+					this.CallRpcAttackMeleePos(vector, specialAbility, specialLunge);
 				}
 				else if (this.agent.localPlayer)
 				{
-					this.CallCmdAttackMeleePos(vector, specialAbility);
+					this.CallCmdAttackMeleePos(vector, specialAbility, specialLunge);
 				}
 				else
 				{
-					this.gc.playerAgent.objectMult.CallCmdNPCAttackMeleePos(this.agent.objectNetID, vector);
+					this.gc.playerAgent.objectMult.CallCmdNPCAttackMeleePos(this.agent.objectNetID, vector, specialLunge);
 				}
 			}
 		}
 	}
 
-	public void AttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	public void AttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility, bool specialLunge)
 	{
 		GameObject gameObject = ClientScene.FindLocalObject(attackObjectID);
 		if (gameObject != null)
@@ -1108,20 +1129,21 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else
 			{
+				this.agent.melee.specialLunge = specialLunge;
 				this.agent.melee.Attack(specialAbility);
 			}
 		}
 	}
 
 	[Command]
-	public void CmdAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	public void CmdAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility, bool specialLunge)
 	{
-		this.AttackMeleeObject(attackObjectID, specialAbility);
-		this.CallRpcAttackMeleeObject(attackObjectID, specialAbility);
+		this.AttackMeleeObject(attackObjectID, specialAbility, specialLunge);
+		this.CallRpcAttackMeleeObject(attackObjectID, specialAbility, specialLunge);
 	}
 
 	[Command]
-	public void CmdNPCAttackMeleeObject(NetworkInstanceId myAgentID, NetworkInstanceId attackObjectID)
+	public void CmdNPCAttackMeleeObject(NetworkInstanceId myAgentID, NetworkInstanceId attackObjectID, bool specialLunge)
 	{
 		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 		if (gameObject != null)
@@ -1129,22 +1151,22 @@ public class ObjectMult : NetworkBehaviour
 			Agent component = gameObject.GetComponent<Agent>();
 			if (!component.dead)
 			{
-				component.objectMult.AttackMeleeObject(attackObjectID, false);
-				component.objectMult.CallRpcAttackMeleeObject(attackObjectID, false);
+				component.objectMult.AttackMeleeObject(attackObjectID, false, specialLunge);
+				component.objectMult.CallRpcAttackMeleeObject(attackObjectID, false, specialLunge);
 			}
 		}
 	}
 
 	[ClientRpc]
-	public void RpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	public void RpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility, bool specialLunge)
 	{
 		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee)
 		{
-			this.AttackMeleeObject(attackObjectID, specialAbility);
+			this.AttackMeleeObject(attackObjectID, specialAbility, specialLunge);
 		}
 	}
 
-	public void AttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	public void AttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
 		this.agent.melee.attackObject = null;
 		this.agent.melee.attackPosition = aimPosition;
@@ -1155,19 +1177,20 @@ public class ObjectMult : NetworkBehaviour
 		}
 		else
 		{
+			this.agent.melee.specialLunge = specialLunge;
 			this.agent.melee.Attack(specialAbility);
 		}
 	}
 
 	[Command]
-	public void CmdAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	public void CmdAttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
-		this.AttackMeleePos(aimPosition, specialAbility);
-		this.CallRpcAttackMeleePos(aimPosition, specialAbility);
+		this.AttackMeleePos(aimPosition, specialAbility, specialLunge);
+		this.CallRpcAttackMeleePos(aimPosition, specialAbility, specialLunge);
 	}
 
 	[Command]
-	public void CmdNPCAttackMeleePos(NetworkInstanceId myAgentID, Vector2 aimPosition)
+	public void CmdNPCAttackMeleePos(NetworkInstanceId myAgentID, Vector2 aimPosition, bool specialLunge)
 	{
 		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 		if (gameObject != null)
@@ -1175,35 +1198,35 @@ public class ObjectMult : NetworkBehaviour
 			Agent component = gameObject.GetComponent<Agent>();
 			if (!component.dead)
 			{
-				component.objectMult.AttackMeleePos(aimPosition, false);
-				component.objectMult.CallRpcAttackMeleePos(aimPosition, false);
+				component.objectMult.AttackMeleePos(aimPosition, false, specialLunge);
+				component.objectMult.CallRpcAttackMeleePos(aimPosition, false, specialLunge);
 			}
 		}
 	}
 
 	[ClientRpc]
-	public void RpcAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	public void RpcAttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
 		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee)
 		{
-			this.AttackMeleePos(aimPosition, specialAbility);
+			this.AttackMeleePos(aimPosition, specialAbility, specialLunge);
 		}
 	}
 
-	public void MultAttackProjectile(PlayfieldObject aimObject, Bullet bullet, bool specialAbility, int NPCAngle)
+	public void MultAttackProjectile(PlayfieldObject aimObject, Bullet bullet, bool specialAbility, bool silenced, int NPCAngle)
 	{
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && this.gc.loadComplete)
 		{
 			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
 			if (aimObject != null && bullet.bulletType != bulletStatus.Rocket)
 			{
 				if (this.gc.serverPlayer)
 				{
-					this.CallRpcAttackProjectileObject(aimObject.objectNetID, specialAbility, bullet.bulletNetID, NPCAngle);
+					this.CallRpcAttackProjectileObject(aimObject.objectNetID, specialAbility, silenced, bullet.bulletNetID, NPCAngle);
 				}
 				else
 				{
-					this.CallCmdAttackProjectileObject(aimObject.objectNetID, specialAbility, bullet.bulletNetID);
+					this.CallCmdAttackProjectileObject(aimObject.objectNetID, specialAbility, silenced, bullet.bulletNetID);
 				}
 			}
 			else
@@ -1215,19 +1238,19 @@ public class ObjectMult : NetworkBehaviour
 				bullet.dirHelper.localPosition = localPosition;
 				if (this.gc.serverPlayer)
 				{
-					this.CallRpcAttackProjectilePos(vector, specialAbility, bullet.bulletNetID);
+					this.CallRpcAttackProjectilePos(vector, specialAbility, silenced, bullet.bulletNetID);
 				}
 				else
 				{
-					this.CallCmdAttackProjectilePos(vector, specialAbility, bullet.bulletNetID);
+					this.CallCmdAttackProjectilePos(vector, specialAbility, silenced, bullet.bulletNetID);
 				}
 			}
 		}
 	}
 
-	public void MultAttackProjectileMore(PlayfieldObject aimObject, List<Bullet> bulletList, bool specialAbility)
+	public void MultAttackProjectileMore(PlayfieldObject aimObject, List<Bullet> bulletList, bool specialAbility, bool silenced)
 	{
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && this.gc.loadComplete)
 		{
 			int num = 3;
 			int[] array = new int[num];
@@ -1246,16 +1269,16 @@ public class ObjectMult : NetworkBehaviour
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.CallRpcAttackProjectilePosMore(array2, specialAbility, array);
+				this.CallRpcAttackProjectilePosMore(array2, specialAbility, silenced, array);
 			}
 			else
 			{
-				this.CallCmdAttackProjectilePosMore(array2, specialAbility, array);
+				this.CallCmdAttackProjectilePosMore(array2, specialAbility, silenced, array);
 			}
 		}
 	}
 
-	public void AttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID, int NPCAngle)
+	public void AttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, bool silenced, int bulletNetID, int NPCAngle)
 	{
 		GameObject gameObject = ClientScene.FindLocalObject(attackObjectID);
 		if (gameObject != null)
@@ -1263,30 +1286,30 @@ public class ObjectMult : NetworkBehaviour
 			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
 			this.agent.melee.attackObject = component;
 			this.agent.gun.clientNPCAngle = NPCAngle;
-			this.agent.gun.Shoot(specialAbility, bulletNetID);
+			this.agent.gun.Shoot(specialAbility, silenced, bulletNetID);
 			this.agent.gun.holdAttackAimPoint = component.tr.position;
 			this.agent.gun.clientNPCAngle = 0;
 		}
 	}
 
 	[Command]
-	public void CmdAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID)
+	public void CmdAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		Debug.Log("CmdAttackProjectileObject " + bulletNetID);
-		this.AttackProjectileObject(attackObjectID, specialAbility, bulletNetID, 0);
-		this.CallRpcAttackProjectileObject(attackObjectID, specialAbility, bulletNetID, 0);
+		this.AttackProjectileObject(attackObjectID, specialAbility, silenced, bulletNetID, 0);
+		this.CallRpcAttackProjectileObject(attackObjectID, specialAbility, silenced, bulletNetID, 0);
 	}
 
 	[ClientRpc]
-	public void RpcAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID, int NPCAngle)
+	public void RpcAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, bool silenced, int bulletNetID, int NPCAngle)
 	{
 		if (!base.isLocalPlayer && !this.gc.serverPlayer)
 		{
-			this.AttackProjectileObject(attackObjectID, specialAbility, bulletNetID, NPCAngle);
+			this.AttackProjectileObject(attackObjectID, specialAbility, silenced, bulletNetID, NPCAngle);
 		}
 	}
 
-	public void AttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	public void AttackProjectilePos(Vector2 aimPosition, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		if (this.gc.debugMode)
 		{
@@ -1302,34 +1325,43 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else if (this.agent.statusEffects.hasSpecialAbility("WaterCannon"))
 			{
-				this.agent.gun.Shoot(specialAbility, bulletNetID);
+				this.agent.gun.Shoot(specialAbility, silenced, bulletNetID);
 			}
 		}
 		else
 		{
-			this.agent.gun.Shoot(specialAbility, bulletNetID);
+			this.agent.gun.Shoot(specialAbility, silenced, bulletNetID);
 		}
 		this.agent.gun.holdAttackAimPoint = aimPosition;
 	}
 
 	[Command]
-	public void CmdAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	public void CmdAttackProjectilePos(Vector2 aimPosition, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		Debug.Log("CmdAttackProjectilePos " + bulletNetID);
-		this.AttackProjectilePos(aimPosition, specialAbility, bulletNetID);
-		this.CallRpcAttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+		this.AttackProjectilePos(aimPosition, specialAbility, silenced, bulletNetID);
+		this.CallRpcAttackProjectilePos(aimPosition, specialAbility, silenced, bulletNetID);
 	}
 
 	[ClientRpc]
-	public void RpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	public void RpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		if (!base.isLocalPlayer && !this.gc.serverPlayer)
 		{
-			this.AttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+			this.AttackProjectilePos(aimPosition, specialAbility, silenced, bulletNetID);
 		}
 	}
 
-	public void AttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	[ClientRpc]
+	public void RpcStartedFireGhostBlaster()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.agent.StartCoroutine(this.agent.StartedFire(bulletStatus.GhostBlaster));
+		}
+	}
+
+	public void AttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, int[] bulletNetID)
 	{
 		if (this.gc.debugMode)
 		{
@@ -1343,26 +1375,26 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (!specialAbility)
 		{
-			this.agent.gun.Shoot(specialAbility);
+			this.agent.gun.Shoot(specialAbility, silenced);
 		}
 		this.agent.gun.bulletNetIDList.Clear();
 		this.agent.melee.attackPositionList.Clear();
 	}
 
 	[Command]
-	public void CmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	public void CmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, int[] bulletNetID)
 	{
 		Debug.Log("CmdAttackProjectilePosMore " + bulletNetID[0]);
-		this.AttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
-		this.CallRpcAttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+		this.AttackProjectilePosMore(aimPosition, specialAbility, silenced, bulletNetID);
+		this.CallRpcAttackProjectilePosMore(aimPosition, specialAbility, silenced, bulletNetID);
 	}
 
 	[ClientRpc]
-	public void RpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	public void RpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, int[] bulletNetID)
 	{
 		if (!base.isLocalPlayer && !this.gc.serverPlayer)
 		{
-			this.AttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+			this.AttackProjectilePosMore(aimPosition, specialAbility, silenced, bulletNetID);
 		}
 	}
 
@@ -1998,6 +2030,18 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
+	public void CmdGoUnderwater()
+	{
+		this.agent.NetworkunderWater = true;
+	}
+
+	[Command]
+	public void CmdLandOnLand()
+	{
+		this.agent.NetworkunderWater = false;
+	}
+
+	[Command]
 	public void CmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
@@ -2279,6 +2323,10 @@ public class ObjectMult : NetworkBehaviour
 					}
 					component.Interact(this.agent);
 					this.agent.interactionHelper.AfterInteract(component);
+				}
+				else if (component.immediateInteractions)
+				{
+					this.CallCmdStopInteract(myNetID);
 				}
 			}
 			else
@@ -3031,34 +3079,30 @@ public class ObjectMult : NetworkBehaviour
 	[ClientRpc]
 	public void RpcStopSpecialAbility(string myAction)
 	{
-		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		if (!this.gc.serverPlayer && this.agent.localPlayer && myAction != null)
 		{
-			Debug.LogError("Stop Special Ability: " + myAction);
-			if (myAction != null)
+			if (!(myAction == "Bite"))
 			{
-				if (!(myAction == "Bite"))
+				if (!(myAction == "Cannibalize"))
 				{
-					if (!(myAction == "Cannibalize"))
+					if (!(myAction == "Arrest"))
 					{
-						if (!(myAction == "Arrest"))
-						{
-							if (myAction == "Enslave")
-							{
-								this.agent.StartCoroutine(this.agent.ServerSaysStopOperating());
-								this.agent.SetArrestingAgent(null);
-							}
-						}
-						else
+						if (myAction == "Enslave")
 						{
 							this.agent.StartCoroutine(this.agent.ServerSaysStopOperating());
 							this.agent.SetArrestingAgent(null);
 						}
 					}
+					else
+					{
+						this.agent.StartCoroutine(this.agent.ServerSaysStopOperating());
+						this.agent.SetArrestingAgent(null);
+					}
 				}
-				else
-				{
-					this.agent.SetBitingAgent(null);
-				}
+			}
+			else
+			{
+				this.agent.SetBitingAgent(null);
 			}
 		}
 	}
@@ -3439,6 +3483,23 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	[ClientRpc]
+	public void RpcMakeChestNonInteractable(NetworkInstanceId chestID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(chestID);
+			if (gameObject != null)
+			{
+				ObjectReal component = gameObject.GetComponent<ObjectReal>();
+				if (component != null)
+				{
+					component.MakeChestNonInteractable();
+				}
+			}
+		}
+	}
+
 	public void TakeItemFromShop(Agent myAgent, string itemName, bool specialDatabase)
 	{
 		if (this.gc.multiplayerMode)
@@ -3566,7 +3627,7 @@ public class ObjectMult : NetworkBehaviour
 
 	public void SpawnExplosion(Explosion myExplosion)
 	{
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && this.gc.loadComplete)
 		{
 			byte b = 0;
 			if (myExplosion.explosionNetID == -1)
@@ -3897,7 +3958,7 @@ public class ObjectMult : NetworkBehaviour
 
 	public void SpawnFire(Fire myFire, Agent fireAgent, Vector2 firePos, GameObject burningObject, bool noObject, bool oilFire, bool neverGoOut)
 	{
-		if (this.gc.multiplayerMode)
+		if (this.gc.multiplayerMode && this.gc.loadComplete)
 		{
 			int num = global::UnityEngine.Random.Range(0, 10000);
 			if (myFire != null)
@@ -4264,13 +4325,13 @@ public class ObjectMult : NetworkBehaviour
 			}
 			if (this.agent.localPlayer)
 			{
-				this.CallCmdAddTraitsPlayerStart(array);
+				this.CallCmdAddTraitsPlayerStart(array, this.agent.strengthStatMod, this.agent.enduranceStatMod, this.agent.accuracyStatMod, this.agent.speedStatMod);
 			}
 		}
 	}
 
 	[Command]
-	public void CmdAddTraitsPlayerStart(string[] traitArray)
+	public void CmdAddTraitsPlayerStart(string[] traitArray, int strength, int endurance, int accuracy, int speed)
 	{
 		for (int i = 0; i < traitArray.Length; i++)
 		{
@@ -4279,6 +4340,10 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.statusEffects.AddTrait(traitArray[i]);
 			}
 		}
+		this.agent.strengthStatMod = strength;
+		this.agent.enduranceStatMod = endurance;
+		this.agent.accuracyStatMod = accuracy;
+		this.agent.speedStatMod = speed;
 	}
 
 	public void AddItem(InvItem invItem, int fromClientOrServer)
@@ -4762,11 +4827,11 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
-	public void EquipItem(InvItem invItem)
+	public void EquipItem(InvItem invItem, bool sfx)
 	{
 		if (this.gc.multiplayerMode)
 		{
-			this.equipSfx = true;
+			this.equipSfx = sfx;
 			if (!this.gc.loadComplete)
 			{
 				this.equipSfx = false;
@@ -5042,6 +5107,15 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
 			this.agent.gun.HideGun();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcDestroyExtraLight()
+	{
+		if (!this.gc.serverPlayer && this.agent.extraLight != null)
+		{
+			global::UnityEngine.Object.Destroy(this.agent.extraLight);
 		}
 	}
 
@@ -6387,7 +6461,7 @@ public class ObjectMult : NetworkBehaviour
 		yield break;
 	}
 
-	public void DestroyWall(Vector2 wallPos, Vector3 objectPos, bool burntDown)
+	public void DestroyWall(Vector2 wallPos, Vector3 objectPos, bool burntDown, bool makeNoise, Agent agentBody)
 	{
 		if (!this.destroyingWallsEndOfFrame)
 		{
@@ -6397,6 +6471,8 @@ public class ObjectMult : NetworkBehaviour
 		this.destroyingWallsPos.Add(wallPos);
 		this.destroyingWallsObjectPos.Add(objectPos);
 		this.destroyingWallsBurntDown = burntDown;
+		this.destroyingWallsMakeNoise = makeNoise;
+		this.destroyingWallsAgentBody = agentBody;
 	}
 
 	private IEnumerator DestroyWallsEndOfFrame()
@@ -6410,38 +6486,57 @@ public class ObjectMult : NetworkBehaviour
 			destroyingWallsPosArray[i] = this.destroyingWallsPos[i];
 			destroyingWallsObjectPosArray[i] = this.destroyingWallsObjectPos[i];
 		}
+		NetworkInstanceId agentBodyID = NetworkInstanceId.Invalid;
+		if (this.destroyingWallsAgentBody != null)
+		{
+			agentBodyID = this.destroyingWallsAgentBody.objectNetID;
+		}
 		if (this.gc.serverPlayer)
 		{
-			this.CallRpcDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown);
+			this.CallRpcDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown, this.destroyingWallsMakeNoise, agentBodyID);
 		}
 		else
 		{
-			this.CallCmdDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown);
+			this.CallCmdDestroyWall(destroyingWallsPosArray, destroyingWallsObjectPosArray, this.destroyingWallsBurntDown, this.destroyingWallsMakeNoise, agentBodyID);
 		}
 		this.destroyingWallsEndOfFrame = false;
 		this.destroyingWallsBurntDown = false;
+		this.destroyingWallsMakeNoise = false;
+		this.destroyingWallsAgentBody = null;
 		this.destroyingWallsPos.Clear();
 		this.destroyingWallsObjectPos.Clear();
 		yield break;
 	}
 
 	[Command]
-	public void CmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	public void CmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown, bool makeNoise, NetworkInstanceId myAgentID)
 	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		Agent agent = null;
+		if (gameObject != null)
+		{
+			agent = gameObject.GetComponent<Agent>();
+		}
 		for (int i = 0; i < wallPos.Length; i++)
 		{
-			this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown);
+			this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], true, this.agent, burntDown, makeNoise, true, agent);
 		}
 	}
 
 	[ClientRpc]
-	public void RpcDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	public void RpcDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown, bool makeNoise, NetworkInstanceId myAgentID)
 	{
 		if (!this.gc.serverPlayer)
 		{
+			GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+			Agent agent = null;
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+			}
 			for (int i = 0; i < wallPos.Length; i++)
 			{
-				this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown);
+				this.gc.tileInfo.DestroyWallTileAtPosition(wallPos[i].x, wallPos[i].y, objectPos[i], false, null, burntDown, makeNoise, true, agent);
 			}
 		}
 	}
@@ -6526,11 +6621,25 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcSayDialogue(string type, bool importantText)
+	public void RpcSayDialogue(string type, bool importantText, NetworkInstanceId myNetID)
 	{
-		if (!this.gc.serverPlayer)
+		if (!this.gc.serverPlayer && myNetID != this.gc.playerAgent.objectNetID)
 		{
-			this.agent.SayDialogue(type, importantText);
+			this.agent.SayDialogue(type, importantText, myNetID);
+		}
+	}
+
+	[Command]
+	public void CmdSayDialogue(string type, bool importantText, NetworkInstanceId agentNetID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(agentNetID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (component != null)
+			{
+				component.SayDialogue(type, importantText, this.agent.objectNetID);
+			}
 		}
 	}
 
@@ -7397,7 +7506,7 @@ public class ObjectMult : NetworkBehaviour
 		});
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatMessage");
 		this.gc.chatLog.AddChatlogText(text, flag);
-		if (!this.gc.ending.enabled)
+		if (!this.gc.ending.enabled && !this.agent.objectMultExtra.notReadyToEnterLevel)
 		{
 			this.agent.Say(myMessage);
 		}
@@ -8972,7 +9081,7 @@ public class ObjectMult : NetworkBehaviour
 			base.StartCoroutine(this.RetrieveGameState2(gameState));
 			for (int i = 0; i < destroyedWallArray.Length; i++)
 			{
-				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false);
+				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false, false, true, null);
 			}
 			for (int j = 0; j < lakeArray.Length; j++)
 			{
@@ -9078,7 +9187,7 @@ public class ObjectMult : NetworkBehaviour
 			base.StartCoroutine(this.RetrieveGameState2(gameState));
 			for (int i = 0; i < destroyedWallArray.Length; i++)
 			{
-				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false);
+				this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false, false, true, null);
 			}
 			for (int j = 0; j < lakeArray.Length; j++)
 			{
@@ -9171,13 +9280,16 @@ public class ObjectMult : NetworkBehaviour
 				yield return null;
 			}
 			Debug.Log("RetrieveLoadLevelStuff5 (2) - ");
-			for (int i = 0; i < simpleObjectArray.Length; i++)
+			if (!this.gc.clientControlling)
 			{
-				this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[i]);
-			}
-			for (int j = 0; j < simpleObjectPositionArray.Length; j++)
-			{
-				this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[j]);
+				for (int i = 0; i < simpleObjectArray.Length; i++)
+				{
+					this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[i]);
+				}
+				for (int j = 0; j < simpleObjectPositionArray.Length; j++)
+				{
+					this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[j]);
+				}
 			}
 			for (int k = 0; k < bushShakingArray.Length; k++)
 			{
@@ -10334,7 +10446,7 @@ public class ObjectMult : NetworkBehaviour
 					{
 						array[i] = this.gc.sessionDataBig.customData1.traits[i];
 					}
-					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array, null);
+					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array, null, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed);
 				}
 				else
 				{
@@ -10350,11 +10462,11 @@ public class ObjectMult : NetworkBehaviour
 				}
 				if (!this.gc.mainGUI.doingInitialCharacterSelect)
 				{
-					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, null);
+					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, null, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed);
 				}
 				else
 				{
-					this.CallCmdCharacterSelectedInitialCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2);
+					this.CallCmdCharacterSelectedInitialCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, this.gc.sessionDataBig.customData1.strength, this.gc.sessionDataBig.customData1.endurance, this.gc.sessionDataBig.customData1.accuracy, this.gc.sessionDataBig.customData1.speed);
 				}
 			}
 			else if (!this.gc.mainGUI.doingInitialCharacterSelect)
@@ -10383,7 +10495,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (this.agent.agentName == "Custom")
 		{
-			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array2);
+			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array2, this.gc.sessionData.customCharacterData[playerColor].strength, this.gc.sessionData.customCharacterData[playerColor].endurance, this.gc.sessionData.customCharacterData[playerColor].accuracy, this.gc.sessionData.customCharacterData[playerColor].speed);
 		}
 		else
 		{
@@ -10396,7 +10508,10 @@ public class ObjectMult : NetworkBehaviour
 	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, bool superSpecial)
 	{
 		Debug.Log(string.Concat(new object[] { "CmdLoadSavedClient: ", characterName, " - ", traitArray.Length, " - ", statusEffectArray.Length }));
-		this.agent.multNextCharacter = characterName;
+		if (!this.gc.mainGUI.questNotification.gameIsOver)
+		{
+			this.agent.multNextCharacter = characterName;
+		}
 		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
 		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = superSpecial;
 		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray);
@@ -10434,13 +10549,13 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
+	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed);
 		}
 	}
 
@@ -10456,12 +10571,12 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
+	public void CmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, null);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, null, strength, endurance, accuracy, speed);
 		}
 	}
 
@@ -10490,7 +10605,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
+	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (characterName == string.Empty)
 		{
@@ -10517,6 +10632,10 @@ public class ObjectMult : NetworkBehaviour
 		this.agent.customCharacterData.eyesColorName = eyesColorName;
 		this.agent.customCharacterData.startingHeadPiece = startingHeadPiece;
 		this.agent.customCharacterData.exceededPoints = exceededPoints;
+		this.agent.customCharacterData.strength = strength;
+		this.agent.customCharacterData.endurance = endurance;
+		this.agent.customCharacterData.accuracy = accuracy;
+		this.agent.customCharacterData.speed = speed;
 		if (this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.ExceedCheckLate());
@@ -10789,8 +10908,15 @@ public class ObjectMult : NetworkBehaviour
 		this.agent.agentHitboxScript.prevDir = string.Empty;
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		this.gc.audioHandler.Play(this.agent, "Spawn");
+		this.agent.SetBrainActive(true);
+		this.agent.AgentOnCamera();
+		this.agent.AgentLateUpdate();
 		this.agent.objectMultExtra.NetworknotReadyToEnterLevel = false;
 		this.agent.readyToEnterLevel = true;
+		this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
+		this.agent.agentHitboxScript.MustRefresh();
+		this.agent.objectSprite.agentColorDirty = true;
+		this.agent.objectSprite.SetRenderer("Off");
 		yield break;
 	}
 
@@ -10927,6 +11053,10 @@ public class ObjectMult : NetworkBehaviour
 			}
 			agent.stopTime = true;
 			agent.fakeDead = false;
+		}
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			this.gc.playerAgentList[j].multNextCharacter = string.Empty;
 		}
 		base.StartCoroutine(this.gc.mainGUI.questNotification.Dead());
 		this.allDead = true;
@@ -11474,6 +11604,10 @@ public class ObjectMult : NetworkBehaviour
 				{
 					this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
 				}
+				this.agent.customCharacterData.strength = this.agent.strengthStatMod;
+				this.agent.customCharacterData.endurance = this.agent.enduranceStatMod;
+				this.agent.customCharacterData.accuracy = this.agent.accuracyStatMod;
+				this.agent.customCharacterData.speed = this.agent.speedStatMod;
 				foreach (Trait trait in this.agent.statusEffects.TraitList)
 				{
 					if (!this.agent.customCharacterData.traits.Contains(trait.traitName))
@@ -11915,7 +12049,7 @@ public class ObjectMult : NetworkBehaviour
 					{
 						if (this.agent.opponent != null)
 						{
-							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch)
+							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible)
 							{
 								this.agent.combat.NetworkmeleeOpponentNum = this.agent.opponent.playerColor;
 								if (!this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoalCode == goalType.Battle)
@@ -12081,13 +12215,13 @@ public class ObjectMult : NetworkBehaviour
 				{
 					if (this.agent.inventory.equippedWeapon.invItemName != this.equippedWeapon && this.equippedWeapon != string.Empty && this.equippedWeapon != null)
 					{
-						this.EquipItem2(this.equippedWeapon, null, string.Empty, NetworkInstanceId.Invalid, true);
+						this.EquipItem2(this.equippedWeapon, null, string.Empty, NetworkInstanceId.Invalid, false);
 					}
 					if (this.agent.inventory.equippedArmor == null)
 					{
 						if (this.equippedArmor != string.Empty && this.equippedArmor != null)
 						{
-							this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, true);
+							this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, false);
 						}
 					}
 					else if (this.equippedArmor == string.Empty || this.equippedArmor == null)
@@ -12096,13 +12230,13 @@ public class ObjectMult : NetworkBehaviour
 					}
 					else if (this.agent.inventory.equippedArmor.invItemName != this.equippedArmor && this.equippedArmor != string.Empty && this.equippedArmor != null)
 					{
-						this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, true);
+						this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, false);
 					}
 					if (this.agent.inventory.equippedArmorHead == null)
 					{
 						if (this.equippedArmorHead != string.Empty && this.equippedArmorHead != null)
 						{
-							this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, true);
+							this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, false);
 						}
 					}
 					else if (this.equippedArmorHead == string.Empty || this.equippedArmorHead == null)
@@ -12111,7 +12245,7 @@ public class ObjectMult : NetworkBehaviour
 					}
 					else if (this.agent.inventory.equippedArmorHead.invItemName != this.equippedArmorHead && this.equippedArmorHead != string.Empty && this.equippedArmorHead != null)
 					{
-						this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, true);
+						this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, false);
 					}
 					if (this.opponentID != this.previousOpponentID)
 					{
@@ -12249,6 +12383,15 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
 							}
 						}
+						if (this.agent.inventory.startingHeadPiece != this.objectMultExtra.startingHeadPiece)
+						{
+							this.agent.inventory.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
+							if (this.agent.agentName == "Custom")
+							{
+								this.agent.customCharacterData.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
+							}
+							this.agent.inventory.AddStartingHeadPiece(this.agent.inventory.startingHeadPiece);
+						}
 						if (this.agent.agentName == "Custom")
 						{
 							if (this.agent.customCharacterData.bodyColorName != this.objectMultExtra.bodyColor)
@@ -12320,6 +12463,10 @@ public class ObjectMult : NetworkBehaviour
 									{
 										this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
 									}
+									this.agent.customCharacterData.strength = this.agent.strengthStatMod;
+									this.agent.customCharacterData.endurance = this.agent.enduranceStatMod;
+									this.agent.customCharacterData.accuracy = this.agent.accuracyStatMod;
+									this.agent.customCharacterData.speed = this.agent.speedStatMod;
 									foreach (Trait trait in this.agent.statusEffects.TraitList)
 									{
 										if (!this.agent.customCharacterData.traits.Contains(trait.traitName))
@@ -12807,7 +12954,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAttackMeleeObject called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAttackMeleeObject(reader.ReadNetworkId(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdAttackMeleeObject(reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdNPCAttackMeleeObject(NetworkBehaviour obj, NetworkReader reader)
@@ -12817,7 +12964,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdNPCAttackMeleeObject called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdNPCAttackMeleeObject(reader.ReadNetworkId(), reader.ReadNetworkId());
+		((ObjectMult)obj).CmdNPCAttackMeleeObject(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdAttackMeleePos(NetworkBehaviour obj, NetworkReader reader)
@@ -12827,7 +12974,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAttackMeleePos called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAttackMeleePos(reader.ReadVector2(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdAttackMeleePos(reader.ReadVector2(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdNPCAttackMeleePos(NetworkBehaviour obj, NetworkReader reader)
@@ -12837,7 +12984,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdNPCAttackMeleePos called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdNPCAttackMeleePos(reader.ReadNetworkId(), reader.ReadVector2());
+		((ObjectMult)obj).CmdNPCAttackMeleePos(reader.ReadNetworkId(), reader.ReadVector2(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdAttackProjectileObject(NetworkBehaviour obj, NetworkReader reader)
@@ -12847,7 +12994,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAttackProjectileObject called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAttackProjectileObject(reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdAttackProjectileObject(reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdAttackProjectilePos(NetworkBehaviour obj, NetworkReader reader)
@@ -12857,7 +13004,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAttackProjectilePos called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdAttackProjectilePosMore(NetworkBehaviour obj, NetworkReader reader)
@@ -12867,7 +13014,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAttackProjectilePosMore called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAttackProjectilePosMore(GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+		((ObjectMult)obj).CmdAttackProjectilePosMore(GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
 	}
 
 	protected static void InvokeCmdCmdStopHoldAttack(NetworkBehaviour obj, NetworkReader reader)
@@ -13088,6 +13235,26 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdAgentJumpBattle(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdGoUnderwater(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdGoUnderwater called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdGoUnderwater();
+	}
+
+	protected static void InvokeCmdCmdLandOnLand(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdLandOnLand called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdLandOnLand();
 	}
 
 	protected static void InvokeCmdCmdKnockBack(NetworkBehaviour obj, NetworkReader reader)
@@ -13427,7 +13594,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdAddTraitsPlayerStart called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAddTraitsPlayerStart(GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).CmdAddTraitsPlayerStart(GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdAddItem(NetworkBehaviour obj, NetworkReader reader)
@@ -13897,7 +14064,17 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdDestroyWall called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean());
+		((ObjectMult)obj).CmdDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdSayDialogue(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSayDialogue called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSayDialogue(reader.ReadString(), reader.ReadBoolean(), reader.ReadNetworkId());
 	}
 
 	protected static void InvokeCmdCmdSendChatAnnouncement(NetworkBehaviour obj, NetworkReader reader)
@@ -14137,7 +14314,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelectedCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdCharacterSelectedInitial(NetworkBehaviour obj, NetworkReader reader)
@@ -14157,7 +14334,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelectedInitialCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedInitialCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).CmdCharacterSelectedInitialCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdForceShowCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
@@ -14443,7 +14620,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdProvideInfluenceAngleToServer");
 	}
 
-	public void CallCmdAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	public void CallCmdAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility, bool specialLunge)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14452,7 +14629,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAttackMeleeObject(attackObjectID, specialAbility);
+			this.CmdAttackMeleeObject(attackObjectID, specialAbility, specialLunge);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14462,10 +14639,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(attackObjectID);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(specialLunge);
 		base.SendCommandInternal(networkWriter, 0, "CmdAttackMeleeObject");
 	}
 
-	public void CallCmdNPCAttackMeleeObject(NetworkInstanceId myAgentID, NetworkInstanceId attackObjectID)
+	public void CallCmdNPCAttackMeleeObject(NetworkInstanceId myAgentID, NetworkInstanceId attackObjectID, bool specialLunge)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14474,7 +14652,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdNPCAttackMeleeObject(myAgentID, attackObjectID);
+			this.CmdNPCAttackMeleeObject(myAgentID, attackObjectID, specialLunge);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14484,10 +14662,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myAgentID);
 		networkWriter.Write(attackObjectID);
+		networkWriter.Write(specialLunge);
 		base.SendCommandInternal(networkWriter, 0, "CmdNPCAttackMeleeObject");
 	}
 
-	public void CallCmdAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	public void CallCmdAttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14496,7 +14675,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAttackMeleePos(aimPosition, specialAbility);
+			this.CmdAttackMeleePos(aimPosition, specialAbility, specialLunge);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14506,10 +14685,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(aimPosition);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(specialLunge);
 		base.SendCommandInternal(networkWriter, 0, "CmdAttackMeleePos");
 	}
 
-	public void CallCmdNPCAttackMeleePos(NetworkInstanceId myAgentID, Vector2 aimPosition)
+	public void CallCmdNPCAttackMeleePos(NetworkInstanceId myAgentID, Vector2 aimPosition, bool specialLunge)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14518,7 +14698,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdNPCAttackMeleePos(myAgentID, aimPosition);
+			this.CmdNPCAttackMeleePos(myAgentID, aimPosition, specialLunge);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14528,10 +14708,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myAgentID);
 		networkWriter.Write(aimPosition);
+		networkWriter.Write(specialLunge);
 		base.SendCommandInternal(networkWriter, 0, "CmdNPCAttackMeleePos");
 	}
 
-	public void CallCmdAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID)
+	public void CallCmdAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14540,7 +14721,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAttackProjectileObject(attackObjectID, specialAbility, bulletNetID);
+			this.CmdAttackProjectileObject(attackObjectID, specialAbility, silenced, bulletNetID);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14550,11 +14731,12 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(attackObjectID);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
 		networkWriter.WritePackedUInt32((uint)bulletNetID);
 		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectileObject");
 	}
 
-	public void CallCmdAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	public void CallCmdAttackProjectilePos(Vector2 aimPosition, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14563,7 +14745,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAttackProjectilePos(aimPosition, specialAbility, bulletNetID);
+			this.CmdAttackProjectilePos(aimPosition, specialAbility, silenced, bulletNetID);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14573,11 +14755,12 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(aimPosition);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
 		networkWriter.WritePackedUInt32((uint)bulletNetID);
 		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectilePos");
 	}
 
-	public void CallCmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	public void CallCmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, int[] bulletNetID)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14586,7 +14769,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAttackProjectilePosMore(aimPosition, specialAbility, bulletNetID);
+			this.CmdAttackProjectilePosMore(aimPosition, specialAbility, silenced, bulletNetID);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14596,6 +14779,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, aimPosition);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, bulletNetID);
 		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectilePosMore");
 	}
@@ -15092,6 +15276,46 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myAgentID);
 		base.SendCommandInternal(networkWriter, 0, "CmdAgentJumpBattle");
+	}
+
+	public void CallCmdGoUnderwater()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdGoUnderwater called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdGoUnderwater();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdGoUnderwater);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdGoUnderwater");
+	}
+
+	public void CallCmdLandOnLand()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdLandOnLand called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdLandOnLand();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdLandOnLand);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdLandOnLand");
 	}
 
 	public void CallCmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
@@ -15823,7 +16047,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdAddItemsPlayerStart");
 	}
 
-	public void CallCmdAddTraitsPlayerStart(string[] traitArray)
+	public void CallCmdAddTraitsPlayerStart(string[] traitArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (!NetworkClient.active)
 		{
@@ -15832,7 +16056,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdAddTraitsPlayerStart(traitArray);
+			this.CmdAddTraitsPlayerStart(traitArray, strength, endurance, accuracy, speed);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -15841,6 +16065,10 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddTraitsPlayerStart);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		networkWriter.WritePackedUInt32((uint)strength);
+		networkWriter.WritePackedUInt32((uint)endurance);
+		networkWriter.WritePackedUInt32((uint)accuracy);
+		networkWriter.WritePackedUInt32((uint)speed);
 		base.SendCommandInternal(networkWriter, 0, "CmdAddTraitsPlayerStart");
 	}
 
@@ -16928,7 +17156,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdRetrieveUsedChunks");
 	}
 
-	public void CallCmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	public void CallCmdDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown, bool makeNoise, NetworkInstanceId myAgentID)
 	{
 		if (!NetworkClient.active)
 		{
@@ -16937,7 +17165,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdDestroyWall(wallPos, objectPos, burntDown);
+			this.CmdDestroyWall(wallPos, objectPos, burntDown, makeNoise, myAgentID);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -16948,7 +17176,32 @@ public class ObjectMult : NetworkBehaviour
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, wallPos);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, objectPos);
 		networkWriter.Write(burntDown);
+		networkWriter.Write(makeNoise);
+		networkWriter.Write(myAgentID);
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyWall");
+	}
+
+	public void CallCmdSayDialogue(string type, bool importantText, NetworkInstanceId agentNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSayDialogue called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSayDialogue(type, importantText, agentNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSayDialogue);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(type);
+		networkWriter.Write(importantText);
+		networkWriter.Write(agentNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdSayDialogue");
 	}
 
 	public void CallCmdSendChatAnnouncement(string myMessage, string myMessage2, string myMessage3, int myMessage4)
@@ -17449,7 +17702,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelected");
 	}
 
-	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
+	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (!NetworkClient.active)
 		{
@@ -17458,7 +17711,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray);
+			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray, strength, endurance, accuracy, speed);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -17481,6 +17734,10 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(exceededPoints);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		networkWriter.WritePackedUInt32((uint)strength);
+		networkWriter.WritePackedUInt32((uint)endurance);
+		networkWriter.WritePackedUInt32((uint)accuracy);
+		networkWriter.WritePackedUInt32((uint)speed);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedCustom");
 	}
 
@@ -17506,7 +17763,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitial");
 	}
 
-	public void CallCmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
+	public void CallCmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (!NetworkClient.active)
 		{
@@ -17515,7 +17772,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedInitialCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
+			this.CmdCharacterSelectedInitialCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, strength, endurance, accuracy, speed);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -17537,6 +17794,10 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(startingHeadPiece);
 		networkWriter.Write(exceededPoints);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		networkWriter.WritePackedUInt32((uint)strength);
+		networkWriter.WritePackedUInt32((uint)endurance);
+		networkWriter.WritePackedUInt32((uint)accuracy);
+		networkWriter.WritePackedUInt32((uint)speed);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitialCustom");
 	}
 
@@ -17995,7 +18256,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcAttackMeleeObject called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAttackMeleeObject(reader.ReadNetworkId(), reader.ReadBoolean());
+		((ObjectMult)obj).RpcAttackMeleeObject(reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcAttackMeleePos(NetworkBehaviour obj, NetworkReader reader)
@@ -18005,7 +18266,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcAttackMeleePos called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAttackMeleePos(reader.ReadVector2(), reader.ReadBoolean());
+		((ObjectMult)obj).RpcAttackMeleePos(reader.ReadVector2(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcAttackProjectileObject(NetworkBehaviour obj, NetworkReader reader)
@@ -18015,7 +18276,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcAttackProjectileObject called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAttackProjectileObject(reader.ReadNetworkId(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).RpcAttackProjectileObject(reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcRpcAttackProjectilePos(NetworkBehaviour obj, NetworkReader reader)
@@ -18025,7 +18286,17 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcAttackProjectilePos called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).RpcAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcStartedFireGhostBlaster(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStartedFireGhostBlaster called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStartedFireGhostBlaster();
 	}
 
 	protected static void InvokeRpcRpcAttackProjectilePosMore(NetworkBehaviour obj, NetworkReader reader)
@@ -18035,7 +18306,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcAttackProjectilePosMore called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAttackProjectilePosMore(GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+		((ObjectMult)obj).RpcAttackProjectilePosMore(GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
 	}
 
 	protected static void InvokeRpcRpcStopHoldAttack(NetworkBehaviour obj, NetworkReader reader)
@@ -18308,6 +18579,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcTakeItemFromChest(reader.ReadNetworkId(), reader.ReadString());
 	}
 
+	protected static void InvokeRpcRpcMakeChestNonInteractable(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcMakeChestNonInteractable called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcMakeChestNonInteractable(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeRpcRpcTakeItemFromShop(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18476,6 +18757,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcHideGun();
+	}
+
+	protected static void InvokeRpcRpcDestroyExtraLight(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDestroyExtraLight called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDestroyExtraLight();
 	}
 
 	protected static void InvokeRpcRpcChangePlayerHealthBar(NetworkBehaviour obj, NetworkReader reader)
@@ -18725,7 +19016,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcDestroyWall called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean());
+		((ObjectMult)obj).RpcDestroyWall(GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadNetworkId());
 	}
 
 	protected static void InvokeRpcRpcSpillLiquid(NetworkBehaviour obj, NetworkReader reader)
@@ -18785,7 +19076,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcSayDialogue called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcSayDialogue(reader.ReadString(), reader.ReadBoolean());
+		((ObjectMult)obj).RpcSayDialogue(reader.ReadString(), reader.ReadBoolean(), reader.ReadNetworkId());
 	}
 
 	protected static void InvokeRpcRpcSendChatAnnouncement(NetworkBehaviour obj, NetworkReader reader)
@@ -19175,7 +19466,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcCharacterSelectedCustom called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeRpcRpcCharactersExceed(NetworkBehaviour obj, NetworkReader reader)
@@ -19598,7 +19889,7 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).TargetRetrieveSyringes(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
-	public void CallRpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility)
+	public void CallRpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility, bool specialLunge)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19612,10 +19903,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(attackObjectID);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(specialLunge);
 		this.SendRPCInternal(networkWriter, 0, "RpcAttackMeleeObject");
 	}
 
-	public void CallRpcAttackMeleePos(Vector2 aimPosition, bool specialAbility)
+	public void CallRpcAttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19629,10 +19921,11 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(aimPosition);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(specialLunge);
 		this.SendRPCInternal(networkWriter, 0, "RpcAttackMeleePos");
 	}
 
-	public void CallRpcAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, int bulletNetID, int NPCAngle)
+	public void CallRpcAttackProjectileObject(NetworkInstanceId attackObjectID, bool specialAbility, bool silenced, int bulletNetID, int NPCAngle)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19646,12 +19939,13 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(attackObjectID);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
 		networkWriter.WritePackedUInt32((uint)bulletNetID);
 		networkWriter.WritePackedUInt32((uint)NPCAngle);
 		this.SendRPCInternal(networkWriter, 0, "RpcAttackProjectileObject");
 	}
 
-	public void CallRpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
+	public void CallRpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, bool silenced, int bulletNetID)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19665,11 +19959,27 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(aimPosition);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
 		networkWriter.WritePackedUInt32((uint)bulletNetID);
 		this.SendRPCInternal(networkWriter, 0, "RpcAttackProjectilePos");
 	}
 
-	public void CallRpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
+	public void CallRpcStartedFireGhostBlaster()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStartedFireGhostBlaster called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStartedFireGhostBlaster);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcStartedFireGhostBlaster");
+	}
+
+	public void CallRpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, int[] bulletNetID)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19683,6 +19993,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, aimPosition);
 		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, bulletNetID);
 		this.SendRPCInternal(networkWriter, 0, "RpcAttackProjectilePosMore");
 	}
@@ -20151,6 +20462,22 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcTakeItemFromChest");
 	}
 
+	public void CallRpcMakeChestNonInteractable(NetworkInstanceId chestID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcMakeChestNonInteractable called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcMakeChestNonInteractable);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(chestID);
+		this.SendRPCInternal(networkWriter, 0, "RpcMakeChestNonInteractable");
+	}
+
 	public void CallRpcTakeItemFromShop(NetworkInstanceId agentID, string itemName, bool specialDatabase)
 	{
 		if (!NetworkServer.active)
@@ -20468,6 +20795,21 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcHideGun);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		this.SendRPCInternal(networkWriter, 0, "RpcHideGun");
+	}
+
+	public void CallRpcDestroyExtraLight()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDestroyExtraLight called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyExtraLight);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcDestroyExtraLight");
 	}
 
 	public void CallRpcChangePlayerHealthBar(float myHealth)
@@ -20863,7 +21205,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcFellInHole");
 	}
 
-	public void CallRpcDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown)
+	public void CallRpcDestroyWall(Vector2[] wallPos, Vector2[] objectPos, bool burntDown, bool makeNoise, NetworkInstanceId myAgentID)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20878,6 +21220,8 @@ public class ObjectMult : NetworkBehaviour
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, wallPos);
 		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, objectPos);
 		networkWriter.Write(burntDown);
+		networkWriter.Write(makeNoise);
+		networkWriter.Write(myAgentID);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyWall");
 	}
 
@@ -20964,7 +21308,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSay");
 	}
 
-	public void CallRpcSayDialogue(string type, bool importantText)
+	public void CallRpcSayDialogue(string type, bool importantText, NetworkInstanceId myNetID)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20978,6 +21322,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(type);
 		networkWriter.Write(importantText);
+		networkWriter.Write(myNetID);
 		this.SendRPCInternal(networkWriter, 0, "RpcSayDialogue");
 	}
 
@@ -21600,7 +21945,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelected");
 	}
 
-	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
+	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray, int strength, int endurance, int accuracy, int speed)
 	{
 		if (!NetworkServer.active)
 		{
@@ -21627,6 +21972,10 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(exceededPoints);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		networkWriter.WritePackedUInt32((uint)strength);
+		networkWriter.WritePackedUInt32((uint)endurance);
+		networkWriter.WritePackedUInt32((uint)accuracy);
+		networkWriter.WritePackedUInt32((uint)speed);
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelectedCustom");
 	}
 
@@ -22482,6 +22831,10 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentJump, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentJump));
 		ObjectMult.kCmdCmdAgentJumpBattle = 729994236;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentJumpBattle, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentJumpBattle));
+		ObjectMult.kCmdCmdGoUnderwater = 1497989462;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGoUnderwater, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGoUnderwater));
+		ObjectMult.kCmdCmdLandOnLand = -1048037628;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdLandOnLand, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdLandOnLand));
 		ObjectMult.kCmdCmdKnockBack = 236556588;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdKnockBack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdKnockBack));
 		ObjectMult.kCmdCmdInteract = 1793492677;
@@ -22644,6 +22997,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveUsedChunks, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveUsedChunks));
 		ObjectMult.kCmdCmdDestroyWall = 1015818741;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyWall, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyWall));
+		ObjectMult.kCmdCmdSayDialogue = 797372404;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSayDialogue, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSayDialogue));
 		ObjectMult.kCmdCmdSendChatAnnouncement = -1576958346;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatAnnouncement, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatAnnouncement));
 		ObjectMult.kCmdCmdSendChatMessage = 851477880;
@@ -22748,6 +23103,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackProjectileObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackProjectileObject));
 		ObjectMult.kRpcRpcAttackProjectilePos = 598872766;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackProjectilePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackProjectilePos));
+		ObjectMult.kRpcRpcStartedFireGhostBlaster = 1454896648;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStartedFireGhostBlaster, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStartedFireGhostBlaster));
 		ObjectMult.kRpcRpcAttackProjectilePosMore = 49492787;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAttackProjectilePosMore, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAttackProjectilePosMore));
 		ObjectMult.kRpcRpcStopHoldAttack = -2006381522;
@@ -22804,6 +23161,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeSlaveOwners));
 		ObjectMult.kRpcRpcTakeItemFromChest = 1753011608;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTakeItemFromChest, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTakeItemFromChest));
+		ObjectMult.kRpcRpcMakeChestNonInteractable = -383611345;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcMakeChestNonInteractable, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcMakeChestNonInteractable));
 		ObjectMult.kRpcRpcTakeItemFromShop = -1882636929;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTakeItemFromShop, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTakeItemFromShop));
 		ObjectMult.kRpcRpcTakeItemFromAgent = 1751134620;
@@ -22838,6 +23197,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcIdentifySyringe, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcIdentifySyringe));
 		ObjectMult.kRpcRpcHideGun = 2058771865;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcHideGun));
+		ObjectMult.kRpcRpcDestroyExtraLight = -1044346437;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyExtraLight, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyExtraLight));
 		ObjectMult.kRpcRpcChangePlayerHealthBar = 136970785;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangePlayerHealthBar, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangePlayerHealthBar));
 		ObjectMult.kRpcRpcChangeHealth = -1884904943;

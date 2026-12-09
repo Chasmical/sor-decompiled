@@ -1027,8 +1027,22 @@ public class Movement : MonoBehaviour
 			num = this.tr.eulerAngles.z - 90f;
 		}
 		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
-		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		int num2 = 15;
+		if (this.agent.melee.specialLunge)
+		{
+			num2 = 30;
+			this.SetPhysics("Lunge");
+			base.StartCoroutine(this.LungeAfter());
+		}
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, (float)num2), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+	}
+
+	private IEnumerator LungeAfter()
+	{
+		yield return new WaitForSeconds(0.1f);
+		this.SetPhysics("Normal");
+		yield break;
 	}
 
 	public void BouncyPhysics(float strength)
@@ -1124,18 +1138,26 @@ public class Movement : MonoBehaviour
 			{
 				if (!(physicsType == "Bouncy"))
 				{
-					if (physicsType == "Ice")
+					if (!(physicsType == "Lunge"))
 					{
-						if (this.playfieldObject.playfieldObjectAgent != null)
+						if (physicsType == "Ice")
 						{
-							this.rb.mass = 2.5f;
-							this.rb.drag = 0.7f;
+							if (this.playfieldObject.playfieldObjectAgent != null)
+							{
+								this.rb.mass = 2.5f;
+								this.rb.drag = 0.7f;
+							}
+							else if (this.playfieldObject.playfieldObjectItem != null)
+							{
+								this.rb.mass = 5f;
+								this.rb.drag = 0.35f;
+							}
 						}
-						else if (this.playfieldObject.playfieldObjectItem != null)
-						{
-							this.rb.mass = 5f;
-							this.rb.drag = 0.35f;
-						}
+					}
+					else
+					{
+						this.rb.mass = 1.25f;
+						this.rb.drag = 3.75f;
 					}
 				}
 				else
@@ -1624,7 +1646,7 @@ public class Movement : MonoBehaviour
 			{
 				this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.agent.isPlayer - 1);
 			}
-			this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+			this.gc.audioHandler.StopOnClients(this.agent, "ChargePrepare");
 			this.agent.go.layer = 20;
 			this.agent.wallDestroyDetector.DisableIfPossible();
 			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector());

@@ -169,6 +169,7 @@ public class ProTip : MonoBehaviour
 			this.protipEscTextJ.gameObject.SetActive(true);
 			if (!this.gc.debugMode)
 			{
+				this.protipEscImage.sprite = this.gc.playerControl.buttonBack;
 				this.protipEscImage.gameObject.SetActive(true);
 			}
 		}

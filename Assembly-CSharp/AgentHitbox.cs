@@ -1645,7 +1645,7 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.name != "DummyAgent")
 			{
 				text = this.agent.objectMult.hairColor;
-				goto IL_009E;
+				goto IL_00DE;
 			}
 		}
 		try
@@ -1656,15 +1656,14 @@ public class AgentHitbox : MonoBehaviour
 		{
 			text = "Brown";
 		}
-		this.agent.objectMult.NetworkhairColor = text;
-		IL_009E:
-		this.GetColorFromString(text, "Hair");
-		this.hairColorName = text;
 		if ((this.skinColorChoice == "BlackSkin" || this.skinColorChoice == "LightBlackSkin") && text != "Grey")
 		{
-			this.hairColor = AgentHitbox.black;
-			this.hairColorName = "Black";
+			text = "Black";
 		}
+		this.agent.objectMult.NetworkhairColor = text;
+		IL_00DE:
+		this.GetColorFromString(text, "Hair");
+		this.hairColorName = text;
 		this.facialHairColor = this.hairColor;
 		this.facialHairColorName = this.hairColorName;
 		if (!returnChosenColor)
@@ -2105,6 +2104,10 @@ public class AgentHitbox : MonoBehaviour
 					}
 					this.wholeBodyGo.SetActive(true);
 					this.wholeBodyAnim.speed = 0.5f;
+					if (this.agent.gun.visibleGun != null)
+					{
+						this.agent.gun.HideGun();
+					}
 					this.PlayWholeBodyAnim("Falling");
 				}
 				else if (this.agent.arrested)
@@ -2241,6 +2244,10 @@ public class AgentHitbox : MonoBehaviour
 				this.wholeBodyGo.SetActive(true);
 				this.SetWBSprites();
 				this.wholeBodyAnim.speed = 0.5f;
+				if (this.agent.gun.visibleGun != null)
+				{
+					this.agent.gun.HideGun();
+				}
 				this.PlayWholeBodyAnim("Falling");
 				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 				{
@@ -3375,6 +3382,10 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.agent.isPlayer - 1);
 		}
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.agent.objectMult.CallCmdLandOnLand();
+		}
 		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;
 		this.agent.justGotUp = true;
@@ -3408,6 +3419,10 @@ public class AgentHitbox : MonoBehaviour
 	public void EnterWater()
 	{
 		this.agent.NetworkunderWater = true;
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.agent.objectMult.CallCmdGoUnderwater();
+		}
 		this.agent.depthMask.SetActive(true);
 		this.shadowGO.SetActive(false);
 		this.gc.audioHandler.Play(this.agent, "JumpIntoWater");

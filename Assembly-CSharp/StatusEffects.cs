@@ -151,31 +151,22 @@ public class StatusEffects : MonoBehaviour
 			this.myStatusEffectDisplay = this.gc.nonClickableGUI4.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
 			this.myTraitDisplay = this.gc.nonClickableGUI4.transform.Find("TraitDisplay").GetComponentInChildren<StatusEffectDisplay>();
 		}
-		this.RetrieveStatusEffects();
+		base.StartCoroutine(this.RetrieveStatusEffects());
 	}
 
 	public void RecycleStart()
 	{
-		this.RetrieveStatusEffects();
+		base.StartCoroutine(this.RetrieveStatusEffects());
 	}
 
-	public void RetrieveStatusEffects()
+	public IEnumerator RetrieveStatusEffects()
 	{
-		if (this.agent.name.Contains("Playerr") || this.agent.name.Contains("Madguy"))
+		if (!this.gc.serverPlayer && this.agent.playerColor == 1)
 		{
-			Debug.Log(string.Concat(new object[]
+			while (this.agent.playerColor == 1)
 			{
-				"RetrieveStatusEffects: ",
-				this.agent,
-				" - ",
-				this.agent.playerColor,
-				" - ",
-				this.agent.isPlayer,
-				" - ",
-				this.gc.sessionData.gotData,
-				" - ",
-				this.gc.sessionData.filled[this.agent.playerColor]
-			}));
+				yield return null;
+			}
 		}
 		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this.agent == this.gc.playerAgent)) && this.gc.sessionData.filled[this.agent.playerColor])
 		{
@@ -189,6 +180,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.gc.sessionData.RetrieveStatusEffects(this.agent.npcFromPreviousLevel, this.agent);
 		}
+		yield break;
 	}
 
 	public void ChangeHealth(float healthNum)
@@ -1787,7 +1779,7 @@ public class StatusEffects : MonoBehaviour
 		if (this.agent.objectMult.chargingSpecialCharge)
 		{
 			this.agent.objectMult.chargingSpecialCharge = false;
-			this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+			this.gc.audioHandler.StopOnClients(this.agent, "ChargePrepare");
 		}
 		this.agent.electrocuted = false;
 		if (this.agent.underWater)
@@ -1837,6 +1829,10 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.agent.extraLight != null)
 			{
+				if (this.gc.multiplayerMode && this.gc.serverPlayer)
+				{
+					this.agent.objectMult.CallRpcDestroyExtraLight();
+				}
 				global::UnityEngine.Object.Destroy(this.agent.extraLight);
 			}
 		}
@@ -4441,6 +4437,16 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddTrait(string traitName, bool isStarting)
 	{
+		if (this.agent.agentName == "Custom")
+		{
+			Debug.LogError(string.Concat(new object[]
+			{
+				"HERE: ",
+				this.agent.isPlayer,
+				" - ",
+				traitName
+			}));
+		}
 		bool flag = true;
 		if (this.TraitList == null)
 		{
@@ -4774,8 +4780,25 @@ public class StatusEffects : MonoBehaviour
 				break;
 			}
 			case "Loud":
-				this.agent.loud = true;
+				if (this.gc.levelType != "HomeBase")
+				{
+					this.agent.loud = true;
+				}
 				break;
+			case "MapFilled":
+			{
+				for (int num3 = 0; num3 < this.gc.questMarkerList.Count; num3++)
+				{
+					try
+					{
+						this.gc.questMarkerList[num3].playerSeen = true;
+					}
+					catch
+					{
+					}
+				}
+				break;
+			}
 			case "MoreFollowers":
 				this.RemoveTrait("NoFollowers");
 				break;
@@ -4788,9 +4811,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Naked":
 			{
-				for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
+				for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
 				{
-					Agent agent8 = this.gc.agentList[num3];
+					Agent agent8 = this.gc.agentList[num4];
 					if ((agent8.agentName == "Shopkeeper" || agent8.agentName == "Bartender" || agent8.agentName == "OfficeDrone" || agent8.agentName == "Clerk") && agent8 != this.agent && agent8.relationships.GetRel(this.agent) == "Neutral" && agent8.ownerID > 0 && !agent8.relationships.QuestInvolvement(agent8) && !agent8.transforming)
 					{
 						agent8.relationships.SetStrikes(this.agent, 2);
@@ -4805,9 +4828,9 @@ public class StatusEffects : MonoBehaviour
 			}
 			case "NiceSmelling":
 			{
-				for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
+				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 				{
-					Agent agent9 = this.gc.agentList[num4];
+					Agent agent9 = this.gc.agentList[num5];
 					if (agent9 != this.agent && agent9.relationships.GetRel(this.agent) == "Neutral" && !agent9.inhuman && (agent9.objectMult.modProtectsProperty != 1 || agent9.dontLeavePost))
 					{
 						agent9.relationships.SetRel(this.agent, "Friendly");
@@ -4844,9 +4867,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "Suspicious":
 			{
-				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 				{
-					Agent agent10 = this.gc.agentList[num5];
+					Agent agent10 = this.gc.agentList[num6];
 					if ((agent10.agentName == "Shopkeeper" || agent10.agentName == "Bartender" || agent10.agentName == "OfficeDrone" || agent10.agentName == "Clerk") && agent10 != this.agent && agent10.relationships.GetRel(this.agent) == "Neutral" && agent10.ownerID > 0 && !agent10.relationships.QuestInvolvement(agent10) && !agent10.transforming)
 					{
 						agent10.relationships.SetStrikes(this.agent, 2);
@@ -4858,9 +4881,9 @@ public class StatusEffects : MonoBehaviour
 				this.agent.enforcer = true;
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 					{
-						Agent agent11 = this.gc.agentList[num6];
+						Agent agent11 = this.gc.agentList[num7];
 						if (agent11.agentName == "Cop")
 						{
 							if (agent11 != this.agent && agent11.enforcer && agent11.relationships.GetRelCode(this.agent) != relStatus.Hostile)
@@ -4930,9 +4953,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesCrepes":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
 					{
-						Agent agent12 = this.gc.agentList[num7];
+						Agent agent12 = this.gc.agentList[num8];
 						if (agent12.agentName == "Gangbanger" && agent12 != this.agent && agent12.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent12.relationships.SetRelHate(this.agent, 5);
@@ -4944,9 +4967,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesBlahds":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
+					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 					{
-						Agent agent13 = this.gc.agentList[num8];
+						Agent agent13 = this.gc.agentList[num9];
 						if (agent13.agentName == "GangbangerB" && agent13 != this.agent && agent13.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent13.relationships.SetRelHate(this.agent, 5);
@@ -4958,9 +4981,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesScientist":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
+					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 					{
-						Agent agent14 = this.gc.agentList[num9];
+						Agent agent14 = this.gc.agentList[num10];
 						if (agent14.agentName == "Scientist" && agent14 != this.agent && agent14.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent14.relationships.SetRelHate(this.agent, 5);
@@ -4972,9 +4995,9 @@ public class StatusEffects : MonoBehaviour
 			case "HatesGorilla":
 				if (this.gc.loadCompleteReally)
 				{
-					for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
+					for (int num11 = 0; num11 < this.gc.agentList.Count; num11++)
 					{
-						Agent agent15 = this.gc.agentList[num10];
+						Agent agent15 = this.gc.agentList[num11];
 						if (agent15.agentName == "Gorilla" && agent15 != this.agent && agent15.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 						{
 							agent15.relationships.SetRelHate(this.agent, 5);
@@ -6005,7 +6028,10 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.agentHitboxScript.attachmentImage.transform.localScale = Vector3.one;
 			}
-			this.agent.gun.HideGun();
+			if (this.agent.gun.visibleGun != null)
+			{
+				this.agent.gun.HideGun();
+			}
 			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 			{
 				Agent agent = this.gc.activeBrainAgentList[i];
@@ -6095,7 +6121,6 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.brain.Goals[0].Terminate();
 			}
-			this.agent.SetBrainActive(false);
 			this.agent.brainUpdate.slowAIWait = 0;
 			if (this.gc.serverPlayer)
 			{
@@ -6113,7 +6138,10 @@ public class StatusEffects : MonoBehaviour
 			this.agent.inFleeCombat = false;
 		}
 		this.agent.mainGUI.invInterface.PutDraggedItemBack();
-		this.agent.gun.HideGun();
+		if (this.agent.gun.visibleGun != null)
+		{
+			this.agent.gun.HideGun();
+		}
 	}
 
 	public void StartInvisibleLimited()
@@ -7792,6 +7820,10 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.usesNewHead = false;
 		this.agent.objectSprite.agentColorDirty = true;
+		this.agent.gun.arm2Sprite.SetSprite("Arm");
+		this.agent.melee.arm2Sprite.SetSprite("Arm");
+		this.agent.melee.realArm2Sprite.SetSprite("Arm");
+		this.agent.hasSpecialAbilityArm2 = false;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
 		if (agent != null && !agent.dead)
@@ -9785,7 +9817,7 @@ public class StatusEffects : MonoBehaviour
 					this.agent.objectMult.chargingSpecialCharge = false;
 					if (!this.agent.chargingForward)
 					{
-						this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+						this.gc.audioHandler.StopOnClients(this.agent, "ChargePrepare");
 						if (this.agent.controllerType == "Keyboard")
 						{
 							this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;

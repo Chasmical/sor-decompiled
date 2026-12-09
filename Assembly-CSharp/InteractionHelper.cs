@@ -610,7 +610,7 @@ public class InteractionHelper : MonoBehaviour
 			{
 			}
 			this.highlightedObject = null;
-			if (this.interactionObject != null && myObject == this.interactionObject)
+			if (this.interactionObject != null && (this.gc.serverPlayer || !myObject.CompareTag("AgentSprite")) && myObject == this.interactionObject)
 			{
 				this.ExitRangeStopInteract();
 			}
@@ -792,7 +792,7 @@ public class InteractionHelper : MonoBehaviour
 	public void UpdateInteractionHelper()
 	{
 		bool flag = false;
-		if (this.interactionObject != null && Vector2.Distance(this.agent.tr.position, this.interactionObject.transform.position) > 3f)
+		if (this.interactionObject != null && Vector2.Distance(this.agent.tr.position, this.interactionObject.transform.position) > 2f)
 		{
 			this.ExitRangeStopInteract();
 		}
