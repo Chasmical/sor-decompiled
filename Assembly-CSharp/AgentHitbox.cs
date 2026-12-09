@@ -2112,7 +2112,7 @@ public class AgentHitbox : MonoBehaviour
 		int num3 = this.wholeBodyMode;
 		if (this.agent.dead)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.Tripped() || this.agent.oma.sittingDir != 0)))
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.Tripped() || this.agent.oma.sittingDir != 0 || this.agent.justDied)))
 			{
 				this.headAnim.gameObject.SetActive(false);
 				this.bodyAnim.gameObject.SetActive(false);
@@ -2142,13 +2142,16 @@ public class AgentHitbox : MonoBehaviour
 					{
 						this.agent.playerIdentifier.SetActive(false);
 					}
-					this.wholeBodyGo.SetActive(true);
-					this.wholeBodyAnim.speed = 0.5f;
-					if (this.agent.gun.visibleGun != null)
+					if (!this.agent.justDied || this.wholeBodyMode != 1)
 					{
-						this.agent.gun.HideGun();
+						this.wholeBodyGo.SetActive(true);
+						this.wholeBodyAnim.speed = 0.5f;
+						if (this.agent.gun.visibleGun != null)
+						{
+							this.agent.gun.HideGun();
+						}
+						this.PlayWholeBodyAnim("Falling");
 					}
-					this.PlayWholeBodyAnim("Falling");
 				}
 				else if (this.agent.arrested)
 				{
@@ -3315,7 +3318,7 @@ public class AgentHitbox : MonoBehaviour
 						return;
 					}
 				}
-				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost && !agent.ghost && !this.agent.dead)
+				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost && !agent.ghost && !this.agent.dead && this.agent.DontHitAlignedCheck(agent))
 				{
 					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
@@ -3338,7 +3341,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.agent.statusEffects.hasStatusEffect("ElectroTouch"))
 				{
-					if ((!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
+					if ((!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost && this.agent.DontHitAlignedCheck(agent))
 					{
 						if (this.agent.zombified && agent.isPlayer == 0)
 						{
@@ -3405,7 +3408,7 @@ public class AgentHitbox : MonoBehaviour
 						this.gc.spawnerMain.SpawnNoise(base.transform.position, 0f, null, null, this.agent);
 					}
 				}
-				else if (this.agent.chargingForward && (!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
+				else if (this.agent.chargingForward && (!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost && this.agent.DontHitAlignedCheck(agent))
 				{
 					if (!this.touchRecentlyHitAgents.Contains(agent) && !fromClient)
 					{
@@ -3707,7 +3710,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		this.agent.timeInWater = 0f;
 		this.agent.depthMask.SetActive(false);
-		if ((!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible) && !this.agent.invisible)
+		if ((!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible) && (!this.agent.invisible || this.agent.isPlayer != 0))
 		{
 			this.shadowGO.SetActive(true);
 		}

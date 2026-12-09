@@ -432,18 +432,22 @@ public class BasicObject : MonoBehaviour
 					if (text2 == "W")
 					{
 						this.gc.tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearAttachedObject = true;
+						this.gc.tileInfo.tileArray[tileData.posX + 2, tileData.posY].isNearAttachedObject = true;
 					}
 					else if (text2 == "E")
 					{
 						this.gc.tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearAttachedObject = true;
+						this.gc.tileInfo.tileArray[tileData.posX - 2, tileData.posY].isNearAttachedObject = true;
 					}
 					else if (text2 == "S")
 					{
 						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearAttachedObject = true;
+						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 2].isNearAttachedObject = true;
 					}
 					else if (text2 == "N")
 					{
 						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].isNearAttachedObject = true;
+						this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 2].isNearAttachedObject = true;
 					}
 				}
 				if (component.shiftTowardWalls)

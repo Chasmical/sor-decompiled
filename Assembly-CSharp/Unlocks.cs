@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Text.RegularExpressions;
-using Steamworks;
 using UnityEngine;
 
 public class Unlocks : MonoBehaviour
@@ -74,8 +73,8 @@ public class Unlocks : MonoBehaviour
 			}
 			else if (SteamManager.Initialized)
 			{
-				SteamUserStats.SetAchievement(achievementName);
-				SteamUserStats.StoreStats();
+				this.gc.steamGog.SetAchievement(achievementName);
+				this.gc.steamGog.StoreStats();
 			}
 		}
 	}
@@ -88,8 +87,8 @@ public class Unlocks : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
-			SteamUserStats.ClearAchievement(achievementName);
-			SteamUserStats.StoreStats();
+			this.gc.steamGog.ClearAchievement(achievementName);
+			this.gc.steamGog.StoreStats();
 		}
 	}
 
@@ -101,7 +100,7 @@ public class Unlocks : MonoBehaviour
 		}
 		else if (SteamManager.Initialized)
 		{
-			SteamUserStats.ClearAchievement(achievementName);
+			this.gc.steamGog.ClearAchievement(achievementName);
 		}
 	}
 
@@ -164,7 +163,7 @@ public class Unlocks : MonoBehaviour
 		{
 			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 			{
-				SteamUserStats.StoreStats();
+				this.gc.steamGog.StoreStats();
 			}
 		}
 	}
@@ -451,6 +450,55 @@ public class Unlocks : MonoBehaviour
 				{
 					Debug.LogError("LoadoutList Save Error");
 				}
+				if (this.gc.consoleVersion)
+				{
+					try
+					{
+						unlockSaveData.rewardConfigConsoleList = new List<string>[10];
+						unlockSaveData.traitConfigConsoleList = new List<string>[10];
+						unlockSaveData.mutatorConfigConsoleList = new List<string>[10];
+						for (int k = 0; k < this.gc.sessionDataBig.rewardConfigConsoleList.Length; k++)
+						{
+							unlockSaveData.rewardConfigConsoleList[k] = new List<string>();
+							if (this.gc.sessionDataBig.rewardConfigConsoleList[k] != null)
+							{
+								for (int l = 0; l < this.gc.sessionDataBig.rewardConfigConsoleList[k].Count; l++)
+								{
+									string text2 = this.gc.sessionDataBig.rewardConfigConsoleList[k][l];
+									unlockSaveData.rewardConfigConsoleList[k].Add(text2);
+								}
+							}
+						}
+						for (int m = 0; m < this.gc.sessionDataBig.traitConfigConsoleList.Length; m++)
+						{
+							unlockSaveData.traitConfigConsoleList[m] = new List<string>();
+							if (this.gc.sessionDataBig.traitConfigConsoleList[m] != null)
+							{
+								for (int n = 0; n < this.gc.sessionDataBig.traitConfigConsoleList[m].Count; n++)
+								{
+									string text3 = this.gc.sessionDataBig.traitConfigConsoleList[m][n];
+									unlockSaveData.traitConfigConsoleList[m].Add(text3);
+								}
+							}
+						}
+						for (int num = 0; num < this.gc.sessionDataBig.mutatorConfigConsoleList.Length; num++)
+						{
+							unlockSaveData.mutatorConfigConsoleList[num] = new List<string>();
+							if (this.gc.sessionDataBig.mutatorConfigConsoleList[num] != null)
+							{
+								for (int num2 = 0; num2 < this.gc.sessionDataBig.mutatorConfigConsoleList[num].Count; num2++)
+								{
+									string text4 = this.gc.sessionDataBig.mutatorConfigConsoleList[num][num2];
+									unlockSaveData.mutatorConfigConsoleList[num].Add(text4);
+								}
+							}
+						}
+					}
+					catch
+					{
+						Debug.LogError("ConfigList Save Error");
+					}
+				}
 				Debug.Log("SAVE UNLOCK DATA");
 				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
@@ -696,6 +744,52 @@ public class Unlocks : MonoBehaviour
 					{
 						Debug.LogError("LoadoutList Load Error");
 					}
+					if (this.gc.consoleVersion)
+					{
+						try
+						{
+							for (int m = 0; m < unlockSaveData.rewardConfigConsoleList.Length; m++)
+							{
+								this.gc.sessionDataBig.rewardConfigConsoleList[m] = new List<string>();
+								if (unlockSaveData.rewardConfigConsoleList[m] != null)
+								{
+									for (int n = 0; n < unlockSaveData.rewardConfigConsoleList[m].Count; n++)
+									{
+										string text3 = unlockSaveData.rewardConfigConsoleList[m][n];
+										this.gc.sessionDataBig.rewardConfigConsoleList[m].Add(text3);
+									}
+								}
+							}
+							for (int num = 0; num < unlockSaveData.traitConfigConsoleList.Length; num++)
+							{
+								this.gc.sessionDataBig.traitConfigConsoleList[num] = new List<string>();
+								if (unlockSaveData.traitConfigConsoleList[num] != null)
+								{
+									for (int num2 = 0; num2 < unlockSaveData.traitConfigConsoleList[num].Count; num2++)
+									{
+										string text4 = unlockSaveData.traitConfigConsoleList[num][num2];
+										this.gc.sessionDataBig.traitConfigConsoleList[num].Add(text4);
+									}
+								}
+							}
+							for (int num3 = 0; num3 < unlockSaveData.mutatorConfigConsoleList.Length; num3++)
+							{
+								this.gc.sessionDataBig.mutatorConfigConsoleList[num3] = new List<string>();
+								if (unlockSaveData.mutatorConfigConsoleList[num3] != null)
+								{
+									for (int num4 = 0; num4 < unlockSaveData.mutatorConfigConsoleList[num3].Count; num4++)
+									{
+										string text5 = unlockSaveData.mutatorConfigConsoleList[num3][num4];
+										this.gc.sessionDataBig.mutatorConfigConsoleList[num3].Add(text5);
+									}
+								}
+							}
+						}
+						catch
+						{
+							Debug.LogError("ConfigList Load Error");
+						}
+					}
 					if (this.gc.sessionDataBig.nuggets > 99)
 					{
 						this.gc.sessionDataBig.nuggets = 99;
@@ -764,15 +858,15 @@ public class Unlocks : MonoBehaviour
 				try
 				{
 					unlockSaveData2.loadoutList = new List<Unlock>[30];
-					for (int m = 0; m < this.gc.sessionDataBig.loadoutList.Length; m++)
+					for (int num5 = 0; num5 < this.gc.sessionDataBig.loadoutList.Length; num5++)
 					{
-						unlockSaveData2.loadoutList[m] = new List<Unlock>();
-						if (this.gc.sessionDataBig.loadoutList[m] != null)
+						unlockSaveData2.loadoutList[num5] = new List<Unlock>();
+						if (this.gc.sessionDataBig.loadoutList[num5] != null)
 						{
-							for (int n = 0; n < this.gc.sessionDataBig.loadoutList[m].Count; n++)
+							for (int num6 = 0; num6 < this.gc.sessionDataBig.loadoutList[num5].Count; num6++)
 							{
-								Unlock unlock2 = this.gc.sessionDataBig.loadoutList[m][n];
-								unlockSaveData2.loadoutList[m].Add(unlock2);
+								Unlock unlock2 = this.gc.sessionDataBig.loadoutList[num5][num6];
+								unlockSaveData2.loadoutList[num5].Add(unlock2);
 							}
 						}
 					}
@@ -781,19 +875,68 @@ public class Unlocks : MonoBehaviour
 				{
 					Debug.LogError("LoadoutList Save Error 2");
 				}
+				if (this.gc.consoleVersion)
+				{
+					try
+					{
+						unlockSaveData2.rewardConfigConsoleList = new List<string>[10];
+						for (int num7 = 0; num7 < this.gc.sessionDataBig.rewardConfigConsoleList.Length; num7++)
+						{
+							unlockSaveData2.rewardConfigConsoleList[num7] = new List<string>();
+							if (this.gc.sessionDataBig.rewardConfigConsoleList[num7] != null)
+							{
+								for (int num8 = 0; num8 < this.gc.sessionDataBig.rewardConfigConsoleList[num7].Count; num8++)
+								{
+									string text6 = this.gc.sessionDataBig.rewardConfigConsoleList[num7][num8];
+									unlockSaveData2.rewardConfigConsoleList[num7].Add(text6);
+								}
+							}
+						}
+						unlockSaveData2.traitConfigConsoleList = new List<string>[10];
+						for (int num9 = 0; num9 < this.gc.sessionDataBig.traitConfigConsoleList.Length; num9++)
+						{
+							unlockSaveData2.traitConfigConsoleList[num9] = new List<string>();
+							if (this.gc.sessionDataBig.traitConfigConsoleList[num9] != null)
+							{
+								for (int num10 = 0; num10 < this.gc.sessionDataBig.traitConfigConsoleList[num9].Count; num10++)
+								{
+									string text7 = this.gc.sessionDataBig.traitConfigConsoleList[num9][num10];
+									unlockSaveData2.traitConfigConsoleList[num9].Add(text7);
+								}
+							}
+						}
+						unlockSaveData2.mutatorConfigConsoleList = new List<string>[10];
+						for (int num11 = 0; num11 < this.gc.sessionDataBig.mutatorConfigConsoleList.Length; num11++)
+						{
+							unlockSaveData2.mutatorConfigConsoleList[num11] = new List<string>();
+							if (this.gc.sessionDataBig.mutatorConfigConsoleList[num11] != null)
+							{
+								for (int num12 = 0; num12 < this.gc.sessionDataBig.mutatorConfigConsoleList[num11].Count; num12++)
+								{
+									string text8 = this.gc.sessionDataBig.mutatorConfigConsoleList[num11][num12];
+									unlockSaveData2.mutatorConfigConsoleList[num11].Add(text8);
+								}
+							}
+						}
+					}
+					catch
+					{
+						Debug.LogError("ConfigList Save Error 2");
+					}
+				}
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					this.gc.consoleFunctions.SaveData(unlockSaveData2, saveSlotText + "GameUnlocks");
 				}
 				else
 				{
-					string text3 = Application.persistentDataPath;
+					string text9 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 					{
-						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+						text9 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 					}
 					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
-					FileStream fileStream2 = File.Create(text3 + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+					FileStream fileStream2 = File.Create(text9 + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
 					binaryFormatter2.Serialize(fileStream2, unlockSaveData2);
 					fileStream2.Close();
 				}
@@ -1113,6 +1256,8 @@ public class Unlocks : MonoBehaviour
 		unlock2.unavailable = true;
 		unlock = new Unlock("SpeedRun", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("SpeedRun2", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
 		if (this.gc.releaseReady)
 		{
 			unlock = new Unlock("ZombiesWelcome", "Challenge", true);
@@ -1326,7 +1471,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Guns");
 		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("ChanceToSlowEnemies", "Trait", false, num2, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("IncreasedCritChance");
@@ -1448,7 +1593,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("MeleeDestroysBullets", "Trait", false, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("CauseBiggerKnockback", "Trait", false, num2, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
@@ -1461,19 +1606,19 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("MeleeHoldDeflectsBullets", "Trait", false, num4, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Defense");
 		unlock6.upgrade = "MeleeHoldDeflectsBullets2";
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("MeleeHoldDeflectsBullets2", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("MeleeDestroysWalls", "Trait", false, num5, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
@@ -1482,7 +1627,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
 		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("HardToShoot", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Defense");
@@ -2078,7 +2223,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Guns");
 		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
-		unlock5.unavailable = true;
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("CantUseWeapons2", "Trait", false, 0, 0, num23);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Werewolf");
@@ -2369,6 +2514,9 @@ public class Unlocks : MonoBehaviour
 		Unlock unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("MachineGun", "Item", false, num4, num9, num30);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Revolver", "Item", false, num4, num8, num29);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("MachineGun");
 		unlock7 = new Unlock("RocketLauncher", "Item", false, num5, num10, num31);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("MachineGun");
@@ -2390,6 +2538,8 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("GrenadeDizzy", "Item", false, num2, num7, num27);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("GrenadeWarp", "Item", false, num2, num7, num27);
+		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("LandMine", "Item", false, num3, num8, num28);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("GrenadeEMP");
@@ -2410,6 +2560,12 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("TimeBomb", "Item", false, num4, num8, num29);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("DoorDetonator");
+		unlock7 = new Unlock("ExplosiveStimulator", "Item", false, num4, num8, num29);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("TimeBomb");
+		unlock7 = new Unlock("Fireworks", "Item", false, num4, num8, num29);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("TimeBomb");
 		unlock7 = new Unlock("Sword", "Item", true, 0, num7, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("Sledgehammer", "Item", false, num3, num8, num28);
@@ -2438,6 +2594,12 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("AccuracyMod", "Item", false, num, num6, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Silencer");
+		unlock7 = new Unlock("RateOfFireMod", "Item", false, num, num6, num27);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("AccuracyMod");
+		unlock7 = new Unlock("AmmoCapacityMod", "Item", false, num2, num6, num27);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("AccuracyMod");
 		unlock7 = new Unlock("IdentifyWand", "Item", true, 0, num6, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("CritterUpper", "Item", true, 0, num7, num27);
@@ -2460,6 +2622,8 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("KillerThrower");
 		unlock8.prerequisites.Add("RagePoison");
 		unlock7 = new Unlock("Cologne", "Item", false, num3, num8, num29);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Antidote", "Item", false, num4, num8, num29);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("FourLeafClover", "Item", true, 0, num6, num27);
 		unlock8 = this.AddUnlock(unlock7);
@@ -2498,9 +2662,15 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("Blindenizer", "Item", false, num3, num7, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("HearingBlocker");
+		unlock7 = new Unlock("MemoryEraser", "Item", false, num3, num7, num28);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Blindenizer");
 		unlock7 = new Unlock("WallBypasser", "Item", false, num3, num8, num28);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("HologramItem");
+		unlock7 = new Unlock("BodySwapper", "Item", false, num4, num8, num28);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("WallBypasser");
 		unlock7 = new Unlock("SafeBuster", "Item", false, num3, num7, num28);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("WindowCutter");
@@ -2527,10 +2697,19 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("Haterator", "Item", false, num3, num7, num28);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Hypnotizer2");
+		unlock7 = new Unlock("WalkieTalkie", "Item", false, num4, num8, num29);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Haterator");
 		unlock7 = new Unlock("FriendPhone", "Item", false, num5, num9, num29);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Boombox");
 		unlock7 = new Unlock("Necronomicon", "Item", false, num4, num8, num28);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("FriendPhone");
+		unlock7 = new Unlock("BooUrn", "Item", false, num4, num8, num29);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Necronomicon");
+		unlock7 = new Unlock("MonkeyBarrel", "Item", false, num4, num8, num29);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("FriendPhone");
 		unlock7 = new Unlock("Money", "Item", true, num5, num10, num32);
@@ -2561,6 +2740,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("Fud", "Item", true, 0, num6, num27);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
+		unlock8.onlyInCharacterCreation = true;
+		unlock7 = new Unlock("BloodBag", "Item", true, 0, num6, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;

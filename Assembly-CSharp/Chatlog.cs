@@ -82,7 +82,7 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 		this.gc.playerAgent.gun.dontAttackOneFrame = true;
 	}
 
-	public void OpenedEmoteMenu()
+	public void OpenedChatNoInput()
 	{
 		this.scrollView.SetActive(true);
 		this.scrollBar.gameObject.SetActive(true);
@@ -210,7 +210,10 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 			}
 			if (this.timeUntilHide > 0f)
 			{
-				this.timeUntilHide -= Time.deltaTime;
+				if (!this.gc.mainGUI.openedCharacterSelect || this.gc.mainGUI.openedCharacterCreation)
+				{
+					this.timeUntilHide -= Time.deltaTime;
+				}
 				if (this.timeUntilHide <= 0f)
 				{
 					this.scrollView.SetActive(false);

@@ -27,6 +27,7 @@ public class PowerBox : ObjectReal
 		this.animates = true;
 		this.hasUpdate = true;
 		this.pickUppable = false;
+		this.canExplosiveStimulate = true;
 		this.noStrikesIfHit = true;
 		this.noStrikesIfDestroyed = true;
 		this.breakForAthleteQuest = true;

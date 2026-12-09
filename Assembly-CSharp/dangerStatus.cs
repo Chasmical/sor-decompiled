@@ -19,5 +19,6 @@ public enum dangerStatus
 	BadMusic1,
 	BadMusic2,
 	Tracks,
-	SawBlade
+	SawBlade,
+	Haunting
 }

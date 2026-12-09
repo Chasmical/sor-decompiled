@@ -46,6 +46,7 @@ public class Turntables : ObjectReal
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.noStrikesIfDestroyed = true;
 		if (this.gc.audioHandler.newCraig)
 		{

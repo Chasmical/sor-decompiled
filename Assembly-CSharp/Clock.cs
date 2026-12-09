@@ -295,35 +295,54 @@ public class Clock : MonoBehaviour
 				{
 					this.timeLeft = 0f;
 					this.reachedZero = true;
-					this.gc.playerAgent.Suicide();
-					this.gc.playerAgent.deathMethod = "OutOfTime";
-					this.gc.playerAgent.deathKiller = "Self";
-					if (this.gc.coopMode || this.gc.fourPlayerMode)
+					if (!this.gc.timer.reachedTimeLimit)
 					{
-						for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+						this.gc.playerAgent.Suicide();
+						this.gc.playerAgent.deathMethod = "OutOfTime";
+						this.gc.playerAgent.deathKiller = "Self";
+						if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
-							this.gc.playerAgentList[j].deathMethod = "OutOfTime";
-							this.gc.playerAgentList[j].deathKiller = "Self";
+							for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+							{
+								this.gc.playerAgentList[j].deathMethod = "OutOfTime";
+								this.gc.playerAgentList[j].deathKiller = "Self";
+							}
 						}
 					}
 				}
 			}
-			if ((this.gc.coopMode || this.gc.fourPlayerMode) && Time.timeScale > 0f)
+			float num2 = 0f;
+			if ((this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2")) && !this.gc.playerControl.SomeoneOpenedQuestSheet())
 			{
-				if (this.gc.mainGUI.openedMinimap && (!this.gc.fourPlayerMode || !this.gc.splitScreen) && !this.gc.sessionDataBig.threePlayer)
+				num2 = -40f;
+			}
+			if (Time.timeScale > 0f)
+			{
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					if (this.gc.splitScreen)
+					if (this.gc.mainGUI.openedMinimap && (!this.gc.fourPlayerMode || !this.gc.splitScreen) && !this.gc.sessionDataBig.threePlayer)
 					{
-						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 220f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						if (this.gc.splitScreen)
+						{
+							if (num2 != 0f)
+							{
+								num2 -= 20f;
+							}
+							this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 220f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						}
+						else
+						{
+							this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(228f, 464f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						}
 					}
 					else
 					{
-						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(228f, 464f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 464f + num2, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
 					}
 				}
 				else
 				{
-					this.tr.localPosition = Vector3.Lerp(this.tr.localPosition, new Vector3(0f, 464f, this.tr.localPosition.z), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					this.tr.localPosition = new Vector3(0f, 464f + num2, this.tr.localPosition.z);
 				}
 			}
 		}

@@ -324,6 +324,10 @@ public class InteractionHelper : MonoBehaviour
 								component = gameObject.transform.parent.GetComponent<Item>();
 							}
 							float num2 = Vector2.Distance(this.agent.tr.position, component.tr.position);
+							if (this.agent.inventory.QuestItemCheck(component.itemName))
+							{
+								num2 = 0f;
+							}
 							if (num2 < this.highestDistanceItem && component.interactable && component.invItem.itemType != "NonItem")
 							{
 								bool flag5 = true;
@@ -553,7 +557,6 @@ public class InteractionHelper : MonoBehaviour
 								if (playfieldObject2.interactable)
 								{
 									playfieldObject2.objectSprite.SetHighlight("Off", this.agent);
-									this.highlightedObject = playfieldObject2.go;
 								}
 							}
 							catch
@@ -640,7 +643,17 @@ public class InteractionHelper : MonoBehaviour
 			catch
 			{
 			}
-			this.highlightedObject = null;
+			try
+			{
+				if (myObject.GetComponent<ObjectSprite>().playFieldObject.go == this.highlightedObject)
+				{
+					this.highlightedObject = null;
+				}
+			}
+			catch
+			{
+				this.highlightedObject = null;
+			}
 			if (this.interactionObject != null && (this.gc.serverPlayer || !myObject.CompareTag("AgentSprite")) && myObject == this.interactionObject)
 			{
 				this.ExitRangeStopInteract();
@@ -699,6 +712,10 @@ public class InteractionHelper : MonoBehaviour
 	public bool CanInteractWithAgent(Agent otherAgent)
 	{
 		relStatus relCode = otherAgent.relationships.GetRelCode(this.agent);
+		if (otherAgent.isPlayer != 0 && otherAgent.ghost && otherAgent.interactingAgent == null)
+		{
+			return true;
+		}
 		if (otherAgent.dead)
 		{
 			return false;

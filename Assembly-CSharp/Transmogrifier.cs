@@ -14,6 +14,7 @@ public class Transmogrifier : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 	}
 
 	protected override void Start()

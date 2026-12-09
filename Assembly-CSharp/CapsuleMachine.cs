@@ -40,6 +40,7 @@ public class CapsuleMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 	}
 
 	public override void RevertAllVars()

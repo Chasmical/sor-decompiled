@@ -54,7 +54,7 @@ public class PlayfieldObjectInteractions
 											float num3 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
 											if (num2 > num3 || agent3.slaveOwners.Count > 0 || agent3.zombified)
 											{
-												agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
+												agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2, false);
 												agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
 											}
 											else
@@ -146,7 +146,7 @@ public class PlayfieldObjectInteractions
 									Agent agent4 = agent.gc.agentList[j];
 									if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
 									{
-										agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal);
+										agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal, false);
 										agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
 									}
 								}

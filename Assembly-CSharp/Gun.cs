@@ -231,6 +231,7 @@ public class Gun : MonoBehaviour
 		bool flag2 = false;
 		bool flag3 = false;
 		bool flag4 = false;
+		bool flag5 = false;
 		float num2 = 999f;
 		float num3 = 999f;
 		int num4 = this.agent.accuracyStatMod;
@@ -246,9 +247,16 @@ public class Gun : MonoBehaviour
 		{
 			num4 = 4;
 		}
-		if (myWeapon != null && myWeapon.contents.Contains("Silencer"))
+		if (myWeapon != null)
 		{
-			flag4 = true;
+			if (myWeapon.contents.Contains("Silencer"))
+			{
+				flag4 = true;
+			}
+			if (myWeapon.contents.Contains("RubberBulletsMod"))
+			{
+				flag5 = true;
+			}
 		}
 		List<Bullet> list = new List<Bullet>();
 		for (int i = 0; i < num; i++)
@@ -293,6 +301,10 @@ public class Gun : MonoBehaviour
 						this.agent.weaponCooldown = Mathf.Clamp(this.agent.weaponCooldown, 0.09f, 100f);
 					}
 				}
+				if (myWeapon.contents.Contains("RubberBulletsMod") || flag5)
+				{
+					bullet.rubber = true;
+				}
 			}
 			if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 			{
@@ -323,12 +335,12 @@ public class Gun : MonoBehaviour
 				{
 					bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
 				}
-				bool flag5 = true;
+				bool flag6 = true;
 				if (myWeapon != null && myWeapon.rapidFire && (this.heldFire || this.timeSinceLastBulletSpawn < 0.4f))
 				{
-					flag5 = false;
+					flag6 = false;
 				}
-				if (!flag5)
+				if (!flag6)
 				{
 					if (num3 == 999f)
 					{
@@ -352,7 +364,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + num3);
 					if (bulletType != bulletStatus.Shotgun)
 					{
-						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, (int)num3);
+						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, flag5, (int)num3);
 					}
 					else
 					{
@@ -361,7 +373,7 @@ public class Gun : MonoBehaviour
 				}
 				else if (bulletType != bulletStatus.Shotgun)
 				{
-					this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, 0);
+					this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, flag5, 0);
 				}
 				else
 				{
@@ -431,7 +443,7 @@ public class Gun : MonoBehaviour
 					playfieldObject = this.agent.opponent;
 					if (bulletType != bulletStatus.Shotgun)
 					{
-						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, 0);
+						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, flag5, 0);
 					}
 					else
 					{
@@ -458,7 +470,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + num2);
 					if (bulletType != bulletStatus.Shotgun)
 					{
-						this.agent.objectMult.MultAttackProjectile(this.agent.opponent, bullet, specialAbility, flag4, (int)num2);
+						this.agent.objectMult.MultAttackProjectile(this.agent.opponent, bullet, specialAbility, flag4, flag5, (int)num2);
 					}
 					else
 					{
@@ -495,7 +507,7 @@ public class Gun : MonoBehaviour
 		}
 		if (bulletType == bulletStatus.Shotgun && flag3)
 		{
-			this.agent.objectMult.MultAttackProjectileMore(playfieldObject, list, flag4, specialAbility);
+			this.agent.objectMult.MultAttackProjectileMore(playfieldObject, list, flag4, flag5, specialAbility);
 		}
 		if (this.agent.agentSpriteTransform.localScale.x < 1f)
 		{
@@ -595,6 +607,10 @@ public class Gun : MonoBehaviour
 			else if (this.agent.accuracyStatMod == 3)
 			{
 				cooldownTime -= 0.1f;
+			}
+			if (myWeapon.contents.Contains("RateOfFireMod"))
+			{
+				cooldownTime -= 0.15f;
 			}
 		}
 		if (num == 0.05f)
@@ -770,17 +786,17 @@ public class Gun : MonoBehaviour
 		}
 	}
 
-	public void Shoot(bool specialAbility, bool silenced)
+	public void Shoot(bool specialAbility, bool silenced, bool rubber)
 	{
-		this.Shoot(specialAbility, silenced, -1, string.Empty);
+		this.Shoot(specialAbility, silenced, rubber, -1, string.Empty);
 	}
 
-	public void Shoot(bool specialAbility, bool silenced, int bulletNetID)
+	public void Shoot(bool specialAbility, bool silenced, bool rubber, int bulletNetID)
 	{
-		this.Shoot(specialAbility, silenced, bulletNetID, string.Empty);
+		this.Shoot(specialAbility, silenced, rubber, bulletNetID, string.Empty);
 	}
 
-	public void Shoot(bool specialAbility, bool silenced, int bulletNetID, string bulletStatusEffect)
+	public void Shoot(bool specialAbility, bool silenced, bool rubber, int bulletNetID, string bulletStatusEffect)
 	{
 		if (this.gc.testMe2 && this.agent.isPlayer == 0)
 		{
@@ -838,6 +854,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "PistolFire");
 				}
+				if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+				{
+					bullet.rubber = true;
+				}
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
@@ -866,6 +886,10 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "ShotgunFire");
 				}
+				if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+				{
+					bullet.rubber = true;
+				}
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 				break;
@@ -893,6 +917,42 @@ public class Gun : MonoBehaviour
 				else
 				{
 					this.gc.audioHandler.Play(this.agent, "MachineGunFire");
+				}
+				if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+				{
+					bullet.rubber = true;
+				}
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			case "Revolver":
+				bullet = this.spawnBullet(bulletStatus.Revolver, invItem, bulletNetID, false);
+				if (this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				}
+				this.SetWeaponCooldown(0.69f, invItem);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				if (invItem.contents.Contains("Silencer") || silenced)
+				{
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "RevolverFire");
+				}
+				if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+				{
+					bullet.rubber = true;
 				}
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
@@ -1497,7 +1557,7 @@ public class Gun : MonoBehaviour
 		{
 			if (invItem.itemType == "WeaponProjectile")
 			{
-				this.Shoot(specialAbility, false);
+				this.Shoot(specialAbility, false, false);
 				if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 				{
 					this.agent.statusEffects.RemoveInvisibleLimited();
@@ -1580,7 +1640,12 @@ public class Gun : MonoBehaviour
 			{
 			}
 		}
-		if (this.mainGUI.showingTarget && !this.mainGUI.overInterface && !this.worldSpaceGUI.overInterface && !this.worldSpaceGUI.openedObjectButtons && !this.worldSpaceGUI.preventClicks && !this.mainGUI.showingInterface && !this.mainGUI.preventClicks && !this.agent.dead && this.agent.weaponCooldown <= 0f && !this.gc.mainGUI.menuGUI.onMenu && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled && !this.agent.isOperating)
+		bool flag = false;
+		if (this.agent.controllerType == "Keyboard" && (this.mainGUI.overInterface || this.worldSpaceGUI.overInterface || this.mainGUI.showingInterface || this.mainGUI.preventClicks || this.worldSpaceGUI.openedObjectButtons || this.worldSpaceGUI.preventClicks))
+		{
+			flag = true;
+		}
+		if (this.mainGUI.showingTarget && !flag && !this.agent.dead && this.agent.weaponCooldown <= 0f && !this.gc.mainGUI.menuGUI.onMenu && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) && !this.agent.melee.meshRendererMelee.enabled && !this.agent.isOperating)
 		{
 			if (this.agent.target != null)
 			{

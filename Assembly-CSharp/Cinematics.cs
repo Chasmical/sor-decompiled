@@ -194,61 +194,88 @@ public class Cinematics : MonoBehaviour
 			{
 				if (this.gc.consoleVersion)
 				{
-					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-					{
-						this.interactText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
-					{
-						this.inventoryText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName, false);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-					{
-						this.questSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
-					}
-					if (this.gc.ps4Version)
-					{
-						this.characterSheetText = this.gc.nameDB.GetName("PS4_TouchpadB_Button", "Interface");
-					}
-					else if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
-					{
-						this.characterSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName, false);
-					}
 					if (this.gc.switchVersion)
 					{
+						this.interactText = this.gc.nameDB.GetName("NS_A", "Interface");
+						this.inventoryText = this.gc.nameDB.GetName("NS_Y", "Interface");
+						this.questSheetText = this.gc.nameDB.GetName("NS_X", "Interface");
+						this.characterSheetText = this.gc.nameDB.GetName("NS_Minus", "Interface");
 						this.attackText = this.gc.nameDB.GetName("NS_ZR", "Interface");
-					}
-					else
-					{
-						this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
-					}
-					if (this.gc.switchVersion)
-					{
 						this.specialAbilityText = this.gc.nameDB.GetName("NS_ZL", "Interface");
+						this.cycleWeapon1Text = this.gc.nameDB.GetName("NS_R", "Interface");
+						this.cycleWeapon2Text = this.gc.nameDB.GetName("NS_L", "Interface");
+						this.useHealthText = this.gc.nameDB.GetName("NS_B", "Interface");
+						this.extraInfoText = this.gc.nameDB.GetName("NS_A", "Interface");
+						this.quickTeleportText = this.gc.nameDB.GetName("NS_X", "Interface");
+					}
+					else if (this.gc.xboxVersion)
+					{
+						this.interactText = this.gc.nameDB.GetName("Xbox_A", "Interface");
+						this.inventoryText = this.gc.nameDB.GetName("Xbox_X", "Interface");
+						this.questSheetText = this.gc.nameDB.GetName("Xbox_Y", "Interface");
+						this.characterSheetText = this.gc.nameDB.GetName("Xbox_View", "Interface");
+						this.attackText = this.gc.nameDB.GetName("Xbox_Right_Trigger", "Interface");
+						this.specialAbilityText = this.gc.nameDB.GetName("Xbox_Left_Trigger", "Interface");
+						this.cycleWeapon1Text = this.gc.nameDB.GetName("Xbox_Right_Shoulder", "Interface");
+						this.cycleWeapon2Text = this.gc.nameDB.GetName("Xbox_Left_Shoulder", "Interface");
+						this.useHealthText = this.gc.nameDB.GetName("Xbox_B", "Interface");
+						this.extraInfoText = this.gc.nameDB.GetName("Xbox_A", "Interface");
+						this.quickTeleportText = this.gc.nameDB.GetName("Xbox_Y", "Interface");
+					}
+					else if (this.gc.ps4Version)
+					{
+						this.interactText = this.gc.nameDB.GetName("PS4_Cross", "Interface");
+						this.inventoryText = this.gc.nameDB.GetName("PS4_Square", "Interface");
+						this.questSheetText = this.gc.nameDB.GetName("PS4_Triangle", "Interface");
+						this.characterSheetText = this.gc.nameDB.GetName("PS4_TouchpadB_Button", "Interface");
+						this.attackText = this.gc.nameDB.GetName("PS4_R2", "Interface");
+						this.specialAbilityText = this.gc.nameDB.GetName("PS4_L2", "Interface");
+						this.cycleWeapon1Text = this.gc.nameDB.GetName("PS4_R1", "Interface");
+						this.cycleWeapon2Text = this.gc.nameDB.GetName("PS4_L1", "Interface");
+						this.useHealthText = this.gc.nameDB.GetName("PS4_Circle", "Interface");
+						this.extraInfoText = this.gc.nameDB.GetName("PS4_Cross", "Interface");
+						this.quickTeleportText = this.gc.nameDB.GetName("PS4_Triangle", "Interface");
 					}
 					else
 					{
+						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+						{
+							this.interactText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+						{
+							this.inventoryText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+						{
+							this.questSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+						{
+							this.characterSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName, false);
+						}
+						this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
 						this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
-					{
-						this.cycleWeapon1Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName, false);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
-					{
-						this.cycleWeapon2Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName, false);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
-					{
-						this.useHealthText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName, false);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-					{
-						this.extraInfoText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-					{
-						this.quickTeleportText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
+						if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
+						{
+							this.cycleWeapon1Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
+						{
+							this.cycleWeapon2Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
+						{
+							this.useHealthText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+						{
+							this.extraInfoText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+						{
+							this.quickTeleportText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
+						}
 					}
 				}
 				else

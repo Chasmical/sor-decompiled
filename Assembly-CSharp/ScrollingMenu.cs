@@ -87,6 +87,8 @@ public class ScrollingMenu : MonoBehaviour
 
 	public Vector2 instructionTextImage2OriginalPosition;
 
+	public InputField configInputField;
+
 	public Sprite solidObjectButton;
 
 	public Sprite solidObjectButton2;
@@ -160,6 +162,8 @@ public class ScrollingMenu : MonoBehaviour
 	public NuggetSlot nuggetSlot;
 
 	public MoneySlot moneySlot;
+
+	public GameObject configButtons;
 
 	public int minTraits;
 
@@ -267,6 +271,11 @@ public class ScrollingMenu : MonoBehaviour
 		this.instructionTextImage2OriginalPosition = this.instructionTextImage2.transform.localPosition;
 		this.nuggetSlot = this.tr.Find("NuggetSlot").GetComponent<NuggetSlot>();
 		this.moneySlot = this.tr.Find("MoneySlot").GetComponent<MoneySlot>();
+		if (!this.isPersonal)
+		{
+			this.configButtons = this.tr.Find("ConfigButtons").gameObject;
+			this.configInputField = this.configButtons.transform.Find("ConfigEntryField").GetComponent<InputField>();
+		}
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 12f;
 		this.canPressButtons = true;
@@ -657,15 +666,23 @@ public class ScrollingMenu : MonoBehaviour
 			this.titleText.text = this.gc.nameDB.GetName("Challenges", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)(this.gc.sessionDataBig.challengeUnlocks.Count + 1);
 			this.SortUnlocks(this.gc.sessionDataBig.challengeUnlocks, "Challenge");
-			goto IL_10D7;
+			goto IL_1741;
 		case "Floors":
 			this.titleText.text = this.gc.nameDB.GetName("Floors", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)Unlock.floorCount;
-			goto IL_10D7;
+			goto IL_1741;
 		case "Items":
 			this.titleText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -681,28 +698,40 @@ public class ScrollingMenu : MonoBehaviour
 				this.nuggetSlot.gameObject.SetActive(false);
 			}
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)this.gc.sessionDataBig.itemUnlocks.Count;
 			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-			goto IL_10D7;
+			goto IL_1741;
 		case "FreeItems":
 			this.titleText.text = this.gc.nameDB.GetName("ItemTeleporter", "Item");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)this.gc.sessionDataBig.freeItemUnlocks.Count;
 			this.SortUnlocks(this.gc.sessionDataBig.freeItemUnlocks, "Item");
-			goto IL_10D7;
+			goto IL_1741;
 		case "CharacterSelect":
 		{
 			this.titleText.text = this.gc.nameDB.GetName("CharacterSelectScrolling", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)this.gc.mainGUI.characterSelectScript.slotAgentTypes.Count;
 			this.scrollBarDetails.gameObject.SetActive(true);
 			this.scrollBarDetails.value = 1f;
 			RectTransform component = this.detailsText.GetComponent<RectTransform>();
 			component.anchoredPosition = new Vector2(0f, this.MinDetailsScroll);
 			this.controlInstructions.SetActive(true);
-			goto IL_10D7;
+			goto IL_1741;
 		}
 		case "Loadouts":
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -751,6 +780,10 @@ public class ScrollingMenu : MonoBehaviour
 				this.nuggetSlot.gameObject.SetActive(false);
 			}
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			if (!this.hasSetupLoadouts)
 			{
 				this.hasSetupLoadouts = true;
@@ -760,7 +793,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.SortUnlocks(this.loadoutList, "Loadout");
 			this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 			this.numButtons = 6f;
-			goto IL_10D7;
+			goto IL_1741;
 		case "TraitUnlocks":
 			this.titleText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -776,9 +809,13 @@ public class ScrollingMenu : MonoBehaviour
 				this.nuggetSlot.gameObject.SetActive(false);
 			}
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)this.gc.sessionDataBig.traitUnlocks.Count;
 			this.SortUnlocks(this.gc.sessionDataBig.traitUnlocks, "Trait");
-			goto IL_10D7;
+			goto IL_1741;
 		case "Traits":
 			if (this.gc.coopMode)
 			{
@@ -815,6 +852,10 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			if (this.agent.statusEffects.hasTrait("MoreTraitChoices2"))
 			{
 				this.numButtons = 7f;
@@ -827,7 +868,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.numButtons = 3f;
 			}
-			goto IL_10D7;
+			goto IL_1741;
 		case "Rewards":
 			if (this.gc.coopMode)
 			{
@@ -856,47 +897,168 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = 4f;
-			goto IL_10D7;
+			goto IL_1741;
 		case "Achievements":
 			this.titleText.text = this.gc.nameDB.GetName("Achievements", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = (float)Unlock.achievementCount;
-			goto IL_10D7;
+			goto IL_1741;
 		case "LevelFeelings":
 			this.titleText.text = this.gc.nameDB.GetName("LevelFeelings", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(false);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.numButtons = 3f;
-			goto IL_10D7;
+			goto IL_1741;
 		case "UpgradeTrait":
 			this.titleText.text = this.gc.nameDB.GetName("UpgradeTrait", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(true);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.moneySlot.RealStart();
 			this.GetTraitsUpgradeTrait();
 			this.numButtons = (float)this.customTraitList.Count;
-			goto IL_10D7;
+			goto IL_1741;
 		case "RemoveTrait":
 			this.titleText.text = this.gc.nameDB.GetName("RemoveTrait", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(true);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.moneySlot.RealStart();
 			this.GetTraitsRemoveTrait();
 			this.numButtons = (float)this.customTraitList.Count;
-			goto IL_10D7;
+			goto IL_1741;
 		case "ChangeTraitRandom":
 			this.titleText.text = this.gc.nameDB.GetName("ChangeTraitRandom", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.moneySlot.gameObject.SetActive(true);
+			if (!this.isPersonal)
+			{
+				this.configButtons.SetActive(false);
+			}
 			this.moneySlot.RealStart();
 			this.GetTraitsChangeTraitRandom();
 			this.numButtons = (float)this.customTraitList.Count;
-			goto IL_10D7;
+			goto IL_1741;
+		case "RewardConfigs":
+			this.gc.saveConfigs.OpenLoadConfig("RewardConfigs");
+			this.titleText.text = this.gc.nameDB.GetName("RewardConfigs", "Interface");
+			this.configInputField.text = string.Empty;
+			this.configInputField.placeholder.GetComponent<Text>().text = this.gc.nameDB.GetName("EnterFileName", "Interface");
+			this.configInputField.Select();
+			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
+			this.configButtons.SetActive(true);
+			if (this.gc.consoleVersion)
+			{
+				this.configButtons.transform.Find("ConfigEntryField").gameObject.SetActive(false);
+				this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
+				this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+				this.numButtons = (float)this.gc.saveConfigs.dataList.Count;
+			}
+			else
+			{
+				this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+				this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+				this.numButtons = (float)(this.gc.saveConfigs.dataList.Count + 1);
+			}
+			goto IL_1741;
+		case "TraitConfigs":
+			this.gc.saveConfigs.OpenLoadConfig("TraitConfigs");
+			this.titleText.text = this.gc.nameDB.GetName("TraitConfigs", "Interface");
+			this.configInputField.text = string.Empty;
+			this.configInputField.placeholder.GetComponent<Text>().text = this.gc.nameDB.GetName("EnterFileName", "Interface");
+			this.configInputField.Select();
+			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
+			this.configButtons.SetActive(true);
+			if (this.gc.consoleVersion)
+			{
+				this.configButtons.transform.Find("ConfigEntryField").gameObject.SetActive(false);
+				this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
+				this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+				this.numButtons = (float)this.gc.saveConfigs.dataList.Count;
+			}
+			else
+			{
+				this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+				this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+				this.numButtons = (float)(this.gc.saveConfigs.dataList.Count + 1);
+			}
+			goto IL_1741;
+		case "MutatorConfigs":
+			this.gc.saveConfigs.OpenLoadConfig("MutatorConfigs");
+			this.titleText.text = this.gc.nameDB.GetName("MutatorConfigs", "Interface");
+			this.configInputField.text = string.Empty;
+			this.configInputField.placeholder.GetComponent<Text>().text = this.gc.nameDB.GetName("EnterFileName", "Interface");
+			this.configInputField.Select();
+			this.nuggetSlot.gameObject.SetActive(false);
+			this.moneySlot.gameObject.SetActive(false);
+			this.configButtons.SetActive(true);
+			if (this.gc.consoleVersion)
+			{
+				this.configButtons.transform.Find("ConfigEntryField").gameObject.SetActive(false);
+				this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
+				this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+				this.numButtons = (float)this.gc.saveConfigs.dataList.Count;
+			}
+			else
+			{
+				this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+				this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+				this.numButtons = (float)(this.gc.saveConfigs.dataList.Count + 1);
+			}
+			goto IL_1741;
 		}
 		this.numButtons = 24f;
-		IL_10D7:
+		IL_1741:
+		if (this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs")
+		{
+			Image component2 = this.configButtons.transform.Find("LoadConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
+			Image component3 = this.configButtons.transform.Find("SaveConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
+			Image component4 = this.configButtons.transform.Find("DeleteConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
+			Image component5 = this.configButtons.transform.Find("ReallyDeleteConfigButton").transform.Find("ButtonImage").GetComponent<Image>();
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				component2.gameObject.SetActive(false);
+				component3.gameObject.SetActive(false);
+				component4.gameObject.SetActive(false);
+				component5.gameObject.SetActive(false);
+			}
+			else if (this.gc.switchVersion)
+			{
+				component2.sprite = this.gc.playerControl.buttonA;
+				component3.sprite = this.gc.playerControl.buttonX;
+				component4.sprite = this.gc.playerControl.buttonY;
+				component5.sprite = this.gc.playerControl.buttonY;
+			}
+			else
+			{
+				component2.sprite = this.gc.playerControl.buttonA;
+				component3.sprite = this.gc.playerControl.buttonY;
+				component4.sprite = this.gc.playerControl.buttonX;
+				component5.sprite = this.gc.playerControl.buttonX;
+			}
+		}
 		if (this.numButtons <= this.numButtonsOnScreen)
 		{
 			this.scrollBar.gameObject.SetActive(false);
@@ -945,8 +1107,8 @@ public class ScrollingMenu : MonoBehaviour
 		this.smallLevelFeelingList.Clear();
 		float num2 = -(this.yOffset / 2f);
 		this.totalSize = this.numButtons * this.yOffset;
-		RectTransform component2 = this.content.GetComponent<RectTransform>();
-		component2.sizeDelta = new Vector2(component2.rect.width, this.totalSize);
+		RectTransform component6 = this.content.GetComponent<RectTransform>();
+		component6.sizeDelta = new Vector2(component6.rect.width, this.totalSize);
 		bool flag = false;
 		base.StartCoroutine(this.MakeButtonsVisible());
 		if (this.menuType == "Traits")
@@ -971,6 +1133,7 @@ public class ScrollingMenu : MonoBehaviour
 			buttonData2.scrollingButtonItem = null;
 			buttonData2.scrollingButtonTrait = null;
 			buttonData2.scrollingButtonAgentName = string.Empty;
+			buttonData2.scrollingButtonConfigName = string.Empty;
 			buttonData2.scrollingButtonLevelFeeling = string.Empty;
 			buttonData2.canvasGroupAlpha = 1;
 			buttonData2.menuType = "ScrollingMenu";
@@ -1152,12 +1315,54 @@ public class ScrollingMenu : MonoBehaviour
 			case "ChangeTraitRandom":
 				this.SetupChangeTraitsRandom(buttonData2, this.customTraitList[num4]);
 				break;
+			case "RewardConfigs":
+				if (this.gc.consoleVersion)
+				{
+					this.SetupConfigs(buttonData2, this.gc.saveConfigs.dataList[num4]);
+				}
+				else if (num4 == 0)
+				{
+					this.SetupConfigs(buttonData2, null);
+				}
+				else
+				{
+					this.SetupConfigs(buttonData2, this.gc.saveConfigs.dataList[num4 - 1]);
+				}
+				break;
+			case "TraitConfigs":
+				if (this.gc.consoleVersion)
+				{
+					this.SetupConfigs(buttonData2, this.gc.saveConfigs.dataList[num4]);
+				}
+				else if (num4 == 0)
+				{
+					this.SetupConfigs(buttonData2, null);
+				}
+				else
+				{
+					this.SetupConfigs(buttonData2, this.gc.saveConfigs.dataList[num4 - 1]);
+				}
+				break;
+			case "MutatorConfigs":
+				if (this.gc.consoleVersion)
+				{
+					this.SetupConfigs(buttonData2, this.gc.saveConfigs.dataList[num4]);
+				}
+				else if (num4 == 0)
+				{
+					this.SetupConfigs(buttonData2, null);
+				}
+				else
+				{
+					this.SetupConfigs(buttonData2, this.gc.saveConfigs.dataList[num4 - 1]);
+				}
+				break;
 			}
-			IL_1D3F:
+			IL_2748:
 			num3++;
 			num4++;
 			continue;
-			goto IL_1D3F;
+			goto IL_2748;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -2179,7 +2384,7 @@ public class ScrollingMenu : MonoBehaviour
 				flag = true;
 			}
 		}
-		if (this.gc.sessionDataBig.dailyRun)
+		if (this.gc.sessionDataBig.dailyRun || this.gc.challenges.Contains("SpeedRun2"))
 		{
 			return !flag && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && this.CanHaveTrait(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.upgrade);
 		}
@@ -2644,6 +2849,29 @@ public class ScrollingMenu : MonoBehaviour
 		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
+	public void SetupConfigs(ButtonData myButtonData, ConfigSaveData myData)
+	{
+		if (myData == null)
+		{
+			myButtonData.scrollingButtonType = "Empty";
+			myButtonData.buttonText = this.gc.nameDB.GetName("Empty", "Object");
+			myButtonData.scrollingButtonConfigName = "Empty";
+		}
+		else
+		{
+			myButtonData.scrollingButtonType = myData.configName;
+			myButtonData.buttonText = myData.configName;
+			myButtonData.scrollingButtonConfigName = myData.configName;
+		}
+		myButtonData.scrollingHighlighted = false;
+		myButtonData.scrollingHighlighted2 = false;
+		myButtonData.scrollingHighlighted3 = false;
+		myButtonData.scrollingHighlighted4 = false;
+		myButtonData.highlightedSprite = this.solidObjectButton;
+		myButtonData.interactable = true;
+		myButtonData.scrollingButtonUnlock = null;
+	}
+
 	public void CloseScrollingMenu()
 	{
 		if (this.gc.loadComplete && !this.gc.twitchFunctions.justStartedNewVote)
@@ -2712,6 +2940,15 @@ public class ScrollingMenu : MonoBehaviour
 			break;
 		case "ChangeTraitRandom":
 			this.instructionTextMain.text = this.gc.nameDB.GetName("ChangeTraitRandomInstr", "Interface");
+			break;
+		case "RewardConfigs":
+			this.instructionTextMain.text = this.gc.nameDB.GetName("RewardConfigsInstr", "Interface");
+			break;
+		case "TraitConfigs":
+			this.instructionTextMain.text = this.gc.nameDB.GetName("TraitConfigsInstr", "Interface");
+			break;
+		case "MutatorConfigs":
+			this.instructionTextMain.text = this.gc.nameDB.GetName("MutatorConfigsInstr", "Interface");
 			break;
 		}
 		if (this.agent.controllerType == "Keyboard")
@@ -2782,6 +3019,11 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.instructionText4.text = string.Empty;
 				this.instructionTextImage5.gameObject.SetActive(false);
+			}
+			if (this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs")
+			{
+				this.instructionText2.text = string.Empty;
+				this.instructionTextImage2.gameObject.SetActive(false);
 			}
 		}
 		if (this.menuType == "Traits" || this.menuType == "Floors" || this.menuType == "UpgradeTrait" || this.menuType == "RemoveTrait" || this.menuType == "ChangeTraitRandom")
@@ -3071,14 +3313,6 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			if (myButton.scrollingButtonUnlock.unlocked)
 			{
-				if (myButton.scrollingButtonType == "Floor4" && !this.gc.level4Ready)
-				{
-					return;
-				}
-				if (myButton.scrollingButtonType == "Floor5" && !this.gc.level5Ready)
-				{
-					return;
-				}
 				this.agent.mainGUI.HideScrollingMenu();
 				this.gc.mainGUI.ShowCharacterSelect();
 				bool flag = this.gc.challenges.Contains("QuickGame");
@@ -3763,6 +3997,38 @@ public class ScrollingMenu : MonoBehaviour
 						this.gc.audioHandler.Play(this.agent, "CantDo");
 					}
 				}
+				else if (this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs")
+				{
+					if (this.gc.playerAgent.controllerType == "Keyboard")
+					{
+						foreach (ButtonData buttonData7 in this.buttonsData)
+						{
+							buttonData7.scrollingHighlighted = false;
+							buttonData7.highlightedSprite = this.solidObjectButton;
+						}
+						myButton.scrollingHighlighted = true;
+						SpriteState spriteState8 = default(SpriteState);
+						spriteState8.highlightedSprite = myButton.solidObjectButtonSelected;
+						myButton.button.spriteState = spriteState8;
+						buttonData.scrollingHighlighted = true;
+						buttonData.highlightedSprite = this.solidObjectButtonSelected;
+						if (buttonData.scrollingButtonConfigName != string.Empty && buttonData.scrollingButtonConfigName != null && buttonData.scrollingButtonConfigName != "Empty")
+						{
+							this.configInputField.text = buttonData.scrollingButtonConfigName;
+						}
+						else
+						{
+							this.configInputField.text = string.Empty;
+						}
+						this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+						this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+						this.gc.audioHandler.Play(this.agent, "ClickButton");
+					}
+					else
+					{
+						this.PressedLoadConfigButton();
+					}
+				}
 			}
 		}
 		try
@@ -3805,6 +4071,139 @@ public class ScrollingMenu : MonoBehaviour
 			this.detailsText.text = this.gc.nameDB.GetName("LevelFeeling" + myButton.scrollingButtonLevelFeeling + "_Desc", "Description");
 			this.detailsImage.gameObject.SetActive(false);
 		}
+		else if (myButton.scrollingButtonConfigName != string.Empty && myButton.scrollingButtonConfigName != null)
+		{
+			bool flag = false;
+			if (this.detailsTitle.text != myButton.scrollingButtonConfigName)
+			{
+				this.detailsTitle.text = myButton.scrollingButtonConfigName;
+				flag = true;
+			}
+			if (this.menuType == "RewardConfigs")
+			{
+				string text = string.Empty;
+				for (int i = 0; i < this.gc.saveConfigs.dataList.Count; i++)
+				{
+					ConfigSaveData configSaveData = this.gc.saveConfigs.dataList[i];
+					if ((configSaveData.configName == myButton.scrollingButtonConfigName && !this.gc.consoleVersion) || (i == myButton.scrollingButtonNum && this.gc.consoleVersion))
+					{
+						text = this.gc.nameDB.GetName("Remove", "Interface") + ":";
+						if (configSaveData.activeElements.Count == 0)
+						{
+							text = text + "\n(" + this.gc.nameDB.GetName("None", "Interface") + ")";
+						}
+						else
+						{
+							for (int j = 0; j < configSaveData.activeElements.Count; j++)
+							{
+								text = text + "\n" + this.gc.nameDB.GetName(configSaveData.activeElements[j], "Item");
+							}
+						}
+						break;
+					}
+				}
+				if (text != this.detailsText.text || flag)
+				{
+					this.detailsText.text = text;
+					if (this.agent.controllerType != "Keyboard" && !this.gc.consoleVersion)
+					{
+						this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+						this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+						if (myButton.scrollingButtonConfigName != string.Empty && myButton.scrollingButtonConfigName != null && myButton.scrollingButtonConfigName != "Empty")
+						{
+							this.configInputField.text = myButton.scrollingButtonConfigName;
+						}
+						else
+						{
+							this.configInputField.text = string.Empty;
+						}
+					}
+				}
+			}
+			else if (this.menuType == "TraitConfigs")
+			{
+				string text2 = string.Empty;
+				for (int k = 0; k < this.gc.saveConfigs.dataList.Count; k++)
+				{
+					ConfigSaveData configSaveData2 = this.gc.saveConfigs.dataList[k];
+					if ((configSaveData2.configName == myButton.scrollingButtonConfigName && !this.gc.consoleVersion) || (k == myButton.scrollingButtonNum && this.gc.consoleVersion))
+					{
+						text2 = this.gc.nameDB.GetName("Remove", "Interface") + ":";
+						if (configSaveData2.activeElements.Count == 0)
+						{
+							text2 = text2 + "\n(" + this.gc.nameDB.GetName("None", "Interface") + ")";
+						}
+						else
+						{
+							for (int l = 0; l < configSaveData2.activeElements.Count; l++)
+							{
+								text2 = text2 + "\n" + this.gc.nameDB.GetName(configSaveData2.activeElements[l], "StatusEffect");
+							}
+						}
+						break;
+					}
+				}
+				if (text2 != this.detailsText.text || flag)
+				{
+					this.detailsText.text = text2;
+					if (this.agent.controllerType != "Keyboard" && !this.gc.consoleVersion)
+					{
+						this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+						this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+						if (myButton.scrollingButtonConfigName != string.Empty && myButton.scrollingButtonConfigName != null && myButton.scrollingButtonConfigName != "Empty")
+						{
+							this.configInputField.text = myButton.scrollingButtonConfigName;
+						}
+						else
+						{
+							this.configInputField.text = string.Empty;
+						}
+					}
+				}
+			}
+			else if (this.menuType == "MutatorConfigs")
+			{
+				string text3 = string.Empty;
+				for (int m = 0; m < this.gc.saveConfigs.dataList.Count; m++)
+				{
+					ConfigSaveData configSaveData3 = this.gc.saveConfigs.dataList[m];
+					if ((configSaveData3.configName == myButton.scrollingButtonConfigName && !this.gc.consoleVersion) || (m == myButton.scrollingButtonNum && this.gc.consoleVersion))
+					{
+						text3 = this.gc.nameDB.GetName("Add", "Interface") + ":";
+						if (configSaveData3.activeElements.Count == 0)
+						{
+							text3 = text3 + "\n(" + this.gc.nameDB.GetName("None", "Interface") + ")";
+						}
+						else
+						{
+							for (int n = 0; n < configSaveData3.activeElements.Count; n++)
+							{
+								text3 = text3 + "\n" + this.gc.nameDB.GetName(configSaveData3.activeElements[n], "Unlock");
+							}
+						}
+						break;
+					}
+				}
+				if (text3 != this.detailsText.text || flag)
+				{
+					this.detailsText.text = text3;
+					if (this.agent.controllerType != "Keyboard" && !this.gc.consoleVersion)
+					{
+						this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(true);
+						this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(false);
+						if (myButton.scrollingButtonConfigName != string.Empty && myButton.scrollingButtonConfigName != null && myButton.scrollingButtonConfigName != "Empty")
+						{
+							this.configInputField.text = myButton.scrollingButtonConfigName;
+						}
+						else
+						{
+							this.configInputField.text = string.Empty;
+						}
+					}
+				}
+			}
+			this.detailsImage.gameObject.SetActive(false);
+		}
 		else if (myButton.scrollingButtonAgentName != string.Empty && myButton.scrollingButtonAgentName != null)
 		{
 			this.detailsTitle.text = this.gc.nameDB.GetName(myButton.scrollingButtonAgentName, "Agent");
@@ -3832,8 +4231,8 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			if (myButton.scrollingButtonUnlock.unlockName.Contains("NoD_"))
 			{
-				string text = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
-				this.detailsTitle.text = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text + "_Name", "Interface");
+				string text4 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
+				this.detailsTitle.text = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text4 + "_Name", "Interface");
 			}
 			else
 			{
@@ -3843,7 +4242,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				if (myButton.scrollingButtonUnlock.unlockName.Contains("NoD_"))
 				{
-					string text2 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
+					string text5 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
 					this.detailsText.text = this.gc.nameDB.GetName("NoDisasterDescription", "Unlock");
 				}
 				else
@@ -3872,11 +4271,11 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				if (!myButton.scrollingButtonUnlock.unlocked)
 				{
-					Text text3 = this.detailsText;
-					string text4 = text3.text;
-					text3.text = string.Concat(new string[]
+					Text text6 = this.detailsText;
+					string text7 = text6.text;
+					text6.text = string.Concat(new string[]
 					{
-						text4,
+						text7,
 						"\n\n<color=cyan>",
 						this.gc.nameDB.GetName("Prerequisites", "Unlock"),
 						"\n</color>",
@@ -3909,82 +4308,82 @@ public class ScrollingMenu : MonoBehaviour
 					this.detailsTitle.text = "?????";
 					this.detailsImage.gameObject.SetActive(false);
 					this.detailsText.text = "<color=cyan>" + this.gc.nameDB.GetName("Prerequisites", "Unlock") + "\n</color>";
-					foreach (string text5 in myButton.scrollingButtonUnlock.prerequisites)
+					foreach (string text8 in myButton.scrollingButtonUnlock.prerequisites)
 					{
-						bool flag = false;
+						bool flag2 = false;
 						if (myButton.scrollingButtonUnlock.unlockType == "Item")
 						{
-							if (!this.gc.unlocks.IsUnlocked(text5, "Item"))
+							if (!this.gc.unlocks.IsUnlocked(text8, "Item"))
 							{
 								if (myButton.scrollingButtonUnlock.unlockType == "Item")
 								{
 									foreach (Unlock unlock in this.listUnlocks)
 									{
-										if (unlock.unlockName == text5 && !unlock.nowAvailable)
+										if (unlock.unlockName == text8 && !unlock.nowAvailable)
 										{
-											flag = true;
+											flag2 = true;
 										}
 									}
 								}
-								if (flag)
+								if (flag2)
 								{
-									Text text6 = this.detailsText;
-									text6.text += "?????\n";
+									Text text9 = this.detailsText;
+									text9.text += "?????\n";
 								}
 								else if (myButton.scrollingButtonUnlock.unlockType == "Item")
 								{
-									Text text7 = this.detailsText;
-									text7.text = text7.text + this.gc.nameDB.GetName(text5, "Item") + "\n";
+									Text text10 = this.detailsText;
+									text10.text = text10.text + this.gc.nameDB.GetName(text8, "Item") + "\n";
 								}
 							}
 						}
 						else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
 						{
-							if (!this.gc.unlocks.IsUnlocked(text5, "Loadout"))
+							if (!this.gc.unlocks.IsUnlocked(text8, "Loadout"))
 							{
 								if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
 								{
 									foreach (Unlock unlock2 in this.listUnlocks)
 									{
-										if (unlock2.unlockName == text5 && !unlock2.nowAvailable)
+										if (unlock2.unlockName == text8 && !unlock2.nowAvailable)
 										{
-											flag = true;
+											flag2 = true;
 										}
 									}
 								}
-								if (flag)
+								if (flag2)
 								{
-									Text text8 = this.detailsText;
-									text8.text += "?????\n";
+									Text text11 = this.detailsText;
+									text11.text += "?????\n";
 								}
 								else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
 								{
-									Text text9 = this.detailsText;
-									text9.text = text9.text + this.gc.nameDB.GetName(text5, "Item") + "\n";
+									Text text12 = this.detailsText;
+									text12.text = text12.text + this.gc.nameDB.GetName(text8, "Item") + "\n";
 								}
 							}
 						}
-						else if (myButton.scrollingButtonUnlock.unlockType == "Trait" && !this.gc.unlocks.IsUnlocked(text5, "Trait"))
+						else if (myButton.scrollingButtonUnlock.unlockType == "Trait" && !this.gc.unlocks.IsUnlocked(text8, "Trait"))
 						{
 							if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 							{
 								foreach (Unlock unlock3 in this.gc.sessionDataBig.traitUnlocks)
 								{
-									if (unlock3.unlockName == text5 && !unlock3.nowAvailable)
+									if (unlock3.unlockName == text8 && !unlock3.nowAvailable)
 									{
-										flag = true;
+										flag2 = true;
 									}
 								}
 							}
-							if (flag)
+							if (flag2)
 							{
-								Text text10 = this.detailsText;
-								text10.text += "?????\n";
+								Text text13 = this.detailsText;
+								text13.text += "?????\n";
 							}
 							else if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 							{
-								Text text11 = this.detailsText;
-								text11.text = text11.text + this.gc.nameDB.GetName(text5, "StatusEffect") + "\n";
+								Text text14 = this.detailsText;
+								text14.text = text14.text + this.gc.nameDB.GetName(text8, "StatusEffect") + "\n";
 							}
 						}
 					}
@@ -4523,6 +4922,192 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					Text text9 = this.detailsText;
 					text9.text += "\n";
+				}
+			}
+		}
+	}
+
+	public void PressedLoadConfigButton()
+	{
+		if (this.gc.consoleVersion)
+		{
+			for (int i = 0; i < this.buttonsData.Count; i++)
+			{
+				if (i == this.curSelectedButton.scrollingButtonNum)
+				{
+					this.gc.saveConfigs.LoadElements(this.gc.saveConfigs.dataList[i].activeElements);
+					this.agent.mainGUI.HideScrollingMenu();
+					break;
+				}
+			}
+		}
+		else
+		{
+			string text = string.Empty;
+			foreach (ButtonData buttonData in this.buttonsData)
+			{
+				if (this.agent.controllerType == "Keyboard")
+				{
+					if (buttonData.scrollingHighlighted)
+					{
+						text = buttonData.scrollingButtonConfigName;
+						break;
+					}
+				}
+				else if (buttonData.scrollingButtonConfigName == this.configInputField.text)
+				{
+					text = buttonData.scrollingButtonConfigName;
+					break;
+				}
+			}
+			if (text != string.Empty)
+			{
+				this.gc.saveConfigs.LoadConfig(text, false);
+				this.agent.mainGUI.HideScrollingMenu();
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "CantDo");
+			}
+		}
+	}
+
+	public void PressedSaveConfigButton()
+	{
+		if (this.gc.consoleVersion)
+		{
+			for (int i = 0; i < this.buttonsData.Count; i++)
+			{
+				if (i == this.curSelectedButton.scrollingButtonNum)
+				{
+					this.gc.saveConfigs.SaveElements(null, i);
+					this.agent.mainGUI.HideScrollingMenu();
+					break;
+				}
+			}
+		}
+		else if (this.configInputField.text != string.Empty && this.configInputField.text != null)
+		{
+			this.gc.saveConfigs.nameChosen = this.configInputField.text;
+			this.gc.saveConfigs.SaveConfig();
+			this.agent.mainGUI.HideScrollingMenu();
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this.agent, "CantDo");
+		}
+	}
+
+	public void PressedDeleteConfigButton()
+	{
+		string text = string.Empty;
+		foreach (ButtonData buttonData in this.buttonsData)
+		{
+			if (this.agent.controllerType == "Keyboard")
+			{
+				if (buttonData.scrollingHighlighted)
+				{
+					text = buttonData.scrollingButtonConfigName;
+					break;
+				}
+			}
+			else if (buttonData.scrollingButtonConfigName == this.configInputField.text)
+			{
+				text = buttonData.scrollingButtonConfigName;
+				break;
+			}
+		}
+		if (text != string.Empty && text != "Empty")
+		{
+			this.configButtons.transform.Find("DeleteConfigButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.configButtons.transform.Find("DeleteConfigButton").gameObject.SetActive(false);
+			this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.SetActive(true);
+			if (this.agent.controllerType != "Keyboard")
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "ClickButton");
+			}
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this.agent, "CantDo");
+		}
+	}
+
+	public void PressedReallyDeleteConfigButton()
+	{
+		string text = string.Empty;
+		foreach (ButtonData buttonData in this.buttonsData)
+		{
+			if (this.agent.controllerType == "Keyboard")
+			{
+				if (buttonData.scrollingHighlighted)
+				{
+					text = buttonData.scrollingButtonConfigName;
+					break;
+				}
+			}
+			else if (buttonData.scrollingButtonConfigName == this.configInputField.text)
+			{
+				text = buttonData.scrollingButtonConfigName;
+				break;
+			}
+		}
+		if (text != string.Empty && text != "Empty")
+		{
+			string text2 = this.menuType;
+			this.gc.saveConfigs.curDeleting = text;
+			this.gc.saveConfigs.DeleteConfigData();
+			this.agent.mainGUI.HideScrollingMenu();
+			this.agent.mainGUI.ShowScrollingMenu(text2, this.agent, this.agent);
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this.agent, "CantDo");
+		}
+	}
+
+	public void ConfigTextChanged()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.configInputField.text = this.gc.linuxFixString(this.configInputField.text);
+		}
+	}
+
+	public void ConfigFinishedEntry()
+	{
+		base.StartCoroutine(this.ConfigFinishedEntry2());
+	}
+
+	private IEnumerator ConfigFinishedEntry2()
+	{
+		yield return null;
+		if (this.gc.mainGUI.openedScrollingMenu)
+		{
+			this.gc.mainGUI.setSeedScript.setSeedInputField.Select();
+			this.configInputField.Select();
+			this.configInputField.Select();
+		}
+		yield break;
+	}
+
+	private void Update()
+	{
+		if (this.menuType == "RewardConfigs" || this.menuType == "TraitConfigs" || this.menuType == "MutatorConfigs")
+		{
+			if (this.gc.playerControl.pressButtonDown("UIExtra2", this.gc.playerAgent) && this.gc.playerAgent.controllerType != "Keyboard")
+			{
+				this.PressedSaveConfigButton();
+			}
+			else if (this.gc.playerControl.pressButtonDown("UIExtra", this.gc.playerAgent) && this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.consoleVersion)
+			{
+				if (this.configButtons.transform.Find("ReallyDeleteConfigButton").gameObject.activeSelf)
+				{
+					this.PressedReallyDeleteConfigButton();
+				}
+				else
+				{
+					this.PressedDeleteConfigButton();
 				}
 			}
 		}

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Crosstales.BWF;
 using Rewired;
 using Rewired.UI.ControlMapper;
 using Steamworks;
@@ -353,7 +354,7 @@ public class MenuGUI : MonoBehaviour
 
 	private string myRealPassword;
 
-	private CSteamID myCurrentMatchSteam;
+	private ulong myCurrentMatchSteam;
 
 	private int myCurrentMatchConsole;
 
@@ -555,15 +556,15 @@ public class MenuGUI : MonoBehaviour
 			this.settingsLanguagesContent.transform.Find("EnglishButton").GetChild(0).GetComponent<Text>()
 				.font = this.gc.munroFont;
 			this.settingsLanguagesContent.transform.Find("GermanButton").GetChild(0).GetComponent<Text>()
-				.font = this.gc.russianFont;
+				.font = this.gc.munroExpandedFont;
 			this.settingsLanguagesContent.transform.Find("SpanishButton").GetChild(0).GetComponent<Text>()
-				.font = this.gc.russianFont;
+				.font = this.gc.munroExpandedFont;
 			this.settingsLanguagesContent.transform.Find("BrazilianButton").GetChild(0).GetComponent<Text>()
-				.font = this.gc.russianFont;
+				.font = this.gc.munroExpandedFont;
 			this.settingsLanguagesContent.transform.Find("RussianButton").GetChild(0).GetComponent<Text>()
 				.font = this.gc.russianFont;
 			this.settingsLanguagesContent.transform.Find("FrenchButton").GetChild(0).GetComponent<Text>()
-				.font = this.gc.russianFont;
+				.font = this.gc.munroExpandedFont;
 			this.settingsLanguagesContent.transform.Find("ChineseButton").GetChild(0).GetComponent<Text>()
 				.font = this.gc.munroFont;
 			this.settingsLanguagesContent.transform.Find("KoreanButton").GetChild(0).GetComponent<Text>()
@@ -759,7 +760,7 @@ public class MenuGUI : MonoBehaviour
 					{
 						object obj4 = enumerator4.Current;
 						Transform transform4 = (Transform)obj4;
-						if (transform4.name == "AlienFXButton")
+						if (transform4.name == "AlienFXButton" || transform4.name == "ProfanityFilterButton")
 						{
 							flag = true;
 						}
@@ -884,6 +885,7 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 			this.settingsGameplayContent.transform.Find("AlienFXButton").gameObject.SetActive(false);
+			this.settingsGameplayContent.transform.Find("ProfanityFilterButton").gameObject.SetActive(false);
 			if (this.gc.switchVersion)
 			{
 				this.settingsGameplayContent.transform.Find("ChangeSaveSlotButton").gameObject.SetActive(false);
@@ -906,11 +908,11 @@ public class MenuGUI : MonoBehaviour
 					{
 						if (this.gc.chineseVersion)
 						{
-							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 160f);
+							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 240f);
 						}
 						else
 						{
-							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 80f);
+							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 160f);
 						}
 					}
 					if (this.gc.switchVersion)
@@ -921,7 +923,7 @@ public class MenuGUI : MonoBehaviour
 						}
 						if (transform8.GetComponent<MenuButtonHelper>() && flag3)
 						{
-							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 160f);
+							transform8.transform.localPosition = new Vector2(transform8.transform.localPosition.x, transform8.transform.localPosition.y + 240f);
 						}
 					}
 				}
@@ -1160,6 +1162,14 @@ public class MenuGUI : MonoBehaviour
 		this.settingsGameplay.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
 		this.settingsLanguages.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
 		this.settingsTwitch.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
+		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != string.Empty)
+		{
+			this.creditsTitle2.GetComponent<Text>().font = this.gc.russianFont;
+			this.creditsTitle3.GetComponent<Text>().font = this.gc.russianFont;
+			this.creditsTitle4.GetComponent<Text>().font = this.gc.russianFont;
+			this.creditsTitle5.GetComponent<Text>().font = this.gc.russianFont;
+			this.creditsTitle6.GetComponent<Text>().font = this.gc.russianFont;
+		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 			this.creditsTitle2.GetComponent<Text>().font = this.gc.aansaFont;
@@ -1855,10 +1865,10 @@ public class MenuGUI : MonoBehaviour
 				}
 				else
 				{
-					CSteamID inviteLobby = this.gc.sessionDataBig.inviteLobby;
-					string lobbyData3 = SteamMatchmaking.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password");
-					string lobbyData4 = SteamMatchmaking.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "version");
-					this.gc.sessionDataBig.inviteLobby = CSteamID.Nil;
+					ulong inviteLobby = this.gc.sessionDataBig.inviteLobby;
+					string lobbyData3 = this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password");
+					string lobbyData4 = this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "version");
+					this.gc.sessionDataBig.inviteLobby = 0UL;
 					this.PressedJoinMatchSteam(inviteLobby, lobbyData3, lobbyData4);
 				}
 			}
@@ -2406,7 +2416,7 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.dailyRunScreenContent.transform.Find("StartDailyRunButton").GetComponent<Selectable>();
 		this.instructionText = this.dailyRunScreen.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
-		this.dailyRunDate = DateTime.UtcNow.ToUniversalTime().ToString("MM/dd/yyyy");
+		this.dailyRunDate = DateTime.UtcNow.ToUniversalTime().ToString("yyyy-MM-dd");
 		this.dailyRunSeed = this.dailyRunDate;
 		global::UnityEngine.Random.InitState(this.dailyRunSeed.GetHashCode());
 		List<string> slotAgentTypes = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>().slotAgentTypes;
@@ -2498,7 +2508,7 @@ public class MenuGUI : MonoBehaviour
 			string minutesLeft = (59 - DateTime.UtcNow.ToUniversalTime().Minute).ToString("00");
 			string secondsLeft = (59 - DateTime.UtcNow.ToUniversalTime().Second).ToString("00");
 			dailyRunClockText.text = string.Concat(new string[] { myText, hoursLeft, ":", minutesLeft, ":", secondsLeft, "</color>" });
-			if (this.dailyRunDate != DateTime.UtcNow.ToUniversalTime().ToString("MM/dd/yyyy"))
+			if (this.dailyRunDate != DateTime.UtcNow.ToUniversalTime().ToString("yyyy-MM-dd"))
 			{
 				this.RestartDailyRun();
 			}
@@ -2738,7 +2748,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (SteamManager.Initialized)
 				{
-					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
 				}
 				else
 				{
@@ -2833,7 +2843,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (SteamManager.Initialized)
 			{
-				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
 			}
 			else
 			{
@@ -2958,7 +2968,7 @@ public class MenuGUI : MonoBehaviour
 		}
 	}
 
-	public void ListMatchesSteam(List<CSteamID> matchesSteam)
+	public void ListMatchesSteam(List<ulong> matchesSteam)
 	{
 		Debug.Log("Listing Matches (Steam)...");
 		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
@@ -3015,40 +3025,40 @@ public class MenuGUI : MonoBehaviour
 		this.ListIndividualMatch(gameObject, i, string.Empty, text, text2, text3, text4, text5, text6, text7, text8);
 	}
 
-	public void ListIndividualMatchSteam(CSteamID myMatch, int i)
+	public void ListIndividualMatchSteam(ulong myMatch, int i)
 	{
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f));
 		gameObject.GetComponent<MenuButtonHelper>().myMatchSteam = myMatch;
-		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "port");
-		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "name");
-		string lobbyData3 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "hostName");
-		string lobbyData4 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "password");
-		string lobbyData5 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "curPlayers");
-		string lobbyData6 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "maxPlayers");
-		string text = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "levelName");
+		string lobbyData = this.gc.steamGog.GetLobbyData(myMatch, "port");
+		string lobbyData2 = this.gc.steamGog.GetLobbyData(myMatch, "name");
+		string lobbyData3 = this.gc.steamGog.GetLobbyData(myMatch, "hostName");
+		string lobbyData4 = this.gc.steamGog.GetLobbyData(myMatch, "password");
+		string lobbyData5 = this.gc.steamGog.GetLobbyData(myMatch, "curPlayers");
+		string lobbyData6 = this.gc.steamGog.GetLobbyData(myMatch, "maxPlayers");
+		string text = this.gc.steamGog.GetLobbyData(myMatch, "levelName");
 		bool flag = false;
 		if (flag)
 		{
-			Debug.Log(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "ping"));
+			Debug.Log(this.gc.steamGog.GetLobbyData(myMatch, "ping"));
 		}
 		if (text == "0")
 		{
 			text = this.gc.nameDB.GetName("Home", "Interface");
 		}
 		string text2 = "-";
-		if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1") != string.Empty)
+		if (this.gc.steamGog.GetLobbyData(myMatch, "mutator1") != string.Empty)
 		{
-			text2 = this.gc.unlocks.GetChallengeName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1"));
-			if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2") != string.Empty)
+			text2 = this.gc.unlocks.GetChallengeName(this.gc.steamGog.GetLobbyData(myMatch, "mutator1"));
+			if (this.gc.steamGog.GetLobbyData(myMatch, "mutator2") != string.Empty)
 			{
-				text2 = text2 + ", " + this.gc.unlocks.GetChallengeName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2"));
-				if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator3") != string.Empty)
+				text2 = text2 + ", " + this.gc.unlocks.GetChallengeName(this.gc.steamGog.GetLobbyData(myMatch, "mutator2"));
+				if (this.gc.steamGog.GetLobbyData(myMatch, "mutator3") != string.Empty)
 				{
 					text2 += "...";
 				}
 			}
 		}
-		string lobbyData7 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "version");
+		string lobbyData7 = this.gc.steamGog.GetLobbyData(myMatch, "version");
 		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7);
 		try
 		{
@@ -3129,8 +3139,16 @@ public class MenuGUI : MonoBehaviour
 			component3.text = this.gc.nameDB.GetName("NoButton", "Interface");
 		}
 		component4.text = myCurrentSize + "/" + myMaxSize;
-		component5.text = myGameName;
-		component6.text = myHostName;
+		if (this.gc.consoleVersion)
+		{
+			component5.text = myGameName;
+			component6.text = myHostName;
+		}
+		else
+		{
+			component5.text = BWFManager.ReplaceAll(myGameName, this.gc.bwfMask, this.gc.bwfSources);
+			component6.text = BWFManager.ReplaceAll(myHostName, this.gc.bwfMask, this.gc.bwfSources);
+		}
 		component7.text = myLevelName;
 		component8.text = myMutators;
 		component9.text = myVersionNum;
@@ -3651,11 +3669,11 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.chineseVersion)
 		{
-			this.curNumChoices = 20f;
+			this.curNumChoices = 21f;
 		}
 		else
 		{
-			this.curNumChoices = 21f;
+			this.curNumChoices = 22f;
 		}
 		this.settingsGameplayContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -3677,6 +3695,7 @@ public class MenuGUI : MonoBehaviour
 		this.SetSlowMotionCinematicText();
 		this.SetShowPlayerIdentifierText();
 		this.SetTimerOnText();
+		this.SetProfanityFilterText();
 		this.saveSlotSetting = this.gc.sessionDataBig.saveSlot;
 		this.startingSaveSlotSetting = this.saveSlotSetting;
 		this.SetSaveSlotText();
@@ -3730,7 +3749,9 @@ public class MenuGUI : MonoBehaviour
 	public void ResetDefaultsGameplay()
 	{
 		this.gc.screenShakeDisabled = false;
+		this.gc.screenShakeHalved = false;
 		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
+		this.gc.sessionDataBig.screenShakeHalved = this.gc.screenShakeHalved;
 		this.SetScreenShakeText();
 		if (this.gc.chineseVersion)
 		{
@@ -3779,6 +3800,8 @@ public class MenuGUI : MonoBehaviour
 		this.SetShowPlayerIdentifierText();
 		this.gc.sessionDataBig.timerOn = false;
 		this.SetTimerOnText();
+		this.gc.sessionDataBig.profanityFilter = false;
+		this.SetProfanityFilterText();
 	}
 
 	public void DeleteSaveData()
@@ -4017,6 +4040,12 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenControlSetup3()
 	{
+		if (this.gc.sessionDataBig.startedGame && (this.gc.coopMode || this.gc.fourPlayerMode))
+		{
+			this.notificationType = "CantChangeControls2";
+			this.OpenNotification();
+			return;
+		}
 		this.enteredGamepadBindingsScreen = true;
 		this.controlMapper2.Open();
 		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(true);
@@ -4493,6 +4522,17 @@ public class MenuGUI : MonoBehaviour
 			else
 			{
 				this.curSelected = this.controlSetupContent.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
+			}
+		}
+		else if (this.notificationType == "CantChangeControls2")
+		{
+			if (this.gc.consoleVersion)
+			{
+				this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
+			}
+			else
+			{
+				this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
 			}
 		}
 		else if (this.notificationType == "CantChangeControlsSpecific")
@@ -5853,7 +5893,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.usingSteam)
 		{
-			myHostPlayerName = SteamFriends.GetPersonaName();
+			myHostPlayerName = this.gc.steamGog.GetPersonaName();
 		}
 		this.gc.sessionDataBig.multPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multGameType = "Internet";
@@ -6197,7 +6237,7 @@ public class MenuGUI : MonoBehaviour
 		this.PressedJoinMatch(myMatchPassword, myMatchVersion);
 	}
 
-	public void PressedJoinMatchSteam(CSteamID myMatch, string myMatchPassword, string myMatchVersion)
+	public void PressedJoinMatchSteam(ulong myMatch, string myMatchPassword, string myMatchVersion)
 	{
 		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatchSteam = myMatch;
@@ -6262,7 +6302,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.usingSteam)
 		{
-			text = SteamFriends.GetPersonaName();
+			text = this.gc.steamGog.GetPersonaName();
 		}
 		this.gc.sessionDataBig.multPlayerName = text;
 		this.gc.sessionDataBig.multGameType = "Internet";
@@ -7438,17 +7478,17 @@ public class MenuGUI : MonoBehaviour
 	public void SetScreenShakeText()
 	{
 		Text component = this.settingsGameplayContent.transform.Find("ScreenShakeButton").transform.Find("Text2").GetComponent<Text>();
-		bool screenShakeDisabled = this.gc.screenShakeDisabled;
-		if (!screenShakeDisabled)
+		if (this.gc.screenShakeDisabled)
 		{
-			if (!screenShakeDisabled)
-			{
-				component.text = this.gc.nameDB.GetName("On", "Interface");
-			}
+			component.text = this.gc.nameDB.GetName("Off", "Interface");
+		}
+		else if (this.gc.screenShakeHalved)
+		{
+			component.text = this.gc.nameDB.GetName("Low", "Interface");
 		}
 		else
 		{
-			component.text = this.gc.nameDB.GetName("Off", "Interface");
+			component.text = this.gc.nameDB.GetName("High", "Interface");
 		}
 	}
 
@@ -7458,12 +7498,20 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.screenShakeDisabled)
 		{
 			this.gc.screenShakeDisabled = false;
+			this.gc.screenShakeHalved = true;
+		}
+		else if (this.gc.screenShakeHalved)
+		{
+			this.gc.screenShakeDisabled = false;
+			this.gc.screenShakeHalved = false;
 		}
 		else
 		{
 			this.gc.screenShakeDisabled = true;
+			this.gc.screenShakeHalved = false;
 		}
 		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
+		this.gc.sessionDataBig.screenShakeHalved = this.gc.screenShakeHalved;
 		this.SetScreenShakeText();
 	}
 
@@ -7473,12 +7521,20 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.screenShakeDisabled)
 		{
 			this.gc.screenShakeDisabled = false;
+			this.gc.screenShakeHalved = false;
+		}
+		else if (this.gc.screenShakeHalved)
+		{
+			this.gc.screenShakeDisabled = true;
+			this.gc.screenShakeHalved = false;
 		}
 		else
 		{
-			this.gc.screenShakeDisabled = true;
+			this.gc.screenShakeDisabled = false;
+			this.gc.screenShakeHalved = true;
 		}
 		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
+		this.gc.sessionDataBig.screenShakeHalved = this.gc.screenShakeHalved;
 		this.SetScreenShakeText();
 	}
 
@@ -8321,6 +8377,37 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.timerOn = true;
 		}
 		this.SetTimerOnText();
+	}
+
+	public void SetProfanityFilterText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("ProfanityFilterButton").transform.Find("Text2").GetComponent<Text>();
+		bool profanityFilter = this.gc.sessionDataBig.profanityFilter;
+		if (!profanityFilter)
+		{
+			if (!profanityFilter)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseProfanityFilter()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.sessionDataBig.profanityFilter)
+		{
+			this.gc.sessionDataBig.profanityFilter = false;
+		}
+		else
+		{
+			this.gc.sessionDataBig.profanityFilter = true;
+		}
+		this.SetProfanityFilterText();
 	}
 
 	public void SetLightingTypeText()
@@ -12188,14 +12275,7 @@ public class MenuGUI : MonoBehaviour
 		case "FreezeFrameButton":
 			if (this.gc.chineseVersion)
 			{
-				if (this.gc.consoleVersion)
-				{
-					text = "CoopCameraButton";
-				}
-				else
-				{
-					text = "AlienFXButton";
-				}
+				text = "ProfanityFilterButton";
 			}
 			else
 			{
@@ -12204,6 +12284,17 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "BloodButton":
+			if (this.gc.consoleVersion)
+			{
+				text = "CoopCameraButton";
+			}
+			else
+			{
+				text = "ProfanityFilterButton";
+			}
+			text2 = "Gameplay";
+			break;
+		case "ProfanityFilterButton":
 			if (this.gc.consoleVersion)
 			{
 				text = "CoopCameraButton";
@@ -13196,7 +13287,7 @@ public class MenuGUI : MonoBehaviour
 			text = "FreezeFrameButton";
 			text2 = "Gameplay";
 			break;
-		case "AlienFXButton":
+		case "ProfanityFilterButton":
 			if (this.gc.chineseVersion)
 			{
 				text = "FreezeFrameButton";
@@ -13205,6 +13296,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				text = "BloodButton";
 			}
+			text2 = "Gameplay";
+			break;
+		case "AlienFXButton":
+			text = "ProfanityFilterButton";
 			text2 = "Gameplay";
 			break;
 		case "CoopCameraButton":
@@ -13846,6 +13941,9 @@ public class MenuGUI : MonoBehaviour
 		case "TimerOnButton":
 			this.PressedIncreaseTimerOn();
 			break;
+		case "ProfanityFilterButton":
+			this.PressedIncreaseProfanityFilter();
+			break;
 		case "MinimapButton":
 			this.PressedDecreaseMinimap();
 			break;
@@ -14113,6 +14211,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "TimerOnButton":
 			this.PressedIncreaseTimerOn();
+			break;
+		case "ProfanityFilterButton":
+			this.PressedIncreaseProfanityFilter();
 			break;
 		case "MinimapButton":
 			this.PressedIncreaseMinimap();

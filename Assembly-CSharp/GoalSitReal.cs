@@ -12,7 +12,7 @@ public class GoalSitReal : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		if (Vector2.Distance(this.agent.startingPosition, this.agent.tr.position) < 0.64f)
+		if (Vector2.Distance(this.agent.originalLocation, this.agent.tr.position) < 0.64f)
 		{
 			this.agent.needsCurAngle = true;
 			this.agent.curAngle = this.agent.tr.eulerAngles.z;
@@ -47,6 +47,10 @@ public class GoalSitReal : Goal
 					this.agent.oma.sittingDir = 1;
 				}
 			}
+		}
+		else if (!this.agent.dead)
+		{
+			this.agent.oma.sittingDir = 0;
 		}
 	}
 

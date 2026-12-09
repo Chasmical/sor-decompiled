@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using Steamworks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -92,7 +91,7 @@ public class FeedbackForm : MonoBehaviour
 			string steamName = string.Empty;
 			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 			{
-				steamName = SteamFriends.GetPersonaName();
+				steamName = this.gc.steamGog.GetPersonaName();
 			}
 			string mutatorsLog = string.Empty;
 			if (this.gc.sessionDataBig.challenges.Count != 0)

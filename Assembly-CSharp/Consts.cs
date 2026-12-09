@@ -94,6 +94,8 @@ public class Consts
 
 	public const int dangerPrisonTime = 15;
 
+	public const int dangerHauntingTime = 10;
+
 	public const int dangerMinorTime = 7;
 
 	public const int dangerReallyMinorTime = 3;

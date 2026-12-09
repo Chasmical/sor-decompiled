@@ -30,6 +30,7 @@ public class Mine : ObjectReal
 		base.damageAccumulates = false;
 		this.noShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.hasUpdate = true;
 		this.mouseable = false;

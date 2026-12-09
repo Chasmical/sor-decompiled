@@ -175,6 +175,7 @@ public class Stats : MonoBehaviour
 		if (flag)
 		{
 			this.timeTakenTotal += Time.deltaTime;
+			this.gc.timer.timeTakenLevel += Time.deltaTime;
 		}
 	}
 }

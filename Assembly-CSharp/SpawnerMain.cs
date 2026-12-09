@@ -28,6 +28,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletShotgunPrefab;
 
+	public Bullet bulletRevolverPrefab;
+
 	public Bullet bulletWaterPrefab;
 
 	public Bullet bulletWater2Prefab;
@@ -61,6 +63,8 @@ public class SpawnerMain : MonoBehaviour
 	public Bullet bulletNormalPrefab_S;
 
 	public Bullet bulletShotgunPrefab_S;
+
+	public Bullet bulletRevolverPrefab_S;
 
 	public Bullet bulletWaterPrefab_S;
 
@@ -96,6 +100,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletShotgunPrefab_M;
 
+	public Bullet bulletRevolverPrefab_M;
+
 	public Bullet bulletWaterPrefab_M;
 
 	public Bullet bulletWater2Prefab_M;
@@ -129,6 +135,8 @@ public class SpawnerMain : MonoBehaviour
 	public Bullet bulletNormalPrefab_B;
 
 	public Bullet bulletShotgunPrefab_B;
+
+	public Bullet bulletRevolverPrefab_B;
 
 	public Bullet bulletWaterPrefab_B;
 
@@ -295,6 +303,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject particleExplosionEMPPrefab;
 
 	public GameObject particleExplosionDizzyPrefab;
+
+	public GameObject particleExplosionWarpPrefab;
 
 	public GameObject particleFirePrefab;
 
@@ -529,6 +539,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletPrefab.CreatePool(30);
 		this.bulletNormalPrefab.CreatePool(30);
 		this.bulletShotgunPrefab.CreatePool(30);
+		this.bulletRevolverPrefab.CreatePool(5);
 		this.bulletWaterPrefab.CreatePool(30);
 		this.bulletWater2Prefab.CreatePool(30);
 		this.bulletFireExtinguisherPrefab.CreatePool(30);
@@ -546,6 +557,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletPrefab_S.CreatePool(10);
 		this.bulletNormalPrefab_S.CreatePool(10);
 		this.bulletShotgunPrefab_S.CreatePool(10);
+		this.bulletRevolverPrefab_S.CreatePool(5);
 		this.bulletWaterPrefab_S.CreatePool(10);
 		this.bulletWater2Prefab_S.CreatePool(10);
 		this.bulletFireExtinguisherPrefab_S.CreatePool(10);
@@ -562,6 +574,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletPrefab_M.CreatePool(10);
 		this.bulletNormalPrefab_M.CreatePool(10);
 		this.bulletShotgunPrefab_M.CreatePool(10);
+		this.bulletRevolverPrefab_M.CreatePool(5);
 		this.bulletWaterPrefab_M.CreatePool(10);
 		this.bulletWater2Prefab_M.CreatePool(10);
 		this.bulletFireExtinguisherPrefab_M.CreatePool(10);
@@ -578,6 +591,7 @@ public class SpawnerMain : MonoBehaviour
 		this.bulletPrefab_B.CreatePool(10);
 		this.bulletNormalPrefab_B.CreatePool(10);
 		this.bulletShotgunPrefab_B.CreatePool(10);
+		this.bulletRevolverPrefab_B.CreatePool(5);
 		this.bulletWaterPrefab_B.CreatePool(10);
 		this.bulletWater2Prefab_B.CreatePool(10);
 		this.bulletFireExtinguisherPrefab_B.CreatePool(10);
@@ -646,6 +660,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleExplosionPrefab.CreatePool(10);
 		this.particleExplosionEMPPrefab.CreatePool(10);
 		this.particleExplosionDizzyPrefab.CreatePool(10);
+		this.particleExplosionWarpPrefab.CreatePool(10);
 		this.particleFirePrefab.CreatePool(30);
 		this.particleFireExtinguisherPrefab.CreatePool(20);
 		this.particleFlamethrowerPrefab.CreatePool(30);
@@ -1184,16 +1199,43 @@ public class SpawnerMain : MonoBehaviour
 			}
 			break;
 		}
+		case "BooUrn":
+		{
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			myAgent.oma.effectsOnSpawn = true;
+			myAgent.SetDefaultGoal("WanderInOwnedProperty");
+			TileData tileData = this.gc.tileInfo.GetTileData(myAgent.tr.position);
+			myAgent.ownerID = tileData.owner;
+			foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
+			{
+				if (chunk.chunkID == tileData.chunkID)
+				{
+					myAgent.startingChunkReal = chunk;
+					myAgent.startingChunk = chunk.chunkID;
+					myAgent.hasStartingChunkReal = true;
+				}
+			}
+			if (cameFromAgent != null)
+			{
+				myAgent.movement.RotateToObject(cameFromAgent);
+			}
+			myAgent.modLeashes = 1;
+			break;
+		}
 		case "Hologram":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.oma.effectsOnSpawn = true;
 			break;
+		case "MonkeyBarrel":
+			myAgent.barrelMonkey = true;
+			myAgent.statusEffects.AddTrait("Diminutive");
+			myAgent.statusEffects.AddStatusEffect("Enraged");
+			break;
 		case "Necronomicon":
 		{
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.oma.effectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -1532,9 +1574,11 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Bullet bullet = null;
 		Agent agent = null;
+		Item item = null;
 		ObjectReal objectReal = null;
 		bool flag = false;
 		bool flag2 = false;
+		bool flag3 = false;
 		float num = 1f;
 		if (myPlayfieldObject != null)
 		{
@@ -1545,13 +1589,13 @@ public class SpawnerMain : MonoBehaviour
 				float x = agent.sprTr.localScale.x;
 				if (agent.agentSpriteTransform.localScale.x > 0.65f && agent.agentSpriteTransform.localScale.x < 0.67f)
 				{
-					flag2 = true;
+					flag3 = true;
 				}
 				if (x > 1f)
 				{
 					num = 3f;
 				}
-				else if (x < 1f && !flag2)
+				else if (x < 1f && !flag3)
 				{
 					num = 0.333333f;
 				}
@@ -1563,6 +1607,11 @@ public class SpawnerMain : MonoBehaviour
 				{
 					num = 1f;
 				}
+			}
+			if (myPlayfieldObject.playfieldObjectType == "Item")
+			{
+				flag2 = true;
+				item = myPlayfieldObject.playfieldObjectItem;
 			}
 			else
 			{
@@ -1589,7 +1638,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletNormalPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Shotgun:
 			if (num == 3f)
 			{
@@ -1608,7 +1657,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Fire:
 			if (num == 3f)
 			{
@@ -1627,11 +1676,11 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletFirePrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = true;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.GhostBlaster:
 			bullet = this.bulletGhostBlasterPrefab.Spawn(bulletPos);
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Rocket:
 			if (num == 3f)
 			{
@@ -1650,7 +1699,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletRocketPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Tranquilizer:
 			if (num == 3f)
 			{
@@ -1669,7 +1718,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Taser:
 			if (num == 3f)
 			{
@@ -1688,7 +1737,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletTaserPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Dart:
 			if (num == 3f)
 			{
@@ -1707,7 +1756,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Shrink:
 			if (num == 3f)
 			{
@@ -1726,7 +1775,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletShrinkPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.FreezeRay:
 			if (num == 3f)
 			{
@@ -1745,7 +1794,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletFreezeRayPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Water:
 			if (num == 3f)
 			{
@@ -1764,7 +1813,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletWaterPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = true;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.Water2:
 			if (num == 3f)
 			{
@@ -1783,7 +1832,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletWater2Prefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = true;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.WaterPistol:
 			if (num == 3f)
 			{
@@ -1802,7 +1851,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletWaterPistolPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.LeafBlower:
 			if (num == 3f)
 			{
@@ -1821,7 +1870,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = true;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.ZombieSpit:
 			if (num == 3f)
 			{
@@ -1840,7 +1889,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletZombieSpitPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = false;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.FireExtinguisher:
 			if (num == 3f)
 			{
@@ -1859,7 +1908,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = true;
-			goto IL_0913;
+			goto IL_09B0;
 		case bulletStatus.ResearchGun:
 			if (num == 3f)
 			{
@@ -1878,7 +1927,26 @@ public class SpawnerMain : MonoBehaviour
 				bullet = this.bulletResearchGunPrefab.Spawn(bulletPos);
 			}
 			bullet.streamBullet = true;
-			goto IL_0913;
+			goto IL_09B0;
+		case bulletStatus.Revolver:
+			if (num == 3f)
+			{
+				bullet = this.bulletRevolverPrefab_B.Spawn(bulletPos);
+			}
+			else if (num == 2f)
+			{
+				bullet = this.bulletRevolverPrefab_M.Spawn(bulletPos);
+			}
+			else if (num == 0.333333f)
+			{
+				bullet = this.bulletRevolverPrefab_S.Spawn(bulletPos);
+			}
+			else
+			{
+				bullet = this.bulletRevolverPrefab.Spawn(bulletPos);
+			}
+			bullet.streamBullet = false;
+			goto IL_09B0;
 		}
 		if (num == 3f)
 		{
@@ -1897,7 +1965,7 @@ public class SpawnerMain : MonoBehaviour
 			bullet = this.bulletPrefab.Spawn(bulletPos);
 		}
 		bullet.streamBullet = false;
-		IL_0913:
+		IL_09B0:
 		bullet.DoEnable();
 		bullet.bulletType = bulletType;
 		bullet.spr = bullet.bulletSprite;
@@ -1914,6 +1982,12 @@ public class SpawnerMain : MonoBehaviour
 			{
 				bullet.cameFromWeapon = agent.inventory.equippedWeapon.invItemName;
 			}
+		}
+		else if (flag2)
+		{
+			bullet.item = item;
+			bullet.cameFromCollider = item.itemHitboxCollider;
+			bullet.cameFromWeapon = myPlayfieldObject.objectName;
 		}
 		else
 		{
@@ -2318,7 +2392,7 @@ public class SpawnerMain : MonoBehaviour
 					gameObject9.transform.localScale = new Vector3(num, num, num);
 				}
 			}
-			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
+			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun && bulletType != bulletStatus.Revolver)
 			{
 				gameObject9.transform.SetParent(bullet.tr);
 				gameObject9.transform.localPosition = new Vector3(0f, -0.32f, 0f);
@@ -3879,6 +3953,11 @@ public class SpawnerMain : MonoBehaviour
 				num = 0.06f;
 				flag2 = true;
 				break;
+			case "Haunting":
+				dangerStatus = dangerStatus.Haunting;
+				num = 0.06f;
+				flag2 = true;
+				break;
 			case "Targeted":
 				dangerStatus = dangerStatus.Targeted;
 				num = 0.06f;
@@ -4191,6 +4270,10 @@ public class SpawnerMain : MonoBehaviour
 				danger2.prison = objectReal.prisonObject;
 				break;
 			}
+			case "Haunting":
+				danger2.timer = 10f;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
 			case "Targeted":
 				danger2.timer = 15f;
 				if (dangerSize == "Spooked")
@@ -4770,6 +4853,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionDizzyPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "ExplosionWarp":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+			gameObject = this.particleExplosionWarpPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Fire":

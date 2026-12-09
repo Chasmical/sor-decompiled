@@ -37,4 +37,10 @@ public class UnlockSaveData
 	public string currentVersion;
 
 	public List<Unlock>[] loadoutList;
+
+	public List<string>[] rewardConfigConsoleList;
+
+	public List<string>[] traitConfigConsoleList;
+
+	public List<string>[] mutatorConfigConsoleList;
 }

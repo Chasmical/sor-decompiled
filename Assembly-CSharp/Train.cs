@@ -55,6 +55,7 @@ public class Train : ObjectReal
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
 		this.importantToClient = true;
+		this.alwaysVisibleRogueVision = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
 		Train.recentlyHitAgents = new List<Agent>();

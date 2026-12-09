@@ -1060,6 +1060,8 @@ public class LevelTransition : MonoBehaviour
 		this.gc.clock.clockFlashing = false;
 		this.gc.clock.gameObject.SetActive(true);
 		this.gc.clock.StopAllCoroutines();
+		this.gc.timer.timeTakenLevel = 0f;
+		this.gc.timer.reachedTimeLimit = false;
 		if (this.gc.audioHandler.musicFadeCoroutine != null)
 		{
 			this.gc.audioHandler.StopCoroutine(this.gc.audioHandler.musicFadeCoroutine);
@@ -1183,7 +1185,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_319D;
+					goto IL_31C3;
 				}
 			}
 			try
@@ -1207,7 +1209,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_319D:
+			IL_31C3:
 			if (this.gc.fourPlayerMode)
 			{
 				try

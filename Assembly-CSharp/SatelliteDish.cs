@@ -50,6 +50,7 @@ public class SatelliteDish : ObjectReal
 		this.customShadow = true;
 		base.fireProof = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.dontDestroyImmediateOnClient = true;
 		base.interactable = true;
 		this.aimAtObject = true;

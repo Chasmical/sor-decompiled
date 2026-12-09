@@ -27,6 +27,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public string objectName2;
 
+	public bool dirtyObject;
+
 	public bool fakeActive;
 
 	public bool immediateInteractions;
@@ -1712,10 +1714,7 @@ public class PlayfieldObject : MonoBehaviour
 			num = (float)invItem.meleeDamage;
 			num *= 1f + (float)agent2.strengthStatMod / 3f;
 			float x2 = agent2.agentSpriteTransform.localScale.x;
-			if (x2 <= 0.65f || x2 >= 0.67f)
-			{
-				num *= x2;
-			}
+			num *= x2;
 			text = "Melee";
 			if (flag2 && flag)
 			{
@@ -3160,7 +3159,7 @@ public class PlayfieldObject : MonoBehaviour
 		else if (this.isBullet)
 		{
 			Bullet bullet = this.playfieldObjectBullet;
-			if (bullet.bulletType == bulletStatus.Normal || bullet.bulletType == bulletStatus.Shotgun || !bullet.particleEffectGetsDeattached)
+			if (bullet.bulletType == bulletStatus.Normal || bullet.bulletType == bulletStatus.Shotgun || bullet.bulletType == bulletStatus.Revolver || !bullet.particleEffectGetsDeattached)
 			{
 			}
 			this.rb.Sleep();
@@ -3785,6 +3784,11 @@ public class PlayfieldObject : MonoBehaviour
 		if (agent.hasProtector)
 		{
 			agent.protectingAgent.hasProtector = false;
+		}
+		if (agent.statusEffects.destroySoonCoroutine != null)
+		{
+			agent.statusEffects.StopCoroutine(agent.statusEffects.destroySoonCoroutine);
+			agent.statusEffects.destroySoonCoroutine = null;
 		}
 	}
 

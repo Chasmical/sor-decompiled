@@ -43,6 +43,7 @@ public class PawnShopMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		int num = Mathf.Clamp(this.gc.sessionDataBig.curLevelEndless, 1, 15);
 		float num2 = 1f + (float)(num - 1) * 0.05f;
 		this.moneyLimit = (int)(240f * num2);

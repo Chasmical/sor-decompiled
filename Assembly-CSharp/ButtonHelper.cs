@@ -67,6 +67,8 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 
 	public string scrollingButtonAgentName;
 
+	public string scrollingButtonConfigName;
+
 	public string scrollingButtonLevelFeeling;
 
 	public bool scrollingHighlighted;
@@ -678,6 +680,13 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPoi
 		this.scrollingButtonUnlock = myData.scrollingButtonUnlock;
 		this.scrollingButtonItem = myData.scrollingButtonItem;
 		this.scrollingButtonTrait = myData.scrollingButtonTrait;
+		try
+		{
+			this.scrollingButtonConfigName = myData.scrollingButtonConfigName;
+		}
+		catch
+		{
+		}
 		this.scrollingButtonAgentName = myData.scrollingButtonAgentName;
 		this.scrollingButtonLevelFeeling = myData.scrollingButtonLevelFeeling;
 		base.GetComponent<CanvasGroup>().alpha = (float)myData.canvasGroupAlpha;

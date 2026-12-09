@@ -3036,7 +3036,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (this.IsOverlapping(vector, "Anything"))
+			else if (this.IsOverlapping(vector, "Anything", 0.32f))
 			{
 				flag = true;
 			}
@@ -3185,10 +3185,15 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside)
 	{
-		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, false);
+		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, false, false);
 	}
 
 	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside, bool dontCareAboutDanger)
+	{
+		return this.FindLocationNearLocation(pos, myAgent, rangeNear, rangeFar, accountForObstacles, notInside, dontCareAboutDanger, false);
+	}
+
+	public Vector2 FindLocationNearLocation(Vector2 pos, Agent myAgent, float rangeNear, float rangeFar, bool accountForObstacles, bool notInside, bool dontCareAboutDanger, bool teleporting)
 	{
 		for (int i = 0; i < 50; i++)
 		{
@@ -3248,7 +3253,14 @@ public class TileInfo : MonoBehaviour
 					flag = true;
 				}
 			}
-			else if (!accountForObstacles && (this.GetWallMaterial(vector.x, vector.y) == wallMaterialType.Border || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt")))
+			else if (!accountForObstacles)
+			{
+				if (this.GetWallMaterial(vector.x, vector.y) == wallMaterialType.Border || this.IsOverlapping(vector, "Hole") || this.IsOverlapping(vector, "Water") || this.IsOverlapping(vector, "ConveyorBelt"))
+				{
+					flag = true;
+				}
+			}
+			else if (teleporting && accountForObstacles && this.IsOverlapping(vector, "Anything", 0.32f))
 			{
 				flag = true;
 			}

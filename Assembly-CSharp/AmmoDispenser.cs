@@ -38,6 +38,7 @@ public class AmmoDispenser : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.animates = true;
 		this.hasUpdate = true;
 	}

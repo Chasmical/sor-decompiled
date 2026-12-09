@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using Steamworks;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Networking.Match;
@@ -46,7 +45,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public MatchInfoSnapshot myMatch;
 
-	public CSteamID myMatchSteam;
+	public ulong myMatchSteam;
 
 	public int myMatchConsoleID;
 
@@ -73,6 +72,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	public Trait scrollingButtonTrait;
 
 	public string scrollingButtonAgentName;
+
+	public string scrollingButtonConfigName;
 
 	public string scrollingButtonLevelFeeling;
 
@@ -138,7 +139,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "password").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "password"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "password").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
 		}
 		else if (this.gc.menuGUI.multFilter == "Friends")
 		{
@@ -154,7 +155,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "curPlayers").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "curPlayers"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "curPlayers").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "curPlayers"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "curPlayers").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "curPlayers"));
 		}
 		else if (this.gc.menuGUI.multFilter == "GameName")
 		{
@@ -162,7 +163,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "name").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "name"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "name").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "name"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "name").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "name"));
 		}
 		else if (this.gc.menuGUI.multFilter == "HostName")
 		{
@@ -170,7 +171,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "hostName").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "hostName"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
 		}
 		else if (this.gc.menuGUI.multFilter == "LevelName")
 		{
@@ -178,7 +179,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "levelName").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "levelName"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "levelName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "levelName"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "levelName").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "levelName"));
 		}
 		else if (this.gc.menuGUI.multFilter == "Mutators")
 		{
@@ -186,7 +187,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "mutator1").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "mutator1"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "mutator1").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "mutator1"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "mutator1").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "mutator1"));
 		}
 		else
 		{
@@ -198,7 +199,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "version").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "version"));
 			}
-			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "version").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "version"));
+			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "version"));
 		}
 	}
 

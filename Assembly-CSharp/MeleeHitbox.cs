@@ -521,7 +521,7 @@ public class MeleeHitbox : MonoBehaviour
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent = this.gc.agentList[i];
-						if (Vector2.Distance(agent.tr.position, this.myMelee.agent.tr.position) < agent.LOSRange / this.myMelee.agent.hardToSeeFromDistance && agent != this.myMelee.agent && agent != otherAgent && !agent.zombified && !agent.ghost && !agent.oma.hidden && (!this.myMelee.agent.aboveTheLaw || !agent.enforcer || otherAgent.enforcer))
+						if (Vector2.Distance(agent.tr.position, this.myMelee.agent.tr.position) < agent.LOSRange / this.myMelee.agent.hardToSeeFromDistance && agent != this.myMelee.agent && agent != otherAgent && !agent.zombified && !agent.ghost && !agent.oma.hidden && (!this.myMelee.agent.aboveTheLaw || !agent.enforcer || otherAgent.enforcer) && this.myMelee.agent.prisoner == agent.prisoner && !this.myMelee.agent.invisible && !otherAgent.noEnforcerAlert)
 						{
 							string rel = agent.relationships.GetRel(this.myMelee.agent);
 							string rel2 = agent.relationships.GetRel(otherAgent);
@@ -1194,7 +1194,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);
 					}
-					if (component2.startingOwner != 0 && this.gc.serverPlayer)
+					if (component2.startingOwner != 0 && this.gc.serverPlayer && !this.myMelee.agent.statusEffects.hasTrait("NoStealPenalty"))
 					{
 						this.gc.OwnCheck(this.myMelee.agent, hitObject.transform.parent.gameObject, "Normal", 1);
 					}

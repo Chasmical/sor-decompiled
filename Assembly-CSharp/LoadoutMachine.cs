@@ -22,6 +22,7 @@ public class LoadoutMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 	}
 
 	public override void RevertAllVars()
@@ -81,7 +82,7 @@ public class LoadoutMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (this.gc.challenges.Contains("SpeedRun"))
+		if (this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2"))
 		{
 			this.interactingAgent.SayDialogue("NoReasonToUse");
 			base.StopInteraction();

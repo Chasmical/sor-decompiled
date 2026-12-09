@@ -85,7 +85,14 @@ public class ProTip : MonoBehaviour
 		this.SetupProtips();
 		if ((this.gc.sessionDataBig.generatingFloorText == string.Empty || this.gc.sessionDataBig.generatingFloorText == null || !this.gc.sessionDataBig.startedGame) && !this.gc.debugMode)
 		{
-			base.gameObject.SetActive(false);
+			if (this.gc.sessionDataBig.gameLanguage != string.Empty && this.gc.sessionDataBig.gameLanguage != null && this.gc.sessionDataBig.generatingFloorText == string.Empty && this.gc.consoleVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("Loading", "Interface");
+			}
+			else
+			{
+				base.gameObject.SetActive(false);
+			}
 		}
 		else
 		{

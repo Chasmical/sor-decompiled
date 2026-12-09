@@ -247,6 +247,18 @@ public class Item : PlayfieldObject
 		}
 	}
 
+	public bool shaking
+	{
+		get
+		{
+			return this.objectMultItem.shaking;
+		}
+		set
+		{
+			this.objectMultItem.Networkshaking = value;
+		}
+	}
+
 	public bool airborne
 	{
 		get
@@ -1228,6 +1240,18 @@ public class Item : PlayfieldObject
 			this.makeObjectsHaveColliders = true;
 			this.gc.objectModifyEnvironmentList.Add(this);
 			break;
+		case "GrenadeWarp":
+			this.timer = 1f;
+			base.interactable = false;
+			this.SetCantPickUp(true);
+			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
+			this.hasDanger = true;
+			this.dangerPenaltyAmount = 0;
+			this.danger.avoidInCombat = false;
+			this.objectSprite.flashingRepeatedly = true;
+			this.makeObjectsHaveColliders = true;
+			this.gc.objectModifyEnvironmentList.Add(this);
+			break;
 		case "LandMine":
 			base.interactable = false;
 			this.SetCantPickUp(true);
@@ -1497,7 +1521,14 @@ public class Item : PlayfieldObject
 			string invItemName = this.invItem.invItemName;
 			if (invItemName != null)
 			{
-				if (invItemName == "Boombox")
+				if (!(invItemName == "Boombox"))
+				{
+					if (invItemName == "Fireworks")
+					{
+						this.gc.audioHandler.StopOnClients(this, "FireworksLoop");
+					}
+				}
+				else
 				{
 					this.gc.audioHandler.StopOnClients(this, "Boombox");
 				}
@@ -1522,6 +1553,9 @@ public class Item : PlayfieldObject
 		case "GrenadeDizzy":
 			this.Explode();
 			break;
+		case "GrenadeWarp":
+			this.Explode();
+			break;
 		case "SlaveHelmet":
 			this.Explode();
 			break;
@@ -1537,40 +1571,39 @@ public class Item : PlayfieldObject
 	public void TimeRunOut()
 	{
 		string invItemName = this.invItem.invItemName;
-		if (invItemName != null)
+		switch (invItemName)
 		{
-			if (!(invItemName == "Grenade"))
+		case "Grenade":
+			this.Explode();
+			break;
+		case "GrenadeEMP":
+			this.Explode();
+			break;
+		case "GrenadeKnocker":
+			this.Explode();
+			break;
+		case "GrenadeDizzy":
+			this.Explode();
+			break;
+		case "GrenadeWarp":
+			this.Explode();
+			break;
+		case "TimeBomb":
+			this.Explode();
+			break;
+		case "MonkeyBarrel":
+		{
+			for (int i = 0; i < 3; i++)
 			{
-				if (!(invItemName == "GrenadeEMP"))
-				{
-					if (!(invItemName == "GrenadeKnocker"))
-					{
-						if (!(invItemName == "GrenadeDizzy"))
-						{
-							if (invItemName == "TimeBomb")
-							{
-								this.Explode();
-							}
-						}
-						else
-						{
-							this.Explode();
-						}
-					}
-					else
-					{
-						this.Explode();
-					}
-				}
-				else
-				{
-					this.Explode();
-				}
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.tr.position, null, "Gorilla", "MonkeyBarrel", null);
 			}
-			else
-			{
-				this.Explode();
-			}
+			this.gc.audioHandler.Play(this, "ExplodeMonkeyBarrel");
+			this.DestroyMe();
+			break;
+		}
+		case "Fireworks":
+			base.StartCoroutine(this.FireworksDisplay());
+			break;
 		}
 	}
 
@@ -1610,6 +1643,13 @@ public class Item : PlayfieldObject
 				this.DestroyMeFromClient();
 				return true;
 			}
+			case "GrenadeWarp":
+			{
+				Explosion explosion5 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Warp", false, -1, false, true);
+				explosion5.agent = this.owner;
+				this.DestroyMeFromClient();
+				return true;
+			}
 			case "TimeBomb":
 			{
 				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Huge", false, -1, false, true);
@@ -1620,24 +1660,24 @@ public class Item : PlayfieldObject
 			}
 			case "LandMine":
 			{
-				Explosion explosion5;
+				Explosion explosion6;
 				if (this.gc.serverPlayer)
 				{
-					explosion5 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
+					explosion6 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
 				}
 				else
 				{
-					explosion5 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, false);
+					explosion6 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, false);
 				}
-				explosion5.agent = this.owner;
-				explosion5.realSource = this;
+				explosion6.agent = this.owner;
+				explosion6.realSource = this;
 				this.DestroyMeFromClient();
 				return true;
 			}
 			case "MolotovCocktail":
 			{
-				Explosion explosion6 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "FireBomb", false, -1, false, true);
-				explosion6.agent = this.owner;
+				Explosion explosion7 = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "FireBomb", false, -1, false, true);
+				explosion7.agent = this.owner;
 				this.DestroyMeFromClient();
 				return true;
 			}
@@ -1692,6 +1732,55 @@ public class Item : PlayfieldObject
 			yield return null;
 		}
 		yield break;
+	}
+
+	public IEnumerator FireworksDisplay()
+	{
+		this.StopItemAudio();
+		for (int i = 0; i < 10; i++)
+		{
+			this.FireworksFire(0, 0);
+			yield return new WaitForSeconds(global::UnityEngine.Random.Range(0.3f, 0.6f));
+		}
+		Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
+		explosion.agent = this.owner;
+		explosion.realSource = this;
+		this.DestroyMeFromClient();
+		yield break;
+	}
+
+	public void FireworksFire(int bulletNetID, int bulletRotation)
+	{
+		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Rocket, this);
+		float num;
+		if (this.gc.serverPlayer)
+		{
+			num = (float)global::UnityEngine.Random.Range(0, 359);
+		}
+		else
+		{
+			num = (float)bulletRotation;
+		}
+		bullet.movement.RotateToAngleTransform(num);
+		bullet.movement.MoveForwardTransform(0.48f);
+		this.gc.audioHandler.Play(this, "FireworksFire");
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireworksFire", num.ToString(), (float)bulletNetID, NetworkInstanceId.Invalid);
+		}
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (myAction != null)
+		{
+			if (myAction == "FireworksFire")
+			{
+				this.FireworksFire((int)extraFloat, int.Parse(extraString));
+			}
+		}
 	}
 
 	public void TouchMe(PlayfieldObject playfieldObject)
@@ -1969,6 +2058,7 @@ public class Item : PlayfieldObject
 			this.itemHitboxStay.objectList.Clear();
 		}
 		this.flashingRepeatedly = false;
+		this.shaking = false;
 		this.dangerous = false;
 		if (this.movement != null)
 		{
@@ -2198,18 +2288,47 @@ public class Item : PlayfieldObject
 		{
 			if (!(itemName == "Boombox"))
 			{
-				if (itemName == "TimeBomb")
+				if (!(itemName == "Fireworks"))
 				{
-					this.timer = 10f;
+					if (!(itemName == "MonkeyBarrel"))
+					{
+						if (itemName == "TimeBomb")
+						{
+							this.timer = 10f;
+							this.SetCantPickUp(true);
+							this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
+							this.hasDanger = true;
+							this.dangerPenaltyAmount = 100000;
+							this.objectSprite.flashingRepeatedly = true;
+							this.timeCountdownClock = (int)this.timer;
+							base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
+							this.makeObjectsHaveColliders = true;
+							this.gc.objectModifyEnvironmentList.Add(this);
+						}
+					}
+					else
+					{
+						this.timer = 4f;
+						this.SetCantPickUp(true);
+						this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
+						this.hasDanger = true;
+						this.dangerPenaltyAmount = 100000;
+						this.timeCountdownClock = (int)this.timer;
+						base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
+						this.shaking = true;
+					}
+				}
+				else
+				{
+					this.timer = 4f;
 					this.SetCantPickUp(true);
+					this.gc.audioHandler.Play(this, "UseFireworks");
+					this.gc.audioHandler.Play(this, "FireworksLoop");
 					this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Huge");
 					this.hasDanger = true;
 					this.dangerPenaltyAmount = 100000;
-					this.objectSprite.flashingRepeatedly = true;
 					this.timeCountdownClock = (int)this.timer;
 					base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
-					this.makeObjectsHaveColliders = true;
-					this.gc.objectModifyEnvironmentList.Add(this);
 				}
 			}
 			else if (!this.boomboxPlaying)
@@ -2705,6 +2824,17 @@ public class Item : PlayfieldObject
 			else if (this.underwater)
 			{
 				zero = new Vector3(this.curPosition.x, this.curPosition.y + 0.08f, -2f + (this.curPosition.y - 0.08f * num2) * 100f / 100000f);
+			}
+			else if (this.shaking)
+			{
+				float num3 = 0f;
+				float num4 = 0f;
+				if (Time.timeScale != 0f)
+				{
+					num3 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+					num4 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
+				}
+				zero = new Vector3(this.curPosition.x + num3, this.curPosition.y + 0.08f + num4, -2f + (this.curPosition.y - 0.08f) * 100f / 100000f);
 			}
 			else
 			{

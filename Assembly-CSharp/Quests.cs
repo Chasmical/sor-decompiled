@@ -2250,7 +2250,7 @@ public class Quests : MonoBehaviour
 	{
 		string text = string.Empty;
 		int num = 0;
-		while (num < 300 && (text == string.Empty || this.questItemsGiven.Contains(text) || (!this.gc.unlocks.IsUnlockedAndActive(text, "Item") && !this.gc.sessionDataBig.dailyRun) || this.ItemRemovedFromGame(text)))
+		while (num < 300 && (text == string.Empty || this.questItemsGiven.Contains(text) || (!this.gc.unlocks.IsUnlockedAndActive(text, "Item") && !this.gc.sessionDataBig.dailyRun && !this.gc.challenges.Contains("SpeedRun2")) || this.ItemRemovedFromGame(text)))
 		{
 			string text2 = string.Empty;
 			if (text2 == string.Empty || text2 == null)
@@ -5339,7 +5339,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -5367,7 +5367,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -5398,7 +5398,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -5429,7 +5429,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Athlete":
 					if (agent.oma.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -5523,7 +5523,7 @@ public class Quests : MonoBehaviour
 						Debug.Log("Jock Object: " + myObject);
 						return true;
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && !myObject.hasOptionalQuest)
 					{
@@ -5551,7 +5551,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5604,8 +5604,10 @@ public class Quests : MonoBehaviour
 								agent6.isBigQuestObject = true;
 								agent6.bigQuestType = agent.bigQuest;
 								agent6.noBigQuestMarker = true;
+								Debug.Log("Secret Werewolf: " + agent6);
 							}
 						}
+						Debug.Log("Set Secret Werewolf");
 						this.gc.loadLevel.setSecretWerewolf = true;
 					}
 					if (myObject.isAgent)
@@ -5616,7 +5618,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5678,7 +5680,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -5698,7 +5700,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				case "Firefighter":
 				{
 					List<Agent> list5 = new List<Agent>();
@@ -5753,10 +5755,10 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_1157;
+					goto IL_1172;
 				}
 
-					goto IL_1157;
+					goto IL_1172;
 				}
 				if (agent.oma.bigQuestTarget1 == string.Empty)
 				{
@@ -5764,7 +5766,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_1157:;
+			IL_1172:;
 		}
 		return false;
 	}
@@ -5775,7 +5777,7 @@ public class Quests : MonoBehaviour
 		{
 			return true;
 		}
-		if (myPlayer.oma.bigQuestObjectCountTotal == 0 && (myPlayer.bigQuest == "Gangbanger" || myPlayer.bigQuest == "GangbangerB" || myPlayer.bigQuest == "Hacker" || myPlayer.bigQuest == "Gorilla" || myPlayer.bigQuest == "Thief" || myPlayer.bigQuest == "Athlete" || myPlayer.bigQuest == "Soldier" || myPlayer.bigQuest == "Vampire" || myPlayer.bigQuest == "Cannibal" || myPlayer.bigQuest == "Assassin" || myPlayer.bigQuest == "Comedian"))
+		if (myPlayer.oma.bigQuestObjectCountTotal == 0 && (myPlayer.bigQuest == "Gangbanger" || myPlayer.bigQuest == "GangbangerB" || myPlayer.bigQuest == "Hacker" || myPlayer.bigQuest == "Gorilla" || myPlayer.bigQuest == "Thief" || myPlayer.bigQuest == "Athlete" || myPlayer.bigQuest == "Soldier" || myPlayer.bigQuest == "Vampire" || myPlayer.bigQuest == "Cannibal" || myPlayer.bigQuest == "Assassin" || myPlayer.bigQuest == "Comedian" || myPlayer.bigQuest == "Zombie"))
 		{
 			return true;
 		}
@@ -6302,41 +6304,47 @@ public class Quests : MonoBehaviour
 			switch (bigQuest)
 			{
 			case "Zombie":
-			{
-				float num2 = 0f;
-				float num3 = 0f;
-				for (int j = 0; j < this.gc.agentList.Count; j++)
+				if (this.gc.levelFeeling == "WarZone")
 				{
-					Agent agent2 = this.gc.agentList[j];
-					if (agent2.oma.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent2.isPlayer == 0 && (!agent2.dead || agent2.teleporting) && !agent2.objectAgent && !agent2.ghost && !agent2.inhuman && !agent2.zombified && !agent2.warZoneAgent)
+					agent.bigQuestObjectCountTemp = 0;
+					agent.bigQuestObjectCountTotalTemp = 0;
+				}
+				else
+				{
+					float num2 = 0f;
+					float num3 = 0f;
+					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
-						num3 += 1f;
-					}
-					try
-					{
-						if (agent2.zombified && agent2.isPlayer == 0)
+						Agent agent2 = this.gc.agentList[j];
+						if (agent2.oma.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent2.isPlayer == 0 && (!agent2.dead || agent2.teleporting) && !agent2.objectAgent && !agent2.ghost && !agent2.inhuman && !agent2.zombified && !agent2.warZoneAgent)
 						{
-							num2 += 1f;
+							num3 += 1f;
+						}
+						try
+						{
+							if (agent2.zombified && agent2.isPlayer == 0)
+							{
+								num2 += 1f;
+							}
+						}
+						catch
+						{
 						}
 					}
-					catch
+					agent.bigQuestObjectCountTemp = (int)num2;
+					if (this.gc.loadCompleteEarly)
 					{
-					}
-				}
-				agent.bigQuestObjectCountTemp = (int)num2;
-				if (this.gc.loadCompleteEarly)
-				{
-					if (agent.oma.bigQuestObjectCountTotal == 0)
-					{
-						agent.bigQuestObjectCountTotalTemp = (int)(num3 * 0.25f);
-					}
-					else
-					{
-						agent.bigQuestObjectCountTotalTemp = agent.oma.bigQuestObjectCountTotal;
+						if (agent.oma.bigQuestObjectCountTotal == 0)
+						{
+							agent.bigQuestObjectCountTotalTemp = (int)(num3 * 0.25f);
+						}
+						else
+						{
+							agent.bigQuestObjectCountTotalTemp = agent.oma.bigQuestObjectCountTotal;
+						}
 					}
 				}
 				break;
-			}
 			case "Cop":
 				array[i] = true;
 				break;
@@ -7119,6 +7127,11 @@ public class Quests : MonoBehaviour
 					else
 					{
 						agent.oma.bigQuestObjectCountTotal = 1;
+					}
+					if (this.gc.levelFeeling == "Zombies")
+					{
+						agent.oma.NetworkbigQuestObjectCount = 0;
+						agent.oma.bigQuestObjectCountTotal = 0;
 					}
 				}
 				this.bigQuestUpdateTimer[i]++;

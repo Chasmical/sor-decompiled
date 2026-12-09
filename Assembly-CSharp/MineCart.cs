@@ -47,6 +47,7 @@ public class MineCart : ObjectReal
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
 		this.importantToClient = true;
+		this.alwaysVisibleRogueVision = true;
 		this.mustDestroyNotRecycle = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;

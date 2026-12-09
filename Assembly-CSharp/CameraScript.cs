@@ -115,6 +115,8 @@ public class CameraScript : MonoBehaviour
 
 	public float decreaseFactor = 1f;
 
+	public float cameraZPos;
+
 	public Vector3 originalHealthBarPos1 = Vector3.zero;
 
 	public Vector3 originalHealthBarPos2 = Vector3.zero;
@@ -154,6 +156,7 @@ public class CameraScript : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.cameraZPos = -10f;
 	}
 
 	public void RealAwake()
@@ -699,6 +702,11 @@ public class CameraScript : MonoBehaviour
 		if (!this.gc.screenShakeDisabled && this.gc.loadComplete)
 		{
 			this.shakeTime = time;
+			if (this.gc.screenShakeHalved)
+			{
+				this.shakeTime *= 0.7f;
+				offset *= 0.7f;
+			}
 			this.shakeNum++;
 			int myShakeNum = this.shakeNum;
 			while (this.shakeTime > 0f && this.shakeNum == myShakeNum)
@@ -739,6 +747,11 @@ public class CameraScript : MonoBehaviour
 		{
 			this.bumping = true;
 			this.bumpAgent = myAgent;
+			if (this.gc.screenShakeHalved)
+			{
+				bumpOffset = (int)((float)bumpOffset * 0.7f);
+				bumpTimeTotal *= 0.7f;
+			}
 			this.bumpTime = bumpTimeTotal / 60f;
 			this.bumpAmount = bumpOffset;
 		}
@@ -963,7 +976,7 @@ public class CameraScript : MonoBehaviour
 			float axis = this.gc.playerControl.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("AimXJ");
 			float axis2 = this.gc.playerControl.rewiredPlayer[myAgent.isPlayer - 1].GetAxis("AimYJ");
 			Vector3 position = this.cameraHelper.transform.position;
-			this.cameraHelper.transform.position = new Vector3(position.x + axis * 2f, position.y + axis2 * 2f, position.z);
+			this.cameraHelper.transform.position = new Vector3(position.x + axis * 2f, position.y + axis2 * 2f, this.cameraZPos);
 			Vector2 vector = new Vector2(axis, axis2);
 			this.followTarget = true;
 			float num5 = 0.19f;
@@ -1395,7 +1408,7 @@ public class CameraScript : MonoBehaviour
 			float num8 = (this.cameraHelper.transform.position - this.playerAgent.tr.position).y * 1f;
 			if (!this.playerAgent.mainGUI.menuGUI.onMenu)
 			{
-				this.cameraHelper.transform.position = new Vector3(this.cameraHelper.transform.position.x, this.cameraHelper.transform.position.y + num8, this.cameraHelper.transform.position.z);
+				this.cameraHelper.transform.position = new Vector3(this.cameraHelper.transform.position.x, this.cameraHelper.transform.position.y + num8, this.cameraZPos);
 			}
 			if ((this.gc.coopMode || this.gc.fourPlayerMode) && Time.timeScale > 0f)
 			{
@@ -1470,10 +1483,10 @@ public class CameraScript : MonoBehaviour
 							this.cameraScriptS2.gameObject.SetActive(true);
 							this.cameraScriptS1.gameObject.SetActive(true);
 						}
-						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraScriptS1.transform.parent.transform.position.z);
-						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraScriptS2.transform.parent.transform.position.z);
-						this.cameraScriptS1.cameraHelper.transform.position = this.cameraScriptS1.containerTr.position;
-						this.cameraScriptS2.cameraHelper.transform.position = this.cameraScriptS2.containerTr.position;
+						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraZPos);
+						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraZPos);
+						this.cameraScriptS1.cameraHelper.transform.position = new Vector3(this.cameraScriptS1.containerTr.position.x, this.cameraScriptS1.containerTr.position.y, this.cameraZPos);
+						this.cameraScriptS2.cameraHelper.transform.position = new Vector3(this.cameraScriptS2.containerTr.position.x, this.cameraScriptS2.containerTr.position.y, this.cameraZPos);
 						this.gc.playerAgent.agentCamera = this.cameraScriptS1;
 						this.gc.playerAgent2.agentCamera = this.cameraScriptS2;
 						this.dividerImage.enabled = true;
@@ -1530,16 +1543,16 @@ public class CameraScript : MonoBehaviour
 								this.cameraScriptS4.gameObject.SetActive(true);
 							}
 						}
-						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraScriptS1.transform.parent.transform.position.z);
-						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraScriptS2.transform.parent.transform.position.z);
-						this.cameraScriptS3.containerTr.position = new Vector3(this.gc.playerAgent3.tr.position.x, this.gc.playerAgent3.tr.position.y, this.cameraScriptS3.transform.parent.transform.position.z);
-						this.cameraScriptS1.cameraHelper.transform.position = this.cameraScriptS1.containerTr.position;
-						this.cameraScriptS2.cameraHelper.transform.position = this.cameraScriptS2.containerTr.position;
-						this.cameraScriptS3.cameraHelper.transform.position = this.cameraScriptS3.containerTr.position;
+						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraZPos);
+						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraZPos);
+						this.cameraScriptS3.containerTr.position = new Vector3(this.gc.playerAgent3.tr.position.x, this.gc.playerAgent3.tr.position.y, this.cameraZPos);
+						this.cameraScriptS1.cameraHelper.transform.position = new Vector3(this.cameraScriptS1.containerTr.position.x, this.cameraScriptS1.containerTr.position.y, this.cameraZPos);
+						this.cameraScriptS2.cameraHelper.transform.position = new Vector3(this.cameraScriptS2.containerTr.position.x, this.cameraScriptS2.containerTr.position.y, this.cameraZPos);
+						this.cameraScriptS3.cameraHelper.transform.position = new Vector3(this.cameraScriptS3.containerTr.position.x, this.cameraScriptS3.containerTr.position.y, this.cameraZPos);
 						if (!this.gc.sessionDataBig.threePlayer)
 						{
-							this.cameraScriptS4.containerTr.position = new Vector3(this.gc.playerAgent4.tr.position.x, this.gc.playerAgent4.tr.position.y, this.cameraScriptS4.transform.parent.transform.position.z);
-							this.cameraScriptS4.cameraHelper.transform.position = this.cameraScriptS4.containerTr.position;
+							this.cameraScriptS4.containerTr.position = new Vector3(this.gc.playerAgent4.tr.position.x, this.gc.playerAgent4.tr.position.y, this.cameraZPos);
+							this.cameraScriptS4.cameraHelper.transform.position = new Vector3(this.cameraScriptS4.containerTr.position.x, this.cameraScriptS4.containerTr.position.y, this.cameraZPos);
 						}
 						this.gc.playerAgent.agentCamera = this.cameraScriptS1;
 						this.gc.playerAgent2.agentCamera = this.cameraScriptS2;
@@ -1650,8 +1663,8 @@ public class CameraScript : MonoBehaviour
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);
 						this.cameraScriptS2.gameObject.SetActive(false);
-						this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraHelper.transform.position.z);
-						this.cameraScript.cameraHelper.transform.position = this.cameraScript.containerTr.position;
+						this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraZPos);
+						this.cameraScript.cameraHelper.transform.position = new Vector3(this.cameraScript.containerTr.position.x, this.cameraScript.containerTr.position.y, this.cameraZPos);
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
 						this.dividerImage.enabled = false;
@@ -1671,7 +1684,7 @@ public class CameraScript : MonoBehaviour
 							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 							if (this.gc.cinematic)
 							{
-								this.gc.cameraScript.containerTr.position = this.gc.cameraScript.playerAgent.tr.position;
+								this.gc.cameraScript.containerTr.position = new Vector3(this.gc.cameraScript.playerAgent.tr.position.x, this.gc.cameraScript.playerAgent.tr.position.y, this.cameraZPos);
 							}
 							else
 							{
@@ -1708,7 +1721,7 @@ public class CameraScript : MonoBehaviour
 						{
 							this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x + this.gc.playerAgent3.tr.position.x + this.gc.playerAgent4.tr.position.x) / 4f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y + this.gc.playerAgent3.tr.position.y + this.gc.playerAgent4.tr.position.y) / 4f, this.cameraHelper.transform.position.z);
 						}
-						this.cameraScript.cameraHelper.transform.position = this.cameraScript.containerTr.position;
+						this.cameraScript.cameraHelper.transform.position = new Vector3(this.cameraScript.containerTr.position.x, this.cameraScript.containerTr.position.y, this.cameraZPos);
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
 						this.gc.playerAgent3.agentCamera = this.cameraScript;
@@ -1735,7 +1748,7 @@ public class CameraScript : MonoBehaviour
 							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 							if (this.gc.cinematic)
 							{
-								this.gc.cameraScript.containerTr.position = this.gc.cameraScript.playerAgent.tr.position;
+								this.gc.cameraScript.containerTr.position = new Vector3(this.gc.cameraScript.playerAgent.tr.position.x, this.gc.cameraScript.playerAgent.tr.position.y, this.cameraZPos);
 							}
 							else
 							{
@@ -1956,11 +1969,11 @@ public class CameraScript : MonoBehaviour
 						}
 						if (this.gc.coopMode)
 						{
-							this.cameraHelper.transform.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f + num23, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraHelper.transform.position.z);
+							this.cameraHelper.transform.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f + num23, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraZPos);
 						}
 						else if (this.gc.fourPlayerMode)
 						{
-							this.cameraHelper.transform.position = new Vector3(zero.x + num23, zero.y + num24, this.cameraHelper.transform.position.z);
+							this.cameraHelper.transform.position = new Vector3(zero.x + num23, zero.y + num24, this.cameraZPos);
 						}
 						if (this.gc.playerAgent.controllerType == "Gamepad" && ((this.gc.playerAgent.interactionHelper.interactionObject != null && (this.gc.serverPlayer || this.gc.playerAgent.interactionHelper.clientInteracting)) || this.gc.playerAgent.mainGUI.showingInterface))
 						{
@@ -1981,11 +1994,11 @@ public class CameraScript : MonoBehaviour
 						this.cameraScriptS2.gameObject.SetActive(false);
 						if (this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel)
 						{
-							this.cameraScript.containerTr.position = this.gc.playerAgent2.tr.position;
+							this.cameraScript.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraZPos);
 						}
 						else if (this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel)
 						{
-							this.cameraScript.containerTr.position = this.gc.playerAgent.tr.position;
+							this.cameraScript.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraZPos);
 						}
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
@@ -2112,11 +2125,11 @@ public class CameraScript : MonoBehaviour
 		}
 		else if (this.fastLerpTime > 0f)
 		{
-			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.playerAgent.target.tr.position.x + this.playerAgent.rb.velocity.x / num26, this.playerAgent.target.tr.position.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), 0.1f * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.playerAgent.target.tr.position.x + this.playerAgent.rb.velocity.x / num26, this.playerAgent.target.tr.position.y + this.playerAgent.rb.velocity.y / num26, this.cameraZPos), 0.1f * Time.deltaTime * 60f);
 		}
 		else if (this.playerAgent.mainGUI.showingTarget)
 		{
-			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), 0.1f * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.cameraZPos), 0.1f * Time.deltaTime * 60f);
 		}
 		else
 		{
@@ -2127,7 +2140,7 @@ public class CameraScript : MonoBehaviour
 				num28 = 0.025f;
 				vector2 = this.playerAgent.tr.position;
 			}
-			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num28 * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.cameraZPos), num28 * Time.deltaTime * 60f);
 		}
 		if (this.bumping)
 		{
@@ -2148,7 +2161,7 @@ public class CameraScript : MonoBehaviour
 				}
 				this.bumpHelperMovement.MoveForwardTransform((float)(-(float)this.bumpAmount) * 0.01f);
 				this.bumpTime -= Time.deltaTime;
-				this.containerTr.position = this.bumpHelper.transform.position;
+				this.containerTr.position = new Vector3(this.bumpHelper.transform.position.x, this.bumpHelper.transform.position.y, this.cameraZPos);
 				this.bumping = false;
 			}
 			else
@@ -2160,6 +2173,12 @@ public class CameraScript : MonoBehaviour
 		if (this.fastLerpTime > 0f)
 		{
 			this.fastLerpTime -= Time.deltaTime;
+		}
+		if (this.containerTr.position.x < -30f || this.containerTr.position.x > 130f || this.containerTr.position.y < -30f || this.containerTr.position.y > 130f)
+		{
+			this.containerTr.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
+			this.cameraHelper.transform.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
+			this.bumpHelper.transform.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
 		}
 		this.actualCamera.ZoomFactor = Mathf.Lerp(this.actualCamera.ZoomFactor, this.zoomLevel, this.zoomSpeed * Time.deltaTime * 60f);
 		this.worldSpaceCamera.ZoomFactor = this.actualCamera.ZoomFactor;

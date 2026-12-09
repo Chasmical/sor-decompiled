@@ -32,6 +32,9 @@ public class ObjectMultItem : ObjectMultPlayfield
 	public bool flashingRepeatedly;
 
 	[SyncVar]
+	public bool shaking;
+
+	[SyncVar]
 	public bool airborne;
 
 	[SyncVar]
@@ -350,6 +353,19 @@ public class ObjectMultItem : ObjectMultPlayfield
 		}
 	}
 
+	public bool Networkshaking
+	{
+		get
+		{
+			return this.shaking;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.shaking, 256U);
+		}
+	}
+
 	public bool Networkairborne
 	{
 		get
@@ -359,7 +375,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.airborne, 256U);
+			base.SetSyncVar<bool>(value, ref this.airborne, 512U);
 		}
 	}
 
@@ -372,7 +388,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.ownerID, 512U);
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.ownerID, 1024U);
 		}
 	}
 
@@ -385,7 +401,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.spriteName, 1024U);
+			base.SetSyncVar<string>(value, ref this.spriteName, 2048U);
 		}
 	}
 
@@ -398,7 +414,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.clientActionsAfterDrop, 2048U);
+			base.SetSyncVar<bool>(value, ref this.clientActionsAfterDrop, 4096U);
 		}
 	}
 
@@ -411,7 +427,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack, 4096U);
+			base.SetSyncVar<ulong>(value, ref this.intsPack, 8192U);
 		}
 	}
 
@@ -424,7 +440,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<ulong>(value, ref this.intsPack5, 8192U);
+			base.SetSyncVar<ulong>(value, ref this.intsPack5, 16384U);
 		}
 	}
 
@@ -437,7 +453,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<uint>(value, ref this.boolsPack2, 16384U);
+			base.SetSyncVar<uint>(value, ref this.boolsPack2, 32768U);
 		}
 	}
 
@@ -450,7 +466,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.objectName, 32768U);
+			base.SetSyncVar<string>(value, ref this.objectName, 65536U);
 		}
 	}
 
@@ -463,7 +479,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 65536U);
+			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 131072U);
 		}
 	}
 
@@ -476,7 +492,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 131072U);
+			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 262144U);
 		}
 	}
 
@@ -529,6 +545,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 			writer.Write(this.justSpilled);
 			writer.Write(this.dangerous);
 			writer.Write(this.flashingRepeatedly);
+			writer.Write(this.shaking);
 			writer.Write(this.airborne);
 			writer.Write(this.ownerID);
 			writer.Write(this.spriteName);
@@ -621,7 +638,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.airborne);
+			writer.Write(this.shaking);
 		}
 		if ((base.syncVarDirtyBits & 512U) != 0U)
 		{
@@ -630,7 +647,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.ownerID);
+			writer.Write(this.airborne);
 		}
 		if ((base.syncVarDirtyBits & 1024U) != 0U)
 		{
@@ -639,7 +656,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.spriteName);
+			writer.Write(this.ownerID);
 		}
 		if ((base.syncVarDirtyBits & 2048U) != 0U)
 		{
@@ -648,7 +665,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.clientActionsAfterDrop);
+			writer.Write(this.spriteName);
 		}
 		if ((base.syncVarDirtyBits & 4096U) != 0U)
 		{
@@ -657,7 +674,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt64(this.intsPack);
+			writer.Write(this.clientActionsAfterDrop);
 		}
 		if ((base.syncVarDirtyBits & 8192U) != 0U)
 		{
@@ -666,7 +683,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt64(this.intsPack5);
+			writer.WritePackedUInt64(this.intsPack);
 		}
 		if ((base.syncVarDirtyBits & 16384U) != 0U)
 		{
@@ -675,7 +692,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt32(this.boolsPack2);
+			writer.WritePackedUInt64(this.intsPack5);
 		}
 		if ((base.syncVarDirtyBits & 32768U) != 0U)
 		{
@@ -684,7 +701,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.objectName);
+			writer.WritePackedUInt32(this.boolsPack2);
 		}
 		if ((base.syncVarDirtyBits & 65536U) != 0U)
 		{
@@ -693,9 +710,18 @@ public class ObjectMultItem : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.startingChunkRealDescription);
+			writer.Write(this.objectName);
 		}
 		if ((base.syncVarDirtyBits & 131072U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingChunkRealDescription);
+		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
 		{
 			if (!flag2)
 			{
@@ -724,6 +750,7 @@ public class ObjectMultItem : ObjectMultPlayfield
 			this.justSpilled = reader.ReadBoolean();
 			this.dangerous = reader.ReadBoolean();
 			this.flashingRepeatedly = reader.ReadBoolean();
+			this.shaking = reader.ReadBoolean();
 			this.airborne = reader.ReadBoolean();
 			this.ownerID = reader.ReadNetworkId();
 			this.spriteName = reader.ReadString();
@@ -771,41 +798,45 @@ public class ObjectMultItem : ObjectMultPlayfield
 		}
 		if ((num & 256) != 0)
 		{
-			this.airborne = reader.ReadBoolean();
+			this.shaking = reader.ReadBoolean();
 		}
 		if ((num & 512) != 0)
 		{
-			this.ownerID = reader.ReadNetworkId();
+			this.airborne = reader.ReadBoolean();
 		}
 		if ((num & 1024) != 0)
 		{
-			this.spriteName = reader.ReadString();
+			this.ownerID = reader.ReadNetworkId();
 		}
 		if ((num & 2048) != 0)
 		{
-			this.clientActionsAfterDrop = reader.ReadBoolean();
+			this.spriteName = reader.ReadString();
 		}
 		if ((num & 4096) != 0)
 		{
-			this.intsPack = reader.ReadPackedUInt64();
+			this.clientActionsAfterDrop = reader.ReadBoolean();
 		}
 		if ((num & 8192) != 0)
 		{
-			this.intsPack5 = reader.ReadPackedUInt64();
+			this.intsPack = reader.ReadPackedUInt64();
 		}
 		if ((num & 16384) != 0)
 		{
-			this.boolsPack2 = reader.ReadPackedUInt32();
+			this.intsPack5 = reader.ReadPackedUInt64();
 		}
 		if ((num & 32768) != 0)
 		{
-			this.objectName = reader.ReadString();
+			this.boolsPack2 = reader.ReadPackedUInt32();
 		}
 		if ((num & 65536) != 0)
 		{
-			this.startingChunkRealDescription = reader.ReadString();
+			this.objectName = reader.ReadString();
 		}
 		if ((num & 131072) != 0)
+		{
+			this.startingChunkRealDescription = reader.ReadString();
+		}
+		if ((num & 262144) != 0)
 		{
 			this.startingPosition = reader.ReadVector2();
 		}

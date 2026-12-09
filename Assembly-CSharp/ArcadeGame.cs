@@ -4,7 +4,17 @@ using UnityEngine;
 
 public class ArcadeGame : ObjectReal
 {
-	private bool isHighVolume;
+	public bool isHighVolume
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -17,12 +27,14 @@ public class ArcadeGame : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.isHighVolume = false;
 		base.StopAllCoroutines();
 	}
 
@@ -86,7 +98,7 @@ public class ArcadeGame : ObjectReal
 			if (buttonText == "IncreaseVolume")
 			{
 				this.IncreaseVolume();
-				base.StopInteraction();
+				base.RefreshButtons();
 				return;
 			}
 		}
@@ -116,6 +128,7 @@ public class ArcadeGame : ObjectReal
 		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseVolume");
+			this.isHighVolume = true;
 		}
 	}
 

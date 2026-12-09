@@ -29,6 +29,7 @@ public class Jukebox : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		base.hackable = true;
 	}
 

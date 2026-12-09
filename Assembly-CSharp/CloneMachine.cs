@@ -56,6 +56,7 @@ public class CloneMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.itemLimit = 3;
 		if (this.gc.challenges.Contains("NoLimits"))
 		{
@@ -322,9 +323,6 @@ public class CloneMachine : ObjectReal
 			list.Add("Musician");
 			list.Add("Clerk");
 			list.Add("Firefighter");
-			if (this.gc.level6Ready)
-			{
-			}
 			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.peopleCloned);
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 			this.peopleCloned++;

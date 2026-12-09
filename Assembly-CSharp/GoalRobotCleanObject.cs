@@ -25,7 +25,21 @@ public class GoalRobotCleanObject : Goal
 		{
 			this.gc.playerAgent.objectMult.CallRpcSpawnParticleEffect("WallDestroyed", this.cleaningObject.tr.position);
 		}
-		this.cleaningObject.DestroyMe();
+		if (this.cleaningObject.isAgent)
+		{
+			if (!this.cleaningObject.playfieldObjectAgent.warZoneAgent)
+			{
+				this.cleaningObject.playfieldObjectAgent.statusEffects.Disappear();
+			}
+			else
+			{
+				this.cleaningObject.DestroyMe();
+			}
+		}
+		else
+		{
+			this.cleaningObject.DestroyMe();
+		}
 		base.SetGoalState("Completed");
 	}
 

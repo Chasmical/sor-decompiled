@@ -42,6 +42,7 @@ public class Refrigerator : ObjectReal
 		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.canExplosiveStimulate = true;
 		if (this.gc.levelType == "HomeBase")
 		{
 			base.interactable = false;
@@ -186,6 +187,7 @@ public class Refrigerator : ObjectReal
 			this.movingObject = true;
 			this.damageOnTouch = true;
 			this.go.isStatic = false;
+			this.objectCollider.enabled = true;
 			this.objectCollider.isTrigger = true;
 			this.go.layer = 23;
 			this.noBrokenSprite = true;
@@ -210,6 +212,7 @@ public class Refrigerator : ObjectReal
 		this.movingObject = true;
 		this.damageOnTouch = true;
 		this.go.isStatic = false;
+		this.objectCollider.enabled = true;
 		this.objectCollider.isTrigger = true;
 		this.go.layer = 23;
 		this.noBrokenSprite = true;

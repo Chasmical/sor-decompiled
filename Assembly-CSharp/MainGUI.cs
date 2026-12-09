@@ -755,7 +755,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void OnPointerEnter(PointerEventData data)
 	{
-		this.overInterface = true;
+		if (base.name == "MainGUI")
+		{
+			this.overInterface = true;
+		}
 	}
 
 	public void OnPointerExit(PointerEventData data)
@@ -2751,6 +2754,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterCreationScript.scrollViewTraits.enabled = false;
 			this.characterCreationScript.scrollViewItems.enabled = false;
 			this.characterCreationScript.scrollViewAbilities.enabled = false;
+			if (this.gc.multiplayerMode && this.openedCharacterSelect)
+			{
+				this.gc.chatLog.OpenedChatNoInput();
+			}
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
 			if (!this.gc.finishedLevel && this.gc.loadCompleteEarly)
 			{
@@ -3594,6 +3601,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (interfaceType == "CharacterSelect")
 		{
 			this.characterSelectScript.SelectInitialAgent();
+			if (this.gc.multiplayerMode)
+			{
+				this.gc.chatLog.OpenedChatNoInput();
+			}
 		}
 		if (interfaceType == "QuestSheet" && this.openedQuestSheet)
 		{
@@ -4300,9 +4311,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 				}
 			}
-			if (this.gc.chatLog.overChatlog)
+			if (this.gc.chatLog.overChatlog || this.openedCharacterSelect)
 			{
 				flag5 = true;
+				this.overInterface = true;
 			}
 			if (!flag5)
 			{

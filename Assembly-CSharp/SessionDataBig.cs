@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Steamworks;
 using UnityEngine;
 
 public class SessionDataBig : MonoBehaviour
@@ -104,6 +103,8 @@ public class SessionDataBig : MonoBehaviour
 	public string gameLanguage;
 
 	public bool screenShakeDisabled;
+
+	public bool screenShakeHalved;
 
 	public bool freezeFramesDisabled;
 
@@ -232,6 +233,12 @@ public class SessionDataBig : MonoBehaviour
 	public List<string> musicTracks;
 
 	public List<Unlock>[] loadoutList;
+
+	public List<string>[] rewardConfigConsoleList;
+
+	public List<string>[] traitConfigConsoleList;
+
+	public List<string>[] mutatorConfigConsoleList;
 
 	public Dictionary<string, AudioClip> musicTrackDic = new Dictionary<string, AudioClip>();
 
@@ -383,6 +390,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool timerOn;
 
+	public bool profanityFilter;
+
 	public int saveSlot;
 
 	public bool loadedUnlockData;
@@ -413,7 +422,7 @@ public class SessionDataBig : MonoBehaviour
 
 	public SaveCharacterData[] homeBaseCustomCharacter;
 
-	public CSteamID inviteLobby;
+	public ulong inviteLobby;
 
 	public bool didInitialInvite;
 
@@ -469,6 +478,21 @@ public class SessionDataBig : MonoBehaviour
 					this.loadoutList[i].Add(null);
 				}
 			}
+			this.rewardConfigConsoleList = new List<string>[10];
+			for (int k = 0; k < 10; k++)
+			{
+				this.rewardConfigConsoleList[k] = new List<string>();
+			}
+			this.traitConfigConsoleList = new List<string>[10];
+			for (int l = 0; l < 10; l++)
+			{
+				this.traitConfigConsoleList[l] = new List<string>();
+			}
+			this.mutatorConfigConsoleList = new List<string>[10];
+			for (int m = 0; m < 10; m++)
+			{
+				this.mutatorConfigConsoleList[m] = new List<string>();
+			}
 			this.musicTracks = new List<string>();
 			this.dialogueTypes = new List<DialogueType>();
 			this.loadouts1 = new List<string>();
@@ -501,7 +525,7 @@ public class SessionDataBig : MonoBehaviour
 			this.customCharacterSlots = new List<string>();
 			this.homeBaseCustomCharacter = new SaveCharacterData[10];
 			this.customCharacterSlotsDetails = new List<SaveCharacterData>();
-			for (int k = 0; k < 16; k++)
+			for (int n = 0; n < 16; n++)
 			{
 				this.customCharacterSlots.Add(string.Empty);
 				this.customCharacterSlotsDetails.Add(new SaveCharacterData());

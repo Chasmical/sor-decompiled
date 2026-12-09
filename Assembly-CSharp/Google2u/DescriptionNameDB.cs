@@ -69,8 +69,9 @@ namespace Google2u
 			"BiteFaster", "BiteGainMoreHealth", "BiteNoAnnoy", "BiteFullHealth", "WerewolfLastLonger", "WerewolfShorterCooldown", "WerewolfNoDizzy", "FasterZombieSpitCharge", "NoZombieSpitHealthLoss", "NoChloroformCooldown",
 			"ZombiesFaster", "ZombiesStronger", "EnduranceTrait", "SpeedTrait", "AccuracyTrait", "StrengthTrait", "MolotovCocktail", "Firefighter", "WaterCannon", "FightsFires",
 			"StrongerWaterCannon", "FireExtinguishXP", "ResurrectionAllies", "WaterGivesBuff", "CantWearArmor", "Glutton", "FoodWithdrawal", "FeelinFull", "TranqDartsWorkFaster", "StandingStillCausesCamouflage",
-			"ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese",
-			"CannibalizeNoAnnoy_Chinese", "N2_CanBorrowMoney_Chinese", "wrdf"
+			"ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "MonkeyBarrel", "AmmoCapacityMod", "RateOfFireMod",
+			"BodySwapper", "ExplosiveStimulator", "Fireworks", "WalkieTalkie", "MemoryEraser", "GrenadeWarp", "BloodBag", "RubberBulletsMod", "Antidote", "BooUrn",
+			"Revolver", "CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -760,12 +761,26 @@ namespace Google2u
 			ResearchGunStatusEffects,
 			SlavesFightForYou,
 			PickpocketMoreMoney,
+			MonkeyBarrel,
+			AmmoCapacityMod,
+			RateOfFireMod,
+			BodySwapper,
+			ExplosiveStimulator,
+			Fireworks,
+			WalkieTalkie,
+			MemoryEraser,
+			GrenadeWarp,
+			BloodBag,
+			RubberBulletsMod,
+			Antidote,
+			BooUrn,
+			Revolver,
 			CannibalizeRestoresHealth_Chinese,
 			CannibalizeFaster_Chinese,
 			CannibalizeMoreHealth_Chinese,
 			CannibalizeNoAnnoy_Chinese,
-			N2_CanBorrowMoney_Chinese,
-			wrdf
+			WalkieTalkie_Chinese,
+			N2_CanBorrowMoney_Chinese
 		}
 	}
 }

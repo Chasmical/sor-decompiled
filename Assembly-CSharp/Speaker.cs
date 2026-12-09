@@ -12,6 +12,7 @@ public class Speaker : ObjectReal
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.faceAwayFromWalls = true;
 	}
 

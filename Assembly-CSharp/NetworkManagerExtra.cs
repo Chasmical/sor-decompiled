@@ -28,7 +28,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	private ulong current_lobbyID;
 
-	private List<CSteamID> lobbyIDS;
+	private List<ulong> lobbyIDS;
 
 	public List<Coroutine> myCoroutineList = new List<Coroutine>();
 
@@ -96,9 +96,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public int savedMatchSize;
 
-	public CSteamID myLobby;
+	public ulong myLobby;
 
-	private List<CSteamID> matchesSteam = new List<CSteamID>();
+	private List<ulong> matchesSteam = new List<ulong>();
 
 	public override void OnServerConnect(NetworkConnection conn)
 	{
@@ -195,7 +195,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
-				this.lobbyIDS = new List<CSteamID>();
+				this.lobbyIDS = new List<ulong>();
 				this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
 				this.Callback_lobbyList = Callback<LobbyMatchList_t>.Create(new Callback<LobbyMatchList_t>.DispatchDelegate(this.OnGetLobbiesList));
 				this.Callback_lobbyEnter = Callback<LobbyEnter_t>.Create(new Callback<LobbyEnter_t>.DispatchDelegate(this.OnLobbyEntered));
@@ -431,6 +431,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			this.gc.CreateMultPlayerAgent(player, 1);
 			Agent myAgent = player.GetComponent<Agent>();
+			myAgent.dirtyObject = true;
 			this.playerNum += 3;
 			myAgent.playerColor = 1;
 			this.colorsAvailable[0] = false;
@@ -1379,6 +1380,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		Debug.Log("StopClientingExtra");
 		this.StopClient();
+		NetworkClient.ShutdownAll();
 		if ((this.usingNATTraversal || this.gc.consoleVersion) && this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
@@ -1395,14 +1397,34 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				{
 					if (SteamManager.Initialized)
 					{
-						SteamMatchmaking.LeaveLobby(this.myLobby);
-						this.myLobby = CSteamID.Nil;
+						this.gc.steamGog.LeaveLobby(this.myLobby);
+						this.myLobby = 0UL;
 					}
 				}
 				catch
 				{
 				}
 			}
+		}
+		catch
+		{
+		}
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			try
+			{
+				if (!this.gc.playerAgentList[i].localPlayer)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.playerAgentList[i].gameObject);
+				}
+			}
+			catch
+			{
+			}
+		}
+		try
+		{
+			global::UnityEngine.Object.Destroy(this.gc.playerAgent.gameObject);
 		}
 		catch
 		{
@@ -1425,8 +1447,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				{
 					if (SteamManager.Initialized)
 					{
-						SteamMatchmaking.LeaveLobby(this.myLobby);
-						this.myLobby = CSteamID.Nil;
+						this.gc.steamGog.LeaveLobby(this.myLobby);
+						this.myLobby = 0UL;
 					}
 				}
 				catch
@@ -1580,16 +1602,16 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 	}
 
-	public void JoinMatchSteam(CSteamID matchSteam, string xID)
+	public void JoinMatchSteam(ulong matchSteam, string xID)
 	{
 		Debug.Log("JoinMatchSteam");
-		ulong num = ulong.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "matchID"));
+		ulong num = ulong.Parse(this.gc.steamGog.GetLobbyData(matchSteam, "matchID"));
 		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
 		Debug.Log("MATCHID: " + networkID);
 		this.gc.SetDTest();
-		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
-		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "publicIP");
-		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "internalIP");
+		ulong num2 = (ulong)long.Parse(this.gc.steamGog.GetLobbyData(matchSteam, "guid"));
+		string lobbyData = this.gc.steamGog.GetLobbyData(matchSteam, "publicIP");
+		string lobbyData2 = this.gc.steamGog.GetLobbyData(matchSteam, "internalIP");
 		this.gc.xID = xID;
 		xID = string.Empty;
 		this.StartClientAll(lobbyData, lobbyData2, 0, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), xID, 0, 0);
@@ -1629,7 +1651,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				{
 					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
 				}
-				SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
+				this.gc.steamGog.RequestLobbyList();
 			}
 			else
 			{
@@ -1694,7 +1716,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
-				SteamAPICall_t steamAPICall_t = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePublic, this.savedMatchSize);
+				this.gc.steamGog.CreateLobby(this.savedMatchSize);
 			}
 			this.gc.menuGUI.checkForHostStartedCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForHostStarted());
 			this.myCoroutineList.Add(this.gc.menuGUI.checkForHostStartedCoroutine);
@@ -1719,7 +1741,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else if (this.gc.sessionDataBig.usingSteam)
 		{
-			SteamMatchmaking.SetLobbyData(this.myLobby, myKey, myVal);
+			this.gc.steamGog.SetLobbyData(this.myLobby, myKey, myVal);
 		}
 	}
 
@@ -1733,7 +1755,13 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			Debug.Log("Lobby created -- failure ...");
 		}
-		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
+		this.myLobby = result.m_ulSteamIDLobby;
+		this.CreatedLobby();
+	}
+
+	public void OnLobbyCreatedGog(ulong id)
+	{
+		this.myLobby = id;
 		this.CreatedLobby();
 	}
 
@@ -1835,9 +1863,33 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			int num = 0;
 			while ((long)num < (long)((ulong)result.m_nLobbiesMatching))
 			{
-				CSteamID lobbyByIndex = SteamMatchmaking.GetLobbyByIndex(num);
+				ulong lobbyByIndex = this.gc.steamGog.GetLobbyByIndex(num);
 				this.lobbyIDS.Add(lobbyByIndex);
-				SteamMatchmaking.RequestLobbyData(lobbyByIndex);
+				this.gc.steamGog.RequestLobbyData(lobbyByIndex);
+				num++;
+			}
+		}
+	}
+
+	public void OnGetLobbiesListGog(uint myCount)
+	{
+		this.matchesSteam.Clear();
+		this.lobbyIDS.Clear();
+		Debug.Log("Listing Matches (Steam)...");
+		Debug.Log("Found " + myCount + " lobbies!");
+		if (myCount == 0U)
+		{
+			this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("NoGamesFound", "Interface");
+		}
+		else
+		{
+			this.gc.menuGUI.gameBrowserMessage.text = string.Empty;
+			int num = 0;
+			while ((long)num < (long)((ulong)myCount))
+			{
+				ulong lobbyByIndex = this.gc.steamGog.GetLobbyByIndex(num);
+				this.lobbyIDS.Add(lobbyByIndex);
+				this.gc.steamGog.RequestLobbyData(lobbyByIndex);
 				num++;
 			}
 		}
@@ -1847,7 +1899,19 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		for (int i = 0; i < this.lobbyIDS.Count; i++)
 		{
-			if (this.lobbyIDS[i].m_SteamID == result.m_ulSteamIDLobby && !this.matchesSteam.Contains(this.lobbyIDS[i]) && SteamMatchmaking.GetLobbyData(this.lobbyIDS[i], "version") != string.Empty)
+			if (this.lobbyIDS[i] == result.m_ulSteamIDLobby && !this.matchesSteam.Contains(this.lobbyIDS[i]) && this.gc.steamGog.GetLobbyData(this.lobbyIDS[i], "version") != string.Empty)
+			{
+				this.matchesSteam.Add(this.lobbyIDS[i]);
+				this.gc.menuGUI.ListIndividualMatchSteam(this.lobbyIDS[i], this.matchesSteam.Count - 1);
+			}
+		}
+	}
+
+	public void OnGetLobbyInfoGog(ulong id)
+	{
+		for (int i = 0; i < this.lobbyIDS.Count; i++)
+		{
+			if (this.lobbyIDS[i] == id && !this.matchesSteam.Contains(this.lobbyIDS[i]) && this.gc.steamGog.GetLobbyData(this.lobbyIDS[i], "version") != string.Empty)
 			{
 				this.matchesSteam.Add(this.lobbyIDS[i]);
 				this.gc.menuGUI.ListIndividualMatchSteam(this.lobbyIDS[i], this.matchesSteam.Count - 1);
@@ -1890,7 +1954,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	private void OnLobbyEntered(LobbyEnter_t result)
 	{
 		this.current_lobbyID = result.m_ulSteamIDLobby;
-		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
+		this.myLobby = result.m_ulSteamIDLobby;
 		if (result.m_EChatRoomEnterResponse == 1U)
 		{
 			Debug.Log("Lobby joined!");
@@ -1899,6 +1963,12 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			Debug.Log("Failed to join lobby.");
 		}
+	}
+
+	public void OnLobbyEnteredGog(ulong id)
+	{
+		this.current_lobbyID = id;
+		this.myLobby = id;
 	}
 
 	public new void OnDestroyMatch(bool success, string extendedInfo)

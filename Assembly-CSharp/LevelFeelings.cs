@@ -41,6 +41,10 @@ public class LevelFeelings : MonoBehaviour
 		{
 			yield return null;
 		}
+		while (Time.timeScale == 0f)
+		{
+			yield return null;
+		}
 		this.awoken = false;
 		if (this.gc.levelFeeling == "HarmAtIntervals")
 		{
@@ -422,7 +426,7 @@ public class LevelFeelings : MonoBehaviour
 				{
 					try
 					{
-						int num5 = (int)(12f * this.gc.loadLevel.levelSizeModifier);
+						int num5 = (int)(16f * this.gc.loadLevel.levelSizeModifier);
 						List<Agent> list = new List<Agent>();
 						for (int n = 0; n < this.gc.agentList.Count; n++)
 						{

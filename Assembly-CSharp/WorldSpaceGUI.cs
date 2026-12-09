@@ -817,95 +817,167 @@ public class WorldSpaceGUI : MonoBehaviour
 						}
 						component14.sprite = this.gc.playerControl.buttonAnalogL;
 						component15.sprite = this.gc.playerControl.buttonAnalogR;
-						if (controllerMap.GetFirstButtonMapWithAction("AttackJ") != null)
+						if (this.gc.consoleVersion)
 						{
-							component16.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("AttackJ").elementIdentifierName);
+							component16.sprite = this.gc.playerControl.buttonRT;
+							component17.sprite = this.gc.playerControl.buttonLT;
+							component18.sprite = this.gc.playerControl.buttonA;
+							if (this.gc.switchVersion)
+							{
+								component19.sprite = this.gc.playerControl.buttonY;
+							}
+							else
+							{
+								component19.sprite = this.gc.playerControl.buttonX;
+							}
+							if (this.gc.switchVersion)
+							{
+								component20.sprite = this.gc.playerControl.buttonX;
+							}
+							else
+							{
+								component20.sprite = this.gc.playerControl.buttonY;
+							}
+							component21.sprite = this.gc.playerControl.buttonB;
+							component22.sprite = this.gc.playerControl.buttonBack;
+							component23.sprite = this.gc.playerControl.buttonDPad;
+							component24.sprite = this.gc.playerControl.buttonLB;
+							component25.sprite = this.gc.playerControl.buttonRB;
+							component26.sprite = this.gc.playerControl.buttonA;
+							if (this.gc.switchVersion)
+							{
+								component27.sprite = this.gc.playerControl.buttonX;
+							}
+							else
+							{
+								component27.sprite = this.gc.playerControl.buttonY;
+							}
+							component16.sprite = this.gc.playerControl.buttonRT;
+							component17.sprite = this.gc.playerControl.buttonLT;
+							component18.sprite = this.gc.playerControl.buttonA;
+							if (this.gc.switchVersion)
+							{
+								component19.sprite = this.gc.playerControl.buttonY;
+							}
+							else
+							{
+								component19.sprite = this.gc.playerControl.buttonX;
+							}
+							if (this.gc.switchVersion)
+							{
+								component20.sprite = this.gc.playerControl.buttonX;
+							}
+							else
+							{
+								component20.sprite = this.gc.playerControl.buttonY;
+							}
+							component21.sprite = this.gc.playerControl.buttonB;
+							component22.sprite = this.gc.playerControl.buttonBack;
+							component23.sprite = this.gc.playerControl.buttonDPad;
+							component24.sprite = this.gc.playerControl.buttonLB;
+							component25.sprite = this.gc.playerControl.buttonRB;
+							component26.sprite = this.gc.playerControl.buttonA;
+							if (this.gc.switchVersion)
+							{
+								component27.sprite = this.gc.playerControl.buttonX;
+							}
+							else
+							{
+								component27.sprite = this.gc.playerControl.buttonY;
+							}
 						}
-						if (controllerMap.GetFirstButtonMapWithAction("SpecialAbilityJ") != null)
+						else
 						{
-							component17.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SpecialAbilityJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-						{
-							component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
-						{
-							component19.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-						{
-							component20.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
-						{
-							component21.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
-						{
-							component22.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName);
-						}
-						component23.sprite = this.gc.playerControl.buttonDPad;
-						if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
-						{
-							component24.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
-						{
-							component25.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-						{
-							component26.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-						{
-							component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("AttackJ") != null)
-						{
-							component16.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("AttackJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("SpecialAbilityJ") != null)
-						{
-							component17.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SpecialAbilityJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("InteractJ") != null)
-						{
-							component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InteractJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("InventoryJ") != null)
-						{
-							component19.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InventoryJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("QuestsJ") != null)
-						{
-							component20.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("QuestsJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("CancelJ") != null)
-						{
-							component21.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("CancelJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("StatsJ") != null)
-						{
-							component22.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("StatsJ").elementIdentifierName);
-						}
-						component23.sprite = this.gc.playerControl.buttonDPad;
-						if (controllerMap.GetFirstElementMapWithAction("SelectPrevJ") != null)
-						{
-							component24.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SelectPrevJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("SelectNextJ") != null)
-						{
-							component25.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SelectNextJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("InteractJ") != null)
-						{
-							component26.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InteractJ").elementIdentifierName);
-						}
-						if (controllerMap.GetFirstElementMapWithAction("QuestsJ") != null)
-						{
-							component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("QuestsJ").elementIdentifierName);
+							if (controllerMap.GetFirstButtonMapWithAction("AttackJ") != null)
+							{
+								component16.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("AttackJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("SpecialAbilityJ") != null)
+							{
+								component17.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SpecialAbilityJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+							{
+								component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+							{
+								component19.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+							{
+								component20.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
+							{
+								component21.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+							{
+								component22.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName);
+							}
+							component23.sprite = this.gc.playerControl.buttonDPad;
+							if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
+							{
+								component24.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
+							{
+								component25.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+							{
+								component26.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+							{
+								component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("AttackJ") != null)
+							{
+								component16.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("AttackJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("SpecialAbilityJ") != null)
+							{
+								component17.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SpecialAbilityJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("InteractJ") != null)
+							{
+								component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InteractJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("InventoryJ") != null)
+							{
+								component19.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InventoryJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("QuestsJ") != null)
+							{
+								component20.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("QuestsJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("CancelJ") != null)
+							{
+								component21.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("CancelJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("StatsJ") != null)
+							{
+								component22.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("StatsJ").elementIdentifierName);
+							}
+							component23.sprite = this.gc.playerControl.buttonDPad;
+							if (controllerMap.GetFirstElementMapWithAction("SelectPrevJ") != null)
+							{
+								component24.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SelectPrevJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("SelectNextJ") != null)
+							{
+								component25.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SelectNextJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("InteractJ") != null)
+							{
+								component26.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InteractJ").elementIdentifierName);
+							}
+							if (controllerMap.GetFirstElementMapWithAction("QuestsJ") != null)
+							{
+								component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("QuestsJ").elementIdentifierName);
+							}
 						}
 						this.mainGUI.invInterface.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.menuGUI.GetButtonSprite(list[7]);

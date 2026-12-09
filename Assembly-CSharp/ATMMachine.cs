@@ -28,6 +28,7 @@ public class ATMMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.noStrikesIfDestroyed = true;
 	}
 
@@ -126,14 +127,14 @@ public class ATMMachine : ObjectReal
 		else
 		{
 			bool flag = false;
-			if (!this.gc.challenges.Contains("Sandbox") && !this.gc.challenges.Contains("SpeedRun"))
+			if (!this.gc.challenges.Contains("Sandbox") && !this.gc.challenges.Contains("SpeedRun") && !this.gc.challenges.Contains("SpeedRun2"))
 			{
 				this.buttons.Add("StoreItem");
 				this.buttonPrices.Add(0);
 				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
-			if (!this.specialInvDatabase.isEmpty() && !this.gc.challenges.Contains("SpeedRun"))
+			if (!this.specialInvDatabase.isEmpty() && !this.gc.challenges.Contains("SpeedRun") && !this.gc.challenges.Contains("SpeedRun2"))
 			{
 				this.buttons.Add("RetrieveStoredItem");
 				this.buttonPrices.Add(0);

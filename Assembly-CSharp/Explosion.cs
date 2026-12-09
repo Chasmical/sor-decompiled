@@ -107,6 +107,7 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.damage = 30;
+			this.circleCollider2D.enabled = true;
 			if (this.gc.levelType == "Tutorial")
 			{
 				if (this.gc.tutorial.tutorialPart == "ThrowItemAtTarget" || this.gc.tutorial.tutorialPart == "UseSpecialAbility")
@@ -142,6 +143,7 @@ public class Explosion : PlayfieldObject
 			{
 				this.damage = 50;
 			}
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.92f;
 			GameObject gameObject = this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
 			gameObject.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
@@ -173,6 +175,7 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.damage = 200;
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 5.12f;
 			GameObject gameObject2 = this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
 			gameObject2.transform.localScale = new Vector3(2f, 2f, 2f);
@@ -214,6 +217,7 @@ public class Explosion : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.92f;
 			GameObject gameObject4 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionEMP", this.tr.position, 0f);
 			gameObject4.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
@@ -228,9 +232,22 @@ public class Explosion : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.92f;
 			GameObject gameObject5 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionDizzy", this.tr.position, 0f);
 			gameObject5.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+			this.gc.FreezeFrames(1);
+			break;
+		}
+		case "Warp":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
+			this.circleCollider2D.radius = 1.92f;
+			GameObject gameObject6 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionWarp", this.tr.position, 0f);
+			gameObject6.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
 			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
 			this.gc.FreezeFrames(1);
 			break;
@@ -239,8 +256,9 @@ public class Explosion : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.28f;
-			GameObject gameObject6 = this.gc.spawnerMain.SpawnParticleEffect("WaterExplosion", this.tr.position, 0f);
+			GameObject gameObject7 = this.gc.spawnerMain.SpawnParticleEffect("WaterExplosion", this.tr.position, 0f);
 			base.StartCoroutine(this.SpillLiquidLate());
 			break;
 		}
@@ -248,8 +266,9 @@ public class Explosion : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.28f;
-			GameObject gameObject7 = this.gc.spawnerMain.SpawnParticleEffect("SlimeExplosion", this.tr.position, 0f);
+			GameObject gameObject8 = this.gc.spawnerMain.SpawnParticleEffect("SlimeExplosion", this.tr.position, 0f);
 			base.StartCoroutine(this.SpillLiquidLate());
 			break;
 		}
@@ -257,13 +276,15 @@ public class Explosion : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.28f;
-			GameObject gameObject8 = this.gc.spawnerMain.SpawnParticleEffect("OozeExplosion", this.tr.position, 0f);
+			GameObject gameObject9 = this.gc.spawnerMain.SpawnParticleEffect("OozeExplosion", this.tr.position, 0f);
 			break;
 		}
 		case "FireBomb":
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.28f;
 			if (this.gc.serverPlayer)
 			{
@@ -300,6 +321,28 @@ public class Explosion : PlayfieldObject
 				}
 			}
 		}
+		else
+		{
+			bool flag2 = false;
+			if (this.gc.challenges.Contains("RogueVision"))
+			{
+				flag2 = true;
+			}
+			for (int n = 0; n < this.gc.agentList.Count; n++)
+			{
+				if (Vector2.Distance(this.tr.position, this.gc.agentList[n].tr.position) <= this.circleCollider2D.radius && !this.gc.agentList[n].objectAgent && !this.gc.agentList[n].ghost && !this.gc.agentList[n].hologram && !this.gc.agentList[n].brainUpdate.collidersEnabled)
+				{
+					this.ExplosionHit(this.gc.agentList[n].agentColliderNormalGo, false);
+				}
+			}
+			for (int num2 = 0; num2 < this.gc.objectRealList.Count; num2++)
+			{
+				if (!this.gc.objectRealList[num2].notRealObject && this.gc.objectRealList[num2].tr != null && (!this.gc.objectRealList[num2].activeObject || (flag2 && !this.rogueVisionSeen)) && Vector2.Distance(this.tr.position, this.gc.objectRealList[num2].tr.position) <= this.circleCollider2D.radius && this.gc.objectRealList[num2].objectHitbox != null)
+				{
+					this.ExplosionHit(this.gc.objectRealList[num2].objectHitbox.gameObject, false);
+				}
+			}
+		}
 		this.TileHit();
 	}
 
@@ -324,7 +367,7 @@ public class Explosion : PlayfieldObject
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, null, null, this.agent);
 			}
-			else if (this.explosionType == "EMP" || this.explosionType == "Dizzy")
+			else if (this.explosionType == "EMP" || this.explosionType == "Dizzy" || this.explosionType == "Warp")
 			{
 				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.agent);
 			}
@@ -356,6 +399,10 @@ public class Explosion : PlayfieldObject
 		else if (this.explosionType == "Dizzy")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeDizzy");
+		}
+		else if (this.explosionType == "Warp")
+		{
+			this.gc.audioHandler.Play(this, "ExplodeWarp");
 		}
 		else if (this.explosionType == "Water")
 		{
@@ -912,6 +959,57 @@ public class Explosion : PlayfieldObject
 							agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
 						}
 					}
+					else if (this.explosionType == "Warp")
+					{
+						if (agent3.isPlayer == 0)
+						{
+							relStatus relCode = agent3.relationships.GetRelCode(this.agent);
+							if ((relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed) && agent3.movement.HasLOSAgent(this.agent) && Vector2.Distance(this.agent.tr.position, agent3.tr.position) <= agent3.LOSRange / this.agent.hardToSeeFromDistance)
+							{
+								agent3.relationships.SetRel(this.agent, "Hateful");
+								agent3.relationships.AddRelHate(this.agent, 5);
+							}
+						}
+						Vector3 vector2 = Vector3.zero;
+						int num3 = 0;
+						do
+						{
+							vector2 = this.gc.tileInfo.FindRandLocation(agent3, false, true);
+							num3++;
+						}
+						while (Vector2.Distance(vector2, this.agent.tr.position) < 20f && num3 < 10);
+						if (vector2 == Vector3.zero)
+						{
+							vector2 = agent3.tr.position;
+						}
+						if (vector2 == Vector3.zero)
+						{
+							num3 = 0;
+							do
+							{
+								vector2 = this.gc.tileInfo.FindRandLocation(this.agent, false, true);
+								num3++;
+							}
+							while (Vector2.Distance(vector2, this.agent.tr.position) < 10f && num3 < 10);
+							if (vector2 == Vector3.zero)
+							{
+								num3 = 0;
+								do
+								{
+									vector2 = this.gc.tileInfo.FindRandLocation(this.agent, false, true);
+									num3++;
+								}
+								while (num3 < 10);
+							}
+						}
+						agent3.SetRunBackToPosition(true);
+						agent3.Teleport(vector2);
+						if (agent3.isPlayer != 0 && agent3.localPlayer)
+						{
+							agent3.agentCamera.fastLerpTime = 1f;
+						}
+						this.gc.audioHandler.Play(agent3, "SpawnOnClients");
+					}
 					else if (!(this.explosionType == "Water"))
 					{
 						if (this.explosionType == "Slime")
@@ -973,10 +1071,10 @@ public class Explosion : PlayfieldObject
 						if (agent3.hitByRocket == Vector3.zero)
 						{
 							Quaternion rotation2 = agent3.tr.rotation;
-							Vector3 vector2 = this.tr.position - agent3.tr.position;
-							vector2.Normalize();
-							float num3 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
-							agent3.tr.rotation = Quaternion.Euler(0f, 0f, num3);
+							Vector3 vector3 = this.tr.position - agent3.tr.position;
+							vector3.Normalize();
+							float num4 = Mathf.Atan2(vector3.y, vector3.x) * 57.29578f;
+							agent3.tr.rotation = Quaternion.Euler(0f, 0f, num4);
 							agent3.agentHelperTr.localRotation = Quaternion.identity;
 							agent3.agentHelperTr.localPosition = Vector3.zero;
 							agent3.agentHelperTr.localPosition = new Vector3(-10f, 0f, 0f);

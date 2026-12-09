@@ -554,10 +554,12 @@ public class ObjectSprite : MonoBehaviour
 		if (this.gc.loadComplete)
 		{
 			MainGUI mainGUI = this.mainGUI;
+			WorldSpaceGUI worldSpaceGUI = this.worldSpaceGUI;
 			InvInterface invInterface = this.invInterface;
 			if (myAgent != null)
 			{
 				mainGUI = myAgent.mainGUI;
+				worldSpaceGUI = myAgent.worldSpaceGUI;
 				invInterface = myAgent.mainGUI.invInterface;
 				if (myAgent.isPlayer == 1)
 				{
@@ -587,7 +589,12 @@ public class ObjectSprite : MonoBehaviour
 			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && !this.gc.levelFeelingsScript.giantBombsExploded)
 			{
 				this.CursorHighlight(mainGUI, true);
-				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI)
+				bool flag = false;
+				if (myAgent.controllerType == "Keyboard" && (mainGUI.overInterface || worldSpaceGUI.overInterface || mainGUI.overNonClickableGUI))
+				{
+					flag = true;
+				}
+				if (!flag && this.playFieldObject.mouseable)
 				{
 					if (this.isObject)
 					{
@@ -674,28 +681,53 @@ public class ObjectSprite : MonoBehaviour
 			this.CursorHighlight(mainGUI, false);
 			if (this.isObject && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
 			{
-				if (this.objectReal.extraSprites.Count > 0)
+				bool flag = false;
+				if (this.objectReal != null)
 				{
-					for (int i = 0; i < this.objectReal.extraSprites.Count; i++)
+					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						this.objectReal.extraSprites[i].SetHighlight("Off", myAgent);
+						if (this.gc.playerAgentList[i].localPlayer && this.gc.playerAgentList[i].interactionHelper.closestObject == this.go && this.gc.playerAgentList[i].interactionHelper.closestItem == null && this.gc.playerAgentList[i].interactionHelper.highlightedObject == this.objectReal.go)
+						{
+							flag = true;
+						}
 					}
 				}
-				else
+				if (!flag)
 				{
-					this.SetHighlight("Off", myAgent);
+					if (this.objectReal.extraSprites.Count > 0)
+					{
+						for (int j = 0; j < this.objectReal.extraSprites.Count; j++)
+						{
+							this.objectReal.extraSprites[j].SetHighlight("Off", myAgent);
+						}
+					}
+					else
+					{
+						this.SetHighlight("Off", myAgent);
+					}
 				}
 				invInterface.HideCursorText();
-				if (this.curShader[myAgent.isPlayer - 1] == "Normal")
+				if (!flag && this.curShader[myAgent.isPlayer - 1] == "Normal")
 				{
 					this.curShader[myAgent.isPlayer - 1] = "Off";
 				}
 			}
 			else if (this.isItem && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
 			{
-				this.SetHighlight("Off", myAgent);
+				bool flag2 = false;
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					if (this.gc.playerAgentList[k].localPlayer && this.gc.playerAgentList[k].interactionHelper.closestItem == this.go)
+					{
+						flag2 = true;
+					}
+				}
+				if (!flag2)
+				{
+					this.SetHighlight("Off", myAgent);
+				}
 				invInterface.HideCursorText();
-				if (this.curShader[myAgent.isPlayer - 1] == "Normal")
+				if (!flag2 && this.curShader[myAgent.isPlayer - 1] == "Normal")
 				{
 					this.curShader[myAgent.isPlayer - 1] = "Off";
 				}
@@ -724,10 +756,12 @@ public class ObjectSprite : MonoBehaviour
 		if (this.gc.loadComplete)
 		{
 			MainGUI mainGUI = this.mainGUI;
+			WorldSpaceGUI worldSpaceGUI = this.worldSpaceGUI;
 			InvInterface invInterface = this.invInterface;
 			if (myAgent != null)
 			{
 				mainGUI = myAgent.mainGUI;
+				worldSpaceGUI = myAgent.worldSpaceGUI;
 				invInterface = myAgent.mainGUI.invInterface;
 				if (myAgent.isPlayer == 1)
 				{
@@ -753,7 +787,12 @@ public class ObjectSprite : MonoBehaviour
 			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && myAgent != null && !this.gc.levelFeelingsScript.giantBombsExploded)
 			{
 				this.CursorHighlight(mainGUI, true);
-				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI && ((!this.agent.invisible && !this.agent.rogueVisionInvisible) || this.agent.isPlayer != 0))
+				bool flag = false;
+				if (myAgent.controllerType == "Keyboard" && (mainGUI.overInterface || worldSpaceGUI.overInterface || mainGUI.overNonClickableGUI))
+				{
+					flag = true;
+				}
+				if (!flag && this.playFieldObject.mouseable && ((!this.agent.invisible && !this.agent.rogueVisionInvisible) || this.agent.isPlayer != 0))
 				{
 					if (this.agent.isPlayer != 0)
 					{
@@ -839,7 +878,21 @@ public class ObjectSprite : MonoBehaviour
 				}
 			}
 			this.CursorHighlight(mainGUI, false);
-			this.SetHighlight("Off", myAgent);
+			bool flag = false;
+			if (this.agent != null)
+			{
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (this.gc.playerAgentList[i].localPlayer && this.gc.playerAgentList[i].interactionHelper.closestObject == this.go && this.gc.playerAgentList[i].interactionHelper.closestItem == null && this.gc.playerAgentList[i].interactionHelper.highlightedObject == this.agent.go)
+					{
+						flag = true;
+					}
+				}
+			}
+			if (!flag)
+			{
+				this.SetHighlight("Off", myAgent);
+			}
 			if (invInterface != null && invInterface.cursorTextString != null)
 			{
 				if (this.agent.isPlayer != 0)
@@ -854,7 +907,7 @@ public class ObjectSprite : MonoBehaviour
 					invInterface.HideCursorText();
 				}
 			}
-			if (this.curShader[myAgent.isPlayer - 1] == "Normal")
+			if (!flag && this.curShader[myAgent.isPlayer - 1] == "Normal")
 			{
 				this.curShader[myAgent.isPlayer - 1] = "Off";
 			}

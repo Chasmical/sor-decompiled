@@ -106,18 +106,29 @@ public class Ending : MonoBehaviour
 				}
 			}
 		}
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			Agent agent = this.gc.playerAgentList[j];
+			if (agent.localPlayer)
+			{
+				agent.mainGUI.HideEverything();
+				agent.mainGUI.invInterface.HideTarget();
+				agent.worldSpaceGUI.HideEverything();
+				agent.mainGUI.invInterface.HideDraggedItem();
+			}
+		}
 		this.gc.cinematics.cinematicPlayer = this.gc.playerAgent;
 		this.gc.cinematics.canSkip = false;
 		this.gc.cinematics.StartCinematic();
 		this.gc.cinematics.currentCinematic = "Ending";
 		this.gc.cinematics.HideInterface();
-		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 		{
-			if (this.gc.playerAgentList[j].localPlayer)
+			if (this.gc.playerAgentList[k].localPlayer)
 			{
-				this.gc.playerAgentList[j].inventory.buffDisplay.RemoveSpecialAbility();
-				this.gc.playerAgentList[j].inventory.buffDisplay.RemoveArmor("Armor");
-				this.gc.playerAgentList[j].inventory.buffDisplay.RemoveArmor("ArmorHead");
+				this.gc.playerAgentList[k].inventory.buffDisplay.RemoveSpecialAbility();
+				this.gc.playerAgentList[k].inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgentList[k].inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 		}
 		this.gc.cinematics.cameraFocus = myWinnerAgent.transform;
@@ -137,9 +148,20 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgent4.stopTime = true;
 			}
 		}
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[i]);
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.mainGUI.HideEverything();
+				agent.mainGUI.invInterface.HideTarget();
+				agent.worldSpaceGUI.HideEverything();
+				agent.mainGUI.invInterface.HideDraggedItem();
+			}
+		}
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
+		{
+			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[j]);
 		}
 		if (!this.gc.consoleVersion)
 		{
@@ -147,9 +169,9 @@ public class Ending : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			for (int j = 0; j < this.gc.networkManagerExtra.currentCharacter.Count; j++)
+			for (int k = 0; k < this.gc.networkManagerExtra.currentCharacter.Count; k++)
 			{
-				this.gc.networkManagerExtra.currentCharacter[j] = this.gc.networkManagerExtra.nextCharacter[j];
+				this.gc.networkManagerExtra.currentCharacter[k] = this.gc.networkManagerExtra.nextCharacter[k];
 			}
 		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
@@ -1411,9 +1433,20 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgent4.stopTime = true;
 			}
 		}
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[i]);
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.mainGUI.HideEverything();
+				agent.mainGUI.invInterface.HideTarget();
+				agent.worldSpaceGUI.HideEverything();
+				agent.mainGUI.invInterface.HideDraggedItem();
+			}
+		}
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
+		{
+			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[j]);
 		}
 		this.badEnding = true;
 		if (!this.gc.consoleVersion)
@@ -1422,9 +1455,9 @@ public class Ending : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			for (int j = 0; j < this.gc.networkManagerExtra.currentCharacter.Count; j++)
+			for (int k = 0; k < this.gc.networkManagerExtra.currentCharacter.Count; k++)
 			{
-				this.gc.networkManagerExtra.currentCharacter[j] = this.gc.networkManagerExtra.nextCharacter[j];
+				this.gc.networkManagerExtra.currentCharacter[k] = this.gc.networkManagerExtra.nextCharacter[k];
 			}
 		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));

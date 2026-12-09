@@ -390,6 +390,18 @@ public class InvItem : IComparable<InvItem>
 			this.healthChange = 10;
 			this.shadowOffset = 2;
 			break;
+		case "BloodBag":
+			this.LoadItemSprite("BloodBag");
+			this.itemType = "Consumable";
+			this.Categories.Add("Supplies");
+			this.Categories.Add("Health");
+			this.hierarchy = 0f;
+			this.itemValue = 20;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.healthChange = 20;
+			this.shadowOffset = 1;
+			break;
 		case "Fud":
 			this.LoadItemSprite("Fud");
 			this.itemType = "Food";
@@ -545,6 +557,21 @@ public class InvItem : IComparable<InvItem>
 			this.statusEffect = "Cyanide";
 			this.shadowOffset = 4;
 			this.goesInToolbar = false;
+			break;
+		case "Antidote":
+			this.LoadItemSprite("Antidote");
+			this.itemType = "Consumable";
+			this.Categories.Add("Drugs");
+			this.Categories.Add("Movement");
+			this.hierarchy = 0f;
+			this.itemValue = 50;
+			this.initCount = 1;
+			this.rewardCount = 3;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.statusEffect = "BlockDebuffs";
+			this.shadowOffset = 1;
+			this.goesInToolbar = true;
 			break;
 		case "ElectroPill":
 			this.LoadItemSprite("ElectroPill");
@@ -1279,6 +1306,22 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
 			break;
+		case "BodySwapper":
+			this.LoadItemSprite("BodySwapper");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
+			this.Categories.Add("Social");
+			this.hierarchy = 0f;
+			this.itemValue = 40;
+			this.initCount = 1;
+			this.rewardCount = 3;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
+			break;
 		case "BodyVanisher":
 			this.LoadItemSprite("BodyVanisher");
 			this.itemType = "Tool";
@@ -1307,6 +1350,19 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 2;
+			this.goesInToolbar = true;
+			break;
+		case "BooUrn":
+			this.LoadItemSprite("BooUrn");
+			this.itemType = "Tool";
+			this.Categories.Add("Weird");
+			this.Categories.Add("Usable");
+			this.Categories.Add("Social");
+			this.itemValue = 40;
+			this.initCount = 1;
+			this.rewardCount = 2;
+			this.stackable = true;
+			this.shadowOffset = 0;
 			this.goesInToolbar = true;
 			break;
 		case "CardboardBox":
@@ -1361,7 +1417,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Passive");
 			this.Categories.Add("Trade");
 			this.hierarchy = 0f;
-			this.itemValue = 5;
+			this.itemValue = 4;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
@@ -1398,6 +1454,20 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
+			break;
+		case "ExplosiveStimulator":
+			this.LoadItemSprite("ExplosiveStimulator");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.hierarchy = 0f;
+			this.itemValue = 50;
+			this.initCount = 1;
+			this.rewardCount = 2;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
 			break;
 		case "FoodProcessor":
 			this.LoadItemSprite("FoodProcessor");
@@ -1506,6 +1576,19 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 2;
 			this.notInLoadoutMachine = true;
+			break;
+		case "Fireworks":
+			this.LoadItemSprite("Fireworks");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.itemValue = 70;
+			this.initCount = 1;
+			this.rewardCount = 1;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
 			break;
 		case "FriendPhone":
 			this.LoadItemSprite("FriendPhone");
@@ -1813,6 +1896,21 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			break;
+		case "MemoryEraser":
+			this.LoadItemSprite("MemoryEraser");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.Categories.Add("Social");
+			this.hierarchy = 0f;
+			this.itemValue = 40;
+			this.initCount = 1;
+			this.rewardCount = 1;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
+			break;
 		case "MindReaderDevice":
 			this.LoadItemSprite("NoImage");
 			this.itemType = "Tool";
@@ -1835,6 +1933,19 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.notInLoadoutMachine = true;
+			break;
+		case "MonkeyBarrel":
+			this.LoadItemSprite("MonkeyBarrel");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.itemValue = 40;
+			this.initCount = 1;
+			this.rewardCount = 2;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = -1;
+			this.goesInToolbar = true;
 			break;
 		case "Necronomicon":
 			this.LoadItemSprite("Necronomicon");
@@ -2059,6 +2170,22 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 1;
 			this.goesInToolbar = true;
 			break;
+		case "WalkieTalkie":
+			this.LoadItemSprite("WalkieTalkie");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.Categories.Add("Stealth");
+			this.Categories.Add("Social");
+			this.hierarchy = 0f;
+			this.itemValue = 40;
+			this.initCount = 1;
+			this.rewardCount = 2;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
+			break;
 		case "WallBypasser":
 			this.LoadItemSprite("WallBypasser");
 			this.itemType = "Tool";
@@ -2141,6 +2268,42 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = -1;
+			break;
+		case "AmmoCapacityMod":
+			this.LoadItemSprite("AmmoCapacityMod");
+			this.itemType = "Combine";
+			this.Categories.Add("Weapons");
+			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
+			this.hierarchy = 0f;
+			this.itemValue = 50;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = -1;
+			break;
+		case "RateOfFireMod":
+			this.LoadItemSprite("RateOfFireMod");
+			this.itemType = "Combine";
+			this.Categories.Add("Weapons");
+			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
+			this.hierarchy = 0f;
+			this.itemValue = 50;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 1;
+			break;
+		case "RubberBulletsMod":
+			this.LoadItemSprite("RubberBulletsMod");
+			this.itemType = "Combine";
+			this.Categories.Add("Weapons");
+			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
+			this.hierarchy = 0f;
+			this.itemValue = 50;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 2;
 			break;
 		case "Silencer":
 			this.LoadItemSprite("Silencer");
@@ -2250,7 +2413,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonStandardWeapons");
 			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
-			this.hierarchy = 21f;
+			this.hierarchy = 24.5f;
 			this.itemValue = 100;
 			this.initCount = 10;
 			this.initCountAI = 6;
@@ -2389,6 +2552,21 @@ public class InvItem : IComparable<InvItem>
 			this.noCountText = true;
 			this.doesNoDamage = true;
 			break;
+		case "Revolver":
+			this.LoadItemSprite("Revolver");
+			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
+			this.Categories.Add("Weapons");
+			this.isWeapon = true;
+			this.hierarchy = 21.5f;
+			this.itemValue = 90;
+			this.initCount = 9;
+			this.initCountAI = 6;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 2;
+			this.gunKnockback = 30;
+			break;
 		case "RocketLauncher":
 			this.LoadItemSprite("RocketLauncher");
 			this.itemType = "WeaponProjectile";
@@ -2454,7 +2632,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonStandardWeapons");
 			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
-			this.hierarchy = 20f;
+			this.hierarchy = 24f;
 			this.itemValue = 100;
 			this.initCount = 8;
 			this.initCountAI = 6;
@@ -2490,7 +2668,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonViolent");
 			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
-			this.hierarchy = 20f;
+			this.hierarchy = 19f;
 			this.itemValue = 70;
 			this.initCount = 1;
 			this.initCountAI = 1;
@@ -2515,10 +2693,10 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonStandardWeapons2");
 			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
-			this.hierarchy = 20f;
+			this.hierarchy = 19.5f;
 			this.itemValue = 120;
 			this.initCount = 8;
-			this.initCountAI = 10;
+			this.initCountAI = 8;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
@@ -2892,6 +3070,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponThrown;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
+			this.Categories.Add("Stealth");
 			this.isWeapon = true;
 			this.hierarchy = 32f;
 			this.itemValue = 15;
@@ -2929,10 +3108,29 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
-			this.hierarchy = 28f;
+			this.hierarchy = 32.3f;
 			this.itemValue = 15;
 			this.initCount = 5;
 			this.rewardCount = 6;
+			this.stackable = true;
+			this.incendiaryDamage = true;
+			this.throwDamage = 0;
+			this.throwDistance = 6;
+			this.dontAutomaticallySelect = true;
+			this.shadowOffset = 2;
+			break;
+		case "GrenadeWarp":
+			this.LoadItemSprite("GrenadeWarp");
+			this.itemType = "WeaponThrown";
+			this.weaponCode = weaponType.WeaponThrown;
+			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
+			this.Categories.Add("Stealth");
+			this.isWeapon = true;
+			this.hierarchy = 32.6f;
+			this.itemValue = 25;
+			this.initCount = 2;
+			this.rewardCount = 3;
 			this.stackable = true;
 			this.incendiaryDamage = true;
 			this.throwDamage = 0;

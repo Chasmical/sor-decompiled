@@ -10,11 +10,21 @@ public class Television : ObjectReal
 
 	public int animateSpriteID2;
 
-	private bool isHighVolume;
-
 	private float animationCountdown;
 
 	private int animationFrame;
+
+	public bool isHighVolume
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -29,6 +39,7 @@ public class Television : ObjectReal
 		base.damageThreshold = 15;
 		this.customShadow = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.animates = true;
 		this.hasUpdate = true;
 	}
@@ -181,6 +192,7 @@ public class Television : ObjectReal
 		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseVolume");
+			this.isHighVolume = true;
 		}
 	}
 

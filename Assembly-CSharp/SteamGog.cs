@@ -1,10 +1,11 @@
 ﻿using System;
+using Galaxy.Api;
 using Steamworks;
 using UnityEngine;
 
 public class SteamGog : MonoBehaviour
 {
-	private GameController gc;
+	public GameController gc;
 
 	private void Awake()
 	{
@@ -33,11 +34,19 @@ public class SteamGog : MonoBehaviour
 		}
 	}
 
+	public void SetLobbyData(ulong id, string key, string val)
+	{
+		if (this.gc.sessionDataBig.usingSteam)
+		{
+			SteamMatchmaking.SetLobbyData((CSteamID)id, key, val);
+		}
+	}
+
 	public string GetLobbyData(ulong id, string key)
 	{
 		if (this.gc.sessionDataBig.usingSteam)
 		{
-			return SteamMatchmaking.GetLobbyData((CSteamID)id, "levelName");
+			return SteamMatchmaking.GetLobbyData((CSteamID)id, key);
 		}
 		return string.Empty;
 	}
@@ -116,5 +125,19 @@ public class SteamGog : MonoBehaviour
 		{
 			SteamUserStats.StoreStats();
 		}
+	}
+
+	public int GetPingWith(ulong id)
+	{
+		int num = -1;
+		try
+		{
+			num = GalaxyInstance.Networking().GetPingWith(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
+		}
+		catch (GalaxyInstance.Error error)
+		{
+			Debug.Log(error);
+		}
+		return num;
 	}
 }

@@ -2116,6 +2116,7 @@ public class PoolsScene : MonoBehaviour
 				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 				objectRealPool.objectGoList.Add(gameObject);
 				objectReal = gameObject.GetComponent<ObjectReal>();
+				objectReal.dirtyObject = true;
 				objectRealPool.objectRealList.Add(objectReal);
 				objectRealPool.objectCount++;
 				flag = true;
@@ -2130,12 +2131,14 @@ public class PoolsScene : MonoBehaviour
 						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 						objectRealPool.objectGoList[objectRealPool.objectIterator] = gameObject;
 						objectReal = gameObject.GetComponent<ObjectReal>();
+						objectReal.dirtyObject = true;
 						objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
 						Debug.LogError("Pool Object Null, created new object: " + objectReal);
 					}
 					else
 					{
 						objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+						objectReal.dirtyObject = true;
 						gameObject.SetActive(true);
 						objectReal.RecycleAwake();
 						objectReal.RecycleStart();
@@ -2153,6 +2156,7 @@ public class PoolsScene : MonoBehaviour
 						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 						objectRealPool.objectGoList[objectRealPool.objectIterator] = gameObject;
 						objectReal = gameObject.GetComponent<ObjectReal>();
+						objectReal.dirtyObject = true;
 						objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
 						Debug.LogError("Pool Object Null, created new object: " + objectReal);
 					}
@@ -2161,6 +2165,7 @@ public class PoolsScene : MonoBehaviour
 						gameObject.transform.position = spawnPosition;
 						gameObject.SetActive(true);
 						objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+						objectReal.dirtyObject = true;
 						objectReal.RecycleAwake();
 						objectReal.RecycleStart();
 					}
@@ -2249,6 +2254,11 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetObjectReal(ObjectReal myObjectReal, ObjectRealPool myPool)
 	{
+		if (!myObjectReal.dirtyObject)
+		{
+			return;
+		}
+		myObjectReal.dirtyObject = false;
 		try
 		{
 			try
@@ -2333,6 +2343,7 @@ public class PoolsScene : MonoBehaviour
 				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.objectAgentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 				this.objectAgentListGo.Add(gameObject);
 				Agent component = gameObject.GetComponent<Agent>();
+				component.dirtyObject = true;
 				this.objectAgentList.Add(component);
 				this.objectAgentCount++;
 				flag = true;
@@ -2345,6 +2356,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 					this.agentLocalListGo.Add(gameObject);
 					Agent component2 = gameObject.GetComponent<Agent>();
+					component2.dirtyObject = true;
 					this.agentLocalList.Add(component2);
 					this.agentLocalCount++;
 				}
@@ -2353,6 +2365,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject.transform.position = spawnPosition;
 					gameObject.SetActive(true);
 					Agent agent = this.objectAgentList[this.objectAgentIterator];
+					agent.dirtyObject = true;
 					agent.agentName = agentName;
 					agent.recyclingAgent = true;
 					agent.RecycleAwake();
@@ -2370,6 +2383,7 @@ public class PoolsScene : MonoBehaviour
 				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 				this.agentLocalListGo.Add(gameObject2);
 				Agent component3 = gameObject2.GetComponent<Agent>();
+				component3.dirtyObject = true;
 				this.agentLocalList.Add(component3);
 				this.agentLocalCount++;
 				flag2 = true;
@@ -2382,6 +2396,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 					this.agentLocalListGo[this.agentLocalIterator] = gameObject2;
 					Agent component4 = gameObject2.GetComponent<Agent>();
+					component4.dirtyObject = true;
 					this.agentLocalList[this.agentLocalIterator] = component4;
 					Debug.LogError("Pool Agent Null, created new agent: " + component4);
 				}
@@ -2391,6 +2406,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject2.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 					gameObject2.SetActive(true);
 					Agent agent2 = this.agentLocalList[this.agentLocalIterator];
+					agent2.dirtyObject = true;
 					agent2.agentName = agentName;
 					agent2.recyclingAgent = true;
 					agent2.RecycleAwake();
@@ -2406,6 +2422,7 @@ public class PoolsScene : MonoBehaviour
 			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 			this.agentListGo.Add(gameObject3);
 			Agent component5 = gameObject3.GetComponent<Agent>();
+			component5.dirtyObject = true;
 			this.agentList.Add(component5);
 			this.agentCount++;
 			flag3 = true;
@@ -2416,6 +2433,7 @@ public class PoolsScene : MonoBehaviour
 			{
 				gameObject3 = this.agentListGo[this.agentIterator];
 				Agent agent3 = this.agentList[this.agentIterator];
+				agent3.dirtyObject = true;
 				agent3.recyclingAgent = true;
 				base.StartCoroutine(this.WaitToRecycleAgent(gameObject3, agent3));
 			}
@@ -2427,6 +2445,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 					this.agentLocalListGo[this.agentLocalIterator] = gameObject3;
 					Agent component6 = gameObject3.GetComponent<Agent>();
+					component6.dirtyObject = true;
 					this.agentLocalList[this.agentLocalIterator] = component6;
 					Debug.LogError("Pool Agent Null, created new agent: " + component6);
 				}
@@ -2436,6 +2455,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject3.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 					gameObject3.SetActive(true);
 					Agent agent4 = this.agentList[this.agentIterator];
+					agent4.dirtyObject = true;
 					agent4.agentName = agentName;
 					agent4.recyclingAgent = true;
 					agent4.RecycleAwake();
@@ -2539,6 +2559,10 @@ public class PoolsScene : MonoBehaviour
 
 	public void RemoveAgent(Agent myAgent)
 	{
+		if (!myAgent.dirtyObject)
+		{
+			return;
+		}
 		if (myAgent.objectAgent)
 		{
 			this.ResetAgent(myAgent);
@@ -2557,14 +2581,22 @@ public class PoolsScene : MonoBehaviour
 		}
 		else if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.loadComplete)
 		{
-			myAgent.statusEffects.Disappear(false, true);
-			myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
-			base.StartCoroutine(this.WaitToRemoveAgent(myAgent));
+			if (!myAgent.waitingToRemove)
+			{
+				myAgent.waitingToRemove = true;
+				myAgent.statusEffects.Disappear(false, true);
+				myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
+				base.StartCoroutine(this.WaitToRemoveAgent(myAgent));
+			}
 		}
 		else if (!this.gc.multiplayerMode && !this.gc.levelTransitioning && this.gc.loadComplete)
 		{
-			myAgent.statusEffects.Disappear(false, true);
-			base.StartCoroutine(this.WaitToRemoveAgentLocal(myAgent));
+			if (!myAgent.waitingToRemove)
+			{
+				myAgent.waitingToRemove = true;
+				myAgent.statusEffects.Disappear(false, true);
+				base.StartCoroutine(this.WaitToRemoveAgentLocal(myAgent));
+			}
 		}
 		else
 		{
@@ -2582,7 +2614,7 @@ public class PoolsScene : MonoBehaviour
 				break;
 			}
 		}
-		if (this.gc.loadComplete && !this.gc.levelTransitioning)
+		if (this.gc.loadComplete && !this.gc.levelTransitioning && myAgent.waitingToRemove)
 		{
 			this.RemoveAgent2(myAgent);
 		}
@@ -2599,7 +2631,7 @@ public class PoolsScene : MonoBehaviour
 				break;
 			}
 		}
-		if (this.gc.loadComplete && !this.gc.levelTransitioning)
+		if (this.gc.loadComplete && !this.gc.levelTransitioning && myAgent.waitingToRemove)
 		{
 			this.RemoveAgent2(myAgent);
 		}
@@ -2655,6 +2687,12 @@ public class PoolsScene : MonoBehaviour
 
 	public void ResetAgent(Agent myAgent)
 	{
+		myAgent.waitingToRemove = false;
+		if (!myAgent.dirtyObject)
+		{
+			return;
+		}
+		myAgent.dirtyObject = false;
 		if (myAgent.objectAgent)
 		{
 			myAgent.gameObject.SetActive(false);
@@ -2831,6 +2869,11 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject SpawnAgentClient(Vector3 position, NetworkHash128 assetId)
 	{
+		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
+		{
+			Debug.LogError("Tried to spawn Agent after disconnect");
+			return null;
+		}
 		return this.SpawnAgent(string.Empty, position);
 	}
 
@@ -2852,6 +2895,11 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject SpawnItemClient(Vector3 position, NetworkHash128 assetId)
 	{
+		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
+		{
+			Debug.LogError("Tried to spawn Item after disconnect");
+			return null;
+		}
 		GameObject gameObject = this.gc.spawnerMain.itemPrefab.Spawn(position).gameObject;
 		Item component = gameObject.GetComponent<Item>();
 		component.itemImageReal.SetSprite("Clear");
@@ -2876,6 +2924,11 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject SpawnFactoryObjectClient(Vector3 position, NetworkHash128 assetId)
 	{
+		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
+		{
+			Debug.LogError("Tried to spawn FactoryObject after disconnect");
+			return null;
+		}
 		GameObject gameObject = this.gc.spawnerMain.factoryObjectPrefab.Spawn(position).gameObject;
 		Item component = gameObject.GetComponent<Item>();
 		component.itemImageReal.SetSprite("Clear");
@@ -2906,6 +2959,12 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject SpawnFireClient(Vector3 position, NetworkHash128 assetId)
 	{
+		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
+		{
+			Debug.LogError("Tried to spawn Fire after disconnect");
+			return null;
+		}
+		Debug.Log(string.Concat(new object[] { "SpawnFireClient: ", position, " - ", assetId }));
 		GameObject gameObject = this.gc.spawnerMain.firePrefab.Spawn(position).gameObject;
 		Fire component = gameObject.GetComponent<Fire>();
 		base.StartCoroutine(this.SetupFire(component));
@@ -2929,6 +2988,11 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject SpawnGasClient(Vector3 position, NetworkHash128 assetId)
 	{
+		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
+		{
+			Debug.LogError("Tried to spawn Gas after disconnect");
+			return null;
+		}
 		GameObject gameObject = this.gc.spawnerMain.gasPrefab.Spawn(position).gameObject;
 		Gas component = gameObject.GetComponent<Gas>();
 		base.StartCoroutine(this.SetupGas(component));
@@ -2952,6 +3016,11 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject SpawnObjectRealClient(Vector3 position, NetworkHash128 assetId)
 	{
+		if (this.gc.loadLevel.quittingToMainMenu || !this.gc.multiplayerMode)
+		{
+			Debug.LogError("Tried to spawn ObjectReal after disconnect");
+			return null;
+		}
 		GameObject gameObject = this.objectRealAssetIDDic[assetId.ToString()];
 		return this.SpawnObjectReal(gameObject.name, gameObject, position);
 	}

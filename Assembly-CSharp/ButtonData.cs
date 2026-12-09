@@ -47,6 +47,8 @@ public class ButtonData
 
 	public string scrollingButtonAgentName;
 
+	public string scrollingButtonConfigName;
+
 	public string scrollingButtonLevelFeeling;
 
 	public int canvasGroupAlpha = 1;

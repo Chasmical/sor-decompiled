@@ -153,6 +153,10 @@ public class QuestSheet : MonoBehaviour
 		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
 		this.levelNumtr = base.transform.Find("LevelNumText").transform;
 		this.levelNumText = this.levelNumtr.transform.Find("Text").GetComponent<Text>();
+		if (this.gc.sessionDataBig.gameLanguage != "english" && this.gc.sessionDataBig.gameLanguage != string.Empty && this.gc.sessionDataBig.gameLanguage != "schinese" && this.gc.sessionDataBig.gameLanguage != "koreana" && this.gc.sessionDataBig.gameLanguage != "russian" && !this.gc.sessionDataBig.usePolishCharacters)
+		{
+			this.levelNumText.rectTransform.localPosition = new Vector3(this.levelNumText.rectTransform.localPosition.x, this.levelNumText.rectTransform.localPosition.y - 30f, this.levelNumText.rectTransform.localPosition.z);
+		}
 		this.lineObjectNest = base.transform.Find("LineObjectNest").transform;
 	}
 

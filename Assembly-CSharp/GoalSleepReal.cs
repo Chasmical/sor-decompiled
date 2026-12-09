@@ -24,14 +24,17 @@ public class GoalSleepReal : Goal
 	public override void Process()
 	{
 		base.Process();
-		if (this.agent.pathing == 0 && (float)this.agent.startingAngle != this.agent.curAngle)
+		if (Vector2.Distance(this.agent.originalLocation, this.agent.tr.position) < 0.64f)
 		{
-			this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
-			this.agent.agentActive = false;
-		}
-		if (!this.agent.sleeping)
-		{
-			this.agent.sleeping = true;
+			if (this.agent.pathing == 0 && (float)this.agent.startingAngle != this.agent.curAngle)
+			{
+				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
+				this.agent.agentActive = false;
+			}
+			if (!this.agent.sleeping)
+			{
+				this.agent.sleeping = true;
+			}
 		}
 	}
 

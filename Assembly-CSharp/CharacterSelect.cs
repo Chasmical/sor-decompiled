@@ -1083,7 +1083,7 @@ public class CharacterSelect : MonoBehaviour
 					.sizeDelta = new Vector2(500f, 228f);
 				this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").GetComponent<RectTransform>()
 					.sizeDelta = new Vector2(920f, 378f);
-				this.player1Tr.Find("CharacterSelectStats").localPosition = new Vector2(-250f, this.player1Tr.Find("CharacterSelectStats").localPosition.y);
+				this.player1Tr.Find("CharacterSelectStats").localPosition = new Vector2(-187.5f, this.player1Tr.Find("CharacterSelectStats").localPosition.y);
 				this.player1Tr.Find("CharacterSelectDescription").localPosition = new Vector2(1000f, 128f);
 				this.player1Tr.Find("CharacterSelectQuestBig").localPosition = new Vector2(1000f, 280f);
 				this.player1Tr.Find("CharacterSelectDescription").Find("Text").localPosition = new Vector2(-374f, 16f);
@@ -3185,7 +3185,10 @@ public class CharacterSelect : MonoBehaviour
 				}
 				gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = color;
 				gameObject.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
-				gameObject.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = color;
+				if (!this.dummyAgent.hasSpecialAbilityArm2)
+				{
+					gameObject.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = color;
+				}
 			}
 			this.SetupSlotAgent(48, this.slotAgentTypes[num], curPlayer);
 		}

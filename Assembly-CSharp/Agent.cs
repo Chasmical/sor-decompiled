@@ -137,6 +137,8 @@ public class Agent : PlayfieldObject
 
 	public bool agentActive;
 
+	public bool waitingToRemove;
+
 	public int isPlayer;
 
 	public bool localPlayer;
@@ -638,6 +640,10 @@ public class Agent : PlayfieldObject
 	public bool turnOnCollisionMult2Running;
 
 	public bool turnOnCollisionMult2RunAgain;
+
+	public bool memoryErasing;
+
+	public bool barrelMonkey;
 
 	public bool clonedAgent;
 
@@ -1637,6 +1643,9 @@ public class Agent : PlayfieldObject
 		this.armor = string.Empty;
 		this.finalDestX = 0;
 		this.finalDestY = 0;
+		this.teleportQuestNum = 0;
+		this.teleportFailTries = 0;
+		this.teleportToOptionalQuest = false;
 		this.finalDestPosition = Vector3.zero;
 		this.previousFinalDestPosition = Vector3.zero;
 		this.finalDestObject = null;
@@ -1821,6 +1830,8 @@ public class Agent : PlayfieldObject
 		this.clientRecentlyLandedOnWater = false;
 		this.turnOnCollisionMult2Running = false;
 		this.turnOnCollisionMult2RunAgain = false;
+		this.memoryErasing = false;
+		this.barrelMonkey = false;
 		this.clonedAgent = false;
 		this.pickpocketedTimes = 0;
 		this.justPlayedJumpIntoWater = 0;
@@ -2416,6 +2427,7 @@ public class Agent : PlayfieldObject
 
 	public void StartReal()
 	{
+		this.dirtyObject = true;
 		if (!this.gc.serverPlayer && (this.agentName == string.Empty || this.agentName == null) && !this.localPlayer)
 		{
 			this.gc.StartCoroutine(this.StartReal2());
@@ -3393,23 +3405,6 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.SetUsesNewHead();
 				this.agentHitboxScript.SetCantShowHairUnderHeadPiece();
 			}
-			else if (this.agentName == "Actor")
-			{
-				this.SetStrength(1);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(1);
-				this.statusEffects.AddTrait("Likeable");
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 1;
-				this.modGunSkill = 0;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("Ruckus", 5);
-				this.AddDesire("Food");
-				this.AddDesire("Drugs");
-				this.AddDesire("Sex");
-			}
 			else if (this.agentName == "Alien")
 			{
 				this.SetStrength(0);
@@ -3428,25 +3423,6 @@ public class Agent : PlayfieldObject
 				this.beast = true;
 				this.cantCannibalize = true;
 				this.agentHitboxScript.legsColor = this.legsColorGrey;
-			}
-			else if (this.agentName == "Artist")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(2);
-				this.statusEffects.AddTrait("Likeable");
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 0;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("Ruckus", 5);
-				this.AddDesire("Food");
-				this.AddDesire("Drugs");
-				this.AddDesire("Sex");
-				this.inventory.AddItemPlayerStart("CigaretteLighter", 0);
-				this.inventory.AddItemPlayerStart("Cigarettes", 0);
 			}
 			else if (this.agentName == "Assassin")
 			{
@@ -3644,37 +3620,6 @@ public class Agent : PlayfieldObject
 				this.setInitialCategories = true;
 				this.agentHitboxScript.legsColor = this.legsColorBlue;
 			}
-			else if (this.agentName == "Caveman")
-			{
-				this.SetStrength(2);
-				this.SetEndurance(2);
-				this.SetAccuracy(0);
-				this.SetSpeed(2);
-				this.statusEffects.AddTrait("StrongLunge");
-				this.statusEffects.AddTrait("Dumb");
-				this.modMeleeSkill = 2;
-				this.modGunSkill = 2;
-				this.modToughness = 2;
-				this.modVigilant = 0;
-				this.AddDesire("Food");
-			}
-			else if (this.agentName == "Celebrity")
-			{
-				this.SetStrength(1);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(1);
-				this.statusEffects.AddTrait("Likeable");
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 1;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("Ruckus", 5);
-				this.AddDesire("Drugs");
-				this.AddDesire("Alcohol");
-				this.AddDesire("Sex");
-			}
 			else if (this.agentName == "Clerk")
 			{
 				this.SetStrength(0);
@@ -3833,24 +3778,6 @@ public class Agent : PlayfieldObject
 				this.cantChallengeToFight = true;
 				this.ambientAudio = "CopBotCam";
 			}
-			else if (this.agentName == "Cultist")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(2);
-				this.SetAccuracy(0);
-				this.SetSpeed(2);
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 0;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.mustFlee = true;
-				this.AddJob("Ruckus", 5);
-				this.AddDesire("Food");
-				this.AddDesire("Drugs");
-				this.AddDesire("Alcohol");
-				base.SetupSpecialInvDatabase();
-				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
-			}
 			else if (this.agentName == "Doctor")
 			{
 				this.SetStrength(0);
@@ -3900,18 +3827,6 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.legsColor = this.legsColorBlue;
 				this.combat.canTakeDrugs = true;
 				this.oma.mustBeGuilty = true;
-			}
-			else if (this.agentName == "Farmer")
-			{
-				this.SetStrength(2);
-				this.SetEndurance(1);
-				this.SetAccuracy(2);
-				this.SetSpeed(1);
-				this.modMeleeSkill = 1;
-				this.modGunSkill = 1;
-				this.modToughness = 1;
-				this.modVigilant = 0;
-				this.AddDesire("Food");
 			}
 			else if (this.agentName == "Firefighter")
 			{
@@ -4192,46 +4107,6 @@ public class Agent : PlayfieldObject
 				this.inhuman = true;
 				this.cantChallengeToFight = true;
 			}
-			else if (this.agentName == "Janitor")
-			{
-				this.SetStrength(2);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(1);
-				this.modMeleeSkill = 1;
-				this.modGunSkill = 1;
-				this.modToughness = 1;
-				this.modVigilant = 1;
-				this.AddJob("Recruit", 5);
-				this.AddDesire("Supplies");
-				this.AddDesire("Alcohol");
-				this.inventory.AddItemPlayerStart("LeafBlower", 0);
-			}
-			else if (this.agentName == "Judge")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(0);
-				this.SetAccuracy(2);
-				this.SetSpeed(1);
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 0;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("IgnoreCrimes", 5);
-			}
-			else if (this.agentName == "Lawyer")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(3);
-				this.SetAccuracy(1);
-				this.SetSpeed(1);
-				this.statusEffects.AddTrait("GoodTrader");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 1;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("IgnoreCrimes", 5);
-			}
 			else if (this.agentName == "Mafia")
 			{
 				this.SetStrength(2);
@@ -4245,19 +4120,6 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "Fedora";
 				this.canChallengeToFight = true;
 				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
-			}
-			else if (this.agentName == "Magician")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(0);
-				this.SetAccuracy(2);
-				this.SetSpeed(3);
-				this.modMeleeSkill = 1;
-				this.modGunSkill = 2;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("Recruit", 5);
-				this.AddDesire("Weird");
 			}
 			else if (this.agentName == "Mayor")
 			{
@@ -4277,21 +4139,6 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.legsColor = this.legsColorGrey;
 				this.inventory.startingHeadPiece = "MayorHat";
 				this.isMayor = true;
-			}
-			else if (this.agentName == "Mortician")
-			{
-				this.SetStrength(1);
-				this.SetEndurance(1);
-				this.SetAccuracy(3);
-				this.SetSpeed(1);
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 0;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("Recruit", 5);
-				this.AddDesire("Weird");
-				this.inventory.AddItemPlayerStart("Shovel", 0);
 			}
 			else if (this.agentName == "Musician")
 			{
@@ -4339,81 +4186,6 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("Beer", 0);
 				this.inventory.AddItemPlayerStart("HamSandwich", 0);
 				this.agentHitboxScript.legsColor = this.legsColorGrey;
-			}
-			else if (this.agentName == "Pastor")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(2);
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 0;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-			}
-			else if (this.agentName == "Pimp")
-			{
-				this.SetStrength(1);
-				this.SetEndurance(2);
-				this.SetAccuracy(2);
-				this.SetSpeed(1);
-				this.statusEffects.AddTrait("FastLunge");
-				this.modMeleeSkill = 2;
-				this.modGunSkill = 2;
-				this.modToughness = 1;
-				this.modVigilant = 0;
-				this.AddJob("Purchase", 5);
-				this.AddDesire("Sex");
-				this.AddDesire("Weapons");
-				this.AddDesire("Drugs");
-				this.inventory.AddItemPlayerStart("Knife", 0);
-				this.inventory.AddItemPlayerStart("Codpiece", 0);
-			}
-			else if (this.agentName == "Politician")
-			{
-				this.SetStrength(1);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(2);
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 1;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddDesire("Sex");
-				this.AddDesire("Drugs");
-				this.inventory.AddItemPlayerStart("Cocaine", 0);
-			}
-			else if (this.agentName == "Prostitute")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(1);
-				this.SetAccuracy(1);
-				this.SetSpeed(2);
-				this.statusEffects.AddTrait("GoodTrader");
-				this.modMeleeSkill = 1;
-				this.modGunSkill = 1;
-				this.modToughness = 0;
-				this.modVigilant = 0;
-				this.AddJob("Proposition", 5);
-				this.AddDesire("Sex");
-				this.AddDesire("Drugs");
-				this.AddDesire("Alcohol");
-				this.inventory.AddItemPlayerStart("Condom", 0);
-				this.inventory.AddItemPlayerStart("Cocaine", 0);
-			}
-			else if (this.agentName == "Reporter")
-			{
-				this.SetStrength(0);
-				this.SetEndurance(0);
-				this.SetAccuracy(2);
-				this.SetSpeed(3);
-				this.statusEffects.AddTrait("MoreFollowers");
-				this.modMeleeSkill = 0;
-				this.modGunSkill = 1;
-				this.modToughness = 0;
-				this.modVigilant = 1;
 			}
 			else if (this.agentName == "ResistanceLeader")
 			{
@@ -4768,6 +4540,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Sex");
 				this.canChallengeToFight = true;
 				this.inventory.AddItemPlayerStart("Cologne", 1);
+				this.inventory.AddItemPlayerStart("BloodBag", 2);
 				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				if (this.gc.levelType != "HomeBase")
 				{
@@ -5447,6 +5220,7 @@ public class Agent : PlayfieldObject
 						{
 							this.SetDefaultGoal("Sleep");
 							base.startingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
+							this.originalLocation = base.startingPosition;
 							this.tr.position = base.startingPosition;
 							bed.SetSleeperAgent(this);
 							this.chosenBed = bed;
@@ -5475,6 +5249,7 @@ public class Agent : PlayfieldObject
 								this.SetDefaultGoal("Sit");
 							}
 							base.startingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
+							this.originalLocation = base.startingPosition;
 							this.tr.position = base.startingPosition;
 							string direction = objectReal.direction;
 							if (direction != null)
@@ -5533,6 +5308,7 @@ public class Agent : PlayfieldObject
 								this.SetDefaultGoal("Sit");
 							}
 							base.startingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
+							this.originalLocation = base.startingPosition;
 							this.tr.position = base.startingPosition;
 							string direction2 = objectReal.direction;
 							if (direction2 != null)
@@ -7325,7 +7101,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map11 == null)
 			{
-				Agent.<>f__switch$map11 = new Dictionary<string, int>(81)
+				Agent.<>f__switch$map11 = new Dictionary<string, int>(83)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -7407,7 +7183,9 @@ public class Agent : PlayfieldObject
 					{ "HackSomething", 77 },
 					{ "OfferOfficeDrone", 78 },
 					{ "BribeMayorElevator", 79 },
-					{ "MayorGiveHat", 80 }
+					{ "MayorGiveHat", 80 },
+					{ "UseBodySwapper", 81 },
+					{ "UseWalkieTalkie", 82 }
 				};
 			}
 			int num;
@@ -7658,6 +7436,12 @@ public class Agent : PlayfieldObject
 				case 80:
 					this.agentInteractions.MayorGiveHat(this, causerAgent);
 					break;
+				case 81:
+					this.agentInteractions.UseBodySwapper(this, causerAgent);
+					break;
+				case 82:
+					this.agentInteractions.UseWalkieTalkie(this, causerAgent);
+					break;
 				}
 			}
 		}
@@ -7762,7 +7546,7 @@ public class Agent : PlayfieldObject
 						}
 						if (flag)
 						{
-							agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(pos, null, 0.32f, 1.28f, true, true), false, false);
+							agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(pos, null, 0.32f, 1.28f, true, true, false, true), false, false);
 						}
 					}
 				}
@@ -7944,16 +7728,7 @@ public class Agent : PlayfieldObject
 			this.TeleportReturnEffects(pos);
 			if (this.isPlayer > 0 && this.localPlayer)
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
-				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
+				this.RemoveTypicalCantPressGameplayButtons();
 			}
 			base.StartCoroutine(this.TeleportEndFailSafe());
 			if (this.localPlayer)
@@ -7969,8 +7744,26 @@ public class Agent : PlayfieldObject
 					this.gc.mainGUI.HideMinimap(true);
 				}
 			}
+			if (this.isPlayer == 0)
+			{
+				this.brainUpdate.activeNextUpdate = true;
+			}
 		}
 		yield break;
+	}
+
+	public void RemoveTypicalCantPressGameplayButtons()
+	{
+		this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
 	}
 
 	private IEnumerator TeleportEndFailSafe()
@@ -8092,7 +7885,7 @@ public class Agent : PlayfieldObject
 		if (this.playerIndicator != null && agent != null)
 		{
 			this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, 0f);
-			this.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), false, true);
+			this.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false, false, true), false, true);
 			if (this.gc.loadComplete)
 			{
 				base.StartCoroutine(this.DisplayPlayerIndicator(3f));
@@ -8339,16 +8132,16 @@ public class Agent : PlayfieldObject
 		Vector2 vector = Vector2.zero;
 		do
 		{
-			vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 3f, true, true);
+			vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 3f, true, true, false, true);
 			if (vector.x == myLocation.x && vector.y == myLocation.y)
 			{
-				vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 3f, 7f, true, true);
+				vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 3f, 7f, true, true, false, true);
 				if (vector.x == myLocation.x && vector.y == myLocation.y)
 				{
-					vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 7f, 11f, true, true);
+					vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 7f, 11f, true, true, false, true);
 					if (vector.x == myLocation.x && vector.y == myLocation.y)
 					{
-						vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 11f, 15f, true, true);
+						vector = this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 11f, 15f, true, true, false, true);
 					}
 				}
 			}
@@ -8538,7 +8331,7 @@ public class Agent : PlayfieldObject
 				}
 				if (Vector2.Distance(this.tr.position, vector2) > 13.44f)
 				{
-					this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false), true, false);
+					this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false, false, true), true, false);
 					this.teleportFailTries = 0;
 				}
 				else
@@ -8569,7 +8362,7 @@ public class Agent : PlayfieldObject
 								}
 								if (Vector2.Distance(this.tr.position, vector2) > 2f)
 								{
-									this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false), true, true);
+									this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false, false, true), true, true);
 									this.teleportFailTries = 0;
 								}
 								else
@@ -8598,7 +8391,7 @@ public class Agent : PlayfieldObject
 								}
 								if ((this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreen && this.gc.coopMode && this.gc.splitScreenMode == "Split" && Vector2.Distance(this.tr.position, vector2) > 13.44f) || (this.gc.splitScreen && this.gc.fourPlayerMode && this.gc.splitScreenMode == "Split" && Vector2.Distance(this.tr.position, vector2) > 13.44f))
 								{
-									this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, agent4, 0.32f, 1.28f, true, false), true, false);
+									this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, agent4, 0.32f, 1.28f, true, false, false, true), true, false);
 									this.teleportFailTries = 0;
 									return;
 								}
@@ -8700,7 +8493,7 @@ public class Agent : PlayfieldObject
 									{
 										if (vector2 != Vector2.zero)
 										{
-											vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+											vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true, false, true);
 										}
 										else
 										{
@@ -8735,7 +8528,7 @@ public class Agent : PlayfieldObject
 								{
 									if (vector2 != Vector2.zero)
 									{
-										vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+										vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true, false, true);
 									}
 									else
 									{
@@ -8765,7 +8558,7 @@ public class Agent : PlayfieldObject
 							{
 								if (vector2 != Vector2.zero)
 								{
-									vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+									vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true, false, true);
 								}
 								else
 								{
@@ -8814,7 +8607,7 @@ public class Agent : PlayfieldObject
 					{
 						if (vector2 != Vector2.zero)
 						{
-							vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+							vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true, false, true);
 						}
 						else
 						{
@@ -8863,19 +8656,19 @@ public class Agent : PlayfieldObject
 		{
 			if (this.isPlayer == 1 && this.gc.splitScreenMode == "Full")
 			{
-				this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+				this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true, false, true), true, false);
 			}
 			else if (this.isPlayer == 2 && this.gc.splitScreenMode == "Full")
 			{
-				this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+				this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true, false, true), true, false);
 			}
 			else if (this.isPlayer == 1 && this.gc.playerAgent2.ghost)
 			{
-				this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+				this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true, false, true), true, false);
 			}
 			else if (this.isPlayer == 2 && this.gc.playerAgent.ghost)
 			{
-				this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+				this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true, false, true), true, false);
 			}
 		}
 		else if (this.gc.fourPlayerMode)
@@ -8887,11 +8680,11 @@ public class Agent : PlayfieldObject
 				{
 					if (this.gc.splitScreenModeFourPlayer == "Full")
 					{
-						agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+						agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true, false, true), true, false);
 					}
 					else if (agent.ghost)
 					{
-						agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+						agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true, false, true), true, false);
 					}
 				}
 			}
@@ -10298,7 +10091,7 @@ public class Agent : PlayfieldObject
 			{
 				this.bulletsCanPass = false;
 				this.meleeCanPass = false;
-				this.GetComponent<Rigidbody2D>().isKinematic = false;
+				base.GetComponent<Rigidbody2D>().isKinematic = false;
 				this.EnableColliderIfPossible();
 				this.EnableHitboxes(true);
 				this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
@@ -10389,6 +10182,12 @@ public class Agent : PlayfieldObject
 				this.statusEffects.ChangeHealth(-2000f);
 			}
 			this.fakeDead = false;
+			this.dead = true;
+			this.agentHitboxScript.headAnim.gameObject.SetActive(false);
+			this.agentHitboxScript.bodyAnim.gameObject.SetActive(false);
+			this.agentHitboxScript.armsAnim.gameObject.SetActive(false);
+			this.agentHitboxScript.legsAnim.gameObject.SetActive(false);
+			this.agentHitboxScript.bodyH.gameObject.SetActive(false);
 			if (this.butlerBot)
 			{
 				this.gc.butlerBotList.Remove(this);
@@ -10682,7 +10481,7 @@ public class Agent : PlayfieldObject
 		if (this.butlerBot && this.gc.serverPlayer)
 		{
 			this.timeSinceCleaned += Time.deltaTime;
-			if (this.timeSinceCleaned > 20f && !this.spawnedAnotherButlerBot)
+			if (this.timeSinceCleaned > 20f && !this.spawnedAnotherButlerBot && !this.fellInHole && !this.disappeared)
 			{
 				this.gc.spawnerMain.SpawnButlerBot();
 				this.spawnedAnotherButlerBot = true;

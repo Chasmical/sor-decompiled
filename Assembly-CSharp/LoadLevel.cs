@@ -2462,6 +2462,8 @@ public class LoadLevel : MonoBehaviour
 				chunkStartTime = Time.realtimeSinceStartup;
 			}
 			this.gc.timer.myTimerOn = false;
+			this.gc.timer.timeTakenLevel = 0f;
+			this.gc.timer.speedRunDeath = false;
 			this.gc.timer.myText.text = string.Empty;
 			this.gc.mainGUI.menuGUI.OpenReadThis();
 			if (!this.gc.coopMode)
@@ -4997,7 +4999,7 @@ public class LoadLevel : MonoBehaviour
 						List<Agent> list7 = new List<Agent>();
 						for (int num51 = 0; num51 < this.gc.agentList.Count; num51++)
 						{
-							if (this.gc.agentList[num51].startingChunk == mayorAgent.startingChunk && !this.gc.agentList[num51].isMayor)
+							if (this.gc.agentList[num51].startingChunk == mayorAgent.startingChunk && !this.gc.agentList[num51].isMayor && !list7.Contains(this.gc.agentList[num51]))
 							{
 								list7.Add(this.gc.agentList[num51]);
 							}
@@ -5979,7 +5981,7 @@ public class LoadLevel : MonoBehaviour
 							for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
 							{
 								Agent agent2 = this.gc.agentList[num3];
-								if (agent2.startingChunk == agent.startingChunk && agent2.prisoner == agent.prisoner && agent2.ownerID > 0 && agent != agent2)
+								if (agent2.startingChunk == agent.startingChunk && agent2.prisoner == agent.prisoner && agent2.ownerID > 0 && agent != agent2 && !removeList.Contains(agent2))
 								{
 									removeList.Add(agent2);
 								}
@@ -6000,12 +6002,12 @@ public class LoadLevel : MonoBehaviour
 										{
 											if (agent.QuestInvolvementFull())
 											{
-												if (!agent3.QuestInvolvementFull())
+												if (!agent3.QuestInvolvementFull() && !removeList.Contains(agent3))
 												{
 													removeList.Add(agent3);
 												}
 											}
-											else
+											else if (!removeList.Contains(agent))
 											{
 												removeList.Add(agent);
 											}
@@ -6013,7 +6015,7 @@ public class LoadLevel : MonoBehaviour
 									}
 								}
 							}
-							if (flag)
+							if (flag && !removeList.Contains(agent))
 							{
 								removeList.Add(agent);
 							}
@@ -6483,6 +6485,10 @@ public class LoadLevel : MonoBehaviour
 				agent.wontFlee = true;
 				agent.agentActive = true;
 				agent.statusEffects.AddStatusEffect("InvisiblePermanent");
+				if (this.gc.challenges.Contains("AssassinsEveryLevel"))
+				{
+					agent.oma.mustBeGuilty = true;
+				}
 				list.Add(agent);
 				if (list.Count > 1)
 				{
@@ -6767,21 +6773,33 @@ public class LoadLevel : MonoBehaviour
 			this.gc.audioHandler.MusicPlay();
 		}
 		Debug.Log("FADE11");
-		if (this.gc.challenges.Contains("SpeedRun"))
+		if (this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2"))
 		{
 			if (this.gc.levelType == "Normal")
 			{
 				this.gc.timer.myTimerOn = true;
+				this.gc.timer.timeTakenLevel = 0f;
+				if (this.gc.challenges.Contains("SpeedRun2"))
+				{
+					this.gc.timer.speedRunDeath = true;
+				}
+				else
+				{
+					this.gc.timer.speedRunDeath = false;
+				}
 			}
 			else
 			{
 				this.gc.timer.myTimerOn = false;
+				this.gc.timer.timeTakenLevel = 0f;
+				this.gc.timer.speedRunDeath = false;
 				this.gc.timer.myText.text = string.Empty;
 			}
 		}
 		else
 		{
 			this.gc.timer.myTimerOn = false;
+			this.gc.timer.speedRunDeath = false;
 			this.gc.timer.myText.text = string.Empty;
 		}
 		this.gc.loadCompleteReally = true;
@@ -10702,7 +10720,7 @@ public class LoadLevel : MonoBehaviour
 
 	public void IncreaseLevel()
 	{
-		if (this.gc.sessionDataBig.challenges.Contains("Endless") && ((!this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevel == 15)))
+		if (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevel == 15)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
@@ -11175,7 +11193,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.alienFX.ReturnToNormal();
 		if (this.gc.sessionDataBig.loadoutNuggetsSpent > 0)
 		{
-			if (myLevel == 101 || myLevel == 0 || this.gc.challenges.Contains("SpeedRun"))
+			if (myLevel == 101 || myLevel == 0 || this.gc.challenges.Contains("SpeedRun") || this.gc.challenges.Contains("SpeedRun2"))
 			{
 				this.gc.sessionDataBig.nuggets += this.gc.sessionDataBig.loadoutNuggetsSpent;
 				this.gc.sessionDataBig.loadouts1.Clear();
@@ -11280,7 +11298,34 @@ public class LoadLevel : MonoBehaviour
 			{
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
-					this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.playerAgentList[j].customCharacterData;
+					if (this.gc.playerAgentList[j].possessing || this.gc.playerAgentList[j].transforming)
+					{
+						int num = this.gc.playerAgentList[j].isPlayer;
+						if (this.gc.multiplayerMode)
+						{
+							num = this.gc.playerAgentList[j].playerColor;
+						}
+						if (num == 1)
+						{
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent1.customCharacterData;
+						}
+						else if (num == 2)
+						{
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent2.customCharacterData;
+						}
+						else if (num == 3)
+						{
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent3.customCharacterData;
+						}
+						else if (num == 4)
+						{
+							this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.backupAgent4.customCharacterData;
+						}
+					}
+					else
+					{
+						this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.playerAgentList[j].customCharacterData;
+					}
 				}
 			}
 			catch

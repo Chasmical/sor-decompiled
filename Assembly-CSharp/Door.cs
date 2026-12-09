@@ -937,7 +937,7 @@ public class Door : ObjectReal
 			}
 			else if (this.doorType == "DoorNoEntry")
 			{
-				if ((flag2 && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
+				if ((flag2 && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase" || !this.outsideDoor)
 				{
 					if (!this.open)
 					{
@@ -1126,9 +1126,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map70 == null)
+			if (Door.<>f__switch$map72 == null)
 			{
-				Door.<>f__switch$map70 = new Dictionary<string, int>(12)
+				Door.<>f__switch$map72 = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -1145,7 +1145,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map70.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map72.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1395,6 +1395,7 @@ public class Door : ObjectReal
 			this.hasDetonator = false;
 			this.placedDetonatorInitial = 0;
 			base.damageAccumulates = true;
+			this.canExplosiveStimulate = true;
 			base.hackable = false;
 			base.damageThreshold = 30;
 			base.RemoveAttachmentImage();
@@ -2365,6 +2366,7 @@ public class Door : ObjectReal
 		{
 			this.hasDetonator = true;
 			base.damageAccumulates = true;
+			this.canExplosiveStimulate = true;
 			base.damageThreshold = 30;
 			this.AddDetonatorAttachmentImage();
 		}
@@ -2450,6 +2452,7 @@ public class Door : ObjectReal
 			}
 			this.doorDetonatorAgent = null;
 			this.hasDetonator = false;
+			this.canExplosiveStimulate = false;
 			base.RemoveAttachmentImage();
 			this.FreeFromPrison("Door");
 		}

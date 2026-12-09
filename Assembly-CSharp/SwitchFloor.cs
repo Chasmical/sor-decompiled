@@ -360,18 +360,22 @@ public class SwitchFloor : ObjectReal
 				if (component.direction == "W")
 				{
 					this.gc.tileInfo.tileArray[tileData.posX + 1, tileData.posY].isNearAttachedObject = true;
+					this.gc.tileInfo.tileArray[tileData.posX + 2, tileData.posY].isNearAttachedObject = true;
 				}
 				else if (component.direction == "E")
 				{
 					this.gc.tileInfo.tileArray[tileData.posX - 1, tileData.posY].isNearAttachedObject = true;
+					this.gc.tileInfo.tileArray[tileData.posX - 2, tileData.posY].isNearAttachedObject = true;
 				}
 				else if (component.direction == "S")
 				{
 					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 1].isNearAttachedObject = true;
+					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY + 2].isNearAttachedObject = true;
 				}
 				else if (component.direction == "N")
 				{
 					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].isNearAttachedObject = true;
+					this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 2].isNearAttachedObject = true;
 				}
 			}
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)

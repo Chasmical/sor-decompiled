@@ -73,6 +73,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool electronic;
 
+	public bool canExplosiveStimulate;
+
 	public bool canSpill = true;
 
 	public bool usable;
@@ -575,6 +577,7 @@ public class ObjectReal : PlayfieldObject
 		this.movingObject = false;
 		this.objectBeingThrown = false;
 		this.electronic = false;
+		this.canExplosiveStimulate = false;
 		this.canSpill = true;
 		this.usable = false;
 		this.plantable = false;
@@ -2780,6 +2783,10 @@ public class ObjectReal : PlayfieldObject
 			{
 				Door door = (Door)this;
 				door.DoorDetonatorExplode();
+			}
+			else if (base.objectName == "Generator" || base.objectName == "Generator2" || base.objectName == "Mine")
+			{
+				this.DestroyMe(causerAgent);
 			}
 			else if (!this.spawnedExplosion)
 			{

@@ -1435,6 +1435,8 @@ public class InvDatabase : MonoBehaviour
 					return "Sledgehammer";
 				case "Shotgun":
 					return "Sword";
+				case "Revolver":
+					return "Sword";
 				case "TranquilizerGun":
 					return "Knife";
 				case "Taser":
@@ -2150,6 +2152,11 @@ public class InvDatabase : MonoBehaviour
 					{
 						num = this.InvItemList[i].invItemCount;
 					}
+					if (this.InvItemList[i].maxAmmo < item.maxAmmo)
+					{
+						this.InvItemList[i].maxAmmo = item.maxAmmo;
+						this.InvItemList[i].itemValue = item.itemValue;
+					}
 					if (item.invItemCount > item.maxAmmo)
 					{
 						num2 = item.invItemCount;
@@ -2703,7 +2710,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, true, false, 0, myItem.itemNetID, false, string.Empty, false, 0, false, 0, 0, -1, false);
+				invItem = otherAgent.inventory.AddItem(myItem.invItemName, 1, myItem.contents, myItem.chunks, myItem.sectors, -1, true, false, 0, myItem.itemNetID, false, string.Empty, false, 0, false, 0, 0, -1, 0, 0, false);
 			}
 			if (invItem != null)
 			{
@@ -4766,144 +4773,148 @@ public class InvDatabase : MonoBehaviour
 
 	public void ChooseHealthItem()
 	{
-		if (!this.agent.statusEffects.hasTrait("BloodRestoresHealth"))
+		List<InvItem> list = new List<InvItem>();
+		foreach (InvItem invItem in this.InvItemList)
 		{
-			List<InvItem> list = new List<InvItem>();
-			foreach (InvItem invItem in this.InvItemList)
+			if (this.agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
-				if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
+				if (invItem.invItemName == "BloodBag")
 				{
 					list.Add(invItem);
 				}
 			}
-			InvItem invItem2 = null;
-			InvItem invItem3 = null;
-			int num = 0;
-			int num2 = 9999;
-			if (this.agent.health != this.agent.healthMax)
+			else if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (!this.agent.statusEffects.hasTrait("CantInteract") || !(invItem.itemType != "Food")) && invItem.invItemName != "BloodBag" && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
 			{
-				bool flag = false;
-				if (this.agent.bigQuest == "Bartender")
+				list.Add(invItem);
+			}
+		}
+		InvItem invItem2 = null;
+		InvItem invItem3 = null;
+		int num = 0;
+		int num2 = 9999;
+		if (this.agent.health != this.agent.healthMax)
+		{
+			bool flag = false;
+			if (this.agent.bigQuest == "Bartender")
+			{
+				if (this.gc.challenges.Contains("LowHealth"))
 				{
-					if (this.gc.challenges.Contains("LowHealth"))
+					foreach (InvItem invItem4 in list)
 					{
-						foreach (InvItem invItem4 in list)
+						if (!invItem4.Categories.Contains("Alcohol"))
 						{
-							if (!invItem4.Categories.Contains("Alcohol"))
+							int num3 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
+							flag = true;
+							if (this.agent.health <= this.agent.healthMax - (float)num3)
 							{
-								int num3 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
-								flag = true;
-								if (this.agent.health <= this.agent.healthMax - (float)num3)
+								if (num3 > num)
 								{
-									if (num3 > num)
-									{
-										invItem2 = invItem4;
-										num = num3;
-									}
-								}
-								else if (num3 < num2)
-								{
-									invItem3 = invItem4;
-									num2 = num3;
+									invItem2 = invItem4;
+									num = num3;
 								}
 							}
-						}
-					}
-					else
-					{
-						foreach (InvItem invItem5 in list)
-						{
-							if (!invItem5.Categories.Contains("Alcohol"))
+							else if (num3 < num2)
 							{
-								int num4 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
-								flag = true;
-								if (this.agent.health <= this.agent.healthMax - (float)num4 && num4 > num)
-								{
-									invItem2 = invItem5;
-									num = num4;
-								}
+								invItem3 = invItem4;
+								num2 = num3;
 							}
 						}
 					}
 				}
-				if (!flag)
+				else
 				{
-					if (this.gc.challenges.Contains("LowHealth"))
+					foreach (InvItem invItem5 in list)
 					{
-						foreach (InvItem invItem6 in list)
+						if (!invItem5.Categories.Contains("Alcohol"))
 						{
-							int num5 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
-							bool flag2 = false;
-							if (num == num5 && num != 0)
+							int num4 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
+							flag = true;
+							if (this.agent.health <= this.agent.healthMax - (float)num4 && num4 > num)
 							{
-								if (invItem6.Categories.Contains("Alcohol"))
-								{
-									flag2 = true;
-								}
-								if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
-								{
-									invItem2 = null;
-									num = 0;
-								}
-							}
-							if (!flag2)
-							{
-								if (this.agent.health <= this.agent.healthMax - (float)num5)
-								{
-									if (num5 > num)
-									{
-										invItem2 = invItem6;
-										num = num5;
-									}
-								}
-								else if (num5 < num2)
-								{
-									invItem3 = invItem6;
-									num2 = num5;
-								}
-							}
-						}
-					}
-					else
-					{
-						foreach (InvItem invItem7 in list)
-						{
-							int num6 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
-							bool flag3 = false;
-							if (num == num6 && num != 0)
-							{
-								if (invItem7.Categories.Contains("Alcohol"))
-								{
-									flag3 = true;
-								}
-								if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
-								{
-									invItem2 = null;
-									num = 0;
-								}
-							}
-							if (!flag3)
-							{
-								if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num)
-								{
-									invItem2 = invItem7;
-									num = num6;
-								}
+								invItem2 = invItem5;
+								num = num4;
 							}
 						}
 					}
 				}
 			}
-			if (invItem2 != null)
+			if (!flag)
 			{
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemName, "Item");
-				invItem2.UseItem();
+				if (this.gc.challenges.Contains("LowHealth"))
+				{
+					foreach (InvItem invItem6 in list)
+					{
+						int num5 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
+						bool flag2 = false;
+						if (num == num5 && num != 0)
+						{
+							if (invItem6.Categories.Contains("Alcohol"))
+							{
+								flag2 = true;
+							}
+							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
+							{
+								invItem2 = null;
+								num = 0;
+							}
+						}
+						if (!flag2)
+						{
+							if (this.agent.health <= this.agent.healthMax - (float)num5)
+							{
+								if (num5 > num)
+								{
+									invItem2 = invItem6;
+									num = num5;
+								}
+							}
+							else if (num5 < num2)
+							{
+								invItem3 = invItem6;
+								num2 = num5;
+							}
+						}
+					}
+				}
+				else
+				{
+					foreach (InvItem invItem7 in list)
+					{
+						int num6 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
+						bool flag3 = false;
+						if (num == num6 && num != 0)
+						{
+							if (invItem7.Categories.Contains("Alcohol"))
+							{
+								flag3 = true;
+							}
+							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
+							{
+								invItem2 = null;
+								num = 0;
+							}
+						}
+						if (!flag3)
+						{
+							if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num)
+							{
+								invItem2 = invItem7;
+								num = num6;
+							}
+						}
+					}
+				}
 			}
-			else if (invItem3 != null)
-			{
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem3.invItemName, "Item");
-				invItem3.UseItem();
-			}
+		}
+		if (invItem2 != null)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem2.invItemName, "Item");
+			invItem2.UseItem();
+		}
+		else if (invItem3 != null)
+		{
+			this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", invItem3.invItemName, "Item");
+			invItem3.UseItem();
 		}
 	}
 
@@ -5255,12 +5266,12 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem AddItem(InvItem item, int fromClientOrServer)
 	{
-		return this.AddItem(item.invItemName, item.invItemCount, item.contents, item.chunks, item.sectors, -1, true, false, fromClientOrServer, item.itemNetID, item.equipped, item.itemType, item.isWeapon, item.tiedToItemCode, item.identifiedContents, item.specificChunk, item.specificSector, item.autoSortToolbarSlot, true);
+		return this.AddItem(item.invItemName, item.invItemCount, item.contents, item.chunks, item.sectors, -1, true, false, fromClientOrServer, item.itemNetID, item.equipped, item.itemType, item.isWeapon, item.tiedToItemCode, item.identifiedContents, item.specificChunk, item.specificSector, item.autoSortToolbarSlot, item.maxAmmo, item.itemValue, true);
 	}
 
 	public InvItem AddItem(InvItem item, int slotNum, bool puttingBack)
 	{
-		return this.AddItem(item.invItemName, item.invItemCount, item.contents, item.chunks, item.sectors, slotNum, true, puttingBack, 0, item.itemNetID, item.equipped, item.itemType, item.isWeapon, item.tiedToItemCode, item.identifiedContents, item.specificChunk, item.specificSector, item.autoSortToolbarSlot, true);
+		return this.AddItem(item.invItemName, item.invItemCount, item.contents, item.chunks, item.sectors, slotNum, true, puttingBack, 0, item.itemNetID, item.equipped, item.itemType, item.isWeapon, item.tiedToItemCode, item.identifiedContents, item.specificChunk, item.specificSector, item.autoSortToolbarSlot, item.maxAmmo, item.itemValue, true);
 	}
 
 	public InvItem AddItem(string itemName, int itemCount)
@@ -5274,7 +5285,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			num = global::UnityEngine.Random.Range(10000, 100000);
 		}
-		return this.AddItem(itemName, itemCount, null, null, null, -1, false, false, 0, num, false, string.Empty, false, 0, false, 0, 0, -1, false);
+		return this.AddItem(itemName, itemCount, null, null, null, -1, false, false, 0, num, false, string.Empty, false, 0, false, 0, 0, -1, 0, 0, false);
 	}
 
 	public void DontPlayPickupSounds(bool yesNo)
@@ -5283,7 +5294,7 @@ public class InvDatabase : MonoBehaviour
 		this.dontPlayPickupSound2 = yesNo;
 	}
 
-	public InvItem AddItem(string itemName, int itemCount, List<string> contents, List<int> chunks, List<int> sectors, int slotNumber, bool notNew, bool puttingBack, int fromClientOrServer, int itemNetID, bool equipped, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, int autoSortToolbarSlot, bool itemAlreadyExists)
+	public InvItem AddItem(string itemName, int itemCount, List<string> contents, List<int> chunks, List<int> sectors, int slotNumber, bool notNew, bool puttingBack, int fromClientOrServer, int itemNetID, bool equipped, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, int autoSortToolbarSlot, int maxAmmo, int itemValue, bool itemAlreadyExists)
 	{
 		if (this.gc.mainGUI != null && this.gc.mainGUI.invInterface != null)
 		{
@@ -5350,6 +5361,14 @@ public class InvDatabase : MonoBehaviour
 				}
 			}
 			return invItem;
+		}
+		if (maxAmmo != 0)
+		{
+			invItem.maxAmmo = maxAmmo;
+		}
+		if (itemValue != 0)
+		{
+			invItem.itemValue = itemValue;
 		}
 		bool flag = false;
 		InvItem invItem2 = invItem;

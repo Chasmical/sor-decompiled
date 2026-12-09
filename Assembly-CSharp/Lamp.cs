@@ -103,18 +103,19 @@ public class Lamp : ObjectReal
 		if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 		{
 			this.canSpill = true;
-			if (!this.objectInvDatabase.isEmpty())
+			if (!this.objectInvDatabase.isEmpty() && this.lastHitByAgent.localPlayer)
 			{
-				if (!this.lastHitByAgent.localPlayer)
+				InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
+				if (invItem != null)
 				{
-					this.lastHitByAgent.objectMult.CallRpcSubtractFromItemCount("SlaveHelmetRemote", 1);
-				}
-				else
-				{
-					InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
-					if (invItem != null)
+					this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
+					if (!this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 					{
-						this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
+						this.gc.spawnerMain.SpawnStatusText(this.lastHitByAgent, "UseItem", "CubeOfLampey", "Item");
+						if (!this.gc.serverPlayer && this.lastHitByAgent.isPlayer > 0)
+						{
+							this.lastHitByAgent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", "CubeOfLampey", "Item", this.lastHitByAgent.objectNetID, string.Empty, string.Empty);
+						}
 					}
 				}
 			}

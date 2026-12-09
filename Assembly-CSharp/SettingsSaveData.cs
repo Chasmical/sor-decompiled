@@ -12,6 +12,8 @@ public class SettingsSaveData
 
 	public bool screenShakeDisabled;
 
+	public bool screenShakeHalved;
+
 	public bool freezeFramesDisabled;
 
 	public bool damageNumbersDisabled;
@@ -27,6 +29,8 @@ public class SettingsSaveData
 	public bool showPlayerIdentifier;
 
 	public bool timerOn;
+
+	public bool profanityFilter;
 
 	public bool pvp;
 

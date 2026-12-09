@@ -196,6 +196,13 @@ public class SaveLoad : MonoBehaviour
 				settingsSaveData.SFXVolume = this.gc.sessionDataBig.SFXVolume;
 				settingsSaveData.gameLanguage = this.gc.sessionDataBig.gameLanguage;
 				settingsSaveData.screenShakeDisabled = this.gc.sessionDataBig.screenShakeDisabled;
+				try
+				{
+					settingsSaveData.screenShakeHalved = this.gc.sessionDataBig.screenShakeHalved;
+				}
+				catch
+				{
+				}
 				settingsSaveData.freezeFramesDisabled = this.gc.sessionDataBig.freezeFramesDisabled;
 				settingsSaveData.damageNumbersDisabled = this.gc.sessionDataBig.damageNumbersDisabled;
 				settingsSaveData.objectGlowDisabled = this.gc.sessionDataBig.objectGlowDisabled;
@@ -205,6 +212,13 @@ public class SaveLoad : MonoBehaviour
 				settingsSaveData.trackpadMode = this.gc.sessionDataBig.trackpadMode;
 				settingsSaveData.showPlayerIdentifier = this.gc.sessionDataBig.showPlayerIdentifier;
 				settingsSaveData.timerOn = this.gc.sessionDataBig.timerOn;
+				try
+				{
+					settingsSaveData.profanityFilter = this.gc.sessionDataBig.profanityFilter;
+				}
+				catch
+				{
+				}
 				settingsSaveData.multLANPlayerName = this.gc.sessionDataBig.multLANPlayerName;
 				settingsSaveData.multLANLevelSetting = this.gc.sessionDataBig.multLANLevelSetting;
 				settingsSaveData.multInternetLevelSetting = this.gc.sessionDataBig.multInternetLevelSetting;
@@ -417,7 +431,7 @@ public class SaveLoad : MonoBehaviour
 		{
 			try
 			{
-				SettingsSaveData settingsSaveData;
+				SettingsSaveData settingsSaveData = null;
 				if (this.gc.consoleVersion && !this.gc.fakeConsole)
 				{
 					settingsSaveData = (SettingsSaveData)mySaveObject;
@@ -438,6 +452,13 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.SFXVolume = settingsSaveData.SFXVolume;
 				this.gc.sessionDataBig.gameLanguage = settingsSaveData.gameLanguage;
 				this.gc.sessionDataBig.screenShakeDisabled = settingsSaveData.screenShakeDisabled;
+				try
+				{
+					this.gc.sessionDataBig.screenShakeHalved = settingsSaveData.screenShakeHalved;
+				}
+				catch
+				{
+				}
 				this.gc.sessionDataBig.freezeFramesDisabled = settingsSaveData.freezeFramesDisabled;
 				this.gc.sessionDataBig.damageNumbersDisabled = settingsSaveData.damageNumbersDisabled;
 				this.gc.sessionDataBig.objectGlowDisabled = settingsSaveData.objectGlowDisabled;
@@ -451,6 +472,13 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.trackpadMode = settingsSaveData.trackpadMode;
 				this.gc.sessionDataBig.showPlayerIdentifier = settingsSaveData.showPlayerIdentifier;
 				this.gc.sessionDataBig.timerOn = settingsSaveData.timerOn;
+				try
+				{
+					this.gc.sessionDataBig.profanityFilter = settingsSaveData.profanityFilter;
+				}
+				catch
+				{
+				}
 				this.gc.sessionDataBig.multLANPlayerName = settingsSaveData.multLANPlayerName;
 				this.gc.sessionDataBig.multLANLevelSetting = settingsSaveData.multLANLevelSetting;
 				this.gc.sessionDataBig.multInternetLevelSetting = settingsSaveData.multInternetLevelSetting;
@@ -691,6 +719,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.SFXVolume = 70;
 		this.gc.sessionDataBig.gameLanguage = string.Empty;
 		this.gc.sessionDataBig.screenShakeDisabled = false;
+		this.gc.sessionDataBig.screenShakeHalved = false;
 		this.gc.sessionDataBig.freezeFramesDisabled = false;
 		this.gc.sessionDataBig.damageNumbersDisabled = false;
 		this.gc.sessionDataBig.objectGlowDisabled = false;
@@ -700,6 +729,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.trackpadMode = false;
 		this.gc.sessionDataBig.showPlayerIdentifier = false;
 		this.gc.sessionDataBig.timerOn = false;
+		this.gc.sessionDataBig.profanityFilter = false;
 		this.gc.sessionDataBig.multLANPlayerName = string.Empty;
 		this.gc.sessionDataBig.multLANLevelSetting = "NewGame";
 		this.gc.sessionDataBig.multInternetLevelSetting = "NewGame";
@@ -742,7 +772,6 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.twitchChannel = string.Empty;
 		this.gc.sessionDataBig.twitchOAuth = string.Empty;
 		this.gc.sessionDataBig.twitchVoteDuration = 30;
-		Debug.LogError("HERE2");
 		this.gc.sessionDataBig.twitchTraits = true;
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
 		this.gc.sessionDataBig.twitchRewards = true;
@@ -804,6 +833,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.SFXVolume = 70;
 		this.gc.sessionDataBig.gameLanguage = string.Empty;
 		this.gc.sessionDataBig.screenShakeDisabled = false;
+		this.gc.sessionDataBig.screenShakeHalved = false;
 		this.gc.sessionDataBig.freezeFramesDisabled = false;
 		this.gc.sessionDataBig.damageNumbersDisabled = false;
 		this.gc.sessionDataBig.objectGlowDisabled = false;
@@ -813,6 +843,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.trackpadMode = false;
 		this.gc.sessionDataBig.showPlayerIdentifier = false;
 		this.gc.sessionDataBig.timerOn = false;
+		this.gc.sessionDataBig.profanityFilter = false;
 		this.gc.sessionDataBig.multLANPlayerName = string.Empty;
 		this.gc.sessionDataBig.multLANLevelSetting = "NewGame";
 		this.gc.sessionDataBig.multInternetLevelSetting = "NewGame";
@@ -851,7 +882,6 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.twitchChannel = string.Empty;
 		this.gc.sessionDataBig.twitchOAuth = string.Empty;
 		this.gc.sessionDataBig.twitchVoteDuration = 30;
-		Debug.LogError("HERE3");
 		this.gc.sessionDataBig.twitchTraits = true;
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
 		this.gc.sessionDataBig.twitchRewards = true;
@@ -907,6 +937,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.SFXVolume = 70;
 			settingsSaveData.gameLanguage = string.Empty;
 			settingsSaveData.screenShakeDisabled = false;
+			settingsSaveData.screenShakeHalved = false;
 			settingsSaveData.freezeFramesDisabled = false;
 			settingsSaveData.damageNumbersDisabled = false;
 			settingsSaveData.objectGlowDisabled = false;
@@ -916,6 +947,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.trackpadMode = false;
 			settingsSaveData.showPlayerIdentifier = false;
 			settingsSaveData.timerOn = false;
+			settingsSaveData.profanityFilter = false;
 			settingsSaveData.multLANPlayerName = string.Empty;
 			settingsSaveData.multLANLevelSetting = "NewGame";
 			settingsSaveData.multInternetLevelSetting = "NewGame";

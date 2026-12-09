@@ -74,6 +74,7 @@ public class Turret : ObjectReal
 			this.spawnChanceSpecial = true;
 		}
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.aimAtObject = true;
 		this.attractAutoAim = true;
 		this.hasUpdate = true;

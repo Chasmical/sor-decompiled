@@ -444,6 +444,20 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("LaserAmbience", this.audioClipRealList[357]);
 			this.audioClipDic.Add("TVAmbience", this.audioClipRealList[358]);
 			this.audioClipDic.Add("SpeechEnding", this.audioClipRealList[359]);
+			this.audioClipDic.Add("FireworksLoop", this.audioClipRealList[360]);
+			this.audioClipDic.Add("FireworksFire1", this.audioClipRealList[361]);
+			this.audioClipDic.Add("FireworksFire2", this.audioClipRealList[362]);
+			this.audioClipDic.Add("FireworksFire3", this.audioClipRealList[363]);
+			this.audioClipDic.Add("UseWalkieTalkie", this.audioClipRealList[364]);
+			this.audioClipDic.Add("UseFireworks", this.audioClipRealList[365]);
+			this.audioClipDic.Add("RevolverFire1", this.audioClipRealList[366]);
+			this.audioClipDic.Add("RevolverFire2", this.audioClipRealList[367]);
+			this.audioClipDic.Add("RevolverFire3", this.audioClipRealList[368]);
+			this.audioClipDic.Add("UseBooUrn", this.audioClipRealList[369]);
+			this.audioClipDic.Add("UseMemoryEraser", this.audioClipRealList[370]);
+			this.audioClipDic.Add("ExplodeWarp", this.audioClipRealList[371]);
+			this.audioClipDic.Add("ExplodeMonkeyBarrel", this.audioClipRealList[372]);
+			this.audioClipDic.Add("UseExplosiveStimulator", this.audioClipRealList[373]);
 		}
 		else
 		{
@@ -800,6 +814,20 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("LaserAmbience"));
 			base.StartCoroutine(this.LoadFile("TVAmbience"));
 			base.StartCoroutine(this.LoadFile("SpeechEnding"));
+			base.StartCoroutine(this.LoadFile("FireworksLoop"));
+			base.StartCoroutine(this.LoadFile("FireworksFire1"));
+			base.StartCoroutine(this.LoadFile("FireworksFire2"));
+			base.StartCoroutine(this.LoadFile("FireworksFire3"));
+			base.StartCoroutine(this.LoadFile("UseWalkieTalkie"));
+			base.StartCoroutine(this.LoadFile("UseFireworks"));
+			base.StartCoroutine(this.LoadFile("RevolverFire1"));
+			base.StartCoroutine(this.LoadFile("RevolverFire2"));
+			base.StartCoroutine(this.LoadFile("RevolverFire3"));
+			base.StartCoroutine(this.LoadFile("UseBooUrn"));
+			base.StartCoroutine(this.LoadFile("UseMemoryEraser"));
+			base.StartCoroutine(this.LoadFile("ExplodeWarp"));
+			base.StartCoroutine(this.LoadFile("ExplodeMonkeyBarrel"));
+			base.StartCoroutine(this.LoadFile("UseExplosiveStimulator"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1917,6 +1945,20 @@ public class AudioHandler : MonoBehaviour
 				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
 				flag6 = true;
 				break;
+			case "ExplodeMonkeyBarrel":
+				flag9 = true;
+				break;
+			case "FireworksLoop":
+				num2 = 0.8f;
+				num4 = 18;
+				flag6 = true;
+				break;
+			case "UseFireworks":
+				num2 = 0.8f;
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
 			case "Spawn":
 				text = "Teleport";
 				if (playfieldObject.playfieldObjectType == "Agent")
@@ -2014,6 +2056,11 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				num4 = 18;
 				break;
+			case "FireworksFire":
+				text = this.gc.Choose<string>("FireworksFire1", "FireworksFire2", new string[] { "FireworksFire3" });
+				num2 = global::UnityEngine.Random.Range(0.6f, 0.8f);
+				flag2 = true;
+				break;
 			case "FlamethrowerFire":
 				flag5 = true;
 				flag7 = true;
@@ -2074,6 +2121,11 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				break;
 			case "RocketLauncherFire":
+				flag2 = true;
+				break;
+			case "RevolverFire":
+				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				text = this.gc.Choose<string>("RevolverFire1", "RevolverFire2", new string[] { "RevolverFire3" });
 				flag2 = true;
 				break;
 			case "Shotgun1":
@@ -2217,6 +2269,9 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "ExplodeGiant":
 				flag4 = true;
+				break;
+			case "ExplodeWarp":
+				num2 = 0.9f;
 				break;
 			case "IceBreak":
 				flag2 = true;
@@ -2528,6 +2583,11 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag9 = true;
 				break;
+			case "UseBooUrn":
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
 			case "UseCigarettes":
 				flag2 = true;
 				flag4 = true;
@@ -2553,7 +2613,18 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag9 = true;
 				break;
+			case "UseExplosiveStimulator":
+				num2 = 0.8f;
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
 			case "UseFood":
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
+			case "UseMemoryEraser":
 				flag2 = true;
 				flag4 = true;
 				flag9 = true;
@@ -2569,6 +2640,12 @@ public class AudioHandler : MonoBehaviour
 				flag9 = true;
 				break;
 			case "UseCigaretteLighter":
+				flag9 = true;
+				break;
+			case "UseWalkieTalkie":
+				num2 = 0.8f;
+				flag2 = true;
+				flag4 = true;
 				flag9 = true;
 				break;
 			case "WithdrawalStart":

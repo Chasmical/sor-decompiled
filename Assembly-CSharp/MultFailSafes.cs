@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using Steamworks;
 using UnityEngine;
 
 public class MultFailSafes : MonoBehaviour
@@ -43,7 +42,7 @@ public class MultFailSafes : MonoBehaviour
 					{
 						try
 						{
-							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
+							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, this.gc.steamGog.GetID());
 						}
 						catch
 						{

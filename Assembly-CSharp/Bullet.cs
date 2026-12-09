@@ -8,6 +8,8 @@ public class Bullet : PlayfieldObject
 
 	public ObjectReal objectReal;
 
+	public Item item;
+
 	public Collider2D cameFromCollider;
 
 	public int bulletID;
@@ -45,6 +47,8 @@ public class Bullet : PlayfieldObject
 	public bool explosionFromNonLocalPlayer;
 
 	public bool silenced;
+
+	public bool rubber;
 
 	public bool destroying;
 
@@ -95,6 +99,8 @@ public class Bullet : PlayfieldObject
 	private RaycastHit2D[] hitsAlloc;
 
 	private int normalBulletSpriteID;
+
+	private int revolverBulletSpriteID;
 
 	private int clearBulletSpriteID;
 
@@ -183,6 +189,7 @@ public class Bullet : PlayfieldObject
 		}
 		this.TempAwake();
 		this.normalBulletSpriteID = this.bulletSprite.GetSpriteIdByName("Bullet");
+		this.revolverBulletSpriteID = this.bulletSprite.GetSpriteIdByName("RevolverBullet");
 		this.clearBulletSpriteID = this.bulletSprite.GetSpriteIdByName("Clear");
 		this.tranquilizerSpriteID = this.bulletSprite.GetSpriteIdByName("TranquilizerDart");
 		this.rocketSpriteID = this.bulletSprite.GetSpriteIdByName("Rocket");
@@ -233,6 +240,7 @@ public class Bullet : PlayfieldObject
 		this.bulletHitboxScript.objectList.Clear();
 		this.agent = null;
 		this.objectReal = null;
+		this.item = null;
 		this.cameFromCollider = null;
 		this.bulletNetID = -1;
 		this.belongsToUID = 0;
@@ -259,6 +267,7 @@ public class Bullet : PlayfieldObject
 		this.rogueVisionSeen = false;
 		this.rogueVisionInvisible = false;
 		this.silenced = false;
+		this.rubber = false;
 		this.destroying = false;
 		this.needsOnTriggerStay = false;
 		this.didSetParticleStoppingPoint = false;
@@ -870,6 +879,11 @@ public class Bullet : PlayfieldObject
 			this.damage = 0;
 			this.speed = 17;
 			break;
+		case bulletStatus.Revolver:
+			this.meshRenderer.enabled = true;
+			this.damage = 13;
+			this.speed = 25;
+			break;
 		}
 	}
 
@@ -1047,6 +1061,9 @@ public class Bullet : PlayfieldObject
 				}
 			}
 			break;
+		case bulletStatus.Revolver:
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
 		}
 	}
 
@@ -1086,7 +1103,7 @@ public class Bullet : PlayfieldObject
 							{
 								if (this.bulletType != bulletStatus.FireExtinguisher)
 								{
-									if (this.bulletType == bulletStatus.Normal || this.bulletType == bulletStatus.Shotgun)
+									if (this.bulletType == bulletStatus.Normal || this.bulletType == bulletStatus.Shotgun || this.bulletType == bulletStatus.Revolver)
 									{
 										if (hitObject.CompareTag("ObjectRealSprite"))
 										{
@@ -1280,13 +1297,20 @@ public class Bullet : PlayfieldObject
 		if (this.bulletType == bulletStatus.Rocket && !this.exploding)
 		{
 			bool flag = true;
-			if (this.agent != null && !this.mustExplode)
+			if (!this.mustExplode)
 			{
-				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+				if (this.agent != null)
 				{
-					flag = false;
+					if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+					{
+						flag = false;
+					}
+					else if (!this.gc.serverPlayer && !this.agent.localPlayer)
+					{
+						flag = false;
+					}
 				}
-				else if (!this.gc.serverPlayer && !this.agent.localPlayer)
+				else if (this.item != null && !this.gc.serverPlayer)
 				{
 					flag = false;
 				}
@@ -1415,11 +1439,14 @@ public class Bullet : PlayfieldObject
 			bool flag = false;
 			if (agent.ghost || agent.statusEffects.hasSpecialAbility("WerewolfTransform") || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater)
 			{
-				agent.Damage(this);
+				int num = this.damage;
 				if (!this.agent.ghost)
 				{
 					flag = true;
+					this.damage *= 2;
 				}
+				agent.Damage(this);
+				this.damage = num;
 			}
 			else if (agent.curTileData.spillWater)
 			{

@@ -954,7 +954,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			else if (this.curItemList[this.realTotalSlotNumber].invItemName == null && this.slotType != "NPCChest")
 			{
-				this.toolbarNumTextGo.SetActive(false);
+				if (this.agent.controllerType != "Keyboard")
+				{
+					this.toolbarNumTextGo.SetActive(false);
+				}
 				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				this.myImage.sprite = this.invBoxNormal;
 			}

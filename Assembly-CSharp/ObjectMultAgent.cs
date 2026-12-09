@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -170,6 +169,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _secretShapeShifter;
 
+	public bool _explosiveStimulatorRunning;
+
 	public int _sittingDir;
 
 	public int _healthMax;
@@ -336,7 +337,7 @@ public class ObjectMultAgent : ObjectMult
 		{
 			try
 			{
-				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, SteamUser.GetSteamID().m_SteamID);
+				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, this.gc.steamGog.GetID());
 			}
 			catch
 			{
@@ -2566,6 +2567,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4278190079U) | (Convert.ToUInt32(value) << 24));
 			this._secretShapeShifter = value;
+		}
+	}
+
+	public bool explosiveStimulatorRunning
+	{
+		get
+		{
+			this.explosiveStimulatorRunning = ((this.boolsPack2 >> 25) & 1U) != 0U;
+			return ((this.boolsPack2 >> 25) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4261412863U) | (Convert.ToUInt32(value) << 25));
+			this._explosiveStimulatorRunning = value;
 		}
 	}
 

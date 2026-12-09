@@ -191,6 +191,10 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.gc.playerAgent.objectMult.PlayQuestNotification("MissionComplete", myQuest, completedAgent, string.Empty);
 			}
+			while (!this.showedLevelStart)
+			{
+				yield return null;
+			}
 			if (this.messageOnScreen)
 			{
 				while (this.messageOnScreen)
@@ -441,6 +445,10 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.gc.playerAgent.objectMult.PlayQuestNotification("MissionFailed", null, null, failureReason);
 			}
+			while (!this.showedLevelStart)
+			{
+				yield return null;
+			}
 			if (this.messageOnScreen)
 			{
 				while (this.messageOnScreen)
@@ -573,6 +581,10 @@ public class QuestNotification : MonoBehaviour
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.CanDisplayNotification())
 			{
 				this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, string.Empty);
+			}
+			while (!this.showedLevelStart)
+			{
+				yield return null;
 			}
 			if (this.messageOnScreen)
 			{
@@ -744,6 +756,10 @@ public class QuestNotification : MonoBehaviour
 		}
 		else
 		{
+			while (!this.showedLevelStart)
+			{
+				yield return null;
+			}
 			if (this.messageOnScreen)
 			{
 				Debug.Log("QUEST NOTIFICATION UNLOCK 2");
@@ -787,7 +803,7 @@ public class QuestNotification : MonoBehaviour
 					yield return new WaitForSeconds(0.2f);
 				}
 			}
-			if (unlockType == "BigQuest" && this.gc.level6Ready && !this.showedBigQuestCompleteMessage)
+			if (unlockType == "BigQuest" && !this.showedBigQuestCompleteMessage)
 			{
 				this.showingBigQuestCompleteMessage = true;
 				this.showingWinMessage = true;
@@ -887,6 +903,10 @@ public class QuestNotification : MonoBehaviour
 	public IEnumerator Dead()
 	{
 		Debug.Log("DEAD");
+		while (!this.showedLevelStart)
+		{
+			yield return null;
+		}
 		if (!this.gameIsOver)
 		{
 			this.gameIsOver = true;

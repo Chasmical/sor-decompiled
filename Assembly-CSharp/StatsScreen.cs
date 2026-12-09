@@ -312,7 +312,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 				{
 					flag2 = true;
 				}
-				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
+				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 				{
 					flag3 = true;
 				}
@@ -329,7 +329,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					{
 						flag2 = true;
 					}
-					if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
+					if (this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 					{
 						flag3 = true;
 					}
@@ -349,7 +349,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			else if (this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 			{
 				flag2 = true;
-				if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
+				if (this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless"))
 				{
 					flag3 = true;
 				}
@@ -478,24 +478,24 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					this.gc.unlocks.DoUnlock("CompleteLevel3", "Extra");
 					this.gc.unlocks.DoUnlock("NoPark", "Challenge");
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level4Ready)
+				else if (this.gc.sessionDataBig.curLevelEndless == 12)
 				{
 					this.gc.unlocks.DoUnlock("CompleteLevel4", "Extra");
 					this.gc.unlocks.DoUnlock("NoDowntown", "Challenge");
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 11 && this.gc.level4Ready)
+				else if (this.gc.sessionDataBig.curLevelEndless == 11)
 				{
 					this.gc.unlocks.DoUnlock("MixedUpLevels", "Challenge");
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.level5Ready)
+				else if (this.gc.sessionDataBig.curLevelEndless == 13)
 				{
 					this.gc.unlocks.DoUnlock("QuickGame", "Challenge");
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 14 && this.gc.level5Ready)
+				else if (this.gc.sessionDataBig.curLevelEndless == 14)
 				{
 					this.gc.unlocks.DoUnlock("RandomLevelThemes", "Challenge");
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 15 && this.gc.level5Ready)
+				else if (this.gc.sessionDataBig.curLevelEndless == 15)
 				{
 					this.gc.unlocks.DoUnlock("CompleteLevel5", "Extra");
 					this.gc.unlocks.DoUnlock("NoUptown", "Challenge");
@@ -534,17 +534,17 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					{
 						this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", text);
 					}
-					else if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready && !flag)
+					else if (this.gc.sessionDataBig.curLevelEndless == 9 && !flag)
 					{
 						this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", text);
 					}
-					else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready && !flag)
+					else if (this.gc.sessionDataBig.curLevelEndless == 12 && !flag)
 					{
 						this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", text);
 					}
 				}
 			}
-			if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 15 && !flag)) && this.gc.challenges.Contains("TimeLimit"))
+			if (this.gc.sessionDataBig.curLevelEndless == 15 && !flag && this.gc.challenges.Contains("TimeLimit"))
 			{
 				this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 			}

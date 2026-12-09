@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Crosstales.BWF.Model;
 using Google2u;
 using Light2D;
 using Rewired.UI.ControlMapper;
@@ -132,12 +133,6 @@ public class GameController : MonoBehaviour
 
 	public bool specialShowVersion;
 
-	public bool level4Ready;
-
-	public bool level5Ready;
-
-	public bool level6Ready;
-
 	public bool player2Joy;
 
 	public bool scaledDown;
@@ -220,7 +215,7 @@ public class GameController : MonoBehaviour
 
 	public Font editundoFont;
 
-	public Font munro2Font;
+	public Font munroExpandedFont;
 
 	public bool macVersion;
 
@@ -273,6 +268,8 @@ public class GameController : MonoBehaviour
 	public string dataFolder;
 
 	public bool screenShakeDisabled;
+
+	public bool screenShakeHalved;
 
 	public bool freezeFramesDisabled;
 
@@ -568,6 +565,8 @@ public class GameController : MonoBehaviour
 
 	public SaveGame saveGame;
 
+	public SaveConfigs saveConfigs;
+
 	public SessionData sessionData;
 
 	public SessionDataBig sessionDataBig;
@@ -714,6 +713,8 @@ public class GameController : MonoBehaviour
 
 	public LevelEditor levelEditor;
 
+	public SteamGog steamGog;
+
 	public GameObject weaponSelectionGO;
 
 	public GameObject weaponSelectionGO2;
@@ -855,6 +856,10 @@ public class GameController : MonoBehaviour
 	public Color32 burntColor;
 
 	public Color32 frozenColor;
+
+	public ManagerMask bwfMask;
+
+	public string[] bwfSources;
 
 	public bool clearDataBuild;
 
@@ -1098,6 +1103,7 @@ public class GameController : MonoBehaviour
 		this.loadLevel = this.scriptObject.GetComponent<LoadLevel>();
 		this.saveLoad = this.scriptObject.GetComponent<SaveLoad>();
 		this.saveGame = this.scriptObject.GetComponent<SaveGame>();
+		this.saveConfigs = this.scriptObject.GetComponent<SaveConfigs>();
 		this.unlocks = this.scriptObject.GetComponent<Unlocks>();
 		this.nameDB = this.scriptObject.GetComponent<NameDB>();
 		this.spawnerMain = this.scriptObject.GetComponent<SpawnerMain>();
@@ -1105,6 +1111,8 @@ public class GameController : MonoBehaviour
 		this.challenges = this.sessionDataBig.challenges;
 		this.originalChallenges = this.sessionDataBig.originalChallenges;
 		this.randomSelection = this.scriptObject.GetComponent<RandomSelection>();
+		this.steamGog = this.scriptObject.GetComponent<SteamGog>();
+		this.steamGog.gc = this;
 		this.chunkLoad.gc = this;
 		this.audioHandler.gc = this;
 		this.tileInfo = this.scriptObject.GetComponent<TileInfo>();
@@ -1369,6 +1377,18 @@ public class GameController : MonoBehaviour
 						Directory.CreateDirectory(text4 + text2 + "CloudData/Characters/");
 					}
 				}
+				if (!Directory.Exists(text4 + text2 + "CloudData/RewardConfigs/"))
+				{
+					Directory.CreateDirectory(text4 + text2 + "CloudData/RewardConfigs/");
+				}
+				if (!Directory.Exists(text4 + text2 + "CloudData/TraitConfigs/"))
+				{
+					Directory.CreateDirectory(text4 + text2 + "CloudData/TraitConfigs/");
+				}
+				if (!Directory.Exists(text4 + text2 + "CloudData/MutatorConfigs/"))
+				{
+					Directory.CreateDirectory(text4 + text2 + "CloudData/MutatorConfigs/");
+				}
 			}
 			this.saveLoad.SetBuildsToBeCleared();
 			this.unlocks.SetBuildsToBeCleared();
@@ -1573,7 +1593,7 @@ public class GameController : MonoBehaviour
 			{
 				if (SteamManager.Initialized)
 				{
-					this.sessionDataBig.gameLanguage = SteamApps.GetCurrentGameLanguage();
+					this.sessionDataBig.gameLanguage = this.steamGog.GetCurrentGameLanguage();
 					Debug.Log(this.sessionDataBig.gameLanguage);
 					if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
 					{
@@ -1599,6 +1619,41 @@ public class GameController : MonoBehaviour
 		}
 		this.SetControllersAndLighting();
 		this.ChangeFont();
+		if (!this.consoleVersion)
+		{
+			this.bwfMask = ManagerMask.BadWord;
+			this.bwfSources = new string[1];
+			string gameLanguage = this.sessionDataBig.gameLanguage;
+			switch (gameLanguage)
+			{
+			case "english":
+				this.bwfSources[0] = "english";
+				goto IL_032B;
+			case "schinese":
+				this.bwfSources = new string[0];
+				goto IL_032B;
+			case "german":
+				this.bwfSources[0] = "german";
+				goto IL_032B;
+			case "spanish":
+				this.bwfSources[0] = "spanish";
+				goto IL_032B;
+			case "brazilian":
+				this.bwfSources[0] = "portuguese";
+				goto IL_032B;
+			case "russian":
+				this.bwfSources[0] = "russian";
+				goto IL_032B;
+			case "french":
+				this.bwfSources[0] = "french";
+				goto IL_032B;
+			case "koreana":
+				this.bwfSources = new string[0];
+				goto IL_032B;
+			}
+			this.bwfSources[0] = "english";
+		}
+		IL_032B:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -1611,6 +1666,7 @@ public class GameController : MonoBehaviour
 				this.sessionDataBig.musicOn = true;
 			}
 			this.screenShakeDisabled = this.sessionDataBig.screenShakeDisabled;
+			this.screenShakeHalved = this.sessionDataBig.screenShakeHalved;
 			this.freezeFramesDisabled = this.sessionDataBig.freezeFramesDisabled;
 			this.damageNumbersDisabled = this.sessionDataBig.damageNumbersDisabled;
 			this.objectGlowDisabled = this.sessionDataBig.objectGlowDisabled;
@@ -1811,6 +1867,7 @@ public class GameController : MonoBehaviour
 		if (this.tempPlayerAgent == null)
 		{
 			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
+			this.playerAgent.dirtyObject = true;
 			this.playerAgent.name = "TempPlayerAgent";
 			this.tempPlayerAgent = this.playerAgent;
 			this.agentList.Remove(this.playerAgent);
@@ -1968,6 +2025,7 @@ public class GameController : MonoBehaviour
 			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
 			{
 				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+				gameObject.GetComponent<Agent>().dirtyObject = true;
 				gameObject.GetComponent<Agent>().agentName = "Playerr";
 				this.CreateMultPlayerAgent(gameObject, 1);
 			}
@@ -2045,6 +2103,7 @@ public class GameController : MonoBehaviour
 		{
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent2 = this.AddMultPlayerDetails(gameObject, 2);
+			agent2.dirtyObject = true;
 			this.playerAgent2 = agent2;
 			this.playerAgent2.localPlayer = true;
 			this.playerAgent2.controllerTypeSpecific = "Xbox";
@@ -2061,11 +2120,13 @@ public class GameController : MonoBehaviour
 		{
 			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent3 = this.AddMultPlayerDetails(gameObject2, 3);
+			agent3.dirtyObject = true;
 			this.playerAgent3 = agent3;
 			this.playerAgent3.localPlayer = true;
 			this.playerAgent3.controllerTypeSpecific = "Xbox";
 			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent4 = this.AddMultPlayerDetails(gameObject3, 4);
+			agent4.dirtyObject = true;
 			this.playerAgent4 = agent4;
 			this.playerAgent4.localPlayer = true;
 			this.playerAgent4.controllerTypeSpecific = "Xbox";
@@ -3195,18 +3256,11 @@ public class GameController : MonoBehaviour
 		}
 		else if (this.sessionDataBig.usePolishCharacters)
 		{
-			if (myText.font == this.munroFont)
-			{
-				myText.font = this.munro2Font;
-			}
-			else
-			{
-				myText.font = this.polishFont;
-			}
+			myText.font = this.munroExpandedFont;
 		}
 		else
 		{
-			myText.font = this.russianFont;
+			myText.font = this.munroExpandedFont;
 		}
 	}
 
@@ -3239,7 +3293,7 @@ public class GameController : MonoBehaviour
 
 	public void SetVersionText()
 	{
-		if (this.version.Contains("special"))
+		if (this.version.Contains("special") || this.consoleVersion)
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(false);
@@ -3398,12 +3452,14 @@ public class GameController : MonoBehaviour
 	{
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		Agent component = gameObject.GetComponent<Agent>();
+		component.dirtyObject = true;
 		component.name = "DummyAgent";
 		int num = 10;
 		for (int i = 0; i < num; i++)
 		{
 			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 			Agent component2 = gameObject2.GetComponent<Agent>();
+			component2.dirtyObject = true;
 			this.backupAgent0.Add(component2);
 			component2.name = "BackupAgent0_" + i;
 			component2.SetupSpecialInvDatabase();
@@ -3412,21 +3468,25 @@ public class GameController : MonoBehaviour
 		}
 		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent1 = gameObject3.GetComponent<Agent>();
+		this.backupAgent1.dirtyObject = true;
 		this.backupAgent1.name = "BackupAgent1";
 		this.backupAgent1.SetupSpecialInvDatabase();
 		this.backupAgent1.isBackup = true;
 		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent2 = gameObject4.GetComponent<Agent>();
+		this.backupAgent2.dirtyObject = true;
 		this.backupAgent2.name = "BackupAgent2";
 		this.backupAgent2.SetupSpecialInvDatabase();
 		this.backupAgent2.isBackup = true;
 		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent3 = gameObject5.GetComponent<Agent>();
+		this.backupAgent3.dirtyObject = true;
 		this.backupAgent3.name = "BackupAgent3";
 		this.backupAgent3.SetupSpecialInvDatabase();
 		this.backupAgent3.isBackup = true;
 		GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent4 = gameObject6.GetComponent<Agent>();
+		this.backupAgent4.dirtyObject = true;
 		this.backupAgent4.name = "BackupAgent4";
 		this.backupAgent4.SetupSpecialInvDatabase();
 		this.backupAgent4.isBackup = true;
@@ -3532,9 +3592,9 @@ public class GameController : MonoBehaviour
 		if (this.inviteLobby != CSteamID.Nil)
 		{
 			this.gettingInvitedToGame = true;
-			this.sessionDataBig.inviteLobby = this.inviteLobby;
-			string lobbyData = SteamMatchmaking.GetLobbyData(this.sessionDataBig.inviteLobby, "password");
-			string lobbyData2 = SteamMatchmaking.GetLobbyData(this.sessionDataBig.inviteLobby, "version");
+			this.sessionDataBig.inviteLobby = this.inviteLobby.m_SteamID;
+			string lobbyData = this.steamGog.GetLobbyData(this.sessionDataBig.inviteLobby, "password");
+			string lobbyData2 = this.steamGog.GetLobbyData(this.sessionDataBig.inviteLobby, "version");
 			Debug.Log("Pass: " + lobbyData);
 			Debug.Log("Version: " + lobbyData2);
 			this.loadLevel.QuitToMainMenu("InvitedToMatch");

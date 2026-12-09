@@ -43,6 +43,9 @@
     <Reference Include="cInput">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\cInput.dll</HintPath>
     </Reference>
+    <Reference Include="GalaxyCSharp">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\GalaxyCSharp.dll</HintPath>
+    </Reference>
     <Reference Include="NATTraversalForUNET">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\NATTraversalForUNET.dll</HintPath>
     </Reference>
@@ -211,6 +214,7 @@
     <Compile Include="Color32Light.cs" />
     <Compile Include="Combat.cs" />
     <Compile Include="Computer.cs" />
+    <Compile Include="ConfigSaveData.cs" />
     <Compile Include="ConsoleFunctions.cs" />
     <Compile Include="Consts.cs" />
     <Compile Include="ControllerScheme.cs" />
@@ -348,6 +352,7 @@
     <Compile Include="G2USample\SampleLocalizationRow.cs" />
     <Compile Include="G2USample\SampleMessageBubble.cs" />
     <Compile Include="G2USample\SampleSpawnPoint.cs" />
+    <Compile Include="GalaxyManager.cs" />
     <Compile Include="GameController.cs" />
     <Compile Include="GameResources.cs" />
     <Compile Include="Gas.cs" />
@@ -724,6 +729,7 @@
     <Compile Include="Safe.cs" />
     <Compile Include="SatelliteDish.cs" />
     <Compile Include="SaveCharacterData.cs" />
+    <Compile Include="SaveConfigs.cs" />
     <Compile Include="SaveGame.cs" />
     <Compile Include="SaveGameData.cs" />
     <Compile Include="SaveLoad.cs" />

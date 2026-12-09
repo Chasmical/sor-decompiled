@@ -23,6 +23,7 @@ public class Generator : ObjectReal
 		this.customShadow = true;
 		base.fireProof = true;
 		this.electronic = true;
+		this.canExplosiveStimulate = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.animates = true;
 		if (this.gc.levelType == "HomeBase")
