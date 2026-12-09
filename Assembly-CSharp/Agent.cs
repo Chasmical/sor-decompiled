@@ -275,7 +275,7 @@ public class Agent : PlayfieldObject
 
 	public bool sleepKnockedOut;
 
-	public bool localKnockedOut;
+	public bool knockedOutLocal;
 
 	public bool resurrect;
 
@@ -600,6 +600,10 @@ public class Agent : PlayfieldObject
 	public bool noRandomPeopleAligned;
 
 	public bool usedAlarmButton;
+
+	public bool fellInHoleLocal;
+
+	public bool trippedLocal;
 
 	public int stunLocked;
 
@@ -1470,14 +1474,16 @@ public class Agent : PlayfieldObject
 		this.agentOriginalName = string.Empty;
 		this.dead = false;
 		this.knockedOut = false;
-		this.localKnockedOut = false;
+		this.knockedOutLocal = false;
 		this.sleeping = false;
 		this.tripped = false;
+		this.trippedLocal = false;
 		this.jumped = false;
 		this.slippedOnBananaPeel = false;
 		this.dancing = false;
 		this.arrested = false;
 		this.fellInHole = false;
+		this.fellInHoleLocal = false;
 		this.ghost = false;
 		this.frozen = false;
 		this.zombified = false;
@@ -2154,14 +2160,7 @@ public class Agent : PlayfieldObject
 		this.wasOnCamera = true;
 		if (!this.objectAgent)
 		{
-			if (this.gc.sessionDataBig.challenges.Contains("RogueVision"))
-			{
-				this.agentHitboxScript.shadowGO.SetActive(false);
-			}
-			else
-			{
-				this.agentHitboxScript.shadowGO.SetActive(true);
-			}
+			this.agentHitboxScript.shadowGO.SetActive(true);
 			if (this.rogueVisionInvisible)
 			{
 				this.rogueVisionInvisible = false;
@@ -2395,7 +2394,7 @@ public class Agent : PlayfieldObject
 						Debug.LogError("Agent Initialization Error 3");
 					}
 				}
-				if (this.dead && !this.teleporting && !this.fellInHole)
+				if (this.dead && !this.teleporting && !this.FellInHole())
 				{
 					this.bulletsCanPass = true;
 				}
@@ -2720,7 +2719,7 @@ public class Agent : PlayfieldObject
 			this.agentHealthBar.ChangeHealth();
 			base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
 		}
-		if (this.knockedOut && !this.arrested && !this.disappeared)
+		if (this.KnockedOut() && !this.arrested && !this.disappeared)
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this, "DizzyStars");
 		}
@@ -6942,7 +6941,7 @@ public class Agent : PlayfieldObject
 			this.playerIndicator.lerpAmount = this.playerIndicator.standardLerp;
 			if (this.gc.multiplayerMode)
 			{
-				if (this.ghost || this.knockedOut)
+				if (this.ghost || this.KnockedOut())
 				{
 					this.playerIndicator.myText.text = this.gc.nameDB.GetName("PlayerMultRevive", "Interface");
 				}
@@ -6951,7 +6950,7 @@ public class Agent : PlayfieldObject
 			{
 				if (this.isPlayer == 1)
 				{
-					if (this.ghost || this.knockedOut)
+					if (this.ghost || this.KnockedOut())
 					{
 						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player2Revive", "Interface");
 					}
@@ -6960,7 +6959,7 @@ public class Agent : PlayfieldObject
 						this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1", "Interface");
 					}
 				}
-				else if (this.ghost || this.knockedOut)
+				else if (this.ghost || this.KnockedOut())
 				{
 					this.playerIndicator.myText.text = this.gc.nameDB.GetName("Player1Revive", "Interface");
 				}
@@ -6971,7 +6970,7 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.gc.fourPlayerMode)
 			{
-				if (this.ghost || this.knockedOut)
+				if (this.ghost || this.KnockedOut())
 				{
 					this.playerIndicator.myText.text = this.gc.nameDB.GetName("PlayerMultRevive", "Interface");
 				}
@@ -7578,6 +7577,7 @@ public class Agent : PlayfieldObject
 		this.UnJump();
 		this.SetOverHole(false);
 		this.fellInHole = false;
+		this.fellInHoleLocal = false;
 		this.overWall = false;
 	}
 
@@ -8173,7 +8173,7 @@ public class Agent : PlayfieldObject
 				for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
 				{
 					Quest quest2 = this.gc.quests.mainQuestList[l];
-					if (quest2.questGiver == null && quest2.questStatus != "Done" && quest2.questStatus != "Failed")
+					if (quest2 != null && quest2.questGiver == null && quest2.questStatus != "Done" && quest2.questStatus != "Failed")
 					{
 						flag2 = true;
 					}
@@ -8182,21 +8182,27 @@ public class Agent : PlayfieldObject
 				{
 					for (int m = 0; m < this.gc.quests.mainQuestList.Count; m++)
 					{
-						Quest quest3 = this.gc.quests.mainQuestList[this.teleportQuestNum];
-						if (quest3.discovered && quest3.questStatus != "Done" && quest3.questStatus != "Failed")
+						try
 						{
-							quest = quest3;
+							Quest quest3 = this.gc.quests.mainQuestList[this.teleportQuestNum];
+							if (quest3.discovered && quest3.questStatus != "Done" && quest3.questStatus != "Failed")
+							{
+								quest = quest3;
+								this.teleportQuestNum++;
+								if (this.teleportQuestNum == this.gc.quests.mainQuestList.Count)
+								{
+									this.teleportQuestNum = 0;
+								}
+								break;
+							}
 							this.teleportQuestNum++;
 							if (this.teleportQuestNum == this.gc.quests.mainQuestList.Count)
 							{
 								this.teleportQuestNum = 0;
 							}
-							break;
 						}
-						this.teleportQuestNum++;
-						if (this.teleportQuestNum == this.gc.quests.mainQuestList.Count)
+						catch
 						{
-							this.teleportQuestNum = 0;
 						}
 					}
 				}
@@ -8703,13 +8709,14 @@ public class Agent : PlayfieldObject
 
 	public void Trip(Item causerObject)
 	{
-		if (!this.tripped && this.agentHitboxScript.wholeBodyMode == 0)
+		if (!this.Tripped() && this.agentHitboxScript.wholeBodyMode == 0)
 		{
 			this.agentHitboxScript.MustRefresh();
 			this.statusEffects.ExitBox(false);
 			this.agentHitboxScript.wholeBodyMode = 2;
 			this.movement.StopChargingForward();
 			this.tripped = true;
+			this.trippedLocal = true;
 			this.wholeBody.damagerItem = causerObject;
 			if (this.isPlayer > 0)
 			{
@@ -8727,9 +8734,10 @@ public class Agent : PlayfieldObject
 
 	public void UnTrip()
 	{
-		if (this.tripped)
+		if (this.Tripped())
 		{
 			this.tripped = false;
+			this.trippedLocal = false;
 		}
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
@@ -8964,7 +8972,7 @@ public class Agent : PlayfieldObject
 			{
 				this.gc.agentFixedUpdateList.Remove(this);
 			}
-			if (!this.dead || this.teleporting || this.fellInHole)
+			if (!this.dead || this.teleporting || this.FellInHole())
 			{
 				if (!this.frozen)
 				{
@@ -9717,6 +9725,33 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public bool KnockedOut()
+	{
+		if (!this.gc.serverPlayer && this.localPlayer)
+		{
+			return this.knockedOutLocal;
+		}
+		return this.knockedOut;
+	}
+
+	public bool Tripped()
+	{
+		if (!this.gc.serverPlayer && this.localPlayer)
+		{
+			return this.trippedLocal;
+		}
+		return this.tripped;
+	}
+
+	public bool FellInHole()
+	{
+		if (!this.gc.serverPlayer && this.localPlayer)
+		{
+			return this.fellInHoleLocal;
+		}
+		return this.fellInHole;
+	}
+
 	public IEnumerator AgentFell(Hole myHole, TrapDoor trapDoor)
 	{
 		bool canTakeHealth = true;
@@ -9752,6 +9787,7 @@ public class Agent : PlayfieldObject
 			{
 				this.SetOverHole(false);
 				this.fellInHole = false;
+				this.fellInHoleLocal = false;
 			}
 			if (this.health > 0f && !this.gc.mainGUI.questNotification.gameIsOver)
 			{
@@ -9781,6 +9817,7 @@ public class Agent : PlayfieldObject
 				this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 				this.SetOverHole(false);
 				this.fellInHole = false;
+				this.fellInHoleLocal = false;
 				try
 				{
 					if (trapDoor != null && myHole != null)
@@ -10700,7 +10737,7 @@ public class Agent : PlayfieldObject
 			TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.32f, 0f));
 			TileData tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x - 0.32f, this.curPosLateUpdate.y, 0f));
 			TileData tileData3 = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x + 0.32f, this.curPosLateUpdate.y, 0f));
-			if (flag2 && !this.jumped && !this.tripped)
+			if (flag2 && !this.jumped && !this.Tripped())
 			{
 				tileData = this.gc.tileInfo.GetTileData(new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.48f, 0f));
 				if (!tileData.water)
@@ -10752,7 +10789,7 @@ public class Agent : PlayfieldObject
 					}
 				}
 			}
-			else if (!this.jumped && !this.tripped)
+			else if (!this.jumped && !this.Tripped())
 			{
 				if (tileData.water)
 				{

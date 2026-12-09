@@ -46,14 +46,17 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -76,14 +79,17 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -107,10 +113,12 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -162,7 +170,7 @@ public class ItemFunctions
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
 				Agent agent4 = this.gc.agentList[j];
-				if (agent4.dead && !agent4.disappeared && !agent4.fellInHole && !agent4.fakeDead)
+				if (agent4.dead && !agent4.disappeared && !agent4.FellInHole() && !agent4.fakeDead)
 				{
 					float num6 = Vector2.Distance(agent.tr.position, agent4.tr.position);
 					if (num6 < 0.64f && num6 < num5)
@@ -273,6 +281,7 @@ public class ItemFunctions
 				if (!flag)
 				{
 					agent.SayDialogue("CantUseCigaretteLighter");
+					this.gc.audioHandler.Play(agent, "CantDo");
 				}
 			}
 			break;
@@ -288,6 +297,7 @@ public class ItemFunctions
 			else
 			{
 				agent.SayDialogue("CigaretteNeedLighter");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			break;
 		case "Cocaine":
@@ -319,10 +329,11 @@ public class ItemFunctions
 			this.UseItemAnim(item, agent);
 			break;
 		case "CyanidePill":
-			item.database.SubtractFromItemCount(item, 1);
-			agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent);
-			this.gc.audioHandler.Play(agent, "UseFood");
-			this.UseItemAnim(item, agent);
+			agent.SayDialogue("WontEatCyanide");
+			if (agent.isPlayer != 0 && agent.localPlayer)
+			{
+				this.gc.audioHandler.Play(agent, "CantDo");
+			}
 			break;
 		case "Depossessor":
 			if (!agent.possessing)
@@ -352,10 +363,12 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth2");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -394,14 +407,17 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -420,14 +436,17 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -502,14 +521,17 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{
@@ -844,6 +866,7 @@ public class ItemFunctions
 			if (!flag4 && !flag5)
 			{
 				agent.SayDialogue("CantRemoveSlaveHelmet");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			break;
 		}
@@ -958,10 +981,12 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else if (agent.health == agent.healthMax)
 			{
 				agent.SayDialogue("HealthFullCantUseItem");
+				this.gc.audioHandler.Play(agent, "CantDo");
 			}
 			else
 			{

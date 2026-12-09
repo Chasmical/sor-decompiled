@@ -660,16 +660,26 @@ public class Relationships : MonoBehaviour
 				else
 				{
 					flag2 = false;
-					if (this.agent != this.gc.backupAgent1 && this.agent != this.gc.backupAgent2 && this.agent != this.gc.backupAgent3 && this.agent != this.gc.backupAgent4 && this.agent != agent && !agent2.finishedLevel && !agent2.finishedLevelImmediate && !agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("NoPossessHate"))
+					if (this.agent != this.gc.backupAgent1 && this.agent != this.gc.backupAgent2 && this.agent != this.gc.backupAgent3 && this.agent != this.gc.backupAgent4 && this.agent != agent && !agent2.finishedLevel && !agent2.finishedLevelImmediate && !agent2.oma.superSpecialAbility)
 					{
 						bool flag3 = false;
 						if (Vector2.Distance(this.agent.tr.position, agent2.tr.position) < this.agent.LOSRange / agent2.hardToSeeFromDistance && this.agent.movement.HasLOSPosition360(agent2.tr.position))
 						{
 							flag3 = true;
-							this.agent.relationships.SetRel(agent2, "Hateful");
-							this.agent.relationships.AddRelHate(agent2, 5);
-							agent2.relationships.SetRel(this.agent, "Hateful");
-							agent2.relationships.AddRelHate(this.agent, 5);
+							if (!agent2.statusEffects.hasTrait("NoPossessHate") && !otherAgent.statusEffects.hasTrait("NoPossessHate"))
+							{
+								this.agent.relationships.SetRel(agent2, "Hateful");
+								this.agent.relationships.AddRelHate(agent2, 5);
+								agent2.relationships.SetRel(this.agent, "Hateful");
+								agent2.relationships.AddRelHate(this.agent, 5);
+							}
+							else
+							{
+								this.agent.relationships.SetRel(agent2, "Neutral");
+								this.agent.relationships.SetRelHate(agent2, 0);
+								agent2.relationships.SetRel(this.agent, "Neutral");
+								agent2.relationships.SetRelHate(this.agent, 0);
+							}
 						}
 						if (!flag3)
 						{
@@ -1172,7 +1182,7 @@ public class Relationships : MonoBehaviour
 		{
 			rel.didAnger = true;
 			this.gc.stats.AddToStat(otherAgent, "Angered", 1);
-			if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.isPlayer == 0 && otherAgent.isPlayer != 0 && !this.agent.knockedOut && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
+			if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.isPlayer == 0 && otherAgent.isPlayer != 0 && !this.agent.KnockedOut() && this.agent.startingChunkReal.finalQuest.questType != string.Empty)
 			{
 				this.agent.startingChunkReal.finalQuest.angeredOnQuest[otherAgent.isPlayer] = true;
 			}

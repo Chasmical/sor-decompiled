@@ -2681,11 +2681,6 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				flag3 = true;
 				break;
-			case "SwitchCharacter":
-				text = "MenuMove";
-				flag2 = true;
-				flag3 = true;
-				break;
 			case "QuestComplete":
 				flag2 = true;
 				flag3 = true;

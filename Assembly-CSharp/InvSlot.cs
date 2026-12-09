@@ -659,7 +659,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						}
 						else if (this.characterSelectType != string.Empty && this.characterSelectType != null)
 						{
-							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						}
 					}
 				}

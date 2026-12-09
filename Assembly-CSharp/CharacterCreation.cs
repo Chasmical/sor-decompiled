@@ -2345,7 +2345,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void CloseCharacterCreation()
 	{
-		this.gc.mainGUI.curSelectedChild = 0;
+		this.agent.mainGUI.curSelectedChild = 0;
 		this.curSelectedChildAbilities = 0;
 		this.curSelectedChildTraits = 0;
 		this.curSelectedChildItems = 0;
@@ -4375,7 +4375,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.agent.controllerType == "Gamepad")
 		{
-			this.gc.mainGUI.curSelectedChild = 0;
+			this.agent.mainGUI.curSelectedChild = 0;
 			if (this.selectedSpace == "Abilities")
 			{
 				this.curSelectedChildAbilities = 0;

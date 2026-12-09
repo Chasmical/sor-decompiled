@@ -112,7 +112,7 @@ public class InteractionHelper : MonoBehaviour
 	private void EnterDetails(Collider2D other)
 	{
 		this.EnterRange(other.gameObject);
-		if (this.agent.isPlayer > 0 && !this.agent.dead && this.TriggerList.Count > 0 && !this.agent.ghost && !this.agent.chargingForward && !this.agent.frozen && !this.agent.disappeared && this.agent.challengedToFight == 0)
+		if (this.agent.isPlayer > 0 && !this.agent.dead && this.TriggerList.Count > 0 && !this.agent.ghost && !this.agent.chargingForward && !this.agent.frozen && !this.agent.disappeared && this.agent.challengedToFight == 0 && this.gc.loadComplete)
 		{
 			this.closestObject = null;
 			this.closestItem = null;

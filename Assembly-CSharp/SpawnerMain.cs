@@ -5260,7 +5260,7 @@ public class SpawnerMain : MonoBehaviour
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if ((agent.invisible && !agent.knockedOut && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep"))
+			if ((agent.invisible && !agent.KnockedOut() && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep" && myIndicator != "StartBattle"))
 			{
 				flag = false;
 			}

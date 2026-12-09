@@ -2084,6 +2084,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 		}
 		this.curSelectedChild = 0;
+		if (this.gc.mainGUI2 != null)
+		{
+			this.gc.mainGUI2.curSelectedChild = 0;
+		}
+		if (this.gc.mainGUI3 != null)
+		{
+			this.gc.mainGUI3.curSelectedChild = 0;
+		}
+		if (this.gc.mainGUI4 != null)
+		{
+			this.gc.mainGUI4.curSelectedChild = 0;
+		}
 		if (this.gc.playerAgent.controllerType != "Keyboard")
 		{
 			this.characterSelectScript.acceptButton.SetActive(false);
@@ -2697,6 +2709,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 		}
 		this.curSelectedChild = 0;
+		if (this.gc.mainGUI2 != null)
+		{
+			this.gc.mainGUI2.curSelectedChild = 0;
+		}
+		if (this.gc.mainGUI3 != null)
+		{
+			this.gc.mainGUI3.curSelectedChild = 0;
+		}
+		if (this.gc.mainGUI4 != null)
+		{
+			this.gc.mainGUI4.curSelectedChild = 0;
+		}
 		base.StartCoroutine(this.ShowInterfaceAnim("DialogueBox"));
 		this.HideExtraInfoAndMinimap();
 	}
@@ -4094,7 +4118,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						}
 						else
 						{
-							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						}
 					}
 					if (this.agent.isPlayer == 1)
@@ -4262,7 +4286,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						num9 += 10;
 					}
-					this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+					this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 					num2 = num9 + 8;
 					if (num2 > 110)
 					{

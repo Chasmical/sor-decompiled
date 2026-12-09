@@ -407,10 +407,11 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.bulletsCanPass = false;
 		this.agent.meleeCanPass = false;
 		this.agent.FindSpeed();
-		if (this.agent.fellInHole)
+		if (this.agent.FellInHole())
 		{
 			this.agent.SetOverHole(false);
 			this.agent.fellInHole = false;
+			this.agent.fellInHoleLocal = false;
 			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 		}
 		this.agent.cantShowHealthBar = 1f;
@@ -434,6 +435,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.playerIdentifier.SetActive(true);
 		this.agent.interactionHelper.gameObject.SetActive(true);
 		this.agent.knockedOut = false;
+		this.agent.knockedOutLocal = false;
 		this.gc.tileInfo.DirtyWalls();
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
 		this.agent.StartCoroutine(this.agent.JustSpawnedFourPlayer());

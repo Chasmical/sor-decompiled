@@ -7591,7 +7591,7 @@ public class Quests : MonoBehaviour
 			{
 				Agent agent27 = (Agent)playfieldObject;
 				bool flag15 = false;
-				if (agent27.prisoner == 0 || agent27.dead)
+				if (agent27.prisoner == 0 || agent27.dead || agent27.zombified)
 				{
 					flag15 = true;
 				}

@@ -3076,7 +3076,7 @@ public class InvDatabase : MonoBehaviour
 			if (myItem.invItemCount > 1)
 			{
 				yield return new WaitForSeconds(1f);
-				if (!this.agent.dead && !this.agent.fellInHole && !this.agent.teleporting && !this.agent.knockedOut && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
+				if (!this.agent.dead && !this.agent.FellInHole() && !this.agent.teleporting && !this.agent.KnockedOut() && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
 				{
 					this.gc.mainGUI.invInterface.DirtySlots();
 					myItem.invItemCount--;

@@ -2099,7 +2099,7 @@ public class AgentHitbox : MonoBehaviour
 		int num3 = this.wholeBodyMode;
 		if (this.agent.dead)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.tripped || this.agent.oma.sittingDir != 0)))
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.Tripped() || this.agent.oma.sittingDir != 0)))
 			{
 				this.headAnim.gameObject.SetActive(false);
 				this.bodyAnim.gameObject.SetActive(false);
@@ -2113,6 +2113,7 @@ public class AgentHitbox : MonoBehaviour
 				this.SetWBSprites();
 				this.agent.dancing = false;
 				this.agent.tripped = false;
+				this.agent.trippedLocal = false;
 				this.agent.oma.sittingDir = 0;
 				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
 				{
@@ -2122,7 +2123,7 @@ public class AgentHitbox : MonoBehaviour
 				{
 					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
-				if (this.agent.fellInHole)
+				if (this.agent.FellInHole())
 				{
 					if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 					{
@@ -2139,7 +2140,7 @@ public class AgentHitbox : MonoBehaviour
 				else if (this.agent.arrested)
 				{
 					this.wholeBodyAnim.speed = 1f;
-					if (this.agent.knockedOut)
+					if (this.agent.KnockedOut())
 					{
 						this.PlayWholeBodyAnim("ArrestedJump");
 					}
@@ -2215,7 +2216,7 @@ public class AgentHitbox : MonoBehaviour
 				this.PlayWholeBodyAnim("Sit-" + text);
 			}
 		}
-		else if (this.agent.tripped)
+		else if (this.agent.Tripped())
 		{
 			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.oma.sittingDir != 0)))
 			{
@@ -2242,7 +2243,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.dancing && this.agent.objectMult.gettingBitByAgent == null)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.tripped))
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.Tripped()))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -2256,7 +2257,7 @@ public class AgentHitbox : MonoBehaviour
 				this.PlayWholeBodyAnim("Dance");
 			}
 		}
-		else if (this.agent.fellInHole)
+		else if (this.agent.FellInHole())
 		{
 			if (this.wholeBodyMode != 1)
 			{
@@ -2753,7 +2754,7 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			}
-			else if (this.agent.knockedOut)
+			else if (this.agent.KnockedOut())
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesNarrowE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
@@ -2983,15 +2984,15 @@ public class AgentHitbox : MonoBehaviour
 			this.heldItemWB.transform.localPosition = new Vector3(0.08f, -0.16f, this.heldItemWB.transform.localPosition.z);
 			this.heldItemWB.transform.localRotation = Quaternion.Euler(0f, 0f, 225f);
 		}
-		if (this.agent.arrested && this.agent.knockedOut && !this.eyesWBGO.activeSelf)
+		if (this.agent.arrested && this.agent.KnockedOut() && !this.eyesWBGO.activeSelf)
 		{
 			this.eyesWBGO.SetActive(true);
 		}
-		else if ((this.agent.sleeping || this.agent.knockedOut) && this.eyesWBGO.activeSelf && !this.agent.arrested)
+		else if ((this.agent.sleeping || this.agent.KnockedOut()) && this.eyesWBGO.activeSelf && !this.agent.arrested)
 		{
 			this.eyesWBGO.SetActive(false);
 		}
-		else if (!this.agent.sleeping && !this.agent.knockedOut && !this.eyesWBGO.activeSelf)
+		else if (!this.agent.sleeping && !this.agent.KnockedOut() && !this.eyesWBGO.activeSelf)
 		{
 			this.eyesWBGO.SetActive(true);
 		}

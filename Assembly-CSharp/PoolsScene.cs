@@ -1349,10 +1349,11 @@ public class PoolsScene : MonoBehaviour
 			myAgent.bulletsCanPass = false;
 			myAgent.meleeCanPass = false;
 			myAgent.FindSpeed();
-			if (myAgent.fellInHole)
+			if (myAgent.FellInHole())
 			{
 				myAgent.SetOverHole(false);
 				myAgent.fellInHole = false;
+				myAgent.fellInHoleLocal = false;
 				myAgent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 			}
 			if (myAgent.lightReal != null)

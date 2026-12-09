@@ -449,10 +449,7 @@ public class MeleeHitbox : MonoBehaviour
 			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp))
 			{
 				otherAgent.knockedOut = true;
-				if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
-				{
-					otherAgent.localKnockedOut = true;
-				}
+				otherAgent.knockedOutLocal = true;
 				if (this.gc.serverPlayer)
 				{
 					this.gc.tileInfo.DirtyWalls();

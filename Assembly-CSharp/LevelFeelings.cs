@@ -853,7 +853,7 @@ public class LevelFeelings : MonoBehaviour
 						opponentsNearElevator++;
 					}
 				}
-				if (agent.dead && !agent.fellInHole && !agent.disappeared && !this.gc.tileInfo.IsIndoors(agent.curPosition, false))
+				if (agent.dead && !agent.FellInHole() && !agent.disappeared && !this.gc.tileInfo.IsIndoors(agent.curPosition, false))
 				{
 					deadList++;
 				}
@@ -1023,7 +1023,7 @@ public class LevelFeelings : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (!agent.dead && !agent.ghost && !agent.disappeared && !agent.teleporting && !agent.finishedLevel && !agent.reachedExit && !agent.fellInHole && !agent.fakeDead && !agent.objectAgent && (!agent.oma.hidden || agent.isPlayer != 0))
+				if (!agent.dead && !agent.ghost && !agent.disappeared && !agent.teleporting && !agent.finishedLevel && !agent.reachedExit && !agent.FellInHole() && !agent.fakeDead && !agent.objectAgent && (!agent.oma.hidden || agent.isPlayer != 0))
 				{
 					string text = string.Empty;
 					if (agent.isPlayer == 0)

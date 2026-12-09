@@ -475,7 +475,7 @@ public class AgentInteractions
 			this.AddButton("ReviveTakeHealth");
 			this.AddButton("Revive", agent.determineMoneyCost("Revive"));
 		}
-		else if (agent.isPlayer <= 0 || !agent.knockedOut || interactingAgent.ghost)
+		else if (agent.isPlayer <= 0 || !agent.KnockedOut() || interactingAgent.ghost)
 		{
 			if (agent.isPlayer <= 0)
 			{
@@ -5321,6 +5321,7 @@ public class AgentInteractions
 			if (!agent.statusEffects.hasStatusEffect("Invincible"))
 			{
 				agent.knockedOut = true;
+				agent.knockedOutLocal = true;
 				agent.arrested = true;
 				agent.gc.tileInfo.DirtyWalls();
 				agent.lastHitByAgent = agent.gettingArrestedByAgent;

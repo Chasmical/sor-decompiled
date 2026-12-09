@@ -255,7 +255,7 @@ public class Hole : PlayfieldObject
 					return;
 				}
 				component.SetOverHole(true);
-				if ((component.rb.velocity.magnitude < 8f || !component.bouncy) && !component.ghost && !component.fellInHole && !component.jumped && (component.agentSpriteTransform.localScale.x <= 1f || !this.smallHole))
+				if ((component.rb.velocity.magnitude < 8f || !component.bouncy) && !component.ghost && !component.FellInHole() && !component.jumped && (component.agentSpriteTransform.localScale.x <= 1f || !this.smallHole))
 				{
 					if (component.isPlayer > 0 && component.localPlayer)
 					{
@@ -286,6 +286,7 @@ public class Hole : PlayfieldObject
 					this.gc.audioHandler.Play(component, "FallInHole");
 					component.Say(string.Empty);
 					component.fellInHole = true;
+					component.fellInHoleLocal = true;
 					component.UnTrip();
 					component.UnJump();
 					if (component.isPlayer > 0 && component.localPlayer)
@@ -396,7 +397,7 @@ public class Hole : PlayfieldObject
 		if (myObject.CompareTag("Agent"))
 		{
 			Agent component = myObject.GetComponent<Agent>();
-			if (!component.fellInHole)
+			if (!component.FellInHole())
 			{
 				component.SetOverHole(false);
 				TileData tileData = this.gc.tileInfo.GetTileData(component.tr.position);

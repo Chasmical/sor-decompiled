@@ -206,10 +206,15 @@ public class Gun : MonoBehaviour
 
 	private Bullet spawnBullet(bulletStatus bulletType, InvItem myWeapon, bool specialAbility)
 	{
-		return this.spawnBullet(bulletType, myWeapon, -1, specialAbility);
+		return this.spawnBullet(bulletType, myWeapon, -1, specialAbility, string.Empty);
 	}
 
 	public Bullet spawnBullet(bulletStatus bulletType, InvItem myWeapon, int bulletNetID, bool specialAbility)
+	{
+		return this.spawnBullet(bulletType, myWeapon, bulletNetID, specialAbility, string.Empty);
+	}
+
+	public Bullet spawnBullet(bulletStatus bulletType, InvItem myWeapon, int bulletNetID, bool specialAbility, string myStatusEffect)
 	{
 		int num;
 		if (bulletType != bulletStatus.Shotgun)
@@ -257,6 +262,7 @@ public class Gun : MonoBehaviour
 				bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, bulletNetID);
 			}
 			bullet.gun = myWeapon;
+			bullet.statusEffect = myStatusEffect;
 			int num5 = 0;
 			if (myWeapon != null)
 			{
@@ -737,10 +743,15 @@ public class Gun : MonoBehaviour
 
 	public void Shoot(bool specialAbility, bool silenced)
 	{
-		this.Shoot(specialAbility, silenced, -1);
+		this.Shoot(specialAbility, silenced, -1, string.Empty);
 	}
 
 	public void Shoot(bool specialAbility, bool silenced, int bulletNetID)
+	{
+		this.Shoot(specialAbility, silenced, bulletNetID, string.Empty);
+	}
+
+	public void Shoot(bool specialAbility, bool silenced, int bulletNetID, string bulletStatusEffect)
 	{
 		if (this.gc.testMe2 && this.agent.isPlayer == 0)
 		{
@@ -1160,9 +1171,13 @@ public class Gun : MonoBehaviour
 				break;
 			case "WaterPistol":
 			{
-				Bullet bullet6 = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false);
+				string text = invItem.contents[0];
+				if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
+				{
+					text = bulletStatusEffect;
+				}
+				Bullet bullet6 = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false, text);
 				bullet = bullet6;
-				bullet6.statusEffect = invItem.contents[0];
 				if (this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");

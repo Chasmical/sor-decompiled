@@ -43,6 +43,7 @@ public class WholeBody : MonoBehaviour
 	public void GetUpFromGround()
 	{
 		this.agent.tripped = false;
+		this.agent.trippedLocal = false;
 		this.agent.justGotUp = true;
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{

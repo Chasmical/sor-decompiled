@@ -6638,19 +6638,32 @@ public class LoadLevel : MonoBehaviour
 			yield return null;
 		}
 		while (!this.gc.loadComplete && !this.gc.challenges.Contains("RogueVision"));
-		if (this.gc.challenges.Contains("RogueVision") && this.gc.levelType != "HomeBase" && this.gc.lightingType == "Full")
+		if (this.gc.challenges.Contains("RogueVision") && this.gc.lightingType == "Full")
 		{
-			SpriteRenderer component = GameObject.Find("Ambient").GetComponent<SpriteRenderer>();
-			component.color = new Color(component.color.r, component.color.g, component.color.b, 0.5f);
+			if (this.gc.levelType != "HomeBase")
+			{
+				SpriteRenderer component = GameObject.Find("Ambient").GetComponent<SpriteRenderer>();
+				component.color = new Color(component.color.r, component.color.g, component.color.b, 0.5f);
+			}
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				if (this.gc.playerAgentList[i].localPlayer)
 				{
-					this.gc.playerAgentList[i].rogueLight.gameObject.SetActive(true);
+					if (this.gc.levelType == "HomeBase")
+					{
+						this.gc.playerAgentList[i].rogueLight.gameObject.SetActive(false);
+					}
+					else
+					{
+						this.gc.playerAgentList[i].rogueLight.gameObject.SetActive(true);
+					}
 				}
 			}
-			this.originalLightingRendererColor = RenderSettings.ambientLight;
-			this.originalLightingAmbientColor = GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color;
+			if (this.gc.levelType != "HomeBase")
+			{
+				this.originalLightingRendererColor = RenderSettings.ambientLight;
+				this.originalLightingAmbientColor = GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color;
+			}
 		}
 		yield break;
 	}

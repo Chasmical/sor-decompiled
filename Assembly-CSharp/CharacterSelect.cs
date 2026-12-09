@@ -2569,7 +2569,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			int num = 0;
 			GameObject gameObject = null;
-			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+			this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 			string text = this.curSelected[curPlayer.isPlayer - 1];
 			if (text == "Cop2")
 			{
@@ -2656,7 +2656,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			int num = 0;
 			GameObject gameObject = null;
-			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+			this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 			string text = this.curSelected[curPlayer.isPlayer - 1];
 			if (text == "Cop2")
 			{
@@ -2736,7 +2736,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			int num = 0;
 			GameObject gameObject = null;
-			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+			this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 			string text = this.curSelected[curPlayer.isPlayer - 1];
 			if (text == "Cop2")
 			{
@@ -2880,7 +2880,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			int num = 0;
 			GameObject gameObject = null;
-			this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+			this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 			string text = this.curSelected[curPlayer.isPlayer - 1];
 			if (text == "Cop2")
 			{
@@ -3979,7 +3979,7 @@ public class CharacterSelect : MonoBehaviour
 					if (this.unlocked[num3] && this.slotAgent[num3].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[0])
 					{
 						flag4 = true;
-						this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+						this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 						this.slotAgentAnimator[0].Play("SlotAgentUp", 0, 0f);
 						this.SetupSlotAgent(48, this.slotAgent[num3].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent);
 						this.gc.playerAgent.mainGUI.curSelected = this.selectedInvSlot[0].GetComponent<Selectable>();
@@ -4090,7 +4090,7 @@ public class CharacterSelect : MonoBehaviour
 						if (this.unlocked[num6] && this.slotAgent[num6].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[1])
 						{
 							flag7 = true;
-							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 							this.slotAgentAnimator[1].Play("SlotAgentUp", 0, 0f);
 							this.SetupSlotAgent(48, this.slotAgent[num6].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent2);
 							this.gc.playerAgent2.mainGUI.curSelected = this.selectedInvSlot[1].GetComponent<Selectable>();
@@ -4202,7 +4202,7 @@ public class CharacterSelect : MonoBehaviour
 						if (this.unlocked[num9] && this.slotAgent[num9].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[2])
 						{
 							flag10 = true;
-							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 							this.slotAgentAnimator[2].Play("SlotAgentUp", 0, 0f);
 							this.SetupSlotAgent(48, this.slotAgent[num9].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent3);
 							this.gc.playerAgent3.mainGUI.curSelected = this.selectedInvSlot[2].GetComponent<Selectable>();
@@ -4314,7 +4314,7 @@ public class CharacterSelect : MonoBehaviour
 						if (this.unlocked[num12] && this.slotAgent[num12].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[3])
 						{
 							flag13 = true;
-							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+							this.gc.audioHandler.PlayMust(this.agent, "MenuMove");
 							this.slotAgentAnimator[3].Play("SlotAgentUp", 0, 0f);
 							this.SetupSlotAgent(48, this.slotAgent[num12].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent4);
 							this.gc.playerAgent4.mainGUI.curSelected = this.selectedInvSlot[3].GetComponent<Selectable>();

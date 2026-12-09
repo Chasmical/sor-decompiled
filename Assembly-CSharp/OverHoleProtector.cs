@@ -39,7 +39,7 @@ public class OverHoleProtector : MonoBehaviour
 		if (myObject.CompareTag("Agent"))
 		{
 			Agent component = myObject.GetComponent<Agent>();
-			if (!component.fellInHole)
+			if (!component.FellInHole())
 			{
 				component.SetOverHole(false);
 			}

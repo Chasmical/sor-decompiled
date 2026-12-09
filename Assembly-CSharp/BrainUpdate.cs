@@ -601,7 +601,7 @@ public class BrainUpdate : MonoBehaviour
 										for (int num4 = 0; num4 < deadAgentList.Count; num4++)
 										{
 											Agent agent6 = deadAgentList[num4];
-											if (agent6.dead && !agent6.resurrect && !agent6.ghost && !agent6.disappeared && !agent6.inhuman && !agent6.cantCannibalize && !agent6.hasGettingBitByAgent && this.agent.prisoner == agent6.prisoner && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent6.curTileData.chunkID) && (!(agent6.agentName == "Cannibal") || !agent6.knockedOut) && !agent6.arrested && !agent6.invisible && this.agent.curPosX - 5f < agent6.curPosX && this.agent.curPosX + 5f > agent6.curPosX && this.agent.curPosY - 5f < agent6.curPosY && this.agent.curPosY + 5f > agent6.curPosY && this.agent.movement.HasLOSAgent(agent6) && agent6.fire == null)
+											if (agent6.dead && !agent6.resurrect && !agent6.ghost && !agent6.disappeared && !agent6.inhuman && !agent6.cantCannibalize && !agent6.hasGettingBitByAgent && this.agent.prisoner == agent6.prisoner && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent6.curTileData.chunkID) && (!(agent6.agentName == "Cannibal") || !agent6.KnockedOut()) && !agent6.arrested && !agent6.invisible && this.agent.curPosX - 5f < agent6.curPosX && this.agent.curPosX + 5f > agent6.curPosX && this.agent.curPosY - 5f < agent6.curPosY && this.agent.curPosY + 5f > agent6.curPosY && this.agent.movement.HasLOSAgent(agent6) && agent6.fire == null)
 											{
 												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 												this.agent.SetDefaultGoal("Cannibalize");
@@ -756,7 +756,7 @@ public class BrainUpdate : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.slaveOwners.Count > 0 && !this.agent.teleporting && !this.agent.fellInHole && !this.gc.cinematic)
+			if (this.agent.slaveOwners.Count > 0 && !this.agent.teleporting && !this.agent.FellInHole() && !this.gc.cinematic)
 			{
 				float num10 = 10000f;
 				List<Agent> slaveOwners = this.agent.slaveOwners;
@@ -3343,7 +3343,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.ListenToJokeNPC;
 			}
 		}
-		if (this.agent.tripped || this.agent.dizzy || this.agent.electrocuted || this.agent.hasGettingArrestedByAgent || this.agent.relationships.joiningParty)
+		if (this.agent.Tripped() || this.agent.dizzy || this.agent.electrocuted || this.agent.hasGettingArrestedByAgent || this.agent.relationships.joiningParty)
 		{
 			this.curDesirability = 1000000f;
 			if (this.curDesirability >= this.highestDesirability)
@@ -3406,7 +3406,7 @@ public class BrainUpdate : MonoBehaviour
 				if (this.agent.mostRecentCleaningFocus != null && this.agent.mostRecentCleaningFocus.isAgent)
 				{
 					Agent playfieldObjectAgent = this.agent.mostRecentCleaningFocus.playfieldObjectAgent;
-					flag22 = !playfieldObjectAgent.objectMultAgent._dead || playfieldObjectAgent.resurrect || playfieldObjectAgent.fellInHole || playfieldObjectAgent.disappeared || playfieldObjectAgent.deadTime < 3f || this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, playfieldObjectAgent.curTileData) || this.gc.tileInfo.IsIndoors(playfieldObjectAgent.curPosition, false);
+					flag22 = !playfieldObjectAgent.objectMultAgent._dead || playfieldObjectAgent.resurrect || playfieldObjectAgent.FellInHole() || playfieldObjectAgent.disappeared || playfieldObjectAgent.deadTime < 3f || this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, playfieldObjectAgent.curTileData) || this.gc.tileInfo.IsIndoors(playfieldObjectAgent.curPosition, false);
 				}
 				if (flag22)
 				{
@@ -3415,7 +3415,7 @@ public class BrainUpdate : MonoBehaviour
 					for (int num49 = 0; num49 < this.gc.agentList.Count; num49++)
 					{
 						Agent agent19 = this.gc.agentList[num49];
-						if (agent19.isPlayer == 0 && !agent19.resurrect && agent19.objectMultAgent._dead && !agent19.fellInHole && !agent19.disappeared && agent19.deadTime >= 3f && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent19.curTileData) && !this.gc.tileInfo.IsIndoors(agent19.curPosition, false))
+						if (agent19.isPlayer == 0 && !agent19.resurrect && agent19.objectMultAgent._dead && !agent19.FellInHole() && !agent19.disappeared && agent19.deadTime >= 3f && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, agent19.curTileData) && !this.gc.tileInfo.IsIndoors(agent19.curPosition, false))
 						{
 							float num50 = Vector2.Distance(agent19.curPosition, this.agent.curPosition);
 							if (num50 < num48)

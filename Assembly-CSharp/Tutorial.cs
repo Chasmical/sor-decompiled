@@ -1460,7 +1460,7 @@ public class Tutorial : MonoBehaviour
 		this.tutorialPart = "UseKeyOnDoor";
 		yield return new WaitForSeconds(0.5f);
 		this.gc.mainGUI.ShowDialogueBox();
-		if (this.beatUpAgent.knockedOut)
+		if (this.beatUpAgent.KnockedOut())
 		{
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{

@@ -1587,7 +1587,7 @@ public class PlayfieldObject : MonoBehaviour
 					num = 30f;
 				}
 			}
-			else if (agent2 == agent && agent.tripped)
+			else if (agent2 == agent && agent.Tripped())
 			{
 				num = 5f;
 			}
@@ -1975,11 +1975,15 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}
-				if (agent2.statusEffects.hasTrait("SleepKiller") && agent.sleeping)
+				if ((agent2.statusEffects.hasTrait("SleepKiller") || agent2.statusEffects.hasTrait("Backstabber")) && agent.sleeping)
 				{
 					num = 200f;
 					agent.agentHitboxScript.wholeBodyMode = 0;
 					agent2.melee.successfullySleepKilled = true;
+					if (agent2.statusEffects.hasTrait("Backstabber"))
+					{
+						agent.statusEffects.CreateBuffText("Backstab", agent.objectNetID);
+					}
 				}
 				if ((agent2.melee.mustDoBackstab && num != 200f) || (agent2.statusEffects.hasTrait("Backstabber") && ((agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee) || agent.frozen) && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead))
 				{

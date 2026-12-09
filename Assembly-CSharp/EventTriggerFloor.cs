@@ -278,6 +278,7 @@ public class EventTriggerFloor : ObjectReal
 						myAgent.relationships.SetRel(agent, "Hateful");
 						myAgent.relationships.SetRelHate(agent, 5);
 						agent.wontFlee = true;
+						agent.oma.mustBeGuilty = true;
 						list.Add(agent);
 					}
 					agent.arenaFighting = true;

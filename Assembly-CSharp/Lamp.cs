@@ -101,10 +101,17 @@ public class Lamp : ObjectReal
 			this.canSpill = true;
 			if (!this.objectInvDatabase.isEmpty())
 			{
-				InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
-				if (invItem != null)
+				if (!this.lastHitByAgent.localPlayer)
 				{
-					this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
+					this.lastHitByAgent.objectMult.CallRpcSubtractFromItemCount("SlaveHelmetRemote", 1);
+				}
+				else
+				{
+					InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
+					if (invItem != null)
+					{
+						this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
+					}
 				}
 			}
 		}

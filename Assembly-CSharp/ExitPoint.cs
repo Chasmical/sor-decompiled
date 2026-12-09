@@ -190,7 +190,7 @@ public class ExitPoint : ObjectReal
 		{
 			if (myAgent.isPlayer == 1)
 			{
-				if (((this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel) && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent2.fellInHole) || this.gc.ending.endingState != 0)
+				if (((this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel) && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent2.FellInHole()) || this.gc.ending.endingState != 0)
 				{
 					myAgent.finishedLevel = true;
 					myAgent.finishedLevelImmediate = true;
@@ -219,7 +219,7 @@ public class ExitPoint : ObjectReal
 			}
 			else if (myAgent.isPlayer == 2)
 			{
-				if (((this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel) && !this.gc.playerAgent.teleporting && !this.gc.playerAgent.fellInHole) || this.gc.ending.endingState != 0)
+				if (((this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel) && !this.gc.playerAgent.teleporting && !this.gc.playerAgent.FellInHole()) || this.gc.ending.endingState != 0)
 				{
 					myAgent.finishedLevel = true;
 					myAgent.finishedLevelImmediate = true;
@@ -286,12 +286,12 @@ public class ExitPoint : ObjectReal
 					}
 					if (this.gc.arcadeMode)
 					{
-						if ((!agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.fellInHole)
+						if ((!agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.FellInHole())
 						{
 							everyoneFinished = false;
 						}
 					}
-					else if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.fellInHole)
+					else if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.FellInHole())
 					{
 						everyoneFinished = false;
 					}
@@ -309,7 +309,7 @@ public class ExitPoint : ObjectReal
 			Agent agent2 = this.gc.playerAgentList[j];
 			agent2.finishedLevel = true;
 			agent2.finishedLevelImmediate = true;
-			if ((agent2.ghost || agent2.knockedOut) && this.gc.ending.endingState == 0)
+			if ((agent2.ghost || agent2.KnockedOut()) && this.gc.ending.endingState == 0)
 			{
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", agent2.tr.position, 0f);
 				this.gc.audioHandler.Play(agent2, "Spawn");
@@ -352,7 +352,7 @@ public class ExitPoint : ObjectReal
 			Agent agent = this.gc.playerAgentList[i];
 			if (agent != myAgent)
 			{
-				if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel) || agent.teleporting || agent.fellInHole)
+				if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel) || agent.teleporting || agent.FellInHole())
 				{
 					flag = false;
 				}

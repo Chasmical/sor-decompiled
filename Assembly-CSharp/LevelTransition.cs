@@ -671,9 +671,13 @@ public class LevelTransition : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.lightRealsList[num13].name != "LightRealAgent")
+				if (this.gc.lightRealsList[num13].name != "LightRealAgent" && this.gc.lightRealsList[num13].name != "RogueLight")
 				{
 					global::UnityEngine.Object.Destroy(this.gc.lightRealsList[num13].gameObject);
+				}
+				else if (this.gc.lightRealsList[num13].name == "RogueLight")
+				{
+					this.gc.lightRealsList[num13].gameObject.SetActive(false);
 				}
 			}
 			catch
@@ -1168,7 +1172,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_3094;
+					goto IL_3102;
 				}
 			}
 			try
@@ -1192,7 +1196,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_3094:
+			IL_3102:
 			if (this.gc.fourPlayerMode)
 			{
 				try
