@@ -2171,7 +2171,7 @@ public class AudioHandler : MonoBehaviour
 			".wav"
 		}));
 		yield return www;
-		if (www.error == null)
+		if (www.error == null || www.error == string.Empty)
 		{
 			AudioClip audioClip = www.GetAudioClip(false, true, AudioType.WAV);
 			this.gc.sessionDataBig.musicTrackDic.Add(clipName, audioClip);
@@ -2194,7 +2194,7 @@ public class AudioHandler : MonoBehaviour
 			".wav"
 		}));
 		yield return www;
-		if (www.error == null)
+		if (www.error == null || www.error == string.Empty)
 		{
 			AudioClip audioClip = www.GetAudioClip(true, false, AudioType.WAV);
 			this.audioClipDic.Add(clipName, audioClip);
@@ -2214,7 +2214,7 @@ public class AudioHandler : MonoBehaviour
 			".wav"
 		}));
 		yield return www;
-		if (www.error == null)
+		if (www.error == null || www.error == string.Empty)
 		{
 			SoundHelper soundHelper = this.soundHelperPrefab.Spawn(pos);
 			AudioClip myAudioClip = www.GetAudioClip(true, false, AudioType.WAV);

@@ -85,7 +85,7 @@ public class NameDB : MonoBehaviour
 			".csv"
 		}));
 		yield return www;
-		if (www.error == null)
+		if (www.error == null || www.error == string.Empty)
 		{
 			myText = www.text;
 		}
