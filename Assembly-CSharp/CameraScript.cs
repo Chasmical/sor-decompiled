@@ -481,7 +481,7 @@ public class CameraScript : MonoBehaviour
 					if (myAgent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || myAgent.mainGUI.invInterface.thrownItem != null)
 					{
 						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + magnitude * 4f, 0.2f));
-						this.targetHelperItemPos = vector2;
+						this.targetHelperItemPos = myAgent.target.tr.position;
 						myAgent.target.tr.position = new Vector3(position2.x, position2.y, vector2.z);
 						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + magnitude * (float)myAgent.inventory.equippedWeapon.throwDistance, 0.2f));
 					}
@@ -496,7 +496,7 @@ public class CameraScript : MonoBehaviour
 				if (myAgent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || myAgent.mainGUI.invInterface.thrownItem != null)
 				{
 					myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + magnitude * 4f, 0.01f));
-					this.targetHelperItemPos = vector2;
+					this.targetHelperItemPos = myAgent.target.tr.position;
 				}
 				else if (this.justTargetedWithGamepad)
 				{
@@ -1296,11 +1296,11 @@ public class CameraScript : MonoBehaviour
 		{
 			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.playerAgent.target.tr.position.x + this.playerAgent.rb.velocity.x / num26, this.playerAgent.target.tr.position.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), 0.1f * Time.deltaTime * 60f);
 		}
-		else if (this.playerAgent.mainGUI.invInterface.thrownItem != null || this.playerAgent.mainGUI.showingTarget)
+		else if (this.playerAgent.mainGUI.showingTarget)
 		{
 			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), 0.1f * Time.deltaTime * 60f);
 		}
-		else if (this.playerAgent.inventory.equippedWeapon.itemType == "WeaponThrown")
+		else if (this.playerAgent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown)
 		{
 			float num28 = num25;
 			if (num28 == 0f)

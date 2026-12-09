@@ -1447,6 +1447,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 				item.invItem.contents.Remove(empty);
+				this.gc.mainGUI.invInterface.DirtySlots();
 				item.invItem.invItemCount--;
 				if (item.invItem.invItemCount == 0)
 				{

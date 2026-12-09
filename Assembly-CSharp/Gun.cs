@@ -398,6 +398,7 @@ public class Gun : MonoBehaviour
 		}
 		else
 		{
+			this.gc.mainGUI.invInterface.DirtySlots();
 			myWeapon.invItemCount -= numBullets;
 			if (myWeapon.invItemCount <= 0)
 			{

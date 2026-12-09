@@ -2438,26 +2438,29 @@ public class LoadLevel : MonoBehaviour
 							list7.Add((Manhole)this.gc.objectRealList[num48]);
 						}
 					}
-					for (int num49 = 0; num49 < num47; num49++)
+					if (list7.Count > 0)
 					{
-						int num50 = 0;
-						bool flag14;
-						do
+						for (int num49 = 0; num49 < num47; num49++)
 						{
-							Manhole manhole = list7[global::UnityEngine.Random.Range(0, list7.Count)];
-							flag14 = true;
-							for (int num51 = 0; num51 < this.gc.agentList.Count; num51++)
+							int num50 = 0;
+							bool flag14;
+							do
 							{
-								if (this.gc.agentList[num51].objectMultExtra.hidden && Vector2.Distance(manhole.tr.position, this.gc.agentList[num51].tr.position) < 10f)
+								Manhole manhole = list7[global::UnityEngine.Random.Range(0, list7.Count)];
+								flag14 = true;
+								for (int num51 = 0; num51 < this.gc.agentList.Count; num51++)
 								{
-									num50++;
-									flag14 = false;
+									if (this.gc.agentList[num51].objectMultExtra.hidden && Vector2.Distance(manhole.tr.position, this.gc.agentList[num51].tr.position) < 10f)
+									{
+										num50++;
+										flag14 = false;
+									}
 								}
 							}
-						}
-						while (num50 < 50 && !flag14);
-						if (flag14)
-						{
+							while (num50 < 50 && !flag14);
+							if (flag14)
+							{
+							}
 						}
 					}
 				}
@@ -3953,8 +3956,14 @@ public class LoadLevel : MonoBehaviour
 					{
 						mapChunk.special = "Canal";
 					}
-					this.levelSouth = num4;
-					this.levelNorth = num4;
+					if (num4 < 5)
+					{
+						this.levelSouth = num4;
+					}
+					else if (num4 > 5)
+					{
+						this.levelNorth = num4;
+					}
 					if (num4 != 9)
 					{
 						this.mapChunkArray[num3, num4].exitN = true;
@@ -4000,8 +4009,14 @@ public class LoadLevel : MonoBehaviour
 					{
 						mapChunk2.special = "CanalNS";
 					}
-					this.levelEast = num5;
-					this.levelWest = num5;
+					if (num5 > 5)
+					{
+						this.levelEast = num5;
+					}
+					else if (num5 < 5)
+					{
+						this.levelWest = num5;
+					}
 					if (num6 != 9)
 					{
 						this.mapChunkArray[num5, num6].exitN = true;
@@ -4035,11 +4050,20 @@ public class LoadLevel : MonoBehaviour
 				{
 					this.levelSize++;
 					num7 = 0;
+					MapChunk mapChunk3 = this.mapChunkArray[num8, num9];
 				}
 				else
 				{
 					num7++;
 				}
+			}
+			if (this.levelNorth == 0)
+			{
+				this.levelNorth = 1;
+			}
+			if (this.levelSouth == 9)
+			{
+				this.levelSouth = 8;
 			}
 			bool flag = false;
 			bool flag2 = false;
@@ -4049,26 +4073,26 @@ public class LoadLevel : MonoBehaviour
 				{
 					for (int m = 0; m < this.levelSizeAxis; m++)
 					{
-						MapChunk mapChunk3 = this.mapChunkArray[l, m];
-						if (mapChunk3.chunkID == k && (this.gc.levelTheme != 3 || num2 != l))
+						MapChunk mapChunk4 = this.mapChunkArray[l, m];
+						if (mapChunk4.chunkID == k && (this.gc.levelTheme != 3 || num2 != l))
 						{
 							if (m == this.levelNorth && !flag2)
 							{
-								mapChunk3.exitN = true;
-								MapChunk mapChunk4 = this.mapChunkArray[l, m - 1];
-								mapChunk4.chunkID = this.levelSize + 1;
-								mapChunk4.exitS = true;
-								mapChunk4.special = "LevelEnd";
+								mapChunk4.exitN = true;
+								MapChunk mapChunk5 = this.mapChunkArray[l, m - 1];
+								mapChunk5.chunkID = this.levelSize + 1;
+								mapChunk5.exitS = true;
+								mapChunk5.special = "LevelEnd";
 								this.levelSize++;
 								flag2 = true;
 							}
 							else if (m == this.levelSouth && !flag)
 							{
-								mapChunk3.exitS = true;
-								MapChunk mapChunk5 = this.mapChunkArray[l, m + 1];
-								mapChunk5.chunkID = this.levelSize + 1;
-								mapChunk5.exitN = true;
-								mapChunk5.special = "LevelStart";
+								mapChunk4.exitS = true;
+								MapChunk mapChunk6 = this.mapChunkArray[l, m + 1];
+								mapChunk6.chunkID = this.levelSize + 1;
+								mapChunk6.exitN = true;
+								mapChunk6.special = "LevelStart";
 								this.levelSize++;
 								flag = true;
 							}
@@ -4560,6 +4584,14 @@ public class LoadLevel : MonoBehaviour
 					{
 						this.levelNorth = chunkY - 1;
 					}
+					if (chunkX > this.levelEast && chunkX < 9)
+					{
+						this.levelEast = chunkX;
+					}
+					if (chunkX < this.levelWest && chunkX > 0)
+					{
+						this.levelWest = chunkX;
+					}
 				}
 				else if (chunkExit == "S")
 				{
@@ -4569,6 +4601,14 @@ public class LoadLevel : MonoBehaviour
 					if (chunkY + 1 > this.levelSouth)
 					{
 						this.levelSouth = chunkY + 1;
+					}
+					if (chunkX > this.levelEast && chunkX < 9)
+					{
+						this.levelEast = chunkX;
+					}
+					if (chunkX < this.levelWest && chunkX > 0)
+					{
+						this.levelWest = chunkX;
 					}
 				}
 				else if (chunkExit == "E")
@@ -4580,6 +4620,14 @@ public class LoadLevel : MonoBehaviour
 					{
 						this.levelEast = chunkX + 1;
 					}
+					if (chunkY < this.levelNorth && chunkY > 0)
+					{
+						this.levelNorth = chunkY;
+					}
+					if (chunkY > this.levelSouth && chunkY < 9)
+					{
+						this.levelSouth = chunkY;
+					}
 				}
 				else if (chunkExit == "W")
 				{
@@ -4589,6 +4637,14 @@ public class LoadLevel : MonoBehaviour
 					if (chunkX - 1 < this.levelWest)
 					{
 						this.levelWest = chunkX - 1;
+					}
+					if (chunkY < this.levelNorth && chunkY > 0)
+					{
+						this.levelNorth = chunkY;
+					}
+					if (chunkY > this.levelSouth && chunkY < 9)
+					{
+						this.levelSouth = chunkY;
 					}
 				}
 			}

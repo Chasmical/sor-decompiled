@@ -1616,6 +1616,13 @@ public class ObjectReal : PlayfieldObject
 		}
 		base.DestroyObjectExtras();
 		this.spr.SetSprite("Clear");
+		try
+		{
+			this.objectSprite.sprH.gameObject.SetActive(false);
+		}
+		catch
+		{
+		}
 	}
 
 	protected IEnumerator RemoveAtStartOfLevel()

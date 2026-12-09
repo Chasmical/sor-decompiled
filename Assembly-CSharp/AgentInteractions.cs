@@ -3197,12 +3197,12 @@ public class AgentInteractions
 
 	public void UseAmmoStealer2(Agent agent, Agent interactingAgent, float percentToGive)
 	{
-		Debug.LogError("HEAAA");
 		foreach (InvItem invItem in agent.agentInvDatabase.InvItemList)
 		{
 			if (invItem.itemType == "WeaponProjectile")
 			{
 				int num = (int)((float)invItem.maxAmmo * (percentToGive / 4f));
+				agent.gc.mainGUI.invInterface.DirtySlots();
 				invItem.invItemCount += num;
 				if (invItem.invItemCount > invItem.maxAmmo)
 				{

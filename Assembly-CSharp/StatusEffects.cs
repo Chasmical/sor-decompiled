@@ -1319,6 +1319,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.agentItemColliderTr.gameObject.SetActive(false);
 		this.agent.Networktripped = false;
 		this.agent.jumped = false;
+		this.agent.walking = false;
 		if (this.agent.underWater)
 		{
 			this.agent.agentSpriteAnimator.enabled = true;
@@ -2409,6 +2410,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				num = 1;
 			}
+			this.gc.mainGUI.invInterface.DirtySlots();
 			invItem2.invItemCount += num;
 			if (invItem2.invItemCount > invItem2.maxAmmo)
 			{

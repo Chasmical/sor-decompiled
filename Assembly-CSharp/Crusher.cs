@@ -31,6 +31,8 @@ public class Crusher : ObjectReal
 
 	public MeshRenderer crusherCoilRenderer;
 
+	public MeshRenderer shadowRenderer;
+
 	private List<PlayfieldObject> myCollisionObjects = new List<PlayfieldObject>();
 
 	public Collider2D movingObjectItemCollider;
@@ -168,6 +170,17 @@ public class Crusher : ObjectReal
 		{
 			this.SetupDanger();
 		}
+		base.StartCoroutine(this.GetShadowRenderer());
+	}
+
+	private IEnumerator GetShadowRenderer()
+	{
+		while (this.objectShadow == null)
+		{
+			yield return null;
+		}
+		this.shadowRenderer = this.objectShadow.GetComponent<MeshRenderer>();
+		yield break;
 	}
 
 	public void SetupDanger()
@@ -473,6 +486,7 @@ public class Crusher : ObjectReal
 			this.crusherCoil.GetComponent<BoxCollider2D>().enabled = true;
 			this.objectSpriteNotActive = false;
 			this.objectMeshRenderer.enabled = true;
+			this.shadowRenderer.enabled = true;
 			this.objectHitbox.enabled = true;
 			this.crusherCoilRenderer.enabled = true;
 			this.crusherCoilCollider.enabled = true;
@@ -526,6 +540,7 @@ public class Crusher : ObjectReal
 		this.myCollisionObjects.Clear();
 		this.objectSpriteNotActive = true;
 		this.objectMeshRenderer.enabled = false;
+		this.shadowRenderer.enabled = false;
 		this.objectHitbox.enabled = false;
 		this.crusherCoilRenderer.enabled = false;
 		this.crusherCoilCollider.enabled = false;

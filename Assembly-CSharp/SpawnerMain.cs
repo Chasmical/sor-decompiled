@@ -21,6 +21,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet bulletNormalPrefab;
 
+	public Bullet bulletShotgunPrefab;
+
 	public Bullet bulletWaterPrefab;
 
 	public Bullet bulletLeafBlowerPrefab;
@@ -319,6 +321,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		this.bulletPrefab.CreatePool(30);
 		this.bulletNormalPrefab.CreatePool(30);
+		this.bulletShotgunPrefab.CreatePool(30);
 		this.bulletWaterPrefab.CreatePool(30);
 		this.bulletLeafBlowerPrefab.CreatePool(30);
 		this.bulletFirePrefab.CreatePool(30);
@@ -788,7 +791,7 @@ public class SpawnerMain : MonoBehaviour
 			bullet = this.bulletNormalPrefab.Spawn(bulletPos);
 			break;
 		case bulletStatus.Shotgun:
-			bullet = this.bulletNormalPrefab.Spawn(bulletPos);
+			bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
 			break;
 		case bulletStatus.Fire:
 			bullet = this.bulletFirePrefab.Spawn(bulletPos);

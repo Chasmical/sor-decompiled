@@ -2154,6 +2154,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			invItem = this.equippedArmorHead;
 		}
+		this.gc.mainGUI.invInterface.DirtySlots();
 		invItem.invItemCount -= amount;
 		if (invItem.invItemCount <= 0)
 		{
@@ -2208,6 +2209,7 @@ public class InvDatabase : MonoBehaviour
 				num *= 0.6f;
 			}
 			amount = (int)num;
+			this.gc.mainGUI.invInterface.DirtySlots();
 			invItem.invItemCount -= amount;
 			this.agent.melee.depletedDuringThisAttack = true;
 			if (invItem.invItemCount <= 0)
@@ -2259,6 +2261,7 @@ public class InvDatabase : MonoBehaviour
 				yield return new WaitForSeconds(1f);
 				if (!this.agent.dead && !this.agent.fellInHole && !this.agent.teleporting && !this.agent.knockedOut && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
 				{
+					this.gc.mainGUI.invInterface.DirtySlots();
 					myItem.invItemCount--;
 					if (myItem.invItemCount == 1)
 					{

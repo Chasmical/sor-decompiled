@@ -1073,6 +1073,7 @@ public class Item : PlayfieldObject
 							agent7.statusEffects.AddStatusEffect("DizzyB");
 						}
 					}
+					this.gc.stats.AddToStat(this.owner, "Destruction", 1);
 					this.itemObject.tr.position = this.tr.position;
 					this.itemObject.DestroyMe(this.owner);
 					this.gc.OwnCheck(this.owner, this.itemObject.go, "Normal", 1);
@@ -1570,6 +1571,7 @@ public class Item : PlayfieldObject
 				yield return new WaitForSeconds(1f);
 				if (this.invItem.invItemCount > 1 && !this.pickingUp && !this.destroyedForReal)
 				{
+					this.gc.mainGUI.invInterface.DirtySlots();
 					this.invItem.invItemCount--;
 				}
 			}

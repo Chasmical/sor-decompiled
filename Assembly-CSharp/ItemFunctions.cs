@@ -406,6 +406,7 @@ public class ItemFunctions
 				if (agent.localPlayer)
 				{
 					item.database.SubtractFromItemCount(item, 1);
+					this.gc.mainGUI.invInterface.DirtySlots();
 					item.invItemCount--;
 					this.gc.audioHandler.Play(agent, "PourOil");
 					if (item.invItemCount <= 0)
@@ -1096,6 +1097,7 @@ public class ItemFunctions
 						if (invItem.itemType == "WeaponProjectile")
 						{
 							int num2 = (int)((float)invItem.maxAmmo * (num / 4f));
+							this.gc.mainGUI.invInterface.DirtySlots();
 							invItem.invItemCount += num2;
 							if (invItem.invItemCount > invItem.maxAmmo)
 							{
@@ -1414,6 +1416,7 @@ public class ItemFunctions
 							if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills && !invItem9.Categories.Contains("NotRealWeapons"))
 							{
 								int num3 = Mathf.Clamp((int)((float)invItem9.maxAmmo * num), 1, 1000);
+								this.gc.mainGUI.invInterface.DirtySlots();
 								invItem9.invItemCount += num3;
 								if (invItem9.invItemCount > invItem9.maxAmmo)
 								{
