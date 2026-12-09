@@ -564,8 +564,6 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		Debug.Log("WaitForClientsToExitLevel");
 		this.waitingForClientsToExitLevel = true;
 		Coroutine coroutine = base.StartCoroutine(this.WaitForClientsToExitLevel2());
-		this.myCoroutineList.Add(coroutine);
-		this.myCoroutineNames.Add("WaitForClientsToExitLevel2");
 	}
 
 	private IEnumerator WaitForClientsToExitLevel2()
@@ -1049,7 +1047,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.SetupNewNatHelper();
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 			this.gc.multiplayerMode = true;
-			this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+			this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 		}
 		else
 		{
@@ -1067,7 +1065,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.savedHostPlayerName = hostPlayerName;
 		this.savedMatchPassword = matchPassword;
 		this.savedMatchSize = matchSize;
-		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 	}
 
 	public void JoinMatch(MatchInfoSnapshot match, string myPassword)
@@ -1098,7 +1096,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
 		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "publicIP");
 		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "internalIP");
-		this.StartClientAll(lobbyData, lobbyData2, 0, num2, networkID, this.externalIPv6, this.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
+		this.StartClientAll(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
 	}
 
 	public void ListMatches()
