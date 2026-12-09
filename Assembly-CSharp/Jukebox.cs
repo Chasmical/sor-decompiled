@@ -221,6 +221,15 @@ public class Jukebox : ObjectReal
 				this.jukeboxDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic2", "ChunkSize");
 				this.jukeboxDanger.tr.position = this.startingChunkReal.transform.position;
 				this.jukeboxDanger.curPosition = this.jukeboxDanger.tr.position;
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.prisoner == 0 && agent.isPlayer == 0)
+					{
+						int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
+						agent.SayDialogue("HateMusic_" + num, true);
+					}
+				}
 			}
 		}
 		else if (isHacked)

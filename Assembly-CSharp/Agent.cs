@@ -493,6 +493,8 @@ public class Agent : PlayfieldObject
 
 	public bool retreatedDesperate;
 
+	public bool retreatIndoorsCheck;
+
 	public bool warZoneAgent;
 
 	public bool warZoneHero;
@@ -1658,6 +1660,7 @@ public class Agent : PlayfieldObject
 		this.initializingForPool = false;
 		this.retreatedIndoors = false;
 		this.retreatedDesperate = false;
+		this.retreatIndoorsCheck = false;
 		this.warZoneAgent = false;
 		this.warZoneHero = false;
 		this.warZoneOpponent = false;
@@ -2030,6 +2033,7 @@ public class Agent : PlayfieldObject
 			this.SetPreviousEmployer(null);
 			this.SetFormerEmployer(null);
 			this.go.layer = 20;
+			this.interactionHelper.RevertAllVars();
 		}
 	}
 
@@ -2431,7 +2435,11 @@ public class Agent : PlayfieldObject
 			try
 			{
 				this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
-				base.GetComponent<NetworkIdentity>().localPlayerAuthority = false;
+				if (base.GetComponent<NetworkIdentity>().localPlayerAuthority)
+				{
+					base.GetComponent<NetworkIdentity>().localPlayerAuthority = false;
+					Debug.Log(string.Concat(new object[] { "Set LocalPlayerAuthority False: ", this, " - ", this.playerColor }));
+				}
 			}
 			catch
 			{
@@ -2458,7 +2466,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!(base.name == string.Empty))
 				{
-					goto IL_054D;
+					goto IL_058F;
 				}
 			}
 			try
@@ -2471,7 +2479,7 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 7");
 			}
 		}
-		IL_054D:
+		IL_058F:
 		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
 		{
 			try
@@ -3173,7 +3181,7 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.hairType = this.customCharacterData.hairType;
 				this.agentHitboxScript.hairColorName = this.customCharacterData.hairColorName;
 				this.agentHitboxScript.GetColorFromString(this.customCharacterData.hairColorName, "Hair");
-				this.agentHitboxScript.skinColorName = this.customCharacterData.hairColorName;
+				this.agentHitboxScript.skinColorName = this.customCharacterData.skinColorName;
 				this.agentHitboxScript.GetColorFromString(this.customCharacterData.skinColorName, "Skin");
 				this.agentHitboxScript.facialHairColorName = this.agentHitboxScript.hairColorName;
 				this.agentHitboxScript.facialHairColor = this.agentHitboxScript.hairColor;
@@ -5352,6 +5360,10 @@ public class Agent : PlayfieldObject
 			this.defaultGoal = myGoal;
 			this.defaultGoalCode = this.GetGoalCode(myGoal);
 			this.oma.defaultGoalCode = (int)this.defaultGoalCode;
+			if (this.gc.levelFeeling == "HarmAtIntervals" && this.gc.loadComplete && myGoal == "WanderFar" && !this.retreatedIndoors && this.prisonEscape == 0)
+			{
+				this.RetreatIndoors();
+			}
 		}
 	}
 
@@ -6196,7 +6208,7 @@ public class Agent : PlayfieldObject
 	public bool CanCommandAttack(Agent curAgent, Agent otherAgent)
 	{
 		string rel = curAgent.relationships.GetRel(otherAgent);
-		return curAgent.following == otherAgent && (rel == "Aligned" || rel == "Loyal" || rel == "Submissive");
+		return (!curAgent.mustFlee || curAgent.slaveOwners.Count != 0) && (curAgent.following == otherAgent && (rel == "Aligned" || rel == "Loyal" || rel == "Submissive"));
 	}
 
 	public int FindNumFollowingCanAttack(Agent myAgent)
@@ -7421,6 +7433,9 @@ public class Agent : PlayfieldObject
 				if (this.isPlayer > 0 && this.localPlayer)
 				{
 					this.mainGUI.HideEverything();
+					this.mainGUI.invInterface.HideTarget();
+					this.worldSpaceGUI.HideEverything();
+					this.mainGUI.invInterface.HideDraggedItem();
 				}
 				if (this.gc.multiplayerMode)
 				{
@@ -7446,7 +7461,7 @@ public class Agent : PlayfieldObject
 						if (agent.employer == this)
 						{
 							flag = true;
-							if (agent.mostRecentGoalCode == goalType.DoJob)
+							if (agent.mostRecentGoalCode == goalType.DoJob && this.jobCode != jobType.None)
 							{
 								flag = false;
 							}
@@ -7761,7 +7776,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.playerIndicator != null && agent != null)
 		{
-			this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, -9f);
+			this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, 0f);
 			this.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), false, true);
 			if (this.gc.loadComplete)
 			{
@@ -8169,7 +8184,7 @@ public class Agent : PlayfieldObject
 				bool flag2 = false;
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, -9f);
+					this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, 0f);
 				}
 				for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
 				{
@@ -8690,7 +8705,6 @@ public class Agent : PlayfieldObject
 		{
 			this.changeElectionPoints4 = 1;
 		}
-		Debug.Log(string.Concat(new object[] { "CHANGE: ", this, " - ", myPlayer, " - ", 1 }));
 	}
 
 	public void ChangeMainElectionScore(int numPoints)
@@ -8700,7 +8714,6 @@ public class Agent : PlayfieldObject
 			this.objectMult.CallRpcChangeMainElectionScore(numPoints);
 		}
 		this.gc.sessionData.electionScore[this.isPlayer] += numPoints;
-		Debug.LogError(string.Concat(new object[] { "CHANGE MAIN: ", this, " - ", numPoints }));
 	}
 
 	public bool QuestInvolvementFull()
@@ -9468,8 +9481,9 @@ public class Agent : PlayfieldObject
 		}
 		if (base.startingPosition == Vector2.zero)
 		{
-			this.SetDefaultGoal("WanderFar");
 			this.retreatedIndoors = true;
+			this.retreatIndoorsCheck = false;
+			this.SetDefaultGoal("WanderFar");
 		}
 		else
 		{
@@ -9477,6 +9491,7 @@ public class Agent : PlayfieldObject
 			this.SetDefaultGoal("WanderInOwnedProperty");
 			this.spawnedInChunk = true;
 			this.retreatedIndoors = true;
+			this.retreatIndoorsCheck = false;
 			if (this.ownerID != 0 && base.startingChunkRealDescription == "HedgeMaze" && !this.gc.tileInfo.IsIndoors(vector, false))
 			{
 				this.ownerID = 0;
@@ -9497,6 +9512,7 @@ public class Agent : PlayfieldObject
 						agent.SetDefaultGoal("WanderInOwnedProperty");
 						agent.spawnedInChunk = true;
 						agent.retreatedIndoors = true;
+						agent.retreatIndoorsCheck = false;
 					}
 				}
 			}
@@ -10165,6 +10181,15 @@ public class Agent : PlayfieldObject
 						this.timeSinceWerewolfAlert = 0f;
 					}
 				}
+			}
+		}
+		if (this.retreatIndoorsCheck && !this.gc.tileInfo.IsIndoors(this.curPosition, false))
+		{
+			this.RetreatIndoors();
+			if (this.mostRecentGoal == "FleeDanger")
+			{
+				this.finalDestPosition = base.startingPosition;
+				this.pathfindingAI.rePath = true;
 			}
 		}
 		if (this.curTileData.spillOoze)

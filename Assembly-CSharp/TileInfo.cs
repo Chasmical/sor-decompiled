@@ -1878,13 +1878,32 @@ public class TileInfo : MonoBehaviour
 				{
 					this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), objectPos, burntDown, makeNoise, agentBody);
 				}
-				if (makeNoise && cameFromOtherPlayer && agentBody != null)
+			}
+		}
+		else if (this.gc.loadComplete && gameObject == null && this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			bool flag3 = false;
+			if (lastHitByAgent != null && !burntDown && lastHitByAgent.isPlayer > 0)
+			{
+				flag3 = true;
+			}
+			if (flag3)
+			{
+				lastHitByAgent.objectMult.DestroyWall(new Vector2(x, y), Vector3.zero, burntDown, makeNoise, agentBody);
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.DestroyWall(new Vector2(x, y), Vector3.zero, burntDown, makeNoise, agentBody);
+			}
+		}
+		if (this.gc.loadComplete)
+		{
+			if (this.gc.multiplayerMode && makeNoise && cameFromOtherPlayer && agentBody != null)
+			{
+				this.gc.audioHandler.Play(agentBody, "WallDestroy");
+				if (text == "WallGlass")
 				{
-					this.gc.audioHandler.Play(agentBody, "WallDestroy");
-					if (text == "WallGlass")
-					{
-						this.gc.audioHandler.Play(agentBody, "WallDestroyGlass");
-					}
+					this.gc.audioHandler.Play(agentBody, "WallDestroyGlass");
 				}
 			}
 			if (this.gc.serverPlayer && this.gc.levelFeeling == "Ooze")
@@ -1923,9 +1942,13 @@ public class TileInfo : MonoBehaviour
 				}
 			}
 		}
-		if (!this.gc.serverPlayer && objectPos != Vector3.zero && !flag)
+		if (objectPos != Vector3.zero && !flag)
 		{
 			base.StartCoroutine(this.WallWreckage(objectPos, text, burntDown));
+		}
+		else if (!flag)
+		{
+			base.StartCoroutine(this.WallWreckage(new Vector3(objectPos.x * 0.64f, objectPos.y * 0.64f, 0f), text, burntDown));
 		}
 		if (this.gc.serverPlayer && this.gc.loadComplete)
 		{
@@ -2779,7 +2802,7 @@ public class TileInfo : MonoBehaviour
 		{
 			flag = false;
 		}
-		else if (tileData.dangerousToWalk)
+		else if (tileData.dangerousToWalk && (!tileData.spillOoze || !myAgent.preventStatusEffects))
 		{
 			flag = false;
 		}
@@ -2834,11 +2857,11 @@ public class TileInfo : MonoBehaviour
 		{
 			flag = false;
 		}
-		else if (tileData.hole || tileData.tracks)
+		else if (tileData.hole || tileData.tracks || tileData.conveyorBelt)
 		{
 			flag = false;
 		}
-		else if (this.WallExist(tileData))
+		else if (this.WallExist(tileData) && !tileData.destroyedWall)
 		{
 			flag = false;
 		}
@@ -2918,7 +2941,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
 			{
 				flag = true;
 			}
@@ -3231,7 +3254,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
 			{
 				flag = true;
 			}
@@ -3596,7 +3619,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag2 = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
 			{
 				flag2 = true;
 			}
@@ -3696,7 +3719,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.dangerousToWalk)
+			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
 			{
 				flag = true;
 			}
@@ -4052,17 +4075,18 @@ public class TileInfo : MonoBehaviour
 
 	public void CreateBushCluster(Vector2 pos, int expandLevel)
 	{
+		global::UnityEngine.Random.InitState((int)(pos.x * 10f) + (int)(pos.y * 10f) + expandLevel);
 		int num = global::UnityEngine.Random.Range(1, 3);
 		if (expandLevel > num)
 		{
 			return;
 		}
+		TileData tileData = this.GetTileData(pos);
 		GameObject gameObject = this.IsOverlappingObject(pos, "ObjectReal", "Bush");
-		if (gameObject != null && expandLevel != 0)
+		if ((gameObject != null || tileData.bush) && expandLevel != 0)
 		{
 			return;
 		}
-		TileData tileData = this.GetTileData(pos);
 		if (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall)
 		{
 			return;
@@ -4090,11 +4114,12 @@ public class TileInfo : MonoBehaviour
 			return false;
 		}
 		GameObject gameObject = this.IsOverlapping(pos, "ObjectRealSprite");
-		if (gameObject != null)
+		if (gameObject != null || tileData.bush)
 		{
 			return false;
 		}
 		ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(pos, null, "Bush");
+		tileData.bush = true;
 		return true;
 	}
 

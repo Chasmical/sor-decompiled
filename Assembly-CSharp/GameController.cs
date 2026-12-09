@@ -1391,7 +1391,7 @@ public class GameController : MonoBehaviour
 			this.mainGUI.invInterface = this.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
 			this.playerControl.RealAwake();
 			this.playerControl.RealStart();
-			base.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
+			this.playerControl.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
 			base.StartCoroutine(this.NewStuff3());
 			this.saveGame.IsValid(false, false);
 			this.saveGame.IsValid(true, false);
@@ -1663,7 +1663,7 @@ public class GameController : MonoBehaviour
 			this.mainGUI.invInterface = this.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
 			this.playerControl.RealAwake();
 			this.playerControl.RealStart();
-			base.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
+			this.playerControl.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
 			base.StartCoroutine(this.NewStuff2());
 			this.saveGame.IsValid(false, false);
 			this.saveGame.IsValid(true, false);

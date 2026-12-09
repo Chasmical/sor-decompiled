@@ -62,8 +62,35 @@ public class InteractionHelper : MonoBehaviour
 		this.agent = base.transform.parent.GetComponent<Agent>();
 	}
 
+	public void RevertAllVars()
+	{
+		this.TriggerList.Clear();
+		this.UpdatedTriggerList.Clear();
+		this.interactionObject = null;
+		this.previousInteractionObject = null;
+		this.interactionAgent = null;
+		this.interactionObjectReal = null;
+		this.interactionItem = null;
+		this.interactingFar = false;
+		this.interactingCounter = false;
+		this.justThrewItem = false;
+		this.previousAgentPos = Vector2.zero;
+		this.highlightedObject = null;
+		this.clientInteracting = false;
+		this.interactingLimbo = 0f;
+		this.highestDistanceObject = 1000f;
+		this.closestObject = null;
+		this.highestDistanceItem = 1000f;
+		this.closestItem = null;
+		this.doRefresh = false;
+	}
+
 	public void EnterRange(GameObject myObject)
 	{
+		if (!this.gc.loadComplete)
+		{
+			return;
+		}
 		for (int i = 0; i < this.TriggerList.Count; i++)
 		{
 			if (this.TriggerList[i] == myObject)
@@ -302,6 +329,32 @@ public class InteractionHelper : MonoBehaviour
 								}
 								if (!this.agent.inventory.hasEmptySlotForItem(component.invItem))
 								{
+									if (this.gc.consoleVersion)
+									{
+										if (this.closestObject != null)
+										{
+											try
+											{
+												Debug.Log(string.Concat(new object[]
+												{
+													"InteractionHelper Test 3: ",
+													this.closestItem,
+													" - ",
+													this.closestObject.GetComponent<ObjectSprite>().playFieldObject,
+													" - ",
+													flag
+												}));
+											}
+											catch
+											{
+												Debug.Log("UG");
+											}
+										}
+										else
+										{
+											Debug.Log(string.Concat(new object[] { "InteractionHelper Test 4: ", this.closestItem, " - ", this.closestObject, " - ", flag }));
+										}
+									}
 									if (this.closestItem != null || flag)
 									{
 										flag5 = false;
@@ -392,7 +445,7 @@ public class InteractionHelper : MonoBehaviour
 								if (component3.brain.Goals.Count > 0)
 								{
 									relStatus relCode = component3.relationships.GetRelCode(this.agent);
-									if (component3.dead || (component3.mostRecentGoalCode == goalType.Battle && component3.questGiverQuest == null) || (component3.mostRecentGoalCode == goalType.Flee && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.FleeDanger && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && component3.isPlayer == 0)) || (component3.canWarn != null && !component3.gangLeader && !component3.copBot) || component3.frozen || component3.isOperating || component3.disappeared || component3.oma.hidden || component3.challengedToFight != 0)
+									if (component3.dead || (component3.mostRecentGoalCode == goalType.Battle && component3.questGiverQuest == null) || (component3.mostRecentGoalCode == goalType.Flee && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.FleeDanger && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && component3.isPlayer == 0)) || (component3.canWarn != null && !component3.gangLeader && !component3.copBot) || component3.frozen || component3.listeningToAgentsJoke != null || component3.isOperating || component3.disappeared || component3.oma.hidden || component3.challengedToFight != 0)
 									{
 										flag7 = false;
 									}
@@ -551,7 +604,7 @@ public class InteractionHelper : MonoBehaviour
 				else
 				{
 					relStatus relCode = counterAgent.relationships.GetRelCode(this.agent);
-					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0)) || (counterAgent.jobCode == jobType.Ruckus || (counterAgent.canWarn != null && !counterAgent.gangLeader && !counterAgent.copBot)) || counterAgent.frozen || counterAgent.isOperating || counterAgent.disappeared || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0 || counterAgent.challengedToFight != 0)
+					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0)) || (counterAgent.jobCode == jobType.Ruckus || (counterAgent.canWarn != null && !counterAgent.gangLeader && !counterAgent.copBot)) || counterAgent.frozen || counterAgent.listeningToAgentsJoke != null || counterAgent.isOperating || counterAgent.disappeared || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0 || counterAgent.challengedToFight != 0)
 					{
 						flag = false;
 					}
@@ -665,7 +718,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot)) || (otherAgent.frozen || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot)) || (otherAgent.frozen || otherAgent.listeningToAgentsJoke != null || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
 		{
 			return false;
 		}

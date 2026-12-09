@@ -166,7 +166,14 @@ public class CreditsList : MonoBehaviour
 		if (this.gc.sessionDataBig.gameLanguage == "english")
 		{
 			text = text + "\n\n\n<color=lime>- " + this.gc.nameDB.GetName("SpecialThanks", "Interface") + " -</color>";
-			text += "\n\nComing Soon!";
+			text += "\n\nLauren, my muse";
+			text += "\n\nIndiecade, for featuring Streets of Rogue at their GameTasting event at IndieCade 2015";
+			text += "\n\nIndie Megabooth, for featuring Streets of Rogue at GDC 2016";
+			text += "\n\nTaco Bell and Dean Forthun, for showing my game at TwitchCon 2016, and providing me with sustenance and brain fuel";
+			text += "\n\nAlienware, for the fancy free laptop with blinky lights";
+			text += "\n\nRazer, for all the fancy sleek peripherals with blinky lights";
+			text += "\n\nGamePedia, for getting my wiki started";
+			text += "\n\nAnd of course, a MASSIVE thanks to the many fans who have provided me with feedback on Streets of Rogue during its years of development.  The game could not exist without you.";
 		}
 		return text;
 	}

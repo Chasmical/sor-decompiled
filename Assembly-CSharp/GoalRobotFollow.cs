@@ -59,7 +59,7 @@ public class GoalRobotFollow : Goal
 		}
 		if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
 		{
-			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 13.44f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") && !this.followingAgent.dead)
+			if (Vector2.Distance(this.agent.opponent.tr.position, this.agent.tr.position) < 13.44f && this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") && !this.followingAgent.dead && !this.agent.tripped)
 			{
 				this.agent.gun.StartCoroutine(this.agent.gun.CheckAttackDelay());
 			}

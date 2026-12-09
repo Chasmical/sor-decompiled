@@ -460,7 +460,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		this.gc.audioHandler.Play(this.agent, "Spawn");
 		this.agent.StartCoroutine(this.agent.DisplayPlayerIndicator(2f));
-		this.agent.playerIndicator.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, -9f);
+		this.agent.playerIndicator.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, 0f);
 		this.agent.objectSprite.agentColorDirty = true;
 		for (int j = 0; j < this.savedTraits.Count; j++)
 		{

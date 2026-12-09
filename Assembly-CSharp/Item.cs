@@ -433,6 +433,15 @@ public class Item : PlayfieldObject
 			{
 				flag2 = true;
 			}
+			Debug.Log(string.Concat(new object[]
+			{
+				"Attempted Add Item: ",
+				this.invItem.invItemName,
+				" - ",
+				flag2,
+				" - ",
+				agent.inventory.HasItem(this.invItem.invItemName)
+			}));
 			if (flag2 && !flag)
 			{
 				agent.inventory.PlayerFullResponse(agent);
@@ -443,6 +452,8 @@ public class Item : PlayfieldObject
 			{
 				if (flag2 && flag)
 				{
+					Debug.LogError("Added item to failsafe list: " + this.invItem.invItemName);
+					agent.inventory.failsafeItemList.Add(this.invItem);
 					agent.objectMult.AddItem(this.invItem, 0);
 				}
 				this.invItem.agent = agent;
@@ -1764,14 +1775,23 @@ public class Item : PlayfieldObject
 			{
 				if (this.invItem.invItemName == myQuest.questTargetName1)
 				{
+					Debug.Log("Destroyed Quest Item: " + this.invItem.invItemName + " - " + myQuest.questType);
 					bool failed = true;
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						if (this.gc.playerAgentList[i].inventory.FindItem(this.invItem.invItemName) != null)
+						Debug.Log(string.Concat(new object[]
+						{
+							"Checking player: ",
+							this.gc.playerAgentList[i],
+							" - ",
+							this.gc.playerAgentList[i].inventory.InvItemList.Count
+						}));
+						if (this.gc.playerAgentList[i].inventory.HasItem(this.invItem.invItemName))
 						{
 							failed = false;
 						}
 					}
+					Debug.Log("Failed? 1: " + failed);
 					if (myQuest.questType == "FindBombs")
 					{
 						if (failed || !this.pickingUp)
@@ -1796,38 +1816,41 @@ public class Item : PlayfieldObject
 							yield return new WaitForSeconds(1f);
 							for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 							{
-								if (this.gc.playerAgentList[j].inventory.FindItem(this.invItem.invItemName) != null)
+								if (this.gc.playerAgentList[j].inventory.HasItem(this.invItem.invItemName))
 								{
 									failed = false;
 								}
 							}
+							Debug.Log("Failed? 2: " + failed);
 							if (failed)
 							{
 								yield return new WaitForSeconds(1f);
 								for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 								{
-									if (this.gc.playerAgentList[k].inventory.FindItem(this.invItem.invItemName) != null)
+									if (this.gc.playerAgentList[k].inventory.HasItem(this.invItem.invItemName))
 									{
 										failed = false;
 									}
 								}
+								Debug.Log("Failed? 3: " + failed);
 								if (failed)
 								{
 									yield return new WaitForSeconds(1f);
 									for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 									{
-										if (this.gc.playerAgentList[l].inventory.FindItem(this.invItem.invItemName) != null)
+										if (this.gc.playerAgentList[l].inventory.HasItem(this.invItem.invItemName))
 										{
 											failed = false;
 										}
 									}
+									Debug.Log("Failed? 4: " + failed);
 								}
 							}
 						}
 						if (failed)
 						{
 							this.gc.quests.SetQuestProgress(myQuest, "Failed", "FailLostItem");
-							this.gc.quests.StartCoroutine(this.gc.quests.QuestUpdateBig(myQuest, "Failed"));
+							this.gc.quests.StartFailedCoroutine(myQuest);
 						}
 					}
 				}

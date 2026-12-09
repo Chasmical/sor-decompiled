@@ -79,15 +79,12 @@ public class BigMessage : MonoBehaviour
 			List<string> list2 = new List<string>();
 			try
 			{
+				this.instructionTextImage1.sprite = this.gc.playerControl.buttonA;
 				if (controllerMap != null)
 				{
 					foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
 					{
 						list2.Add(actionElementMap2.elementIdentifierName);
-					}
-					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-					{
-						this.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
 					}
 				}
 			}

@@ -1092,7 +1092,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("ObjectNameDisplay"));
 			if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 			{
-				this.objectButtons.transform.position = new Vector3(go.transform.position.x, go.transform.position.y, -9f);
+				this.objectButtons.transform.position = new Vector3(go.transform.position.x, go.transform.position.y, 0f);
 			}
 			this.interactionObject = go;
 			if (!buttons.Contains("Done"))
@@ -1394,7 +1394,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		interactingAgent.mainGUI.invInterface.chestDatabase = invDatabase;
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
-			this.chest.transform.position = new Vector3(go.transform.position.x + 1.28f, go.transform.position.y + 0.64f, -9f);
+			this.chest.transform.position = new Vector3(go.transform.position.x + 1.28f, go.transform.position.y + 0.64f, 0f);
 		}
 		interactingAgent.mainGUI.invInterface.justOpenedChest = true;
 		this.openedChest = true;
@@ -1503,7 +1503,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		interactingAgent.mainGUI.invInterface.chestDatabase = invDatabase;
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
-			this.npcChest.transform.position = new Vector3(go.transform.position.x + 1.28f, go.transform.position.y + 0.64f, -9f);
+			this.npcChest.transform.position = new Vector3(go.transform.position.x + 1.28f, go.transform.position.y + 0.64f, 0f);
 		}
 		interactingAgent.mainGUI.invInterface.justOpenedChest = true;
 		this.openedNPCChest = true;
@@ -1706,32 +1706,32 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.previousZoomFactor = this.agent.agentCamera.actualCamera.ZoomFactor;
 			if (this.chest.activeSelf && !this.gc.coopMode && !this.gc.fourPlayerMode && this.openedChest)
 			{
-				this.chest.transform.position = new Vector3(num + 0.32f, num2 - 1.48f, -9f);
+				this.chest.transform.position = new Vector3(num + 0.32f, num2 - 1.48f, 0f);
 			}
 			if (this.npcChest.activeSelf && !this.gc.coopMode && !this.gc.fourPlayerMode && this.openedNPCChest)
 			{
-				this.npcChest.transform.position = new Vector3(num + 1.6f, num2 + -1.48f, -9f);
+				this.npcChest.transform.position = new Vector3(num + 1.6f, num2 + -1.48f, 0f);
 			}
 			if (this.objectButtons.activeSelf)
 			{
-				this.objectButtons.transform.position = new Vector3(num, num2 - 0.72f, -9f);
+				this.objectButtons.transform.position = new Vector3(num, num2 - 0.72f, 0f);
 				if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen)
 				{
 					if (this.objectButtons.transform.position.x > num4)
 					{
-						this.objectButtons.transform.position = new Vector3(num4, this.objectButtons.transform.position.y - 0.48f, -9f);
+						this.objectButtons.transform.position = new Vector3(num4, this.objectButtons.transform.position.y - 0.48f, 0f);
 					}
 					else if (this.objectButtons.transform.position.x < num5)
 					{
-						this.objectButtons.transform.position = new Vector3(num5, this.objectButtons.transform.position.y - 0.48f, -9f);
+						this.objectButtons.transform.position = new Vector3(num5, this.objectButtons.transform.position.y - 0.48f, 0f);
 					}
 					if (this.objectButtons.transform.position.y > num6 - 0.48f + 1.92f)
 					{
-						this.objectButtons.transform.position = new Vector3(this.objectButtons.transform.position.x, num6 - 0.48f + 1.92f, -9f);
+						this.objectButtons.transform.position = new Vector3(this.objectButtons.transform.position.x, num6 - 0.48f + 1.92f, 0f);
 					}
 					else if (this.objectButtons.transform.position.y < num7 - 0.48f)
 					{
-						this.objectButtons.transform.position = new Vector3(this.objectButtons.transform.position.x, num7 - 0.48f, -9f);
+						this.objectButtons.transform.position = new Vector3(this.objectButtons.transform.position.x, num7 - 0.48f, 0f);
 					}
 				}
 			}
@@ -1740,24 +1740,24 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 			if (this.objectNameDisplay.activeSelf)
 			{
-				this.objectNameDisplay.transform.position = new Vector3(num, num2 - 0.72f, -9f);
+				this.objectNameDisplay.transform.position = new Vector3(num, num2 - 0.72f, 0f);
 				if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen)
 				{
 					if (this.objectNameDisplay.transform.position.x > num4)
 					{
-						this.objectNameDisplay.transform.position = new Vector3(num4, this.objectNameDisplay.transform.position.y - 0.48f, -9f);
+						this.objectNameDisplay.transform.position = new Vector3(num4, this.objectNameDisplay.transform.position.y - 0.48f, 0f);
 					}
 					else if (this.objectNameDisplay.transform.position.x < num5)
 					{
-						this.objectNameDisplay.transform.position = new Vector3(num5, this.objectNameDisplay.transform.position.y - 0.48f, -9f);
+						this.objectNameDisplay.transform.position = new Vector3(num5, this.objectNameDisplay.transform.position.y - 0.48f, 0f);
 					}
 					if (this.objectNameDisplay.transform.position.y > num6 - 0.48f + 1.92f)
 					{
-						this.objectNameDisplay.transform.position = new Vector3(this.objectNameDisplay.transform.position.x, num6 - 0.48f + 1.92f, -9f);
+						this.objectNameDisplay.transform.position = new Vector3(this.objectNameDisplay.transform.position.x, num6 - 0.48f + 1.92f, 0f);
 					}
 					else if (this.objectNameDisplay.transform.position.y < num7 - 0.48f)
 					{
-						this.objectNameDisplay.transform.position = new Vector3(this.objectNameDisplay.transform.position.x, num7 - 0.48f, -9f);
+						this.objectNameDisplay.transform.position = new Vector3(this.objectNameDisplay.transform.position.x, num7 - 0.48f, 0f);
 					}
 				}
 				float width = this.objectNameDisplayTextRect.rect.width;
@@ -1766,24 +1766,24 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 			if (this.agent.operatingBar.go.activeSelf)
 			{
-				this.agent.operatingBar.tr.position = new Vector3(num, num2 - 0.68f, -9f);
+				this.agent.operatingBar.tr.position = new Vector3(num, num2 - 0.68f, 0f);
 				if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen)
 				{
 					if (this.agent.operatingBar.tr.position.x > num4)
 					{
-						this.agent.operatingBar.tr.position = new Vector3(num4, this.agent.operatingBar.tr.position.y - 0.48f, -9f);
+						this.agent.operatingBar.tr.position = new Vector3(num4, this.agent.operatingBar.tr.position.y - 0.48f, 0f);
 					}
 					else if (this.agent.operatingBar.tr.position.x < num5)
 					{
-						this.agent.operatingBar.tr.position = new Vector3(num5, this.agent.operatingBar.tr.position.y - 0.48f, -9f);
+						this.agent.operatingBar.tr.position = new Vector3(num5, this.agent.operatingBar.tr.position.y - 0.48f, 0f);
 					}
 					if (this.agent.operatingBar.tr.position.y > num6 - 0.48f + 1.92f)
 					{
-						this.agent.operatingBar.tr.position = new Vector3(this.agent.operatingBar.tr.position.x, num6 - 0.48f + 1.92f, -9f);
+						this.agent.operatingBar.tr.position = new Vector3(this.agent.operatingBar.tr.position.x, num6 - 0.48f + 1.92f, 0f);
 					}
 					else if (this.agent.operatingBar.tr.position.y < num7 - 0.48f)
 					{
-						this.agent.operatingBar.tr.position = new Vector3(this.agent.operatingBar.tr.position.x, num7 - 0.48f, -9f);
+						this.agent.operatingBar.tr.position = new Vector3(this.agent.operatingBar.tr.position.x, num7 - 0.48f, 0f);
 					}
 				}
 			}

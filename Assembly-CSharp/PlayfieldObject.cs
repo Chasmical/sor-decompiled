@@ -1721,7 +1721,7 @@ public class PlayfieldObject : MonoBehaviour
 			if (explosion.agent != null)
 			{
 				flag2 = true;
-				if (flag && explosion.realSource != null && explosion.realSource.isItem && !agent.movement.HasLOSAgent360(explosion.agent))
+				if (flag && explosion.realSource != null && explosion.realSource.isItem && (!agent.movement.HasLOSAgent360(explosion.agent) || Vector2.Distance(agent.curPosition, explosion.agent.curPosition) > explosion.agent.LOSRange / agent.hardToSeeFromDistance))
 				{
 					flag4 = false;
 				}
@@ -1756,7 +1756,7 @@ public class PlayfieldObject : MonoBehaviour
 			if (fire.agent != null)
 			{
 				flag2 = true;
-				if (flag && !agent.movement.HasLOSAgent360(fire.agent))
+				if (flag && (!agent.movement.HasLOSAgent360(fire.agent) || Vector2.Distance(agent.curPosition, fire.agent.curPosition) > fire.agent.LOSRange / agent.hardToSeeFromDistance))
 				{
 					flag4 = false;
 				}
@@ -1835,6 +1835,10 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					agent2 = item.owner;
 					flag2 = true;
+					if (flag && (!agent.movement.HasLOSAgent360(item.owner) || Vector2.Distance(agent.curPosition, item.owner.curPosition) > item.owner.LOSRange / agent.hardToSeeFromDistance))
+					{
+						flag4 = false;
+					}
 				}
 				num = (float)item.invItem.otherDamage;
 			}
@@ -1849,12 +1853,19 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					agent2 = item.owner;
 					flag2 = true;
-					if (flag && !agent.movement.HasLOSAgent360(item.owner))
+					if (flag && (!agent.movement.HasLOSAgent360(item.owner) || Vector2.Distance(agent.curPosition, item.owner.curPosition) > item.owner.LOSRange / agent.hardToSeeFromDistance))
 					{
 						flag4 = false;
 					}
 				}
-				num = (float)item.invItem.touchDamage;
+				if (item.invItem.touchDamage > 0)
+				{
+					num = (float)item.invItem.touchDamage;
+				}
+				else if (item.invItem.otherDamage > 0)
+				{
+					num = (float)item.invItem.otherDamage;
+				}
 			}
 			else
 			{
@@ -3158,7 +3169,7 @@ public class PlayfieldObject : MonoBehaviour
 									if (invItem.invItemName == quest.questTargetName1)
 									{
 										this.gc.quests.SetQuestProgress(quest, "Failed", "FailLostItem");
-										this.gc.quests.StartCoroutine(this.gc.quests.QuestUpdateBig(quest, "Failed"));
+										this.gc.quests.StartFailedCoroutine(quest);
 									}
 								}
 							}
@@ -3314,6 +3325,7 @@ public class PlayfieldObject : MonoBehaviour
 				this.gc.objectRealListAnimatedSprite.Remove(objectReal);
 				this.gc.objectRealListUpdate.Remove(objectReal);
 				this.gc.quests.RemoveObjectFromQuestLists(objectReal);
+				this.gc.quests.bigQuestObjectList.Remove(objectReal);
 				if (this.playfieldObjectReal.extraSprites.Count > 0)
 				{
 					for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
@@ -4755,6 +4767,10 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				myAgent.gun.HideGun();
 			}
+			if (this.isAgent)
+			{
+				this.objectSprite.SetHighlight("Off", myAgent);
+			}
 			this.gc.tileInfo.DirtyWalls();
 			this.firstTicks = 0;
 			this.timeOperating = 0f;
@@ -4787,6 +4803,10 @@ public class PlayfieldObject : MonoBehaviour
 						stoppedOperating = true;
 					}
 					if (this.interactingAgent != myAgent)
+					{
+						stoppedOperating = true;
+					}
+					if (myAgent.dead || myAgent.teleporting || myAgent.fellInHole || myAgent.dizzy || myAgent.Tripped() || myAgent.electrocuted)
 					{
 						stoppedOperating = true;
 					}

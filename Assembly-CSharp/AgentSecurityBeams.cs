@@ -285,14 +285,14 @@ public class AgentSecurityBeams : MonoBehaviour
 
 	public void RemoveParticles(bool fadeParticles, bool spawningDirectlyAfter)
 	{
-		if (this.particles.Count > 0)
+		if (this.particles.Count > 0 || this.particleSystems.Count > 0)
 		{
 			this.gc.audioHandler.StopSoundsOnDeath(this.agent);
 			if (this.gc.serverPlayer && !spawningDirectlyAfter)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.agent.objectNetID, "SecurityBeamRemoveParticles");
 			}
-			for (int i = 0; i < this.numBeams; i++)
+			for (int i = 0; i < this.particleSystems.Count; i++)
 			{
 				this.particleSystems[i].Stop();
 				if (this.gc.levelTransitioning)
@@ -307,6 +307,52 @@ public class AgentSecurityBeams : MonoBehaviour
 			this.particles.Clear();
 			this.particlesTr.Clear();
 			this.particleSystems.Clear();
+		}
+		if (this.gc.levelTransitioning)
+		{
+			List<GameObject> list = new List<GameObject>();
+			IEnumerator enumerator = this.beamsObject.GetEnumerator();
+			try
+			{
+				while (enumerator.MoveNext())
+				{
+					object obj = enumerator.Current;
+					Transform transform = (Transform)obj;
+					IEnumerator enumerator2 = transform.GetEnumerator();
+					try
+					{
+						while (enumerator2.MoveNext())
+						{
+							object obj2 = enumerator2.Current;
+							Transform transform2 = (Transform)obj2;
+							if (transform2.GetComponent<ParticleEffect>() != null)
+							{
+								list.Add(transform2.gameObject);
+							}
+						}
+					}
+					finally
+					{
+						IDisposable disposable;
+						if ((disposable = enumerator2 as IDisposable) != null)
+						{
+							disposable.Dispose();
+						}
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable2;
+				if ((disposable2 = enumerator as IDisposable) != null)
+				{
+					disposable2.Dispose();
+				}
+			}
+			for (int j = 0; j < list.Count; j++)
+			{
+				global::UnityEngine.Object.Destroy(list[j]);
+			}
 		}
 	}
 

@@ -149,7 +149,7 @@ public class GoalNoiseReact : Goal
 				flag5 = true;
 			}
 			bool flag10 = false;
-			if (!flag6 && (this.agent.modVigilant == 1 || this.agent.modVigilant == 3) && this.agent.job == string.Empty && this.agent.prisoner == 0 && (!flag8 || this.agent.modVigilant == 3) && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor)
+			if (!flag6 && (this.agent.modVigilant == 1 || this.agent.modVigilant == 3) && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!flag8 || this.agent.modVigilant == 3) && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor)
 			{
 				flag10 = true;
 				GoalCurious goalCurious = new GoalCurious();
@@ -165,7 +165,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag6 && this.agent.modVigilant == 2 && tileData3.owner == this.agent.ownerID && this.agent.job == string.Empty && this.agent.prisoner == 0 && !flag8 && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor)
+			if (!flag6 && this.agent.modVigilant == 2 && tileData3.owner == this.agent.ownerID && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && !flag8 && !flag4 && !flag2 && !flag3 && this.noise.volume != 0f && !flag5 && !tileData3.arenaFloor)
 			{
 				flag10 = true;
 				GoalCurious goalCurious2 = new GoalCurious();
@@ -181,7 +181,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag6 && ((this.noise.volume == 3f && !flag2 && !flag8 && this.gc.levelFeeling != "Lockdown") || flag7) && this.agent.modVigilant != 1 && this.agent.job == string.Empty && this.agent.prisoner == 0 && (!this.agent.dontLeavePost || flag9) && !flag4 && !flag3 && !flag5 && !tileData3.arenaFloor)
+			if (!flag6 && ((this.noise.volume == 3f && !flag2 && !flag8 && this.gc.levelFeeling != "Lockdown") || flag7) && this.agent.modVigilant != 1 && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!this.agent.dontLeavePost || flag9) && !flag4 && !flag3 && !flag5 && !tileData3.arenaFloor)
 			{
 				flag10 = true;
 				GoalCurious goalCurious3 = new GoalCurious();
@@ -197,7 +197,7 @@ public class GoalNoiseReact : Goal
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
 			}
-			if (!flag10 && !flag6 && this.noise.volume == 4f && this.agent.job == string.Empty && this.agent.prisoner == 0 && (!this.agent.dontLeavePost || flag9) && !flag5 && !tileData3.arenaFloor)
+			if (!flag10 && !flag6 && this.noise.volume == 4f && this.agent.job == string.Empty && this.agent.prisoner == 0 && !this.agent.arenaBattler && (!this.agent.dontLeavePost || flag9) && !flag5 && !tileData3.arenaFloor)
 			{
 				GoalCurious goalCurious4 = new GoalCurious();
 				goalCurious4.curiousPosition = this.noisePosition;

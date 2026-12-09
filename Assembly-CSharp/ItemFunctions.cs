@@ -1153,9 +1153,14 @@ public class ItemFunctions
 					agent.DestroySlaveHelmetRemote(item.tiedToItemCode);
 					agent.inventory.DestroyItem(item);
 					Agent agent2 = null;
+					Agent agent3 = null;
 					if (!agent.destroySlaveHelmetNoCauser)
 					{
 						agent2 = agent.slaveOwners[0];
+						if (!agent.dead || agent.lastHitByAgent == agent.slaveOwners[0])
+						{
+							agent3 = agent.slaveOwners[0];
+						}
 					}
 					if (!agent.dead)
 					{
@@ -1163,21 +1168,21 @@ public class ItemFunctions
 						bool flag = false;
 						if (agent2 != null && agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
 						{
-							this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Big", true, -1, false, true);
+							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
 							flag = true;
 						}
 						if (!flag)
 						{
-							this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Normal", true, -1, false, true);
+							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", true, -1, false, true);
 						}
 					}
 					else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
 					{
-						this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Big", true, -1, false, true);
+						this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
 					}
 					else
 					{
-						this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Normal", false, -1, false, true);
+						this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", false, -1, false, true);
 					}
 					if (agent.isPlayer > 0 && agent.localPlayer)
 					{
@@ -1792,7 +1797,7 @@ public class ItemFunctions
 					invItem10.invItemCount = agent.determineMoneyCostSelling(otherItem, otherItem.itemValue, "PortableSellOMatic");
 					invItem10.ItemSetup(true);
 					agent.inventory.AddItemOrDrop(invItem10);
-					this.gc.audioHandler.Play(agent, "SellItem");
+					this.gc.audioHandler.Play(agent, "BuyItem");
 				}
 				return true;
 			}

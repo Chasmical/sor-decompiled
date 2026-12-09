@@ -79,7 +79,7 @@ public class AgentHealthBar : MonoBehaviour
 		}
 		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram && !this.agent.invisible && !this.agent.rogueVisionInvisible)
 		{
-			if (this.agent.cantShowHealthBar <= 0f || !setActiveTime)
+			if ((this.agent.cantShowHealthBar <= 0f || !setActiveTime) && this.gc.timeSinceLoad > 1f)
 			{
 				this.isActive = true;
 				this.agent.agentHealthBarIsActive = true;
@@ -90,6 +90,10 @@ public class AgentHealthBar : MonoBehaviour
 			}
 			float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
 			if (num > 1f)
+			{
+				num = 1f;
+			}
+			if (num == 0f)
 			{
 				num = 1f;
 			}

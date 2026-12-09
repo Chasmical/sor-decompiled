@@ -260,6 +260,9 @@ public class Hole : PlayfieldObject
 					if (component.isPlayer > 0 && component.localPlayer)
 					{
 						component.mainGUI.HideEverything();
+						component.mainGUI.invInterface.HideTarget();
+						component.worldSpaceGUI.HideEverything();
+						component.mainGUI.invInterface.HideDraggedItem();
 					}
 					if (!component.dead && (component.isPlayer == 0 || component.outOfControl))
 					{

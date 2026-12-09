@@ -229,7 +229,7 @@ public class PawnShopMachine : ObjectReal
 							this.interactingAgent.inventory.SubtractFromItemCount(item, 1);
 						}
 						this.interactingAgent.inventory.AddItem(invItem);
-						this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
+						this.gc.audioHandler.Play(this.interactingAgent, "BuyItem");
 						this.interactingAgent.SayDialogue("PawnShopMachineItem");
 						base.PlayAnim("MachineOperate", this.interactingAgent);
 						this.moneyEarned += num;

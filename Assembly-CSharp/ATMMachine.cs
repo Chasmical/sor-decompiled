@@ -368,7 +368,7 @@ public class ATMMachine : ObjectReal
 		if (base.moneySuccess(base.determineMoneyCostSelling(item, item.itemValue, "ATMMachine")))
 		{
 			this.interactingAgent.inventory.DestroyItem(item);
-			this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
+			this.gc.audioHandler.Play(this.interactingAgent, "BuyItem");
 			if (this.specialInvDatabase.HasItem(item.invItemName) && item.stackable && !item.isWeapon)
 			{
 				InvItem invItem = this.specialInvDatabase.FindItem(item.invItemName);

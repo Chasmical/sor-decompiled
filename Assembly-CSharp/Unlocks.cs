@@ -227,7 +227,14 @@ public class Unlocks : MonoBehaviour
 					{
 						this.gc.sessionDataBig.newRewardQueue.Add(unlockName);
 					}
-					this.SaveUnlockData();
+					if (this.gc.multiplayerMode)
+					{
+						this.SaveUnlockData();
+					}
+					else
+					{
+						this.SaveUnlockData(true);
+					}
 					break;
 				}
 			}
@@ -1937,6 +1944,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Cop");
 		unlock6.cancellations.Add("GenericAgentsAligned");
 		unlock6.cancellations.Add("Naked");
+		unlock6.cancellations.Add("RandomPeopleAligned");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Social");
 		unlock5 = new Unlock("CantSpeakEnglish", "Trait", false, 0, 0, num21);
@@ -2111,6 +2119,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Suspicious");
 		unlock6.cancellations.Add("RandomPeopleSecretHate");
+		unlock6.cancellations.Add("RandomPeopleAligned");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
 		unlock6.categories.Add("Social");
@@ -2527,6 +2536,10 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;
 		unlock8.onlyInCharacterCreation = true;
+		unlock7 = new Unlock("Syringe", "Item", true, 0, num6, num26);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
+		unlock8.unavailable = true;
 		unlock7 = new Unlock("Shuriken", "Item", true, 0, num7, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("FirstAidKit", "Item", true, 0, num7, num27);
@@ -2665,7 +2678,12 @@ public class Unlocks : MonoBehaviour
 				Unlock.abilityCount++;
 				break;
 			case "Item":
-				if (unlock9.onlyInCharacterCreation && unlock9.freeItem)
+				if (unlock9.unavailable && unlock9.freeItem)
+				{
+					GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock9);
+					Unlock.itemCountFree++;
+				}
+				else if (unlock9.onlyInCharacterCreation && unlock9.freeItem)
 				{
 					GameController.gameController.sessionDataBig.freeItemUnlocks.Add(unlock9);
 					GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock9);

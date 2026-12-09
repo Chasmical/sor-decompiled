@@ -79,6 +79,10 @@ public class Movement : MonoBehaviour
 
 	public float NSDizzyDir;
 
+	public float chargingForwardInPlaceTime;
+
+	public Vector3 prevChargePos;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -1581,6 +1585,8 @@ public class Movement : MonoBehaviour
 			this.agent.brain.Goals.Clear();
 		}
 		this.agent.chargingForward = true;
+		this.chargingForwardInPlaceTime = 0f;
+		this.prevChargePos = Vector3.zero;
 		this.agent.wallDestroyDetector.transform.localPosition = new Vector3(0.24f, 0f, 0f);
 		this.agent.wallDestroyDetector.circleCollider.radius = 0.24f;
 		if (this.agent.agentSpriteTransform.localScale.x == 3f)
@@ -1718,7 +1724,17 @@ public class Movement : MonoBehaviour
 			{
 				this.rb.AddForce(vector2 * 84f);
 			}
+			Vector3 position = this.agent.tr.position;
 			this.agent.chargeDirection = vector2;
+			if (Vector2.Distance(position, this.prevChargePos) < 0.04f)
+			{
+				this.chargingForwardInPlaceTime += Time.deltaTime;
+			}
+			if (this.chargingForwardInPlaceTime > 2f)
+			{
+				this.StopChargingForward();
+			}
+			this.prevChargePos = position;
 		}
 		if (this.agent.jumped)
 		{

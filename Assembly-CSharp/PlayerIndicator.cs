@@ -84,7 +84,7 @@ public class PlayerIndicator : MonoBehaviour
 		}
 		if (this.gc.coopMode && !this.gc.splitScreen)
 		{
-			this.tr.position = Vector3.Lerp(this.tr.position, new Vector3(this.agent.tr.position.x, this.agent.objectSprite.tr.position.y + 0.64f, -9f), this.lerpAmount);
+			this.tr.position = Vector3.Lerp(this.tr.position, new Vector3(this.agent.tr.position.x, this.agent.objectSprite.tr.position.y + 0.64f, 0f), this.lerpAmount);
 			this.myHeight = 2f * this.agent.agentCamera.originalCamera.orthographicSize;
 			this.myWidth = this.myHeight * this.agent.agentCamera.originalCamera.aspect;
 			this.cameraRight = this.agent.agentCamera.originalCamera.transform.position.x + this.myWidth / 2f - 2.5f;
@@ -93,19 +93,19 @@ public class PlayerIndicator : MonoBehaviour
 			this.cameraDown = this.agent.agentCamera.originalCamera.transform.position.y - this.myHeight / 2f + 2.5f;
 			if (this.agent.playerIndicator.tr.position.x > this.cameraRight)
 			{
-				this.agent.playerIndicator.tr.position = new Vector3(this.cameraRight, this.agent.playerIndicator.tr.position.y - 0.48f, -9f);
+				this.agent.playerIndicator.tr.position = new Vector3(this.cameraRight, this.agent.playerIndicator.tr.position.y - 0.48f, 0f);
 			}
 			else if (this.agent.playerIndicator.tr.position.x < this.cameraLeft)
 			{
-				this.agent.playerIndicator.tr.position = new Vector3(this.cameraLeft, this.agent.playerIndicator.tr.position.y - 0.48f, -9f);
+				this.agent.playerIndicator.tr.position = new Vector3(this.cameraLeft, this.agent.playerIndicator.tr.position.y - 0.48f, 0f);
 			}
 			if (this.agent.playerIndicator.tr.position.y > this.cameraUp - 0.48f + 1.92f)
 			{
-				this.agent.playerIndicator.tr.position = new Vector3(this.agent.playerIndicator.tr.position.x, this.cameraUp - 0.48f + 1.92f, -9f);
+				this.agent.playerIndicator.tr.position = new Vector3(this.agent.playerIndicator.tr.position.x, this.cameraUp - 0.48f + 1.92f, 0f);
 			}
 			else if (this.agent.playerIndicator.tr.position.y < this.cameraDown - 0.48f)
 			{
-				this.agent.playerIndicator.tr.position = new Vector3(this.agent.playerIndicator.tr.position.x, this.cameraDown - 0.48f, -9f);
+				this.agent.playerIndicator.tr.position = new Vector3(this.agent.playerIndicator.tr.position.x, this.cameraDown - 0.48f, 0f);
 			}
 			if (this.lerpAmount < 1f)
 			{
@@ -114,7 +114,7 @@ public class PlayerIndicator : MonoBehaviour
 		}
 		else
 		{
-			this.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, -9f);
+			this.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, 0f);
 		}
 	}
 }

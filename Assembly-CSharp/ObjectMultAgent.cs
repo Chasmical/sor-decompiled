@@ -168,6 +168,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public int _sittingDir;
 
+	public int _healthMax;
+
 	public int _continues;
 
 	public int _syncAngle;
@@ -680,7 +682,14 @@ public class ObjectMultAgent : ObjectMult
 					isEndOfList = true;
 					break;
 				}
-				this.changedObjects[i].networkIdentity.RebuildObservers(false);
+				try
+				{
+					this.changedObjects[i].networkIdentity.RebuildObservers(false);
+				}
+				catch
+				{
+					Debug.LogError("Couldn't do RebuildObservers for " + this.changedObjects[i]);
+				}
 			}
 			if (isEndOfList)
 			{
@@ -2460,6 +2469,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkintsPack = (this.intsPack & 18446744073709551360UL) | (ulong)((long)value);
 			this._sittingDir = value;
+		}
+	}
+
+	public int healthMax
+	{
+		get
+		{
+			this._healthMax = (int)((this.intsPack >> 8) & 255UL);
+			return (int)((this.intsPack >> 8) & 255UL);
+		}
+		set
+		{
+			base.NetworkintsPack = (this.intsPack & 18446744073709486335UL) | (ulong)((ulong)((long)value) << 8);
+			this._healthMax = value;
 		}
 	}
 

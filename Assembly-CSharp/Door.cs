@@ -110,11 +110,11 @@ public class Door : ObjectReal
 	{
 		get
 		{
-			return this.ora.stringList[0];
+			return this.ora.objectString1;
 		}
 		set
 		{
-			this.ora.stringList[0] = value;
+			this.ora.NetworkobjectString1 = value;
 		}
 	}
 
@@ -2010,12 +2010,16 @@ public class Door : ObjectReal
 							}
 							if (this.gc.percentChance(25) && agent.ownerID == 0 && !agent.dead)
 							{
-								agent.SayDialogue("PrisonEscape");
+								agent.SayDialogue("PrisonEscape", true);
 							}
 							this.FreeAgentSpecialCases(agent);
 							if (Door.freerAgent != null)
 							{
 								Door.freerAgent.freedAgents.Add(agent);
+							}
+							if (this.gc.levelFeeling == "HarmAtIntervals")
+							{
+								agent.retreatIndoorsCheck = true;
 							}
 							Door.freedPrisoners++;
 						}

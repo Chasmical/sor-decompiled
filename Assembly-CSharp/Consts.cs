@@ -134,7 +134,7 @@ public class Consts
 
 	public const int damageAmtLarger = 50;
 
-	public const float zWorldSpaceButtons = -9f;
+	public const float zWorldSpaceButtons = 0f;
 
 	public const float zTalkText = -8f;
 

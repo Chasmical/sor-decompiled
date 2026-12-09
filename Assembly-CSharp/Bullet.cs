@@ -690,7 +690,7 @@ public class Bullet : PlayfieldObject
 			break;
 		case bulletStatus.GhostBlaster:
 			this.bulletSprite.SetSprite(this.clearBulletSpriteID);
-			this.damage = 2;
+			this.damage = 3;
 			this.speed = 0;
 			break;
 		case bulletStatus.Rocket:
@@ -1349,11 +1349,26 @@ public class Bullet : PlayfieldObject
 			{
 				agent.statusEffects.BecomeNotHidden();
 			}
-			if (agent.ghost || agent.agentName == "Werewolf" || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified)
+			bool flag = false;
+			if (agent.ghost || agent.agentName == "Werewolf" || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater)
 			{
 				agent.Damage(this);
+				if (!this.agent.ghost)
+				{
+					flag = true;
+				}
+			}
+			else if (agent.curTileData.spillWater)
+			{
+				this.damage = 1;
+				agent.Damage(this);
+				flag = true;
 			}
 			else
+			{
+				flag = true;
+			}
+			if (flag)
 			{
 				agent.movement.KnockBackBullet(this.go, 15f, false, this);
 				agent.relationships.AddRelHate(this.agent, 5);

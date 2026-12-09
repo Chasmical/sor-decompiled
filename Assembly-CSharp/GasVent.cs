@@ -51,11 +51,11 @@ public class GasVent : ObjectReal
 	{
 		get
 		{
-			return this.ora.stringList[0];
+			return this.ora.objectString1;
 		}
 		set
 		{
-			this.ora.stringList[0] = value;
+			this.ora.NetworkobjectString1 = value;
 		}
 	}
 

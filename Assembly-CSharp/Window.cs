@@ -218,7 +218,14 @@ public class Window : ObjectReal
 		if (this.broken && this.gc.levelType != "Tutorial")
 		{
 			this.buttons.Add("SlipThroughWindow");
-			this.buttonsExtra.Add(" - 15HP");
+			if (this.gc.challenges.Contains("LowHealth"))
+			{
+				this.buttonsExtra.Add(" - 7HP");
+			}
+			else
+			{
+				this.buttonsExtra.Add(" - 15HP");
+			}
 		}
 	}
 
@@ -384,6 +391,10 @@ public class Window : ObjectReal
 			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
 		}
 		float num = 15f;
+		if (this.gc.challenges.Contains("LowHealth"))
+		{
+			num = 7f;
+		}
 		if (myAgent.health <= num)
 		{
 			num = myAgent.health - 1f;

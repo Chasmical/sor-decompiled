@@ -2267,8 +2267,8 @@ public class InvItem : IComparable<InvItem>
 			this.rapidFire = true;
 			this.hierarchy = 27f;
 			this.itemValue = 120;
-			this.initCount = 200;
-			this.initCountAI = 200;
+			this.initCount = 250;
+			this.initCountAI = 250;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;

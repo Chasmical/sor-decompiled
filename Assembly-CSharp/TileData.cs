@@ -25,6 +25,8 @@ public class TileData
 
 	public bool tracks;
 
+	public bool bush;
+
 	public bool lockdownWall;
 
 	public bool lockdownWallJustWentUp;

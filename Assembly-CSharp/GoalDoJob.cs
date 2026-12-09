@@ -25,6 +25,8 @@ public class GoalDoJob : Goal
 	public override void Activate()
 	{
 		base.Activate();
+		this.agent.job = this.curJob;
+		this.agent.jobCode = this.curJobCode;
 		if (this.curJob == "Follow")
 		{
 			this.agent.SetTraversable("Normal");

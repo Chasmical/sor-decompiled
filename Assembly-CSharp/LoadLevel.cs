@@ -2092,6 +2092,7 @@ public class LoadLevel : MonoBehaviour
 				this.gc.objectRealListAnimatedSprite.Remove(objectReal2);
 				this.gc.objectRealListUpdate.Remove(objectReal2);
 				this.gc.quests.RemoveObjectFromQuestLists(objectReal2);
+				this.gc.quests.bigQuestObjectList.Remove(objectReal2);
 				global::UnityEngine.Object.Destroy(objectReal2.gameObject);
 			}
 			Debug.Log("readyForSetupMore2 true");
@@ -2194,6 +2195,11 @@ public class LoadLevel : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			bool flag = false;
+			if (!this.gc.playerAgent.objectMultAgent.localPlayerAuthority)
+			{
+				Debug.LogError("LocalPlayerAuthority False: " + this.gc.playerAgent);
+				this.QuitToMainMenu("Disconnected");
+			}
 			try
 			{
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -4320,6 +4326,8 @@ public class LoadLevel : MonoBehaviour
 							agent3.statusEffects.BecomeHidden(null);
 							agent3.hiddenInBush = myBush;
 							myBush.TurnOnShake();
+							agent3.noEnforcerAlert = true;
+							agent3.oma.mustBeGuilty = true;
 						}
 						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 						{
@@ -6026,7 +6034,7 @@ public class LoadLevel : MonoBehaviour
 							}
 						}
 					}
-					else if (agent10.startingChunkReal != null && agent10.isPlayer == 0 && agent10.startingChunkReal.finalQuest != null && agent10.rescueForQuest == null && agent10.startingChunkReal.finalQuest.questType != string.Empty && ((agent10.agentName != "Slave" && agent10.startingChunkReal.finalQuest.ownerID == agent10.ownerID && agent10.startingChunkReal.finalQuest.ownerID != 0) || (agent10.startingChunkReal.finalQuest.ownerID == 255 && agent10.ownerID > 0) || (agent10.startingChunkReal.finalQuest.chosenChunkID == agent10.startingChunk && agent10.ownerID == 99)))
+					else if (agent10.startingChunkReal != null && agent10.isPlayer == 0 && agent10.startingChunkReal.finalQuest != null && agent10.rescueForQuest == null && agent10.startingChunkReal.finalQuest.questType != string.Empty && ((agent10.agentName != "Slave" && agent10.startingChunkReal.finalQuest.ownerID == agent10.ownerID && agent10.startingChunkReal.finalQuest.ownerID != 0) || agent10.ownerID > 0 || (agent10.startingChunkReal.finalQuest.chosenChunkID == agent10.startingChunk && agent10.ownerID == 99)))
 					{
 						agent10.oma.mustBeGuilty = true;
 					}
@@ -6978,24 +6986,30 @@ public class LoadLevel : MonoBehaviour
 				{
 					Agent agent2 = this.gc.playerAgentList[j];
 					int num = 0;
-					if (agent2.statusEffects.hasTrait("StartWithFollowers"))
+					if (!agent2.ghost)
 					{
-						num = 1;
-					}
-					else if (agent2.statusEffects.hasTrait("StartWithFollowers2"))
-					{
-						num = 2;
+						if (agent2.statusEffects.hasTrait("StartWithFollowers"))
+						{
+							num = 1;
+						}
+						else if (agent2.statusEffects.hasTrait("StartWithFollowers2"))
+						{
+							num = 2;
+						}
 					}
 					base.StartCoroutine(this.SpawnStartingFollowers(agent2, num));
 				}
 			}
-			else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers"))
+			else if (!this.gc.playerAgent.ghost)
 			{
-				this.gc.playerAgent.objectMult.StartWithFollowers();
-			}
-			else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers2"))
-			{
-				this.gc.playerAgent.objectMult.StartWithFollowers2();
+				if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers"))
+				{
+					this.gc.playerAgent.objectMult.StartWithFollowers();
+				}
+				else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers2"))
+				{
+					this.gc.playerAgent.objectMult.StartWithFollowers2();
+				}
 			}
 		}
 	}
@@ -10349,6 +10363,7 @@ public class LoadLevel : MonoBehaviour
 	public void ContinueGame()
 	{
 		Debug.Log("CONTINUE GAME");
+		this.continueGame = true;
 		this.switchingLevel = true;
 		this.gc.sessionDataBig.progressedToLevel2 = true;
 		if (this.gc.multiplayerMode)
@@ -10365,12 +10380,15 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.SetNextLevelSkinHair();
 		this.ResetStatics();
-		base.StartCoroutine(this.ContinueGame2());
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
+		this.gc.audioHandler.MusicFade();
+		this.gc.alienFX.ReturnToNormal();
+		this.gc.mainGUI.fader.GetComponent<Fader>().CurtainsClose();
+		this.gc.SetTimeScaleZero();
 	}
 
-	private IEnumerator ContinueGame2()
+	public IEnumerator ContinueGame2()
 	{
-		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
 		if (this.gc.serverPlayer)
 		{
 			this.gc.sessionDataBig.restoringGame = true;
@@ -10404,10 +10422,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.loadLevel.IncreaseLevel();
 		}
-		this.gc.audioHandler.MusicFade();
-		this.gc.alienFX.ReturnToNormal();
-		this.gc.mainGUI.fader.GetComponent<Fader>().CurtainsClose();
-		this.gc.SetTimeScaleZero();
+		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
 		yield break;
 	}
 
@@ -10447,9 +10462,12 @@ public class LoadLevel : MonoBehaviour
 				else if (this.gc.playerAgentList[i].dead)
 				{
 					this.gc.playerAgentList[i].dead = false;
-					this.gc.playerAgentList[i].ghost = true;
-					this.gc.playerAgentList[i].objectSprite.agentColorDirty = true;
-					this.gc.playerAgentList[i].health = 0f;
+					if (this.gc.serverPlayer || this.gc.playerAgentList[i].localPlayer)
+					{
+						this.gc.playerAgentList[i].ghost = true;
+						this.gc.playerAgentList[i].objectSprite.agentColorDirty = true;
+						this.gc.playerAgentList[i].health = 0f;
+					}
 				}
 			}
 			this.gc.loadedClientData = false;
@@ -10479,23 +10497,28 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionData.Store(this.gc.playerAgentList[j].isPlayer, null, true);
 				}
 			}
-			if (this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial")
-			{
-				this.gc.saveGame.Save();
-			}
-			if (this.gc.consoleVersion)
-			{
-				this.gc.unlocks.SaveUnlockData();
-			}
-			this.gc.sessionDataBig.nextLevelType = "Normal";
 			this.gc.analyticsFunctions.SendData("EndLevel");
 			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
-			this.IncreaseLevel();
 			this.gc.audioHandler.MusicFade();
 			this.gc.alienFX.ReturnToNormal();
 			this.gc.mainGUI.fader.GetComponent<Fader>().CurtainsClose();
 			this.gc.SetTimeScaleZero();
 		}
+	}
+
+	public void LoadLevel2()
+	{
+		if (this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial")
+		{
+			this.gc.saveGame.Save();
+		}
+		if (this.gc.consoleVersion)
+		{
+			this.gc.unlocks.SaveUnlockData();
+		}
+		this.gc.sessionDataBig.nextLevelType = "Normal";
+		this.IncreaseLevel();
+		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
 	}
 
 	public IEnumerator WaitForEveryoneToSelectCharacter(int myLevel)
@@ -10747,12 +10770,25 @@ public class LoadLevel : MonoBehaviour
 		this.gc.loadedClientData = false;
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
+		if (!this.gc.sessionDataBig.dailyRun)
+		{
+			for (int k = 0; k < this.gc.sessionDataBig.challengeUnlocks.Count; k++)
+			{
+				Unlock unlock = this.gc.sessionDataBig.challengeUnlocks[k];
+				if (!unlock.unlocked)
+				{
+					this.gc.challenges.Remove(unlock.unlockName);
+					this.gc.originalChallenges.Remove(unlock.unlockName);
+					this.gc.sessionDataBig.challenges.Remove(unlock.unlockName);
+				}
+			}
+		}
 		if (this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 		{
 			this.gc.sessionDataBig.challenges.Clear();
-			for (int k = 0; k < this.gc.sessionDataBig.originalChallenges.Count; k++)
+			for (int l = 0; l < this.gc.sessionDataBig.originalChallenges.Count; l++)
 			{
-				this.gc.sessionDataBig.challenges.Add(this.gc.sessionDataBig.originalChallenges[k]);
+				this.gc.sessionDataBig.challenges.Add(this.gc.sessionDataBig.originalChallenges[l]);
 			}
 		}
 		this.gc.alienFX.ReturnToNormal();
@@ -10806,6 +10842,14 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.gc.SetDailyRunText();
+		this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
+		this.gc.audioHandler.MusicFade();
+		this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
+		this.gc.mainTimeScale = 0f;
+	}
+
+	public void RestartGame2()
+	{
 		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 		if (this.gc.consoleVersion)
 		{
@@ -10840,9 +10884,9 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.elevatorLevel = -1;
 			try
 			{
-				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[l].isPlayer] = this.gc.playerAgentList[l].customCharacterData;
+					this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[i].isPlayer] = this.gc.playerAgentList[i].customCharacterData;
 				}
 			}
 			catch
@@ -10859,10 +10903,6 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.gc.sessionDataBig.newCharacter = this.gc.playerAgent.agentName;
 			}
-			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
-			this.gc.audioHandler.MusicFade();
-			this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
-			this.gc.mainTimeScale = 0f;
 		}
 		else if (this.gc.coopMode)
 		{
@@ -10882,10 +10922,6 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.gc.sessionDataBig.newCharacter2 = this.gc.playerAgent2.agentName;
 			}
-			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
-			this.gc.audioHandler.MusicFade();
-			this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
-			this.gc.mainTimeScale = 0f;
 		}
 		else if (this.gc.fourPlayerMode)
 		{
@@ -10934,11 +10970,8 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionData.fourPlayerActive[3] = true;
 				}
 			}
-			this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
-			this.gc.audioHandler.MusicFade();
-			this.gc.mainGUI.fader.GetComponent<Fader>().FadeOut();
-			this.gc.mainTimeScale = 0f;
 		}
+		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
 	}
 
 	public void QuitToMainMenu()
@@ -11174,6 +11207,34 @@ public class LoadLevel : MonoBehaviour
 		this.gc.proTip.protipEscText.gameObject.SetActive(false);
 		this.gc.proTip.protipEscTextJ.gameObject.SetActive(false);
 		this.gc.proTip.protipEscImage.gameObject.SetActive(false);
+		try
+		{
+			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
+			if (!this.gc.menuGUI.onMenu)
+			{
+				this.gc.menuGUI.OpenMainMenu();
+			}
+			this.gc.audioHandler.StopAllSounds();
+			this.gc.audioHandler.MusicStop();
+			this.gc.alienFX.ReturnToNormal();
+		}
+		catch
+		{
+		}
+		if (this.gc.sessionDataBig.loadoutNuggetsSpent > 0)
+		{
+			this.gc.sessionDataBig.nuggets += this.gc.sessionDataBig.loadoutNuggetsSpent;
+			this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
+		}
+		try
+		{
+			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
+			this.gc.mainGUI.fader.GetComponent<Fader>().AddLetterboxSides();
+		}
+		catch
+		{
+		}
 		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial" && this.gc.loadComplete && !this.gc.gettingInvitedToGame)
 		{
 			try
@@ -11204,41 +11265,13 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.finishedTutorial = true;
 			this.gc.unlocks.SaveUnlockData(true);
 		}
-		if (this.gc.consoleVersion)
+		else if (this.gc.consoleVersion)
 		{
 			this.gc.unlocks.SaveUnlockData();
 		}
 		try
 		{
 			base.StartCoroutine(this.QuitToMainMenu2());
-		}
-		catch
-		{
-		}
-		try
-		{
-			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
-			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
-			if (!this.gc.menuGUI.onMenu)
-			{
-				this.gc.menuGUI.OpenMainMenu();
-			}
-			this.gc.audioHandler.StopAllSounds();
-			this.gc.audioHandler.MusicStop();
-			this.gc.alienFX.ReturnToNormal();
-		}
-		catch
-		{
-		}
-		if (this.gc.sessionDataBig.loadoutNuggetsSpent > 0)
-		{
-			this.gc.sessionDataBig.nuggets += this.gc.sessionDataBig.loadoutNuggetsSpent;
-			this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
-		}
-		try
-		{
-			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
-			this.gc.mainGUI.fader.GetComponent<Fader>().AddLetterboxSides();
 		}
 		catch
 		{
@@ -11368,8 +11401,14 @@ public class LoadLevel : MonoBehaviour
 
 	public void LoadScene(string sceneName)
 	{
-		this.gc.sessionData.StopAllCoroutines();
-		this.gc.sessionDataBig.StopAllCoroutines();
+		if (this.gc.sessionData != null)
+		{
+			this.gc.sessionData.StopAllCoroutines();
+		}
+		if (this.gc.sessionDataBig != null)
+		{
+			this.gc.sessionDataBig.StopAllCoroutines();
+		}
 		SceneManager.LoadScene(sceneName);
 	}
 

@@ -2201,6 +2201,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealListUpdate.Remove(this);
 		this.gc.objectRealListWithDestroyed.Remove(this);
 		this.gc.quests.RemoveObjectFromQuestLists(this);
+		this.gc.quests.bigQuestObjectList.Remove(this);
 		if (this.graphUpdateScene.GetBounds().center != Vector3.zero)
 		{
 			this.graphUpdateScene.Apply();

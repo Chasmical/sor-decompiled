@@ -339,7 +339,7 @@ public class Combat : MonoBehaviour
 			else
 			{
 				this.clientBattle = true;
-				if (!this.agent.dead)
+				if (!this.agent.dead && !this.agent.localPlayer)
 				{
 					this.agent.networkTransform.enabled = false;
 				}
@@ -474,7 +474,7 @@ public class Combat : MonoBehaviour
 				for (int i = 0; i < objectRealList.Count; i++)
 				{
 					ObjectReal objectReal = objectRealList[i];
-					if (objectReal.objectName == "CornerCombatHelper" && !this.agent.zombified && (double)Vector2.Distance(objectReal.tr.position, opponent.curPosLateUpdate) < 1.28)
+					if (objectReal.objectName == "CornerCombatHelper" && !this.agent.zombified && (double)Vector2.Distance(objectReal.tr.position, opponent.curPosLateUpdate) < 1.28 && !opponent.invisible)
 					{
 						float num2 = Vector2.Distance(objectReal.tr.position, this.agent.curPosLateUpdate);
 						if ((double)num2 < 0.96)

@@ -368,7 +368,14 @@ public class BrainUpdate : MonoBehaviour
 				{
 					if (!this.agent.killerRobot && !this.agent.outOfControl && !this.chunkStatic && this.collidersEnabled && this.agent.rb.velocity.magnitude <= 17f && !this.agent.frozen)
 					{
-						this.TurnOffCollision();
+						if (this.gc.consoleVersion && !this.gc.serverPlayer)
+						{
+							this.TurnOnCollision();
+						}
+						else
+						{
+							this.TurnOffCollision();
+						}
 					}
 				}
 				else if (!this.collidersEnabled)
@@ -2258,7 +2265,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 		}
-		if ((this.agent.prisoner == 0 || this.agent.ownerID > 0) && !this.agent.sleeping && this.levelTypeNormal && !this.agent.zombified && !this.agent.ghost)
+		if ((this.agent.prisoner == 0 || this.agent.ownerID > 0) && !this.agent.sleeping && this.levelTypeNormal && !this.agent.zombified && !this.agent.ghost && !this.agent.hasDangerMajorMinor)
 		{
 			this.curDesirability = 0f;
 			this.mustBeZero = false;
@@ -2918,6 +2925,10 @@ public class BrainUpdate : MonoBehaviour
 							flag17 = false;
 						}
 						if (this.agent.canWarn != null)
+						{
+							flag17 = false;
+						}
+						if (this.agent.curTileData.tracks && noise3.volume <= 1f)
 						{
 							flag17 = false;
 						}

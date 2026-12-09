@@ -1372,6 +1372,7 @@ public class LevelTransition : MonoBehaviour
 			node.Walkable = true;
 			return true;
 		});
+		this.gc.StopAllCoroutines();
 		GC.Collect();
 		Resources.UnloadUnusedAssets();
 		Debug.Log("------- LEVEL TRANSITION -------");

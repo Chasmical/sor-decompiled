@@ -622,7 +622,7 @@ public class SessionData : MonoBehaviour
 		}
 		this.hardToSeeFromDistance[playerNum] = agent.hardToSeeFromDistance;
 		this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
-		if ((agent.dead || agent.ghost || agent.health <= 0f) && (agent.isPlayer > 0 || agent.playerColor != 0))
+		if ((agent.dead || agent.ghost || agent.health <= 0f) && (agent.isPlayer > 0 || agent.playerColor != 0) && (gameController.serverPlayer || agent.localPlayer))
 		{
 			this.ghost[playerNum] = true;
 			agent.health = 0f;
@@ -862,6 +862,10 @@ public class SessionData : MonoBehaviour
 		if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 		{
 			myAgent.healthMax = this.healthMax[playerNum];
+			if (gameController.multiplayerMode)
+			{
+				myAgent.oma.healthMax = (int)myAgent.healthMax;
+			}
 			myAgent.enduranceStatDefault = this.enduranceStatDefault[playerNum];
 			myAgent.enduranceStatMod = this.enduranceStatMod[playerNum];
 			myAgent.speedMax = this.speedMax[playerNum];
@@ -1049,16 +1053,19 @@ public class SessionData : MonoBehaviour
 			if (this.invItemList[playerNum] != null)
 			{
 				myAgent.inventory.InvItemList.Clear();
-				myAgent.inventory.InvItemList = this.invItemList[playerNum];
+				for (int i = 0; i < this.invItemList[playerNum].Count; i++)
+				{
+					myAgent.inventory.InvItemList.Add(this.invItemList[playerNum][i]);
+				}
 			}
 		}
 		catch
 		{
 			Debug.LogError(string.Concat(new object[] { "FAILED RETRIEVEINVENTORY 2 - ", myAgent.inventory, " - ", this.invItemList }));
 		}
-		for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
+		for (int j = 0; j < myAgent.inventory.InvItemList.Count; j++)
 		{
-			InvItem invItem2 = myAgent.inventory.InvItemList[i];
+			InvItem invItem2 = myAgent.inventory.InvItemList[j];
 			invItem2.invItemRealName = gameController.nameDB.GetName(invItem2.invItemName, "Item");
 			invItem2.invItemDescription = gameController.nameDB.GetName(invItem2.invItemName, "Description");
 		}
@@ -1068,9 +1075,9 @@ public class SessionData : MonoBehaviour
 			{
 				int num = 0;
 				int num2 = 0;
-				for (int j = 0; j < myAgent.inventory.InvItemList.Count; j++)
+				for (int k = 0; k < myAgent.inventory.InvItemList.Count; k++)
 				{
-					InvItem invItem3 = myAgent.inventory.InvItemList[j];
+					InvItem invItem3 = myAgent.inventory.InvItemList[k];
 					if (!invItem3.CantDrop(myAgent) && invItem3.invItemName != "Money")
 					{
 						myAgent.inventory.DestroyItem(invItem3);
@@ -1106,7 +1113,7 @@ public class SessionData : MonoBehaviour
 					invItem5.invItemCount = invItem5.initCount;
 					myAgent.inventory.AddItemPlayerStart(text, invItem5.invItemCount);
 				}
-				for (int k = 0; k < 2; k++)
+				for (int l = 0; l < 2; l++)
 				{
 					num = 0;
 					do
@@ -1124,7 +1131,7 @@ public class SessionData : MonoBehaviour
 						myAgent.inventory.AddItemPlayerStart(text, invItem6.invItemCount);
 					}
 				}
-				for (int l = 0; l < 3; l++)
+				for (int m = 0; m < 3; m++)
 				{
 					InvItem invItem7 = new InvItem();
 					do
@@ -1618,7 +1625,10 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			myAgent.ghost = this.ghost[playerNum];
+			if (gc.serverPlayer || myAgent.localPlayer)
+			{
+				myAgent.ghost = this.ghost[playerNum];
+			}
 			if (!gc.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 			{
 				myAgent.zombified = this.zombified[playerNum];
@@ -1633,8 +1643,8 @@ public class SessionData : MonoBehaviour
 				catch
 				{
 				}
-				myAgent.shirtless = this.shirtless[playerNum];
-				myAgent.pantsless = this.pantsless[playerNum];
+				myAgent.agentHitboxScript.SetShirtless(this.shirtless[playerNum]);
+				myAgent.agentHitboxScript.SetPantsless(this.pantsless[playerNum]);
 				myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
 				try
 				{
@@ -1713,7 +1723,7 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.ghost || (myAgent.health <= 0f && (myAgent.isPlayer > 0 || myAgent.playerColor != 0)))
+			if ((myAgent.ghost || (myAgent.health <= 0f && (myAgent.isPlayer > 0 || myAgent.playerColor != 0))) && (gc.serverPlayer || myAgent.localPlayer))
 			{
 				base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
 			}

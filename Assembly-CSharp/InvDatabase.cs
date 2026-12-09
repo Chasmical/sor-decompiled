@@ -25,6 +25,8 @@ public class InvDatabase : MonoBehaviour
 
 	public List<InvItem> InvItemList = new List<InvItem>();
 
+	public List<InvItem> failsafeItemList = new List<InvItem>();
+
 	public List<InvItem> sortedItemList = new List<InvItem>();
 
 	public List<InvItem> sortedUseItemList = new List<InvItem>();
@@ -100,6 +102,7 @@ public class InvDatabase : MonoBehaviour
 	public void RevertAllVars()
 	{
 		this.InvItemList = new List<InvItem>();
+		this.failsafeItemList = new List<InvItem>();
 		this.sortedItemList = new List<InvItem>();
 		this.sortedUseItemList = new List<InvItem>();
 		this.newUsableItemList = new List<InvItem>();
@@ -437,6 +440,10 @@ public class InvDatabase : MonoBehaviour
 			this.createdInventory = true;
 			if (base.CompareTag("Agent"))
 			{
+				if (this.gc.serverPlayer && this.agent.playerColor != 0 && this.agent != this.gc.playerAgent)
+				{
+					this.playerInvSlots = 200;
+				}
 				if (this.agent.isPlayer > 0 || this.agent.name == "DummyAgent")
 				{
 					for (int i = 0; i < this.playerInvSlots + this.toolbarSlots; i++)
@@ -1221,7 +1228,7 @@ public class InvDatabase : MonoBehaviour
 				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1, "AgentWeapons");
 			}
 			text = this.SwapWeaponTypes(text);
-			if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot" && this.agent.agentName != "ButlerBot")
+			if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot" && this.agent.agentName != "ButlerBot" && !this.agent.arenaBattler)
 			{
 				text = "RocketLauncher";
 			}
@@ -2180,6 +2187,10 @@ public class InvDatabase : MonoBehaviour
 					{
 						flag = true;
 						flag2 = true;
+						if (this.agent != null && this.agent.isPlayer == 0 && this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase"))
+						{
+							base.StartCoroutine(this.ChooseAfterPickup(this.InvItemList[i]));
+						}
 						if (showAnim)
 						{
 							base.StartCoroutine(this.EquipItemAnim(this.InvItemList[i]));
@@ -3608,6 +3619,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.agent.objectMult.DestroyInvItem(item);
 		}
+		this.failsafeItemList.Remove(item);
 	}
 
 	public void DestroyAllItems()
@@ -3617,6 +3629,7 @@ public class InvDatabase : MonoBehaviour
 			this.InvItemList[i] = new InvItem();
 			this.UpdateWeaponList();
 		}
+		this.failsafeItemList.Clear();
 	}
 
 	public void ReplaceItem(InvItem item, int slotNum)
@@ -4551,6 +4564,10 @@ public class InvDatabase : MonoBehaviour
 	{
 		InvItem invItem = null;
 		float num = 0f;
+		if (this.equippedArmorHead != null && this.equippedArmorHead.invItemName == "SlaveHelmet")
+		{
+			return;
+		}
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
 			if (invItem2.isArmorHead && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem2.dontSelectNPC || this.agent.isPlayer != 0))
@@ -4753,7 +4770,18 @@ public class InvDatabase : MonoBehaviour
 		{
 			Debug.LogError("HasItem didn't work: " + this.InvItemList);
 		}
-		return this.tempSlot.invItemName == itemName;
+		if (this.tempSlot.invItemName == itemName)
+		{
+			return true;
+		}
+		for (int j = 0; j < this.failsafeItemList.Count; j++)
+		{
+			if (this.failsafeItemList[j].invItemName == itemName)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public InvItem FindItem(string itemName)
@@ -4768,6 +4796,13 @@ public class InvDatabase : MonoBehaviour
 		if (this.tempSlot.invItemName == itemName)
 		{
 			return this.tempSlot;
+		}
+		for (int j = 0; j < this.failsafeItemList.Count; j++)
+		{
+			if (this.failsafeItemList[j].invItemName == itemName)
+			{
+				return this.failsafeItemList[j];
+			}
 		}
 		return null;
 	}

@@ -107,7 +107,14 @@ public class Explosion : PlayfieldObject
 			this.damage = 30;
 			if (this.gc.levelType == "Tutorial")
 			{
-				this.circleCollider2D.radius = 1.4f;
+				if (this.gc.tutorial.tutorialPart == "ThrowItemAtTarget" || this.gc.tutorial.tutorialPart == "UseSpecialAbility")
+				{
+					this.circleCollider2D.radius = 0.96f;
+				}
+				else
+				{
+					this.circleCollider2D.radius = 1.4f;
+				}
 			}
 			else
 			{

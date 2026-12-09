@@ -3139,7 +3139,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void IncreaseMenuSelector()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		string text = this.selectedSpace;
 		if (text != null)
 		{
@@ -3244,7 +3244,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void DecreaseMenuSelector()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		string text = this.selectedSpace;
 		if (text != null)
 		{
@@ -3349,7 +3349,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void IncreaseStat(string statName)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		int num = 3;
 		if (statName != null)
 		{
@@ -3404,7 +3404,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void DecreaseStat(string statName)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (statName != null)
 		{
 			if (!(statName == "Endurance"))
@@ -3458,7 +3458,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void IncreaseAppearance(string statName)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		List<string> list = new List<string>();
 		string empty = string.Empty;
 		switch (statName)
@@ -3567,7 +3567,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void DecreaseAppearance(string statName)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		List<string> list = new List<string>();
 		string empty = string.Empty;
 		switch (statName)
@@ -3676,7 +3676,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void RandomizeAppearance()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.bodyType = this.bodyTypes[global::UnityEngine.Random.Range(0, this.bodyTypes.Count)];
 		this.bodyColor = this.bodyColors[global::UnityEngine.Random.Range(0, this.bodyColors.Count)];
 		this.hairType = this.hairTypes[global::UnityEngine.Random.Range(0, this.hairTypes.Count)];
@@ -4364,7 +4364,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void PressedSortBy()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.sortByName)
 		{
 			this.sortByName = false;
@@ -5519,24 +5519,30 @@ public class CharacterCreation : MonoBehaviour
 			{
 				buttonData.scrollingHighlighted = false;
 				buttonData.scrollingHighlighted2 = false;
-				buttonData.scrollingHighlighted3 = false;
-				buttonData.highlightedSprite = this.solidObjectButton;
+				if (buttonData.highlightedSprite == this.solidObjectButtonSelected)
+				{
+					buttonData.highlightedSprite = this.solidObjectButton;
+				}
 				buttonData.interactable = true;
 			}
 			foreach (ButtonData buttonData2 in this.buttonsDataItems)
 			{
 				buttonData2.scrollingHighlighted = false;
 				buttonData2.scrollingHighlighted2 = false;
-				buttonData2.scrollingHighlighted3 = false;
-				buttonData2.highlightedSprite = this.solidObjectButton;
+				if (buttonData2.highlightedSprite == this.solidObjectButtonSelected)
+				{
+					buttonData2.highlightedSprite = this.solidObjectButton;
+				}
 				buttonData2.interactable = true;
 			}
 			foreach (ButtonData buttonData3 in this.buttonsDataAbilities)
 			{
 				buttonData3.scrollingHighlighted = false;
 				buttonData3.scrollingHighlighted2 = false;
-				buttonData3.scrollingHighlighted3 = false;
-				buttonData3.highlightedSprite = this.solidObjectButton;
+				if (buttonData3.highlightedSprite == this.solidObjectButtonSelected)
+				{
+					buttonData3.highlightedSprite = this.solidObjectButton;
+				}
 				buttonData3.interactable = true;
 			}
 			foreach (ButtonData buttonData4 in this.buttonsDataTraits)
@@ -5586,7 +5592,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void ToggleDeleteMode()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (!this.deleteMode)
 		{
 			this.SetDeleteMode(true);

@@ -1103,7 +1103,7 @@ public class InvInterface : MonoBehaviour
 					{
 						try
 						{
-							if (agent.health != agent.healthMax && !agent.localPlayer)
+							if (agent.health != agent.healthMax && agent.health != 0f && !agent.localPlayer)
 							{
 								agent.agentHealthBar.ChangeHealth(true, false);
 							}

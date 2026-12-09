@@ -67,6 +67,7 @@ public class GoalWalkToExit : Goal
 			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
 			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
 			this.agent.GetComponent<CircleCollider2D>().enabled = false;
+			this.agent.statusEffects.FreeSlavesOnDeath();
 			this.agent.statusEffects.Disappear();
 			this.agent.objectMult.Disappear();
 			if (this.gc.serverPlayer && this.agent.danger != null)

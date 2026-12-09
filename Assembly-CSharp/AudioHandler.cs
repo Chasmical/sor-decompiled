@@ -558,7 +558,6 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("Hypnotize"));
 			base.StartCoroutine(this.LoadFile("OpenMenu"));
 			base.StartCoroutine(this.LoadFile("CloseMenu"));
-			base.StartCoroutine(this.LoadFile("MenuChangeOption"));
 			base.StartCoroutine(this.LoadFile("MenuMove"));
 			base.StartCoroutine(this.LoadFile("SplitScreenSwitch"));
 			base.StartCoroutine(this.LoadFile("ItemHitItem"));
@@ -2544,12 +2543,6 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag8 = true;
 				break;
-			case "SellItem":
-				text = "BuyItem";
-				flag2 = true;
-				flag4 = true;
-				flag8 = true;
-				break;
 			case "ThrowMoneyInWell":
 				flag2 = true;
 				flag4 = true;
@@ -2636,11 +2629,6 @@ public class AudioHandler : MonoBehaviour
 				flag3 = true;
 				break;
 			case "ChooseReward":
-				flag3 = true;
-				break;
-			case "MenuChangeOption":
-				text = "MenuMove";
-				flag2 = true;
 				flag3 = true;
 				break;
 			case "MenuMove":

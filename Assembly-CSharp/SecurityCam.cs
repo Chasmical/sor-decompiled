@@ -61,11 +61,11 @@ public class SecurityCam : ObjectReal
 	{
 		get
 		{
-			return this.ora.stringList[0];
+			return this.ora.objectString1;
 		}
 		set
 		{
-			this.ora.stringList[0] = value;
+			this.ora.NetworkobjectString1 = value;
 		}
 	}
 
@@ -73,11 +73,11 @@ public class SecurityCam : ObjectReal
 	{
 		get
 		{
-			return this.ora.stringList[1];
+			return this.ora.objectString2;
 		}
 		set
 		{
-			this.ora.stringList[1] = value;
+			this.ora.NetworkobjectString2 = value;
 		}
 	}
 

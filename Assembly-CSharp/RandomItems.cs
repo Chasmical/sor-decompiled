@@ -278,7 +278,6 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Weird3", component.tier3Standard);
 		randomList = component.CreateRandomList("Weird1", "Items", "Item");
 		component.CreateRandomElement(randomList, "Empty", 9);
-		component.CreateRandomElement(randomList, "MoodRing", 3);
 		randomList = component.CreateRandomList("Weird2", "Items", "Item");
 		component.CreateRandomElement(randomList, "Necronomicon", 3);
 		randomList = component.CreateRandomList("Weird3", "Items", "Item");

@@ -1318,6 +1318,10 @@ public class QuestNotification : MonoBehaviour
 				this.gc.mainGUI.ShowBigMessage(text, string.Empty, string.Empty, null);
 				this.showedBigQuestCompleteMessage = true;
 			}
+			if (this.curAnim == "Unlock" && !this.gc.finishedLevel && this.gc.consoleVersion)
+			{
+				this.gc.unlocks.SaveUnlockData();
+			}
 		}
 	}
 

@@ -151,6 +151,8 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject creditsTitle5;
 
+	public GameObject creditsTitle6;
+
 	public GameObject copyrightText;
 
 	public GameObject devlogCTA;
@@ -508,6 +510,7 @@ public class MenuGUI : MonoBehaviour
 			this.creditsTitle3 = base.transform.Find("Credits").transform.Find("CreditsTitle3").gameObject;
 			this.creditsTitle4 = base.transform.Find("Credits").transform.Find("CreditsTitle4").gameObject;
 			this.creditsTitle5 = base.transform.Find("Credits").transform.Find("CreditsTitle5").gameObject;
+			this.creditsTitle6 = base.transform.Find("Credits").transform.Find("CreditsTitle6").gameObject;
 			this.copyrightText = base.transform.Find("CopyrightText").gameObject;
 			this.tinyBuildLogo = base.transform.Find("tinyBuildLogo").gameObject;
 			this.followButtons = base.transform.Find("FollowButtons").gameObject;
@@ -534,6 +537,7 @@ public class MenuGUI : MonoBehaviour
 			this.creditsTitle3.SetActive(true);
 			this.creditsTitle4.SetActive(true);
 			this.creditsTitle5.SetActive(true);
+			this.creditsTitle6.SetActive(true);
 			this.devlogCTA.transform.localPosition = new Vector2(this.devlogCTA.transform.localPosition.x, -157f);
 			this.soundtrackButton.SetActive(false);
 			this.soundtrackButton.transform.localPosition = new Vector2(657f, -200f);
@@ -561,6 +565,7 @@ public class MenuGUI : MonoBehaviour
 			this.creditsTitle3.SetActive(false);
 			this.creditsTitle4.SetActive(false);
 			this.creditsTitle5.SetActive(false);
+			this.creditsTitle6.SetActive(false);
 			if (!this.gc.betaBranch)
 			{
 				this.websiteCTABeta.SetActive(false);
@@ -1005,39 +1010,44 @@ public class MenuGUI : MonoBehaviour
 				if (this.gc.consoleVersion)
 				{
 					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski";
-					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes";
-					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes";
-					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+					this.creditsTitle3.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes";
+					this.creditsTitle4.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes";
+					this.creditsTitle5.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+					this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
 				}
 				else
 				{
 					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
-					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+					this.creditsTitle3.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+					this.creditsTitle4.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+					this.creditsTitle5.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+					this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
 				}
 			}
 			else if (this.gc.consoleVersion)
 			{
 				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				this.creditsTitle3.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle5.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
 			}
 			else
 			{
 				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				this.creditsTitle3.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle5.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+				this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
 			}
 		}
 		else if (!this.gc.demoMode)
 		{
 			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-			this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+			this.creditsTitle5.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>\nPlayEveryWare";
+			this.creditsTitle6.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("PublishedBy", "Interface") + "</color>";
 		}
 	}
 
@@ -2579,7 +2589,7 @@ public class MenuGUI : MonoBehaviour
 		this.multiplayerJoin.SetActive(true);
 		this.instructionText = this.multiplayerJoin.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
-		if (this.gc.freeVersion || this.forNow)
+		if (this.gc.freeVersion)
 		{
 			this.SetRegionText();
 			this.multiplayerJoinContent.transform.Find("FilterButton").gameObject.SetActive(false);
@@ -2601,6 +2611,15 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.freeVersion)
 		{
 			this.curSelected = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").GetComponent<Selectable>();
+		}
+		else if (this.gc.switchVersion || this.forNow)
+		{
+			this.curSelected = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<Selectable>();
+			this.multiplayerJoinContent.transform.Find("RegionButton").gameObject.SetActive(false);
+			RectTransform rectTransform = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<RectTransform>();
+			rectTransform.localPosition = new Vector3(rectTransform.localPosition.x, 200f, rectTransform.localPosition.z);
+			rectTransform = this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>();
+			rectTransform.localPosition = new Vector3(rectTransform.localPosition.x, 120f, rectTransform.localPosition.z);
 		}
 		else
 		{
@@ -6255,7 +6274,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedRefreshMatches()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.RefreshMatches();
 	}
 
@@ -6323,7 +6342,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseRegion()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.freeVersion)
 		{
 			if (this.matchRegion == "ClosestRegion")
@@ -6362,7 +6381,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseRegion()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.freeVersion)
 		{
 			if (this.matchRegion == "ClosestRegion")
@@ -6464,7 +6483,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseFilter()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.prevMultFilter = this.multFilter;
 		this.justFilteredReverse = false;
 		if (this.multFilter == "None" || this.multFilter == string.Empty || this.multFilter == null)
@@ -6515,7 +6534,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseFilter()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.prevMultFilter = this.multFilter;
 		this.justFilteredReverse = false;
 		if (this.multFilter == "None" || this.multFilter == string.Empty || this.multFilter == null)
@@ -6566,7 +6585,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedFilterHeading(string filterType)
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.prevMultFilter != this.multFilter)
 		{
 			this.justFilteredReverse = false;
@@ -6578,7 +6597,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedMusicSetting()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.musicOn)
 		{
 			this.gc.musicOn = false;
@@ -6603,7 +6622,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreasePlayerLimit()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.playerLimitSetting < 4)
 		{
 			this.playerLimitSetting++;
@@ -6613,7 +6632,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreasePlayerLimit()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.playerLimitSetting > 2)
 		{
 			this.playerLimitSetting--;
@@ -6657,7 +6676,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseLevelHost()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (!this.gc.freeVersion)
 		{
 			if (this.levelSettingHost == "NewGame")
@@ -6729,7 +6748,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseLevelHost()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (!this.gc.freeVersion)
 		{
 			if (this.levelSettingHost == "NewGame")
@@ -6798,7 +6817,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseLevelLAN()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (!this.gc.freeVersion)
 		{
 			if (this.levelSettingLAN == "NewGame")
@@ -6870,7 +6889,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseLevelLAN()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (!this.gc.freeVersion)
 		{
 			if (this.levelSettingLAN == "NewGame")
@@ -6943,7 +6962,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseResolution()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.resNum++;
 		if (this.resNum >= this.resolutions.Length)
 		{
@@ -6954,7 +6973,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseResolution()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.resNum--;
 		if (this.resNum < 0)
 		{
@@ -6982,7 +7001,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseFullScreen()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.fullScreen)
 		{
 			this.gc.sessionDataBig.fullScreen = false;
@@ -7002,7 +7021,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseMusicVolume()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.musicVol < 100)
 		{
 			this.musicVol += 5;
@@ -7015,7 +7034,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseMusicVolume()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.musicVol > 0)
 		{
 			this.musicVol -= 5;
@@ -7034,7 +7053,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseSFXVolume()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.SFXVol < 100)
 		{
 			this.SFXVol += 5;
@@ -7046,7 +7065,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseSFXVolume()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.SFXVol > 0)
 		{
 			this.SFXVol -= 5;
@@ -7075,7 +7094,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseScreenShake()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.screenShakeDisabled)
 		{
 			this.gc.screenShakeDisabled = false;
@@ -7090,7 +7109,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseScreenShake()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.screenShakeDisabled)
 		{
 			this.gc.screenShakeDisabled = false;
@@ -7122,7 +7141,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseBloodType()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.bloodEnabled)
 		{
 			this.gc.bloodEnabled = false;
@@ -7137,7 +7156,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseBloodType()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.bloodEnabled)
 		{
 			this.gc.bloodEnabled = false;
@@ -7169,7 +7188,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseAlienFX()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.alienFXEnabled)
 		{
 			this.gc.sessionDataBig.alienFXEnabled = false;
@@ -7184,7 +7203,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseAlienFX()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.alienFXEnabled)
 		{
 			this.gc.sessionDataBig.alienFXEnabled = false;
@@ -7231,7 +7250,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncrease2PlayerCamera()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit")
 		{
 			this.gc.sessionDataBig.splitScreenMode = "Full";
@@ -7250,7 +7269,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecrease2PlayerCamera()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.splitScreenMode == "FullAndSplit")
 		{
 			this.gc.sessionDataBig.splitScreenMode = "Split";
@@ -7299,7 +7318,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncrease4PlayerCamera()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.splitScreenModeFourPlayer == "Full")
 		{
 			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Split";
@@ -7314,7 +7333,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecrease4PlayerCamera()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")
 		{
 			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
@@ -7346,7 +7365,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseFreezeFrame()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.freezeFramesDisabled)
 		{
 			this.gc.freezeFramesDisabled = false;
@@ -7361,7 +7380,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseFreezeFrames()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.freezeFramesDisabled)
 		{
 			this.gc.freezeFramesDisabled = false;
@@ -7393,7 +7412,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseDamageNumbers()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.damageNumbersDisabled)
 		{
 			this.gc.damageNumbersDisabled = false;
@@ -7408,7 +7427,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseDamageNumbers()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.damageNumbersDisabled)
 		{
 			this.gc.damageNumbersDisabled = false;
@@ -7497,7 +7516,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseObjectGlow()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.objectGlowDisabled)
 		{
 			this.gc.objectGlowDisabled = false;
@@ -7512,7 +7531,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseObjectGlow()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.objectGlowDisabled)
 		{
 			this.gc.objectGlowDisabled = false;
@@ -7559,7 +7578,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseMinimap()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 		{
 			this.gc.sessionDataBig.minimapSetting = "Off";
@@ -7573,7 +7592,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseMinimap()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 		{
 			this.gc.sessionDataBig.minimapSetting = "Off";
@@ -7613,7 +7632,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			if (this.gc.autoSortInventory)
 			{
 				this.gc.autoSortInventory = false;
@@ -7636,7 +7655,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			if (this.gc.autoSortInventory)
 			{
 				this.gc.autoSortInventory = false;
@@ -7672,7 +7691,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseAutoAim()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.autoAim == "On")
 		{
 			this.gc.sessionDataBig.autoAim = "Off";
@@ -7703,7 +7722,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseAutoEquipWeapons()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.autoEquipWeapons)
 		{
 			this.gc.sessionDataBig.autoEquipWeapons = false;
@@ -7734,7 +7753,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreasePvp()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.pvp)
 		{
 			this.gc.sessionDataBig.pvp = false;
@@ -7774,7 +7793,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseSlowMotionMenus()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.slowMotionMenus)
 		{
 			this.gc.sessionDataBig.slowMotionMenus = false;
@@ -7805,7 +7824,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseSlowMotionCinematic()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.slowMotionCinematic)
 		{
 			this.gc.sessionDataBig.slowMotionCinematic = false;
@@ -7825,7 +7844,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseSaveSlot()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.titleScreen)
 		{
 			if (this.saveSlotSetting < 5)
@@ -7847,7 +7866,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseSaveSlot()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.titleScreen)
 		{
 			if (this.saveSlotSetting > 1)
@@ -7886,7 +7905,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseShowPlayerIdentifier()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.showPlayerIdentifier)
 		{
 			this.gc.sessionDataBig.showPlayerIdentifier = false;
@@ -7928,7 +7947,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTimerOn()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.timerOn)
 		{
 			this.gc.sessionDataBig.timerOn = false;
@@ -7974,7 +7993,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseLightingType()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.lightingType == "Full")
 		{
 			this.lightingType = "Med";
@@ -7992,7 +8011,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseLightingType()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.lightingType == "Full")
 		{
 			this.lightingType = "None";
@@ -8027,7 +8046,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseVSync()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (QualitySettings.vSyncCount == 1)
 		{
 			QualitySettings.vSyncCount = 0;
@@ -8053,7 +8072,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseMonitorNum()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (Display.displays.Length > 1)
 		{
 			this.gc.sessionDataBig.monitorNum++;
@@ -8075,7 +8094,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseMonitorNum()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (Display.displays.Length > 1)
 		{
 			this.gc.sessionDataBig.monitorNum--;
@@ -8117,7 +8136,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTrackpadMode()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.trackpadMode)
 		{
 			this.gc.sessionDataBig.trackpadMode = false;
@@ -8152,7 +8171,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseCameraSpeedKeyboard()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedKeyboard = 0f;
@@ -8174,7 +8193,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseCameraSpeedKeyboard()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
@@ -8217,7 +8236,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseCameraSpeedG1()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG1 = 0f;
@@ -8239,7 +8258,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseCameraSpeedG1()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG1 = 0.1f;
@@ -8282,7 +8301,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseCameraSpeedG2()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG2 = 0f;
@@ -8304,7 +8323,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseCameraSpeedG2()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG2 = 0.1f;
@@ -8347,7 +8366,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseCameraSpeedG3()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG3 = 0f;
@@ -8369,7 +8388,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseCameraSpeedG3()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG3 = 0.1f;
@@ -8412,7 +8431,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseCameraSpeedG4()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG4 = 0f;
@@ -8434,7 +8453,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseCameraSpeedG4()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG4 = 0.1f;
@@ -8473,7 +8492,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseVibrationG1()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG1 < 100)
 		{
 			this.gc.sessionDataBig.vibrationG1 += 50;
@@ -8487,7 +8506,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseVibrationG1()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG1 > 0)
 		{
 			this.gc.sessionDataBig.vibrationG1 -= 50;
@@ -8518,7 +8537,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseVibrationG2()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG2 < 100)
 		{
 			this.gc.sessionDataBig.vibrationG2 += 50;
@@ -8532,7 +8551,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseVibrationG2()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG2 > 0)
 		{
 			this.gc.sessionDataBig.vibrationG2 -= 50;
@@ -8563,7 +8582,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseVibrationG3()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG3 < 100)
 		{
 			this.gc.sessionDataBig.vibrationG3 += 50;
@@ -8577,7 +8596,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseVibrationG3()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG3 > 0)
 		{
 			this.gc.sessionDataBig.vibrationG3 -= 50;
@@ -8608,7 +8627,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseVibrationG4()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG4 < 100)
 		{
 			this.gc.sessionDataBig.vibrationG4 += 50;
@@ -8622,7 +8641,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseVibrationG4()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.vibrationG4 > 0)
 		{
 			this.gc.sessionDataBig.vibrationG4 -= 50;
@@ -8663,7 +8682,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseButtonImagesG1()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG1 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG1 = "Xbox";
@@ -8681,7 +8700,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseButtonImagesG1()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG1 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG1 = "PlayStation";
@@ -8726,7 +8745,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseButtonImagesG2()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG2 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG2 = "Xbox";
@@ -8744,7 +8763,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseButtonImagesG2()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG2 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG2 = "PlayStation";
@@ -8789,7 +8808,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseButtonImagesG3()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG3 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG3 = "Xbox";
@@ -8807,7 +8826,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseButtonImagesG3()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG3 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG3 = "PlayStation";
@@ -8852,7 +8871,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseButtonImagesG4()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG4 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG4 = "Xbox";
@@ -8870,7 +8889,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseButtonImagesG4()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG4 == "Recommended")
 		{
 			this.gc.sessionDataBig.buttonImagesG4 = "PlayStation";
@@ -8904,7 +8923,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseFanTranslationsOn()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.IncreaseFanTranslationsOn();
 	}
 
@@ -8978,7 +8997,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTwitchOn()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.twitchOn)
 		{
 			this.gc.sessionDataBig.twitchOn = false;
@@ -9014,7 +9033,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTwitchVoteDuration()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.twitchVoteDuration < 180)
 		{
 			this.gc.sessionDataBig.twitchVoteDuration += 10;
@@ -9024,7 +9043,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDecreaseTwitchVoteDuration()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.twitchVoteDuration > 10)
 		{
 			this.gc.sessionDataBig.twitchVoteDuration -= 10;
@@ -9040,7 +9059,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTwitchTraits()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.twitchTraits)
 		{
 			this.gc.sessionDataBig.twitchTraits = false;
@@ -9071,7 +9090,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTwitchLevelFeelings()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.twitchLevelFeelings)
 		{
 			this.gc.sessionDataBig.twitchLevelFeelings = false;
@@ -9102,7 +9121,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseTwitchRewards()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.twitchRewards)
 		{
 			this.gc.sessionDataBig.twitchRewards = false;
@@ -9705,7 +9724,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreasePlayerNum()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.playerNum == 1)
 		{
 			this.playerNum = 2;
@@ -9734,7 +9753,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedIncreaseControllerType()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		this.IncreaseControllerType();
 	}
 
@@ -11334,7 +11353,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "MultiplayerJoin";
 			break;
 		case "ClientPlayerNameButton":
-			if (this.gc.freeVersion || this.forNow)
+			if (this.gc.freeVersion)
 			{
 				text = "RegionButton";
 			}
@@ -11356,6 +11375,10 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.freeVersion)
 			{
 				text = "ClientPlayerNameButton";
+			}
+			else if (this.gc.switchVersion || this.forNow)
+			{
+				text = "FilterButton";
 			}
 			else
 			{
@@ -12361,6 +12384,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				text = "ClientPlayerNameButton";
 			}
+			else if (this.gc.switchVersion || this.forNow)
+			{
+				text = "GoBackButtonMultiplayerJoin";
+			}
 			else
 			{
 				text = "RegionButton";
@@ -13037,7 +13064,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.matchHelpers.Count == 0)
 				{
-					if (this.gc.freeVersion || this.forNow)
+					if (this.gc.freeVersion)
 					{
 						text = "RegionButton";
 					}

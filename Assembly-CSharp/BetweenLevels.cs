@@ -10,13 +10,21 @@ public class BetweenLevels : MonoBehaviour
 		Debug.Log("In Between");
 		GC.Collect();
 		Resources.UnloadUnusedAssets();
-		if (!GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>().multiplayerMode)
+		GameObject gameObject = GameObject.Find("SessionDataBig");
+		if (gameObject != null)
 		{
-			SceneManager.LoadScene("MainGame");
+			if (!gameObject.GetComponent<SessionDataBig>().multiplayerMode)
+			{
+				SceneManager.LoadScene("MainGame");
+			}
+			else
+			{
+				base.StartCoroutine(this.Testt());
+			}
 		}
 		else
 		{
-			base.StartCoroutine(this.Testt());
+			SceneManager.LoadScene("MainGame");
 		}
 	}
 

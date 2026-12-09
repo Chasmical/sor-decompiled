@@ -187,6 +187,10 @@ public class AlarmButton : ObjectReal
 					base.hackable = false;
 				}
 				this.hacked = true;
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "AllAccess");
+				}
 				base.StopInteraction();
 				return;
 			}
@@ -203,12 +207,20 @@ public class AlarmButton : ObjectReal
 			{
 				if (!(myAction == "DoLockdown"))
 				{
-					if (myAction == "EndLockdown")
+					if (!(myAction == "EndLockdown"))
 					{
-						if (!this.gc.serverPlayer)
+						if (myAction == "AllAccess")
 						{
-							this.EndLockdown();
+							if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+							{
+								base.hackable = false;
+							}
+							this.hacked = true;
 						}
+					}
+					else if (!this.gc.serverPlayer)
+					{
+						this.EndLockdown();
 					}
 				}
 				else if (!this.gc.serverPlayer)
