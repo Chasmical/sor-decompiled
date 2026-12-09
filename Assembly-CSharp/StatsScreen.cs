@@ -262,6 +262,10 @@ public class StatsScreen : MonoBehaviour
 			else if (this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 			{
 				flag2 = true;
+				if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				{
+					flag3 = true;
+				}
 			}
 			if (flag2)
 			{
@@ -509,14 +513,20 @@ public class StatsScreen : MonoBehaviour
 		}
 		else if (this.currentLevelElectionScore < 0)
 		{
-			this.gc.sessionData.electionScore[this.agent.isPlayer]--;
-			if (!this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] < -15)
+			try
 			{
-				this.gc.sessionData.electionScore[this.agent.isPlayer] = -15;
+				this.gc.sessionData.electionScore[this.agent.isPlayer]--;
+				if (!this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] < -15)
+				{
+					this.gc.sessionData.electionScore[this.agent.isPlayer] = -15;
+				}
+				else if (this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] < -10)
+				{
+					this.gc.sessionData.electionScore[this.agent.isPlayer] = -10;
+				}
 			}
-			else if (this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] < -10)
+			catch
 			{
-				this.gc.sessionData.electionScore[this.agent.isPlayer] = -10;
 			}
 		}
 	}
@@ -820,23 +830,31 @@ public class StatsScreen : MonoBehaviour
 			}
 			else
 			{
-				if (this.gc.sessionData.electionScore[this.agent.isPlayer] > 0)
+				try
 				{
-					Text text11 = this.electionScoreMain;
-					text11.text += "<color=lime>+";
+					if (this.gc.sessionData.electionScore[this.agent.isPlayer] > 0)
+					{
+						Text text11 = this.electionScoreMain;
+						text11.text += "<color=lime>+";
+					}
+					else if (this.gc.sessionData.electionScore[this.agent.isPlayer] < 0)
+					{
+						Text text12 = this.electionScoreMain;
+						text12.text += "<color=orange>";
+					}
+					else
+					{
+						Text text13 = this.electionScoreMain;
+						text13.text += "<color=white>+";
+					}
+					Text text14 = this.electionScoreMain;
+					text14.text = text14.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
 				}
-				else if (this.gc.sessionData.electionScore[this.agent.isPlayer] < 0)
+				catch
 				{
-					Text text12 = this.electionScoreMain;
-					text12.text += "<color=orange>";
+					Text text15 = this.electionScoreMain;
+					text15.text += "-";
 				}
-				else
-				{
-					Text text13 = this.electionScoreMain;
-					text13.text += "<color=white>+";
-				}
-				Text text14 = this.electionScoreMain;
-				text14.text = text14.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
 			}
 			this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName("DeathMethod_" + this.agent.deathMethod, "Interface");
 			if (this.deathMethod.text.Contains("E_"))
@@ -1017,54 +1035,62 @@ public class StatsScreen : MonoBehaviour
 			this.electionScoreFloor.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionFloor", "Interface") + ": </color>";
 			if (this.gc.levelTheme == 5 || this.gc.levelType == "Tutorial")
 			{
-				Text text15 = this.electionScoreFloor;
-				text15.text += "-";
+				Text text16 = this.electionScoreFloor;
+				text16.text += "-";
 			}
 			else
 			{
 				if (this.currentLevelElectionScore > 0)
 				{
-					Text text16 = this.electionScoreFloor;
-					text16.text += "<color=lime>+";
+					Text text17 = this.electionScoreFloor;
+					text17.text += "<color=lime>+";
 				}
 				else if (this.currentLevelElectionScore < 0)
 				{
-					Text text17 = this.electionScoreFloor;
-					text17.text += "<color=orange>";
+					Text text18 = this.electionScoreFloor;
+					text18.text += "<color=orange>";
 				}
 				else
 				{
-					Text text18 = this.electionScoreFloor;
-					text18.text += "<color=white>+";
+					Text text19 = this.electionScoreFloor;
+					text19.text += "<color=white>+";
 				}
-				Text text19 = this.electionScoreFloor;
-				text19.text = text19.text + this.currentLevelElectionScore + "</color>";
+				Text text20 = this.electionScoreFloor;
+				text20.text = text20.text + this.currentLevelElectionScore + "</color>";
 			}
 			this.electionScoreMain.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionMain", "Interface") + ": </color>";
 			if (this.gc.levelType == "Tutorial")
 			{
-				Text text20 = this.electionScoreMain;
-				text20.text += "-";
+				Text text21 = this.electionScoreMain;
+				text21.text += "-";
 			}
 			else
 			{
-				if (this.gc.sessionData.electionScore[this.agent.isPlayer] > 0)
+				try
 				{
-					Text text21 = this.electionScoreMain;
-					text21.text += "<color=lime>+";
+					if (this.gc.sessionData.electionScore[this.agent.isPlayer] > 0)
+					{
+						Text text22 = this.electionScoreMain;
+						text22.text += "<color=lime>+";
+					}
+					else if (this.gc.sessionData.electionScore[this.agent.isPlayer] < 0)
+					{
+						Text text23 = this.electionScoreMain;
+						text23.text += "<color=orange>";
+					}
+					else
+					{
+						Text text24 = this.electionScoreMain;
+						text24.text += "<color=white>+";
+					}
+					Text text25 = this.electionScoreMain;
+					text25.text = text25.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
 				}
-				else if (this.gc.sessionData.electionScore[this.agent.isPlayer] < 0)
+				catch
 				{
-					Text text22 = this.electionScoreMain;
-					text22.text += "<color=orange>";
+					Text text26 = this.electionScoreMain;
+					text26.text += "-";
 				}
-				else
-				{
-					Text text23 = this.electionScoreMain;
-					text23.text += "<color=white>+";
-				}
-				Text text24 = this.electionScoreMain;
-				text24.text = text24.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
 			}
 			this.deathMethod.text = string.Empty;
 			this.deathKiller.text = string.Empty;

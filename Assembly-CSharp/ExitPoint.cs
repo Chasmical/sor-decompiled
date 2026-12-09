@@ -92,7 +92,7 @@ public class ExitPoint : ObjectReal
 		{
 			if (this.DetermineIfCanExit())
 			{
-				if (((!this.gc.level6Ready && this.gc.sessionDataBig.curLevel == 15) || (!this.gc.level6Ready && this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevel == 10) || (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6)) && !this.gc.menuGUI.endedGame && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				if (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6 && !this.gc.menuGUI.endedGame)
 				{
 					if (this.gc.serverPlayer)
 					{

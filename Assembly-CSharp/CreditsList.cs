@@ -213,7 +213,7 @@ public class CreditsList : MonoBehaviour
 		{
 			float newY = this.textTr.localPosition.y + this.textSpeed * Time.deltaTime;
 			this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, newY, this.textTr.localPosition.z);
-			if (myRectTransform.localPosition.y - myRectTransform.sizeDelta.y / 2f > 560f && this.gc.ending.endingState > 0)
+			if ((myRectTransform.localPosition.y - myRectTransform.sizeDelta.y / 2f > 560f && this.gc.ending.endingState > 0) || !this.gc.loadComplete || this.gc.levelTransitioning)
 			{
 				this.rollingCredits = false;
 			}
@@ -223,7 +223,10 @@ public class CreditsList : MonoBehaviour
 			}
 		}
 		this.gc.mainGUI.HideCreditsList();
-		this.gc.ending.CreditsFinished();
+		if (this.gc.loadComplete && !this.gc.levelTransitioning)
+		{
+			this.gc.ending.CreditsFinished();
+		}
 		yield break;
 	}
 
@@ -270,7 +273,14 @@ public class CreditsList : MonoBehaviour
 		}
 		else if (this.gc.mainGUI.openedCreditsList && this.creditsCanvasGroup.alpha > 0f)
 		{
-			this.creditsCanvasGroup.alpha -= Time.deltaTime;
+			if (this.gc.loadComplete && !this.gc.levelTransitioning)
+			{
+				this.creditsCanvasGroup.alpha -= Time.deltaTime;
+			}
+			else
+			{
+				this.creditsCanvasGroup.alpha = 0f;
+			}
 			if (this.creditsCanvasGroup.alpha <= 0f)
 			{
 				this.creditsCanvasGroup.alpha = 0f;

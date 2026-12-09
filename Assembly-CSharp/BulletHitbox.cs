@@ -498,7 +498,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 					num = 10;
 				}
-				if (this.myBullet.agent.statusEffects.hasTrait("CauseBiggerKnockback"))
+				if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("CauseBiggerKnockback"))
 				{
 					num *= 2;
 				}
@@ -1338,7 +1338,12 @@ public class BulletHitbox : MonoBehaviour
 			if (flag)
 			{
 				this.myBullet.BulletHitEffect(other.gameObject);
-				if (this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
+				bool flag2 = false;
+				if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
+				{
+					flag2 = true;
+				}
+				if (this.myBullet.bulletType == bulletStatus.Fire || flag2)
 				{
 					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
 					if (tileData.wallMaterial == wallMaterialType.Wood && (this.gc.serverPlayer || !this.myBullet.agent.localPlayer))
