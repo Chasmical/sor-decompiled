@@ -49,6 +49,8 @@ public class Explosion : PlayfieldObject
 
 	public bool noOwnCheck;
 
+	public bool playedMindControlSuccess;
+
 	public PlayfieldObject realSource;
 
 	public AudioClip newClip;
@@ -95,6 +97,7 @@ public class Explosion : PlayfieldObject
 		this.destroySteel = false;
 		this.hasRecharged = false;
 		this.noOwnCheck = false;
+		this.playedMindControlSuccess = false;
 	}
 
 	private void OnDisable()
@@ -694,7 +697,7 @@ public class Explosion : PlayfieldObject
 				if (component.objectName == "Door")
 				{
 					Door door = (Door)component;
-					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Stomp" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
+					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Stomp" && this.explosionType != "MindControl" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
 				}
 				if (component.objectName == "LockdownWall")
 				{
@@ -820,7 +823,7 @@ public class Explosion : PlayfieldObject
 					this.FakeHit(hitObject);
 					return;
 				}
-				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap" || this.explosionType == "Stomp")
+				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap" || this.explosionType == "Stomp" || this.explosionType == "MindControl")
 				{
 					if (this.damage > 0)
 					{
@@ -1040,7 +1043,7 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if ((this.HasLOSExplosion(agent3.go) || this.explosionType == "Stomp") && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
+				if ((this.HasLOSExplosion(agent3.go) || this.explosionType == "Stomp" || this.explosionType == "MindControl") && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{
@@ -1412,6 +1415,11 @@ public class Explosion : PlayfieldObject
 							if (this.agent != agent3 && !fromClient)
 							{
 								agent3.relationships.MindControl(this.agent);
+								if (!this.playedMindControlSuccess)
+								{
+									this.gc.audioHandler.Play(this, "MindControlSuccess");
+									this.playedMindControlSuccess = true;
+								}
 							}
 						}
 						else if (this.explosionType == "FireBomb" && this.gc.serverPlayer && agent3.dead && !agent3.burnt && !agent3.disappeared && (agent3.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !agent3.resurrect)

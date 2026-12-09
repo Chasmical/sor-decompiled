@@ -233,7 +233,7 @@ public class Hole : PlayfieldObject
 						return;
 					}
 				}
-				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !component.frozen && !component.dizzy && !component.statusEffects.hasStatusEffect("Paralyzed") && !component.electrocuted && !this.holeJustOpened)
+				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !component.frozen && !component.dizzy && !component.oma.mindControlled && !component.statusEffects.hasStatusEffect("Paralyzed") && !component.electrocuted && !this.holeJustOpened)
 				{
 					Vector3 position = component.tr.position;
 					if (position.y > this.holePos.y && position.x > this.holePos.x - this.boxCollider.size.x / 2f + 0.08f && position.x < this.holePos.x + this.boxCollider.size.x / 2f - 0.08f)
@@ -324,6 +324,8 @@ public class Hole : PlayfieldObject
 					component.fakeDead = true;
 					component.agentHitboxScript.MustRefresh();
 					component.agentSpriteTransform.gameObject.SetActive(true);
+					component.relationships.StopAgentsUnderMindControl();
+					component.relationships.StopMindControl();
 					if (component.fire != null)
 					{
 						component.fire.DestroyMe();

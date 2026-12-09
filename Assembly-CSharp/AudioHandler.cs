@@ -459,12 +459,25 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("ExplodeMonkeyBarrel", this.audioClipRealList[372]);
 			this.audioClipDic.Add("UseExplosiveStimulator", this.audioClipRealList[373]);
 			this.audioClipDic.Add("MindControlFire", this.audioClipRealList[374]);
-			this.audioClipDic.Add("ExplodeMindControl", this.audioClipRealList[375]);
-			this.audioClipDic.Add("EnterMech", this.audioClipRealList[376]);
-			this.audioClipDic.Add("ExitMech", this.audioClipRealList[377]);
-			this.audioClipDic.Add("UseDeliveryApp", this.audioClipRealList[378]);
-			this.audioClipDic.Add("Stomp", this.audioClipRealList[379]);
-			this.audioClipDic.Add("LaserGunFire", this.audioClipRealList[380]);
+			this.audioClipDic.Add("MindControlFire2", this.audioClipRealList[375]);
+			this.audioClipDic.Add("MindControlFire3", this.audioClipRealList[376]);
+			this.audioClipDic.Add("ExplodeMindControl", this.audioClipRealList[377]);
+			this.audioClipDic.Add("ExplodeMindControl2", this.audioClipRealList[378]);
+			this.audioClipDic.Add("ExplodeMindControl3", this.audioClipRealList[379]);
+			this.audioClipDic.Add("EnterMech", this.audioClipRealList[380]);
+			this.audioClipDic.Add("ExitMech", this.audioClipRealList[381]);
+			this.audioClipDic.Add("UseDeliveryApp", this.audioClipRealList[382]);
+			this.audioClipDic.Add("Stomp", this.audioClipRealList[383]);
+			this.audioClipDic.Add("Stomp2", this.audioClipRealList[384]);
+			this.audioClipDic.Add("Stomp3", this.audioClipRealList[385]);
+			this.audioClipDic.Add("LaserGunFire", this.audioClipRealList[386]);
+			this.audioClipDic.Add("LaserGunFire2", this.audioClipRealList[387]);
+			this.audioClipDic.Add("LaserGunFire3", this.audioClipRealList[388]);
+			this.audioClipDic.Add("MindControlSuccess", this.audioClipRealList[389]);
+			this.audioClipDic.Add("MindControlSuccess2", this.audioClipRealList[390]);
+			this.audioClipDic.Add("MindControlSuccess3", this.audioClipRealList[391]);
+			this.audioClipDic.Add("DeliverPackage", this.audioClipRealList[392]);
+			this.audioClipDic.Add("MindControlEnd", this.audioClipRealList[393]);
 		}
 		else
 		{
@@ -836,12 +849,25 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("ExplodeMonkeyBarrel"));
 			base.StartCoroutine(this.LoadFile("UseExplosiveStimulator"));
 			base.StartCoroutine(this.LoadFile("MindControlFire"));
+			base.StartCoroutine(this.LoadFile("MindControlFire2"));
+			base.StartCoroutine(this.LoadFile("MindControlFire3"));
 			base.StartCoroutine(this.LoadFile("ExplodeMindControl"));
+			base.StartCoroutine(this.LoadFile("ExplodeMindControl2"));
+			base.StartCoroutine(this.LoadFile("ExplodeMindControl3"));
 			base.StartCoroutine(this.LoadFile("EnterMech"));
 			base.StartCoroutine(this.LoadFile("ExitMech"));
 			base.StartCoroutine(this.LoadFile("UseDeliveryApp"));
 			base.StartCoroutine(this.LoadFile("Stomp"));
+			base.StartCoroutine(this.LoadFile("Stomp2"));
+			base.StartCoroutine(this.LoadFile("Stomp3"));
 			base.StartCoroutine(this.LoadFile("LaserGunFire"));
+			base.StartCoroutine(this.LoadFile("LaserGunFire2"));
+			base.StartCoroutine(this.LoadFile("LaserGunFire3"));
+			base.StartCoroutine(this.LoadFile("MindControlSuccess"));
+			base.StartCoroutine(this.LoadFile("MindControlSuccess2"));
+			base.StartCoroutine(this.LoadFile("MindControlSuccess3"));
+			base.StartCoroutine(this.LoadFile("DeliverPackage"));
+			base.StartCoroutine(this.LoadFile("MindControlEnd"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -2131,8 +2157,9 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				break;
 			case "LaserGunFire":
+				text = this.gc.Choose<string>("LaserGunFire", "LaserGunFire2", new string[] { "LaserGunFire3" });
 				num = global::UnityEngine.Random.Range(0.9f, 1f);
-				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 0.9f);
 				flag2 = true;
 				break;
 			case "Pistol1":
@@ -2203,6 +2230,7 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				break;
 			case "MindControlFire":
+				text = this.gc.Choose<string>("MindControlFire", "MindControlFire2", new string[] { "MindControlFire3" });
 				flag2 = true;
 				break;
 			case "ChainsawSwing":
@@ -2303,6 +2331,12 @@ public class AudioHandler : MonoBehaviour
 			case "ExplodeEMP":
 				text = "ExplosionEMP";
 				break;
+			case "ExplodeMindControl":
+				text = this.gc.Choose<string>("ExplodeMindControl", "ExplodeMindControl2", new string[] { "ExplodeMindControl3" });
+				break;
+			case "Stomp":
+				text = this.gc.Choose<string>("Stomp", "Stomp2", new string[] { "Stomp3" });
+				break;
 			case "ExplodeGiant":
 				flag4 = true;
 				break;
@@ -2319,6 +2353,10 @@ public class AudioHandler : MonoBehaviour
 				flag9 = true;
 				break;
 			case "ArmorBreak":
+				flag9 = true;
+				break;
+			case "CourierPackageBreak":
+				text = "MeleeWeaponBreak";
 				flag9 = true;
 				break;
 			case "AmmoOut":
@@ -2352,6 +2390,13 @@ public class AudioHandler : MonoBehaviour
 				flag9 = true;
 				break;
 			case "Hypnotize":
+				flag9 = true;
+				break;
+			case "MindControlSuccess":
+				text = this.gc.Choose<string>("MindControlSuccess", "MindControlSuccess2", new string[] { "MindControlSuccess3" });
+				flag9 = true;
+				break;
+			case "MindControlEnd":
 				flag9 = true;
 				break;
 			case "Paralyzer":
@@ -2650,6 +2695,13 @@ public class AudioHandler : MonoBehaviour
 				flag9 = true;
 				break;
 			case "UseDeliveryApp":
+				num2 = 0.8f;
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
+			case "DeliverPackage":
+				num2 = 0.8f;
 				flag2 = true;
 				flag4 = true;
 				flag9 = true;

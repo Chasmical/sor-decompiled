@@ -59,6 +59,11 @@ public class GoalDoJob : Goal
 			GoalHackSomething goalHackSomething = new GoalHackSomething();
 			this.brain.AddSubgoal(this, goalHackSomething);
 		}
+		else if (this.curJob == "UseToilet" || this.curJob == "GetSupplies" || this.curJob == "GetDrugs" || this.curJob == "GetDrink" || this.curJob == "UseATM")
+		{
+			GoalBodyguardedDesire goalBodyguardedDesire = new GoalBodyguardedDesire();
+			this.brain.AddSubgoal(this, goalBodyguardedDesire);
+		}
 		else if (this.curJob == "GoHere")
 		{
 			if (this.agent.slaveOwners.Count > 0)
@@ -130,7 +135,7 @@ public class GoalDoJob : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
-		if (this.curJob == "Ruckus" || this.curJob == "HackSomething" || this.curJob == "LockpickDoor")
+		if (this.curJob == "Ruckus" || this.curJob == "HackSomething" || this.curJob == "LockpickDoor" || this.curJob == "UseToilet" || this.curJob == "GetSupplies" || this.curJob == "GetDrugs" || this.curJob == "GetDrink" || this.curJob == "UseATM")
 		{
 			this.agent.StartCoroutine(this.agent.JobTransition());
 		}

@@ -554,6 +554,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = "Werewolf";
 			}
+			else if (this.gc.playerAgent.mechFilled || this.gc.playerAgent.agentName == "MechFilled")
+			{
+				text = "MechPilot";
+			}
 			else if (this.gc.playerAgent.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent.agentName))
 			{
 				if (this.gc.playerAgent.statusEffects.customShapeShifter)
@@ -597,6 +601,10 @@ public class CharacterSelect : MonoBehaviour
 				else if (this.gc.playerAgent2.transforming || this.gc.playerAgent2.agentName == "WerewolfB")
 				{
 					text2 = "Werewolf";
+				}
+				else if (this.gc.playerAgent2.mechFilled || this.gc.playerAgent2.agentName == "MechFilled")
+				{
+					text2 = "MechPilot";
 				}
 				else if (this.gc.playerAgent2.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent2.agentName))
 				{
@@ -642,6 +650,10 @@ public class CharacterSelect : MonoBehaviour
 					{
 						text3 = "Werewolf";
 					}
+					else if (this.gc.playerAgent3.mechFilled || this.gc.playerAgent3.agentName == "MechFilled")
+					{
+						text3 = "MechPilot";
+					}
 					else if (this.gc.playerAgent3.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent3.agentName))
 					{
 						if (this.gc.playerAgent3.statusEffects.customShapeShifter)
@@ -683,6 +695,10 @@ public class CharacterSelect : MonoBehaviour
 					else if (this.gc.playerAgent4.transforming || this.gc.playerAgent4.agentName == "WerewolfB")
 					{
 						text4 = "Werewolf";
+					}
+					else if (this.gc.playerAgent4.mechFilled || this.gc.playerAgent4.agentName == "MechFilled")
+					{
+						text4 = "MechPilot";
 					}
 					else if (this.gc.playerAgent4.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent4.agentName))
 					{
@@ -1558,7 +1574,7 @@ public class CharacterSelect : MonoBehaviour
 				{
 					string invItemName = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
 					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
-					if (invItemName == "WaterCannon")
+					if (invItemName == "WaterCannon" || invItemName == "LaserGun")
 					{
 						this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
 					}
@@ -1582,7 +1598,7 @@ public class CharacterSelect : MonoBehaviour
 				{
 					string invItemName2 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
 					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
-					if (invItemName2 == "WaterCannon")
+					if (invItemName2 == "WaterCannon" || invItemName2 == "LaserGun")
 					{
 						this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
 					}
@@ -1897,7 +1913,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				string invItemName3 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
 				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
-				if (invItemName3 == "WaterCannon")
+				if (invItemName3 == "WaterCannon" || invItemName3 == "LaserGun")
 				{
 					this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
 				}
@@ -2358,7 +2374,7 @@ public class CharacterSelect : MonoBehaviour
 				{
 					string invItemName4 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
 					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
-					if (invItemName4 == "WaterCannon")
+					if (invItemName4 == "WaterCannon" || invItemName4 == "LaserGun")
 					{
 						gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
 					}
@@ -2382,7 +2398,7 @@ public class CharacterSelect : MonoBehaviour
 				{
 					string invItemName5 = this.dummyAgent.inventory.equippedSpecialAbility.invItemName;
 					gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = Color.white;
-					if (invItemName5 == "WaterCannon")
+					if (invItemName5 == "WaterCannon" || invItemName5 == "LaserGun")
 					{
 						gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<RectTransform>().sizeDelta = new Vector2(64f, 64f);
 					}
@@ -3864,6 +3880,11 @@ public class CharacterSelect : MonoBehaviour
 		this.SetupSlotAgent(0, this.gc.mainGUI.characterSelectScript.slotAgentTypes[0], this.gc.playerAgent);
 		this.setSlotAgent[11] = false;
 		this.SetupSlotAgent(11, this.gc.mainGUI.characterSelectScript.slotAgentTypes[11], this.gc.playerAgent);
+		if (this.gc.dcContent)
+		{
+			this.setSlotAgent[29] = false;
+			this.SetupSlotAgent(29, this.gc.mainGUI.characterSelectScript.slotAgentTypes[29], this.gc.playerAgent);
+		}
 	}
 
 	private IEnumerator SetInstructionTextWhenPossible()

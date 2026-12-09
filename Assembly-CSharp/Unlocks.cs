@@ -1566,6 +1566,7 @@ public class Unlocks : MonoBehaviour
 			unlock6.prerequisites.Add("Bouncer");
 			unlock5 = new Unlock("MechTransform", "Ability", true, 0, 0, num13);
 			unlock6 = this.AddUnlock(unlock5);
+			unlock6.recommendations.Add("OilContainer");
 			unlock6.prerequisites.Add("MechPilot");
 			unlock5 = new Unlock("MindControl", "Ability", true, 0, 0, num13);
 			unlock6 = this.AddUnlock(unlock5);
@@ -2191,7 +2192,7 @@ public class Unlocks : MonoBehaviour
 		unlock8.unavailable = true;
 		if (this.gc.dcContent)
 		{
-			unlock7 = new Unlock("Bodyguard", "Trait", false, num3, 0, num24);
+			unlock7 = new Unlock("Bodyguard", "Trait", true, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Bouncer");
 			unlock8.categories.Add("Negative");
@@ -2200,7 +2201,7 @@ public class Unlocks : MonoBehaviour
 			unlock8.cancellations.Add("NoFollowers");
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
-			unlock7 = new Unlock("RollerSkates", "Trait", false, num3, 0, num15);
+			unlock7 = new Unlock("RollerSkates", "Trait", true, num3, 0, num15);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Courier");
 			unlock8.cancellations.Add("BigCollider");
@@ -2209,7 +2210,7 @@ public class Unlocks : MonoBehaviour
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
 			unlock8.upgrade = "RollerSkates2";
-			unlock7 = new Unlock("RollerSkates2", "Trait", false, 0, 0, num16);
+			unlock7 = new Unlock("RollerSkates2", "Trait", true, 0, 0, num16);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Courier");
 			unlock8.cancellations.Add("BigCollider");
@@ -2218,12 +2219,12 @@ public class Unlocks : MonoBehaviour
 			unlock8.unavailable = true;
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
-			unlock7 = new Unlock("OwnersNotHostile", "Trait", false, num3, 0, num15);
+			unlock7 = new Unlock("OwnersNotHostile", "Trait", true, num3, 0, num15);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Guard");
 			unlock8.cancellations.Add("EveryoneHatesZombie");
 			unlock8.categories.Add("Social");
-			unlock7 = new Unlock("OilRestoresHealth", "Trait", false, 0, 0, num22);
+			unlock7 = new Unlock("OilRestoresHealth", "Trait", true, 0, 0, num22);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("MechPilot");
 			unlock8.cancellations.Add("Cannibalize");
@@ -2238,19 +2239,19 @@ public class Unlocks : MonoBehaviour
 			unlock8.categories.Add("Defense");
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
-			unlock7 = new Unlock("BigCollider", "Trait", false, num3, 0, num24);
+			unlock7 = new Unlock("BigCollider", "Trait", true, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("MechPilot");
 			unlock8.cancellations.Add("RollerSkates");
 			unlock8.categories.Add("Negative");
 			unlock8.categories.Add("Movement");
-			unlock7 = new Unlock("CantTeleport", "Trait", false, num3, 0, num24);
+			unlock7 = new Unlock("CantTeleport", "Trait", true, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("MechPilot");
 			unlock8.cancellations.Add("TeleportAnytime");
 			unlock8.categories.Add("Negative");
 			unlock8.categories.Add("Movement");
-			unlock7 = new Unlock("CantAttack", "Trait", false, num3, 0, num24);
+			unlock7 = new Unlock("CantAttack", "Trait", true, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Alien");
 			unlock8.cancellations.Add("CantUseGuns");
@@ -3178,7 +3179,7 @@ public class Unlocks : MonoBehaviour
 		unlock10.onlyInCharacterCreation = true;
 		if (this.gc.dcContent)
 		{
-			unlock9 = new Unlock("BombMaker", "Item", false, num4, num9, num30);
+			unlock9 = new Unlock("BombMaker", "Item", true, num4, num9, num30);
 			unlock10 = this.AddUnlock(unlock9);
 			unlock10.prerequisites.Add("AmmoProcessor");
 		}

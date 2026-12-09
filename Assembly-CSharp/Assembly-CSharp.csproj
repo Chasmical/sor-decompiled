@@ -365,6 +365,8 @@
     <Compile Include="GoalBattle.cs" />
     <Compile Include="GoalBite.cs" />
     <Compile Include="GoalBiteReal.cs" />
+    <Compile Include="GoalBodyguardedDesire.cs" />
+    <Compile Include="GoalBodyguardedDesireReal.cs" />
     <Compile Include="GoalCannibalize.cs" />
     <Compile Include="GoalCannibalizeReal.cs" />
     <Compile Include="GoalCinematic.cs" />

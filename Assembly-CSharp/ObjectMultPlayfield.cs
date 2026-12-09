@@ -120,6 +120,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	private static int kCmdCmdSetMultPos;
 
+	private static int kCmdCmdSetMultPosAndAngle;
+
 	private static int kCmdCmdStopCombat;
 
 	protected virtual void Awake()
@@ -1029,6 +1031,29 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	}
 
 	[Command]
+	public void CmdSetMultPosAndAngle(NetworkInstanceId myAgentID, Vector2 agentPos, float rot)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (component.testingNewClientLerps)
+			{
+				if (!component.dead)
+				{
+					component.oma.NetworkmultPos = agentPos;
+					component.tr.rotation = Quaternion.Euler(0f, 0f, rot);
+				}
+			}
+			else
+			{
+				component.oma.NetworkmultPos = agentPos;
+				component.tr.rotation = Quaternion.Euler(0f, 0f, rot);
+			}
+		}
+	}
+
+	[Command]
 	public void CmdStopCombat(NetworkInstanceId myAgentID)
 	{
 		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
@@ -1102,6 +1127,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					if (this.playfieldObject.isAgent && this.agent.dead)
 					{
 						num = 0.1f;
+					}
+					if (this.agent.oma.mindControlled)
+					{
+						this.agent.previousPositionMindControlled = this.playfieldObject.tr.position;
 					}
 					if (this.isAgent)
 					{
@@ -1316,6 +1345,16 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		((ObjectMultPlayfield)obj).CmdSetMultPos(reader.ReadNetworkId(), reader.ReadVector2());
 	}
 
+	protected static void InvokeCmdCmdSetMultPosAndAngle(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetMultPosAndAngle called on client.");
+			return;
+		}
+		((ObjectMultPlayfield)obj).CmdSetMultPosAndAngle(reader.ReadNetworkId(), reader.ReadVector2(), reader.ReadSingle());
+	}
+
 	protected static void InvokeCmdCmdStopCombat(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -1506,6 +1545,29 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.Write(myAgentID);
 		networkWriter.Write(agentPos);
 		base.SendCommandInternal(networkWriter, 0, "CmdSetMultPos");
+	}
+
+	public void CallCmdSetMultPosAndAngle(NetworkInstanceId myAgentID, Vector2 agentPos, float rot)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetMultPosAndAngle called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetMultPosAndAngle(myAgentID, agentPos, rot);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMultPlayfield.kCmdCmdSetMultPosAndAngle);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		networkWriter.Write(agentPos);
+		networkWriter.Write(rot);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetMultPosAndAngle");
 	}
 
 	public void CallCmdStopCombat(NetworkInstanceId myAgentID)
@@ -1897,6 +1959,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kCmdCmdSpawnStatusText, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeCmdCmdSpawnStatusText));
 		ObjectMultPlayfield.kCmdCmdSetMultPos = -1065339975;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kCmdCmdSetMultPos, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeCmdCmdSetMultPos));
+		ObjectMultPlayfield.kCmdCmdSetMultPosAndAngle = -778605547;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kCmdCmdSetMultPosAndAngle, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeCmdCmdSetMultPosAndAngle));
 		ObjectMultPlayfield.kCmdCmdStopCombat = 1332476173;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kCmdCmdStopCombat, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeCmdCmdStopCombat));
 		ObjectMultPlayfield.kRpcRpcDestroy = 365697869;

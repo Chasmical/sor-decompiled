@@ -241,7 +241,7 @@ public class PathfindingAI : MonoBehaviour
 			float num = Mathf.Atan2(this.dir.y, this.dir.x) * 57.29578f;
 			this.previousRot_z = num;
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
-			if (!this.agent.turning)
+			if (!this.agent.turning && !this.agent.oma.mindControlled)
 			{
 				this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num, Time.deltaTime * 10f);
 			}
@@ -268,7 +268,7 @@ public class PathfindingAI : MonoBehaviour
 		if (this.agent.pathing == 0 || this.agent.isBlockedByDoor || this.pathNull || this.agent.dontWalkGang)
 		{
 			this.hasPath = false;
-			if (this.agent.isPlayer == 0 && !this.agent.inCombat && !this.agent.dizzy && this.agent.walking)
+			if (this.agent.isPlayer == 0 && !this.agent.inCombat && !this.agent.dizzy && !this.agent.oma.mindControlled && this.agent.walking)
 			{
 				this.agent.walking = false;
 			}
@@ -307,11 +307,11 @@ public class PathfindingAI : MonoBehaviour
 			}
 			else
 			{
-				if (!this.agent.dizzy && this.agent.walking)
+				if (!this.agent.dizzy && !this.agent.oma.mindControlled && this.agent.walking)
 				{
 					this.agent.walking = false;
 				}
-				IL_0295:
+				IL_02D4:
 				if (this.agent.jumped)
 				{
 					this.lastAddForce = this.agent.jumpDirection * this.agent.jumpSpeed;
@@ -382,7 +382,7 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.path = null;
 					this.pathNull = true;
-					if (!this.agent.dizzy && this.agent.walking)
+					if (!this.agent.dizzy && !this.agent.oma.mindControlled && this.agent.walking)
 					{
 						this.agent.walking = false;
 					}
@@ -391,10 +391,10 @@ public class PathfindingAI : MonoBehaviour
 				return;
 			}
 		}
-		if (!this.agent.dizzy && this.agent.walking)
+		if (!this.agent.dizzy && !this.agent.oma.mindControlled && this.agent.walking)
 		{
 			this.agent.walking = false;
 		}
-		goto IL_0295;
+		goto IL_02D4;
 	}
 }

@@ -8,5 +8,10 @@ public enum jobType
 	Ruckus,
 	Attack,
 	LockpickDoor,
-	HackSomething
+	HackSomething,
+	UseToilet,
+	GetSupplies,
+	GetDrugs,
+	GetDrink,
+	UseATM
 }

@@ -115,9 +115,10 @@ namespace Google2u
 			"CopBotsDeployed", "NA_CantHear", "ButlerBot_Interact_1", "NEEDSTRANSLATION", "NA_ThreatenedShakedown", "NA_SubmitShakedowner", "NA_ThreatenedShakedownLowCash", "Mafia_InteractHB_1", "Mafia_Win1", "Mafia_Win2",
 			"Mafia_Win3", "Mafia_Win4", "NA_MafiaCrowdWin1", "Mafia_Win5", "RobotPlayer_InteractHB_1", "NA_CantTeleportCustom", "NA_OnlyChargeGivesHealth", "NA_CantHealElectronic", "NA_CantHealFirstAid", "RobotPlayer_Win1",
 			"RobotPlayer_Win2", "NA_RobotPlayerCrowdWin1", "RobotPlayer_Win3", "NA_RobotPlayerCrowdWin2", "RobotPlayer_Win4", "RobotPlayer_Win5", "Robot_Interact_1_F", "Courier_Interact_1_F", "Demolitionist_Interact_1_F", "NA_ElevatorWontGoUpBodyguard_F",
-			"Musician_InteractB_1_F", "Bouncer_InteractHB_1_F", "Courier_InteractHB_1_F", "NA_OtherPlayerDelivering", "NA_DeliverySuccess", "NA_DeliveryFail", "NA_UsedDeliveryApp", "NA_SomeoneHasPackage", "NA_NoDeliveryNoAgentsNeed", "NA_NoDeliveryATMDestroyed",
-			"NA_NoDeliveryATMReady", "NA_DeliveriesDone", "NA_DeliveriesDone2", "NA_DeliverySuccessNext", "NA_PackageNotForYou", "NA_StartGuardSequence", "NA_CantAttack", "NA_CantTransformMech", "NA_MechNeedsOil", "NA_NeedMoreOilForMech",
-			"NA_CantUseBombTrigger", "NA_CantHealOil", "NA_OnlyOilGivesHealth", "NA_CantFit", "NA_CantTeleportTrait", "N_CopBotAnnoyed", "N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese"
+			"Musician_InteractB_1_F", "Bouncer_InteractHB_1_F", "Courier_InteractHB_1_F", "Alien_InteractB_1", "NA_MindControlInteract", "NA_OtherPlayerDelivering", "NA_DeliverySuccess", "NA_DeliveryFail", "NA_UsedDeliveryApp", "NA_SomeoneHasPackage",
+			"NA_NoDeliveryNoAgentsNeed", "NA_NoDeliveryATMDestroyed", "NA_NoDeliveryATMReady", "NA_DeliveriesDone", "NA_DeliveriesDone2", "NA_DeliverySuccessNext", "NA_PackageNotForYou", "NA_StartGuardSequence", "NA_CantAttack", "NA_CantTransformMech",
+			"NA_MechNeedsOil", "NA_NeedMoreOilForMech", "NA_CantUseBombTrigger", "NA_CantHealOil", "NA_OnlyOilGivesHealth", "NA_CantFit", "NA_CantTeleportTrait", "NA_ThanksForGuarding", "N_CopBotAnnoyed", "N_CopBotAnnoyed2",
+			"NA_CantUseWalkieTalkie_Chinese"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1263,6 +1264,8 @@ namespace Google2u
 			Musician_InteractB_1_F,
 			Bouncer_InteractHB_1_F,
 			Courier_InteractHB_1_F,
+			Alien_InteractB_1,
+			NA_MindControlInteract,
 			NA_OtherPlayerDelivering,
 			NA_DeliverySuccess,
 			NA_DeliveryFail,
@@ -1285,6 +1288,7 @@ namespace Google2u
 			NA_OnlyOilGivesHealth,
 			NA_CantFit,
 			NA_CantTeleportTrait,
+			NA_ThanksForGuarding,
 			N_CopBotAnnoyed,
 			N_CopBotAnnoyed2,
 			NA_CantUseWalkieTalkie_Chinese

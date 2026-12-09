@@ -1370,6 +1370,15 @@ public class ObjectSprite : MonoBehaviour
 				this.agent.gun.arm2Sprite.color = ObjectSprite.hologramColor;
 				this.agent.gun.gunSprite.color = ObjectSprite.hologramColor;
 			}
+			else if (this.agent.mechFilled || this.agent.mechEmpty)
+			{
+				this.agent.melee.arm1Sprite.color = AgentHitbox.skinMech;
+				this.agent.melee.arm2Sprite.color = AgentHitbox.skinMech;
+				this.agent.melee.meleeSprite.color = Color.white;
+				this.agent.gun.arm1Sprite.color = AgentHitbox.skinMech;
+				this.agent.gun.arm2Sprite.color = AgentHitbox.skinMech;
+				this.agent.gun.gunSprite.color = Color.white;
+			}
 			else
 			{
 				this.agent.melee.arm1Sprite.color = this.agentHitbox.skinColor;

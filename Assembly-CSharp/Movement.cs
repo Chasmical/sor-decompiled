@@ -89,6 +89,10 @@ public class Movement : MonoBehaviour
 
 	public Vector3 prevChargePos;
 
+	public float mostRecentTargetRot;
+
+	public bool wasWalking;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -1988,6 +1992,10 @@ public class Movement : MonoBehaviour
 	public void PlayerMovement()
 	{
 		Vector2 vector = Vector2.zero;
+		if (!this.agent.jumped && !this.agent.stomping2)
+		{
+			this.wasWalking = this.agent.walking;
+		}
 		if (this.agent.walking)
 		{
 			this.agent.walking = false;
@@ -2016,13 +2024,19 @@ public class Movement : MonoBehaviour
 			}
 			this.prevChargePos = position;
 		}
-		if (this.agent.jumped && !this.agent.stomping)
+		if (this.agent.jumped && (!this.agent.stomping || this.wasWalking))
 		{
 			if (this.agent.bouncy || this.agent.melee.attackAnimPlaying)
 			{
 				this.agent.jumpSpeed = 0f;
 			}
-			this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
+			Vector2 vector3 = this.agent.jumpDirection * this.agent.jumpSpeed;
+			this.rb.AddForce(vector3);
+			this.MindControlWalk(vector3, this.mostRecentTargetRot);
+			return;
+		}
+		if (this.agent.stomping || this.agent.stomping2)
+		{
 			return;
 		}
 		if (this.agent.controllerType != "Keyboard")
@@ -2132,20 +2146,25 @@ public class Movement : MonoBehaviour
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
 		Vector2 normalized2 = vector.normalized;
+		Vector2 vector4 = Vector2.zero;
+		float num8 = 0f;
 		if (this.agent.melee.canMove && normalized2 != Vector2.zero && !this.agent.blockWalking)
 		{
-			this.rb.AddForce(normalized2 * this.agent.GetCurSpeed());
+			vector4 = normalized2 * this.agent.GetCurSpeed();
+			this.rb.AddForce(vector4);
 		}
 		if (this.agent.walking)
 		{
 			if (!this.agent.blockWalking)
 			{
 				this.StopChargingForward();
-				float num8 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
-				Quaternion quaternion = Quaternion.Euler(0f, 0f, num8);
+				float num9 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num9);
+				num8 = num9;
 				if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
 				{
-					this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num8, Time.deltaTime * 15f);
+					float num10 = Mathf.LerpAngle(this.rb.rotation, num9, Time.deltaTime * 15f);
+					this.rb.rotation = num10;
 				}
 			}
 			else
@@ -2156,6 +2175,47 @@ public class Movement : MonoBehaviour
 		else
 		{
 			this.agent.blockWalking = false;
+		}
+		this.MindControlWalk(vector4, num8);
+	}
+
+	private void MindControlWalk(Vector2 playerForce, float targetRot)
+	{
+		if (this.agent.hasMindControl)
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.oma.mindControlled && agent.mindControlAgent == this.agent)
+				{
+					if ((this.agent.walking || this.agent.jumped || agent.jumped) && !this.agent.relationships.MindControlPause())
+					{
+						if (!agent.jumped)
+						{
+							agent.walking = true;
+							agent.rb.AddForce(playerForce);
+							if (!this.agent.jumped)
+							{
+								agent.movement.mostRecentTargetRot = targetRot;
+								agent.rb.rotation = targetRot;
+							}
+							else
+							{
+								agent.rb.rotation = agent.movement.mostRecentTargetRot;
+							}
+						}
+						else
+						{
+							agent.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
+							agent.rb.rotation = agent.movement.mostRecentTargetRot;
+						}
+					}
+					else
+					{
+						agent.walking = false;
+					}
+				}
+			}
 		}
 	}
 

@@ -63,6 +63,10 @@ public class SessionData : MonoBehaviour
 
 	public bool[] bigCollider;
 
+	public bool[] hasMindControl;
+
+	public bool[] bodyguardedWantsRevenge;
+
 	public bool[] confused;
 
 	public bool[] diminutive;
@@ -317,6 +321,8 @@ public class SessionData : MonoBehaviour
 			this.scary2 = new bool[30];
 			this.ownersNotHostile = new bool[30];
 			this.bigCollider = new bool[30];
+			this.hasMindControl = new bool[30];
+			this.bodyguardedWantsRevenge = new bool[30];
 			this.feelingLucky = new bool[30];
 			this.feelingUnlucky = new bool[30];
 			this.confused = new bool[30];
@@ -664,6 +670,24 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.bigCollider[playerNum] = agent.bigCollider;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.hasMindControl[playerNum] = agent.hasMindControl;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.bodyguardedWantsRevenge[playerNum] = agent.bodyguardedWantsRevenge;
+			if (agent.oma.bodyGuarded && !agent.bodyguardedFilledNeed)
+			{
+				this.bodyguardedWantsRevenge[playerNum] = true;
+			}
 		}
 		catch
 		{
@@ -1811,6 +1835,8 @@ public class SessionData : MonoBehaviour
 						myAgent.originalWerewolf = this.originalWerewolf[playerNum];
 						myAgent.ownersNotHostile = this.ownersNotHostile[playerNum];
 						myAgent.bigCollider = this.bigCollider[playerNum];
+						myAgent.hasMindControl = this.hasMindControl[playerNum];
+						myAgent.bodyguardedWantsRevenge = this.bodyguardedWantsRevenge[playerNum];
 					}
 					catch
 					{
@@ -2362,6 +2388,20 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.bigCollider[i] = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.hasMindControl[i] = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.bodyguardedWantsRevenge[i] = false;
 		}
 		catch
 		{

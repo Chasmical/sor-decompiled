@@ -1562,7 +1562,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 							if (this.item.canHaveStartingOwner)
 							{
 								ObjectReal component = this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>();
-								if (!component.allowedToSteal && !this.agent.statusEffects.hasTrait("NoStealPenalty") && this.item.stealable)
+								if (!component.allowedToSteal && !this.agent.statusEffects.hasTrait("NoStealPenalty") && component.objectName != "TrashCan" && this.item.stealable)
 								{
 									this.gc.OwnCheck(this.agent, this.invInterface.chestDatabase.gameObject, "Normal", 0);
 								}

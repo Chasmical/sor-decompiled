@@ -285,6 +285,7 @@ public class Ending : MonoBehaviour
 					interactingAgent.mainGUI.invInterface.justPressedInteract = false;
 				}
 			}
+			this.gc.agentList[n].oma.mindControlled = false;
 		}
 		for (int num = 0; num < this.gc.objectRealList.Count; num++)
 		{

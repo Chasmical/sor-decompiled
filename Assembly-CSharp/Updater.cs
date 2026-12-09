@@ -471,7 +471,7 @@ public class Updater : MonoBehaviour
 					agent.statusEffects.UseQuickEscapeTeleporter(true);
 					agent.useQuickEscapeTeleporter = false;
 				}
-				if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh || !this.gc.serverPlayer)
+				if (agent.brain.active || agent.dead || agent.frozen || agent.oma.mindControlled || agent.agentHitboxScript.mustRefresh || !this.gc.serverPlayer)
 				{
 					agent.AgentLateUpdate();
 				}

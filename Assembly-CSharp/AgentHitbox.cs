@@ -407,7 +407,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinCopBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinButlerBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
-			AgentHitbox.skinMech = new Color32(128, 128, 128, byte.MaxValue);
+			AgentHitbox.skinMech = new Color32(41, 108, 87, byte.MaxValue);
 			AgentHitbox.skinAlien = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinZombie1 = new Color32(60, 195, 73, byte.MaxValue);
 			AgentHitbox.skinZombie2 = new Color32(40, 159, 51, byte.MaxValue);
@@ -1303,6 +1303,10 @@ public class AgentHitbox : MonoBehaviour
 				}
 				text2 = "EyesZombie";
 			}
+			else if (this.agent.agentName == "MechFilled" || this.agent.agentName == "MechEmpty")
+			{
+				this.agentBodyStrings.Add("Mech" + text);
+			}
 			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 			{
 				this.agentBodyStrings.Add("ShapeShifter" + text);
@@ -1647,7 +1651,7 @@ public class AgentHitbox : MonoBehaviour
 				break;
 			}
 		}
-		if (this.agent.agentName == "RobotPlayer" || this.agent.agentName == "Gorilla" || this.agent.agentName == "Assassin" || this.agent.agentName == "Slavemaster")
+		if (this.agent.agentName == "RobotPlayer" || this.agent.agentName == "Gorilla" || this.agent.agentName == "Assassin" || this.agent.agentName == "Slavemaster" || this.agent.agentName == "MechEmpty")
 		{
 			this.canHaveFacialHair = false;
 		}
@@ -3338,7 +3342,15 @@ public class AgentHitbox : MonoBehaviour
 		float x = this.agent.agentSpriteTransform.localScale.x;
 		if ((this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.clientControlling)) && Time.deltaTime != 0f)
 		{
-			float num = Vector2.Distance(this.agent.tr.position, this.agent.previousPositionTick) / Time.deltaTime;
+			float num;
+			if (this.agent.oma.mindControlled && this.gc.serverPlayer)
+			{
+				num = Vector2.Distance(this.agent.tr.position, this.agent.previousPositionMindControlled) / Time.deltaTime;
+			}
+			else
+			{
+				num = Vector2.Distance(this.agent.tr.position, this.agent.previousPositionTick) / Time.deltaTime;
+			}
 			return 1f + 1f * num / x;
 		}
 		return 1f + 1f * this.agent.rb.velocity.magnitude / x;
@@ -3563,28 +3575,54 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
 			{
 				Agent agent = other.GetComponent<AgentColliderBox>().objectSprite.agent;
-				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.oma.hidden && !this.agent.oma.hidden && !agent.sleeping && !this.agent.sleeping && agent.oma.sittingDir == 0 && this.agent.oma.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && !this.agent.cantBump && !agent.cantBump && this.agent.brain.active && agent.brain.active && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
+				if ((agent.isPlayer == 0 || this.agent.oma.mindControlled) && !agent.dead && !this.agent.dead && !agent.oma.hidden && !this.agent.oma.hidden && !agent.sleeping && !this.agent.sleeping && agent.oma.sittingDir == 0 && this.agent.oma.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && !this.agent.cantBump && !agent.cantBump && this.agent.brain.active && agent.brain.active && (agent.brain.Goals.Count > 0 || agent.oma.mindControlled) && (this.agent.brain.Goals.Count > 0 || this.agent.oma.mindControlled))
 				{
-					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
+					bool flag = false;
+					if (this.agent.oma.mindControlled || agent.oma.mindControlled)
 					{
-						if (!this.agent.tempDontMove)
-						{
-							this.agent.movement.KnockBackBump(agent, 1.5f, agent);
-						}
-						if (!agent.tempDontMove)
-						{
-							agent.movement.KnockBackBump(this.agent, 10f, this.agent);
-						}
+						flag = true;
 					}
-					else
+					else if (agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 					{
-						if (!this.agent.tempDontMove)
+						flag = true;
+					}
+					if (flag)
+					{
+						if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
 						{
-							this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+							if (!this.agent.tempDontMove && this.agent.isPlayer == 0)
+							{
+								if (agent.isPlayer != 0 && this.agent.oma.mindControlled)
+								{
+									this.agent.movement.KnockBackBump(agent, 3f, agent);
+								}
+								else
+								{
+									this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+								}
+							}
+							if (!agent.tempDontMove && (agent.isPlayer == 0 || !this.agent.oma.mindControlled))
+							{
+								agent.movement.KnockBackBump(this.agent, 10f, this.agent);
+							}
 						}
-						if (!agent.tempDontMove)
+						else
 						{
-							agent.movement.KnockBackBump(this.agent, 1.5f, this.agent);
+							if (!this.agent.tempDontMove && this.agent.isPlayer == 0)
+							{
+								if (agent.isPlayer != 0 && this.agent.oma.mindControlled)
+								{
+									this.agent.movement.KnockBackBump(agent, 3f, agent);
+								}
+								else
+								{
+									this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+								}
+							}
+							if (!agent.tempDontMove && (agent.isPlayer == 0 || !this.agent.oma.mindControlled))
+							{
+								agent.movement.KnockBackBump(this.agent, 1.5f, this.agent);
+							}
 						}
 					}
 				}
@@ -3637,6 +3675,15 @@ public class AgentHitbox : MonoBehaviour
 			this.agent.statusEffects.Stomp();
 		}
 		this.agent.stomping = false;
+		base.StartCoroutine(this.Stomp());
+	}
+
+	private IEnumerator Stomp()
+	{
+		this.agent.stomping2 = true;
+		yield return new WaitForSeconds(0.5f);
+		this.agent.stomping2 = false;
+		yield break;
 	}
 
 	public void LandedInWater()
@@ -3687,6 +3734,7 @@ public class AgentHitbox : MonoBehaviour
 		base.StartCoroutine(this.JustLandedFrame());
 		this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
 		this.agent.stomping = false;
+		this.agent.stomping2 = false;
 	}
 
 	private IEnumerator JustLandedFrame()

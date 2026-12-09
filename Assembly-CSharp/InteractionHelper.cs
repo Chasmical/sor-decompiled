@@ -241,6 +241,10 @@ public class InteractionHelper : MonoBehaviour
 								{
 									agent.lowInteractionPriority = false;
 								}
+								if (agent.oma.mindControlled)
+								{
+									agent.lowInteractionPriority = true;
+								}
 								if (agent.dead)
 								{
 									agent.lowInteractionPriority = true;
@@ -460,7 +464,7 @@ public class InteractionHelper : MonoBehaviour
 								}
 								if (!agent2.dead || !agent2.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard") || agent2.resurrect)
 								{
-									if (agent2.brain.Goals.Count > 0)
+									if (agent2.brain.Goals.Count > 0 || agent2.oma.mindControlled)
 									{
 										relStatus relCode = agent2.relationships.GetRelCode(this.agent);
 										if (agent2.dead || (agent2.mostRecentGoalCode == goalType.Battle && agent2.questGiverQuest == null) || (agent2.mostRecentGoalCode == goalType.Flee && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.FleeDanger && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && agent2.isPlayer == 0)) || (agent2.canWarn != null && !agent2.gangLeader && !agent2.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2")) || agent2.frozen || agent2.dizzy || agent2.electrocuted || agent2.listeningToAgentsJoke != null || agent2.isOperating || agent2.disappeared || agent2.oma.hidden || agent2.challengedToFight != 0)
@@ -800,7 +804,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if (otherAgent.brain.Goals.Count == 0)
+		if (otherAgent.brain.Goals.Count == 0 && !otherAgent.oma.mindControlled)
 		{
 			return false;
 		}

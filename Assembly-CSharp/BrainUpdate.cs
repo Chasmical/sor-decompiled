@@ -206,26 +206,29 @@ public class BrainUpdate : MonoBehaviour
 		}
 		this.gc.loadLevel.totalAISpeedOffset += 0.016f;
 		this.startedBrain = true;
-		while (!this.gc.loadCompleteReally)
+		while (!this.gc.loadCompleteReally && this.agent.dirtyObject)
 		{
 			yield return null;
 		}
 		yield return new WaitForSeconds(0.1f);
-		this.gc = GameController.gameController;
-		if (this.agent != null && this.agent.gameObject.activeSelf)
+		if (this.gc.agentList.Contains(this.agent))
 		{
-			this.gc.loadLevel.AIOffsetGroups[this.gc.loadLevel.curAIOffsetGroup].Add(this.agent);
-			this.agent.myAIOffsetGroup = this.gc.loadLevel.curAIOffsetGroup;
-			this.gc.loadLevel.curAIOffsetGroup++;
-			if (this.gc.loadLevel.curAIOffsetGroup >= 6)
+			this.gc = GameController.gameController;
+			if (this.agent != null && this.agent.gameObject.activeSelf)
 			{
-				this.gc.loadLevel.curAIOffsetGroup = 0;
-			}
-			this.gc.tileInfo.DirtyWalls();
-			if (this.agent.isPlayer == 1 && !this.doingNearbyChecks)
-			{
-				base.StartCoroutine(this.NearbyChecks());
-				this.doingNearbyChecks = true;
+				this.gc.loadLevel.AIOffsetGroups[this.gc.loadLevel.curAIOffsetGroup].Add(this.agent);
+				this.agent.myAIOffsetGroup = this.gc.loadLevel.curAIOffsetGroup;
+				this.gc.loadLevel.curAIOffsetGroup++;
+				if (this.gc.loadLevel.curAIOffsetGroup >= 6)
+				{
+					this.gc.loadLevel.curAIOffsetGroup = 0;
+				}
+				this.gc.tileInfo.DirtyWalls();
+				if (this.agent.isPlayer == 1 && !this.doingNearbyChecks)
+				{
+					base.StartCoroutine(this.NearbyChecks());
+					this.doingNearbyChecks = true;
+				}
 			}
 		}
 		yield break;
@@ -536,7 +539,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						this.TurnOnCollision();
 					}
-					if (!this.agent.dead && !this.agent.frozen && !this.agent.hasGettingBitByAgent && !this.agent.chargingForward && !this.agent.oma.hidden)
+					if (!this.agent.dead && !this.agent.frozen && !this.agent.hasGettingBitByAgent && !this.agent.chargingForward && !this.agent.oma.hidden && !this.agent.oma.mindControlled)
 					{
 						this.agent.SetBrainActive(true);
 						this.agent.canWarn = null;
@@ -762,6 +765,10 @@ public class BrainUpdate : MonoBehaviour
 						}
 					}
 				}
+			}
+			if (this.agent.oma.mindControlled && this.agent.mindControlAgent != null && this.agent.mindControlAgent.localPlayer && Vector2.Distance(this.agent.tr.position, this.agent.mindControlAgent.tr.position) > 13.44f)
+			{
+				this.agent.relationships.StopMindControl();
 			}
 			if (this.agent.slaveOwners.Count > 0 && !this.agent.teleporting && !this.agent.FellInHole() && !this.gc.cinematic)
 			{

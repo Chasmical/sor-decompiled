@@ -1851,7 +1851,7 @@ public class Combat : MonoBehaviour
 					this.agent.walking = true;
 				}
 			}
-			else if (this.agent.walking)
+			else if (this.agent.walking && !this.agent.oma.mindControlled)
 			{
 				this.agent.walking = false;
 			}

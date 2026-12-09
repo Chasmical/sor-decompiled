@@ -3373,7 +3373,7 @@ public class InvDatabase : MonoBehaviour
 				component.RotateToObjectOffset(this.agent.target.gameObject);
 			}
 		}
-		else
+		else if (this.agent.opponent != null)
 		{
 			component.RotateToObject(this.agent.opponent.go);
 		}
@@ -3617,9 +3617,13 @@ public class InvDatabase : MonoBehaviour
 						item.transform.rotation = Quaternion.Euler(0f, 0f, this.agent.gun.FindWeaponAngleGamepad() - 90f);
 					}
 				}
-				else
+				else if (this.agent.opponent != null)
 				{
 					component.RotateToObjectOffsetTr(this.agent.opponent.go);
+				}
+				else if (this.agent.oma.mindControlled)
+				{
+					component.transform.rotation = Quaternion.Euler(0f, 0f, this.agent.tr.eulerAngles.z - 90f);
 				}
 				if (this.agent.controllerType == "Keyboard" && !this.gc.sessionDataBig.trackpadMode)
 				{

@@ -64,6 +64,10 @@ public class SaveGameData
 
 	public bool[] bigCollider;
 
+	public bool[] hasMindControl;
+
+	public bool[] bodyguardedWantsRevenge;
+
 	public bool[] feelingLucky;
 
 	public bool[] feelingUnlucky;

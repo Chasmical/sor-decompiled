@@ -167,6 +167,7 @@ public class ExitPoint : ObjectReal
 							myAgent.objectMult.SpecialAbility("MechTransformBackStartExit", null);
 						}
 					}
+					myAgent.relationships.StopAgentsUnderMindControl();
 					myAgent.mainGUI.HideEverything();
 					myAgent.statusEffects.RechargeSpecialAbilityImmediate();
 					myAgent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();

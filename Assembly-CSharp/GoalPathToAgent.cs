@@ -22,19 +22,74 @@ public class GoalPathToAgent : Goal
 	public override void Process()
 	{
 		base.Process();
-		this.agent.SetFinalDestPosition(this.pathToAgent.curPosition);
-		this.agent.SetFinalDestObject(this.pathToAgent);
-		if (this.agent.pathing != 2)
+		if (this.agent.oma.bodyGuarded && this.pathToAgent.isPlayer == 0)
 		{
-			this.agent.pathing = 1;
+			ObjectReal objectReal = null;
+			float num = 9999f;
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal2 = this.gc.objectRealList[i];
+				if (objectReal2.objectName == "Counter")
+				{
+					float num2 = Vector2.Distance(objectReal2.tr.position, this.pathToAgent.tr.position);
+					if (num2 < 0.84f && num2 < num)
+					{
+						objectReal = objectReal2;
+						num = num2;
+					}
+				}
+			}
+			if (objectReal != null)
+			{
+				this.agent.SetFinalDestPosition(objectReal.tr.position);
+				this.agent.SetFinalDestObject(objectReal);
+				if (this.agent.pathing != 2)
+				{
+					this.agent.pathing = 1;
+				}
+				if (Vector2.Distance(this.agent.tr.position, objectReal.tr.position) <= 0.32f)
+				{
+					base.SetGoalState("Completed");
+				}
+				else if (this.agent.pathing == 2)
+				{
+					base.SetGoalState("Failed");
+				}
+			}
+			else
+			{
+				this.agent.SetFinalDestPosition(this.pathToAgent.curPosition);
+				this.agent.SetFinalDestObject(this.pathToAgent);
+				if (this.agent.pathing != 2)
+				{
+					this.agent.pathing = 1;
+				}
+				if (Vector2.Distance(this.agent.tr.position, this.pathToAgent.tr.position) <= 0.32f)
+				{
+					base.SetGoalState("Completed");
+				}
+				else if (this.agent.pathing == 2)
+				{
+					base.SetGoalState("Failed");
+				}
+			}
 		}
-		if (Vector2.Distance(this.agent.tr.position, this.pathToAgent.tr.position) <= 0.32f)
+		else
 		{
-			base.SetGoalState("Completed");
-		}
-		else if (this.agent.pathing == 2)
-		{
-			base.SetGoalState("Failed");
+			this.agent.SetFinalDestPosition(this.pathToAgent.curPosition);
+			this.agent.SetFinalDestObject(this.pathToAgent);
+			if (this.agent.pathing != 2)
+			{
+				this.agent.pathing = 1;
+			}
+			if (Vector2.Distance(this.agent.tr.position, this.pathToAgent.tr.position) <= 0.32f)
+			{
+				base.SetGoalState("Completed");
+			}
+			else if (this.agent.pathing == 2)
+			{
+				base.SetGoalState("Failed");
+			}
 		}
 	}
 

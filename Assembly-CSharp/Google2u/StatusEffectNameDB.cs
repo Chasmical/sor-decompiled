@@ -44,7 +44,7 @@ namespace Google2u
 			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "NEEDSTRANSLATION", "BlockDebuffs", "Revenue", "OweCops1", "OweCops2", "MustPayCops",
 			"Shakedowner", "Shakedowner2", "Mugger", "Mugger2", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
 			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard", "RollerSkates", "DeliverPackage", "OwnersNotHostile", "CantAttack", "BigCollider", "OilRestoresHealth",
-			"CantTeleport"
+			"CantTeleport", "MindControlled"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -477,7 +477,8 @@ namespace Google2u
 			CantAttack,
 			BigCollider,
 			OilRestoresHealth,
-			CantTeleport
+			CantTeleport,
+			MindControlled
 		}
 	}
 }

@@ -74,9 +74,9 @@ namespace Google2u
 			"Revolver", "BlockDebuffs", "NEEDSTRANSLATION", "Mafia", "Revenue", "OweCops1", "OweCops2", "MustPayCops", "Shakedowner", "Shakedowner2",
 			"Mugger", "Mugger2", "RobotPlayer", "PowerSap", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
 			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bouncer_F", "Bodyguard", "BodyguardTether", "BloodTransfusionKit", "Stomp", "Courier_F", "RollerSkates",
-			"DeliverPackage", "DeliveryApp", "CourierPackage", "CourierPackageBroken", "Guard_F", "OwnersNotHostile", "Alien_F", "CantAttack", "MindControl_F", "MechPilot_F",
-			"MechTransform", "BigCollider", "OilRestoresHealth", "Demolitionist_F", "BombMaker", "BombTrigger", "RemoteBomb", "LaserGun_F", "CantTeleport", "CannibalizeRestoresHealth_Chinese",
-			"CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
+			"DeliverPackage", "DeliveryApp", "CourierPackage", "CourierPackageBroken", "Guard_F", "OwnersNotHostile", "Alien_F", "CantAttack", "MindControl_F", "MindControlled_F",
+			"MechPilot_F", "MechTransform", "BigCollider", "OilRestoresHealth", "Demolitionist_F", "BombMaker", "BombTrigger", "RemoteBomb", "LaserGun_F", "CantTeleport",
+			"CannibalizeRestoresHealth_Chinese", "CannibalizeFaster_Chinese", "CannibalizeMoreHealth_Chinese", "CannibalizeNoAnnoy_Chinese", "WalkieTalkie_Chinese", "N2_CanBorrowMoney_Chinese"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -818,6 +818,7 @@ namespace Google2u
 			Alien_F,
 			CantAttack,
 			MindControl_F,
+			MindControlled_F,
 			MechPilot_F,
 			MechTransform,
 			BigCollider,

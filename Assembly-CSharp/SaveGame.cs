@@ -941,6 +941,20 @@ public class SaveGame : MonoBehaviour
 					}
 					try
 					{
+						saveGameData.hasMindControl = this.gc.sessionData.hasMindControl;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.bodyguardedWantsRevenge = this.gc.sessionData.bodyguardedWantsRevenge;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.feelingLucky = this.gc.sessionData.feelingLucky;
 						saveGameData.feelingUnlucky = this.gc.sessionData.feelingUnlucky;
 					}
@@ -1561,6 +1575,20 @@ public class SaveGame : MonoBehaviour
 				}
 				try
 				{
+					this.gc.sessionData.hasMindControl = saveGameData.hasMindControl;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.bodyguardedWantsRevenge = saveGameData.bodyguardedWantsRevenge;
+				}
+				catch
+				{
+				}
+				try
+				{
 					this.gc.sessionData.feelingLucky = saveGameData.feelingLucky;
 					this.gc.sessionData.feelingUnlucky = saveGameData.feelingUnlucky;
 				}
@@ -1992,6 +2020,10 @@ public class SaveGame : MonoBehaviour
 								this.gc.loadLevel.chunkPacks.Add(chunkPackData);
 								if (isMultiplayer)
 								{
+									if (this.gc.sessionDataBig.multChunkPackData == null)
+									{
+										this.gc.sessionDataBig.multChunkPackData = new List<ChunkPackData>();
+									}
 									this.gc.sessionDataBig.multChunkPackData.Add(chunkPackData);
 								}
 								Debug.Log(string.Concat(new object[]
@@ -2006,7 +2038,7 @@ public class SaveGame : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError("Couldn't load ChunkPack");
+						Debug.LogError("Couldn't load ChunkPack: " + text8);
 					}
 				}
 				try
@@ -2198,6 +2230,20 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.bigCollider[playerColor] = saveGameData.bigCollider[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.hasMindControl[playerColor] = saveGameData.hasMindControl[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.bodyguardedWantsRevenge[playerColor] = saveGameData.bodyguardedWantsRevenge[loadedPlayerColor];
 			}
 			catch
 			{

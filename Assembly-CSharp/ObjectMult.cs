@@ -288,6 +288,10 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdAttackProjectilePos;
 
+	private static int kCmdCmdNPCAttackProjectilePos;
+
+	private static int kCmdCmdNPCAttackProjectilePosMore;
+
 	private static int kRpcRpcAttackProjectilePos;
 
 	private static int kRpcRpcStartedFireGhostBlaster;
@@ -309,6 +313,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kRpcRpcThrowItemAtPos;
 
 	private static int kCmdCmdThrowItem;
+
+	private static int kCmdCmdNPCThrowItem;
 
 	private static int kCmdCmdMeleeHitAgent;
 
@@ -758,6 +764,10 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdMindControl;
 
+	private static int kCmdCmdStopMindControl;
+
+	private static int kCmdCmdStopAgentsUnderMindControl;
+
 	private static int kRpcRpcSetGangMugging;
 
 	private static int kRpcRpcSetGangMuggingOff;
@@ -960,6 +970,10 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kCmdCmdStartWithFollowersMech;
 
+	private static int kCmdCmdBodyguardedDialogue;
+
+	private static int kRpcRpcBodyguardedDialogue;
+
 	private static int kCmdCmdRetrieveSyringes;
 
 	private static int kTargetRpcTargetRetrieveSyringes;
@@ -1142,6 +1156,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.hasCourierPackage = false;
 		this.oma.previouslyHadCourierPackage = false;
 		this.oma.guardTarget = false;
+		this.oma.mindControlled = false;
 		this.previousEmployerID = NetworkInstanceId.Invalid;
 		this.previousFollowingID = NetworkInstanceId.Invalid;
 		this.previousOpponentID = NetworkInstanceId.Invalid;
@@ -1450,7 +1465,12 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcAttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
-		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee && !this.agent.diedOnClient)
+		bool flag = false;
+		if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent)
+		{
+			flag = true;
+		}
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee && !this.agent.diedOnClient && !flag)
 		{
 			this.AttackMeleePos(aimPosition, specialAbility, specialLunge);
 		}
@@ -1492,9 +1512,13 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					this.CallRpcAttackProjectilePos(vector, specialAbility, silenced, rubber, bullet.bulletNetID, bullet.statusEffect);
 				}
-				else
+				else if (this.agent.localPlayer)
 				{
 					this.CallCmdAttackProjectilePos(vector, specialAbility, silenced, rubber, bullet.bulletNetID, bullet.statusEffect);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdNPCAttackProjectilePos(this.agent.objectNetID, vector, specialAbility, silenced, rubber, bullet.bulletNetID, bullet.statusEffect);
 				}
 			}
 		}
@@ -1523,9 +1547,13 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.CallRpcAttackProjectilePosMore(array2, specialAbility, silenced, rubber, array);
 			}
-			else
+			else if (this.agent.localPlayer)
 			{
 				this.CallCmdAttackProjectilePosMore(array2, specialAbility, silenced, rubber, array);
+			}
+			else
+			{
+				this.gc.playerAgent.objectMult.CallCmdNPCAttackProjectilePosMore(this.agent.objectNetID, array2, specialAbility, silenced, rubber, array);
 			}
 		}
 	}
@@ -1582,7 +1610,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.agent.gun.spawnBullet(bulletStatus.MindControl, null, bulletNetID, true);
 				this.gc.audioHandler.Play(this.agent, "MindControlFire");
 			}
-			else if (this.agent.statusEffects.hasSpecialAbility("WaterCannon"))
+			else if (this.agent.statusEffects.hasSpecialAbility("WaterCannon") || this.agent.statusEffects.hasSpecialAbility("LaserGun"))
 			{
 				this.agent.gun.Shoot(specialAbility, silenced, rubber, bulletNetID, bulletStatusEffect);
 			}
@@ -1602,10 +1630,43 @@ public class ObjectMult : ObjectMultPlayfield
 		this.CallRpcAttackProjectilePos(aimPosition, specialAbility, silenced, rubber, bulletNetID, bulletStatusEffect);
 	}
 
+	[Command]
+	public void CmdNPCAttackProjectilePos(NetworkInstanceId myAgentID, Vector2 aimPosition, bool specialAbility, bool silenced, bool rubber, int bulletNetID, string bulletStatusEffect)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (!component.dead)
+			{
+				component.objectMult.AttackProjectilePos(aimPosition, specialAbility, silenced, rubber, bulletNetID, bulletStatusEffect);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdNPCAttackProjectilePosMore(NetworkInstanceId myAgentID, Vector2[] aimPosition, bool specialAbility, bool silenced, bool rubber, int[] bulletNetID)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (!component.dead)
+			{
+				component.objectMult.AttackProjectilePosMore(aimPosition, specialAbility, silenced, rubber, bulletNetID);
+			}
+		}
+	}
+
 	[ClientRpc]
 	public void RpcAttackProjectilePos(Vector2 aimPosition, bool specialAbility, bool silenced, bool rubber, int bulletNetID, string bulletStatusEffect)
 	{
-		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		bool flag = false;
+		if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent)
+		{
+			flag = true;
+		}
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !flag)
 		{
 			this.AttackProjectilePos(aimPosition, specialAbility, silenced, rubber, bulletNetID, bulletStatusEffect);
 		}
@@ -1651,7 +1712,12 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, bool rubber, int[] bulletNetID)
 	{
-		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		bool flag = false;
+		if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent)
+		{
+			flag = true;
+		}
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !flag)
 		{
 			this.AttackProjectilePosMore(aimPosition, specialAbility, silenced, rubber, bulletNetID);
 		}
@@ -1751,9 +1817,16 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					num = this.agent.movement.GetDistanceMouse(this.agent.go, this.agent.agentCamera.actualCamera);
 				}
-				else if (this.agent.target.AttackTowardTarget())
+				else if (this.agent.localPlayer)
 				{
-					num = Vector2.Distance(this.agent.tr.position, this.agent.targetImage.transform.position);
+					if (this.agent.target.AttackTowardTarget())
+					{
+						num = Vector2.Distance(this.agent.tr.position, this.agent.targetImage.transform.position);
+					}
+					else
+					{
+						num = (float)myItem.throwDistance;
+					}
 				}
 				else
 				{
@@ -1763,9 +1836,13 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					this.CallRpcThrowItemAtPos(vector);
 				}
-				else
+				else if (this.agent.localPlayer)
 				{
 					this.CallCmdThrowItem(myItem.invItemName, vector, myItem.itemNetID, noMoreLeft, num);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdNPCThrowItem(this.agent.objectNetID, myItem.invItemName, vector, myItem.itemNetID, noMoreLeft, num);
 				}
 			}
 		}
@@ -1798,7 +1875,12 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcThrowItemAtPos(Vector2 aimPosition)
 	{
-		if (!base.isLocalPlayer && !this.gc.serverPlayer)
+		bool flag = false;
+		if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent)
+		{
+			flag = true;
+		}
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !flag)
 		{
 			this.agent.melee.attackObject = null;
 			this.agent.melee.attackPosition = aimPosition;
@@ -1814,6 +1896,25 @@ public class ObjectMult : ObjectMultPlayfield
 		if (noMoreLeft)
 		{
 			this.DestroyItem(itemNetID);
+		}
+	}
+
+	[Command]
+	public void CmdNPCThrowItem(NetworkInstanceId myAgentID, string itemName, Vector2 aimPosition, int itemNetID, bool noMoreLeft, float throwDist)
+	{
+		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			if (!component.dead)
+			{
+				component.melee.attackPosition = aimPosition;
+				Item item = component.inventory.ThrowWeapon(true, false, throwDist, itemName);
+				if (noMoreLeft)
+				{
+					this.DestroyItem(itemNetID);
+				}
+			}
 		}
 	}
 
@@ -10163,6 +10264,23 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	[Command]
+	public void CmdStopMindControl(NetworkInstanceId otherAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.relationships.StopMindControl();
+		}
+	}
+
+	[Command]
+	public void CmdStopAgentsUnderMindControl()
+	{
+		this.agent.relationships.StopAgentsUnderMindControl();
+	}
+
 	public void SetGangMugging()
 	{
 		if (this.gc.multiplayerMode)
@@ -12470,6 +12588,18 @@ public class ObjectMult : ObjectMultPlayfield
 							agent2.objectMult.SpecialAbility("DepossessStart", null);
 						}
 					}
+					if (agent2.agentName == "MechFilled")
+					{
+						if (this.gc.serverPlayer)
+						{
+							agent2.statusEffects.MechTransformBackStart(false);
+							agent2.objectMult.SpecialAbility("MechTransformBack", null);
+						}
+						else
+						{
+							agent2.objectMult.SpecialAbility("MechTransformBackStartExit", null);
+						}
+					}
 					try
 					{
 						agent2.mainGUI.invInterface.HideTarget();
@@ -13761,6 +13891,67 @@ public class ObjectMult : ObjectMultPlayfield
 		this.StartWithFollowersMech();
 	}
 
+	public void BodyguardedDialogue(Agent bodyguardedAgent)
+	{
+		if (this.agent.localPlayer && this.gc.serverPlayer)
+		{
+			if (bodyguardedAgent.bodyguardedFilledNeed)
+			{
+				bodyguardedAgent.SayDialogue("InteractB");
+			}
+			else
+			{
+				bodyguardedAgent.SayDialogue("BodyguardedNeed" + bodyguardedAgent.bodyguardedNeed);
+			}
+		}
+		else if (this.gc.serverPlayer)
+		{
+			this.CallRpcBodyguardedDialogue(bodyguardedAgent.bodyguardedNeed);
+		}
+		else
+		{
+			this.CallCmdBodyguardedDialogue();
+		}
+	}
+
+	[Command]
+	public void CmdBodyguardedDialogue()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.oma.bodyGuarded && agent.employer == this.agent)
+			{
+				this.BodyguardedDialogue(agent);
+				break;
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcBodyguardedDialogue(string bodyguardedNeed)
+	{
+		if (this.agent.statusEffects.hasTrait("Bodyguard") && this.agent.localPlayer)
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.oma.bodyGuarded && agent.employer == this.agent)
+				{
+					if (bodyguardedNeed == string.Empty)
+					{
+						agent.SayDialogue("InteractB");
+					}
+					else
+					{
+						agent.SayDialogue("BodyguardedNeed" + bodyguardedNeed);
+					}
+					break;
+				}
+			}
+		}
+	}
+
 	[Command]
 	public void CmdRetrieveSyringes()
 	{
@@ -14596,7 +14787,16 @@ public class ObjectMult : ObjectMultPlayfield
 					float num = 1.5f;
 					if (this.agent.isPlayer == 0)
 					{
-						if (this.agent.opponent != null)
+						bool flag = false;
+						if (this.agent.oma.mindControlled && !this.agent.mindControlAgent.localPlayer)
+						{
+							flag = true;
+							if (!this.clientHasControl && !this.givingClientControl)
+							{
+								this.giveClientControlCoroutine = base.StartCoroutine(base.GiveClientControl(this.agent.mindControlAgent));
+							}
+						}
+						if (this.agent.opponent != null && !flag)
 						{
 							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible)
 							{
@@ -14623,7 +14823,7 @@ public class ObjectMult : ObjectMultPlayfield
 								}
 							}
 						}
-						else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= num))
+						else if (this.agent.oma.combatMeleeOpponentNum != 0 && (!this.agent.dead || this.agent.deadTime >= num) && !flag)
 						{
 							this.agent.oma.combatMeleeOpponentNum = 0;
 							if (this.clientHasControl)
@@ -14646,15 +14846,39 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				else
 				{
+					if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent)
+					{
+						TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
+						bool flag2 = true;
+						if (!this.agent.dead)
+						{
+							if (tileData.wallMaterial == wallMaterialType.None || tileData.destroyedWall)
+							{
+								this.agent.networkTransform.enabled = false;
+							}
+							else
+							{
+								flag2 = false;
+							}
+						}
+						if (flag2)
+						{
+							this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPosAndAngle(this.agent.objectNetID, this.agent.curPosLateUpdate, this.agent.movement.mostRecentTargetRot);
+						}
+						this.agent.agentCollider.enabled = true;
+					}
 					if (this.gc.playerAgent != null && this.gc.loadComplete)
 					{
 						if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor)
 						{
-							this.agent.SetOpponent(this.gc.playerAgent);
-							this.agent.combat.ClientMelee();
-							if (this.agent.combat.clientBattle)
+							if (!this.agent.oma.mindControlled)
 							{
-								this.agent.agentCollider.enabled = true;
+								this.agent.SetOpponent(this.gc.playerAgent);
+								this.agent.combat.ClientMelee();
+								if (this.agent.combat.clientBattle)
+								{
+									this.agent.agentCollider.enabled = true;
+								}
 							}
 						}
 						else if (this.agent.opponent == this.gc.playerAgent)
@@ -14665,8 +14889,8 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 					if (this.oma.networkTransformOff != this.oma.previousNetworkTransformOff && this.gc.loadComplete && this.agent.isPlayer == 0)
 					{
-						TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
-						if (tileData.wallMaterial == wallMaterialType.None || tileData.destroyedWall || !this.oma.networkTransformOff)
+						TileData tileData2 = this.gc.tileInfo.GetTileData(this.agent.tr.position);
+						if (tileData2.wallMaterial == wallMaterialType.None || tileData2.destroyedWall || !this.oma.networkTransformOff)
 						{
 							this.oma.previousNetworkTransformOff = this.oma.networkTransformOff;
 							this.agent.networkTransform.enabled = !this.oma.networkTransformOff;
@@ -15722,6 +15946,26 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdAttackProjectilePos(reader.ReadVector2(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadString());
 	}
 
+	protected static void InvokeCmdCmdNPCAttackProjectilePos(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdNPCAttackProjectilePos called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdNPCAttackProjectilePos(reader.ReadNetworkId(), reader.ReadVector2(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadString());
+	}
+
+	protected static void InvokeCmdCmdNPCAttackProjectilePosMore(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdNPCAttackProjectilePosMore called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdNPCAttackProjectilePosMore(reader.ReadNetworkId(), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
 	protected static void InvokeCmdCmdAttackProjectilePosMore(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -15760,6 +16004,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdThrowItem(reader.ReadString(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadSingle());
+	}
+
+	protected static void InvokeCmdCmdNPCThrowItem(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdNPCThrowItem called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdNPCThrowItem(reader.ReadNetworkId(), reader.ReadString(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadSingle());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitAgent(NetworkBehaviour obj, NetworkReader reader)
@@ -17022,6 +17276,26 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdMindControl(reader.ReadNetworkId());
 	}
 
+	protected static void InvokeCmdCmdStopMindControl(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStopMindControl called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStopMindControl(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeCmdCmdStopAgentsUnderMindControl(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStopAgentsUnderMindControl called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStopAgentsUnderMindControl();
+	}
+
 	protected static void InvokeCmdCmdSpawnNoise(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -17382,6 +17656,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdStartWithFollowersMech();
 	}
 
+	protected static void InvokeCmdCmdBodyguardedDialogue(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdBodyguardedDialogue called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdBodyguardedDialogue();
+	}
+
 	protected static void InvokeCmdCmdRetrieveSyringes(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -17669,6 +17953,59 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdAttackProjectilePos");
 	}
 
+	public void CallCmdNPCAttackProjectilePos(NetworkInstanceId myAgentID, Vector2 aimPosition, bool specialAbility, bool silenced, bool rubber, int bulletNetID, string bulletStatusEffect)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdNPCAttackProjectilePos called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdNPCAttackProjectilePos(myAgentID, aimPosition, specialAbility, silenced, rubber, bulletNetID, bulletStatusEffect);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdNPCAttackProjectilePos);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		networkWriter.Write(aimPosition);
+		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
+		networkWriter.Write(rubber);
+		networkWriter.WritePackedUInt32((uint)bulletNetID);
+		networkWriter.Write(bulletStatusEffect);
+		base.SendCommandInternal(networkWriter, 0, "CmdNPCAttackProjectilePos");
+	}
+
+	public void CallCmdNPCAttackProjectilePosMore(NetworkInstanceId myAgentID, Vector2[] aimPosition, bool specialAbility, bool silenced, bool rubber, int[] bulletNetID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdNPCAttackProjectilePosMore called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdNPCAttackProjectilePosMore(myAgentID, aimPosition, specialAbility, silenced, rubber, bulletNetID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdNPCAttackProjectilePosMore);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, aimPosition);
+		networkWriter.Write(specialAbility);
+		networkWriter.Write(silenced);
+		networkWriter.Write(rubber);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, bulletNetID);
+		base.SendCommandInternal(networkWriter, 0, "CmdNPCAttackProjectilePosMore");
+	}
+
 	public void CallCmdAttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, bool silenced, bool rubber, int[] bulletNetID)
 	{
 		if (!NetworkClient.active)
@@ -17758,6 +18095,32 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(noMoreLeft);
 		networkWriter.Write(throwDist);
 		base.SendCommandInternal(networkWriter, 0, "CmdThrowItem");
+	}
+
+	public void CallCmdNPCThrowItem(NetworkInstanceId myAgentID, string itemName, Vector2 aimPosition, int itemNetID, bool noMoreLeft, float throwDist)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdNPCThrowItem called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdNPCThrowItem(myAgentID, itemName, aimPosition, itemNetID, noMoreLeft, throwDist);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdNPCThrowItem);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		networkWriter.Write(itemName);
+		networkWriter.Write(aimPosition);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(noMoreLeft);
+		networkWriter.Write(throwDist);
+		base.SendCommandInternal(networkWriter, 0, "CmdNPCThrowItem");
 	}
 
 	public void CallCmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
@@ -20612,6 +20975,47 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdMindControl");
 	}
 
+	public void CallCmdStopMindControl(NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStopMindControl called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStopMindControl(otherAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStopMindControl);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdStopMindControl");
+	}
+
+	public void CallCmdStopAgentsUnderMindControl()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStopAgentsUnderMindControl called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStopAgentsUnderMindControl();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStopAgentsUnderMindControl);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStopAgentsUnderMindControl");
+	}
+
 	public void CallCmdSpawnNoise(Vector2 noisePos, float noiseVolume, NetworkInstanceId sourceObjectID, string noiseType, NetworkInstanceId searchAgentSourceID, bool dontAttract, NetworkInstanceId targetAgentID)
 	{
 		if (!NetworkClient.active)
@@ -21398,6 +21802,26 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStartWithFollowersMech);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		base.SendCommandInternal(networkWriter, 0, "CmdStartWithFollowersMech");
+	}
+
+	public void CallCmdBodyguardedDialogue()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdBodyguardedDialogue called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdBodyguardedDialogue();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdBodyguardedDialogue);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdBodyguardedDialogue");
 	}
 
 	public void CallCmdRetrieveSyringes()
@@ -23164,6 +23588,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcQuitToMainMenuThisAgent();
+	}
+
+	protected static void InvokeRpcRpcBodyguardedDialogue(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcBodyguardedDialogue called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcBodyguardedDialogue(reader.ReadString());
 	}
 
 	protected static void InvokeRpcRpcCantPressGameplayButtons(NetworkBehaviour obj, NetworkReader reader)
@@ -26139,6 +26573,22 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcQuitToMainMenuThisAgent");
 	}
 
+	public void CallRpcBodyguardedDialogue(string bodyguardedNeed)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcBodyguardedDialogue called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcBodyguardedDialogue);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(bodyguardedNeed);
+		this.SendRPCInternal(networkWriter, 0, "RpcBodyguardedDialogue");
+	}
+
 	public void CallRpcCantPressGameplayButtons(bool cantPress, string myType)
 	{
 		if (!NetworkServer.active)
@@ -26703,6 +27153,10 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackProjectileObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackProjectileObject));
 		ObjectMult.kCmdCmdAttackProjectilePos = 1466425940;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackProjectilePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackProjectilePos));
+		ObjectMult.kCmdCmdNPCAttackProjectilePos = 2142144497;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdNPCAttackProjectilePos, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdNPCAttackProjectilePos));
+		ObjectMult.kCmdCmdNPCAttackProjectilePosMore = 1954272998;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdNPCAttackProjectilePosMore, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdNPCAttackProjectilePosMore));
 		ObjectMult.kCmdCmdAttackProjectilePosMore = -1049933879;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAttackProjectilePosMore, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAttackProjectilePosMore));
 		ObjectMult.kCmdCmdStopHoldAttack = -580299048;
@@ -26711,6 +27165,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendHoldAttackAimPoint, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendHoldAttackAimPoint));
 		ObjectMult.kCmdCmdThrowItem = -1995189142;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdThrowItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdThrowItem));
+		ObjectMult.kCmdCmdNPCThrowItem = -1788712377;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdNPCThrowItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdNPCThrowItem));
 		ObjectMult.kCmdCmdMeleeHitAgent = -792571497;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMeleeHitAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMeleeHitAgent));
 		ObjectMult.kCmdCmdMeleeHitMelee = -781542394;
@@ -26963,6 +27419,10 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFollowerAlert, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFollowerAlert));
 		ObjectMult.kCmdCmdMindControl = 796969404;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMindControl, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMindControl));
+		ObjectMult.kCmdCmdStopMindControl = -2013150246;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStopMindControl, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStopMindControl));
+		ObjectMult.kCmdCmdStopAgentsUnderMindControl = -1687200174;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStopAgentsUnderMindControl, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStopAgentsUnderMindControl));
 		ObjectMult.kCmdCmdSpawnNoise = -110673618;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnNoise, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnNoise));
 		ObjectMult.kCmdCmdSpawnAgent = -122921703;
@@ -27035,6 +27495,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowersBodyguard, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowersBodyguard));
 		ObjectMult.kCmdCmdStartWithFollowersMech = 1138139289;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowersMech, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowersMech));
+		ObjectMult.kCmdCmdBodyguardedDialogue = -759132629;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBodyguardedDialogue, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBodyguardedDialogue));
 		ObjectMult.kCmdCmdRetrieveSyringes = -388534609;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveSyringes, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveSyringes));
 		ObjectMult.kCmdCmdOpenQuestSheet = -857618218;
@@ -27371,6 +27833,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcQuitToMainMenu, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcQuitToMainMenu));
 		ObjectMult.kRpcRpcQuitToMainMenuThisAgent = -2131285472;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcQuitToMainMenuThisAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcQuitToMainMenuThisAgent));
+		ObjectMult.kRpcRpcBodyguardedDialogue = -1626685803;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcBodyguardedDialogue, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcBodyguardedDialogue));
 		ObjectMult.kRpcRpcCantPressGameplayButtons = 707117281;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCantPressGameplayButtons, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCantPressGameplayButtons));
 		ObjectMult.kRpcRpcClearPlayerData = 757371475;

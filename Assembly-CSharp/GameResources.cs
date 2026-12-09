@@ -507,10 +507,13 @@ public class GameResources : MonoBehaviour
 		this.itemDic.Add("CourierPackageBroken", this.itemList[232]);
 		this.itemDic.Add("MindControl", this.itemList[233]);
 		this.itemDic.Add("MechTransform", this.itemList[234]);
-		this.itemDic.Add("BombMaker", this.itemList[235]);
-		this.itemDic.Add("BombTrigger", this.itemList[236]);
+		this.itemDic.Add("BombTrigger", this.itemList[235]);
+		this.itemDic.Add("BombMaker", this.itemList[236]);
 		this.itemDic.Add("RemoteBomb", this.itemList[237]);
 		this.itemDic.Add("LaserGun", this.itemList[238]);
+		this.itemDic.Add("MechTransformIndicator", this.itemList[239]);
+		this.itemDic.Add("LaserGunMelee", this.itemList[240]);
+		this.itemDic.Add("MechTransformItem", this.itemList[241]);
 		this.objectDic.Add("AirConditioner", this.objectList[0]);
 		this.objectDic.Add("AlarmButton", this.objectList[1]);
 		this.objectDic.Add("Altar", this.objectList[2]);

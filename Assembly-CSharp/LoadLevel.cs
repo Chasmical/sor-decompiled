@@ -7123,10 +7123,7 @@ public class LoadLevel : MonoBehaviour
 				agent.wontFlee = true;
 				agent.agentActive = true;
 				agent.statusEffects.AddStatusEffect("InvisiblePermanent");
-				if (this.gc.challenges.Contains("AssassinsEveryLevel"))
-				{
-					agent.oma.mustBeGuilty = true;
-				}
+				agent.oma.mustBeGuilty = true;
 				list.Add(agent);
 				if (list.Count > 1)
 				{
@@ -12695,6 +12692,45 @@ public class LoadLevel : MonoBehaviour
 				{
 					this.gc.sessionData.fourPlayerActive[3] = true;
 				}
+			}
+		}
+		for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+		{
+			if (this.gc.playerAgentList[k].mechFilled && this.gc.playerAgentList[k].localPlayer)
+			{
+				if (this.gc.playerAgentList[k].statusEffects.customShapeShifter)
+				{
+					this.gc.playerAgentList[k].agentName = "Custom";
+				}
+				else
+				{
+					this.gc.playerAgentList[k].agentName = "MechPilot";
+				}
+				if (this.gc.playerAgentList[k].localPlayer)
+				{
+					Agent agent = this.gc.backupAgent1;
+					if (this.gc.playerAgentList[k].isPlayer == 2)
+					{
+						agent = this.gc.backupAgent2;
+					}
+					else if (this.gc.playerAgentList[k].isPlayer == 3)
+					{
+						agent = this.gc.backupAgent3;
+					}
+					else if (this.gc.playerAgentList[k].isPlayer == 4)
+					{
+						agent = this.gc.backupAgent4;
+					}
+					this.gc.playerAgentList[k].agentHitboxScript.skinColorName = agent.agentHitboxScript.skinColorName;
+					this.gc.playerAgentList[k].agentHitboxScript.skinColor = agent.agentHitboxScript.skinColor;
+				}
+				else
+				{
+					this.gc.playerAgentList[k].agentHitboxScript.chooseSkinColor(this.gc.playerAgentList[k].agentName);
+				}
+				this.gc.sessionDataBig.skinColor[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColorName;
+				this.gc.sessionDataBig.skinColor32[this.gc.playerAgentList[k].isPlayer] = this.gc.playerAgentList[k].agentHitboxScript.skinColor;
+				this.gc.sessionDataBig.newCharacter = this.gc.playerAgentList[k].agentName;
 			}
 		}
 		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());

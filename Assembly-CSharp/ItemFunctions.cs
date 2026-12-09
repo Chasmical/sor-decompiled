@@ -581,7 +581,7 @@ public class ItemFunctions
 			this.UseItemAnim(item, agent);
 			break;
 		case "DeliveryApp":
-			if (agent.deliveriesMade >= 3)
+			if (agent.deliveriesMade >= 6)
 			{
 				agent.SayDialogue("DeliveriesDone");
 				this.gc.audioHandler.Play(agent, "CantDo");
@@ -880,6 +880,12 @@ public class ItemFunctions
 				item.database.SubtractFromItemCount(item, 1);
 				this.gc.audioHandler.Play(agent, "UseFood");
 				this.UseItemAnim(item, agent);
+			}
+			break;
+		case "MechTransformItem":
+			if (!agent.statusEffects.recentlyPossessed)
+			{
+				agent.statusEffects.PressedMechTransform();
 			}
 			break;
 		case "OilContainer":

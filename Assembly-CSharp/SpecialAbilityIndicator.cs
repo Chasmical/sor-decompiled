@@ -42,6 +42,8 @@ public class SpecialAbilityIndicator : MonoBehaviour
 
 	public static Sprite waterCannonSpr;
 
+	public static Sprite mechTransformSpr;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -55,6 +57,7 @@ public class SpecialAbilityIndicator : MonoBehaviour
 		SpecialAbilityIndicator.stealSpr = this.gr.itemDic["StealingGlove"];
 		SpecialAbilityIndicator.enslaveSpr = this.gr.itemDic["Enslave"];
 		SpecialAbilityIndicator.waterCannonSpr = this.gr.itemDic["WaterCannon"];
+		SpecialAbilityIndicator.mechTransformSpr = this.gr.itemDic["MechTransformIndicator"];
 		this.animator = base.GetComponent<Animator>();
 		this.tr = base.transform;
 		this.image = base.transform.GetChild(0).GetComponent<Image>();
@@ -100,22 +103,25 @@ public class SpecialAbilityIndicator : MonoBehaviour
 			case "WaterCannon":
 				this.image.sprite = SpecialAbilityIndicator.waterCannonSpr;
 				break;
+			case "MechTransform":
+				this.image.sprite = SpecialAbilityIndicator.mechTransformSpr;
+				break;
 			}
 			if (extraInfo != null)
 			{
 				if (extraInfo == "Innocent")
 				{
 					this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
-					goto IL_0235;
+					goto IL_025B;
 				}
 				if (extraInfo == "Guilty")
 				{
 					this.image.color = Color.white;
-					goto IL_0235;
+					goto IL_025B;
 				}
 			}
 			this.image.color = Color.white;
-			IL_0235:
+			IL_025B:
 			this.image.enabled = true;
 			this.playfieldObject = myObject;
 			this.animator.enabled = true;

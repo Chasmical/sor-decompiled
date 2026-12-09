@@ -398,6 +398,18 @@ public class Gun : MonoBehaviour
 						}
 					}
 				}
+				else if (this.agent.oma.mindControlled && this.agent.mindControlAgent == this.gc.playerAgent && !this.gc.serverPlayer)
+				{
+					bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+					if (bulletType != bulletStatus.Shotgun)
+					{
+						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, flag4, flag5, (int)num3);
+					}
+					else
+					{
+						flag3 = true;
+					}
+				}
 				else if (bulletType == bulletStatus.Shotgun)
 				{
 					bullet.movement.RotateToPositionOffsetTr(this.agent.melee.attackPositionList[i]);
@@ -426,6 +438,10 @@ public class Gun : MonoBehaviour
 						}
 					}
 				}
+				else if (this.agent.oma.mindControlled)
+				{
+					bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z - 90f);
+				}
 				else
 				{
 					bullet.movement.RotateToAngleTransform(this.agent.tr.eulerAngles.z);
@@ -438,7 +454,7 @@ public class Gun : MonoBehaviour
 					}
 					flag2 = true;
 				}
-				if (flag)
+				if (flag || this.agent.oma.mindControlled)
 				{
 					playfieldObject = this.agent.opponent;
 					if (bulletType != bulletStatus.Shotgun)
@@ -481,7 +497,7 @@ public class Gun : MonoBehaviour
 			float num8 = bullet.tr.eulerAngles.z;
 			float num9 = (float)((4 - (num4 + 1 + num5)) * 4);
 			num8 += global::UnityEngine.Random.Range(-num9, num9);
-			if (this.agent.killerRobot)
+			if (this.agent.killerRobot || this.agent.oma.mindControlled)
 			{
 				num8 = bullet.tr.rotation.z;
 			}
@@ -546,22 +562,24 @@ public class Gun : MonoBehaviour
 				this.gc.mainGUI.invInterface.DirtySlots();
 			}
 			myWeapon.invItemCount -= numBullets;
-			if (myWeapon.rechargeAmountInverse > 0)
-			{
-				this.agent.inventory.RechargeItemInverse(myWeapon, false);
-			}
-			if (myWeapon.invItemCount <= 0 && myWeapon.rechargeAmountInverse == 0)
+			if (myWeapon.invItemCount <= 0)
 			{
 				this.holdingAttack = false;
 				this.holdingAttackSpecial = false;
-				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemName, "Item");
-				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+				if (myWeapon.rechargeAmountInverse == 0)
 				{
-					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
+					this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemName, "Item");
+					if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
+					{
+						this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
+					}
 				}
 				if (myWeapon == this.agent.inventory.equippedSpecialAbility)
 				{
-					this.gc.audioHandler.Play(this.agent, "AmmoOut");
+					if (myWeapon.rechargeAmountInverse == 0)
+					{
+						this.gc.audioHandler.Play(this.agent, "AmmoOut");
+					}
 					this.HideGun();
 				}
 				else if (myWeapon.invItemName == "WaterPistol")
@@ -930,7 +948,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "LaserGun":
-				bullet = this.spawnBullet(bulletStatus.Laser, invItem, bulletNetID, false);
+				bullet = this.spawnBullet(bulletStatus.Laser, invItem, bulletNetID, true);
 				if (this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
@@ -960,6 +978,7 @@ public class Gun : MonoBehaviour
 				}
 				this.gc.alienFX.FireGun(this.agent);
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				this.agent.statusEffects.timeSinceLastShot = 0f;
 				break;
 			case "Revolver":
 				bullet = this.spawnBullet(bulletStatus.Revolver, invItem, bulletNetID, false);
@@ -1410,7 +1429,7 @@ public class Gun : MonoBehaviour
 					this.gunContainerAnim.Play("Item-Push-2");
 				}
 			}
-			else if (invItem.invItemName == "WaterCannon")
+			else if (invItem.invItemName == "WaterCannon" || invItem.invItemName == "LaserGun")
 			{
 				if (!this.firstShotCompleted)
 				{
@@ -1463,7 +1482,7 @@ public class Gun : MonoBehaviour
 					this.arm2Sprite.color = Color.white;
 				}
 			}
-			if (myGun.invItemName == "WaterCannon")
+			if (myGun.invItemName == "WaterCannon" || myGun.invItemName == "LaserGun")
 			{
 				this.meshRenderer.enabled = true;
 				this.meshRendererArm1.enabled = false;
@@ -1556,6 +1575,7 @@ public class Gun : MonoBehaviour
 			vector = new Vector2(-vector.x, -vector.y);
 		}
 		float num4 = Mathf.Atan2(vector.x, vector.y);
+		Debug.LogError(string.Concat(new object[] { "EG: ", vector.magnitude, " - ", num }));
 		if (vector.magnitude >= num)
 		{
 			return -num4 * 57.29578f + 90f;
@@ -1570,7 +1590,7 @@ public class Gun : MonoBehaviour
 		yield break;
 	}
 
-	public void CheckAttack(bool specialAbility)
+	public bool CheckAttack(bool specialAbility)
 	{
 		bool flag = true;
 		InvItem invItem;
@@ -1616,6 +1636,11 @@ public class Gun : MonoBehaviour
 			}
 			this.agent.statusEffects.ExitBox(false);
 		}
+		if (this.gc.mainGUI.menuGUI.onMenu || ((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)) || (this.agent.isPlayer > 0 && this.agent.mainGUI.showingTarget) || this.agent.dead)
+		{
+			flag = false;
+		}
+		return flag;
 	}
 
 	public void ThrowItem()
@@ -1803,6 +1828,10 @@ public class Gun : MonoBehaviour
 					this.thrownItemTarget.SetActive(false);
 				}
 			}
+			if (this.agent.stomping || this.agent.stomping2)
+			{
+				flag = false;
+			}
 		}
 		if (this.gc.multiplayerMode && !this.agent.localPlayer && this.visibleTime < 3.94f && this.gunAnim.enabled && this.usingSpecialGun)
 		{
@@ -1816,10 +1845,33 @@ public class Gun : MonoBehaviour
 		{
 			if (!flag2)
 			{
-				this.CheckAttack(false);
+				bool flag4 = this.CheckAttack(false);
 				if (!this.justSwitchedWeapon)
 				{
-					this.agent.melee.CheckAttack(false);
+					flag4 = this.agent.melee.CheckAttack(false);
+				}
+				if (this.agent.isPlayer != 0 && flag4)
+				{
+					for (int i = 0; i < this.gc.agentList.Count; i++)
+					{
+						Agent agent = this.gc.agentList[i];
+						if (agent.oma.mindControlled && agent.mindControlAgent == this.agent && !agent.relationships.MindControlPause())
+						{
+							InvItem equippedWeapon = agent.inventory.equippedWeapon;
+							if (equippedWeapon.weaponCode == weaponType.WeaponMelee)
+							{
+								agent.melee.Attack(false);
+							}
+							else if (equippedWeapon.weaponCode == weaponType.WeaponProjectile)
+							{
+								agent.gun.CheckAttack(false);
+							}
+							else if (equippedWeapon.weaponCode == weaponType.WeaponThrown)
+							{
+								agent.gun.CheckAttack(false);
+							}
+						}
+					}
 				}
 			}
 			else
@@ -1850,7 +1902,7 @@ public class Gun : MonoBehaviour
 		if (this.visibleTime > 0f)
 		{
 			this.visibleTime -= Time.deltaTime;
-			if (this.visibleTime <= 0f || this.agent.inventory.equippedWeapon != this.visibleGun || ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.RobotFollow))
+			if (this.visibleTime <= 0f || this.agent.inventory.equippedWeapon != this.visibleGun || ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.RobotFollow && !this.agent.oma.mindControlled))
 			{
 				this.HideGun();
 			}

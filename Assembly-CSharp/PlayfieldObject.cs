@@ -1294,6 +1294,10 @@ public class PlayfieldObject : MonoBehaviour
 		this.buttonsHaveTooltips = false;
 		this.lightAlpha = 0;
 		this.extraVar = 0;
+		this.extraVarString = string.Empty;
+		this.extraVarString2 = string.Empty;
+		this.extraVarString3 = string.Empty;
+		this.extraVarString4 = string.Empty;
 		this.questTrigger = 0;
 		this.audioObject = null;
 		this.damagedAmount = 0;
@@ -1462,7 +1466,7 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			agent.interactionHelper.clientInteracting = true;
 		}
-		if (agent.localPlayer && (agent.statusEffects.hasTrait("RollerSkates") || agent.statusEffects.hasTrait("RollerSkates2")))
+		if (agent.localPlayer && (agent.statusEffects.hasTrait("RollerSkates") || agent.statusEffects.hasTrait("RollerSkates2")) && !this.isItem)
 		{
 			agent.rb.velocity = Vector2.zero;
 		}
@@ -2011,7 +2015,7 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					num *= 1.4f;
 				}
-				if (agent2.statusEffects.hasTrait("CantAttack"))
+				if (agent2.statusEffects.hasTrait("CantAttack") && this.isAgent)
 				{
 					num = 0f;
 					flag8 = true;
@@ -2450,7 +2454,7 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				if ((!agent2.invisible || flag11) && flag4)
 				{
-					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit) && !agent.mechEmpty)
+					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion || agent2.statusEffects.hasTrait("CantAttack")) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit) && !agent.mechEmpty)
 					{
 						agent.justHitByAgent3 = true;
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num17, 5, 200));
@@ -2465,7 +2469,7 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			agent.justHitByAgent2 = agent2;
 			agent.lastHitByAgent = agent2;
-			if (!agent2.killerRobot && !agent.killerRobot)
+			if (!agent2.killerRobot && !agent.killerRobot && !agent2.statusEffects.hasTrait("CopsDontCare") && !agent.statusEffects.hasTrait("CopsDontCare"))
 			{
 				relStatus relCode3 = agent2.relationships.GetRelCode(agent);
 				if (damagerObject.isExplosion)
@@ -3736,6 +3740,7 @@ public class PlayfieldObject : MonoBehaviour
 			this.fire.timeLeft = 0f;
 			this.fire.DestroyMe();
 		}
+		agent.relationships.StopAgentsUnderMindControl();
 		try
 		{
 			this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);

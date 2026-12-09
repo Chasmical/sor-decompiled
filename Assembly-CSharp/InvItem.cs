@@ -1100,13 +1100,31 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Lunge");
 			break;
 		case "MechTransform":
-			this.LoadItemSprite("Possess");
+			this.LoadItemSprite("MechTransform");
 			this.lowCountThreshold = 100;
 			this.initCount = 0;
 			this.stackable = true;
 			break;
+		case "MechTransformItem":
+			this.LoadItemSprite("MechTransformItem");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.hierarchy = 0f;
+			this.itemValue = 0;
+			this.initCount = 1;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
+			this.cantDrop = true;
+			this.characterExclusive = true;
+			break;
 		case "MindControl":
 			this.LoadItemSprite("MindControl");
+			this.lowCountThreshold = 100;
+			this.initCount = 0;
+			this.stackable = true;
 			break;
 		case "Possess":
 			this.LoadItemSprite("Possess");
@@ -1343,7 +1361,7 @@ public class InvItem : IComparable<InvItem>
 			this.goesInToolbar = true;
 			break;
 		case "BloodTransfusionKit":
-			this.LoadItemSprite("BodyguardTether");
+			this.LoadItemSprite("BloodTransfusionKit");
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
 			this.hierarchy = 0f;
@@ -1416,7 +1434,7 @@ public class InvItem : IComparable<InvItem>
 			this.hasCharges = true;
 			this.stackable = true;
 			this.initCount = 0;
-			this.rewardCount = 20;
+			this.rewardCount = 1;
 			this.cantDropSpecificCharacter = "Demolitionist";
 			this.characterExclusiveSpecificCharacter = "Demolitionist";
 			break;
@@ -1429,7 +1447,6 @@ public class InvItem : IComparable<InvItem>
 			this.itemValue = 0;
 			this.initCount = 1;
 			this.rewardCount = 2;
-			this.stackable = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
@@ -2112,7 +2129,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			this.incendiaryDamage = true;
 			this.goesInToolbar = true;
 			break;
@@ -2607,6 +2624,10 @@ public class InvItem : IComparable<InvItem>
 			this.rechargeAmountInverse = this.initCount;
 			this.cantDropSpecificCharacter = "MechFilled";
 			this.characterExclusiveSpecificCharacter = "MechFilled";
+			this.Categories.Add("NPCsCantPickUp");
+			this.dontAutomaticallySelect = true;
+			this.dontSelectNPC = true;
+			this.specialMeleeTexture = true;
 			break;
 		case "LeafBlower":
 			this.LoadItemSprite("LeafBlower");
@@ -3729,7 +3750,7 @@ public class InvItem : IComparable<InvItem>
 
 	public bool CantDrop(string agentName)
 	{
-		return this.cantDrop || (this.cantDropSpecificCharacter == agentName || (agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null));
+		return this.cantDrop || (this.cantDropSpecificCharacter == agentName || (agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null)) || (agentName == "MechPilot" && this.invItemName == "OilContainer");
 	}
 
 	public bool CantDrop(Agent myAgent)
@@ -3742,7 +3763,7 @@ public class InvItem : IComparable<InvItem>
 				num++;
 			}
 		}
-		return num <= 1 && (this.cantDrop || (myAgent != null && (this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null)) && !myAgent.possessing));
+		return num <= 1 && (this.cantDrop || (myAgent != null && (this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null)) && !myAgent.possessing) || (myAgent.statusEffects.hasSpecialAbility("MechTransform") && this.invItemName == "OilContainer"));
 	}
 
 	public bool CharacterExclusiveSpecificCharacter(string agentName)

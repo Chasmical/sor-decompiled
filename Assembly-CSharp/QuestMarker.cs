@@ -1081,6 +1081,23 @@ public class QuestMarker : NetworkBehaviour
 					}
 					global::UnityEngine.Object.Destroy(base.gameObject);
 				}
+				if (this.isBigQuestMarker && playfieldObjectAgent.bigQuestType == "Guard" && playfieldObjectAgent.oma.guardTarget && this.mySprite.color != this.transparent)
+				{
+					bool flag3 = false;
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						Agent agent = this.gc.agentList[j];
+						if (agent.guardTargetKill && agent != playfieldObjectAgent)
+						{
+							flag3 = true;
+							break;
+						}
+					}
+					if (flag3)
+					{
+						this.mySprite.color = this.transparent;
+					}
+				}
 			}
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer && flag && !this.controlledByServer)
 			{

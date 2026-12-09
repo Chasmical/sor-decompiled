@@ -69,6 +69,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _frozen;
 
+	public bool _mindControlled;
+
 	public bool _burnt;
 
 	public bool _shrunk;
@@ -1641,6 +1643,8 @@ public class ObjectMultAgent : ObjectMult
 			return 21;
 		case "Stomp":
 			return 22;
+		case "LaserGun":
+			return 23;
 		}
 		return 0;
 	}
@@ -1695,6 +1699,8 @@ public class ObjectMultAgent : ObjectMult
 			return "MindControl";
 		case 22:
 			return "Stomp";
+		case 23:
+			return "LaserGun";
 		default:
 			return string.Empty;
 		}
@@ -1844,6 +1850,20 @@ public class ObjectMultAgent : ObjectMult
 				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967294U) | Convert.ToUInt32(value));
 			}
 			this._frozen = value;
+		}
+	}
+
+	public bool mindControlled
+	{
+		get
+		{
+			this._mindControlled = ((this.boolsPack >> 1) & 1U) != 0U;
+			return ((this.boolsPack >> 1) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294967293U) | (Convert.ToUInt32(value) << 1));
+			this._mindControlled = value;
 		}
 	}
 
