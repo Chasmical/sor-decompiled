@@ -106,6 +106,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	private bool realStarted;
 
+	private bool didRealStart;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -152,6 +154,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		this.edgesNoBottom = this.gr.gui[34];
 		ButtonHelper.biggestSize = new float[4];
 		ButtonHelper.revertBiggestSize = new bool[4];
+		this.gc.buttonHelpersList.Add(this);
 	}
 
 	private void Start()
@@ -172,6 +175,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 	public void RealStart()
 	{
 		this.realStarted = true;
+		this.didRealStart = true;
 		if (this.gc.changeFont)
 		{
 			this.gc.SetFont(this.myText);
@@ -253,6 +257,11 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 				}
 			}
 		}
+	}
+
+	public void RealStartB()
+	{
+		this.didRealStart = false;
 	}
 
 	public void PressedScrollingMenuButtonMouse()
@@ -585,7 +594,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		}
 		if (this.gc.gameEventsStarted)
 		{
-			if (!this.realStarted)
+			if (!this.realStarted || !this.didRealStart)
 			{
 				this.RealStart();
 			}

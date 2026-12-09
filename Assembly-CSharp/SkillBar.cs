@@ -54,6 +54,8 @@ public class SkillBar : MonoBehaviour
 
 	public Animator animator;
 
+	public GameObject dynamicTextHolder;
+
 	public bool noChanges;
 
 	public List<string> DynamicTextQueue = new List<string>();
@@ -84,7 +86,9 @@ public class SkillBar : MonoBehaviour
 		this.skillBarYellowSprite = this.gr.gui[50];
 		this.skillBarOrangeSprite = this.gr.gui[1];
 		this.skillBarRedSprite = this.gr.gui[49];
-		this.animator = base.transform.Find("SkillBarDynamicTextHolder").transform.Find("SkillBarDynamicText").GetComponent<Animator>();
+		this.dynamicTextHolder = base.transform.Find("SkillBarDynamicTextHolder").gameObject;
+		this.animator = this.dynamicTextHolder.transform.Find("SkillBarDynamicText").GetComponent<Animator>();
+		this.dynamicTextHolder.SetActive(false);
 		if (this.agent.isPlayer == 2)
 		{
 			this.skillBarDynamicText.alignment = TextAnchor.UpperRight;
@@ -110,6 +114,11 @@ public class SkillBar : MonoBehaviour
 			this.skillBarLevelNum.GetComponent<CanvasGroup>().alpha = 0f;
 			this.skillText.GetComponent<CanvasGroup>().alpha = 0f;
 		}
+	}
+
+	public void RealAwakeB()
+	{
+		this.agent.skillBar = this;
 	}
 
 	private void Start()
@@ -185,6 +194,7 @@ public class SkillBar : MonoBehaviour
 
 	public void StartAnim(int myPoints, string pointsType, Color32 myColor)
 	{
+		this.dynamicTextHolder.SetActive(true);
 		string text = this.gc.nameDB.GetName(pointsType, "Interface");
 		if (myPoints >= 0)
 		{
@@ -203,11 +213,11 @@ public class SkillBar : MonoBehaviour
 			this.animator.enabled = true;
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
-				this.agent.skillBar.animator.Play("SkillPoints", -1, 0f);
+				this.animator.Play("SkillPoints", -1, 0f);
 			}
 			else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 			{
-				this.agent.skillBar.animator.Play("SkillPoints2", -1, 0f);
+				this.animator.Play("SkillPoints2", -1, 0f);
 			}
 		}
 		else
@@ -231,18 +241,19 @@ public class SkillBar : MonoBehaviour
 		{
 			this.skillBarDynamicText.text = this.DynamicTextQueue[0];
 			this.skillBarDynamicText.color = this.ColorQueue[0];
-			if (this.agent.isPlayer == 1)
+			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
-				this.agent.skillBar.animator.Play("SkillPoints", -1, 0f);
+				this.animator.Play("SkillPoints", -1, 0f);
 			}
-			else
+			else if (this.agent.isPlayer == 2 || this.agent.isPlayer == 4)
 			{
-				this.agent.skillBar.animator.Play("SkillPoints2", -1, 0f);
+				this.animator.Play("SkillPoints2", -1, 0f);
 			}
 		}
 		else
 		{
 			this.animator.enabled = false;
+			this.dynamicTextHolder.SetActive(false);
 		}
 	}
 

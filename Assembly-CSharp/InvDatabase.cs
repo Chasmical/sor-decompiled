@@ -95,6 +95,41 @@ public class InvDatabase : MonoBehaviour
 
 	public bool dontPlayPickupSound2;
 
+	public void RevertAllVars()
+	{
+		this.agent = null;
+		this.buffDisplay = null;
+		this.InvItemList = new List<InvItem>();
+		this.sortedItemList = new List<InvItem>();
+		this.sortedUseItemList = new List<InvItem>();
+		this.newUsableItemList = new List<InvItem>();
+		this.weaponList = new List<InvItem>();
+		this.weaponSelectImageList = new List<WeaponSelectImage>();
+		this.weaponSelectionGO = null;
+		this.invItemListCreated = false;
+		this.usableItemListCreated = false;
+		this.playerInvSlots = 20;
+		this.toolbarSlots = 5;
+		this.npcInvSlots = 5;
+		this.chestInvSlots = 3;
+		this.equippedWeapon = null;
+		this.equippedSpecialAbility = null;
+		this.equippedArmor = null;
+		this.equippedArmorHead = null;
+		this.defaultArmorHead = null;
+		this.startingHeadPiece = string.Empty;
+		this.addingStartingHeadPiece = false;
+		this.addingStartingArmor = false;
+		this.invInterface = null;
+		this.lastEquippedWeapon = null;
+		this.lastEquippedWeaponType = string.Empty;
+		this.justPlayedPickup = false;
+		this.createdInventory = false;
+		this.weaponSelectText = null;
+		this.hasPropertyDeed = false;
+		this.isSpecialInventory = false;
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -144,34 +179,67 @@ public class InvDatabase : MonoBehaviour
 		this.money.invItemCount = 0;
 	}
 
+	public void RecycleAwake()
+	{
+		this.Awake();
+	}
+
 	private void Start()
 	{
 		if (base.CompareTag("Agent") && this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.weaponSelectionGO = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
-			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			try
 			{
-				if (this.agent.isPlayer == 1)
+				this.weaponSelectionGO = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
-					this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
-				}
-				else if (this.agent.isPlayer == 2)
-				{
-					this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
-					this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
-				}
-				else if (this.gc.fourPlayerMode)
-				{
-					if (this.agent.isPlayer == 3)
+					if (this.agent.isPlayer == 1)
 					{
-						this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
-						this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+						this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
+						this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
 					}
-					else if (this.agent.isPlayer == 4)
+					else if (this.agent.isPlayer == 2)
 					{
-						this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
-						this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+						this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
+						this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
+					}
+					else if (this.gc.fourPlayerMode)
+					{
+						if (this.agent.isPlayer == 3)
+						{
+							this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
+							this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+						}
+						else if (this.agent.isPlayer == 4)
+						{
+							this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
+							this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+						}
+					}
+				}
+			}
+			catch
+			{
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					if (this.agent.isPlayer == 1)
+					{
+						this.weaponSelectionGO = this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+					}
+					else if (this.agent.isPlayer == 2)
+					{
+						this.weaponSelectionGO = this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+					}
+					else if (this.gc.fourPlayerMode)
+					{
+						if (this.agent.isPlayer == 3)
+						{
+							this.weaponSelectionGO = this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+						}
+						else if (this.agent.isPlayer == 4)
+						{
+							this.weaponSelectionGO = this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+						}
 					}
 				}
 			}
@@ -255,6 +323,11 @@ public class InvDatabase : MonoBehaviour
 			}
 			this.SetBuffDisplayRef();
 		}
+	}
+
+	public void RecycleStart()
+	{
+		this.Start();
 	}
 
 	public void SetBuffDisplayRef()
@@ -3995,11 +4068,42 @@ public class InvDatabase : MonoBehaviour
 		return false;
 	}
 
+	public bool HasNonStandardWeapons()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].Categories.Contains("NonStandardWeapons"))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public void TeleportDrugsAlcohol()
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
 			if (this.InvItemList[i].Categories.Contains("Drugs") || this.InvItemList[i].Categories.Contains("Alcohol"))
+			{
+				Vector2 vector = this.FindTeleportItemLocation();
+				if (vector != Vector2.zero)
+				{
+					this.DropItem(this.InvItemList[i], false, vector);
+				}
+				else
+				{
+					this.DropItem(this.InvItemList[i], false);
+				}
+			}
+		}
+	}
+
+	public void TeleportNonStandardWeapons()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if (this.InvItemList[i].Categories.Contains("NonStandardWeapons"))
 			{
 				Vector2 vector = this.FindTeleportItemLocation();
 				if (vector != Vector2.zero)

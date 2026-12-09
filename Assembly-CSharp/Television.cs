@@ -17,9 +17,8 @@ public class Television : ObjectReal
 
 	private int animationFrame;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -33,6 +32,27 @@ public class Television : ObjectReal
 		this.electronic = true;
 		this.animates = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.doAnimate = false;
+		this.animateSpriteID = 0;
+		this.animateSpriteID2 = 0;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

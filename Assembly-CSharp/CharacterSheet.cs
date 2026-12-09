@@ -121,6 +121,13 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		}
 	}
 
+	public void RealStartB()
+	{
+		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
+		this.statusEffects = this.agent.GetComponent<StatusEffects>();
+		this.statsScreen.agent = this.agent;
+	}
+
 	public void UpdateStats()
 	{
 		if (!this.gc.gameEventsStarted)

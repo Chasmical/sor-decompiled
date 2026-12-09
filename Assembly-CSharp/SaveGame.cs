@@ -577,7 +577,7 @@ public class SaveGame : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Couldn't load game data!");
+				Debug.LogError("Couldn't save game data!");
 			}
 		}
 	}

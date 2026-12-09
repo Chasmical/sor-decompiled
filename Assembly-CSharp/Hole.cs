@@ -38,6 +38,14 @@ public class Hole : PlayfieldObject
 		catch
 		{
 		}
+		if (base.name.Contains("EdgeCollider"))
+		{
+			this.dontDestroyOnLevelEnd = true;
+		}
+		else
+		{
+			this.gc.holeList.Add(this);
+		}
 	}
 
 	private void Start()

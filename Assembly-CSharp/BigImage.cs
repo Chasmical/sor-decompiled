@@ -61,4 +61,9 @@ public class BigImage : MonoBehaviour
 			this.myText.resizeTextForBestFit = false;
 		}
 	}
+
+	public void RealStartB()
+	{
+		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
+	}
 }

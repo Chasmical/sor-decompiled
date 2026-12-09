@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[Serializable]
 public class Chunk : MonoBehaviour
 {
 	public int shape;
@@ -66,7 +67,29 @@ public class Chunk : MonoBehaviour
 
 	public Vector2 chunkPos;
 
+	public List<SpawnerBasic> spawnerList;
+
+	public List<SpawnerBasic> wallList;
+
+	public List<SpawnerBasic> floorList;
+
+	public List<SpawnerBasic> objectList;
+
+	public List<SpawnerBasic> agentList;
+
+	public List<SpawnerBasic> itemList;
+
+	public List<SpawnerBasic> lightList;
+
+	public List<SpawnerBasic> patrolPointList;
+
 	private void Start()
 	{
+	}
+
+	public void SaveChunk()
+	{
+		GameObject.Find("ChunkLoad").GetComponent<ReadChunks>().ReadChunk(this);
+		Debug.LogError("SAVE");
 	}
 }

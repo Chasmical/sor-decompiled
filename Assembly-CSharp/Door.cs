@@ -87,11 +87,12 @@ public class Door : ObjectReal
 	[SyncVar]
 	public Vector3 doorHelper2Scale;
 
+	private Vector3 lightObstacleOriginalPosition;
+
 	private bool interactingImmediate;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.noShadow = true;
 		this.noInterest = true;
 		this.hasLightObstacle = true;
@@ -103,6 +104,68 @@ public class Door : ObjectReal
 		this.needsObjectCollideStay = true;
 		this.hasUpdate = true;
 		this.hasLateUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networklocked = false;
+		this.NetworkwasLocked = false;
+		this.Networkopen = false;
+		this.outsideDoor = false;
+		this.NetworkplacedDetonatorInitial = false;
+		this.distributedKey = null;
+		this.prisonDoor = 0;
+		this.prisonWallDown = false;
+		this.doorCooldown = -1f;
+		this.doorPaused = false;
+		this.noEntryCleared = false;
+		this.openAfterLoad = false;
+		this.canComeIn = false;
+		this.lightObstacle = null;
+		this.NetworkdoorType = string.Empty;
+		Door.freerAgent = null;
+		Door.playerFreed = false;
+		this.openingOwnCheck = false;
+		this.doorDetonatorAgent = null;
+		this.NetworkhasDetonator = false;
+		this.hasLightObstacle = false;
+		Door.freedPrisoners = 0;
+		this.boughtKeyInChunk = false;
+		this.doorMustBeHard = false;
+		this.usedTutorialKey = false;
+		this.NetworkdoMakeHard = false;
+		this.destroyingDoor = false;
+		this.NetworkdoorHelperPosition = Vector3.zero;
+		this.NetworkdoorHelper2Position = Vector3.zero;
+		this.NetworkdoorHelperScale = Vector3.zero;
+		this.NetworkdoorHelper2Scale = Vector3.zero;
+		if (this.attachmentImage)
+		{
+			this.attachmentImage.gameObject.SetActive(false);
+		}
+		if (this.doorHelper)
+		{
+			this.doorHelper.name = "DoorHelper";
+		}
+		if (this.doorHelper2)
+		{
+			this.doorHelper2.name = "DoorHelper2";
+		}
+		this.interactingImmediate = false;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -258,6 +321,10 @@ public class Door : ObjectReal
 		{
 			this.customShadow = true;
 		}
+		else
+		{
+			this.customShadow = false;
+		}
 		this.DetermineIfOutsideDoor();
 		if (this.doorType == "Normal" && this.outsideDoor && (this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory" || this.startingChunkRealDescription == "Greenhouse" || this.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
 		{
@@ -307,6 +374,15 @@ public class Door : ObjectReal
 		}
 		this.noStrikesIfDestroyed = true;
 		this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
+		if (this.lightObstacleOriginalPosition == Vector3.zero)
+		{
+			this.lightObstacleOriginalPosition = this.lightObstacle.transform.localPosition;
+		}
+		else
+		{
+			this.lightObstacle.transform.localPosition = this.lightObstacleOriginalPosition;
+		}
+		this.lightObstacle.SetActive(true);
 		if (this.direction == "E" || this.direction == "W")
 		{
 			this.objectSprite.objectHitbox.size = new Vector2(0.56f, 1.04f);
@@ -2169,9 +2245,9 @@ public class Door : ObjectReal
 		this.gc.objectRealListActive.Remove(this.doorHelper2);
 		this.gc.objectRealListAnimator.Remove(this.doorHelper2);
 		this.gc.objectRealListUpdate.Remove(this.doorHelper2);
-		this.doorHelper.DestroyMe();
-		this.doorHelper2.DestroyMe();
-		global::UnityEngine.Object.Destroy(this.lightObstacle);
+		this.doorHelper.gameObject.SetActive(false);
+		this.doorHelper2.gameObject.SetActive(false);
+		this.lightObstacle.gameObject.SetActive(false);
 		base.DestroyMe(damagerObject);
 		if (this.gc.levelType == "Tutorial")
 		{

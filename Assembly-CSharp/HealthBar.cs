@@ -118,6 +118,12 @@ public class HealthBar : MonoBehaviour
 		this.healthName = this.gc.nameDB.GetName("Health", "Interface");
 	}
 
+	public void RealAwakeB()
+	{
+		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+		this.agent.healthBar = this;
+	}
+
 	private void Start()
 	{
 	}

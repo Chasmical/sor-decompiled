@@ -180,6 +180,10 @@ public class ProTip : MonoBehaviour
 				Text text = this.myText;
 				text.text += "\n";
 			}
+			if (this.loadTotal == 0f)
+			{
+				this.loadTotal = 8f;
+			}
 			Text text2 = this.myText;
 			string text3 = text2.text;
 			text2.text = string.Concat(new object[]
@@ -295,16 +299,12 @@ public class ProTip : MonoBehaviour
 			this.SetupEscText();
 		}
 		Resources.UnloadUnusedAssets();
-		if (this.gc.loadPoolsScene)
-		{
-			this.gc.poolsScene.ResetPool();
-		}
 		yield return null;
 		if (!this.gc.multiplayerMode)
 		{
-			if (this.gc.loadPoolsScene)
+			if (this.gc.noSceneChanges && this.gc.awakenedObjects && !this.gc.mustDoSceneChange)
 			{
-				this.gc.poolsScene.SwitchScene();
+				this.gc.levelTransition.ChangeLevel();
 			}
 			else
 			{

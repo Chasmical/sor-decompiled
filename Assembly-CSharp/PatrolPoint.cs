@@ -11,6 +11,7 @@ public class PatrolPoint : PlayfieldObject
 	{
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
+		GameController.gameController.patrolPointList.Add(this);
 	}
 
 	private void UNetVersion()

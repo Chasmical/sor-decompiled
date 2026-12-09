@@ -13,9 +13,8 @@ public class SlotMachine : ObjectReal
 	[SyncVar]
 	private int advantage;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -24,6 +23,25 @@ public class SlotMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		SlotMachine.numPlays = 0;
+		SlotMachine.numPlaysPossible = 0;
+		this.Networkadvantage = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

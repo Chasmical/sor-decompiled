@@ -24,6 +24,8 @@ public class TileData
 
 	public bool lockdownWall;
 
+	public bool lockdownWallJustWentUp;
+
 	public bool dangerousToWalk;
 
 	public bool water;

@@ -42,6 +42,11 @@ public class EquippedItemSlot : MonoBehaviour
 		base.StartCoroutine(this.YieldUntilMultStart());
 	}
 
+	public void RealStartB()
+	{
+		base.StartCoroutine(this.YieldUntilMultStart());
+	}
+
 	private IEnumerator YieldUntilMultStart()
 	{
 		while (!this.gc.gameEventsStarted)

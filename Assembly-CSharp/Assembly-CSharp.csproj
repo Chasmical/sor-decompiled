@@ -172,6 +172,14 @@
     <Compile Include="BarbedWire.cs" />
     <Compile Include="Bars.cs" />
     <Compile Include="BarStool.cs" />
+    <Compile Include="BasicAgent.cs" />
+    <Compile Include="BasicFloor.cs" />
+    <Compile Include="BasicItem.cs" />
+    <Compile Include="BasicLight.cs" />
+    <Compile Include="BasicObject.cs" />
+    <Compile Include="BasicPatrolPoint.cs" />
+    <Compile Include="BasicSpawn.cs" />
+    <Compile Include="BasicWall.cs" />
     <Compile Include="Bathtub.cs" />
     <Compile Include="Bed.cs" />
     <Compile Include="Bench.cs" />
@@ -207,6 +215,7 @@
     <Compile Include="ChestBasic.cs" />
     <Compile Include="ChooseQuestButton.cs" />
     <Compile Include="Chunk.cs" />
+    <Compile Include="ChunkData.cs" />
     <Compile Include="ChunkLoad.cs" />
     <Compile Include="Cinematics.cs" />
     <Compile Include="cInputDemoBoss.cs" />
@@ -397,6 +406,7 @@
     <Compile Include="Laser.cs" />
     <Compile Include="LaserEmitter.cs" />
     <Compile Include="LevelFeelings.cs" />
+    <Compile Include="LevelTransition.cs" />
     <Compile Include="Light2D\CustomSprite.cs" />
     <Compile Include="Light2D\Examples\Bat.cs" />
     <Compile Include="Light2D\Examples\BlockSetProfile.cs" />
@@ -492,6 +502,7 @@
     <Compile Include="ObjectPool.cs" />
     <Compile Include="ObjectPoolExtensions.cs" />
     <Compile Include="ObjectReal.cs" />
+    <Compile Include="ObjectRealPool.cs" />
     <Compile Include="ObjectSprite.cs" />
     <Compile Include="OneOfEachTracker.cs" />
     <Compile Include="OperatingBar.cs" />
@@ -682,6 +693,7 @@
     <Compile Include="RandomSelection.cs" />
     <Compile Include="RandomSkinHair.cs" />
     <Compile Include="RandomWalls.cs" />
+    <Compile Include="ReadChunks.cs" />
     <Compile Include="Refrigerator.cs" />
     <Compile Include="Relationship.cs" />
     <Compile Include="Relationships.cs" />
@@ -764,6 +776,7 @@
     <Compile Include="SoundHelper.cs" />
     <Compile Include="Spawner.cs" />
     <Compile Include="SpawnerAgent.cs" />
+    <Compile Include="SpawnerBasic.cs" />
     <Compile Include="SpawnerFloor.cs" />
     <Compile Include="SpawnerItem.cs" />
     <Compile Include="SpawnerLight.cs" />

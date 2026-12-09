@@ -730,6 +730,7 @@ public class Explosion : PlayfieldObject
 								}
 								this.damage = 100;
 								agent3.Damage(this, fromClient);
+								this.damage = 0;
 							}
 							else if (agent3.slaveOwners.Count > 0 && this.gc.serverPlayer)
 							{

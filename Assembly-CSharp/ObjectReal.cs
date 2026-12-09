@@ -8,6 +8,8 @@ using UnityEngine.Networking;
 
 public class ObjectReal : PlayfieldObject
 {
+	public bool canBePooled;
+
 	public int objectRealID;
 
 	public int chestID;
@@ -71,6 +73,28 @@ public class ObjectReal : PlayfieldObject
 
 	[SyncVar]
 	public bool questChest;
+
+	public Vector2 originalBoxColliderSize;
+
+	public Vector2 originalBoxColliderOffset;
+
+	public bool originalBoxColliderActive;
+
+	public Vector2 originalSpriteBoxColliderSize;
+
+	public Vector2 originalSpriteBoxColliderOffset;
+
+	public bool originalSpriteBoxColliderActive;
+
+	public Vector3 originalObjectSpritePosition;
+
+	public int originalLayer;
+
+	public string originalTag;
+
+	public int originalSpriteLayer;
+
+	public string originalSpriteTag;
 
 	public bool fireDoesntDestroy;
 
@@ -214,6 +238,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool onPrisonEdge;
 
+	public bool dontRecycleOrDestroy;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -304,6 +330,157 @@ public class ObjectReal : PlayfieldObject
 
 	public List<string> potentialTrapTypes = new List<string>();
 
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.objectRealID = 0;
+		this.chestID = 0;
+		this.Networkdirection = string.Empty;
+		this.NetworkstartingBoxColliderSize = Vector2.zero;
+		this.NetworkstartingBoxColliderOffset = Vector2.zero;
+		this.NetworkstartingSpriteBoxColliderSize = Vector2.zero;
+		this.NetworkstartingSpriteBoxColliderOffset = Vector2.zero;
+		this.NetworkstartingObjectSpritePosition = Vector3.zero;
+		this.Networkdestroyed = false;
+		this.NetworkcantMakeFollowersAttack = false;
+		this.NetworkdamageThreshold = 0;
+		this.NetworkdamageTotal = 0f;
+		this.NetworkobjectAgentID = NetworkInstanceId.Invalid;
+		this.NetworkdamageAccumulates = true;
+		this.NetworkfireProof = false;
+		this.NetworkstartingObjectSprite = string.Empty;
+		this.NetworktrapSwitch = NetworkInstanceId.Invalid;
+		this.NetworknoLight = false;
+		this.Networkowner = 0;
+		this.NetworkusedObject = false;
+		this.NetworkquestChest = false;
+		this.fireDoesntDestroy = false;
+		this.fireDoesntDamage = false;
+		this.removeClientVersion = false;
+		this.dontDestroyImmediateOnClient = false;
+		this.damageImmediateOnClient = false;
+		this.canStartFireInObject = false;
+		this.setInitialActiveness = false;
+		this.needsObjectCollideStay = false;
+		this.hasUpdate = false;
+		this.hasLateUpdate = false;
+		this.beingAttacked = false;
+		this.particleStoppingPoint = Vector3.zero;
+		this.destroyedSimpleObject = false;
+		this.objectWall = false;
+		this.noDestroyEffects = false;
+		this.movingObject = false;
+		this.objectBeingThrown = false;
+		this.electronic = false;
+		this.canSpill = true;
+		this.usable = false;
+		this.plantable = false;
+		this.destroyableForQuest = false;
+		this.OnFloor = false;
+		this.noInterest = false;
+		this.noWreckage = false;
+		this.noShadow = false;
+		this.faceAwayFromWalls = false;
+		this.faceAwayFromWallsFlipEW = false;
+		this.shiftTowardWalls = false;
+		this.shiftTowardWallsExclusive = false;
+		this.fourDirection = false;
+		this.shiftAmountN = 99f;
+		this.shiftAmountS = 99f;
+		this.shiftAmountEW = 99f;
+		this.destroyIfBetweenWalls = false;
+		this.needsHitBox = false;
+		this.animates = false;
+		this.maxCount = 999999;
+		this.startedFlashing = false;
+		this.chestType = string.Empty;
+		this.lookedInChest = false;
+		this.noBrokenSprite = false;
+		this.noDestroySound = false;
+		this.noDamageSound = false;
+		this.noDamageNoise = false;
+		this.specialDestroySound = string.Empty;
+		this.specialDamageSound = string.Empty;
+		this.specialDestroySoundAddition = string.Empty;
+		this.allowedToSteal = false;
+		this.attachedToWall = false;
+		this.pickUppable = false;
+		this.notInOriginalLocation = false;
+		this.tossedBy = null;
+		this.customShadow = false;
+		this.tookTreasure = false;
+		this.spawnedShadow = false;
+		this.activeObjectRogueVision = false;
+		this.aimAtObject = false;
+		this.objectSpriteNotActive = false;
+		this.usingObjectColliderChild = false;
+		this.alwaysVisibleRogueVision = false;
+		this.dangerousAttackable = false;
+		this.damageOnTouch = false;
+		this.chargeSpecialDestroy = false;
+		this.tempCanOwnCheck = false;
+		this.simulatedRb = false;
+		this.isMovieScreen = false;
+		this.powerBoxShutDown = false;
+		this.onShadowLayer = false;
+		this.onPrisonEdge = false;
+		this.fireDamage = 0;
+		this.destroying = false;
+		this.justDamaged = false;
+		this.collidersDontDisappear = false;
+		this.collidersDontDisappearActiveObject = false;
+		this.usedQuestObject = null;
+		this.destroyForQuest = null;
+		this.useForQuest = null;
+		this.noStrikesIfDestroyed = false;
+		this.noStrikesIfHit = false;
+		this.cantBeDestroyed = false;
+		this.strikeOnHit = false;
+		this.chestMoneyTier = 0;
+		this.noiseHitVol = 1;
+		this.damagerExplosion = null;
+		this.attachedParticleEffect = null;
+		this.lastHitByAgent = null;
+		this.animator = null;
+		this.hasAnimator = false;
+		this.tk2dAnimator = null;
+		this.objectAgent = null;
+		this.hasObjectAgent = false;
+		this.dangerHelper = null;
+		this.pathingHelper = null;
+		this.activeObject = false;
+		this.myParticleSystem = null;
+		this.lightSprite = null;
+		this.itemObjectStatusEffect = string.Empty;
+		this.agentHiding = null;
+		this.curTileData = null;
+		this.objectType = string.Empty;
+		this.colliderSize = string.Empty;
+		this.objectRealRealName = string.Empty;
+		this.objectRealRealName2 = string.Empty;
+		this.extraSprites = new List<ObjectSprite>();
+		this.mult_ID = 0;
+		this.go.layer = this.originalLayer;
+		base.tag = this.originalTag;
+		if (this.objectCollider != null)
+		{
+			this.objectCollider.size = this.originalBoxColliderSize;
+			this.objectCollider.offset = this.originalBoxColliderOffset;
+			this.objectCollider.enabled = this.originalBoxColliderActive;
+		}
+		if (this.objectHitbox != null)
+		{
+			this.objectHitbox.size = this.originalSpriteBoxColliderSize;
+			this.objectHitbox.offset = this.originalSpriteBoxColliderOffset;
+			this.objectHitbox.enabled = this.originalSpriteBoxColliderActive;
+			this.objectHitbox.gameObject.layer = this.originalSpriteLayer;
+			this.objectHitbox.tag = this.originalSpriteTag;
+		}
+		this.AgentCollisions = new List<Agent>();
+		this.potentialTraps = new List<ObjectReal>();
+		this.potentialTrapTypes = new List<string>();
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -320,6 +497,14 @@ public class ObjectReal : PlayfieldObject
 		catch
 		{
 		}
+		this.originalLayer = this.go.layer;
+		this.originalTag = base.tag;
+		if (this.objectCollider != null)
+		{
+			this.originalBoxColliderSize = this.objectCollider.size;
+			this.originalBoxColliderOffset = this.objectCollider.offset;
+			this.originalBoxColliderActive = this.objectCollider.enabled;
+		}
 		if (this.objectHitbox != null)
 		{
 			this.hasHitbox = true;
@@ -330,10 +515,43 @@ public class ObjectReal : PlayfieldObject
 			catch
 			{
 			}
+			this.originalSpriteBoxColliderSize = this.objectHitbox.size;
+			this.originalSpriteBoxColliderOffset = this.objectHitbox.offset;
+			this.originalSpriteBoxColliderActive = this.objectHitbox.enabled;
+			this.originalSpriteLayer = this.objectHitbox.gameObject.layer;
+			this.originalSpriteTag = this.objectHitbox.tag;
 		}
 		this.objectMultObject = base.GetComponent<ObjectMultObject>();
 		this.playfieldObjectReal = this;
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.objectRealID = this.gc.objectRealCount++;
+		this.gc.objectRealDic.Add(this.objectRealID, this);
+		this.gc.objectRealList.Add(this);
+		this.gc.objectRealListWithDestroyed.Add(this);
+		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		if (this.objectSprite != null)
+		{
+			this.objectSprite.RecycleAwake();
+		}
+		if (this.objectInvDatabase != null)
+		{
+			this.objectInvDatabase.RecycleAwake();
+			this.objectInvDatabase.RecycleStart();
+		}
+	}
+
+	public void RecycleStart()
+	{
+		this.Start();
+		if (this.objectSprite != null)
+		{
+			this.objectSprite.RecycleStart();
+		}
 	}
 
 	protected virtual void Start()
@@ -1522,7 +1740,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			if (!this.noShadow)
 			{
-				this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+				if (this.objectShadow == null)
+				{
+					this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+				}
 				this.objectShadow.transform.parent = this.spr.transform;
 				this.objectShadow.transform.localPosition = new Vector3(0.04f, 0.04f, 0f);
 				this.objectShadow.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name));
@@ -1536,7 +1757,10 @@ public class ObjectReal : PlayfieldObject
 			}
 			if (this.customShadow)
 			{
-				this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+				if (this.objectShadowCustom == null)
+				{
+					this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+				}
 				this.objectShadowCustom.transform.parent = this.spr.transform;
 				this.objectShadowCustom.transform.localPosition = new Vector3(0f, -0.08f, 0f);
 				this.objectShadowCustom.color = new Color32(0, 0, 0, 96);
@@ -1564,6 +1788,10 @@ public class ObjectReal : PlayfieldObject
 				Material material2 = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.normalObjectShaderMaterial);
 				material2.shader = this.gc.litShader;
 				this.objectShadowCustom.GetComponent<Renderer>().sharedMaterial = material2;
+			}
+			else if (this.objectShadowCustom != null)
+			{
+				this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("Clear"));
 			}
 		}
 		this.spawnedShadow = true;
@@ -1613,7 +1841,21 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.graphUpdateScene.Apply();
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		if (this.gc.objectPools)
+		{
+			if (this.gc.poolsScene.CanPoolObject(this.objectName))
+			{
+				base.gameObject.SetActive(false);
+			}
+			else
+			{
+				global::UnityEngine.Object.Destroy(base.gameObject);
+			}
+		}
+		else
+		{
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
 	}
 
 	public void RemoveMeLight()

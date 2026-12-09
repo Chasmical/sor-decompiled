@@ -20,9 +20,8 @@ public class LockdownWall : ObjectReal
 
 	public GameObject lightObstacle;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.colliderSize = "Wide";
 		base.NetworknoLight = true;
 		base.Networkinteractable = false;
@@ -40,10 +39,30 @@ public class LockdownWall : ObjectReal
 		this.noStrikesIfDestroyed = true;
 		this.alwaysVisibleRogueVision = true;
 		this.gc.lockdownWallList.Add(this);
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkwallUp = false;
+		this.doingAnim = false;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
 		this.meshRendererSprite1 = this.tr.Find("Sprite1").GetComponent<MeshRenderer>();
 		this.meshRendererSprite2 = this.tr.Find("Sprite2").GetComponent<MeshRenderer>();
 		this.meshRendererSprite3 = this.tr.Find("Sprite3").GetComponent<MeshRenderer>();
 		this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -114,16 +133,25 @@ public class LockdownWall : ObjectReal
 
 	public void SetWallUp()
 	{
+		if (this.destroyed || this.destroying)
+		{
+			return;
+		}
 		this.gc.lockdown = true;
 		this.objectCollider.enabled = true;
 		this.objectSprite.objectHitbox.enabled = true;
 		this.objectSprite.objectRenderer.enabled = true;
 		this.graphUpdateScene.Apply();
 		this.objectShadowCustom.gameObject.SetActive(true);
+		base.StartCoroutine(this.SetWallJustWentUp());
 	}
 
 	public void SetWallUpAnim()
 	{
+		if (this.destroyed || this.destroying)
+		{
+			return;
+		}
 		this.gc.lockdown = true;
 		try
 		{
@@ -135,6 +163,7 @@ public class LockdownWall : ObjectReal
 		}
 		this.objectSprite.objectHitbox.enabled = true;
 		this.graphUpdateScene.Apply();
+		base.StartCoroutine(this.SetWallJustWentUp());
 		base.StartCoroutine(this.SetWallUpAnim2());
 	}
 
@@ -144,22 +173,46 @@ public class LockdownWall : ObjectReal
 		{
 			yield return null;
 		}
-		this.doingAnim = true;
-		this.objectShadowCustom.gameObject.SetActive(true);
-		this.meshRendererSprite1.enabled = false;
-		this.meshRendererSprite2.enabled = true;
+		if (!this.destroyed && !this.destroying)
+		{
+			this.doingAnim = true;
+			this.objectShadowCustom.gameObject.SetActive(true);
+			this.meshRendererSprite1.enabled = false;
+			this.meshRendererSprite2.enabled = true;
+		}
 		yield return new WaitForSeconds(0.05f);
-		this.meshRendererSprite2.enabled = false;
-		this.meshRendererSprite3.enabled = true;
+		if (!this.destroyed && !this.destroying)
+		{
+			this.meshRendererSprite2.enabled = false;
+			this.meshRendererSprite3.enabled = true;
+		}
 		yield return new WaitForSeconds(0.05f);
-		this.meshRendererSprite3.enabled = false;
-		this.objectSprite.objectRenderer.enabled = true;
+		if (!this.destroyed && !this.destroying)
+		{
+			this.meshRendererSprite3.enabled = false;
+			this.objectSprite.objectRenderer.enabled = true;
+		}
 		this.doingAnim = false;
+		yield break;
+	}
+
+	private IEnumerator SetWallJustWentUp()
+	{
+		this.curTileData.lockdownWallJustWentUp = true;
+		for (int i = 0; i < 6; i++)
+		{
+			yield return null;
+		}
+		this.curTileData.lockdownWallJustWentUp = false;
 		yield break;
 	}
 
 	public void SetWallDown()
 	{
+		if (this.destroyed || this.destroying)
+		{
+			return;
+		}
 		this.gc.lockdown = false;
 		this.graphUpdateScene.Apply();
 		this.objectCollider.enabled = false;
@@ -171,6 +224,10 @@ public class LockdownWall : ObjectReal
 
 	public void SetWallDownAnim()
 	{
+		if (this.destroyed || this.destroying)
+		{
+			return;
+		}
 		this.gc.lockdown = false;
 		this.graphUpdateScene.Apply();
 		this.objectCollider.enabled = false;
@@ -184,16 +241,25 @@ public class LockdownWall : ObjectReal
 		{
 			yield return null;
 		}
-		this.doingAnim = true;
-		this.objectSprite.objectRenderer.enabled = false;
-		this.meshRendererSprite3.enabled = true;
+		if (!this.destroyed && !this.destroying)
+		{
+			this.doingAnim = true;
+			this.objectSprite.objectRenderer.enabled = false;
+			this.meshRendererSprite3.enabled = true;
+		}
 		yield return new WaitForSeconds(0.05f);
-		this.meshRendererSprite3.enabled = false;
-		this.meshRendererSprite2.enabled = true;
+		if (!this.destroyed && !this.destroying)
+		{
+			this.meshRendererSprite3.enabled = false;
+			this.meshRendererSprite2.enabled = true;
+		}
 		yield return new WaitForSeconds(0.05f);
-		this.meshRendererSprite2.enabled = false;
-		this.meshRendererSprite1.enabled = true;
-		this.objectShadowCustom.gameObject.SetActive(false);
+		if (!this.destroyed && !this.destroying)
+		{
+			this.meshRendererSprite2.enabled = false;
+			this.meshRendererSprite1.enabled = true;
+			this.objectShadowCustom.gameObject.SetActive(false);
+		}
 		this.doingAnim = false;
 		yield break;
 	}

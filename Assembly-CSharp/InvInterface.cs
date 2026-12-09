@@ -894,6 +894,11 @@ public class InvInterface : MonoBehaviour
 		}
 	}
 
+	public void RealAwakeB()
+	{
+		this.database = base.transform.GetComponentInParent<MainGUI>().agent.GetComponent<InvDatabase>();
+	}
+
 	private void Start()
 	{
 	}

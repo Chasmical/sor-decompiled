@@ -66,7 +66,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 
 	private void Update()
 	{
-		if (!NetworkServer.active || !this.gc.serverPlayer)
+		if (!NetworkServer.active || !this.gc.serverPlayer || !this.gc.loadCompleteEarly)
 		{
 			return;
 		}
@@ -188,63 +188,69 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				this.currentItemIDs = list6;
 				this.RebuildChangedObjects();
 			}
-			if (this.agent.networkIdentity.observers.Count > 0)
+			try
 			{
-				NetworkVisibility networkVisibility7 = this.agent.networkVisibility;
-				foreach (NetworkConnection networkConnection in this.agent.networkIdentity.observers)
+				if (this.agent.networkIdentity.observers.Count > 0)
 				{
-					if (!NetworkVisibilityPlayer.primaryObserversList.Contains(networkConnection))
+					NetworkVisibility networkVisibility7 = this.agent.networkVisibility;
+					foreach (NetworkConnection networkConnection in this.agent.networkIdentity.observers)
 					{
-						NetworkVisibilityPlayer.primaryObserversList.Add(networkConnection);
-						this.doRebuildPlayerAgents = true;
-					}
-					if (networkConnection.playerControllers == null)
-					{
-						Debug.Log("NetConnection Null");
-						base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
-						NetworkVisibilityPlayer.primaryObserversList.Remove(networkConnection);
-						this.doRebuildPlayerAgents = true;
-					}
-					else
-					{
-						bool flag = false;
-						if (networkConnection.playerControllers != null && networkConnection.playerControllers.Count == 0)
+						if (!NetworkVisibilityPlayer.primaryObserversList.Contains(networkConnection))
 						{
-							flag = true;
+							NetworkVisibilityPlayer.primaryObserversList.Add(networkConnection);
+							this.doRebuildPlayerAgents = true;
 						}
-						if (!flag && networkConnection.clientOwnedObjects != null && networkConnection.clientOwnedObjects.Count == 0)
+						if (networkConnection.playerControllers == null)
 						{
-							flag = true;
-						}
-						if (flag)
-						{
-							Debug.Log("PlayerController 0 on Connection");
+							Debug.Log("NetConnection Null");
 							base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+							NetworkVisibilityPlayer.primaryObserversList.Remove(networkConnection);
+							this.doRebuildPlayerAgents = true;
+						}
+						else
+						{
+							bool flag = false;
+							if (networkConnection.playerControllers != null && networkConnection.playerControllers.Count == 0)
+							{
+								flag = true;
+							}
+							if (!flag && networkConnection.clientOwnedObjects != null && networkConnection.clientOwnedObjects.Count == 0)
+							{
+								flag = true;
+							}
+							if (flag)
+							{
+								Debug.Log("PlayerController 0 on Connection");
+								base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+							}
 						}
 					}
-				}
-				if (this.doRebuildPlayerAgents)
-				{
-					Debug.Log(string.Concat(new object[]
+					if (this.doRebuildPlayerAgents)
 					{
-						"RebuildPlayerAgent ",
-						base.name,
-						" - ",
-						NetworkVisibilityPlayer.primaryObserversList.Count
-					}));
-					for (int num4 = 0; num4 < NetworkVisibilityPlayer.primaryObserversList.Count; num4++)
-					{
-						networkVisibility7.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+						Debug.Log(string.Concat(new object[]
+						{
+							"RebuildPlayerAgent ",
+							base.name,
+							" - ",
+							NetworkVisibilityPlayer.primaryObserversList.Count
+						}));
+						for (int num4 = 0; num4 < NetworkVisibilityPlayer.primaryObserversList.Count; num4++)
+						{
+							networkVisibility7.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+						}
+						for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+						{
+							this.gc.playerAgentList[num5].networkVisibilityPlayer.primaryObserversListDirty = true;
+						}
+						networkVisibility7.networkIdentity.RebuildObservers(false);
 					}
-					for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
-					{
-						this.gc.playerAgentList[num5].networkVisibilityPlayer.primaryObserversListDirty = true;
-					}
-					networkVisibility7.networkIdentity.RebuildObservers(false);
+					this.doRebuildPlayerAgents = false;
+					networkVisibility7.playersObserving.Clear();
+					this.primaryObserversListDirty = false;
 				}
-				this.doRebuildPlayerAgents = false;
-				networkVisibility7.playersObserving.Clear();
-				this.primaryObserversListDirty = false;
+			}
+			catch
+			{
 			}
 			this.visUpdateTime = Time.time * 1000f;
 		}

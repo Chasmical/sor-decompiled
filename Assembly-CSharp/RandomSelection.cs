@@ -22,6 +22,8 @@ public class RandomSelection : MonoBehaviour
 
 	public int emptyStandard3;
 
+	public bool loadedRandomnessEarly;
+
 	public bool loadedRandomness;
 
 	private void Awake()
@@ -36,6 +38,7 @@ public class RandomSelection : MonoBehaviour
 
 	public void LoadRandomnessEarly()
 	{
+		this.loadedRandomnessEarly = true;
 		RandomFloorsWalls randomFloorsWalls = new RandomFloorsWalls();
 		RandomScenarios randomScenarios = new RandomScenarios();
 		RandomWalls randomWalls = new RandomWalls();

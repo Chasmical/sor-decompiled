@@ -189,6 +189,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleSecurityCamBeam4Prefab;
 
+	public GameObject particleSecurityCamBeam5Prefab;
+
 	public GameObject particleSmokePrefab;
 
 	public GameObject particleSmokePuffsPrefab;
@@ -395,6 +397,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleSecurityCamBeam2Prefab.CreatePool(30);
 		this.particleSecurityCamBeam3Prefab.CreatePool(30);
 		this.particleSecurityCamBeam4Prefab.CreatePool(30);
+		this.particleSecurityCamBeam5Prefab.CreatePool(30);
 		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
 		this.particleSmokePrefab.CreatePool(10);
 		this.particleSmokePuffsPrefab.CreatePool(5);
@@ -483,7 +486,7 @@ public class SpawnerMain : MonoBehaviour
 		component2.SetupInterests();
 		if (!multPlayer)
 		{
-			global::UnityEngine.Object.Destroy(component.transform.Find("InteractionHelper").gameObject);
+			component.transform.Find("InteractionHelper").gameObject.SetActive(false);
 		}
 		component.agentID = this.gc.agentCount++;
 		component.objectSprite.agentColorDirty = true;
@@ -768,7 +771,15 @@ public class SpawnerMain : MonoBehaviour
 	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType)
 	{
 		Vector3 vector = new Vector3(objectPos.x, objectPos.y, 0f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gr.objectPrefabDic[objectType], vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject;
+		if (this.gc.objectPools)
+		{
+			gameObject = this.gc.poolsScene.SpawnObjectReal(objectType, this.gr.objectPrefabDic[objectType], vector);
+		}
+		else
+		{
+			gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gr.objectPrefabDic[objectType], vector, Quaternion.Euler(0f, 0f, 0f));
+		}
 		ObjectReal component = gameObject.GetComponent<ObjectReal>();
 		gameObject.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
 		component.NetworkobjectName = objectType;
@@ -2008,6 +2019,7 @@ public class SpawnerMain : MonoBehaviour
 		Vector3 vector = new Vector3(decalPos.x, decalPos.y, 0f);
 		GameObject gameObject = this.floorDecalPrefab.Spawn(vector);
 		tk2dSprite component = gameObject.GetComponent<tk2dSprite>();
+		this.gc.floorDecalsList.Add(gameObject);
 		if (decalType != null)
 		{
 			if (!(decalType == "Explosion"))
@@ -3050,6 +3062,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleSecurityCamBeam4Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SecurityCamBeam5":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSecurityCamBeam5Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SlimeExplosion":

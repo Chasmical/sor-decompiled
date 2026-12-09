@@ -450,7 +450,7 @@ public class QuestNotification : MonoBehaviour
 				yield return new WaitForSeconds(0.2f);
 			}
 		}
-		this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
+		this.textHolder.localPosition = new Vector3(0f, -67f, this.textHolder.localPosition.z);
 		this.messageOnScreen = true;
 		this.curAnim = "LevelStart";
 		base.gameObject.SetActive(true);
@@ -938,6 +938,12 @@ public class QuestNotification : MonoBehaviour
 
 	public void AnimationCompleted()
 	{
+		if (this.gc.levelTransitioning)
+		{
+			this.ResetElements();
+			base.gameObject.SetActive(false);
+			return;
+		}
 		this.canStopAnim = false;
 		if (this.gc.levelType != "Tutorial")
 		{

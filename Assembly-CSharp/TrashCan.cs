@@ -6,9 +6,8 @@ public class TrashCan : ObjectReal
 {
 	private GameObject astar;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.destroyIfBetweenWalls = true;
 		this.chestMoneyTier = 1;
@@ -21,6 +20,23 @@ public class TrashCan : ObjectReal
 			base.Networkinteractable = false;
 		}
 		this.itemObjectStatusEffect = "Poisoned";
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

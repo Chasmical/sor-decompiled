@@ -141,9 +141,79 @@ public class ObjectSprite : MonoBehaviour
 
 	public bool didSetRendererOffInitial;
 
+	public string originalSprite;
+
 	public bool agentColorDirtyInitial;
 
 	private string cursorObjectRealRealName = string.Empty;
+
+	public void RevertAllVars()
+	{
+		if (base.CompareTag("ObjectRealSprite") && this.originalSprite != this.spr.CurrentSprite.name)
+		{
+			this.spr.SetSprite(this.originalSprite);
+		}
+		this.gc = null;
+		this.mainGUI = null;
+		this.invInterface = null;
+		this.worldSpaceGUI = null;
+		this.playFieldObject = null;
+		this.objectReal = null;
+		this.agent = null;
+		this.agentHitbox = null;
+		this.objectHitbox = null;
+		this.itemHitbox = null;
+		this.item = null;
+		this.spr = null;
+		this.sprH = null;
+		this.sprGo = null;
+		this.sprGoH = null;
+		this.sprTr = null;
+		this.sprTrH = null;
+		this.objectRenderer = null;
+		this.objectRendererH = null;
+		this.objectOff = null;
+		this.objectLightUp = null;
+		this.itemOff = null;
+		this.itemLightUp = null;
+		this.player1Highlight = false;
+		this.player2Highlight = false;
+		this.player3Highlight = false;
+		this.player4Highlight = false;
+		this.curHighlight = new string[4];
+		this.curShader = new string[4];
+		this.bigHighlight = new string[4];
+		this.flashTime = -1f;
+		this.flashingRepeatedly = false;
+		this.flashRepeatedlyOn = false;
+		this.flashRepeatedlySequence = 0;
+		this.flashType = string.Empty;
+		this.burnt = false;
+		this.frozen = false;
+		this.dangerous = false;
+		this.dangerousOn = false;
+		this.dangerousTime = 0f;
+		this.flashedOrDangerousThisFrame = false;
+		this.useWithItem = new bool[4];
+		this.useWithItemB = new bool[4];
+		this.useWithItemBrightening = new bool[4];
+		this.useWithItemBrightness = new float[4];
+		this.useWithItem2 = new bool[4];
+		this.targetOver = new bool[4];
+		this.meshRenderer = null;
+		this.playerText = string.Empty;
+		this.player1Text = string.Empty;
+		this.player2Text = string.Empty;
+		this.player3Text = string.Empty;
+		this.player4Text = string.Empty;
+		this.extraSprite = false;
+		this.mySpriteColor = spriteColor.None;
+		this.spriteRendererDirty = false;
+		this.agentColorDirty = false;
+		this.mustRefreshColor = false;
+		this.didSetRendererOffInitial = false;
+		this.agentColorDirtyInitial = false;
+	}
 
 	private void Awake()
 	{
@@ -229,6 +299,7 @@ public class ObjectSprite : MonoBehaviour
 			this.sprTrH = this.sprH.transform;
 			this.sprGoH.SetActive(true);
 			this.sprH.color = this.clearColor;
+			this.originalSprite = this.spr.CurrentSprite.name;
 		}
 		else
 		{
@@ -280,6 +351,16 @@ public class ObjectSprite : MonoBehaviour
 		}
 		base.StartCoroutine(this.SetThingsDelay());
 		base.StartCoroutine(this.SetMaterials());
+	}
+
+	public void RecycleAwake()
+	{
+		this.Awake();
+	}
+
+	public void RecycleStart()
+	{
+		this.Start();
 	}
 
 	private IEnumerator AgentColorDirtyInitial()

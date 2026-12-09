@@ -3,9 +3,8 @@ using UnityEngine.Networking;
 
 public class Bush : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = true;
 		this.chestMoneyTier = 1;
 		this.bulletsCanPass = true;
@@ -22,6 +21,23 @@ public class Bush : ObjectReal
 		base.NetworknoLight = true;
 		this.lowInteractionPriority = true;
 		this.noInterest = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void Interact(Agent agent)

@@ -13,6 +13,10 @@ public class Updater : MonoBehaviour
 
 	public void FixedUpdate()
 	{
+		if (this.gc.levelTransitioning)
+		{
+			return;
+		}
 		this.FixedUpdateAgents();
 	}
 
@@ -37,6 +41,10 @@ public class Updater : MonoBehaviour
 
 	private void Update()
 	{
+		if (this.gc.levelTransitioning)
+		{
+			return;
+		}
 		this.UpdateAgents();
 		this.UpdateObjectReals();
 		this.UpdateItems();
@@ -403,6 +411,10 @@ public class Updater : MonoBehaviour
 
 	private void LateUpdate()
 	{
+		if (this.gc.levelTransitioning)
+		{
+			return;
+		}
 		this.LateUpdateInterface();
 		this.LateUpdateAgents();
 		this.LateUpdateObjectReals();

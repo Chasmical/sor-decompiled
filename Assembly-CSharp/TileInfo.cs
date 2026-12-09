@@ -10,8 +10,6 @@ public class TileInfo : MonoBehaviour
 
 	public TileData[,] tileArray;
 
-	public List<PrisonBroken> prisonsBroken = new List<PrisonBroken>();
-
 	public LoadLevel loadLevel;
 
 	public tk2dTileMap tilemapWalls;
@@ -49,6 +47,8 @@ public class TileInfo : MonoBehaviour
 	private Collider2D[] hitsAlloc;
 
 	private Collider2D[] hitsAlloc2;
+
+	public List<PrisonBroken> prisonsBroken = new List<PrisonBroken>();
 
 	public List<Vector2> destroyedWalls = new List<Vector2>();
 
@@ -182,7 +182,22 @@ public class TileInfo : MonoBehaviour
 						}
 						Vector2 vector = this.tilemapWalls.GetTilePosition(i, j);
 						Vector2 vector2 = new Vector2(vector.x + 0.32f, vector.y + 0.32f);
-						GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity);
+						GameObject gameObject2 = null;
+						if (this.gc.objectPools)
+						{
+							if (wallMaterial == wallMaterialType.Bars)
+							{
+								gameObject2 = this.gc.poolsScene.SpawnObjectReal("Bars", gameObject, vector2);
+							}
+							else if (wallMaterial == wallMaterialType.BarbedWire)
+							{
+								gameObject2 = this.gc.poolsScene.SpawnObjectReal("BarbedWire", gameObject, vector2);
+							}
+						}
+						else
+						{
+							gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity);
+						}
 						gameObject2.transform.SetParent(this.gc.wallsNest.transform);
 						gameObject2.name = string.Concat(new object[] { "(", i, ".", j, ") ", gameObject.name });
 						ObjectReal component = gameObject2.GetComponent<ObjectReal>();
@@ -1865,29 +1880,38 @@ public class TileInfo : MonoBehaviour
 	public IEnumerator WallWreckage(Vector3 otherPos, string wallType, bool burntDown)
 	{
 		yield return new WaitForSeconds(0.1f);
-		string levelType = string.Empty;
-		if (this.gc.levelTheme == 0)
+		if (this.gc.loadCompleteEarly)
 		{
-			levelType = string.Empty;
+			string levelType = string.Empty;
+			if (this.gc.levelTheme == 0)
+			{
+				levelType = string.Empty;
+			}
+			else if (this.gc.levelTheme == 1)
+			{
+				levelType = "Industrial";
+			}
+			InvItem wreckage = new InvItem();
+			wreckage.invItemName = "Wreckage";
+			wreckage.SetupDetails(false);
+			wreckage.LoadItemSprite(wallType + levelType + "Wreckage1");
+			Item thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
+			thisWreckage.wallType = wallType;
+			yield return new WaitForSeconds(0.1f);
+			if (this.gc.loadCompleteEarly)
+			{
+				wreckage.LoadItemSprite(wallType + levelType + "Wreckage2");
+				thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
+				thisWreckage.wallType = wallType;
+				yield return new WaitForSeconds(0.1f);
+				if (this.gc.loadCompleteEarly)
+				{
+					wreckage.LoadItemSprite(wallType + levelType + "Wreckage3");
+					thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
+					thisWreckage.wallType = wallType;
+				}
+			}
 		}
-		else if (this.gc.levelTheme == 1)
-		{
-			levelType = "Industrial";
-		}
-		InvItem wreckage = new InvItem();
-		wreckage.invItemName = "Wreckage";
-		wreckage.SetupDetails(false);
-		wreckage.LoadItemSprite(wallType + levelType + "Wreckage1");
-		Item thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
-		thisWreckage.wallType = wallType;
-		yield return new WaitForSeconds(0.1f);
-		wreckage.LoadItemSprite(wallType + levelType + "Wreckage2");
-		thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
-		thisWreckage.wallType = wallType;
-		yield return new WaitForSeconds(0.1f);
-		wreckage.LoadItemSprite(wallType + levelType + "Wreckage3");
-		thisWreckage = this.gc.spawnerMain.SpawnWreckage(otherPos, wreckage, null, null, burntDown);
-		thisWreckage.wallType = wallType;
 		yield break;
 	}
 
@@ -2264,13 +2288,12 @@ public class TileInfo : MonoBehaviour
 
 	public void RefreshPenalties(Vector3 nearPosition)
 	{
-		foreach (KeyValuePair<int, GameObject> keyValuePair in this.gc.floorPenaltiesDic)
+		foreach (GameObject gameObject in this.gc.floorPenaltiesList)
 		{
-			GameObject value = keyValuePair.Value;
-			if (Vector2.Distance(nearPosition, value.transform.position) < 10f)
+			if (Vector2.Distance(nearPosition, gameObject.transform.position) < 10f)
 			{
-				value.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-				value.GetComponent<GraphUpdateScene>().Apply();
+				gameObject.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+				gameObject.GetComponent<GraphUpdateScene>().Apply();
 			}
 		}
 	}
@@ -4286,8 +4309,6 @@ public class TileInfo : MonoBehaviour
 						this.tileArray[m, num7].wallMaterialOffsetTop = 0;
 						this.tileArray[m, num7].wallMaterial = wallMaterialType.LockdownWall;
 						this.tileArray[m, num7].lockdownWall = true;
-						this.tilemapOutsideE.SetTile(m, num7, 0, 669);
-						this.tilemapOutsideW.SetTile(m, num7, 0, 669);
 						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)m * 0.64f, (float)num7 * 0.64f), null, "LockdownWall");
 						objectReal.Networkdirection = "N";
 						num10++;
@@ -4373,8 +4394,6 @@ public class TileInfo : MonoBehaviour
 						this.tileArray[num12, num17].wallMaterialOffsetTop = 0;
 						this.tileArray[num12, num17].wallMaterial = wallMaterialType.LockdownWall;
 						this.tileArray[num12, num17].lockdownWall = true;
-						this.tilemapOutsideE.SetTile(num12, num17, 0, 669);
-						this.tilemapOutsideW.SetTile(num12, num17, 0, 669);
 						ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)num12 * 0.64f, (float)num17 * 0.64f), null, "LockdownWall");
 						objectReal2.Networkdirection = "E";
 						num16++;
@@ -4423,30 +4442,6 @@ public class TileInfo : MonoBehaviour
 		{
 			yield return null;
 		}
-		for (int i = 16; i < 144; i++)
-		{
-			if (vertical)
-			{
-				TileData tileData = this.tileArray[i, lineNum];
-				TileData tileData2 = this.tileArray[i, lineNum + 1];
-				TileData tileData3 = this.tileArray[i, lineNum - 1];
-				if (tileData.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial != wallMaterialType.Border && tileData3.wallMaterial != wallMaterialType.Border && tileData.wallMaterial == wallMaterialType.None && tileData2.wallMaterial == wallMaterialType.None && tileData3.wallMaterial == wallMaterialType.None && tileData.floorMaterial == floorMaterialType.None && tileData.floorMaterial3 == floorMaterialType.None && tileData.floorMaterial4 == floorMaterialType.None)
-				{
-					this.tilemapFloors3.SetTile(i, lineNum, 0, 669);
-				}
-			}
-			else
-			{
-				TileData tileData4 = this.tileArray[lineNum, i];
-				TileData tileData5 = this.tileArray[lineNum + 1, i];
-				TileData tileData6 = this.tileArray[lineNum - 1, i];
-				if (tileData4.wallMaterial != wallMaterialType.Border && tileData5.wallMaterial != wallMaterialType.Border && tileData6.wallMaterial != wallMaterialType.Border && tileData4.wallMaterial == wallMaterialType.None && tileData5.wallMaterial == wallMaterialType.None && tileData6.wallMaterial == wallMaterialType.None && tileData4.floorMaterial == floorMaterialType.None && tileData4.floorMaterial3 == floorMaterialType.None && tileData4.floorMaterial4 == floorMaterialType.None)
-				{
-					this.tilemapFloors3.SetTile(lineNum, i, 0, 669);
-				}
-			}
-		}
-		this.tilemapFloors3.Build();
 		yield break;
 	}
 

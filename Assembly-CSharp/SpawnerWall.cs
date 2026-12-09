@@ -126,9 +126,9 @@ public class SpawnerWall : Spawner
 					{
 						goto IL_0881;
 					}
-					if (SpawnerWall.<>f__switch$map78 == null)
+					if (SpawnerWall.<>f__switch$map7D == null)
 					{
-						SpawnerWall.<>f__switch$map78 = new Dictionary<string, int>(10)
+						SpawnerWall.<>f__switch$map7D = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -146,7 +146,7 @@ public class SpawnerWall : Spawner
 						};
 					}
 					int num13;
-					if (!SpawnerWall.<>f__switch$map78.TryGetValue(wallName, out num13))
+					if (!SpawnerWall.<>f__switch$map7D.TryGetValue(wallName, out num13))
 					{
 						goto IL_0881;
 					}
@@ -418,7 +418,7 @@ public class SpawnerWall : Spawner
 		gameObject.transform.localScale = base.transform.localScale;
 		gameObject.transform.parent = this.gc.floorPenaltiesNest.transform;
 		this.gc.floorPenaltiesCount++;
-		this.gc.floorPenaltiesDic.Add(this.gc.floorPenaltiesCount, gameObject);
+		this.gc.floorPenaltiesList.Add(gameObject);
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
 		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
 		Hole component = gameObject2.GetComponent<Hole>();

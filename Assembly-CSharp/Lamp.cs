@@ -4,9 +4,8 @@ using UnityEngine.Networking;
 
 public class Lamp : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworknoLight = true;
 		base.Networkinteractable = false;
 		this.chestMoneyTier = 1;
@@ -17,6 +16,32 @@ public class Lamp : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		this.specialDestroySoundAddition = "LampDestroy";
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		try
+		{
+			GameObject gameObject = this.tr.Find("LightTemp2(Clone)").gameObject;
+			gameObject.Recycle();
+			gameObject.transform.position = new Vector2(-100f, -100f);
+		}
+		catch
+		{
+		}
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

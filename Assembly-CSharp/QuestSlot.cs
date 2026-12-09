@@ -122,6 +122,8 @@ public class QuestSlot : MonoBehaviour
 
 	public Color32 orangeBackground;
 
+	public List<InvSlot> invSlots = new List<InvSlot>();
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -148,11 +150,13 @@ public class QuestSlot : MonoBehaviour
 		this.questImage2 = base.transform.Find("QuestImage2").GetComponent<Image>();
 		this.questImage3 = base.transform.Find("QuestImage3").GetComponent<Image>();
 		this.questInstructionItem1 = base.transform.Find("QuestInstructionItem1").GetComponent<InvSlot>();
+		this.invSlots.Add(this.questInstructionItem1);
 		this.gc.mainGUI.AllSlots.Add(this.questInstructionItem1);
 		this.questInstructionItem1Go = base.transform.Find("QuestInstructionItem1").gameObject;
 		this.questInstructionItem1.slotType = "QuestItem";
 		this.questInstructionItem1.slotTypeQuestItem = true;
 		this.questInstructionItem2 = base.transform.Find("QuestInstructionItem2").GetComponent<InvSlot>();
+		this.invSlots.Add(this.questInstructionItem2);
 		this.gc.mainGUI.AllSlots.Add(this.questInstructionItem2);
 		this.questInstructionItem2Go = base.transform.Find("QuestInstructionItem2").gameObject;
 		this.questInstructionItem2.slotType = "QuestItem";
@@ -160,22 +164,26 @@ public class QuestSlot : MonoBehaviour
 		this.optionalText = base.transform.Find("OptionalText").GetComponent<Text>();
 		this.questStartingItems = base.transform.Find("QuestStartingItems").GetComponent<Text>();
 		this.questStartingItem1 = base.transform.Find("QuestStartingItem1").GetComponent<InvSlot>();
+		this.invSlots.Add(this.questStartingItem1);
 		this.gc.mainGUI.AllSlots.Add(this.questStartingItem1);
 		this.questStartingItem1Go = base.transform.Find("QuestStartingItem1").gameObject;
 		this.questStartingItem1.slotType = "QuestItem";
 		this.questStartingItem1.slotTypeQuestItem = true;
 		this.questStartingItem2 = base.transform.Find("QuestStartingItem2").GetComponent<InvSlot>();
+		this.invSlots.Add(this.questInstructionItem2);
 		this.gc.mainGUI.AllSlots.Add(this.questStartingItem2);
 		this.questStartingItem2Go = base.transform.Find("QuestStartingItem2").gameObject;
 		this.questStartingItem2.slotType = "QuestItem";
 		this.questStartingItem2.slotTypeQuestItem = true;
 		this.questRewards = base.transform.Find("QuestRewards").GetComponent<Text>();
 		this.questReward1 = base.transform.Find("QuestReward1").GetComponent<InvSlot>();
+		this.invSlots.Add(this.questReward1);
 		this.gc.mainGUI.AllSlots.Add(this.questReward1);
 		this.questReward1Go = base.transform.Find("QuestReward1").gameObject;
 		this.questReward1.slotType = "QuestItem";
 		this.questReward1.slotTypeQuestItem = true;
 		this.questReward2 = base.transform.Find("QuestReward2").GetComponent<InvSlot>();
+		this.invSlots.Add(this.questReward2);
 		this.gc.mainGUI.AllSlots.Add(this.questReward2);
 		this.questReward2Go = base.transform.Find("QuestReward2").gameObject;
 		this.questReward2.slotType = "QuestItem";
@@ -239,6 +247,13 @@ public class QuestSlot : MonoBehaviour
 		this.slotAgent[1].transform.localScale = new Vector3(1f, 1f, 1f);
 		this.slotAgent[1].gameObject.SetActive(true);
 		this.HideSlotAgent();
+	}
+
+	public void RealStartB()
+	{
+		this.agent = this.gc.playerAgent;
+		this.quest = null;
+		this.myQuest = null;
 	}
 
 	public void UpdateQuest()

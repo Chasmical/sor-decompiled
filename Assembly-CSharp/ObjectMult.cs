@@ -729,6 +729,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcCancelFinalCheckBeforeSceneChange;
 
+	private static int kRpcRpcLevelTransition;
+
 	private static int kCmdCmdPlayerReady;
 
 	private static int kRpcRpcPlayerReady;
@@ -9021,6 +9023,15 @@ public class ObjectMult : NetworkBehaviour
 		Debug.Log("CANCELFINALCHECK");
 	}
 
+	[ClientRpc]
+	public void RpcLevelTransition()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.levelTransition.ChangeLevel();
+		}
+	}
+
 	[Command]
 	public void CmdPlayerReady()
 	{
@@ -16727,6 +16738,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcCancelFinalCheckBeforeSceneChange();
 	}
 
+	protected static void InvokeRpcRpcLevelTransition(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcLevelTransition called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcLevelTransition();
+	}
+
 	protected static void InvokeRpcRpcPlayerReady(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18847,6 +18868,21 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcCancelFinalCheckBeforeSceneChange");
 	}
 
+	public void CallRpcLevelTransition()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcLevelTransition called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcLevelTransition);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcLevelTransition");
+	}
+
 	public void CallRpcPlayerReady()
 	{
 		if (!NetworkServer.active)
@@ -19867,6 +19903,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFinalCheckBeforSceneChange, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFinalCheckBeforSceneChange));
 		ObjectMult.kRpcRpcCancelFinalCheckBeforeSceneChange = -635627092;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCancelFinalCheckBeforeSceneChange, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCancelFinalCheckBeforeSceneChange));
+		ObjectMult.kRpcRpcLevelTransition = -1119918604;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcLevelTransition, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcLevelTransition));
 		ObjectMult.kRpcRpcPlayerReady = 1744387773;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcPlayerReady, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcPlayerReady));
 		ObjectMult.kRpcRpcRealAwake = 1051226306;

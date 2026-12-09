@@ -348,6 +348,59 @@ public class CameraScript : MonoBehaviour
 		this.SetLighting();
 	}
 
+	public void RealAwakeB()
+	{
+		if (base.name == "Camera")
+		{
+			this.playerAgent = this.gc.playerAgent;
+			this.gc.playerAgent.agentCamera = this;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.agentCamera = this;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.agentCamera = this;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.agentCamera = this;
+					}
+				}
+			}
+		}
+		else if (base.name == "CameraS1")
+		{
+			this.playerAgent = this.gc.playerAgent;
+			if (base.gameObject.activeSelf)
+			{
+				this.playerAgent.agentCamera = this;
+			}
+		}
+		else if (base.name == "CameraS2" && (this.gc.coopMode || this.gc.fourPlayerMode))
+		{
+			this.playerAgent = this.gc.playerAgent2;
+			if (base.gameObject.activeSelf)
+			{
+				this.playerAgent.agentCamera = this;
+			}
+		}
+		else if (base.name == "CameraS3" && this.gc.fourPlayerMode)
+		{
+			this.playerAgent = this.gc.playerAgent3;
+			if (base.gameObject.activeSelf)
+			{
+				this.playerAgent.agentCamera = this;
+			}
+		}
+		else if (base.name == "CameraS4" && this.gc.fourPlayerMode)
+		{
+			this.playerAgent = this.gc.playerAgent4;
+			if (base.gameObject.activeSelf)
+			{
+				this.playerAgent.agentCamera = this;
+			}
+		}
+	}
+
 	public void ChangeInterfaceSizes()
 	{
 		if (this.originalHealthBarPos1 == Vector3.zero)

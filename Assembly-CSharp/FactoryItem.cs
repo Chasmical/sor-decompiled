@@ -18,5 +18,6 @@ public class FactoryItem : MonoBehaviour
 		this.tr = base.transform;
 		this.conveyorBeltList = this.gc.conveyorBeltList;
 		this.item = base.GetComponent<Item>();
+		this.gc.factoryItemList.Add(this);
 	}
 }

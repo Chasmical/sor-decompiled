@@ -9,15 +9,32 @@ public class Counter : ObjectReal
 	[SyncVar]
 	public NetworkInstanceId counterAgentID;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworknoLight = true;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.noInterest = true;
 		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkcounterAgentID = NetworkInstanceId.Invalid;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

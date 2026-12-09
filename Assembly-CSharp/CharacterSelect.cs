@@ -210,6 +210,21 @@ public class CharacterSelect : MonoBehaviour
 		}
 	}
 
+	public void RealStartB()
+	{
+		base.Invoke("RealStartB2", 0.1f);
+	}
+
+	public void RealStartB2()
+	{
+		this.agent = this.gc.playerAgent;
+		this.dummyAgent = this.gc.dummyAgent;
+		if (this.dummyAgent == null)
+		{
+			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+		}
+	}
+
 	public void SetupCharacters()
 	{
 		this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.SetupCharacters());
@@ -2778,9 +2793,18 @@ public class CharacterSelect : MonoBehaviour
 				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
 				this.gc.loadLevel.SetupMore5();
 			}
-			this.gc.sessionDataBig.mustSelectCharacter = false;
+			bool flag = false;
+			if (this.gc.sessionDataBig.mustSelectCharacter)
+			{
+				flag = true;
+				this.gc.sessionDataBig.mustSelectCharacter = false;
+			}
 			if (!this.gc.multiplayerMode)
 			{
+				if (flag)
+				{
+					this.gc.mustDoSceneChange = true;
+				}
 				if (this.gc.sessionDataBig.elevatorLevel != -1)
 				{
 					this.gc.sessionDataBig.comingFromElevator = true;

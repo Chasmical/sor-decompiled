@@ -959,18 +959,19 @@ public class SecurityCam : ObjectReal
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					bool flag = false;
-					if (this.gc.agentList[i].brain.active && !this.gc.agentList[i].invisible && !this.gc.agentList[i].ghost && !this.gc.agentList[i].objectAgent && !this.gc.agentList[i].dead && (this.gc.agentList[i].prisoner <= 0 || this.gc.agentList[i].ownerID != 0) && !this.gc.agentList[i].underBox)
+					Agent agent = this.gc.agentList[i];
+					if (agent.brain.active && !agent.invisible && !agent.ghost && !agent.objectAgent && !agent.dead && (agent.prisoner <= 0 || agent.ownerID != 0) && !agent.underBox)
 					{
 						if (this.targets == "NonOwners")
 						{
-							if ((this.gc.agentList[i].ownerID != this.owner && this.gc.agentList[i].ownerID != 99) || (this.gc.agentList[i].startingChunk != this.startingChunk && (this.startingSector == 0 || this.gc.agentList[i].startingSector != this.startingSector)))
+							if ((agent.ownerID != this.owner && agent.ownerID != 99) || (agent.startingChunk != this.startingChunk && (this.startingSector == 0 || agent.startingSector != this.startingSector)))
 							{
 								flag = true;
 							}
 						}
 						else if (this.targets == "Owners")
 						{
-							if ((this.gc.agentList[i].ownerID == this.owner || this.gc.agentList[i].ownerID == 99) && (this.gc.agentList[i].startingChunk == this.startingChunk || (this.startingSector != 0 && this.gc.agentList[i].startingSector == this.startingSector)))
+							if ((agent.ownerID == this.owner || agent.ownerID == 99) && (agent.startingChunk == this.startingChunk || (this.startingSector != 0 && agent.startingSector == this.startingSector)))
 							{
 								flag = true;
 							}
@@ -982,10 +983,10 @@ public class SecurityCam : ObjectReal
 					}
 					if (flag)
 					{
-						float num = Vector2.Distance(this.gc.agentList[i].tr.position, this.tr.position);
-						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(this.gc.agentList[i]) && this.gc.tileInfo.IsIndoors(this.gc.agentList[i].tr.position) && !this.gc.agentList[i].statusEffects.hasTrait("InvisibleToCameras"))
+						float num = Vector2.Distance(agent.tr.position, this.tr.position);
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent) && this.gc.tileInfo.IsIndoors(agent.tr.position) && !agent.statusEffects.hasTrait("InvisibleToCameras"))
 						{
-							this.agentsInView.Add(this.gc.agentList[i]);
+							this.agentsInView.Add(agent);
 						}
 					}
 				}

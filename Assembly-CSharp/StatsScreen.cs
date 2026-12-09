@@ -169,6 +169,29 @@ public class StatsScreen : MonoBehaviour
 		}
 	}
 
+	public void RevertValues()
+	{
+		this.firstTimeNormal = true;
+		this.firstTimeDeath = true;
+		this.dontChangeStats = false;
+		this.gavePoints = false;
+		this.gaveHighScore = false;
+		this.timeToNextStep = 0f;
+		this.dontGiveBonuses = false;
+		this.previousKilled = 0;
+		this.previousKnockedOut = 0;
+		this.previousIndirectlyKilled = 0;
+		this.previousInnocentsKilled = 0;
+		this.previousAngered = 0;
+		this.previousDamageTaken = 0;
+		this.previousTimeTaken = 0f;
+		this.previousDestruction = 0;
+		this.previousStoleItems = 0;
+		this.previousTotalDeaths = 0;
+		this.wasShowingStats = false;
+		this.instructionText.gameObject.SetActive(true);
+	}
+
 	public void DoStatsScreenUnlocks(int agentNum)
 	{
 		bool flag = false;
@@ -273,7 +296,7 @@ public class StatsScreen : MonoBehaviour
 				this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
 			}
 		}
-		if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 13)) && this.gc.challenges.Contains("TimeLimit"))
+		if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 14)) && this.gc.challenges.Contains("TimeLimit"))
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}

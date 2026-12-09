@@ -25,9 +25,8 @@ public class GasVent : ObjectReal
 
 	public bool fumigationSelected;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -39,6 +38,29 @@ public class GasVent : ObjectReal
 		this.syringe = null;
 		this.ambientAudio = "GasConstant";
 		this.specialCaseAmbient = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkreleasedGas = false;
+		this.NetworkstoppedGas = false;
+		this.contents = new List<string>();
+		this.NetworkinitialContents = string.Empty;
+		this.syringe = null;
+		this.fumigationSelected = false;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

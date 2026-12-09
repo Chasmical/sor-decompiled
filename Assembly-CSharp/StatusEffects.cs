@@ -11,7 +11,7 @@ public class StatusEffects : MonoBehaviour
 
 	public GameResources gr;
 
-	private Agent agent;
+	public Agent agent;
 
 	private HealthBar healthBar;
 
@@ -3539,9 +3539,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map7F == null)
+			if (StatusEffects.<>f__switch$map84 == null)
 			{
-				StatusEffects.<>f__switch$map7F = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map84 = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3571,7 +3571,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map7F.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map84.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -4367,14 +4367,14 @@ public class StatusEffects : MonoBehaviour
 				this.agent.hardToSeeFromDistance = 1f;
 				break;
 			case "Withdrawal":
-				if (!this.removingAllStatusEffects && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)))
+				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)))
 				{
 					this.AddStatusEffect("FeelingGood");
 				}
 				this.agent.FindSpeed();
 				break;
 			case "FeelingGood":
-				if (!this.removingAllStatusEffects && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
+				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
 				{
 					this.AddStatusEffect("Withdrawal");
 				}
@@ -5533,6 +5533,10 @@ public class StatusEffects : MonoBehaviour
 										this.numPeopleJokeBeforeJoin = global::UnityEngine.Random.Range(2, 7);
 									}
 								}
+								if (agent3.agentInteractions.CanBribeEntrance(agent3, this.agent))
+								{
+									agent3.agentInteractions.SuccessfulBribe(agent3, this.agent);
+								}
 								if (relationship.relType == "Annoyed")
 								{
 									agent3.relationships.SetRel(this.agent, "Loyal");
@@ -6318,6 +6322,14 @@ public class StatusEffects : MonoBehaviour
 		if (this.hasStatusEffect("AboveTheLaw"))
 		{
 			this.RemoveStatusEffect("AboveTheLaw");
+		}
+		if (this.hasStatusEffect("Withdrawal"))
+		{
+			this.RemoveStatusEffect("Withdrawal");
+		}
+		if (this.hasStatusEffect("FeelingGood"))
+		{
+			this.RemoveStatusEffect("FeelingGood");
 		}
 		if (this.hasTrait("UpperCrusty"))
 		{

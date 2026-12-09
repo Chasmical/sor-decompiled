@@ -3,15 +3,31 @@ using UnityEngine.Networking;
 
 public class BarStool : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworknoLight = true;
 		this.bulletsCanPass = true;
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 5;
 		this.pickUppable = true;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

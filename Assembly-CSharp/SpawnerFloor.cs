@@ -378,7 +378,7 @@ public class SpawnerFloor : Spawner
 		gameObject.transform.localScale = base.transform.localScale;
 		gameObject.transform.parent = this.gc.floorPenaltiesNest.transform;
 		this.gc.floorPenaltiesCount++;
-		this.gc.floorPenaltiesDic.Add(this.gc.floorPenaltiesCount, gameObject);
+		this.gc.floorPenaltiesList.Add(gameObject);
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
 		{
 			this.gc.spawnerMain.SpawnHole(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, false);
@@ -415,26 +415,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_11DE;
+							goto IL_11D3;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_11DE;
+							goto IL_11D3;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_11DE;
+							goto IL_11D3;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_11DE;
+							goto IL_11D3;
 						}
 					}
 					text2 = "S";
-					IL_11DE:
+					IL_11D3:
 					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))
@@ -552,6 +552,7 @@ public class SpawnerFloor : Spawner
 							component3.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
 						}
 						gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
+						this.gc.ownerPropertyList.Add(gameObject3);
 					}
 				}
 			}

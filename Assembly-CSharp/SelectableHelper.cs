@@ -35,6 +35,8 @@ public class SelectableHelper : MonoBehaviour
 
 	public bool justOpened;
 
+	private bool findingAgent;
+
 	private void Awake()
 	{
 	}
@@ -55,100 +57,100 @@ public class SelectableHelper : MonoBehaviour
 		{
 			this.agent = this.worldSpaceGUI.agent;
 		}
-		if (base.transform.parent.transform.parent.transform.parent.name == "Player1")
+		if (!this.findingAgent)
 		{
-			base.StartCoroutine(this.WaitForPlayerAgent());
-		}
-		else if (this.gc.coopMode)
-		{
-			base.StartCoroutine(this.WaitForPlayerAgent2());
-		}
-		else if (this.gc.fourPlayerMode)
-		{
-			if (base.transform.parent.transform.parent.transform.parent.name == "Player2")
+			if (base.transform.parent.transform.parent.transform.parent.name == "Player1")
+			{
+				base.StartCoroutine(this.WaitForPlayerAgent());
+			}
+			else if (this.gc.coopMode)
 			{
 				base.StartCoroutine(this.WaitForPlayerAgent2());
 			}
-			else if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
+			else if (this.gc.fourPlayerMode)
 			{
-				base.StartCoroutine(this.WaitForPlayerAgent3());
-			}
-			else if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
-			{
-				base.StartCoroutine(this.WaitForPlayerAgent4());
+				if (base.transform.parent.transform.parent.transform.parent.name == "Player2")
+				{
+					base.StartCoroutine(this.WaitForPlayerAgent2());
+				}
+				else if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
+				{
+					base.StartCoroutine(this.WaitForPlayerAgent3());
+				}
+				else if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
+				{
+					base.StartCoroutine(this.WaitForPlayerAgent4());
+				}
 			}
 		}
 	}
 
 	private IEnumerator WaitForPlayerAgent()
 	{
+		this.findingAgent = true;
 		while (this.gc.playerAgent == null)
 		{
 			yield return null;
 		}
 		this.agent = this.gc.playerAgent;
+		this.findingAgent = false;
 		yield break;
 	}
 
 	private IEnumerator WaitForPlayerAgent2()
 	{
+		this.findingAgent = true;
 		while (this.gc.playerAgent2 == null)
 		{
 			yield return null;
 		}
 		this.agent = this.gc.playerAgent2;
+		this.findingAgent = false;
 		yield break;
 	}
 
 	private IEnumerator WaitForPlayerAgent3()
 	{
+		this.findingAgent = true;
 		while (this.gc.playerAgent3 == null)
 		{
 			yield return null;
 		}
 		this.agent = this.gc.playerAgent3;
+		this.findingAgent = false;
 		yield break;
 	}
 
 	private IEnumerator WaitForPlayerAgent4()
 	{
+		this.findingAgent = true;
 		while (this.gc.playerAgent4 == null)
 		{
 			yield return null;
 		}
 		this.agent = this.gc.playerAgent4;
+		this.findingAgent = false;
 		yield break;
 	}
 
 	private void Update()
 	{
-		if (this.agent != null && this.agent.controllerType != "Keyboard")
+		if (this.agent != null)
 		{
-			if (this.gc.playerAgent.mainGUI.curSelected != null)
+			if (this.agent.controllerType != "Keyboard")
 			{
-				if (this.gc.playerAgent.mainGUI.curSelected == this.selectable)
+				if (this.gc.playerAgent.mainGUI.curSelected != null)
 				{
-					this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+					if (this.gc.playerAgent.mainGUI.curSelected == this.selectable)
+					{
+						this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+					}
+					else
+					{
+						this.image.color = new Color32(0, 20, 53, byte.MaxValue);
+					}
 				}
-				else
-				{
-					this.image.color = new Color32(0, 20, 53, byte.MaxValue);
-				}
-			}
-			if (this.gc.coopMode && this.gc.playerAgent2 == this.agent && this.gc.playerAgent2.mainGUI.curSelected != null)
-			{
-				if (this.gc.playerAgent2.mainGUI.curSelected == this.selectable)
-				{
-					this.image.color = new Color32(100, 0, 0, byte.MaxValue);
-				}
-				else
-				{
-					this.image.color = new Color32(0, 36, 9, byte.MaxValue);
-				}
-			}
-			if (this.gc.fourPlayerMode)
-			{
-				if (this.gc.playerAgent2 == this.agent && this.gc.playerAgent2.mainGUI.curSelected != null)
+				if (this.gc.coopMode && this.gc.playerAgent2 == this.agent && this.gc.playerAgent2.mainGUI.curSelected != null)
 				{
 					if (this.gc.playerAgent2.mainGUI.curSelected == this.selectable)
 					{
@@ -159,26 +161,77 @@ public class SelectableHelper : MonoBehaviour
 						this.image.color = new Color32(0, 36, 9, byte.MaxValue);
 					}
 				}
-				else if (this.gc.playerAgent3 == this.agent && this.gc.playerAgent3.mainGUI.curSelected != null)
+				if (this.gc.fourPlayerMode)
 				{
-					if (this.gc.playerAgent3.mainGUI.curSelected == this.selectable)
+					if (this.gc.playerAgent2 == this.agent && this.gc.playerAgent2.mainGUI.curSelected != null)
 					{
-						this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+						if (this.gc.playerAgent2.mainGUI.curSelected == this.selectable)
+						{
+							this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+						}
+						else
+						{
+							this.image.color = new Color32(0, 36, 9, byte.MaxValue);
+						}
 					}
-					else
+					else if (this.gc.playerAgent3 == this.agent && this.gc.playerAgent3.mainGUI.curSelected != null)
 					{
-						this.image.color = new Color32(53, 0, 29, byte.MaxValue);
+						if (this.gc.playerAgent3.mainGUI.curSelected == this.selectable)
+						{
+							this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+						}
+						else
+						{
+							this.image.color = new Color32(53, 0, 29, byte.MaxValue);
+						}
+					}
+					else if (this.gc.playerAgent4 == this.agent && this.gc.playerAgent4.mainGUI.curSelected != null)
+					{
+						if (this.gc.playerAgent4.mainGUI.curSelected == this.selectable)
+						{
+							this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+						}
+						else
+						{
+							this.image.color = new Color32(53, 38, 0, byte.MaxValue);
+						}
 					}
 				}
-				else if (this.gc.playerAgent4 == this.agent && this.gc.playerAgent4.mainGUI.curSelected != null)
+			}
+		}
+		else if (!this.findingAgent)
+		{
+			try
+			{
+				this.agent = this.mainGUI.agent;
+			}
+			catch
+			{
+				this.agent = this.worldSpaceGUI.agent;
+			}
+			if (!this.findingAgent)
+			{
+				if (base.transform.parent.transform.parent.transform.parent.name == "Player1")
 				{
-					if (this.gc.playerAgent4.mainGUI.curSelected == this.selectable)
+					base.StartCoroutine(this.WaitForPlayerAgent());
+				}
+				else if (this.gc.coopMode)
+				{
+					base.StartCoroutine(this.WaitForPlayerAgent2());
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					if (base.transform.parent.transform.parent.transform.parent.name == "Player2")
 					{
-						this.image.color = new Color32(100, 0, 0, byte.MaxValue);
+						base.StartCoroutine(this.WaitForPlayerAgent2());
 					}
-					else
+					else if (base.transform.parent.transform.parent.transform.parent.name == "Player3")
 					{
-						this.image.color = new Color32(53, 38, 0, byte.MaxValue);
+						base.StartCoroutine(this.WaitForPlayerAgent3());
+					}
+					else if (base.transform.parent.transform.parent.transform.parent.name == "Player4")
+					{
+						base.StartCoroutine(this.WaitForPlayerAgent4());
 					}
 				}
 			}

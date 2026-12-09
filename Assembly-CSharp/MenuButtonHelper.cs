@@ -89,6 +89,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.isCharacterCreation = true;
 		}
+		this.gc.menuButtonHelpersList.Add(this);
 	}
 
 	private void Start()
@@ -467,6 +468,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					this.image.color = new Color32(1, 0, 30, 0);
 				}
 			}
+		}
+		else
+		{
+			this.agent = this.gc.playerAgent;
 		}
 	}
 }

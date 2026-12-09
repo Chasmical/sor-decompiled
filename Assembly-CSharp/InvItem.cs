@@ -2024,6 +2024,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.hierarchy = 27f;
 			this.itemValue = 200;
@@ -2057,6 +2058,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 25f;
@@ -2074,6 +2076,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.hierarchy = 21f;
 			this.itemValue = 100;
@@ -2091,6 +2094,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 25f;
@@ -2107,6 +2111,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.hierarchy = 24f;
 			this.itemValue = 180;
@@ -2187,6 +2192,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.hierarchy = 23f;
 			if (this.gc.challenges.Contains("RocketLaunchers"))
@@ -2243,6 +2249,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "WeaponProjectile";
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
 			this.itemValue = 100;

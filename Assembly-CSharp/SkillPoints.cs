@@ -25,7 +25,7 @@ public class SkillPoints : MonoBehaviour
 
 	public void AddPoints(string pointsType, int extraNum)
 	{
-		if (this.agent.isPlayer > 0 && !this.gc.mainGUI.questNotification.gameIsOver)
+		if (this.agent.isPlayer > 0 && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.levelTransitioning)
 		{
 			if (this.gc.multiplayerMode)
 			{

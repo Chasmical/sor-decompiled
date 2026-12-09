@@ -61,18 +61,36 @@ public class BuffDisplay : MonoBehaviour
 		}
 	}
 
+	public void RealStartB()
+	{
+		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+		if (this.specialAbilitySlot != null)
+		{
+			this.specialAbilitySlot.RealStartB();
+		}
+		this.weaponSlot.RealStartB();
+		this.moneySlot.RealStart();
+		for (int i = 0; i < this.myArmors.Count; i++)
+		{
+			this.myArmors[i].RealStartB();
+		}
+	}
+
 	public void AddSpecialAbility()
 	{
-		Vector2 vector = new Vector2(100f, 100f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
-		gameObject.name = "SpecialAbilitySlot";
-		this.mySpecialAbilitySlot = gameObject;
-		this.specialAbilitySlot = this.mySpecialAbilitySlot.GetComponent<EquippedItemSlot>();
-		this.hasSpecialAbility = true;
-		gameObject.transform.SetParent(base.transform);
-		gameObject.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
-		this.slotsFilled++;
-		this.myBuffs.Add(gameObject);
+		if (this.specialAbilitySlot == null)
+		{
+			Vector2 vector = new Vector2(100f, 100f);
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
+			gameObject.name = "SpecialAbilitySlot";
+			this.mySpecialAbilitySlot = gameObject;
+			this.specialAbilitySlot = this.mySpecialAbilitySlot.GetComponent<EquippedItemSlot>();
+			this.hasSpecialAbility = true;
+			gameObject.transform.SetParent(base.transform);
+			gameObject.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+			this.slotsFilled++;
+			this.myBuffs.Add(gameObject);
+		}
 	}
 
 	public void RemoveSpecialAbility()
@@ -84,6 +102,17 @@ public class BuffDisplay : MonoBehaviour
 
 	public void AddArmor(string armorType)
 	{
+		for (int i = 0; i < this.myArmors.Count; i++)
+		{
+			if (this.myArmors[i].slotType == "ArmorSlot" && armorType == "Armor")
+			{
+				return;
+			}
+			if (this.myArmors[i].slotType == "ArmorHeadSlot" && armorType == "ArmorHead")
+			{
+				return;
+			}
+		}
 		if (!this.gc.loadComplete)
 		{
 			base.StartCoroutine(this.AddArmorWait(armorType));

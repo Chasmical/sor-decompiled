@@ -28,9 +28,8 @@ public class Window : ObjectReal
 
 	public bool reallyDestroyedWindow;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.bulletsCanPass = true;
 		this.noInterest = true;
 		base.NetworkdamageAccumulates = false;
@@ -44,6 +43,35 @@ public class Window : ObjectReal
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
 		this.gc.windowList.Add(this);
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkbroken = false;
+		this.windowHelperDir = string.Empty;
+		this.windowType = string.Empty;
+		this.NetworkhitWindowOnce = false;
+		this.wallMaterial = wallMaterialType.None;
+		this.NetworkwindowHelperPosition = Vector3.zero;
+		this.NetworkwindowMeleeCanPass = false;
+		this.reallyDestroyedWindow = false;
+		if (this.windowHelper)
+		{
+			this.windowHelper.name = "WindowHelper";
+		}
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

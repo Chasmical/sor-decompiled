@@ -103,7 +103,23 @@ public class BigMessage : MonoBehaviour
 		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
+			this.TextResize();
+		}
+	}
+
+	public void TextResize()
+	{
+		try
+		{
 			this.myText.resizeTextForBestFit = false;
 		}
+		catch
+		{
+		}
+	}
+
+	public void RealStartB()
+	{
+		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
 	}
 }

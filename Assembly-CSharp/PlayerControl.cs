@@ -767,19 +767,70 @@ public class PlayerControl : MonoBehaviour
 		this.player[1] = this.gc.playerAgent2;
 		this.player[2] = this.gc.playerAgent3;
 		this.player[3] = this.gc.playerAgent4;
-		this.buttonA = this.gr.gamepadButtons[0];
-		this.buttonB = this.gr.gamepadButtons[1];
-		this.buttonX = this.gr.gamepadButtons[2];
-		this.buttonY = this.gr.gamepadButtons[3];
-		this.buttonDPad = this.gr.gamepadButtons[4];
-		this.buttonAnalogL = this.gr.gamepadButtons[6];
-		this.buttonAnalogR = this.gr.gamepadButtons[7];
-		this.buttonStart = this.gr.gamepadButtons[9];
-		this.buttonBack = this.gr.gamepadButtons[8];
-		this.buttonRB = this.gr.gamepadButtons[11];
-		this.buttonLB = this.gr.gamepadButtons[10];
-		this.buttonRT = this.gr.gamepadButtons[13];
-		this.buttonLT = this.gr.gamepadButtons[12];
+		if (this.gc.switchVersion)
+		{
+			this.buttonA = this.gr.gamepadButtons[14];
+			this.buttonB = this.gr.gamepadButtons[15];
+			this.buttonX = this.gr.gamepadButtons[16];
+			this.buttonY = this.gr.gamepadButtons[17];
+			this.buttonDPad = this.gr.gamepadButtons[4];
+			this.buttonAnalogL = this.gr.gamepadButtons[6];
+			this.buttonAnalogR = this.gr.gamepadButtons[7];
+			this.buttonStart = this.gr.gamepadButtons[18];
+			this.buttonBack = this.gr.gamepadButtons[19];
+			this.buttonLB = this.gr.gamepadButtons[20];
+			this.buttonRB = this.gr.gamepadButtons[21];
+			this.buttonLT = this.gr.gamepadButtons[22];
+			this.buttonRT = this.gr.gamepadButtons[23];
+		}
+		else if (this.gc.ps4Version)
+		{
+			this.buttonA = this.gr.gamepadButtons[24];
+			this.buttonB = this.gr.gamepadButtons[25];
+			this.buttonX = this.gr.gamepadButtons[26];
+			this.buttonY = this.gr.gamepadButtons[27];
+			this.buttonDPad = this.gr.gamepadButtons[4];
+			this.buttonAnalogL = this.gr.gamepadButtons[6];
+			this.buttonAnalogR = this.gr.gamepadButtons[7];
+			this.buttonStart = this.gr.gamepadButtons[28];
+			this.buttonBack = this.gr.gamepadButtons[29];
+			this.buttonLB = this.gr.gamepadButtons[30];
+			this.buttonRB = this.gr.gamepadButtons[31];
+			this.buttonLT = this.gr.gamepadButtons[32];
+			this.buttonRT = this.gr.gamepadButtons[33];
+		}
+		else if (this.gc.xboxVersion)
+		{
+			this.buttonA = this.gr.gamepadButtons[34];
+			this.buttonB = this.gr.gamepadButtons[35];
+			this.buttonX = this.gr.gamepadButtons[36];
+			this.buttonY = this.gr.gamepadButtons[37];
+			this.buttonDPad = this.gr.gamepadButtons[4];
+			this.buttonAnalogL = this.gr.gamepadButtons[6];
+			this.buttonAnalogR = this.gr.gamepadButtons[7];
+			this.buttonStart = this.gr.gamepadButtons[18];
+			this.buttonBack = this.gr.gamepadButtons[19];
+			this.buttonLB = this.gr.gamepadButtons[20];
+			this.buttonRB = this.gr.gamepadButtons[21];
+			this.buttonLT = this.gr.gamepadButtons[22];
+			this.buttonRT = this.gr.gamepadButtons[23];
+		}
+		else
+		{
+			this.buttonA = this.gr.gamepadButtons[0];
+			this.buttonB = this.gr.gamepadButtons[1];
+			this.buttonX = this.gr.gamepadButtons[2];
+			this.buttonY = this.gr.gamepadButtons[3];
+			this.buttonDPad = this.gr.gamepadButtons[4];
+			this.buttonAnalogL = this.gr.gamepadButtons[6];
+			this.buttonAnalogR = this.gr.gamepadButtons[7];
+			this.buttonStart = this.gr.gamepadButtons[9];
+			this.buttonBack = this.gr.gamepadButtons[8];
+			this.buttonLB = this.gr.gamepadButtons[10];
+			this.buttonRB = this.gr.gamepadButtons[11];
+			this.buttonLT = this.gr.gamepadButtons[12];
+			this.buttonRT = this.gr.gamepadButtons[13];
+		}
 		this.buttonClear = this.gr.gui[0];
 		this.leftStr = new string[this.players];
 		this.rightStr = new string[this.players];
@@ -871,6 +922,42 @@ public class PlayerControl : MonoBehaviour
 		this.doAnalogNewsChange = new bool[4];
 		this.analogNewsUpdateHelperRunning = new bool[4];
 		this.startedNewAnalogNEWS = new bool[4];
+		yield break;
+	}
+
+	public void RealAwakeB()
+	{
+		base.StartCoroutine(this.RealAwakeB2());
+	}
+
+	private IEnumerator RealAwakeB2()
+	{
+		while (this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			while (this.gc.playerAgent2 == null)
+			{
+				yield return null;
+			}
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			while (this.gc.playerAgent3 == null)
+			{
+				yield return null;
+			}
+			while (this.gc.playerAgent4 == null)
+			{
+				yield return null;
+			}
+		}
+		this.player[0] = this.gc.playerAgent;
+		this.player[1] = this.gc.playerAgent2;
+		this.player[2] = this.gc.playerAgent3;
+		this.player[3] = this.gc.playerAgent4;
 		yield break;
 	}
 
@@ -1598,6 +1685,10 @@ public class PlayerControl : MonoBehaviour
 
 	private void Update()
 	{
+		if (this.gc.levelTransitioning)
+		{
+			return;
+		}
 		if (this.player.Length > 0)
 		{
 			if (this.player[0].controllerType == "Keyboard")

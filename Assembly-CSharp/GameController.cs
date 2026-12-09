@@ -9,7 +9,6 @@ using StreamingInstall;
 using TextSystems;
 using UnityEngine;
 using UnityEngine.Networking;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Users;
 
@@ -40,6 +39,10 @@ public class GameController : MonoBehaviour
 	public bool consoleVersion;
 
 	public bool switchVersion;
+
+	public bool xboxVersion;
+
+	public bool ps4Version;
 
 	public bool chineseVersion;
 
@@ -87,11 +90,17 @@ public class GameController : MonoBehaviour
 
 	public string levelFeeling;
 
-	public bool loadPoolsScene;
-
 	public bool level4Ready;
 
 	public bool level5Ready;
+
+	public bool basicSpawns;
+
+	public bool noSceneChanges;
+
+	public bool loadPoolsScene;
+
+	public bool objectPools;
 
 	public int __________________;
 
@@ -279,6 +288,8 @@ public class GameController : MonoBehaviour
 
 	public List<Item> wreckageList = new List<Item>();
 
+	public List<GameObject> wreckageList2 = new List<GameObject>();
+
 	public List<PlayfieldObject> objectModifyEnvironmentList = new List<PlayfieldObject>();
 
 	public Dictionary<int, Noise> noiseDic = new Dictionary<int, Noise>();
@@ -317,15 +328,25 @@ public class GameController : MonoBehaviour
 
 	public List<Window> windowList = new List<Window>();
 
+	public List<PatrolPoint> patrolPointList = new List<PatrolPoint>();
+
+	public List<Hole> holeList = new List<Hole>();
+
 	public List<ConveyorBelt> conveyorBeltList = new List<ConveyorBelt>();
 
 	public List<LockdownWall> lockdownWallList = new List<LockdownWall>();
+
+	public List<FactoryItem> factoryItemList = new List<FactoryItem>();
 
 	public List<ObjectSprite> extraObjectSprites = new List<ObjectSprite>();
 
 	public Dictionary<int, Spawner> spawnerDic = new Dictionary<int, Spawner>();
 
-	public Dictionary<int, GameObject> floorPenaltiesDic = new Dictionary<int, GameObject>();
+	public List<SpawnerBasic> spawnerBasicList = new List<SpawnerBasic>();
+
+	public List<GameObject> floorPenaltiesList = new List<GameObject>();
+
+	public List<GameObject> ownerPropertyList = new List<GameObject>();
 
 	public List<ColliderInfo> collidersList = new List<ColliderInfo>();
 
@@ -345,9 +366,15 @@ public class GameController : MonoBehaviour
 
 	public List<Water> watersList = new List<Water>();
 
+	public List<GameObject> floorDecalsList = new List<GameObject>();
+
 	public List<ObjectInfo> objectInfoList = new List<ObjectInfo>();
 
 	public List<StatusText> statusTextList = new List<StatusText>();
+
+	public List<ButtonHelper> buttonHelpersList = new List<ButtonHelper>();
+
+	public List<MenuButtonHelper> menuButtonHelpersList = new List<MenuButtonHelper>();
 
 	public List<string> syringesIdentified = new List<string>();
 
@@ -379,6 +406,24 @@ public class GameController : MonoBehaviour
 
 	public ChunkLoad chunkLoad;
 
+	public ReadChunks readChunks;
+
+	public BasicSpawn basicSpawn;
+
+	public BasicWall basicWall;
+
+	public BasicFloor basicFloor;
+
+	public BasicAgent basicAgent;
+
+	public BasicObject basicObject;
+
+	public BasicItem basicItem;
+
+	public BasicLight basicLight;
+
+	public BasicPatrolPoint basicPatrolPoint;
+
 	public TileInfo tileInfo;
 
 	public Quests quests;
@@ -390,6 +435,8 @@ public class GameController : MonoBehaviour
 	public AudioSource musicPlayer;
 
 	public GameResources gameResources;
+
+	public LevelTransition levelTransition;
 
 	public MouseCursorSet mouseCursorSet;
 
@@ -559,6 +606,10 @@ public class GameController : MonoBehaviour
 
 	public bool stopThreeDSounds;
 
+	public bool levelTransitioning;
+
+	public bool mustDoSceneChange;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -640,6 +691,8 @@ public class GameController : MonoBehaviour
 	protected Callback<GameLobbyJoinRequested_t> gameLobbyJoinRequested;
 
 	protected Callback<LobbyDataUpdate_t> Callback_lobbyInfo;
+
+	public bool awakenedObjects;
 
 	private bool doLoadUnlockData;
 
@@ -725,7 +778,17 @@ public class GameController : MonoBehaviour
 			this.audioHandler = GameObject.Find("AudioHandler").GetComponent<AudioHandler>();
 		}
 		this.gameResources.gc = this;
+		this.readChunks = this.chunkLoad.GetComponent<ReadChunks>();
+		this.basicSpawn = this.chunkLoad.GetComponent<BasicSpawn>();
+		this.basicWall = this.chunkLoad.GetComponent<BasicWall>();
+		this.basicFloor = this.chunkLoad.GetComponent<BasicFloor>();
+		this.basicAgent = this.chunkLoad.GetComponent<BasicAgent>();
+		this.basicObject = this.chunkLoad.GetComponent<BasicObject>();
+		this.basicItem = this.chunkLoad.GetComponent<BasicItem>();
+		this.basicLight = this.chunkLoad.GetComponent<BasicLight>();
+		this.basicPatrolPoint = this.chunkLoad.GetComponent<BasicPatrolPoint>();
 		this.updater = base.GetComponent<Updater>();
+		this.levelTransition = base.GetComponent<LevelTransition>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
 		if (!this.debugMode)
@@ -753,6 +816,10 @@ public class GameController : MonoBehaviour
 				this.sessionDataBig.initializedSwitch = true;
 			}
 			this.switchStartup.InitializeScene();
+		}
+		if (this.debugMode && this.consoleVersion)
+		{
+			this.player1Joy = true;
 		}
 		this.rnd = base.GetComponent<RandomSelection>();
 		this.loadLevel = base.GetComponent<LoadLevel>();
@@ -1005,17 +1072,7 @@ public class GameController : MonoBehaviour
 				this.InstantiateNetworkManager();
 			}
 			this.menuGUI.titleScreen = true;
-			this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
-			this.playerAgent.name = "TempPlayerAgent";
-			this.agentList.Remove(this.playerAgent);
-			this.agentDic.Remove(this.playerAgent.agentID);
-			this.agentListWithBackups.Remove(this.playerAgent);
-			this.agentDicWithBackups.Remove(this.playerAgent.agentID);
-			this.playerAgent.tr = this.playerAgent.GetComponent<Transform>();
-			this.playerAgent.gameObject.SetActive(false);
-			this.playerAgent.mainGUI = this.mainGUI;
-			this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
-			this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+			this.CreateMainPlayerAgent();
 			this.mainGUI.menuGUI = this.menuGUI;
 			this.mainGUI.invInterface = this.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
 			this.playerControl.RealAwake();
@@ -1158,6 +1215,21 @@ public class GameController : MonoBehaviour
 		}
 	}
 
+	public void CreateMainPlayerAgent()
+	{
+		this.playerAgent = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab).GetComponent<Agent>();
+		this.playerAgent.name = "TempPlayerAgent";
+		this.agentList.Remove(this.playerAgent);
+		this.agentDic.Remove(this.playerAgent.agentID);
+		this.agentListWithBackups.Remove(this.playerAgent);
+		this.agentDicWithBackups.Remove(this.playerAgent.agentID);
+		this.playerAgent.tr = this.playerAgent.GetComponent<Transform>();
+		this.playerAgent.gameObject.SetActive(false);
+		this.playerAgent.mainGUI = this.mainGUI;
+		this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
+		this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
+	}
+
 	private IEnumerator NewStuff2()
 	{
 		yield return null;
@@ -1236,7 +1308,7 @@ public class GameController : MonoBehaviour
 		}
 	}
 
-	private IEnumerator WaitForRealStart()
+	public IEnumerator WaitForRealStart()
 	{
 		if (this.multiplayerMode)
 		{
@@ -1251,17 +1323,12 @@ public class GameController : MonoBehaviour
 		if (this.permanentStarter != null)
 		{
 		}
+		this.poolsScene = GameObject.Find("ObjectPool2").GetComponent<PoolsScene>();
 		if (this.loadPoolsScene)
 		{
-			if (!this.sessionDataBig.loadedPoolsScene)
+			while (!this.poolsScene.poolLoaded)
 			{
-				yield return SceneManager.LoadSceneAsync("Pools", LoadSceneMode.Additive);
-				this.sessionDataBig.loadedPoolsScene = true;
-			}
-			GameObject[] poolsSceneArray = SceneManager.GetSceneByName("Pools").GetRootGameObjects();
-			if (poolsSceneArray.Length > 0)
-			{
-				this.poolsScene = poolsSceneArray[0].GetComponent<PoolsScene>();
+				yield return null;
 			}
 		}
 		if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
@@ -1380,26 +1447,6 @@ public class GameController : MonoBehaviour
 	{
 		Debug.Log("AwakenObjects");
 		this.gameEventsStarted = true;
-		this.cameraScript.RealAwake();
-		this.cameraScript.RealStart();
-		if (this.coopMode)
-		{
-			this.cameraScriptS1.RealAwake();
-			this.cameraScriptS1.RealStart();
-			this.cameraScriptS2.RealAwake();
-			this.cameraScriptS2.RealStart();
-		}
-		else if (this.fourPlayerMode)
-		{
-			this.cameraScriptS1.RealAwake();
-			this.cameraScriptS1.RealStart();
-			this.cameraScriptS2.RealAwake();
-			this.cameraScriptS2.RealStart();
-			this.cameraScriptS3.RealAwake();
-			this.cameraScriptS3.RealStart();
-			this.cameraScriptS4.RealAwake();
-			this.cameraScriptS4.RealStart();
-		}
 		this.playerAgent.healthBar = this.nonClickableGUI.GetComponentInChildren<HealthBar>();
 		this.playerAgent.skillBar = this.nonClickableGUI.GetComponentInChildren<SkillBar>();
 		this.playerAgent.statusEffects.myStatusEffectDisplay = this.nonClickableGUI.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
@@ -1422,172 +1469,416 @@ public class GameController : MonoBehaviour
 				this.playerAgent4.statusEffects.myTraitDisplay = this.nonClickableGUI4.transform.Find("TraitDisplay").GetComponent<StatusEffectDisplay>();
 			}
 		}
-		this.playerControl.RealAwake();
-		if (this.coopMode)
+		if (!this.awakenedObjects)
 		{
-			this.mainGUI2.RealAwake();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.mainGUI2.RealAwake();
-			this.mainGUI3.RealAwake();
-			this.mainGUI4.RealAwake();
-		}
-		this.mainGUI.RealAwake();
-		if (this.coopMode)
-		{
-			this.worldSpaceGUI2.RealAwake();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.worldSpaceGUI2.RealAwake();
-			this.worldSpaceGUI3.RealAwake();
-			this.worldSpaceGUI4.RealAwake();
-		}
-		this.worldSpaceGUI.RealAwake();
-		if (this.coopMode)
-		{
-			this.mainGUI2.invInterface.RealAwake();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.mainGUI2.invInterface.RealAwake();
-			this.mainGUI3.invInterface.RealAwake();
-			this.mainGUI4.invInterface.RealAwake();
-		}
-		this.mainGUI.invInterface.RealAwake();
-		this.playerControl.RealStart();
-		if (this.coopMode)
-		{
-			this.mainGUI2.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.mainGUI2.RealStart();
-			this.mainGUI3.RealStart();
-			this.mainGUI4.RealStart();
-		}
-		this.mainGUI.RealStart();
-		if (this.coopMode)
-		{
-			this.worldSpaceGUI2.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.worldSpaceGUI2.RealStart();
-			this.worldSpaceGUI3.RealStart();
-			this.worldSpaceGUI4.RealStart();
-		}
-		this.worldSpaceGUI.RealStart();
-		this.quests.RealStart();
-		if (this.coopMode || this.fourPlayerMode)
-		{
-			this.playerAgent2.healthBar.RealAwake();
-			this.playerAgent2.healthBar.RealStart();
-			this.playerAgent2.skillBar.RealAwake();
-			this.playerAgent2.skillBar.RealStart();
+			this.awakenedObjects = true;
+			this.cameraScript.RealAwake();
+			this.cameraScript.RealStart();
+			if (this.coopMode)
+			{
+				this.cameraScriptS1.RealAwake();
+				this.cameraScriptS1.RealStart();
+				this.cameraScriptS2.RealAwake();
+				this.cameraScriptS2.RealStart();
+			}
+			else if (this.fourPlayerMode)
+			{
+				this.cameraScriptS1.RealAwake();
+				this.cameraScriptS1.RealStart();
+				this.cameraScriptS2.RealAwake();
+				this.cameraScriptS2.RealStart();
+				this.cameraScriptS3.RealAwake();
+				this.cameraScriptS3.RealStart();
+				this.cameraScriptS4.RealAwake();
+				this.cameraScriptS4.RealStart();
+			}
+			this.playerControl.RealAwake();
+			if (this.coopMode)
+			{
+				this.mainGUI2.RealAwake();
+			}
 			if (this.fourPlayerMode)
 			{
-				this.playerAgent3.healthBar.RealAwake();
-				this.playerAgent3.healthBar.RealStart();
-				this.playerAgent3.skillBar.RealAwake();
-				this.playerAgent3.skillBar.RealStart();
-				this.playerAgent4.healthBar.RealAwake();
-				this.playerAgent4.healthBar.RealStart();
-				this.playerAgent4.skillBar.RealAwake();
-				this.playerAgent4.skillBar.RealStart();
+				this.mainGUI2.RealAwake();
+				this.mainGUI3.RealAwake();
+				this.mainGUI4.RealAwake();
+			}
+			this.mainGUI.RealAwake();
+			if (this.coopMode)
+			{
+				this.worldSpaceGUI2.RealAwake();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.worldSpaceGUI2.RealAwake();
+				this.worldSpaceGUI3.RealAwake();
+				this.worldSpaceGUI4.RealAwake();
+			}
+			this.worldSpaceGUI.RealAwake();
+			if (this.coopMode)
+			{
+				this.mainGUI2.invInterface.RealAwake();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.invInterface.RealAwake();
+				this.mainGUI3.invInterface.RealAwake();
+				this.mainGUI4.invInterface.RealAwake();
+			}
+			this.mainGUI.invInterface.RealAwake();
+			this.playerControl.RealStart();
+			if (this.coopMode)
+			{
+				this.mainGUI2.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.RealStart();
+				this.mainGUI3.RealStart();
+				this.mainGUI4.RealStart();
+			}
+			this.mainGUI.RealStart();
+			if (this.coopMode)
+			{
+				this.worldSpaceGUI2.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.worldSpaceGUI2.RealStart();
+				this.worldSpaceGUI3.RealStart();
+				this.worldSpaceGUI4.RealStart();
+			}
+			this.worldSpaceGUI.RealStart();
+			this.quests.RealStart();
+			if (this.coopMode || this.fourPlayerMode)
+			{
+				this.playerAgent2.healthBar.RealAwake();
+				this.playerAgent2.healthBar.RealStart();
+				this.playerAgent2.skillBar.RealAwake();
+				this.playerAgent2.skillBar.RealStart();
+				if (this.fourPlayerMode)
+				{
+					this.playerAgent3.healthBar.RealAwake();
+					this.playerAgent3.healthBar.RealStart();
+					this.playerAgent3.skillBar.RealAwake();
+					this.playerAgent3.skillBar.RealStart();
+					this.playerAgent4.healthBar.RealAwake();
+					this.playerAgent4.healthBar.RealStart();
+					this.playerAgent4.skillBar.RealAwake();
+					this.playerAgent4.skillBar.RealStart();
+				}
+			}
+			this.playerAgent.healthBar.RealAwake();
+			this.playerAgent.healthBar.RealStart();
+			this.playerAgent.skillBar.RealAwake();
+			this.playerAgent.skillBar.RealStart();
+			if (this.coopMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			}
+			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			GameObject.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			if (this.coopMode)
+			{
+				this.mainGUI2.characterSheetScript.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.characterSheetScript.RealStart();
+				this.mainGUI3.characterSheetScript.RealStart();
+				this.mainGUI4.characterSheetScript.RealStart();
+			}
+			this.mainGUI.characterSheetScript.RealStart();
+			if (this.coopMode)
+			{
+				this.mainGUI2.bigImageScript.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.bigImageScript.RealStart();
+				this.mainGUI3.bigImageScript.RealStart();
+				this.mainGUI4.bigImageScript.RealStart();
+			}
+			this.mainGUI.bigImageScript.RealStart();
+			this.mainGUI.bigMessageScript.RealStart();
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI.arcadeGUIScript.RealStart();
+				this.mainGUI2.arcadeGUIScript.RealStart();
+				this.mainGUI3.arcadeGUIScript.RealStart();
+				this.mainGUI4.arcadeGUIScript.RealStart();
+			}
+			if (this.coopMode)
+			{
+				this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStart();
+				this.playerAgent3.statusEffects.myStatusEffectDisplay.RealStart();
+				this.playerAgent4.statusEffects.myStatusEffectDisplay.RealStart();
+			}
+			this.playerAgent.statusEffects.myStatusEffectDisplay.RealStart();
+			if (this.coopMode)
+			{
+				this.playerAgent2.statusEffects.myTraitDisplay.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent2.statusEffects.myTraitDisplay.RealStart();
+				this.playerAgent3.statusEffects.myTraitDisplay.RealStart();
+				this.playerAgent4.statusEffects.myTraitDisplay.RealStart();
+			}
+			this.playerAgent.statusEffects.myTraitDisplay.RealStart();
+			if (this.coopMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStart();
+				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().RealStart();
+				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().RealStart();
+			}
+			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().RealStart();
+			if (this.coopMode)
+			{
+				this.playerAgent2.mainGUI.characterSelectScript.RealStart();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent2.mainGUI.characterSelectScript.RealStart();
+				this.playerAgent3.mainGUI.characterSelectScript.RealStart();
+				this.playerAgent4.mainGUI.characterSelectScript.RealStart();
+			}
+			this.playerAgent.mainGUI.characterSelectScript.RealStart();
+			this.readChunks.GetInfo();
+			this.basicSpawn.GetInfo();
+			this.basicWall.GetInfo();
+			this.basicFloor.GetInfo();
+			this.basicAgent.GetInfo();
+			this.basicObject.GetInfo();
+			this.basicItem.GetInfo();
+			this.basicLight.GetInfo();
+			this.basicPatrolPoint.GetInfo();
+		}
+		else
+		{
+			this.cameraScript.RealAwakeB();
+			if (this.coopMode)
+			{
+				this.cameraScriptS1.RealAwakeB();
+				this.cameraScriptS2.RealAwakeB();
+			}
+			else if (this.fourPlayerMode)
+			{
+				this.cameraScriptS1.RealAwakeB();
+				this.cameraScriptS2.RealAwakeB();
+				this.cameraScriptS3.RealAwakeB();
+				this.cameraScriptS4.RealAwakeB();
+			}
+			this.playerControl.RealAwakeB();
+			if (this.coopMode)
+			{
+				this.mainGUI2.RealAwakeB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.RealAwakeB();
+				this.mainGUI3.RealAwakeB();
+				this.mainGUI4.RealAwakeB();
+			}
+			this.mainGUI.RealAwakeB();
+			if (this.coopMode)
+			{
+				this.worldSpaceGUI2.RealAwakeB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.worldSpaceGUI2.RealAwakeB();
+				this.worldSpaceGUI3.RealAwakeB();
+				this.worldSpaceGUI4.RealAwakeB();
+			}
+			this.worldSpaceGUI.RealAwakeB();
+			if (this.coopMode)
+			{
+				this.mainGUI2.invInterface.RealAwakeB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.invInterface.RealAwakeB();
+				this.mainGUI3.invInterface.RealAwakeB();
+				this.mainGUI4.invInterface.RealAwakeB();
+			}
+			this.mainGUI.invInterface.RealAwakeB();
+			this.playerControl.RealStart();
+			if (this.coopMode)
+			{
+				this.mainGUI2.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.RealStartB();
+				this.mainGUI3.RealStartB();
+				this.mainGUI4.RealStartB();
+			}
+			this.mainGUI.RealStartB();
+			if (this.coopMode)
+			{
+				this.worldSpaceGUI2.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.worldSpaceGUI2.RealStartB();
+				this.worldSpaceGUI3.RealStartB();
+				this.worldSpaceGUI4.RealStartB();
+			}
+			this.worldSpaceGUI.RealStartB();
+			if (this.coopMode)
+			{
+				this.nonClickableGUI2.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.nonClickableGUI2.RealStartB();
+				this.nonClickableGUI3.RealStartB();
+				this.nonClickableGUI4.RealStartB();
+			}
+			this.nonClickableGUI.RealStartB();
+			if (this.coopMode || this.fourPlayerMode)
+			{
+				this.playerAgent2.healthBar.RealAwakeB();
+				this.playerAgent2.skillBar.RealAwakeB();
+				if (this.fourPlayerMode)
+				{
+					this.playerAgent3.healthBar.RealAwakeB();
+					this.playerAgent3.skillBar.RealAwakeB();
+					this.playerAgent4.healthBar.RealAwakeB();
+					this.playerAgent4.skillBar.RealAwakeB();
+				}
+			}
+			this.playerAgent.healthBar.RealAwakeB();
+			this.playerAgent.skillBar.RealAwakeB();
+			if (this.coopMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+			}
+			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+			if (this.coopMode)
+			{
+				this.mainGUI2.characterSheetScript.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.characterSheetScript.RealStartB();
+				this.mainGUI3.characterSheetScript.RealStartB();
+				this.mainGUI4.characterSheetScript.RealStartB();
+			}
+			this.mainGUI.characterSheetScript.RealStartB();
+			if (this.coopMode)
+			{
+				this.mainGUI2.bigImageScript.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI2.bigImageScript.RealStartB();
+				this.mainGUI3.bigImageScript.RealStartB();
+				this.mainGUI4.bigImageScript.RealStartB();
+			}
+			this.mainGUI.bigImageScript.RealStartB();
+			this.mainGUI.bigMessageScript.RealStartB();
+			if (this.fourPlayerMode)
+			{
+				this.mainGUI.arcadeGUIScript.RealStart();
+				this.mainGUI2.arcadeGUIScript.RealStart();
+				this.mainGUI3.arcadeGUIScript.RealStart();
+				this.mainGUI4.arcadeGUIScript.RealStart();
+			}
+			if (this.coopMode)
+			{
+				this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStartB();
+				this.playerAgent3.statusEffects.myStatusEffectDisplay.RealStartB();
+				this.playerAgent4.statusEffects.myStatusEffectDisplay.RealStartB();
+			}
+			this.playerAgent.statusEffects.myStatusEffectDisplay.RealStartB();
+			if (this.coopMode)
+			{
+				this.playerAgent2.statusEffects.myTraitDisplay.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent2.statusEffects.myTraitDisplay.RealStartB();
+				this.playerAgent3.statusEffects.myTraitDisplay.RealStartB();
+				this.playerAgent4.statusEffects.myTraitDisplay.RealStartB();
+			}
+			this.playerAgent.statusEffects.myTraitDisplay.RealStartB();
+			if (this.coopMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStartB();
+				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().RealStartB();
+				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().RealStartB();
+			}
+			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().RealStartB();
+			if (this.coopMode)
+			{
+				this.playerAgent2.mainGUI.characterSelectScript.RealStartB();
+			}
+			if (this.fourPlayerMode)
+			{
+				this.playerAgent2.mainGUI.characterSelectScript.RealStartB();
+				this.playerAgent3.mainGUI.characterSelectScript.RealStartB();
+				this.playerAgent4.mainGUI.characterSelectScript.RealStartB();
+			}
+			this.playerAgent.mainGUI.characterSelectScript.RealStartB();
+			this.mainGUI.questSheetScript.StartRealB();
+			this.stats.RealStart();
+			for (int i = 0; i < this.mainGUI.invInterface.Slots.Count; i++)
+			{
+				this.mainGUI.invInterface.Slots[i].RealStartB();
+				if (this.coopMode || this.fourPlayerMode)
+				{
+					this.mainGUI2.invInterface.Slots[i].RealStartB();
+				}
+				if (this.fourPlayerMode)
+				{
+					this.mainGUI3.invInterface.Slots[i].RealStartB();
+					this.mainGUI4.invInterface.Slots[i].RealStartB();
+				}
+			}
+			for (int j = 0; j < this.buttonHelpersList.Count; j++)
+			{
+				this.buttonHelpersList[j].RealStartB();
+			}
+			for (int k = 0; k < this.mainGUI.questSheetScript.questSlot.Length; k++)
+			{
+				QuestSlot questSlot = this.mainGUI.questSheetScript.questSlot[k];
+				questSlot.RealStartB();
+				for (int l = 0; l < questSlot.invSlots.Count; l++)
+				{
+					questSlot.invSlots[l].RealStartB();
+				}
 			}
 		}
-		this.playerAgent.healthBar.RealAwake();
-		this.playerAgent.healthBar.RealStart();
-		this.playerAgent.skillBar.RealAwake();
-		this.playerAgent.skillBar.RealStart();
-		if (this.coopMode)
-		{
-			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
-			this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
-			this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
-		}
-		this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
-		GameObject.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
-		if (this.coopMode)
-		{
-			this.mainGUI2.characterSheetScript.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.mainGUI2.characterSheetScript.RealStart();
-			this.mainGUI3.characterSheetScript.RealStart();
-			this.mainGUI4.characterSheetScript.RealStart();
-		}
-		this.mainGUI.characterSheetScript.RealStart();
-		if (this.coopMode)
-		{
-			this.mainGUI2.bigImageScript.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.mainGUI2.bigImageScript.RealStart();
-			this.mainGUI3.bigImageScript.RealStart();
-			this.mainGUI4.bigImageScript.RealStart();
-		}
-		this.mainGUI.bigImageScript.RealStart();
-		this.mainGUI.bigMessageScript.RealStart();
-		if (this.fourPlayerMode)
-		{
-			this.mainGUI.arcadeGUIScript.RealStart();
-			this.mainGUI2.arcadeGUIScript.RealStart();
-			this.mainGUI3.arcadeGUIScript.RealStart();
-			this.mainGUI4.arcadeGUIScript.RealStart();
-		}
-		if (this.coopMode)
-		{
-			this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.playerAgent2.statusEffects.myStatusEffectDisplay.RealStart();
-			this.playerAgent3.statusEffects.myStatusEffectDisplay.RealStart();
-			this.playerAgent4.statusEffects.myStatusEffectDisplay.RealStart();
-		}
-		this.playerAgent.statusEffects.myStatusEffectDisplay.RealStart();
-		if (this.coopMode)
-		{
-			this.playerAgent2.statusEffects.myTraitDisplay.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.playerAgent2.statusEffects.myTraitDisplay.RealStart();
-			this.playerAgent3.statusEffects.myTraitDisplay.RealStart();
-			this.playerAgent4.statusEffects.myTraitDisplay.RealStart();
-		}
-		this.playerAgent.statusEffects.myTraitDisplay.RealStart();
-		if (this.coopMode)
-		{
-			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStart();
-			this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().RealStart();
-			this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().RealStart();
-		}
-		this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().RealStart();
-		if (this.coopMode)
-		{
-			this.playerAgent2.mainGUI.characterSelectScript.RealStart();
-		}
-		if (this.fourPlayerMode)
-		{
-			this.playerAgent2.mainGUI.characterSelectScript.RealStart();
-			this.playerAgent3.mainGUI.characterSelectScript.RealStart();
-			this.playerAgent4.mainGUI.characterSelectScript.RealStart();
-		}
-		this.playerAgent.mainGUI.characterSelectScript.RealStart();
 		this.SpawnDummyAndBackupAgents();
 		if (this.serverPlayer)
 		{

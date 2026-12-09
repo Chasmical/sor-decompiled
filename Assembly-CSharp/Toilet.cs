@@ -4,9 +4,8 @@ using UnityEngine.Networking;
 
 public class Toilet : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworknoLight = true;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
@@ -21,6 +20,23 @@ public class Toilet : ObjectReal
 			base.Networkinteractable = false;
 		}
 		this.itemObjectStatusEffect = "Poisoned";
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void Interact(Agent agent)

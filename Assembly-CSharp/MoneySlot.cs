@@ -8,7 +8,7 @@ public class MoneySlot : MonoBehaviour
 
 	public InvItem item;
 
-	private Agent agent;
+	public Agent agent;
 
 	public InvDatabase database;
 
@@ -31,9 +31,29 @@ public class MoneySlot : MonoBehaviour
 
 	public void RealStart()
 	{
-		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+		try
+		{
+			this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+		}
+		catch
+		{
+		}
 		this.database = this.agent.GetComponent<InvDatabase>();
 		this.invInterface = this.agent.mainGUI.invInterface;
+	}
+
+	public void RealStartB()
+	{
+		try
+		{
+			this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+			this.database = this.agent.GetComponent<InvDatabase>();
+			this.invInterface = this.agent.mainGUI.invInterface;
+		}
+		catch
+		{
+			Debug.LogError("Couldn't Get MoneySlot");
+		}
 	}
 
 	public void LateUpdateMoneySlot()

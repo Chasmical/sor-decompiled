@@ -1253,7 +1253,22 @@ public class Combat : NetworkBehaviour
 	public void DoRapidFire()
 	{
 		this.rapidFireWeapon = this.agent.inventory.equippedWeapon;
-		if (this.agent.modGunSkill == 0)
+		if (this.rapidFireWeapon.invItemName == "Flamethrower")
+		{
+			if (this.agent.modGunSkill == 0)
+			{
+				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+			}
+			else if (this.agent.modGunSkill == 1)
+			{
+				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+			}
+			else if (this.agent.modGunSkill == 2)
+			{
+				this.rapidFireTime = global::UnityEngine.Random.Range(1f, 2f);
+			}
+		}
+		else if (this.agent.modGunSkill == 0)
 		{
 			this.rapidFireTime = global::UnityEngine.Random.Range(0.1f, 0.25f);
 		}

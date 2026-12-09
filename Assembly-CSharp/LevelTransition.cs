@@ -1,0 +1,685 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class LevelTransition : MonoBehaviour
+{
+	private GameController gc;
+
+	private void Start()
+	{
+		this.gc = GameController.gameController;
+	}
+
+	public void ChangeLevel()
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.CallRpcLevelTransition();
+		}
+		this.gc.levelTransitioning = true;
+		this.gc.playerControl.cantPressButtons = true;
+		try
+		{
+			this.gc.playerAgent.skillBar.DynamicTextQueue.Clear();
+			this.gc.playerAgent.skillBar.ColorQueue.Clear();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.skillBar.DynamicTextQueue.Clear();
+				this.gc.playerAgent2.skillBar.ColorQueue.Clear();
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent3.skillBar.DynamicTextQueue.Clear();
+				this.gc.playerAgent4.skillBar.DynamicTextQueue.Clear();
+				this.gc.playerAgent3.skillBar.ColorQueue.Clear();
+				this.gc.playerAgent4.skillBar.ColorQueue.Clear();
+			}
+		}
+		catch
+		{
+		}
+		this.gc.mainGUICount = 0;
+		this.gc.worldSpaceGUICount = 0;
+		this.gc.nonClickableGUICount = 0;
+		this.gc.playfieldObjectCount = 0;
+		this.gc.agentCount = 0;
+		this.gc.bulletCount = 0;
+		this.gc.itemCount = 0;
+		this.gc.noiseCount = 0;
+		this.gc.invItemCount = 0;
+		this.gc.objectRealCount = 0;
+		this.gc.chestCount = 0;
+		this.gc.spawnerCount = 0;
+		this.gc.floorPenaltiesCount = 0;
+		this.gc.lightRealCount = 0;
+		if (this.gc.loadPoolsScene)
+		{
+			this.gc.poolsScene.ResetPool();
+		}
+		else
+		{
+			for (int i = 0; i < this.gc.wallsList.Count; i++)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.wallsList[i].gameObject);
+			}
+			this.gc.wallsList.Clear();
+		}
+		for (int j = 0; j < this.gc.agentListWithBackups.Count; j++)
+		{
+			if (this.gc.agentListWithBackups[j].talkText != null)
+			{
+				this.gc.agentListWithBackups[j].talkText.DestroyMe();
+			}
+			if (this.gc.agentListWithBackups[j].stateIndicator != null)
+			{
+				this.gc.agentListWithBackups[j].stateIndicator.StateIndicatorOff();
+			}
+			if (this.gc.agentListWithBackups[j].agentHealthBar != null)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].agentHealthBar.gameObject);
+			}
+			global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[j].gameObject);
+		}
+		this.gc.agentList.Clear();
+		this.gc.agentListWithBackups.Clear();
+		this.gc.agentDic.Clear();
+		this.gc.agentDicWithBackups.Clear();
+		this.gc.lastSawAgentList.Clear();
+		this.gc.activeBrainAgentList.Clear();
+		this.gc.activeBrainAgentListIDs.Clear();
+		this.gc.agentFixedUpdateList.Clear();
+		if (this.gc.dummyAgent != null)
+		{
+			global::UnityEngine.Object.Destroy(this.gc.dummyAgent.gameObject);
+		}
+		for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
+		{
+			ObjectReal objectReal = this.gc.objectRealListWithDestroyed[k];
+			if (!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools)
+			{
+				if (objectReal.talkText != null)
+				{
+					objectReal.talkText.DestroyMe();
+				}
+				if (objectReal.stateIndicator != null)
+				{
+					objectReal.stateIndicator.StateIndicatorOff();
+				}
+				if (objectReal && !objectReal.dontRecycleOrDestroy)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
+				}
+			}
+		}
+		if (this.gc.objectPools)
+		{
+			this.gc.poolsScene.ResetPoolObjectReal();
+		}
+		this.gc.objectRealListWithDestroyed.Clear();
+		this.gc.objectRealList.Clear();
+		this.gc.objectRealDic.Clear();
+		this.gc.objectRealListActive.Clear();
+		this.gc.objectRealListAnimatedSprite.Clear();
+		this.gc.objectRealListAnimator.Clear();
+		this.gc.objectRealListLateUpdate.Clear();
+		this.gc.objectRealListTemp.Clear();
+		this.gc.objectRealListUpdate.Clear();
+		this.gc.chestList.Clear();
+		this.gc.chestDic.Clear();
+		this.gc.windowList.Clear();
+		this.gc.lockdownWallList.Clear();
+		while (this.gc.itemList.Count > 0)
+		{
+			Item item = this.gc.itemList[0];
+			try
+			{
+				item.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.itemList.Remove(item);
+		}
+		this.gc.itemDic.Clear();
+		while (this.gc.wreckageList.Count > 0)
+		{
+			Item item2 = this.gc.wreckageList[0];
+			try
+			{
+				item2.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.wreckageList.Remove(item2);
+		}
+		for (int l = 0; l < this.gc.wreckageList2.Count; l++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.wreckageList2[l].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.wreckageList2.Clear();
+		while (this.gc.factoryItemList.Count > 0)
+		{
+			FactoryItem factoryItem = this.gc.factoryItemList[0];
+			try
+			{
+				factoryItem.GetComponent<Item>().DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.factoryItemList.Remove(factoryItem);
+		}
+		for (int m = 0; m < this.gc.floorDecalsList.Count; m++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.floorDecalsList[m]);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.floorDecalsList.Clear();
+		while (this.gc.conveyorBeltList.Count > 0)
+		{
+			ConveyorBelt conveyorBelt = this.gc.conveyorBeltList[0];
+			try
+			{
+				conveyorBelt.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.conveyorBeltList.Remove(conveyorBelt);
+		}
+		while (this.gc.explosionList.Count > 0)
+		{
+			Explosion explosion = this.gc.explosionList[0];
+			try
+			{
+				explosion.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.explosionList.Remove(explosion);
+		}
+		for (int n = 0; n < this.gc.particleEffectsList.Count; n++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.particleEffectsList[n].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.particleEffectsList.Clear();
+		while (this.gc.bulletList.Count > 0)
+		{
+			Bullet bullet = this.gc.bulletList[0];
+			try
+			{
+				bullet.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.bulletList.Remove(bullet);
+		}
+		this.gc.bulletDic.Clear();
+		while (this.gc.gasesList.Count > 0)
+		{
+			Gas gas = this.gc.gasesList[0];
+			try
+			{
+				gas.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.gasesList.Remove(gas);
+		}
+		while (this.gc.firesList.Count > 0)
+		{
+			Fire fire = this.gc.firesList[0];
+			try
+			{
+				fire.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.firesList.Remove(fire);
+		}
+		while (this.gc.watersList.Count > 0)
+		{
+			Water water = this.gc.watersList[0];
+			try
+			{
+				water.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.watersList.Remove(water);
+		}
+		while (this.gc.dangerList.Count > 0)
+		{
+			Danger danger = this.gc.dangerList[0];
+			try
+			{
+				danger.DestroyMe(false);
+			}
+			catch
+			{
+			}
+			this.gc.dangerList.Remove(danger);
+		}
+		while (this.gc.noiseList.Count > 0)
+		{
+			Noise noise = this.gc.noiseList[0];
+			try
+			{
+				noise.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.noiseList.Remove(noise);
+		}
+		this.gc.noiseDic.Clear();
+		for (int num = 0; num < this.gc.lightRealsList.Count; num++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.lightRealsList[num].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.lightRealsList.Clear();
+		for (int num2 = 0; num2 < this.gc.lightRealsAmbientList.Count; num2++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.lightRealsAmbientList[num2].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.lightRealsAmbientList.Clear();
+		for (int num3 = 0; num3 < this.gc.soundHelperList.Count; num3++)
+		{
+			try
+			{
+				this.gc.soundHelperList[num3].go.Recycle();
+			}
+			catch
+			{
+			}
+		}
+		for (int num4 = 0; num4 < this.gc.questMarkerList.Count; num4++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.questMarkerList[num4].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.questMarkerList.Clear();
+		for (int num5 = 0; num5 < this.gc.questMarkerSmallList.Count; num5++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.questMarkerSmallList[num5].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.questMarkerSmallList.Clear();
+		foreach (PatrolPoint patrolPoint in this.gc.patrolPointList)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(patrolPoint.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.patrolPointList.Clear();
+		foreach (Hole hole in this.gc.holeList)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(hole.gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.holeList.Clear();
+		for (int num6 = 0; num6 < this.gc.loadLevel.levelChunks.Count; num6++)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(this.gc.loadLevel.levelChunks[num6].gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.loadLevel.levelChunks.Clear();
+		foreach (GameObject gameObject in this.gc.floorPenaltiesList)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(gameObject);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.floorPenaltiesList.Clear();
+		foreach (GameObject gameObject2 in this.gc.ownerPropertyList)
+		{
+			try
+			{
+				global::UnityEngine.Object.Destroy(gameObject2);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.ownerPropertyList.Clear();
+		IEnumerator enumerator5 = this.gc.particleEffectsNest.transform.GetEnumerator();
+		try
+		{
+			while (enumerator5.MoveNext())
+			{
+				object obj = enumerator5.Current;
+				Transform transform = (Transform)obj;
+				try
+				{
+					global::UnityEngine.Object.Destroy(transform.gameObject);
+				}
+				catch
+				{
+				}
+			}
+		}
+		finally
+		{
+			IDisposable disposable;
+			if ((disposable = enumerator5 as IDisposable) != null)
+			{
+				disposable.Dispose();
+			}
+		}
+		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+		{
+			PlayfieldObject value = keyValuePair.Value;
+			if (value != null && !value.dontDestroyOnLevelEnd && value.playfieldObjectType == "Agent")
+			{
+				global::UnityEngine.Object.Destroy(value);
+			}
+		}
+		this.gc.playfieldObjectDic.Clear();
+		this.gc.quests.mainQuestList.Clear();
+		this.gc.quests.unchangingQuestList.Clear();
+		this.gc.quests.questItemsGiven.Clear();
+		this.gc.quests.questRetrieveItemsGiven.Clear();
+		this.gc.quests.levelQuestTypes.Clear();
+		this.gc.quests.settingUpQuests = false;
+		this.gc.quests.questTriesMain = 0;
+		this.gc.quests.numQuests = 0;
+		this.gc.quests.floorComplete = false;
+		this.gc.quests.questTriesTotal = 4;
+		this.gc.quests.totalQuests = 4;
+		this.gc.quests.oneQuest = string.Empty;
+		try
+		{
+			for (int num7 = 0; num7 < this.gc.mainGUI.questSheetScript.questSlot.Length; num7++)
+			{
+				this.gc.mainGUI.questSheetScript.questSlot[num7].myQuest = null;
+			}
+		}
+		catch
+		{
+		}
+		this.gc.spawnerDic.Clear();
+		this.gc.spawnerBasicList.Clear();
+		this.gc.loadLevel.spawners.Clear();
+		this.gc.loadLevel.spawnersBasic.Clear();
+		this.gc.loadLevel.hasSetLevelTheme = false;
+		this.gc.loadLevel.levelSizeModifier = 0f;
+		this.gc.loadLevel.levelSizePixels = (float)(this.gc.loadLevel.levelSizeAxis * 16) * 0.64f;
+		this.gc.loadLevel.levelSize = 0;
+		this.gc.loadLevel.mapSizeDetermined = false;
+		this.gc.loadLevel.curMapChunk = 0;
+		this.gc.loadLevel.mapChunksAdded = 0;
+		this.gc.loadLevel.chunkDx = 0f;
+		this.gc.loadLevel.chunkDy = 0f;
+		this.gc.loadLevel.chunksInLevel.Clear();
+		this.gc.loadLevel.usedChunksThisLevel.Clear();
+		this.gc.loadLevel.usedChunksThisLevelBasic.Clear();
+		this.gc.loadLevel.usedChunksBeforeLevelLoad.Clear();
+		this.gc.loadLevel.mapChunkArray = new MapChunk[this.gc.loadLevel.levelSizeAxis, this.gc.loadLevel.levelSizeAxis];
+		for (int num8 = 0; num8 < this.gc.loadLevel.levelSizeAxis; num8++)
+		{
+			for (int num9 = 0; num9 < this.gc.loadLevel.levelSizeAxis; num9++)
+			{
+				this.gc.loadLevel.mapChunkArray[num8, num9] = new MapChunk();
+			}
+		}
+		this.gc.loadLevel.staticChunk = null;
+		this.gc.loadLevel.levelNorth = 5;
+		this.gc.loadLevel.levelSouth = 5;
+		this.gc.loadLevel.levelEast = 5;
+		this.gc.loadLevel.levelWest = 5;
+		this.gc.loadLevel.totalAISpeedOffset = 0f;
+		this.gc.loadLevel.spawnFromPreviousLevel = false;
+		this.gc.loadLevel.recentlyStartedLevel = false;
+		this.gc.loadLevel.readyForSetupMore2 = false;
+		this.gc.loadLevel.placedDeportationCenter = false;
+		this.gc.loadLevel.placedConfiscationCenter = false;
+		this.gc.loadLevel.oneOfEachList.Clear();
+		this.gc.loadLevel.settingNewLightingRenderer = false;
+		this.gc.loadLevel.squareMap = false;
+		this.gc.loadLevel.continueGame = false;
+		this.gc.loadLevel.switchingLevel = false;
+		this.gc.loadLevel.switchLevelMessage = string.Empty;
+		this.gc.loadLevel.restartingGame = false;
+		this.gc.tileInfo.tileArray = new TileData[this.gc.loadLevel.levelSizeAxis * 16, this.gc.loadLevel.levelSizeAxis * 16];
+		for (int num10 = 0; num10 < this.gc.loadLevel.levelSizeAxis * 16; num10++)
+		{
+			for (int num11 = 0; num11 < this.gc.loadLevel.levelSizeAxis * 16; num11++)
+			{
+				this.gc.tileInfo.tileArray[num10, num11] = new TileData();
+				this.gc.tileInfo.tilemapWalls.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 1, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 2, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 3, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 4, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 5, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 6, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 7, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 8, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num10, num11, 9, -1);
+				this.gc.tileInfo.tilemapFloors.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapFloors2.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapFloors3.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapFloors4.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapLiquid.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapShadows.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapOutsideE.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapOutsideW.SetTile(num10, num11, 0, -1);
+				this.gc.tileInfo.tilemapOverlays.SetTile(num10, num11, 0, -1);
+			}
+		}
+		this.gc.tileInfo.wallsDirtied = false;
+		this.gc.tileInfo.numWallsDirtied = 0;
+		this.gc.tileInfo.prisonsBroken.Clear();
+		this.gc.tileInfo.destroyedWalls.Clear();
+		this.gc.tileInfo.lakeTiles.Clear();
+		this.gc.tileInfo.changedLakeColor.Clear();
+		this.gc.tileInfo.changedLakeColorTiles.Clear();
+		this.gc.tileInfo.oilTiles.Clear();
+		this.gc.tileInfo.waterTiles.Clear();
+		this.gc.tileInfo.doorPositions.Clear();
+		this.gc.tileInfo.windowPositionsEW.Clear();
+		this.gc.tileInfo.windowPositionsNS.Clear();
+		this.gc.tileInfo.simpleObjects.Clear();
+		this.gc.tileInfo.simpleObjectPositions.Clear();
+		this.gc.levelFeelingsScript.startFeeling = false;
+		this.gc.clock.clockText.text = string.Empty;
+		this.gc.clock.timeLeft = 0f;
+		this.gc.clock.prevMinutes = string.Empty;
+		this.gc.clock.prevSeconds = string.Empty;
+		this.gc.clock.flashing = false;
+		this.gc.clock.reachedZero = false;
+		this.gc.clock.countingDown = false;
+		this.gc.clock.gameObject.SetActive(true);
+		for (int num12 = 0; num12 < this.gc.quests.questCoroutineList.Count; num12++)
+		{
+			try
+			{
+				base.StopCoroutine(this.gc.quests.questCoroutineList[num12]);
+			}
+			catch
+			{
+			}
+		}
+		this.gc.quests.questCoroutineList.Clear();
+		if (this.gc.awakenedObjects)
+		{
+			this.gc.mainGUI.HideEverything();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI2.HideEverything();
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI3.HideEverything();
+				this.gc.mainGUI4.HideEverything();
+			}
+			this.gc.worldSpaceGUI.HideEverything();
+			this.gc.mainGUI.HideStatsScreen();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI2.HideStatsScreen();
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI3.HideStatsScreen();
+				this.gc.mainGUI4.HideStatsScreen();
+			}
+			this.gc.minimap.playerMarker.gameObject.SetActive(true);
+			this.gc.minimapBig.playerMarker.gameObject.SetActive(true);
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.minimap.playerMarker2.gameObject.SetActive(true);
+				this.gc.minimapBig.playerMarker2.gameObject.SetActive(true);
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.minimap.playerMarker3.gameObject.SetActive(true);
+				this.gc.minimapBig.playerMarker3.gameObject.SetActive(true);
+				this.gc.minimap.playerMarker4.gameObject.SetActive(true);
+				this.gc.minimapBig.playerMarker4.gameObject.SetActive(true);
+			}
+			this.gc.mainGUI.questNotification.messageOnScreen = false;
+			this.gc.mainGUI.questNotification.showedFloorComplete = false;
+			this.gc.mainGUI.questNotification.deathAnimationComplete = false;
+			this.gc.mainGUI.questNotification.deathSequenceBegan = false;
+			this.gc.mainGUI.questNotification.gameIsOver = false;
+			this.gc.mainGUI.questNotification.showedLevelStart = false;
+			this.gc.mainGUI.questNotification.showingLevelFeeling = false;
+			this.gc.mainGUI.questNotification.canStopAnim = false;
+			this.gc.mainGUI.questNotification.showingWinMessage = false;
+			this.gc.mainGUI.questNotification.AnimationCompleted();
+			this.gc.mainGUI.statsScreenScript.RevertValues();
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI2.statsScreenScript.RevertValues();
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.mainGUI3.statsScreenScript.RevertValues();
+				this.gc.mainGUI4.statsScreenScript.RevertValues();
+			}
+			if (this.gc.worldSpaceGUI.startingInfo != null)
+			{
+				global::UnityEngine.Object.Destroy(this.gc.worldSpaceGUI.startingInfo.gameObject);
+				global::UnityEngine.Object.Destroy(this.gc.worldSpaceGUI.startingInfo2.gameObject);
+			}
+			this.gc.menuGUI.endedGame = false;
+			this.gc.menuGUI.demoOver = false;
+			this.gc.menuGUI.firstStartup = false;
+			this.gc.menuGUI.startingGame = false;
+			this.gc.menuGUI.canResumeSavedGame = false;
+			this.gc.menuGUI.canResumeSavedMultGame = false;
+		}
+		this.gc.rnd.loadedRandomness = false;
+		this.gc.rnd.loadedRandomnessEarly = false;
+		this.gc.rnd.setupRandomness = false;
+		this.gc.rnd.randomListTable = new Dictionary<string, RandomList>();
+		this.gc.rnd.randomListTableStatic = new Dictionary<string, RandomList>();
+		this.gc.playerAgent = null;
+		this.gc.playerAgent2 = null;
+		this.gc.playerAgent3 = null;
+		this.gc.playerAgent4 = null;
+		this.gc.playerAgentList.Clear();
+		GC.Collect();
+		Resources.UnloadUnusedAssets();
+		this.gc.loadComplete = false;
+		this.gc.loadCompleteEarly = false;
+		this.gc.loadCompleteReally = false;
+		this.gc.gameEventsStarted = false;
+		this.gc.levelEnded = false;
+		this.gc.finishedLevel = false;
+		this.gc.finishedLevelPlayer = null;
+		this.gc.timeSinceLoad = 0f;
+		this.gc.clientLevelChange = false;
+		this.gc.levelFeeling = string.Empty;
+		this.gc.waitingForHostToSelect = false;
+		this.gc.justFinishedTutorial = false;
+		this.gc.tutorialSeeDoctor = false;
+		this.gc.clientControlling = false;
+		this.gc.hideCursor = false;
+		this.gc.levelHasGlassWall = false;
+		this.gc.lockdown = false;
+		this.gc.justDidLockdown = false;
+		this.gc.justEndedLockdown = false;
+		this.gc.stopThreeDSounds = false;
+		this.gc.proTip.loadAmount = 1f;
+		this.gc.proTip.IncreaseLoadAmount();
+		this.gc.CreateMainPlayerAgent();
+		base.StartCoroutine(this.gc.WaitForRealStart());
+		if (this.gc.multiplayerMode)
+		{
+			this.gc.networkManagerExtra.StartNewLevel();
+			if (this.gc.serverPlayer)
+			{
+				this.gc.networkManagerExtra.AddPlayersNewLevel();
+			}
+		}
+		this.gc.levelTransitioning = false;
+	}
+}

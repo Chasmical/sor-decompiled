@@ -1441,7 +1441,7 @@ public class Item : PlayfieldObject
 				}
 			}
 		}
-		if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination"))
+		if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && this.gc.loadComplete && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination"))
 		{
 			float num = 1000000f;
 			Agent agent = this.gc.playerAgent;
@@ -1726,6 +1726,7 @@ public class Item : PlayfieldObject
 			GameObject gameObject = this.gc.spawnerMain.wreckage2Prefab.Spawn(this.itemImageReal.transform.position, this.tr.rotation);
 			gameObject.GetComponent<tk2dSprite>().SetSprite(this.itemImageReal.spriteId);
 			gameObject.transform.parent = this.gc.wreckageNest.transform;
+			this.gc.wreckageList2.Add(gameObject);
 			if (this.burnt)
 			{
 				gameObject.GetComponent<tk2dSprite>().color = this.gc.burntColor;

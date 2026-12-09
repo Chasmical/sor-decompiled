@@ -149,6 +149,11 @@ public class QuestSheet : MonoBehaviour
 		this.levelNumText = this.levelNumtr.transform.Find("Text").GetComponent<Text>();
 	}
 
+	public void StartRealB()
+	{
+		this.agent = this.gc.playerAgent;
+	}
+
 	public void SetupInstructionText()
 	{
 		if (this.gc.arcadeMode && !this.gc.splitScreen)

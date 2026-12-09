@@ -5,9 +5,8 @@ using UnityEngine.Networking;
 
 public class Shelf : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.colliderSize = "Wide";
 		this.faceAwayFromWalls = true;
 		this.shiftTowardWallsExclusive = true;
@@ -21,6 +20,23 @@ public class Shelf : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.alwaysVisibleRogueVision = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

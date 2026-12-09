@@ -8,9 +8,8 @@ public class BarbedWire : ObjectReal
 {
 	public static List<Agent> recentlyHitAgents;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.colliderSize = "Wide";
 		base.NetworknoLight = true;
 		base.Networkinteractable = false;
@@ -28,6 +27,23 @@ public class BarbedWire : ObjectReal
 		BarbedWire.recentlyHitAgents = new List<Agent>();
 		this.noStrikesIfDestroyed = true;
 		this.alwaysVisibleRogueVision = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

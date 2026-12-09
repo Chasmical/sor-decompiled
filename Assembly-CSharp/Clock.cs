@@ -27,6 +27,8 @@ public class Clock : MonoBehaviour
 
 	private Transform tr;
 
+	private bool startFindServerAgent;
+
 	private bool clockFlashing;
 
 	private void Start()
@@ -35,11 +37,15 @@ public class Clock : MonoBehaviour
 		this.clockText = base.transform.GetChild(0).GetComponent<Text>();
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.tr = base.transform;
-		base.StartCoroutine(this.FindServerAgent());
+		if (!this.startFindServerAgent)
+		{
+			base.StartCoroutine(this.FindServerAgent());
+		}
 	}
 
 	private IEnumerator FindServerAgent()
 	{
+		this.startFindServerAgent = true;
 		while (!this.gc.loadComplete)
 		{
 			yield return null;
@@ -55,11 +61,16 @@ public class Clock : MonoBehaviour
 				}
 			}
 		}
+		this.startFindServerAgent = false;
 		yield break;
 	}
 
 	public void StartClock()
 	{
+		if (this.serverAgent == null && !this.gc.serverPlayer && !this.startFindServerAgent)
+		{
+			base.StartCoroutine(this.FindServerAgent());
+		}
 		if (this.gc.levelFeeling == "HarmAtIntervals")
 		{
 			this.timeLeft = 20.999f;

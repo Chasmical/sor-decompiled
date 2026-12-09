@@ -734,6 +734,10 @@ public class Agent : PlayfieldObject
 
 	public Vector3 mostRecentLandPos2;
 
+	public Vector3 mostRecentLandPosLight;
+
+	public Vector3 mostRecentLandPosLight2;
+
 	public Vector2 previousPosTileDataCheck;
 
 	public bool isDummy;
@@ -1243,6 +1247,8 @@ public class Agent : PlayfieldObject
 		this.justKnocked = 0f;
 		this.mostRecentLandPos = Vector3.zero;
 		this.mostRecentLandPos2 = Vector3.zero;
+		this.mostRecentLandPosLight = Vector3.zero;
+		this.mostRecentLandPosLight2 = Vector3.zero;
 		this.isDummy = false;
 		this.previousActiveState = false;
 		this.zombieWhenDead = false;
@@ -2344,7 +2350,7 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
 				this.SetSpeed(2);
-				if ((this.gc.levelType != "HomeBase" || this.isDummy) && this.isPlayer != 0)
+				if ((this.gc.levelType != "HomeBase" || this.isDummy) && (this.isPlayer != 0 || this.isDummy))
 				{
 					this.statusEffects.AddTrait("Addict");
 				}
@@ -3437,16 +3443,13 @@ public class Agent : PlayfieldObject
 		{
 			base.StartCoroutine(this.SpawnDangerMajorMinorLate());
 		}
-		if (this.gc.serverPlayer)
+		if (this.gc.serverPlayer && (this.isPlayer == 0 || this.possessing) && !this.isDummy && this.gc.levelTheme >= 4 && !this.statusEffects.hasTrait("UpperCrusty") && (!this.gc.loadComplete || this.possessing) && this.employer == null)
 		{
 			foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["UptownAgent"].elementList)
 			{
 				if (randomElement.rName == this.agentName)
 				{
-					if (this.gc.levelTheme >= 4 && !this.statusEffects.hasTrait("UpperCrusty") && !this.gc.loadComplete && this.isPlayer == 0 && !this.isDummy && this.employer == null)
-					{
-						this.statusEffects.AddTrait("UpperCrusty");
-					}
+					this.statusEffects.AddTrait("UpperCrusty");
 					break;
 				}
 			}
@@ -5096,7 +5099,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(59)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(60)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5153,10 +5156,11 @@ public class Agent : PlayfieldObject
 					{ "TamperRobotAim", 52 },
 					{ "AdministerTreatment", 53 },
 					{ "MugDrugsAlcohol", 54 },
-					{ "MugID", 55 },
-					{ "SecurityBeamSpawnParticles", 56 },
-					{ "SecurityBeamRemoveParticles", 57 },
-					{ "SecurityBeamRemoveThenSpawnParticles", 58 }
+					{ "MugWeapons", 55 },
+					{ "MugID", 56 },
+					{ "SecurityBeamSpawnParticles", 57 },
+					{ "SecurityBeamRemoveParticles", 58 },
+					{ "SecurityBeamRemoveThenSpawnParticles", 59 }
 				};
 			}
 			int num;
@@ -5330,15 +5334,18 @@ public class Agent : PlayfieldObject
 					this.agentInteractions.MugDrugsAlcohol(this, causerAgent);
 					break;
 				case 55:
-					this.agentInteractions.MugID(this, causerAgent);
+					this.agentInteractions.MugWeapons(this, causerAgent);
 					break;
 				case 56:
-					this.agentSecurityBeams.SpawnParticles(false);
+					this.agentInteractions.MugID(this, causerAgent);
 					break;
 				case 57:
-					this.agentSecurityBeams.RemoveParticles(true, false);
+					this.agentSecurityBeams.SpawnParticles(false);
 					break;
 				case 58:
+					this.agentSecurityBeams.RemoveParticles(true, false);
+					break;
+				case 59:
 					this.agentSecurityBeams.RemoveThenSpawnParticles(extraString);
 					break;
 				}
@@ -7934,11 +7941,11 @@ public class Agent : PlayfieldObject
 				this.movement.SetPhysics("Normal");
 			}
 			this.justLanded = false;
-			if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && this.brainUpdate.collidersEnabled)
+			if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && (this.brainUpdate.collidersEnabled || this.curTileData.wallMaterial == wallMaterialType.LockdownWall))
 			{
 				if (this.curTileData.wallMaterial != wallMaterialType.None && !this.curTileData.destroyedWall)
 				{
-					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass)
+					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel || this.curTileData.wallMaterial == wallMaterialType.Glass || this.curTileData.wallMaterial == wallMaterialType.LockdownWall)
 					{
 						bool flag4 = false;
 						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)
@@ -7948,13 +7955,13 @@ public class Agent : PlayfieldObject
 						if (!flag4)
 						{
 							this.overWall = true;
-							if (!this.ghost)
+							if (!this.ghost && (this.curTileData.wallMaterial != wallMaterialType.LockdownWall || this.curTileData.lockdownWallJustWentUp))
 							{
 								this.timeInWall++;
-								if (Time.timeScale != 0f && (float)this.timeInWall >= 5f * (1f / Time.timeScale) && this.mostRecentLandPos2 != Vector3.zero)
+								if (Time.timeScale != 0f && (float)this.timeInWall >= 5f * (1f / Time.timeScale) && this.mostRecentLandPosLight2 != Vector3.zero)
 								{
-									this.tr.position = this.mostRecentLandPos2;
-									this.curPosLateUpdate = this.mostRecentLandPos2;
+									this.tr.position = this.mostRecentLandPosLight2;
+									this.curPosLateUpdate = this.mostRecentLandPosLight2;
 								}
 							}
 						}

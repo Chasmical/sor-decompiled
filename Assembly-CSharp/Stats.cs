@@ -44,6 +44,11 @@ public class Stats : MonoBehaviour
 
 	private void Start()
 	{
+		this.RealStart();
+	}
+
+	public void RealStart()
+	{
 		this.killed = new int[10];
 		this.knockedOut = new int[10];
 		this.indirectlyKilled = new int[10];

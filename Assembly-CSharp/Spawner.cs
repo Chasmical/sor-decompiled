@@ -121,7 +121,6 @@ public class Spawner : MonoBehaviour
 
 	private void Start()
 	{
-		base.transform.parent = this.gc.spawnersNest.transform;
 	}
 
 	public virtual void spawn()
@@ -424,7 +423,7 @@ public class Spawner : MonoBehaviour
 			{
 				chunk4 = base.transform.parent.transform.parent.GetComponent<Chunk>();
 			}
-			if (chunk4.description != "DeportationCenter" && chunk4.description != "Zoo")
+			if (chunk4.description != "DeportationCenter" && chunk4.description != "Zoo" && chunk4.description != "PoliceStation")
 			{
 				this.type = "UptownAgent";
 			}

@@ -350,6 +350,65 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 	}
 
+	public void RealAwakeB()
+	{
+		this.worldSpaceGUIID = this.gc.worldSpaceGUICount++;
+		if (this.gc.coopMode)
+		{
+			if (this.worldSpaceGUIID == 0)
+			{
+				this.agent = this.gc.playerAgent2;
+			}
+			else if (this.worldSpaceGUIID == 1)
+			{
+				this.agent = this.gc.playerAgent;
+			}
+			else if (this.worldSpaceGUIID == 2)
+			{
+				this.agent = this.gc.playerAgent3;
+			}
+			else if (this.worldSpaceGUIID == 3)
+			{
+				this.agent = this.gc.playerAgent4;
+			}
+		}
+		if (this.agent == this.gc.playerAgent)
+		{
+			this.agent.specialAbilityIndicator = this.worldSpaceGUIP1ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+		}
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			if (this.agent == this.gc.playerAgent)
+			{
+				this.agent.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
+			}
+			if (this.agent == this.gc.playerAgent2)
+			{
+				this.agent.mainGUI = this.gc.mainGUI2;
+			}
+			if (this.agent == this.gc.playerAgent3)
+			{
+				this.agent.mainGUI = this.gc.mainGUI3;
+			}
+			if (this.agent == this.gc.playerAgent4)
+			{
+				this.agent.mainGUI = this.gc.mainGUI4;
+			}
+			if (this.agent == this.gc.playerAgent2)
+			{
+				this.agent.specialAbilityIndicator = this.worldSpaceGUIP2ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+			}
+			else if (this.agent == this.gc.playerAgent3)
+			{
+				this.agent.specialAbilityIndicator = this.worldSpaceGUIP3ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+			}
+			else if (this.agent == this.gc.playerAgent4)
+			{
+				this.agent.specialAbilityIndicator = this.worldSpaceGUIP4ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+			}
+		}
+	}
+
 	private void Start()
 	{
 	}
@@ -401,6 +460,14 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 		}
 		this.SetStartingInfo();
+	}
+
+	public void RealStartB()
+	{
+		if (this.agent == null)
+		{
+			this.agent = this.gc.playerAgent;
+		}
 	}
 
 	public void EnterWorldSpaceGUI()

@@ -226,7 +226,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 	}
 
-	private IEnumerator YieldUntilMultStart()
+	public IEnumerator YieldUntilMultStart()
 	{
 		while (!this.gc.gameEventsStarted)
 		{
@@ -277,6 +277,26 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 		}
 		base.StartCoroutine(this.SetThingsDelay());
+	}
+
+	public void RealStartB()
+	{
+		this.gc = GameController.gameController;
+		try
+		{
+			this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
+			this.database = this.agent.GetComponent<InvDatabase>();
+			this.mainGUI = this.agent.mainGUI;
+			this.invInterface = this.agent.mainGUI.invInterface;
+		}
+		catch
+		{
+			this.agent = base.transform.GetComponentInParent<WorldSpaceGUI>().agent;
+			this.database = this.agent.GetComponent<InvDatabase>();
+			this.mainGUI = this.agent.mainGUI;
+			this.invInterface = this.agent.mainGUI.invInterface;
+		}
+		this.SetupCurItemList();
 	}
 
 	private IEnumerator SetThingsDelay()

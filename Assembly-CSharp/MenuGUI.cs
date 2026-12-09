@@ -906,7 +906,7 @@ public class MenuGUI : MonoBehaviour
 
 	private void Start()
 	{
-		if (!this.gc.demoMode && this.gc.freeVersion && this.gc.sessionDataBig.checkedNewBuildBeta == string.Empty)
+		if (!this.gc.demoMode && this.gc.freeVersion && this.gc.sessionDataBig.checkedNewBuildBeta == string.Empty && !this.gc.consoleVersion)
 		{
 			base.StartCoroutine(this.GetNewBuildBeta());
 		}
@@ -918,7 +918,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.DisplayNewBuildBeta();
 		}
-		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == string.Empty)
+		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == string.Empty && !this.gc.consoleVersion)
 		{
 			base.StartCoroutine(this.GetLatestDevlog());
 		}
@@ -8402,37 +8402,57 @@ public class MenuGUI : MonoBehaviour
 			return this.gc.playerControl.buttonLT;
 		case "Left Trigger":
 			return this.gc.playerControl.buttonLT;
+		case "L2 button":
+			return this.gc.playerControl.buttonLT;
 		case "Right Trigger":
+			return this.gc.playerControl.buttonRT;
+		case "R2 button":
 			return this.gc.playerControl.buttonRT;
 		case "Joystick1Button1":
 			return this.gc.playerControl.buttonB;
 		case "B":
 			return this.gc.playerControl.buttonB;
+		case "circle button":
+			return this.gc.playerControl.buttonB;
 		case "Joystick1Button0":
 			return this.gc.playerControl.buttonA;
 		case "A":
+			return this.gc.playerControl.buttonA;
+		case "cross button":
 			return this.gc.playerControl.buttonA;
 		case "Joystick1Button2":
 			return this.gc.playerControl.buttonX;
 		case "X":
 			return this.gc.playerControl.buttonX;
+		case "square button":
+			return this.gc.playerControl.buttonX;
 		case "Joystick1Button3":
 			return this.gc.playerControl.buttonY;
 		case "Y":
+			return this.gc.playerControl.buttonY;
+		case "triangle button":
 			return this.gc.playerControl.buttonY;
 		case "Joystick1Button6":
 			return this.gc.playerControl.buttonBack;
 		case "Back":
 			return this.gc.playerControl.buttonBack;
+		case "touch pad button":
+			return this.gc.playerControl.buttonA;
 		case "Joystick1Button7":
+			return this.gc.playerControl.buttonStart;
+		case "options button":
 			return this.gc.playerControl.buttonStart;
 		case "Joystick1Button4":
 			return this.gc.playerControl.buttonLB;
 		case "Left Shoulder":
 			return this.gc.playerControl.buttonLB;
+		case "L1 button":
+			return this.gc.playerControl.buttonLB;
 		case "Joystick1Button5":
 			return this.gc.playerControl.buttonRB;
 		case "Right Shoulder":
+			return this.gc.playerControl.buttonRB;
+		case "R1 button":
 			return this.gc.playerControl.buttonRB;
 		case "Joystick1Button8":
 			return this.gc.playerControl.buttonAnalogL;

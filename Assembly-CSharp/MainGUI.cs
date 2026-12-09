@@ -469,6 +469,43 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 	}
 
+	public void RealAwakeB()
+	{
+		if (this.gc.coopMode)
+		{
+			this.mainGUIID = this.gc.mainGUICount++;
+			if (this.mainGUIID == 0)
+			{
+				this.agent = this.gc.playerAgent2;
+			}
+			else if (this.mainGUIID == 1)
+			{
+				this.agent = this.gc.playerAgent;
+			}
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			this.mainGUIID = this.gc.mainGUICount++;
+			if (base.name == "MainGUI")
+			{
+				this.agent = this.gc.playerAgent;
+			}
+			else if (base.name == "MainGUI2")
+			{
+				this.agent = this.gc.playerAgent2;
+			}
+			else if (base.name == "MainGUI3")
+			{
+				this.agent = this.gc.playerAgent3;
+			}
+			else if (base.name == "MainGUI4")
+			{
+				this.agent = this.gc.playerAgent4;
+			}
+		}
+		this.statsScreenScript.agent = this.agent;
+	}
+
 	private void Start()
 	{
 	}
@@ -547,6 +584,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		yield return null;
 		this.HideQuestSheet();
 		yield break;
+	}
+
+	public void RealStartB()
+	{
+		if (this.agent == null)
+		{
+			this.agent = this.gc.playerAgent;
+		}
+		this.invInterface.database.invInterface = this.invInterface;
 	}
 
 	public void OnPointerEnter(PointerEventData data)
@@ -1504,6 +1550,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public IEnumerator ReturnFromTimescaleZero()
 	{
 		yield return new WaitForSeconds(0.1f);
+		if (!this.gc.loadCompleteEarly)
+		{
+			while (!this.gc.loadCompleteEarly)
+			{
+				yield return null;
+			}
+		}
 		this.gc.playerAgent.mainGUI.noGameplayControl = false;
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -5049,36 +5102,43 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		for (;;)
 		{
-			if (this.agent.controllerType == "Keyboard")
+			if (!this.gc.levelTransitioning && this.gc.loadCompleteEarly)
 			{
-				this.CheckMouseOver();
-				this.KeyboardNav();
-			}
-			else if (this.agent.controllerType == "Gamepad")
-			{
-				if (this.openedCharacterCreation)
+				if (this.agent.controllerType == "Keyboard")
 				{
 					this.CheckMouseOver();
+					this.KeyboardNav();
 				}
-				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				else if (this.agent.controllerType == "Gamepad")
 				{
-					if (this.gc.playerAgent.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent)
+					if (this.openedCharacterCreation)
 					{
-						this.noInterfaceControl = true;
+						this.CheckMouseOver();
 					}
-					else if (this.gc.playerAgent2.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent2)
+					if (this.gc.coopMode || this.gc.fourPlayerMode)
 					{
-						this.noInterfaceControl = true;
-					}
-					else if (this.gc.fourPlayerMode)
-					{
-						if (this.gc.playerAgent3.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent3)
+						if (this.gc.playerAgent.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent)
 						{
 							this.noInterfaceControl = true;
 						}
-						else if (this.gc.playerAgent4.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent4)
+						else if (this.gc.playerAgent2.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent2)
 						{
 							this.noInterfaceControl = true;
+						}
+						else if (this.gc.fourPlayerMode)
+						{
+							if (this.gc.playerAgent3.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent3)
+							{
+								this.noInterfaceControl = true;
+							}
+							else if (this.gc.playerAgent4.mainGUI.openedQuestSheet && this.agent != this.gc.playerAgent4)
+							{
+								this.noInterfaceControl = true;
+							}
+							else
+							{
+								this.noInterfaceControl = false;
+							}
 						}
 						else
 						{
@@ -5089,18 +5149,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						this.noInterfaceControl = false;
 					}
-				}
-				else
-				{
-					this.noInterfaceControl = false;
-				}
-				if (this.gc.mainGUI.questNotification.isActiveAndEnabled && !this.characterSelectScript.canvas.enabled && Time.timeScale == 0f)
-				{
-					this.noInterfaceControl = true;
-				}
-				if (!this.noInterfaceControl)
-				{
-					this.GamepadNav();
+					if (this.gc.mainGUI.questNotification.isActiveAndEnabled && !this.characterSelectScript.canvas.enabled && Time.timeScale == 0f)
+					{
+						this.noInterfaceControl = true;
+					}
+					if (!this.noInterfaceControl)
+					{
+						this.GamepadNav();
+					}
 				}
 			}
 			yield return null;

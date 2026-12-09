@@ -70,8 +70,8 @@ namespace Google2u
 			"NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1", "NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3", "NA_ReallyHateMusic_4", "NA_CheerFight_1", "NA_CheerFight_2",
 			"NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3", "NA_CheerFightOver_4", "Musician_Interact_1", "Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords",
 			"NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD", "Soldier_WontJoinE", "Thief_InteractB_1", "NA_AskLeaveTownSucceeded", "NA_AskLeaveTownFailed", "NA_ThreatenedScaredLeaveTown",
-			"NA_WontAdministerTreatment", "NA_CantTeleportLockdown", "CopBot_Mug", "CopBot_MugID", "CopBot_TeleportedItems", "CopBot_DroppedItemAccosting", "CopBot_RobotNoJoke", "Clerk_CanPassDeportationCenter", "Clerk_DontNeedMoney", "Clerk_NoDeportationUpperCrusty",
-			"NA_AskLeaveTownSlave"
+			"NA_WontAdministerTreatment", "NA_CantTeleportLockdown", "CopBot_Mug", "CopBot_MugID", "CopBot_MugWeapons", "CopBot_TeleportedItems", "CopBot_DroppedItemAccosting", "CopBot_RobotNoJoke", "Clerk_CanPassDeportationCenter", "Clerk_DontNeedMoney",
+			"Clerk_NoDeportationUpperCrusty", "NA_AskLeaveTownSlave"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -768,6 +768,7 @@ namespace Google2u
 			NA_CantTeleportLockdown,
 			CopBot_Mug,
 			CopBot_MugID,
+			CopBot_MugWeapons,
 			CopBot_TeleportedItems,
 			CopBot_DroppedItemAccosting,
 			CopBot_RobotNoJoke,

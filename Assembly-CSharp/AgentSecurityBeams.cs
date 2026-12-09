@@ -220,11 +220,15 @@ public class AgentSecurityBeams : NetworkBehaviour
 				{
 					if (this.securityType == "Normal")
 					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam3", this.tr.position, this.tr.eulerAngles.z);
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam4", this.tr.position, this.tr.eulerAngles.z);
 					}
 					else if (this.securityType == "ID")
 					{
-						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam4", this.tr.position, this.tr.eulerAngles.z);
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam5", this.tr.position, this.tr.eulerAngles.z);
+					}
+					else if (this.securityType == "Weapons")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam3", this.tr.position, this.tr.eulerAngles.z);
 					}
 				}
 				else
@@ -453,7 +457,14 @@ public class AgentSecurityBeams : NetworkBehaviour
 							flag = true;
 						}
 					}
-					else if (this.securityType == "ID" && !myAgent.upperCrusty)
+					else if (this.securityType == "ID")
+					{
+						if (!myAgent.upperCrusty)
+						{
+							flag = true;
+						}
+					}
+					else if (this.securityType == "Weapons" && myAgent.inventory.HasNonStandardWeapons())
 					{
 						flag = true;
 					}
@@ -474,7 +485,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (flag)
 		{
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);
-			if (num < 7f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner && (this.securityType == "Normal" || this.securityType == "ID") && this.countdownToNoise <= 0f)
+			if (num < 7f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner && (this.securityType == "Normal" || this.securityType == "ID" || this.securityType == "Weapons") && this.countdownToNoise <= 0f)
 			{
 				return true;
 			}
@@ -502,6 +513,16 @@ public class AgentSecurityBeams : NetworkBehaviour
 			otherAgent.copBotAccosting = -1;
 			Relationship relationship = this.agent.relationships.RelList2[otherAgent.agentID];
 			relationship.annoyedCountdown = 10f;
+			this.agent.objectMult.SetCopBotAccostingOff();
+			this.agent.doingMugging = -1;
+			this.agent.SayDialogue("DroppedItemAccosting", true);
+		}
+		if (this.securityType == "Weapons" && item.Categories.Contains("NonStandardWeapons"))
+		{
+			this.agent.relationships.SetRelHate(otherAgent, 5);
+			otherAgent.copBotAccosting = -1;
+			Relationship relationship2 = this.agent.relationships.RelList2[otherAgent.agentID];
+			relationship2.annoyedCountdown = 10f;
 			this.agent.objectMult.SetCopBotAccostingOff();
 			this.agent.doingMugging = -1;
 			this.agent.SayDialogue("DroppedItemAccosting", true);

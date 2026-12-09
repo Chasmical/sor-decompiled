@@ -64,6 +64,11 @@ public class StatusEffectDisplay : MonoBehaviour
 		base.StartCoroutine(this.Start2());
 	}
 
+	public void RealStartB()
+	{
+		this.agent = this.statusEffects.agent;
+	}
+
 	public void SetupPosition()
 	{
 		if (this.gc.fourPlayerMode)
@@ -185,6 +190,26 @@ public class StatusEffectDisplay : MonoBehaviour
 		if (myTrait != null && this.gc.fourPlayerMode)
 		{
 			return;
+		}
+		if (myStatusEffect != null)
+		{
+			for (int i = 0; i < this.textPieces.Count; i++)
+			{
+				if (myStatusEffect.statusEffectName == this.textPieces[i].statusEffect.statusEffectName)
+				{
+					return;
+				}
+			}
+		}
+		if (myTrait != null)
+		{
+			for (int j = 0; j < this.textPieces.Count; j++)
+			{
+				if (myTrait.traitName == this.textPieces[j].trait.traitName)
+				{
+					return;
+				}
+			}
 		}
 		GameObject gameObject = this.gc.spawnerMain.statusEffectDisplayPiecePrefab.Spawn(this.tr.position, this.tr.rotation);
 		StatusEffectDisplayPiece statusEffectDisplayPiece = new StatusEffectDisplayPiece();

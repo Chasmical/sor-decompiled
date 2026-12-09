@@ -122,6 +122,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool particleEffectAttached;
 
+	public bool dontDestroyOnLevelEnd;
+
 	public GameController gc;
 
 	public GameResources gr;
@@ -320,6 +322,127 @@ public class PlayfieldObject : NetworkBehaviour
 
 	private bool tickEndShakes = true;
 
+	public virtual void RevertAllVars()
+	{
+		this.UID = 0;
+		this.curChunk = 0;
+		this.curOwnerTile = 0;
+		this.startingChunkReal = null;
+		this.hasStartingChunkReal = false;
+		this.chunkFunctionType = string.Empty;
+		this.scenarioChoice = string.Empty;
+		this.objectNetID = NetworkInstanceId.Invalid;
+		this.NetworkobjectName = string.Empty;
+		this.Networkfunctional = true;
+		this.Networkhackable = false;
+		this.Networkinteractable = true;
+		this.NetworkstartingChunk = 0;
+		this.NetworkstartingChunkRealDescription = string.Empty;
+		this.NetworkstartingSector = 0;
+		this.NetworkstartingPosition = Vector2.zero;
+		this.NetworkhazardDamage = 0;
+		this.NetworksomeoneInteracting = false;
+		this.NetworknoHighlighting = false;
+		this.fakeActive = false;
+		this.immediateInteractions = false;
+		this.justInteractedImmediate = false;
+		this.playerInvDatabase = null;
+		this.buttons = new List<string>();
+		this.buttonsExtra = new List<string>();
+		this.buttonPrices = new List<int>();
+		this.buttonsBeforePush = 0;
+		this.defaultShader = null;
+		this.particleEffect = null;
+		this.particleEffectGetsDeattached = false;
+		this.particleEffectAttached = false;
+		this.dontDestroyOnLevelEnd = false;
+		this.danger = null;
+		this.audioSource = null;
+		this.soundHelper = null;
+		this.fire = null;
+		this.destroyedByFire = null;
+		this.lightReal = null;
+		this.lightRealSpecial = null;
+		this.lightTemp = null;
+		this.questObjectMarker = null;
+		this.nonQuestObjectMarker = null;
+		this.homeBaseMarker = null;
+		this.counterAgent = null;
+		this.knockedByObject = null;
+		this.commander = null;
+		this.originalLocation = Vector3.zero;
+		this.description = string.Empty;
+		this.playfieldObjectType = string.Empty;
+		this.interactingAgent = null;
+		this.talkText = null;
+		this.objectInfo = new ObjectInfo[4];
+		this.showingObjectInfo = false;
+		this.stateIndicator = null;
+		this.visibleToMultPlayer = new bool[4];
+		this.mouseable = true;
+		this.simpleObject = false;
+		this.tempNoInteractions = false;
+		this.tempNoMeleeHits = false;
+		this.notRealObject = false;
+		this.bulletsCanPass = false;
+		this.meleeCanPass = false;
+		this.blocksView = false;
+		this.hazardType = string.Empty;
+		this.bulletType = bulletStatus.None;
+		this.observeDistance = 0f;
+		this.observeLocation = Vector3.zero;
+		this.timer = -1f;
+		this.important = false;
+		this.chestReal = false;
+		this.aimAtAngle = 0f;
+		this.aimAtDistance = 0f;
+		this.spawnChanceSpecial = false;
+		this.dontSpawn = false;
+		this.burnt = false;
+		this.hardToSeeFromDistance = 1f;
+		this.makeObjectsHaveColliders = false;
+		this.hasInteracted = false;
+		this.rogueVisionInvisible = false;
+		this.rogueVisionSeen = false;
+		this.lowInteractionPriority = false;
+		this.ambientAudio = string.Empty;
+		this.specialCaseAmbient = false;
+		this.curPosition = Vector2.zero;
+		this.hasDanger = false;
+		this.dangerWasEnabled = false;
+		this.hasTalkText = false;
+		this.hackingToolUsed = false;
+		this.hasStatusText = 0;
+		this.nonLethal = false;
+		this.buttonsHaveTooltips = false;
+		this.lightAlpha = 0;
+		this.extraVar = 0;
+		this.questTrigger = 0;
+		this.audioObject = null;
+		this.damagedAmount = 0;
+		this.tickEndDamage = 0;
+		this.tickEndDamageFromClient = false;
+		this.damageThisTick = 0;
+		this.tickEndObject = null;
+		this.tickEndBullet = null;
+		this.tickEndRotation = Quaternion.identity;
+		this.shotgunHitsThisTick = false;
+		this.recentlyKnockedBack = 0f;
+		this.onCamera = false;
+		this.wasOnCamera = false;
+		this.tempRun = false;
+		this.potentialQuestTypes = new List<string>();
+		this.noMoreObjectActions = false;
+		this.removingObjectRealLate = false;
+		this.operatingAgent = null;
+		this.operatingItem = null;
+		this.operatingBarType = string.Empty;
+		this.firstTicks = 0;
+		this.justFinishedOperating = false;
+		this.timeCountdownClock = 0;
+		this.tickEndShakes = false;
+	}
+
 	protected virtual void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -380,7 +503,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		try
 		{
-			if (base.CompareTag("ObjectReal") && base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>() != null)
+			if (base.CompareTag("ObjectReal") && base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>() != null && this.spr == null)
 			{
 				this.spr = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 			}
@@ -399,6 +522,20 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		catch
 		{
+		}
+	}
+
+	public virtual void RecycleAwake()
+	{
+		this.UID = this.gc.playfieldObjectCount++;
+		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
+		{
+			this.gc.playfieldObjectDic.Add(this.UID, this);
+		}
+		this.Networkfunctional = true;
+		if (!this.gc.serverPlayer && this.gc.loadComplete)
+		{
+			this.gc.playerAgent.glowDirty = true;
 		}
 	}
 
@@ -2128,7 +2265,13 @@ public class PlayfieldObject : NetworkBehaviour
 				if (component3.isPlayer != 0)
 				{
 					this.gc.playerAgentList.Remove(component3);
-					this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(component3);
+					try
+					{
+						this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(component3);
+					}
+					catch
+					{
+					}
 				}
 				this.gc.minimap.SetPlayerMarkerInactive(component3.playerColor);
 				this.gc.minimapBig.SetPlayerMarkerInactive(component3.playerColor);
