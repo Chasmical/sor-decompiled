@@ -781,7 +781,7 @@ public class SpawnerMain : MonoBehaviour
 
 	public Bullet SpawnBullet(Vector3 bulletPos, bulletStatus bulletType, PlayfieldObject myPlayfieldObject, int bulletNetID)
 	{
-		Bullet bullet;
+		Bullet bullet = null;
 		switch (bulletType)
 		{
 		case bulletStatus.Normal:
@@ -855,7 +855,19 @@ public class SpawnerMain : MonoBehaviour
 		bullet.SetupBullet();
 		if (bulletType == bulletStatus.Fire)
 		{
-			GameObject gameObject = bullet.tr.Find("P_Flamethrower").gameObject;
+			GameObject gameObject = null;
+			try
+			{
+				gameObject = bullet.tr.Find("P_Flamethrower").gameObject;
+				gameObject.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				gameObject = bullet.particles;
+				gameObject.transform.SetParent(bullet.tr);
+				gameObject.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+				gameObject.transform.localEulerAngles = Vector3.zero;
+			}
 			if (flag)
 			{
 				float x = agent.spr.transform.localScale.x;
@@ -873,11 +885,26 @@ public class SpawnerMain : MonoBehaviour
 			bullet.FloorChecks();
 			ParticleEffect component = bullet.particles.GetComponent<ParticleEffect>();
 			component.hasAttachedToObject = true;
-			component.attachedToObject = bullet.tr;
+			component.attachedToObject = bullet;
+			component.attachedToObjectTr = bullet.tr;
+			component.ps.Play();
+			bullet.particleEffectGetsDeattached = true;
 		}
 		else if (bulletType == bulletStatus.Water)
 		{
-			GameObject gameObject2 = bullet.tr.Find("P_WaterSpray").gameObject;
+			GameObject gameObject2 = null;
+			try
+			{
+				gameObject2 = bullet.tr.Find("P_WaterSpray").gameObject;
+				gameObject2.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				gameObject2 = bullet.particles;
+				gameObject2.transform.SetParent(bullet.tr);
+				gameObject2.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+				gameObject2.transform.localEulerAngles = Vector3.zero;
+			}
 			if (agent != null)
 			{
 				float x2 = agent.spr.transform.localScale.x;
@@ -895,7 +922,10 @@ public class SpawnerMain : MonoBehaviour
 			bullet.FloorChecks();
 			ParticleEffect component2 = bullet.particles.GetComponent<ParticleEffect>();
 			component2.hasAttachedToObject = true;
-			component2.attachedToObject = bullet.tr;
+			component2.attachedToObject = bullet;
+			component2.attachedToObjectTr = bullet.tr;
+			component2.ps.Play();
+			bullet.particleEffectGetsDeattached = true;
 		}
 		else if (bulletType == bulletStatus.Fireball)
 		{
@@ -920,7 +950,19 @@ public class SpawnerMain : MonoBehaviour
 		}
 		else if (bulletType == bulletStatus.LeafBlower)
 		{
-			GameObject gameObject4 = bullet.tr.Find("P_LeafBlower").gameObject;
+			GameObject gameObject4 = null;
+			try
+			{
+				gameObject4 = bullet.tr.Find("P_LeafBlower").gameObject;
+				gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+			}
+			catch
+			{
+				gameObject4 = bullet.particles;
+				gameObject4.transform.SetParent(bullet.tr);
+				gameObject4.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+				gameObject4.transform.localEulerAngles = Vector3.zero;
+			}
 			if (agent != null)
 			{
 				float x4 = agent.spr.transform.localScale.x;
@@ -940,7 +982,10 @@ public class SpawnerMain : MonoBehaviour
 			bullet.particles = gameObject4;
 			ParticleEffect component3 = bullet.particles.GetComponent<ParticleEffect>();
 			component3.hasAttachedToObject = true;
-			component3.attachedToObject = bullet.tr;
+			component3.attachedToObject = bullet;
+			component3.attachedToObjectTr = bullet.tr;
+			component3.ps.Play();
+			bullet.particleEffectGetsDeattached = true;
 		}
 		else if (bulletType == bulletStatus.GhostBlaster)
 		{
@@ -957,7 +1002,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		else
 		{
-			GameObject gameObject6;
+			GameObject gameObject6 = null;
 			if (bulletType == bulletStatus.Tranquilizer)
 			{
 				gameObject6 = this.SpawnParticleEffect("BulletTrailTranquilizer", bulletPos, bullet.tr.eulerAngles.z);
@@ -1004,19 +1049,40 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else
 			{
-				gameObject6 = bullet.tr.Find("P_BulletTrail").gameObject;
+				try
+				{
+					gameObject6 = bullet.tr.Find("P_BulletTrail").gameObject;
+					gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+				}
+				catch
+				{
+					gameObject6 = bullet.particles;
+					gameObject6.transform.SetParent(bullet.tr);
+					gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+					gameObject6.transform.localEulerAngles = Vector3.zero;
+				}
 			}
 			if (bulletType != bulletStatus.Normal && bulletType != bulletStatus.Shotgun)
 			{
 				gameObject6.transform.SetParent(bullet.tr);
 				gameObject6.transform.localPosition = new Vector3(0f, -0.32f, 0f);
+				bullet.particles = gameObject6;
+				ParticleEffect component4 = bullet.particles.GetComponent<ParticleEffect>();
+				component4.hasAttachedToObject = true;
+				component4.attachedToObject = bullet;
+				component4.attachedToObjectTr = bullet.tr;
+				component4.ps.Play();
+				bullet.particleEffectGetsDeattached = true;
 			}
 			else
 			{
 				bullet.particles = gameObject6;
-				ParticleEffect component4 = bullet.particles.GetComponent<ParticleEffect>();
-				component4.hasAttachedToObject = true;
-				component4.attachedToObject = bullet.tr;
+				ParticleEffect component5 = bullet.particles.GetComponent<ParticleEffect>();
+				component5.hasAttachedToObject = true;
+				component5.attachedToObject = bullet;
+				component5.attachedToObjectTr = bullet.tr;
+				component5.ps.Play();
+				bullet.particleEffectGetsDeattached = true;
 			}
 			if (agent != null)
 			{

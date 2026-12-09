@@ -784,34 +784,51 @@ public class InvDatabase : MonoBehaviour
 		{
 			num = this.gc.FindScenarioDifficulty(this.agent);
 		}
-		string text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
-		text = this.SwapWeaponTypes(text);
-		if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot")
+		InvItem invItem = null;
+		int num2 = 1;
+		if (this.agent.agentName == "Cop2")
 		{
-			text = "RocketLauncher";
+			num2 = 2;
 		}
-		if (text != "Empty" && text != string.Empty)
+		for (int i = 0; i < num2; i++)
 		{
-			InvItem invItem = this.AddItem(text, 1);
-			int num2;
-			if (invItem.itemType == "WeaponMelee" && base.CompareTag("Agent"))
+			invItem = null;
+			string text;
+			if (i == 0)
 			{
-				num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
-			}
-			else if (invItem.itemType == "WeaponProjectile" && base.CompareTag("Agent"))
-			{
-				float num3 = (float)int.Parse(this.rnd.RandomSelect("AgentProjectileBullets", "Others"));
-				float num4 = num3 / 10f;
-				num2 = (int)((float)invItem.initCountAI * num4);
+				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
 			}
 			else
 			{
-				num2 = invItem.initCount;
+				text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1, "AgentWeapons");
 			}
-			invItem.invItemCount = num2;
-			return invItem;
+			text = this.SwapWeaponTypes(text);
+			if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot")
+			{
+				text = "RocketLauncher";
+			}
+			if (text != "Empty" && text != string.Empty)
+			{
+				invItem = this.AddItem(text, 1);
+				int num3;
+				if (invItem.itemType == "WeaponMelee" && base.CompareTag("Agent"))
+				{
+					num3 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+				}
+				else if (invItem.itemType == "WeaponProjectile" && base.CompareTag("Agent"))
+				{
+					float num4 = (float)int.Parse(this.rnd.RandomSelect("AgentProjectileBullets", "Others"));
+					float num5 = num4 / 10f;
+					num3 = (int)((float)invItem.initCountAI * num5);
+				}
+				else
+				{
+					num3 = invItem.initCount;
+				}
+				invItem.invItemCount = num3;
+			}
 		}
-		return null;
+		return invItem;
 	}
 
 	public int FindMoneyAmt(bool afterQuestAssigned)
@@ -3462,7 +3479,7 @@ public class InvDatabase : MonoBehaviour
 
 	public IEnumerator ChooseAfterPickup(InvItem newItem)
 	{
-		if (this.agent != null && this.gc.sessionDataBig.autoEquipWeapons)
+		if (this.agent != null && (this.gc.sessionDataBig.autoEquipWeapons || this.agent.isPlayer == 0))
 		{
 			if (newItem.goesInToolbar && ((this.agent.isPlayer > 0 && this.agent.localPlayer) || this.agent.name == "DummyAgent"))
 			{

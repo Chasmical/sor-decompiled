@@ -1443,6 +1443,10 @@ public class Agent : PlayfieldObject
 					this.SetInvisible(true);
 					this.statusEffects.Disappear(true);
 				}
+				if (this.dead && !this.teleporting && !this.fellInHole)
+				{
+					this.bulletsCanPass = true;
+				}
 			}
 			if (this.disappeared && this.dead)
 			{

@@ -1580,8 +1580,7 @@ public class GameController : MonoBehaviour
 		this.worldSpaceGUI.agent = this.playerAgent;
 		if (this.coopMode || this.fourPlayerMode)
 		{
-			GameObject.Find("Player2GUI").transform.GetChild(1).gameObject.SetActive(true);
-			this.worldSpaceGUI2 = GameObject.Find("WorldSpaceGUI2").GetComponent<WorldSpaceGUI>();
+			this.worldSpaceGUI2.gameObject.SetActive(true);
 			this.playerAgent2.worldSpaceGUI = this.worldSpaceGUI2;
 			this.worldSpaceGUI2.agent = this.playerAgent2;
 			IEnumerator enumerator = this.worldSpaceGUI2.transform.GetEnumerator();
@@ -1607,8 +1606,7 @@ public class GameController : MonoBehaviour
 			}
 			if (this.fourPlayerMode)
 			{
-				GameObject.Find("Player3GUI").transform.GetChild(1).gameObject.SetActive(true);
-				this.worldSpaceGUI3 = GameObject.Find("WorldSpaceGUI3").GetComponent<WorldSpaceGUI>();
+				this.worldSpaceGUI3.gameObject.SetActive(true);
 				this.playerAgent3.worldSpaceGUI = this.worldSpaceGUI3;
 				this.worldSpaceGUI3.agent = this.playerAgent3;
 				IEnumerator enumerator2 = this.worldSpaceGUI3.transform.GetEnumerator();
@@ -1632,8 +1630,7 @@ public class GameController : MonoBehaviour
 						disposable2.Dispose();
 					}
 				}
-				GameObject.Find("Player4GUI").transform.GetChild(1).gameObject.SetActive(true);
-				this.worldSpaceGUI4 = GameObject.Find("WorldSpaceGUI4").GetComponent<WorldSpaceGUI>();
+				this.worldSpaceGUI4.gameObject.SetActive(true);
 				this.playerAgent4.worldSpaceGUI = this.worldSpaceGUI4;
 				this.worldSpaceGUI4.agent = this.playerAgent4;
 				IEnumerator enumerator3 = this.worldSpaceGUI4.transform.GetEnumerator();
@@ -1684,8 +1681,7 @@ public class GameController : MonoBehaviour
 		this.nonClickableGUI.agent = this.playerAgent;
 		if (this.coopMode || this.fourPlayerMode)
 		{
-			GameObject.Find("Player2GUI").transform.GetChild(2).gameObject.SetActive(true);
-			this.nonClickableGUI2 = GameObject.Find("NonClickableGUI2").GetComponent<NonClickableGUI>();
+			this.nonClickableGUI2.gameObject.SetActive(true);
 			this.nonClickableGUI2.agent = this.playerAgent2;
 			IEnumerator enumerator4 = this.nonClickableGUI2.transform.GetEnumerator();
 			try
@@ -1710,8 +1706,7 @@ public class GameController : MonoBehaviour
 			}
 			if (this.fourPlayerMode)
 			{
-				GameObject.Find("Player3GUI").transform.GetChild(2).gameObject.SetActive(true);
-				this.nonClickableGUI3 = GameObject.Find("NonClickableGUI3").GetComponent<NonClickableGUI>();
+				this.nonClickableGUI3.gameObject.SetActive(true);
 				this.nonClickableGUI3.agent = this.playerAgent3;
 				IEnumerator enumerator5 = this.nonClickableGUI3.transform.GetEnumerator();
 				try
@@ -1734,8 +1729,7 @@ public class GameController : MonoBehaviour
 						disposable5.Dispose();
 					}
 				}
-				GameObject.Find("Player4GUI").transform.GetChild(2).gameObject.SetActive(true);
-				this.nonClickableGUI4 = GameObject.Find("NonClickableGUI4").GetComponent<NonClickableGUI>();
+				this.nonClickableGUI4.gameObject.SetActive(true);
 				this.nonClickableGUI4.agent = this.playerAgent4;
 				IEnumerator enumerator6 = this.nonClickableGUI4.transform.GetEnumerator();
 				try
@@ -1786,7 +1780,7 @@ public class GameController : MonoBehaviour
 		this.mainGUI.agent = this.playerAgent;
 		if (this.coopMode || this.fourPlayerMode)
 		{
-			GameObject.Find("Player2GUI").transform.GetChild(0).gameObject.SetActive(true);
+			this.mainGUI.gameObject.SetActive(true);
 			this.mainGUI2 = GameObject.Find("MainGUI2").GetComponent<MainGUI>();
 			this.mainGUI2.agent = this.playerAgent2;
 			this.playerAgent2.mainGUI = this.mainGUI2;
@@ -1813,8 +1807,7 @@ public class GameController : MonoBehaviour
 			}
 			if (this.fourPlayerMode)
 			{
-				GameObject.Find("Player3GUI").transform.GetChild(0).gameObject.SetActive(true);
-				this.mainGUI3 = GameObject.Find("MainGUI3").GetComponent<MainGUI>();
+				this.mainGUI3.gameObject.SetActive(true);
 				this.mainGUI3.agent = this.playerAgent3;
 				this.playerAgent3.mainGUI = this.mainGUI3;
 				IEnumerator enumerator8 = this.mainGUI3.transform.GetEnumerator();
@@ -1838,8 +1831,7 @@ public class GameController : MonoBehaviour
 						disposable8.Dispose();
 					}
 				}
-				GameObject.Find("Player4GUI").transform.GetChild(0).gameObject.SetActive(true);
-				this.mainGUI4 = GameObject.Find("MainGUI4").GetComponent<MainGUI>();
+				this.mainGUI4.gameObject.SetActive(true);
 				this.mainGUI4.agent = this.playerAgent4;
 				this.playerAgent4.mainGUI = this.mainGUI4;
 				IEnumerator enumerator9 = this.mainGUI4.transform.GetEnumerator();
@@ -1916,50 +1908,80 @@ public class GameController : MonoBehaviour
 			{
 				this.SetFont(text3);
 			}
-			array = GameObject.Find("Player2GUI").transform.GetComponentsInChildren<Text>(true);
+			array = this.mainGUI2.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text4 in array)
 			{
 				this.SetFont(text4);
 			}
-			array = GameObject.Find("Player3GUI").transform.GetComponentsInChildren<Text>(true);
+			array = this.worldSpaceGUI2.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text5 in array)
 			{
 				this.SetFont(text5);
 			}
-			array = GameObject.Find("Player4GUI").transform.GetComponentsInChildren<Text>(true);
+			array = this.nonClickableGUI2.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text6 in array)
 			{
 				this.SetFont(text6);
 			}
-			array = GameObject.Find("WorldSpaceGUIZoom").transform.GetComponentsInChildren<Text>(true);
+			array = this.mainGUI3.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text7 in array)
 			{
 				this.SetFont(text7);
 			}
-			array = this.worldSpaceGUIP1Tr.GetComponentsInChildren<Text>(true);
+			array = this.worldSpaceGUI3.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text8 in array)
 			{
 				this.SetFont(text8);
 			}
-			array = this.worldSpaceGUIP2Tr.GetComponentsInChildren<Text>(true);
+			array = this.nonClickableGUI3.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text9 in array)
 			{
 				this.SetFont(text9);
 			}
-			array = this.worldSpaceGUIP3Tr.GetComponentsInChildren<Text>(true);
+			array = this.mainGUI4.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text10 in array)
 			{
 				this.SetFont(text10);
 			}
-			array = this.worldSpaceGUIP4Tr.GetComponentsInChildren<Text>(true);
+			array = this.worldSpaceGUI4.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text11 in array)
 			{
 				this.SetFont(text11);
 			}
-			array = this.worldSpaceGUIAltTr.GetComponentsInChildren<Text>(true);
+			array = this.nonClickableGUI4.transform.GetComponentsInChildren<Text>(true);
 			foreach (Text text12 in array)
 			{
 				this.SetFont(text12);
+			}
+			array = GameObject.Find("WorldSpaceGUIZoom").transform.GetComponentsInChildren<Text>(true);
+			foreach (Text text13 in array)
+			{
+				this.SetFont(text13);
+			}
+			array = this.worldSpaceGUIP1Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text14 in array)
+			{
+				this.SetFont(text14);
+			}
+			array = this.worldSpaceGUIP2Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text15 in array)
+			{
+				this.SetFont(text15);
+			}
+			array = this.worldSpaceGUIP3Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text16 in array)
+			{
+				this.SetFont(text16);
+			}
+			array = this.worldSpaceGUIP4Tr.GetComponentsInChildren<Text>(true);
+			foreach (Text text17 in array)
+			{
+				this.SetFont(text17);
+			}
+			array = this.worldSpaceGUIAltTr.GetComponentsInChildren<Text>(true);
+			foreach (Text text18 in array)
+			{
+				this.SetFont(text18);
 			}
 		}
 	}

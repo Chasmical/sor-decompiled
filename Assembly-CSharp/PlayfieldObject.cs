@@ -116,6 +116,12 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public NetworkTransformMod networkTransformMod;
 
+	public ParticleEffect particleEffect;
+
+	public bool particleEffectGetsDeattached;
+
+	public bool particleEffectAttached;
+
 	public GameController gc;
 
 	public GameResources gr;
@@ -1826,7 +1832,7 @@ public class PlayfieldObject : NetworkBehaviour
 		else if (base.CompareTag("Bullet"))
 		{
 			Bullet bullet = (Bullet)this;
-			if (bullet.bulletType != bulletStatus.Normal && bullet.bulletType != bulletStatus.Shotgun && bullet.bulletType != bulletStatus.Fire && bullet.bulletType != bulletStatus.Water && bullet.bulletType != bulletStatus.LeafBlower)
+			if (bullet.bulletType != bulletStatus.Normal && bullet.bulletType != bulletStatus.Shotgun && !bullet.particleEffectGetsDeattached)
 			{
 				try
 				{

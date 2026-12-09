@@ -21,6 +21,7 @@ public class PoliceBox : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		base.NetworkfireProof = true;
+		base.NetworkcantMakeFollowersAttack = true;
 	}
 
 	protected override void Start()

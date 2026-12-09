@@ -81,6 +81,8 @@ public class Bullet : PlayfieldObject
 
 	private tk2dSprite bulletSprite;
 
+	private MeshRenderer meshRenderer;
+
 	private Transform bulletSpriteTr;
 
 	private RaycastHit2D[] hitsAlloc;
@@ -137,6 +139,7 @@ public class Bullet : PlayfieldObject
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletSpriteTr = this.bulletSprite.transform;
+		this.meshRenderer = this.bulletSprite.GetComponent<MeshRenderer>();
 		this.bulletHitboxScript = this.bulletSprite.GetComponent<BulletHitbox>();
 		this.bulletCollider = this.tr.Find("BulletCollider").GetComponent<BulletCollider>();
 		this.bulletHitboxColliderReal = this.bulletHitboxScript.GetComponent<CircleCollider2D>();
@@ -574,10 +577,12 @@ public class Bullet : PlayfieldObject
 		switch (this.bulletType)
 		{
 		case bulletStatus.Normal:
+			this.meshRenderer.enabled = true;
 			this.damage = 5;
 			this.speed = 17;
 			break;
 		case bulletStatus.Shotgun:
+			this.meshRenderer.enabled = true;
 			this.damage = 5;
 			this.speed = 17;
 			break;
@@ -613,31 +618,37 @@ public class Bullet : PlayfieldObject
 			break;
 		case bulletStatus.Rocket:
 			this.bulletSprite.SetSprite(this.rocketSpriteID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 10;
 			break;
 		case bulletStatus.Tranquilizer:
 			this.bulletSprite.SetSprite(this.tranquilizerSpriteID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case bulletStatus.Taser:
 			this.bulletSprite.SetSprite(this.taserBulletID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case bulletStatus.Dart:
 			this.bulletSprite.SetSprite(this.tranquilizerSpriteID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 17;
 			break;
 		case bulletStatus.Shrink:
 			this.bulletSprite.SetSprite(this.shrinkerID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 10;
 			break;
 		case bulletStatus.FreezeRay:
 			this.bulletSprite.SetSprite(this.shrinkerID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 10;
 			break;
@@ -662,6 +673,7 @@ public class Bullet : PlayfieldObject
 			break;
 		case bulletStatus.WaterPistol:
 			this.bulletSprite.SetSprite(this.tranquilizerSpriteID);
+			this.meshRenderer.enabled = true;
 			this.damage = 0;
 			this.speed = 17;
 			break;
@@ -671,6 +683,7 @@ public class Bullet : PlayfieldObject
 			break;
 		case bulletStatus.ZombieSpit:
 			this.bulletSprite.SetSprite(this.zombieSpitID);
+			this.meshRenderer.enabled = true;
 			this.damage = 10;
 			this.speed = 17;
 			break;
@@ -991,7 +1004,7 @@ public class Bullet : PlayfieldObject
 		this.destroying = true;
 		if (this.gc.activePooling)
 		{
-			this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+			this.meshRenderer.enabled = false;
 			this.bulletHitboxColliderReal.enabled = false;
 			this.bulletColliderReal.enabled = false;
 		}
@@ -1054,7 +1067,7 @@ public class Bullet : PlayfieldObject
 			this.particles.transform.SetParent(this.gc.particleEffectsNest.transform);
 			this.particles.transform.localScale = new Vector3(num, num, num);
 		}
-		this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+		this.meshRenderer.enabled = false;
 		try
 		{
 			this.tr.Find("LightTemp(Clone)").gameObject.Recycle();

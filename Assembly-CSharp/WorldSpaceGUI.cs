@@ -231,15 +231,15 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 			if (this.agent == this.gc.playerAgent2)
 			{
-				this.agent.mainGUI = GameObject.Find("Player2GUI").transform.GetChild(0).GetComponent<MainGUI>();
+				this.agent.mainGUI = this.gc.mainGUI2;
 			}
 			if (this.agent == this.gc.playerAgent3)
 			{
-				this.agent.mainGUI = GameObject.Find("Player3GUI").transform.GetChild(0).GetComponent<MainGUI>();
+				this.agent.mainGUI = this.gc.mainGUI3;
 			}
 			if (this.agent == this.gc.playerAgent4)
 			{
-				this.agent.mainGUI = GameObject.Find("Player4GUI").transform.GetChild(0).GetComponent<MainGUI>();
+				this.agent.mainGUI = this.gc.mainGUI4;
 			}
 			if (this.agent == this.gc.playerAgent2)
 			{

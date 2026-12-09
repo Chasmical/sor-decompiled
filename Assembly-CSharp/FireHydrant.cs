@@ -46,6 +46,7 @@ public class FireHydrant : ObjectReal
 	{
 		base.Start();
 		this.originalPosition = this.tr.position;
+		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 	}
 
 	public void SetupDangerStart()
@@ -545,7 +546,7 @@ public class FireHydrant : ObjectReal
 		{
 			this.timeSinceLastBullet -= Time.deltaTime;
 			this.timeSinceLastPathChange -= Time.deltaTime;
-			if (this.timeSinceLastBullet <= 0f)
+			if (this.timeSinceLastBullet <= 0f && this.activeObject)
 			{
 				this.timeSinceLastBullet = 0.05f;
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Water, this);

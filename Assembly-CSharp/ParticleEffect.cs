@@ -7,16 +7,19 @@ public class ParticleEffect : MonoBehaviour
 
 	public Transform tr;
 
-	private ParticleSystem ps;
+	public ParticleSystem ps;
 
 	public bool hasAttachedToObject;
 
-	public Transform attachedToObject;
+	public PlayfieldObject attachedToObject;
+
+	public Transform attachedToObjectTr;
 
 	private void Awake()
 	{
 		this.go = base.gameObject;
 		this.tr = base.transform;
+		this.ps = base.GetComponent<ParticleSystem>();
 	}
 
 	private void OnEnable()
@@ -29,7 +32,6 @@ public class ParticleEffect : MonoBehaviour
 
 	private void Start()
 	{
-		this.ps = base.GetComponent<ParticleSystem>();
 	}
 
 	private void Update()
@@ -40,8 +42,8 @@ public class ParticleEffect : MonoBehaviour
 			{
 				try
 				{
-					this.tr.SetParent(this.attachedToObject);
-					this.tr.localPosition = Vector3.zero;
+					this.tr.SetParent(this.attachedToObjectTr);
+					this.attachedToObject.particleEffectAttached = true;
 				}
 				catch
 				{

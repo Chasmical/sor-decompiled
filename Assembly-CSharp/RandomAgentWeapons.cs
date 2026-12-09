@@ -139,7 +139,7 @@ public class RandomAgentWeapons
 		randomList = component.CreateRandomList("CopWeapon5", "AgentWeapons", string.Empty);
 		component.CreateRandomElement(randomList, "Pistol", 8);
 		randomList = component.CreateRandomList("Cop2Weapon1", "AgentWeapons", string.Empty);
-		component.CreateRandomElement(randomList, "Pistol", 8);
+		component.CreateRandomElement(randomList, "PoliceBaton", 8);
 		randomList = component.CreateRandomList("Cop2Weapon2", "AgentWeapons", string.Empty);
 		component.CreateRandomElement(randomList, "Pistol", 8);
 		randomList = component.CreateRandomList("Cop2Weapon3", "AgentWeapons", string.Empty);

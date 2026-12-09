@@ -492,7 +492,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (!this.agent.resurrect)
 			{
-				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0)
+				if (!this.agent.zombified && this.agent.zombieWhenDead && this.agent.isPlayer == 0 && !this.agent.inhuman)
 				{
 					if (this.agent.justHitByAgent2 != null && this.agent.justHitByAgent2.zombified)
 					{

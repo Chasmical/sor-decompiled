@@ -944,7 +944,6 @@ public class ObjectSprite : MonoBehaviour
 		}
 		else
 		{
-			this.didSetRendererOffInitial = true;
 			if (!this.agentColorDirtyInitial)
 			{
 				this.agentColorDirty = false;
@@ -982,23 +981,23 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_0419;
+						goto IL_0412;
 					case "Arm1":
 						tk2dSprite.color = this.agentHitbox.skinColor;
-						goto IL_0419;
+						goto IL_0412;
 					case "Arm2":
 						tk2dSprite.color = this.agentHitbox.skinColor;
-						goto IL_0419;
+						goto IL_0412;
 					case "Hair":
 						tk2dSprite.color = this.agentHitbox.hairColor;
 						if (this.agent.zombified && this.agent.agentOriginalName == "Gorilla")
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_0419;
+						goto IL_0412;
 					case "FacialHair":
 						tk2dSprite.color = this.agentHitbox.facialHairColor;
-						goto IL_0419;
+						goto IL_0412;
 					case "Body":
 						if (this.agent.shirtless)
 						{
@@ -1008,7 +1007,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.bodyColor;
 						}
-						goto IL_0419;
+						goto IL_0412;
 					case "Leg1":
 						if (this.agent.pantsless)
 						{
@@ -1018,7 +1017,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_0419;
+						goto IL_0412;
 					case "Leg2":
 						if (this.agent.pantsless)
 						{
@@ -1028,14 +1027,14 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_0419;
+						goto IL_0412;
 					case "Eyes":
 						tk2dSprite.color = this.agentHitbox.eyesColor;
-						goto IL_0419;
+						goto IL_0412;
 					}
 					tk2dSprite.color = this.playFieldObject.gc.normalColor;
 				}
-				IL_0419:
+				IL_0412:
 				agentSpriteRendererListH[j].enabled = false;
 				this.agentHitbox.agentSpriteRendererList[j].sharedMaterial = this.agentHitbox.offMaterials[j];
 				this.curShader[agentNum] = "Off";
@@ -1103,6 +1102,10 @@ public class ObjectSprite : MonoBehaviour
 				this.agent.gun.arm1Sprite.color = new Color(this.agent.gun.arm1Sprite.color.r, this.agent.gun.arm1Sprite.color.g, this.agent.gun.arm1Sprite.color.b, num3);
 				this.agent.gun.arm2Sprite.color = new Color(this.agent.gun.arm2Sprite.color.r, this.agent.gun.arm2Sprite.color.g, this.agent.gun.arm2Sprite.color.b, num3);
 				this.agent.gun.gunSprite.color = new Color(this.agent.gun.gunSprite.color.r, this.agent.gun.gunSprite.color.g, this.agent.gun.gunSprite.color.b, num3);
+			}
+			if (!this.didSetRendererOffInitial && this.agentHitbox.head.color != AgentHitbox.initialColor)
+			{
+				this.didSetRendererOffInitial = true;
 			}
 		}
 	}

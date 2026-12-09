@@ -1216,7 +1216,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.agent.objectMult.CallCmdOpenQuestSheet();
 		}
-		this.invInterface.DirtySlots();
+		this.gc.mainGUI.invInterface.DirtySlots();
 	}
 
 	public void HeldExtraInfo()

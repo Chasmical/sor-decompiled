@@ -1792,6 +1792,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				this.SortItems();
 			}
+			if (this.curItemList.Count == 0)
+			{
+				return;
+			}
 			if (this.curItemList[this.slotNumber].invItemName != null)
 			{
 				this.item = this.curItemList[this.slotNumber];
