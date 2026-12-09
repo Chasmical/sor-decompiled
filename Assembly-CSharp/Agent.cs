@@ -1953,7 +1953,7 @@ public class Agent : PlayfieldObject
 		this.setupStats = true;
 		if (this.agentName != "Custom")
 		{
-			this.agentRealName = this.GetRealName(this.agentName);
+			this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
 		}
 		if (this.objectMult.firstCharacter == string.Empty || this.objectMult.firstCharacter == null)
 		{
@@ -2030,7 +2030,7 @@ public class Agent : PlayfieldObject
 						}
 					}
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
-					this.agentRealName = this.GetRealName(this.agentName);
+					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
 					if (!this.gc.fourPlayerMode || !this.gc.sessionDataBig.threePlayer || this.isPlayer != 4)
 					{
 						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Remove(this.agentName);
@@ -2355,7 +2355,14 @@ public class Agent : PlayfieldObject
 				{
 					this.SetDefaultGoal("Wander");
 				}
-				this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+				if (this.gc.chineseVersion)
+				{
+					this.agentHitboxScript.legsColor = new Color32(97, 18, 105, byte.MaxValue);
+				}
+				else
+				{
+					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+				}
 			}
 			else if (this.agentName == "Cop2")
 			{
@@ -2375,7 +2382,14 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("PoliceBaton", 0);
 				this.inventory.AddItemPlayerStart("Pistol", 0);
 				this.inventory.startingHeadPiece = "Cop2Hat";
-				this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+				if (this.gc.chineseVersion)
+				{
+					this.agentHitboxScript.legsColor = new Color32(97, 18, 105, byte.MaxValue);
+				}
+				else
+				{
+					this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
+				}
 			}
 			else if (this.agentName == "Doctor")
 			{
@@ -3520,19 +3534,6 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
-	public string GetRealName(string myAgentName)
-	{
-		if (!this.gc.chineseVersion)
-		{
-			return this.gc.nameDB.GetName(myAgentName, "Agent");
-		}
-		if (myAgentName == "Slave" || myAgentName == "FormerSlave" || myAgentName == "Slavemaster" || myAgentName == "Cop" || myAgentName == "Cop2" || myAgentName == "Cannibal" || myAgentName == "Zombie" || myAgentName == "Gangbanger" || myAgentName == "GangbangerB" || myAgentName == "Thief")
-		{
-			return this.gc.nameDB.GetName(myAgentName + "_Chinese", "Agent");
-		}
-		return this.gc.nameDB.GetName(myAgentName, "Agent");
-	}
-
 	public void SetDefaultGoal(string myGoal)
 	{
 		this.defaultGoal = myGoal;
@@ -4501,7 +4502,7 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (!flag4 && flag3)
+		if (!flag4 && flag3 && flag2)
 		{
 			text = this.gc.nameDB.GetName(this.agentName + "_NonEnglish", "Dialogue");
 			text2 = text;

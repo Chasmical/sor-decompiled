@@ -99,14 +99,17 @@ public class Unlocks : MonoBehaviour
 				if (unlock.unlockName == unlockName && unlock.unlockType == unlockType && !unlock.unlocked)
 				{
 					unlock.unlocked = true;
-					if (unlock.unlockType == "Agent" || unlock.unlockType == "Challenge" || unlock.unlockType == "Floor")
+					if ((unlock.unlockType == "Agent" || unlock.unlockType == "Challenge" || unlock.unlockType == "Floor") && this.gc.loadComplete)
 					{
 						this.gc.mainGUI.questNotification.addTimeForNotifications++;
 						base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock(unlock.unlockType, unlock.unlockName));
 					}
 					if (unlock.unlockType == "Agent")
 					{
-						this.gc.mainGUI.characterSelectScript.UnlockAgent(unlockName);
+						if (this.gc.loadComplete)
+						{
+							this.gc.mainGUI.characterSelectScript.UnlockAgent(unlockName);
+						}
 						this.DoUnlockProgress("NewCharacterEveryLevel", "Challenge", 1);
 						this.gc.sessionDataBig.ResetCharSelect();
 					}
@@ -312,6 +315,7 @@ public class Unlocks : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 19");
 		this.buildsToBeCleared.Add("Free 28");
 		this.buildsToBeCleared.Add("Free 31");
+		this.buildsToBeCleared.Add("Free 36");
 		this.resetCertainAbilities.Add("Alpha 29");
 		this.resetCertainAbilities.Add("Alpha 29b");
 		this.resetCertainAbilities.Add("Alpha 29c");
@@ -748,10 +752,13 @@ public class Unlocks : MonoBehaviour
 		unlock3 = new Unlock("ZombieSpit", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Zombie");
-		Unlock unlock5 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
+		Unlock unlock5 = new Unlock("MoreKnockingThroughWalls", "Trait", true, 0, 0, num11);
 		Unlock unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("MoreKnockingThroughWalls", "Trait", true, 0, 0, num11);
-		unlock6 = this.AddUnlock(unlock5);
+		if (!this.gc.chineseVersion)
+		{
+			unlock5 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
+			unlock6 = this.AddUnlock(unlock5);
+		}
 		unlock5 = new Unlock("DontHitAligned", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("DontHitOwnKind", "Trait", false, num2, 0, num12);

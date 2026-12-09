@@ -1909,17 +1909,6 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.dummyAgent.customCharacterData.characterDescription;
 			}
-			else if (this.gc.chineseVersion)
-			{
-				if (this.dummyAgent.agentName == "Slave" || this.dummyAgent.agentName == "FormerSlave" || this.dummyAgent.agentName == "Slavemaster" || this.dummyAgent.agentName == "Cop" || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "Cannibal" || this.dummyAgent.agentName == "Zombie" || this.dummyAgent.agentName == "Gangbanger" || this.dummyAgent.agentName == "GangbangerB" || this.dummyAgent.agentName == "Thief")
-				{
-					this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_Chinese", "Description") + "\n";
-				}
-				else
-				{
-					this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
-				}
-			}
 			else
 			{
 				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";

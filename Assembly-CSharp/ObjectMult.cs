@@ -8694,7 +8694,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			characterName = this.firstCharacter;
 		}
-		this.agent.agentRealName = this.agent.GetRealName(characterName);
+		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
 		if (this.agent.agentRealName.Contains("E_"))
 		{
 			this.agent.agentRealName = characterName;
@@ -8718,7 +8718,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		else
 		{
-			this.agent.agentRealName = this.agent.GetRealName(characterName);
+			this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
 		}
 		this.agent.customCharacterData = new SaveCharacterData();
 		this.agent.customCharacterData.characterName = realName;

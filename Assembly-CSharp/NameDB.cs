@@ -225,6 +225,10 @@ public class NameDB : MonoBehaviour
 						case "english":
 							return this.GetRowAgent(myName)._English;
 						case "schinese":
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyAgent(myName);
+							}
 							text = this.GetRowAgent(myName)._Chinese;
 							break;
 						case "german":
@@ -255,7 +259,7 @@ public class NameDB : MonoBehaviour
 					catch
 					{
 					}
-					goto IL_0ED1;
+					goto IL_0F67;
 				case 1:
 					try
 					{
@@ -270,6 +274,10 @@ public class NameDB : MonoBehaviour
 						case "english":
 							return this.GetRowItem(myName)._English;
 						case "schinese":
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyItem(myName);
+							}
 							text3 = this.GetRowItem(myName)._Chinese;
 							break;
 						case "german":
@@ -300,7 +308,7 @@ public class NameDB : MonoBehaviour
 					catch
 					{
 					}
-					goto IL_0ED1;
+					goto IL_0F67;
 				case 2:
 					try
 					{
@@ -315,6 +323,10 @@ public class NameDB : MonoBehaviour
 						case "english":
 							return this.GetRowObject(myName)._English;
 						case "schinese":
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyObject(myName);
+							}
 							text5 = this.GetRowObject(myName)._Chinese;
 							break;
 						case "german":
@@ -345,7 +357,7 @@ public class NameDB : MonoBehaviour
 					catch
 					{
 					}
-					goto IL_0ED1;
+					goto IL_0F67;
 				case 3:
 					try
 					{
@@ -360,6 +372,10 @@ public class NameDB : MonoBehaviour
 						case "english":
 							return this.GetRowStatusEffect(myName)._English;
 						case "schinese":
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyStatusEffect(myName);
+							}
 							text7 = this.GetRowStatusEffect(myName)._Chinese;
 							break;
 						case "german":
@@ -390,7 +406,7 @@ public class NameDB : MonoBehaviour
 					catch
 					{
 					}
-					goto IL_0ED1;
+					goto IL_0F67;
 				case 4:
 					try
 					{
@@ -405,6 +421,10 @@ public class NameDB : MonoBehaviour
 						case "english":
 							return this.GetRowInterface(myName)._English;
 						case "schinese":
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyInterface(myName);
+							}
 							text9 = this.GetRowInterface(myName)._Chinese;
 							break;
 						case "german":
@@ -435,7 +455,7 @@ public class NameDB : MonoBehaviour
 					catch
 					{
 					}
-					goto IL_0ED1;
+					goto IL_0F67;
 				case 5:
 					try
 					{
@@ -528,11 +548,11 @@ public class NameDB : MonoBehaviour
 					catch
 					{
 					}
-					goto IL_0ED1;
+					goto IL_0F67;
 				case 8:
-					goto IL_0ECC;
+					goto IL_0F62;
 				default:
-					goto IL_0ECC;
+					goto IL_0F62;
 				}
 				try
 				{
@@ -547,6 +567,10 @@ public class NameDB : MonoBehaviour
 					case "english":
 						return this.GetRowDescription(myName)._English;
 					case "schinese":
+						if (this.gc.chineseVersion)
+						{
+							myName = this.ChineseOnlyDescription(myName);
+						}
 						text15 = this.GetRowDescription(myName)._Chinese;
 						break;
 					case "german":
@@ -579,8 +603,62 @@ public class NameDB : MonoBehaviour
 				}
 			}
 		}
-		IL_0ECC:
-		IL_0ED1:
+		IL_0F62:
+		IL_0F67:
 		return "E_" + myName;
+	}
+
+	public string ChineseOnlyAgent(string myName)
+	{
+		if (myName == "Slave" || myName == "FormerSlave" || myName == "Slavemaster" || myName == "Cop" || myName == "Cop2" || myName == "Cannibal" || myName == "Zombie" || myName == "Gangbanger" || myName == "GangbangerB" || myName == "DrugDealer")
+		{
+			return myName + "_Chinese";
+		}
+		return myName;
+	}
+
+	public string ChineseOnlyObject(string myName)
+	{
+		if (myName == "PoliceBox" || myName == "DrugDen" || myName == "PoliceStation" || myName == "Prison")
+		{
+			return myName + "_Chinese";
+		}
+		return myName;
+	}
+
+	public string ChineseOnlyItem(string myName)
+	{
+		if (myName == "PoliceBaton" || myName == "SlaveHelmet" || myName == "SlaveHelmetRemote" || myName == "Cocaine" || myName == "Cigarettes" || myName == "Syringe" || myName == "Steroids" || myName == "CigaretteLighter" || myName == "Cannibalize" || myName == "Enslave" || myName == "ZombieSpit")
+		{
+			return myName + "_Chinese";
+		}
+		return myName;
+	}
+
+	public string ChineseOnlyStatusEffect(string myName)
+	{
+		if (myName == "FleshFeast" || myName == "Zombify" || myName == "Bloodlust" || myName == "Addict" || myName == "Withdrawal" || myName == "Nicotine" || myName == "AboveTheLaw" || myName == "CannibalizeRestoresHealth")
+		{
+			return myName + "_Chinese";
+		}
+		return myName;
+	}
+
+	public string ChineseOnlyInterface(string myName)
+	{
+		if (myName == "LevelFeelingZombies_Name")
+		{
+			return myName + "_Chinese";
+		}
+		return myName;
+	}
+
+	public string ChineseOnlyDescription(string myName)
+	{
+		if (myName == "Slavemaster" || myName == "Cop" || myName == "Cannibal" || myName == "Zombie" || myName == "Gangbanger" || myName == "GangbangerB" || myName == "Businessman" || myName == "PoliceBaton" || myName == "Cocaine" || myName == "Steroids" || myName == "IdentifyWand" || myName == "Cannibalize" || myName == "Enslave" || myName == "ZombieSpit" || myName == "Zombify" || myName == "Addict" || myName == "Withdrawal" || myName == "Nicotine" || myName == "AboveTheLaw" || myName == "SlaveHelmet" || myName == "SlaveHelmetRemote" || myName == "LevelFeelingZombies1" || myName == "LevelFeelingZombies2" || myName == "FeelingGood" || myName == "CanBorrowMoney" || myName == "Handcuffs" || myName == "TheLaw")
+		{
+			return myName + "_Chinese";
+		}
+		return myName;
 	}
 }

@@ -2424,7 +2424,7 @@ public class LoadLevel : MonoBehaviour
 							num45++;
 						}
 						while ((vector13 == Vector2.zero || Vector2.Distance(vector13, this.gc.playerAgent.tr.position) < 5f) && num45 < 100);
-						if (vector13 != Vector2.zero)
+						if (vector13 != Vector2.zero && Vector2.Distance(vector13, this.gc.playerAgent.tr.position) >= 5f)
 						{
 							ObjectReal objectReal13 = this.gc.spawnerMain.spawnObjectReal(vector13, null, "Manhole");
 						}

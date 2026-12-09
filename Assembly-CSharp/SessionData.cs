@@ -619,7 +619,7 @@ public class SessionData : MonoBehaviour
 			if (gameController.multiplayerMode)
 			{
 				myAgent.NetworkagentName = this.agentName[playerNum];
-				myAgent.agentRealName = myAgent.GetRealName(this.agentName[playerNum]);
+				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
 			}
 			myAgent.agentHitboxScript.SetupBodyStrings();
 		}
@@ -628,7 +628,7 @@ public class SessionData : MonoBehaviour
 			myAgent.NetworkagentName = this.agentName[playerNum];
 			if (myAgent.agentName != "Custom")
 			{
-				myAgent.agentRealName = myAgent.GetRealName(this.agentName[playerNum]);
+				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
 			}
 		}
 		myAgent.agentOriginalName = this.agentOriginalName[playerNum];

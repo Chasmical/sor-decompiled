@@ -766,8 +766,16 @@ public class GameResources : MonoBehaviour
 		this.headPiecesDic.Add("ThiefHatSE", this.headPiecesList[21]);
 		this.headPiecesDic.Add("FedoraS", this.headPiecesList[22]);
 		this.headPiecesDic.Add("FedoraSE", this.headPiecesList[23]);
-		this.headPiecesDic.Add("Cop2HatS", this.headPiecesList[24]);
-		this.headPiecesDic.Add("Cop2HatSE", this.headPiecesList[25]);
+		if (this.gc.chineseVersion)
+		{
+			this.headPiecesDic.Add("Cop2HatS", this.headPiecesList[28]);
+			this.headPiecesDic.Add("Cop2HatSE", this.headPiecesList[29]);
+		}
+		else
+		{
+			this.headPiecesDic.Add("Cop2HatS", this.headPiecesList[24]);
+			this.headPiecesDic.Add("Cop2HatSE", this.headPiecesList[25]);
+		}
 		this.headDic.Add("Head", this.headList[0]);
 		this.headDic.Add("HeadCannibal", this.headList[1]);
 		this.headDic.Add("HeadSE", this.headList[2]);

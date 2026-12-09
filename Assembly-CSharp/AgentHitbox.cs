@@ -1754,7 +1754,7 @@ public class AgentHitbox : MonoBehaviour
 					{
 						if (this.gc.chineseVersion)
 						{
-							if (this.agent.inventory.defaultArmorHead.invItemName == "CopHat")
+							if (this.agent.inventory.defaultArmorHead.invItemName == "CopHat" || this.agent.inventory.defaultArmorHead.invItemName == "Cop2Hat")
 							{
 								this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "_Chinese" + this.agent.playerDir));
 							}
@@ -2266,7 +2266,21 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S"));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "S"));
-			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "S"));
+			if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "_ChineseS"));
+				}
+				else
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "S"));
+				}
+			}
+			else
+			{
+				this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "S"));
+			}
 			string text = "Eyes";
 			if (this.agent.agentName == "Custom")
 			{
@@ -2306,6 +2320,17 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "S"));
 			}
+			else if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "_ChineseS"));
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
+				}
+			}
 			else
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
@@ -2335,7 +2360,21 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + text2));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + text2));
-			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + text2));
+			if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "_Chinese" + text2));
+				}
+				else
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + text2));
+				}
+			}
+			else
+			{
+				this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + text2));
+			}
 			string text3 = "Eyes";
 			if (this.agent.agentName == "Custom")
 			{
@@ -2375,6 +2414,17 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + text2));
 			}
+			else if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "_Chinese" + text2));
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + text2));
+				}
+			}
 			else
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + text2));
@@ -2388,7 +2438,21 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E"));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "E"));
-			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "E"));
+			if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "_ChineseE"));
+				}
+				else
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "E"));
+				}
+			}
+			else
+			{
+				this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "E"));
+			}
 			if (this.agent.agentName == "Cannibal")
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalE"));
@@ -2402,6 +2466,7 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.knockedOut)
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesNarrowE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			}
 			else
 			{
@@ -2415,6 +2480,17 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.agentName == "Zombie")
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "E"));
+			}
+			else if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "_ChineseE"));
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "E"));
+				}
 			}
 			else
 			{
@@ -2430,7 +2506,21 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE"));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "SE"));
-			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "SE"));
+			if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "_ChineseSE"));
+				}
+				else
+				{
+					this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "SE"));
+				}
+			}
+			else
+			{
+				this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "SE"));
+			}
 			if (this.agent.agentName == "Cannibal")
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalSE"));
@@ -2453,6 +2543,17 @@ public class AgentHitbox : MonoBehaviour
 			else if (this.agent.agentName == "Zombie")
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "SE"));
+			}
+			else if (this.gc.chineseVersion)
+			{
+				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "_ChineseSE"));
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "SE"));
+				}
 			}
 			else
 			{
@@ -2636,7 +2737,21 @@ public class AgentHitbox : MonoBehaviour
 			{
 				if (this.agent.dancing && !this.agent.dead)
 				{
-					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "S"));
+					if (this.gc.chineseVersion)
+					{
+						if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "_ChineseS"));
+						}
+						else
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "S"));
+						}
+					}
+					else
+					{
+						this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "S"));
+					}
 					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
 						this.hairWB.SetSprite("Clear");
@@ -2664,7 +2779,21 @@ public class AgentHitbox : MonoBehaviour
 						text6 = "W";
 						break;
 					}
-					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + text6));
+					if (this.gc.chineseVersion)
+					{
+						if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "_Chinese" + text6));
+						}
+						else
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + text6));
+						}
+					}
+					else
+					{
+						this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + text6));
+					}
 					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
 						this.hairWB.SetSprite("Clear");
@@ -2676,7 +2805,21 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.agent.arrested)
 				{
-					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "E"));
+					if (this.gc.chineseVersion)
+					{
+						if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "_ChineseE"));
+						}
+						else
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "E"));
+						}
+					}
+					else
+					{
+						this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "E"));
+					}
 					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
 						this.hairWB.SetSprite("Clear");
@@ -2688,7 +2831,21 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else
 				{
-					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "SE"));
+					if (this.gc.chineseVersion)
+					{
+						if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "_ChineseSE"));
+						}
+						else
+						{
+							this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "SE"));
+						}
+					}
+					else
+					{
+						this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "SE"));
+					}
 					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
 						this.hairWB.SetSprite("Clear");

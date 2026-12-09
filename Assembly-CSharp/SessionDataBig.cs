@@ -333,6 +333,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool loadedPoolsScene;
 
+	public int specialLevelFeeling;
+
 	public SaveCharacterData[] homeBaseCustomCharacter;
 
 	public CSteamID inviteLobby;

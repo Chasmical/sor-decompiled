@@ -3432,7 +3432,14 @@ public class SpawnerMain : MonoBehaviour
 	public StateIndicator SpawnStateIndicator(PlayfieldObject myPlayfieldObject, string myIndicator)
 	{
 		bool flag = true;
-		if (myPlayfieldObject.stateIndicator != null && (myPlayfieldObject.stateIndicator.curAnim == "Search" || myPlayfieldObject.stateIndicator.curAnim == "SearchStatic") && myIndicator == "Search")
+		if (myPlayfieldObject.stateIndicator != null)
+		{
+			if ((myPlayfieldObject.stateIndicator.curAnim == "Search" || myPlayfieldObject.stateIndicator.curAnim == "SearchStatic") && myIndicator == "Search")
+			{
+				flag = false;
+			}
+		}
+		else if (myIndicator == string.Empty || myIndicator == "NoAnim")
 		{
 			flag = false;
 		}

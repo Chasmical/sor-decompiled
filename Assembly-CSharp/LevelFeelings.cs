@@ -50,7 +50,13 @@ public class LevelFeelings : MonoBehaviour
 		while (!flag)
 		{
 			text = this.gc.rnd.RandomSelect("LevelFeelings", "Scenarios");
+			DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
 			flag = true;
+			if (this.gc.SpecialDate("HalloweenWeek") && (this.gc.sessionDataBig.specialLevelFeeling < 2 || this.gc.sessionDataBig.dailyRun) && (this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3))
+			{
+				text = "Zombies";
+				this.gc.sessionDataBig.specialLevelFeeling++;
+			}
 			if ((this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3) && !this.gc.challenges.Contains("LevelFeelingsEveryLevel") && text == "FindBombs")
 			{
 				flag = false;
@@ -160,15 +166,16 @@ public class LevelFeelings : MonoBehaviour
 		}
 		else if (this.gc.levelFeeling == "Riot")
 		{
+			int num = global::UnityEngine.Random.Range(30, 41);
 			for (int k = 0; k < 35; k++)
 			{
 				Vector2 vector = Vector2.zero;
-				int num = 0;
+				int num2 = 0;
 				do
 				{
 					vector = this.gc.tileInfo.FindRandLocationGeneral();
 				}
-				while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num < 200);
+				while ((vector == Vector2.zero || Vector2.Distance(vector, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
 				string text = this.gc.rnd.RandomSelect("SlumsAgent", "Agents");
 				Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector, null, text);
 				agent3.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -180,15 +187,16 @@ public class LevelFeelings : MonoBehaviour
 		}
 		else if (this.gc.levelFeeling == "Zombies")
 		{
-			for (int l = 0; l < 35; l++)
+			int num3 = global::UnityEngine.Random.Range(25, 36);
+			for (int l = 0; l < num3; l++)
 			{
 				Vector2 vector2 = Vector2.zero;
-				int num2 = 0;
+				int num4 = 0;
 				do
 				{
 					vector2 = this.gc.tileInfo.FindRandLocationGeneral();
 				}
-				while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 20f) && num2 < 200);
+				while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 20f) && num4 < 200);
 				string text2 = "Zombie";
 				Agent agent4 = this.gc.spawnerMain.SpawnAgent(vector2, null, text2);
 				agent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -199,18 +207,18 @@ public class LevelFeelings : MonoBehaviour
 		else if (this.gc.levelFeeling == "Killer")
 		{
 			Vector2 vector3 = Vector2.zero;
-			int num3 = 0;
-			int num4 = 40;
+			int num5 = 0;
+			int num6 = 40;
 			do
 			{
 				vector3 = this.gc.tileInfo.FindRandLocationGeneral();
-				num3++;
-				if (num3 > 100)
+				num5++;
+				if (num5 > 100)
 				{
-					num4 = 20;
+					num6 = 20;
 				}
 			}
-			while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
+			while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < (float)num6) && num5 < 200);
 			this.gc.spawnerMain.SpawnAgent(vector3, null, "Robot");
 		}
 		else if (this.gc.levelFeeling == "PlanetOfApes")
@@ -250,26 +258,26 @@ public class LevelFeelings : MonoBehaviour
 			}
 			else if (this.gc.levelFeeling == "Mines")
 			{
-				int num5 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-				for (int num6 = 0; num6 < num5; num6++)
+				int num7 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+				for (int num8 = 0; num8 < num7; num8++)
 				{
 					Vector2 vector5 = Vector2.zero;
-					int num7 = 0;
+					int num9 = 0;
 					do
 					{
 						vector5 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-						num7++;
+						num9++;
 					}
-					while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num7 < 100);
-					num7 = 0;
+					while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num9 < 100);
+					num9 = 0;
 					if (vector5 == Vector2.zero)
 					{
 						do
 						{
 							vector5 = this.gc.tileInfo.FindRandLocationGeneral();
-							num7++;
+							num9++;
 						}
-						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num7 < 50);
+						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num9 < 50);
 					}
 					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector5, null, "Mine");
 				}

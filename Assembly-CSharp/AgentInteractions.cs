@@ -2848,7 +2848,7 @@ public class AgentInteractions
 		agent.inventory.UnequipArmorHead();
 		if (agent.agentName == "Slave")
 		{
-			agent.agentRealName = agent.GetRealName("FormerSlave");
+			agent.agentRealName = agent.gc.nameDB.GetName("FormerSlave", "Agent");
 			agent.SetDefaultGoal("WanderFar");
 			agent.modLeashes = 0;
 		}
@@ -3298,7 +3298,7 @@ public class AgentInteractions
 		}
 		if (agent.agentName == "Slave")
 		{
-			agent.agentRealName = agent.GetRealName("Slave");
+			agent.agentRealName = agent.gc.nameDB.GetName("Slave", "Agent");
 		}
 		if (agent.gettingArrestedByAgent.isPlayer <= 0 || agent.gettingArrestedByAgent.localPlayer)
 		{

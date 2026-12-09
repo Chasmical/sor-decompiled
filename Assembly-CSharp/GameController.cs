@@ -2129,6 +2129,10 @@ public class GameController : MonoBehaviour
 		if (this.doLoadUnlockData && !this.debugMode)
 		{
 			this.unlocks.LoadUnlockData();
+			if (this.SpecialDate("HalloweenWeek"))
+			{
+				this.unlocks.DoUnlock("Zombie", "Agent");
+			}
 			if (this.freeVersion || this.demoMode || this.unlockAtStart)
 			{
 				this.unlocks.UnlockEverything();
@@ -2517,6 +2521,22 @@ public class GameController : MonoBehaviour
 				}
 			}
 		}
+	}
+
+	public bool SpecialDate(string dateType)
+	{
+		DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
+		if (dateType != null)
+		{
+			if (dateType == "HalloweenWeek")
+			{
+				if (dateTime.Month == 10 && dateTime.Day >= 23)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	public void ScreenShake(float time, float offset, Vector2 myPos, Agent myAgent)
