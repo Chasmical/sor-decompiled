@@ -230,6 +230,7 @@
     <Compile Include="CoroutineUtil.cs" />
     <Compile Include="Counter.cs" />
     <Compile Include="Crate.cs" />
+    <Compile Include="CreditsList.cs" />
     <Compile Include="Crusher.cs" />
     <Compile Include="Curtains.cs" />
     <Compile Include="Danger.cs" />

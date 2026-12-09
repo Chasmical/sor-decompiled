@@ -1116,6 +1116,10 @@ public class CameraScript : MonoBehaviour
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.transform.position = new Vector3(this.gc.cinematics.cameraFocus.position.x, this.gc.cinematics.cameraFocus.position.y, this.cameraHelperMovement.transform.position.z);
 			this.zoomLevel = 0.9f;
+			if (this.gc.mainGUI.openedCreditsList)
+			{
+				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x - 4.5f, this.cameraHelperMovement.transform.position.y, this.cameraHelperMovement.transform.position.z);
+			}
 		}
 		else if (this.gc.multiplayerMode && !this.playerAgent.localPlayer)
 		{

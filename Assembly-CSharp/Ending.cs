@@ -218,7 +218,26 @@ public class Ending : MonoBehaviour
 			yield return null;
 		}
 		this.gc.mainGUI.HideDialogueBox();
+		yield return new WaitForSeconds(0.5f);
+		this.gc.mainGUI.ShowCreditsList();
 		this.endingState = 2;
+		yield break;
+	}
+
+	private IEnumerator WalkToPodium(Agent myWalkingAgent)
+	{
+		yield return new WaitForSeconds(0.1f);
+		while (myWalkingAgent.walking)
+		{
+			yield return null;
+		}
+		myWalkingAgent.movement.RotateToObject(this.winnerAgent.gameObject);
+		yield break;
+	}
+
+	public void CreditsFinished()
+	{
+		this.endingState = 3;
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
@@ -245,18 +264,6 @@ public class Ending : MonoBehaviour
 				this.gc.exitPoint.FinishLevel(this.gc.playerAgent4);
 			}
 		}
-		yield break;
-	}
-
-	private IEnumerator WalkToPodium(Agent myWalkingAgent)
-	{
-		yield return new WaitForSeconds(0.1f);
-		while (myWalkingAgent.walking)
-		{
-			yield return null;
-		}
-		myWalkingAgent.movement.RotateToObject(this.winnerAgent.gameObject);
-		yield break;
 	}
 
 	public IEnumerator TutorialCinematic1()

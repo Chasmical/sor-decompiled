@@ -201,7 +201,7 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.DoMustChangeDirection();
 				}
-				if (Mathf.Abs(num - this.previousRot_z) > 0.0001f || !this.previousOnCamera || this.mustChangeDirection || this.gc.multiplayerMode)
+				if (Mathf.Abs(num - this.previousRot_z) > 0.0001f || !this.previousOnCamera || this.mustChangeDirection || this.gc.multiplayerMode || Time.timeScale < 1f)
 				{
 					this.previousRot_z = num;
 					Quaternion quaternion = Quaternion.Euler(0f, 0f, num);

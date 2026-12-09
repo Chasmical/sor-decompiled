@@ -1985,6 +1985,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.gc.SetTimeScale();
 		Time.timeScale = this.gc.mainTimeScale;
+		Time.fixedDeltaTime = 0.01666667f;
 		yield return null;
 		yield break;
 	}

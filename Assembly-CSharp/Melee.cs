@@ -1215,13 +1215,13 @@ public class Melee : PlayfieldObject
 							IL_06C6:
 							if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
 							{
-								heldItemTR.localPosition = new Vector3(-num, -num2, this.arm1Tr.localPosition.z + 1E-05f);
+								heldItemTR.localPosition = new Vector3(-num, -num2, this.arm1Tr.localPosition.z + 5E-05f);
 								heldItemTR.localEulerAngles = new Vector3(0f, 0f, 65f);
 								heldItemTR.localScale = new Vector3(-1f, 1f, 1f);
 							}
 							else
 							{
-								heldItemTR.localPosition = new Vector3(num, -num2, this.arm1Tr.localPosition.z + 1E-05f);
+								heldItemTR.localPosition = new Vector3(num, -num2, this.arm1Tr.localPosition.z + 5E-05f);
 								heldItemTR.localEulerAngles = new Vector3(0f, 0f, 295f);
 								heldItemTR.localScale = Vector3.one;
 							}
@@ -1231,14 +1231,14 @@ public class Melee : PlayfieldObject
 							heldItemTR.eulerAngles = new Vector3(0f, 0f, 0f);
 							if (this.agent.inventory.equippedWeapon.specialMeleeTexture)
 							{
-								heldItemTR.localPosition = new Vector3(0f, 0f, this.arm1Tr.localPosition.z + 1E-05f);
+								heldItemTR.localPosition = new Vector3(0f, 0f, this.arm1Tr.localPosition.z + 5E-05f);
 								heldItemTR.localScale = new Vector3(1.5f, 1.5f, 1f);
 							}
 							else
 							{
 								Vector3 localPosition = this.arm1Tr.localPosition;
-								heldItemTR.localPosition = new Vector3(0.12f, 0.08f, localPosition.z + 1E-05f);
-								heldItemTR.localPosition = new Vector3(0f, 0.16f, localPosition.z + 1E-05f);
+								heldItemTR.localPosition = new Vector3(0.12f, 0.08f, localPosition.z + 5E-05f);
+								heldItemTR.localPosition = new Vector3(0f, 0.16f, localPosition.z + 5E-05f);
 								heldItemTR.localScale = Vector3.one;
 							}
 						}
@@ -1291,14 +1291,14 @@ public class Melee : PlayfieldObject
 				{
 					Transform heldItem2TR = this.agent.agentHitboxScript.heldItem2TR;
 					Vector3 localPosition3 = this.arm2Tr.localPosition;
-					heldItem2TR.localPosition = new Vector3(0.12f, 0.08f, localPosition3.z + 1E-05f);
+					heldItem2TR.localPosition = new Vector3(0.12f, 0.08f, localPosition3.z + 5E-05f);
 					if (this.agent.inventory.equippedWeapon.invItemName == "TossItem")
 					{
-						heldItem2TR.localPosition = new Vector3(0f, 0.32f, localPosition3.z + 1E-05f);
+						heldItem2TR.localPosition = new Vector3(0f, 0.32f, localPosition3.z + 5E-05f);
 					}
 					else
 					{
-						heldItem2TR.localPosition = new Vector3(0f, 0.16f, localPosition3.z + 1E-05f);
+						heldItem2TR.localPosition = new Vector3(0f, 0.16f, localPosition3.z + 5E-05f);
 					}
 					heldItem2TR.localScale = Vector3.one;
 					Vector3 localScale3 = this.agent.agentSpriteTransform.localScale;
@@ -1330,14 +1330,14 @@ public class Melee : PlayfieldObject
 						heldItem2TR2.eulerAngles = Vector3.zero;
 						if (this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 						{
-							heldItem2TR2.localPosition = new Vector3(0f, 0f, this.arm2Tr.localPosition.z + 1E-05f);
+							heldItem2TR2.localPosition = new Vector3(0f, 0f, this.arm2Tr.localPosition.z + 5E-05f);
 							heldItem2TR2.localScale = new Vector3(1.5f, 1.5f, 1f);
 						}
 						else
 						{
 							Vector3 localPosition4 = this.arm2Tr.localPosition;
-							heldItem2TR2.localPosition = new Vector3(0.12f, 0.08f, localPosition4.z + 1E-05f);
-							heldItem2TR2.localPosition = new Vector3(0f, 0.16f, localPosition4.z + 1E-05f);
+							heldItem2TR2.localPosition = new Vector3(0.12f, 0.08f, localPosition4.z + 5E-05f);
+							heldItem2TR2.localPosition = new Vector3(0f, 0.16f, localPosition4.z + 5E-05f);
 							heldItem2TR2.localScale = new Vector3(1f, 1f, 1f);
 						}
 					}

@@ -1915,6 +1915,7 @@ public class GameController : MonoBehaviour
 			}
 			this.mainGUI.bigImageScript.RealStart();
 			this.mainGUI.bigMessageScript.RealStart();
+			this.mainGUI.creditsListScript.RealStart();
 			if (this.fourPlayerMode)
 			{
 				this.mainGUI.arcadeGUIScript.RealStart();
@@ -2130,6 +2131,7 @@ public class GameController : MonoBehaviour
 			}
 			this.mainGUI.bigImageScript.RealStartB();
 			this.mainGUI.bigMessageScript.RealStartB();
+			this.mainGUI.creditsListScript.RealStartB();
 			if (this.fourPlayerMode)
 			{
 				this.mainGUI.arcadeGUIScript.RealStart();
@@ -3565,6 +3567,14 @@ public class GameController : MonoBehaviour
 					{
 						soundHelper.audioSource.pitch = soundHelper.originalPitch * Mathf.Clamp(Time.timeScale, 0f, 1f);
 					}
+				}
+				if (Time.timeScale >= 1f)
+				{
+					Time.fixedDeltaTime = 0.01666667f;
+				}
+				else if (Time.timeScale > 0f)
+				{
+					Time.fixedDeltaTime = 0.01f;
 				}
 			}
 			if (this.freezeFrame != -1f && !this.freezeFramesDisabled)

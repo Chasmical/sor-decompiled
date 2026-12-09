@@ -7731,7 +7731,7 @@ public class StatusEffects : MonoBehaviour
 							}
 							if (!(specialAbility == "Toss"))
 							{
-								goto IL_0CC5;
+								goto IL_0CD1;
 							}
 							try
 							{
@@ -7843,7 +7843,7 @@ public class StatusEffects : MonoBehaviour
 							if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
 							{
 								Agent component4 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<Agent>();
-								if (component4.dead && !this.agent.ghost && !component4.disappeared && component4.isPlayer == 0 && this.agent.movement.HasLOSObject(component4, "360", false, true) && !component4.inhuman && !component4.cantCannibalize && component4.fire == null)
+								if (component4.dead && !this.agent.ghost && !component4.disappeared && component4.isPlayer == 0 && this.agent.movement.HasLOSObject(component4, "360", false, true) && !component4.inhuman && !component4.cantCannibalize && component4.fire == null && !component4.resurrect)
 								{
 									string rel4 = component4.relationships.GetRel(this.agent);
 									float num7 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
@@ -7909,7 +7909,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			return null;
 		}
-		IL_0CC5:
+		IL_0CD1:
 		return null;
 	}
 

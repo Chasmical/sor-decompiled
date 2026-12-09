@@ -28,6 +28,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public GameObject bigMessage;
 
+	public GameObject creditsList;
+
 	public GameObject arcadeGUI;
 
 	public GameObject fader;
@@ -86,6 +88,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public BigMessage bigMessageScript;
 
+	public CreditsList creditsListScript;
+
 	public ArcadeGUI arcadeGUIScript;
 
 	public StatsScreen statsScreenScript;
@@ -139,6 +143,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public bool openedBigImage;
 
 	public bool openedBigMessage;
+
+	public bool openedCreditsList;
 
 	public bool openedArcadeGUI;
 
@@ -304,6 +310,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.questSheet = GameObject.Find("QuestSheet").gameObject;
 		this.bigImage = base.transform.Find("BigImage").gameObject;
 		this.bigMessage = GameObject.Find("BigMessage").gameObject;
+		this.creditsList = GameObject.Find("CreditsList").gameObject;
 		this.arcadeGUI = base.transform.Find("ArcadeGUI").gameObject;
 		this.panelEdgesK = this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").transform;
 		if (this.agent == this.gc.playerAgent)
@@ -350,6 +357,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.questSheetScript = this.questSheet.GetComponent<QuestSheet>();
 		this.bigImageScript = this.bigImage.GetComponent<BigImage>();
 		this.bigMessageScript = this.bigMessage.GetComponent<BigMessage>();
+		this.creditsListScript = this.creditsList.GetComponent<CreditsList>();
 		this.arcadeGUIScript = this.arcadeGUI.GetComponent<ArcadeGUI>();
 		this.statsScreenScript = this.statsScreen.GetComponent<StatsScreen>();
 		this.statsScreenScript.agent = this.agent;
@@ -522,6 +530,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.HideCharacterSheet();
 		this.HideBigImage();
 		this.HideBigMessage();
+		this.HideCreditsList();
 		if (!this.gc.fourPlayerMode)
 		{
 			this.HideArcadeGUI();
@@ -1697,6 +1706,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 	}
 
+	public void ShowCreditsList()
+	{
+		this.creditsListScript.creditsCanvas.enabled = true;
+		this.openedCreditsList = true;
+		this.creditsListScript.RollCredits();
+		base.StartCoroutine(this.ShowInterfaceAnim("CreditsList"));
+	}
+
+	public void HideCreditsList()
+	{
+		if (this.creditsListScript.rollCreditsCoroutine != null)
+		{
+			base.StopCoroutine(this.creditsListScript.rollCreditsCoroutine);
+		}
+		this.creditsListScript.rollingCredits = false;
+	}
+
 	public void ShowArcadeGUI(string textName, string imageName, string special, PlayfieldObject otherObject)
 	{
 		this.HideEverything();
@@ -2495,6 +2521,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			return this.bigImage.gameObject;
 		case "BigMessage":
 			return this.bigMessage.gameObject;
+		case "CreditsList":
+			return this.creditsList.gameObject;
 		case "ArcadeGUI":
 			return this.arcadeGUI.gameObject;
 		case "CharacterSelect":
@@ -2543,6 +2571,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			return this.openedBigImage;
 		case "BigMessage":
 			return this.openedBigMessage;
+		case "CreditsList":
+			return this.openedCreditsList;
 		case "ArcadeGUI":
 			return this.openedArcadeGUI;
 		case "CharacterSelect":
@@ -2649,6 +2679,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				this.bigMessage.GetComponent<GraphicRaycaster>().enabled = active;
 			}
+			break;
+		case "CreditsList":
+			this.creditsList.GetComponent<Canvas>().enabled = active;
 			break;
 		case "ArcadeGUI":
 			this.arcadeGUI.GetComponent<Canvas>().enabled = active;

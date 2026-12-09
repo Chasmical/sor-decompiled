@@ -495,7 +495,7 @@ public sealed class ObjectPool : MonoBehaviour
 						return gameObject;
 					}
 				}
-				else if (prefab.CompareTag("Light"))
+				else if (prefab.CompareTag("LightTemp"))
 				{
 					while (gameObject == null && list.Count > 0)
 					{
@@ -505,8 +505,8 @@ public sealed class ObjectPool : MonoBehaviour
 					if (gameObject != null)
 					{
 						transform = gameObject.transform;
-						transform.localPosition = position;
-						transform.localRotation = rotation;
+						transform.position = position;
+						transform.rotation = rotation;
 						ObjectPool.instance.spawnedObjects.Add(gameObject, prefab);
 						return gameObject;
 					}
@@ -678,7 +678,7 @@ public sealed class ObjectPool : MonoBehaviour
 			ObjectPool.instance.spawnedObjects.Remove(obj);
 			obj.SetActive(false);
 		}
-		else if (prefab.CompareTag("Light"))
+		else if (prefab.CompareTag("LightTemp"))
 		{
 			obj.GetComponent<LightTemp>().FakeSetInactive();
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);
