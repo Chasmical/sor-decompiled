@@ -1106,6 +1106,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
 		string personaName = SteamFriends.GetPersonaName();
+		Debug.LogError("HAAAAARE: " + this.externalIP + " - " + Network.player.externalIP);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ipAddress", Network.player.externalIP);
+		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "port", base.networkPort.ToString());
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "name", this.savedMatchName);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "hostName", this.savedHostPlayerName);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "version", this.gc.version);

@@ -17,6 +17,11 @@ public class ItemFunctions
 	public void UseItem(InvItem item, Agent agent)
 	{
 		this.MyStart();
+		if (agent.ghost)
+		{
+			this.gc.audioHandler.Play(agent, "CantDo");
+			return;
+		}
 		if (agent.statusEffects.hasTrait("CantInteract"))
 		{
 			agent.SayDialogue("CantInteract");

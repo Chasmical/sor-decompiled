@@ -1621,6 +1621,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (this.gc.multiplayerMode)
 		{
+			Debug.Log("InteractSuccess " + myObject);
 			bool flag = false;
 			bool flag2 = false;
 			string[] array = null;
@@ -1731,7 +1732,7 @@ public class ObjectMult : NetworkBehaviour
 
 	public void InteractFail(PlayfieldObject myObject)
 	{
-		Debug.Log("InteractFAIL");
+		Debug.Log("InteractFAIL " + myObject);
 		if (this.gc.multiplayerMode)
 		{
 			this.agent.objectMult.CallRpcInteractFail(myObject.objectNetID);
@@ -1785,6 +1786,16 @@ public class ObjectMult : NetworkBehaviour
 				invItem.invItemName = itemArray[j];
 				invItem.stealable = stealableArray[j];
 				invItem.questItem = questItemArray[j];
+				if (myInvDatabase.objectReal != null)
+				{
+					invItem.startingChunk = myInvDatabase.objectReal.startingChunk;
+					invItem.ownerID = myInvDatabase.objectReal.owner;
+				}
+				else if (myInvDatabase.agent != null)
+				{
+					invItem.startingChunk = myInvDatabase.agent.startingChunk;
+					invItem.ownerID = myInvDatabase.agent.ownerID;
+				}
 				invItem.SetupDetails(false);
 				if (invItemCountArray != null)
 				{
@@ -6999,18 +7010,18 @@ public class ObjectMult : NetworkBehaviour
 		if (fullTime)
 		{
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_WaitForFinishTimeout", "Interface"));
-			yield return new WaitForSeconds(10f);
+			yield return new WaitForSeconds(30f);
 		}
 		if (!this.CheckIfSuicided() && !this.finishedLevelAll)
 		{
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_WaitForFinishTimeout2", "Interface"));
 		}
-		yield return new WaitForSeconds(5f);
+		yield return new WaitForSeconds(15f);
 		if (!this.CheckIfSuicided() && !this.finishedLevelAll)
 		{
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_WaitForFinishTimeout3", "Interface"));
 		}
-		yield return new WaitForSeconds(5f);
+		yield return new WaitForSeconds(15f);
 		if (this.gc.serverPlayer)
 		{
 			bool flag = true;
@@ -7170,12 +7181,12 @@ public class ObjectMult : NetworkBehaviour
 		if (fullTime)
 		{
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout", "Interface"));
-			yield return new WaitForSeconds(10f);
+			yield return new WaitForSeconds(30f);
 			this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout2", "Interface"));
-			yield return new WaitForSeconds(5f);
+			yield return new WaitForSeconds(15f);
 		}
 		this.ShowChatMessagePersonal(this.gc.nameDB.GetName("MultMsg_LevelEndTimeout3", "Interface"));
-		yield return new WaitForSeconds(5f);
+		yield return new WaitForSeconds(15f);
 		if (this.gc.serverPlayer)
 		{
 			bool canProceed = true;

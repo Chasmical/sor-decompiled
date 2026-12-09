@@ -623,8 +623,14 @@ public class WorldSpaceGUI : MonoBehaviour
 						}
 						component14.sprite = this.gc.playerControl.buttonAnalogL;
 						component15.sprite = this.gc.playerControl.buttonAnalogR;
-						component16.sprite = this.gc.playerControl.buttonRT;
-						component17.sprite = this.gc.playerControl.buttonLT;
+						if (controllerMap.GetFirstButtonMapWithAction("AttackJ") != null)
+						{
+							component16.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("AttackJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstButtonMapWithAction("SpecialAbilityJ") != null)
+						{
+							component17.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("SpecialAbilityJ").elementIdentifierName);
+						}
 						if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
 						{
 							component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
@@ -661,6 +667,51 @@ public class WorldSpaceGUI : MonoBehaviour
 						if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
 						{
 							component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("AttackJ") != null)
+						{
+							component16.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("AttackJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("SpecialAbilityJ") != null)
+						{
+							component17.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SpecialAbilityJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("InteractJ") != null)
+						{
+							component18.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InteractJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("InventoryJ") != null)
+						{
+							component19.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InventoryJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("QuestsJ") != null)
+						{
+							component20.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("QuestsJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("CancelJ") != null)
+						{
+							component21.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("CancelJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("StatsJ") != null)
+						{
+							component22.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("StatsJ").elementIdentifierName);
+						}
+						component23.sprite = this.gc.playerControl.buttonDPad;
+						if (controllerMap.GetFirstElementMapWithAction("SelectPrevJ") != null)
+						{
+							component24.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SelectPrevJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("SelectNextJ") != null)
+						{
+							component25.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("SelectNextJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("InteractJ") != null)
+						{
+							component26.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("InteractJ").elementIdentifierName);
+						}
+						if (controllerMap.GetFirstElementMapWithAction("QuestsJ") != null)
+						{
+							component27.sprite = this.gc.menuGUI.GetButtonSprite(controllerMap.GetFirstElementMapWithAction("QuestsJ").elementIdentifierName);
 						}
 						this.mainGUI.invInterface.instructionTextImage1.sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.menuGUI.GetButtonSprite(list[7]);

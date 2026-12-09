@@ -3266,6 +3266,7 @@ public class PlayerControl : MonoBehaviour
 			}
 			else
 			{
+				bool flag = false;
 				if (this.rewiredPlayer[myAgent.isPlayer - 1].GetButtonDown(button + text) && this.useItemCheck(button, isPlayer) && myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup != null)
 				{
 					if (myAgent.inventory.weaponSelectImageList[0].parentCanvasGroup.alpha != 0f && !myAgent.mainGUI.invInterface.itemButtons.activeSelf)
@@ -3279,7 +3280,7 @@ public class PlayerControl : MonoBehaviour
 								this.gc.SetTimeScale();
 							}
 						}
-						if (button == "Attack")
+						if (button == "Attack" && !flag)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3287,7 +3288,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (myAgent.mainGUI.invInterface.thrownItem != null)
 					{
-						if (button == "Attack")
+						if (button == "Attack" && !flag)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}
@@ -3295,7 +3296,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (myAgent.mainGUI.showingTarget)
 					{
-						if (button == "Attack")
+						if (button == "Attack" && !flag)
 						{
 							this.initialPressAttackTrigger[isPlayer - 1] = true;
 						}

@@ -1665,6 +1665,7 @@ public class LoadLevel : MonoBehaviour
 				Debug.LogError("Couldn't find object and set light brightness");
 			}
 		}
+		Debug.Log("SETUPMORE4_1");
 		if (this.gc.serverPlayer)
 		{
 			try
@@ -1678,6 +1679,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				Debug.LogError("Couldn't set up quests");
 			}
+			Debug.Log("SETUPMORE4_2");
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				try
@@ -1692,6 +1694,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("Couldn't find object and fill chest");
 				}
 			}
+			Debug.Log("SETUPMORE4_3");
 			List<Agent> list = new List<Agent>();
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
@@ -1722,6 +1725,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("Failed to remove prison agents at start of game");
 				}
 			}
+			Debug.Log("SETUPMORE4_4");
 			try
 			{
 				do
@@ -1742,6 +1746,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				Debug.LogError("Failed to destroy all prison agents");
 			}
+			Debug.Log("SETUPMORE4_5");
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal")
 			{
 				for (int l = 0; l < this.gc.agentList.Count; l++)
@@ -1764,7 +1769,15 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			GameObject.Find("A*").GetComponent<AstarPath>().Scan();
+			Debug.Log("SETUPMORE4_6");
+			try
+			{
+				GameObject.Find("A*").GetComponent<AstarPath>().Scan();
+			}
+			catch
+			{
+				Debug.LogError("Couldn't Scan A* Path");
+			}
 			this.totalAISpeedOffset = 0f;
 			for (int n = 0; n < this.gc.agentList.Count; n++)
 			{
@@ -1779,6 +1792,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("Couldn't start brain");
 				}
 			}
+			Debug.Log("SETUPMORE4_7");
 			for (int num = 0; num < this.gc.agentList.Count; num++)
 			{
 				try
@@ -1800,6 +1814,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("Couldn't do ChooseWeapon etc. for agent");
 				}
 			}
+			Debug.Log("SETUPMORE4_8");
 			for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 			{
 				try
@@ -1823,6 +1838,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("Couldn't do guilty thing");
 				}
 			}
+			Debug.Log("SETUPMORE4_9");
 		}
 		if (this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode)
 		{
@@ -4642,6 +4658,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.sessionData.ClearData();
 		}
+		this.gc.sessionData.ClearDebt();
 		this.gc.sessionData.ClearNPCData();
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
@@ -4740,10 +4757,8 @@ public class LoadLevel : MonoBehaviour
 		this.QuitToMainMenu(string.Empty);
 	}
 
-	public void QuitToMainMenu(string quitReason)
+	public void QuitToMainMenuClearStuff()
 	{
-		Debug.Log("QuitToMainMenu");
-		this.restartingGame = true;
 		this.gc.sessionDataBig.curLevel = 0;
 		this.gc.sessionDataBig.curLevelEndless = 0;
 		this.gc.sessionDataBig.elevatorLevel = -1;
@@ -4753,12 +4768,19 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionData.usedChunks.Clear();
 		this.gc.sessionDataBig.challenges.Clear();
 		this.gc.sessionDataBig.startedGame = false;
-		this.gc.sessionDataBig.quitToMainMenuReason = quitReason;
 		this.gc.sessionDataBig.dailyRun = false;
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		this.gc.sessionDataBig.coopMode = false;
 		this.gc.sessionDataBig.fourPlayerMode = false;
 		this.gc.sessionDataBig.threePlayer = false;
+	}
+
+	public void QuitToMainMenu(string quitReason)
+	{
+		Debug.Log("QuitToMainMenu");
+		this.restartingGame = true;
+		this.QuitToMainMenuClearStuff();
+		this.gc.sessionDataBig.quitToMainMenuReason = quitReason;
 		if (!this.gc.sessionDataBig.finishedTutorial)
 		{
 			this.gc.sessionDataBig.finishedTutorial = true;

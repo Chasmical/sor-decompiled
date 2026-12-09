@@ -12,6 +12,8 @@ public class SaveLoad : MonoBehaviour
 
 	public List<string> buildsToBeCleared = new List<string>();
 
+	public List<string> controlsToBeCleared = new List<string>();
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -54,6 +56,47 @@ public class SaveLoad : MonoBehaviour
 		this.buildsToBeCleared.Add("Alpha 15b17");
 		this.buildsToBeCleared.Add("Free 16");
 		this.buildsToBeCleared.Add("Free 19");
+		this.controlsToBeCleared.Add("IGF Alpha");
+		this.controlsToBeCleared.Add("Alpha 2");
+		this.controlsToBeCleared.Add("Alpha 3");
+		this.controlsToBeCleared.Add("Alpha 4");
+		this.controlsToBeCleared.Add("Alpha 5");
+		this.controlsToBeCleared.Add("Alpha 6");
+		this.controlsToBeCleared.Add("Alpha 7");
+		this.controlsToBeCleared.Add("Alpha 8");
+		this.controlsToBeCleared.Add("Alpha 9");
+		this.controlsToBeCleared.Add("Alpha 10");
+		this.controlsToBeCleared.Add("Alpha 11");
+		this.controlsToBeCleared.Add("Alpha 12");
+		this.controlsToBeCleared.Add("Alpha 13");
+		this.controlsToBeCleared.Add("Alpha 14");
+		this.controlsToBeCleared.Add("Alpha 14.9");
+		this.controlsToBeCleared.Add("Alpha 14.91");
+		this.controlsToBeCleared.Add("Alpha 15b1");
+		this.controlsToBeCleared.Add("Alpha 15b2");
+		this.controlsToBeCleared.Add("Alpha 15b3");
+		this.controlsToBeCleared.Add("Alpha 15b4");
+		this.controlsToBeCleared.Add("Alpha 15b5");
+		this.controlsToBeCleared.Add("Alpha 15b6");
+		this.controlsToBeCleared.Add("Alpha 15b7");
+		this.controlsToBeCleared.Add("Alpha 15b8");
+		this.controlsToBeCleared.Add("Alpha 15b9");
+		this.controlsToBeCleared.Add("Alpha 15b10");
+		this.controlsToBeCleared.Add("Alpha 15b11");
+		this.controlsToBeCleared.Add("Alpha 15b12");
+		this.controlsToBeCleared.Add("Alpha 15b13");
+		this.controlsToBeCleared.Add("Alpha 15b14");
+		this.controlsToBeCleared.Add("Alpha 15b15");
+		this.controlsToBeCleared.Add("Alpha 15b16");
+		this.controlsToBeCleared.Add("Alpha 15b17");
+		this.controlsToBeCleared.Add("Free 16");
+		this.controlsToBeCleared.Add("Free 19");
+		this.controlsToBeCleared.Add("Alpha 20");
+		this.controlsToBeCleared.Add("Alpha 20b");
+		this.controlsToBeCleared.Add("Alpha 20c");
+		this.controlsToBeCleared.Add("Alpha 20d");
+		this.controlsToBeCleared.Add("Alpha 20e");
+		this.controlsToBeCleared.Add("Alpha 20f");
 	}
 
 	public void SaveSettings()
@@ -231,8 +274,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Failed to Load File, Creating New One");
-				File.Delete(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+				Debug.LogError("Failed to Load GameSettings.dat, Creating New One");
 				this.CreateSettingsFile();
 			}
 		}
@@ -283,6 +325,10 @@ public class SaveLoad : MonoBehaviour
 						this.CreateTechSettingsFile();
 						this.gc.saveGame.Invalidate();
 					}
+					if (this.controlsToBeCleared.Contains(currentVersion) || currentVersion == null)
+					{
+						this.gc.playerControl.resetControls = true;
+					}
 				}
 				if (!techSettingsSaveData.setupFirstTime)
 				{
@@ -298,8 +344,7 @@ public class SaveLoad : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Failed to Load File, Creating New One");
-				File.Delete(Application.persistentDataPath + "/TechSettings.dat");
+				Debug.LogError("Failed to Load TechSettings.dat, Creating New One");
 				this.CreateTechSettingsFile();
 			}
 		}
@@ -375,19 +420,26 @@ public class SaveLoad : MonoBehaviour
 	public void CreateSettingsFile()
 	{
 		this.gc = GameController.gameController;
+		Debug.Log("CreateSettings -5");
 		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
 		{
+			Debug.Log("CreateSettings -4");
 			DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
 		}
+		Debug.Log("CreateSettings -3");
 		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
 		{
+			Debug.Log("CreateSettings -2");
 			Debug.LogError("Could not create directory");
 			this.LoadSettingsNoFile();
 		}
+		Debug.Log("CreateSettings -1");
 		try
 		{
+			Debug.Log("CreateSettings 1");
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+			Debug.Log("CreateSettings 2");
 			binaryFormatter.Serialize(fileStream, new SettingsSaveData
 			{
 				musicVolume = 60,
@@ -432,7 +484,9 @@ public class SaveLoad : MonoBehaviour
 				fanTranslationsOn = false,
 				regionSetting = "Far"
 			});
+			Debug.Log("CreateSettings 3");
 			fileStream.Close();
+			Debug.Log("CreateSettings 4");
 			this.LoadSettings();
 		}
 		catch
@@ -448,8 +502,10 @@ public class SaveLoad : MonoBehaviour
 		this.gc = GameController.gameController;
 		try
 		{
+			Debug.Log("CreateTechSettings 1");
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream = File.Create(Application.persistentDataPath + "/TechSettings.dat");
+			Debug.Log("CreateTechSettings 2");
 			TechSettingsSaveData techSettingsSaveData = new TechSettingsSaveData();
 			techSettingsSaveData.lightingType = "Full";
 			techSettingsSaveData.vSyncEnabled = true;
@@ -467,7 +523,9 @@ public class SaveLoad : MonoBehaviour
 			}
 			techSettingsSaveData.currentVersion = this.gc.version;
 			binaryFormatter.Serialize(fileStream, techSettingsSaveData);
+			Debug.Log("CreateTechSettings 3");
 			fileStream.Close();
+			Debug.Log("CreateTechSettings 4");
 		}
 		catch
 		{

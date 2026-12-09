@@ -238,6 +238,10 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}
+		if (this.gc.challenges.Contains("TimeLimit"))
+		{
+			this.gc.unlocks.DoUnlock("TimeLimitQuestsGiveMoreTime", "Challenge");
+		}
 		if (flag2)
 		{
 			if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3)

@@ -1088,7 +1088,7 @@ public class Agent : PlayfieldObject
 
 	public override void OnStartLocalPlayer()
 	{
-		Debug.LogError("OnStartLocalPlayer");
+		Debug.Log("OnStartLocalPlayer");
 		this.GetNetIdentity();
 		this.SetIdentity();
 		if (!base.isServer)
@@ -5572,7 +5572,7 @@ public class Agent : PlayfieldObject
 	{
 		base.LateUpdate();
 		this.overWall = false;
-		if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.ghost || this.isPlayer == 0))
+		if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.ghost || this.isPlayer == 0) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && this.brainUpdate.collidersEnabled)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 			if (tileData.wallMaterial != string.Empty && !tileData.destroyedWall)
@@ -5581,7 +5581,7 @@ public class Agent : PlayfieldObject
 				{
 					this.overWall = true;
 					this.timeInWall++;
-					if (this.timeInWall >= 5)
+					if (this.timeInWall >= 5 && this.mostRecentLandPos2 != Vector3.zero)
 					{
 						this.tr.position = this.mostRecentLandPos2;
 					}

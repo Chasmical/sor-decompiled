@@ -1264,7 +1264,7 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && this.agent.isPlayer > 0 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null)
+		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null)
 		{
 			otherAgent.relationships.SetRel(this.agent, "Hateful");
 			otherAgent.relationships.SetRelHate(this.agent, 5);

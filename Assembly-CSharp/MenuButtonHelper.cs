@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -49,6 +50,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public string myMatchPassword;
 
+	public string myMatchIpAddress;
+
+	public string myMatchPort;
+
 	public ScrollingMenu scrollingMenu;
 
 	public int scrollingButtonNum;
@@ -64,6 +69,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	public string scrollingButtonAgentName;
 
 	public string scrollingButtonLevelFeeling;
+
+	private Coroutine FindPingCoroutine;
 
 	private void Awake()
 	{
@@ -110,6 +117,31 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
 		}
 		return 0;
+	}
+
+	public void FindMatchPing()
+	{
+		if (this.myMatchIpAddress != string.Empty && this.myMatchIpAddress != null)
+		{
+			this.FindPingCoroutine = base.StartCoroutine(this.FindMatchPing2());
+		}
+	}
+
+	private IEnumerator FindMatchPing2()
+	{
+		Ping myPing = new Ping(this.myMatchIpAddress);
+		while (!myPing.isDone)
+		{
+			yield return null;
+		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"Match ping: ",
+			SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName"),
+			" - ",
+			myPing.time
+		}));
+		yield break;
 	}
 
 	public void PushButton()

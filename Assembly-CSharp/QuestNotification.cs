@@ -179,34 +179,46 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				yield return new WaitForSeconds(0.2f);
+				if (Time.timeScale != 0f)
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
 				if (this.messageOnScreen)
 				{
 					while (this.messageOnScreen)
 					{
 						yield return null;
 					}
-					yield return new WaitForSeconds(0.2f);
+					if (Time.timeScale != 0f)
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
 					if (this.messageOnScreen)
 					{
 						while (this.messageOnScreen)
 						{
 							yield return null;
 						}
-						yield return new WaitForSeconds(0.2f);
+						if (Time.timeScale != 0f)
+						{
+							yield return new WaitForSeconds(0.2f);
+						}
 					}
 				}
 			}
 			else
 			{
 				this.messageOnScreen = true;
-				if (completedAgent.mainGUI.showingInterface)
+				if (Time.timeScale != 0f)
 				{
-					yield return new WaitForSeconds(0.04f);
-				}
-				else
-				{
-					yield return new WaitForSeconds(0.2f);
+					if (completedAgent.mainGUI.showingInterface)
+					{
+						yield return new WaitForSeconds(0.04f);
+					}
+					else
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
 				}
 			}
 			if (this.gc.mainGUI.interfaceAnimsPlaying != 0)
@@ -346,28 +358,40 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				yield return new WaitForSeconds(0.2f);
+				if (Time.timeScale != 0f)
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
 				if (this.messageOnScreen)
 				{
 					while (this.messageOnScreen)
 					{
 						yield return null;
 					}
-					yield return new WaitForSeconds(0.2f);
+					if (Time.timeScale != 0f)
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
 					if (this.messageOnScreen)
 					{
 						while (this.messageOnScreen)
 						{
 							yield return null;
 						}
-						yield return new WaitForSeconds(0.2f);
+						if (Time.timeScale != 0f)
+						{
+							yield return new WaitForSeconds(0.2f);
+						}
 					}
 				}
 			}
 			else
 			{
 				this.messageOnScreen = true;
-				yield return new WaitForSeconds(0.2f);
+				if (Time.timeScale != 0f)
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
 			}
 			if (this.CanDisplayNotification())
 			{
@@ -417,7 +441,10 @@ public class QuestNotification : MonoBehaviour
 		else
 		{
 			this.messageOnScreen = true;
-			yield return new WaitForSeconds(0.2f);
+			if (Time.timeScale != 0f)
+			{
+				yield return new WaitForSeconds(0.2f);
+			}
 		}
 		this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 		this.messageOnScreen = true;
@@ -455,9 +482,46 @@ public class QuestNotification : MonoBehaviour
 				{
 					this.gc.playerAgent.objectMult.PlayQuestNotification("FloorComplete", null, null, string.Empty);
 				}
-				while (this.messageOnScreen)
+				if (this.messageOnScreen)
 				{
-					yield return null;
+					while (this.messageOnScreen)
+					{
+						yield return null;
+					}
+					if (Time.timeScale != 0f)
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
+					if (this.messageOnScreen)
+					{
+						while (this.messageOnScreen)
+						{
+							yield return null;
+						}
+						if (Time.timeScale != 0f)
+						{
+							yield return new WaitForSeconds(0.2f);
+						}
+						if (this.messageOnScreen)
+						{
+							while (this.messageOnScreen)
+							{
+								yield return null;
+							}
+							if (Time.timeScale != 0f)
+							{
+								yield return new WaitForSeconds(0.2f);
+							}
+						}
+					}
+				}
+				else
+				{
+					this.messageOnScreen = true;
+					if (Time.timeScale != 0f)
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
 				}
 				if (this.CanDisplayNotification())
 				{
@@ -552,28 +616,40 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				yield return new WaitForSeconds(0.2f);
+				if (Time.timeScale != 0f)
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
 				if (this.messageOnScreen)
 				{
 					while (this.messageOnScreen)
 					{
 						yield return null;
 					}
-					yield return new WaitForSeconds(0.2f);
+					if (Time.timeScale != 0f)
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
 					if (this.messageOnScreen)
 					{
 						while (this.messageOnScreen)
 						{
 							yield return null;
 						}
-						yield return new WaitForSeconds(0.2f);
+						if (Time.timeScale != 0f)
+						{
+							yield return new WaitForSeconds(0.2f);
+						}
 					}
 				}
 			}
 			else
 			{
 				this.messageOnScreen = true;
-				yield return new WaitForSeconds(0.2f);
+				if (Time.timeScale != 0f)
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
 			}
 			this.gc.mainGUI.HideExtraInfoAndMinimap();
 			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
@@ -637,21 +713,30 @@ public class QuestNotification : MonoBehaviour
 				{
 					yield return null;
 				}
-				yield return new WaitForSeconds(0.2f);
+				if (Time.timeScale != 0f)
+				{
+					yield return new WaitForSeconds(0.2f);
+				}
 				if (this.messageOnScreen)
 				{
 					while (this.messageOnScreen)
 					{
 						yield return null;
 					}
-					yield return new WaitForSeconds(0.2f);
+					if (Time.timeScale != 0f)
+					{
+						yield return new WaitForSeconds(0.2f);
+					}
 					if (this.messageOnScreen)
 					{
 						while (this.messageOnScreen)
 						{
 							yield return null;
 						}
-						yield return new WaitForSeconds(0.2f);
+						if (Time.timeScale != 0f)
+						{
+							yield return new WaitForSeconds(0.2f);
+						}
 					}
 				}
 			}

@@ -597,9 +597,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowMainMenu()
 	{
-		this.HideExtraInfoAndMinimap();
-		this.menuGUI.OpenMainMenu();
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (!this.gc.proTip.protipOnScreen)
+		{
+			this.HideExtraInfoAndMinimap();
+			this.menuGUI.OpenMainMenu();
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		}
 	}
 
 	public void HideMainMenu()

@@ -297,6 +297,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public int elevatorLevel = -1;
 
+	public string externalIP;
+
 	public CSteamID inviteLobby;
 
 	public bool didInitialInvite;

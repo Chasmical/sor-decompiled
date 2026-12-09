@@ -323,7 +323,7 @@ public class LevelFeelings : MonoBehaviour
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent = this.gc.agentList[i];
-						if (!this.gc.tileInfo.IsIndoors(agent.tr.position) && !agent.finishedLevel && !agent.ghost && (!this.gc.mainGUI.questNotification.gameIsOver || !agent.disappeared || agent.objectAgent) && (agent.isPlayer == 0 || agent.localPlayer))
+						if (!this.gc.tileInfo.IsIndoors(agent.tr.position) && !agent.finishedLevel && !agent.reachedExit && !agent.ghost && (!this.gc.mainGUI.questNotification.gameIsOver || !agent.disappeared || agent.objectAgent) && (agent.isPlayer == 0 || agent.localPlayer))
 						{
 							agent.deathMethod = "RadiationBlast";
 							agent.deathKiller = "Nature";

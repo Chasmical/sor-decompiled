@@ -3373,7 +3373,7 @@ public class InvDatabase : MonoBehaviour
 			foreach (InvItem invItem3 in list)
 			{
 				int num2 = invItem3.itemFunctions.DetermineHealthChange(invItem3, this.agent);
-				if (this.agent.health <= this.agent.healthMax - (float)num2 && invItem3.healthChange > num)
+				if ((this.agent.health <= this.agent.healthMax - (float)num2 || this.gc.challenges.Contains("LowHealth")) && invItem3.healthChange > num)
 				{
 					invItem2 = invItem3;
 					num = num2;

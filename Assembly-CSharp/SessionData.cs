@@ -1017,6 +1017,14 @@ public class SessionData : MonoBehaviour
 	{
 	}
 
+	public void ClearDebt()
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			this.debtAmount[i] = 0;
+		}
+	}
+
 	public void ClearData()
 	{
 		Debug.Log("CLEAR DATA");

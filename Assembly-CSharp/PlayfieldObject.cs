@@ -1086,7 +1086,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void PressedButton(string buttonText, int buttonPrice)
 	{
-		if (this.interactingAgent != null && (this.interactingAgent.controllerType != "Keyboard" || (this.interactingAgent.controllerType == "Keyboard" && this.gc.playerControl.keyCheck("Interact", this.interactingAgent))))
+		if (this.interactingAgent != null && (this.interactingAgent.controllerType != "Keyboard" || (this.interactingAgent.controllerType == "Keyboard" && this.gc.playerControl.keyCheck("Interact", this.interactingAgent))) && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.mainGUI.invInterface.justPressedInteract = true;
 		}
@@ -1115,7 +1115,10 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		if (this.interactingAgent != null)
 		{
-			this.interactingAgent.worldSpaceGUI.HideChest(this.interactingAgent);
+			if (this.interactingAgent.localPlayer)
+			{
+				this.interactingAgent.worldSpaceGUI.HideChest(this.interactingAgent);
+			}
 			if (this.objectInvDatabase != null && this.chestReal && this.objectInvDatabase.isEmpty() && this.hasInteracted)
 			{
 				this.MakeChestNonInteractable();
@@ -1154,7 +1157,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideNPCChest()
 	{
-		if (this.interactingAgent != null)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.worldSpaceGUI.HideNPCChest(this.interactingAgent);
 		}
@@ -1168,7 +1171,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideUseOn()
 	{
-		if (this.interactingAgent != null && this.interactingAgent.worldSpaceGUI.openedUseOn)
+		if (this.interactingAgent != null && this.interactingAgent.worldSpaceGUI.openedUseOn && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.mainGUI.HideInventory();
 		}
@@ -1181,7 +1184,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideObjectButtons()
 	{
-		if (this.interactingAgent != null)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.worldSpaceGUI.HideObjectButtons();
 		}
@@ -1195,7 +1198,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideBigImage()
 	{
-		if (this.interactingAgent != null)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.mainGUI.HideBigImage();
 		}
@@ -1209,7 +1212,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideScrollingMenu()
 	{
-		if (this.interactingAgent != null)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
 		{
 			this.interactingAgent.mainGUI.HideScrollingMenu();
 		}
@@ -2533,7 +2536,10 @@ public class PlayfieldObject : NetworkBehaviour
 			this.interactingAgent.interactionHelper.interactionItem = null;
 			this.interactingAgent.interactionHelper.clientInteracting = false;
 			this.interactingAgent.interactingUsingItem = null;
-			this.interactingAgent.worldSpaceGUI.HideObjectNameDisplay();
+			if (this.interactingAgent.localPlayer)
+			{
+				this.interactingAgent.worldSpaceGUI.HideObjectNameDisplay();
+			}
 			this.interactingAgent.interactionHelper.boxCollider2D.size = new Vector2(0.98f, 0.98f);
 			if (this.interactingAgent.interactionHelper.interactingFar)
 			{

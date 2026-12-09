@@ -247,6 +247,11 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.networkTransform.interpolateMovement = Mathf.Clamp(1f - (float)this.gc.playerAgent.clientPing / 1000f * 2f, 0.2f, 1f);
 			}
 		}
+		if (!this.agent.overHole && !this.agent.overWall)
+		{
+			this.agent.mostRecentLandPos2 = this.agent.mostRecentLandPos;
+			this.agent.mostRecentLandPos = this.agent.tr.position;
+		}
 		if (this.agent.isPlayer > 0 && !this.agent.outOfControl)
 		{
 			this.brain.active = true;
@@ -258,11 +263,6 @@ public class BrainUpdate : MonoBehaviour
 			else
 			{
 				this.agent.prisoner = 0;
-			}
-			if (!this.agent.overHole && !this.agent.overWall)
-			{
-				this.agent.mostRecentLandPos2 = this.agent.mostRecentLandPos;
-				this.agent.mostRecentLandPos = this.agent.tr.position;
 			}
 		}
 		else if (!this.gc.serverPlayer && !this.gc.clientControlling && !this.gc.clientControlling)
@@ -321,7 +321,7 @@ public class BrainUpdate : MonoBehaviour
 			{
 				flag2 = true;
 			}
-			if (flag2 && this.agent.agentName != "Robot" && !this.agent.outOfControl && this.gc.staticChunk == string.Empty)
+			if (flag2 && this.agent.agentName != "Robot" && !this.agent.outOfControl && this.gc.staticChunk == string.Empty && this.agent.pathing == 0)
 			{
 				this.brain.active = false;
 				if (this.collidersEnabled && this.agent.rb.velocity.magnitude <= 17f && !this.agent.frozen)

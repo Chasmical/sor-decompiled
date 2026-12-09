@@ -262,52 +262,6 @@ public class Quests : MonoBehaviour
 													{
 														list.Add("Rescue");
 														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
-														list.Add("Rescue");
 													}
 												}
 												bool flag9 = true;
@@ -827,10 +781,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1AA6:
+					IL_187E:
 					num++;
 					continue;
-					goto IL_1AA6;
+					goto IL_187E;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
