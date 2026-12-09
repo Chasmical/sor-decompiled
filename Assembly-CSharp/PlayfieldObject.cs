@@ -2054,10 +2054,17 @@ public class PlayfieldObject : NetworkBehaviour
 						for (int k = 0; k < agent2.relationships.RelList.Count; k++)
 						{
 							Relationship relationship = agent2.relationships.RelList[k];
-							if (relationship.agent.agentID == agent2.agentID)
+							try
 							{
-								agent2.relationships.RelList.Remove(relationship);
-								break;
+								if (relationship.agent.agentID == agent2.agentID)
+								{
+									agent2.relationships.RelList.Remove(relationship);
+									break;
+								}
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[] { "Error removing relationship: ", this, " - ", relationship }));
 							}
 						}
 					}
@@ -2131,7 +2138,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_0559;
+				goto IL_058D;
 			}
 		}
 		try
@@ -2142,7 +2149,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0559:
+		IL_058D:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -3994,7 +4001,7 @@ public class PlayfieldObject : NetworkBehaviour
 				yield return null;
 			}
 		}
-		if (this.gc.quests.CheckIfBigQuestObject(this) && !this.noBigQuestMarker)
+		if (this.go.activeSelf && this.gc.quests.CheckIfBigQuestObject(this) && !this.noBigQuestMarker)
 		{
 			if (this.nonQuestObjectMarker != null)
 			{

@@ -125,6 +125,10 @@ public class Door : ObjectReal
 		this.noEntryCleared = false;
 		this.openAfterLoad = false;
 		this.canComeIn = false;
+		if (this.lightObstacle != null)
+		{
+			this.lightObstacle.gameObject.SetActive(true);
+		}
 		this.lightObstacle = null;
 		this.NetworkdoorType = string.Empty;
 		Door.freerAgent = null;
@@ -147,6 +151,8 @@ public class Door : ObjectReal
 		this.doorHelper.tr.localPosition = Vector3.zero;
 		this.doorHelper2.tr.localScale = Vector3.one;
 		this.doorHelper2.tr.localPosition = Vector3.zero;
+		this.doorHelper.gameObject.SetActive(true);
+		this.doorHelper2.gameObject.SetActive(true);
 		this.doorHelper.RevertAllVars();
 		this.doorHelper2.RevertAllVars();
 		this.cornerCombatHelper.RevertAllVars();

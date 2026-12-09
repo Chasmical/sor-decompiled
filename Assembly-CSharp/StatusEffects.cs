@@ -7033,10 +7033,23 @@ public class StatusEffects : MonoBehaviour
 		{
 			for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
 			{
-				this.gc.playerAgentList[num2].relationships.GetRelationship(agent).SetRelType("Hateful");
-				this.gc.playerAgentList[num2].relationships.AddRelHate(agent, 5);
-				agent.relationships.GetRelationship(this.gc.playerAgentList[num2]).SetRelType("Hateful");
-				agent.relationships.AddRelHate(this.gc.playerAgentList[num2], 5);
+				try
+				{
+					this.gc.playerAgentList[num2].relationships.GetRelationship(agent).SetRelType("Hateful");
+					this.gc.playerAgentList[num2].relationships.AddRelHate(agent, 5);
+					agent.relationships.GetRelationship(this.gc.playerAgentList[num2]).SetRelType("Hateful");
+					agent.relationships.AddRelHate(this.gc.playerAgentList[num2], 5);
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Error setting Depossessed Hate: ",
+						this.gc.playerAgentList[num2],
+						" - ",
+						agent
+					}));
+				}
 			}
 		}
 		this.agent.inventory.equippedSpecialAbility.invItemCount = 5;

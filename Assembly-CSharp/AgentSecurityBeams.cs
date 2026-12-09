@@ -467,7 +467,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 				}
 			}
 		}
-		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag)
+		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag && this.agent.go.activeSelf)
 		{
 			if (this.rogueVisionOn && !this.agent.rogueVisionSeen)
 			{

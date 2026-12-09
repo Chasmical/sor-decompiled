@@ -682,9 +682,33 @@ public class InvDatabase : MonoBehaviour
 	public void FillChest(bool afterQuestAssigned)
 	{
 		ObjectReal component = base.GetComponent<ObjectReal>();
+		if (!this.gc.serverPlayer)
+		{
+			bool flag = false;
+			if (component.objectMultObject.chestItem1 != string.Empty && component.objectMultObject.chestItem1 != null)
+			{
+				this.AddItem(component.objectMultObject.chestItem1, 1);
+				flag = true;
+			}
+			if (component.objectMultObject.chestItem2 != string.Empty && component.objectMultObject.chestItem2 != null)
+			{
+				this.AddItem(component.objectMultObject.chestItem2, 1);
+				flag = true;
+			}
+			if (component.objectMultObject.chestItem3 != string.Empty && component.objectMultObject.chestItem3 != null)
+			{
+				this.AddItem(component.objectMultObject.chestItem3, 1);
+				flag = true;
+			}
+			if (!flag)
+			{
+				this.objectReal.MakeChestNonInteractable();
+			}
+			return;
+		}
 		int num = int.Parse(this.rnd.RandomSelect("ObjectSecondItemChance", "Others"));
 		int num2 = int.Parse(this.rnd.RandomSelect("ObjectThirdItemChance", "Others"));
-		bool flag = false;
+		bool flag2 = false;
 		InvItem invItem = null;
 		InvItem invItem2 = null;
 		InvItem invItem3 = null;
@@ -714,12 +738,12 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			bool flag2 = false;
+			bool flag3 = false;
 			if (component.startingChunkReal != null && component.chestType == "Treasure" && (component.startingChunkRealDescription == "Bank" || component.startingChunkRealDescription == "Casino"))
 			{
-				flag2 = true;
+				flag3 = true;
 			}
-			if (!afterQuestAssigned && !flag2)
+			if (!afterQuestAssigned && !flag3)
 			{
 				invItem = this.AddRandItem("1");
 				if (component.owner > 0 && invItem != null)
@@ -740,7 +764,7 @@ public class InvDatabase : MonoBehaviour
 						{
 							invItem3.stealable = true;
 						}
-						flag = true;
+						flag2 = true;
 					}
 				}
 			}
@@ -775,19 +799,19 @@ public class InvDatabase : MonoBehaviour
 				invItem3.startingChunk = component.startingChunk;
 				invItem3.ownerID = component.owner;
 			}
-			bool flag3 = true;
+			bool flag4 = true;
 			if (component.objectName == "Lamp")
 			{
 				if (this.gc.percentChance(70))
 				{
-					flag3 = false;
+					flag4 = false;
 				}
 			}
 			else if (component.objectName == "Gravestone" && this.gc.percentChance(75))
 			{
-				flag3 = false;
+				flag4 = false;
 			}
-			if (invItem == null && invItem2 == null && invItem3 == null && flag3 && !flag)
+			if (invItem == null && invItem2 == null && invItem3 == null && flag4 && !flag2)
 			{
 				int num4 = this.FindMoneyAmt(afterQuestAssigned);
 				if (num4 != 0)
@@ -2039,6 +2063,21 @@ public class InvDatabase : MonoBehaviour
 					}
 					flag2 = true;
 					base.StartCoroutine(this.EquipItemAnim(item));
+					if (this.gc.multiplayerMode && this.gc.serverPlayer && this.objectReal != null)
+					{
+						if (n == 0)
+						{
+							this.objectReal.objectMultObject.NetworkchestItem1 = item.invItemName;
+						}
+						else if (n == 1)
+						{
+							this.objectReal.objectMultObject.NetworkchestItem2 = item.invItemName;
+						}
+						else if (n == 2)
+						{
+							this.objectReal.objectMultObject.NetworkchestItem3 = item.invItemName;
+						}
+					}
 					this.UpdateWeaponList();
 					if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase"))
 					{
@@ -3193,6 +3232,21 @@ public class InvDatabase : MonoBehaviour
 		}
 		this.InvItemList[slotNum] = new InvItem();
 		this.UpdateWeaponList();
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.objectReal != null)
+		{
+			if (slotNum == 0)
+			{
+				this.objectReal.objectMultObject.NetworkchestItem1 = string.Empty;
+			}
+			else if (slotNum == 1)
+			{
+				this.objectReal.objectMultObject.NetworkchestItem2 = string.Empty;
+			}
+			else if (slotNum == 2)
+			{
+				this.objectReal.objectMultObject.NetworkchestItem3 = string.Empty;
+			}
+		}
 		if (toolbarMove && slotNum >= this.playerInvSlots && slotNum < this.playerInvSlots + this.toolbarSlots)
 		{
 			for (int i = 0; i < this.playerInvSlots; i++)
@@ -3297,6 +3351,21 @@ public class InvDatabase : MonoBehaviour
 		else
 		{
 			list = this.InvItemList;
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.objectReal != null)
+		{
+			if (num == 0)
+			{
+				this.objectReal.objectMultObject.NetworkchestItem1 = string.Empty;
+			}
+			else if (num == 1)
+			{
+				this.objectReal.objectMultObject.NetworkchestItem2 = string.Empty;
+			}
+			else if (num == 2)
+			{
+				this.objectReal.objectMultObject.NetworkchestItem3 = string.Empty;
+			}
 		}
 		if (toolbarMove && !flag && num >= this.playerInvSlots && num < this.playerInvSlots + this.toolbarSlots)
 		{

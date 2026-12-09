@@ -748,6 +748,7 @@ public class SaveGame : MonoBehaviour
 				}
 			}
 			SaveGameData saveGameData = new SaveGameData();
+			saveGameData.invalidate = false;
 			saveGameData.randomSeedLetter = this.gc.sessionData.randomSeedLetter;
 			saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
 			try

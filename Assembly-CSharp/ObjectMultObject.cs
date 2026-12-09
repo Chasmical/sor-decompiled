@@ -12,6 +12,15 @@ public class ObjectMultObject : NetworkBehaviour
 	[SyncVar]
 	public bool onFire;
 
+	[SyncVar]
+	public string chestItem1;
+
+	[SyncVar]
+	public string chestItem2;
+
+	[SyncVar]
+	public string chestItem3;
+
 	private GameController gc;
 
 	private PlayfieldObject playfieldObject;
@@ -41,6 +50,9 @@ public class ObjectMultObject : NetworkBehaviour
 	{
 		this.NetworkhasParticleEffect = false;
 		this.NetworkonFire = false;
+		this.NetworkchestItem1 = string.Empty;
+		this.NetworkchestItem2 = string.Empty;
+		this.NetworkchestItem3 = string.Empty;
 	}
 
 	[ClientRpc]
@@ -170,6 +182,45 @@ public class ObjectMultObject : NetworkBehaviour
 		set
 		{
 			base.SetSyncVar<bool>(value, ref this.onFire, 2U);
+		}
+	}
+
+	public string NetworkchestItem1
+	{
+		get
+		{
+			return this.chestItem1;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.chestItem1, 4U);
+		}
+	}
+
+	public string NetworkchestItem2
+	{
+		get
+		{
+			return this.chestItem2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.chestItem2, 8U);
+		}
+	}
+
+	public string NetworkchestItem3
+	{
+		get
+		{
+			return this.chestItem3;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.chestItem3, 16U);
 		}
 	}
 
@@ -356,6 +407,9 @@ public class ObjectMultObject : NetworkBehaviour
 		{
 			writer.Write(this.hasParticleEffect);
 			writer.Write(this.onFire);
+			writer.Write(this.chestItem1);
+			writer.Write(this.chestItem2);
+			writer.Write(this.chestItem3);
 			return true;
 		}
 		bool flag = false;
@@ -377,6 +431,33 @@ public class ObjectMultObject : NetworkBehaviour
 			}
 			writer.Write(this.onFire);
 		}
+		if ((base.syncVarDirtyBits & 4U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.chestItem1);
+		}
+		if ((base.syncVarDirtyBits & 8U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.chestItem2);
+		}
+		if ((base.syncVarDirtyBits & 16U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.chestItem3);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -390,6 +471,9 @@ public class ObjectMultObject : NetworkBehaviour
 		{
 			this.hasParticleEffect = reader.ReadBoolean();
 			this.onFire = reader.ReadBoolean();
+			this.chestItem1 = reader.ReadString();
+			this.chestItem2 = reader.ReadString();
+			this.chestItem3 = reader.ReadString();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -400,6 +484,18 @@ public class ObjectMultObject : NetworkBehaviour
 		if ((num & 2) != 0)
 		{
 			this.onFire = reader.ReadBoolean();
+		}
+		if ((num & 4) != 0)
+		{
+			this.chestItem1 = reader.ReadString();
+		}
+		if ((num & 8) != 0)
+		{
+			this.chestItem2 = reader.ReadString();
+		}
+		if ((num & 16) != 0)
+		{
+			this.chestItem3 = reader.ReadString();
 		}
 	}
 }

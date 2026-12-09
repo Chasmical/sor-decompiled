@@ -538,8 +538,11 @@ public class Fire : PlayfieldObject
 
 	private IEnumerator ParticlesFaded()
 	{
-		yield return new WaitForSeconds(1f);
-		if (this.timeLeft <= 0f || this.mustDestroy || !this.gc.serverPlayer)
+		if (!this.gc.levelTransitioning)
+		{
+			yield return new WaitForSeconds(1f);
+		}
+		if (this.timeLeft <= 0f || this.mustDestroy || !this.gc.serverPlayer || this.gc.levelTransitioning)
 		{
 			base.DestroyMe();
 		}
@@ -764,6 +767,10 @@ public class Fire : PlayfieldObject
 			{
 				Debug.LogError(string.Concat(new object[] { "Fire Transform Error: ", this, " - ", this.burningObject }));
 			}
+		}
+		if (this.tr.eulerAngles != Vector3.zero)
+		{
+			this.tr.eulerAngles = Vector3.zero;
 		}
 	}
 

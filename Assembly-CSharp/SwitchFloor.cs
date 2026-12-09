@@ -53,6 +53,7 @@ public class SwitchFloor : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.NetworkswitchOn = true;
 		this.moveNS = false;
 		this.stepCountN = 0;
 		this.stepCountS = 0;

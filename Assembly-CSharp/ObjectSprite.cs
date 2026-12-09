@@ -1474,17 +1474,20 @@ public class ObjectSprite : MonoBehaviour
 						{
 							if (k == 3 || k == 15)
 							{
-								if (this.agent.zombified)
+								if (!this.agent.usesNewHead)
 								{
-									agentSpriteList3[k].color = Color.yellow;
-								}
-								else if (this.agent.shapeShifter)
-								{
-									agentSpriteList3[k].color = Color.red;
-								}
-								else
-								{
-									agentSpriteList3[k].color = this.playFieldObject.gc.normalColor;
+									if (this.agent.zombified)
+									{
+										agentSpriteList3[k].color = Color.yellow;
+									}
+									else if (this.agent.shapeShifter)
+									{
+										agentSpriteList3[k].color = Color.red;
+									}
+									else
+									{
+										agentSpriteList3[k].color = this.playFieldObject.gc.normalColor;
+									}
 								}
 							}
 							else

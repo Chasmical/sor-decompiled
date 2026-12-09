@@ -2448,6 +2448,7 @@ public class Agent : PlayfieldObject
 		if (this.sleeping)
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this, "Sleep");
+			this.agentHitboxScript.wholeBodyMode = 0;
 		}
 		this.agentHitboxScript.MustRefresh();
 		yield break;

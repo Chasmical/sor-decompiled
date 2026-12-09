@@ -1420,8 +1420,9 @@ public class CameraScript : MonoBehaviour
 						this.cameraScript.gameObject.SetActive(false);
 						if (this.gc.playerAgent.controllerType == "Keyboard")
 						{
-							this.cameraScriptS1.gameObject.SetActive(true);
+							this.cameraScriptS2.gameObject.SetActive(false);
 							this.cameraScriptS2.gameObject.SetActive(true);
+							this.cameraScriptS1.gameObject.SetActive(true);
 						}
 						else
 						{
@@ -1460,13 +1461,16 @@ public class CameraScript : MonoBehaviour
 						this.cameraScript.gameObject.SetActive(false);
 						if (this.gc.playerAgent.controllerType == "Keyboard")
 						{
-							this.cameraScriptS1.gameObject.SetActive(true);
+							this.cameraScriptS2.gameObject.SetActive(false);
 							this.cameraScriptS2.gameObject.SetActive(true);
+							this.cameraScriptS3.gameObject.SetActive(false);
 							this.cameraScriptS3.gameObject.SetActive(true);
 							if (!this.gc.sessionDataBig.threePlayer)
 							{
+								this.cameraScriptS4.gameObject.SetActive(false);
 								this.cameraScriptS4.gameObject.SetActive(true);
 							}
+							this.cameraScriptS1.gameObject.SetActive(true);
 						}
 						else
 						{

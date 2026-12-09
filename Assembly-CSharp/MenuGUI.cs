@@ -638,6 +638,7 @@ public class MenuGUI : MonoBehaviour
 			this.scrollHelperS = this.gc.menuGUI.transform.Find("ScrollHelperS").transform;
 			this.scrollHelperN = this.gc.menuGUI.transform.Find("ScrollHelperN").transform;
 			this.logoMenu = base.transform.Find("GameLogo").GetComponent<LogoMenu>();
+			this.logoMenu.finishedAnimation = true;
 		}
 		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
 		this.settingsGraphicsContent = this.settingsGraphics.transform.Find("ScrollView").transform.Find("Content").gameObject;

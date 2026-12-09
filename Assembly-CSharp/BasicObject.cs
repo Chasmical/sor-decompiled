@@ -616,7 +616,6 @@ public class BasicObject : MonoBehaviour
 				{
 					WindowHelper component6 = component.transform.Find("WindowHelper").GetComponent<WindowHelper>();
 					component6.transform.position = zero;
-					component6.name = "WindowHelper (" + component.UID + ")";
 					component6.NetworkobjectName = "WindowHelper";
 					component6.Networkowner = spawner.ownedByID;
 					component6.NetworkstartingChunk = spawner.startingChunk;

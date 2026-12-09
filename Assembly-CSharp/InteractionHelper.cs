@@ -685,7 +685,7 @@ public class InteractionHelper : MonoBehaviour
 	public void ClientInteract(PlayfieldObject myObject)
 	{
 		Debug.Log(string.Concat(new object[] { "ClientInteract: ", this.agent, " - ", myObject }));
-		if (myObject.interactingAgent == null && !myObject.someoneInteracting)
+		if (myObject.interactingAgent == null && !myObject.someoneInteracting && myObject.go.activeSelf)
 		{
 			if (myObject.playfieldObjectType == "Item")
 			{

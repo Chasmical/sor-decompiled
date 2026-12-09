@@ -531,6 +531,7 @@ public class AgentHitbox : MonoBehaviour
 		this.headAnim.enabled = true;
 		this.armsAnim.enabled = true;
 		this.legsAnim.enabled = true;
+		this.bodyColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 	}
 
 	private void Start()

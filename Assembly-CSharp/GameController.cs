@@ -92,10 +92,6 @@ public class GameController : MonoBehaviour
 
 	public bool basicSpawns;
 
-	public bool objectPools;
-
-	public bool agentPools;
-
 	public int __________________;
 
 	public float musicVolume;
@@ -111,6 +107,10 @@ public class GameController : MonoBehaviour
 	public bool noSceneChanges;
 
 	public bool loadPoolsScene;
+
+	public bool objectPools;
+
+	public bool agentPools;
 
 	public bool level4Ready;
 
