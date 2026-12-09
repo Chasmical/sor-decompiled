@@ -52,7 +52,33 @@ public class Updater : MonoBehaviour
 			Agent agent = agentList[i];
 			try
 			{
-				agent.AgentOnCamera();
+				try
+				{
+					agent.AgentOnCamera();
+				}
+				catch
+				{
+					agent.onCamera = true;
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Caught AgentOnCamera Error: ",
+						agent,
+						" - ",
+						this.gc.playerAgent
+					}));
+					if (this.gc.playerAgent != null)
+					{
+						Debug.LogError(this.gc.playerAgent.agentCamera);
+						if (this.gc.playerAgent.agentCamera != null)
+						{
+							Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera);
+							if (this.gc.playerAgent.agentCamera.originalCamera != null)
+							{
+								Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(agent.transform.position));
+							}
+						}
+					}
+				}
 				if (agent.onCamera && !agent.wasOnCamera)
 				{
 					agent.wasOnCamera = true;
@@ -79,7 +105,7 @@ public class Updater : MonoBehaviour
 				{
 					if (this.gc.serverPlayer)
 					{
-						goto IL_0184;
+						goto IL_0277;
 					}
 				}
 				try
@@ -101,7 +127,7 @@ public class Updater : MonoBehaviour
 						Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 					}
 				}
-				IL_0184:
+				IL_0277:
 				if (agent.brain.active)
 				{
 					agent.relationships.UpdateRelationships();
@@ -247,7 +273,14 @@ public class Updater : MonoBehaviour
 			Item item = itemList[i];
 			try
 			{
-				item.ItemOnCamera();
+				try
+				{
+					item.ItemOnCamera();
+				}
+				catch
+				{
+					item.onCamera = true;
+				}
 				item.UpdateItem();
 				if (this.gc.multiplayerMode)
 				{
@@ -392,7 +425,7 @@ public class Updater : MonoBehaviour
 				{
 					agent.AgentLateUpdate();
 				}
-				if (agent.onCamera && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
 				{
 					agent.melee.MeleeLateUpdate();
 					agent.gun.GunLateUpdate();
@@ -438,7 +471,14 @@ public class Updater : MonoBehaviour
 			ObjectReal objectReal2 = objectRealListActive[j];
 			try
 			{
-				objectReal2.ObjectRealOnCamera();
+				try
+				{
+					objectReal2.ObjectRealOnCamera();
+				}
+				catch
+				{
+					objectReal2.onCamera = true;
+				}
 				if (objectReal2.tickEndDamage > 0 || objectReal2.shotgunHitsThisTick)
 				{
 					objectReal2.TickEndDamage();

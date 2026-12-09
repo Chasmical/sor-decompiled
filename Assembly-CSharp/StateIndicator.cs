@@ -360,7 +360,14 @@ public class StateIndicator : MonoBehaviour
 				this.previouslyOnCamera = true;
 			}
 			this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
-			this.tr.localScale = new Vector3(1f, 1f, 1f);
+			if (this.gc.fourPlayerMode && this.gc.splitScreen)
+			{
+				this.tr.localScale = new Vector3(0.8f, 0.8f, 0.8f);
+			}
+			else
+			{
+				this.tr.localScale = new Vector3(1f, 1f, 1f);
+			}
 		}
 		else if (this.previouslyOnCamera)
 		{

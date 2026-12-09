@@ -20,7 +20,7 @@ public class GoalFlee : Goal
 		string empty = string.Empty;
 		this.agent.inFleeCombat = true;
 		this.agent.SetOpponent(this.fleeingAgent);
-		if (this.agent.agentName == "UpperCruster" && !this.fleeingAgent.enforcer && !this.agent.tattledOnAgents.Contains(this.fleeingAgent))
+		if (this.agent.agentName == "UpperCruster" && !this.fleeingAgent.enforcer && this.agent.slaveOwners.Count == 0 && !this.agent.tattledOnAgents.Contains(this.fleeingAgent))
 		{
 			AlarmButton alarmButton = null;
 			float num = 99999f;

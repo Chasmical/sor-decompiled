@@ -521,7 +521,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		base.StartCoroutine(this.gc.playerControl.analogNEWSUpdate(this.agent.isPlayer - 1));
 		base.StartCoroutine(this.Start2());
 		this.targetItem = null;
-		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && !this.gc.coopMode && !this.gc.fourPlayerMode)
+		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && (this.gc.splitScreen || this.gc.splitScreenMode != "Split")) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
 		{
 			this.openedMinimap = true;
 		}
@@ -1261,7 +1261,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowMinimap()
 	{
-		if (!this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || this.gc.coopMode || this.gc.fourPlayerMode))
+		if (!this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && !(this.gc.splitScreenMode == "Split")) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
 		{
 			this.gc.mainGUI.openedMinimap = true;
 			this.gc.minimap.go.SetActive(true);
@@ -1271,7 +1271,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideMinimap(bool teleportClose)
 	{
-		if (this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || this.gc.coopMode || this.gc.fourPlayerMode))
+		if (this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && !(this.gc.splitScreenMode == "Split")) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
 		{
 			bool flag = true;
 			if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen)
@@ -1357,8 +1357,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			this.gc.playerControl.pressedInteractTime[0] = 0f;
 			this.gc.playerControl.pressedInteractTime[1] = 0f;
-			this.gc.mainGUI.openedMinimap = false;
-			this.gc.mainGUI.StartCoroutine(this.HideInterfaceAnim("Minimap"));
+			if ((!this.gc.coopMode || (!this.gc.splitScreen && !(this.gc.splitScreenMode == "Split"))) && (!this.gc.fourPlayerMode || (!this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
+			{
+				this.gc.mainGUI.openedMinimap = false;
+				this.gc.mainGUI.StartCoroutine(this.HideInterfaceAnim("Minimap"));
+			}
 			this.gc.spawnerMain.RemoveAllObjectInfo(this.gc.playerAgent);
 			this.gc.spawnerMain.RemoveAllObjectInfo(this.gc.playerAgent2);
 			if (this.gc.fourPlayerMode)
@@ -1432,7 +1435,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.playerAgent.mainGUI.invInterface.HideTooltip();
 		}
 		this.openedQuestSheet = false;
-		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && !this.gc.coopMode && !this.gc.fourPlayerMode)
+		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && (this.gc.splitScreen || this.gc.splitScreenMode != "Split")) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
 		{
 			this.openedMinimap = true;
 			this.gc.minimap.go.SetActive(true);
@@ -1447,7 +1450,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			base.StartCoroutine(this.HideInterfaceAnim("QuestSheet"));
 			if (this.gc.loadComplete && this.questSheetScript.canvas.enabled)
 			{
-				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && !this.gc.coopMode && !this.gc.fourPlayerMode)
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && (this.gc.splitScreen || this.gc.splitScreenMode != "Split")) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
 				{
 					base.StartCoroutine(this.ShowInterfaceAnim("Minimap"));
 				}
@@ -2778,6 +2781,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 				}
 			}
+			Vector3 finalSize = Vector3.one;
+			if (this.gc.fourPlayerMode && this.gc.splitScreen && (interfaceType == "OperatingBar" || interfaceType == "ObjectNameDisplay" || interfaceType == "ObjectButtons"))
+			{
+				finalSize = new Vector3(0.8f, 0.8f, 1f);
+			}
+			else if (this.gc.fourPlayerMode && this.gc.splitScreen && this.gc.sessionDataBig.threePlayer && interfaceType == "Minimap")
+			{
+				finalSize = new Vector3(2f, 2f, 1f);
+			}
 			while (elapsedTime4 < totalTime4 && this.IsInterfaceOpened(interfaceType))
 			{
 				if (Time.timeScale != 0f)
@@ -2796,7 +2808,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else
 				{
-					myRectTransform.localScale = Vector3.Lerp(originalScale, Vector3.one, t3);
+					myRectTransform.localScale = Vector3.Lerp(originalScale, finalSize, t3);
 				}
 				myCanvasGroup.alpha = elapsedTime4 / totalTime4;
 				yield return null;
@@ -2809,7 +2821,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else
 				{
-					myRectTransform.localScale = Vector3.one;
+					myRectTransform.localScale = finalSize;
 				}
 				myCanvasGroup.alpha = 1f;
 			}

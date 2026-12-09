@@ -1177,14 +1177,29 @@ public class Bullet : PlayfieldObject
 					return;
 				}
 			}
-			else if (!flag && Vector2.Distance(this.gc.cameraScriptS1.containerTr.position, vector) > 13f && Vector2.Distance(this.gc.cameraScriptS2.containerTr.position, vector) > 13f)
+			else if (!flag)
 			{
-				if (this.gc.activePooling)
+				if (this.gc.coopMode)
 				{
-					this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+					if (Vector2.Distance(this.gc.cameraScriptS1.containerTr.position, vector) > 13f && Vector2.Distance(this.gc.cameraScriptS2.containerTr.position, vector) > 13f)
+					{
+						if (this.gc.activePooling)
+						{
+							this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+						}
+						base.DestroyMe();
+						return;
+					}
 				}
-				base.DestroyMe();
-				return;
+				else if (this.gc.fourPlayerMode && Vector2.Distance(this.gc.cameraScriptS1.containerTr.position, vector) > 13f && Vector2.Distance(this.gc.cameraScriptS2.containerTr.position, vector) > 13f && Vector2.Distance(this.gc.cameraScriptS3.containerTr.position, vector) > 13f && Vector2.Distance(this.gc.cameraScriptS4.containerTr.position, vector) > 13f)
+				{
+					if (this.gc.activePooling)
+					{
+						this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
+					}
+					base.DestroyMe();
+					return;
+				}
 			}
 			Vector3 vector2 = new Vector3(vector.x, vector.y, -2f + (vector.y - 1.28f) * 100f / 100000f);
 			this.bulletSpriteTr.position = vector2;

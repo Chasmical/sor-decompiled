@@ -1005,6 +1005,7 @@ public class BulletHitbox : MonoBehaviour
 									this.gc.OwnCheck(this.myBullet.agent, item.go, "Normal", 1);
 								}
 								item.thrower = this.myBullet.agent;
+								item.StartCoroutine(item.HitCauserCoroutine(this.myBullet.agent));
 								if (this.HasLOSBullet(item))
 								{
 									item.movement.KnockBackBullet(this.myBullet.go, 200f, false, this.myBullet);

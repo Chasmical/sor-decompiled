@@ -38,6 +38,7 @@ public class EventTriggerFloor : ObjectReal
 		{
 			this.NetworktriggerState = "Initial";
 		}
+		this.powerBoxShutDown = true;
 	}
 
 	protected override void Start()
@@ -76,13 +77,25 @@ public class EventTriggerFloor : ObjectReal
 		{
 			if (text == "ArenaEnter")
 			{
-				this.ArenaEnter(myAgent);
+				if (this.functional)
+				{
+					this.ArenaEnter(myAgent);
+				}
 			}
 		}
 	}
 
 	public void DoTriggerExit(Agent myAgent)
 	{
+	}
+
+	public override void MakeNonFunctional(PlayfieldObject damagerObject)
+	{
+		base.MakeNonFunctional(damagerObject);
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+		}
 	}
 
 	public Door FindArenaDoor()

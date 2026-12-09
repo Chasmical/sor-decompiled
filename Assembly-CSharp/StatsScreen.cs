@@ -851,18 +851,24 @@ public class StatsScreen : MonoBehaviour
 
 	public void DoScroll(float scrollDelta)
 	{
-		this.MaxScroll = this.ContentRef.rect.height - this.TransRef.rect.height;
-		if (this.myScrollbar.value > 0f || scrollDelta >= 0f)
+		try
 		{
-			this.ContentRef.anchoredPosition += new Vector2(0f, -scrollDelta * this.ScrollSpeed);
-			if (this.ContentRef.anchoredPosition.y < this.MinScroll)
+			this.MaxScroll = this.ContentRef.rect.height - this.TransRef.rect.height;
+			if (this.myScrollbar.value > 0f || scrollDelta >= 0f)
 			{
-				this.ContentRef.anchoredPosition = new Vector2(this.ContentRef.anchoredPosition.x, this.MinScroll);
+				this.ContentRef.anchoredPosition += new Vector2(0f, -scrollDelta * this.ScrollSpeed);
+				if (this.ContentRef.anchoredPosition.y < this.MinScroll)
+				{
+					this.ContentRef.anchoredPosition = new Vector2(this.ContentRef.anchoredPosition.x, this.MinScroll);
+				}
+				else if (this.ContentRef.anchoredPosition.y > this.MaxScroll)
+				{
+					this.ContentRef.anchoredPosition = new Vector2(this.ContentRef.anchoredPosition.x, this.MaxScroll);
+				}
 			}
-			else if (this.ContentRef.anchoredPosition.y > this.MaxScroll)
-			{
-				this.ContentRef.anchoredPosition = new Vector2(this.ContentRef.anchoredPosition.x, this.MaxScroll);
-			}
+		}
+		catch
+		{
 		}
 	}
 

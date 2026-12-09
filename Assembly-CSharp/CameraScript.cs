@@ -21,17 +21,29 @@ public class CameraScript : MonoBehaviour
 
 	public CameraScript cameraScriptS2;
 
+	public CameraScript cameraScriptS3;
+
+	public CameraScript cameraScriptS4;
+
 	public GameObject cameraHelper;
 
 	public GameObject cameraHelperS1;
 
 	public GameObject cameraHelperS2;
 
+	public GameObject cameraHelperS3;
+
+	public GameObject cameraHelperS4;
+
 	public GameObject bumpHelper;
 
 	public GameObject bumpHelperS1;
 
 	public GameObject bumpHelperS2;
+
+	public GameObject bumpHelperS3;
+
+	public GameObject bumpHelperS4;
 
 	public Agent playerAgent;
 
@@ -56,6 +68,10 @@ public class CameraScript : MonoBehaviour
 	public GameObject go;
 
 	public Image dividerImage;
+
+	public Image dividerImage2;
+
+	public Image player4Blocker;
 
 	public Vector3 lastPosition;
 
@@ -99,6 +115,22 @@ public class CameraScript : MonoBehaviour
 
 	public float decreaseFactor = 1f;
 
+	public Vector3 originalHealthBarPos1 = Vector3.zero;
+
+	public Vector3 originalHealthBarPos2 = Vector3.zero;
+
+	public Vector3 originalHealthBarPos3 = Vector3.zero;
+
+	public Vector3 originalHealthBarPos4 = Vector3.zero;
+
+	public Vector3 originalBuffDisplayPos1 = Vector3.zero;
+
+	public Vector3 originalBuffDisplayPos2 = Vector3.zero;
+
+	public Vector3 originalBuffDisplayPos3 = Vector3.zero;
+
+	public Vector3 originalBuffDisplayPos4 = Vector3.zero;
+
 	private bool realStarted;
 
 	public float shakeTime;
@@ -133,9 +165,13 @@ public class CameraScript : MonoBehaviour
 		this.worldSpaceCamera = base.transform.GetChild(1).GetComponent<tk2dCamera>();
 		this.originalCamera = base.GetComponent<Camera>();
 		this.shakeHelper = this.containerTr.Find("ShakeHelper").transform;
-		this.dividerImage = this.gc.mainGUI.transform.Find("Divider").GetComponent<Image>();
+		this.dividerImage = GameObject.Find("Divider").GetComponent<Image>();
+		this.dividerImage2 = GameObject.Find("Divider2").GetComponent<Image>();
+		this.player4Blocker = GameObject.Find("Player4Blocker").GetComponent<Image>();
 		this.audioListener = base.GetComponent<AudioListener>();
 		this.dividerImage.enabled = false;
+		this.dividerImage2.enabled = false;
+		this.player4Blocker.enabled = false;
 		this.targetHome1 = true;
 		this.targetHome2 = true;
 		this.targetHome3 = true;
@@ -144,7 +180,7 @@ public class CameraScript : MonoBehaviour
 		this.cameraOffset = 0f;
 		this.cameraMaxDist = 2;
 		this.cameraSpeed = 0.1f;
-		if ((this.gc.coopMode || this.gc.fourPlayerMode) && base.name != "CameraS1" && base.name != "CameraS2")
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && base.name != "CameraS1" && base.name != "CameraS2" && base.name != "CameraS3" && base.name != "CameraS4")
 		{
 			this.zoomSpeed = 0.05f;
 		}
@@ -164,7 +200,10 @@ public class CameraScript : MonoBehaviour
 				if (this.gc.fourPlayerMode)
 				{
 					this.gc.playerAgent3.agentCamera = this;
-					this.gc.playerAgent4.agentCamera = this;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.agentCamera = this;
+					}
 				}
 			}
 			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target1").transform;
@@ -179,15 +218,33 @@ public class CameraScript : MonoBehaviour
 			{
 				this.playerAgent.agentCamera = this;
 			}
-			if (!this.gc.coopMode || !(this.gc.sessionDataBig.splitScreenMode == "Split"))
+			if ((!this.gc.coopMode || !(this.gc.sessionDataBig.splitScreenMode == "Split")) && (!this.gc.fourPlayerMode || !(this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")))
 			{
-				this.zoomLevel = 0.8f;
-				this.actualCamera.ZoomFactor = 0.8f;
+				if (this.gc.coopMode)
+				{
+					this.zoomLevel = 0.8f;
+					this.actualCamera.ZoomFactor = 0.8f;
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					this.zoomLevel = 0.6f;
+					this.actualCamera.ZoomFactor = 0.6f;
+				}
 			}
 			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target1").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
+			if (this.gc.fourPlayerMode)
+			{
+				Rect rect = this.actualCamera.CameraSettings.rect;
+				rect.x = 0f;
+				rect.y = 0.505f;
+				rect.width = 0.495f;
+				rect.height = 0.495f;
+				this.actualCamera.CameraSettings.rect = rect;
+				this.worldSpaceCamera.CameraSettings.rect = rect;
+			}
 		}
-		else if (base.name == "CameraS2" && this.gc.coopMode)
+		else if (base.name == "CameraS2" && (this.gc.coopMode || this.gc.fourPlayerMode))
 		{
 			this.cameraHelper = base.transform.parent.transform.parent.transform.Find("CameraHelperS2").gameObject;
 			this.bumpHelper = base.transform.parent.transform.parent.transform.Find("CameraBumpHelperS2").gameObject;
@@ -196,17 +253,324 @@ public class CameraScript : MonoBehaviour
 			{
 				this.playerAgent.agentCamera = this;
 			}
-			if (!this.gc.coopMode || !(this.gc.sessionDataBig.splitScreenMode == "Split"))
+			if ((!this.gc.coopMode || !(this.gc.sessionDataBig.splitScreenMode == "Split")) && (!this.gc.fourPlayerMode || !(this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")))
 			{
-				this.zoomLevel = 0.8f;
-				this.actualCamera.ZoomFactor = 0.8f;
+				if (this.gc.coopMode)
+				{
+					this.zoomLevel = 0.8f;
+					this.actualCamera.ZoomFactor = 0.8f;
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					this.zoomLevel = 0.6f;
+					this.actualCamera.ZoomFactor = 0.6f;
+				}
 			}
 			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target2").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
+			if (this.gc.fourPlayerMode)
+			{
+				Rect rect2 = this.actualCamera.CameraSettings.rect;
+				rect2.x = 0.505f;
+				rect2.y = 0.505f;
+				rect2.width = 0.495f;
+				rect2.height = 0.495f;
+				this.actualCamera.CameraSettings.rect = rect2;
+				this.worldSpaceCamera.CameraSettings.rect = rect2;
+			}
+		}
+		else if (base.name == "CameraS3" && this.gc.fourPlayerMode)
+		{
+			this.cameraHelper = base.transform.parent.transform.parent.transform.Find("CameraHelperS3").gameObject;
+			this.bumpHelper = base.transform.parent.transform.parent.transform.Find("CameraBumpHelperS3").gameObject;
+			this.playerAgent = this.gc.playerAgent3;
+			if (base.gameObject.activeSelf)
+			{
+				this.playerAgent.agentCamera = this;
+			}
+			if ((!this.gc.coopMode || !(this.gc.sessionDataBig.splitScreenMode == "Split")) && (!this.gc.fourPlayerMode || !(this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")))
+			{
+				if (this.gc.coopMode)
+				{
+					this.zoomLevel = 0.8f;
+					this.actualCamera.ZoomFactor = 0.8f;
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					this.zoomLevel = 0.6f;
+					this.actualCamera.ZoomFactor = 0.6f;
+				}
+			}
+			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target3").transform;
+			this.targetMovement = this.targetTr.GetComponent<Movement>();
+			Rect rect3 = this.actualCamera.CameraSettings.rect;
+			rect3.x = 0f;
+			rect3.y = 0f;
+			rect3.width = 0.495f;
+			rect3.height = 0.495f;
+			this.actualCamera.CameraSettings.rect = rect3;
+			this.worldSpaceCamera.CameraSettings.rect = rect3;
+		}
+		else if (base.name == "CameraS4" && this.gc.fourPlayerMode)
+		{
+			this.cameraHelper = base.transform.parent.transform.parent.transform.Find("CameraHelperS4").gameObject;
+			this.bumpHelper = base.transform.parent.transform.parent.transform.Find("CameraBumpHelperS4").gameObject;
+			this.playerAgent = this.gc.playerAgent4;
+			if (base.gameObject.activeSelf)
+			{
+				this.playerAgent.agentCamera = this;
+			}
+			if ((!this.gc.coopMode || !(this.gc.sessionDataBig.splitScreenMode == "Split")) && (!this.gc.fourPlayerMode || !(this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")))
+			{
+				if (this.gc.coopMode)
+				{
+					this.zoomLevel = 0.8f;
+					this.actualCamera.ZoomFactor = 0.8f;
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					this.zoomLevel = 0.6f;
+					this.actualCamera.ZoomFactor = 0.6f;
+				}
+			}
+			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target4").transform;
+			this.targetMovement = this.targetTr.GetComponent<Movement>();
+			Rect rect4 = this.actualCamera.CameraSettings.rect;
+			rect4.x = 0.505f;
+			rect4.y = 0f;
+			rect4.width = 0.495f;
+			rect4.height = 0.495f;
+			this.actualCamera.CameraSettings.rect = rect4;
+			this.worldSpaceCamera.CameraSettings.rect = rect4;
 		}
 		this.cameraHelperMovement = this.cameraHelper.GetComponent<Movement>();
 		this.lightingSystem = base.GetComponent<LightingSystem>();
 		this.SetLighting();
+	}
+
+	public void ChangeInterfaceSizes()
+	{
+		if (this.originalHealthBarPos1 == Vector3.zero)
+		{
+			this.originalHealthBarPos1 = this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition;
+			this.originalBuffDisplayPos1 = this.gc.playerAgent.inventory.buffDisplay.GetComponent<RectTransform>().localPosition;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.originalHealthBarPos2 = this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition;
+				this.originalBuffDisplayPos2 = this.gc.playerAgent2.inventory.buffDisplay.GetComponent<RectTransform>().localPosition;
+				if (this.gc.fourPlayerMode)
+				{
+					this.originalHealthBarPos3 = this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition;
+					this.originalBuffDisplayPos3 = this.gc.playerAgent3.inventory.buffDisplay.GetComponent<RectTransform>().localPosition;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.originalHealthBarPos4 = this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition;
+						this.originalBuffDisplayPos4 = this.gc.playerAgent4.inventory.buffDisplay.GetComponent<RectTransform>().localPosition;
+					}
+				}
+			}
+		}
+		if (this.gc.fourPlayerMode && this.gc.splitScreen)
+		{
+			Vector3 vector = new Vector3(0.8f, 0.8f, 1f);
+			Vector3 vector2 = new Vector3(0.9f, 0.9f, 1f);
+			this.gc.minimap.SetMinimapPosition();
+			this.gc.playerAgent.mainGUI.invInterface.cursorTextHolder.localScale = vector;
+			this.gc.playerAgent2.mainGUI.invInterface.cursorTextHolder.localScale = vector;
+			this.gc.playerAgent3.mainGUI.invInterface.cursorTextHolder.localScale = vector;
+			this.gc.playerAgent.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent2.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent3.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localScale = vector;
+			Vector3 vector3 = this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition;
+			this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(vector3.x - 70f, vector3.y, vector3.z);
+			vector3 = this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition;
+			this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(vector3.x + 120f, vector3.y, vector3.z);
+			vector3 = this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition;
+			this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(vector3.x - 70f, vector3.y, vector3.z);
+			this.gc.playerAgent.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent2.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent3.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent.statusEffects.myStatusEffectDisplay.SetupPosition();
+			this.gc.playerAgent2.statusEffects.myStatusEffectDisplay.SetupPosition();
+			this.gc.playerAgent3.statusEffects.myStatusEffectDisplay.SetupPosition();
+			this.gc.playerAgent.inventory.buffDisplay.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent2.inventory.buffDisplay.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent3.inventory.buffDisplay.GetComponent<RectTransform>().localScale = vector;
+			this.gc.playerAgent.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = new Vector3(-260f, 100f, 0f);
+			this.gc.playerAgent2.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = new Vector3(640f, 100f, 0f);
+			this.gc.playerAgent3.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = new Vector3(-260f, -760f, 0f);
+			this.gc.playerAgent.healthBar.face.GetComponent<RectTransform>().localScale = vector2;
+			this.gc.playerAgent2.healthBar.face.GetComponent<RectTransform>().localScale = vector2;
+			this.gc.playerAgent3.healthBar.face.GetComponent<RectTransform>().localScale = vector2;
+			this.gc.playerAgent.healthBar.face.GetComponent<Canvas>().enabled = false;
+			this.gc.playerAgent2.healthBar.face.GetComponent<Canvas>().enabled = false;
+			this.gc.playerAgent3.healthBar.face.GetComponent<Canvas>().enabled = false;
+			if (!this.gc.sessionDataBig.threePlayer)
+			{
+				this.gc.playerAgent4.mainGUI.invInterface.cursorTextHolder.localScale = vector;
+				this.gc.playerAgent4.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = vector;
+				this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localScale = vector;
+				vector3 = this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition;
+				this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(vector3.x + 120f, vector3.y, vector3.z);
+				this.gc.playerAgent4.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = vector;
+				this.gc.playerAgent4.statusEffects.myStatusEffectDisplay.SetupPosition();
+				this.gc.playerAgent4.inventory.buffDisplay.GetComponent<RectTransform>().localScale = vector;
+				this.gc.playerAgent4.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = new Vector3(640f, -760f, 0f);
+				this.gc.playerAgent4.healthBar.face.GetComponent<RectTransform>().localScale = vector2;
+				this.gc.playerAgent4.healthBar.face.GetComponent<Canvas>().enabled = false;
+			}
+		}
+		else
+		{
+			this.gc.minimap.SetMinimapPosition();
+			this.gc.playerAgent.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
+			this.gc.playerAgent.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
+			this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
+			Vector3 vector4 = this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition;
+			this.gc.playerAgent.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos1.x, this.originalHealthBarPos1.y, this.originalHealthBarPos1.z);
+			this.gc.playerAgent.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+			this.gc.playerAgent.statusEffects.myStatusEffectDisplay.SetupPosition();
+			this.gc.playerAgent.inventory.buffDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+			this.gc.playerAgent.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = this.originalBuffDisplayPos1;
+			this.gc.playerAgent.healthBar.face.GetComponent<RectTransform>().localScale = Vector3.one;
+			this.gc.playerAgent.healthBar.face.GetComponent<Canvas>().enabled = true;
+			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				this.gc.playerAgent2.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
+				this.gc.playerAgent2.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
+				this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
+				vector4 = this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition;
+				this.gc.playerAgent2.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos2.x, this.originalHealthBarPos2.y, this.originalHealthBarPos2.z);
+				this.gc.playerAgent2.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+				this.gc.playerAgent2.statusEffects.myStatusEffectDisplay.SetupPosition();
+				this.gc.playerAgent2.inventory.buffDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+				this.gc.playerAgent2.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = this.originalBuffDisplayPos2;
+				this.gc.playerAgent2.healthBar.face.GetComponent<RectTransform>().localScale = Vector3.one;
+				this.gc.playerAgent2.healthBar.face.GetComponent<Canvas>().enabled = true;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
+					this.gc.playerAgent3.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
+					this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
+					vector4 = this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition;
+					this.gc.playerAgent3.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos3.x, this.originalHealthBarPos3.y, this.originalHealthBarPos3.z);
+					this.gc.playerAgent3.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+					this.gc.playerAgent3.statusEffects.myStatusEffectDisplay.SetupPosition();
+					this.gc.playerAgent3.inventory.buffDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+					this.gc.playerAgent3.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = this.originalBuffDisplayPos3;
+					this.gc.playerAgent3.healthBar.face.GetComponent<RectTransform>().localScale = Vector3.one;
+					this.gc.playerAgent3.healthBar.face.GetComponent<Canvas>().enabled = true;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.mainGUI.invInterface.cursorTextHolder.localScale = Vector3.one;
+						this.gc.playerAgent4.inventory.weaponSelectionGO.GetComponent<RectTransform>().localScale = Vector3.one;
+						this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localScale = new Vector3(0.9f, 0.9f, 1f);
+						vector4 = this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition;
+						this.gc.playerAgent4.healthBar.GetComponent<RectTransform>().localPosition = new Vector3(this.originalHealthBarPos4.x, this.originalHealthBarPos4.y, this.originalHealthBarPos4.z);
+						this.gc.playerAgent4.statusEffects.myStatusEffectDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+						this.gc.playerAgent4.statusEffects.myStatusEffectDisplay.SetupPosition();
+						this.gc.playerAgent4.inventory.buffDisplay.GetComponent<RectTransform>().localScale = Vector3.one;
+						this.gc.playerAgent4.inventory.buffDisplay.GetComponent<RectTransform>().localPosition = this.originalBuffDisplayPos4;
+						this.gc.playerAgent4.healthBar.face.GetComponent<RectTransform>().localScale = Vector3.one;
+						this.gc.playerAgent4.healthBar.face.GetComponent<Canvas>().enabled = true;
+					}
+				}
+			}
+		}
+	}
+
+	public void ChangeLayers()
+	{
+		if (this.gc.splitScreen)
+		{
+			this.gc.cameraScriptS1.StartCoroutine(this.gc.cameraScriptS1.ChangeLayers2());
+		}
+		else
+		{
+			this.gc.cameraScript.StartCoroutine(this.gc.cameraScript.ChangeLayers2());
+		}
+	}
+
+	private IEnumerator ChangeLayers2()
+	{
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+			if (this.gc.splitScreen)
+			{
+				RectTransform[] array = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform in array)
+				{
+					rectTransform.gameObject.layer = 14;
+				}
+				array = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform2 in array)
+				{
+					rectTransform2.gameObject.layer = 15;
+				}
+				array = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform3 in array)
+				{
+					rectTransform3.gameObject.layer = 16;
+				}
+				array = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform4 in array)
+				{
+					rectTransform4.gameObject.layer = 17;
+				}
+				this.gc.playerAgent.targetImage.spr.gameObject.layer = 14;
+				this.gc.playerAgent2.targetImage.spr.gameObject.layer = 15;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.targetImage.spr.gameObject.layer = 16;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.targetImage.spr.gameObject.layer = 17;
+					}
+				}
+			}
+			else
+			{
+				RectTransform[] array6 = this.gc.worldSpaceGUIP1Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform5 in array6)
+				{
+					rectTransform5.gameObject.layer = 5;
+				}
+				array6 = this.gc.worldSpaceGUIP2Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform6 in array6)
+				{
+					rectTransform6.gameObject.layer = 5;
+				}
+				array6 = this.gc.worldSpaceGUIP3Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform7 in array6)
+				{
+					rectTransform7.gameObject.layer = 5;
+				}
+				array6 = this.gc.worldSpaceGUIP4Tr.GetComponentsInChildren<RectTransform>(true);
+				foreach (RectTransform rectTransform8 in array6)
+				{
+					rectTransform8.gameObject.layer = 5;
+				}
+				this.gc.playerAgent.targetImage.spr.gameObject.layer = 5;
+				this.gc.playerAgent2.targetImage.spr.gameObject.layer = 5;
+				if (this.gc.fourPlayerMode)
+				{
+					this.gc.playerAgent3.targetImage.spr.gameObject.layer = 5;
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.targetImage.spr.gameObject.layer = 5;
+					}
+				}
+			}
+		}
+		this.gc.cameraScript.ChangeInterfaceSizes();
+		yield break;
 	}
 
 	private void Start()
@@ -221,10 +585,12 @@ public class CameraScript : MonoBehaviour
 		this.bumpHelperMovement = this.bumpHelper.GetComponent<Movement>();
 		this.otherObject = this.gc.playerAgent.gameObject;
 		this.cameraScript = this.tr.parent.transform.parent.transform.Find("CameraContainer").transform.GetChild(0).GetComponent<CameraScript>();
-		if (this.gc.coopMode)
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			this.cameraScriptS1 = this.tr.parent.transform.parent.transform.Find("CameraContainerS1").transform.GetChild(0).GetComponent<CameraScript>();
 			this.cameraScriptS2 = this.tr.parent.transform.parent.transform.Find("CameraContainerS2").transform.GetChild(0).GetComponent<CameraScript>();
+			this.cameraScriptS3 = this.tr.parent.transform.parent.transform.Find("CameraContainerS3").transform.GetChild(0).GetComponent<CameraScript>();
+			this.cameraScriptS4 = this.tr.parent.transform.parent.transform.Find("CameraContainerS4").transform.GetChild(0).GetComponent<CameraScript>();
 		}
 	}
 
@@ -629,7 +995,7 @@ public class CameraScript : MonoBehaviour
 			Agent agent = playerAgentList[i];
 			if (agent.localPlayer)
 			{
-				if (agent.controllerType == "Gamepad" && !this.gc.mainGUI.menuGUI.onMenu && (!this.gc.splitScreen || agent.agentCamera == this) && (!agent.ghost || (!this.gc.coopMode && !this.gc.fourPlayerMode)) && (!agent.dead || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)))
+				if (agent.controllerType == "Gamepad" && !this.gc.mainGUI.menuGUI.onMenu && (!this.gc.splitScreen || agent.agentCamera == this) && (!agent.ghost || !this.gc.coopMode) && (!agent.dead || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)))
 				{
 					this.Targeter(agent);
 				}
@@ -685,7 +1051,14 @@ public class CameraScript : MonoBehaviour
 			}
 			if (base.name != "Camera" && this.gc.splitScreen)
 			{
-				this.zoomLevel = 0.6f;
+				if (this.gc.coopMode)
+				{
+					this.zoomLevel = 0.6f;
+				}
+				else if (this.gc.fourPlayerMode)
+				{
+					this.zoomLevel = 0.40000004f;
+				}
 			}
 		}
 		else if (this.playerAgent.interactionHelper.interactionObject != null && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
@@ -700,6 +1073,20 @@ public class CameraScript : MonoBehaviour
 			}
 			if ((base.name != "Camera" && !this.playerAgent.worldSpaceGUI.openedObjectButtons && !this.playerAgent.isOperating) || this.gc.mainGUI.openedBigImage)
 			{
+				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x + num3, this.cameraHelperMovement.transform.position.y + num4, this.cameraHelperMovement.transform.position.z);
+			}
+			else if (this.gc.fourPlayerMode && this.playerAgent.worldSpaceGUI.openedObjectButtons)
+			{
+				if (this.playerAgent.isPlayer == 1 || this.playerAgent.isPlayer == 3)
+				{
+					num3 = -1.5f;
+					num4 = -1.5f;
+				}
+				else
+				{
+					num3 = 1.5f;
+					num4 = -1.5f;
+				}
 				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x + num3, this.cameraHelperMovement.transform.position.y + num4, this.cameraHelperMovement.transform.position.z);
 			}
 		}
@@ -720,19 +1107,24 @@ public class CameraScript : MonoBehaviour
 			float num5 = -1.5f;
 			float num6 = -4.5f;
 			float num7 = 0f;
-			if (this.playerAgent.isPlayer == 1 && this.gc.splitScreen)
+			if (this.playerAgent.isPlayer == 1 || this.playerAgent.isPlayer == 3)
 			{
-				num6 = 0f;
-			}
-			if (this.playerAgent.isPlayer == 2)
-			{
-				num5 = 1.5f;
 				if (this.gc.splitScreen)
 				{
+					num5 = 0f;
+					num6 = 0f;
+				}
+			}
+			else if (this.playerAgent.isPlayer == 2 || this.playerAgent.isPlayer == 4)
+			{
+				if (this.gc.splitScreen)
+				{
+					num5 = 0f;
 					num6 = 0f;
 				}
 				else
 				{
+					num5 = 1.5f;
 					num6 = 4.5f;
 				}
 			}
@@ -853,10 +1245,13 @@ public class CameraScript : MonoBehaviour
 						}
 						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraScriptS1.transform.parent.transform.position.z);
 						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraScriptS2.transform.parent.transform.position.z);
+						this.cameraScriptS1.cameraHelper.transform.position = this.cameraScriptS1.containerTr.position;
+						this.cameraScriptS2.cameraHelper.transform.position = this.cameraScriptS2.containerTr.position;
 						this.gc.playerAgent.agentCamera = this.cameraScriptS1;
 						this.gc.playerAgent2.agentCamera = this.cameraScriptS2;
 						this.dividerImage.enabled = true;
 						this.gc.splitScreen = true;
+						this.ChangeLayers();
 						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
@@ -870,6 +1265,82 @@ public class CameraScript : MonoBehaviour
 							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(0.6f));
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
+							this.gc.minimap.SetMinimapPosition();
+							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
+						}
+					}
+					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen)
+					{
+						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
+						this.cameraScript.gameObject.SetActive(false);
+						if (this.gc.playerAgent.controllerType == "Keyboard")
+						{
+							this.cameraScriptS1.gameObject.SetActive(true);
+							this.cameraScriptS2.gameObject.SetActive(true);
+							this.cameraScriptS3.gameObject.SetActive(true);
+							if (!this.gc.sessionDataBig.threePlayer)
+							{
+								this.cameraScriptS4.gameObject.SetActive(true);
+							}
+						}
+						else
+						{
+							this.cameraScriptS2.gameObject.SetActive(true);
+							this.cameraScriptS1.gameObject.SetActive(true);
+							this.cameraScriptS3.gameObject.SetActive(true);
+							if (!this.gc.sessionDataBig.threePlayer)
+							{
+								this.cameraScriptS4.gameObject.SetActive(true);
+							}
+						}
+						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraScriptS1.transform.parent.transform.position.z);
+						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraScriptS2.transform.parent.transform.position.z);
+						this.cameraScriptS3.containerTr.position = new Vector3(this.gc.playerAgent3.tr.position.x, this.gc.playerAgent3.tr.position.y, this.cameraScriptS3.transform.parent.transform.position.z);
+						this.cameraScriptS1.cameraHelper.transform.position = this.cameraScriptS1.containerTr.position;
+						this.cameraScriptS2.cameraHelper.transform.position = this.cameraScriptS2.containerTr.position;
+						this.cameraScriptS3.cameraHelper.transform.position = this.cameraScriptS3.containerTr.position;
+						if (!this.gc.sessionDataBig.threePlayer)
+						{
+							this.cameraScriptS4.containerTr.position = new Vector3(this.gc.playerAgent4.tr.position.x, this.gc.playerAgent4.tr.position.y, this.cameraScriptS4.transform.parent.transform.position.z);
+							this.cameraScriptS4.cameraHelper.transform.position = this.cameraScriptS4.containerTr.position;
+						}
+						this.gc.playerAgent.agentCamera = this.cameraScriptS1;
+						this.gc.playerAgent2.agentCamera = this.cameraScriptS2;
+						this.gc.playerAgent3.agentCamera = this.cameraScriptS3;
+						if (!this.gc.sessionDataBig.threePlayer)
+						{
+							this.gc.playerAgent4.agentCamera = this.cameraScriptS4;
+						}
+						this.dividerImage.enabled = true;
+						this.dividerImage2.enabled = true;
+						if (this.gc.sessionDataBig.threePlayer)
+						{
+							this.player4Blocker.enabled = true;
+						}
+						this.gc.splitScreen = true;
+						this.ChangeLayers();
+						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
+						this.cameraScriptS3.GetComponent<LightingSystem>().enabled = false;
+						this.cameraScriptS4.GetComponent<LightingSystem>().enabled = false;
+						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
+						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
+						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = true;
+						this.cameraScriptS3.GetComponent<LightingSystem>().enabled = true;
+						this.cameraScriptS4.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.loadComplete)
+						{
+							if (!this.gc.multiplayerMode)
+							{
+								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
+							}
+							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(0.6f));
+							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
+							this.gc.playerAgent3.StartCoroutine(this.gc.playerAgent3.DisplayPlayerIndicator(0.6f));
+							if (!this.gc.sessionDataBig.threePlayer)
+							{
+								this.gc.playerAgent4.StartCoroutine(this.gc.playerAgent4.DisplayPlayerIndicator(0.6f));
+							}
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
 					}
@@ -888,16 +1359,23 @@ public class CameraScript : MonoBehaviour
 							}
 						}
 					}
-					else if (this.gc.fourPlayerMode)
+					else if (this.gc.fourPlayerMode && (this.gc.splitScreenModeFourPlayer == "Full" || this.gc.levelType == "HomeBase"))
 					{
 						for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 						{
 							Agent agent4 = this.gc.playerAgentList[l];
 							bool flag = false;
-							Vector3 vector = agent4.agentCamera.originalCamera.WorldToScreenPoint(agent4.tr.position);
-							if (vector.x < 0f || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
+							Vector3 vector = Vector3.zero;
+							try
 							{
-								flag = true;
+								vector = agent4.agentCamera.originalCamera.WorldToScreenPoint(agent4.tr.position);
+								if (vector.x < 0f || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
+								{
+									flag = true;
+								}
+							}
+							catch
+							{
 							}
 							if (flag && !agent4.dead)
 							{
@@ -933,10 +1411,12 @@ public class CameraScript : MonoBehaviour
 						this.cameraScriptS1.gameObject.SetActive(false);
 						this.cameraScriptS2.gameObject.SetActive(false);
 						this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraHelper.transform.position.z);
+						this.cameraScript.cameraHelper.transform.position = this.cameraScript.containerTr.position;
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
 						this.dividerImage.enabled = false;
 						this.gc.splitScreen = false;
+						this.ChangeLayers();
 						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						if (this.gc.loadComplete)
@@ -948,10 +1428,71 @@ public class CameraScript : MonoBehaviour
 							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
+							this.gc.minimap.SetMinimapPosition();
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
 						this.gc.playerAgent.playerIndicator.tr.position = new Vector3(this.cameraScript.containerTr.position.x - this.cameraScript.originalCamera.orthographicSize, this.cameraScript.containerTr.position.y - this.cameraScript.originalCamera.orthographicSize, this.gc.playerAgent.playerIndicator.tr.position.z);
 						this.gc.playerAgent2.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
+					}
+					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreen && this.gc.splitScreenModeFourPlayer == "Full")
+					{
+						this.cameraScript.gameObject.SetActive(true);
+						this.cameraScriptS1.gameObject.SetActive(false);
+						this.cameraScriptS2.gameObject.SetActive(false);
+						this.cameraScriptS3.gameObject.SetActive(false);
+						this.cameraScriptS4.gameObject.SetActive(false);
+						this.gc.playerAgent2.TeleportToOtherPlayer(this.gc.playerAgent);
+						this.gc.playerAgent3.TeleportToOtherPlayer(this.gc.playerAgent);
+						if (!this.gc.sessionDataBig.threePlayer)
+						{
+							this.gc.playerAgent4.TeleportToOtherPlayer(this.gc.playerAgent);
+						}
+						if (this.gc.sessionDataBig.threePlayer)
+						{
+							this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x + this.gc.playerAgent3.tr.position.x) / 3f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y + this.gc.playerAgent3.tr.position.y) / 3f, this.cameraHelper.transform.position.z);
+						}
+						else
+						{
+							this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x + this.gc.playerAgent3.tr.position.x + this.gc.playerAgent4.tr.position.x) / 4f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y + this.gc.playerAgent3.tr.position.y + this.gc.playerAgent4.tr.position.y) / 4f, this.cameraHelper.transform.position.z);
+						}
+						this.cameraScript.cameraHelper.transform.position = this.cameraScript.containerTr.position;
+						this.gc.playerAgent.agentCamera = this.cameraScript;
+						this.gc.playerAgent2.agentCamera = this.cameraScript;
+						this.gc.playerAgent3.agentCamera = this.cameraScript;
+						if (!this.gc.sessionDataBig.threePlayer)
+						{
+							this.gc.playerAgent4.agentCamera = this.cameraScript;
+						}
+						this.dividerImage.enabled = false;
+						this.dividerImage2.enabled = false;
+						this.player4Blocker.enabled = false;
+						this.gc.splitScreen = false;
+						this.ChangeLayers();
+						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
+						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
+						if (this.gc.loadComplete)
+						{
+							if (!this.gc.multiplayerMode)
+							{
+								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
+							}
+							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
+							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
+							this.gc.playerAgent3.StartCoroutine(this.gc.playerAgent3.DisplayPlayerIndicator(2f));
+							if (!this.gc.sessionDataBig.threePlayer)
+							{
+								this.gc.playerAgent4.StartCoroutine(this.gc.playerAgent4.DisplayPlayerIndicator(2f));
+							}
+							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
+						}
+						this.gc.playerAgent.playerIndicator.tr.position = new Vector3(this.cameraScript.containerTr.position.x - this.cameraScript.originalCamera.orthographicSize, this.cameraScript.containerTr.position.y - this.cameraScript.originalCamera.orthographicSize, this.gc.playerAgent.playerIndicator.tr.position.z);
+						this.gc.playerAgent2.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
+						this.gc.playerAgent3.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
+						if (!this.gc.sessionDataBig.threePlayer)
+						{
+							this.gc.playerAgent4.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
+						}
 					}
 					if (base.name == "Camera" && !this.gc.splitScreen)
 					{
@@ -1168,7 +1709,7 @@ public class CameraScript : MonoBehaviour
 						}
 					}
 				}
-				else
+				else if (!this.gc.fourPlayerMode || !(this.gc.levelType != "HomeBase") || !(this.gc.splitScreenModeFourPlayer == "Split"))
 				{
 					if (this.gc.splitScreen)
 					{
@@ -1186,7 +1727,9 @@ public class CameraScript : MonoBehaviour
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
 						this.dividerImage.enabled = false;
+						this.player4Blocker.enabled = false;
 						this.gc.splitScreen = false;
+						this.ChangeLayers();
 						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 					}
@@ -1197,7 +1740,14 @@ public class CameraScript : MonoBehaviour
 				}
 				if (this.gc.splitScreen && base.name != "Camera" && !this.gc.debugControls)
 				{
-					this.zoomLevel = 0.8f;
+					if (this.gc.coopMode)
+					{
+						this.zoomLevel = 0.8f;
+					}
+					else if (this.gc.fourPlayerMode)
+					{
+						this.zoomLevel = 0.6f;
+					}
 				}
 			}
 		}

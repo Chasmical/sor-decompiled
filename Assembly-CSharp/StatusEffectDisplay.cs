@@ -22,6 +22,8 @@ public class StatusEffectDisplay : MonoBehaviour
 
 	public StatusEffects statusEffects;
 
+	public Vector3 realOriginalPosition;
+
 	public Vector3 originalPosition;
 
 	public Vector3 modPosition;
@@ -57,15 +59,50 @@ public class StatusEffectDisplay : MonoBehaviour
 		this.realStarted = true;
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
+		this.realOriginalPosition = this.tr.localPosition;
+		this.SetupPosition();
+		base.StartCoroutine(this.Start2());
+	}
+
+	public void SetupPosition()
+	{
 		if (this.gc.fourPlayerMode)
 		{
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 			{
-				this.tr.localPosition = new Vector2(this.tr.localPosition.x, this.tr.localPosition.y + 30f);
+				if (this.gc.splitScreenModeFourPlayer == "Split")
+				{
+					if (this.agent.isPlayer == 1)
+					{
+						this.tr.localPosition = new Vector2(this.realOriginalPosition.x - 20f, this.realOriginalPosition.y + 80f);
+					}
+					else if (this.agent.isPlayer == 2)
+					{
+						this.tr.localPosition = new Vector2(this.realOriginalPosition.x + 80f, this.realOriginalPosition.y + 80f);
+					}
+				}
+				else
+				{
+					this.tr.localPosition = new Vector2(this.realOriginalPosition.x, this.realOriginalPosition.y + 30f);
+				}
 			}
 			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 			{
-				this.tr.localPosition = new Vector2(this.tr.localPosition.x, this.tr.localPosition.y - 30f);
+				if (this.gc.splitScreenModeFourPlayer == "Split")
+				{
+					if (this.agent.isPlayer == 3)
+					{
+						this.tr.localPosition = new Vector2(this.realOriginalPosition.x - 20f, this.realOriginalPosition.y - 50f);
+					}
+					else if (this.agent.isPlayer == 4)
+					{
+						this.tr.localPosition = new Vector2(this.realOriginalPosition.x + 80f, this.realOriginalPosition.y - 50f);
+					}
+				}
+				else
+				{
+					this.tr.localPosition = new Vector2(this.realOriginalPosition.x, this.realOriginalPosition.y - 30f);
+				}
 			}
 		}
 		if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
@@ -134,7 +171,6 @@ public class StatusEffectDisplay : MonoBehaviour
 		{
 			this.statusEffectText.alignment = TextAnchor.UpperRight;
 		}
-		base.StartCoroutine(this.Start2());
 	}
 
 	private IEnumerator Start2()

@@ -226,7 +226,14 @@ public class QuestMarkerText : NetworkBehaviour
 				this.canvasGroup.alpha = 0f;
 			}
 			this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 1.2f + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -8f);
-			this.tr.localScale = new Vector3(1f, 1f, 1f);
+			if (this.gc.fourPlayerMode && this.gc.splitScreen)
+			{
+				this.tr.localScale = new Vector3(0.8f, 0.8f, 1f);
+			}
+			else
+			{
+				this.tr.localScale = new Vector3(1f, 1f, 1f);
+			}
 			if (!this.gc.serverPlayer && this.currentText != this.previousText)
 			{
 				this.SetText(this.currentText);

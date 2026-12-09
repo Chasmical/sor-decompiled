@@ -276,9 +276,9 @@ public class Clock : MonoBehaviour
 					}
 				}
 			}
-			if (this.gc.coopMode && Time.timeScale > 0f)
+			if ((this.gc.coopMode || this.gc.fourPlayerMode) && Time.timeScale > 0f)
 			{
-				if (this.gc.mainGUI.openedMinimap)
+				if (this.gc.mainGUI.openedMinimap && (!this.gc.fourPlayerMode || !this.gc.splitScreen) && !this.gc.sessionDataBig.threePlayer)
 				{
 					if (this.gc.splitScreen)
 					{

@@ -57,7 +57,7 @@ public class NameDB : MonoBehaviour
 		if (this.gc.sessionDataBig.fanTranslationsOn)
 		{
 			string name = this.gc.nameDB.GetName("SpecialCharacterSizeFitting", "Interface");
-			if (name == "True")
+			if (name == "True" || name == "true" || name == "TRUE")
 			{
 				this.gc.sessionDataBig.specialCharacterSizeFitting = true;
 			}

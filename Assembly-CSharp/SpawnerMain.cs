@@ -3100,7 +3100,7 @@ public class SpawnerMain : MonoBehaviour
 
 	public bool PositionOnCamera(Vector2 pos)
 	{
-		if (!this.gc.coopMode || this.gc.splitScreen)
+		if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.gc.splitScreen)
 		{
 			float num = 13f;
 			float num2 = 8f;
@@ -3392,6 +3392,13 @@ public class SpawnerMain : MonoBehaviour
 			if (!this.gc.agentList[i].dead && (this.gc.agentList[i].isPlayer == 0 || (this.gc.multiplayerMode && this.gc.agentList[i].isPlayer != 1)) && this.gc.agentList[i].objectInfo[myAgent.isPlayer - 1] == null && !this.gc.agentList[i].objectAgent && ((!this.gc.agentList[i].invisible && !this.gc.agentList[i].rogueVisionInvisible) || this.gc.agentList[i].isPlayer != 0) && this.gc.agentList[i].tr != null && myAgent.tr != null)
 			{
 				if (this.gc.coopMode && !this.gc.splitScreen)
+				{
+					if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 30f)
+					{
+						this.gc.spawnerMain.SpawnObjectInfo(this.gc.agentList[i], myAgent);
+					}
+				}
+				else if (this.gc.fourPlayerMode && !this.gc.splitScreen)
 				{
 					if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 30f)
 					{

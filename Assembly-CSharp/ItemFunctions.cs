@@ -313,14 +313,17 @@ public class ItemFunctions
 			{
 				agent.statusEffects.PressedSpecialAbility();
 			}
-			else if (this.gc.serverPlayer)
+			else if (!agent.statusEffects.recentlyPossessed)
 			{
-				agent.statusEffects.DepossessStart(item, false);
-				agent.objectMult.SpecialAbility("Depossess", null);
-			}
-			else
-			{
-				agent.objectMult.SpecialAbility("DepossessStart", null);
+				if (this.gc.serverPlayer)
+				{
+					agent.statusEffects.DepossessStart(item, false);
+					agent.objectMult.SpecialAbility("Depossess", null);
+				}
+				else
+				{
+					agent.objectMult.SpecialAbility("DepossessStart", null);
+				}
 			}
 			break;
 		case "ElectroPill":

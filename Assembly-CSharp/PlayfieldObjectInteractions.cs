@@ -29,7 +29,7 @@ public class PlayfieldObjectInteractions
 										int teamSize2 = agent2.relationships.GetTeamSize(false);
 										float num = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
 										float num2 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
-										if (num > num2 || agent3.slaveOwners.Count > 0)
+										if (num > num2 || agent3.slaveOwners.Count > 0 || agent3.zombified)
 										{
 											agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
 											agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
@@ -54,7 +54,7 @@ public class PlayfieldObjectInteractions
 					{
 						flag = true;
 					}
-					if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack)
+					if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack && !objectReal.meleeCanPass)
 					{
 						if (combineType == "Combine")
 						{

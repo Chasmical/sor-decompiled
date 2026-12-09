@@ -3354,7 +3354,16 @@ public class Agent : PlayfieldObject
 				{
 					for (int i = 0; i < this.gc.sessionDataBig.loadouts1.Count; i++)
 					{
-						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], -1);
+						bool flag2 = true;
+						InvItem invItem3 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts1[i]);
+						if (invItem3 != null && invItem3.CantDrop(this))
+						{
+							flag2 = false;
+						}
+						if (flag2)
+						{
+							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts1[i], -1);
+						}
 					}
 					this.gc.sessionDataBig.loadouts1.Clear();
 				}
@@ -3362,7 +3371,16 @@ public class Agent : PlayfieldObject
 				{
 					for (int j = 0; j < this.gc.sessionDataBig.loadouts2.Count; j++)
 					{
-						this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], -1);
+						bool flag3 = true;
+						InvItem invItem4 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts2[j]);
+						if (invItem4 != null && invItem4.CantDrop(this))
+						{
+							flag3 = false;
+						}
+						if (flag3)
+						{
+							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts2[j], -1);
+						}
 					}
 					this.gc.sessionDataBig.loadouts2.Clear();
 				}
@@ -3372,7 +3390,16 @@ public class Agent : PlayfieldObject
 					{
 						for (int k = 0; k < this.gc.sessionDataBig.loadouts3.Count; k++)
 						{
-							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], -1);
+							bool flag4 = true;
+							InvItem invItem5 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts3[k]);
+							if (invItem5 != null && invItem5.CantDrop(this))
+							{
+								flag4 = false;
+							}
+							if (flag4)
+							{
+								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts3[k], -1);
+							}
 						}
 						this.gc.sessionDataBig.loadouts3.Clear();
 					}
@@ -3380,7 +3407,16 @@ public class Agent : PlayfieldObject
 					{
 						for (int l = 0; l < this.gc.sessionDataBig.loadouts4.Count; l++)
 						{
-							this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], -1);
+							bool flag5 = true;
+							InvItem invItem6 = this.inventory.FindItem(this.gc.sessionDataBig.loadouts4[l]);
+							if (invItem6 != null && invItem6.CantDrop(this))
+							{
+								flag5 = false;
+							}
+							if (flag5)
+							{
+								this.inventory.AddItemPlayerStart(this.gc.sessionDataBig.loadouts4[l], -1);
+							}
 						}
 						this.gc.sessionDataBig.loadouts4.Clear();
 					}
@@ -3402,15 +3438,15 @@ public class Agent : PlayfieldObject
 		}
 		if (this.defaultGoal == "Patrol")
 		{
-			bool flag2 = true;
+			bool flag6 = true;
 			for (int m = 0; m < this.gc.agentList.Count; m++)
 			{
 				if (this.gc.agentList[m].startingChunk == this.startingChunk && this.gc.agentList[m].patrolNum > 0 && this.gc.agentList[m].patrolNum == this.patrolNum && this.gc.agentList[m].defaultGoal == "Patrol" && this.gc.agentList[m] != this)
 				{
-					flag2 = false;
+					flag6 = false;
 				}
 			}
-			if (this.gc.percentChance(50) && flag2)
+			if (this.gc.percentChance(50) && flag6)
 			{
 				this.reversePatrol = true;
 			}
@@ -4672,7 +4708,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.zombified && otherAgent.zombified) || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.agentName == "Custom" && otherAgent.agentName == "Custom" && this.agentRealName == otherAgent.agentRealName) || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)
@@ -5060,6 +5096,10 @@ public class Agent : PlayfieldObject
 						if (agent.employer == this)
 						{
 							flag = true;
+							if (agent.mostRecentGoalCode == goalType.DoJob)
+							{
+								flag = false;
+							}
 						}
 						if (flag)
 						{
@@ -5244,30 +5284,30 @@ public class Agent : PlayfieldObject
 				agent = this.gc.playerAgent;
 			}
 		}
-		else if (this.gc.fourPlayerMode)
+		else if (this.gc.fourPlayerMode || this.gc.multiplayerMode)
 		{
 			agent = specificOtherAgent;
-		}
-		else if (this.gc.multiplayerMode)
-		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-			{
-				Agent agent2 = this.gc.playerAgentList[i];
-				if (agent2 != this && !agent2.dead && !agent2.ghost)
-				{
-					agent = agent2;
-					break;
-				}
-			}
 			if (agent == null)
 			{
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					Agent agent3 = this.gc.playerAgentList[j];
-					if (agent3 != this)
+					Agent agent2 = this.gc.playerAgentList[i];
+					if (agent2 != this && !agent2.dead && !agent2.ghost)
 					{
-						agent = agent3;
+						agent = agent2;
 						break;
+					}
+				}
+				if (agent == null)
+				{
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					{
+						Agent agent3 = this.gc.playerAgentList[j];
+						if (agent3 != this)
+						{
+							agent = agent3;
+							break;
+						}
 					}
 				}
 			}
@@ -5288,7 +5328,7 @@ public class Agent : PlayfieldObject
 		string text = "Yes";
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
-			if (this.gc.agentList[i].rescueForQuest != null && this.gc.agentList[i].employer == this)
+			if (this.gc.agentList[i].rescueForQuest != null && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
 			{
 				if (this.gc.agentList[i].rescueForQuest.questStatus != "Failed" && this.gc.agentList[i].rescueForQuest.questStatus != "Done")
 				{
@@ -5299,7 +5339,7 @@ public class Agent : PlayfieldObject
 					text = "CantTeleportRescuing";
 				}
 			}
-			else if (!this.gc.serverPlayer && this.gc.agentList[i].objectMult.rescuingForQuest && this.gc.agentList[i].employer == this)
+			else if (!this.gc.serverPlayer && this.gc.agentList[i].objectMult.rescuingForQuest && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
 			{
 				if (sayDialogue)
 				{
@@ -5324,7 +5364,7 @@ public class Agent : PlayfieldObject
 		{
 			if (!this.ghost)
 			{
-				if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count <= 0) && !flag)
+				if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count != 0) && !flag)
 				{
 					if (sayDialogue)
 					{
@@ -5462,7 +5502,7 @@ public class Agent : PlayfieldObject
 					vector = new Vector2(47.3f, 66.2f);
 				}
 				this.Teleport(vector, true, false);
-				if (this.gc.coopMode)
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
 					this.TeleportMultiple(vector);
 				}
@@ -5472,6 +5512,10 @@ public class Agent : PlayfieldObject
 
 	public void TeleportToObjective()
 	{
+		if (this.gc.levelType == "HomeBase")
+		{
+			return;
+		}
 		if (this.CanTeleport(true) == "Yes")
 		{
 			bool flag = false;
@@ -5530,77 +5574,75 @@ public class Agent : PlayfieldObject
 			}
 			else
 			{
-				if (this.gc.coopMode)
+				if (this.gc.coopMode || (this.gc.fourPlayerMode && this.gc.splitScreenMode == "Split"))
 				{
-					Agent agent4;
-					if (this.isPlayer == 1)
+					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 					{
-						agent4 = this.gc.playerAgent2;
-					}
-					else
-					{
-						agent4 = this.gc.playerAgent;
-					}
-					if (this.ghost)
-					{
-						if (agent4.teleporting)
+						Agent agent4 = this.gc.playerAgentList[k];
+						if (agent4 != this)
 						{
-							vector2 = agent4.lastTeleportedLocation;
-						}
-						else
-						{
-							vector2 = agent4.tr.position;
-						}
-						if (Vector2.Distance(this.tr.position, vector2) > 2f)
-						{
-							this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false), true, true);
-							this.teleportFailTries = 0;
-						}
-						else
-						{
-							this.gc.audioHandler.Play(this, "CantDo");
-							this.SayDialogue("CantTeleportTooCloseObject");
-						}
-						return;
-					}
-					if ((!agent4.dead && !agent4.ghost) || agent4.teleporting)
-					{
-						if (agent4.teleporting)
-						{
-							if (agent4.lastTeleportedLocation != Vector2.zero)
+							if (this.ghost)
 							{
-								vector2 = agent4.lastTeleportedLocation;
+								if (agent4.teleporting)
+								{
+									vector2 = agent4.lastTeleportedLocation;
+								}
+								else
+								{
+									vector2 = agent4.tr.position;
+								}
+								if (Vector2.Distance(this.tr.position, vector2) > 2f)
+								{
+									this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, false), true, true);
+									this.teleportFailTries = 0;
+								}
+								else
+								{
+									this.gc.audioHandler.Play(this, "CantDo");
+									this.SayDialogue("CantTeleportTooCloseObject");
+								}
+								return;
 							}
-							else
+							if ((!agent4.dead && !agent4.ghost) || agent4.teleporting)
 							{
-								vector2 = agent4.tr.position;
+								if (agent4.teleporting)
+								{
+									if (agent4.lastTeleportedLocation != Vector2.zero)
+									{
+										vector2 = agent4.lastTeleportedLocation;
+									}
+									else
+									{
+										vector2 = agent4.tr.position;
+									}
+								}
+								else
+								{
+									vector2 = agent4.tr.position;
+								}
+								if ((this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreen && this.gc.coopMode && this.gc.splitScreenMode == "Split" && Vector2.Distance(this.tr.position, vector2) > 13.44f) || (this.gc.splitScreen && this.gc.fourPlayerMode && this.gc.splitScreenMode == "Split" && Vector2.Distance(this.tr.position, vector2) > 13.44f))
+								{
+									this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, agent4, 0.32f, 1.28f, true, false), true, false);
+									this.teleportFailTries = 0;
+									return;
+								}
+								if (((this.gc.coopMode && this.gc.splitScreenMode == "Full") || (this.gc.fourPlayerMode && this.gc.splitScreenModeFourPlayer == "Full")) && agent4.CanTeleport(true) != "Yes")
+								{
+									return;
+								}
 							}
-						}
-						else
-						{
-							vector2 = agent4.tr.position;
-						}
-						if ((this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreen && this.gc.splitScreenMode == "Split" && Vector2.Distance(this.tr.position, vector2) > 13.44f))
-						{
-							this.Teleport(this.gc.tileInfo.FindLocationNearLocation(vector2, agent4, 0.32f, 1.28f, true, false), true, false);
-							this.teleportFailTries = 0;
-							return;
-						}
-						if (this.gc.splitScreenMode == "Full" && agent4.CanTeleport(true) != "Yes")
-						{
-							return;
+							vector2 = Vector2.zero;
 						}
 					}
-					vector2 = Vector2.zero;
 				}
 				bool flag2 = false;
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
 					this.playerIndicator.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, -9f);
 				}
-				for (int k = 0; k < this.gc.quests.mainQuestList.Count; k++)
+				for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
 				{
-					Quest quest2 = this.gc.quests.mainQuestList[k];
+					Quest quest2 = this.gc.quests.mainQuestList[l];
 					if (quest2.questGiver == null)
 					{
 						flag2 = true;
@@ -5608,7 +5650,7 @@ public class Agent : PlayfieldObject
 				}
 				if (quest == null)
 				{
-					for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
+					for (int m = 0; m < this.gc.quests.mainQuestList.Count; m++)
 					{
 						Quest quest3 = this.gc.quests.mainQuestList[this.teleportQuestNum];
 						if (quest3.discovered && quest3.questStatus != "Done")
@@ -5782,9 +5824,9 @@ public class Agent : PlayfieldObject
 				{
 					if (this.gc.tutorial.tutorialPart == "QuickTeleport" || this.gc.tutorial.tutorialPart == "CompleteMission")
 					{
-						for (int m = 0; m < this.gc.objectRealList.Count; m++)
+						for (int n = 0; n < this.gc.objectRealList.Count; n++)
 						{
-							if (this.gc.objectRealList[m].objectName == "Generator" && Vector2.Distance(this.tr.position, this.gc.objectRealList[m].tr.position) > 8f)
+							if (this.gc.objectRealList[n].objectName == "Generator" && Vector2.Distance(this.tr.position, this.gc.objectRealList[n].tr.position) > 8f)
 							{
 								quest = this.gc.quests.unchangingQuestList[0];
 								this.Teleport(new Vector2(47.3f, 66.2f));
@@ -5795,7 +5837,7 @@ public class Agent : PlayfieldObject
 					this.gc.audioHandler.Play(this, "CantDo");
 					return;
 				}
-				if (flag && this.gc.coopMode && vector != Vector2.zero)
+				if (flag && (this.gc.coopMode || this.gc.fourPlayerMode) && vector != Vector2.zero)
 				{
 					this.TeleportMultiple(vector);
 				}
@@ -5810,21 +5852,42 @@ public class Agent : PlayfieldObject
 
 	public void TeleportMultiple(Vector2 myLocation)
 	{
-		if (this.isPlayer == 1 && this.gc.splitScreenMode == "Full")
+		if (this.gc.coopMode)
 		{
-			this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+			if (this.isPlayer == 1 && this.gc.splitScreenMode == "Full")
+			{
+				this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+			}
+			else if (this.isPlayer == 2 && this.gc.splitScreenMode == "Full")
+			{
+				this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+			}
+			else if (this.isPlayer == 1 && this.gc.playerAgent2.ghost)
+			{
+				this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+			}
+			else if (this.isPlayer == 2 && this.gc.playerAgent.ghost)
+			{
+				this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+			}
 		}
-		else if (this.isPlayer == 2 && this.gc.splitScreenMode == "Full")
+		else if (this.gc.fourPlayerMode)
 		{
-			this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
-		}
-		else if (this.isPlayer == 1 && this.gc.playerAgent2.ghost)
-		{
-			this.gc.playerAgent2.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
-		}
-		else if (this.isPlayer == 2 && this.gc.playerAgent.ghost)
-		{
-			this.gc.playerAgent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent != this)
+				{
+					if (this.gc.splitScreenModeFourPlayer == "Full")
+					{
+						agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+					}
+					else if (agent.ghost)
+					{
+						agent.Teleport(this.gc.tileInfo.FindLocationNearLocation(myLocation, null, 0.32f, 1.28f, true, true), true, false);
+					}
+				}
+			}
 		}
 	}
 
@@ -7171,7 +7234,7 @@ public class Agent : PlayfieldObject
 					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
 				}
 			}
-			if (this.dizzy && !this.dead && !this.frozen && this.gc.serverPlayer)
+			if (this.dizzy && !this.dead && !this.frozen && !this.hasGettingArrestedByAgent && !this.hasGettingBitByAgent && this.gc.serverPlayer)
 			{
 				this.movement.DizzyMovement();
 			}

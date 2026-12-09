@@ -1222,6 +1222,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			else
 			{
 				this.database.UnequipWeapon();
+				this.database.EquipWeapon(this.database.fist);
 			}
 		}
 		else if (this.item.isArmor)

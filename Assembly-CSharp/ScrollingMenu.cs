@@ -680,24 +680,34 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			case "Traits":
 			{
+				Unlock unlock2 = null;
 				int num5 = 0;
-				Unlock unlock2;
 				if (!flag)
 				{
 					flag = true;
+					bool flag2 = false;
 					if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
 					{
-						unlock2 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[0], "Trait");
-						this.gc.sessionDataBig.newTraitQueue.RemoveAt(0);
+						for (int j = 0; j < this.gc.sessionDataBig.newTraitQueue.Count; j++)
+						{
+							Unlock unlock3 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[j], "Trait");
+							if (!this.agent.statusEffects.hasTrait(unlock3.unlockName) && this.CanHaveTrait(unlock3))
+							{
+								unlock2 = unlock3;
+								this.gc.sessionDataBig.newTraitQueue.RemoveAt(j);
+								flag2 = true;
+								break;
+							}
+						}
 					}
-					else
+					if (!flag2)
 					{
 						do
 						{
 							unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 							num5++;
 						}
-						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !unlock2.agents.Contains(this.agent.agentName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
+						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !this.CanHaveTrait(unlock2)) && num5 < 500);
 					}
 				}
 				else
@@ -707,7 +717,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 						num5++;
 					}
-					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.agents.Contains(this.agent.agentName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
+					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !this.CanHaveTrait(unlock2)) && num5 < 500);
 				}
 				if (num5 == 500)
 				{
@@ -797,17 +807,17 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_1913:
+			IL_1941:
 			num4++;
 			continue;
-			goto IL_1913;
+			goto IL_1941;
 		}
-		bool flag2 = false;
+		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
 		{
-			flag2 = true;
+			flag3 = true;
 		}
-		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag2)
+		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag3)
 		{
 			this.twitchCountdownOn = true;
 			this.twitchCountdown = 0f;
@@ -834,11 +844,11 @@ public class ScrollingMenu : MonoBehaviour
 		if (this.twitchButtonNum > 0)
 		{
 			this.gc.twitchFunctions.twitchVoteText.text = this.gc.nameDB.GetName("TwitchVote", "Interface") + "<color=yellow> ";
-			for (int j = 0; j < this.twitchButtonNum; j++)
+			for (int k = 0; k < this.twitchButtonNum; k++)
 			{
 				Text twitchVoteText = this.gc.twitchFunctions.twitchVoteText;
-				twitchVoteText.text = twitchVoteText.text + "#" + (j + 1);
-				if (j != this.twitchButtonNum - 1)
+				twitchVoteText.text = twitchVoteText.text + "#" + (k + 1);
+				if (k != this.twitchButtonNum - 1)
 				{
 					Text twitchVoteText2 = this.gc.twitchFunctions.twitchVoteText;
 					twitchVoteText2.text += "</color><color=white>, </color><color=yellow>";
@@ -855,26 +865,7 @@ public class ScrollingMenu : MonoBehaviour
 			text8 += ":  ";
 			if (this.menuType == "Traits")
 			{
-				for (int k = 0; k < this.smallTraitList.Count; k++)
-				{
-					string text3 = text8;
-					text8 = string.Concat(new object[]
-					{
-						text3,
-						"#",
-						k + 1 + (this.agent.isPlayer - 1) * 5,
-						" - ",
-						this.gc.nameDB.GetName(this.smallTraitList[k].unlockName, "StatusEffect")
-					});
-					if (k != this.smallTraitList.Count - 1)
-					{
-						text8 += " | ";
-					}
-				}
-			}
-			else if (this.menuType == "Rewards")
-			{
-				for (int l = 0; l < this.smallRewardList.Count; l++)
+				for (int l = 0; l < this.smallTraitList.Count; l++)
 				{
 					string text3 = text8;
 					text8 = string.Concat(new object[]
@@ -883,17 +874,17 @@ public class ScrollingMenu : MonoBehaviour
 						"#",
 						l + 1 + (this.agent.isPlayer - 1) * 5,
 						" - ",
-						this.gc.nameDB.GetName(this.smallRewardList[l].invItemName, "Item")
+						this.gc.nameDB.GetName(this.smallTraitList[l].unlockName, "StatusEffect")
 					});
-					if (l != this.smallRewardList.Count - 1)
+					if (l != this.smallTraitList.Count - 1)
 					{
 						text8 += " | ";
 					}
 				}
 			}
-			else if (this.menuType == "LevelFeelings")
+			else if (this.menuType == "Rewards")
 			{
-				for (int m = 0; m < this.smallLevelFeelingList.Count; m++)
+				for (int m = 0; m < this.smallRewardList.Count; m++)
 				{
 					string text3 = text8;
 					text8 = string.Concat(new object[]
@@ -902,9 +893,28 @@ public class ScrollingMenu : MonoBehaviour
 						"#",
 						m + 1 + (this.agent.isPlayer - 1) * 5,
 						" - ",
-						this.gc.nameDB.GetName("LevelFeeling" + this.smallLevelFeelingList[m] + "_Name", "Interface")
+						this.gc.nameDB.GetName(this.smallRewardList[m].invItemName, "Item")
 					});
-					if (m != this.smallLevelFeelingList.Count - 1)
+					if (m != this.smallRewardList.Count - 1)
+					{
+						text8 += " | ";
+					}
+				}
+			}
+			else if (this.menuType == "LevelFeelings")
+			{
+				for (int n = 0; n < this.smallLevelFeelingList.Count; n++)
+				{
+					string text3 = text8;
+					text8 = string.Concat(new object[]
+					{
+						text3,
+						"#",
+						n + 1 + (this.agent.isPlayer - 1) * 5,
+						" - ",
+						this.gc.nameDB.GetName("LevelFeeling" + this.smallLevelFeelingList[n] + "_Name", "Interface")
+					});
+					if (n != this.smallLevelFeelingList.Count - 1)
 					{
 						text8 += " | ";
 					}

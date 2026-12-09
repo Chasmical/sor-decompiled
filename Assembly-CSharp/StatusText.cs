@@ -108,5 +108,9 @@ public class StatusText : MonoBehaviour
 			}
 		}
 		this.tr.position = vector;
+		if (this.gc.fourPlayerMode && this.gc.splitScreen)
+		{
+			this.tr.localScale = new Vector3(0.8f, 0.8f, 1f);
+		}
 	}
 }

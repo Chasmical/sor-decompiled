@@ -2439,7 +2439,7 @@ public class PlayerControl : MonoBehaviour
 						this.pressedSpecialAbilityTime[j] = 0f;
 						this.player[j].statusEffects.ReleasedSpecialAbility();
 					}
-					if (this.heldQuests[j] && this.player[j].controllerType != "Keyboard" && !this.mainGUI[j].showingInterface && this.pressedQuestsTime[j] > 0f && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard" && !this.player[j].teleporting && !this.gc.fourPlayerMode)
+					if (this.heldQuests[j] && this.player[j].controllerType != "Keyboard" && !this.mainGUI[j].showingInterface && this.pressedQuestsTime[j] > 0f && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard" && !this.player[j].teleporting && !this.gc.arcadeMode)
 					{
 						this.pressedQuestsTime[j] += Time.deltaTime * (1f / Time.timeScale);
 						if (this.pressedQuestsTime[j] > 0.4f)
@@ -2450,7 +2450,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.releasedQuests[j])
 					{
-						if (this.player[j].controllerType != "Keyboard" && this.useItemCheck("Quests", j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled && this.pressedQuestsTime[j] > 0f && !this.gc.fourPlayerMode)
+						if (this.player[j].controllerType != "Keyboard" && this.useItemCheck("Quests", j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled && this.pressedQuestsTime[j] > 0f && !this.gc.arcadeMode)
 						{
 							this.mainGUI[j].ToggleQuestSheet();
 						}
@@ -2471,7 +2471,7 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.mainGUI[j].HideQuestSheet();
 							}
-							if (this.gc.fourPlayerMode)
+							if (this.gc.arcadeMode)
 							{
 								this.mainGUI[j].ToggleQuestSheet();
 							}
@@ -2550,7 +2550,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.mainGUI.ReleasedExtraInfo();
 						}
-						if (this.pressedTeleportToObjective && !this.player[j].teleporting && this.gc.staticChunk == string.Empty && !this.gc.fourPlayerMode)
+						if (this.pressedTeleportToObjective && !this.player[j].teleporting && this.gc.staticChunk == string.Empty && !this.gc.arcadeMode)
 						{
 							this.player[j].TeleportToObjective();
 						}
@@ -2728,6 +2728,13 @@ public class PlayerControl : MonoBehaviour
 								this.gc.cameraScriptS1.zoomLevel = 0.8f;
 								this.gc.cameraScriptS2.zoomLevel = 0.8f;
 							}
+							else if (this.gc.fourPlayerMode && this.gc.splitScreen)
+							{
+								this.gc.cameraScriptS1.zoomLevel = 0.6f;
+								this.gc.cameraScriptS2.zoomLevel = 0.6f;
+								this.gc.cameraScriptS3.zoomLevel = 0.6f;
+								this.gc.cameraScriptS4.zoomLevel = 0.6f;
+							}
 						}
 						this.player[0].agentCamera.fastLerpTime = 1f;
 						if (this.gc.fourPlayerMode)
@@ -2760,6 +2767,13 @@ public class PlayerControl : MonoBehaviour
 								this.gc.cameraScriptS1.zoomLevel = 0.8f;
 								this.gc.cameraScriptS2.zoomLevel = 0.8f;
 							}
+							else if (this.gc.fourPlayerMode && this.gc.splitScreen)
+							{
+								this.gc.cameraScriptS1.zoomLevel = 0.6f;
+								this.gc.cameraScriptS2.zoomLevel = 0.6f;
+								this.gc.cameraScriptS3.zoomLevel = 0.6f;
+								this.gc.cameraScriptS4.zoomLevel = 0.6f;
+							}
 						}
 						this.player[1].agentCamera.fastLerpTime = 1f;
 						this.gc.tileInfo.DirtyWalls();
@@ -2772,6 +2786,13 @@ public class PlayerControl : MonoBehaviour
 							this.gc.cameraScriptS1.zoomLevel += 0.1f;
 							this.gc.cameraScriptS2.zoomLevel += 0.1f;
 						}
+						else if (this.gc.fourPlayerMode && this.gc.splitScreen)
+						{
+							this.gc.cameraScriptS1.zoomLevel += 0.1f;
+							this.gc.cameraScriptS2.zoomLevel += 0.1f;
+							this.gc.cameraScriptS3.zoomLevel += 0.1f;
+							this.gc.cameraScriptS4.zoomLevel += 0.1f;
+						}
 					}
 					if (this.pressedZoomOut && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
@@ -2780,6 +2801,13 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.cameraScriptS1.zoomLevel -= 0.1f;
 							this.gc.cameraScriptS2.zoomLevel -= 0.1f;
+						}
+						else if (this.gc.fourPlayerMode && this.gc.splitScreen)
+						{
+							this.gc.cameraScriptS1.zoomLevel -= 0.1f;
+							this.gc.cameraScriptS2.zoomLevel -= 0.1f;
+							this.gc.cameraScriptS3.zoomLevel -= 0.1f;
+							this.gc.cameraScriptS4.zoomLevel -= 0.1f;
 						}
 					}
 					if (this.pressedPause && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)

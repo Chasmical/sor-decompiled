@@ -79,7 +79,7 @@ public class Crusher : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworknoLight = true;
 		base.NetworkhazardDamage = 30;
-		base.NetworkdamageThreshold = 100;
+		base.NetworkdamageThreshold = 300;
 		base.NetworkdamageAccumulates = false;
 		this.collidersDontDisappear = true;
 		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
@@ -616,7 +616,7 @@ public class Crusher : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		if (myAgent.dontStopForDanger)
+		if (myAgent.dontStopForDanger || myAgent.ghost)
 		{
 			return false;
 		}

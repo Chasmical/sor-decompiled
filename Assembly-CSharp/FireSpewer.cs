@@ -62,7 +62,7 @@ public class FireSpewer : ObjectReal
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
-		this.shiftAmountN = 0.36f;
+		this.shiftAmountN = 0.2f;
 		base.Networkinteractable = false;
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
@@ -156,7 +156,7 @@ public class FireSpewer : ObjectReal
 			}
 			else if (this.direction == "S")
 			{
-				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f - 0.08f);
 			}
 			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			this.gc.tileInfo.GetTileData(zero).dangerousToWalk = true;
@@ -652,7 +652,7 @@ public class FireSpewer : ObjectReal
 		{
 			return false;
 		}
-		if (myAgent.dontStopForDanger)
+		if (myAgent.dontStopForDanger || myAgent.ghost)
 		{
 			return false;
 		}

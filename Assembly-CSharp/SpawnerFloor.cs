@@ -299,7 +299,10 @@ public class SpawnerFloor : Spawner
 				IL_0B29:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
-					this.ownedByID = 88;
+					if (this.ownedByID != 55)
+					{
+						this.ownedByID = 88;
+					}
 					this.SetExtraFloorParams(num, num2, floorMaterialType);
 				}
 				else if (!(floorName == "Bridge"))
@@ -358,26 +361,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_0F1A;
+							goto IL_0F27;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_0F1A;
+							goto IL_0F27;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_0F1A;
+							goto IL_0F27;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_0F1A;
+							goto IL_0F27;
 						}
 					}
 					text2 = "S";
-					IL_0F1A:
+					IL_0F27:
 					if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

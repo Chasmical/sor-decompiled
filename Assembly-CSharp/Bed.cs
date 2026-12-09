@@ -63,6 +63,15 @@ public class Bed : ObjectReal
 		base.StopInteraction();
 	}
 
+	public override void TossObjectPickUp()
+	{
+		base.TossObjectPickUp();
+		if (this.sleeperAgent != null)
+		{
+			this.sleeperAgent.SetDefaultGoal("Guard");
+		}
+	}
+
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);

@@ -455,7 +455,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.bloodEnabled = true;
 		this.gc.sessionDataBig.alienFXEnabled = true;
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
-		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
+		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Split";
 		this.gc.sessionDataBig.vSyncEnabled = true;
 		this.gc.sessionDataBig.monitorNum = 0;
 		this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
@@ -541,7 +541,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.bloodEnabled = true;
 			settingsSaveData.alienFXEnabled = true;
 			settingsSaveData.splitScreenMode = "FullAndSplit";
-			settingsSaveData.splitScreenModeFourPlayer = "Full";
+			settingsSaveData.splitScreenModeFourPlayer = "Split";
 			settingsSaveData.cameraSpeedKeyboard = 0.1f;
 			settingsSaveData.cameraSpeedG1 = 0.025f;
 			settingsSaveData.cameraSpeedG2 = 0.025f;

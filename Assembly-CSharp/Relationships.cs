@@ -1142,6 +1142,11 @@ public class Relationships : MonoBehaviour
 		{
 			Relationship relationship = this.RelList2[otherAgent.agentID];
 			relationship.relStrikes = newStrikes;
+			if (newStrikes == 0)
+			{
+				relationship.saidStrike1 = false;
+				relationship.saidStrike2 = false;
+			}
 			this.DetermineRel(otherAgent, relationship);
 		}
 	}
@@ -1415,12 +1420,20 @@ public class Relationships : MonoBehaviour
 			this.SetRelHate(otherAgent, 5);
 			otherAgent.relationships.SetRelHate(this.agent, 5);
 		}
-		if (this.agent.agentName == "Soldier" && otherAgent.agentName == "Cannibal" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Soldier")
 		{
-			this.SetRelInitial(otherAgent, "Hateful");
-			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
-			this.SetRelHate(otherAgent, 5);
-			otherAgent.relationships.SetRelHate(this.agent, 5);
+			if (otherAgent.agentName == "Soldier")
+			{
+				this.SetRelInitial(otherAgent, "Aligned");
+				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+			}
+			if (otherAgent.agentName == "Cannibal" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+			{
+				this.SetRelInitial(otherAgent, "Hateful");
+				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+				this.SetRelHate(otherAgent, 5);
+				otherAgent.relationships.SetRelHate(this.agent, 5);
+			}
 		}
 		if ((this.agent.agentName == "ShapeShifter" || this.agent.statusEffects.hasTrait("Naked")) && otherAgent.enforcer && !this.agent.statusEffects.hasTrait("Likeable") && !this.agent.transforming && (this.agent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 		{
@@ -1512,7 +1525,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag2 = true;
 			}
-			if (flag2 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (flag2 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && !otherAgent.enforcer && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				otherAgent.relationships.SetSecretHate(this.agent);
 				otherAgent.choseSecretHate = true;
@@ -1521,7 +1534,14 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.statusEffects.hasTrait("EveryoneHatesZombie") && this.gc.levelType == "Normal")
 		{
-			if (this.agent.isPlayer == 0 && !otherAgent.zombified && otherAgent.agentName != "Zombie")
+			if (this.agent.isPlayer == 0 && otherAgent.zombified)
+			{
+				this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
+				otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
+				this.agent.relationships.SetRelHate(otherAgent, 0);
+				otherAgent.relationships.SetRelHate(this.agent, 0);
+			}
+			else if (this.agent.isPlayer == 0 && !otherAgent.zombified && otherAgent.agentName != "Zombie")
 			{
 				string text = "DontCare";
 				if (otherAgent.zombieReaction == "Scared")
@@ -1590,8 +1610,17 @@ public class Relationships : MonoBehaviour
 					if (text2 == "Hateful")
 					{
 						otherAgent.zombieReaction = "Hateful";
-						otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
-						otherAgent.relationships.SetRelHate(this.agent, 5);
+						if (this.agent.isPlayer != 0)
+						{
+							otherAgent.relationships.SetSecretHate(this.agent);
+							otherAgent.choseSecretHate = true;
+							otherAgent.hasSecretHate = true;
+						}
+						else
+						{
+							otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+							otherAgent.relationships.SetRelHate(this.agent, 5);
+						}
 					}
 					else
 					{

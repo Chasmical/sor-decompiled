@@ -3012,7 +3012,13 @@ public class InvInterface : MonoBehaviour
 				}
 				if (!flag4)
 				{
-					this.mousePosition = this.mainGUI.agent.agentCamera.originalCamera.WorldToScreenPoint(this.mainGUI.agent.targetImage.tr.position);
+					try
+					{
+						this.mousePosition = this.mainGUI.agent.agentCamera.originalCamera.WorldToScreenPoint(this.mainGUI.agent.targetImage.tr.position);
+					}
+					catch
+					{
+					}
 				}
 			}
 			float width2 = this.cursorTextRect.rect.width;

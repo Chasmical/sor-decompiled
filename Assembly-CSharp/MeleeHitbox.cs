@@ -789,7 +789,7 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							agent2.zombieWhenDead = true;
 						}
-						if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && agent2.agentName != "Zombie" && !agent2.inhuman && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
+						if (agent2.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && agent2.agentName != "Zombie" && !agent2.inhuman && this.myMelee.agent.localPlayer && this.myMelee.agent.statusEffects.hasTrait("FleshFeast"))
 						{
 							this.myMelee.agent.statusEffects.ChangeHealth(2f);
 						}
@@ -1144,6 +1144,10 @@ public class MeleeHitbox : MonoBehaviour
 							}
 							hitObject.layer = 1;
 							hitObject.GetComponent<GraphUpdateScene>().Apply();
+							if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer)
+							{
+								this.gc.stats.AddToStat(this.myMelee.agent, "Destruction", 1);
+							}
 							this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myMelee.agent);
 							if (this.hitWall2 == 1)
 							{

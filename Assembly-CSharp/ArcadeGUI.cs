@@ -435,6 +435,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.gc.audioHandler.Play(this.agent, "Spawn");
 		this.agent.StartCoroutine(this.agent.DisplayPlayerIndicator(2f));
 		this.agent.playerIndicator.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, -9f);
+		this.agent.objectSprite.agentColorDirty = true;
 		for (int i = 0; i < this.savedTraits.Count; i++)
 		{
 			if (!this.agent.statusEffects.hasTrait(this.savedTraits[i].traitName))

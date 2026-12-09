@@ -2266,6 +2266,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 2;
 			break;
 		case "WaterPistol":

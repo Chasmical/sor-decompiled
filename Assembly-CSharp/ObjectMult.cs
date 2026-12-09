@@ -3775,6 +3775,7 @@ public class ObjectMult : NetworkBehaviour
 				invItem.SetupDetails(false);
 				invItem.invItemCount = invItem.initCount;
 				invItem.itemNetID = itemNetIDArray[i];
+				invItem.startingItem = true;
 				this.agent.inventory.InvItemList[i] = invItem;
 			}
 		}

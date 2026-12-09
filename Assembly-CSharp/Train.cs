@@ -162,7 +162,7 @@ public class Train : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger")
+		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger" || myAgent.ghost)
 		{
 			return false;
 		}
@@ -281,7 +281,7 @@ public class Train : ObjectReal
 				{
 					return;
 				}
-				if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
+				if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.hologram)
 				{
 					agent.Damage(this);
 					agent.movement.KnockBack(base.gameObject, 200f, this);

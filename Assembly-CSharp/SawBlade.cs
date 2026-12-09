@@ -317,7 +317,7 @@ public class SawBlade : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		if (myAgent.dontStopForDanger || !this.functional)
+		if (myAgent.dontStopForDanger || !this.functional || myAgent.ghost)
 		{
 			return false;
 		}

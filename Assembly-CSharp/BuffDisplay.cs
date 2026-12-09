@@ -136,12 +136,15 @@ public class BuffDisplay : MonoBehaviour
 			{
 				if (armorType == "ArmorHead")
 				{
-					this.myBuffs.Remove(this.myArmorHeadSlot);
-					this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
-					global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
+					if (this.myArmorHeadSlot != null)
+					{
+						this.myBuffs.Remove(this.myArmorHeadSlot);
+						this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
+						global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
+					}
 				}
 			}
-			else
+			else if (this.myArmorSlot != null)
 			{
 				this.myBuffs.Remove(this.myArmorSlot);
 				this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());

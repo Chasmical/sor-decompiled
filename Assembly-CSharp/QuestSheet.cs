@@ -151,7 +151,7 @@ public class QuestSheet : MonoBehaviour
 
 	public void SetupInstructionText()
 	{
-		if (this.gc.fourPlayerMode)
+		if (this.gc.arcadeMode && !this.gc.splitScreen)
 		{
 			this.teleportMessage = "No";
 		}
@@ -182,7 +182,7 @@ public class QuestSheet : MonoBehaviour
 		}
 		if (this.teleportMessage != "Yes")
 		{
-			if (this.gc.fourPlayerMode)
+			if (this.gc.arcadeMode && !this.gc.splitScreen)
 			{
 				this.instructionText1.text = string.Empty;
 				this.instructionText.gameObject.SetActive(false);

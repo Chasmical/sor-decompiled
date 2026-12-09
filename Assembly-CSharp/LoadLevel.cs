@@ -507,6 +507,13 @@ public class LoadLevel : MonoBehaviour
 					this.gc.cameraScriptS1.zoomLevel = 0.4f;
 					this.gc.cameraScriptS2.zoomLevel = 0.4f;
 				}
+				else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenMode == "Split")
+				{
+					this.gc.cameraScriptS1.zoomLevel = 0.3f;
+					this.gc.cameraScriptS2.zoomLevel = 0.3f;
+					this.gc.cameraScriptS3.zoomLevel = 0.3f;
+					this.gc.cameraScriptS4.zoomLevel = 0.3f;
+				}
 			}
 			else if (this.gc.levelType == "HomeBase" || (!this.gc.debugMode && this.gc.sessionDataBig.curLevel == 0) || (this.gc.debugMode && this.gc.startInHomeBase && this.gc.sessionDataBig.curLevel == 0))
 			{
@@ -578,6 +585,13 @@ public class LoadLevel : MonoBehaviour
 					this.gc.cameraScriptS1.zoomLevel = 0.4f;
 					this.gc.cameraScriptS2.zoomLevel = 0.4f;
 				}
+				else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenMode == "Split")
+				{
+					this.gc.cameraScriptS1.zoomLevel = 0.3f;
+					this.gc.cameraScriptS2.zoomLevel = 0.3f;
+					this.gc.cameraScriptS3.zoomLevel = 0.3f;
+					this.gc.cameraScriptS4.zoomLevel = 0.3f;
+				}
 				if (this.gc.unlocks.IsUnlocked("ShootingGallery", "HomeBase"))
 				{
 				}
@@ -615,6 +629,13 @@ public class LoadLevel : MonoBehaviour
 					{
 						this.gc.cameraScriptS1.zoomLevel = 0.4f;
 						this.gc.cameraScriptS2.zoomLevel = 0.4f;
+					}
+					else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenMode == "Split")
+					{
+						this.gc.cameraScriptS1.zoomLevel = 0.3f;
+						this.gc.cameraScriptS2.zoomLevel = 0.3f;
+						this.gc.cameraScriptS3.zoomLevel = 0.3f;
+						this.gc.cameraScriptS4.zoomLevel = 0.3f;
 					}
 				}
 			}
@@ -992,7 +1013,6 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.percentChance(50) && !this.gc.sessionData.didCanalHoles && this.gc.serverPlayer)
 				{
-					this.gc.canalHoles = true;
 					this.gc.sessionData.didCanalHoles = true;
 				}
 			}
@@ -1366,6 +1386,13 @@ public class LoadLevel : MonoBehaviour
 							this.gc.cameraContainerS1.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 							this.gc.cameraContainerS2.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 						}
+						else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenMode == "Split")
+						{
+							this.gc.cameraContainerS1.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+							this.gc.cameraContainerS2.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+							this.gc.cameraContainerS3.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+							this.gc.cameraContainerS4.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+						}
 					}
 				}
 				else if (agent.isPlayer > 0 && this.gc.staticChunk == string.Empty)
@@ -1378,6 +1405,13 @@ public class LoadLevel : MonoBehaviour
 						{
 							this.gc.cameraContainerS1.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 							this.gc.cameraContainerS2.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+						}
+						else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenMode == "Split")
+						{
+							this.gc.cameraContainerS1.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+							this.gc.cameraContainerS2.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+							this.gc.cameraContainerS3.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
+							this.gc.cameraContainerS4.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 						}
 						this.gc.worldSpaceGUI.DestroyStartingInfo();
 					}
@@ -1413,6 +1447,13 @@ public class LoadLevel : MonoBehaviour
 								{
 									this.gc.cameraContainerS1.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
 									this.gc.cameraContainerS2.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
+								}
+								else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenMode == "Split")
+								{
+									this.gc.cameraContainerS1.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
+									this.gc.cameraContainerS2.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
+									this.gc.cameraContainerS3.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
+									this.gc.cameraContainerS4.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
 								}
 								Vector3 vector = new Vector3(this.gc.playerAgent.tr.position.x - 6f, this.gc.playerAgent.tr.position.y + 1f, this.gc.playerAgent.tr.position.z);
 								Vector3 vector2 = new Vector3(vector.x + 13.5f, vector.y, this.gc.playerAgent.tr.position.z);
@@ -3533,6 +3574,18 @@ public class LoadLevel : MonoBehaviour
 				this.gc.cameraScriptS2.actualCamera.ZoomFactor = 0.4f;
 				this.gc.cameraScriptS1.zoomLevel = 0.8f;
 				this.gc.cameraScriptS2.zoomLevel = 0.8f;
+			}
+			else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")
+			{
+				Debug.Log("FADE8");
+				this.gc.cameraScriptS1.actualCamera.ZoomFactor = 0.3f;
+				this.gc.cameraScriptS2.actualCamera.ZoomFactor = 0.3f;
+				this.gc.cameraScriptS3.actualCamera.ZoomFactor = 0.3f;
+				this.gc.cameraScriptS4.actualCamera.ZoomFactor = 0.3f;
+				this.gc.cameraScriptS1.zoomLevel = 0.6f;
+				this.gc.cameraScriptS2.zoomLevel = 0.6f;
+				this.gc.cameraScriptS3.zoomLevel = 0.6f;
+				this.gc.cameraScriptS4.zoomLevel = 0.6f;
 			}
 		}
 		Debug.Log("FADE9");

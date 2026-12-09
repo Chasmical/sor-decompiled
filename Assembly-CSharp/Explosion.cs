@@ -392,6 +392,10 @@ public class Explosion : PlayfieldObject
 
 	public bool HasLOSExplosion(GameObject otherGameObject)
 	{
+		if (this.explosionType == "EMP")
+		{
+			return true;
+		}
 		float num = 360f;
 		Vector2 vector = otherGameObject.transform.position - this.explosionHelperTr.position;
 		float num2 = Vector2.Angle(vector, this.explosionHelperTr.right);
@@ -723,11 +727,44 @@ public class Explosion : PlayfieldObject
 						{
 							agent3.statusEffects.AddStatusEffect("Poisoned", this.agent, this.agent);
 						}
-						else if (this.explosionType == "EMP" && agent3.agentName == "Robot")
+						else if (this.explosionType == "EMP")
 						{
-							agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
-							this.damage = 100;
-							agent3.Damage(this, fromClient);
+							if (agent3.agentName == "Robot")
+							{
+								agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+								this.damage = 100;
+								agent3.Damage(this, fromClient);
+							}
+							else if (agent3.slaveOwners.Count > 0 && this.gc.serverPlayer)
+							{
+								if (agent3 != null && this.agent != null && agent3.relationships.GetRel(this.agent) != "Aligned" && agent3.isPlayer == 0)
+								{
+									agent3.relationships.SetRel(this.agent, "Friendly");
+								}
+								foreach (Agent agent4 in agent3.slaveOwners)
+								{
+									if (agent4.movement.HasLOSObjectNormal(this.agent))
+									{
+										agent4.relationships.SetRel(this.agent, "Hateful");
+										agent4.relationships.SetRelHate(this.agent, 5);
+									}
+									agent4.gc.spawnerMain.SpawnDanger(agent4, "Targeted", "Huge", agent3);
+									agent4.relationships.SetRel(agent3, "Hateful");
+									agent4.relationships.SetRelHate(agent3, 5);
+									agent3.relationships.SetRel(agent4, "Neutral");
+								}
+								agent3.agentInteractions.FreeSlave(agent3);
+								foreach (InvItem invItem in agent3.inventory.InvItemList)
+								{
+									if (invItem.invItemName == "SlaveHelmet")
+									{
+										agent3.inventory.DestroyItem(invItem);
+										break;
+									}
+								}
+								this.gc.audioHandler.Play(agent3, "Hack");
+								this.gc.spawnerMain.SpawnParticleEffect("Hack", agent3.tr.position, 0f);
+							}
 						}
 					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer && agent3.isPlayer == 0)

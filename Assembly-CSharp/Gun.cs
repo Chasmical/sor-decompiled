@@ -376,6 +376,7 @@ public class Gun : MonoBehaviour
 				}
 				else
 				{
+					bullet.bulletCollider.myBullet = bullet;
 					bullet.bulletCollider.CollideWithWall(gameObject.GetComponent<BoxCollider2D>());
 				}
 			}
@@ -465,7 +466,7 @@ public class Gun : MonoBehaviour
 			else if (this.agent.target.AttackTowardTarget())
 			{
 				this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.tr.eulerAngles.z);
-				this.agent.tr.eulerAngles = new Vector3(0f, 0f, z + 90f);
+				this.agent.rb.rotation = z + 90f;
 				this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 			}
@@ -1009,7 +1010,7 @@ public class Gun : MonoBehaviour
 		this.visibleGun = null;
 		if (this.agent.isPlayer > 0 && this.gc.loadComplete && !this.agent.outOfControl && !this.agent.frozen && !this.agent.underBox)
 		{
-			this.agent.tr.eulerAngles = this.gunContainerTr.eulerAngles;
+			this.agent.rb.rotation = this.gunContainerTr.eulerAngles.z;
 		}
 	}
 

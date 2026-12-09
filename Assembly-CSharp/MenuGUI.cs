@@ -848,31 +848,8 @@ public class MenuGUI : MonoBehaviour
 			this.multiplayerSettings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
 			this.firstControllerSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
-			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
-			{
-				if (this.gc.chineseVersion)
-				{
-					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
-					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
-					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
-					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
-				}
-				else
-				{
-					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
-				}
-			}
-			else
-			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
-			}
 			this.soundtrackButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
+			this.gc.StartCoroutine(this.SetTextLate());
 		}
 		this.settings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
 		this.settingsGraphics.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
@@ -880,6 +857,42 @@ public class MenuGUI : MonoBehaviour
 		this.settingsGameplay.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
 		this.settingsLanguages.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
 		this.settingsTwitch.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
+	}
+
+	public void SetupMenuText2()
+	{
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
+		{
+			if (this.gc.chineseVersion)
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			}
+			else
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			}
+		}
+		else
+		{
+			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+			this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+		}
+	}
+
+	private IEnumerator SetTextLate()
+	{
+		this.SetupMenuText2();
+		yield return null;
+		this.SetupMenuText2();
+		yield break;
 	}
 
 	private void Start()
@@ -1454,7 +1467,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				Cursor.visible = false;
 			}
-			if (this.gc.coopMode && !this.gc.debugMode && this.gc.sessionDataBig.startedGame)
+			if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.debugMode && this.gc.sessionDataBig.startedGame)
 			{
 				this.SetSplitScreen();
 			}
@@ -1634,10 +1647,12 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.cameraScript.originalCamera.aspect < 1.7f || this.gc.cameraScript.originalCamera.aspect > 1.8f)
 		{
 			this.gc.splitScreenMode = "Full";
+			this.gc.splitScreenModeFourPlayer = "Full";
 		}
 		else
 		{
 			this.gc.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
+			this.gc.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
 		}
 		if (this.gc.splitScreen)
 		{
@@ -2790,20 +2805,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (this.gc.chineseVersion)
 			{
-				this.curNumChoices = 14f;
+				this.curNumChoices = 15f;
 			}
 			else
 			{
-				this.curNumChoices = 15f;
+				this.curNumChoices = 16f;
 			}
 		}
 		else if (this.gc.chineseVersion)
 		{
-			this.curNumChoices = 15f;
+			this.curNumChoices = 16f;
 		}
 		else
 		{
-			this.curNumChoices = 16f;
+			this.curNumChoices = 17f;
 		}
 		this.settingsGameplayContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -2812,6 +2827,7 @@ public class MenuGUI : MonoBehaviour
 		this.SetBloodTypeText();
 		this.SetAlienFXText();
 		this.Set2PlayerCameraText();
+		this.Set4PlayerCameraText();
 		this.SetFreezeFrameText();
 		this.SetDamageNumbersText();
 		this.SetObjectGlowText();
@@ -2875,6 +2891,8 @@ public class MenuGUI : MonoBehaviour
 		this.SetAlienFXText();
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.Set2PlayerCameraText();
+		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
+		this.Set4PlayerCameraText();
 		this.gc.freezeFramesDisabled = false;
 		this.gc.sessionDataBig.freezeFramesDisabled = this.gc.freezeFramesDisabled;
 		this.SetFreezeFrameText();
@@ -3417,7 +3435,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 		}
-		else if (this.yesNoType == "QuitGame")
+		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo")
 		{
 			this.curSelected = base.transform.Find("Quit").GetComponent<Selectable>();
 		}
@@ -3425,7 +3443,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = base.transform.Find("Quit").GetComponent<Selectable>();
 		}
-		else if (this.yesNoType == "QuitToMainMenu")
+		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo")
 		{
 			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
 		}
@@ -3744,7 +3762,6 @@ public class MenuGUI : MonoBehaviour
 
 	public void OpenFirstControllerSelect()
 	{
-		Debug.LogError("OPEN");
 		this.firstControllerSelect.gameObject.SetActive(true);
 		this.firstControllerSelect.transform.Find("KeyboardButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
 		this.firstControllerSelect.transform.Find("GamepadButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
@@ -4286,7 +4303,14 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.yesNoType = "QuitToMainMenu";
+			if (this.gc.demoMode)
+			{
+				this.yesNoType = "QuitToMainMenuDemo";
+			}
+			else
+			{
+				this.yesNoType = "QuitToMainMenu";
+			}
 			this.OpenYesNoScreen();
 		}
 	}
@@ -4468,6 +4492,10 @@ public class MenuGUI : MonoBehaviour
 			if (this.titleScreen)
 			{
 				this.yesNoType = "QuitGameNoSave";
+			}
+			else if (this.gc.demoMode)
+			{
+				this.yesNoType = "QuitGameDemo";
 			}
 			else
 			{
@@ -6171,6 +6199,64 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		}
 		this.Set2PlayerCameraText();
+	}
+
+	public void Set4PlayerCameraText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("FourPlayerCameraButton").transform.Find("Text2").GetComponent<Text>();
+		string splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
+		if (splitScreenModeFourPlayer != null)
+		{
+			if (!(splitScreenModeFourPlayer == "Full"))
+			{
+				if (splitScreenModeFourPlayer == "Split")
+				{
+					component.text = this.gc.nameDB.GetName("Split", "Interface");
+					if (this.gc.fourPlayerMode)
+					{
+						this.gc.cameraContainerS1.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, -10f);
+						this.gc.cameraContainerS2.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, -10f);
+						this.gc.cameraContainerS3.transform.position = new Vector3(this.gc.playerAgent3.tr.position.x, this.gc.playerAgent3.tr.position.y, -10f);
+						if (!this.gc.sessionDataBig.threePlayer)
+						{
+							this.gc.cameraContainerS4.transform.position = new Vector3(this.gc.playerAgent4.tr.position.x, this.gc.playerAgent4.tr.position.y, -10f);
+						}
+					}
+				}
+			}
+			else
+			{
+				component.text = this.gc.nameDB.GetName("Full", "Interface");
+			}
+		}
+	}
+
+	public void PressedIncrease4PlayerCamera()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.splitScreenModeFourPlayer == "Full")
+		{
+			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Split";
+		}
+		else if (this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")
+		{
+			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
+		}
+		this.Set4PlayerCameraText();
+	}
+
+	public void PressedDecrease4PlayerCamera()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split")
+		{
+			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
+		}
+		else if (this.gc.sessionDataBig.splitScreenModeFourPlayer == "Full")
+		{
+			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Split";
+		}
+		this.Set4PlayerCameraText();
 	}
 
 	public void SetFreezeFrameText()
@@ -8035,6 +8121,10 @@ public class MenuGUI : MonoBehaviour
 			return this.gc.playerControl.buttonLT;
 		case "Left Trigger +":
 			return this.gc.playerControl.buttonLT;
+		case "Left Trigger":
+			return this.gc.playerControl.buttonLT;
+		case "Right Trigger":
+			return this.gc.playerControl.buttonRT;
 		case "Joystick1Button1":
 			return this.gc.playerControl.buttonB;
 		case "B":
@@ -8482,6 +8572,11 @@ public class MenuGUI : MonoBehaviour
 			this.yesNoType = "CantDoSplitScreen";
 			this.OpenYesNoScreen();
 		}
+		else if (numPlayers >= 3 && (this.gc.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f) && this.gc.sessionDataBig.splitScreenModeFourPlayer == "Split" && !this.okWithNoSplitScreen)
+		{
+			this.yesNoType = "CantDoSplitScreen";
+			this.OpenYesNoScreen();
+		}
 		else
 		{
 			if (numPlayers == 1)
@@ -8839,7 +8934,7 @@ public class MenuGUI : MonoBehaviour
 			this.endedGame = true;
 			this.gc.playerAgent.Suicide();
 		}
-		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameNoSave")
+		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameNoSave")
 		{
 			Application.Quit();
 		}
@@ -8878,7 +8973,7 @@ public class MenuGUI : MonoBehaviour
 			this.CloseYesNoScreen();
 			this.CloseMainMenu();
 		}
-		else if (this.yesNoType == "QuitToMainMenu")
+		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo")
 		{
 			this.gc.loadLevel.QuitToMainMenu();
 		}
@@ -8913,6 +9008,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.okWithNoSplitScreen = true;
 			this.gc.sessionDataBig.splitScreenMode = "Full";
+			this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
 			this.PressedStartGame(2);
 		}
 		else if (this.yesNoType == "DeleteSaveDataWarning")
@@ -9674,6 +9770,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "CoopCameraButton":
+			text = "FourPlayerCameraButton";
+			text2 = "Gameplay";
+			break;
+		case "FourPlayerCameraButton":
 			text = "DamageNumbersButton";
 			text2 = "Gameplay";
 			break;
@@ -10645,8 +10745,12 @@ public class MenuGUI : MonoBehaviour
 			}
 			text2 = "Gameplay";
 			break;
-		case "DamageNumbersButton":
+		case "FourPlayerCameraButton":
 			text = "CoopCameraButton";
+			text2 = "Gameplay";
+			break;
+		case "DamageNumbersButton":
+			text = "FourPlayerCameraButton";
 			text2 = "Gameplay";
 			break;
 		case "ObjectGlowButton":
@@ -11170,7 +11274,7 @@ public class MenuGUI : MonoBehaviour
 					this.curSelected = this.gc.mainGUI.characterCreationScript.basicDetails.transform.Find(text).GetComponent<Selectable>();
 					this.gc.mainGUI.characterCreationScript.curSelectedBasicDetails = this.curSelected;
 				}
-				if (this.curSelected.transform.position.y > this.scrollHelperN.position.y && this.curScrollBar != null)
+				if (!this.gc.demoMode && this.curSelected.transform.position.y > this.scrollHelperN.position.y && this.curScrollBar != null)
 				{
 					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
 				}
@@ -11233,6 +11337,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "CoopCameraButton":
 			this.PressedDecrease2PlayerCamera();
+			break;
+		case "FourPlayerCameraButton":
+			this.PressedDecrease4PlayerCamera();
 			break;
 		case "DamageNumbersButton":
 			this.PressedDecreaseDamageNumbers();
@@ -11480,6 +11587,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "CoopCameraButton":
 			this.PressedIncrease2PlayerCamera();
+			break;
+		case "FourPlayerCameraButton":
+			this.PressedIncrease4PlayerCamera();
 			break;
 		case "DamageNumbersButton":
 			this.PressedIncreaseDamageNumbers();

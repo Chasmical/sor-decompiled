@@ -29,6 +29,22 @@ public class Chair : ObjectReal
 		}
 	}
 
+	public override void TossObjectPickUp()
+	{
+		base.TossObjectPickUp();
+		if (this.sitterAgent != null)
+		{
+			if (this.sitterAgent.sitAndListenToJoke)
+			{
+				this.sitterAgent.sitAndListenToJoke = false;
+			}
+			else
+			{
+				this.sitterAgent.SetDefaultGoal("Guard");
+			}
+		}
+	}
+
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);

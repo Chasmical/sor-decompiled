@@ -33,6 +33,8 @@ public class InvDatabase : MonoBehaviour
 
 	public List<WeaponSelectImage> weaponSelectImageList = new List<WeaponSelectImage>();
 
+	public GameObject weaponSelectionGO;
+
 	public bool invItemListCreated;
 
 	public bool usableItemListCreated;
@@ -142,34 +144,34 @@ public class InvDatabase : MonoBehaviour
 	{
 		if (base.CompareTag("Agent") && this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			GameObject gameObject = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
+			this.weaponSelectionGO = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				if (this.agent.isPlayer == 1)
 				{
-					gameObject.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
-					gameObject.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
+					this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
+					this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
 				}
 				else if (this.agent.isPlayer == 2)
 				{
-					gameObject.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
-					gameObject.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
+					this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
+					this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
 				}
 				else if (this.gc.fourPlayerMode)
 				{
 					if (this.agent.isPlayer == 3)
 					{
-						gameObject.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
-						gameObject.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
+						this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
+						this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
 					}
 					else if (this.agent.isPlayer == 4)
 					{
-						gameObject.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
-						gameObject.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
+						this.weaponSelectionGO.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
+						this.weaponSelectionGO.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
 					}
 				}
 			}
-			IEnumerator enumerator = gameObject.transform.GetEnumerator();
+			IEnumerator enumerator = this.weaponSelectionGO.transform.GetEnumerator();
 			try
 			{
 				while (enumerator.MoveNext())
@@ -295,6 +297,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
 				this.AddItem("LeafBlower", 1000);
+				this.AddItem("Teleporter", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -2761,7 +2764,22 @@ public class InvDatabase : MonoBehaviour
 		{
 			item = this.fist;
 		}
-		if (((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer))
+		if (item.invItemName == "Fist")
+		{
+			bool flag = true;
+			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+			{
+				if (this.gc.soundHelperList[i].clipName == "AmmoOut" && this.gc.soundHelperList[i].clipTicks == 0)
+				{
+					flag = false;
+				}
+			}
+			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+			{
+				this.gc.audioHandler.Play(this.agent, "EquipWeapon");
+			}
+		}
+		if (((!(item.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns") || item.Categories.Contains("NotRealWeapons")) && (!(item.invItemName != "Fist") || item.Categories.Contains("NonViolent") || item.Categories.Contains("NotRealWeapons") || !this.agent.statusEffects.hasTrait("CantUseWeapons")) && (!(item.invItemName != "Fist") || !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) || (this.agent.isPlayer != 0 && !this.agent.localPlayer))
 		{
 			if (!item.equipped && item.invItemCount > 0)
 			{
@@ -2773,15 +2791,15 @@ public class InvDatabase : MonoBehaviour
 				{
 					this.agent.objectMult.NetworkequippedWeapon = item.invItemName;
 				}
-				bool flag = true;
-				for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+				bool flag2 = true;
+				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
 				{
-					if (this.gc.soundHelperList[i].clipName == "AmmoOut" && this.gc.soundHelperList[i].clipTicks == 0)
+					if (this.gc.soundHelperList[j].clipName == "AmmoOut" && this.gc.soundHelperList[j].clipTicks == 0)
 					{
-						flag = false;
+						flag2 = false;
 					}
 				}
-				if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+				if (flag2 && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
 				{
 					this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 				}

@@ -2287,7 +2287,7 @@ public class TileInfo : MonoBehaviour
 			num2 = 159;
 		}
 		floorMaterialType floorMaterial = this.tileArray[num, num2].floorMaterial;
-		return floorMaterial != floorMaterialType.Canal && floorMaterial != floorMaterialType.Pool && floorMaterial != floorMaterialType.CityParkFloor && (this.tilemapFloors.GetTile(num, num2, 0) > 0 || (floorMaterial == floorMaterialType.ClearFloor && includeClearFloors));
+		return floorMaterial != floorMaterialType.Canal && floorMaterial != floorMaterialType.Pool && floorMaterial != floorMaterialType.CityParkFloor && floorMaterial != floorMaterialType.DirtFloor && (this.tilemapFloors.GetTile(num, num2, 0) > 0 || (floorMaterial == floorMaterialType.ClearFloor && includeClearFloors));
 	}
 
 	public GameObject IsOverlapping(Vector2 pos, string myTag)
@@ -2932,7 +2932,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			if (notInside && this.IsIndoors(vector))
+			if (notInside && (this.IsIndoors(vector) || tileData.owner == 55))
 			{
 				flag = true;
 			}

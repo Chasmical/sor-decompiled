@@ -45,6 +45,8 @@ public class AudioHandler : MonoBehaviour
 
 	public bool stopThreeDSounds;
 
+	public bool demoAllMusic;
+
 	public bool newCraig;
 
 	private float fadeOutMusic;
@@ -735,22 +737,74 @@ public class AudioHandler : MonoBehaviour
 		}
 		if (!this.readInFiles)
 		{
+			this.demoAllMusic = true;
 			if (this.gc.demoMode)
 			{
-				switch (curTrack)
+				if (!this.demoAllMusic)
 				{
-				case 1:
-					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
-					break;
-				case 2:
-					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_3"];
-					break;
-				case 3:
-					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
-					break;
-				case 4:
-					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
-					break;
+					switch (curTrack)
+					{
+					case 1:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
+						break;
+					case 2:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_3"];
+						break;
+					case 3:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
+						break;
+					case 4:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
+						break;
+					case 5:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_3"];
+						break;
+					}
+				}
+				else
+				{
+					switch (curTrack)
+					{
+					case 1:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_1"];
+						break;
+					case 2:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_2"];
+						break;
+					case 3:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_3"];
+						break;
+					case 4:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_1"];
+						break;
+					case 5:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_2"];
+						break;
+					case 6:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
+						break;
+					case 7:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_1"];
+						break;
+					case 8:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_2"];
+						break;
+					case 9:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
+						break;
+					case 10:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_1"];
+						break;
+					case 11:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_2"];
+						break;
+					case 12:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level4_3"];
+						break;
+					case 13:
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
+						break;
+					}
 				}
 			}
 			else
@@ -837,7 +891,12 @@ public class AudioHandler : MonoBehaviour
 		if (this.gc.demoMode)
 		{
 			this.gc.sessionDataBig.demoMusicTrack++;
-			if (this.gc.sessionDataBig.demoMusicTrack > 3)
+			int num = 4;
+			if (this.demoAllMusic)
+			{
+				num = 12;
+			}
+			if (this.gc.sessionDataBig.demoMusicTrack > num)
 			{
 				this.gc.sessionDataBig.demoMusicTrack = 0;
 			}
@@ -2321,13 +2380,46 @@ public class AudioHandler : MonoBehaviour
 	{
 		if (this.gc.splitScreen)
 		{
-			float num = Vector3.Distance(this.gc.playerAgent.tr.position, pos);
-			float num2 = Vector3.Distance(this.gc.playerAgent2.tr.position, pos);
-			if (num2 < num)
+			if (this.gc.coopMode)
 			{
-				float num3 = pos.x - this.gc.playerAgent2.tr.position.x;
-				float num4 = pos.y - this.gc.playerAgent2.tr.position.y;
-				pos = new Vector3(this.gc.playerAgent.tr.position.x + num3, this.gc.playerAgent.tr.position.y + num4, 0f);
+				float num = Vector3.Distance(this.gc.playerAgent.tr.position, pos);
+				float num2 = Vector3.Distance(this.gc.playerAgent2.tr.position, pos);
+				if (num2 < num)
+				{
+					float num3 = pos.x - this.gc.playerAgent2.tr.position.x;
+					float num4 = pos.y - this.gc.playerAgent2.tr.position.y;
+					pos = new Vector3(this.gc.playerAgent.tr.position.x + num3, this.gc.playerAgent.tr.position.y + num4, 0f);
+				}
+			}
+			else if (this.gc.fourPlayerMode)
+			{
+				Agent agent = this.gc.playerAgent;
+				float num5 = Vector3.Distance(this.gc.playerAgent.tr.position, pos);
+				float num6 = num5;
+				float num7 = Vector3.Distance(this.gc.playerAgent2.tr.position, pos);
+				if (num7 < num6)
+				{
+					num6 = num7;
+					agent = this.gc.playerAgent2;
+				}
+				float num8 = Vector3.Distance(this.gc.playerAgent3.tr.position, pos);
+				if (num8 < num6)
+				{
+					num6 = num8;
+					agent = this.gc.playerAgent3;
+				}
+				float num9 = Vector3.Distance(this.gc.playerAgent4.tr.position, pos);
+				if (num9 < num6)
+				{
+					num6 = num9;
+					agent = this.gc.playerAgent4;
+				}
+				if (num6 < num5)
+				{
+					float num10 = pos.x - agent.tr.position.x;
+					float num11 = pos.y - agent.tr.position.y;
+					pos = new Vector3(this.gc.playerAgent.tr.position.x + num10, this.gc.playerAgent.tr.position.y + num11, 0f);
+				}
 			}
 		}
 		SoundHelper soundHelper = this.soundHelperPrefab.Spawn(pos);

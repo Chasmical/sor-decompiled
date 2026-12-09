@@ -831,19 +831,23 @@ public class ObjectSprite : MonoBehaviour
 			{
 				this.agentHitbox.agentSpriteGoListH[i].layer = 0;
 			}
-			else if (this.player1Highlight && !this.player2Highlight)
+			else if (this.player1Highlight && !this.player2Highlight && !this.player3Highlight && !this.player4Highlight)
 			{
-				this.agentHitbox.agentSpriteGoListH[i].layer = 5;
+				this.agentHitbox.agentSpriteGoListH[i].layer = 1;
 			}
-			else if (!this.player1Highlight && this.player2Highlight)
+			else if (!this.player1Highlight && this.player2Highlight && !this.player3Highlight && !this.player4Highlight)
 			{
-				this.agentHitbox.agentSpriteGoListH[i].layer = 5;
+				this.agentHitbox.agentSpriteGoListH[i].layer = 2;
 			}
-			else if (this.player1Highlight && this.player2Highlight)
+			else if (!this.player1Highlight && !this.player2Highlight && this.player3Highlight && !this.player4Highlight)
 			{
-				this.agentHitbox.agentSpriteGoListH[i].layer = 0;
+				this.agentHitbox.agentSpriteGoListH[i].layer = 8;
 			}
-			else if (!this.player1Highlight && !this.player2Highlight)
+			else if (!this.player1Highlight && !this.player2Highlight && !this.player3Highlight && this.player4Highlight)
+			{
+				this.agentHitbox.agentSpriteGoListH[i].layer = 9;
+			}
+			else
 			{
 				this.agentHitbox.agentSpriteGoListH[i].layer = 0;
 			}
@@ -852,19 +856,23 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.agentHitbox.agentSpriteGoListH[i].layer = 0;
 		}
-		else if (this.player1Highlight && !this.player2Highlight)
+		else if (this.player1Highlight && !this.player2Highlight && !this.player3Highlight && !this.player4Highlight)
 		{
-			this.agentHitbox.agentSpriteGoListH[i].layer = 4;
+			this.agentHitbox.agentSpriteGoListH[i].layer = 1;
 		}
-		else if (!this.player1Highlight && this.player2Highlight)
+		else if (!this.player1Highlight && this.player2Highlight && !this.player3Highlight && !this.player4Highlight)
 		{
-			this.agentHitbox.agentSpriteGoListH[i].layer = 10;
+			this.agentHitbox.agentSpriteGoListH[i].layer = 2;
 		}
-		else if (this.player1Highlight && this.player2Highlight)
+		else if (!this.player1Highlight && !this.player2Highlight && this.player3Highlight && !this.player4Highlight)
 		{
-			this.agentHitbox.agentSpriteGoListH[i].layer = 0;
+			this.agentHitbox.agentSpriteGoListH[i].layer = 8;
 		}
-		else if (!this.player1Highlight && !this.player2Highlight)
+		else if (!this.player1Highlight && !this.player2Highlight && !this.player3Highlight && this.player4Highlight)
+		{
+			this.agentHitbox.agentSpriteGoListH[i].layer = 9;
+		}
+		else
 		{
 			this.agentHitbox.agentSpriteGoListH[i].layer = 0;
 		}
@@ -911,19 +919,23 @@ public class ObjectSprite : MonoBehaviour
 			{
 				this.sprGoH.layer = 0;
 			}
-			else if (this.player1Highlight && !this.player2Highlight)
+			else if (this.player1Highlight && !this.player2Highlight && !this.player3Highlight && !this.player4Highlight)
 			{
-				this.sprGoH.layer = 4;
+				this.sprGoH.layer = 1;
 			}
-			else if (!this.player1Highlight && this.player2Highlight)
+			else if (!this.player1Highlight && this.player2Highlight && !this.player3Highlight && !this.player4Highlight)
 			{
-				this.sprGoH.layer = 10;
+				this.sprGoH.layer = 2;
 			}
-			else if (this.player1Highlight && this.player2Highlight)
+			else if (!this.player1Highlight && !this.player2Highlight && this.player3Highlight && !this.player4Highlight)
 			{
-				this.sprGoH.layer = 0;
+				this.sprGoH.layer = 8;
 			}
-			else if (!this.player1Highlight && !this.player2Highlight)
+			else if (!this.player1Highlight && !this.player2Highlight && !this.player3Highlight && this.player4Highlight)
+			{
+				this.sprGoH.layer = 9;
+			}
+			else
 			{
 				this.sprGoH.layer = 0;
 			}
@@ -1774,10 +1786,12 @@ public class ObjectSprite : MonoBehaviour
 			}
 			else if (this.burnt && this.curShader[0] != "Burnt")
 			{
+				this.agentColorDirty = true;
 				this.SetRenderer("Burnt");
 			}
 			else if (this.frozen && this.curShader[0] != "Frozen")
 			{
+				this.agentColorDirty = true;
 				this.SetRenderer("Frozen");
 			}
 			else if (!this.didSetRendererOffInitial)
@@ -1793,7 +1807,7 @@ public class ObjectSprite : MonoBehaviour
 				this.flashTime -= Time.deltaTime * (1f / Time.timeScale);
 				if (this.flashTime < 0f)
 				{
-					if (this.curHighlight[0] != "Normal" && this.curHighlight[1] != "Normal")
+					if (this.curHighlight[0] != "Normal" && this.curHighlight[1] != "Normal" && this.curHighlight[2] != "Normal" && this.curHighlight[3] != "Normal")
 					{
 						this.SetRenderer("Off");
 						if (this.frozen)

@@ -571,6 +571,10 @@ public class PlayfieldObject : NetworkBehaviour
 			if (component2.agent != null)
 			{
 				flag2 = true;
+				if (flag && component2.agent.objectAgent && component2.bulletType == bulletStatus.Fire && agent.knockedByObject != null && agent.bouncy && agent.knockedByObject.playfieldObjectType == "Agent" && agent.lastHitByAgent != null)
+				{
+					agent2 = agent.lastHitByAgent;
+				}
 			}
 			num = (float)component2.damage;
 			text = "Bullet";
@@ -721,6 +725,11 @@ public class PlayfieldObject : NetworkBehaviour
 			ObjectReal component6 = damagerObject.GetComponent<ObjectReal>();
 			num = (float)component6.hazardDamage;
 			text = "Hazard";
+			if (flag && agent.knockedByObject != null && agent.bouncy && agent.knockedByObject.playfieldObjectType == "Agent" && agent.lastHitByAgent != null)
+			{
+				agent2 = agent.lastHitByAgent;
+				flag2 = true;
+			}
 			if (flag2 && flag)
 			{
 				if (!agent.dead && !testOnly)
@@ -893,7 +902,7 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					num = 200f;
 				}
-				if (agent2.statusEffects.hasTrait("Backstabber") && agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
+				if (agent2.statusEffects.hasTrait("Backstabber") && ((agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee) || agent.frozen) && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
 				{
 					agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 					if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall"))
@@ -2642,12 +2651,26 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				else if (myAgent.isPlayer == 1)
 				{
-					if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
+					if (vector.x < 0f || vector.y < (float)(Screen.height / 2) || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
 					{
 						stoppedOperating = true;
 					}
 				}
-				else if (myAgent.isPlayer == 2 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height))
+				else if (myAgent.isPlayer == 2)
+				{
+					if (vector.x < (float)(Screen.width / 2) || vector.y < (float)(Screen.height / 2) || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
+					{
+						stoppedOperating = true;
+					}
+				}
+				else if (myAgent.isPlayer == 3)
+				{
+					if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)(Screen.height / 2))
+					{
+						stoppedOperating = true;
+					}
+				}
+				else if (myAgent.isPlayer == 4 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)(Screen.height / 2)))
 				{
 					stoppedOperating = true;
 				}

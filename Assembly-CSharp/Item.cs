@@ -1073,7 +1073,7 @@ public class Item : PlayfieldObject
 						Agent agent7 = (Agent)damagerObject;
 						if (this.itemObject.itemObjectStatusEffect != string.Empty && this.itemObject.itemObjectStatusEffect != null)
 						{
-							agent7.statusEffects.AddStatusEffect(this.itemObject.itemObjectStatusEffect);
+							agent7.statusEffects.AddStatusEffect(this.itemObject.itemObjectStatusEffect, this.thrower);
 						}
 						if (this.gc.percentChance(20))
 						{
@@ -1084,7 +1084,6 @@ public class Item : PlayfieldObject
 							agent7.statusEffects.AddStatusEffect("DizzyB");
 						}
 					}
-					this.gc.stats.AddToStat(this.owner, "Destruction", 1);
 					this.itemObject.tr.position = this.tr.position;
 					this.itemObject.DestroyMe(this.owner);
 					this.gc.OwnCheck(this.owner, this.itemObject.go, "Normal", 1);
@@ -1937,7 +1936,7 @@ public class Item : PlayfieldObject
 
 	public bool ItemOnCamera()
 	{
-		if (!this.gc.coopMode || this.gc.splitScreen)
+		if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.gc.splitScreen)
 		{
 			float num = 13f;
 			float num2 = 8f;

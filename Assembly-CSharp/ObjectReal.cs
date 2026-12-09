@@ -1798,6 +1798,10 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public virtual void TossObjectPickUp()
+	{
+	}
+
 	public void SetMustStopAgentHelperPos(Agent myAgent, string myDir)
 	{
 		if (myDir == "N" || myDir == "S")
@@ -1929,7 +1933,7 @@ public class ObjectReal : PlayfieldObject
 			this.onCamera = false;
 			return false;
 		}
-		if (!this.gc.coopMode || this.gc.splitScreen)
+		if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.gc.splitScreen)
 		{
 			float num = 13f;
 			float num2 = 8f;

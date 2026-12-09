@@ -57,6 +57,8 @@ public class StatusEffects : MonoBehaviour
 
 	public List<Trait> tempTraitList = new List<Trait>();
 
+	public bool recentlyPossessed;
+
 	public float storedTransformHealth;
 
 	public bool zombieResurrecting;
@@ -1004,13 +1006,17 @@ public class StatusEffects : MonoBehaviour
 					}
 					base.StartCoroutine(this.ResurrectSequence());
 				}
+				else if (this.agent.resurrect && this.agent.isPlayer == 0 && !this.agent.fellInHole)
+				{
+					base.StartCoroutine(this.ResurrectSequence());
+				}
 			}
 			this.agent.agentHitboxScript.wholeBodyMode = 0;
 			this.agent.agentHitboxScript.SetWBSprites();
 		}
 		if (flag7)
 		{
-			if (this.agent.frozen && !this.agent.dead && this.agent.deathMethod != "Poison" && this.agent.deathMethod != "Nicotine" && this.agent.deathMethod != "Acid" && this.agent.deathMethod != "Cyanide")
+			if (this.agent.frozen && !this.agent.dead && healthNum <= 0f && this.agent.deathMethod != "Poison" && this.agent.deathMethod != "Nicotine" && this.agent.deathMethod != "Acid" && this.agent.deathMethod != "Cyanide")
 			{
 				this.RemoveStatusEffect("Frozen");
 			}
@@ -1140,6 +1146,7 @@ public class StatusEffects : MonoBehaviour
 
 	public void Disappear(bool noDead)
 	{
+		this.agent.Say(string.Empty, true);
 		this.agent.GetComponent<Rigidbody2D>().isKinematic = true;
 		this.agent.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
 		this.agent.spr.GetComponent<BoxCollider2D>().enabled = false;
@@ -1502,7 +1509,7 @@ public class StatusEffects : MonoBehaviour
 						item4.source = this.agent;
 					}
 				}
-				else
+				else if (!this.agent.inventory.InvItemList[i].CantDrop(this.agent))
 				{
 					list.Add(this.agent.inventory.InvItemList[i]);
 				}
@@ -2140,9 +2147,16 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (this.gc.fourPlayerMode)
 			{
-				this.gc.audioHandler.Play(this.agent, "Spawn");
-				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
-				base.StartCoroutine(this.agent.DisplayPlayerIndicator(3f));
+				if (this.gc.splitScreen)
+				{
+					this.agent.TeleportToOtherPlayer();
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "Spawn");
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+					base.StartCoroutine(this.agent.DisplayPlayerIndicator(3f));
+				}
 			}
 			else
 			{
@@ -2187,7 +2201,14 @@ public class StatusEffects : MonoBehaviour
 
 	public IEnumerator ResurrectSequence()
 	{
-		yield return new WaitForSeconds(2f);
+		if (this.agent.zombieWhenDead)
+		{
+			yield return new WaitForSeconds(4f);
+		}
+		else
+		{
+			yield return new WaitForSeconds(2f);
+		}
 		if (this.gc.mainGUI.questNotification.gameIsOver)
 		{
 			this.agent.resurrect = false;
@@ -2382,7 +2403,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			this.agent.SetEmployer(null);
 			this.agent.SetFollowing(null);
-			if (this.agent.zombieSpiritAgent != null && this.agent.zombieSpiritAgent.CanHaveMoreFollowers(false))
+			if (this.agent.zombieSpiritAgent != null && this.agent.zombieSpiritAgent.CanHaveMoreFollowers(false) && !this.agent.zombieSpiritAgent.dead && !this.agent.zombieSpiritAgent.ghost)
 			{
 				this.agent.relationships.StartCoroutine(this.agent.relationships.joinPartyDelay(this.agent.zombieSpiritAgent, "GetZombie"));
 			}
@@ -2419,6 +2440,9 @@ public class StatusEffects : MonoBehaviour
 			this.agent.initialStartingChunk = this.agent.startingChunk;
 			this.agent.ownerID = 0;
 			this.agent.NetworkstartingChunk = 0;
+			this.agent.gang = 0;
+			this.agent.gangLeader = false;
+			this.agent.gangMembers.Clear();
 			this.agent.enforcer = false;
 			this.agent.shapeShifter = false;
 			if (this.agent.isPlayer == 0)
@@ -2564,8 +2588,8 @@ public class StatusEffects : MonoBehaviour
 	{
 		return this.gc.Choose<string>("Poisoned", "Slow", new string[]
 		{
-			"Acid", "Weak", "DecreaseAllStats", "Confused", "Shrunk", "Fast", "Strength", "Accurate", "RegenerateHealth", "AlwaysCrit",
-			"Enraged", "Giant", "Invincible", "Invisible", "Resurrection"
+			"Weak", "DecreaseAllStats", "Confused", "Shrunk", "Fast", "Strength", "Accurate", "RegenerateHealth", "AlwaysCrit", "Enraged",
+			"Giant", "Invincible", "Invisible", "Resurrection"
 		});
 	}
 
@@ -2840,7 +2864,7 @@ public class StatusEffects : MonoBehaviour
 				this.gc.tutorial.TranquilizedResistanceLeader(this.agent);
 			}
 		}
-		else if (!this.agent.dead)
+		else if (!this.agent.dead && !this.agent.objectAgent)
 		{
 			this.agent.objectMult.AddStatusEffect(statusEffectName, showText, causingAgent, cameFromClient, dontPrevent);
 			int num = 0;
@@ -3146,7 +3170,7 @@ public class StatusEffects : MonoBehaviour
 					IL_05D6:
 					if (this.agent.tranqTime != 11 || this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
-						goto IL_07A1;
+						goto IL_07C3;
 					}
 					this.agent.NetworkknockedOut = true;
 					this.gc.tileInfo.DirtyWalls();
@@ -3164,13 +3188,15 @@ public class StatusEffects : MonoBehaviour
 					if (rel != "Aligned" && rel != "Submissive")
 					{
 						this.agent.relationships.SetRel(this.agent.tranqer, "Hateful");
+						this.agent.Networkdead = false;
 						this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
-						goto IL_07A1;
+						this.agent.Networkdead = true;
+						goto IL_07C3;
 					}
-					goto IL_07A1;
+					goto IL_07C3;
 					goto IL_05D6;
 				}
-				IL_07A1:
+				IL_07C3:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -3360,13 +3386,13 @@ public class StatusEffects : MonoBehaviour
 			do
 			{
 				flag = false;
-				using (List<Trait>.Enumerator enumerator = this.TraitList.GetEnumerator())
+				foreach (Trait trait in this.TraitList)
 				{
-					if (enumerator.MoveNext())
+					if (!this.hasStatusEffect(trait.traitName))
 					{
-						Trait trait = enumerator.Current;
 						this.RemoveTrait(trait.traitName);
 						flag = true;
+						break;
 					}
 				}
 			}
@@ -4203,7 +4229,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				break;
 			case "FeelingGood":
-				if (!this.removingAllStatusEffects && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)))
+				if (!this.removingAllStatusEffects && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
 				{
 					this.AddStatusEffect("Withdrawal");
 				}
@@ -4728,6 +4754,10 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.pathing = 0;
 			this.agent.movement.PathStop();
+			if (this.agent.brain.Goals.Count > 0)
+			{
+				this.agent.brain.Goals[0].Terminate();
+			}
 			this.agent.SetBrainActive(false);
 			this.agent.brainUpdate.slowAIWait = 0;
 			if (this.gc.serverPlayer)
@@ -4866,6 +4896,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.movement.PathStop();
 		chosenAgent.pathing = 0;
 		chosenAgent.movement.PathStop();
+		chosenAgent.rb.velocity = Vector2.zero;
 		chosenAgent.agentHitboxScript.mustRefresh = true;
 		chosenAgent.Networksleeping = false;
 		chosenAgent.objectMultExtra.NetworksittingDir = 0;
@@ -4967,6 +4998,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.agentHitboxScript.UpdateAnim();
 		this.agent.pathing = 0;
 		this.agent.movement.PathStop();
+		chosenAgent.rb.velocity = Vector2.zero;
 		if (!this.agent.localPlayer)
 		{
 			this.gc.audioHandler.Play(this.agent, "Bite");
@@ -5060,7 +5092,7 @@ public class StatusEffects : MonoBehaviour
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent)
+					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified)
 					{
 						string rel = agent.relationships.GetRel(this.agent);
 						if ((rel == "Neutral" || rel == "Friendly") && agent.relationships.RelDic[this.agent.UID].hasLOS)
@@ -5196,7 +5228,7 @@ public class StatusEffects : MonoBehaviour
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent)
+					if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != myBitingAgent && !agent.zombified)
 					{
 						string rel = agent.relationships.GetRel(this.agent);
 						if ((rel == "Neutral" || rel == "Friendly") && agent.relationships.RelDic[this.agent.UID].hasLOS)
@@ -5272,7 +5304,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					flag = false;
 				}
-				if (agent2.statusEffects.hasTrait("CantSpeakEnglish") && flag && agent2.CanUnderstandEachOther(this.agent, true))
+				if (agent2.statusEffects.hasTrait("CantSpeakEnglish") && flag && !agent2.CanUnderstandEachOther(this.agent, true))
 				{
 					agent2.SayDialogue("QuestionMarks");
 					flag = false;
@@ -5406,6 +5438,10 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.objectMult.SpecialAbility("Toss", chosenObject);
 		}
+		if (this.gc.serverPlayer)
+		{
+			chosenObject.TossObjectPickUp();
+		}
 		this.agent.hoistingObject = chosenObject;
 		this.agent.isHoisting = true;
 		chosenObject.objectBeingThrown = true;
@@ -5427,6 +5463,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.inventory.EquipWeapon(invItem, false);
 		chosenObject.notInOriginalLocation = true;
 		chosenObject.tossedBy = this.agent;
+		chosenObject.lastHitByAgent = this.agent;
 		this.gc.OwnCheck(this.agent, chosenObject.go, "Normal", 1);
 		if (chosenObject.myParticleSystem != null)
 		{
@@ -5485,7 +5522,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (rel2 == "Neutral")
 					{
-						if (agent.relationships.RelDic[this.agent.UID].hasLOS)
+						if (agent.relationships.RelDic[this.agent.UID].hasLOS && !agent.zombified)
 						{
 							agent.relationships.SetRel(this.agent, "Annoyed");
 							agent.relationships.SetStrikes(this.agent, 2);
@@ -5747,6 +5784,18 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
 		}
+		if (this.agent.localPlayer)
+		{
+			base.StartCoroutine(this.Possess2());
+		}
+	}
+
+	private IEnumerator Possess2()
+	{
+		this.recentlyPossessed = true;
+		yield return new WaitForSeconds(0.4f);
+		this.recentlyPossessed = false;
+		yield break;
 	}
 
 	public void DepossessStart(InvItem item, bool isDead)
@@ -5796,7 +5845,6 @@ public class StatusEffects : MonoBehaviour
 		string agentName = this.agent.agentName;
 		this.agent.shirtless = true;
 		this.agent.pantsless = true;
-		this.agent.usesNewHead = false;
 		this.agent.enforcer = false;
 		this.agent.agentHitboxScript.GetColorFromString("Red", "Eyes");
 		if (this.agent.localPlayer)
@@ -6059,6 +6107,14 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.RemoveStatusEffect("Shrunk");
 		}
+		if (this.hasStatusEffect("AboveTheLaw"))
+		{
+			this.RemoveStatusEffect("AboveTheLaw");
+		}
+		if (this.hasTrait("UpperCrusty"))
+		{
+			this.RemoveTrait("UpperCrusty");
+		}
 		for (int m = 0; m < this.tempTraitList.Count; m++)
 		{
 			this.AddTrait(this.tempTraitList[m].traitName);
@@ -6125,6 +6181,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.danger.DestroyLate();
 		}
+		this.agent.usesNewHead = false;
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
@@ -7010,7 +7067,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			do
 			{
-				if (this.gc.loadComplete && this.agent.specialAbilityIndicator != null && !this.agent.disappearedArcade && this.agent.inventory.buffDisplay.specialAbilitySlot != null)
+				if (this.gc.loadComplete && this.agent.specialAbilityIndicator != null && !this.agent.disappearedArcade && this.agent.inventory.buffDisplay.specialAbilitySlot != null && !this.agent.ghost)
 				{
 					string specialAbility = this.agent.specialAbility;
 					switch (specialAbility)
@@ -7233,7 +7290,7 @@ public class StatusEffects : MonoBehaviour
 
 	public void PressedSpecialAbility()
 	{
-		if (!this.agent.ghost)
+		if (!this.agent.ghost && !this.agent.teleporting)
 		{
 			string specialAbility = this.agent.specialAbility;
 			switch (specialAbility)
@@ -7562,7 +7619,7 @@ public class StatusEffects : MonoBehaviour
 
 	public void HeldSpecialAbility()
 	{
-		if (!this.agent.ghost)
+		if (!this.agent.ghost && !this.agent.teleporting)
 		{
 			string specialAbility = this.agent.specialAbility;
 			if (specialAbility != null)
@@ -7650,16 +7707,19 @@ public class StatusEffects : MonoBehaviour
 						{
 							if (specialAbility == "ZombieSpit")
 							{
-								this.agent.objectMult.chargingSpecialLunge = false;
-								this.gc.audioHandler.FadeOnClients(this.agent, "ZombieSpitCharge");
-								if (this.agent.controllerType == "Keyboard")
+								if (this.agent.objectMult.chargingSpecialLunge)
 								{
-									this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+									this.agent.objectMult.chargingSpecialLunge = false;
+									this.gc.audioHandler.FadeOnClients(this.agent, "ZombieSpitCharge");
+									if (this.agent.controllerType == "Keyboard")
+									{
+										this.agent.tr.eulerAngles = this.agent.melee.tr.eulerAngles;
+									}
 								}
 							}
 						}
 					}
-					else
+					else if (this.agent.objectMult.chargingSpecialLunge)
 					{
 						this.agent.objectMult.chargingSpecialLunge = false;
 						if (!this.agent.melee.specialLunge)
@@ -7672,7 +7732,7 @@ public class StatusEffects : MonoBehaviour
 						}
 					}
 				}
-				else
+				else if (this.agent.objectMult.chargingSpecialCharge)
 				{
 					this.agent.objectMult.chargingSpecialCharge = false;
 					if (!this.agent.chargingForward)
@@ -7838,7 +7898,10 @@ public class StatusEffects : MonoBehaviour
 			if (this.agent.deadTime >= 5f && !this.agent.deadFiveSeconds)
 			{
 				this.agent.deadFiveSeconds = true;
-				this.gc.agentFixedUpdateList.Remove(this.agent);
+				if (this.agent.isPlayer == 0)
+				{
+					this.gc.agentFixedUpdateList.Remove(this.agent);
+				}
 			}
 		}
 		else if (!this.agent.dead)

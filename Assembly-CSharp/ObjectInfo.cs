@@ -161,6 +161,13 @@ public class ObjectInfo : MonoBehaviour
 					this.isActive = false;
 				}
 			}
+			else if (this.gc.fourPlayerMode && !this.gc.splitScreen)
+			{
+				if (Vector2.Distance(this.playfieldObject.tr.position, this.myAgent.tr.position) >= 30f)
+				{
+					this.isActive = false;
+				}
+			}
 			else if (Vector2.Distance(this.playfieldObject.tr.position, this.myAgent.tr.position) >= 13.44f)
 			{
 				this.isActive = false;
@@ -351,6 +358,13 @@ public class ObjectInfo : MonoBehaviour
 
 	public void UpdateStuff()
 	{
+		float num = 0.04f;
+		float num2 = 1f;
+		if (this.gc.fourPlayerMode && this.gc.splitScreen)
+		{
+			num = 0.03f;
+			num2 = 0.8f;
+		}
 		if (!this.isActive && Time.timeScale > 0f)
 		{
 			if (this.canvasGroup.alpha > 0f)
@@ -358,7 +372,7 @@ public class ObjectInfo : MonoBehaviour
 				this.canvasGroup.alpha -= 0.15f * Time.deltaTime * 60f * (1f / Time.timeScale);
 				this.textCanvasGroup.alpha -= 0.15f * Time.deltaTime * 60f * (1f / Time.timeScale);
 				this.textCanvasGroup2.alpha -= 0.15f * Time.deltaTime * 60f * (1f / Time.timeScale);
-				this.curScale -= 0.04f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.curScale -= num * Time.deltaTime * 60f * (1f / Time.timeScale);
 				this.curPosY -= 0.02f * Time.deltaTime * 60f * (1f / Time.timeScale);
 			}
 			if (this.canvasGroup.alpha <= 0f)
@@ -378,7 +392,7 @@ public class ObjectInfo : MonoBehaviour
 				this.canvasGroup.alpha += 0.25f * Time.deltaTime * 60f * (1f / Time.timeScale);
 				this.textCanvasGroup.alpha += 0.25f * Time.deltaTime * 60f * (1f / Time.timeScale);
 				this.textCanvasGroup2.alpha += 0.25f * Time.deltaTime * 60f * (1f / Time.timeScale);
-				this.curScale += 0.04f * Time.deltaTime * 60f * (1f / Time.timeScale);
+				this.curScale += num * Time.deltaTime * 60f * (1f / Time.timeScale);
 				this.curPosY += 0.02f * Time.deltaTime * 60f * (1f / Time.timeScale);
 			}
 			if (this.canvasGroup.alpha >= 1f)
@@ -386,7 +400,7 @@ public class ObjectInfo : MonoBehaviour
 				this.canvasGroup.alpha = 1f;
 				this.textCanvasGroup.alpha = 1f;
 				this.textCanvasGroup2.alpha = 1f;
-				this.curScale = 1f;
+				this.curScale = num2;
 				this.curPosY = 0f;
 			}
 		}

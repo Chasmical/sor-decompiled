@@ -169,6 +169,8 @@ public class GameController : MonoBehaviour
 
 	public string splitScreenMode = "FullAndSplit";
 
+	public string splitScreenModeFourPlayer = "Split";
+
 	public bool screenShakeDisabled;
 
 	public bool freezeFramesDisabled;
@@ -427,6 +429,14 @@ public class GameController : MonoBehaviour
 
 	public GameObject cameraContainerS2;
 
+	public CameraScript cameraScriptS3;
+
+	public GameObject cameraContainerS3;
+
+	public CameraScript cameraScriptS4;
+
+	public GameObject cameraContainerS4;
+
 	public MainGUI mainGUI;
 
 	public MainGUI mainGUI2;
@@ -682,7 +692,10 @@ public class GameController : MonoBehaviour
 		{
 			this.coopMode = false;
 			this.multiplayerMode = false;
-			this.fourPlayerMode = false;
+			if (!this.demoMode)
+			{
+				this.fourPlayerMode = false;
+			}
 			this.player1Joy = false;
 			this.startInHomeBase = false;
 		}
@@ -735,6 +748,10 @@ public class GameController : MonoBehaviour
 		this.cameraScriptS1 = this.cameraContainerS1.transform.GetChild(0).GetComponent<CameraScript>();
 		this.cameraContainerS2 = GameObject.Find("CameraContainerS2");
 		this.cameraScriptS2 = this.cameraContainerS2.transform.GetChild(0).GetComponent<CameraScript>();
+		this.cameraContainerS3 = GameObject.Find("CameraContainerS3");
+		this.cameraScriptS3 = this.cameraContainerS3.transform.GetChild(0).GetComponent<CameraScript>();
+		this.cameraContainerS4 = GameObject.Find("CameraContainerS4");
+		this.cameraScriptS4 = this.cameraContainerS4.transform.GetChild(0).GetComponent<CameraScript>();
 		this.worldSpaceGUI = GameObject.Find("WorldSpaceGUI").GetComponent<WorldSpaceGUI>();
 		this.nonClickableGUI = GameObject.Find("NonClickableGUI").GetComponent<NonClickableGUI>();
 		if (this.demoMode)
@@ -911,10 +928,12 @@ public class GameController : MonoBehaviour
 			if (this.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.cameraScript.GetComponent<Camera>().aspect > 1.8f)
 			{
 				this.splitScreenMode = "Full";
+				this.splitScreenModeFourPlayer = "Split";
 			}
 			else
 			{
 				this.splitScreenMode = this.sessionDataBig.splitScreenMode;
+				this.splitScreenModeFourPlayer = this.sessionDataBig.splitScreenModeFourPlayer;
 			}
 			if (this.sessionDataBig.vSyncEnabled)
 			{
@@ -1326,6 +1345,17 @@ public class GameController : MonoBehaviour
 			this.cameraScriptS1.RealStart();
 			this.cameraScriptS2.RealAwake();
 			this.cameraScriptS2.RealStart();
+		}
+		else if (this.fourPlayerMode)
+		{
+			this.cameraScriptS1.RealAwake();
+			this.cameraScriptS1.RealStart();
+			this.cameraScriptS2.RealAwake();
+			this.cameraScriptS2.RealStart();
+			this.cameraScriptS3.RealAwake();
+			this.cameraScriptS3.RealStart();
+			this.cameraScriptS4.RealAwake();
+			this.cameraScriptS4.RealStart();
 		}
 		this.playerAgent.healthBar = this.nonClickableGUI.GetComponentInChildren<HealthBar>();
 		this.playerAgent.skillBar = this.nonClickableGUI.GetComponentInChildren<SkillBar>();
@@ -2563,6 +2593,14 @@ public class GameController : MonoBehaviour
 				{
 					this.cameraScriptS2.StartScreenShake(time, offset);
 				}
+				else if (myAgent == this.playerAgent3)
+				{
+					this.cameraScriptS3.StartScreenShake(time, offset);
+				}
+				else if (myAgent == this.playerAgent4)
+				{
+					this.cameraScriptS4.StartScreenShake(time, offset);
+				}
 			}
 			else if (myPos != Vector2.zero)
 			{
@@ -2573,6 +2611,17 @@ public class GameController : MonoBehaviour
 				if (Vector2.Distance(this.playerAgent2.tr.position, myPos) < 13.44f)
 				{
 					this.cameraScriptS2.StartScreenShake(time, offset);
+				}
+				if (this.fourPlayerMode)
+				{
+					if (Vector2.Distance(this.playerAgent3.tr.position, myPos) < 13.44f)
+					{
+						this.cameraScriptS3.StartScreenShake(time, offset);
+					}
+					if (!this.sessionDataBig.threePlayer && Vector2.Distance(this.playerAgent4.tr.position, myPos) < 13.44f)
+					{
+						this.cameraScriptS4.StartScreenShake(time, offset);
+					}
 				}
 			}
 		}
@@ -2593,6 +2642,14 @@ public class GameController : MonoBehaviour
 			else if (myAgent == this.playerAgent2)
 			{
 				this.cameraScriptS2.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+			}
+			else if (myAgent == this.playerAgent3)
+			{
+				this.cameraScriptS3.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
+			}
+			else if (myAgent == this.playerAgent4)
+			{
+				this.cameraScriptS4.StartScreenBump(bumpTimeTotal, bumpOffset, myAgent);
 			}
 		}
 		else

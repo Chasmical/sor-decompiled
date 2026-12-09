@@ -10,6 +10,8 @@ public class Consts
 
 	public const float splitScreenZoom = 0.8f;
 
+	public const float splitScreenFourPlayerZoom = 0.6f;
+
 	public const float inactiveDistance = 13.44f;
 
 	public const float inactiveDistanceAgents = 16f;

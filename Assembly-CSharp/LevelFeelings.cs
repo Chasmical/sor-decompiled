@@ -107,7 +107,7 @@ public class LevelFeelings : MonoBehaviour
 		{
 			return (this.gc.sessionDataBig.curLevel + 1) % 3 == 0;
 		}
-		return this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 11;
+		return this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 11 || this.gc.sessionDataBig.curLevel == 14;
 	}
 
 	public void StartLevelFeelings()

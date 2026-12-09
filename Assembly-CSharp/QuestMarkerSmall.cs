@@ -83,6 +83,17 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				this.NetworkminimapBig = true;
 			}
 		}
+		if (base.name.Contains("PlayerMarker") && !this.gc.multiplayerMode)
+		{
+			if ((this.gc.coopMode || this.gc.fourPlayerMode) && base.name == "PlayerMarker")
+			{
+				this.NetworkmarkerName = this.gc.nameDB.GetName("PlayerMarker1", "Interface");
+			}
+			else
+			{
+				this.NetworkmarkerName = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
 	}
 
 	private void Start()
@@ -156,21 +167,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		if (base.name.Contains("PlayerMarker") || base.name.Contains("StartingChunk") || base.name.Contains("EndingChunk"))
 		{
 			this.simpleMarker = true;
-			if (base.name.Contains("PlayerMarker"))
-			{
-				if (!this.gc.multiplayerMode)
-				{
-					if ((this.gc.coopMode || this.gc.fourPlayerMode) && base.name == "PlayerMarker")
-					{
-						this.NetworkmarkerName = this.gc.nameDB.GetName("PlayerMarker1", "Interface");
-					}
-					else
-					{
-						this.NetworkmarkerName = this.gc.nameDB.GetName(base.name, "Interface");
-					}
-				}
-			}
-			else
+			if (!base.name.Contains("PlayerMarker"))
 			{
 				this.NetworkmarkerName = this.gc.nameDB.GetName(base.name, "Interface");
 			}
@@ -432,7 +429,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void Update()
 	{
-		if (this.reallyStarted && (this.gc.mainGUI.openedQuestSheet || !this.minimapBig))
+		if (this.reallyStarted && (this.gc.mainGUI.questSheetScript.canvas.enabled || !this.minimapBig))
 		{
 			if (!this.simpleMarker)
 			{

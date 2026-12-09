@@ -43,6 +43,18 @@ public class BrainUpdate : MonoBehaviour
 
 	private int nearbyChunksObjects12;
 
+	private int nearbyChunksObjects13;
+
+	private int nearbyChunksObjects14;
+
+	private int nearbyChunksObjects15;
+
+	private int nearbyChunksObjects16;
+
+	private int nearbyChunksObjects17;
+
+	private int nearbyChunksObjects18;
+
 	public bool startedBrain;
 
 	public bool chunkStatic;
@@ -167,9 +179,19 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.agent.curRightAngle = this.tr.right;
 				}
-				this.agent.curPosition = this.agent.tr.position;
-				this.agent.curPosX = this.agent.curPosition.x;
-				this.agent.curPosY = this.agent.curPosition.y;
+				try
+				{
+					this.agent.curPosition = this.agent.tr.position;
+					this.agent.curPosX = this.agent.curPosition.x;
+					this.agent.curPosY = this.agent.curPosition.y;
+				}
+				catch
+				{
+					Debug.Log("ERROR GETTING POSITION");
+					this.agent.curPosition = this.agent.transform.position;
+					this.agent.curPosX = this.agent.curPosition.x;
+					this.agent.curPosY = this.agent.curPosition.y;
+				}
 				if (this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.dead)
 				{
 					this.agent.notMovedSinceLastAIUpdate = false;
@@ -610,7 +632,10 @@ public class BrainUpdate : MonoBehaviour
 				if (this.gc.fourPlayerMode)
 				{
 					this.gc.playerAgent3.nearbyChunks.Clear();
-					this.gc.playerAgent4.nearbyChunks.Clear();
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.gc.playerAgent4.nearbyChunks.Clear();
+					}
 				}
 			}
 			else if (this.gc.multiplayerMode)
@@ -638,6 +663,12 @@ public class BrainUpdate : MonoBehaviour
 			this.nearbyChunksObjects10 = -1;
 			this.nearbyChunksObjects11 = -1;
 			this.nearbyChunksObjects12 = -1;
+			this.nearbyChunksObjects13 = -1;
+			this.nearbyChunksObjects14 = -1;
+			this.nearbyChunksObjects15 = -1;
+			this.nearbyChunksObjects16 = -1;
+			this.nearbyChunksObjects17 = -1;
+			this.nearbyChunksObjects18 = -1;
 			this.DoObjectChecks(this.agent);
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
@@ -645,7 +676,10 @@ public class BrainUpdate : MonoBehaviour
 				if (this.gc.fourPlayerMode)
 				{
 					this.DoObjectChecks(this.gc.playerAgent3);
-					this.DoObjectChecks(this.gc.playerAgent4);
+					if (!this.gc.sessionDataBig.threePlayer)
+					{
+						this.DoObjectChecks(this.gc.playerAgent4);
+					}
 				}
 			}
 			else if (this.gc.multiplayerMode)
@@ -672,105 +706,37 @@ public class BrainUpdate : MonoBehaviour
 					this.SetNearbyChunksObjects(fire.agent.curChunk);
 				}
 			}
-			List<ObjectReal> objectRealList = this.gc.objectRealList;
-			for (int l = 0; l < objectRealList.Count; l++)
+			if (this.gc.loadCompleteReally)
 			{
-				ObjectReal objectReal = objectRealList[l];
-				if (!objectReal.collidersDontDisappear && !objectReal.destroyed)
+				List<ObjectReal> objectRealList = this.gc.objectRealList;
+				for (int l = 0; l < objectRealList.Count; l++)
 				{
-					if (this.ContainsNearbyChunksObjects(objectReal) || this.chunkStatic || !this.levelTypeNormal)
-					{
-						if (!objectReal.activeObject || !objectReal.setInitialActiveness)
-						{
-							if (objectReal.hasHitbox)
-							{
-								objectReal.objectHitbox.enabled = true;
-							}
-							if (objectReal.lightTemp != null)
-							{
-								objectReal.lightTemp.animator.enabled = true;
-							}
-							if (objectReal.rb != null)
-							{
-								objectReal.activeObject = true;
-								if (objectReal.simulatedRb)
-								{
-									objectReal.SimulateRb(true, false);
-								}
-								else
-								{
-									objectReal.SimulateRb(false, false);
-								}
-							}
-							if (objectReal.hasDanger)
-							{
-								objectReal.danger.myCollider.enabled = true;
-							}
-							if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
-							{
-								objectReal.dangerHelper.danger.myCollider.enabled = true;
-							}
-							if (objectReal.myParticleSystem != null)
-							{
-								objectReal.myParticleSystem.emission.enabled = true;
-							}
-							objectReal.setInitialActiveness = true;
-							this.gc.objectRealListActive.Add(objectReal);
-						}
-						objectReal.activeObject = true;
-					}
-					else if (this.gc.serverPlayer)
-					{
-						if (objectReal.activeObject || !objectReal.setInitialActiveness)
-						{
-							if (objectReal.hasHitbox && !objectReal.beingAttacked)
-							{
-								objectReal.objectHitbox.enabled = false;
-							}
-							if (objectReal.lightTemp != null)
-							{
-								objectReal.lightTemp.animator.enabled = false;
-							}
-							if (objectReal.rb != null)
-							{
-								objectReal.activeObject = false;
-								objectReal.SimulateRb(false, false);
-							}
-							if (objectReal.hasDanger)
-							{
-								objectReal.danger.myCollider.enabled = false;
-							}
-							if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
-							{
-								objectReal.dangerHelper.danger.myCollider.enabled = false;
-							}
-							if (objectReal.myParticleSystem != null)
-							{
-								objectReal.myParticleSystem.emission.enabled = false;
-							}
-							objectReal.setInitialActiveness = true;
-							objectReal.onCamera = false;
-							this.gc.objectRealListActive.Remove(objectReal);
-						}
-						objectReal.activeObject = false;
-					}
-				}
-				else if (objectReal.collidersDontDisappear)
-				{
-					if (!objectReal.destroyed)
+					ObjectReal objectReal = objectRealList[l];
+					if (!objectReal.collidersDontDisappear && !objectReal.destroyed)
 					{
 						if (this.ContainsNearbyChunksObjects(objectReal) || this.chunkStatic || !this.levelTypeNormal)
 						{
-							if (!objectReal.collidersDontDisappearActiveObject)
+							if (!objectReal.activeObject || !objectReal.setInitialActiveness)
 							{
-								objectReal.collidersDontDisappearActiveObject = true;
-								if (objectReal.simulatedRb)
+								if (objectReal.hasHitbox)
 								{
-									objectReal.SimulateRb(true, false);
+									objectReal.objectHitbox.enabled = true;
 								}
-								else
+								if (objectReal.lightTemp != null)
 								{
-									objectReal.SimulateRb(false, false);
+									objectReal.lightTemp.animator.enabled = true;
+								}
+								if (objectReal.rb != null)
+								{
+									objectReal.activeObject = true;
+									if (objectReal.simulatedRb)
+									{
+										objectReal.SimulateRb(true, false);
+									}
+									else
+									{
+										objectReal.SimulateRb(false, false);
+									}
 								}
 								if (objectReal.hasDanger)
 								{
@@ -780,35 +746,106 @@ public class BrainUpdate : MonoBehaviour
 								{
 									objectReal.dangerHelper.danger.myCollider.enabled = true;
 								}
+								if (objectReal.myParticleSystem != null)
+								{
+									objectReal.myParticleSystem.emission.enabled = true;
+								}
+								objectReal.setInitialActiveness = true;
 								this.gc.objectRealListActive.Add(objectReal);
 							}
-						}
-						else if (objectReal.collidersDontDisappearActiveObject)
-						{
-							objectReal.collidersDontDisappearActiveObject = false;
-							if (objectReal.rb != null)
-							{
-								objectReal.SimulateRb(false, false);
-							}
-							if (objectReal.hasDanger)
-							{
-								objectReal.danger.myCollider.enabled = false;
-							}
-							if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
-							{
-								objectReal.dangerHelper.danger.myCollider.enabled = false;
-							}
-							objectReal.onCamera = false;
-							this.gc.objectRealListActive.Remove(objectReal);
-						}
-						if (!objectReal.activeObject)
-						{
 							objectReal.activeObject = true;
 						}
+						else if (this.gc.serverPlayer)
+						{
+							if (objectReal.activeObject || !objectReal.setInitialActiveness)
+							{
+								if (objectReal.hasHitbox && !objectReal.beingAttacked)
+								{
+									objectReal.objectHitbox.enabled = false;
+								}
+								if (objectReal.lightTemp != null)
+								{
+									objectReal.lightTemp.animator.enabled = false;
+								}
+								if (objectReal.rb != null)
+								{
+									objectReal.activeObject = false;
+									objectReal.SimulateRb(false, false);
+								}
+								if (objectReal.hasDanger)
+								{
+									objectReal.danger.myCollider.enabled = false;
+								}
+								if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+								{
+									objectReal.dangerHelper.danger.myCollider.enabled = false;
+								}
+								if (objectReal.myParticleSystem != null)
+								{
+									objectReal.myParticleSystem.emission.enabled = false;
+								}
+								objectReal.setInitialActiveness = true;
+								objectReal.onCamera = false;
+								this.gc.objectRealListActive.Remove(objectReal);
+							}
+							objectReal.activeObject = false;
+						}
 					}
-					else if (objectReal.activeObject)
+					else if (objectReal.collidersDontDisappear)
 					{
-						objectReal.activeObject = false;
+						if (!objectReal.destroyed)
+						{
+							if (this.ContainsNearbyChunksObjects(objectReal) || this.chunkStatic || !this.levelTypeNormal)
+							{
+								if (!objectReal.collidersDontDisappearActiveObject)
+								{
+									objectReal.collidersDontDisappearActiveObject = true;
+									if (objectReal.simulatedRb)
+									{
+										objectReal.SimulateRb(true, false);
+									}
+									else
+									{
+										objectReal.SimulateRb(false, false);
+									}
+									if (objectReal.hasDanger)
+									{
+										objectReal.danger.myCollider.enabled = true;
+									}
+									if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+									{
+										objectReal.dangerHelper.danger.myCollider.enabled = true;
+									}
+									this.gc.objectRealListActive.Add(objectReal);
+								}
+							}
+							else if (objectReal.collidersDontDisappearActiveObject)
+							{
+								objectReal.collidersDontDisappearActiveObject = false;
+								if (objectReal.rb != null)
+								{
+									objectReal.SimulateRb(false, false);
+								}
+								if (objectReal.hasDanger)
+								{
+									objectReal.danger.myCollider.enabled = false;
+								}
+								if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+								{
+									objectReal.dangerHelper.danger.myCollider.enabled = false;
+								}
+								objectReal.onCamera = false;
+								this.gc.objectRealListActive.Remove(objectReal);
+							}
+							if (!objectReal.activeObject)
+							{
+								objectReal.activeObject = true;
+							}
+						}
+						else if (objectReal.activeObject)
+						{
+							objectReal.activeObject = false;
+						}
 					}
 				}
 			}
@@ -853,71 +890,179 @@ public class BrainUpdate : MonoBehaviour
 
 	public void SetNearbyChunksObjects(int myChunkID)
 	{
-		if (this.nearbyChunksObjects1 == -1)
+		if (this.nearbyChunksObjects1 == -1 || this.nearbyChunksObjects1 == myChunkID)
 		{
 			this.nearbyChunksObjects1 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects2 == -1)
+		if (this.nearbyChunksObjects2 == -1 || this.nearbyChunksObjects2 == myChunkID)
 		{
 			this.nearbyChunksObjects2 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects3 == -1)
+		if (this.nearbyChunksObjects3 == -1 || this.nearbyChunksObjects3 == myChunkID)
 		{
 			this.nearbyChunksObjects3 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects4 == -1)
+		if (this.nearbyChunksObjects4 == -1 || this.nearbyChunksObjects4 == myChunkID)
 		{
 			this.nearbyChunksObjects4 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects5 == -1)
+		if (this.nearbyChunksObjects5 == -1 || this.nearbyChunksObjects5 == myChunkID)
 		{
 			this.nearbyChunksObjects5 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects6 == -1)
+		if (this.nearbyChunksObjects6 == -1 || this.nearbyChunksObjects6 == myChunkID)
 		{
 			this.nearbyChunksObjects6 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects7 == -1)
+		if (this.nearbyChunksObjects7 == -1 || this.nearbyChunksObjects7 == myChunkID)
 		{
 			this.nearbyChunksObjects7 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects8 == -1)
+		if (this.nearbyChunksObjects8 == -1 || this.nearbyChunksObjects8 == myChunkID)
 		{
 			this.nearbyChunksObjects8 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects9 == -1)
+		if (this.nearbyChunksObjects9 == -1 || this.nearbyChunksObjects9 == myChunkID)
 		{
 			this.nearbyChunksObjects9 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects10 == -1)
+		if (this.nearbyChunksObjects10 == -1 || this.nearbyChunksObjects10 == myChunkID)
 		{
 			this.nearbyChunksObjects10 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects11 == -1)
+		if (this.nearbyChunksObjects11 == -1 || this.nearbyChunksObjects11 == myChunkID)
 		{
 			this.nearbyChunksObjects11 = myChunkID;
 			return;
 		}
-		if (this.nearbyChunksObjects12 == -1)
+		if (this.nearbyChunksObjects12 == -1 || this.nearbyChunksObjects12 == myChunkID)
 		{
 			this.nearbyChunksObjects12 = myChunkID;
 			return;
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			if (this.nearbyChunksObjects13 == -1 || this.nearbyChunksObjects13 == myChunkID)
+			{
+				this.nearbyChunksObjects13 = myChunkID;
+				return;
+			}
+			if (this.nearbyChunksObjects14 == -1 || this.nearbyChunksObjects14 == myChunkID)
+			{
+				this.nearbyChunksObjects14 = myChunkID;
+				return;
+			}
+			if (this.nearbyChunksObjects15 == -1 || this.nearbyChunksObjects15 == myChunkID)
+			{
+				this.nearbyChunksObjects15 = myChunkID;
+				return;
+			}
+			if (this.nearbyChunksObjects16 == -1 || this.nearbyChunksObjects16 == myChunkID)
+			{
+				this.nearbyChunksObjects16 = myChunkID;
+				return;
+			}
+			if (this.nearbyChunksObjects17 == -1 || this.nearbyChunksObjects17 == myChunkID)
+			{
+				this.nearbyChunksObjects17 = myChunkID;
+				return;
+			}
+			if (this.nearbyChunksObjects18 == -1 || this.nearbyChunksObjects18 == myChunkID)
+			{
+				this.nearbyChunksObjects18 = myChunkID;
+				return;
+			}
 		}
 	}
 
 	public bool ContainsNearbyChunksObjects(PlayfieldObject myObject)
 	{
-		return this.nearbyChunksObjects1 == myObject.startingChunk || this.nearbyChunksObjects2 == myObject.startingChunk || this.nearbyChunksObjects3 == myObject.startingChunk || this.nearbyChunksObjects4 == myObject.startingChunk || this.nearbyChunksObjects5 == myObject.startingChunk || this.nearbyChunksObjects6 == myObject.startingChunk || this.nearbyChunksObjects7 == myObject.startingChunk || this.nearbyChunksObjects8 == myObject.startingChunk || this.nearbyChunksObjects9 == myObject.startingChunk || this.nearbyChunksObjects10 == myObject.startingChunk || this.nearbyChunksObjects11 == myObject.startingChunk || this.nearbyChunksObjects12 == myObject.startingChunk;
+		if (this.nearbyChunksObjects1 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects2 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects3 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects4 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects5 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects6 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects7 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects8 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects9 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects10 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects11 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.nearbyChunksObjects12 == myObject.startingChunk)
+		{
+			return true;
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			if (this.nearbyChunksObjects13 == myObject.startingChunk)
+			{
+				return true;
+			}
+			if (this.nearbyChunksObjects14 == myObject.startingChunk)
+			{
+				return true;
+			}
+			if (this.nearbyChunksObjects15 == myObject.startingChunk)
+			{
+				return true;
+			}
+			if (this.nearbyChunksObjects16 == myObject.startingChunk)
+			{
+				return true;
+			}
+			if (this.nearbyChunksObjects17 == myObject.startingChunk)
+			{
+				return true;
+			}
+			if (this.nearbyChunksObjects18 == myObject.startingChunk)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public void RogueVisionChecks()
@@ -1201,10 +1346,6 @@ public class BrainUpdate : MonoBehaviour
 			this.agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 			this.agent.agentCollider.enabled = false;
 			this.agent.agentHitbox.enabled = false;
-			if (this.agent.zombified)
-			{
-				Debug.LogError("OFF: " + this.agent);
-			}
 			this.agent.agentItemCollider.enabled = false;
 			this.agent.dangerDetector.enabled = false;
 			this.agent.wallDestroyDetectorCollider.enabled = false;
@@ -1270,10 +1411,6 @@ public class BrainUpdate : MonoBehaviour
 			else
 			{
 				this.agent.agentHitbox.enabled = true;
-				if (this.agent.zombified)
-				{
-					Debug.LogError("ON: " + this.agent);
-				}
 			}
 			if (!this.agent.dead)
 			{
@@ -1555,6 +1692,11 @@ public class BrainUpdate : MonoBehaviour
 						{
 							num8 = 0f;
 						}
+						if (agent3.objectAgent && agent3.assignedObjectReal != null && agent3.assignedObjectReal.meleeCanPass)
+						{
+							num8 = 0f;
+							num9 = 0f;
+						}
 						if (num8 >= num6 && distance < 21.6f)
 						{
 							if (this.brain.Goals[0].goalCode != goalType.Battle && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent3.agentID) && distance < 13.44f)
@@ -1692,7 +1834,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 		}
-		if ((this.agent.dangers.Count > 0 || this.brain.Goals[0].goalCode == goalType.FleeDanger) && (this.agent.prisoner == 0 || this.agent.ownerID > 0) && !this.agent.sleeping && this.levelTypeNormal && !this.agent.zombified)
+		if ((this.agent.dangers.Count > 0 || this.brain.Goals[0].goalCode == goalType.FleeDanger) && (this.agent.prisoner == 0 || this.agent.ownerID > 0) && !this.agent.sleeping && this.levelTypeNormal && !this.agent.zombified && !this.agent.ghost)
 		{
 			num = 0f;
 			bool flag4 = false;

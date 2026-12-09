@@ -72,7 +72,7 @@ public class KillerPlant : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.brain.active && !agent2.disappeared && !agent2.objectAgent && (!this.gc.serverPlayer || agent2.isPlayer == 0 || agent2.localPlayer) && (this.gc.serverPlayer || agent2.localPlayer))
+				if (agent2.brain.active && !agent2.disappeared && !agent2.objectAgent && !agent2.ghost && (!this.gc.serverPlayer || agent2.isPlayer == 0 || agent2.localPlayer) && (this.gc.serverPlayer || agent2.localPlayer))
 				{
 					float num2 = Vector2.Distance(agent2.tr.position, this.tr.position);
 					if (num2 < 1.5f && num2 < num && this.movement.HasLOSObject360(agent2) && this.movement.HasShotLineGlassWall(agent2, 0f))
@@ -146,6 +146,7 @@ public class KillerPlant : ObjectReal
 	{
 		this.justBit = true;
 		yield return null;
+		yield return null;
 		if (!this.didBiteAgent)
 		{
 			bool flag = false;
@@ -170,7 +171,7 @@ public class KillerPlant : ObjectReal
 	public override void ObjectCollideStay(PlayfieldObject collidingObject, bool isTrigger)
 	{
 		base.ObjectCollide(collidingObject, isTrigger);
-		if (this.justBit && this.movement.HasLOSObject360(collidingObject))
+		if (this.justBit)
 		{
 			this.MyCollision(collidingObject);
 		}
@@ -198,7 +199,7 @@ public class KillerPlant : ObjectReal
 				agent.Damage(this);
 				if (!agent.bouncy)
 				{
-					agent.movement.KnockBack(base.gameObject, 100f, this);
+					agent.movement.KnockBackSameForEveryone(base.gameObject, 100f, this);
 				}
 				this.gc.audioHandler.Play(agent, "KillerPlantBite");
 				this.didBiteAgent = true;

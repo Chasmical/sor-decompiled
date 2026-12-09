@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -52,6 +53,10 @@ public class Minimap : MonoBehaviour
 
 	public Canvas canvas;
 
+	public CanvasGroup canvasGroup;
+
+	public Vector3 originalPosition;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -60,15 +65,18 @@ public class Minimap : MonoBehaviour
 		if (base.name == "Minimap")
 		{
 			this.canvas = base.GetComponent<Canvas>();
+			this.canvasGroup = base.GetComponent<CanvasGroup>();
 		}
 		else
 		{
 			this.canvas = base.transform.parent.GetComponent<Canvas>();
+			this.canvasGroup = base.transform.parent.GetComponent<CanvasGroup>();
 		}
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.loadLevel = this.gc.GetComponent<LoadLevel>();
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 		this.windowColor = new Color(0.375f, 0.375f, 0.375f, 1f);
+		this.originalPosition = base.transform.localPosition;
 		if (!this.gc.multiplayerMode)
 		{
 			this.playerMarker = base.transform.Find("PlayerMarker").GetComponent<RectTransform>();
@@ -162,10 +170,92 @@ public class Minimap : MonoBehaviour
 				this.playerMarker5.localScale = new Vector3(num, num, 1f);
 			}
 		}
-		else if (this.gc.coopMode || this.gc.fourPlayerMode)
+		else
 		{
-			base.transform.localPosition = new Vector3(0f, base.transform.localPosition.y, base.transform.localPosition.z);
+			this.SetMinimapPosition();
 		}
+	}
+
+	public void SetMinimapPosition()
+	{
+		this.go.SetActive(true);
+		base.StartCoroutine(this.SetMinimapPosition2());
+	}
+
+	public IEnumerator SetMinimapPosition2()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.gc.levelType == "Normal")
+		{
+			if (this.gc.fourPlayerMode && this.gc.sessionDataBig.threePlayer && this.gc.splitScreenModeFourPlayer == "Split")
+			{
+				base.transform.localPosition = new Vector3(480f, -270f, this.originalPosition.z);
+				base.transform.localScale = new Vector3(2f, 2f, 1f);
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.go.SetActive(true);
+					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
+					this.canvasGroup.alpha = 1f;
+				}
+			}
+			else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.threePlayer && this.gc.splitScreenModeFourPlayer != "Split")
+			{
+				base.transform.localPosition = new Vector3(this.originalPosition.x, -this.originalPosition.y, this.originalPosition.z);
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.go.SetActive(true);
+					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
+					this.canvasGroup.alpha = 1f;
+				}
+			}
+			else if (this.gc.fourPlayerMode && this.gc.splitScreenModeFourPlayer == "Split")
+			{
+				base.transform.localPosition = new Vector3(0f, 0f, this.originalPosition.z);
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.go.SetActive(true);
+					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
+					this.canvasGroup.alpha = 1f;
+				}
+			}
+			else if (this.gc.coopMode && (this.gc.splitScreenMode == "Split" || this.gc.splitScreen))
+			{
+				base.transform.localPosition = new Vector3(0f, this.originalPosition.y, this.originalPosition.z);
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
+				{
+					this.gc.mainGUI.openedMinimap = true;
+					this.go.SetActive(true);
+					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
+					this.canvasGroup.alpha = 1f;
+				}
+			}
+			else if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				base.transform.localPosition = new Vector3(0f, this.originalPosition.y, this.originalPosition.z);
+				base.transform.localScale = new Vector3(1f, 1f, 1f);
+				this.gc.mainGUI.openedMinimap = false;
+				this.go.SetActive(false);
+				this.gc.mainGUI.SetInterfaceActive("Minimap", false);
+			}
+		}
+		else if (this.gc.levelType != "Tutorial")
+		{
+			base.transform.localPosition = new Vector3(0f, this.originalPosition.y, this.originalPosition.z);
+			base.transform.localScale = new Vector3(1f, 1f, 1f);
+			this.gc.mainGUI.openedMinimap = false;
+			this.go.SetActive(false);
+			this.gc.mainGUI.SetInterfaceActive("Minimap", false);
+		}
+		yield break;
 	}
 
 	public void SetPlayerMarkerInactiveLocal(int playerMarkerNum)

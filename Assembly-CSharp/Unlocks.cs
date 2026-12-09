@@ -472,7 +472,6 @@ public class Unlocks : MonoBehaviour
 		{
 			if (unlock2.unlockName == myName && unlock2.unlockType == myType)
 			{
-				unlock2.agents.Clear();
 				unlock2.prerequisites.Clear();
 				unlock2.cancellations.Clear();
 				if (unlock2.recommendations != null)
@@ -891,6 +890,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("Suspicious", "Trait", true, 0, 0, num20);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("Unlikeable");
+		unlock6.cancellations.Add("Likeable");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("TechExpert", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1006,6 +1006,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("KnockbackLess2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Werewolf");
+		unlock6.cancellations.Add("KnockbackMore");
 		unlock6.cancellations.Add("KnockbackLess");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("KnockWeapons", "Trait", false, 0, 0, num15);
@@ -1043,6 +1044,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Bartender");
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.cancellations.Add("Naked");
+		unlock6.cancellations.Add("Suspicious");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Addict", "Trait", false, 0, 0, num22);
 		unlock6 = this.AddUnlock(unlock5);

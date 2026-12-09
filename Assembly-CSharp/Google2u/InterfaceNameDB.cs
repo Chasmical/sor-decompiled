@@ -115,7 +115,7 @@ namespace Google2u
 			"Strength_D", "Speed_D", "Accuracy_D", "Cancels", "Recommends", "SortByButton", "ClearCharacterButton", "SortByName", "SortByPointValue", "CharacterCreation",
 			"LoadCharacterTitle", "OnlyPasswordProtected", "LeaveWeaponsBehind", "UseWrenchToDeactivate", "AllAccessAlarmButton", "HackTeleporterParameters", "MugMoney", "MugItem", "MugSlave", "MakeOffering",
 			"PayEntranceFee", "SignUpToFight", "PayOutFight", "BecomeUpperCruster", "TinyBuildPresents", "AGameBy", "LevelFeelingZombies_Name_Chinese", "PlayBadMusic", "PlayBadMusic2", "SpinRecords",
-			"JukeboxPlay", "HackJukebox", "ShuttingDown", "HackPowerBox", "ShutDownPowerBox", "fdfds"
+			"JukeboxPlay", "HackJukebox", "ShuttingDown", "HackPowerBox", "ShutDownPowerBox", "FourPlayerCameraButton_Instr", "fdfds"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1263,6 +1263,7 @@ namespace Google2u
 			ShuttingDown,
 			HackPowerBox,
 			ShutDownPowerBox,
+			FourPlayerCameraButton_Instr,
 			fdfds
 		}
 	}

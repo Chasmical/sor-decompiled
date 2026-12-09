@@ -369,7 +369,7 @@ public class FireballSpitter : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		if (myAgent.dontStopForDanger)
+		if (myAgent.dontStopForDanger || myAgent.ghost)
 		{
 			return false;
 		}
