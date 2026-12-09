@@ -236,7 +236,7 @@ public class Turret : ObjectReal
 		{
 			this.buttonsExtra.Add(string.Empty);
 		}
-		if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+		if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
 			this.buttonsExtra.Add(string.Empty);

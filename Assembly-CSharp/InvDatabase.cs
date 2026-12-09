@@ -397,7 +397,6 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("MayorBadge", 1);
 				this.AddItem("ItemTeleporter", 1);
 			}
 			if (this.agent.isPlayer == 0)
@@ -700,7 +699,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem(component.objectMultObject.chestItem3, 1);
 				flag = true;
 			}
-			if (!flag)
+			if (!flag && this.objectReal.chestReal)
 			{
 				this.objectReal.MakeChestNonInteractable();
 			}
@@ -1660,6 +1659,18 @@ public class InvDatabase : MonoBehaviour
 		return false;
 	}
 
+	public void PlayPickupSound(PlayfieldObject myObject, InvItem myItem)
+	{
+		if (this.gc.audioHandler.newCraig && myItem.invItemName == "Money")
+		{
+			this.gc.audioHandler.Play(myObject, "TakeMoney");
+		}
+		else
+		{
+			this.gc.audioHandler.Play(myObject, "SelectItem");
+		}
+	}
+
 	public void MoveItemToToolbarSlot(int slotNum, int toolbarSlotNum)
 	{
 		this.gc.mainGUI.invInterface.DirtySlots();
@@ -1670,7 +1681,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (!this.justPlayedPickup && !this.dontPlayPickupSound)
 				{
-					this.gc.audioHandler.Play(this.agent, "SelectItem");
+					this.PlayPickupSound(this.agent, this.sortedItemList[slotNum]);
 					base.StartCoroutine(this.JustPlayedPickupTimer());
 				}
 				if (this.sortedItemList[toolbarSlotNum].invItemName != null && this.sortedItemList[toolbarSlotNum].invItemName != string.Empty && this.sortedItemList[slotNum].invItemName != null && this.sortedItemList[slotNum].invItemName != string.Empty)
@@ -1689,7 +1700,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (!this.justPlayedPickup && !this.dontPlayPickupSound)
 			{
-				this.gc.audioHandler.Play(this.agent, "SelectItem");
+				this.PlayPickupSound(this.agent, this.InvItemList[slotNum]);
 				base.StartCoroutine(this.JustPlayedPickupTimer());
 			}
 			if (this.InvItemList[toolbarSlotNum].invItemName != null && this.InvItemList[toolbarSlotNum].invItemName != string.Empty && this.InvItemList[slotNum].invItemName != null && this.InvItemList[slotNum].invItemName != string.Empty)
@@ -1912,11 +1923,11 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (this.agent != null)
 				{
-					this.gc.audioHandler.Play(this.agent, "SelectItem");
+					this.PlayPickupSound(this.agent, item);
 				}
 				else if (this.objectReal != null)
 				{
-					this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+					this.PlayPickupSound(this.objectReal, item);
 				}
 				base.StartCoroutine(this.JustPlayedPickupTimer());
 			}
@@ -2105,11 +2116,11 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.agent != null)
 			{
-				this.gc.audioHandler.Play(this.agent, "SelectItem");
+				this.PlayPickupSound(this.agent, item);
 			}
 			else if (this.objectReal != null)
 			{
-				this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+				this.PlayPickupSound(this.objectReal, item);
 			}
 			base.StartCoroutine(this.JustPlayedPickupTimer());
 		}
@@ -2526,13 +2537,13 @@ public class InvDatabase : MonoBehaviour
 				}
 				if (flag && !this.justPlayedPickup)
 				{
-					this.gc.audioHandler.Play(this.agent, "SelectItem");
+					this.PlayPickupSound(this.agent, myItem);
 					base.StartCoroutine(this.JustPlayedPickupTimer());
 				}
 			}
 			if (flag)
 			{
-				this.gc.audioHandler.Play(this.agent, "SelectItem");
+				this.PlayPickupSound(this.agent, myItem);
 			}
 		}
 	}
@@ -4775,11 +4786,11 @@ public class InvDatabase : MonoBehaviour
 			{
 				if (this.agent != null)
 				{
-					this.gc.audioHandler.Play(this.agent, "SelectItem");
+					this.PlayPickupSound(this.agent, invItem);
 				}
 				else if (this.objectReal != null)
 				{
-					this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+					this.PlayPickupSound(this.objectReal, invItem);
 				}
 				base.StartCoroutine(this.JustPlayedPickupTimer());
 			}
@@ -4964,11 +4975,11 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.agent != null)
 			{
-				this.gc.audioHandler.Play(this.agent, "SelectItem");
+				this.PlayPickupSound(this.agent, invItem);
 			}
 			else if (this.objectReal != null)
 			{
-				this.gc.audioHandler.Play(this.objectReal, "SelectItem");
+				this.PlayPickupSound(this.objectReal, invItem);
 			}
 			base.StartCoroutine(this.JustPlayedPickupTimer());
 		}

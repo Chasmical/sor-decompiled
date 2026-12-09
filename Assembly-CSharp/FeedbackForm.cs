@@ -102,6 +102,33 @@ public class FeedbackForm : MonoBehaviour
 					}
 				}
 			}
+			string isMultiplayer = "Single Player";
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer)
+				{
+					isMultiplayer = "Host";
+				}
+				else
+				{
+					isMultiplayer = "Client";
+				}
+			}
+			else if (this.gc.coopMode)
+			{
+				isMultiplayer = "Coop";
+			}
+			else if (this.gc.fourPlayerMode)
+			{
+				if (this.gc.sessionDataBig.threePlayer)
+				{
+					isMultiplayer = "3 Player";
+				}
+				else
+				{
+					isMultiplayer = "4 Player";
+				}
+			}
 			string url = string.Concat(new string[]
 			{
 				"http://mattdabrowski.net/MailScript.php?message=",
@@ -123,6 +150,8 @@ public class FeedbackForm : MonoBehaviour
 					" - Level ",
 					this.gc.sessionDataBig.curLevelEndless,
 					mutatorsLog,
+					"\n",
+					isMultiplayer,
 					"\n\n",
 					this.feedbackText.text
 				})),

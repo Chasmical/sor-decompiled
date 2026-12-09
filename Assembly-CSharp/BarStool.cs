@@ -16,6 +16,7 @@ public class BarStool : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.hasUpdate = true;
+		this.noInterest = false;
 	}
 
 	public override void RevertAllVars()
@@ -41,6 +42,8 @@ public class BarStool : ObjectReal
 	{
 		this.sitterAgent = myAgent;
 		this.hasSitterAgent = true;
+		this.noInterest = true;
+		base.RemoveAgentInterests();
 	}
 
 	public override void TossObjectPickUp()

@@ -13,6 +13,7 @@ public class Speaker : ObjectReal
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
+		this.faceAwayFromWalls = true;
 	}
 
 	public override void RevertAllVars()
@@ -45,7 +46,10 @@ public class Speaker : ObjectReal
 		{
 			yield return null;
 		}
-		this.SpeakerPlay();
+		if (this.startingChunkRealDescription != "MayorHouse")
+		{
+			this.SpeakerPlay();
+		}
 		yield break;
 	}
 

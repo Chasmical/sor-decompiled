@@ -139,6 +139,7 @@ public class TalkText : MonoBehaviour
 			{
 				this.contentSizeFitter.enabled = true;
 			}
+			this.contentSizeFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 			LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
 			this.justSpawnedNewText = false;
 			float num = this.myTextRect.rect.width;
@@ -146,14 +147,29 @@ public class TalkText : MonoBehaviour
 			if (num > 1400f)
 			{
 				num = 1400f;
-				if (this.contentSizeFitter.enabled)
-				{
-					this.contentSizeFitter.enabled = false;
-				}
+				this.contentSizeFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
 				this.myTextRect.sizeDelta = new Vector2(1400f, 1080f);
+				int num3 = 0;
 				LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
-				this.backgroundTr.localPosition = new Vector2(0f, 27f);
-				num2 = 99f;
+				if (this.myTextRect.rect.height >= 335f)
+				{
+					num3 = 72;
+					num2 = 184f;
+					this.backgroundTr.localPosition = new Vector2(0f, 71f);
+				}
+				else if (this.myTextRect.rect.height >= 248f)
+				{
+					num3 = 48;
+					num2 = 143f;
+					this.backgroundTr.localPosition = new Vector2(0f, 49f);
+				}
+				else if (this.myTextRect.rect.height >= 161f)
+				{
+					num3 = 24;
+					num2 = 99f;
+					this.backgroundTr.localPosition = new Vector2(0f, 27f);
+				}
+				this.myTextRect.localPosition = new Vector2(this.myTextRect.localPosition.x, (float)num3);
 				if (!this.setTalkTextTime)
 				{
 					this.textTimer = 5f;
@@ -162,10 +178,18 @@ public class TalkText : MonoBehaviour
 			}
 			else
 			{
+				this.myTextRect.localPosition = Vector2.zero;
 				this.backgroundTr.localPosition = new Vector2(0f, 5f);
 				if (!this.setTalkTextTime)
 				{
-					this.textTimer = 3f;
+					if (this.gc.cinematic)
+					{
+						this.textTimer = 5f;
+					}
+					else
+					{
+						this.textTimer = 3f;
+					}
 					this.setTalkTextTime = true;
 				}
 			}

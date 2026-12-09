@@ -90,7 +90,7 @@ public class QuestSlotBig : MonoBehaviour
 		{
 			this.endlessMode = false;
 		}
-		this.optionalText.text = this.gc.nameDB.GetName("BigQuest", "Interface") + " (" + this.gc.nameDB.GetName("Optional", "Interface") + ") (BETA!)";
+		this.optionalText.text = this.gc.nameDB.GetName("BigQuest", "Interface") + " (" + this.gc.nameDB.GetName("Optional", "Interface") + ")";
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			switch (this.agent.isPlayer)

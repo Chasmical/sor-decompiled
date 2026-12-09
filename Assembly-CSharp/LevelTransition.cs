@@ -839,6 +839,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.placedDeportationCenter = false;
 		this.gc.loadLevel.placedConfiscationCenter = false;
 		this.gc.loadLevel.placedMayorOffice = false;
+		this.gc.loadLevel.placedMayorHouse = false;
 		this.gc.loadLevel.placedPodiumPark = false;
 		this.gc.loadLevel.oneOfEachList.Clear();
 		this.gc.loadLevel.settingNewLightingRenderer = false;
@@ -1058,7 +1059,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2C93;
+					goto IL_2CA4;
 				}
 			}
 			try
@@ -1082,7 +1083,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2C93:
+			IL_2CA4:
 			if (this.gc.fourPlayerMode)
 			{
 				try

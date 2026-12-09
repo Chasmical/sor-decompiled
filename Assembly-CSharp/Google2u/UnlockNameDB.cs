@@ -41,8 +41,9 @@ namespace Google2u
 			"UnlockedAllTraits", "D_UnlockedAllTraits", "UnlockedAllItems", "D_UnlockedAllItems", "KilledKillerRobot", "D_KilledKillerRobot", "FoundAlien", "D_FoundAlien", "RefrigeratorRun", "D_RefrigeratorRun",
 			"KillVampireAsWerewolf", "D_KillVampireAsWerewolf", "FallOffLevelEdge", "D_FallOffLevelEdge", "CreateCustomCharacter", "D_CreateCustomCharacter", "PutResurrectionInWater", "D_PutResurrectionInWater", "HaveFourStatusEffects", "D_HaveFourStatusEffects",
 			"EnslaveSlavemaster", "D_EnslaveSlavemaster", "WinArenaFight", "D_WinArenaFight", "KillEveryoneInLevel", "D_KillEveryoneInLevel", "AskNPCLeaveLevel", "D_AskNPCLeaveLevel", "ElectrocuteInWater", "D_ElectrocuteInWater",
-			"KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "NonOverpoweredCharacters", "NoCops_Chinese", "D_NoCops_Chinese", "D_Cannibal_BQ_Chinese", "D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese",
-			"dgfdggfdg", "gvrrte", "yuuu"
+			"KillWithGravestone", "D_KillWithGravestone", "GiveCyanideCocktail", "D_GiveCyanideCocktail", "NonOverpoweredCharacters", "CompleteLevel6", "D_CompleteLevel6", "WinElection", "D_WinElection", "KillMayor",
+			"D_KillMayor", "NonViolentWin", "D_NonViolentWin", "BadEnding", "D_BadEnding", "CompleteAnyBigQuest", "D_CompleteAnyBigQuest", "NoCops_Chinese", "D_NoCops_Chinese", "D_Cannibal_BQ_Chinese",
+			"D2_Cannibal_BQ_Chinese", "D_Businessman_BQ_Chinese", "dgfdggfdg", "gvrrte", "yuuu"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -450,6 +451,18 @@ namespace Google2u
 			GiveCyanideCocktail,
 			D_GiveCyanideCocktail,
 			NonOverpoweredCharacters,
+			CompleteLevel6,
+			D_CompleteLevel6,
+			WinElection,
+			D_WinElection,
+			KillMayor,
+			D_KillMayor,
+			NonViolentWin,
+			D_NonViolentWin,
+			BadEnding,
+			D_BadEnding,
+			CompleteAnyBigQuest,
+			D_CompleteAnyBigQuest,
 			NoCops_Chinese,
 			D_NoCops_Chinese,
 			D_Cannibal_BQ_Chinese,

@@ -20,6 +20,7 @@ public class Chair : ObjectReal
 		this.customShadow = true;
 		this.hasUpdate = true;
 		this.breakForAthleteQuest = true;
+		this.noInterest = false;
 	}
 
 	public override void RevertAllVars()
@@ -54,6 +55,8 @@ public class Chair : ObjectReal
 	{
 		this.sitterAgent = myAgent;
 		this.hasSitterAgent = true;
+		this.noInterest = true;
+		base.RemoveAgentInterests();
 	}
 
 	public override void TossObjectPickUp()

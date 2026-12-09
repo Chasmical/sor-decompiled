@@ -43,6 +43,10 @@ public class StatsScreen : MonoBehaviour
 
 	public Text deathKiller;
 
+	public Text electionScoreFloor;
+
+	public Text electionScoreMain;
+
 	public Text instructionText;
 
 	public bool dontChangeStats;
@@ -58,6 +62,8 @@ public class StatsScreen : MonoBehaviour
 	public float timeToNextStep;
 
 	public bool dontGiveBonuses;
+
+	public int currentLevelElectionScore;
 
 	public Image backgroundImage;
 
@@ -125,6 +131,8 @@ public class StatsScreen : MonoBehaviour
 		this.totalDeaths = this.tr.Find("StatTotalDeaths").GetComponent<Text>();
 		this.deathMethod = this.tr.Find("StatDeathMethod").GetComponent<Text>();
 		this.deathKiller = this.tr.Find("StatDeathKiller").GetComponent<Text>();
+		this.electionScoreFloor = this.tr.Find("StatElectionScoreFloor").GetComponent<Text>();
+		this.electionScoreMain = this.tr.Find("StatElectionScoreMain").GetComponent<Text>();
 		this.instructionText = this.tr.Find("InstructionText").GetComponent<Text>();
 		this.backgroundImage = this.tr.Find("Image").GetComponent<Image>();
 		this.panelEdges = this.tr.Find("PanelEdges").GetComponent<Image>();
@@ -169,6 +177,8 @@ public class StatsScreen : MonoBehaviour
 			this.totalDeaths = transform.transform.Find("StatTotalDeaths").GetComponent<Text>();
 			this.deathMethod = transform.transform.Find("StatDeathMethod").GetComponent<Text>();
 			this.deathKiller = transform.transform.Find("StatDeathKiller").GetComponent<Text>();
+			this.electionScoreFloor = transform.transform.Find("StatElectionScoreFloor").GetComponent<Text>();
+			this.electionScoreMain = transform.transform.Find("StatElectionScoreMain").GetComponent<Text>();
 			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
 			this.backgroundImage.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
@@ -198,6 +208,7 @@ public class StatsScreen : MonoBehaviour
 		this.previousTotalDeaths = 0;
 		this.wasShowingStats = false;
 		this.instructionText.gameObject.SetActive(true);
+		this.currentLevelElectionScore = 0;
 	}
 
 	public void DoStatsScreenUnlocks(int agentNum)
@@ -282,6 +293,7 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
 				this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
+				this.gc.unlocks.DoUnlock("CompleteAnyBigQuest", "Extra");
 				base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.agentName + "_BQ", this.agent));
 				this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
 				if (!this.gc.serverPlayer)
@@ -298,6 +310,7 @@ public class StatsScreen : MonoBehaviour
 					this.agent.NetworkagentName = "UpperCruster";
 				}
 				this.gc.sessionData.agentsCompletedBigQuest.Add(this.agent.isPlayer);
+				this.agent.skillPoints.AddPoints("BigQuestBonusGame");
 			}
 		}
 		bool flag4 = false;
@@ -480,6 +493,130 @@ public class StatsScreen : MonoBehaviour
 				break;
 			}
 		}
+		this.GetElectionScore(agentNum, true);
+		if (this.currentLevelElectionScore > 0)
+		{
+			this.gc.sessionData.electionScore[this.agent.isPlayer]++;
+			if (!this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] > 15)
+			{
+				this.gc.sessionData.electionScore[this.agent.isPlayer] = 15;
+			}
+			else if (this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] > 10)
+			{
+				this.gc.sessionData.electionScore[this.agent.isPlayer] = 10;
+			}
+			this.agent.skillPoints.AddPoints("ElectabilityBonus");
+		}
+		else if (this.currentLevelElectionScore < 0)
+		{
+			this.gc.sessionData.electionScore[this.agent.isPlayer]--;
+			if (!this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] < -15)
+			{
+				this.gc.sessionData.electionScore[this.agent.isPlayer] = -15;
+			}
+			else if (this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.electionScore[this.agent.isPlayer] < -10)
+			{
+				this.gc.sessionData.electionScore[this.agent.isPlayer] = -10;
+			}
+		}
+	}
+
+	public void GetElectionScore(int agentNum, bool endOfLevel)
+	{
+		int num = -5;
+		int num2 = 0;
+		int num3 = 0;
+		int num4 = 0;
+		int num5 = 0;
+		bool flag = false;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.isPlayer == 0 && !agent.inhuman && agent.prisoner == 0 && agent.agentName != "ShapeShifter" && agent.agentName != "Alien")
+			{
+				Relationship relationship = agent.relationships.GetRelationship(this.agent);
+				relStatus relTypeCode = relationship.relTypeCode;
+				relStatus initialRelTypeCode = relationship.initialRelTypeCode;
+				int num6 = 0;
+				if (!agent.dead)
+				{
+					if ((relTypeCode == relStatus.Friendly || relTypeCode == relStatus.Loyal || relTypeCode == relStatus.Aligned) && initialRelTypeCode != relStatus.Friendly && initialRelTypeCode != relStatus.Loyal && initialRelTypeCode != relStatus.Aligned)
+					{
+						num6 = 1;
+						num2++;
+					}
+					else if ((relTypeCode == relStatus.Annoyed || relTypeCode == relStatus.Hostile) && initialRelTypeCode != relStatus.Annoyed && initialRelTypeCode != relStatus.Hostile)
+					{
+						num6 = -1;
+						num3--;
+					}
+					if (num6 == 0 && agent.agentName == this.agent.agentName)
+					{
+						if (agent.agentName == "Zombie")
+						{
+							num6 = 1;
+							num4++;
+						}
+						else if (flag)
+						{
+							num6 = 1;
+							num4++;
+							flag = false;
+						}
+						else
+						{
+							flag = true;
+						}
+					}
+					if (num6 == 0)
+					{
+						if (this.gc.multiplayerMode)
+						{
+							num6 += agent.changeElectionPoints;
+						}
+						else if (this.agent.isPlayer == 1)
+						{
+							num6 += agent.changeElectionPoints;
+						}
+						else if (this.agent.isPlayer == 2)
+						{
+							num6 += agent.changeElectionPoints2;
+						}
+						else if (this.agent.isPlayer == 3)
+						{
+							num6 += agent.changeElectionPoints3;
+						}
+						else if (this.agent.isPlayer == 4)
+						{
+							num6 += agent.changeElectionPoints4;
+						}
+						num5 += num6;
+					}
+				}
+				else if (agent.dead && (initialRelTypeCode == relStatus.Annoyed || initialRelTypeCode == relStatus.Hostile))
+				{
+					num6 = 1;
+					num3++;
+				}
+				num += num6;
+			}
+		}
+		int num7 = -this.gc.stats.destruction[agentNum] / 5;
+		int num8 = -this.gc.stats.innocentsKilled[agentNum];
+		if (this.agent.missionElectionBonus)
+		{
+		}
+		this.currentLevelElectionScore = num;
+		if (endOfLevel)
+		{
+			Debug.Log("Friend: " + num2);
+			Debug.Log("Enemy: " + num3);
+			Debug.Log("SameName: " + num4);
+			Debug.Log("ChangedElection: " + num5);
+			Debug.Log("Destruction: " + num7);
+			Debug.Log("Innocents Killed: " + num8);
+			Debug.Log("Election Score: " + num);
+		}
 	}
 
 	public void ShowStats()
@@ -647,6 +784,59 @@ public class StatsScreen : MonoBehaviour
 					": </color>",
 					this.gc.sessionDataBig.totalDeaths
 				});
+			}
+			this.GetElectionScore(isPlayer, false);
+			this.electionScoreFloor.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionFloor", "Interface") + ": </color>";
+			if (this.gc.levelTheme == 5 || this.gc.levelType == "Tutorial")
+			{
+				Text text5 = this.electionScoreFloor;
+				text5.text += "-";
+			}
+			else
+			{
+				if (this.currentLevelElectionScore > 0)
+				{
+					Text text6 = this.electionScoreFloor;
+					text6.text += "<color=lime>+";
+				}
+				else if (this.currentLevelElectionScore < 0)
+				{
+					Text text7 = this.electionScoreFloor;
+					text7.text += "<color=orange>";
+				}
+				else
+				{
+					Text text8 = this.electionScoreFloor;
+					text8.text += "<color=white>+";
+				}
+				Text text9 = this.electionScoreFloor;
+				text9.text = text9.text + this.currentLevelElectionScore + "</color>";
+			}
+			this.electionScoreMain.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionMain", "Interface") + ": </color>";
+			if (this.gc.levelType == "Tutorial")
+			{
+				Text text10 = this.electionScoreMain;
+				text10.text += "-";
+			}
+			else
+			{
+				if (this.gc.sessionData.electionScore[this.agent.isPlayer] > 0)
+				{
+					Text text11 = this.electionScoreMain;
+					text11.text += "<color=lime>+";
+				}
+				else if (this.gc.sessionData.electionScore[this.agent.isPlayer] < 0)
+				{
+					Text text12 = this.electionScoreMain;
+					text12.text += "<color=orange>";
+				}
+				else
+				{
+					Text text13 = this.electionScoreMain;
+					text13.text += "<color=white>+";
+				}
+				Text text14 = this.electionScoreMain;
+				text14.text = text14.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
 			}
 			this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName("DeathMethod_" + this.agent.deathMethod, "Interface");
 			if (this.deathMethod.text.Contains("E_"))
@@ -819,6 +1009,62 @@ public class StatsScreen : MonoBehaviour
 					": </color>",
 					this.gc.sessionDataBig.totalDeaths
 				});
+			}
+			if (!this.gc.finishedLevel)
+			{
+				this.GetElectionScore(isPlayer, false);
+			}
+			this.electionScoreFloor.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionFloor", "Interface") + ": </color>";
+			if (this.gc.levelTheme == 5 || this.gc.levelType == "Tutorial")
+			{
+				Text text15 = this.electionScoreFloor;
+				text15.text += "-";
+			}
+			else
+			{
+				if (this.currentLevelElectionScore > 0)
+				{
+					Text text16 = this.electionScoreFloor;
+					text16.text += "<color=lime>+";
+				}
+				else if (this.currentLevelElectionScore < 0)
+				{
+					Text text17 = this.electionScoreFloor;
+					text17.text += "<color=orange>";
+				}
+				else
+				{
+					Text text18 = this.electionScoreFloor;
+					text18.text += "<color=white>+";
+				}
+				Text text19 = this.electionScoreFloor;
+				text19.text = text19.text + this.currentLevelElectionScore + "</color>";
+			}
+			this.electionScoreMain.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionMain", "Interface") + ": </color>";
+			if (this.gc.levelType == "Tutorial")
+			{
+				Text text20 = this.electionScoreMain;
+				text20.text += "-";
+			}
+			else
+			{
+				if (this.gc.sessionData.electionScore[this.agent.isPlayer] > 0)
+				{
+					Text text21 = this.electionScoreMain;
+					text21.text += "<color=lime>+";
+				}
+				else if (this.gc.sessionData.electionScore[this.agent.isPlayer] < 0)
+				{
+					Text text22 = this.electionScoreMain;
+					text22.text += "<color=orange>";
+				}
+				else
+				{
+					Text text23 = this.electionScoreMain;
+					text23.text += "<color=white>+";
+				}
+				Text text24 = this.electionScoreMain;
+				text24.text = text24.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
 			}
 			this.deathMethod.text = string.Empty;
 			this.deathKiller.text = string.Empty;

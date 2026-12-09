@@ -190,7 +190,6 @@ public class WaterPump : ObjectReal
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, this.operatingItem.invItemName);
 		}
 		this.SpreadPoisonStart(this.operatingItem, false);
-		this.gc.OwnCheck(this.operatingAgent, this.go, "Normal", 0);
 		this.gc.audioHandler.Play(this, "PolluteWater");
 		base.StopInteraction();
 	}

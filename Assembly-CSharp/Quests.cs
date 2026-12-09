@@ -1023,6 +1023,7 @@ public class Quests : MonoBehaviour
 					agent.hasSecretHate = false;
 					agent.choseSecretHate = true;
 					agent.cannotSecretHate = true;
+					agent.choseRandomAligned = true;
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
 						Agent agent2 = this.gc.agentList[j];
@@ -2870,6 +2871,7 @@ public class Quests : MonoBehaviour
 				agent.settingNewHealth = true;
 				agent.halfEndurance = false;
 				agent.halfEndurancePlus = false;
+				agent.halfEndurancePlus2 = false;
 				agent.SetEndurance(agent.enduranceStatMod);
 				agent.StartCoroutine(agent.SetHealthDelay(agent.healthMax));
 				agent.objectMult.NetworkrescuingForQuest = false;
@@ -2931,6 +2933,14 @@ public class Quests : MonoBehaviour
 				else if ((this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)) && !this.gc.multiplayerMode)
 				{
 					base.StartCoroutine(this.GetTwitchReward(myAgent, myQuest));
+				}
+			}
+			if (myQuest.hasQuestGiver)
+			{
+				myAgent.missionElectionBonus = true;
+				if (this.gc.serverPlayer && !myAgent.localPlayer)
+				{
+					myAgent.objectMult.CallRpcGiveMissionElectionBonus();
 				}
 			}
 			base.StartCoroutine(this.SkillPointsLate(myAgent, myQuest, true));

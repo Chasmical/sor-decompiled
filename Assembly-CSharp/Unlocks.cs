@@ -109,6 +109,12 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("CompleteLevel3");
 		this.ClearAchievementLight("CompleteLevel4");
 		this.ClearAchievementLight("CompleteLevel5");
+		this.ClearAchievementLight("CompleteLevel6");
+		this.ClearAchievementLight("WinElection");
+		this.ClearAchievementLight("KillMayor");
+		this.ClearAchievementLight("NonViolentWin");
+		this.ClearAchievementLight("BadEnding");
+		this.ClearAchievementLight("CompleteAnyBigQuest");
 		this.ClearAchievementLight("Floor_Floor2");
 		this.ClearAchievementLight("Floor_Floor3");
 		this.ClearAchievementLight("Floor_Floor4");
@@ -140,8 +146,20 @@ public class Unlocks : MonoBehaviour
 		}
 	}
 
+	public void SetPlayerStat(string statName, int statNum)
+	{
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.SetPlayerStat(statName, statNum);
+		}
+	}
+
 	public void DoUnlockEarly(string unlockName, string unlockType)
 	{
+		if (this.gc.releaseReady)
+		{
+			this.DoUnlock(unlockName, unlockType);
+		}
 	}
 
 	public void DoUnlock(string unlockName, string unlockType)
@@ -352,6 +370,13 @@ public class Unlocks : MonoBehaviour
 				}
 				unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
+				try
+				{
+					unlockSaveData.totalGamesPlayed = this.gc.sessionDataBig.totalGamesPlayed;
+				}
+				catch
+				{
+				}
 				unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
 				unlockSaveData.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
 				unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
@@ -535,6 +560,13 @@ public class Unlocks : MonoBehaviour
 					}
 					this.gc.sessionDataBig.totalDeaths = unlockSaveData.totalDeaths;
 					this.gc.sessionDataBig.totalWins = unlockSaveData.totalWins;
+					try
+					{
+						this.gc.sessionDataBig.totalGamesPlayed = unlockSaveData.totalGamesPlayed;
+					}
+					catch
+					{
+					}
 					this.gc.sessionDataBig.nuggets = unlockSaveData.nuggets;
 					this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
 					this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
@@ -582,6 +614,13 @@ public class Unlocks : MonoBehaviour
 				}
 				unlockSaveData2.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData2.totalWins = this.gc.sessionDataBig.totalWins;
+				try
+				{
+					unlockSaveData2.totalGamesPlayed = this.gc.sessionDataBig.totalGamesPlayed;
+				}
+				catch
+				{
+				}
 				unlockSaveData2.nuggets = this.gc.sessionDataBig.nuggets;
 				unlockSaveData2.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
 				unlockSaveData2.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
@@ -739,6 +778,12 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("CompleteLevel3", "Extra", false);
 		this.AddUnlock("CompleteLevel4", "Extra", false);
 		this.AddUnlock("CompleteLevel5", "Extra", false);
+		this.AddUnlock("CompleteLevel6", "Extra", false);
+		this.AddUnlock("WinElection", "Extra", false);
+		this.AddUnlock("KillMayor", "Extra", false);
+		this.AddUnlock("NonViolentWin", "Extra", false);
+		this.AddUnlock("BadEnding", "Extra", false);
+		this.AddUnlock("CompleteAnyBigQuest", "Extra", false);
 		this.AddUnlock("Floor1", "Floor", true);
 		this.AddUnlock("Floor2", "Floor", false);
 		this.AddUnlock("Floor3", "Floor", false);

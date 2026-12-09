@@ -86,13 +86,11 @@ public class GameController : MonoBehaviour
 
 	public string levelFeeling;
 
-	public bool level6Ready;
-
 	public bool basicSpawns;
 
-	public bool noSceneChangeMainMenu;
+	public bool releaseReady;
 
-	public bool logoAnimationOn;
+	public string testAddTrait;
 
 	public int __________________;
 
@@ -108,6 +106,10 @@ public class GameController : MonoBehaviour
 
 	public bool noSceneChanges;
 
+	public bool noSceneChangeMainMenu;
+
+	public bool logoAnimationOn;
+
 	public bool loadPoolsScene;
 
 	public bool objectPools;
@@ -117,6 +119,8 @@ public class GameController : MonoBehaviour
 	public bool level4Ready;
 
 	public bool level5Ready;
+
+	public bool level6Ready;
 
 	public bool player2Joy;
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -30,6 +31,10 @@ public class PowerBox : ObjectReal
 		this.noStrikesIfHit = true;
 		this.noStrikesIfDestroyed = true;
 		this.breakForAthleteQuest = true;
+		if (this.gc.audioHandler.newCraig)
+		{
+			this.ambientAudio = "PowerBox";
+		}
 	}
 
 	public override void RevertAllVars()
@@ -58,6 +63,20 @@ public class PowerBox : ObjectReal
 		base.Start();
 		this.animateSpriteID = this.spr.GetSpriteIdByName("PowerBox");
 		this.animateSpriteID2 = this.spr.GetSpriteIdByName("PowerBox2");
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		if (this.functional && this.gc.audioHandler.newCraig)
+		{
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)

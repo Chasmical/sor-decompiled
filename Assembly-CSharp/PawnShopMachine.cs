@@ -101,7 +101,7 @@ public class PawnShopMachine : ObjectReal
 	{
 		base.DetermineButtons();
 		this.buttons.Add("IncreasePawnShopMachinePrices");
-		if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+		if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
 		}

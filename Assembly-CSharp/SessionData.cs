@@ -49,6 +49,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] scary;
 
+	public bool[] scary2;
+
 	public bool[] confused;
 
 	public bool[] upperCrusty;
@@ -136,6 +138,10 @@ public class SessionData : MonoBehaviour
 	public int[] skillPoints;
 
 	public int[] skillLevel;
+
+	public int[] electionScore;
+
+	public bool[] electionBribedMob;
 
 	public int[] drankAlcoholicBeverages;
 
@@ -260,6 +266,7 @@ public class SessionData : MonoBehaviour
 			this.shirtless = new bool[30];
 			this.pantsless = new bool[30];
 			this.scary = new bool[30];
+			this.scary2 = new bool[30];
 			this.feelingLucky = new bool[30];
 			this.feelingUnlucky = new bool[30];
 			this.confused = new bool[30];
@@ -308,6 +315,12 @@ public class SessionData : MonoBehaviour
 				this.skillLevel[i] = 1;
 			}
 			this.skillPoints = new int[30];
+			this.electionScore = new int[30];
+			for (int j = 0; j < 30; j++)
+			{
+				this.electionScore[j] = -5;
+			}
+			this.electionBribedMob = new bool[30];
 			this.drankAlcoholicBeverages = new int[30];
 			this.usedOnlyFists = new int[30];
 			this.bigQuest = new string[30];
@@ -315,7 +328,7 @@ public class SessionData : MonoBehaviour
 			this.bigQuestStatusTheme = new string[30];
 			this.bigQuestCountGame = new int[30];
 			this.bigQuestCountTheme = new int[30];
-			for (int j = 0; j < 30; j++)
+			for (int k = 0; k < 30; k++)
 			{
 			}
 			this.skinColor = new Color32[30];
@@ -337,9 +350,9 @@ public class SessionData : MonoBehaviour
 			this.cantShowHairUnderHeadPiece = new bool[30];
 			this.customCharacterData = new SaveCharacterData[30];
 			this.endStats = new EndStats[30];
-			for (int k = 1; k < 30; k++)
+			for (int l = 1; l < 30; l++)
 			{
-				this.endStats[k] = new EndStats();
+				this.endStats[l] = new EndStats();
 			}
 			this.fourPlayerActive = new bool[4];
 			this.usedChunks = new List<int>();
@@ -448,8 +461,9 @@ public class SessionData : MonoBehaviour
 				{
 					flag = true;
 				}
-				if (agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && agent2.canGoBetweenLevels)
+				if (agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")))
 				{
+					agent2.canGoBetweenLevels = true;
 					gameController.sessionData.Store(num, agent2, isLevelEnd);
 					num2++;
 					num++;
@@ -517,6 +531,13 @@ public class SessionData : MonoBehaviour
 		this.shirtless[playerNum] = agent.shirtless;
 		this.pantsless[playerNum] = agent.pantsless;
 		this.scary[playerNum] = agent.scary;
+		try
+		{
+			this.scary2[playerNum] = agent.scary2;
+		}
+		catch
+		{
+		}
 		try
 		{
 			this.feelingLucky[playerNum] = agent.feelingLucky;
@@ -1202,6 +1223,38 @@ public class SessionData : MonoBehaviour
 		{
 			Debug.LogError("FAILED RETRIEVEINVENTORY 12");
 		}
+		try
+		{
+			if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel") && (myAgent.localPlayer || myAgent.isPlayer == 0))
+			{
+				foreach (InvItem invItem15 in myAgent.inventory.InvItemList)
+				{
+					if (invItem15.itemType == "WeaponProjectile" && !invItem15.noRefills)
+					{
+						invItem15.invItemCount = invItem15.maxAmmo;
+					}
+				}
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 13");
+		}
+		try
+		{
+			if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart") && (myAgent.localPlayer || myAgent.isPlayer == 0))
+			{
+				InvItem invItem16 = new InvItem();
+				invItem16.invItemName = "Money";
+				invItem16.invItemCount = 40;
+				invItem16.ItemSetup(true);
+				myAgent.inventory.AddItem(invItem16);
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVEINVENTORY 13");
+		}
 		gameController = null;
 	}
 
@@ -1445,9 +1498,10 @@ public class SessionData : MonoBehaviour
 			}
 			myAgent.mutinous = this.mutinous[playerNum];
 			myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
-			myAgent.scary = this.scary[playerNum];
 			myAgent.feelingLucky = this.feelingLucky[playerNum];
 			myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
+			myAgent.scary = this.scary[playerNum];
+			myAgent.scary2 = this.scary2[playerNum];
 		}
 		catch
 		{
@@ -1700,6 +1754,7 @@ public class SessionData : MonoBehaviour
 
 	public void ClearDataIndividual(int i)
 	{
+		GameController gameController = GameController.gameController;
 		this.endStats[i].killed = 0;
 		this.endStats[i].knockedOut = 0;
 		this.endStats[i].indirectlyKilled = 0;
@@ -1717,6 +1772,27 @@ public class SessionData : MonoBehaviour
 		this.endStats[i].meleeUsed = false;
 		this.skillLevel[i] = 1;
 		this.skillPoints[i] = 0;
+		try
+		{
+			if (gameController.sessionDataBig.challenges.Contains("QuickGame") && !gameController.loadLevel.quittingToMainMenu)
+			{
+				this.electionScore[i] = -3;
+			}
+			else
+			{
+				this.electionScore[i] = -5;
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.electionBribedMob[i] = false;
+		}
+		catch
+		{
+		}
 		this.drankAlcoholicBeverages[i] = 0;
 		this.usedOnlyFists[i] = 0;
 		this.gangbangersKilled = 0;
@@ -1773,6 +1849,7 @@ public class SessionData : MonoBehaviour
 		this.shirtless[i] = false;
 		this.pantsless[i] = false;
 		this.scary[i] = false;
+		this.scary2[i] = false;
 		this.feelingLucky[i] = false;
 		this.feelingUnlucky[i] = false;
 		this.confused[i] = false;

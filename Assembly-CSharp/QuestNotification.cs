@@ -168,12 +168,15 @@ public class QuestNotification : MonoBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
-			completedAgent.objectMult.SendChatAnnouncement("CompletedQuest", myQuest.questType, reward1.invItemName, reward1.invItemCount);
-			this.gc.audioHandler.Play(completedAgent, "QuestComplete");
-			if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+			if (!this.gameIsOver)
 			{
-				this.showedFloorComplete = true;
-				this.gc.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+				completedAgent.objectMult.SendChatAnnouncement("CompletedQuest", myQuest.questType, reward1.invItemName, reward1.invItemCount);
+				this.gc.audioHandler.Play(completedAgent, "QuestComplete");
+				if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+				{
+					this.showedFloorComplete = true;
+					this.gc.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+				}
 			}
 		}
 		else
@@ -418,11 +421,14 @@ public class QuestNotification : MonoBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
-			this.gc.playerAgent.objectMult.SendChatAnnouncement("FailedQuest", myQuest.questType, failureReason);
-			if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+			if (!this.gameIsOver)
 			{
-				this.showedFloorComplete = true;
-				base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("FailedQuest", myQuest.questType, failureReason);
+				if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
+				{
+					this.showedFloorComplete = true;
+					base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+				}
 			}
 		}
 		else
@@ -552,7 +558,10 @@ public class QuestNotification : MonoBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			yield return null;
-			this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", string.Empty, string.Empty);
+			if (!this.gameIsOver)
+			{
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("AllQuestsComplete", string.Empty, string.Empty);
+			}
 		}
 		else
 		{
@@ -697,7 +706,10 @@ public class QuestNotification : MonoBehaviour
 				});
 			}
 			this.gc.playerAgent.objectMult.ShowChatMessagePersonal(unlockMessage);
-			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+			if (unlockType != "BigQuest" || !this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+			}
 			if (unlockType == "BigQuest" && this.gc.level6Ready && !this.showedBigQuestCompleteMessage)
 			{
 				this.showingBigQuestCompleteMessage = true;
@@ -712,6 +724,10 @@ public class QuestNotification : MonoBehaviour
 				});
 				this.gc.mainGUI.ShowBigMessage(text2, string.Empty, string.Empty, null);
 				this.showedBigQuestCompleteMessage = true;
+				if (this.gc.audioHandler.newCraig)
+				{
+					this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
+				}
 			}
 		}
 		else
@@ -829,7 +845,14 @@ public class QuestNotification : MonoBehaviour
 			this.extraTextGamepad.gameObject.SetActive(false);
 			this.gc.audioHandler.PauseAllSounds();
 			this.animator.Play("MissionComplete1", 0, 0f);
-			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+			if (unlockType != "BigQuest" || !this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+			}
+			else if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "QuestCompleteBig");
+			}
 			if (!this.gc.multiplayerMode)
 			{
 				this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
@@ -1009,6 +1032,9 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.myText.text = this.gc.nameDB.GetName("YouDied", "Interface");
 				this.gc.sessionDataBig.totalDeaths++;
+				this.gc.unlocks.SetPlayerStat("Deaths", this.gc.sessionDataBig.totalDeaths);
+				this.gc.sessionDataBig.totalGamesPlayed++;
+				this.gc.unlocks.SetPlayerStat("GamesPlayed", this.gc.sessionDataBig.totalGamesPlayed);
 			}
 			if (this.gc.sessionDataBig.dailyRun)
 			{
@@ -1226,7 +1252,7 @@ public class QuestNotification : MonoBehaviour
 				{
 					this.gc.mainTimeScale = this.gc.selectedTimeScale;
 				}
-				else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus)
+				else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus && !this.gc.finishedLevel)
 				{
 					this.gc.mainTimeScale = 0.2f;
 				}

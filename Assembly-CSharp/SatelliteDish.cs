@@ -93,7 +93,7 @@ public class SatelliteDish : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("AdjustSatellite");
-			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -206,6 +206,10 @@ public class SatelliteDish : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "SatelliteAdjust");
+			}
 			this.NetworkadjustedSatellite = true;
 			base.Networkhackable = false;
 			base.Networkinteractable = false;
@@ -249,17 +253,21 @@ public class SatelliteDish : ObjectReal
 				}
 				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, "Alien", "SatelliteDish", null);
 				this.gc.unlocks.DoUnlockEarly("FoundAlien", "Extra");
+				if (this.gc.multiplayerMode)
+				{
+					this.gc.playerAgent.objectMult.CallRpcUnlockAllEarly("FoundAlien", "Extra");
+				}
 			}
 			this.Networkbroadcasted = true;
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "SatelliteBroadcast");
+			}
 		}
 		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
 			this.Networkbroadcasted = true;
-			if (this.adjustedSatellite)
-			{
-				this.gc.unlocks.DoUnlockEarly("FoundAlien", "Extra");
-			}
 		}
 	}
 

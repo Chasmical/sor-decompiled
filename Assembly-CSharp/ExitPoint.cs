@@ -46,7 +46,7 @@ public class ExitPoint : ObjectReal
 
 	public void DoExitUnlocks()
 	{
-		this.gc.unlocks.DoUnlock("CompleteLevel5", "Extra");
+		this.gc.unlocks.DoUnlock("CompleteLevel6", "Extra");
 		this.gc.unlocks.DoUnlock("Endless", "Challenge");
 		if (this.gc.challenges.Contains("TimeLimit"))
 		{
@@ -56,6 +56,29 @@ public class ExitPoint : ObjectReal
 		{
 			this.gc.unlocks.DoUnlock("RocketLaunchers", "Challenge");
 		}
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (objectReal.objectName == "EventTriggerFloor")
+			{
+				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+				if (eventTriggerFloor.triggerType == "MayorElectionResultsPosition" && !eventTriggerFloor.triggerBool)
+				{
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						Agent agent = this.gc.agentList[j];
+						if (agent.isMayor && !agent.dead)
+						{
+							this.gc.unlocks.DoUnlock("NonViolentWin", "Extra");
+						}
+					}
+				}
+			}
+		}
+		this.gc.sessionDataBig.totalWins++;
+		this.gc.unlocks.SetPlayerStat("Wins", this.gc.sessionDataBig.totalDeaths);
+		this.gc.sessionDataBig.totalGamesPlayed++;
+		this.gc.unlocks.SetPlayerStat("GamesPlayed", this.gc.sessionDataBig.totalGamesPlayed);
 	}
 
 	public bool DetermineIfCanExit()
@@ -338,7 +361,7 @@ public class ExitPoint : ObjectReal
 			Agent agent = this.gc.agentList[i];
 			if (agent != myAgent && agent.employer == myAgent)
 			{
-				if (agent.canGoBetweenLevels)
+				if (agent.canGoBetweenLevels || myAgent.statusEffects.hasTrait("AgentsFollowToNextLevel"))
 				{
 					agent.wantsToExit = true;
 				}

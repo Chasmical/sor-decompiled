@@ -1,11 +1,18 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class Turntables : ObjectReal
 {
+	[SyncVar]
+	public bool clubMusicPlaying;
+
+	[SyncVar]
+	public bool playedEvidence;
+
 	private List<Agent> agentsSpun = new List<Agent>();
 
 	public bool badMusicPlaying;
@@ -24,12 +31,18 @@ public class Turntables : ObjectReal
 		this.fourDirection = true;
 		this.electronic = true;
 		this.noStrikesIfDestroyed = true;
+		if (this.gc.audioHandler.newCraig)
+		{
+			this.ambientAudio = "ClubMusic";
+		}
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
 		this.agentsSpun = new List<Agent>();
+		this.NetworkclubMusicPlaying = true;
+		this.NetworkplayedEvidence = false;
 		this.badMusicPlaying = false;
 		this.badMusicDanger = null;
 	}
@@ -44,6 +57,29 @@ public class Turntables : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.gc.audioHandler.newCraig)
+		{
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+		}
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		if (this.functional && this.startingChunkRealDescription == "MayorHouse")
+		{
+			base.Networkhackable = false;
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -113,7 +149,7 @@ public class Turntables : ObjectReal
 		{
 			this.buttons.Add("PlayBadMusic");
 			this.buttons.Add("PlayBadMusic2");
-			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -122,19 +158,31 @@ public class Turntables : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("SpeakersBusted");
 		}
-		else if (this.agentsSpun.Contains(this.interactingAgent))
-		{
-			this.interactingAgent.SayDialogue("AlreadySpunRecords");
-		}
 		else
 		{
-			if (this.interactingAgent.inventory.HasItem("MayorEvidence"))
+			bool flag = false;
+			if (this.interactingAgent.inventory.HasItem("MayorEvidence") && !this.playedEvidence)
 			{
 				this.buttons.Add("PlayMayorEvidence");
 				this.buttonsExtra.Add(string.Empty);
+				flag = true;
 			}
-			this.buttons.Add("SpinRecords");
-			this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
+			if (this.startingChunkRealDescription != "MayorHouse")
+			{
+				if (this.agentsSpun.Contains(this.interactingAgent))
+				{
+					this.interactingAgent.SayDialogue("AlreadySpunRecords");
+				}
+				else
+				{
+					this.buttons.Add("SpinRecords");
+					this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
+				}
+			}
+			else if (!flag)
+			{
+				this.interactingAgent.SayDialogue("NoRecordsToPlay");
+			}
 		}
 	}
 
@@ -227,6 +275,10 @@ public class Turntables : ObjectReal
 		}
 		else
 		{
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "SpinRecord");
+			}
 			this.agentsSpun.Add(this.interactingAgent);
 			if (this.gc.percentChance(this.FindSpinRecordsPercentage(true)))
 			{
@@ -275,6 +327,10 @@ public class Turntables : ObjectReal
 		}
 		else if (this.gc.serverPlayer)
 		{
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "BadMusic1");
+			}
 			this.badMusicPlaying = true;
 			Agent agent;
 			if (this.interactingAgent != null)
@@ -335,6 +391,10 @@ public class Turntables : ObjectReal
 		}
 		else if (this.gc.serverPlayer)
 		{
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "BadMusic2");
+			}
 			this.badMusicPlaying = true;
 			Agent agent;
 			if (this.interactingAgent != null)
@@ -417,10 +477,12 @@ public class Turntables : ObjectReal
 		}
 		else if (this.gc.serverPlayer)
 		{
+			this.NetworkplayedEvidence = true;
 			base.StartCoroutine(this.PlayMayorEvidence2());
 		}
 		else
 		{
+			this.NetworkplayedEvidence = true;
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
 		}
 	}
@@ -428,6 +490,7 @@ public class Turntables : ObjectReal
 	private IEnumerator PlayMayorEvidence2()
 	{
 		string myMayorEvidence = "MayorEvidence" + this.gc.Choose<int>(1, 2, new int[] { 3 });
+		bool peopleHeardEvidence = false;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (this.gc.objectRealList[i].objectName == "Speaker")
@@ -487,9 +550,14 @@ public class Turntables : ObjectReal
 						agent.SetPreviousDefaultGoal(agent.defaultGoal);
 						agent.SetDefaultGoal("Investigate");
 						agent.investigation = 9;
+						agent.modVigilant = 0;
+						agent.objectMult.NetworkmodProtectsProperty = 0;
+						agent.SetFollowing(null);
+						agent.angryAtMayor = true;
 					}
 					string text = "AngerAtMayor" + this.gc.Choose<int>(1, 2, new int[] { 3 });
 					agent.SayDialogue(text);
+					peopleHeardEvidence = true;
 				}
 			}
 		}
@@ -516,6 +584,9 @@ public class Turntables : ObjectReal
 					speaker2.SpeakerPlay();
 				}
 			}
+		}
+		if (peopleHeardEvidence)
+		{
 		}
 		yield break;
 	}
@@ -571,6 +642,12 @@ public class Turntables : ObjectReal
 					agent.SetDefaultGoal("WanderFar");
 				}
 			}
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Stop(this, "ClubMusic");
+				this.gc.audioHandler.Stop(this, "BadMusic1");
+				this.gc.audioHandler.Stop(this, "BadMusic2");
+			}
 		}
 	}
 
@@ -578,15 +655,84 @@ public class Turntables : ObjectReal
 	{
 	}
 
+	public bool NetworkclubMusicPlaying
+	{
+		get
+		{
+			return this.clubMusicPlaying;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.clubMusicPlaying, 1048576U);
+		}
+	}
+
+	public bool NetworkplayedEvidence
+	{
+		get
+		{
+			return this.playedEvidence;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.playedEvidence, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
+		if (forceAll)
+		{
+			writer.Write(this.clubMusicPlaying);
+			writer.Write(this.playedEvidence);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.clubMusicPlaying);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.playedEvidence);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.clubMusicPlaying = reader.ReadBoolean();
+			this.playedEvidence = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.clubMusicPlaying = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.playedEvidence = reader.ReadBoolean();
+		}
 	}
 }

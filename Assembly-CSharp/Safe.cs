@@ -255,7 +255,15 @@ public class Safe : ObjectReal
 				}
 				else
 				{
-					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+					bool flag = true;
+					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+					{
+						flag = false;
+					}
+					if (flag)
+					{
+						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+					}
 					this.UnlockSafe();
 					base.ShowChest();
 					base.TreasureBonus(this.interactingAgent);

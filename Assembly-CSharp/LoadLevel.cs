@@ -4444,11 +4444,11 @@ public class LoadLevel : MonoBehaviour
 					}
 					for (int num40 = 0; num40 < potentialMayorLocations.Count; num40++)
 					{
-						Debug.LogError("Potential Location: " + potentialMayorLocations[num40]);
+						Debug.Log("Potential Location: " + potentialMayorLocations[num40]);
 					}
 					string mayorLocation = "Wandering";
 					mayorLocation = potentialMayorLocations[global::UnityEngine.Random.Range(0, potentialMayorLocations.Count)];
-					Debug.LogError("CHOSENLOCATION: " + mayorLocation);
+					Debug.Log("CHOSENLOCATION: " + mayorLocation);
 					if (mayorLocation == "Wandering")
 					{
 						Vector2 myLocation = Vector2.zero;
@@ -6580,7 +6580,16 @@ public class LoadLevel : MonoBehaviour
 				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
 					Agent agent3 = this.gc.playerAgentList[k];
+					int num = 0;
 					if (agent3.statusEffects.hasTrait("StartWithFollowers"))
+					{
+						num = 1;
+					}
+					else if (agent3.statusEffects.hasTrait("StartWithFollowers2"))
+					{
+						num = 2;
+					}
+					for (int l = 0; l < num; l++)
 					{
 						Agent agent4 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent3.tr.position, agent3, 0.32f, 0.96f, true, false), agent3, agent3.agentName, string.Empty, agent3);
 						agent4.agentInteractions.HireUnofficially(agent4, agent3);
@@ -6594,6 +6603,10 @@ public class LoadLevel : MonoBehaviour
 			else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers"))
 			{
 				this.gc.playerAgent.objectMult.StartWithFollowers();
+			}
+			else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers2"))
+			{
+				this.gc.playerAgent.objectMult.StartWithFollowers2();
 			}
 		}
 	}
@@ -6614,17 +6627,169 @@ public class LoadLevel : MonoBehaviour
 		this.levelSizeAxis = 10;
 		if (this.gc.levelShape == 0)
 		{
-			if ((!this.quickGame && (this.gc.sessionDataBig.curLevelEndless == 1 || this.gc.sessionDataBig.curLevelEndless == 4)) || (this.quickGame && (this.gc.sessionDataBig.curLevelEndless == 1 || this.gc.sessionDataBig.curLevelEndless == 3)))
+			if (!this.quickGame)
 			{
-				this.levelSizeMax = 20;
+				switch (this.gc.sessionDataBig.curLevelEndless)
+				{
+				case 1:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 2:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 3:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 4:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 5:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 6:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 7:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 8:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 9:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 10:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 11:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 12:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 3;
+					break;
+				case 13:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 14:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 15:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 3;
+					break;
+				case 16:
+					this.levelSizeMax = 30;
+					break;
+				}
+			}
+			else if (this.quickGame)
+			{
+				switch (this.gc.sessionDataBig.curLevelEndless)
+				{
+				case 1:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 2:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 3:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 4:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 5:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 6:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 7:
+					this.levelSizeMax = 20;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 8:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 9:
+					this.levelSizeMax = 30;
+					this.gc.quests.questTriesTotal = 4;
+					break;
+				case 10:
+					this.levelSizeMax = 24;
+					this.gc.quests.questTriesTotal = 2;
+					break;
+				case 11:
+					this.levelSizeMax = 30;
+					break;
+				}
+			}
+			if (this.gc.levelTheme == 2 && this.levelSizeMax < 24)
+			{
+				this.levelSizeMax = 24;
+			}
+			if (this.gc.levelTheme == 3)
+			{
+				if (this.levelSizeMax == 20)
+				{
+					this.levelSizeMax = 40;
+				}
+				else if (this.levelSizeMax == 30)
+				{
+					this.levelSizeMax = 50;
+				}
+				else if (this.levelSizeMax == 24)
+				{
+					this.levelSizeMax = 44;
+				}
 			}
 			if (this.gc.levelTheme == 4)
 			{
-				this.levelSizeMax = 40;
+				if (this.levelSizeMax == 20)
+				{
+					this.levelSizeMax = 30;
+				}
+				else if (this.levelSizeMax == 30)
+				{
+					this.levelSizeMax = 40;
+				}
+				else if (this.levelSizeMax == 24)
+				{
+					this.levelSizeMax = 34;
+				}
 			}
 			if (this.gc.levelTheme == 5)
 			{
 				this.levelSizeMax = 30;
+			}
+			if (this.gc.arcadeMode && this.gc.quests.questTriesTotal == 4)
+			{
+				this.gc.quests.questTriesTotal = 3;
+			}
+			if (this.gc.fourPlayerMode && this.gc.quests.questTriesTotal < 3)
+			{
+				this.gc.quests.questTriesTotal = 3;
 			}
 			if (this.squareMap)
 			{
@@ -6649,7 +6814,6 @@ public class LoadLevel : MonoBehaviour
 			int num2 = global::UnityEngine.Random.Range(3, 7);
 			if (this.gc.levelTheme == 3)
 			{
-				this.levelSizeMax = 40;
 				for (int i = 0; i < 10; i++)
 				{
 					int num3 = i;
@@ -6698,7 +6862,6 @@ public class LoadLevel : MonoBehaviour
 					}
 					this.levelSize++;
 				}
-				this.levelSizeMax = 50;
 				for (int j = 0; j < 10; j++)
 				{
 					int num5 = num2;
@@ -6752,6 +6915,7 @@ public class LoadLevel : MonoBehaviour
 					this.levelSize++;
 				}
 			}
+			Debug.Log("LEVEL SIZE: " + this.levelSizeMax);
 			if (this.squareMap)
 			{
 				for (int k = 2; k < 8; k++)
@@ -7700,22 +7864,6 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.allChunksFilled = true;
 			return;
-		}
-		if (this.gc.arcadeMode && this.gc.quests.questTriesTotal == 4)
-		{
-			this.gc.quests.questTriesTotal = 3;
-		}
-		if ((!this.quickGame && (this.gc.sessionDataBig.curLevelEndless == 1 || this.gc.sessionDataBig.curLevelEndless == 3 || this.gc.sessionDataBig.curLevelEndless == 4)) || (this.quickGame && this.gc.sessionDataBig.curLevelEndless == 1))
-		{
-			this.gc.quests.questTriesTotal = 2;
-		}
-		else if ((!this.quickGame && (this.gc.sessionDataBig.curLevelEndless == 6 || this.gc.sessionDataBig.curLevelEndless == 7 || this.gc.sessionDataBig.curLevelEndless == 9 || this.gc.sessionDataBig.curLevelEndless == 10 || this.gc.sessionDataBig.curLevelEndless == 12 || this.gc.sessionDataBig.curLevelEndless == 13 || this.gc.sessionDataBig.curLevelEndless == 15)) || (this.quickGame && (this.gc.sessionDataBig.curLevelEndless == 3 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevelEndless == 5 || this.gc.sessionDataBig.curLevelEndless == 6 || this.gc.sessionDataBig.curLevelEndless == 8 || this.gc.sessionDataBig.curLevelEndless == 10)))
-		{
-			this.gc.quests.questTriesTotal = 3;
-		}
-		if (this.gc.fourPlayerMode && this.gc.quests.questTriesTotal < 3)
-		{
-			this.gc.quests.questTriesTotal = 3;
 		}
 		base.StartCoroutine(this.FillMapChunks2());
 	}

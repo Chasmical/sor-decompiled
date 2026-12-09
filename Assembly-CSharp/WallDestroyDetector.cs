@@ -151,17 +151,24 @@ public class WallDestroyDetector : MonoBehaviour
 				{
 					Vector3 position = other.transform.position;
 					TileData tileData = this.gc.tileInfo.GetTileData(position);
-					if ((((tileData.wallMaterial == wallMaterialType.Normal && magnitude > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && magnitude > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && magnitude > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && (tileData.wallMaterial != wallMaterialType.Steel || this.agent.objectMultExtraVars.superSpecialAbility) && tileData.wallMaterial != wallMaterialType.Border))
+					if ((((tileData.wallMaterial == wallMaterialType.Normal && magnitude > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && magnitude > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && magnitude > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && (tileData.wallMaterial != wallMaterialType.Steel || this.agent.objectMultExtraVars.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData.wallMaterial != wallMaterialType.Border))
 					{
 						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || isSmallerDetector)
 						{
 							GameObject gameObject = other.gameObject;
 							Door.freerAgent = this.agent.lastHitByAgent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(position.x, position.y, true, this.agent.lastHitByAgent);
-							this.gc.audioHandler.Play(this.agent, "WallDestroy");
-							if (tileData.wallMaterial == wallMaterialType.Glass)
+							if (this.gc.audioHandler.newCraig)
 							{
-								this.gc.audioHandler.Play(this.agent, "WindowDamage");
+								this.gc.audioHandler.Play(this.agent, "WallDestroyGlass");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this.agent, "WallDestroy");
+								if (tileData.wallMaterial == wallMaterialType.Glass)
+								{
+									this.gc.audioHandler.Play(this.agent, "WindowDamage");
+								}
 							}
 							gameObject.layer = 1;
 							other.GetComponent<GraphUpdateScene>().Apply();
@@ -200,13 +207,13 @@ public class WallDestroyDetector : MonoBehaviour
 							}
 						}
 					}
-					else if (this.agent.agentSpriteTransform.localScale.x != 3f || (tileData.wallMaterial == wallMaterialType.Steel && !this.agent.objectMultExtraVars.superSpecialAbility))
+					else if (this.agent.agentSpriteTransform.localScale.x != 3f || (tileData.wallMaterial == wallMaterialType.Steel && !this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeMorePowerful")))
 					{
 						this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
 						TileData tileData2 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 						this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
 						TileData tileData3 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
-						if (((tileData2.wallMaterial != wallMaterialType.Steel || this.agent.objectMultExtraVars.superSpecialAbility) && tileData2.wallMaterial != wallMaterialType.Border) || (tileData3.wallMaterial == wallMaterialType.Steel && !this.agent.objectMultExtraVars.superSpecialAbility) || tileData3.wallMaterial == wallMaterialType.Border)
+						if (((tileData2.wallMaterial != wallMaterialType.Steel || this.agent.objectMultExtraVars.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData2.wallMaterial != wallMaterialType.Border) || (tileData3.wallMaterial == wallMaterialType.Steel && !this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeMorePowerful")) || tileData3.wallMaterial == wallMaterialType.Border)
 						{
 							this.wallsStop = true;
 							this.agent.go.layer = 20;
@@ -216,7 +223,7 @@ public class WallDestroyDetector : MonoBehaviour
 							{
 								this.agent.movement.StopChargingForward();
 								this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
-								if (!this.agent.objectMultExtraVars.superSpecialAbility)
+								if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeNoTrip"))
 								{
 									this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude * 30f, null);
 									this.agent.Trip(null);
@@ -340,7 +347,7 @@ public class WallDestroyDetector : MonoBehaviour
 					{
 						this.agent.movement.StopChargingForward();
 						this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
-						if (!this.agent.objectMultExtraVars.superSpecialAbility)
+						if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("ChargeNoTrip"))
 						{
 							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
 							this.agent.Trip(null);

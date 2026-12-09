@@ -383,7 +383,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.buttonsExtra.Add(string.Empty);
 			}
-			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
 				this.buttonsExtra.Add(string.Empty);
@@ -472,9 +472,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map5C == null)
+			if (SecurityCam.<>f__switch$map5D == null)
 			{
-				SecurityCam.<>f__switch$map5C = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map5D = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -490,7 +490,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map5C.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map5D.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -541,7 +541,10 @@ public class SecurityCam : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.ChangeDoorTags();
-			this.gc.audioHandler.Play(this, "SecurityCamSpot");
+			if (!this.gc.cinematic)
+			{
+				this.gc.audioHandler.Play(this, "SecurityCamSpot");
+			}
 			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 			this.gc.spawnerMain.SpawnNoise(this.interactingAgent.tr.position, 4f, this, "Alarm", this.interactingAgent);
 			this.gc.OwnCheck(this.interactingAgent, base.gameObject, "Security", 0);
@@ -838,7 +841,10 @@ public class SecurityCam : ObjectReal
 					if (this.pauseTime >= 2f)
 					{
 						this.pauseTime = 0f;
-						this.gc.audioHandler.Play(this, "SecurityCamTurn");
+						if (!this.gc.cinematic)
+						{
+							this.gc.audioHandler.Play(this, "SecurityCamTurn");
+						}
 						this.NetworkcameraTurningState = 2;
 					}
 				}
@@ -862,7 +868,10 @@ public class SecurityCam : ObjectReal
 				if (this.pauseTime >= 2f)
 				{
 					this.pauseTime = 0f;
-					this.gc.audioHandler.Play(this, "SecurityCamTurn");
+					if (!this.gc.cinematic)
+					{
+						this.gc.audioHandler.Play(this, "SecurityCamTurn");
+					}
 					this.NetworkcameraTurningState = 0;
 				}
 			}
@@ -995,7 +1004,10 @@ public class SecurityCam : ObjectReal
 			this.turrets[i].camerasViewing.Remove(this.UID);
 		}
 		this.RemoveParticles(true, false);
-		this.gc.audioHandler.Play(this, "SecurityCamSpot");
+		if (!this.gc.cinematic)
+		{
+			this.gc.audioHandler.Play(this, "SecurityCamSpot");
+		}
 		if (this.gc.serverPlayer)
 		{
 			if (this.lastHitByAgent != null)
@@ -1114,7 +1126,10 @@ public class SecurityCam : ObjectReal
 						for (int k = 0; k < this.agentsInView.Count; k++)
 						{
 							this.ChangeDoorTags();
-							this.gc.audioHandler.Play(this, "SecurityCamSpot");
+							if (!this.gc.cinematic)
+							{
+								this.gc.audioHandler.Play(this, "SecurityCamSpot");
+							}
 							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 							this.gc.spawnerMain.SpawnNoise(this.agentsInView[k].tr.position, 4f, this, "Alarm", this.agentsInView[k]);
 							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[k].ownerID == this.owner || this.agentsInView[k].ownerID == 99) && this.agentsInView[k].startingChunk == this.startingChunk)
@@ -1137,7 +1152,10 @@ public class SecurityCam : ObjectReal
 						for (int l = 0; l < this.agentsInView.Count; l++)
 						{
 							this.ChangeDoorTags();
-							this.gc.audioHandler.Play(this, "SecurityCamSpot");
+							if (!this.gc.cinematic)
+							{
+								this.gc.audioHandler.Play(this, "SecurityCamSpot");
+							}
 							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 							this.gc.spawnerMain.SpawnNoise(this.agentsInView[l].tr.position, 4f, this, "Alarm", this.agentsInView[l]);
 							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[l].ownerID == this.owner || this.agentsInView[l].ownerID == 99) && this.agentsInView[l].startingChunk == this.startingChunk)

@@ -363,9 +363,16 @@ public class Gun : MonoBehaviour
 				if (this.agent.opponent != null)
 				{
 					bullet.movement.RotateToObjectOffsetTr(this.agent.opponent.go);
-					if (this.agent.opponent.isPlayer > 0 && this.agent.opponent.statusEffects.hasTrait("HardToShoot"))
+					if (this.agent.opponent.isPlayer > 0)
 					{
-						num5 -= 2;
+						if (this.agent.opponent.statusEffects.hasTrait("HardToShoot"))
+						{
+							num5 -= 2;
+						}
+						else if (this.agent.opponent.statusEffects.hasTrait("HardToShoot2"))
+						{
+							num5 -= 4;
+						}
 					}
 				}
 				else
@@ -374,7 +381,7 @@ public class Gun : MonoBehaviour
 				}
 				if (!flag2)
 				{
-					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 1, 10) * 25) && i == 0) || num4 == 90) && num4 != -90)
+					if (((this.gc.percentChance(Mathf.Clamp(num4 + 1 + num5, 0, 10) * 25) && i == 0) || num4 == 90) && num4 != -90)
 					{
 						flag = true;
 					}
@@ -480,7 +487,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && (!this.agent.objectMultExtraVars.superSpecialAbility || !(myWeapon.invItemName == "TranquilizerGun")))
+		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && (!this.agent.objectMultExtraVars.superSpecialAbility || !(this.agent.agentName == "Scientist") || !(myWeapon.invItemName == "TranquilizerGun")))
 		{
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{
@@ -1150,13 +1157,27 @@ public class Gun : MonoBehaviour
 				{
 					num2 *= this.gc.SFXVolume / 100f;
 				}
-				if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
+				if (this.gc.audioHandler.newCraig)
 				{
-					this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
+					if (this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunEnd"))
+					{
+						this.gc.audioHandler.Stop(this.agent, "ResearchGunEnd");
+					}
+					if (!this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunFire") && !this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunLoop"))
+					{
+						this.gc.audioHandler.Play(this.agent, "ResearchGunFire");
+					}
 				}
-				if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
+				else
 				{
-					this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
+					if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
+					{
+						this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
+					}
+					if (!this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerFire") && !this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerLoop"))
+					{
+						this.gc.audioHandler.Play(this.agent, "LeafBlowerFire");
+					}
 				}
 				this.agent.StartCoroutine(this.agent.StartedFire(bullet7));
 				this.gc.alienFX.FireGun(this.agent);
@@ -1310,7 +1331,7 @@ public class Gun : MonoBehaviour
 			if (invItem.itemType == "WeaponProjectile")
 			{
 				this.Shoot(specialAbility);
-				if (!this.agent.objectMultExtraVars.superSpecialAbility)
+				if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 				{
 					this.agent.statusEffects.RemoveInvisibleLimited();
 				}
@@ -1318,7 +1339,7 @@ public class Gun : MonoBehaviour
 			else if (invItem.itemType == "WeaponThrown")
 			{
 				Item item = this.agent.inventory.ThrowWeapon(true, specialAbility, 0f, string.Empty);
-				if (!this.agent.objectMultExtraVars.superSpecialAbility)
+				if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 				{
 					this.agent.statusEffects.RemoveInvisibleLimited();
 				}

@@ -95,6 +95,8 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject firstControllerSelect;
 
+	public GameObject firstControllerSelectConsole;
+
 	public GameObject firstGraphicsSelect;
 
 	public GameObject firstLanguageSelect;
@@ -156,6 +158,12 @@ public class MenuGUI : MonoBehaviour
 	public GameObject resumeGame;
 
 	public GameObject followButtons;
+
+	public GameObject pressInteractConsole;
+
+	public Text pressInteractConsoleText;
+
+	public Image pressInteractConsoleImage;
 
 	public Text instructionText;
 
@@ -453,6 +461,7 @@ public class MenuGUI : MonoBehaviour
 				this.logoMenu.finishedAnimation = true;
 			}
 			this.firstSaveNotification = base.transform.Find("FirstSaveNotification").gameObject;
+			this.firstControllerSelectConsole = base.transform.Find("FirstControllerSelectConsole").gameObject;
 		}
 		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
 		this.settingsGraphicsContent = this.settingsGraphics.transform.Find("ScrollView").transform.Find("Content").gameObject;
@@ -492,6 +501,10 @@ public class MenuGUI : MonoBehaviour
 			this.copyrightText = base.transform.Find("CopyrightText").gameObject;
 			this.tinyBuildLogo = base.transform.Find("tinyBuildLogo").gameObject;
 			this.followButtons = base.transform.Find("FollowButtons").gameObject;
+			this.pressInteractConsole = base.transform.Find("PressInteractConsole").gameObject;
+			this.pressInteractConsoleText = this.pressInteractConsole.transform.Find("PressInteractConsoleText").GetComponent<Text>();
+			this.pressInteractConsoleImage = this.pressInteractConsole.transform.Find("PressInteractConsoleImage").GetComponent<Image>();
+			this.pressInteractConsoleImage.sprite = this.gc.playerControl.buttonA;
 			if (this.gc.freeVersion)
 			{
 				this.followButtons.transform.localPosition = new Vector2(this.followButtons.transform.localPosition.x, -32f);
@@ -955,6 +968,7 @@ public class MenuGUI : MonoBehaviour
 			this.firstControllerSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
 			this.soundtrackButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
+			this.pressInteractConsole.transform.Find("PressInteractConsoleText").GetComponent<Text>().text = this.gc.nameDB.GetName("StatsInstr1", "Interface");
 		}
 		this.settings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
 		this.settingsGraphics.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
@@ -1203,6 +1217,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			base.GetComponent<CanvasGroup>().alpha = 0f;
 		}
+		this.firstUserSelect.SetActive(false);
 		if (this.gc.mainGUI.invInterface != null && !this.titleScreen)
 		{
 			this.gc.mainGUI.invInterface.HideCursorText();
@@ -1374,16 +1389,54 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.IncreaseControllerType();
 				}
-				if (this.gc.xboxVersion && this.gc.consoleFunctions.GetUserName() == string.Empty)
+				if (this.gc.xboxVersion)
 				{
-					this.onFirstUserSelect = true;
-					this.OpenFirstUserSelect();
+					if (this.gc.consoleFunctions.GetUserName() == string.Empty)
+					{
+						this.onFirstUserSelect = true;
+						this.OpenFirstUserSelect();
+					}
+					else
+					{
+						this.OpenFirstControllerSelectConsole();
+					}
+					base.transform.Find("GiveFeedback").gameObject.SetActive(false);
+					IEnumerator enumerator = base.transform.GetEnumerator();
+					try
+					{
+						while (enumerator.MoveNext())
+						{
+							object obj = enumerator.Current;
+							Transform transform = (Transform)obj;
+							if (transform.GetComponent<MenuButtonHelper>())
+							{
+								transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 35f);
+							}
+						}
+					}
+					finally
+					{
+						IDisposable disposable;
+						if ((disposable = enumerator as IDisposable) != null)
+						{
+							disposable.Dispose();
+						}
+					}
+					base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
+						.sizeDelta = new Vector2(500f, 355f);
+					base.transform.Find("MainButtons").Find("PanelEdges").GetComponent<RectTransform>()
+						.sizeDelta = new Vector2(510f, 365f);
 				}
 				else
 				{
 					this.gc.saveLoad.SaveSettings();
 					this.gc.saveLoad.SaveTechSettings(true);
-					this.FirstStartStuff();
+					if (!this.gc.sessionDataBig.finishedTutorial)
+					{
+						this.blackScreen.SetActive(true);
+						this.blackScreenCanvasGroup.alpha = 1f;
+					}
+					base.StartCoroutine(this.CloseFirstControllerSelectConsole2());
 				}
 			}
 			else if (this.gc.saveLoad.couldNotCreateFile >= 5)
@@ -1409,11 +1462,6 @@ public class MenuGUI : MonoBehaviour
 			this.OpenReadThis();
 			this.gc.sessionDataBig.viewedReadThis = true;
 			this.gc.playerAgent.gc.unlocks.SaveUnlockData();
-		}
-		else if (this.gc.xboxVersion && this.gc.consoleFunctions.GetUserName() == string.Empty)
-		{
-			this.onFirstUserSelect = true;
-			this.OpenFirstUserSelect();
 		}
 		if (this.nuggetSlot != null)
 		{
@@ -3864,7 +3912,13 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.previousCurSelected = this.curSelected;
 		this.yesNoScreen.gameObject.SetActive(true);
-		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		try
+		{
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		}
+		catch
+		{
+		}
 		this.yesNoScreen.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.yesNoType, "Interface");
 		this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
 	}
@@ -4324,6 +4378,37 @@ public class MenuGUI : MonoBehaviour
 		this.OpenFirstGraphicsSelect();
 	}
 
+	public void OpenFirstControllerSelectConsole()
+	{
+		this.firstControllerSelectConsole.transform.Find("PressInteractConsoleText").GetComponent<Text>().text = this.gc.nameDB.GetName("StatsInstr1", "Interface");
+		this.firstControllerSelectConsole.transform.Find("PressInteractConsoleTextInstr").GetComponent<Text>().text = this.gc.nameDB.GetName("PressInteractConsoleTextInstr", "Interface");
+		this.firstControllerSelectConsole.gameObject.SetActive(true);
+		this.firstControllerSelectConsole.transform.Find("GamepadButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
+		this.gc.ChangeFont();
+	}
+
+	public void CloseFirstControllerSelectConsole()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.firstControllerSelectConsole.gameObject.SetActive(false);
+		this.gc.proTip.SetProTipEscText();
+		this.gc.saveLoad.SaveSettings();
+		this.gc.saveLoad.SaveTechSettings(true);
+		if (!this.gc.sessionDataBig.finishedTutorial)
+		{
+			this.blackScreen.SetActive(true);
+			this.blackScreenCanvasGroup.alpha = 1f;
+		}
+		base.StartCoroutine(this.CloseFirstControllerSelectConsole2());
+	}
+
+	private IEnumerator CloseFirstControllerSelectConsole2()
+	{
+		yield return new WaitForSeconds(1f);
+		this.FirstStartStuff();
+		yield break;
+	}
+
 	public void OpenFirstGraphicsSelect()
 	{
 		this.firstGraphicsSelect.gameObject.SetActive(true);
@@ -4638,6 +4723,46 @@ public class MenuGUI : MonoBehaviour
 					else if (Input.GetKeyDown("joystick 4 button 0"))
 					{
 						this.PressedFirstControllerSelectGamepad();
+					}
+				}
+				else if (this.firstControllerSelectConsole.activeSelf)
+				{
+					if (Input.GetKeyDown("joystick 1 button 0"))
+					{
+						this.PressedFirstControllerSelectConsole();
+					}
+					else if (Input.GetKeyDown("joystick 2 button 0"))
+					{
+						this.PressedFirstControllerSelectConsole();
+					}
+					else if (Input.GetKeyDown("joystick 3 button 0"))
+					{
+						this.PressedFirstControllerSelectConsole();
+					}
+					else if (Input.GetKeyDown("joystick 4 button 0"))
+					{
+						this.PressedFirstControllerSelectConsole();
+					}
+				}
+				else if (this.pressInteractConsole.activeSelf)
+				{
+					this.pressInteractConsoleText.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)this.gc.menuGUI.selectionBoxBrightness);
+					this.pressInteractConsoleImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)this.gc.menuGUI.selectionBoxBrightness);
+					if (Input.GetKeyDown("joystick 1 button 0"))
+					{
+						this.logoMenu.FinishAnimationConsole();
+					}
+					else if (Input.GetKeyDown("joystick 2 button 0"))
+					{
+						this.logoMenu.FinishAnimationConsole();
+					}
+					else if (Input.GetKeyDown("joystick 3 button 0"))
+					{
+						this.logoMenu.FinishAnimationConsole();
+					}
+					else if (Input.GetKeyDown("joystick 4 button 0"))
+					{
+						this.logoMenu.FinishAnimationConsole();
 					}
 				}
 				else if (((Input.GetButtonDown("Menu") && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UICancel") || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UICancel")) || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UICancel")) || (!this.titleScreen && this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UICancel"))) && this.gc.playerAgent.controllerType == "Gamepad" && !this.controlMapperWindowWasJustOpen && !this.controlMapper2WindowWasJustOpen && !this.controlMapperJustClosed2) || ((this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ")) && this.gc.playerAgent.controllerType == "Keyboard" && !this.settings.activeSelf)) && !this.stoppedModifyingTwitchField && !this.accessingVirtualKeyboard && !this.blackScreenCanvasGroup.blocksRaycasts)
@@ -5009,6 +5134,11 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.CloseControlSetup();
 		this.CloseFirstControllerSelect();
+	}
+
+	public void PressedFirstControllerSelectConsole()
+	{
+		this.CloseFirstControllerSelectConsole();
 	}
 
 	public void PressedFirstLanguageSelectEnglish()

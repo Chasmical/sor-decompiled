@@ -1195,55 +1195,72 @@ public class SpawnerMain : MonoBehaviour
 		{
 		case bulletStatus.Normal:
 			bullet = this.bulletNormalPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Shotgun:
 			bullet = this.bulletShotgunPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Fire:
 			bullet = this.bulletFirePrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = true;
+			goto IL_01FC;
 		case bulletStatus.GhostBlaster:
 			bullet = this.bulletGhostBlasterPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Rocket:
 			bullet = this.bulletRocketPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Tranquilizer:
 			bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Taser:
 			bullet = this.bulletTaserPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Dart:
 			bullet = this.bulletTranquilizerPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Shrink:
 			bullet = this.bulletShrinkPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.FreezeRay:
 			bullet = this.bulletFreezeRayPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.Water:
 			bullet = this.bulletWaterPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = true;
+			goto IL_01FC;
 		case bulletStatus.WaterPistol:
 			bullet = this.bulletWaterPistolPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.LeafBlower:
 			bullet = this.bulletLeafBlowerPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = true;
+			goto IL_01FC;
 		case bulletStatus.ZombieSpit:
 			bullet = this.bulletZombieSpitPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = false;
+			goto IL_01FC;
 		case bulletStatus.FireExtinguisher:
 			bullet = this.bulletFireExtinguisherPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = true;
+			goto IL_01FC;
 		case bulletStatus.ResearchGun:
 			bullet = this.bulletResearchGunPrefab.Spawn(bulletPos);
-			goto IL_0185;
+			bullet.streamBullet = true;
+			goto IL_01FC;
 		}
 		bullet = this.bulletPrefab.Spawn(bulletPos);
-		IL_0185:
+		bullet.streamBullet = false;
+		IL_01FC:
 		bullet.DoEnable();
 		bullet.bulletType = bulletType;
 		bullet.spr.transform.localScale = Vector3.one;
@@ -4184,7 +4201,14 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myPlayfieldObject.talkText.myText.text = myText;
 				myPlayfieldObject.talkText.justSpawnedNewText = true;
-				myPlayfieldObject.talkText.textTimer = 3f;
+				if (this.gc.cinematic)
+				{
+					myPlayfieldObject.talkText.textTimer = 5f;
+				}
+				else
+				{
+					myPlayfieldObject.talkText.textTimer = 3f;
+				}
 				myPlayfieldObject.talkText.isActive = true;
 				myPlayfieldObject.talkText.importantText = important;
 				return myPlayfieldObject.talkText;
@@ -4206,7 +4230,14 @@ public class SpawnerMain : MonoBehaviour
 					talkText.isActive = true;
 					talkText.fakeActive = true;
 					talkText.setTalkTextTime = false;
-					talkText.textTimer = 3f;
+					if (this.gc.cinematic)
+					{
+						talkText.textTimer = 5f;
+					}
+					else
+					{
+						talkText.textTimer = 3f;
+					}
 				}
 				talkText.myText.text = myText;
 				talkText.justSpawnedNewText = true;

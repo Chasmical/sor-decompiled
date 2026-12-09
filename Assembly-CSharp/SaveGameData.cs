@@ -46,6 +46,8 @@ public class SaveGameData
 
 	public bool[] scary;
 
+	public bool[] scary2;
+
 	public bool[] feelingLucky;
 
 	public bool[] feelingUnlucky;
@@ -129,6 +131,10 @@ public class SaveGameData
 	public int[] skillPoints;
 
 	public int[] skillLevel;
+
+	public int[] electionScore;
+
+	public bool[] electionBribedMob;
 
 	public int[] drankAlcoholicBeverages;
 

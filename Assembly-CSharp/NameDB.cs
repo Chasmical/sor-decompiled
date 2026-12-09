@@ -210,9 +210,9 @@ public class NameDB : MonoBehaviour
 	{
 		if (type != null)
 		{
-			if (NameDB.<>f__switch$map49 == null)
+			if (NameDB.<>f__switch$map4A == null)
 			{
-				NameDB.<>f__switch$map49 = new Dictionary<string, int>(8)
+				NameDB.<>f__switch$map4A = new Dictionary<string, int>(8)
 				{
 					{ "Agent", 0 },
 					{ "Item", 1 },
@@ -225,7 +225,7 @@ public class NameDB : MonoBehaviour
 				};
 			}
 			int num;
-			if (NameDB.<>f__switch$map49.TryGetValue(type, out num))
+			if (NameDB.<>f__switch$map4A.TryGetValue(type, out num))
 			{
 				switch (num)
 				{
@@ -655,7 +655,7 @@ public class NameDB : MonoBehaviour
 
 	public string ChineseOnlyStatusEffect(string myName)
 	{
-		if (myName == "FleshFeast" || myName == "Zombify" || myName == "Bloodlust" || myName == "Addict" || myName == "Withdrawal" || myName == "Nicotine" || myName == "AboveTheLaw" || myName == "CannibalizeRestoresHealth")
+		if (myName == "FleshFeast" || myName == "Zombify" || myName == "Bloodlust" || myName == "Bloodlust2" || myName == "Addict" || myName == "Withdrawal" || myName == "Nicotine" || myName == "AboveTheLaw" || myName == "CannibalizeRestoresHealth")
 		{
 			return myName + "_Chinese";
 		}

@@ -28,6 +28,8 @@ public class Window : ObjectReal
 
 	public bool reallyDestroyedWindow;
 
+	public bool tempNoNoise;
+
 	public void SetVars()
 	{
 		this.bulletsCanPass = true;
@@ -58,6 +60,7 @@ public class Window : ObjectReal
 		this.windowHelper.RevertAllVars();
 		this.NetworkwindowMeleeCanPass = false;
 		this.reallyDestroyedWindow = false;
+		this.tempNoNoise = false;
 		if (this.windowHelper)
 		{
 			this.windowHelper.name = "WindowHelper";
@@ -248,7 +251,15 @@ public class Window : ObjectReal
 		{
 			if (invItemName == "WindowCutter")
 			{
-				this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+				bool flag = true;
+				if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+				}
 				this.FinishWindowCutter(this.operatingAgent);
 				base.StopInteraction();
 			}
@@ -277,10 +288,29 @@ public class Window : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damagerObject != null && damagerObject.tag == "Agent")
+		if (damagerObject != null)
 		{
-			Agent agent = (Agent)damagerObject;
-			agent.melee.meleeHitbox.justHitWindow = true;
+			if (damagerObject.tag == "Agent")
+			{
+				Agent agent = (Agent)damagerObject;
+				agent.melee.meleeHitbox.justHitWindow = true;
+				if (agent.statusEffects.hasTrait("HitObjectsNoNoise"))
+				{
+					base.StartCoroutine(this.TempNoNoise());
+				}
+			}
+			if (damagerObject.tag == "Melee")
+			{
+				Agent agent2 = damagerObject.GetComponent<Melee>().agent;
+				if (agent2.statusEffects.hasTrait("HitObjectsNoNoise"))
+				{
+					base.StartCoroutine(this.TempNoNoise());
+				}
+			}
+		}
+		else if (this.lastHitByAgent != null && this.lastHitByAgent.statusEffects.hasTrait("HitObjectsNoNoise"))
+		{
+			base.StartCoroutine(this.TempNoNoise());
 		}
 		if (damageAmount >= (float)this.damageThreshold)
 		{
@@ -299,7 +329,7 @@ public class Window : ObjectReal
 			base.NetworkcantMakeFollowersAttack = true;
 			base.RemoveObjectAgent();
 			base.StartCoroutine(base.JustDamaged());
-			if (this.prisonObject == 0 && this.gc.serverPlayer && this.windowHelper != null)
+			if (this.prisonObject == 0 && this.gc.serverPlayer && this.windowHelper != null && !this.tempNoNoise)
 			{
 				this.gc.spawnerMain.SpawnNoise(this.windowHelper.tr.position, 2f, this.windowHelper, "WindowHelper");
 			}
@@ -337,7 +367,7 @@ public class Window : ObjectReal
 					zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
 				}
 			}
-			if (this.gc.serverPlayer)
+			if (this.gc.serverPlayer && !this.tempNoNoise)
 			{
 				this.gc.spawnerMain.SpawnNoise(zero, 1f, null, null);
 			}
@@ -347,6 +377,14 @@ public class Window : ObjectReal
 			this.destroying = true;
 			base.StartCoroutine(this.lowerHitVol());
 		}
+	}
+
+	public IEnumerator TempNoNoise()
+	{
+		this.tempNoNoise = true;
+		yield return null;
+		this.tempNoNoise = false;
+		yield break;
 	}
 
 	public void SpecialWindowDestroy(PlayfieldObject damagerObject)

@@ -48,7 +48,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	public bool cantDoMoreTasks;
 
 	[SyncVar]
-	public bool dancingEndingAgent;
+	public int endingCrowdAgent;
 
 	[SyncVar]
 	public string mayorTurnover;
@@ -75,7 +75,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworkassassinTargetExtra = false;
 		this.NetworkofferedOfficeDrone = false;
 		this.NetworkcantDoMoreTasks = false;
-		this.NetworkdancingEndingAgent = false;
+		this.NetworkendingCrowdAgent = 0;
 		this.NetworkmayorTurnover = string.Empty;
 		this.NetworkdefaultGoalCode = goalType.None;
 		this.NetworksuperSpecialAbility = false;
@@ -267,16 +267,16 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
-	public bool NetworkdancingEndingAgent
+	public int NetworkendingCrowdAgent
 	{
 		get
 		{
-			return this.dancingEndingAgent;
+			return this.endingCrowdAgent;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.dancingEndingAgent, 16384U);
+			base.SetSyncVar<int>(value, ref this.endingCrowdAgent, 16384U);
 		}
 	}
 
@@ -342,7 +342,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.assassinTargetExtra);
 			writer.Write(this.offeredOfficeDrone);
 			writer.Write(this.cantDoMoreTasks);
-			writer.Write(this.dancingEndingAgent);
+			writer.WritePackedUInt32((uint)this.endingCrowdAgent);
 			writer.Write(this.mayorTurnover);
 			writer.Write((int)this.defaultGoalCode);
 			writer.Write(this.superSpecialAbility);
@@ -482,7 +482,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.dancingEndingAgent);
+			writer.WritePackedUInt32((uint)this.endingCrowdAgent);
 		}
 		if ((base.syncVarDirtyBits & 32768U) != 0U)
 		{
@@ -536,7 +536,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.assassinTargetExtra = reader.ReadBoolean();
 			this.offeredOfficeDrone = reader.ReadBoolean();
 			this.cantDoMoreTasks = reader.ReadBoolean();
-			this.dancingEndingAgent = reader.ReadBoolean();
+			this.endingCrowdAgent = (int)reader.ReadPackedUInt32();
 			this.mayorTurnover = reader.ReadString();
 			this.defaultGoalCode = (goalType)reader.ReadInt32();
 			this.superSpecialAbility = reader.ReadBoolean();
@@ -601,7 +601,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 		if ((num & 16384) != 0)
 		{
-			this.dancingEndingAgent = reader.ReadBoolean();
+			this.endingCrowdAgent = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 32768) != 0)
 		{

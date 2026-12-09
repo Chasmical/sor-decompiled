@@ -1537,23 +1537,45 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			else if (this.agent.interactionHelper.interactionAgent != null)
 			{
 				string text = "AgentItemSale";
+				int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text);
 				if (this.agent.interactionHelper.interactionAgent.inventory == this.invInterface.chestDatabase)
 				{
-					text = "ArtOfTheDealSale";
 				}
-				if (this.agent.interactionHelper.interactionAgent.moneySuccess(this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text)))
+				if (this.agent.interactionHelper.interactionAgent.moneySuccess(num))
 				{
 					bool flag = false;
 					if (this.agent.NPCChestIsSpecial)
 					{
 						flag = true;
 					}
-					this.agent.interactionHelper.interactionAgent.SayDialogue("Bought");
-					bool flag2 = this.MoveFromChestToInventory();
+					bool flag2 = false;
+					if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem"))
+					{
+						int num2 = this.agent.DetermineLuck(25, "FreeShopItem", true);
+						if (this.gc.percentChance(num2))
+						{
+							InvItem invItem = new InvItem();
+							invItem.invItemName = "Money";
+							invItem.invItemCount = num;
+							invItem.ItemSetup(true);
+							this.agent.inventory.AddItem(invItem);
+							flag2 = true;
+						}
+					}
+					if (flag2)
+					{
+						this.agent.interactionHelper.interactionAgent.SayDialogue("GotFreeItem");
+					}
+					else
+					{
+						this.agent.interactionHelper.interactionAgent.SayDialogue("Bought");
+					}
+					this.agent.interactionHelper.interactionAgent.SetChangeElectionPoints(this.agent);
+					bool flag3 = this.MoveFromChestToInventory();
 					if (this.agent.usingVoucher)
 					{
-						InvItem invItem = this.agent.inventory.FindItem("FreeItemVoucher");
-						this.agent.inventory.SubtractFromItemCount(invItem, 1);
+						InvItem invItem2 = this.agent.inventory.FindItem("FreeItemVoucher");
+						this.agent.inventory.SubtractFromItemCount(invItem2, 1);
 						if (!this.agent.inventory.HasItem("FreeItemVoucher"))
 						{
 							this.agent.usingVoucher = false;
@@ -1563,19 +1585,19 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					{
 						this.gc.ending.SetMayorTurnover("BoughtHat");
 					}
-					if (flag2)
+					if (flag3)
 					{
 						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag);
 					}
-					return flag2;
+					return flag3;
 				}
 			}
 			else if (this.agent.interactionHelper.interactionObjectReal != null)
 			{
 				if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, this.agent.interactionHelper.interactionObjectReal.objectName)))
 				{
-					bool flag3 = this.MoveFromChestToInventory();
-					if (flag3 && this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>().objectName != "LoadoutMachine")
+					bool flag4 = this.MoveFromChestToInventory();
+					if (flag4 && this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>().objectName != "LoadoutMachine")
 					{
 						this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
 					}
@@ -1584,7 +1606,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.gc.sessionDataBig.storedItem = null;
 						this.gc.unlocks.SaveUnlockData();
 					}
-					return flag3;
+					return flag4;
 				}
 			}
 		}

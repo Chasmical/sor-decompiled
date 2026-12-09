@@ -311,6 +311,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public int totalWins;
 
+	public int totalGamesPlayed;
+
 	public int nuggets;
 
 	public int loadoutNuggetsSpent;

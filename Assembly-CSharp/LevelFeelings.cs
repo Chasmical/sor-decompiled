@@ -181,15 +181,7 @@ public class LevelFeelings : MonoBehaviour
 			{
 				if (this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3)
 				{
-					text = "Killer";
-				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 5 || this.gc.sessionDataBig.curLevelEndless == 6)
-				{
-					text = "HarmAtIntervals";
-				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 8 || this.gc.sessionDataBig.curLevelEndless == 9)
-				{
-					text = "FindBombs";
+					text = "StatusEffectChange";
 				}
 				flag = true;
 			}
@@ -597,7 +589,7 @@ public class LevelFeelings : MonoBehaviour
 				{
 					Agent agent2 = this.gc.agentList[j];
 					string rel = agent.relationships.GetRel(agent2);
-					if (agent2 != agent && (rel == "Neutral" || rel == "Annoyed" || rel == "Friendly") && agent.agentName != "Slave" && (!agent2.statusEffects.hasStatusEffect("GenericAgentsAligned") || !(agent.agentName == "Hobo")))
+					if (agent2 != agent && (rel == "Neutral" || rel == "Annoyed" || rel == "Friendly") && agent.agentName != "Slave" && (!agent2.statusEffects.hasStatusEffect("GenericAgentsAligned") || !(agent.agentName == "Hobo")) && (!agent2.statusEffects.hasStatusEffect("MafiaAligned") || !(agent.agentName == "Mafia")))
 					{
 						agent.relationships.SetRel(agent2, "Hateful");
 						agent.relationships.SetRelHate(agent2, 5);
@@ -1016,7 +1008,14 @@ public class LevelFeelings : MonoBehaviour
 		float myAlpha = 0f;
 		byte myAlpha2 = 0;
 		byte myAlpha3 = 0;
-		this.gc.audioHandler.Play(this.gc.playerAgent, "RadiationBlast");
+		if (this.gc.audioHandler.newCraig)
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "StatusEffectShift");
+		}
+		else
+		{
+			this.gc.audioHandler.Play(this.gc.playerAgent, "RadiationBlast");
+		}
 		int part2 = 0;
 		do
 		{

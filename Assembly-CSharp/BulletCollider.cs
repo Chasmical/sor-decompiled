@@ -59,7 +59,7 @@ public class BulletCollider : MonoBehaviour
 				if (this.myBullet.bulletType == bulletStatus.Fire)
 				{
 					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
-					if (tileData.wallMaterial == wallMaterialType.Wood)
+					if (tileData.wallMaterial == wallMaterialType.Wood || this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
 					{
 						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 					}

@@ -16,6 +16,8 @@ public class UnlockSaveData
 
 	public int totalWins;
 
+	public int totalGamesPlayed;
+
 	public int nuggets;
 
 	public string lastDailyRun;

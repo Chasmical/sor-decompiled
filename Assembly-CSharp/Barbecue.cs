@@ -170,6 +170,10 @@ public class Barbecue : ObjectReal
 		invItem2.invItemCount = invItemCount;
 		this.interactingAgent.inventory.AddItem(invItem2);
 		invItem2.ShowPickingUpText(this.interactingAgent);
+		if (this.gc.audioHandler.newCraig)
+		{
+			this.gc.audioHandler.Play(this, "Grill");
+		}
 	}
 
 	public void CreateFireParticles()

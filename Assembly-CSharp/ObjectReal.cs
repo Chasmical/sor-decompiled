@@ -959,7 +959,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (agent.gc.serverPlayer)
 		{
-			if (!agent.objectMultExtraVars.superSpecialAbility)
+			if (!agent.objectMultExtraVars.superSpecialAbility && !agent.statusEffects.hasTrait("HackingMakesNoSound"))
 			{
 				base.StartCoroutine(this.HackOwnCheck());
 				if (agent.gc.percentChance(50))
@@ -2496,7 +2496,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void HackObject(Agent agent)
 	{
-		if (agent.agentName == "Hacker" && agent.objectMultExtraVars.superSpecialAbility)
+		if (agent.agentName == "Hacker" && (agent.objectMultExtraVars.superSpecialAbility || agent.statusEffects.hasTrait("HackImmediate")))
 		{
 			base.ShowObjectButtons();
 		}

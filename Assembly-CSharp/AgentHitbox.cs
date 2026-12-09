@@ -3188,7 +3188,7 @@ public class AgentHitbox : MonoBehaviour
 						}
 					}
 				}
-				else if (this.agent.statusEffects.hasStatusEffect("InvisibleLimited") && !this.agent.objectMultExtraVars.superSpecialAbility)
+				else if (this.agent.statusEffects.hasStatusEffect("InvisibleLimited") && !this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("BumpsDontEndCamouflage"))
 				{
 					relStatus relCode = this.agent.relationships.GetRelCode(agent);
 					if (!agent.dead && !agent.disappeared && !agent.sleeping && !agent.ghost && !agent.hologram && agent.isPlayer == 0 && !this.agent.melee.attackAnimPlaying && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Friendly && relCode != relStatus.Submissive && !agent.hasEmployer)

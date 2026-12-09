@@ -318,7 +318,7 @@ public class Computer : ObjectReal
 			this.buttons.Add("InstallMalware");
 		}
 		this.buttons.Add("ReadEmail");
-		if (this.interactingAgent.interactionHelper.interactingFar && this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+		if (this.interactingAgent.interactionHelper.interactingFar && this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
 		}
@@ -710,6 +710,10 @@ public class Computer : ObjectReal
 		{
 			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
 			this.gc.quests.AddBigQuestPoints(causerAgent, "InstallMalware");
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "InstallMalware");
+			}
 			bool flag = false;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
@@ -750,6 +754,10 @@ public class Computer : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.NetworkelectionHacked = true;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].ChangeMainElectionScore(2);
+			}
 		}
 		else
 		{
@@ -774,9 +782,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map55 == null)
+			if (Computer.<>f__switch$map56 == null)
 			{
-				Computer.<>f__switch$map55 = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map56 = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -795,7 +803,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map55.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map56.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

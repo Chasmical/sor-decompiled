@@ -388,6 +388,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdClientUseItem;
 
+	private static int kCmdCmdGiveFollowersHealth;
+
 	private static int kRpcRpcItemFunction;
 
 	private static int kCmdCmdAgentGoHere;
@@ -688,7 +690,11 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcUnlock;
 
+	private static int kRpcRpcUnlockEarly;
+
 	private static int kRpcRpcUnlockAll;
+
+	private static int kRpcRpcUnlockAllEarly;
 
 	private static int kRpcRpcUnlockProgressAll;
 
@@ -701,6 +707,12 @@ public class ObjectMult : NetworkBehaviour
 	private static int kRpcRpcAddToStatBool;
 
 	private static int kCmdCmdAddBigQuestPoints;
+
+	private static int kRpcRpcChangeElectionPoints;
+
+	private static int kRpcRpcChangeMainElectionScore;
+
+	private static int kRpcRpcGiveMissionElectionBonus;
 
 	private static int kRpcRpcLevelFeelingEvent;
 
@@ -797,6 +809,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kTargetRpcTargetSetNewCharacterEveryLevel;
 
 	private static int kCmdCmdStartWithFollowers;
+
+	private static int kCmdCmdStartWithFollowers2;
 
 	private static int kCmdCmdRetrieveSyringes;
 
@@ -2044,7 +2058,7 @@ public class ObjectMult : NetworkBehaviour
 							array7[j] = myObject.counterAgent.agentInvDatabase.InvItemList[j].invItemCount;
 						}
 					}
-					if (myObject.counterAgent.specialInvDatabase != null)
+					if (myObject.counterAgent.specialInvDatabase != null && myObject.counterAgent.hasSpecialInvDatabase)
 					{
 						flag = true;
 						array = new string[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
@@ -2077,7 +2091,7 @@ public class ObjectMult : NetworkBehaviour
 						array7[l] = agent.agentInvDatabase.InvItemList[l].invItemCount;
 					}
 				}
-				if (agent.specialInvDatabase != null)
+				if (agent.specialInvDatabase != null && agent.hasSpecialInvDatabase)
 				{
 					flag = true;
 					array = new string[agent.specialInvDatabase.npcInvSlots];
@@ -3051,7 +3065,7 @@ public class ObjectMult : NetworkBehaviour
 			case "Bloodlust2":
 				if (this.agent.localPlayer)
 				{
-					this.agent.statusEffects.ActivateBloodlust(8);
+					this.agent.statusEffects.ActivateBloodlust(15);
 				}
 				break;
 			case "ZombieSwitch":
@@ -3089,6 +3103,12 @@ public class ObjectMult : NetworkBehaviour
 			invItem.SetupDetails(false);
 		}
 		invItem.itemFunctions.UseItem(invItem, this.agent);
+	}
+
+	[Command]
+	public void CmdGiveFollowersHealth(int healthNum)
+	{
+		this.agent.inventory.fist.itemFunctions.GiveFollowersHealth(this.agent, healthNum);
 	}
 
 	[ClientRpc]
@@ -6121,6 +6141,11 @@ public class ObjectMult : NetworkBehaviour
 		this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
 		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
 		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
+		if (this.gc.audioHandler.newCraig)
+		{
+			this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
+			this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
+		}
 	}
 
 	[ClientRpc]
@@ -6136,6 +6161,11 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
 			this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
 			this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
+				this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
+			}
 			this.agent.agentHitboxScript.shadowGO.SetActive(false);
 			if (this.agent.lightReal != null)
 			{
@@ -7509,6 +7539,11 @@ public class ObjectMult : NetworkBehaviour
 
 	public void SetRel(Agent otherAgent, string newRel)
 	{
+		this.SetRel(otherAgent, newRel, false);
+	}
+
+	public void SetRel(Agent otherAgent, string newRel, bool mustSendToClient)
+	{
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.agent.isDummy)
 		{
 			if (!this.gc.loadComplete)
@@ -7531,7 +7566,7 @@ public class ObjectMult : NetworkBehaviour
 					}
 				}
 			}
-			if (newRel != this.agent.relationships.GetRel(otherAgent))
+			if (newRel != this.agent.relationships.GetRel(otherAgent) || mustSendToClient)
 			{
 				int num = 0;
 				switch (newRel)
@@ -9109,11 +9144,30 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
+	public void RpcUnlockEarly(string unlockName, string unlockType)
+	{
+		if (!this.gc.serverPlayer && this.agent == this.gc.playerAgent)
+		{
+			Debug.Log(string.Concat(new object[] { "DO UNLOCK: ", this.agent, " - ", unlockName, " - ", unlockType }));
+			this.gc.unlocks.DoUnlockEarly(unlockName, unlockType);
+		}
+	}
+
+	[ClientRpc]
 	public void RpcUnlockAll(string unlockName, string unlockType)
 	{
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.unlocks.DoUnlock(unlockName, unlockType);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcUnlockAllEarly(string unlockName, string unlockType)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.unlocks.DoUnlockEarly(unlockName, unlockType);
 		}
 	}
 
@@ -9170,6 +9224,39 @@ public class ObjectMult : NetworkBehaviour
 	public void CmdAddBigQuestPoints(string pointsType)
 	{
 		this.gc.quests.AddBigQuestPoints(this.agent, pointsType);
+	}
+
+	[ClientRpc]
+	public void RpcChangeElectionPoints(NetworkInstanceId myAgentID)
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				component.SetChangeElectionPoints(this.agent);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcChangeMainElectionScore(int numPoints)
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.agent.ChangeMainElectionScore(numPoints);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcGiveMissionElectionBonus()
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.agent.missionElectionBonus = true;
+			Debug.LogError("BONUS " + this.agent);
+		}
 	}
 
 	public void LevelFeelingEvent(int eventNum)
@@ -10390,10 +10477,39 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	public void StartWithFollowers2()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				for (int i = 0; i < 2; i++)
+				{
+					Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.96f, true, false), this.agent, this.agent.agentName, string.Empty, this.agent);
+					agent.agentInteractions.HireUnofficially(agent, this.agent);
+					agent.canGoBetweenLevels = true;
+					agent.inventory.DontPlayPickupSounds(true);
+					agent.inventory.AddRandWeapon();
+					agent.inventory.DontPlayPickupSounds(false);
+				}
+			}
+			else
+			{
+				this.CallCmdStartWithFollowers2();
+			}
+		}
+	}
+
 	[Command]
 	public void CmdStartWithFollowers()
 	{
 		this.StartWithFollowers();
+	}
+
+	[Command]
+	public void CmdStartWithFollowers2()
+	{
+		this.StartWithFollowers2();
 	}
 
 	[Command]
@@ -12422,6 +12538,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdClientUseItem((int)reader.ReadPackedUInt32(), reader.ReadString());
 	}
 
+	protected static void InvokeCmdCmdGiveFollowersHealth(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdGiveFollowersHealth called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdGiveFollowersHealth((int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeCmdCmdAgentGoHere(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -13380,6 +13506,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdStartWithFollowers();
+	}
+
+	protected static void InvokeCmdCmdStartWithFollowers2(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStartWithFollowers2 called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStartWithFollowers2();
 	}
 
 	protected static void InvokeCmdCmdRetrieveSyringes(NetworkBehaviour obj, NetworkReader reader)
@@ -14518,6 +14654,27 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)itemNetID);
 		networkWriter.Write(itemName);
 		base.SendCommandInternal(networkWriter, 0, "CmdClientUseItem");
+	}
+
+	public void CallCmdGiveFollowersHealth(int healthNum)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdGiveFollowersHealth called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdGiveFollowersHealth(healthNum);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdGiveFollowersHealth);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)healthNum);
+		base.SendCommandInternal(networkWriter, 0, "CmdGiveFollowersHealth");
 	}
 
 	public void CallCmdAgentGoHere(NetworkInstanceId agentID, Vector2 goPos, string jobType)
@@ -16712,6 +16869,26 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdStartWithFollowers");
 	}
 
+	public void CallCmdStartWithFollowers2()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStartWithFollowers2 called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStartWithFollowers2();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStartWithFollowers2);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStartWithFollowers2");
+	}
+
 	public void CallCmdRetrieveSyringes()
 	{
 		if (!NetworkClient.active)
@@ -17848,6 +18025,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcUnlock(reader.ReadString(), reader.ReadString());
 	}
 
+	protected static void InvokeRpcRpcUnlockEarly(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnlockEarly called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnlockEarly(reader.ReadString(), reader.ReadString());
+	}
+
 	protected static void InvokeRpcRpcUnlockAll(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -17856,6 +18043,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcUnlockAll(reader.ReadString(), reader.ReadString());
+	}
+
+	protected static void InvokeRpcRpcUnlockAllEarly(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUnlockAllEarly called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUnlockAllEarly(reader.ReadString(), reader.ReadString());
 	}
 
 	protected static void InvokeRpcRpcUnlockProgressAll(NetworkBehaviour obj, NetworkReader reader)
@@ -17906,6 +18103,36 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcAddToStatBool(reader.ReadString(), reader.ReadBoolean());
+	}
+
+	protected static void InvokeRpcRpcChangeElectionPoints(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangeElectionPoints called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangeElectionPoints(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcChangeMainElectionScore(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcChangeMainElectionScore called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcChangeMainElectionScore((int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeRpcRpcGiveMissionElectionBonus(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcGiveMissionElectionBonus called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcGiveMissionElectionBonus();
 	}
 
 	protected static void InvokeRpcRpcLevelFeelingEvent(NetworkBehaviour obj, NetworkReader reader)
@@ -20020,6 +20247,23 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcUnlock");
 	}
 
+	public void CallRpcUnlockEarly(string unlockName, string unlockType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnlockEarly called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnlockEarly);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(unlockName);
+		networkWriter.Write(unlockType);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnlockEarly");
+	}
+
 	public void CallRpcUnlockAll(string unlockName, string unlockType)
 	{
 		if (!NetworkServer.active)
@@ -20035,6 +20279,23 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(unlockName);
 		networkWriter.Write(unlockType);
 		this.SendRPCInternal(networkWriter, 0, "RpcUnlockAll");
+	}
+
+	public void CallRpcUnlockAllEarly(string unlockName, string unlockType)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUnlockAllEarly called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUnlockAllEarly);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(unlockName);
+		networkWriter.Write(unlockType);
+		this.SendRPCInternal(networkWriter, 0, "RpcUnlockAllEarly");
 	}
 
 	public void CallRpcUnlockProgressAll(string unlockName, string unlockType)
@@ -20119,6 +20380,53 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(statName);
 		networkWriter.Write(trueFalse);
 		this.SendRPCInternal(networkWriter, 0, "RpcAddToStatBool");
+	}
+
+	public void CallRpcChangeElectionPoints(NetworkInstanceId myAgentID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangeElectionPoints called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangeElectionPoints);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangeElectionPoints");
+	}
+
+	public void CallRpcChangeMainElectionScore(int numPoints)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcChangeMainElectionScore called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcChangeMainElectionScore);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)numPoints);
+		this.SendRPCInternal(networkWriter, 0, "RpcChangeMainElectionScore");
+	}
+
+	public void CallRpcGiveMissionElectionBonus()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcGiveMissionElectionBonus called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcGiveMissionElectionBonus);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcGiveMissionElectionBonus");
 	}
 
 	public void CallRpcLevelFeelingEvent(int eventNum)
@@ -21040,6 +21348,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpecialAbility));
 		ObjectMult.kCmdCmdClientUseItem = -433486912;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdClientUseItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdClientUseItem));
+		ObjectMult.kCmdCmdGiveFollowersHealth = 819316625;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGiveFollowersHealth, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGiveFollowersHealth));
 		ObjectMult.kCmdCmdAgentGoHere = 6473070;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentGoHere, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentGoHere));
 		ObjectMult.kCmdCmdAgentAttack = -159377730;
@@ -21232,6 +21542,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdExitLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdExitLevel));
 		ObjectMult.kCmdCmdStartWithFollowers = -1263946116;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowers, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowers));
+		ObjectMult.kCmdCmdStartWithFollowers2 = -527623882;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowers2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowers2));
 		ObjectMult.kCmdCmdRetrieveSyringes = -388534609;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveSyringes, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveSyringes));
 		ObjectMult.kCmdCmdOpenQuestSheet = -857618218;
@@ -21442,8 +21754,12 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCreateBigQuestMarker, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCreateBigQuestMarker));
 		ObjectMult.kRpcRpcUnlock = 1413288681;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlock, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlock));
+		ObjectMult.kRpcRpcUnlockEarly = 313622010;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlockEarly, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlockEarly));
 		ObjectMult.kRpcRpcUnlockAll = -281241096;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlockAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlockAll));
+		ObjectMult.kRpcRpcUnlockAllEarly = -152631221;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlockAllEarly, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlockAllEarly));
 		ObjectMult.kRpcRpcUnlockProgressAll = -1194439285;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlockProgressAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlockProgressAll));
 		ObjectMult.kRpcRpcAddNuggets = 633764001;
@@ -21454,6 +21770,12 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddToStatInt, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddToStatInt));
 		ObjectMult.kRpcRpcAddToStatBool = -1096856779;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddToStatBool, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddToStatBool));
+		ObjectMult.kRpcRpcChangeElectionPoints = 1540210961;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeElectionPoints, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeElectionPoints));
+		ObjectMult.kRpcRpcChangeMainElectionScore = -542290453;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcChangeMainElectionScore, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcChangeMainElectionScore));
+		ObjectMult.kRpcRpcGiveMissionElectionBonus = 429897328;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcGiveMissionElectionBonus, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcGiveMissionElectionBonus));
 		ObjectMult.kRpcRpcLevelFeelingEvent = -103631779;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcLevelFeelingEvent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcLevelFeelingEvent));
 		ObjectMult.kRpcRpcSpawnBombFalling = -1532510097;

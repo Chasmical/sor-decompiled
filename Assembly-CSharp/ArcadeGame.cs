@@ -73,7 +73,7 @@ public class ArcadeGame : ObjectReal
 		{
 			this.buttons.Add("IncreaseVolume");
 		}
-		if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+		if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
 		}

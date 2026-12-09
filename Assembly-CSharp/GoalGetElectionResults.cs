@@ -95,6 +95,7 @@ public class GoalGetElectionResults : Goal
 						this.agent.SetFollowing(this.agent.assignedEventTrigger.triggerAgent);
 						this.agent.isMayor = false;
 						this.agent.SayDialogue("LostElection");
+						this.agent.assignedEventTrigger.triggerAgent.skillPoints.AddPoints("WonElectionPoints");
 						for (int j = 0; j < this.agent.gc.agentList.Count; j++)
 						{
 							Agent agent2 = this.agent.gc.agentList[j];
@@ -136,10 +137,18 @@ public class GoalGetElectionResults : Goal
 						if (this.announcingWinnerTime >= 15f)
 						{
 							this.announcingWinnerTime = 0f;
-							if (this.gc.percentChance(this.agent.agentInteractions.GetElectionPercentage(this.agent.assignedEventTrigger2.triggerAgent)))
+							if (this.agent.assignedEventTrigger2.triggerBool)
 							{
 								this.agent.SayDialogue("PlayerWonElection");
 								this.agent.assignedEventTrigger2.NetworktriggerState = "ElectionWinnerAnnouncedPlayer";
+								if (this.agent.assignedEventTrigger2.triggerAgent.localPlayer)
+								{
+									this.gc.unlocks.DoUnlock("WinElection", "Extra");
+								}
+								else
+								{
+									this.agent.assignedEventTrigger2.triggerAgent.objectMult.CallRpcUnlock("WinElection", "Extra");
+								}
 							}
 							else
 							{

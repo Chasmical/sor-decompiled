@@ -13,12 +13,12 @@ public class Sign : ObjectReal
 		this.dontSpawn = true;
 		if (this.gc.challenges.Contains("QuickGame"))
 		{
-			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.levelTheme == 4) || (this.gc.sessionDataBig.curLevel == 11 && this.gc.levelTheme == 5))
+			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.levelTheme == 4) || this.gc.levelTheme == 5)
 			{
 				this.dontSpawn = false;
 			}
 		}
-		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.levelTheme == 4) || (this.gc.sessionDataBig.curLevel == 16 && this.gc.levelTheme == 5))
+		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.levelTheme == 4) || this.gc.levelTheme == 5)
 		{
 			this.dontSpawn = false;
 		}
@@ -75,7 +75,20 @@ public class Sign : ObjectReal
 		bool flag = this.gc.challenges.Contains("QuickGame");
 		if (this.signLocation == 0)
 		{
-			if (this.gc.sessionDataBig.curLevelEndless == 1)
+			if (this.gc.levelTheme == 5)
+			{
+				text = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("Sign_MayorOffice1", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_MayorOffice2", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_MayorOffice3", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_MayorOffice4", "Dialogue")
+				});
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 1)
 			{
 				if (!this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 				{
@@ -129,19 +142,6 @@ public class Sign : ObjectReal
 					this.gc.nameDB.GetName("Sign_Uptown3", "Dialogue"),
 					"\n\n",
 					this.gc.nameDB.GetName("Sign_Uptown4", "Dialogue")
-				});
-			}
-			else if ((!flag && this.gc.sessionDataBig.curLevel == 16) || (flag && this.gc.sessionDataBig.curLevel == 11))
-			{
-				text = string.Concat(new string[]
-				{
-					this.gc.nameDB.GetName("Sign_MayorOffice", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("Sign_MayorOffice2", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("Sign_MayorOffice3", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("Sign_MayorOffice4", "Dialogue")
 				});
 			}
 		}

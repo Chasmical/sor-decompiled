@@ -797,6 +797,13 @@ public class SaveGame : MonoBehaviour
 					saveGameData.scary = this.gc.sessionData.scary;
 					try
 					{
+						saveGameData.scary2 = this.gc.sessionData.scary2;
+					}
+					catch
+					{
+					}
+					try
+					{
 						saveGameData.feelingLucky = this.gc.sessionData.feelingLucky;
 						saveGameData.feelingUnlucky = this.gc.sessionData.feelingUnlucky;
 					}
@@ -918,6 +925,20 @@ public class SaveGame : MonoBehaviour
 					}
 					saveGameData.skillPoints = this.gc.sessionData.skillPoints;
 					saveGameData.skillLevel = this.gc.sessionData.skillLevel;
+					try
+					{
+						saveGameData.electionScore = this.gc.sessionData.electionScore;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.electionBribedMob = this.gc.sessionData.electionBribedMob;
+					}
+					catch
+					{
+					}
 					saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
 					saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
 					saveGameData.bigQuest = this.gc.sessionData.bigQuest;
@@ -1142,6 +1163,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.scary = saveGameData.scary;
 				try
 				{
+					this.gc.sessionData.scary2 = saveGameData.scary2;
+				}
+				catch
+				{
+				}
+				try
+				{
 					this.gc.sessionData.feelingLucky = saveGameData.feelingLucky;
 					this.gc.sessionData.feelingUnlucky = saveGameData.feelingUnlucky;
 				}
@@ -1263,6 +1291,20 @@ public class SaveGame : MonoBehaviour
 				}
 				this.gc.sessionData.skillPoints = saveGameData.skillPoints;
 				this.gc.sessionData.skillLevel = saveGameData.skillLevel;
+				try
+				{
+					this.gc.sessionData.electionScore = saveGameData.electionScore;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.electionBribedMob = saveGameData.electionBribedMob;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
 				this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
 				this.gc.sessionData.bigQuest = saveGameData.bigQuest;
@@ -1466,6 +1508,13 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.scary[playerColor] = saveGameData.scary[loadedPlayerColor];
 					try
 					{
+						this.gc.sessionData.scary2[playerColor] = saveGameData.scary2[loadedPlayerColor];
+					}
+					catch
+					{
+					}
+					try
+					{
 						this.gc.sessionData.feelingLucky[playerColor] = saveGameData.feelingLucky[loadedPlayerColor];
 						this.gc.sessionData.feelingUnlucky[playerColor] = saveGameData.feelingUnlucky[loadedPlayerColor];
 					}
@@ -1579,6 +1628,20 @@ public class SaveGame : MonoBehaviour
 					}
 					this.gc.sessionData.skillPoints = saveGameData.skillPoints;
 					this.gc.sessionData.skillLevel = saveGameData.skillLevel;
+					try
+					{
+						this.gc.sessionData.electionScore = saveGameData.electionScore;
+					}
+					catch
+					{
+					}
+					try
+					{
+						this.gc.sessionData.electionBribedMob = saveGameData.electionBribedMob;
+					}
+					catch
+					{
+					}
 					this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
 					this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
 					this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;

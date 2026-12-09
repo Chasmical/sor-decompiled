@@ -825,6 +825,10 @@ public class BrainUpdate : MonoBehaviour
 							this.agent.relationships.SetRelHate(this.agent.slaveOwners[0], 5);
 							this.agent.inventory.UnequipArmorHead();
 						}
+						else if (this.agent.slaveOwners[0].statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
+						{
+							this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Big", true);
+						}
 						else
 						{
 							this.gc.spawnerMain.SpawnExplosion(this.agent.slaveOwners[0], this.agent.tr.position, "Normal", true);

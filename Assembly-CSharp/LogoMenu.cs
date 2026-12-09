@@ -73,7 +73,7 @@ public class LogoMenu : MonoBehaviour
 			this.logoBlockerTr.gameObject.SetActive(false);
 			this.finishedAnimation = true;
 			this.mainButtonsCover.raycastTarget = false;
-			if (!this.gc.menuGUI.noTitleMusic)
+			if (!this.gc.menuGUI.noTitleMusic && !this.gc.debugMode)
 			{
 				this.gc.musicPlayer.clip = this.gc.audioHandler.musicTrackRealList[23];
 				this.gc.audioHandler.MusicPlay();
@@ -122,25 +122,14 @@ public class LogoMenu : MonoBehaviour
 			yield return new WaitForSeconds(0.5f);
 			this.gc.musicPlayer.clip = this.gc.audioHandler.musicTrackRealList[23];
 			this.gc.audioHandler.MusicPlay();
-			this.finishedAnimation = true;
-			this.mainButtonsCover.raycastTarget = false;
-			this.gc.SetCursorVisible(true);
-			this.gc.hideCursor = false;
-			base.StartCoroutine(this.MoveMainMenu());
-			base.StartCoroutine(this.MoveCredits());
-			base.StartCoroutine(this.MoveTinyBuildLogo());
-			base.StartCoroutine(this.MoveFollowButtons());
-			base.StartCoroutine(this.MoveCopyright());
-			base.StartCoroutine(this.MoveVersionNumber());
-			base.StartCoroutine(this.MoveInstructionText());
-			base.StartCoroutine(this.RevealMainButtons());
-			while (this.tr.localPosition.y < 359f)
+			if (this.gc.consoleVersion)
 			{
-				float newPos = Mathf.Lerp(this.tr.localPosition.y, 284f, 0.2f);
-				this.tr.localPosition = new Vector3(0f, newPos, 0f);
-				yield return null;
+				base.StartCoroutine(this.RevealPressInteract());
 			}
-			this.tr.localPosition = new Vector3(0f, 284f, 0f);
+			else
+			{
+				this.FinishAnimation();
+			}
 			yield return new WaitForSeconds(1f);
 		}
 		yield break;
@@ -234,6 +223,56 @@ public class LogoMenu : MonoBehaviour
 			yield return null;
 		}
 		this.mainButtonsCover.color = new Color32(0, 0, 0, 0);
+		yield break;
+	}
+
+	public IEnumerator RevealPressInteract()
+	{
+		CanvasGroup myCanvasGroup = this.gc.menuGUI.pressInteractConsole.GetComponent<CanvasGroup>();
+		this.gc.menuGUI.pressInteractConsole.SetActive(true);
+		myCanvasGroup.alpha = 0f;
+		while (myCanvasGroup.alpha < 1f)
+		{
+			myCanvasGroup.alpha += 2f * Time.unscaledDeltaTime;
+			yield return null;
+		}
+		myCanvasGroup.alpha = 1f;
+		yield break;
+	}
+
+	public void FinishAnimationConsole()
+	{
+		this.gc.menuGUI.pressInteractConsole.SetActive(false);
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.FinishAnimation();
+	}
+
+	public void FinishAnimation()
+	{
+		base.StartCoroutine(this.FinishAnimation2());
+	}
+
+	private IEnumerator FinishAnimation2()
+	{
+		this.finishedAnimation = true;
+		this.mainButtonsCover.raycastTarget = false;
+		this.gc.SetCursorVisible(true);
+		this.gc.hideCursor = false;
+		base.StartCoroutine(this.MoveMainMenu());
+		base.StartCoroutine(this.MoveCredits());
+		base.StartCoroutine(this.MoveTinyBuildLogo());
+		base.StartCoroutine(this.MoveFollowButtons());
+		base.StartCoroutine(this.MoveCopyright());
+		base.StartCoroutine(this.MoveVersionNumber());
+		base.StartCoroutine(this.MoveInstructionText());
+		base.StartCoroutine(this.RevealMainButtons());
+		while (this.tr.localPosition.y < 359f)
+		{
+			float newPos = Mathf.Lerp(this.tr.localPosition.y, 284f, 0.2f);
+			this.tr.localPosition = new Vector3(0f, newPos, 0f);
+			yield return null;
+		}
+		this.tr.localPosition = new Vector3(0f, 284f, 0f);
 		yield break;
 	}
 }

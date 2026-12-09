@@ -15,7 +15,6 @@ public class Fountain : ObjectReal
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.chestMoneyTier = 1;
-		this.chestReal = true;
 		base.NetworkfireProof = true;
 		this.lightAlpha = 64;
 	}

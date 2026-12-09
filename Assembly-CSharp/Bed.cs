@@ -23,6 +23,7 @@ public class Bed : ObjectReal
 		}
 		this.hasUpdate = true;
 		this.breakForAthleteQuest = true;
+		this.noInterest = false;
 	}
 
 	public override void RevertAllVars()
@@ -56,6 +57,8 @@ public class Bed : ObjectReal
 	{
 		this.sleeperAgent = myAgent;
 		this.hasSleeperAgent = true;
+		this.noInterest = true;
+		base.RemoveAgentInterests();
 	}
 
 	public override void Interact(Agent agent)

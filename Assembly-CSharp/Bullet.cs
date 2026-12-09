@@ -55,6 +55,8 @@ public class Bullet : PlayfieldObject
 
 	public bool didSetParticleStoppingPoint;
 
+	public bool streamBullet;
+
 	private bool exploding;
 
 	private string substance;
@@ -943,7 +945,7 @@ public class Bullet : PlayfieldObject
 
 	public void BulletHitEffect(GameObject hitObject)
 	{
-		if (!this.fakeDestroyed && (hitObject.CompareTag("ObjectRealSprite") || hitObject.CompareTag("Wall")))
+		if (!this.fakeDestroyed && (hitObject.CompareTag("ObjectRealSprite") || hitObject.CompareTag("Wall") || hitObject.CompareTag("MeleeHitbox") || hitObject.CompareTag("BulletHitbox")))
 		{
 			ObjectReal objectReal = null;
 			if (hitObject.CompareTag("ObjectRealSprite"))

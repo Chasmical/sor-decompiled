@@ -589,6 +589,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (myAgent.copBotAccosting != this.agent.agentID || this.agent.doingMugging == -1)
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "HighVolume");
+			if (!this.gc.cinematic && this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(myAgent, "CopBotDetect");
+			}
 			myAgent.copBotAccosting = this.agent.agentID;
 			this.agent.doingMugging = myAgent.agentID;
 			this.countdownToNoise = 1f;

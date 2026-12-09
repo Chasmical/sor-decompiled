@@ -33,6 +33,8 @@ public class Explosion : PlayfieldObject
 
 	public bool initialHitSteel;
 
+	public bool initialHitGlass;
+
 	public bool immediateHit;
 
 	public bool mustHitOnServer;
@@ -40,6 +42,8 @@ public class Explosion : PlayfieldObject
 	public bool mustSpawnOnClients;
 
 	public bool playedSound;
+
+	public bool destroySteel;
 
 	public PlayfieldObject realSource;
 
@@ -74,6 +78,7 @@ public class Explosion : PlayfieldObject
 		this.spawnedNoise = false;
 		this.initialBreak = false;
 		this.initialHitSteel = false;
+		this.initialHitGlass = false;
 		this.circleCollider2D = base.GetComponent<CircleCollider2D>();
 		this.immediateHit = false;
 		this.mustHitOnServer = false;
@@ -81,6 +86,7 @@ public class Explosion : PlayfieldObject
 		this.mustSpawnOnClients = false;
 		this.playedSound = false;
 		this.realSource = null;
+		this.destroySteel = false;
 	}
 
 	private void OnDisable()
@@ -111,6 +117,10 @@ public class Explosion : PlayfieldObject
 			this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
 			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
 			this.gc.FreezeFrames(1);
+			if (this.agent != null && this.agent.statusEffects.hasTrait("ExplosionsBreakEverything"))
+			{
+				this.destroySteel = true;
+			}
 			break;
 		case "Big":
 		{
@@ -144,6 +154,10 @@ public class Explosion : PlayfieldObject
 				this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.5f, 0.8f));
 			}
 			this.gc.FreezeFrames(2);
+			if (this.agent != null && this.agent.statusEffects.hasTrait("ExplosionsBreakEverything"))
+			{
+				this.destroySteel = true;
+			}
 			break;
 		}
 		case "Huge":
@@ -171,6 +185,7 @@ public class Explosion : PlayfieldObject
 				this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.8f));
 			}
 			this.gc.FreezeFrames(2);
+			this.destroySteel = true;
 			break;
 		}
 		case "Ridiculous":
@@ -328,7 +343,26 @@ public class Explosion : PlayfieldObject
 		}
 		else if (this.initialBreak && (this.explosionType != "Normal" || !this.playedSound))
 		{
-			if (this.explosionType == "Big")
+			if (this.initialHitGlass && this.gc.audioHandler.newCraig)
+			{
+				if (this.explosionType == "Big")
+				{
+					this.gc.audioHandler.Play(this, "ExplodeBreakWallGlassBig");
+				}
+				else if (this.explosionType == "Huge")
+				{
+					this.gc.audioHandler.Play(this, "ExplodeBreakWallGlassHuge");
+				}
+				else if (this.explosionType == "Ridiculous")
+				{
+					this.gc.audioHandler.Play(this, "ExplodeBreakWallGlassRidiculous");
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this, "ExplodeBreakWallGlass");
+				}
+			}
+			else if (this.explosionType == "Big")
 			{
 				this.gc.audioHandler.Play(this, "ExplodeBreakWallBig");
 			}
@@ -345,7 +379,7 @@ public class Explosion : PlayfieldObject
 				this.gc.audioHandler.Play(this, "ExplodeBreakWall");
 			}
 		}
-		else if (this.initialHitSteel && !this.initialBreak)
+		else if (this.initialHitSteel && !this.initialBreak && !this.destroySteel)
 		{
 			if (this.explosionType == "Big")
 			{
@@ -364,7 +398,7 @@ public class Explosion : PlayfieldObject
 				this.gc.audioHandler.Play(this, "ExplodeHitSteel");
 			}
 		}
-		else if (!this.initialBreak && !this.initialHitSteel)
+		else if (!this.initialBreak)
 		{
 			if (this.explosionType == "Big")
 			{
@@ -425,7 +459,7 @@ public class Explosion : PlayfieldObject
 		foreach (RaycastHit2D raycastHit2D in array)
 		{
 			bool flag = false;
-			if (this.explosionType == "Huge" && raycastHit2D.collider.name.Contains("Steel"))
+			if (this.destroySteel && raycastHit2D.collider.name.Contains("Steel"))
 			{
 				flag = true;
 			}
@@ -448,7 +482,7 @@ public class Explosion : PlayfieldObject
 				if (component.objectName == "Door")
 				{
 					Door door = (Door)component;
-					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous";
+					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
 				}
 				if (component.objectName == "LockdownWall")
 				{
@@ -525,14 +559,18 @@ public class Explosion : PlayfieldObject
 					{
 						if (hitObject.CompareTag("Wall"))
 						{
-							if (hitObject.name.Contains("Steel") && this.explosionType != "Huge")
+							if (hitObject.name.Contains("Steel") && !this.destroySteel)
 							{
 								this.initialHitSteel = true;
+							}
+							else if (hitObject.name.Contains("Glass"))
+							{
+								this.initialHitGlass = true;
 							}
 							else
 							{
 								bool flag3 = this.HasLOSExplosion(hitObject);
-								if ((!hitObject.name.Contains("Steel") || !(this.explosionType != "Huge")) && flag3)
+								if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag3)
 								{
 									this.initialBreak = true;
 								}
@@ -706,7 +744,7 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost && !this.gc.cinematic)
+				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser")))
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{
@@ -829,13 +867,17 @@ public class Explosion : PlayfieldObject
 			else if (hitObject.CompareTag("Wall"))
 			{
 				bool flag4 = this.HasLOSExplosion(hitObject);
-				if (hitObject.name.Contains("Steel") && this.explosionType != "Huge")
+				if (hitObject.name.Contains("Steel") && !this.destroySteel)
 				{
 					this.initialHitSteel = true;
 				}
-				else if ((!hitObject.name.Contains("Steel") || !(this.explosionType != "Huge")) && flag4)
+				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag4)
 				{
 					this.initialBreak = true;
+					if (hitObject.name.Contains("Glass"))
+					{
+						this.initialHitGlass = true;
+					}
 				}
 				if (this.agent != null && !this.gc.serverPlayer && !this.agent.localPlayer && !this.mustHitOnServer)
 				{
@@ -844,12 +886,16 @@ public class Explosion : PlayfieldObject
 				}
 				if (this.damage > 0)
 				{
-					if (hitObject.name.Contains("Steel") && this.explosionType != "Huge")
+					if (hitObject.name.Contains("Steel") && !this.destroySteel)
 					{
 						this.initialHitSteel = true;
 					}
-					else if ((!hitObject.name.Contains("Steel") || !(this.explosionType != "Huge")) && flag4)
+					else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag4)
 					{
+						if (hitObject.name.Contains("Glass"))
+						{
+							this.initialHitGlass = true;
+						}
 						this.initialBreak = true;
 						Door.freerAgent = this.agent;
 						if (!this.mustSpawnOnClients)
@@ -862,10 +908,17 @@ public class Explosion : PlayfieldObject
 						}
 						if (this.explosionType == "Normal")
 						{
-							this.gc.audioHandler.Play(this, "WallDestroy");
-							if (hitObject.name.Contains("Glass"))
+							if (this.gc.audioHandler.newCraig)
 							{
-								this.gc.audioHandler.Play(this, "WindowDamage");
+								this.gc.audioHandler.Play(this, "WallDestroyGlass");
+							}
+							else
+							{
+								this.gc.audioHandler.Play(this, "WallDestroy");
+								if (hitObject.name.Contains("Glass"))
+								{
+									this.gc.audioHandler.Play(this, "WindowDamage");
+								}
 							}
 							this.playedSound = true;
 						}

@@ -131,7 +131,6 @@ public class AirConditioner : ObjectReal
 	{
 		this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
 		this.CreateGas(this.operatingItem);
-		this.gc.OwnCheck(this.operatingAgent, this.go, "Normal", 0);
 		this.operatingAgent.skillPoints.AddPoints("PoisonAirPoints");
 		base.StopInteraction();
 	}

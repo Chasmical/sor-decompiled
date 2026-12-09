@@ -15,6 +15,13 @@ public class EventTriggerFloor : ObjectReal
 	[SyncVar]
 	public int triggerCount;
 
+	[SyncVar]
+	public bool triggerBool;
+
+	[SyncVar]
+	public int triggerInt;
+
+	[SyncVar]
 	public string triggerType;
 
 	public Agent triggerAgent;
@@ -53,7 +60,9 @@ public class EventTriggerFloor : ObjectReal
 		this.agentsOnEventTrigger = new List<Agent>();
 		this.NetworktriggerState = string.Empty;
 		this.NetworktriggerCount = 0;
-		this.triggerType = string.Empty;
+		this.NetworktriggerBool = false;
+		this.NetworktriggerInt = 0;
+		this.NetworktriggerType = string.Empty;
 		this.triggerAgent = null;
 		this.canEnter = false;
 		this.canExit = false;
@@ -77,7 +86,7 @@ public class EventTriggerFloor : ObjectReal
 		base.Start();
 		if (this.startingChunkRealDescription == "Arena")
 		{
-			this.triggerType = "ArenaEnter";
+			this.NetworktriggerType = "ArenaEnter";
 			if (!this.gc.serverPlayer)
 			{
 				base.StartCoroutine(this.SetArenaWallsInitialState());
@@ -85,34 +94,34 @@ public class EventTriggerFloor : ObjectReal
 		}
 		else if (this.startingChunkRealDescription == "DeportationCenter")
 		{
-			this.triggerType = "DeportationCenter";
+			this.NetworktriggerType = "DeportationCenter";
 		}
 		else if (this.startingChunkRealDescription == "ConfiscationCenter")
 		{
-			this.triggerType = "ConfiscationCenter";
+			this.NetworktriggerType = "ConfiscationCenter";
 			base.MinimapDisplay();
 		}
 		else if (this.startingChunkRealDescription == "DanceClub")
 		{
-			this.triggerType = "MayorDancePosition";
+			this.NetworktriggerType = "MayorDancePosition";
 		}
 		else if (this.startingChunkRealDescription == "Bathhouse")
 		{
-			this.triggerType = "MayorSwimPosition";
+			this.NetworktriggerType = "MayorSwimPosition";
 		}
 		else if (this.startingChunkRealDescription == "MayorOffice")
 		{
-			this.triggerType = "MayorOfficePosition";
+			this.NetworktriggerType = "MayorOfficePosition";
 		}
-		else if (this.startingChunkRealDescription == "PodiumPark")
+		else if (this.startingChunkRealDescription == "PodiumPark" && this.gc.serverPlayer)
 		{
 			if (this.extraVar == 0)
 			{
-				this.triggerType = "MayorElectionResultsPosition";
+				this.NetworktriggerType = "MayorElectionResultsPosition";
 			}
 			else if (this.extraVar == 1)
 			{
-				this.triggerType = "ClerkElectionResultsPosition";
+				this.NetworktriggerType = "ClerkElectionResultsPosition";
 			}
 		}
 	}
@@ -350,6 +359,10 @@ public class EventTriggerFloor : ObjectReal
 				{
 					this.gc.unlocks.DoUnlockEarly("WinArenaFight", "Extra");
 				}
+				else if (this.gc.multiplayerMode)
+				{
+					agent5.objectMult.CallRpcUnlockEarly("WinArenaFight", "Extra");
+				}
 			}
 		}
 		else if (playerTeamList.Count > 1 || this.wallsBroken)
@@ -475,6 +488,45 @@ public class EventTriggerFloor : ObjectReal
 		}
 	}
 
+	public bool NetworktriggerBool
+	{
+		get
+		{
+			return this.triggerBool;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.triggerBool, 4194304U);
+		}
+	}
+
+	public int NetworktriggerInt
+	{
+		get
+		{
+			return this.triggerInt;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.triggerInt, 8388608U);
+		}
+	}
+
+	public string NetworktriggerType
+	{
+		get
+		{
+			return this.triggerType;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.triggerType, 16777216U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
@@ -482,6 +534,9 @@ public class EventTriggerFloor : ObjectReal
 		{
 			writer.Write(this.triggerState);
 			writer.WritePackedUInt32((uint)this.triggerCount);
+			writer.Write(this.triggerBool);
+			writer.WritePackedUInt32((uint)this.triggerInt);
+			writer.Write(this.triggerType);
 			return true;
 		}
 		bool flag2 = false;
@@ -503,6 +558,33 @@ public class EventTriggerFloor : ObjectReal
 			}
 			writer.WritePackedUInt32((uint)this.triggerCount);
 		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.triggerBool);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.triggerInt);
+		}
+		if ((base.syncVarDirtyBits & 16777216U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.triggerType);
+		}
 		if (!flag2)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -517,6 +599,9 @@ public class EventTriggerFloor : ObjectReal
 		{
 			this.triggerState = reader.ReadString();
 			this.triggerCount = (int)reader.ReadPackedUInt32();
+			this.triggerBool = reader.ReadBoolean();
+			this.triggerInt = (int)reader.ReadPackedUInt32();
+			this.triggerType = reader.ReadString();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -527,6 +612,18 @@ public class EventTriggerFloor : ObjectReal
 		if ((num & 2097152) != 0)
 		{
 			this.triggerCount = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.triggerBool = reader.ReadBoolean();
+		}
+		if ((num & 8388608) != 0)
+		{
+			this.triggerInt = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 16777216) != 0)
+		{
+			this.triggerType = reader.ReadString();
 		}
 	}
 }

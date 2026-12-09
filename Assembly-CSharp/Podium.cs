@@ -63,8 +63,13 @@ public class Podium : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		this.buttons.Add("MakeSpeech");
-		if (!true)
+		bool flag = false;
+		if (this.interactingAgent.inventory.equippedArmorHead != null && this.interactingAgent.inventory.equippedArmorHead.invItemName == "MayorHat")
+		{
+			this.buttons.Add("MakeSpeech");
+			flag = true;
+		}
+		if (!flag)
 		{
 			this.interactingAgent.SayDialogue("CantMakeSpeech");
 		}

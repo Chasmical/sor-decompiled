@@ -750,7 +750,7 @@ public class Door : ObjectReal
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
-				if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 				{
 					this.buttons.Add("HackExplode");
 					this.buttonsExtra.Add(string.Empty);
@@ -856,9 +856,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map58 == null)
+			if (Door.<>f__switch$map59 == null)
 			{
-				Door.<>f__switch$map58 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map59 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -874,7 +874,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map58.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map59.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -1978,7 +1978,15 @@ public class Door : ObjectReal
 				}
 				else
 				{
-					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+					bool flag = true;
+					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
+					{
+						flag = false;
+					}
+					if (flag)
+					{
+						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+					}
 					this.Unlock();
 					this.OpenDoor(this.operatingAgent);
 					this.operatingAgent.skillPoints.AddPoints("LockpickPoints");

@@ -107,6 +107,10 @@ public class Toilet : ObjectReal
 			}
 		}
 		while (flag && num < 100);
+		if (this.gc.audioHandler.newCraig)
+		{
+			this.gc.audioHandler.Play(this, "ToiletPurge");
+		}
 		base.StopInteraction();
 	}
 
@@ -201,6 +205,10 @@ public class Toilet : ObjectReal
 				{
 					zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y + 0.32f, objectReal3.tr.position.z);
 				}
+			}
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this, "ToiletTeleport");
 			}
 			this.interactingAgent.Teleport(zero);
 		}

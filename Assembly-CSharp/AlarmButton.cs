@@ -115,7 +115,7 @@ public class AlarmButton : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("AllAccessAlarmButton");
-			if (this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if ((this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility) || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -221,7 +221,14 @@ public class AlarmButton : ObjectReal
 				}
 				else
 				{
-					this.gc.audioHandler.Play(this, "ClickButton");
+					if (this.gc.audioHandler.newCraig)
+					{
+						this.gc.audioHandler.Play(this, "AlarmButton");
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this, "ClickButton");
+					}
 					this.SpawnEnforcer(causerAgent, criminal);
 					this.NetworknumSpawns = this.numSpawns + 1;
 					if (this.numSpawns >= 8)
@@ -238,7 +245,14 @@ public class AlarmButton : ObjectReal
 				}
 				if (!this.destroyed || this.destroying)
 				{
-					this.gc.audioHandler.Play(this, "ClickButton");
+					if (this.gc.audioHandler.newCraig)
+					{
+						this.gc.audioHandler.Play(this, "AlarmButton");
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this, "ClickButton");
+					}
 				}
 				if (this.functional)
 				{
@@ -369,6 +383,10 @@ public class AlarmButton : ObjectReal
 					lockdownWall.SetWallUpAnim();
 				}
 			}
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
+			}
 			if (this.gc.serverPlayer)
 			{
 				int prison = this.gc.tileInfo.GetTileData(this.tr.position).prison;
@@ -474,6 +492,10 @@ public class AlarmButton : ObjectReal
 				{
 					lockdownWall.SetWallDownAnim();
 				}
+			}
+			if (this.gc.audioHandler.newCraig)
+			{
+				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallDown");
 			}
 			for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
 			{

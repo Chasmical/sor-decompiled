@@ -71,7 +71,6 @@ public class CreditsList : MonoBehaviour
 			{
 				list.Add(actionElementMap.elementIdentifierName);
 			}
-			this.instructionText.gameObject.SetActive(true);
 			if (firstMapInCategory.GetFirstButtonMapWithAction("InteractK") != null)
 			{
 				this.instructionText1.text = this.gc.menuGUI.FixText(firstMapInCategory.GetFirstButtonMapWithAction("InteractK").elementIdentifierName) + " - " + this.gc.nameDB.GetName("ScrollFaster", "Interface");
@@ -114,7 +113,6 @@ public class CreditsList : MonoBehaviour
 			{
 				Debug.LogError("Failed to load buttons");
 			}
-			this.instructionText.gameObject.SetActive(true);
 			this.instructionText1.text = this.gc.nameDB.GetName("ScrollFaster", "Interface");
 			Vector3 localPosition2 = this.instructionText1.rectTransform.localPosition;
 			this.instructionText1.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
@@ -123,7 +121,79 @@ public class CreditsList : MonoBehaviour
 		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 		{
 		}
-		this.myText.text = "Line\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\nLine\n";
+		this.myText.text = "<color=cyan>- STREETS OF ROGUE -</color>";
+		Text text = this.myText;
+		text.text = text.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>";
+		Text text2 = this.myText;
+		text2.text += "\nMatt Dabrowski";
+		Text text3 = this.myText;
+		text3.text = text3.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>";
+		Text text4 = this.myText;
+		text4.text += "\nCraig Barnes";
+		Text text5 = this.myText;
+		text5.text = text5.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>";
+		Text text6 = this.myText;
+		text6.text += "\nMatthew Weekes";
+		Text text7 = this.myText;
+		text7.text += "\n\n\n<color=lime>- tinyBuild -</color>";
+		Text text8 = this.myText;
+		text8.text = text8.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("CEO", "Interface") + "</color>";
+		Text text9 = this.myText;
+		text9.text += "\nAlex Nichiporchik";
+		Text text10 = this.myText;
+		text10.text = text10.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("COO", "Interface") + "</color>";
+		Text text11 = this.myText;
+		text11.text += "\nLuke Burtis";
+		Text text12 = this.myText;
+		text12.text = text12.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("CTO", "Interface") + "</color>";
+		Text text13 = this.myText;
+		text13.text += "\nJohn Comes";
+		Text text14 = this.myText;
+		text14.text = text14.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("CreativeDirector", "Interface") + "</color>";
+		Text text15 = this.myText;
+		text15.text += "\nTom Brien";
+		Text text16 = this.myText;
+		text16.text = text16.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("PublicRelationsDirector", "Interface") + "</color>";
+		Text text17 = this.myText;
+		text17.text += "\nYulia Vakhrusheva";
+		Text text18 = this.myText;
+		text18.text = text18.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("DirectorOfMarketing", "Interface") + "</color>";
+		Text text19 = this.myText;
+		text19.text += "\nMichael Kuzmin";
+		Text text20 = this.myText;
+		text20.text = text20.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("Producer", "Interface") + "</color>";
+		Text text21 = this.myText;
+		text21.text += "\nKarrie Wnuk";
+		Text text22 = this.myText;
+		text22.text = text22.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("AssistantProducer", "Interface") + "</color>";
+		Text text23 = this.myText;
+		text23.text += "\nChris Lavina";
+		Text text24 = this.myText;
+		text24.text = text24.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("QualityAssurance", "Interface") + "</color>";
+		Text text25 = this.myText;
+		text25.text += "\nDiederik Vastenhout";
+		Text text26 = this.myText;
+		text26.text += "\nFloris Vastenhout";
+		Text text27 = this.myText;
+		text27.text += "\n\n\n<color=lime>- PlayEveryWare -</color>";
+		Text text28 = this.myText;
+		text28.text = text28.text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("ConsoleDevelopment", "Interface") + "</color>";
+		Text text29 = this.myText;
+		text29.text += "\nCallie Hendrix";
+		Text text30 = this.myText;
+		text30.text += "\nConor Maloney";
+		Text text31 = this.myText;
+		text31.text += "\nDominic Laurenti";
+		Text text32 = this.myText;
+		text32.text += "\nEvan Teichgraeber";
+		Text text33 = this.myText;
+		text33.text += "\nRyan Meyer";
+		Text text34 = this.myText;
+		text34.text += "\nThomas O'Connor";
+		Text text35 = this.myText;
+		text35.text = text35.text + "\n\n\n<color=lime>- " + this.gc.nameDB.GetName("SpecialThanks", "Interface") + " -</color>";
+		Text text36 = this.myText;
+		text36.text += "\n\nComing Soon!";
 	}
 
 	public void RollCredits()
@@ -138,11 +208,12 @@ public class CreditsList : MonoBehaviour
 		yield return null;
 		this.creditsCanvasGroup.alpha = 0f;
 		this.rollingCredits = true;
+		RectTransform myRectTransform = this.textTr.GetComponent<RectTransform>();
 		while (this.rollingCredits)
 		{
 			float newY = this.textTr.localPosition.y + this.textSpeed * Time.deltaTime;
 			this.textTr.localPosition = new Vector3(this.textTr.localPosition.x, newY, this.textTr.localPosition.z);
-			if (this.textTr.localPosition.y > -500f && this.gc.ending.endingState > 0)
+			if (myRectTransform.localPosition.y - myRectTransform.sizeDelta.y / 2f > 560f && this.gc.ending.endingState > 0)
 			{
 				this.rollingCredits = false;
 			}
@@ -188,13 +259,13 @@ public class CreditsList : MonoBehaviour
 					this.creditsCanvasGroup.alpha = 1f;
 				}
 			}
-			if (this.gc.playerControl.rewiredPlayer[0].GetButton("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButton("InteractJ"))
+			if (this.gc.playerControl.rewiredPlayer[0].GetButton("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButton("InteractJ") || this.gc.playerControl.rewiredPlayer[0].GetButton("ExtraInfo"))
 			{
-				this.textSpeed = 400f;
+				this.textSpeed = 360f;
 			}
 			else
 			{
-				this.textSpeed = 80f;
+				this.textSpeed = 60f;
 			}
 		}
 		else if (this.gc.mainGUI.openedCreditsList && this.creditsCanvasGroup.alpha > 0f)

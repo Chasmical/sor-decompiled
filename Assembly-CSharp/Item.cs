@@ -363,7 +363,7 @@ public class Item : PlayfieldObject
 					this.gc.OwnCheck(agent, this.go, "Normal", 0);
 				}
 				this.DestroyMe();
-				this.gc.audioHandler.Play(agent, "SelectItem");
+				agent.inventory.PlayPickupSound(agent, this.invItem);
 			}
 		}
 	}
@@ -1210,9 +1210,16 @@ public class Item : PlayfieldObject
 					if (damagerObject != null && damagerObject.CompareTag("Agent"))
 					{
 						Agent agent7 = (Agent)damagerObject;
-						if (this.itemObject.objectName == "Gravestone" && agent7.dead && this.thrower != null && this.thrower.localPlayer && this.thrower.isPlayer != 0)
+						if (this.itemObject.objectName == "Gravestone" && agent7.dead && this.thrower != null)
 						{
-							this.gc.unlocks.DoUnlockEarly("KillWithGravestone", "Extra");
+							if (this.thrower.localPlayer && this.thrower.isPlayer != 0)
+							{
+								this.gc.unlocks.DoUnlockEarly("KillWithGravestone", "Extra");
+							}
+							else if (this.gc.multiplayerMode && this.thrower.isPlayer != 0)
+							{
+								this.thrower.objectMult.CallRpcUnlockEarly("KillWithGravestone", "Extra");
+							}
 						}
 						if (this.itemObject.itemObjectStatusEffect != string.Empty && this.itemObject.itemObjectStatusEffect != null)
 						{
