@@ -5134,6 +5134,10 @@ public class PlayfieldObject : MonoBehaviour
 
 	public int DetermineLuck(int originalLuck, string luckType, bool cancelStatusEffects)
 	{
+		if (originalLuck == 0)
+		{
+			return 0;
+		}
 		float num = (float)originalLuck;
 		if (this.playfieldObjectAgent != null && this.playfieldObjectAgent.isPlayer != 0)
 		{

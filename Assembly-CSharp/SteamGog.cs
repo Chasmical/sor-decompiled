@@ -151,13 +151,19 @@ public class SteamGog : MonoBehaviour
 		return false;
 	}
 
+	public string RemoveBadCharactersFromName(string myName)
+	{
+		myName = myName.Replace("^", "");
+		return myName;
+	}
+
 	public string GetPersonaName()
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			try
 			{
-				return GalaxyInstance.Friends().GetPersonaName();
+				return this.RemoveBadCharactersFromName(GalaxyInstance.Friends().GetPersonaName());
 			}
 			catch (GalaxyInstance.Error error)
 			{
@@ -172,12 +178,12 @@ public class SteamGog : MonoBehaviour
 			{
 				if (this.gc.gdkFunctions.xboxSdk != null)
 				{
-					return this.gc.gdkFunctions.xboxSdk.myGamerTag;
+					return this.RemoveBadCharactersFromName(this.gc.gdkFunctions.xboxSdk.myGamerTag);
 				}
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
-				return SteamFriends.GetPersonaName();
+				return this.RemoveBadCharactersFromName(SteamFriends.GetPersonaName());
 			}
 		}
 		return "";

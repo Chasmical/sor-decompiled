@@ -183,6 +183,7 @@ public class Generator : ObjectReal
 			return;
 		}
 		base.functional = false;
+		this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
 	}

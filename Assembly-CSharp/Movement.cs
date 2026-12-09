@@ -667,7 +667,7 @@ public class Movement : MonoBehaviour
 			float num15 = 10000f;
 			bool flag3 = false;
 			PlayfieldObject playfieldObject = null;
-			for (int num16 = 0; num16 < list.Count; num16++)
+			for (int num16 = list.Count - 1; num16 >= 0; num16--)
 			{
 				PlayfieldObject playfieldObject2 = list[num16];
 				if (playfieldObject2.CompareTag("Agent"))

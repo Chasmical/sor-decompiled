@@ -46,6 +46,8 @@ public class LogoMenu : MonoBehaviour
 		}
 		this.mainButtonsCover.raycastTarget = false;
 		this.finishedAnimation = true;
+		this.gc.SetCursorVisible(true);
+		this.gc.hideCursor = false;
 	}
 
 	public void LogoAnimation()
@@ -71,6 +73,8 @@ public class LogoMenu : MonoBehaviour
 			this.logoBlockerTr.gameObject.SetActive(false);
 			this.gc.proTip.ClearProTip();
 			this.finishedAnimation = true;
+			this.gc.SetCursorVisible(true);
+			this.gc.hideCursor = false;
 			this.mainButtonsCover.raycastTarget = false;
 			if (!this.gc.menuGUI.noTitleMusic && !this.gc.debugMode && !this.gc.levelEditing && !this.gc.wasLevelEditing)
 			{

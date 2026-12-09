@@ -1365,7 +1365,7 @@ public class ItemFunctions
 											{
 												flag6 = true;
 											}
-											if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x, agent.tr.position.y + num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y + num43, 0f)), agent))
+											if (agent.movement.HasLOSPosition360(new Vector3(agent.tr.position.x, agent.tr.position.y - num43, 0f)) && this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(agent.tr.position.x, agent.tr.position.y - num43, 0f)), agent))
 											{
 												flag6 = true;
 											}
@@ -1558,7 +1558,7 @@ public class ItemFunctions
 							agent.agentHelperTr.localPosition = new Vector3(1.28f, 0f, 0f);
 							Vector3 position = agent.agentHelperTr.position;
 							TileData tileData2 = this.gc.tileInfo.GetTileData(agent.agentHelperTr.position);
-							if (!this.gc.tileInfo.IsOverlapping(position, "Anything") && tileData2.wallMaterial == wallMaterialType.None)
+							if (!this.gc.tileInfo.IsOverlapping(position, "PossibleToWalk") && tileData2.wallMaterial == wallMaterialType.None)
 							{
 								agent.SpawnParticleEffect("Spawn", agent.tr.position);
 								agent.Teleport(new Vector3(position.x, position.y, agent.tr.position.z), false, true);

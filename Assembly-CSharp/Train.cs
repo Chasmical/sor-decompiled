@@ -48,6 +48,7 @@ public class Train : ObjectReal
 		this.damageOnTouch = true;
 		base.damageThreshold = 50;
 		base.damageAccumulates = false;
+		base.cantMakeFollowersAttack = true;
 		this.noInterest = true;
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;

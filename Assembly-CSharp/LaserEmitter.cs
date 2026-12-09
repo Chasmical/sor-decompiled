@@ -379,6 +379,7 @@ public class LaserEmitter : ObjectReal
 		base.functional = false;
 		base.interactable = false;
 		base.hackable = false;
+		this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 		this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
 	}

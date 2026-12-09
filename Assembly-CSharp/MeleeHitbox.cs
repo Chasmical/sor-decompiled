@@ -519,7 +519,7 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		if (meleeType == "ChloroformHankie")
 		{
-			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.dead)
+			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && !otherAgent.mechEmpty && (otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.dead)
 			{
 				otherAgent.knockedOut = true;
 				otherAgent.knockedOutLocal = true;

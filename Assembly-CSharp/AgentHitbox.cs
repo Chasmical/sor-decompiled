@@ -3100,6 +3100,10 @@ public class AgentHitbox : MonoBehaviour
 				this.agent.agentHitboxScript.SetPantsless(true);
 				this.agent.oma.defaultSwimming = true;
 			}
+			else if (this.agent.mechFilled)
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("MechS"));
+			}
 			else if (this.gc.chineseVersion)
 			{
 				if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")

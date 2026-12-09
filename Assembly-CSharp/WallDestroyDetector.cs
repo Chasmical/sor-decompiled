@@ -200,7 +200,7 @@ public class WallDestroyDetector : MonoBehaviour
 						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || flag || isSmallerDetector)
 						{
 							GameObject gameObject = other.gameObject;
-							if (this.agent.chargingForward)
+							if (this.agent.chargingForward || this.agent.agentSpriteTransform.localScale.x == 3f)
 							{
 								Door.freerAgent = this.agent;
 							}

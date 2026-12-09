@@ -7138,7 +7138,7 @@ public class Quests : MonoBehaviour
 													}
 													return true;
 												}
-												goto IL_2081;
+												goto IL_20AB;
 											}
 											else
 											{
@@ -7158,7 +7158,7 @@ public class Quests : MonoBehaviour
 													myObject.bigQuestType = agent.bigQuest;
 													return true;
 												}
-												goto IL_2081;
+												goto IL_20AB;
 											}
 										}
 									}
@@ -7167,7 +7167,7 @@ public class Quests : MonoBehaviour
 								{
 									if (!(myObject.objectName == "GangbangerB"))
 									{
-										goto IL_2081;
+										goto IL_20AB;
 									}
 									Agent agent2 = (Agent)myObject;
 									if (agent2.isPlayer == 0 && !agent2.hasOptionalQuest)
@@ -7192,7 +7192,7 @@ public class Quests : MonoBehaviour
 										}
 										return true;
 									}
-									goto IL_2081;
+									goto IL_20AB;
 								}
 							}
 							else if (num != 210446469U)
@@ -7210,7 +7210,7 @@ public class Quests : MonoBehaviour
 												for (int l = 0; l < this.gc.agentList.Count; l++)
 												{
 													Agent agent3 = this.gc.agentList[l];
-													if (agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.oma.rioter && !agent3.ghost && !agent3.inhuman && !agent3.beast && !agent3.zombified && !agent3.oma.hidden && !agent3.oma.secretWerewolf && agent3.agentName != "Assassin" && agent3.agentName != "Custom" && !agent3.arsonist && agent3.hasStartingChunkReal && agent3.agentName != "Vampire")
+													if (agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.oma.rioter && !agent3.ghost && !agent3.inhuman && !agent3.beast && !agent3.zombified && !agent3.oma.hidden && !agent3.oma.secretWerewolf && agent3.agentName != "Assassin" && agent3.agentName != "Custom" && !agent3.arsonist && !agent3.mechEmpty && !agent3.mechFilled && agent3.hasStartingChunkReal && agent3.agentName != "Vampire")
 													{
 														if (!agent3.QuestInvolvementFull())
 														{
@@ -7263,7 +7263,7 @@ public class Quests : MonoBehaviour
 										{
 											return true;
 										}
-										goto IL_2081;
+										goto IL_20AB;
 									}
 								}
 							}
@@ -7271,7 +7271,7 @@ public class Quests : MonoBehaviour
 							{
 								if (!(myObject.objectName == "Gorilla"))
 								{
-									goto IL_2081;
+									goto IL_20AB;
 								}
 								Agent agent6 = (Agent)myObject;
 								if (agent6.prisoner != 0 && agent6.isPlayer == 0 && !agent6.hasOptionalQuest)
@@ -7299,7 +7299,7 @@ public class Quests : MonoBehaviour
 									}
 									return true;
 								}
-								goto IL_2081;
+								goto IL_20AB;
 							}
 						}
 						else if (num <= 1166091524U)
@@ -7312,7 +7312,7 @@ public class Quests : MonoBehaviour
 									{
 										if (!myObject.isAgent)
 										{
-											goto IL_2081;
+											goto IL_20AB;
 										}
 										if (myObject.oma.assassinTarget)
 										{
@@ -7340,7 +7340,7 @@ public class Quests : MonoBehaviour
 												}
 												return true;
 											}
-											goto IL_2081;
+											goto IL_20AB;
 										}
 										else
 										{
@@ -7368,7 +7368,7 @@ public class Quests : MonoBehaviour
 												}
 												return true;
 											}
-											goto IL_2081;
+											goto IL_20AB;
 										}
 									}
 								}
@@ -7377,7 +7377,7 @@ public class Quests : MonoBehaviour
 							{
 								if (!(myObject.objectName == "ChestBasic") && !(myObject.objectName == "Safe"))
 								{
-									goto IL_2081;
+									goto IL_20AB;
 								}
 								ObjectReal objectReal = (ObjectReal)myObject;
 								if (!myObject.hasOptionalQuest)
@@ -7405,7 +7405,7 @@ public class Quests : MonoBehaviour
 									agent.oma.NetworkbigQuestTarget1 = "x";
 									return true;
 								}
-								goto IL_2081;
+								goto IL_20AB;
 							}
 						}
 						else if (num != 1449583599U)
@@ -7440,7 +7440,7 @@ public class Quests : MonoBehaviour
 										}
 										return true;
 									}
-									goto IL_2081;
+									goto IL_20AB;
 								}
 							}
 						}
@@ -7448,7 +7448,7 @@ public class Quests : MonoBehaviour
 						{
 							if (!(myObject.objectName == "Gangbanger"))
 							{
-								goto IL_2081;
+								goto IL_20AB;
 							}
 							Agent agent7 = (Agent)myObject;
 							if (agent7.isPlayer == 0 && !agent7.hasOptionalQuest)
@@ -7473,7 +7473,7 @@ public class Quests : MonoBehaviour
 								}
 								return true;
 							}
-							goto IL_2081;
+							goto IL_20AB;
 						}
 					}
 					else if (num <= 2166136261U)
@@ -7494,7 +7494,7 @@ public class Quests : MonoBehaviour
 												for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 												{
 													Agent agent8 = this.gc.agentList[num7];
-													if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.oma.rioter && !agent8.ghost && !agent8.inhuman && !agent8.beast && !agent8.zombified && !agent8.oma.hidden && !agent8.arsonist && !agent8.oma.secretWerewolf && agent8.ownerID == 0 && agent8.startingChunk == 0 && !agent8.enforcer && !agent8.upperCrusty && agent8.agentName != "Assassin" && agent8.agentName != "Custom")
+													if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.oma.rioter && !agent8.ghost && !agent8.inhuman && !agent8.beast && !agent8.zombified && !agent8.oma.hidden && !agent8.arsonist && !agent8.oma.secretWerewolf && !agent8.mechEmpty && agent8.ownerID == 0 && agent8.startingChunk == 0 && !agent8.enforcer && !agent8.upperCrusty && agent8.agentName != "Assassin" && agent8.agentName != "Custom")
 													{
 														if (!agent8.QuestInvolvementFull())
 														{
@@ -7529,7 +7529,7 @@ public class Quests : MonoBehaviour
 										{
 											return true;
 										}
-										goto IL_2081;
+										goto IL_20AB;
 									}
 								}
 							}
@@ -7628,7 +7628,7 @@ public class Quests : MonoBehaviour
 									Debug.Log("Jock Object: " + ((myObject != null) ? myObject.ToString() : null));
 									return true;
 								}
-								goto IL_2081;
+								goto IL_20AB;
 							}
 						}
 						else if (num != 1710937162U)
@@ -7639,7 +7639,7 @@ public class Quests : MonoBehaviour
 								{
 									if (bigQuest.Length == 0)
 									{
-										goto IL_2081;
+										goto IL_20AB;
 									}
 								}
 							}
@@ -7648,7 +7648,7 @@ public class Quests : MonoBehaviour
 						{
 							if (!(myObject.objectName == "Gangbanger") && !(myObject.objectName == "GangbangerB") && !(myObject.objectName == "Mafia") && !(myObject.objectName == "DrugDealer") && !(myObject.objectName == "Cannibal") && !(myObject.objectName == "Slavemaster") && !(myObject.objectName == "Thief") && !(myObject.objectName == "Vampire"))
 							{
-								goto IL_2081;
+								goto IL_20AB;
 							}
 							Agent agent9 = (Agent)myObject;
 							if (agent9.isPlayer == 0 && ((agent.localPlayer && !this.gc.loadCompleteReally) || (!agent.localPlayer && !agent9.warZoneAgent) || (agent.localPlayer && !this.gc.serverPlayer && myObject.isBigQuestObject) || agent9.mechPilotTarget) && agent9.rescueForQuest == null)
@@ -7720,7 +7720,7 @@ public class Quests : MonoBehaviour
 								}
 								return true;
 							}
-							goto IL_2081;
+							goto IL_20AB;
 						}
 					}
 					else if (num <= 3447164501U)
@@ -7757,7 +7757,7 @@ public class Quests : MonoBehaviour
 										}
 										return true;
 									}
-									goto IL_2081;
+									goto IL_20AB;
 								}
 							}
 						}
@@ -7787,7 +7787,7 @@ public class Quests : MonoBehaviour
 								}
 								return true;
 							}
-							goto IL_2081;
+							goto IL_20AB;
 						}
 					}
 					else if (num != 3515770382U)
@@ -7810,7 +7810,7 @@ public class Quests : MonoBehaviour
 									myObject.bigQuestType = agent.bigQuest;
 									return true;
 								}
-								goto IL_2081;
+								goto IL_20AB;
 							}
 						}
 					}
@@ -7818,7 +7818,7 @@ public class Quests : MonoBehaviour
 					{
 						if (!myObject.isAgent)
 						{
-							goto IL_2081;
+							goto IL_20AB;
 						}
 						if (((Agent)myObject).guardTargetKill)
 						{
@@ -7857,7 +7857,7 @@ public class Quests : MonoBehaviour
 									for (int num22 = 0; num22 < this.gc.agentList.Count; num22++)
 									{
 										Agent agent10 = this.gc.agentList[num22];
-										if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.oma.rioter && !agent10.ghost && !agent10.inhuman && !agent10.beast && !agent10.zombified && !agent10.oma.hidden && !agent10.oma.guardTarget && agent10.agentName != "Assassin" && agent10.agentName != "Custom" && agent10.agentName != "Cannibal" && agent10.agentName != "Guard" && agent10.agentName != "Guard2" && agent10.agentName != "Bouncer" && !agent10.arsonist && !agent10.oma.secretWerewolf && agent10.hasStartingChunkReal && agent10.startingChunkRealDescription != "SlaveShop" && agent10.ownerID != 0 && (agent10.oma.modProtectsProperty == 0 || (agent10.oma.modProtectsProperty == 2 && num21 > 0)))
+										if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.oma.rioter && !agent10.ghost && !agent10.inhuman && !agent10.beast && !agent10.zombified && !agent10.oma.hidden && !agent10.oma.guardTarget && !agent10.mechEmpty && agent10.agentName != "Assassin" && agent10.agentName != "Custom" && agent10.agentName != "Cannibal" && agent10.agentName != "Guard" && agent10.agentName != "Guard2" && agent10.agentName != "Bouncer" && !agent10.arsonist && !agent10.oma.secretWerewolf && agent10.hasStartingChunkReal && agent10.startingChunkRealDescription != "SlaveShop" && agent10.ownerID != 0 && (agent10.oma.modProtectsProperty == 0 || (agent10.oma.modProtectsProperty == 2 && num21 > 0)))
 										{
 											if (!agent10.QuestInvolvementFull())
 											{
@@ -7875,24 +7875,24 @@ public class Quests : MonoBehaviour
 																break;
 															}
 														}
-														goto IL_15BE;
+														goto IL_15DF;
 													}
-													goto IL_1559;
+													goto IL_157A;
 												}
-												goto IL_1559;
-												IL_15BE:
+												goto IL_157A;
+												IL_15DF:
 												if (flag6)
 												{
-													goto IL_1762;
+													goto IL_1783;
 												}
 												list6.Add(agent10);
 												if (!list7.Contains(agent10.startingChunk))
 												{
 													list7.Add(agent10.startingChunk);
-													goto IL_1762;
+													goto IL_1783;
 												}
-												goto IL_1762;
-												IL_1559:
+												goto IL_1783;
+												IL_157A:
 												if (num21 == 2)
 												{
 													foreach (Quest quest2 in this.gc.quests.mainQuestList)
@@ -7903,9 +7903,9 @@ public class Quests : MonoBehaviour
 															break;
 														}
 													}
-													goto IL_15BE;
+													goto IL_15DF;
 												}
-												goto IL_15BE;
+												goto IL_15DF;
 											}
 										}
 										else if (agent10.oma.guardTarget)
@@ -7948,7 +7948,7 @@ public class Quests : MonoBehaviour
 											Debug.Log(text3 + ((agent12 != null) ? agent12.ToString() : null));
 											this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent10.objectNetID, "Guard", false);
 										}
-										IL_1762:;
+										IL_1783:;
 									}
 									if (!flag5 && list7.Count > 0 && (list7.Count >= 3 || !this.guardTargetCheck || this.gc.levelTheme == 2) && (list7.Count >= 2 || !this.guardTargetCheck || this.gc.levelTheme != 2))
 									{
@@ -7996,7 +7996,7 @@ public class Quests : MonoBehaviour
 						{
 							return true;
 						}
-						goto IL_2081;
+						goto IL_20AB;
 					}
 				}
 				if (agent.oma.bigQuestTarget1 == "")
@@ -8005,7 +8005,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_2081:;
+			IL_20AB:;
 		}
 		return false;
 	}
@@ -9843,12 +9843,12 @@ public class Quests : MonoBehaviour
 											Agent agent9 = this.gc.agentList[num29];
 											if (agent9.agentName == agent.oma.bigQuestTarget1)
 											{
-												if (agent9.isPlayer == 0 && (!agent9.dead || agent9.teleporting) && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.hologram && !agent9.preventsMindControl && !agent9.shapeShifter && !agent9.oma.hidden && agent9.agentName != "Assassin" && agent9.agentName != "Custom" && !agent9.QuestInvolvementFull())
+												if (agent9.isPlayer == 0 && (!agent9.dead || agent9.teleporting) && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.hologram && !agent9.mechEmpty && !agent9.preventsMindControl && !agent9.shapeShifter && !agent9.oma.hidden && agent9.agentName != "Assassin" && agent9.agentName != "Custom" && !agent9.QuestInvolvementFull())
 												{
 													num27++;
 												}
 											}
-											else if (agent9.agentName == agent.oma.bigQuestTarget2 && agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.hologram && !agent9.preventsMindControl && !agent9.shapeShifter && !agent9.oma.hidden && agent9.agentName != "Assassin" && agent9.agentName != "Custom" && agent9.questEnderQuest == null && agent9.questGiverQuest == null && agent9.rescueForQuest == null)
+											else if (agent9.agentName == agent.oma.bigQuestTarget2 && agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.hologram && !agent9.mechEmpty && !agent9.preventsMindControl && !agent9.shapeShifter && !agent9.oma.hidden && agent9.agentName != "Assassin" && agent9.agentName != "Custom" && agent9.questEnderQuest == null && agent9.questGiverQuest == null && agent9.rescueForQuest == null)
 											{
 												num28++;
 											}
@@ -9891,7 +9891,7 @@ public class Quests : MonoBehaviour
 									for (int num31 = 0; num31 < this.gc.agentList.Count; num31++)
 									{
 										Agent agent11 = this.gc.agentList[num31];
-										if (agent11.isPlayer == 0 && (!agent11.dead || agent11.teleporting) && !agent11.objectAgent && !agent11.ghost && !agent11.inhuman && !agent11.hologram && !agent11.preventsMindControl && !agent11.shapeShifter && !agent11.oma.hidden && agent11.agentName != "Assassin" && agent11.agentName != "Custom")
+										if (agent11.isPlayer == 0 && (!agent11.dead || agent11.teleporting) && !agent11.objectAgent && !agent11.ghost && !agent11.inhuman && !agent11.mechEmpty && !agent11.hologram && !agent11.preventsMindControl && !agent11.shapeShifter && !agent11.oma.hidden && agent11.agentName != "Assassin" && agent11.agentName != "Custom")
 										{
 											if (!agent11.QuestInvolvementFull())
 											{
@@ -10118,7 +10118,7 @@ public class Quests : MonoBehaviour
 									for (int num43 = 0; num43 < this.gc.agentList.Count; num43++)
 									{
 										Agent agent12 = this.gc.agentList[num43];
-										if (agent12.oma.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent12.isPlayer == 0 && (!agent12.dead || agent12.teleporting) && !agent12.objectAgent && !agent12.ghost && !agent12.inhuman && !agent12.zombified && !agent12.warZoneAgent && !agent12.oma.rioter)
+										if (agent12.oma.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent12.isPlayer == 0 && (!agent12.dead || agent12.teleporting) && !agent12.objectAgent && !agent12.ghost && !agent12.inhuman && !agent12.zombified && !agent12.warZoneAgent && !agent12.oma.rioter && !agent12.mechEmpty)
 										{
 											num42 += 1f;
 										}
@@ -10168,7 +10168,7 @@ public class Quests : MonoBehaviour
 									for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
 									{
 										Agent agent13 = this.gc.agentList[num45];
-										if (agent13.agentName == agent.oma.bigQuestTarget1 && agent13.isPlayer == 0 && (!agent13.dead || agent13.teleporting) && !agent13.objectAgent && !agent13.ghost && !agent13.inhuman && !agent13.oma.hidden && agent13.agentName != "Assassin" && agent13.agentName != "Custom" && !agent13.QuestInvolvementFull())
+										if (agent13.agentName == agent.oma.bigQuestTarget1 && agent13.isPlayer == 0 && (!agent13.dead || agent13.teleporting) && !agent13.objectAgent && !agent13.ghost && !agent13.inhuman && !agent13.mechEmpty && !agent13.oma.hidden && agent13.agentName != "Assassin" && agent13.agentName != "Custom" && !agent13.QuestInvolvementFull())
 										{
 											num44++;
 										}
@@ -10233,7 +10233,7 @@ public class Quests : MonoBehaviour
 								for (int num51 = 0; num51 < this.gc.agentList.Count; num51++)
 								{
 									Agent agent18 = this.gc.agentList[num51];
-									if (agent18.isPlayer == 0 && (!agent18.dead || agent18.teleporting) && !agent18.objectAgent && !agent18.ghost && !agent18.inhuman && !agent18.oma.hidden && !agent18.zombified && agent18.slaveOwners.Count == 0 && agent18.agentName != "Slave" && agent18.agentName != "Assassin" && agent18.agentName != "Custom" && !agent18.QuestInvolvementFull())
+									if (agent18.isPlayer == 0 && (!agent18.dead || agent18.teleporting) && !agent18.objectAgent && !agent18.ghost && !agent18.inhuman && !agent18.mechEmpty && !agent18.oma.hidden && !agent18.zombified && agent18.slaveOwners.Count == 0 && agent18.agentName != "Slave" && agent18.agentName != "Assassin" && agent18.agentName != "Custom" && !agent18.QuestInvolvementFull())
 									{
 										if (!list12.Contains(agent18.agentName))
 										{
@@ -10342,7 +10342,7 @@ public class Quests : MonoBehaviour
 									for (int num59 = 0; num59 < this.gc.agentList.Count; num59++)
 									{
 										Agent agent19 = this.gc.agentList[num59];
-										if (agent19.oma.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent19.isPlayer == 0 && (!agent19.dead || agent19.teleporting) && !agent19.objectAgent && !agent19.ghost && !agent19.inhuman && !agent19.zombified && !agent19.warZoneAgent)
+										if (agent19.oma.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent19.isPlayer == 0 && (!agent19.dead || agent19.teleporting) && !agent19.objectAgent && !agent19.ghost && !agent19.inhuman && !agent19.zombified && !agent19.warZoneAgent && !agent19.mechEmpty)
 										{
 											num58 += 1f;
 										}
@@ -10385,7 +10385,7 @@ public class Quests : MonoBehaviour
 							for (int num60 = 0; num60 < this.gc.agentList.Count; num60++)
 							{
 								Agent agent20 = this.gc.agentList[num60];
-								if (agent20.isPlayer == 0 && (!agent20.dead || agent20.teleporting) && !agent20.objectAgent && !agent20.ghost && !agent20.zombified && !agent20.originalWerewolf && !agent20.oma.secretWerewolf && !agent20.inhuman && agent20.agentName != "Slave" && !agent20.cantCannibalize && !agent20.oma.hidden && agent20.agentName != "Assassin" && agent20.agentName != "Custom" && !agent20.QuestInvolvementFull())
+								if (agent20.isPlayer == 0 && (!agent20.dead || agent20.teleporting) && !agent20.objectAgent && !agent20.ghost && !agent20.zombified && !agent20.originalWerewolf && !agent20.oma.secretWerewolf && !agent20.inhuman && !agent20.mechEmpty && !agent20.mechFilled && agent20.agentName != "Slave" && !agent20.cantCannibalize && !agent20.oma.hidden && agent20.agentName != "Assassin" && agent20.agentName != "Werewolf" && agent20.agentName != "Custom" && !agent20.QuestInvolvementFull())
 								{
 									if (!list15.Contains(agent20.agentName))
 									{
@@ -10586,7 +10586,7 @@ public class Quests : MonoBehaviour
 														for (int num69 = 0; num69 < this.gc.agentList.Count; num69++)
 														{
 															Agent agent22 = this.gc.agentList[num69];
-															if (agent22.isPlayer == 0 && !agent22.dead && !agent22.objectAgent && !agent22.oma.rioter && !agent22.ghost && !agent22.inhuman && !agent22.beast && !agent22.zombified && !agent22.oma.hidden && !agent22.oma.guardTarget && agent22.agentName != "Assassin" && agent22.agentName != "Custom" && agent22.agentName != "Cannibal" && agent22.agentName != "Guard" && agent22.agentName != "Guard2" && agent22.agentName != "Bouncer" && !agent22.arsonist && !agent22.oma.secretWerewolf && agent22.hasStartingChunkReal && agent22.ownerID != 0 && (agent22.startingChunk != this.gc.agentList[num67].startingChunk || agent22.startingChunk == 0) && (agent22.oma.modProtectsProperty == 0 || (agent22.oma.modProtectsProperty == 2 && i > 0)))
+															if (agent22.isPlayer == 0 && !agent22.dead && !agent22.objectAgent && !agent22.oma.rioter && !agent22.ghost && !agent22.inhuman && !agent22.beast && !agent22.zombified && !agent22.mechEmpty && !agent22.oma.hidden && !agent22.oma.guardTarget && agent22.agentName != "Assassin" && agent22.agentName != "Custom" && agent22.agentName != "Cannibal" && agent22.agentName != "Guard" && agent22.agentName != "Guard2" && agent22.agentName != "Bouncer" && !agent22.arsonist && !agent22.oma.secretWerewolf && agent22.hasStartingChunkReal && agent22.ownerID != 0 && (agent22.startingChunk != this.gc.agentList[num67].startingChunk || agent22.startingChunk == 0) && (agent22.oma.modProtectsProperty == 0 || (agent22.oma.modProtectsProperty == 2 && i > 0)))
 															{
 																relStatus relCode3 = agent22.relationships.GetRelCode(agent);
 																if (!agent22.QuestInvolvementFull() && relCode3 != relStatus.Annoyed && relCode3 != relStatus.Hostile && !this.triedBigQuestChunks.Contains(agent22.startingChunk))
@@ -10723,7 +10723,7 @@ public class Quests : MonoBehaviour
 									for (int num75 = 0; num75 < this.gc.agentList.Count; num75++)
 									{
 										Agent agent25 = this.gc.agentList[num75];
-										if (agent25.agentName == agent.oma.bigQuestTarget1 && agent25.isPlayer == 0 && (!agent25.dead || agent25.teleporting) && !agent25.objectAgent && !agent25.ghost && !agent25.inhuman && !agent25.oma.rioter && !agent25.QuestInvolvementFull())
+										if (agent25.agentName == agent.oma.bigQuestTarget1 && agent25.isPlayer == 0 && (!agent25.dead || agent25.teleporting) && !agent25.objectAgent && !agent25.ghost && !agent25.inhuman && !agent25.mechEmpty && !agent25.oma.rioter && !agent25.QuestInvolvementFull())
 										{
 											num74++;
 										}
@@ -10894,7 +10894,7 @@ public class Quests : MonoBehaviour
 							for (int num86 = 0; num86 < this.gc.agentList.Count; num86++)
 							{
 								Agent agent28 = this.gc.agentList[num86];
-								if (agent28.agentName == agent.oma.bigQuestTarget1 && agent28.isPlayer == 0 && (!agent28.dead || agent28.teleporting) && !agent28.objectAgent && !agent28.ghost && !agent28.inhuman && !agent28.oma.hidden && agent28.agentName != "Assassin" && agent28.agentName != "Custom" && !agent28.QuestInvolvementFull())
+								if (agent28.agentName == agent.oma.bigQuestTarget1 && agent28.isPlayer == 0 && (!agent28.dead || agent28.teleporting) && !agent28.objectAgent && !agent28.ghost && !agent28.inhuman && !agent28.mechEmpty && !agent28.mechFilled && !agent28.oma.hidden && agent28.agentName != "Assassin" && agent28.agentName != "Custom" && !agent28.QuestInvolvementFull())
 								{
 									num85++;
 								}
@@ -11062,7 +11062,7 @@ public class Quests : MonoBehaviour
 						for (int num89 = 0; num89 < this.gc.agentList.Count; num89++)
 						{
 							Agent agent30 = this.gc.agentList[num89];
-							if (agent30.isPlayer == 0 && (!agent30.dead || agent30.teleporting) && !agent30.objectAgent && !agent30.ghost && !agent30.preventStatusEffects && !agent30.inhuman && !agent30.oma.hidden && agent30.agentName != "Assassin" && agent30.agentName != "Custom" && !agent30.QuestInvolvementFull())
+							if (agent30.isPlayer == 0 && (!agent30.dead || agent30.teleporting) && !agent30.objectAgent && !agent30.ghost && !agent30.preventStatusEffects && !agent30.inhuman && !agent30.mechEmpty && !agent30.oma.hidden && agent30.agentName != "Assassin" && agent30.agentName != "Custom" && !agent30.QuestInvolvementFull())
 							{
 								if (!list26.Contains(agent30.agentName))
 								{

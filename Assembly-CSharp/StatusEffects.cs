@@ -2943,7 +2943,7 @@ public class StatusEffects : MonoBehaviour
 				if (agent != myHitter && !agent.dead && !agent.isBigQuestObject)
 				{
 					Relationship relationship = agent.relationships.GetRelationship(myHitter);
-					if ((i < 10 || (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0 && relationship.relTypeCode == relStatus.Hostile)) && (((agent.movement.HasLOSObject360(myHitter) || (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0)) && Vector2.Distance(agent.curPosition, myHitter.curPosition) <= agent.LOSRange / myHitter.hardToSeeFromDistance && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !myHitter.invisible && !myHitter.disappeared && !myHitter.teleporting && agent.isPlayer == 0 && !agent.isBigQuestObject && !agent.ghost && !agent.objectAgent && !agent.zombified && !agent.inhuman && !agent.oma.hidden && !agent.oma.bodyGuarded && !agent.dead && this.agent.deathMethod != "Tranquilized") || (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent.dead && this.agent.deathMethod != "Tranquilized")) && !agent.QuestInvolvementFull())
+					if ((i < 10 || (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0 && relationship.relTypeCode == relStatus.Hostile)) && (((agent.movement.HasLOSObject360(myHitter) || (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0)) && Vector2.Distance(agent.curPosition, myHitter.curPosition) <= agent.LOSRange / myHitter.hardToSeeFromDistance && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && !myHitter.invisible && !myHitter.disappeared && !myHitter.teleporting && agent.isPlayer == 0 && !agent.isBigQuestObject && !agent.ghost && !agent.objectAgent && !agent.zombified && !agent.inhuman && !agent.oma.hidden && !agent.oma.bodyGuarded && !agent.dead && this.agent.deathMethod != "Tranquilized" && !agent.mechEmpty) || (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0 && relationship.relTypeCode == relStatus.Hostile && !agent.dead && this.agent.deathMethod != "Tranquilized")) && !agent.QuestInvolvementFull())
 					{
 						if (agent.formerGang == this.agent.formerGang && this.agent.formerGang != 0 && relationship.relTypeCode != relStatus.Hostile)
 						{
@@ -13178,8 +13178,11 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.interactionHelper.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 		}
-		chosenAgent.relationships.SetRel(this.agent, "Hateful");
-		chosenAgent.relationships.SetRelHate(this.agent, 15);
+		if (!this.agent.invisible)
+		{
+			chosenAgent.relationships.SetRel(this.agent, "Hateful");
+			chosenAgent.relationships.SetRelHate(this.agent, 15);
+		}
 		this.agent.SetArrestingAgent(chosenAgent);
 		chosenAgent.SetGettingArrestedByAgent(this.agent);
 		this.agent.pathing = 0;
@@ -13208,6 +13211,11 @@ public class StatusEffects : MonoBehaviour
 			myTime = num - 1;
 			if (this.agent.arrestingAgent != null)
 			{
+				if (!this.agent.invisible)
+				{
+					this.agent.arrestingAgent.relationships.SetRel(this.agent, "Hateful");
+					this.agent.arrestingAgent.relationships.SetRelHate(this.agent, 15);
+				}
 				yield return new WaitForSeconds(0.1f);
 			}
 		}
@@ -13235,8 +13243,11 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.interactionHelper.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 		}
-		chosenAgent.relationships.SetRel(this.agent, "Hateful");
-		chosenAgent.relationships.SetRelHate(this.agent, 15);
+		if (!this.agent.invisible)
+		{
+			chosenAgent.relationships.SetRel(this.agent, "Hateful");
+			chosenAgent.relationships.SetRelHate(this.agent, 15);
+		}
 		this.agent.SetArrestingAgent(chosenAgent);
 		chosenAgent.SetGettingArrestedByAgent(this.agent);
 		this.agent.pathing = 0;
@@ -13268,6 +13279,11 @@ public class StatusEffects : MonoBehaviour
 			myTime = num - 1;
 			if (this.agent.arrestingAgent != null)
 			{
+				if (!this.agent.invisible)
+				{
+					this.agent.arrestingAgent.relationships.SetRel(this.agent, "Hateful");
+					this.agent.arrestingAgent.relationships.SetRelHate(this.agent, 15);
+				}
 				yield return new WaitForSeconds(0.1f);
 			}
 		}
@@ -13326,8 +13342,11 @@ public class StatusEffects : MonoBehaviour
 	public IEnumerator Bite(Agent chosenAgent)
 	{
 		this.agent.SetBitingAgent(chosenAgent);
-		chosenAgent.relationships.SetRel(this.agent, "Hateful");
-		chosenAgent.relationships.SetRelHate(this.agent, 15);
+		if (!this.agent.invisible)
+		{
+			chosenAgent.relationships.SetRel(this.agent, "Hateful");
+			chosenAgent.relationships.SetRelHate(this.agent, 15);
+		}
 		chosenAgent.SetGettingBitByAgent(this.agent);
 		Agent myBitingAgent = this.agent.bitingAgent;
 		Vector3 agentPosition = Vector3.zero;
@@ -13523,7 +13542,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 					}
 				}
-				goto IL_0EB0;
+				goto IL_0F06;
 			}
 			if (!(myBitingAgent != null))
 			{
@@ -13531,6 +13550,11 @@ public class StatusEffects : MonoBehaviour
 			}
 			if (myBitingAgent.health > 0f && this.agent.bitingAgent == myBitingAgent && (this.agent.health < this.agent.healthMax || this.agent.isPlayer == 0 || this.agent.oma.superSpecialAbility || this.hasTrait("BiteFullHealth")) && !this.agent.dead && (this.agent.isPlayer != 0 || numBites <= npcBiteLimit) && !myBitingAgent.oma.finishedLevel && !myBitingAgent.disappeared && !this.agent.hasGettingBitByAgent && !this.agent.hasGettingArrestedByAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions) && !this.agent.statusEffects.hasStatusEffect("Electrocuted") && !this.agent.statusEffects.hasStatusEffect("Frozen") && !this.agent.statusEffects.hasStatusEffect("Dizzy") && !this.agent.statusEffects.hasStatusEffect("DizzyB"))
 			{
+				if (!this.agent.invisible)
+				{
+					myBitingAgent.relationships.SetRel(this.agent, "Hateful");
+					myBitingAgent.relationships.SetRelHate(this.agent, 15);
+				}
 				yield return new WaitForSeconds(0.1f);
 			}
 			if (!foundPositions)
@@ -13543,7 +13567,7 @@ public class StatusEffects : MonoBehaviour
 			myTime = num - 1;
 			if (myBitingAgent.health <= 0f || !(this.agent.bitingAgent == myBitingAgent) || (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0 && !this.agent.oma.superSpecialAbility && !this.hasTrait("BiteFullHealth")) || (this.agent.dead || (this.agent.isPlayer == 0 && numBites > npcBiteLimit)) || myBitingAgent.oma.finishedLevel || myBitingAgent.disappeared || this.agent.hasGettingBitByAgent || this.agent.hasGettingArrestedByAgent || Vector2.Distance(this.agent.tr.position, agentPosition) >= maxDist || Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) >= maxDist || this.agent.statusEffects.hasStatusEffect("Electrocuted") || this.agent.statusEffects.hasStatusEffect("Frozen") || this.agent.statusEffects.hasStatusEffect("Dizzy") || this.agent.statusEffects.hasStatusEffect("DizzyB"))
 			{
-				goto IL_0EB0;
+				goto IL_0F06;
 			}
 		}
 		yield return new WaitForSeconds(0.1f);
@@ -13557,7 +13581,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
 		}
-		IL_0EB0:
+		IL_0F06:
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)
@@ -14051,7 +14075,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.gc.audioHandler.Play(this.agent, "AgentLaugh");
 		}
-		else if (flag3)
+		if (flag3)
 		{
 			this.gc.audioHandler.Play(this.agent, "AgentAnnoyed");
 		}

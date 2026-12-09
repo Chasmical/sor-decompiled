@@ -3278,7 +3278,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock(unlock25).prerequisites.Add("WindowCutter");
 		unlock25 = new Unlock("SlaveHelmetRemover", "Item", false, num, num6, num28);
 		this.AddUnlock(unlock25);
-		unlock25 = new Unlock("SkeletonKey", "Item", false, num4, num9, num31);
+		unlock25 = new Unlock("SkeletonKey", "Item", true, num4, num9, num31);
 		Unlock unlock31 = this.AddUnlock(unlock25);
 		unlock31.onlyInCharacterCreation = true;
 		unlock31.prerequisites.Add("WallBypasser");

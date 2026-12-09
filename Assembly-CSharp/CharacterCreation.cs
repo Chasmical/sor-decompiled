@@ -597,7 +597,7 @@ public class CharacterCreation : MonoBehaviour
 		this.sortByText = this.tr.Find("SortByText").GetComponent<Text>();
 		this.clearCharacterButton = this.tr.Find("ClearCharacterButton").GetComponent<MenuButtonHelper>();
 		this.workshopSubmitButton = this.tr.Find("BasicDetails").transform.Find("WorkshopSubmit").GetComponent<MenuButtonHelper>();
-		if (this.gc.consoleVersion || this.gc.usingGog || this.gc.usingUWP || this.gc.usingGDK || !this.gc.allowLevelEditor || this.gc.usingSteamDeck)
+		if (this.gc.consoleVersion || this.gc.usingGog || this.gc.usingUWP || this.gc.usingGDK || !this.gc.allowLevelEditor)
 		{
 			this.workshopSubmitButton.gameObject.SetActive(false);
 		}

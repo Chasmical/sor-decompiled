@@ -186,6 +186,18 @@ public class CreditsList : MonoBehaviour
 		text += "\nMatthew Endsley";
 		text += "\nRyan Meyer";
 		text += "\nThomas O'Connor";
+		text += "\n\n\n<color=lime>- Discord -</color>";
+		text += "\n\n<color=yellow>Community Manager</color>";
+		text += "\nAlette - @CSomeoneH";
+		text += "\n\n<color=yellow>Community Moderators</color>";
+		text += "\nBen - @uwumacaronitime";
+		text += "\nFinn - @plaguedoccy";
+		text += "\nCatalin - @shotshock";
+		text += "\nGonçalo - @OxyTheMoron";
+		text += "\n@Sikorz";
+		text += "\n@Bonzaibier";
+		text += "\n@Eroing";
+		text += "\n@aFranchCoder";
 		bool flag = false;
 		bool consoleVersion = this.gc.consoleVersion;
 		if (!this.gc.consoleVersion || this.gc.sessionDataBig.gameLanguage == "english" || flag)

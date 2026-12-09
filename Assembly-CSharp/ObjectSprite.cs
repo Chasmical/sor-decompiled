@@ -1055,11 +1055,18 @@ public class ObjectSprite : MonoBehaviour
 		if (this.agentHitbox.agentSpriteRendererList[i].enabled)
 		{
 			renderer.enabled = true;
-			if (i != 6 && i != 7 && i != 10 && i != 11 && i != 18 && i != 20 && i != 21 && this.spriteRendererDirty)
+			if (this.agentHitbox.agentSpriteList[i].color.a == 0f)
 			{
-				this.agentHitbox.agentSpriteListH[i].SetSprite(this.agentHitbox.agentSpriteList[i].spriteId);
+				renderer.enabled = false;
 			}
-			renderer.sharedMaterial = this.agentHitbox.lightUpMaterials[i];
+			else
+			{
+				if (i != 6 && i != 7 && i != 10 && i != 11 && i != 18 && i != 20 && i != 21 && this.spriteRendererDirty)
+				{
+					this.agentHitbox.agentSpriteListH[i].SetSprite(this.agentHitbox.agentSpriteList[i].spriteId);
+				}
+				renderer.sharedMaterial = this.agentHitbox.lightUpMaterials[i];
+			}
 		}
 		else
 		{

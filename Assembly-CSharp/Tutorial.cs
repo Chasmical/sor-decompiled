@@ -225,6 +225,8 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent2.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
 		this.tutorialAgent2.agentHitboxScript.MustRefresh();
 		this.tutorialAgent2.agentHitboxScript.UpdateAnim();
+		this.gc.minimap.playerMarker.gameObject.SetActive(true);
+		this.gc.minimapBig.playerMarker.gameObject.SetActive(true);
 		yield return new WaitForSeconds(0.5f);
 		this.BlackScreenDialogue();
 		yield break;
