@@ -12285,6 +12285,9 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.objectSprite.SetRenderer("Off");
 			this.LoadEquippedWeaponContent();
+			this.agent.justSpawnedMult = true;
+			yield return new WaitForSeconds(1f);
+			this.agent.justSpawnedMult = false;
 		}
 		yield break;
 	}

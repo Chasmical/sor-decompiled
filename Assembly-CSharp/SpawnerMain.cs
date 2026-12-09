@@ -5211,6 +5211,26 @@ public class SpawnerMain : MonoBehaviour
 				statusText.myText.color = Color.white;
 				statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 				break;
+			case "BigQuestCompleted":
+				statusText.myText.color = new Color32(126, byte.MaxValue, 135, byte.MaxValue);
+				statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+				statusText.myText.text = "+ " + myText;
+				break;
+			case "BigQuestCompletedSlower":
+				statusText.myText.color = new Color32(126, byte.MaxValue, 135, byte.MaxValue);
+				statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
+				statusText.myText.text = "+ " + myText;
+				break;
+			case "BigQuestFailed":
+				statusText.myText.color = new Color32(byte.MaxValue, 86, 86, byte.MaxValue);
+				statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+				statusText.myText.text = "- " + myText;
+				break;
+			case "BigQuestFailedSlower":
+				statusText.myText.color = new Color32(byte.MaxValue, 86, 86, byte.MaxValue);
+				statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
+				statusText.myText.text = "- " + myText;
+				break;
 			case "Canceled":
 				statusText.myText.color = Color.red;
 				statusText.animator.Play("StatusTextRise", -1, 0f);

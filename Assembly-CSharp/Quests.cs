@@ -6895,7 +6895,6 @@ public class Quests : MonoBehaviour
 								agent14.wantsToExit = true;
 								agent14.slaveWantsToExit = true;
 							}
-							this.AddBigQuestPoints(agent, "DeliverSlave");
 						}
 					}
 				}
@@ -7917,7 +7916,90 @@ public class Quests : MonoBehaviour
 					agent36.oma.bigQuestObjectCountTotal = agent36.bigQuestObjectCountTotalTemp;
 				}
 			}
+			if (!agent36.completingBigQuestLevel && !agent36.failingBigQuestLevel)
+			{
+				if (!agent36.completedBigQuestLevel)
+				{
+					if (agent36.oma.bigQuestObjectCountTotal != 0)
+					{
+						if (this.CheckIfBigQuestCompleteFloor(agent36))
+						{
+							base.StartCoroutine(this.SpawnBigQuestCompletedText(agent36));
+						}
+					}
+					else if (this.BigQuestBasedOnTotal(agent36) && this.CheckIfBigQuestCompleteFloor(agent36))
+					{
+						base.StartCoroutine(this.SpawnBigQuestCompletedText(agent36));
+					}
+				}
+				else if (!this.CheckIfBigQuestCompleteFloor(agent36))
+				{
+					base.StartCoroutine(this.SpawnBigQuestFailedText(agent36));
+				}
+			}
 		}
+	}
+
+	private IEnumerator SpawnBigQuestCompletedText(Agent myPlayer)
+	{
+		myPlayer.completingBigQuestLevel = true;
+		yield return new WaitForSeconds(0.5f);
+		if (myPlayer.completingBigQuestLevel)
+		{
+			this.SpawnBigQuestCompletedText2(myPlayer, false);
+		}
+		yield break;
+	}
+
+	public void SpawnBigQuestCompletedText2(Agent myPlayer, bool slower)
+	{
+		if (this.CheckIfBigQuestCompleteFloor(myPlayer))
+		{
+			if (myPlayer.bigQuest != "Doctor" && myPlayer.bigQuest != "Businessman" && myPlayer.bigQuest != "Firefighter" && (myPlayer.localPlayer || (myPlayer.readyToEnterLevel && !myPlayer.justSpawnedMult)) && !myPlayer.finishedLevel)
+			{
+				if (slower)
+				{
+					this.gc.spawnerMain.SpawnStatusText(myPlayer, "BigQuestCompletedSlower", "BigQuest", "Interface");
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnStatusText(myPlayer, "BigQuestCompleted", "BigQuest", "Interface");
+				}
+			}
+			myPlayer.completedBigQuestLevel = true;
+		}
+		myPlayer.completingBigQuestLevel = false;
+	}
+
+	private IEnumerator SpawnBigQuestFailedText(Agent myPlayer)
+	{
+		myPlayer.failingBigQuestLevel = true;
+		yield return new WaitForSeconds(0.5f);
+		if (myPlayer.failingBigQuestLevel)
+		{
+			this.SpawnBigQuestFailedText2(myPlayer, false);
+		}
+		yield break;
+	}
+
+	public void SpawnBigQuestFailedText2(Agent myPlayer, bool slower)
+	{
+		if (!this.CheckIfBigQuestCompleteFloor(myPlayer))
+		{
+			if ((myPlayer.localPlayer || (myPlayer.readyToEnterLevel && !myPlayer.justSpawnedMult)) && !myPlayer.finishedLevel)
+			{
+				if (slower)
+				{
+					this.gc.spawnerMain.SpawnStatusText(myPlayer, "BigQuestFailedSlower", "BigQuest", "Interface");
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnStatusText(myPlayer, "BigQuestFailed", "BigQuest", "Interface");
+				}
+			}
+			myPlayer.completedBigQuestLevel = false;
+		}
+		myPlayer.failingBigQuestLevel = false;
 	}
 
 	public void AddBigQuestPoints(Agent myAgent, string pointsType)

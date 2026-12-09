@@ -63,6 +63,10 @@ public class GoalWalkToExit : Goal
 				}
 			}
 			this.agent.reachedExit = true;
+			if (this.agent.slaveWantsToExit && this.agent.slaveOwners.Count > 0)
+			{
+				this.gc.quests.AddBigQuestPoints(this.agent.slaveOwners[0], "DeliverSlave");
+			}
 			this.agent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
 			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
 			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");

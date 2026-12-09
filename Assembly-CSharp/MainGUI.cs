@@ -3158,7 +3158,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 				}
-				float totalTime = 0.25f;
+				float totalTime = 0.2f;
 				float elapsedTime = 0f;
 				Vector3 originalPosition = myRectTransform.anchoredPosition;
 				Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
@@ -3640,7 +3640,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 				}
-				float totalTime = 0.25f;
+				float totalTime = 0.2f;
 				float elapsedTime = 0f;
 				Vector3 originalPosition = myRectTransform.anchoredPosition;
 				Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);

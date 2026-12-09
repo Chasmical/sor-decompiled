@@ -665,12 +665,28 @@ public class SkillPoints : MonoBehaviour
 						this.agent.skillBar.StartAnim(myPoints, pointsType, color);
 					}
 				}
+				if (this.agent.completingBigQuestLevel)
+				{
+					this.gc.quests.SpawnBigQuestCompletedText2(this.agent, true);
+				}
+				else if (this.agent.failingBigQuestLevel)
+				{
+					this.gc.quests.SpawnBigQuestFailedText2(this.agent, true);
+				}
 			}
 			else if (this.agent.localPlayer && !dontShowOnUI)
 			{
 				if (this.gc.fourPlayerMode)
 				{
 					this.SpawnSkillPointsStatusText(pointsType, myPoints);
+					if (this.agent.completingBigQuestLevel)
+					{
+						this.gc.quests.SpawnBigQuestCompletedText2(this.agent, false);
+					}
+					else if (this.agent.failingBigQuestLevel)
+					{
+						this.gc.quests.SpawnBigQuestFailedText2(this.agent, false);
+					}
 				}
 				else
 				{

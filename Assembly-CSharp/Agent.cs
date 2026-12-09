@@ -665,6 +665,12 @@ public class Agent : PlayfieldObject
 
 	public int bigQuestObjectCountTotalTemp;
 
+	public bool completedBigQuestLevel;
+
+	public bool completingBigQuestLevel;
+
+	public bool failingBigQuestLevel;
+
 	public string previousStatusEffectChange;
 
 	public float timeSinceCleaned;
@@ -930,6 +936,8 @@ public class Agent : PlayfieldObject
 	public bool justSpawned;
 
 	public bool justSpawnedFourPlayer;
+
+	public bool justSpawnedMult;
 
 	public int myAIOffsetGroup;
 
@@ -1797,6 +1805,9 @@ public class Agent : PlayfieldObject
 		this.bigQuest = string.Empty;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
+		this.completingBigQuestLevel = false;
+		this.failingBigQuestLevel = false;
+		this.completedBigQuestLevel = false;
 		this.previousStatusEffectChange = string.Empty;
 		this.timeSinceCleaned = 0f;
 		this.timeSinceWerewolfAlert = 0f;
@@ -1948,6 +1959,7 @@ public class Agent : PlayfieldObject
 		this.setupStats = false;
 		this.justSpawned = false;
 		this.justSpawnedFourPlayer = false;
+		this.justSpawnedMult = false;
 		this.myAIOffsetGroup = 0;
 		this.justKnocked = 0f;
 		this.mostRecentLandPos = Vector3.zero;
